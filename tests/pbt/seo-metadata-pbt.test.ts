@@ -13,10 +13,16 @@ import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
   MCP_SERVER_PROFILES,
+  SANDBOX_CAPABILITIES,
+  SUBSCRIPTION_POOL_PORTFOLIOS,
   auditAgentsMarkdown,
+  buildAgentSandboxPolicy,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
+  computeSubscriptionPoolEstimate,
   estimateMarkdownTokens,
+  simulateRoutingConfig,
+  type HarnessId,
 } from "../../apps/web/src/data/tools/catalog.ts";
 import worker from "../../apps/web/src/worker.ts";
 
@@ -376,6 +382,101 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.ok(extended.estimatedTokens >= base.estimatedTokens);
           assert.ok(extended.monthlyCachedUsd <= extended.monthlyUncachedUsd + 1e-9);
           assert.equal(base.findings.length, 4);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => p.id)),
+        fc.integer({ min: 1, max: 8 }),
+        fc.integer({ min: 2, max: 14 }),
+        fc.integer({ min: 10, max: 50 }),
+        (portfolioId, parallelPanes, activeHoursPerDay, turnsPerPaneHour) => {
+          const noReset = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: false,
+          });
+          const withReset = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: true,
+          });
+          const morePanes = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes: parallelPanes + 1,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: false,
+          });
+          assert.ok(withReset.effectiveFiveHourCapacity >= noReset.effectiveFiveHourCapacity);
+          assert.ok(withReset.effectiveMonthlyCeilingUsd >= noReset.effectiveMonthlyCeilingUsd);
+          assert.ok(morePanes.peakFiveHourTurnDemand > noReset.peakFiveHourTurnDemand);
+          assert.ok(noReset.realizedSubsidyMultiple >= 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.subarray(SANDBOX_CAPABILITIES.map((c) => c.id)),
+        fc.boolean(),
+        fc.boolean(),
+        (enabledCapabilityIds, useGitWorktree, unattendedMission) => {
+          const policy = buildAgentSandboxPolicy({
+            enabledCapabilityIds,
+            useGitWorktree,
+            unattendedMission,
+          });
+          const parsed = JSON.parse(policy.claudeSettingsJson) as {
+            permissions: { allow: string[]; deny: string[] };
+          };
+          assert.equal(parsed.permissions.allow.length, policy.allowRuleCount);
+          assert.equal(parsed.permissions.deny.length, policy.denyRuleCount);
+          if (enabledCapabilityIds.includes("host-secrets")) {
+            assert.equal(policy.riskTier, "elevated");
+          } else {
+            assert.ok(parsed.permissions.deny.includes("Read(~/.ssh/**)"));
+          }
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const harnessArb = fc.constantFrom<HarnessId>("claude", "codex", "agy");
+    fc.assert(
+      fc.property(
+        harnessArb,
+        harnessArb,
+        harnessArb,
+        harnessArb,
+        fc.integer({ min: 65, max: 98 }),
+        fc.boolean(),
+        (p1, p2, p3, p4, rotateAtQuotaPct, enforceCrossVendorReview) => {
+          const sim = simulateRoutingConfig({
+            assignments: {
+              planning: { primary: p1, fallback: p2 },
+              implementation: { primary: p2, fallback: p3 },
+              review: { primary: p3, fallback: p1 },
+              browser_ui: { primary: p4, fallback: p1 },
+            },
+            rotateAtQuotaPct,
+            enforceCrossVendorReview,
+          });
+          const sum =
+            sim.shareByHarness.claude +
+            sim.shareByHarness.codex +
+            sim.shareByHarness.agy;
+          assert.equal(sum, 100);
+          assert.ok(sim.activeVendorCount >= 1 && sim.activeVendorCount <= 3);
+          assert.ok(sim.routingToml.includes(`rotate_at_five_hour_pct = ${rotateAtQuotaPct}`));
         },
       ),
       { numRuns: 60 },

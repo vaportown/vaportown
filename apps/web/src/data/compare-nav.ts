@@ -90,6 +90,41 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "User journey verification (ra) vs. pixel-diff tools",
     "Compare deterministic ra user journeys and WCAG AA contrast assertions against Playwright toHaveScreenshot, Percy, and Chromatic pixel diffs.",
   ),
+  compareItem(
+    "claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
+    "Claude Max vs. ChatGPT Pro vs. AI Ultra",
+    "Token economics",
+    "Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding",
+    "Compare Claude Pro and Max ($20, $100, $200), ChatGPT Plus and Pro ($20, $200), and Google AI Ultra ($250) across 5-hour limits and API value.",
+  ),
+  compareItem(
+    "local-subscription-routing-vs-api-gateways",
+    "Local routing vs. API proxy gateways",
+    "Multi-agent routing",
+    "Local OAuth subscription routing vs. claude-code-router and LiteLLM",
+    "Compare native CLI routing in Vapor against claude-code-router, LiteLLM, and OpenRouter API proxy shims across subscription value and caching.",
+  ),
+  compareItem(
+    "vapor-browser-vs-agent-browser-and-browser-use",
+    "Vapor Browser vs. agent-browser & Browser Use",
+    "Agent browsers",
+    "Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand",
+    "Compare Vapor Browser's native macOS WebKit profiles and human 2FA handoff against Vercel agent-browser, Browser Use, Stagehand, and Browserbase.",
+  ),
+  compareItem(
+    "adversarial-agent-review-vs-ai-code-review-bots",
+    "Adversarial agent review vs. PR bots",
+    "Verification & review",
+    "Adversarial local agent review vs. SaaS AI code review bots",
+    "Compare cross-vendor Claude and Codex review paired with PBT, deterministic simulation, and ra journeys against comment-only SaaS PR review bots.",
+  ),
+  compareItem(
+    "cline-windsurf-and-copilot-cli-vs-terminal-agents",
+    "Cline, Windsurf & Copilot CLI vs. terminals",
+    "Coding agents",
+    "Cline, Windsurf, and GitHub Copilot CLI vs. terminal coding agents",
+    "Compare Cline, Roo Code, Windsurf, and GitHub Copilot CLI against standalone Claude Code, Codex, and Antigravity sessions pooled inside Vapor.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {

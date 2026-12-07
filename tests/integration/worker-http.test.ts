@@ -168,6 +168,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/user-journey-verification-vs-visual-regression</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-cost-calculator</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agents-md-token-auditor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/subscription-pool-planner</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-sandbox-policy-builder</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/routing-toml-simulator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/coding-agent-sandboxing-and-permissions</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/git-worktrees-for-coding-agents</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/hooks-and-cross-agent-lifecycle</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/llms-full.txt</loc>"));
@@ -233,6 +238,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
+        ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
+        ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
