@@ -171,6 +171,7 @@ vapor pool ls`,
           "Trail prices work at standard API rates. One fuel represents one US cent of API-equivalent usage. Your subscription fee and its provider quota are separate.",
           "Choose a daily allowance, a savings cap, and an estimate for one pass. Fuel accrues up to the cap. Vapor reserves the estimate before it starts work and settles usage once the pass finishes. If Trail cannot price the whole pass yet, its history shows an estimate. A later receipt corrects the balance.",
           "Suppose a Mission opens with 400 fuel, earns 200 per day, and needs 200 to start. A pass that uses 500 finishes with a balance of −100. Even if the answer arrives immediately, the next pass waits 36 hours to build its balance back to 200.",
+          "You can also cover that 300-fuel shortfall with a one-time grant. The host can reserve 200 for an eligible pass immediately, and the daily allowance stays at 200.",
         ],
       },
       {

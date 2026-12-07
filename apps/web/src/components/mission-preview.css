@@ -59,12 +59,16 @@
 .mission-reading strong { display: block; font-size: clamp(2.25rem, 5vw, 3.6rem); font-weight: 520; letter-spacing: -.06em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .mission-reading > span { font-size: .82rem; color: #455a50; }
 .mission-next b { display: block; margin-bottom: 3px; font-size: .82rem; }
+.mission-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .mission-log .btn { cursor: pointer; color: #f9f9ed; background: #254942; border-color: #254942; }
+.mission-log .mission-grant { background: transparent; color: #254942; }
 .mission-log .btn:focus-visible { outline: 3px solid #ba5d2e; outline-offset: 3px; }
 .mission-foot { margin: 16px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
 .mission-foot a { white-space: normal; }
 @media (max-width: 640px) {
   .mission-example { grid-template-columns: minmax(0, 1fr); }
   .mission-cover, .mission-log { padding: 20px; }
+  .mission-log { gap: 14px; }
+  .mission-reading { margin: 14px 0 12px; padding: 10px 0; }
   .mission-sleeve { width: 64px; margin: 15px 0 0; }
 }

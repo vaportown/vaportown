@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./mission-preview.css";
 
-const passes = [
-  {
+const passes = {
+  question: {
     time: "Monday · 09:00",
     title: "Waiting for the musician",
     detail: "The agent tested the guide’s first exercise with Lantern and Lantern Soft. It asked which preset a beginner should hear first.",
@@ -11,17 +11,19 @@ const passes = [
     balanceNote: "400 opening fuel − 500 used",
     next: "A reply to “Which preset opens the guide?”",
     action: "Answer with Lantern",
+    advanceTo: "waiting",
   },
-  {
+  waiting: {
     time: "Monday · 09:00",
     title: "Answer received. Waiting for fuel.",
-    detail: "The musician chose Lantern. The last pass finished 100 fuel over budget. The next pass needs 200, so Vapor keeps the answer and waits.",
+    detail: "The musician chose Lantern. The next pass needs 200 fuel. Vapor keeps the reply until it can start.",
     balance: "−100",
     balanceNote: "300 fuel short of the next pass",
-    next: "Tuesday at 21:00, when the allowance covers a new pass.",
+    next: "Tuesday at 21:00 with the allowance, or now with a grant.",
     action: "Advance 36 hours",
+    advanceTo: "refilled",
   },
-  {
+  refilled: {
     time: "Tuesday · 21:00",
     title: "Back at work on the guide",
     detail: "The allowance earned 300 fuel in 36 hours. Vapor reserved 200 and opened the next pass with the musician’s answer. The agent can now rewrite the exercise around Lantern.",
@@ -29,12 +31,24 @@ const passes = [
     balanceNote: "200 available, then 200 reserved",
     next: "At the next checkpoint, the agent records its result and chooses when to return.",
     action: "Replay the example",
+    advanceTo: "question",
   },
-] as const;
+  granted: {
+    time: "Monday · 09:00",
+    title: "Back at work with a fuel grant",
+    detail: "Your one-time grant covered the 300-fuel shortfall. Vapor reserved 200 for the next pass, and the agent picked up the musician’s choice of Lantern.",
+    balance: "0",
+    balanceNote: "−100 + 300 granted − 200 reserved",
+    next: "The daily allowance stays at 200. The agent records a new checkpoint after this pass.",
+    action: "Replay the example",
+    advanceTo: "question",
+  },
+} as const;
 
 export function MissionPreview() {
-  const [index, setIndex] = useState(0);
-  const pass = passes[index]!;
+  const [step, setStep] = useState<keyof typeof passes>("question");
+  const primary = useRef<HTMLButtonElement>(null);
+  const pass = passes[step];
   return (
     <section className="panel t-paper" id="missions" aria-labelledby="mission-intro">
       <div className="panel-inner">
@@ -70,9 +84,19 @@ export function MissionPreview() {
               </div>
               <p className="mission-next"><b>What brings it back</b>{pass.next}</p>
             </div>
-            <button className="btn" type="button" onClick={() => setIndex((index + 1) % passes.length)}>
-              {pass.action} <span aria-hidden="true">→</span>
-            </button>
+            <div className="mission-actions">
+              <button className="btn" type="button" ref={primary} onClick={() => setStep(pass.advanceTo)}>
+                {pass.action} <span aria-hidden="true">→</span>
+              </button>
+              {step === "waiting" && (
+                <button className="btn mission-grant" type="button" onClick={() => {
+                  primary.current?.focus();
+                  setStep("granted");
+                }}>
+                  Grant 300 fuel now
+                </button>
+              )}
+            </div>
           </div>
         </div>
         <p className="mission-foot">
