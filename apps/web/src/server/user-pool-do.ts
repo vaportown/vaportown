@@ -130,6 +130,8 @@ interface PendingRpc {
 }
 
 const DEFAULT_RPC_TIMEOUT_MS = 15_000;
+// Account discovery on the host can consume 20 seconds before returning the preview.
+const ROUTING_PREVIEW_RPC_TIMEOUT_MS = 30_000;
 const DEFAULT_PUSH_COOLDOWN_MS = 60_000;
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -1062,7 +1064,10 @@ export class UserPoolDO {
     body: unknown,
   ): Promise<Response> {
     const requestId = `rpc_${crypto.randomUUID().replaceAll("-", "")}`;
-    const timeoutMs = this.env.__rpcTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
+    const routeDeadline = method === "POST" && path === "/v1/routing/preview"
+      ? ROUTING_PREVIEW_RPC_TIMEOUT_MS
+      : DEFAULT_RPC_TIMEOUT_MS;
+    const timeoutMs = this.env.__rpcTimeoutMs ?? routeDeadline;
 
     const promise = new Promise<{ status: number; body: unknown }>((resolve, reject) => {
       const timer = setTimeout(() => {
