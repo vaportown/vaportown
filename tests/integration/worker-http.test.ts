@@ -248,6 +248,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic repository engineering vs. vibe-coding app builders"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
+        ["/compare/coding-agent-memory-and-coordination", "One active claim per task on a host. Overlapping paths trigger a warning."],
+        ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or a source-built iPhone companion"],
+        ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
       ] as const) {

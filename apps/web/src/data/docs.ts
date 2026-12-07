@@ -1450,19 +1450,26 @@ command = ["/usr/local/bin/notify-slack"]`,
         paragraphs: [
           "Subscribe at vapor.town/pricing, then run vapor login on each workstation or tap Sign in with Vapor Cloud in Vapor for iOS.",
           "Approve each 8-character device code at vapor.town/device.",
+          "On a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
         ],
         codeBlocks: [
           {
-            title: "pair-host.sh",
+            title: "Pair a new workstation",
             lang: "bash",
-            code: `# Pair this workstation and verify Cloud Relay status
-vapor login
-vapor cloud status
-
-# macOS: enable relay in the LaunchAgent
-vapor daemon install && vapor daemon restart
-
-# Linux: start vapord with --relay under systemd
+            code: `vapor login
+vapor cloud status`,
+          },
+          {
+            title: "macOS: enable Relay in the LaunchAgent after pairing",
+            lang: "bash",
+            code: `# Keep any custom --listen and --state options from your installation.
+vapor daemon install`,
+          },
+          {
+            title: "Linux: start a new host with Relay",
+            lang: "bash",
+            code: `# For an existing service, add --relay to its existing vapord command
+# and restart that service when current work allows. Keep its state path.
 vapord --relay --state ~/.config/vapor/pool.json`,
           },
           {
@@ -1505,14 +1512,14 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         heading: "Three ways to control coding agents away from your desk",
         paragraphs: [
           "Long test suites, database migrations, and multi-agent refactors routinely pause on a single permission prompt, 2FA login, or 5-hour quota boundary minutes after you step away from your workstation.",
-          "You can supervise and unblock terminal coding agents remotely using plain SSH + persistent multiplexers (free), forwarded browser daemons, or Vapor Pro Cloud Relay + Vapor for iOS ($10/month).",
+          "Use SSH and a persistent terminal session for full keyboard access. With Vapor Pro, you can also build the iPhone companion from source and pair it with your host to review a blocked session or a Forum question.",
         ],
         table: {
           headers: [
             "Pattern",
             "Inbound ports needed",
             "Quota rotation",
-            "Push alerts on iPhone",
+            "Where to check progress",
             "Best for",
           ],
           rows: [
@@ -1520,21 +1527,21 @@ vapord --relay --state ~/.config/vapor/pool.json`,
               "SSH / Tailscale + tmux + vapor",
               "SSH over VPN or LAN",
               "Automatic in-place swap",
-              "No (requires open SSH app)",
+              "An open SSH client",
               "Full keyboard terminal editing from a laptop or iPad",
             ],
             [
               "Vapor Pro Cloud Relay + Vapor for iOS",
               "Zero (outbound TLS only)",
               "Automatic + remote pool control",
-              "Yes (APNs alerts on blocked tasks)",
-              "Unblocking prompts, checking meters, and dispatching from iPhone",
+              "The source-built iPhone companion",
+              "Checking a selected host, answering Forum questions, and dispatching from iPhone",
             ],
             [
               "Single-vendor web/remote flag",
               "Zero",
               "Single account per vendor",
-              "Vendor app only",
+              "The vendor’s app",
               "One-off Claude-only or Codex-only cloud tasks",
             ],
           ],
@@ -1563,22 +1570,22 @@ ssh devbox -t "tmux attach -t agents"`,
       },
       {
         id: "ios-cloud-relay",
-        heading: "Pattern 2: Push alerts and one-tap unblocking on iPhone (Vapor Pro)",
+        heading: "Pattern 2: Check your host from iPhone with Vapor Pro",
         paragraphs: [
-          "Typing shell commands in a mobile SSH client works poorly when walking away from your desk. Pairing your workstation with Vapor Cloud Relay sends native iOS push notifications whenever any Claude Code, Codex, or Antigravity session enters a blocked state or exhausts a pool.",
-          "From Vapor for iOS, you can inspect live 5-hour and weekly quota runway across every paired Mac and Linux host, answer blocked prompts, or dispatch a follow-up task without opening inbound firewall ports.",
+          "Build the iPhone companion from the Vapor for Mac repository, then pair it through Vapor Pro. Open the companion and select the workstation you want to check.",
+          "From that host’s Forum, select a question, enter your reply, and choose Answer. You can also inspect its session status and quota readings or dispatch a follow-up task.",
         ],
         codeBlocks: [
           {
-            title: "Link a workstation to Vapor for iOS",
+            title: "Pair a new Mac or Linux host",
             lang: "bash",
             code: `vapor login
-vapor daemon install && vapor daemon restart
 vapor cloud status`,
           },
         ],
+        markdown: "If your host is already online in the companion, select it. For a new host, [enable Relay on macOS or Linux](/docs/cloud-relay#link) after pairing.",
         callout:
-          "Model OAuth tokens and full terminal transcripts remain on your workstation. Cloud Relay carries only session state, usage readings, and prompts you inspect or dispatch.",
+          "Provider credentials stay on the host. When you open Forum on a paired device, Cloud Relay forwards the selected host’s questions and your answers. It also carries requests for session status, usage readings, and task dispatch.",
       },
     ],
   },
