@@ -163,7 +163,20 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare.md</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/codex-vs-claude-code</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-cost-calculator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/git-worktrees-for-coding-agents</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/llms-full.txt</loc>"));
+
+      const wwwRes = await worker.fetch(
+        new Request("https://www.vapor.town/compare/codex-vs-claude-code?src=test"),
+        env,
+      );
+      assert.equal(wwwRes.status, 301);
+      assert.equal(
+        wwwRes.headers.get("location"),
+        "https://vapor.town/compare/codex-vs-claude-code?src=test",
+      );
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/vapor-browser</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/rex-task-dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog</loc>"));

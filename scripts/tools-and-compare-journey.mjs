@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { openBrowser } from "@hraness/ra";
+import { assertReadableOverlay } from "./navigation-assertions.mjs";
+
+const base = process.env.VAPOR_URL;
+assert.ok(base, "Set VAPOR_URL to a fresh build served outside the browser lease.");
+const origin = new URL(base).origin;
+const output = process.env.RA_WALK_DIR;
+const owned = await openBrowser();
+console.log(JSON.stringify(owned.receipt));
+
+async function checkpoint(page, name) {
+  if (!output) return;
+  await mkdir(output, { recursive: true });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: join(output, name), fullPage: true });
+}
+
+async function assertNoOverflow(page, label) {
+  await page.evaluate(() => document.fonts.ready);
+  const ok = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+  );
+  assert.ok(ok, `${label} overflowed horizontally.`);
+}
+
+try {
+  const context = await owned.browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname.startsWith("/api/")) {
+      if (url.pathname === "/api/analytics/config") {
+        return route.fulfill({ json: { enabled: false } });
+      }
+      return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
+    }
+    return route.continue();
+  });
+
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. Open /tools index and launch the interactive agent cost calculator.
+  await page.goto(`${origin}/tools`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Calculators for coding agent token costs, quotas, and context",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "01-tools-index.png");
+
+  await page.getByRole("link", { name: "Open calculator" }).first().click();
+  await page.waitForURL("**/tools/agent-cost-calculator");
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Coding agent pricing and subscription cost calculator",
+    })
+    .waitFor();
+
+  const parallelBtn = page.getByRole("button", {
+    name: /Parallel 4-pane worktrees/,
+  });
+  await parallelBtn.click();
+  assert.equal(await parallelBtn.getAttribute("aria-pressed"), "true");
+  await page.locator("#calc-model").selectOption("gpt-6.2-sol");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /Trail fuel/,
+  );
+  await assertNoOverflow(page, "/tools/agent-cost-calculator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "02-cost-calculator.png");
+
+  // 2. Open MCP vs. CLI token estimator and toggle server checkboxes.
+  await page.goto(`${origin}/tools/mcp-vs-cli-token-estimator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "MCP server schema tax vs. CLI skill token estimator",
+    })
+    .waitFor();
+  const firstCheckbox = page.locator('.vt-check-row input[type="checkbox"]').first();
+  const beforeChecked = await firstCheckbox.isChecked();
+  await firstCheckbox.click();
+  assert.equal(await firstCheckbox.isChecked(), !beforeChecked);
+  await assertNoOverflow(page, "/tools/mcp-vs-cli-token-estimator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03-mcp-estimator.png");
+
+  // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
+  await page.goto(`${origin}/tools/no-such-tool`);
+  await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Browse all tools", exact: true }).click();
+  await page.waitForURL(`${origin}/tools`);
+
+  // 4. Dedicated head-to-head comparison route & unknown comparison recovery.
+  await page.goto(`${origin}/compare`);
+  await page
+    .getByRole("link", { name: "Read comparison →" })
+    .first()
+    .click();
+  await page.waitForURL("**/compare/codex-vs-claude-code");
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Codex CLI vs. Claude Code for terminal engineering",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/compare/codex-vs-claude-code desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "04-compare-codex-claude.png");
+
+  await page.goto(`${origin}/compare/no-such-comparison`);
+  await page
+    .getByRole("heading", { level: 1, name: "Comparison not found.", exact: true })
+    .waitFor();
+  await page.getByRole("link", { name: "Browse all comparisons", exact: true }).click();
+  await page.waitForURL(`${origin}/compare`);
+
+  // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
+  for (const [mdPath, marker] of [
+    ["/tools.md", "# Interactive Agent Calculators and Tools"],
+    ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
+    ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
+    ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
+    ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
+  ]) {
+    const res = await page.request.get(`${origin}${mdPath}`);
+    assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
+    const body = await res.text();
+    assert.ok(body.includes(marker), `Missing heading marker in ${mdPath}`);
+  }
+
+  // 6. 320px narrow phone check across tools, comparisons, and new guides.
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const route of [
+    "/tools",
+    "/tools/agent-cost-calculator",
+    "/tools/mcp-vs-cli-token-estimator",
+    "/compare/codex-vs-claude-code",
+    "/compare/terminals-for-coding-agents",
+    "/docs/git-worktrees-for-coding-agents",
+    "/docs/remote-and-mobile-coding-agents",
+  ]) {
+    await page.goto(`${origin}${route}`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await assertNoOverflow(page, `${route} 320px phone`);
+  }
+  await page.goto(`${origin}/tools/agent-cost-calculator`);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await checkpoint(page, "05-calculator-phone.png");
+
+  assert.deepEqual(errors, [], "Uncaught page errors on /tools or /compare/:slug.");
+  console.log(
+    "Interactive tools, dedicated comparisons, Markdown twins, unknown-slug recovery, and 320px phone layouts passed.",
+  );
+} finally {
+  await owned.close();
+}

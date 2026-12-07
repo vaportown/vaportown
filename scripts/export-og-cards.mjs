@@ -10,6 +10,8 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
+import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
+import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
@@ -137,6 +139,15 @@ const CARDS = [
     footerRight: "Decision matrices & trade-offs",
   },
   {
+    file: "vapor-tools.png",
+    eyebrow: "Interactive engineering tools",
+    title: "Calculators for agent token costs, quotas, and context",
+    subtitle:
+      "Model four-bucket prompt cache pricing, $200 subscription ceilings, and MCP tool-schema overhead.",
+    pathLabel: "vapor.town/tools",
+    footerRight: "HTML calculators + Raw .md",
+  },
+  {
     file: "vapor-studio.png",
     eyebrow: "Vapor Studio",
     title: "Every app, CLI, and instrument in Vapor",
@@ -170,6 +181,22 @@ const CARDS = [
     subtitle: post.dek,
     pathLabel: `vapor.town/blog/${post.slug}`,
     footerRight: `${post.readingMinutes} min read · Raw .md available`,
+  })),
+  ...TOOL_NAV_ITEMS.map((tool) => ({
+    file: `tool-${tool.slug}.png`,
+    eyebrow: `Interactive tool · ${tool.category}`,
+    title: tool.title,
+    subtitle: tool.description,
+    pathLabel: `vapor.town${tool.path}`,
+    footerRight: "Interactive calculator · Raw .md",
+  })),
+  ...COMPARE_NAV_ITEMS.map((cmp) => ({
+    file: `compare-${cmp.slug}.png`,
+    eyebrow: `Comparison · ${cmp.category}`,
+    title: cmp.title,
+    subtitle: cmp.description,
+    pathLabel: `vapor.town${cmp.path}`,
+    footerRight: "Decision matrix · Raw .md",
   })),
 ];
 

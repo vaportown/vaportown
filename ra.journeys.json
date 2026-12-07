@@ -729,6 +729,56 @@
         "apps/web/src/worker.ts",
         "scripts/blog-journey.mjs"
       ]
+    },
+    "explore-vapor-tools-and-comparisons": {
+      "title": "Estimate coding agent token costs and MCP overhead, read head-to-head comparisons, and recover unknown slugs",
+      "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs outside any browser lease and pass its loopback address as VAPOR_URL. Run under host-run --lane=browser --mode=shared with the pinned Playwright Chromium.",
+      "steps": [
+        {
+          "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
+          "expect": "The index lists both calculators with direct links and Raw .md mirrors.",
+          "image": "01-tools-index.png"
+        },
+        {
+          "action": "Open the coding agent pricing and subscription calculator, select the 4-pane worktree preset, and switch models.",
+          "expect": "Live monthly API spend, Trail fuel, and $200 plan value multiples update without page overflow.",
+          "image": "02-cost-calculator.png"
+        },
+        {
+          "action": "Open the MCP vs. CLI token estimator, toggle active MCP servers, and recover from an unknown /tools/no-such-tool URL.",
+          "expect": "Per-turn schema token counts update live, and unknown tool slugs offer a working link back to /tools.",
+          "image": "03-mcp-estimator.png"
+        },
+        {
+          "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",
+          "expect": "The dedicated comparison renders its side-by-side matrix and FAQs, unknown comparison slugs recover to /compare, and .md mirrors return 200.",
+          "image": "04-compare-codex-claude.png"
+        },
+        {
+          "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
+          "expect": "Controls, tables, and FAQ cards fit within 320px with zero horizontal overflow.",
+          "image": "05-calculator-phone.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/tools-and-compare-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/ToolsPage.tsx",
+        "apps/web/src/routes/ComparePage.tsx",
+        "apps/web/src/routes/CompareDetailPage.tsx",
+        "apps/web/src/styles/tools.css",
+        "apps/web/src/data/tool-nav.ts",
+        "apps/web/src/data/tools/catalog.ts",
+        "apps/web/src/data/compare-nav.ts",
+        "apps/web/src/data/comparisons.ts",
+        "apps/web/src/data/doc-nav.ts",
+        "apps/web/src/data/docs.ts",
+        "apps/web/blog/build.mjs",
+        "apps/web/src/worker.ts",
+        "scripts/tools-and-compare-journey.mjs"
+      ]
     }
   }
 }

@@ -1,7 +1,9 @@
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
+import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { INSTALL, REPOS } from "./product";
 import { ROUTE_PAGE_META } from "./route-meta";
+import { renderToolsIndexMarkdown } from "./tools/catalog";
 
 export interface MarketingMarkdownDoc {
   readonly fileName: string;
@@ -202,9 +204,20 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "| **SpecStory** (`specstoryai`) | Claude Code, Cursor, Codex, Copilot | `.specstory/history/*.md` in repository | Full Markdown archive; no pricing or runway | Committing readable transcripts alongside PRs |",
           "| **claude-code-transcripts** (`simonw`) | Claude Code | Static multi-page HTML & GitHub Gists | Human transcript viewer | One-command HTML & `--gist` session sharing |",
           "",
-          `See also: [Vapor Browser vs. Chrome MCP & cloud browsers](${base}/blog/agent-browsers-and-vapor-browser.md) and [What coding agent transcripts hide about token costs and quotas](${base}/blog/measuring-ai-subscription-subsidies.md).`,
+          "### 4. Head-to-head technical comparisons",
+          "",
+          ...COMPARE_NAV_ITEMS.map(
+            (c) => `- [${c.title}](${base}${c.mdPath}): ${c.description}`,
+          ),
+          "",
+          `See also: [Agent Cost & Subscription Calculator](${base}/tools/agent-cost-calculator.md), [Vapor Browser vs. Chrome MCP & cloud browsers](${base}/blog/agent-browsers-and-vapor-browser.md), and [What coding agent transcripts hide about token costs and quotas](${base}/blog/measuring-ai-subscription-subsidies.md).`,
           "",
         ].join("\n"),
+    },
+    {
+      fileName: "tools.md",
+      routePath: "/tools",
+      content: renderToolsIndexMarkdown(base),
     },
     {
       fileName: "studio.md",
