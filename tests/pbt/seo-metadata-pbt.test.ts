@@ -11,9 +11,12 @@ import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import {
   AGENT_RATE_MODELS,
+  AGENTS_MD_PRESETS,
   MCP_SERVER_PROFILES,
+  auditAgentsMarkdown,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
+  estimateMarkdownTokens,
 } from "../../apps/web/src/data/tools/catalog.ts";
 import worker from "../../apps/web/src/worker.ts";
 
@@ -136,6 +139,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/docs/git-worktrees-for-coding-agents",
       "/docs/remote-and-mobile-coding-agents",
       "/docs/cli-skills-and-mcp-setup",
+      "/docs/portable-agents-md-and-claude-md",
+      "/docs/hooks-and-cross-agent-lifecycle",
+      "/docs/quota-errors-and-limit-troubleshooting",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
@@ -338,6 +344,38 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.ok(res.cliMonthlyTokensM < res.mcpMonthlyTokensM);
           assert.ok(res.reductionMultiple > 1);
           assert.ok(res.savedMonthlyUsd >= 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    assert.equal(estimateMarkdownTokens(""), 0);
+    assert.ok(estimateMarkdownTokens(AGENTS_MD_PRESETS[0]!.content) <= 400);
+    assert.ok(estimateMarkdownTokens(AGENTS_MD_PRESETS[1]!.content) > 800);
+    fc.assert(
+      fc.property(
+        fc.string({ minLength: 1, maxLength: 600 }),
+        fc.string({ minLength: 20, maxLength: 600 }),
+        fc.integer({ min: 10, max: 400 }),
+        (partA, partB, turnsPerDay) => {
+          const base = auditAgentsMarkdown({
+            content: partA,
+            turnsPerDay,
+            activeDaysPerMonth: 22,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          const extended = auditAgentsMarkdown({
+            content: `${partA}\n\n${partB}`,
+            turnsPerDay,
+            activeDaysPerMonth: 22,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          assert.ok(base.estimatedTokens > 0);
+          assert.ok(extended.estimatedTokens >= base.estimatedTokens);
+          assert.ok(extended.monthlyCachedUsd <= extended.monthlyUncachedUsd + 1e-9);
+          assert.equal(base.findings.length, 4);
         },
       ),
       { numRuns: 60 },

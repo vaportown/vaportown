@@ -497,6 +497,263 @@ export function computeMcpVsCliEstimate(input: McpEstimatorInput): McpEstimatorR
   };
 }
 
+export interface AgentsMdPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly content: string;
+}
+
+export const AGENTS_MD_PRESETS: readonly AgentsMdPreset[] = [
+  {
+    id: "lean-portable",
+    label: "Lean portable AGENTS.md (~180 tok)",
+    content: `# AGENTS.md
+
+## Architecture boundaries
+- \`packages/domain/\`: Pure deterministic TypeScript. No I/O or global clocks.
+- \`packages/adapters/\`: Runtime D1, R2, and HTTP bindings.
+- \`apps/web/\`: React 19 + Vite single-Worker frontend.
+
+## Verification commands
+- \`npm run typecheck\`: Strict TypeScript project references
+- \`npm run test:unit\`: Domain and adapter unit tests
+- \`npm run test:pbt\`: fast-check property-based invariants
+
+## Delivery rules
+- Open a focused pull request from an isolated \`git worktree\`.
+- Move domain-specific runbooks into \`.agents/skills/<name>/SKILL.md\` instead of expanding this root file.`,
+  },
+  {
+    id: "bloated-monolith",
+    label: "Bloated kitchen-sink CLAUDE.md (~1,150 tok)",
+    content: `# CLAUDE.md - Project Rules (Only for Claude)
+
+Always read this entire file carefully on every turn before answering any prompt.
+My local repo path is /Users/alex/Desktop/my-startup-monorepo and local Postgres runs on port 5439.
+Remember to check .cursorrules too if someone edits in Cursor on another laptop.
+
+## Complete Database Schema Dump
+- users(id, email, password_hash, created_at, updated_at, stripe_customer_id, plan_tier, avatar_url, locale, timezone, last_sign_in_at)
+- organizations(id, slug, display_name, owner_id, billing_email, seat_limit, sso_provider, saml_metadata_url, created_at, updated_at)
+- memberships(id, org_id, user_id, role_name, invited_by, accepted_at, revoked_at, permissions_mask)
+- projects(id, org_id, key_prefix, title, description, visibility, archive_state, default_branch, webhook_secret_ref, created_at)
+- environments(id, project_id, slug, region_code, cluster_arn, database_pool_url_ref, redis_namespace, created_at)
+- invoices(id, org_id, stripe_invoice_id, amount_cents, tax_cents, currency_code, status, pdf_url, period_start, period_end)
+- usage_events(id, org_id, project_id, metric_key, quantity, idempotency_key, recorded_at, ingested_at, source_region)
+- audit_logs(id, org_id, actor_id, actor_kind, action_name, target_type, target_id, metadata_json, ip_addr, user_agent, created_at)
+- webhook_endpoints(id, org_id, target_url, signing_key_id, event_types_csv, disabled_at, failure_streak, created_at)
+- webhook_deliveries(id, endpoint_id, event_id, payload_json, response_code, duration_ms, attempt_count, next_retry_at)
+- feature_flags(id, key_name, description, default_variant, rules_json, owner_team, rollout_pct, updated_at)
+- background_jobs(id, queue_name, payload_json, priority, attempts, max_attempts, locked_by, run_after, finished_at)
+
+## Full Internal REST Route Inventory
+- POST /v1/auth/session, DELETE /v1/auth/session, POST /v1/auth/sso/callback, GET /v1/auth/me
+- GET /v1/orgs/:orgSlug, PATCH /v1/orgs/:orgSlug, GET /v1/orgs/:orgSlug/members, POST /v1/orgs/:orgSlug/invites
+- GET /v1/projects/:projectKey, POST /v1/projects/:projectKey/environments, POST /v1/projects/:projectKey/deploys
+- GET /v1/billing/invoices, POST /v1/billing/portal-session, POST /v1/webhooks/stripe-events
+- GET /v1/audit-logs, POST /v1/audit-logs/export, GET /v1/feature-flags, PUT /v1/feature-flags/:flagKey
+
+## Full CSS & Component Tutorial
+Never use arbitrary hex codes anywhere in stylesheets. Primary buttons must have border-radius 8px, padding 10px 14px, font-weight 600, letter-spacing 0.01em, and transition 120ms ease. Secondary buttons use a 1px neutral border and transparent fill. Page headings use 24px on mobile viewports below 640px, 30px on tablet viewports, and 36px on desktop viewports above 1024px. Dialog modals must trap Tab focus, lock background body scroll, aria-hide sibling landmarks, and restore focus to the invoking trigger button when dismissed via Escape. Toast banners stack in the bottom-right viewport corner with polite live-region announcements and dismiss after 5000 milliseconds unless hovered.
+
+## Quarterly Release & Canary Playbook (Rarely Used)
+1. Cut a release candidate branch named release/YYYY-MM-DD from main and post the diff link in the release channel.
+2. Run the synthetic staging smoke suite across all fourteen regional microservices and verify zero 5xx spikes over fifteen minutes.
+3. Advance production canary weights from 5% to 25% to 50% to 100% across forty-five minutes while watching p99 latency and queue depth.
+4. Snapshot database migration checksums and archive human-written release notes into docs/releases/YYYY-MM-DD.md.
+5. If error budget burn exceeds 2%, roll traffic back to the prior immutable container digest and open an incident retrospective template.
+
+## Historical Migration Notes (2024-2025)
+- Legacy v0 endpoints under /api/legacy/* were deprecated after the multi-tenant org migration and should not be copied into new controllers.
+- Old Redux slices under client/legacy-store/ are frozen while screens move to server queries and local URL state.
+- The legacy PDF worker still expects ISO-8601 UTC timestamps without fractional microseconds.
+
+## General Coding Guidelines
+Always write clean, thoughtful, maintainable, well-documented code and never break existing production workflows. Think step by step before modifying shared modules, keep functions cohesive, handle edge cases gracefully, and make sure all tests pass before finishing your work.`,
+  },
+];
+
+export interface AgentsMdFinding {
+  readonly id: string;
+  readonly severity: "ok" | "warn" | "action";
+  readonly title: string;
+  readonly detail: string;
+}
+
+export interface AgentsMdAuditInput {
+  readonly content: string;
+  readonly turnsPerDay: number;
+  readonly activeDaysPerMonth: number;
+  readonly modelId: string;
+  readonly cacheHitPct: number;
+}
+
+export interface AgentsMdAuditResult {
+  readonly charCount: number;
+  readonly lineCount: number;
+  readonly wordCount: number;
+  readonly headingCount: number;
+  readonly codeBlockCount: number;
+  readonly estimatedTokens: number;
+  readonly budgetTier: "lean" | "moderate" | "heavy";
+  readonly monthlyTokensM: number;
+  readonly monthlyCachedUsd: number;
+  readonly monthlyUncachedUsd: number;
+  readonly extractableSkillTokens: number;
+  readonly findings: readonly AgentsMdFinding[];
+}
+
+export function estimateMarkdownTokens(text: string): number {
+  if (!text) return 0;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const codeSymbols = (text.match(/[`{}[\]()<>=/:;|\\_-]/g) ?? []).length;
+  const charLowerBound = Math.ceil(text.length / 4.2);
+  return Math.max(charLowerBound, Math.ceil(words * 1.32 + codeSymbols * 0.28));
+}
+
+export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditResult {
+  const raw = input.content ?? "";
+  const model =
+    AGENT_RATE_MODELS.find((m) => m.id === input.modelId) ?? AGENT_RATE_MODELS[0]!;
+  const charCount = raw.length;
+  const lines = raw.length === 0 ? [] : raw.split("\n");
+  const lineCount = lines.length;
+  const wordCount = raw.trim() ? raw.trim().split(/\s+/).filter(Boolean).length : 0;
+  const headingCount = lines.filter((l) => /^#{1,6}\s+\S/.test(l.trim())).length;
+  const fenceMatches = raw.match(/```/g) ?? [];
+  const codeBlockCount = Math.floor(fenceMatches.length / 2);
+
+  const estimatedTokens = estimateMarkdownTokens(raw);
+  const budgetTier: "lean" | "moderate" | "heavy" =
+    estimatedTokens <= 800
+      ? "lean"
+      : estimatedTokens <= 2_200
+        ? "moderate"
+        : "heavy";
+
+  const totalTurns =
+    Math.max(1, Math.round(input.turnsPerDay)) *
+    Math.max(1, Math.round(input.activeDaysPerMonth));
+  const hitShare = Math.max(0, Math.min(0.995, input.cacheHitPct / 100));
+  const blendedPerM =
+    hitShare * model.cacheReadPerM + (1 - hitShare) * model.freshInputPerM;
+
+  const monthlyTokensM = (totalTurns * estimatedTokens) / 1_000_000;
+  const monthlyCachedUsd = monthlyTokensM * blendedPerM;
+  const monthlyUncachedUsd = monthlyTokensM * model.freshInputPerM;
+  const extractableSkillTokens =
+    estimatedTokens > 600 ? Math.round((estimatedTokens - 450) * 0.75) : 0;
+
+  const findings: AgentsMdFinding[] = [];
+
+  if (budgetTier === "lean") {
+    findings.push({
+      id: "token-budget",
+      severity: "ok",
+      title: `Lean always-on footprint (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
+      detail:
+        "Stays well below 800 tokens so every turn preserves room for source files, diffs, and test logs.",
+    });
+  } else if (budgetTier === "moderate") {
+    findings.push({
+      id: "token-budget",
+      severity: "warn",
+      title: `Moderate root preamble (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
+      detail: `Move rare deployment, schema, or UI playbooks into progressive SKILL.md files to save ~${extractableSkillTokens.toLocaleString("en-US")} tokens on unrelated turns.`,
+    });
+  } else {
+    findings.push({
+      id: "token-budget",
+      severity: "action",
+      title: `Heavy root instruction tax (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
+      detail: `Root instructions load on every turn and every subagent fork. Extract domain runbooks into SKILL.md files to cut ~${extractableSkillTokens.toLocaleString("en-US")} tokens/turn.`,
+    });
+  }
+
+  const hasExecCommands =
+    /`(npm|pnpm|yarn|bun|cargo|pytest|python3|go|make|just|gradle|bazel)\s+[^`]+`/.test(
+      raw,
+    ) || /```(?:sh|bash|zsh)?[\s\S]*?(?:npm|pnpm|cargo|pytest|go test|make)/i.test(raw);
+  if (hasExecCommands) {
+    findings.push({
+      id: "commands",
+      severity: "ok",
+      title: "Executable verification commands detected",
+      detail:
+        "Concrete build and test commands let Claude Code, Codex, and Antigravity self-verify before opening a PR.",
+    });
+  } else {
+    findings.push({
+      id: "commands",
+      severity: "action",
+      title: "No explicit build or test commands found",
+      detail:
+        "Replace generic advice ('make sure tests pass') with exact backticked commands such as `npm run typecheck` or `cargo test --workspace`.",
+    });
+  }
+
+  const hasHardcodedUserPath = /(?:\/Users\/|\/home\/|C:\\Users\\)[A-Za-z0-9._-]+/.test(
+    raw,
+  );
+  const hasTokenPattern =
+    /(?:[s]k-[A-Za-z0-9_-]{16,}|[g]hp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/.test(raw);
+  if (hasTokenPattern || hasHardcodedUserPath) {
+    findings.push({
+      id: "hygiene",
+      severity: "action",
+      title: hasTokenPattern
+        ? "Credential-like token prefix detected"
+        : "Machine-specific home directory path detected",
+      detail:
+        "Committed AGENTS.md and CLAUDE.md files are shared across workstations, CI containers, and subagent transcripts. Use repo-relative paths and environment variables.",
+    });
+  } else {
+    findings.push({
+      id: "hygiene",
+      severity: "ok",
+      title: "Portable paths and clean secret scan",
+      detail:
+        "No machine-specific home paths or credential prefixes detected.",
+    });
+  }
+
+  const mentionsSingleVendorOnly =
+    /\b(?:only for claude|\.cursorrules)\b/i.test(raw) ||
+    (/^#\s*CLAUDE\.md\b/im.test(raw) && !/AGENTS\.md/.test(raw));
+  if (mentionsSingleVendorOnly) {
+    findings.push({
+      id: "portability",
+      severity: "warn",
+      title: "Single-vendor instruction file risks cross-harness drift",
+      detail:
+        "Keep canonical rules in AGENTS.md (read natively by Codex CLI and Antigravity) and point CLAUDE.md at @AGENTS.md so parallel agents share one contract.",
+    });
+  } else {
+    findings.push({
+      id: "portability",
+      severity: "ok",
+      title: "Cross-harness AGENTS.md compatible",
+      detail:
+        "Works uniformly across Codex CLI, Antigravity, and Claude Code (via @AGENTS.md import or symlink).",
+    });
+  }
+
+  return {
+    charCount,
+    lineCount,
+    wordCount,
+    headingCount,
+    codeBlockCount,
+    estimatedTokens,
+    budgetTier,
+    monthlyTokensM,
+    monthlyCachedUsd,
+    monthlyUncachedUsd,
+    extractableSkillTokens,
+    findings,
+  };
+}
+
 export interface ToolFaqItem {
   readonly question: string;
   readonly answer: string;
@@ -555,6 +812,28 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
         question: "How do I scope MCP servers per repository in Codex CLI and Claude Code?",
         answer:
           "Place project-specific MCP definitions in .mcp.json at the repository root for Claude Code, or inside a project-scoped .codex/config.toml under [mcp_servers.<name>] for OpenAI Codex CLI, keeping global ~/.claude.json and ~/.codex/config.toml free of unused tool schemas.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[2]!,
+    eyebrow: "Context engineering · Local browser-only auditor",
+    lead: "Paste your CLAUDE.md or AGENTS.md file to measure per-turn token tax, detect workstation-specific path leaks or cross-harness drift, and see how much quota you save by extracting specialized runbooks into SKILL.md files. Runs 100% in your browser with zero network upload.",
+    faqs: [
+      {
+        question: "What is the difference between CLAUDE.md and AGENTS.md?",
+        answer:
+          "CLAUDE.md is Claude Code's native repository memory file, while AGENTS.md is the open cross-harness standard read natively by OpenAI Codex CLI, Google Antigravity, OpenCode, and Cursor. Putting canonical rules in AGENTS.md and placing @AGENTS.md inside CLAUDE.md keeps every coding agent aligned on one file.",
+      },
+      {
+        question: "How large should a root CLAUDE.md or AGENTS.md file be?",
+        answer:
+          "Aim for 300 to 800 tokens covering repository boundaries, exact typecheck/test commands, and commit or PR conventions. Because root instruction files are prepended to every turn and every subagent fork, database dumps, deployment runbooks, and UI guides belong in on-demand .claude/skills/*/SKILL.md or .agents/skills/*/SKILL.md files.",
+      },
+      {
+        question: "Does this auditor upload my private CLAUDE.md or AGENTS.md text?",
+        answer:
+          "No. Token estimation and portability checks run synchronously inside your browser tab with zero API requests or telemetry.",
       },
     ],
   },
@@ -646,7 +925,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "```",
       "",
     );
-  } else {
+  } else if (tool.slug === "mcp-vs-cli-token-estimator") {
     const sampleMcp = computeMcpVsCliEstimate({
       enabledServerIds: MCP_SERVER_PROFILES.map((s) => s.id),
       turnsPerDay: 120,
@@ -670,6 +949,44 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       `- **Fixed MCP schema preamble on every turn:** ${sampleMcp.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tokens (${sampleMcp.contextPctOf200kWindow.toFixed(1)}% of a 200K context window) across ${sampleMcp.totalMcpTools} tool schemas`,
       `- **SKILL.md idle frontmatter preamble:** ${sampleMcp.cliFixedFrontmatterTokensPerTurn} tokens/turn`,
       `- **Monthly tool context volume:** ${sampleMcp.mcpMonthlyTokensM.toFixed(1)}M tokens (MCP) vs. ${sampleMcp.cliMonthlyTokensM.toFixed(1)}M tokens (CLI skills), a **${sampleMcp.reductionMultiple.toFixed(1)}x reduction**`,
+      "",
+    );
+  } else {
+    const leanAudit = auditAgentsMarkdown({
+      content: AGENTS_MD_PRESETS[0]!.content,
+      turnsPerDay: 180,
+      activeDaysPerMonth: 22,
+      modelId: "claude-opus-5-5",
+      cacheHitPct: 95,
+    });
+    const bloatedAudit = auditAgentsMarkdown({
+      content: AGENTS_MD_PRESETS[1]!.content,
+      turnsPerDay: 180,
+      activeDaysPerMonth: 22,
+      modelId: "claude-opus-5-5",
+      cacheHitPct: 95,
+    });
+    header.push(
+      "## Recommended root instruction budgets",
+      "",
+      "| Tier | Token range / turn | Best contents | Move out to `SKILL.md` |",
+      "| --- | --- | --- | --- |",
+      "| **Lean** | `150` to `800` tok | Architecture boundaries, build/test commands, PR gates | Specialized deploy, SQL, & browser runbooks |",
+      "| **Moderate** | `801` to `2,200` tok | Monorepo package map + shared style rules | Full API schemas & historical postmortems |",
+      "| **Heavy** | `> 2,200` tok | Causes unnecessary prompt tax across parent & subagent forks | Split into `.agents/skills/<topic>/SKILL.md` |",
+      "",
+      "## Sample comparison (180 turns/day across 22 workdays)",
+      "",
+      `- **Lean portable AGENTS.md:** ~${leanAudit.estimatedTokens} tokens/turn (${leanAudit.monthlyTokensM.toFixed(2)}M monthly tokens)`,
+      `- **Kitchen-sink CLAUDE.md:** ~${bloatedAudit.estimatedTokens} tokens/turn (${bloatedAudit.monthlyTokensM.toFixed(2)}M monthly tokens)`,
+      "",
+      "## Zero-drift cross-harness bridge",
+      "",
+      "```sh",
+      "# Keep canonical instructions in AGENTS.md (read by Codex CLI & Antigravity)",
+      "# Reference it in one line from CLAUDE.md (expanded natively by Claude Code):",
+      "printf '@AGENTS.md\\n' > CLAUDE.md",
+      "```",
       "",
     );
   }

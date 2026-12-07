@@ -105,6 +105,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Run concurrent Claude Code, Codex, and Antigravity branches in isolated Git worktrees with shared dependency caches and 2x2 Rex pane tiling.",
   ),
   item(
+    "portable-agents-md-and-claude-md",
+    "AGENTS.md & CLAUDE.md",
+    "Architecture",
+    "Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity",
+    "Keep one lean AGENTS.md below 800 tokens, bridge CLAUDE.md with @AGENTS.md, and extract domain runbooks into on-demand SKILL.md files.",
+  ),
+  item(
     "reset-claiming",
     "Reset claiming",
     "Operations",
@@ -145,6 +152,20 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Operations",
     "Configuring CLI skills and MCP servers across Claude Code, Codex, and Antigravity",
     "Configure progressive-disclosure SKILL.md CLI skills and per-repository MCP servers across Claude Code, Codex CLI, and Google Antigravity.",
+  ),
+  item(
+    "hooks-and-cross-agent-lifecycle",
+    "Hooks & cross-agent lifecycle",
+    "Operations",
+    "Claude Code hooks versus cross-harness Vapor lifecycle plugins",
+    "Compare Claude Code PreToolUse and Stop hooks with Vapor JSON lifecycle and capability plugins across Claude Code, Codex, and Antigravity.",
+  ),
+  item(
+    "quota-errors-and-limit-troubleshooting",
+    "Quota & rate-limit recovery",
+    "Operations",
+    "Troubleshooting Claude Code, Codex, and Antigravity quota and session limits",
+    "Diagnose 5-hour rolling bars, model-specific weekly sub-caps, per-turn tool limits, and 200K context cliffs, and recover with Vapor rotation.",
   ),
   item(
     "faq",

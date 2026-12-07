@@ -736,7 +736,7 @@
       "steps": [
         {
           "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
-          "expect": "The index lists both calculators with direct links and Raw .md mirrors.",
+          "expect": "The index lists all three tools and auditors with direct links and Raw .md mirrors.",
           "image": "01-tools-index.png"
         },
         {
@@ -745,9 +745,14 @@
           "image": "02-cost-calculator.png"
         },
         {
-          "action": "Open the MCP vs. CLI token estimator, toggle active MCP servers, and recover from an unknown /tools/no-such-tool URL.",
-          "expect": "Per-turn schema token counts update live, and unknown tool slugs offer a working link back to /tools.",
+          "action": "Open the MCP vs. CLI token estimator and toggle active MCP servers.",
+          "expect": "Per-turn schema token counts and monthly overhead update live.",
           "image": "03-mcp-estimator.png"
+        },
+        {
+          "action": "Open the CLAUDE.md and AGENTS.md token auditor, select the bloated kitchen-sink sample, and recover from an unknown /tools/no-such-tool URL.",
+          "expect": "Live token cost and portability diagnostics flag machine-specific paths, and unknown tool slugs offer a working link back to /tools.",
+          "image": "03b-agents-md-auditor.png"
         },
         {
           "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",

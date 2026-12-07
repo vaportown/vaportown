@@ -41,6 +41,13 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "MCP server schema tax vs. CLI skill token estimator",
     "Estimate per-turn context overhead and monthly token spend across MCP tool schemas versus progressive-disclosure SKILL.md CLI skills.",
   ),
+  toolItem(
+    "agents-md-token-auditor",
+    "CLAUDE.md & AGENTS.md auditor",
+    "Context engineering",
+    "CLAUDE.md and AGENTS.md token and portability auditor",
+    "Audit CLAUDE.md and AGENTS.md instruction files locally for per-turn token cost, cross-harness drift, and progressive SKILL.md extraction.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

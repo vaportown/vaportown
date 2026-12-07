@@ -164,8 +164,12 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare.md</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/codex-vs-claude-code</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/user-journey-verification-vs-visual-regression</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-cost-calculator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agents-md-token-auditor</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/git-worktrees-for-coding-agents</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/hooks-and-cross-agent-lifecycle</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/llms-full.txt</loc>"));
 
       const wwwRes = await worker.fetch(
@@ -228,6 +232,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/", "Keep coding agents running across every subscription"],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
+        ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
+        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
       ] as const) {
