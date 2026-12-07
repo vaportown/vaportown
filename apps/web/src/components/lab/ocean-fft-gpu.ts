@@ -99,8 +99,97 @@ void main() {
 `;
 
 /**
- * Pass 2 (MRT x2): Autosorting Stockham radix-2 Inverse FFT butterfly step.
- * Operates simultaneously on both packed RGBA float targets (4 complex channels/pass).
+ * Pass 2a (MRT x2): Autosorting Stockham Radix-4 Inverse FFT butterfly step.
+ * Cuts GPU render passes & memory bandwidth by 2.0x at N=64/256 and 1.75x at N=128
+ * compared to pure radix-2 Stockham, operating on all 4 packed complex signals simultaneously.
+ */
+const STOCKHAM_RADIX4_IFFT_FRAG = /* glsl */ `
+precision highp float;
+
+uniform sampler2D uPack0;
+uniform sampler2D uPack1;
+uniform int uN;
+uniform int uSpan;
+uniform int uVertical;
+
+layout(location = 0) out vec4 outPack0;
+layout(location = 1) out vec4 outPack1;
+
+vec2 cMul(vec2 a, vec2 b) {
+  return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
+}
+
+vec2 radix4C(vec2 a0, vec2 a1, vec2 a2, vec2 a3, vec2 w1, vec2 w2, vec2 w3, int q) {
+  vec2 t0 = a0;
+  vec2 t1 = cMul(w1, a1);
+  vec2 t2 = cMul(w2, a2);
+  vec2 t3 = cMul(w3, a3);
+
+  vec2 a02 = t0 + t2;
+  vec2 s02 = t0 - t2;
+  vec2 a13 = t1 + t3;
+  vec2 s13 = t1 - t3;
+  vec2 iS13 = vec2(-s13.y, s13.x);
+
+  if (q == 0) return a02 + a13;
+  if (q == 1) return s02 + iS13;
+  if (q == 2) return a02 - a13;
+  return s02 - iS13;
+}
+
+vec4 radix4Vec4(vec4 a0, vec4 a1, vec4 a2, vec4 a3, vec2 w1, vec2 w2, vec2 w3, int q) {
+  return vec4(
+    radix4C(a0.xy, a1.xy, a2.xy, a3.xy, w1, w2, w3, q),
+    radix4C(a0.zw, a1.zw, a2.zw, a3.zw, w1, w2, w3, q)
+  );
+}
+
+void main() {
+  ivec2 coord = ivec2(gl_FragCoord.xy);
+  int x = uVertical == 0 ? coord.x : coord.y;
+  int y = uVertical == 0 ? coord.y : coord.x;
+
+  int span4 = uSpan * 4;
+  int group = x / span4;
+  int pos = x - group * span4;
+  int q = pos / uSpan;
+  int j = pos - q * uSpan;
+
+  int qN = uN >> 2;
+  int i0 = group * uSpan + j;
+  int i1 = i0 + qN;
+  int i2 = i0 + (qN << 1);
+  int i3 = i0 + qN * 3;
+
+  float theta = 6.28318530718 * float(j) / float(span4);
+  vec2 w1 = vec2(cos(theta), sin(theta));
+  vec2 w2 = cMul(w1, w1);
+  vec2 w3 = cMul(w2, w1);
+
+  ivec2 c0 = uVertical == 0 ? ivec2(i0, y) : ivec2(y, i0);
+  ivec2 c1 = uVertical == 0 ? ivec2(i1, y) : ivec2(y, i1);
+  ivec2 c2 = uVertical == 0 ? ivec2(i2, y) : ivec2(y, i2);
+  ivec2 c3 = uVertical == 0 ? ivec2(i3, y) : ivec2(y, i3);
+
+  outPack0 = radix4Vec4(
+    texelFetch(uPack0, c0, 0),
+    texelFetch(uPack0, c1, 0),
+    texelFetch(uPack0, c2, 0),
+    texelFetch(uPack0, c3, 0),
+    w1, w2, w3, q
+  );
+  outPack1 = radix4Vec4(
+    texelFetch(uPack1, c0, 0),
+    texelFetch(uPack1, c1, 0),
+    texelFetch(uPack1, c2, 0),
+    texelFetch(uPack1, c3, 0),
+    w1, w2, w3, q
+  );
+}
+`;
+
+/**
+ * Pass 2b (MRT x2): Autosorting Stockham Radix-2 tail step for odd powers of 2 (e.g. N=128 = 4^3 * 2).
  */
 const STOCKHAM_IFFT_FRAG = /* glsl */ `
 precision highp float;
@@ -229,6 +318,7 @@ export class OceanFftGpuEngine {
   private readonly quadMesh: THREE.Mesh;
 
   private readonly timeMat: THREE.ShaderMaterial;
+  private readonly fftRadix4Mat: THREE.ShaderMaterial;
   private readonly fftMat: THREE.ShaderMaterial;
   private readonly mergeMat: THREE.ShaderMaterial;
 
@@ -267,6 +357,21 @@ export class OceanFftGpuEngine {
         uH0Tex: { value: null },
         uKTex: { value: null },
         uTime: { value: 0 },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.fftRadix4Mat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: STOCKHAM_RADIX4_IFFT_FRAG,
+      uniforms: {
+        uPack0: { value: null },
+        uPack1: { value: null },
+        uN: { value: 128 },
+        uSpan: { value: 1 },
+        uVertical: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -420,7 +525,6 @@ export class OceanFftGpuEngine {
     this.renderer.autoClear = false;
 
     const N = this.size;
-    const stages = Math.round(Math.log2(N));
     const foamDecay = Math.pow(0.28, Math.max(0.001, Math.min(0.1, Math.abs(dtSec))));
 
     for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -434,17 +538,34 @@ export class OceanFftGpuEngine {
       this.renderer.setRenderTarget(this.pingA);
       this.renderer.render(this.quadScene, this.quadCamera);
 
-      // 2. Stockham Horizontal & Vertical IFFT ping-pong
-      this.quadMesh.material = this.fftMat;
+      // 2. Autosorting Stockham Mixed Radix-4 / Radix-2 Horizontal & Vertical IFFT
+      this.fftRadix4Mat.uniforms.uN!.value = N;
       this.fftMat.uniforms.uN!.value = N;
 
       let readRT = this.pingA;
       let writeRT = this.pingB;
 
       for (let dir = 0; dir < 2; dir++) {
+        this.fftRadix4Mat.uniforms.uVertical!.value = dir;
         this.fftMat.uniforms.uVertical!.value = dir;
-        for (let s = 0; s < stages; s++) {
-          this.fftMat.uniforms.uHalfSpan!.value = 1 << s;
+
+        let span = 1;
+        this.quadMesh.material = this.fftRadix4Mat;
+        while (span * 4 <= N) {
+          this.fftRadix4Mat.uniforms.uSpan!.value = span;
+          this.fftRadix4Mat.uniforms.uPack0!.value = readRT.textures[0];
+          this.fftRadix4Mat.uniforms.uPack1!.value = readRT.textures[1];
+          this.renderer.setRenderTarget(writeRT);
+          this.renderer.render(this.quadScene, this.quadCamera);
+          const tmp = readRT;
+          readRT = writeRT;
+          writeRT = tmp;
+          span *= 4;
+        }
+
+        if (span < N) {
+          this.quadMesh.material = this.fftMat;
+          this.fftMat.uniforms.uHalfSpan!.value = span;
           this.fftMat.uniforms.uPack0!.value = readRT.textures[0];
           this.fftMat.uniforms.uPack1!.value = readRT.textures[1];
           this.renderer.setRenderTarget(writeRT);
@@ -510,6 +631,7 @@ export class OceanFftGpuEngine {
     this.disposeCascades();
     this.quadGeo.dispose();
     this.timeMat.dispose();
+    this.fftRadix4Mat.dispose();
     this.fftMat.dispose();
     this.mergeMat.dispose();
   }

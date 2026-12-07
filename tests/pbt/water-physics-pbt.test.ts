@@ -32,6 +32,7 @@ import {
   evaluateStudioTelemetry,
   generateCascadeInitData,
   horvathDirectionalSpread,
+  stockhamRadix4MixedIfft1D,
   type OceanSpectrumModel,
 } from "../../packages/mockups/src/webgl/ocean-spectrum.ts";
 
@@ -303,6 +304,32 @@ describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", (
       }
       assert.ok(Math.abs(curRe[x]! - refRe) < 1e-5, `Stockham Re mismatch at ${x}`);
       assert.ok(Math.abs(curIm[x]! - refIm) < 1e-5, `Stockham Im mismatch at ${x}`);
+    }
+
+    // 4. Verify Mixed Radix-4 / Radix-2 Stockham IFFT exactness for N = 16, 64, 128, 256
+    for (const M of [16, 64, 128, 256]) {
+      const inRe = Float64Array.from({ length: M }, (_, i) => Math.sin(i * 1.13 + 0.4) * 0.7);
+      const inIm = Float64Array.from({ length: M }, (_, i) => Math.cos(i * 0.77 - 0.2) * 0.5);
+      const res = stockhamRadix4MixedIfft1D(inRe, inIm);
+      // Sample 16 indices evenly across [0, M) and compare against exact naive IDFT
+      for (let s = 0; s < 16; s++) {
+        const x = Math.floor((s * M) / 16);
+        let refRe = 0;
+        let refIm = 0;
+        for (let k = 0; k < M; k++) {
+          const ang = (2 * Math.PI * k * x) / M;
+          refRe += inRe[k]! * Math.cos(ang) - inIm[k]! * Math.sin(ang);
+          refIm += inRe[k]! * Math.sin(ang) + inIm[k]! * Math.cos(ang);
+        }
+        assert.ok(
+          Math.abs(res.re[x]! - refRe) < 1e-5,
+          `Radix-4 Stockham Re mismatch for N=${M} at x=${x}: got ${res.re[x]} vs ${refRe}`,
+        );
+        assert.ok(
+          Math.abs(res.im[x]! - refIm) < 1e-5,
+          `Radix-4 Stockham Im mismatch for N=${M} at x=${x}: got ${res.im[x]} vs ${refIm}`,
+        );
+      }
     }
   });
 });

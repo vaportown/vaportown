@@ -277,6 +277,55 @@
   pointer-events: none;
 }
 
+.ripple-split-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+
+.ripple-split-knob {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(9, 12, 18, 0.88);
+  color: #f4f7fc;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.ripple-split-label {
+  position: absolute;
+  top: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 11, 16, 0.78);
+  color: rgba(236, 241, 248, 0.88);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ripple-split-label.is-left {
+  left: 12px;
+}
+
+.ripple-split-label.is-right {
+  right: 12px;
+}
+
 .ripple-transport-bar {
   display: grid;
   grid-template-columns: auto minmax(180px, 1fr) minmax(160px, 240px) auto;

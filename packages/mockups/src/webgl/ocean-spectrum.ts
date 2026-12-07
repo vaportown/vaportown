@@ -52,6 +52,13 @@ export type DiagnosticAovMode =
   | "cascades-height"
   | "caustics-depth";
 
+export type RippleIsolationSource =
+  | "beauty-glint"
+  | "specular-pure"
+  | "fresnel-rim"
+  | "crest-curvature"
+  | "foam-folding";
+
 export type FftResolution = 64 | 128 | 256;
 
 export interface RippleStudioParams {
@@ -86,6 +93,8 @@ export interface RippleStudioParams {
   readonly rainAmount: number;
   /** Interactive PDE wake/ripple coupling gain (0 .. 1.5). */
   readonly pdeStrength: number;
+  /** Live GPU 2D PDE Kelvin 19.47-deg ship wake generator strength (0 .. 1.5). */
+  readonly kelvinWake: number;
 
   // --- Illumination & Skybox Architecture ---
   readonly skyMode: SkyEnvironmentMode;
@@ -119,6 +128,10 @@ export interface RippleStudioParams {
   readonly studioHorizonGlow: number;
   /** Ambient fill light intensity (0 .. 2.0). */
   readonly ambientIntensity: number;
+  /** Aurora Borealis curtains & night sky starfield luminescence (0 .. 2.0). */
+  readonly auroraIntensity: number;
+  /** Storm sheet-lightning flash modulation (0 .. 1.0). */
+  readonly stormLightning: number;
 
   // --- Water Material Optics & Chrome Surface ---
   /** Refractive index IOR (1.2 .. 2.4; 1.333 seawater, 1.52 glass, 2.2+ liquid chrome). */
@@ -145,10 +158,20 @@ export interface RippleStudioParams {
   readonly foamIntensity: number;
   /** Jacobian folding foam bias threshold (-0.4 .. 0.8). */
   readonly foamThreshold: number;
+  /** Raymarched wave-on-wave multi-bounce self-reflection & occlusion (0 .. 1.0). */
+  readonly selfReflection: number;
+  /** Raymarched wave-crest sun self-shadowing across troughs (0 .. 1.0). */
+  readonly selfShadow: number;
+  /** Prismatic RGB Snell-refracted seabed caustic dispersion (0 .. 1.0). */
+  readonly chromaticCaustics: number;
 
   // --- Full-Scene Post-Processing Pipeline ---
   readonly postMode: PostProcessMode;
   readonly diagnosticAov: DiagnosticAovMode;
+  /** Physical MRT optical source channel for ripple isolation post shaders. */
+  readonly rippleSource: RippleIsolationSource;
+  /** NVIDIA FXAA 3.11 edge & specular anti-aliasing pass. */
+  readonly fxaaEnabled: boolean;
   /** Camera exposure in EV (-3.0 .. +3.0). */
   readonly exposureEv: number;
   /** S-curve contrast multiplier (0.5 .. 2.2). */
@@ -209,6 +232,7 @@ export const DEFAULT_RIPPLE_STUDIO_PARAMS: RippleStudioParams = {
   domainScale: 1.0,
   rainAmount: 0,
   pdeStrength: 0.85,
+  kelvinWake: 0,
 
   // Studio Chrome Cyclorama illumination
   skyMode: "studio-chrome",
@@ -227,6 +251,8 @@ export const DEFAULT_RIPPLE_STUDIO_PARAMS: RippleStudioParams = {
   studioStripElev: 0.36,
   studioHorizonGlow: 0.95,
   ambientIntensity: 0.58,
+  auroraIntensity: 0,
+  stormLightning: 0,
 
   // Liquid Chrome-meets-Water optics
   ior: 1.48,
@@ -241,10 +267,15 @@ export const DEFAULT_RIPPLE_STUDIO_PARAMS: RippleStudioParams = {
   glitterBoost: 1.35,
   foamIntensity: 0.24,
   foamThreshold: 0.14,
+  selfReflection: 0.72,
+  selfShadow: 0.55,
+  chromaticCaustics: 0.65,
 
   // Full-Scene Post-Processing
   postMode: "agx-cinema",
   diagnosticAov: "normals",
+  rippleSource: "beauty-glint",
+  fxaaEnabled: true,
   exposureEv: 0.0,
   contrast: 1.08,
   saturation: 1.02,
@@ -589,6 +620,9 @@ export const RIPPLE_STUDIO_PRESETS: readonly RippleStudioPreset[] = [
       sssIntensity: 0.95,
       foamIntensity: 1.55,
       foamThreshold: 0.28,
+      stormLightning: 0.32,
+      selfReflection: 0.85,
+      selfShadow: 0.72,
       bloomIntensity: 0.22,
       cameraPitchDeg: 17,
     },
@@ -624,6 +658,7 @@ export const RIPPLE_STUDIO_PRESETS: readonly RippleStudioPreset[] = [
       sssIntensity: 1.2,
       turbidity: 0.24,
       causticIntensity: 1.85,
+      chromaticCaustics: 0.95,
       foamIntensity: 0.22,
       bloomIntensity: 0.28,
       cameraPitchDeg: 42,
@@ -685,6 +720,118 @@ export const RIPPLE_STUDIO_PRESETS: readonly RippleStudioPreset[] = [
       maskSkyInPost: 1.0,
       bloomIntensity: 0.16,
       cameraPitchDeg: 22,
+    },
+  },
+  {
+    id: "pure-specular-mrt",
+    name: "Pure Specular Ripples · MRT",
+    category: "post",
+    subtitle: "Exact MRT physical specular channel isolated as crisp white light filaments on pitch black",
+    patch: {
+      skyMode: "studio-chrome",
+      postMode: "light-ripples-white",
+      rippleSource: "specular-pure",
+      windSpeedMps: 6.2,
+      turbulence: 0.94,
+      swell: 0.48,
+      choppiness: 1.02,
+      capillaryBoost: 1.45,
+      microDetail: 0.9,
+      sunElevationDeg: 16,
+      sunAzimuthDeg: -6,
+      sunIntensity: 2.35,
+      lightSize: 1.25,
+      studioRibCount: 5,
+      studioStripElev: 0.36,
+      studioHorizonGlow: 0.65,
+      ambientIntensity: 0.2,
+      ior: 1.56,
+      chromeBlend: 0.68,
+      foamIntensity: 0.0,
+      glitterBoost: 1.55,
+      selfReflection: 0.85,
+      rippleThreshold: 0.58,
+      rippleSoftness: 0.16,
+      rippleSlopeMix: 0.24,
+      maskSkyInPost: 1.0,
+      bloomIntensity: 0.34,
+      bloomThreshold: 0.78,
+      exposureEv: 0.0,
+      cameraPitchDeg: 21,
+    },
+  },
+  {
+    id: "arctic-aurora-mirror",
+    name: "Arctic Aurora · Midnight",
+    category: "atmosphere",
+    subtitle: "Selenographic night stars & shimmering emerald-violet Aurora curtains on glossy swells",
+    patch: {
+      skyMode: "physical-atmosphere",
+      postMode: "agx-cinema",
+      skyZenithHex: "#010308",
+      skyMidHex: "#030a16",
+      skyHorizonHex: "#061522",
+      lightColorHex: "#c9e8ff",
+      accentLightHex: "#38f5b2",
+      sunElevationDeg: -8,
+      sunAzimuthDeg: 18,
+      sunIntensity: 1.45,
+      lightSize: 0.85,
+      hazeDensity: 0.12,
+      cloudCover: 0.08,
+      ambientIntensity: 0.32,
+      auroraIntensity: 1.65,
+      windSpeedMps: 4.8,
+      swell: 0.68,
+      turbulence: 0.78,
+      choppiness: 0.85,
+      capillaryBoost: 1.15,
+      ior: 1.44,
+      chromeBlend: 0.52,
+      deepColorHex: "#010409",
+      shallowColorHex: "#07222d",
+      sssIntensity: 0.42,
+      foamIntensity: 0.10,
+      selfReflection: 0.84,
+      bloomIntensity: 0.46,
+      bloomThreshold: 0.82,
+      exposureEv: 0.08,
+      cameraPitchDeg: 15,
+    },
+  },
+  {
+    id: "kelvin-wake-mercury",
+    name: "Kelvin Wake · Mercury",
+    category: "extreme",
+    subtitle: "Live 256² GPU 2D wave-equation Kelvin 19.47° V-wake slicing liquid chrome swells",
+    patch: {
+      skyMode: "studio-chrome",
+      postMode: "agx-cinema",
+      skyZenithHex: "#05070c",
+      skyMidHex: "#141b29",
+      skyHorizonHex: "#bac7dc",
+      lightColorHex: "#f4f8ff",
+      accentLightHex: "#82b4ff",
+      windSpeedMps: 4.2,
+      turbulence: 0.62,
+      swell: 0.55,
+      choppiness: 0.82,
+      capillaryBoost: 1.15,
+      pdeStrength: 1.25,
+      kelvinWake: 1.05,
+      sunElevationDeg: 22,
+      sunIntensity: 2.15,
+      studioRibCount: 5,
+      studioStripElev: 0.36,
+      studioHorizonGlow: 0.95,
+      ior: 1.72,
+      chromeBlend: 0.78,
+      selfReflection: 0.9,
+      selfShadow: 0.6,
+      foamIntensity: 0.36,
+      bloomIntensity: 0.34,
+      cameraPitchDeg: 28,
+      cameraDistM: 25,
     },
   },
 ];
@@ -1078,4 +1225,114 @@ export function evaluateStudioTelemetry(
     brewsterDeg: (Math.atan(params.ior || SEAWATER_IOR) * 180) / Math.PI,
     capillaryCrossoverCm: capillaryCrossoverCm(0.5 + params.capillaryBoost * 0.8),
   };
+}
+
+/**
+ * Pure reference Autosorting Stockham Mixed Radix-4 / Radix-2 1D IFFT matching
+ * the exact GPU butterfly indexing & twiddle formulas in `ocean-fft-gpu.ts`.
+ * Used by unit & PBT tests to guarantee mathematical exactness (<= 1e-5 vs naive IDFT).
+ */
+export function stockhamRadix4MixedIfft1D(
+  reIn: Float64Array,
+  imIn: Float64Array,
+): { readonly re: Float64Array; readonly im: Float64Array } {
+  const N = reIn.length;
+  let srcRe = Float64Array.from(reIn);
+  let srcIm = Float64Array.from(imIn);
+  let dstRe = new Float64Array(N);
+  let dstIm = new Float64Array(N);
+
+  let span = 1;
+  while (span * 4 <= N) {
+    const span4 = span * 4;
+    const qN = N >> 2;
+    const hN = N >> 1;
+    const tqN = qN * 3;
+
+    for (let x = 0; x < N; x++) {
+      const group = Math.floor(x / span4);
+      const pos = x - group * span4;
+      const q = Math.floor(pos / span);
+      const j = pos - q * span;
+
+      const i0 = group * span + j;
+      const i1 = i0 + qN;
+      const i2 = i0 + hN;
+      const i3 = i0 + tqN;
+
+      const theta = (2 * Math.PI * j) / span4;
+      const c1 = Math.cos(theta);
+      const s1 = Math.sin(theta);
+      const c2 = Math.cos(2 * theta);
+      const s2 = Math.sin(2 * theta);
+      const c3 = Math.cos(3 * theta);
+      const s3 = Math.sin(3 * theta);
+
+      const t0r = srcRe[i0]!;
+      const t0i = srcIm[i0]!;
+      const t1r = c1 * srcRe[i1]! - s1 * srcIm[i1]!;
+      const t1i = c1 * srcIm[i1]! + s1 * srcRe[i1]!;
+      const t2r = c2 * srcRe[i2]! - s2 * srcIm[i2]!;
+      const t2i = c2 * srcIm[i2]! + s2 * srcRe[i2]!;
+      const t3r = c3 * srcRe[i3]! - s3 * srcIm[i3]!;
+      const t3i = c3 * srcIm[i3]! + s3 * srcRe[i3]!;
+
+      const a02r = t0r + t2r;
+      const a02i = t0i + t2i;
+      const s02r = t0r - t2r;
+      const s02i = t0i - t2i;
+      const a13r = t1r + t3r;
+      const a13i = t1i + t3i;
+      const s13r = t1r - t3r;
+      const s13i = t1i - t3i;
+
+      // +i * (u, v) = (-v, u)
+      if (q === 0) {
+        dstRe[x] = a02r + a13r;
+        dstIm[x] = a02i + a13i;
+      } else if (q === 1) {
+        dstRe[x] = s02r - s13i;
+        dstIm[x] = s02i + s13r;
+      } else if (q === 2) {
+        dstRe[x] = a02r - a13r;
+        dstIm[x] = a02i - a13i;
+      } else {
+        dstRe[x] = s02r + s13i;
+        dstIm[x] = s02i - s13r;
+      }
+    }
+
+    const tr = srcRe;
+    const ti = srcIm;
+    srcRe = dstRe;
+    srcIm = dstIm;
+    dstRe = tr;
+    dstIm = ti;
+    span = span4;
+  }
+
+  // Final Radix-2 stage when N is an odd power of 2 (e.g., N = 128 = 4^3 * 2)
+  if (span < N) {
+    const span2 = span * 2;
+    const hN = N >> 1;
+    for (let x = 0; x < N; x++) {
+      const group = Math.floor(x / span2);
+      const pos = x - group * span2;
+      const j = pos < span ? pos : pos - span;
+      const i0 = group * span + j;
+      const i1 = i0 + hN;
+      const theta = (2 * Math.PI * j) / span2;
+      const c = Math.cos(theta);
+      const s = Math.sin(theta);
+      const signDir = pos < span ? 1 : -1;
+      const tr = c * srcRe[i1]! - s * srcIm[i1]!;
+      const ti = c * srcIm[i1]! + s * srcRe[i1]!;
+      dstRe[x] = srcRe[i0]! + signDir * tr;
+      dstIm[x] = srcIm[i0]! + signDir * ti;
+    }
+    srcRe = dstRe;
+    srcIm = dstIm;
+  }
+
+  return { re: srcRe, im: srcIm };
 }

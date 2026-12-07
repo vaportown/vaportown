@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NerdGlyph, useToast } from "@vaportown/ui";
 import {
   DEFAULT_RIPPLE_STUDIO_PARAMS,
@@ -8,6 +8,7 @@ import {
   type FftResolution,
   type OceanSpectrumModel,
   type PostProcessMode,
+  type RippleIsolationSource,
   type RippleStudioParams,
   type SkyEnvironmentMode,
 } from "@vaportown/mockups/ocean-spectrum";
@@ -46,6 +47,31 @@ const AOV_MODES: readonly { readonly id: DiagnosticAovMode; readonly label: stri
   { id: "cascades-height", label: "3-Cascade Elevation" },
   { id: "caustics-depth", label: "Beer-Lambert & Caustics" },
 ];
+
+const RIPPLE_SOURCES: readonly {
+  readonly id: RippleIsolationSource;
+  readonly label: string;
+  readonly hint: string;
+}[] = [
+  { id: "beauty-glint", label: "Combined Glint", hint: "Full HDR beauty luminance + local high-pass crest separation" },
+  { id: "specular-pure", label: "Pure Specular (MRT)", hint: "Exact physical specular & sky reflection glint channel only" },
+  { id: "fresnel-rim", label: "Fresnel Rim (MRT)", hint: "Exact grazing-angle Fresnel reflectance modulated by wave slope" },
+  { id: "crest-curvature", label: "Crest Curvature (MRT)", hint: "Hydrodynamic wave crests, steepness, and Jacobian compression" },
+  { id: "foam-folding", label: "Foam & Wake (MRT)", hint: "Persistent Jacobian whitecaps & GPU PDE Kelvin wake foam" },
+];
+
+function decodeInitialParamsFromHash(): RippleStudioParams {
+  if (typeof window === "undefined") return DEFAULT_RIPPLE_STUDIO_PARAMS;
+  try {
+    const hash = window.location.hash;
+    if (!hash.startsWith("#s=")) return DEFAULT_RIPPLE_STUDIO_PARAMS;
+    const raw = decodeURIComponent(hash.slice(3));
+    const parsed = JSON.parse(atob(raw)) as Partial<RippleStudioParams>;
+    return { ...DEFAULT_RIPPLE_STUDIO_PARAMS, ...parsed };
+  } catch {
+    return DEFAULT_RIPPLE_STUDIO_PARAMS;
+  }
+}
 
 const SPECTRA: readonly { readonly id: OceanSpectrumModel; readonly label: string }[] = [
   { id: "horvath-tma", label: "Horvath TMA (Depth)" },
@@ -110,7 +136,7 @@ export function LabRipplePage() {
   const toast = useToast();
   const stageRef = useRef<RippleStage3DHandle | null>(null);
 
-  const [params, setParams] = useState<RippleStudioParams>(DEFAULT_RIPPLE_STUDIO_PARAMS);
+  const [params, setParams] = useState<RippleStudioParams>(decodeInitialParamsFromHash);
   const [activePresetId, setActivePresetId] = useState<string>("studio-chrome-obsidian");
   const [presetFilter, setPresetFilter] = useState<"all" | "chrome" | "post" | "atmosphere" | "extreme">("all");
   const [tab, setTab] = useState<ControlTab>("post");
@@ -121,6 +147,9 @@ export function LabRipplePage() {
   const [wireframe, setWireframe] = useState<boolean>(false);
   const [autoOrbit, setAutoOrbit] = useState<boolean>(false);
   const [clickToRipple, setClickToRipple] = useState<boolean>(false);
+  const [splitCompare, setSplitCompare] = useState<boolean>(false);
+  const [splitPos, setSplitPos] = useState<number>(0.5);
+  const [recording, setRecording] = useState<boolean>(false);
   const [theater, setTheater] = useState<boolean>(false);
   const [scrubSec, setScrubSec] = useState<number>(4.2);
   const [stats, setStats] = useState<RippleEngineStats>({
@@ -130,6 +159,45 @@ export function LabRipplePage() {
     varianceM0: 0,
     fftSupported: true,
   });
+
+  // Observatory keyboard shortcuts (Space play/pause, arrows frame-step, 1-0 post shaders, B A/B split, F theater, R ripple)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        setPlaying((p) => !p);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setPlaying(false);
+        stageRef.current?.stepFrame(-1 / 60);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setPlaying(false);
+        stageRef.current?.stepFrame(1 / 60);
+      } else if (e.key === "b" || e.key === "B") {
+        setSplitCompare((v) => !v);
+      } else if (e.key === "f" || e.key === "F") {
+        setTheater((v) => !v);
+      } else if (e.key === "r" || e.key === "R") {
+        stageRef.current?.dropImpulse();
+      } else if (e.key >= "0" && e.key <= "9") {
+        const idx = e.key === "0" ? 9 : Number(e.key) - 1;
+        const mode = POST_MODES[idx];
+        if (mode) {
+          setActivePresetId("");
+          setParams((prev) => ({ ...prev, postMode: mode.id }));
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const telemetry = useMemo(
     () => evaluateStudioTelemetry(params, stats.varianceM0),
@@ -145,6 +213,9 @@ export function LabRipplePage() {
     const preset = RIPPLE_STUDIO_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     setActivePresetId(preset.id);
+    if (!preset.patch.kelvinWake) {
+      stageRef.current?.clearPde();
+    }
     setParams((prev) => ({
       ...DEFAULT_RIPPLE_STUDIO_PARAMS,
       fftSize: prev.fftSize,
@@ -183,6 +254,69 @@ export function LabRipplePage() {
       description: `${params.postMode} · ${params.fftSize}²×3 FFT cascades`,
       tone: "ok",
     });
+  }
+
+  async function copyShareLink() {
+    try {
+      const diff: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(params)) {
+        if (DEFAULT_RIPPLE_STUDIO_PARAMS[k as keyof RippleStudioParams] !== v) {
+          diff[k] = v;
+        }
+      }
+      const encoded = encodeURIComponent(btoa(JSON.stringify(diff)));
+      const url = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+      window.history.replaceState(null, "", `#s=${encoded}`);
+      await navigator.clipboard.writeText(url);
+      toast.push({
+        title: "Copied shareable studio URL",
+        description: `${Object.keys(diff).length} custom parameters encoded in link hash`,
+        tone: "ok",
+      });
+    } catch {
+      toast.push({ title: "Clipboard unavailable", tone: "warn" });
+    }
+  }
+
+  function recordWebmLoop() {
+    const canvas = stageRef.current?.getCanvas();
+    if (!canvas || typeof MediaRecorder === "undefined" || !("captureStream" in canvas)) {
+      toast.push({ title: "WebM capture unsupported in this browser", tone: "warn" });
+      return;
+    }
+    if (recording) return;
+    setPlaying(true);
+    setRecording(true);
+    const stream = canvas.captureStream(60);
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 10_000_000 });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (ev) => {
+      if (ev.data.size > 0) chunks.push(ev.data);
+    };
+    recorder.onstop = () => {
+      setRecording(false);
+      const blob = new Blob(chunks, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vapor-ripple-${params.postMode}-loop.webm`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast.push({
+        title: "Saved 4s WebM loop",
+        description: `${params.postMode} · ${(blob.size / 1024).toFixed(0)} KB`,
+        tone: "ok",
+      });
+    };
+    recorder.start();
+    window.setTimeout(() => {
+      if (recorder.state === "recording") recorder.stop();
+    }, 4000);
   }
 
   async function copyPresetJson() {
@@ -235,7 +369,7 @@ export function LabRipplePage() {
               <div className="ripple-cinema-title">
                 <strong>
                   {stats.fftSupported
-                    ? `GPU FFT 3×${params.fftSize}²`
+                    ? `Radix-4 FFT 3×${params.fftSize}²`
                     : "Analytical Fallback"}
                 </strong>
                 <span className="ripple-stat-pill">{activePostSpec.label}</span>
@@ -266,6 +400,15 @@ export function LabRipplePage() {
                 <button
                   type="button"
                   className="sl-chip-btn"
+                  data-active={splitCompare ? "true" : undefined}
+                  onClick={() => setSplitCompare((v) => !v)}
+                  title="Drag vertical wipe comparing AgX Studio Chrome against active Post Shader (shortcut: B)"
+                >
+                  {splitCompare ? "Split A/B: ON" : "Split A/B"}
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
                   data-active={autoOrbit ? "true" : undefined}
                   onClick={() => setAutoOrbit((v) => !v)}
                 >
@@ -288,7 +431,16 @@ export function LabRipplePage() {
                   {theater ? "Standard" : "Theater"}
                 </button>
                 <button type="button" className="sl-chip-btn" onClick={saveSnapshot}>
-                  Save PNG
+                  PNG
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={recording ? "true" : undefined}
+                  onClick={recordWebmLoop}
+                  disabled={recording}
+                >
+                  {recording ? "Rec 4s…" : "Rec WebM"}
                 </button>
               </div>
             </div>
@@ -300,6 +452,9 @@ export function LabRipplePage() {
               wireframe={wireframe}
               autoOrbit={autoOrbit}
               clickToRipple={clickToRipple}
+              splitCompare={splitCompare}
+              splitPos={splitPos}
+              onSplitPosChange={setSplitPos}
               onCameraChange={(cam) =>
                 setParams((prev) => ({
                   ...prev,
@@ -415,11 +570,43 @@ export function LabRipplePage() {
                 </button>
               ))}
             </div>
-            <button type="button" className="btn" onClick={copyPresetJson}>
-              <NerdGlyph name="code" size="sm" />
-              <span>Copy preset JSON</span>
-            </button>
+            <div className="ripple-chip-group">
+              <button type="button" className="btn" onClick={copyShareLink}>
+                <span>Copy link</span>
+              </button>
+              <button type="button" className="btn" onClick={copyPresetJson}>
+                <NerdGlyph name="code" size="sm" />
+                <span>Copy JSON</span>
+              </button>
+            </div>
           </div>
+
+          {/* MRT Ripple Isolation Channel sub-bar when any monochrome/edge ripple shader is active */}
+          {(params.postMode === "light-ripples-white" ||
+            params.postMode === "inverted-ink" ||
+            params.postMode === "iso-contours" ||
+            params.postMode === "sobel-etch" ||
+            params.postMode === "halftone-litho") && (
+            <div className="ripple-post-strip" style={{ marginTop: 10 }}>
+              <div className="ripple-chip-group">
+                <span className="ripple-metric-label" style={{ marginRight: 6 }}>
+                  MRT Optical Source
+                </span>
+                {RIPPLE_SOURCES.map((src) => (
+                  <button
+                    key={src.id}
+                    type="button"
+                    className="sl-chip-btn"
+                    data-active={params.rippleSource === src.id ? "true" : undefined}
+                    title={src.hint}
+                    onClick={() => update("rippleSource", src.id)}
+                  >
+                    {src.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Diagnostic AOV sub-bar when Diagnostic AOV is active */}
           {params.postMode === "diagnostic-aov" && (
@@ -575,7 +762,21 @@ export function LabRipplePage() {
           {tab === "post" && (
             <div className="ripple-controls-grid">
               <div className="ripple-control-panel">
-                <h3>Light-Ripple Isolation (White/Black, Ink, Contours)</h3>
+                <h3>Light-Ripple Isolation (MRT White/Black, Ink, Contours)</h3>
+                <div className="ripple-chip-group" style={{ marginBottom: 4 }}>
+                  {RIPPLE_SOURCES.map((src) => (
+                    <button
+                      key={src.id}
+                      type="button"
+                      className="sl-chip-btn"
+                      data-active={params.rippleSource === src.id ? "true" : undefined}
+                      title={src.hint}
+                      onClick={() => update("rippleSource", src.id)}
+                    >
+                      {src.label}
+                    </button>
+                  ))}
+                </div>
                 <Slider
                   label="Ripple threshold"
                   valueText={params.rippleThreshold.toFixed(2)}
@@ -684,14 +885,33 @@ export function LabRipplePage() {
                   onChange={(v) => update("chromaticAberration", v)}
                 />
                 <Slider
-                  label="Film grain / Optical vignette"
-                  valueText={`${Math.round(params.filmGrain * 100)}% / ${Math.round(params.vignette * 100)}%`}
+                  label="Optical vignette"
+                  valueText={`${Math.round(params.vignette * 100)}%`}
                   min={0}
                   max={1.0}
                   step={0.02}
                   value={params.vignette}
                   onChange={(v) => update("vignette", v)}
                 />
+                <Slider
+                  label="Filmic grain"
+                  valueText={`${Math.round(params.filmGrain * 100)}%`}
+                  min={0}
+                  max={0.35}
+                  step={0.01}
+                  value={params.filmGrain}
+                  onChange={(v) => update("filmGrain", v)}
+                />
+                <div className="ripple-chip-group" style={{ marginTop: 4 }}>
+                  <button
+                    type="button"
+                    className="sl-chip-btn"
+                    data-active={params.fxaaEnabled ? "true" : undefined}
+                    onClick={() => update("fxaaEnabled", !params.fxaaEnabled)}
+                  >
+                    FXAA 3.11 Edge AA: {params.fxaaEnabled ? "ON" : "OFF"}
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -854,6 +1074,24 @@ export function LabRipplePage() {
                   value={params.cloudCover}
                   onChange={(v) => update("cloudCover", v)}
                 />
+                <Slider
+                  label="Aurora Borealis curtains (night / arctic)"
+                  valueText={`${params.auroraIntensity.toFixed(2)}×`}
+                  min={0}
+                  max={2.0}
+                  step={0.05}
+                  value={params.auroraIntensity}
+                  onChange={(v) => update("auroraIntensity", v)}
+                />
+                <Slider
+                  label="Storm sheet-lightning flashes"
+                  valueText={`${Math.round(params.stormLightning * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.04}
+                  value={params.stormLightning}
+                  onChange={(v) => update("stormLightning", v)}
+                />
               </div>
             </div>
           )}
@@ -993,13 +1231,22 @@ export function LabRipplePage() {
                   onChange={(v) => update("rainAmount", v)}
                 />
                 <Slider
-                  label="Sparse-fluid PDE splash coupling"
+                  label="GPU 256² PDE splash & wake coupling"
                   valueText={`${params.pdeStrength.toFixed(2)}×`}
                   min={0}
                   max={1.5}
                   step={0.05}
                   value={params.pdeStrength}
                   onChange={(v) => update("pdeStrength", v)}
+                />
+                <Slider
+                  label="Live Kelvin 19.47° ship wake generator"
+                  valueText={`${params.kelvinWake.toFixed(2)}×`}
+                  min={0}
+                  max={1.5}
+                  step={0.05}
+                  value={params.kelvinWake}
+                  onChange={(v) => update("kelvinWake", v)}
                 />
               </div>
             </div>
@@ -1113,10 +1360,37 @@ export function LabRipplePage() {
                   value={params.causticIntensity}
                   onChange={(v) => update("causticIntensity", v)}
                 />
+                <Slider
+                  label="Prismatic RGB caustic dispersion"
+                  valueText={`${Math.round(params.chromaticCaustics * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.04}
+                  value={params.chromaticCaustics}
+                  onChange={(v) => update("chromaticCaustics", v)}
+                />
               </div>
 
               <div className="ripple-control-panel">
-                <h3>Dupuy-Bruneton Jacobian Whitecaps</h3>
+                <h3>Multi-Bounce Raymarch &amp; Jacobian Foam</h3>
+                <Slider
+                  label="Wave-on-wave raymarched self-reflection"
+                  valueText={`${Math.round(params.selfReflection * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.04}
+                  value={params.selfReflection}
+                  onChange={(v) => update("selfReflection", v)}
+                />
+                <Slider
+                  label="Wave-crest sun self-shadowing"
+                  valueText={`${Math.round(params.selfShadow * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.04}
+                  value={params.selfShadow}
+                  onChange={(v) => update("selfShadow", v)}
+                />
                 <Slider
                   label="Persistent foam coverage"
                   valueText={`${params.foamIntensity.toFixed(2)}×`}
@@ -1171,8 +1445,9 @@ export function LabRipplePage() {
                   ))}
                 </div>
                 <p className="ps-note" style={{ marginTop: 6 }}>
-                  256²×3 synthesizes 196,608 independent spectral wave modes on
-                  the GPU every frame via MRT Stockham butterfly passes.
+                  Autosorting Mixed Radix-4 / Radix-2 Stockham butterflies cut
+                  GPU passes by 2× at 64² and 256² (196,608 live spectral modes),
+                  paired with a zero-copy 256² GPU HalfFloat 2D PDE wake solver.
                 </p>
               </div>
 
@@ -1254,13 +1529,15 @@ export function LabRipplePage() {
 
           <div className="ripple-notes-grid">
             <article className="ripple-formula-card">
-              <h3>1. 3-Cascade GPU Stockham IFFT (MRT × 2)</h3>
+              <h3>1. 3-Cascade Radix-4 GPU Stockham IFFT (MRT × 2)</h3>
               <p>
                 Packs all 8 real spatial fields (Dx, Dy, Dz, Jxz, ∂h/∂x, ∂h/∂z,
-                Jxx, Jzz) into two RGBA16F render targets using Hermitian-paired
-                complex superposition (f̃ + i·g̃), running autosorting Stockham
-                butterflies across 3 incommensurate domains (236 m / 41.3 m /
-                6.7 m) with zero visible tiling seams.
+                Jxx, Jzz) into two RGBA16F render targets via Hermitian complex
+                superposition (f̃ + i·g̃), running autosorting Mixed Radix-4 /
+                Radix-2 butterflies (2× fewer GPU passes at 256²) across 3
+                incommensurate domains (236 m / 41.3 m / 6.7 m) plus a 256² GPU
+                ping-pong shallow-water PDE for interactive splashes &amp;
+                Kelvin 19.47° wakes.
               </p>
               <code className="ripple-formula-code">
                 h̃(k,t) = h̃₀(k)·e^(iωt) + h̃₀*(−k)·e^(−iωt){"\n"}
@@ -1298,16 +1575,17 @@ export function LabRipplePage() {
             </article>
 
             <article className="ripple-formula-card">
-              <h3>4. HDR Dual-Kawase Bloom &amp; Ripple Isolation Post-FX</h3>
+              <h3>4. MRT Optical AOVs, Dual-Kawase Bloom &amp; FXAA 3.11</h3>
               <p>
-                Sky writes alpha=0 and water writes alpha=1 into the RGBA16F HDR
-                buffer. A 4-level Dual-Kawase pyramid extracts glowing specular
-                halos before AgX / PBR Neutral tone mapping — or isolates purely
-                the white light ripples against pitch black with exact sky
-                suppression and Sobel slope-gradient weighting.
+                WebGL2 MRT outputs both linear HDR beauty (with exact water
+                alpha mask) and physically separated optical channels (pure
+                specular, Fresnel rim, crest curvature, Jacobian foam). A
+                4-level Dual-Kawase pyramid + Blender 4.0 AgX / pure-white
+                ripple isolation + real-time A/B split wipe feeds a final FXAA
+                3.11 pass for razor-sharp specular filaments.
               </p>
               <code className="ripple-formula-code">
-                signal = mix(luma(HDR·EV), sobel(log₂(1 + luma)), slopeMix){"\n"}
+                outOptics = (pureSpecular, fresnelRim, crestCurv, foamMask){"\n"}
                 out = smoothstep(thr − soft, thr + soft, signal) · waterMask
               </code>
             </article>
