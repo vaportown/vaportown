@@ -215,11 +215,11 @@ vapor rex status
 vapor dispatch "@vaportown tighten the PTY resize_epoch property tests"
 vapor claude`;
 
-export const REX_VAPOR_MARKDOWN_BODY = `Thursday evening is where single-account coding agent setups break. Your primary Claude Max login sits at 96 percent of its weekly quota while three active tasks across your Mac and a build host compete for the final 4 percent. Meanwhile, a second paid Claude Team seat and an untouched five-hour Codex Pro window sit idle in separate configuration folders on the same machine.
+export const REX_VAPOR_MARKDOWN_BODY = `Thursday evening is where single-account coding agent setups break. Your primary Claude Max login hits 96% weekly usage while three active tasks compete for the last 4%. Meanwhile, a second paid Claude Team seat and an untouched five-hour Codex Pro window sit idle in separate configuration folders on the same machine.
 
-Hitting 100 percent stops your active pane mid-edit. Each vendor CLI binds one login per terminal process. You have to kill the stalled agent, switch folders or environment variables, start a fresh session, and re-explain twenty turns of repository context by hand.
+Hitting 100% stops your active pane mid-edit. Each vendor CLI binds one login per terminal process. You have to kill the stalled agent, switch folders or environment variables, start a fresh session, and re-explain twenty turns of repository context by hand.
 
-Both common workarounds trade one problem for another. Routing through a third-party HTTP API proxy abandons your flat-rate $20 to $200 monthly CLI plans for metered per-token bills, or exposes extracted consumer OAuth tokens to account bans. Wrapping the terminal in a naive output-grep script misfires whenever an agent quotes a rate-limit error from a log file. Worse, a crashed wrapper leaves your terminal stuck in unbuffered input mode.
+Both common workarounds trade one problem for another. Third-party HTTP proxies either replace flat-rate $20 to $200 monthly plans with per-token bills or expose extracted OAuth tokens to account bans. Wrapping the terminal in a naive output-grep script misfires whenever an agent quotes a rate-limit error from a log file. Worse, a crashed wrapper leaves your terminal stuck in unbuffered input mode.
 
 Running \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` inside **Superlogical Rex** or any Mac or Linux terminal keeps your unmodified vendor CLIs and native logins intact. When an account hits a quota ceiling, Vapor boots your healthiest backup login off-screen and answers its startup folder prompt automatically. It swaps the new session into the same pane in 1.65 seconds with a 20-turn handoff file.
 
@@ -257,19 +257,19 @@ Every first-party vendor tool stops at two hard seams: its own binary and one si
 
 Asking where session state executes and who holds the model credential divides the 2026 agent stack into five architectural layers:
 
-| Layer | Representative tools | State owner | Execution locus | Credential path | Behavior at 100% quota |
-| --- | --- | --- | --- | --- | --- |
-| L1 · Terminals & muxes | Superlogical Rex, Ghostty 1.4, tmux, Kitty, Zellij 0.46, tuios | PTY server + JSON or tmux layout tree | Local or SSH host | Host OS environment | Renders \`OSC 7501\` state; no quota visibility |
-| L2 · Inner CLIs | Claude Code, Codex CLI, Antigravity (\`agy\`), OpenCode | Vendor CLI loop + \`.jsonl\` rollouts | Local PTY process | 1 native keychain/dir (OpenCode: API keys, Copilot, ChatGPT Plus/Pro, local models) | Halts composer until 5h or weekly window resets |
-| L3 · GUIs & relays | Conductor, T3 Code, Paseo, Happy, cmux | App DB, worktree UI, socket RPC, or E2EE relay | Local CLI subprocess | Single-login local vendor CLI child | Displays blocked badge; manual restart |
-| L4 · Cloud & HTTP | Devin, Factory, Cursor Cloud, LiteLLM, OpenRouter, Auto | Remote Linux VM or HTTP proxy | Cloud container or proxy | Metered API keys (LiteLLM/OpenRouter) or extracted OAuth (Auto) | Per-token overage billing or OAuth ban exposure |
-| L5 · Vapor | \`vapor\` CLI, \`vapord\`, \`Vapor.app\` | Loopback \`PoolLedger\` + \`PtySessionRunner\` | Local PTY (Rex or POSIX) | Isolated native CLI dirs (0 proxied bytes) | Ranks pool, boots shadow PTY, swaps inside pane |
+| Layer | Representative tools | State owner | Execution locus | Credential path | Behavior at 100% quota | Where it beats Vapor |
+| --- | --- | --- | --- | --- | --- | --- |
+| L1 · Terminals & muxes | Superlogical Rex, Ghostty 1.4, tmux, Kitty, Zellij 0.46, tuios | PTY server + JSON or tmux layout tree | Local or SSH host | Host OS environment | Renders \`OSC 7501\` state; no quota visibility | Zero-wrapper terminal latency and native GPU/SSH muxing |
+| L2 · Inner CLIs | Claude Code, Codex CLI, Antigravity (\`agy\`), OpenCode | Vendor CLI loop + \`.jsonl\` rollouts | Local PTY process | 1 native keychain/dir or API/Copilot key | Halts composer until 5h or weekly window resets | Zero extra daemon; direct access to new vendor flags |
+| L3 · GUIs & relays | Conductor, T3 Code, Paseo, Happy, cmux | App DB, worktree UI, socket RPC, or E2EE relay | Local CLI subprocess | Single-login local vendor CLI child | Displays blocked badge; manual restart | Visual Git-worktree PR diff panels (Conductor/T3) & E2EE full-stream relay (Paseo) |
+| L4 · Cloud & HTTP | Devin, Factory, Cursor Cloud, LiteLLM, OpenRouter, Auto | Remote Linux VM or HTTP proxy | Cloud container or proxy | Metered API keys or extracted OAuth | Per-token overage billing or OAuth ban exposure | Unattended cloud VMs with laptop closed (Devin/Factory) & enterprise API gateways |
+| L5 · Vapor | \`vapor\` CLI, \`vapord\`, \`Vapor.app\` | Loopback \`PoolLedger\` + \`PtySessionRunner\` | Local PTY (Rex or POSIX) | Isolated native CLI dirs (0 proxied bytes) | Ranks pool, boots shadow PTY, swaps inside pane | Baseline |
 
-Figure 1 plots execution and credential locus horizontally (\`0\` = local PTY and keychain; \`10\` = cloud VM or proxy). Multi-subscription continuity runs vertically (\`0\` = single-login, quota-blind; \`10\` = pooled cross-vendor live swap). Rex sits at local PTY execution locus \`0.90\` and single-session continuity \`1.55\` (\`(0.90, 1.55)\`), with zero entanglement in model credentials. \`Paseo\` stays inside the local credential boundary at \`(1.95, 1.10)\`, while Claude Code, Codex, and Antigravity sit between \`(1.25, 2.35)\` and \`(1.55, 4.05)\`. \`OpenCode\` sits at \`(3.35, 4.55)\`, supporting API keys, GitHub Copilot, ChatGPT Plus/Pro, and local models, without official Claude Max consumer OAuth. **Vapor** occupies \`(0.90, 8.85)\`: local PTY execution (\`0.90\`) paired with pooled multi-subscription continuity (\`8.85\`), with zero proxied HTTPS traffic.
+Figure 1 plots execution locus horizontally (\`0\` local PTY to \`10\` cloud proxy) against continuity vertically (\`0\` quota-blind to \`10\` pooled live swap). Rex sits at \`(0.90, 1.55)\` and first-party inner CLIs cluster between \`(1.25, 2.35)\` and \`(1.55, 4.05)\`. **Vapor** occupies \`(0.90, 8.85)\`: local PTY execution paired with multi-subscription continuity directly above Rex and the inner CLIs, with zero proxied HTTPS traffic.
 
 ## Building on Superlogical Rex without tight coupling
 
-Superlogical's **Rex** (built by Mitchell Hashimoto, Jack Pearkes, Alasdair Monk, and Hector Simpson) stands on its own as a workstation and remote terminal multiplexer. It pairs \`libghostty\` GPU terminal rendering with a persistent \`Rex Server\` daemon that survives GUI restarts and SSH drops. Out of the box, Rex ships port forwarding via \`rex forward\` (\`com.superlogical.tunnel\`), remote filesystem mounts via \`rex mount\` (\`com.superlogical.fs\`), a native iOS client, and \`OSC 7501\` tab badges. It exposes every workspace as a JSON layout tree: \`Server -> Session -> Window -> Layers[tiled] -> Split Tree -> Block\`.
+Superlogical's **Rex** (built by Mitchell Hashimoto, Jack Pearkes, Alasdair Monk, and Hector Simpson) stands on its own as a workstation and remote terminal multiplexer. It pairs \`libghostty\` GPU terminal rendering with a persistent \`Rex Server\` daemon that survives GUI restarts and SSH drops. Out of the box, Rex ships port forwarding via \`rex forward\`, remote filesystem mounts via \`rex mount\`, a native iOS client, and \`OSC 7501\` tab badges. It exposes every workspace as a JSON layout tree: \`Server -> Session -> Window -> Layers[tiled] -> Split Tree -> Block\`.
 
 Vapor treats Rex as a peer workspace layer when present and steps out of the way when absent. Inside \`vapord\`, every Rex interaction passes through the eight-method \`trait RexClient\` (\`crates/vapord/src/rex_client.rs\` at \`vapor@c5f2c86\`). \`vapord\` calls \`RexClient\` only for workspace layout, session discovery, focus, and block relabeling (\`dispatch\`, \`focus\`, \`projects\`, \`hosts\`, and \`rename\`). It never calls \`RexClient\` on the hot path of PTY byte monitoring or account rotation.
 
@@ -377,9 +377,9 @@ Accurate pre-dispatch ranking requires fresh quota readings without spending tok
 ${CLAUDE_PROBE_FLAGS_CODE}
 \`\`\`
 
-### 7. Off-screen shadow admission and NoStaleOriginalStop
+### 7. Off-screen shadow startup and NoStaleOriginalStop
 
-Killing Child A when a limit notice appears flashes a blank pane, strands you if Child B is exhausted, and risks stopping a renewed session. Vapor eliminates all three failure modes by qualifying Child B off-screen inside \`pending_pty\`.
+Killing Child A when a limit notice appears flashes a blank pane, strands you if Child B is exhausted, and risks stopping a renewed session. Vapor eliminates all three failure modes by booting Child B to a ready prompt off-screen inside \`pending_pty\`.
 
 ## Rotating accounts off-screen inside one pane
 
@@ -419,8 +419,9 @@ Outer harnesses bloat when they try to become your IDE, your Git client, your te
 - **Not a Git-worktree GUI.** If you want visual branch cards and diff panels in \`Conductor\` or \`T3 Code\`, set their agent command to \`vapor claude\` or \`vapor codex\` for pooled rotation. If you prefer tiled terminal splits, dispatch directly into Rex.
 - **Not a forked terminal binary.** Vapor pairs with Superlogical Rex for \`libghostty\` GPU rendering, persistent remote sessions, \`rex forward\`, and 2x2 task splits. It runs with identical continuity guarantees inside Ghostty, iTerm2, Kitty, Alacritty, \`tmux\`, and SSH.
 - **Not an HTTP model proxy.** Prompts, tool outputs, and OAuth credentials travel directly from unmodified \`claude\`, \`codex\`, and \`agy\` binaries to Anthropic, OpenAI, and Google over TLS.
+- **Two rotation boundaries.** Antigravity lacks a machine-readable quota stop, so \`vapor agy\` selects your healthiest login at launch without mid-session swapping. On Claude Code and Codex, an interrupted stream restarts on the replacement account from the last saved turn.
 
-Inspect your enrolled subscription pool, verify Rex session detection, route a task into a self-organizing Rex 2x2 split, or wrap an interactive session in any Mac or Linux terminal:
+Check pool headroom, inspect Rex state, route a task into a Rex 2x2 split, or supervise a session in any terminal:
 
 \`\`\`sh
 ${RECEIPT_COMMANDS}
@@ -429,7 +430,7 @@ ${RECEIPT_COMMANDS}
 export const POST_REX_AND_VAPOR: BlogPostDocument = {
   slug: "rex-and-the-layer-above-the-harness",
   title: "Swapping rate-limited coding agents live in the same terminal pane",
-  dek: "Terminals like Ghostty and Rex made agent status badges native, yet vendor CLIs stop at one login per pane. Vapor pools accounts and swaps stalled sessions in place.",
+  dek: "Terminals like Ghostty and Rex made agent status badges native, while vendor CLIs bind one login per pane. Vapor pools accounts and swaps sessions in place.",
   category: "Systems",
   publishedAt: "2026-12-06",
   readingMinutes: 16,
@@ -477,28 +478,26 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
     <>
       <p>
         Thursday evening is where single-account coding agent setups break. Your
-        primary Claude Max login sits at 96 percent of its weekly quota while
-        three active tasks across your Mac and a build host compete for the
-        final 4 percent. Meanwhile, a second paid Claude Team seat and an
-        untouched five-hour Codex Pro window sit idle in separate configuration
-        folders on the same machine.
+        primary Claude Max login hits 96% weekly usage while three active tasks
+        compete for the last 4%. Meanwhile, a second paid Claude Team seat and
+        an untouched five-hour Codex Pro window sit idle in separate
+        configuration folders on the same machine.
       </p>
 
       <p>
-        Hitting 100 percent stops your active pane mid-edit. Each vendor CLI
-        binds one login per terminal process. You have to kill the stalled
-        agent, switch folders or environment variables, start a fresh session,
-        and re-explain twenty turns of repository context by hand.
+        Hitting 100% stops your active pane mid-edit. Each vendor CLI binds one
+        login per terminal process. You have to kill the stalled agent, switch
+        folders or environment variables, start a fresh session, and re-explain
+        twenty turns of repository context by hand.
       </p>
 
       <p>
-        Both common workarounds trade one problem for another. Routing through a
-        third-party HTTP API proxy abandons your flat-rate $20 to $200 monthly
-        CLI plans for metered per-token bills, or exposes extracted consumer
-        OAuth tokens to account bans. Wrapping the terminal in a naive
-        output-grep script misfires whenever an agent quotes a rate-limit error
-        from a log file. Worse, a crashed wrapper leaves your terminal stuck in
-        unbuffered input mode.
+        Both common workarounds trade one problem for another. Third-party HTTP
+        proxies either replace flat-rate $20 to $200 monthly plans with
+        per-token bills or expose extracted OAuth tokens to account bans.
+        Wrapping the terminal in a naive output-grep script misfires whenever an
+        agent quotes a rate-limit error from a log file. Worse, a crashed
+        wrapper leaves your terminal stuck in unbuffered input mode.
       </p>
 
       <ProseWithNote
@@ -746,6 +745,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <th scope="col">Execution locus</th>
                   <th scope="col">Credential path</th>
                   <th scope="col">Behavior at 100% quota</th>
+                  <th scope="col">Where it beats Vapor</th>
                 </tr>
               </thead>
               <tbody>
@@ -758,6 +758,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <td>Local or SSH host</td>
                   <td>Host OS environment</td>
                   <td>Renders OSC 7501 state; no quota visibility</td>
+                  <td>Zero-wrapper terminal latency &amp; native GPU/SSH muxing</td>
                 </tr>
                 <tr>
                   <td>
@@ -768,6 +769,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <td>Local PTY process</td>
                   <td>1 native keychain/dir or API/Copilot key</td>
                   <td>Halts composer until 5h or weekly window resets</td>
+                  <td>Zero extra daemon; direct access to new vendor flags</td>
                 </tr>
                 <tr>
                   <td>
@@ -778,6 +780,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <td>Local CLI child</td>
                   <td>Single-login vendor CLI subprocess</td>
                   <td>Displays blocked badge; manual session restart</td>
+                  <td>Visual Git-worktree PR diff panels &amp; E2EE full-stream relay</td>
                 </tr>
                 <tr>
                   <td>
@@ -788,6 +791,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <td>Cloud VM / proxy</td>
                   <td>Metered API key or extracted OAuth grant</td>
                   <td>Per-token overage billing or OAuth ban exposure</td>
+                  <td>Unattended cloud VMs with laptop closed &amp; API gateways</td>
                 </tr>
                 <tr>
                   <td>
@@ -798,6 +802,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
                   <td>Local PTY (Rex/POSIX)</td>
                   <td>Isolated native CLI dirs (0 proxied bytes)</td>
                   <td>Ranks pool, boots shadow PTY, swaps inside pane</td>
+                  <td>Baseline</td>
                 </tr>
               </tbody>
             </table>
@@ -816,11 +821,10 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
         <code>libghostty</code> GPU rendering with a persistent{" "}
         <code>Rex Server</code> daemon that keeps sessions alive across app
         restarts, SSH drops, and Tailscale roam events. Out of the box, Rex
-        provides port tunneling via <code>rex forward</code> (
-        <code>com.superlogical.tunnel</code>), remote filesystem mounts via{" "}
-        <code>rex mount</code> (<code>com.superlogical.fs</code>), a native iOS
-        client, and <code>OSC 7501</code> tab badges. It exposes every workspace
-        as a JSON layout hierarchy:{" "}
+        provides port tunneling via <code>rex forward</code>, remote filesystem
+        mounts via <code>rex mount</code>, a native iOS client, and{" "}
+        <code>OSC 7501</code> tab badges. It exposes every workspace as a JSON
+        layout hierarchy:{" "}
         <code>
           Server -&gt; Session -&gt; Window -&gt; Layers[tiled] -&gt; Split Tree
           -&gt; Block
@@ -1015,7 +1019,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
       </p>
 
       <h3 id="pty-1-raw-stdin">
-        1. Raw-mode staircase newlines and terminal chatter on stdin
+        1. Raw-mode staircase newlines and terminal report chatter on stdin
       </h3>
 
       <ProseWithNote
@@ -1217,7 +1221,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
       </ProseWithNote>
 
       <h3 id="pty-4-servo">
-        4. Closed-loop 1-key visual servoing across DECCKM
+        4. Closed-loop 1-key visual servoing across incompatible defaults
       </h3>
 
       <p>
@@ -1308,14 +1312,14 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
       />
 
       <h3 id="pty-7-shadow">
-        7. Off-screen shadow admission and NoStaleOriginalStop
+        7. Off-screen shadow startup and NoStaleOriginalStop
       </h3>
 
       <p>
         Killing Child A when a limit banner appears flashes a blank pane,
         strands you if Child B is out of quota, and risks stopping a renewed
         session. Vapor solves all three by keeping Child A live on screen while
-        booting and qualifying Child B off-screen inside{" "}
+        booting Child B to a ready prompt off-screen inside{" "}
         <code>pending_pty</code>.
       </p>
 
@@ -1467,12 +1471,18 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
           <code>codex</code>, and <code>agy</code> binaries to Anthropic,
           OpenAI, and Google over TLS.
         </li>
+        <li>
+          <strong>Two rotation boundaries.</strong> Antigravity lacks a
+          machine-readable quota stop, so <code>vapor agy</code> selects your
+          healthiest login at launch without mid-session swapping. On Claude
+          Code and Codex, an interrupted stream restarts on the replacement
+          account from the last saved turn.
+        </li>
       </ul>
 
       <p>
-        Check pool headroom across enrolled subscriptions, inspect Rex
-        integration state, route a task into a self-organizing Rex 2x2 split, or
-        supervise an interactive session in any Mac or Linux terminal:
+        Check pool headroom, inspect Rex state, route a task into a Rex 2x2
+        split, or supervise a session in any terminal:
       </p>
 
       <CodeBlock

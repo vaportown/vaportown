@@ -74,7 +74,7 @@ function NotFoundView() {
       <div className="panel-inner">
         <div className="meta bottom-rule">
           <span>
-            <strong>404 // ROUTE NOT FOUND</strong>
+            <strong>404 · Page not found</strong>
           </span>
           <span>VAPOR.TOWN</span>
         </div>

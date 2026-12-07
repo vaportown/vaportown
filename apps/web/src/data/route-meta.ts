@@ -1,0 +1,147 @@
+export interface RouteMetaEntry {
+  readonly path: string;
+  readonly title: string;
+  readonly description: string;
+  readonly ogImage: string;
+  readonly ogAlt: string;
+  readonly markdownHref?: string;
+  readonly noindex?: boolean;
+}
+
+export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
+  "/": {
+    path: "/",
+    title: "Vapor · Keep coding agents running across every subscription",
+    description:
+      "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation",
+    markdownHref: "/index.md",
+  },
+  "/harness": {
+    path: "/harness",
+    title: "Vapor CLI · Pool and rotate coding agent subscriptions",
+    description:
+      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor selects your least-used login and swaps rate-limited sessions in place.",
+    ogImage: "/og/vapor-cli.png",
+    ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
+    markdownHref: "/harness.md",
+  },
+  "/app": {
+    path: "/app",
+    title: "Vapor for Mac and iOS · Menu bar agent dispatch and pools",
+    description:
+      "Dispatch coding agents from the macOS menu bar, review active panes in one ⌘O window, monitor 5-hour and weekly quotas, and unblock sessions from iPhone.",
+    ogImage: "/og/vapor-app.png",
+    ogAlt: "Vapor for Mac and iOS card showing menu bar task dispatch, 2x2 Rex panes, and iPhone push notifications",
+    markdownHref: "/app.md",
+  },
+  "/browser": {
+    path: "/browser",
+    title: "Vapor Browser · Shared WebKit profiles for coding agents",
+    description:
+      "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
+    ogImage: "/og/vapor-browser.png",
+    ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
+    markdownHref: "/browser.md",
+  },
+  "/compare": {
+    path: "/compare",
+    title: "Compare Vapor · Agent routers, browsers, and usage tools",
+    description:
+      "Compare Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.",
+    ogImage: "/og/vapor-compare.png",
+    ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
+    markdownHref: "/compare.md",
+  },
+  "/pricing": {
+    path: "/pricing",
+    title: "Plans and pricing · Vapor",
+    description:
+      "Local subscription pooling, in-place rotation, Vapor Browser, and Vapor Trail cost nothing. Vapor Pro ($10/mo) adds multi-host Cloud Relay and iOS alerts.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor pricing card comparing Free local macOS and Linux tools with Vapor Pro Cloud Relay and iOS companion",
+    markdownHref: "/pricing.md",
+  },
+  "/studio": {
+    path: "/studio",
+    title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",
+    description:
+      "Explore Vapor for Mac and iOS, the Vapor CLI, Vapor Browser, Vapor Trail token accounting, Vapor Music's WebGL 2 score desk, and Vapor Forum in one suite.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Studio portfolio card showing Mac and iOS apps, CLI, Browser, Trail, Music, and Forum",
+    markdownHref: "/studio.md",
+  },
+  "/forum": {
+    path: "/forum",
+    title: "Vapor Forum (Preview) · Shared agent task coordination",
+    description:
+      "Vapor Forum stores project channels, conflict-free task claims, and architectural decisions in local SQLite so parallel coding agents stop duplicating work.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Forum design preview card showing conflict-free agent task claims and shared project channels",
+    markdownHref: "/forum.md",
+  },
+  "/download": {
+    path: "/download",
+    title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",
+    description:
+      "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor download card with installers for Apple silicon macOS 14+ and Linux x86_64 and ARM64",
+    markdownHref: "/download.md",
+  },
+  "/buildlog": {
+    path: "/buildlog",
+    title: "Building Vapor · 32-hour multi-agent buildlog and metrics",
+    description:
+      "Inspect 32 hours of multi-agent commits, verification ratchets, prompt-to-merge cycle times, and Vapor Trail token costs across eight Vapor repositories.",
+    ogImage: "/og/vapor-buildlog.png",
+    ogAlt: "Vapor Buildlog card showing 32 hours of multi-agent commits, CI verification ratchets, and priced token usage",
+    markdownHref: "/buildlog.md",
+  },
+  "/blog": {
+    path: "/blog",
+    title: "Engineering Blog · Vapor",
+    description:
+      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.",
+    ogImage: "/og/vapor-blog.png",
+    ogAlt: "Vapor Engineering Blog index card covering verification, terminal handoffs, agent browsers, and token economics",
+    markdownHref: "/blog.md",
+  },
+  "/auth": {
+    path: "/auth",
+    title: "Sign in · Vapor",
+    description:
+      "Sign in with a single-use email link or passkey to manage your Vapor Pro subscription, Cloud Relay hosts, and paired iOS devices.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor account sign-in card",
+    noindex: true,
+  },
+  "/auth/verify": {
+    path: "/auth/verify",
+    title: "Verify sign-in · Vapor",
+    description:
+      "Verify your single-use Vapor email sign-in link to authenticate your browser session and manage paired Cloud Relay hosts.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor email link verification card",
+    noindex: true,
+  },
+  "/account": {
+    path: "/account",
+    title: "Account and devices · Vapor",
+    description:
+      "Manage your Vapor Pro billing status, paired macOS and Linux workstations, and connected iOS companion devices in one place.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor account and paired device management card",
+    noindex: true,
+  },
+  "/device": {
+    path: "/device",
+    title: "Approve device pairing · Vapor",
+    description:
+      "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor device pairing approval card",
+    noindex: true,
+  },
+};

@@ -113,15 +113,38 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(health.status, "ok");
       assert.equal(health.commitSha, "test-sha");
 
+      const robotsRes = await worker.fetch(new Request("https://vapor.town/robots.txt"), env);
+      assert.equal(robotsRes.status, 200);
+      assert.match(robotsRes.headers.get("content-type") ?? "", /text\/plain/);
+      const robotsText = await robotsRes.text();
+      assert.ok(robotsText.includes("User-agent: GPTBot"));
+      assert.ok(robotsText.includes("User-agent: ClaudeBot"));
+      assert.ok(robotsText.includes("User-agent: PerplexityBot"));
+      assert.ok(robotsText.includes("Disallow: /api/"));
+      assert.ok(robotsText.includes("Sitemap: https://vapor.town/sitemap.xml"));
+
       const llmsRes = await worker.fetch(new Request("https://vapor.town/llms.txt"), env);
       assert.equal(llmsRes.status, 200);
+      assert.equal(llmsRes.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
       const llmsText = await llmsRes.text();
       assert.ok(llmsText.includes("# VAPOR.TOWN"));
+      assert.ok(llmsText.includes("## Products and Comparisons"));
+      assert.ok(llmsText.includes("https://github.com/vaportown/vapor-trail"));
+      assert.ok(llmsText.includes("https://vapor.town/compare.md"));
+      assert.ok(llmsText.includes("https://vapor.town/llms-full.txt"));
       assert.ok(llmsText.includes("## Engineering Blog"));
       assert.ok(llmsText.includes("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"));
       assert.ok(llmsText.includes("https://vapor.town/blog/formal-verification-and-testing.md"));
       assert.ok(llmsText.includes("https://vapor.town/blog/rex-and-the-layer-above-the-harness.md"));
       assert.ok(llmsText.includes("https://vapor.town/blog/agent-browsers-and-vapor-browser.md"));
+
+      const llmsFullRes = await worker.fetch(new Request("https://vapor.town/llms-full.txt"), env);
+      assert.equal(llmsFullRes.status, 200);
+      assert.match(llmsFullRes.headers.get("content-type") ?? "", /text\/plain/);
+      const llmsFullText = await llmsFullRes.text();
+      assert.ok(llmsFullText.includes("Complete LLM Reference (llms-full.txt)"));
+      assert.ok(llmsFullText.includes("Atuin Threads"));
+      assert.ok(llmsFullText.includes("Letta Trajectory"));
 
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
@@ -133,6 +156,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/router</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare.md</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/llms-full.txt</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/vapor-browser</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/rex-task-dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog</loc>"));
@@ -161,7 +186,31 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         env,
       );
       assert.equal(trailMdRes.status, 200);
-      assert.ok((await trailMdRes.text()).includes("# How to measure your own AI coding subscription subsidy"));
+      const trailMdBody = await trailMdRes.text();
+      assert.ok(trailMdBody.includes("# What coding agent transcripts hide about token costs and quotas"));
+      assert.ok(trailMdBody.includes("Atuin Threads"));
+      assert.ok(trailMdBody.includes("@letta-ai/trajectory"));
+
+      // HTTP Accept: text/markdown content negotiation for AI agents
+      for (const [routePath, expectedSnippet] of [
+        ["/", "Keep coding agents running across every subscription"],
+        ["/compare", "Coding agent transcripts, token costs, and quota runway"],
+        ["/docs/getting-started", "# Getting started with Vapor"],
+        ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
+      ] as const) {
+        const negotiated = await worker.fetch(
+          new Request(`https://vapor.town${routePath}`, {
+            headers: { accept: "text/markdown, text/plain;q=0.8" },
+          }),
+          env,
+        );
+        assert.equal(negotiated.status, 200, `Negotiated Markdown failed on ${routePath}`);
+        assert.match(negotiated.headers.get("content-type") ?? "", /text\/markdown/);
+        assert.equal(negotiated.headers.get("vary"), "Accept");
+        assert.equal(negotiated.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
+        assert.ok(Number(negotiated.headers.get("x-markdown-tokens")) > 20);
+        assert.ok((await negotiated.text()).includes(expectedSnippet), `Missing snippet on ${routePath}`);
+      }
 
       const blogRssRes = await worker.fetch(new Request("https://vapor.town/blog/rss.xml"), env);
       assert.equal(blogRssRes.status, 200);

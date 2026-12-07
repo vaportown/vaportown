@@ -386,7 +386,7 @@ export function VerificationFunnelExplorer() {
               <dd>{active.tools}</dd>
             </div>
             <div>
-              <dt>Explicitly out of scope (anti-theater rule)</dt>
+              <dt>Excluded scope</dt>
               <dd>{active.bannedScope}</dd>
             </div>
           </dl>

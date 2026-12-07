@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/**
+ * Deterministically exports 1200x630 Open Graph / Twitter social share PNG cards
+ * into `apps/web/public/og/` using Vapor's canonical Euler Spiral mark and
+ * Tufte charcoal/paper typography.
+ *
+ * Run: `node --import tsx scripts/export-og-cards.mjs`
+ */
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import sharp from "sharp";
+import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
+import {
+  CANONICAL_VAPOR_ICON_PARAMS,
+  renderVaporIcon,
+} from "../apps/web/src/lib/vapor-icon.ts";
+
+const outDir = resolve(import.meta.dirname, "../apps/web/public/og");
+mkdirSync(outDir, { recursive: true });
+
+const baseMark = renderVaporIcon(CANONICAL_VAPOR_ICON_PARAMS, "og-euler");
+const markInner = baseMark.svg
+  .replace(/^<svg[^>]*>\n/, "")
+  .replace(/\n<\/svg>$/, "")
+  .replaceAll('fill="currentColor"', 'fill="#f2f2f0"');
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function wrapLines(text, maxChars) {
+  const words = text.trim().split(/\s+/);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    if (!current) {
+      current = word;
+    } else if (current.length + 1 + word.length <= maxChars) {
+      current += ` ${word}`;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function buildCardSvg({ eyebrow, title, subtitle, pathLabel, footerRight }) {
+  const titleLines = wrapLines(title, 34).slice(0, 3);
+  const subLines = wrapLines(subtitle, 64).slice(0, 3);
+  const titleStartY = 230;
+  const subStartY = titleStartY + titleLines.length * 60 + 28;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#141414" />
+  <rect x="44" y="44" width="1112" height="542" rx="14" fill="#191918" stroke="#2d2d2a" stroke-width="1.5" />
+  <line x1="88" y1="140" x2="1112" y2="140" stroke="#2c2c29" stroke-width="1" />
+  <line x1="88" y1="518" x2="1112" y2="518" stroke="#2c2c29" stroke-width="1" />
+
+  <g transform="translate(88 72) scale(0.46)">
+    ${markInner}
+  </g>
+  <text x="148" y="103" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700" fill="#f2f2f0" letter-spacing="0.5">VAPOR</text>
+  <text x="1112" y="103" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="19" fill="#9e9e98">${esc(pathLabel)}</text>
+
+  <rect x="88" y="168" width="8" height="8" rx="4" fill="#e85d2a" />
+  <text x="108" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" fill="#e85d2a">${esc(eyebrow)}</text>
+
+  ${titleLines
+    .map(
+      (line, idx) =>
+        `<text x="88" y="${titleStartY + idx * 60}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="44" font-weight="700" fill="#f2f2f0">${esc(line)}</text>`,
+    )
+    .join("\n  ")}
+
+  ${subLines
+    .map(
+      (line, idx) =>
+        `<text x="88" y="${subStartY + idx * 34}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" fill="#b7b7b0">${esc(line)}</text>`,
+    )
+    .join("\n  ")}
+
+  <text x="88" y="556" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" fill="#8f8f88">Claude Code · Codex · Antigravity</text>
+  <text x="1112" y="556" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" fill="#d4d4ce">${esc(footerRight)}</text>
+</svg>`;
+}
+
+const CARDS = [
+  {
+    file: "vapor-default.png",
+    eyebrow: "Mac app, Linux CLI, & WebKit browser",
+    title: "Keep coding agents running across every subscription",
+    subtitle:
+      "Pool Claude Code, Codex, and Antigravity logins, swap stalled sessions in the same pane, and share WebKit sign-ins.",
+    pathLabel: "vapor.town",
+    footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
+  },
+  {
+    file: "vapor-cli.png",
+    eyebrow: "Cross-platform CLI",
+    title: "Rotate rate-limited agents live in the same pane",
+    subtitle:
+      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH with zero HTTP proxying.",
+    pathLabel: "vapor.town/harness",
+    footerRight: "macOS & Linux · vapor & vapord",
+  },
+  {
+    file: "vapor-app.png",
+    eyebrow: "macOS and iOS apps",
+    title: "Dispatch and unblock agents from Mac and iPhone",
+    subtitle:
+      "Menu bar launcher, 2x2 Superlogical Rex pane tiling, live quota runway, and iPhone push notifications.",
+    pathLabel: "vapor.town/app",
+    footerRight: "Apple silicon, macOS 14+",
+  },
+  {
+    file: "vapor-browser.png",
+    eyebrow: "Agent browser for Mac",
+    title: "Share one web sign-in across every coding agent",
+    subtitle:
+      "7.3 MB WebKit daemon with UUIDv5 profiles, --epoch DOM checks, and 120 Hz native 2FA handoff windows.",
+    pathLabel: "vapor.town/browser",
+    footerRight: "Apple silicon, macOS 14+",
+  },
+  {
+    file: "vapor-compare.png",
+    eyebrow: "Stack comparison",
+    title: "Where Vapor fits in your coding agent stack",
+    subtitle:
+      "Compare account switchers, worktree GUIs, Chrome MCP setups, and transcript tools like Atuin, Letta, and ccusage.",
+    pathLabel: "vapor.town/compare",
+    footerRight: "Decision matrices & trade-offs",
+  },
+  {
+    file: "vapor-studio.png",
+    eyebrow: "Vapor Studio",
+    title: "Every app, CLI, and instrument in Vapor",
+    subtitle:
+      "Vapor for Mac and iOS, Vapor CLI, Vapor Browser, Vapor Trail, Vapor Music, and Vapor Forum.",
+    pathLabel: "vapor.town/studio",
+    footerRight: "github.com/vaportown",
+  },
+  {
+    file: "vapor-buildlog.png",
+    eyebrow: "Multi-repository build chronicle",
+    title: "32 hours of multi-agent commits and CI ratchets",
+    subtitle:
+      "Prompt-to-merge latency, five-layer formal checks, and Vapor Trail token costs across eight repositories.",
+    pathLabel: "vapor.town/buildlog",
+    footerRight: "Verified receipts & metrics",
+  },
+  {
+    file: "vapor-blog.png",
+    eyebrow: "Engineering Blog",
+    title: "Systems engineering behind coding agents",
+    subtitle:
+      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics.",
+    pathLabel: "vapor.town/blog",
+    footerRight: "HTML + /blog/<slug>.md + RSS",
+  },
+  ...BLOG_NAV_ITEMS.map((post) => ({
+    file: `blog-${post.slug}.png`,
+    eyebrow: `Engineering · ${post.category}`,
+    title: post.title,
+    subtitle: post.dek,
+    pathLabel: `vapor.town/blog/${post.slug}`,
+    footerRight: `${post.readingMinutes} min read · Raw .md available`,
+  })),
+];
+
+for (const card of CARDS) {
+  const svg = buildCardSvg(card);
+  const target = resolve(outDir, card.file);
+  await sharp(Buffer.from(svg))
+    .png({ compressionLevel: 9, palette: true, colours: 64 })
+    .toFile(target);
+}
+
+console.log(`Exported ${CARDS.length} social share cards to apps/web/public/og/`);

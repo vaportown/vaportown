@@ -1678,7 +1678,7 @@ export function RexSwapTimelineFigure() {
         {
           s: 0.24,
           e: 1.52,
-          label: "Held on screen while replacement qualifies",
+          label: "Held on screen while replacement boots",
           fill: "#ecebe6",
           stroke: "#3f3f3c",
           ink: "#3f3f3c",
@@ -1776,7 +1776,7 @@ export function RexSwapTimelineFigure() {
             (t = 0.00s to t = 2.00s)
           </p>
           <h3 className="vb-fig-title">
-            Off-screen shadow admission and watermark fencing inside one Rex pane
+            Off-screen shadow startup and watermark checks inside one Rex pane
           </h3>
           <p className="vb-fig-sub">
             Five concurrent state machines coordinate an account rotation without

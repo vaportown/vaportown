@@ -200,10 +200,10 @@ Most engineering teams skip formal verification for sound practical reasons. Hea
 
 Vapor treats verification as a strict wall-clock budget where every check pays for its runtime. Local Rust workspace tests finish in under five seconds, and ten-job Linux CI runs finish in \`28\` to \`40\` seconds ([vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082) and [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335)). Unrelated UI or docs pull requests skip formal and macOS runners via path gating in \`4\` to \`7\` seconds ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)).
 
-> **Why this matters if you ship with AI:** You do not need a PhD or a 40-minute CI pipeline to catch agent blind spots before merge.
-> - Property tests generate hundreds of randomized inputs and shrink failures to the smallest counterexample.
-> - Seeded simulations replace flaky \`sleep()\` timers with virtual clocks that replay multi-device races from one integer.
-> - Saving \`TLA+\`, \`Lean 4\`, and \`Kani\` for the \`5%\` of state that can lose user work keeps formal checks between two and four seconds.
+> **Why this matters if you ship with AI:** Catch agent bugs before merge without a 40-minute CI pipeline.
+> - Property tests synthesize hundreds of inputs and shrink failures to the smallest counterexample.
+> - Seeded simulations replay multi-device races from one integer without \`sleep()\` timers.
+> - Saving \`TLA+\`, \`Lean 4\`, and \`Kani\` for the \`5%\` core keeps proofs under four seconds.
 
 ## Why agent velocity breaks example-based testing
 
@@ -389,25 +389,17 @@ Together with \`proof_scrollback_cap_under_repeated_line_feeds\`, Kani verifies 
 
 Seeing Kani verify 55 billion inputs in seconds tempts teams to mandate \`#[kani::proof]\` everywhere. Yielding to that temptation turns verification into theater.
 
-In \`vapor/AGENTS.md\`, Kani, Lean 4, and TLA+ are **explicitly banned** on \`vapor-tui\` and UI glue. \`vapor-tui\` renders capacity gauges and sparklines via \`tiny-skia\` (\`f32\` cubic Bezier math) and pulls in transitive PNG \`DEFLATE\` encoders (\`png\` and \`flate2\`). Bit-blasting 32-bit floating-point multipliers and Huffman tables into Boolean SAT clauses exhausts solver memory without catching layout regressions. Restricting formal proofs to the \`~5%\` protocol and parser core keeps CI fast ([vapor commit b0be31a5](https://github.com/vaportown/vapor/commit/b0be31a5b94c6c5af4f860c9d2db4f1956910b96)).
+Across Vapor, we exclude UI crates such as \`vapor-tui\` from Kani, Lean 4, and TLA+. \`vapor-tui\` renders capacity gauges and sparklines via \`tiny-skia\` (\`f32\` cubic Bezier math) and pulls in transitive PNG \`DEFLATE\` encoders (\`png\` and \`flate2\`). Bit-blasting 32-bit floating-point multipliers and Huffman tables into Boolean SAT clauses exhausts solver memory without catching layout regressions. Restricting formal proofs to the \`~5%\` protocol and parser core keeps CI fast ([vapor commit b0be31a5](https://github.com/vaportown/vapor/commit/b0be31a5b94c6c5af4f860c9d2db4f1956910b96)).
 
-## Where these five layers stop
+## Ratcheting CI clocks, visual journeys, and scope boundaries
 
-Formal models and deterministic simulations do not prove a program free of all defects. Three explicit boundaries remain:
-
-- **External vendor TUI changes:** \`vapor-vt\` proves chunk invariance and false-swap resistance against current Claude Code, Codex, and Antigravity terminal layouts. When a provider redesigns its rate-limit banner or trust prompt, screen classifiers require updated fixture captures.
-- **Bounded model-checking horizons:** TLC checks \`InPlaceRotation.tla\` at small constants (\`MaxLeaseToken = 4\`) and Kani verifies \`VtScreen\` on \`2×2\` and \`2×3\` grids. Bugs that trigger only at larger buffer dimensions outside Lean-proven laws rely on randomized \`proptest\` and \`fast-check\` shrinking instead of exhaustive proof.
-- **Adapter SQL and runtime seams:** Proving a pure state machine in \`@vaportown/domain\` or \`vapor-core\` does not prove a SQL query in \`@vaportown/db\` binds columns in order. Layer 4 exists specifically to test \`workerd\` (Cloudflare's open-source Workers runtime) and \`node:sqlite\` migrations without mocks.
-
-## Ratcheting CI clocks and rendered visual journeys
-
-Passing every state invariant leaves open visual and performance regressions. Unreadable muted text on warm paper, colliding icons on a \`320px\` phone, or a client bundle creeping from \`112 kB\` to \`350 kB\` all slip past unit tests.
+Passing every state invariant leaves open visual, performance, and runtime-boundary regressions. Unreadable muted text on warm paper, colliding icons on a \`320px\` phone, or a client bundle creeping from \`112 kB\` to \`350 kB\` all slip past unit tests.
 
 Layer 4 and repository-wide \`budgets.json\` manifests close that loop:
 
-- **Rendered visual journeys with \`ra\`:** \`ra check\` and \`ra walk\` boot browser viewports from \`1440px\` desktops down to \`320px\` phones, open menus, and measure WCAG contrast and horizontal overflow (\`scrollWidth <= innerWidth\`). In [vaportown commit dbeecddf](https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad), \`ra check\` caught narrow-screen glyph overlap and low-contrast code comments after unit tests passed. On macOS, [vapor-mac commit c540614f](https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94) pairs \`vapor doctor --json\` with offscreen native scenarios. CI also runs a negative-control meta-test (\`--legacy-menu-buttons\`) asserting that \`ra\` fails when injected with a known low-contrast button.
-- **Parallel CI clocks under 40 seconds:** On [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335), ten Linux x86_64 jobs run concurrently and finish in \`40s\` wall-clock (\`28s\` on [vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082)). TLA+ (\`2s\`) and Lean 4 (\`3s\`) finish well inside the four DST shards (\`17s\` to \`21s\`) and static build (\`36s\`). Unrelated PRs skip formal and macOS runners via path gating in \`4s\` of job runtime ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)).
-- **Enforced \`budgets.json\` ratchets:** Latency, throughput, and binary limits in \`budgets.json\` fail CI on regression. The \`6 µs\` \`route_dispatch\` p99 ceiling ratcheted down three times from \`50 µs\` ([vapor commit b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57)). When an optimization leaves more than \`20%\` headroom, the budget runner prints a ratchet hint so the bound tightens. Raising any ceiling when a new subsystem lands requires an explicit, reviewed diff to \`budgets.json\`.
+- **Rendered visual journeys with \`ra\`:** \`ra check\` and \`ra walk\` boot browser viewports from \`1440px\` desktops down to \`320px\` phones, open menus, and measure WCAG contrast and horizontal overflow (\`scrollWidth <= innerWidth\`). In [vaportown commit dbeecddf](https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad), \`ra check\` caught narrow-screen glyph overlap and low-contrast code comments after unit tests passed. On macOS, [vapor-mac commit c540614f](https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94) pairs \`vapor doctor --json\` with offscreen native scenarios, and CI runs \`--legacy-menu-buttons\` as a negative control.
+- **Parallel CI clocks under 40 seconds:** On [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335), ten Linux x86_64 jobs run concurrently and finish in \`40s\` wall-clock (\`28s\` on [vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082)). TLA+ (\`2s\`) and Lean 4 (\`3s\`) finish inside the four DST shards (\`17s\` to \`21s\`) and static build (\`36s\`). Unrelated PRs skip formal and macOS runners via path gating in \`4s\` ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)).
+- **Enforced \`budgets.json\` ratchets:** Latency, throughput, and binary limits in \`budgets.json\` fail CI on regression. The \`6 µs\` \`route_dispatch\` p99 ceiling ratcheted down three times from \`50 µs\` ([vapor commit b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57)). When headroom exceeds \`20%\`, the runner prints a ratchet hint so the bound tightens.
 
 ### Enforced budget ratchets across Vapor CI
 
@@ -419,6 +411,14 @@ Layer 4 and repository-wide \`budgets.json\` manifests close that loop:
 | Stripped \`vapor\` CLI binary | Linux x86_64 thin-LTO (2.31 MB macOS) | ceiling | 5.0 MB | <= 3.5 MB | 2.64 MB | [vapor b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57) |
 | \`VaporMacCore\` reducer p99 | Linux x86_64 Swift · n = 1,000 events | ceiling | 250 µs | <= 35 µs | 7.29 µs | [vapor-mac 2fc84676](https://github.com/vaportown/vapor-mac/commit/2fc846769d7a69f321737716b8e20523f93ccafa) |
 | \`vapor-browser\` warm XCTest | macOS arm64 CI · Foundation core suite | ceiling | 15.0 s | <= 6.0 s | 3.34 s | [vapor-browser 8283ba14](https://github.com/vaportown/vapor-browser/commit/8283ba141cfe80db5538fa92c42b488200029de8) |
+
+### Where these five layers stop
+
+Formal models and deterministic simulations do not prove a program free of all defects, leaving three explicit boundaries:
+
+- **External vendor TUI changes:** \`vapor-vt\` proves chunk invariance and false-swap resistance against current Claude Code, Codex, and Antigravity terminal layouts. When a provider redesigns its rate-limit banner or trust prompt, screen classifiers require updated fixture captures.
+- **Bounded model-checking horizons:** TLC checks \`InPlaceRotation.tla\` at small constants (\`MaxLeaseToken = 4\`) and Kani verifies \`VtScreen\` on \`2×2\` and \`2×3\` grids. Bugs that trigger only at larger buffer dimensions outside Lean-proven laws rely on randomized \`proptest\` and \`fast-check\` shrinking instead of exhaustive proof.
+- **Adapter SQL and runtime seams:** Proving a pure state machine in \`@vaportown/domain\` or \`vapor-core\` does not prove a SQL query in \`@vaportown/db\` binds columns in order. Layer 4 exists specifically to test \`workerd\` and \`node:sqlite\` migrations without mocks.
 
 Every specification, trace validator, Lean proof, and simulation suite above runs locally from a fresh checkout without cloud credentials:
 
@@ -437,39 +437,35 @@ export const POST_VERIFICATION: BlogPostDocument = {
   headings: [
     {
       id: "why-velocity-breaks-manual-qa",
-      label: "Why velocity breaks example tests",
+      label: "Why agent velocity breaks example-based testing",
     },
     {
       id: "zero-io-cores-and-types",
-      label: "Pure state cores & types",
+      label: "Isolating pure state cores from I/O",
     },
     {
       id: "property-based-testing",
-      label: "Property-based testing",
+      label: "Shrinking adversarial inputs with property tests",
     },
     {
       id: "deterministic-simulation",
-      label: "Deterministic simulation",
+      label: "Collapsing multi-machine chaos into one integer seed",
     },
     {
       id: "tla-model-checking",
-      label: "TLA+ & trace checks",
+      label: "Exhausting protocol races with TLA+ and trace checks",
     },
     {
       id: "lean-proofs-and-oracles",
-      label: "Lean 4 without Mathlib",
+      label: "Proving ranking and auth laws in Lean 4 without Mathlib",
     },
     {
       id: "kani-and-scope-bans",
-      label: "Kani & UI proof bans",
-    },
-    {
-      id: "where-these-layers-stop",
-      label: "Where these layers stop",
+      label: "Bounding parser panics with Kani and excluding UI crates",
     },
     {
       id: "ratchets-and-visual-journeys",
-      label: "CI clocks & ratchets",
+      label: "Ratcheting CI clocks, visual journeys, and scope boundaries",
     },
   ],
   highlights: [
@@ -543,20 +539,19 @@ export const POST_VERIFICATION: BlogPostDocument = {
 
       <TakeawayCard
         id="takeaway-verification"
-        title="You do not need a PhD or a 40-minute CI pipeline to catch agent blind spots before merge."
+        title="Catch agent bugs before merge without a 40-minute CI pipeline."
         items={[
           <>
-            Property tests generate hundreds of randomized inputs and shrink
-            failures to the smallest counterexample.
+            Property tests synthesize hundreds of inputs and shrink failures to
+            the smallest counterexample.
           </>,
           <>
-            Seeded simulations replace flaky <code>sleep()</code> timers with
-            virtual clocks that replay multi-device races from one integer.
+            Seeded simulations replay multi-device races from one integer
+            without <code>sleep()</code> timers.
           </>,
           <>
             Saving <code>TLA+</code>, <code>Lean 4</code>, and <code>Kani</code>{" "}
-            for the <code>5%</code> of state that can lose user work keeps
-            formal checks between two and four seconds.
+            for the <code>5%</code> core keeps proofs under four seconds.
           </>,
         ]}
       />
@@ -1361,15 +1356,15 @@ export const POST_VERIFICATION: BlogPostDocument = {
         turns verification into theater.
       </p>
       <p>
-        In <code>vapor/AGENTS.md</code>, Kani, Lean 4, and TLA+ are{" "}
-        <strong>explicitly banned</strong> on <code>vapor-tui</code> and UI
-        glue. <code>vapor-tui</code> renders capacity gauges and sparklines via{" "}
-        <code>tiny-skia</code> (<code>f32</code> cubic Bezier math) and pulls in
-        transitive PNG <code>DEFLATE</code> encoders (<code>png</code> and{" "}
-        <code>flate2</code>). Bit-blasting 32-bit floating-point multipliers and
-        Huffman tables into Boolean SAT clauses exhausts solver memory without
-        catching layout regressions. Restricting formal proofs to the{" "}
-        <code>~5%</code> protocol and parser core keeps CI fast (
+        Across Vapor, we exclude UI crates such as <code>vapor-tui</code> from
+        Kani, Lean 4, and TLA+. <code>vapor-tui</code> renders capacity gauges
+        and sparklines via <code>tiny-skia</code> (<code>f32</code> cubic Bezier
+        math) and pulls in transitive PNG <code>DEFLATE</code> encoders (
+        <code>png</code> and <code>flate2</code>). Bit-blasting 32-bit
+        floating-point multipliers and Huffman tables into Boolean SAT clauses
+        exhausts solver memory without catching layout regressions. Restricting
+        formal proofs to the <code>~5%</code> protocol and parser core keeps CI
+        fast (
         <a
           href="https://github.com/vaportown/vapor/commit/b0be31a5b94c6c5af4f860c9d2db4f1956910b96"
           target="_blank"
@@ -1380,48 +1375,15 @@ export const POST_VERIFICATION: BlogPostDocument = {
         ).
       </p>
 
-      <SectionHeading id="where-these-layers-stop">
-        Where these five layers stop
-      </SectionHeading>
-      <p>
-        Formal models and deterministic simulations do not prove a program free
-        of all defects. Three explicit boundaries remain:
-      </p>
-      <ul>
-        <li>
-          <strong>External vendor TUI changes:</strong> <code>vapor-vt</code>{" "}
-          proves chunk invariance and false-swap resistance against current
-          Claude Code, Codex, and Antigravity terminal layouts. When a provider
-          redesigns its rate-limit banner or trust prompt, screen classifiers
-          require updated fixture captures.
-        </li>
-        <li>
-          <strong>Bounded model-checking horizons:</strong> TLC checks{" "}
-          <code>InPlaceRotation.tla</code> at small constants (
-          <code>MaxLeaseToken = 4</code>) and Kani verifies{" "}
-          <code>VtScreen</code> on <code>2×2</code> and <code>2×3</code> grids.
-          Bugs that trigger only at larger buffer dimensions outside Lean-proven
-          laws rely on randomized <code>proptest</code> and{" "}
-          <code>fast-check</code> shrinking instead of exhaustive proof.
-        </li>
-        <li>
-          <strong>Adapter SQL and runtime seams:</strong> Proving a pure state
-          machine in <code>@vaportown/domain</code> or <code>vapor-core</code>{" "}
-          does not prove a SQL query in <code>@vaportown/db</code> binds columns
-          in order. Layer 4 exists specifically to test <code>workerd</code>{" "}
-          (Cloudflare's open-source Workers runtime) and{" "}
-          <code>node:sqlite</code> migrations without mocks.
-        </li>
-      </ul>
-
       <SectionHeading id="ratchets-and-visual-journeys">
-        Ratcheting CI clocks and rendered visual journeys
+        Ratcheting CI clocks, visual journeys, and scope boundaries
       </SectionHeading>
       <p>
-        Passing every state invariant leaves open visual and performance
-        regressions. Unreadable muted text on warm paper, colliding icons on a{" "}
-        <code>320px</code> phone, or a client bundle creeping from{" "}
-        <code>112 kB</code> to <code>350 kB</code> all slip past unit tests.
+        Passing every state invariant leaves open visual, performance, and
+        runtime-boundary regressions. Unreadable muted text on warm paper,
+        colliding icons on a <code>320px</code> phone, or a client bundle
+        creeping from <code>112 kB</code> to <code>350 kB</code> all slip past
+        unit tests.
       </p>
       <p>
         Layer 4 and repository-wide <code>budgets.json</code> manifests close
@@ -1453,9 +1415,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
             vapor-mac commit c540614f
           </a>{" "}
           pairs <code>vapor doctor --json</code> with offscreen native
-          scenarios. CI also runs a negative-control meta-test (
-          <code>--legacy-menu-buttons</code>) asserting that <code>ra</code>{" "}
-          fails when injected with a known low-contrast button.
+          scenarios, and CI runs <code>--legacy-menu-buttons</code> as a
+          negative control.
         </li>
         <li>
           <strong>Parallel CI clocks under 40 seconds:</strong> On{" "}
@@ -1475,10 +1436,10 @@ export const POST_VERIFICATION: BlogPostDocument = {
           >
             vaportown #40
           </a>
-          ). TLA+ (<code>2s</code>) and Lean 4 (<code>3s</code>) finish well
-          inside the four DST shards (<code>17s</code> to <code>21s</code>) and
-          static build (<code>36s</code>). Unrelated PRs skip formal and macOS
-          runners via path gating in <code>4s</code> of job runtime (
+          ). TLA+ (<code>2s</code>) and Lean 4 (<code>3s</code>) finish inside
+          the four DST shards (<code>17s</code> to <code>21s</code>) and static
+          build (<code>36s</code>). Unrelated PRs skip formal and macOS runners
+          via path gating in <code>4s</code> (
           <a
             href="https://github.com/vaportown/vapor-browser/actions/runs/47450894611"
             target="_blank"
@@ -1503,14 +1464,43 @@ export const POST_VERIFICATION: BlogPostDocument = {
           >
             vapor commit b6d2dabc
           </a>
-          ). When an optimization leaves more than <code>20%</code> headroom,
-          the budget runner prints a ratchet hint so the bound tightens. Raising
-          any ceiling when a new subsystem lands requires an explicit, reviewed
-          diff to <code>budgets.json</code>.
+          ). When headroom exceeds <code>20%</code>, the runner prints a ratchet
+          hint so the bound tightens.
         </li>
       </ul>
 
       <CiClockAndRatchetLedger />
+
+      <h3 id="where-these-layers-stop">Where these five layers stop</h3>
+      <p>
+        Formal models and deterministic simulations do not prove a program free
+        of all defects, leaving three explicit boundaries:
+      </p>
+      <ul>
+        <li>
+          <strong>External vendor TUI changes:</strong> <code>vapor-vt</code>{" "}
+          proves chunk invariance and false-swap resistance against current
+          Claude Code, Codex, and Antigravity terminal layouts. When a provider
+          redesigns its rate-limit banner or trust prompt, screen classifiers
+          require updated fixture captures.
+        </li>
+        <li>
+          <strong>Bounded model-checking horizons:</strong> TLC checks{" "}
+          <code>InPlaceRotation.tla</code> at small constants (
+          <code>MaxLeaseToken = 4</code>) and Kani verifies{" "}
+          <code>VtScreen</code> on <code>2×2</code> and <code>2×3</code> grids.
+          Bugs that trigger only at larger buffer dimensions outside Lean-proven
+          laws rely on randomized <code>proptest</code> and{" "}
+          <code>fast-check</code> shrinking instead of exhaustive proof.
+        </li>
+        <li>
+          <strong>Adapter SQL and runtime seams:</strong> Proving a pure state
+          machine in <code>@vaportown/domain</code> or <code>vapor-core</code>{" "}
+          does not prove a SQL query in <code>@vaportown/db</code> binds columns
+          in order. Layer 4 exists specifically to test <code>workerd</code> and{" "}
+          <code>node:sqlite</code> migrations without mocks.
+        </li>
+      </ul>
 
       <p>
         Every specification, trace validator, Lean proof, and simulation suite

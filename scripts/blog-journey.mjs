@@ -139,23 +139,24 @@ try {
   await assertNoOverflow(page, "/blog desktop");
   await checkpoint(page, "01-blog-index.png");
 
-  // 2. Open Post #4 (Vapor Trail subscription subsidies), exercise interactive controls, verify desktop margin rail.
+  // 2. Open Post #4 (Vapor Trail transcript market map & token economics), exercise market-map controls, verify desktop margin rail.
   await page
-    .getByRole("link", { name: /How to measure your own AI coding subscription subsidy/ })
+    .getByRole("link", { name: /What coding agent transcripts hide about token costs and quotas/ })
     .first()
     .click();
   await page.waitForURL("**/blog/measuring-ai-subscription-subsidies");
   await page
     .getByRole("heading", {
       level: 1,
-      name: /How to measure your own AI coding subscription subsidy/,
+      name: /What coding agent transcripts hide about token costs and quotas/,
     })
     .waitFor();
-  const trailControls = page.locator(".vb-controls").first();
-  await trailControls.waitFor();
-  const trailButtons = trailControls.getByRole("button");
-  if ((await trailButtons.count()) > 1) {
-    await trailButtons.nth(1).click();
+  const trailMap = page.locator("#fig-transcript-market-map");
+  await trailMap.waitFor();
+  const trailChips = trailMap.locator(".vb-chip");
+  if ((await trailChips.count()) > 1) {
+    await trailChips.nth(1).click();
+    assert.equal(await trailChips.nth(1).getAttribute("aria-pressed"), "true");
   }
   await assertDesktopMarginNotes(page, "Post #4 (Vapor Trail)");
   await assertNoOverflow(page, "Post #4 desktop");
@@ -226,7 +227,7 @@ try {
   for (const [slug, expectedHeading] of [
     [
       "measuring-ai-subscription-subsidies",
-      "# How to measure your own AI coding subscription subsidy",
+      "# What coding agent transcripts hide about token costs and quotas",
     ],
     [
       "formal-verification-and-testing",

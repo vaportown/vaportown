@@ -3,3 +3,29 @@
   X-Content-Type-Options: nosniff
 /music-loader.mjs
   Cache-Control: no-cache
+/og/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/docs/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/blog/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300

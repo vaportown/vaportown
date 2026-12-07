@@ -9,8 +9,9 @@ const require = createRequire(import.meta.url);
 
 const blogDir = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(blogDir, "..");
-const publicBlogDir = path.join(webRoot, "public", "blog");
-const publicDocsDir = path.join(webRoot, "public", "docs");
+const publicDir = path.join(webRoot, "public");
+const publicBlogDir = path.join(publicDir, "blog");
+const publicDocsDir = path.join(publicDir, "docs");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 
@@ -27,6 +28,10 @@ function escapeHtmlAttr(value) {
   return escapeXml(value);
 }
 
+function serializeJsonLd(payload) {
+  return JSON.stringify(payload).replaceAll("<", "\\u003c");
+}
+
 async function loadBlogBundle() {
   const entry = path.join(webRoot, "src", "data", "blog", "build-entry.ts");
   const bundled = await build({
@@ -36,10 +41,22 @@ async function loadBlogBundle() {
     format: "cjs",
     write: false,
     jsx: "automatic",
-    external: ["react", "react-dom", "react/jsx-runtime", "@tanstack/react-router", "shiki", "marked"],
+    external: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "@tanstack/react-router",
+      "shiki",
+      "marked",
+    ],
   });
   const mod = { exports: {} };
-  const fn = new Function("module", "exports", "require", bundled.outputFiles[0].text);
+  const fn = new Function(
+    "module",
+    "exports",
+    "require",
+    bundled.outputFiles[0].text,
+  );
   fn(mod, mod.exports, require);
   return mod.exports;
 }
@@ -87,7 +104,7 @@ function formatRssXml(posts) {
     "  <channel>",
     "    <title>Vapor Engineering Blog</title>",
     `    <link>${CANONICAL_ORIGIN}/blog</link>`,
-    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and token economics, linked to shipped Rust, Swift, and TypeScript.</description>",
+    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.</description>",
     "    <language>en-us</language>",
     `    <atom:link href="${CANONICAL_ORIGIN}/blog/rss.xml" rel="self" type="application/rss+xml" />`,
     items,
@@ -97,13 +114,324 @@ function formatRssXml(posts) {
   ].join("\n");
 }
 
+function formatRobotsTxt(origin) {
+  const base = origin.replace(/\/+$/, "");
+  const crawlers = [
+    "*",
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-SearchBot",
+    "Claude-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Google-Extended",
+    "Applebot-Extended",
+    "Amazonbot",
+    "DuckAssistBot",
+  ];
+  const blocks = crawlers.map((ua) =>
+    [
+      `User-agent: ${ua}`,
+      ...(ua === "*"
+        ? ["Content-Signal: search=yes, ai-input=yes, ai-train=yes"]
+        : []),
+      "Allow: /",
+      "Disallow: /api/",
+      "Disallow: /auth",
+      "Disallow: /account",
+      "Disallow: /device",
+      "",
+    ].join("\n"),
+  );
+  return [
+    "# Vapor robots.txt and AI search indexing policy",
+    "# Machine-readable index: /llms.txt and /llms-full.txt",
+    "",
+    ...blocks,
+    `Sitemap: ${base}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
+function buildOrgPublisher() {
+  return {
+    "@type": "Organization",
+    "@id": `${CANONICAL_ORIGIN}/#organization`,
+    name: "Vapor",
+    url: CANONICAL_ORIGIN,
+    logo: {
+      "@type": "ImageObject",
+      url: `${CANONICAL_ORIGIN}/brand/vapor-mark-tile.svg`,
+    },
+    sameAs: ["https://github.com/vaportown"],
+  };
+}
+
+function buildBreadcrumbs(items) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+function buildRouteJsonLd(routePath, meta) {
+  const org = buildOrgPublisher();
+  const fullUrl = meta.canonicalUrl;
+  const offers = [
+    {
+      "@type": "Offer",
+      name: "Vapor Free (Local)",
+      price: "0",
+      priceCurrency: "USD",
+      url: `${CANONICAL_ORIGIN}/download`,
+    },
+    {
+      "@type": "Offer",
+      name: "Vapor Pro (Cloud Relay & iOS)",
+      price: "10",
+      priceCurrency: "USD",
+      url: `${CANONICAL_ORIGIN}/pricing`,
+    },
+  ];
+
+  if (routePath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        {
+          "@type": "WebSite",
+          "@id": `${CANONICAL_ORIGIN}/#website`,
+          name: "Vapor",
+          url: CANONICAL_ORIGIN,
+          description: meta.description,
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": `${CANONICAL_ORIGIN}/#software`,
+          name: "Vapor",
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "macOS 14+, Linux",
+          description: meta.description,
+          url: CANONICAL_ORIGIN,
+          downloadUrl: `${CANONICAL_ORIGIN}/download`,
+          license: "https://github.com/vaportown/vapor/blob/main/LICENSE",
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          offers,
+        },
+      ],
+    };
+  }
+
+  const crumbName = meta.title.replace(/ · Vapor$/, "");
+  const breadcrumbs = buildBreadcrumbs([
+    { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+    { name: crumbName, url: fullUrl },
+  ]);
+
+  if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
+    const appSpec =
+      routePath === "/harness"
+        ? {
+            name: "Vapor CLI",
+            os: "macOS 14+ (Apple silicon), Linux (x86_64, ARM64)",
+            repo: "https://github.com/vaportown/vapor",
+          }
+        : routePath === "/app"
+          ? {
+              name: "Vapor for Mac and iOS",
+              os: "macOS 14+ (Apple silicon), iOS",
+              repo: "https://github.com/vaportown/vapor-mac",
+            }
+          : {
+              name: "Vapor Browser",
+              os: "macOS 14+ (Apple silicon)",
+              repo: "https://github.com/vaportown/vapor-browser",
+            };
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "SoftwareApplication",
+          name: appSpec.name,
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: appSpec.os,
+          description: meta.description,
+          url: fullUrl,
+          downloadUrl: `${CANONICAL_ORIGIN}/download`,
+          codeRepository: appSpec.repo,
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          offers: [offers[0]],
+        },
+      ],
+    };
+  }
+
+  if (routePath === "/buildlog") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "TechArticle",
+          headline: crumbName,
+          description: meta.description,
+          url: fullUrl,
+          image: meta.imageUrl,
+          author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          mainEntityOfPage: fullUrl,
+        },
+      ],
+    };
+  }
+
+  if (routePath === "/blog") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "Blog",
+          name: "Vapor Engineering Blog",
+          description: meta.description,
+          url: fullUrl,
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        },
+      ],
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      org,
+      {
+        "@type": "WebSite",
+        "@id": `${CANONICAL_ORIGIN}/#website`,
+        name: "Vapor",
+        url: CANONICAL_ORIGIN,
+        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      },
+      breadcrumbs,
+      {
+        "@type": "WebPage",
+        name: crumbName,
+        description: meta.description,
+        url: fullUrl,
+        isPartOf: { "@id": `${CANONICAL_ORIGIN}/#website` },
+      },
+    ],
+  };
+}
+
+function buildBlogPostJsonLd(post, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}/blog/${post.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrgPublisher(),
+      buildBreadcrumbs([
+        { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+        { name: "Engineering Blog", url: `${CANONICAL_ORIGIN}/blog` },
+        { name: post.title, url: fullUrl },
+      ]),
+      {
+        "@type": "TechArticle",
+        headline: post.title,
+        description: post.dek,
+        articleSection: post.category,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt ?? post.publishedAt,
+        url: fullUrl,
+        image: imageUrl,
+        author: {
+          "@type": "Organization",
+          name: post.review.author,
+          url: CANONICAL_ORIGIN,
+        },
+        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        mainEntityOfPage: fullUrl,
+      },
+    ],
+  };
+}
+
+function buildDocJsonLd(doc, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${doc.path}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "Documentation", url: `${CANONICAL_ORIGIN}/docs/getting-started` },
+      { name: doc.title, url: fullUrl },
+    ]),
+    {
+      "@type": "TechArticle",
+      headline: doc.title,
+      description: doc.description,
+      articleSection: doc.group,
+      url: fullUrl,
+      image: imageUrl,
+      author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      mainEntityOfPage: fullUrl,
+    },
+  ];
+
+  if (doc.slug === "faq" && Array.isArray(doc.sections)) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: doc.sections.map((section) => ({
+        "@type": "Question",
+        name: section.heading,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: section.paragraphs.join(" "),
+        },
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
 function injectHeadMetadata(baseHtml, meta) {
   let html = baseHtml
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeXml(meta.title)}</title>`)
     .replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+      /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/,
       `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
+    )
+    .replace(/\s*<link\s+rel="canonical"\s+[^>]*\/?>/g, "")
+    .replace(/\s*<link\s+rel="alternate"\s+[^>]*\/?>/g, "")
+    .replace(/\s*<meta\s+property="og:[^"]+"\s+[\s\S]*?\/?>/g, "")
+    .replace(/\s*<meta\s+name="twitter:[^"]+"\s+[\s\S]*?\/?>/g, "")
+    .replace(/\s*<meta\s+name="robots"\s+[^>]*\/?>/g, "")
+    .replace(
+      /\s*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/g,
+      "",
     );
+
+  const imageUrl = meta.imageUrl || `${CANONICAL_ORIGIN}/og/vapor-default.png`;
+  const imageAlt =
+    meta.imageAlt ||
+    "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation";
 
   const extraTags = [
     `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
@@ -118,21 +446,38 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `    <meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`,
     `    <meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    `    <meta property="og:image" content="${escapeHtmlAttr(imageUrl)}" />`,
+    `    <meta property="og:image:width" content="1200" />`,
+    `    <meta property="og:image:height" content="630" />`,
+    `    <meta property="og:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `    <meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`,
+    `    <meta name="twitter:image" content="${escapeHtmlAttr(imageUrl)}" />`,
+    `    <meta name="twitter:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`,
   ];
   if (meta.noindex) {
-    extraTags.push('    <meta name="robots" content="noindex" />');
+    extraTags.push('    <meta name="robots" content="noindex, nofollow" />');
+  }
+  if (meta.publishedAt) {
+    extraTags.push(
+      `    <meta property="article:published_time" content="${escapeHtmlAttr(meta.publishedAt)}" />`,
+    );
+  }
+  if (meta.jsonLd) {
+    extraTags.push(
+      `    <script type="application/ld+json">${serializeJsonLd(meta.jsonLd)}</script>`,
+    );
   }
 
   html = html.replace("</head>", `${extraTags.join("\n")}\n  </head>`);
   return html;
 }
 
-let cachedPosts = null;
+let cachedBundle = null;
 
 export async function prepareBlog() {
+  const bundle = await loadBlogBundle();
   const {
     BLOG_POSTS,
     BLOG_NAV_ITEMS,
@@ -140,10 +485,12 @@ export async function prepareBlog() {
     DOC_PAGES,
     SITE_META,
     blogLlmsSection,
+    buildMarketingMarkdownDocs,
     musicLlmsSection,
     renderDocMarkdown,
     renderLlmsTxt,
-  } = await loadBlogBundle();
+    suiteLlmsSection,
+  } = bundle;
 
   if (BLOG_NAV_ITEMS.length !== BLOG_POSTS.length) {
     throw new Error(
@@ -153,7 +500,15 @@ export async function prepareBlog() {
   for (let i = 0; i < BLOG_POSTS.length; i++) {
     const post = BLOG_POSTS[i];
     const nav = BLOG_NAV_ITEMS[i];
-    for (const key of ["slug", "title", "dek", "category", "publishedAt", "readingMinutes", "indexable"]) {
+    for (const key of [
+      "slug",
+      "title",
+      "dek",
+      "category",
+      "publishedAt",
+      "readingMinutes",
+      "indexable",
+    ]) {
       if (post[key] !== nav[key]) {
         throw new Error(
           `Blog manifest mismatch on "${post.slug}" field "${key}": "${nav[key]}" !== "${post[key]}"`,
@@ -162,77 +517,172 @@ export async function prepareBlog() {
     }
   }
 
-  cachedPosts = BLOG_POSTS;
+  cachedBundle = bundle;
   await rm(publicBlogDir, { recursive: true, force: true });
   await mkdir(publicBlogDir, { recursive: true });
 
+  const postMarkdownList = [];
   for (const post of BLOG_POSTS) {
-    await writeFile(
-      path.join(publicBlogDir, `${post.slug}.md`),
-      formatPostMarkdown(post),
-      "utf8",
-    );
+    const md = formatPostMarkdown(post);
+    postMarkdownList.push({ post, md });
+    await writeFile(path.join(publicBlogDir, `${post.slug}.md`), md, "utf8");
   }
-  await writeFile(path.join(publicBlogDir, "rss.xml"), formatRssXml(BLOG_POSTS), "utf8");
+  await writeFile(
+    path.join(publicBlogDir, "rss.xml"),
+    formatRssXml(BLOG_POSTS),
+    "utf8",
+  );
 
   await rm(publicDocsDir, { recursive: true, force: true });
   await mkdir(publicDocsDir, { recursive: true });
+  const docMarkdownList = [];
   for (const doc of DOC_PAGES) {
-    await writeFile(
-      path.join(publicDocsDir, `${doc.slug}.md`),
-      renderDocMarkdown(doc, SITE_META),
-      "utf8",
-    );
+    const md = renderDocMarkdown(doc, SITE_META);
+    docMarkdownList.push({ doc, md });
+    await writeFile(path.join(publicDocsDir, `${doc.slug}.md`), md, "utf8");
   }
-  const llmsBody =
-    renderLlmsTxt(DOC_NAV_ITEMS, SITE_META) +
-    "\n" +
-    blogLlmsSection(SITE_META.url) +
-    "\n" +
-    musicLlmsSection(SITE_META.url);
-  await writeFile(path.join(webRoot, "public", "llms.txt"), llmsBody, "utf8");
+
+  const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
+  for (const mdoc of marketingDocs) {
+    await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
+  }
+
+  const llmsBody = [
+    renderLlmsTxt(DOC_NAV_ITEMS, SITE_META).trimEnd(),
+    "",
+    suiteLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    blogLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    musicLlmsSection(SITE_META.url).trimEnd(),
+    "",
+  ].join("\n");
+  await writeFile(path.join(publicDir, "llms.txt"), llmsBody, "utf8");
+
+  const fullSections = [
+    "# VAPOR.TOWN · Complete LLM Reference (llms-full.txt)",
+    "",
+    `> ${SITE_META.tagline}`,
+    "",
+    SITE_META.description,
+    "",
+    "---",
+    "",
+    ...marketingDocs.map((m) => m.content.trim()),
+    ...docMarkdownList.map((d) => d.md.trim()),
+    ...postMarkdownList
+      .filter((p) => p.post.indexable)
+      .map((p) => p.md.trim()),
+  ].join("\n\n---\n\n");
+  await writeFile(
+    path.join(publicDir, "llms-full.txt"),
+    `${fullSections}\n`,
+    "utf8",
+  );
+
+  await writeFile(
+    path.join(publicDir, "robots.txt"),
+    formatRobotsTxt(SITE_META.url),
+    "utf8",
+  );
 }
 
 export function emitStaticBlogHtmlPlugin() {
   return {
-    name: "vaportown:static-blog-html",
+    name: "vaportown:static-site-html",
     apply: "build",
     async closeBundle() {
       const indexHtmlPath = path.join(distClientDir, "index.html");
       if (!existsSync(indexHtmlPath)) return;
-      const posts = cachedPosts ?? (await loadBlogBundle()).BLOG_POSTS;
+      const bundle = cachedBundle ?? (await loadBlogBundle());
+      const { BLOG_POSTS, DOC_PAGES, ROUTE_PAGE_META } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
 
-      const blogIndexDir = path.join(distClientDir, "blog");
-      await mkdir(blogIndexDir, { recursive: true });
-      await writeFile(
-        path.join(blogIndexDir, "index.html"),
-        injectHeadMetadata(baseHtml, {
-          title: "Engineering Blog · Vapor",
-          description:
-            "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and token economics, linked to shipped Rust, Swift, and TypeScript.",
-          canonicalUrl: `${CANONICAL_ORIGIN}/blog`,
-          ogType: "website",
-          noindex: false,
-        }),
-        "utf8",
-      );
+      const writeRouteHtml = async (routePath, meta) => {
+        const targetPath =
+          routePath === "/"
+            ? indexHtmlPath
+            : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
+        await mkdir(path.dirname(targetPath), { recursive: true });
+        await writeFile(targetPath, injectHeadMetadata(baseHtml, meta), "utf8");
+      };
 
-      for (const post of posts) {
-        const postDir = path.join(blogIndexDir, post.slug);
-        await mkdir(postDir, { recursive: true });
-        await writeFile(
-          path.join(postDir, "index.html"),
-          injectHeadMetadata(baseHtml, {
-            title: `${post.title} · Vapor`,
-            description: post.dek,
-            canonicalUrl: `${CANONICAL_ORIGIN}/blog/${post.slug}`,
-            markdownHref: `/blog/${post.slug}.md`,
-            ogType: "article",
-            noindex: !post.indexable,
-          }),
-          "utf8",
-        );
+      // 1. All static marketing, app, and blog-index routes from ROUTE_PAGE_META
+      for (const entry of Object.values(ROUTE_PAGE_META)) {
+        const canonicalUrl =
+          entry.path === "/"
+            ? `${CANONICAL_ORIGIN}/`
+            : `${CANONICAL_ORIGIN}${entry.path}`;
+        const imageUrl = `${CANONICAL_ORIGIN}${entry.ogImage}`;
+        const meta = {
+          title: entry.title,
+          description: entry.description,
+          canonicalUrl,
+          markdownHref: entry.markdownHref,
+          ogType: entry.path === "/buildlog" ? "article" : "website",
+          imageUrl,
+          imageAlt: entry.ogAlt,
+          noindex: Boolean(entry.noindex),
+          jsonLd: null,
+        };
+        if (!entry.noindex) {
+          meta.jsonLd = buildRouteJsonLd(entry.path, meta);
+        }
+        await writeRouteHtml(entry.path, meta);
+      }
+
+      // 2. Documentation index (/docs -> canonical /docs/getting-started) + all /docs/<slug>
+      const defaultDoc = DOC_PAGES[0];
+      if (defaultDoc) {
+        const docImg = `${CANONICAL_ORIGIN}/og/vapor-default.png`;
+        await writeRouteHtml("/docs", {
+          title: `${defaultDoc.title} · Vapor`,
+          description: defaultDoc.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${defaultDoc.path}`,
+          markdownHref: defaultDoc.mdPath,
+          ogType: "article",
+          imageUrl: docImg,
+          imageAlt: `${defaultDoc.title} documentation guide on Vapor`,
+          noindex: false,
+          jsonLd: buildDocJsonLd(defaultDoc, docImg),
+        });
+      }
+
+      for (const doc of DOC_PAGES) {
+        const docImg =
+          doc.slug === "vapor-browser"
+            ? `${CANONICAL_ORIGIN}/og/vapor-browser.png`
+            : doc.slug === "mac-app"
+              ? `${CANONICAL_ORIGIN}/og/vapor-app.png`
+              : `${CANONICAL_ORIGIN}/og/vapor-default.png`;
+        await writeRouteHtml(doc.path, {
+          title: `${doc.title} · Vapor`,
+          description: doc.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${doc.path}`,
+          markdownHref: doc.mdPath,
+          ogType: "article",
+          imageUrl: docImg,
+          imageAlt: `${doc.title} documentation guide on Vapor`,
+          noindex: false,
+          jsonLd: buildDocJsonLd(doc, docImg),
+        });
+      }
+
+      // 3. Individual Engineering Blog essays (/blog/<slug>)
+      for (const post of BLOG_POSTS) {
+        const postImg = `${CANONICAL_ORIGIN}/og/blog-${post.slug}.png`;
+        await writeRouteHtml(`/blog/${post.slug}`, {
+          title: `${post.title} · Vapor`,
+          description: post.dek,
+          canonicalUrl: `${CANONICAL_ORIGIN}/blog/${post.slug}`,
+          markdownHref: `/blog/${post.slug}.md`,
+          ogType: "article",
+          publishedAt: post.publishedAt,
+          imageUrl: postImg,
+          imageAlt: `${post.title} (${post.category} essay on Vapor)`,
+          noindex: !post.indexable,
+          jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg) : null,
+        });
       }
     },
   };
