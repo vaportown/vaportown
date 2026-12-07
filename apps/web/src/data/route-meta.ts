@@ -54,6 +54,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
     markdownHref: "/compare.md",
   },
+  "/tools": {
+    path: "/tools",
+    title: "Interactive Agent Calculators and Tools · Vapor",
+    description:
+      "Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
+    ogImage: "/og/vapor-tools.png",
+    ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
+    markdownHref: "/tools.md",
+  },
   "/pricing": {
     path: "/pricing",
     title: "Plans and pricing · Vapor",

@@ -5,8 +5,16 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
+import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
+import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
+import {
+  AGENT_RATE_MODELS,
+  MCP_SERVER_PROFILES,
+  computeAgentCostEstimate,
+  computeMcpVsCliEstimate,
+} from "../../apps/web/src/data/tools/catalog.ts";
 import worker from "../../apps/web/src/worker.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -72,6 +80,38 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const postOgFile = path.join(PUBLIC_DIR, "og", `blog-${post.slug}.png`);
       assert.ok(existsSync(postOgFile), `Missing blog OG PNG: blog-${post.slug}.png`);
     }
+
+    for (const tool of TOOL_NAV_ITEMS) {
+      assert.ok(tool.title.length <= 68, `Tool ${tool.slug} title length ${tool.title.length} > 68`);
+      assert.ok(
+        tool.description.length >= 110 && tool.description.length <= 160,
+        `Tool ${tool.slug} description length ${tool.description.length} outside [110, 160]`,
+      );
+      assert.ok(!tool.title.includes("\u2014"), `Em dash in tool title: ${tool.slug}`);
+      assert.ok(!tool.description.includes("\u2014"), `Em dash in tool description: ${tool.slug}`);
+      assert.ok(!seenTitles.has(`${tool.title} · Vapor`), `Duplicate tool title: ${tool.slug}`);
+      seenTitles.add(`${tool.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(tool.description), `Duplicate tool description: ${tool.slug}`);
+      seenDescriptions.add(tool.description);
+      const toolOg = path.join(PUBLIC_DIR, "og", `tool-${tool.slug}.png`);
+      assert.ok(existsSync(toolOg), `Missing tool OG PNG: tool-${tool.slug}.png`);
+    }
+
+    for (const cmp of COMPARE_NAV_ITEMS) {
+      assert.ok(cmp.title.length <= 68, `Compare ${cmp.slug} title length ${cmp.title.length} > 68`);
+      assert.ok(
+        cmp.description.length >= 110 && cmp.description.length <= 160,
+        `Compare ${cmp.slug} description length ${cmp.description.length} outside [110, 160]`,
+      );
+      assert.ok(!cmp.title.includes("\u2014"), `Em dash in compare title: ${cmp.slug}`);
+      assert.ok(!cmp.description.includes("\u2014"), `Em dash in compare description: ${cmp.slug}`);
+      assert.ok(!seenTitles.has(`${cmp.title} · Vapor`), `Duplicate compare title: ${cmp.slug}`);
+      seenTitles.add(`${cmp.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(cmp.description), `Duplicate compare description: ${cmp.slug}`);
+      seenDescriptions.add(cmp.description);
+      const cmpOg = path.join(PUBLIC_DIR, "og", `compare-${cmp.slug}.png`);
+      assert.ok(existsSync(cmpOg), `Missing compare OG PNG: compare-${cmp.slug}.png`);
+    }
   });
 
   it("verifies built static HTML routes carry single canonicals, OG/Twitter images, and valid JSON-LD", () => {
@@ -89,9 +129,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/download",
       "/buildlog",
       "/blog",
+      "/tools",
       "/docs/getting-started",
       "/docs/faq",
+      "/docs/coding-agent-pricing-and-quotas",
+      "/docs/git-worktrees-for-coding-agents",
+      "/docs/remote-and-mobile-coding-agents",
+      "/docs/cli-skills-and-mcp-setup",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
+      ...TOOL_NAV_ITEMS.map((t) => t.path),
+      ...COMPARE_NAV_ITEMS.map((c) => c.path),
     ];
 
     for (const route of indexableRoutes) {
@@ -116,10 +163,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(ldMatch, `Missing JSON-LD script on ${route}`);
       const parsed = JSON.parse(ldMatch[1]!);
       assert.equal(parsed["@context"], "https://schema.org");
-      if (route === "/docs/faq") {
+      if (route === "/docs/faq" || route.startsWith("/tools/") || route.startsWith("/compare/")) {
         assert.ok(
           JSON.stringify(parsed).includes('"FAQPage"'),
-          "Expected FAQPage schema on /docs/faq",
+          `Expected FAQPage schema on ${route}`,
         );
       }
     }
@@ -151,7 +198,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
 
     await fc.assert(
       fc.asyncProperty(
-        fc.constantFrom("/", "/compare", "/harness", "/docs/getting-started", "/blog/formal-verification-and-testing"),
+        fc.constantFrom(
+          "/",
+          "/compare",
+          "/compare/codex-vs-claude-code",
+          "/tools",
+          "/tools/agent-cost-calculator",
+          "/harness",
+          "/docs/getting-started",
+          "/docs/git-worktrees-for-coding-agents",
+          "/blog/formal-verification-and-testing",
+        ),
         fc.integer({ min: 0, max: 10 }),
         fc.integer({ min: 0, max: 10 }),
         async (routePath, mdTenths, htmlTenths) => {
@@ -202,5 +259,80 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
     assert.equal(authHtml.status, 200);
     assert.equal(authHtml.headers.get("x-robots-tag"), "noindex, nofollow");
+
+    const wwwRedirect = await worker.fetch(
+      new Request("https://www.vapor.town/tools/agent-cost-calculator?utm=test"),
+      env,
+    );
+    assert.equal(wwwRedirect.status, 301);
+    assert.equal(
+      wwwRedirect.headers.get("location"),
+      "https://vapor.town/tools/agent-cost-calculator?utm=test",
+    );
+  });
+
+  it("maintains cache-tier pricing and MCP context-reduction invariants across arbitrary workloads", () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...AGENT_RATE_MODELS.map((m) => m.id)),
+        fc.integer({ min: 1, max: 30 }),
+        fc.integer({ min: 1, max: 800 }),
+        fc.integer({ min: 5_000, max: 400_000 }),
+        fc.integer({ min: 200, max: 32_000 }),
+        fc.integer({ min: 0, max: 99 }),
+        (modelId, days, turns, ctxTokens, outTokens, cacheHitPct) => {
+          const est = computeAgentCostEstimate({
+            modelId,
+            activeDaysPerMonth: days,
+            turnsPerDay: turns,
+            contextTokensPerTurn: ctxTokens,
+            outputTokensPerTurn: outTokens,
+            cacheHitPct,
+            cacheSeedSharePct: 2,
+          });
+          assert.ok(est.warmTurnUsd > 0 && Number.isFinite(est.warmTurnUsd));
+          assert.ok(est.warmTurnUsd <= est.coldTurnUsd + 1e-9);
+          assert.ok(est.coldTurnUsd <= est.seedTurnUsd + 1e-9);
+          assert.ok(est.monthlyApiCachedUsd <= est.monthlyApiUncachedUsd + 1e-6);
+          assert.ok(Math.abs(est.monthlyFuel - est.monthlyApiCachedUsd * 100) < 1e-4);
+
+          const moreTurns = computeAgentCostEstimate({
+            modelId,
+            activeDaysPerMonth: days,
+            turnsPerDay: turns + 10,
+            contextTokensPerTurn: ctxTokens,
+            outputTokensPerTurn: outTokens,
+            cacheHitPct,
+            cacheSeedSharePct: 2,
+          });
+          assert.ok(moreTurns.monthlyApiCachedUsd > est.monthlyApiCachedUsd);
+        },
+      ),
+      { numRuns: 80 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.subarray(MCP_SERVER_PROFILES.map((s) => s.id), { minLength: 1 }),
+        fc.integer({ min: 10, max: 500 }),
+        fc.integer({ min: 1, max: 30 }),
+        fc.integer({ min: 5, max: 95 }),
+        (enabledServerIds, turnsPerDay, activeDaysPerMonth, toolUseTurnRatioPct) => {
+          const res = computeMcpVsCliEstimate({
+            enabledServerIds,
+            turnsPerDay,
+            activeDaysPerMonth,
+            toolUseTurnRatioPct,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          assert.ok(res.cliFixedFrontmatterTokensPerTurn < res.mcpFixedSchemaTokensPerTurn);
+          assert.ok(res.cliMonthlyTokensM < res.mcpMonthlyTokensM);
+          assert.ok(res.reductionMultiple > 1);
+          assert.ok(res.savedMonthlyUsd >= 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
   });
 });

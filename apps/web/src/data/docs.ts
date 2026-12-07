@@ -488,6 +488,127 @@ vapor-browser run tab_1 check-staging`,
     ],
   },
   {
+    slug: "coding-agent-pricing-and-quotas",
+    path: "/docs/coding-agent-pricing-and-quotas",
+    mdPath: "/docs/coding-agent-pricing-and-quotas.md",
+    navLabel: "Agent pricing & quota limits",
+    group: "Overview",
+    eyebrow: "Pricing & quota reference",
+    title: "Claude Code, Codex, and Antigravity pricing, plans, and quota limits",
+    description:
+      "Compare Claude Code, Codex CLI, and Antigravity $20, $100, and $200 subscriptions against cache-tier API pricing and 5-hour or weekly limits.",
+    sections: [
+      {
+        id: "plans-compared",
+        heading: "Flat-rate subscriptions versus API billing",
+        paragraphs: [
+          "Claude Code, OpenAI Codex CLI, and Google Antigravity each run on either flat-rate monthly subscriptions ($20 to $200/month) or pay-as-you-go API keys.",
+          "Because agentic coding re-sends 80,000 to 180,000 tokens of repository context on every turn, flat-rate subscriptions subsidize heavy terminal loops by 12x to 58x compared with raw API list rates, while enforcing rolling 5-hour and weekly quota bars.",
+        ],
+        table: {
+          headers: [
+            "Plan",
+            "Monthly fee",
+            "Supported CLI",
+            "Measured API ceiling",
+            "Quota window behavior",
+          ],
+          rows: [
+            [
+              "Claude Pro",
+              "$20/mo",
+              "claude",
+              "~$240/mo",
+              "Rolling 5-hour bar + weekly cap shared with Claude web and desktop",
+            ],
+            [
+              "Claude Max (5x)",
+              "$100/mo",
+              "claude",
+              "~$2,900/mo",
+              "5x Pro 5-hour capacity + separate model-weighted weekly cap",
+            ],
+            [
+              "Claude Max (20x) / Ultra",
+              "$200/mo",
+              "claude",
+              "$11,726 Opus 5.5 / $2,460 Fable 5.2",
+              "Separate weekly sub-cap on high-throughput Fable/Sonnet tiers",
+            ],
+            [
+              "ChatGPT Plus",
+              "$20/mo",
+              "codex",
+              "~$260/mo",
+              "Shared 5-hour and weekly bar across web, mobile, and Codex CLI",
+            ],
+            [
+              "ChatGPT Pro 200",
+              "$200/mo",
+              "codex",
+              "$4,484 Sol / $3,538 Astra",
+              "Supports banked quota reset claims over codex app-server JSON-RPC",
+            ],
+            [
+              "Google AI Pro",
+              "$20/mo",
+              "agy / gemini",
+              "~$310/mo",
+              "Rolling request and token allowance across Gemini CLI and IDE",
+            ],
+            [
+              "Google AI Ultra 20x",
+              "$200/mo",
+              "agy / gemini",
+              "$10,436 Neon / $3,477 Carbon",
+              "Independent quota lanes across fast Neon and frontier Carbon tiers",
+            ],
+          ],
+        },
+        callout:
+          "Model your exact daily turns, context window, and prompt-cache hit rate interactively at vapor.town/tools/agent-cost-calculator.",
+      },
+      {
+        id: "four-cache-tiers",
+        heading: "Why prompt cache tiers control real API cost",
+        paragraphs: [
+          "Summing raw input plus output tokens overstates coding-agent API bills by up to 10x. Frontier APIs price four disjoint token buckets: fresh uncached input, 5-minute or 1-hour cache writes (1.25x to 2x fresh rate), cache reads (0.10x fresh rate), and output tokens.",
+          "In warm terminal sessions, 95% to 99% of input tokens hit the prefix cache. A 110,000-token coding step (100K read + 10K output) costs $0.11 on GPT-6.2 Sol or $0.22 on Claude Opus 5.5, whereas seeding that 100K prefix cold costs $0.35 to $1.40.",
+        ],
+        bullets: [
+          "Crossing the single-request long-context threshold (200K tokens on Claude and Gemini, 272K on Codex) doubles input and cache-read rates for that call.",
+          "Trimming unused global MCP servers keeps requests below the 200K cliff and preserves 5-hour subscription headroom.",
+          "Compacting or restarting a session forces a fresh cache-write turn before subsequent turns return to 0.10x cache reads.",
+        ],
+      },
+      {
+        id: "local-audit-and-pooling",
+        heading: "Auditing local spend and pooling multiple subscriptions",
+        paragraphs: [
+          "When one $200 subscription hits a 5-hour quota stop mid-refactor, enrolling a second $100 or $200 subscription in Vapor is typically 10x cheaper than falling back to unsubsidized API overage billing.",
+          "Pair Vapor with Vapor Trail (MIT, Python 3.9+ standard library) to price your local JSONL transcripts in cents (1 fuel = $0.01) and calibrate 0 to 100% percentage bars into remaining hours of work.",
+        ],
+        codeBlocks: [
+          {
+            title: "Audit monthly API value and enroll a backup subscription",
+            lang: "bash",
+            code: `# 1. Price local Claude, Codex, and Antigravity logs (0 prompt bytes stored)
+trail sync
+trail fuel --month 2026-12 --fee 200
+
+# 2. Enroll a second subscription in its own native config directory
+CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/backup claude
+vapor pool add --id claude:backup --provider claude --label backup \\
+  --config-dir ~/.config/vapor/profiles/claude/backup
+
+# 3. Launch with automatic in-place pane rotation at 5-hour limits
+vapor claude`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     slug: "in-place-rotation",
     path: "/docs/in-place-rotation",
     mdPath: "/docs/in-place-rotation.md",
@@ -643,6 +764,108 @@ max_panes_per_window = 1`,
           "Install a route_dispatch plugin to decide in code. It reads the prompt and plan on stdin and prints window_label, pane_label, or provider.",
           "vapord enforces a 1.5s timeout on route_dispatch and a 1.0s timeout on select_account. Slow or invalid responses fall back to defaults.",
           "A select_account plugin returns an account_id that must still pass readiness and quota checks.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "git-worktrees-for-coding-agents",
+    path: "/docs/git-worktrees-for-coding-agents",
+    mdPath: "/docs/git-worktrees-for-coding-agents.md",
+    navLabel: "Git worktrees & parallel agents",
+    group: "Architecture",
+    eyebrow: "Parallel workspace isolation",
+    title: "Running parallel coding agents with Git worktrees",
+    description:
+      "Run concurrent Claude Code, Codex, and Antigravity branches in isolated Git worktrees with shared dependency caches and 2x2 Rex pane tiling.",
+    sections: [
+      {
+        id: "why-worktrees",
+        heading: "Why parallel agents need separate working trees",
+        paragraphs: [
+          "Running two coding agents inside the same checkout causes race conditions on .git/index, half-written TypeScript or Rust files, and conflicting test fixtures.",
+          "git worktree creates additional working directories attached to the same local .git object store in milliseconds, giving each Claude Code, Codex CLI, or Antigravity session its own branch and filesystem without recloning the repository.",
+        ],
+        table: {
+          headers: [
+            "Isolation approach",
+            "Disk & setup cost",
+            "Git history & refs",
+            "Best fit",
+          ],
+          rows: [
+            [
+              "Same directory (no isolation)",
+              "0 B / 0s",
+              "Collides on .git/index and untracked files",
+              "Single active agent + read-only subagents",
+            ],
+            [
+              "git worktree add",
+              "Source tree only (<1s)",
+              "Shares .git objects, stashes, and remote fetches",
+              "2 to 8 concurrent feature/fix agents on one host",
+            ],
+            [
+              "Separate git clone",
+              "Duplicates .git packfiles",
+              "Requires separate git fetch per clone",
+              "Untrusted experiments or destructive ref rewrites",
+            ],
+          ],
+        },
+      },
+      {
+        id: "fast-worktree-setup",
+        heading: "Creating fast worktrees without reinstalling dependencies",
+        paragraphs: [
+          "The slowest step in a fresh worktree is usually node_modules or Cargo's target/ directory rather than Git itself. On macOS APFS (or Linux Btrfs/XFS reflinks), copy-on-write cloning shares dependency blocks instantaneously with zero extra disk usage until a file mutates.",
+        ],
+        codeBlocks: [
+          {
+            title: "Create an isolated task worktree with APFS copy-on-write node_modules",
+            lang: "bash",
+            code: `# 1. Fetch latest main once for all linked worktrees
+git fetch origin main
+
+# 2. Check out an isolated task branch outside the main tree
+git worktree add ../myapp-rate-limit -b feat/rate-limit origin/main
+
+# 3. Clone node_modules instantaneously on macOS APFS (or use pnpm install --prefer-offline)
+cp -cR node_modules ../myapp-rate-limit/node_modules
+
+# 4. Share Rust compilation artifacts across worktrees
+export CARGO_TARGET_DIR="$HOME/.cache/cargo-targets/myapp"`,
+          },
+        ],
+        bullets: [
+          "Keep sibling worktrees outside the parent repository (for example ../myapp-<task>) so file watchers and glob searches never traverse nested checkouts.",
+          "Git forbids checking out the exact same branch name in two worktrees simultaneously, preventing accidental concurrent commits to one ref.",
+          "Bind ephemeral dev servers to port 0 (or pass PORT=0) so concurrent Playwright or ra walk browser journeys across worktrees never collide on localhost.",
+        ],
+      },
+      {
+        id: "tiling-worktrees-in-vapor",
+        heading: "Dispatching four worktrees across pooled subscriptions",
+        paragraphs: [
+          "Once each task has its own worktree, dispatch agents across your pooled Claude Code, Codex, and Antigravity accounts via Vapor. Paired with Superlogical Rex on macOS, Vapor tiles up to four concurrent sessions per 2x2 window.",
+        ],
+        codeBlocks: [
+          {
+            title: "Launch parallel worktree sessions and clean up after merge",
+            lang: "bash",
+            code: `# Dispatch concurrent worktrees across Claude Code and Codex CLI
+vapor dispatch --provider claude --cwd ~/work/myapp-auth "Add WebAuthn replay tests"
+vapor dispatch --provider codex  --cwd ~/work/myapp-billing "Fix Stripe webhook retry"
+vapor dispatch --provider agy    --cwd ~/work/myapp-docs "Update API migration guide"
+
+# Monitor active panes, quota meters, and blocked prompts
+vapor tasks
+
+# Remove finished worktree after its PR squash-merges to origin/main
+git worktree remove ~/work/myapp-auth
+git worktree prune`,
+          },
         ],
       },
     ],
@@ -979,6 +1202,232 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           title: "Unpair this machine",
           commands: ["vapor logout", "vapor daemon restart"],
         },
+      },
+    ],
+  },
+  {
+    slug: "remote-and-mobile-coding-agents",
+    path: "/docs/remote-and-mobile-coding-agents",
+    mdPath: "/docs/remote-and-mobile-coding-agents.md",
+    navLabel: "Remote & mobile control",
+    group: "Operations",
+    eyebrow: "SSH & iPhone workflows",
+    title: "Remote and mobile control for Claude Code, Codex, and Antigravity",
+    description:
+      "Control Claude Code, Codex, and Antigravity away from your desk over SSH with persistent panes or unblock sessions from iPhone via Cloud Relay.",
+    sections: [
+      {
+        id: "three-remote-patterns",
+        heading: "Three ways to control coding agents away from your desk",
+        paragraphs: [
+          "Long test suites, database migrations, and multi-agent refactors routinely pause on a single permission prompt, 2FA login, or 5-hour quota boundary minutes after you step away from your workstation.",
+          "You can supervise and unblock terminal coding agents remotely using plain SSH + persistent multiplexers (free), forwarded browser daemons, or Vapor Pro Cloud Relay + Vapor for iOS ($10/month).",
+        ],
+        table: {
+          headers: [
+            "Pattern",
+            "Inbound ports needed",
+            "Quota rotation",
+            "Push alerts on iPhone",
+            "Best for",
+          ],
+          rows: [
+            [
+              "SSH / Tailscale + tmux + vapor",
+              "SSH over VPN or LAN",
+              "Automatic in-place swap",
+              "No (requires open SSH app)",
+              "Full keyboard terminal editing from a laptop or iPad",
+            ],
+            [
+              "Vapor Pro Cloud Relay + Vapor for iOS",
+              "Zero (outbound TLS only)",
+              "Automatic + remote pool control",
+              "Yes (APNs alerts on blocked tasks)",
+              "Unblocking prompts, checking meters, and dispatching from iPhone",
+            ],
+            [
+              "Single-vendor web/remote flag",
+              "Zero",
+              "Single account per vendor",
+              "Vendor app only",
+              "One-off Claude-only or Codex-only cloud tasks",
+            ],
+          ],
+        },
+      },
+      {
+        id: "ssh-and-tmux",
+        heading: "Pattern 1: Persistent SSH + tmux or Rex sessions (free)",
+        paragraphs: [
+          "On a Linux build server or an always-on Mac mini, start vapord once and launch vapor claude or vapor codex inside a persistent tmux, Zellij, or Superlogical Rex session.",
+          "If your laptop sleeps or your mobile SSH client drops coverage, the PTY remains alive on the host and rotates across backup subscriptions automatically if a 5-hour limit hits.",
+        ],
+        codeBlocks: [
+          {
+            title: "Persistent remote agent pool over SSH + tmux",
+            lang: "bash",
+            code: `# On your remote Linux server or Mac workstation:
+tmux new -s agents
+vapor pool import
+vapor claude
+
+# Reattach later from any laptop or mobile SSH client (Blink, Termius, Mosh):
+ssh devbox -t "tmux attach -t agents"`,
+          },
+        ],
+      },
+      {
+        id: "ios-cloud-relay",
+        heading: "Pattern 2: Push alerts and one-tap unblocking on iPhone (Vapor Pro)",
+        paragraphs: [
+          "Typing shell commands in a mobile SSH client works poorly when walking away from your desk. Pairing your workstation with Vapor Cloud Relay sends native iOS push notifications whenever any Claude Code, Codex, or Antigravity session enters a blocked state or exhausts a pool.",
+          "From Vapor for iOS, you can inspect live 5-hour and weekly quota runway across every paired Mac and Linux host, answer blocked prompts, or dispatch a follow-up task without opening inbound firewall ports.",
+        ],
+        codeBlocks: [
+          {
+            title: "Link a workstation to Vapor for iOS",
+            lang: "bash",
+            code: `vapor login
+vapor daemon install && vapor daemon restart
+vapor cloud status`,
+          },
+        ],
+        callout:
+          "Model OAuth tokens and full terminal transcripts remain on your workstation. Cloud Relay carries only session state, usage readings, and prompts you inspect or dispatch.",
+      },
+    ],
+  },
+  {
+    slug: "cli-skills-and-mcp-setup",
+    path: "/docs/cli-skills-and-mcp-setup",
+    mdPath: "/docs/cli-skills-and-mcp-setup.md",
+    navLabel: "CLI skills & MCP setup",
+    group: "Operations",
+    eyebrow: "Skills & MCP configuration",
+    title: "Configuring CLI skills and MCP servers across Claude Code, Codex, and Antigravity",
+    description:
+      "Configure progressive-disclosure SKILL.md CLI skills and per-repository MCP servers across Claude Code, Codex CLI, and Google Antigravity.",
+    sections: [
+      {
+        id: "skills-vs-mcp",
+        heading: "Progressive SKILL.md CLI skills versus raw MCP servers",
+        paragraphs: [
+          "Coding agents extend their reach through two mechanisms: progressive-disclosure SKILL.md files paired with command-line binaries, and persistent Model Context Protocol (MCP) servers over stdio or Streamable HTTP.",
+          "Active MCP servers inject their full JSON-Schema tool definitions into every turn of a conversation (often 4,000 to 9,000 tokens per server), whereas a SKILL.md entry costs roughly 60 tokens of frontmatter until the agent opens the skill for a matching task.",
+        ],
+        table: {
+          headers: [
+            "Criterion",
+            "SKILL.md + CLI binary",
+            "MCP server (stdio / HTTP)",
+          ],
+          rows: [
+            [
+              "Idle context tax per turn",
+              "~55 to 70 tokens per skill",
+              "2,000 to 9,000+ schema tokens per server",
+            ],
+            [
+              "Composability",
+              "Pipes into jq, grep, files, and scripts",
+              "Structured JSON-RPC tool calls",
+            ],
+            [
+              "Supported clients",
+              "Claude Code, Codex CLI, Antigravity, OpenCode",
+              "All terminal agents + GUI IDEs (Cursor, Windsurf, Zed)",
+            ],
+            [
+              "Recommended use",
+              "Local browsers (vapor-browser), Git/GitHub, SQL, logs",
+              "GUI IDE clients without bash or remote OAuth gateways",
+            ],
+          ],
+        },
+        callout:
+          "Estimate your exact MCP tool-schema token overhead interactively at vapor.town/tools/mcp-vs-cli-token-estimator.",
+      },
+      {
+        id: "per-repo-setup",
+        heading: "Per-repository skill and MCP paths by harness",
+        paragraphs: [
+          "Keep specialized skills and MCP servers scoped to the repositories that need them so unrelated projects keep lean context windows and fast cache reads.",
+        ],
+        table: {
+          headers: [
+            "Harness",
+            "Project SKILL.md path",
+            "Project MCP config file",
+            "Global MCP config file",
+          ],
+          rows: [
+            [
+              "Claude Code",
+              ".claude/skills/<name>/SKILL.md",
+              ".mcp.json (repo root)",
+              "~/.claude.json",
+            ],
+            [
+              "OpenAI Codex CLI",
+              ".agents/skills/<name>/SKILL.md",
+              ".codex/config.toml ([mcp_servers])",
+              "~/.codex/config.toml",
+            ],
+            [
+              "Google Antigravity",
+              ".gemini/antigravity/skills/<name>/SKILL.md",
+              "mcp_config.json",
+              "~/.gemini/antigravity-cli/",
+            ],
+          ],
+        },
+        codeBlocks: [
+          {
+            title: "Per-repository Codex CLI MCP configuration (.codex/config.toml)",
+            lang: "toml",
+            code: `[mcp_servers.vapor_browser]
+command = "vapor-browser"
+args = ["mcp"]`,
+          },
+          {
+            title: "Per-repository Claude Code MCP configuration (.mcp.json)",
+            lang: "json",
+            code: `{
+  "mcpServers": {
+    "vapor-browser": {
+      "command": "vapor-browser",
+      "args": ["mcp"]
+    }
+  }
+}`,
+          },
+        ],
+      },
+      {
+        id: "sync-and-teach",
+        heading: "Syncing skills and recording browser workflows",
+        paragraphs: [
+          "Vapor Browser ships both a low-token CLI skill and an identical MCP server. Run setup-agents once to sync SKILL.md instructions across Claude Code, Codex CLI, and Antigravity, or record a multi-step browser action once with teach so agents can replay it as a named capability.",
+        ],
+        codeBlocks: [
+          {
+            title: "Sync agent skills and record a reusable workflow capability",
+            lang: "bash",
+            code: `# Install the vapor-browser CLI skill for Claude Code, Codex, and Antigravity:
+vapor-browser setup-agents
+
+# Or print ready-to-paste MCP configuration for any IDE or CLI client:
+vapor-browser mcp-config --agent claude
+vapor-browser mcp-config --agent codex
+vapor-browser mcp-config --agent cursor
+
+# Teach a repeatable staging deployment check in a native WebKit window:
+vapor-browser open https://staging.example.com --profile work
+vapor-browser teach tab_1 --as verify-staging
+vapor-browser capabilities tab_1`,
+          },
+        ],
       },
     ],
   },

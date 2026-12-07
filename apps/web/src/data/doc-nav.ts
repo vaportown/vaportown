@@ -77,6 +77,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Share one web sign-in per profile across coding agents, hand off 2FA in a native window, replay workflows, and browse standalone.",
   ),
   item(
+    "coding-agent-pricing-and-quotas",
+    "Agent pricing & quota limits",
+    "Overview",
+    "Claude Code, Codex, and Antigravity pricing, plans, and quota limits",
+    "Compare Claude Code, Codex CLI, and Antigravity $20, $100, and $200 subscriptions against cache-tier API pricing and 5-hour or weekly limits.",
+  ),
+  item(
     "in-place-rotation",
     "Switching at a limit",
     "Architecture",
@@ -89,6 +96,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Architecture",
     "Sending tasks into Rex",
     "Route dispatched prompts into 2×2 Superlogical Rex panes, reclaim exited slots automatically, and customize placement with routing.toml or plugins.",
+  ),
+  item(
+    "git-worktrees-for-coding-agents",
+    "Git worktrees & parallel agents",
+    "Architecture",
+    "Running parallel coding agents with Git worktrees",
+    "Run concurrent Claude Code, Codex, and Antigravity branches in isolated Git worktrees with shared dependency caches and 2x2 Rex pane tiling.",
   ),
   item(
     "reset-claiming",
@@ -117,6 +131,20 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Operations",
     "Multi-machine Cloud Relay and Vapor for iOS",
     "Link Macs, Linux hosts, and iPhone over Cloud Relay to monitor pools, unblock sessions, and sync state across devices.",
+  ),
+  item(
+    "remote-and-mobile-coding-agents",
+    "Remote & mobile control",
+    "Operations",
+    "Remote and mobile control for Claude Code, Codex, and Antigravity",
+    "Control Claude Code, Codex, and Antigravity away from your desk over SSH with persistent panes or unblock sessions from iPhone via Cloud Relay.",
+  ),
+  item(
+    "cli-skills-and-mcp-setup",
+    "CLI skills & MCP setup",
+    "Operations",
+    "Configuring CLI skills and MCP servers across Claude Code, Codex, and Antigravity",
+    "Configure progressive-disclosure SKILL.md CLI skills and per-repository MCP servers across Claude Code, Codex CLI, and Google Antigravity.",
   ),
   item(
     "faq",

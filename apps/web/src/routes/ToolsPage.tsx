@@ -1,0 +1,734 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { CodeBlock } from "../components/CodeBlock";
+import { NerdGlyph } from "../components/NerdGlyph";
+import {
+  AGENT_RATE_MODELS,
+  COST_PRESETS,
+  MCP_SERVER_PROFILES,
+  SUBSCRIPTION_PLAN_TIERS,
+  TOOL_PAGES,
+  computeAgentCostEstimate,
+  computeMcpVsCliEstimate,
+  getToolBySlug,
+  type ToolPageSpec,
+} from "../data/tools/catalog";
+import "../styles/tools.css";
+
+function formatUsd(value: number, decimals = 0): string {
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`;
+}
+
+function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const defaultPreset = COST_PRESETS[1]!;
+  const [presetId, setPresetId] = useState<string>(defaultPreset.id);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+  const [activeDays, setActiveDays] = useState<number>(defaultPreset.activeDaysPerMonth);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(defaultPreset.turnsPerDay);
+  const [contextTokens, setContextTokens] = useState<number>(
+    defaultPreset.contextTokensPerTurn,
+  );
+  const [outputTokens, setOutputTokens] = useState<number>(
+    defaultPreset.outputTokensPerTurn,
+  );
+  const [cacheHitPct, setCacheHitPct] = useState<number>(defaultPreset.cacheHitPct);
+
+  const estimate = computeAgentCostEstimate({
+    modelId,
+    activeDaysPerMonth: activeDays,
+    turnsPerDay,
+    contextTokensPerTurn: contextTokens,
+    outputTokensPerTurn: outputTokens,
+    cacheHitPct,
+    cacheSeedSharePct: Math.min(3, Math.max(0, 100 - cacheHitPct)),
+  });
+
+  function applyPreset(id: string) {
+    const found = COST_PRESETS.find((p) => p.id === id);
+    if (!found) return;
+    setPresetId(found.id);
+    setActiveDays(found.activeDaysPerMonth);
+    setTurnsPerDay(found.turnsPerDay);
+    setContextTokens(found.contextTokensPerTurn);
+    setOutputTokens(found.outputTokensPerTurn);
+    setCacheHitPct(found.cacheHitPct);
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-pricing-and-quotas" }}
+              className="btn"
+            >
+              <span>Pricing &amp; quota guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Workload &amp; model inputs
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Workload presets">
+                {COST_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={presetId === preset.id}
+                    onClick={() => applyPreset(preset.id)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-model">
+                  <span>Model &amp; harness</span>
+                  <span className="vt-field-val">{estimate.model.vendor}</span>
+                </label>
+                <select
+                  id="calc-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} (${m.freshInputPerM}/${m.outputPerM} per M)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-turns">
+                  <span>Agent turns per active day</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="calc-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={600}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setTurnsPerDay(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-days">
+                  <span>Active coding days per month</span>
+                  <span className="vt-field-val">{activeDays} days/mo</span>
+                </label>
+                <input
+                  id="calc-days"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={30}
+                  step={1}
+                  value={activeDays}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setActiveDays(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-ctx">
+                  <span>Average context window per turn</span>
+                  <span className="vt-field-val">
+                    {Math.round(contextTokens / 1000)}K tokens
+                    {estimate.isLongContext ? ` (${estimate.rateMultiplier}x long-ctx)` : ""}
+                  </span>
+                </label>
+                <input
+                  id="calc-ctx"
+                  className="vt-range"
+                  type="range"
+                  min={20_000}
+                  max={300_000}
+                  step={5_000}
+                  value={contextTokens}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setContextTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-out">
+                  <span>Average output &amp; reasoning tokens per turn</span>
+                  <span className="vt-field-val">
+                    {outputTokens.toLocaleString("en-US")} tokens
+                  </span>
+                </label>
+                <input
+                  id="calc-out"
+                  className="vt-range"
+                  type="range"
+                  min={500}
+                  max={20_000}
+                  step={500}
+                  value={outputTokens}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setOutputTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-cache">
+                  <span>Prompt cache hit rate</span>
+                  <span className="vt-field-val">{cacheHitPct}% cache reads</span>
+                </label>
+                <input
+                  id="calc-cache"
+                  className="vt-range"
+                  type="range"
+                  min={50}
+                  max={99}
+                  step={1}
+                  value={cacheHitPct}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setCacheHitPct(Number(e.target.value));
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · API list cost vs. subscription value
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly API spend ({cacheHitPct}% cached)</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.monthlyApiCachedUsd, 0)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    {Math.round(estimate.monthlyFuel).toLocaleString("en-US")} Trail fuel ·{" "}
+                    {estimate.totalMonthlyTurns.toLocaleString("en-US")} turns
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Uncached API equivalent</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.monthlyApiUncachedUsd, 0)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    Prompt caching saves {formatUsd(estimate.monthlyCacheSavingsUsd, 0)}/mo
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Per-turn cost spread</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.warmTurnUsd, 2)} warm
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(estimate.coldTurnUsd, 2)} cold ·{" "}
+                    {formatUsd(estimate.seedTurnUsd, 2)} 5m cache seed
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Value on one $200 plan</div>
+                  <div className="vt-stat-num">
+                    {estimate.realizedMultipleOn200Plan.toFixed(1)}x fee
+                  </div>
+                  <div className="vt-stat-sub">
+                    {estimate.estimatedSubscriptionsNeeded === 1
+                      ? `Fits inside 1 ${estimate.recommendedSinglePlan.planName} ($${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo) ceiling`
+                      : `Needs ~${estimate.estimatedSubscriptionsNeeded} pooled $200 subscriptions in Vapor`}
+                  </div>
+                </div>
+              </div>
+
+              <p className="ps-note" style={{ marginTop: 0, marginBottom: 14 }}>
+                <strong>Routing takeaway:</strong> At{" "}
+                {estimate.totalInputTokensM.toFixed(0)}M input and{" "}
+                {estimate.totalOutputTokensM.toFixed(1)}M output tokens/month,{" "}
+                {estimate.monthlyApiCachedUsd <= 220
+                  ? "a $20 Pro/Plus tier or pay-as-you-go API key covers most days, while a $100 Max 5x tier eliminates 5-hour stalls."
+                  : estimate.estimatedSubscriptionsNeeded === 1
+                    ? `a single $${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo ${estimate.recommendedSinglePlan.planName} subscription delivers ${formatUsd(estimate.monthlyApiCachedUsd, 0)} of API tokens without overage billing.`
+                    : `one $200 subscription will hit 5-hour or weekly quota walls mid-sprint. Pooling ${estimate.estimatedSubscriptionsNeeded} subscriptions in Vapor (${formatUsd(estimate.estimatedSubscriptionsNeeded * 200, 0)}/mo) still costs ${formatUsd(Math.max(0, estimate.monthlyApiCachedUsd - estimate.estimatedSubscriptionsNeeded * 200), 0)}/mo less than raw API billing.`}
+              </p>
+
+              <CodeBlock
+                title="Price your actual local JSONL transcripts (0 prompt bytes stored)"
+                lang="bash"
+                code={`gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz
+python3 -I vapor-trail.pyz sync
+python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200`}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-light" id="subscription-ceilings">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Subscription reference · Dec 2026</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Claude Code, Codex CLI, and Antigravity plan ceilings compared
+            </h2>
+            <p className="section-lead">
+              Flat-rate subscriptions meter usage behind 5-hour and weekly
+              percentage bars rather than showing dollars. Below are the
+              published fees, supported CLIs, and measured monthly API-equivalent
+              ceilings.
+            </p>
+          </div>
+          <div className="doc-table-wrap">
+            <table className="doc-table cmp-table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Vendor</th>
+                  <th>Fee</th>
+                  <th>Harnesses</th>
+                  <th>API ceiling</th>
+                  <th>Quota window rules</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SUBSCRIPTION_PLAN_TIERS.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <strong>{p.planName}</strong>
+                    </td>
+                    <td data-label="Vendor">{p.vendor}</td>
+                    <td data-label="Fee">${p.monthlyFeeUsd}/mo</td>
+                    <td data-label="Harnesses">{p.harnesses}</td>
+                    <td data-label="API ceiling">
+                      ~{formatUsd(p.estimatedMonthlyApiCeilingUsd, 0)}/mo
+                    </td>
+                    <td data-label="Quota window rules">{p.quotaStructure}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="cache-rates">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">models.dev/2026-12-06/standard-text-v1</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Four-bucket cache-tier API rates per 1M tokens
+            </h2>
+            <p className="section-lead">
+              Summing input plus output tokens without separating cache reads
+              from fresh input misstates coding-agent API bills by up to an order
+              of magnitude.
+            </p>
+          </div>
+          <div className="doc-table-wrap">
+            <table className="doc-table cmp-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Harness</th>
+                  <th>Fresh input</th>
+                  <th>Cache read</th>
+                  <th>5m cache write</th>
+                  <th>Output</th>
+                  <th>Long-context rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AGENT_RATE_MODELS.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <code>{m.id}</code>
+                    </td>
+                    <td data-label="Harness">{m.harness}</td>
+                    <td data-label="Fresh input">${m.freshInputPerM.toFixed(2)}</td>
+                    <td data-label="Cache read">${m.cacheReadPerM.toFixed(2)}</td>
+                    <td data-label="5m cache write">${m.cacheWritePerM.toFixed(2)}</td>
+                    <td data-label="Output">${m.outputPerM.toFixed(2)}</td>
+                    <td data-label="Long-context rule">
+                      &gt;{Math.round(m.longContextThresholdTokens / 1000)}K (
+                      {m.longContextMultiplier}x)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="vt-faq-list" id="faq">
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+
+          <div className="cta-row" style={{ marginTop: 24 }}>
+            <Link to="/download" className="btn btn-primary">
+              <span>Pool subscriptions in Vapor</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="btn"
+            >
+              <span>Read the Vapor Trail market map</span>
+            </Link>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "codex-vs-claude-code" }}
+              className="btn"
+            >
+              <span>Codex CLI vs. Claude Code</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [enabledIds, setEnabledIds] = useState<readonly string[]>([
+    "browser-mcp",
+    "github-mcp",
+    "database-mcp",
+  ]);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(120);
+  const [activeDays, setActiveDays] = useState<number>(22);
+  const [toolUsePct, setToolUsePct] = useState<number>(35);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+
+  const result = computeMcpVsCliEstimate({
+    enabledServerIds: enabledIds,
+    turnsPerDay,
+    activeDaysPerMonth: activeDays,
+    toolUseTurnRatioPct: toolUsePct,
+    modelId,
+    cacheHitPct: 95,
+  });
+
+  function toggleServer(id: string) {
+    setEnabledIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "cli-skills-and-mcp-setup" }}
+              className="btn"
+            >
+              <span>CLI skills &amp; MCP setup guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Toggle active MCP servers in your session
+              </div>
+              <div className="vt-check-list">
+                {MCP_SERVER_PROFILES.map((server) => {
+                  const checked = enabledIds.includes(server.id);
+                  return (
+                    <label className="vt-check-row" key={server.id}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleServer(server.id)}
+                      />
+                      <span>
+                        <strong>{server.name}</strong> ({server.toolCount} tools ·{" "}
+                        {server.mcpSchemaTokens.toLocaleString("en-US")} schema
+                        tok/turn)
+                        <br />
+                        <span style={{ color: "var(--ink-dark-muted)" }}>
+                          CLI alternative: <code>{server.cliAlternativeName}</code> (
+                          {server.skillFrontmatterTokens} idle tok/turn)
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="vt-field" style={{ marginTop: 18 }}>
+                <label className="vt-field-head" htmlFor="mcp-model">
+                  <span>Pricing reference model (95% cached)</span>
+                </label>
+                <select
+                  id="mcp-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="mcp-turns">
+                  <span>Agent turns per active day</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="mcp-turns"
+                  className="vt-range"
+                  type="range"
+                  min={20}
+                  max={500}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => setTurnsPerDay(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="mcp-ratio">
+                  <span>Share of turns invoking external tools</span>
+                  <span className="vt-field-val">{toolUsePct}% of turns</span>
+                </label>
+                <input
+                  id="mcp-ratio"
+                  className="vt-range"
+                  type="range"
+                  min={5}
+                  max={90}
+                  step={5}
+                  value={toolUsePct}
+                  onChange={(e) => setToolUsePct(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Context overhead &amp; monthly token savings
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">MCP preamble on every turn</div>
+                  <div className="vt-stat-num">
+                    {result.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.totalMcpTools} tool schemas ·{" "}
+                    {result.contextPctOf200kWindow.toFixed(1)}% of 200K window
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">SKILL.md idle preamble</div>
+                  <div className="vt-stat-num">
+                    {result.cliFixedFrontmatterTokensPerTurn.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    Loads full instructions strictly on matching tasks
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly tool token volume</div>
+                  <div className="vt-stat-num">
+                    {result.reductionMultiple.toFixed(1)}x lower
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.mcpMonthlyTokensM.toFixed(1)}M (MCP) vs.{" "}
+                    {result.cliMonthlyTokensM.toFixed(1)}M (CLI skills)
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly tool-schema tax saved</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(result.savedMonthlyUsd, 2)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.savedMonthlyTokensM.toFixed(1)}M fewer tokens counted
+                    against 5h/weekly quotas
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Sync CLI skills across Claude Code, Codex, and Antigravity"
+                lang="bash"
+                code={`# Prefer compact CLI + SKILL.md in terminal agents:
+vapor-browser setup-agents
+vapor-browser open https://staging.example.com --profile work
+vapor-browser snapshot tab_1 --selector "main" --max-elements 120
+
+# Or emit scoped MCP config only where an IDE client requires stdio MCP:
+vapor-browser mcp-config --agent cursor`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function ToolsIndexPage() {
+  return (
+    <>
+      <section className="panel t-dark">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Interactive tools · Vapor</div>
+          <div className="section-head">
+            <h1 className="section-title">
+              Calculators for coding agent token costs, quotas, and context
+            </h1>
+            <p className="section-lead">
+              Model real four-bucket cache pricing across Claude Code, Codex CLI,
+              and Antigravity, compare $20 to $200 subscription ceilings, and
+              quantify MCP tool-schema overhead before it burns your 5-hour bar.
+            </p>
+          </div>
+          <div className="cta-row">
+            <a href="/tools.md" className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link to="/compare" className="btn">
+              <span>Stack comparisons</span>
+            </Link>
+            <Link to="/buildlog" className="btn">
+              <span>32-hour Buildlog receipts</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Select a calculator</div>
+          <div className="vt-hub-grid">
+            {TOOL_PAGES.map((tool) => (
+              <article className="vt-card" key={tool.slug}>
+                <div className="eyebrow-quiet">{tool.category}</div>
+                <h2 style={{ fontSize: 22, margin: "10px 0" }}>{tool.title}</h2>
+                <p
+                  style={{
+                    fontSize: 14,
+                    lineHeight: 1.65,
+                    color: "var(--ink-dark-muted)",
+                    marginBottom: 18,
+                  }}
+                >
+                  {tool.description}
+                </p>
+                <div className="cta-row">
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: tool.slug }}
+                    className="btn btn-primary"
+                  >
+                    <span>Open calculator</span>
+                    <NerdGlyph name="arrowRight" size="sm" />
+                  </Link>
+                  <a href={tool.mdPath} className="btn">
+                    <span>Raw .md</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function ToolDetailPage({ slug }: { readonly slug: string }) {
+  const tool = getToolBySlug(slug);
+  if (!tool) {
+    return (
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <h1 className="docs-title">Tool not found.</h1>
+          <p className="docs-desc">
+            Choose an interactive engineering calculator from the tools index.
+          </p>
+          <Link to="/tools" className="btn btn-primary">
+            Browse all tools
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (tool.slug === "agent-cost-calculator") {
+    return <AgentCostCalculatorBody tool={tool} />;
+  }
+  return <McpTokenEstimatorBody tool={tool} />;
+}

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
+import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 
 interface Row {
   readonly name: string;
@@ -402,6 +403,48 @@ export function ComparePage() {
               <span>Read the transcript market map</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
+            <Link
+              to="/tools/$slug"
+              params={{ slug: "agent-cost-calculator" }}
+              className="btn"
+            >
+              <span>Open agent cost calculator</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-light" id="deep-dives">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Head-to-head guides</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Detailed comparisons across harnesses, browsers, and terminals
+            </h2>
+            <p className="section-lead">
+              Each comparison breaks down sandboxing, cache-tier pricing,
+              $200/month subscription ceilings, where the alternative tool wins,
+              and how to combine tools on one workstation.
+            </p>
+          </div>
+          <div className="cols-3">
+            {COMPARE_NAV_ITEMS.map((item) => (
+              <article className="col-card" key={item.slug}>
+                <div className="eyebrow-quiet" style={{ marginBottom: 6 }}>
+                  {item.category}
+                </div>
+                <h3>{item.navLabel}</h3>
+                <p style={{ marginBottom: 14 }}>{item.description}</p>
+                <Link
+                  to="/compare/$slug"
+                  params={{ slug: item.slug }}
+                  className="sl-link"
+                >
+                  <span>Read comparison →</span>
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>

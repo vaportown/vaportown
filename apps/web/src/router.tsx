@@ -41,6 +41,17 @@ const ForumPage = lazy(() =>
 const ComparePage = lazy(() =>
   import("./routes/ComparePage").then((m) => ({ default: m.ComparePage })),
 );
+const CompareDetailPage = lazy(() =>
+  import("./routes/CompareDetailPage").then((m) => ({
+    default: m.CompareDetailPage,
+  })),
+);
+const ToolsIndexPage = lazy(() =>
+  import("./routes/ToolsPage").then((m) => ({ default: m.ToolsIndexPage })),
+);
+const ToolDetailPage = lazy(() =>
+  import("./routes/ToolsPage").then((m) => ({ default: m.ToolDetailPage })),
+);
 const AppPage = lazy(() =>
   import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
 );
@@ -271,6 +282,30 @@ const compareRoute = createRoute({
   component: ComparePage,
 });
 
+const compareSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/compare/$slug",
+  component: function CompareSlugView() {
+    const { slug } = compareSlugRoute.useParams();
+    return <CompareDetailPage slug={slug} />;
+  },
+});
+
+const toolsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tools",
+  component: ToolsIndexPage,
+});
+
+const toolsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tools/$slug",
+  component: function ToolsSlugView() {
+    const { slug } = toolsSlugRoute.useParams();
+    return <ToolDetailPage slug={slug} />;
+  },
+});
+
 const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
@@ -305,6 +340,9 @@ const routeTree = rootRoute.addChildren([
   downloadRoute,
   pricingRoute,
   compareRoute,
+  compareSlugRoute,
+  toolsIndexRoute,
+  toolsSlugRoute,
   accountRoute,
   deviceRoute,
   authRoute,
