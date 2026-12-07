@@ -413,6 +413,23 @@ async function recovery(page) {
   await page.waitForURL(`${origin}/`);
 }
 
+// Compare just the shelf and the application rows. Two different page dots
+// alone must not make a blank or duplicated grid pass the journey.
+async function homeScreenParts(canvas) {
+  return canvas.evaluate(element => {
+    const sample = document.createElement("canvas");
+    sample.width = 160;
+    sample.height = 60;
+    const ctx = sample.getContext("2d");
+    function strip(top, bottom) {
+      ctx.drawImage(element, 0, top * element.height, element.width, (bottom - top) * element.height,
+        0, 0, sample.width, sample.height);
+      return sample.toDataURL();
+    }
+    return { grid: strip(0.30, 0.67), dock: strip(0.85, 0.96) };
+  });
+}
+
 async function coastalDemo(page) {
   activeState = "coastal-demo";
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -451,15 +468,39 @@ async function coastalDemo(page) {
     await checkpoint(demo, image);
   }
 
+  await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
+  await demo.getByRole("button", { name: "Enlarge Mac screen" }).click();
+  const mac = page.getByRole("dialog", { name: "Mac screen detail" });
+  await mac.locator("canvas[data-desktop-artwork=ready]").waitFor();
+  await checkpoint(mac.locator("canvas"), "coastal-mac-desktop.png");
+  await page.keyboard.press("Escape");
+  await focusIs(demo.getByRole("button", { name: "Enlarge Mac screen" }), "Closing the Mac inspector restores focus.");
+  await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
+  const home = page.getByRole("dialog", { name: "iPhone screen detail" });
+  const screen = home.locator("canvas[data-phone-screen=ready]");
+  await screen.waitFor();
+  const first = await homeScreenParts(screen);
+  await checkpoint(screen, "coastal-home-screen.png");
+  await home.getByRole("button", { name: "Home screen page 3" }).click();
+  await home.getByRole("img", { name: /page 3/ }).waitFor();
+  const third = await homeScreenParts(screen);
+  assert.notEqual(first.grid, third.grid, "Page three must paint a different grid.");
+  assert.equal(first.dock, third.dock, "The four dock apps stay in place across pages.");
+  await checkpoint(screen, "coastal-home-page-three.png");
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 760 });
   await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
   assert.ok(await demo.evaluate(element => element.scrollWidth <= element.clientWidth + 1));
   await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
   const detail = page.getByRole("dialog", { name: "iPhone screen detail" });
-  const firstPage = await detail.locator("canvas").evaluate(c => c.toDataURL());
+  const detailCanvas = detail.locator("canvas[data-phone-screen=ready]");
+  await detailCanvas.waitFor();
+  const firstPage = await homeScreenParts(detailCanvas);
   await detail.getByRole("button", { name: "Home screen page 2" }).click();
   await detail.getByRole("img", { name: /page 2/ }).waitFor();
-  assert.notEqual(await detail.locator("canvas").evaluate(c => c.toDataURL()), firstPage);
+  const secondPage = await homeScreenParts(detailCanvas);
+  assert.notEqual(secondPage.grid, firstPage.grid);
+  assert.equal(secondPage.dock, firstPage.dock);
   await checkpoint(detail, "coastal-app-icons.png");
   await commandShortcut(page);
   const search = page.getByRole("dialog", {name: "Command Palette"});
@@ -550,13 +591,24 @@ async function mockupOrbit(page) {
 
   const coastalControls = showcase.getByRole("group", { name: "Coastal time of day and sea state", exact: true });
   await coastalControls.waitFor(graphicsWait);
+  const eraTrigger = coastalControls.getByRole("button", { name: "Open Vapor Town story and era controls", exact: true });
+  await eraTrigger.waitFor(graphicsWait);
+  assert.equal(await showcase.locator(".vt-coastal-playback").count(), 0,
+    "Hero stage must not render a redundant top-left Pause demo button.");
   await inspect(page, coastalControls, "desktop-seascape-controls");
+
+  // Sky, time & sea progressive-disclosure popover: presets, sea, sky, rate.
+  const skyTrigger = coastalControls.getByRole("button", { name: "Open sky, time and sea controls", exact: true });
+  await skyTrigger.click(graphicsWait);
+  const skyPanel = coastalControls.getByRole("region", { name: "Sky, time and sea controls", exact: true });
+  await skyPanel.waitFor(graphicsWait);
+  await inspect(page, skyPanel, "desktop-sky-popover");
   // Going from one preset straight to another must leave the new one marked.
-  const dawnBtn = coastalControls.getByRole("button", { name: "Dawn", exact: true });
+  const dawnBtn = skyPanel.getByRole("button", { name: "Dawn", exact: true });
   await dawnBtn.click(graphicsWait);
   await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.live === false, undefined, graphicsWait);
   assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must read as the chosen moment.");
-  const starsBtn = coastalControls.getByRole("button", { name: "Stars", exact: true });
+  const starsBtn = skyPanel.getByRole("button", { name: "Stars", exact: true });
   await starsBtn.click(graphicsWait);
   assert.equal(await starsBtn.getAttribute("aria-pressed"), "true", "Stars preset must mark itself active.");
   await page.waitForFunction(() => {
@@ -564,27 +616,31 @@ async function mockupOrbit(page) {
     return t && t.keyboardBacklight === 1 && t.bioluminescence > 0.6;
   }, undefined, graphicsWait);
   // Sea: the glassy and whitecap presets differ whatever the night's own weather is.
-  const seaBtn = coastalControls.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
+  const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
   await seaBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
   await seaBtn.click(graphicsWait);
   await seaBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
   // Sky: one click leaves the island's own weather for a clear sky.
-  const skyBtn = coastalControls.getByRole("button", { name: /^Cycle sky and weather/ });
+  const skyBtn = skyPanel.getByRole("button", { name: /^Cycle sky and weather/ });
   await skyBtn.click(graphicsWait);
   await page.waitForFunction(() => {
     const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
     return t && t.fogAmount === 0 && t.weatherLabel === "Clear";
   }, undefined, graphicsWait);
   // Rate: time runs at the real rate until asked otherwise.
-  const rateBtn = coastalControls.getByRole("button", { name: /^Change time rate/ });
+  const rateBtn = skyPanel.getByRole("button", { name: /^Change time rate/ });
   assert.match(await rateBtn.getAttribute("aria-label"), /^Change time rate \(1×, real time\)/,
     "The island must run in real time by default.");
   await rateBtn.click(graphicsWait);
   await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.speed === 60, undefined, graphicsWait);
+  await page.keyboard.press("Escape");
+  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
+  assert.equal(await skyTrigger.getAttribute("aria-expanded"), "false", "Escape must close the sky popover.");
+
   // Journal: what the island has become for this visitor, readable and dismissible.
   const journalBtn = coastalControls.getByRole("button", { name: /^Island journal/ });
   await journalBtn.click(graphicsWait);
@@ -596,7 +652,8 @@ async function mockupOrbit(page) {
   await page.keyboard.press("Escape");
   await journal.waitFor({ state: "hidden", ...graphicsWait });
   assert.equal(await journalBtn.getAttribute("aria-expanded"), "false", "A closed journal must say so.");
-  // The spyglass: a closer look at Vapor Town, with a line saying what is going on there.
+
+  // 360° City Orbit: fly to Vapor Town via button, orbit 360° by dragging, and return via button & Escape.
   const townBtn = coastalControls.getByRole("button", { name: "Look closer at Vapor Town", exact: true });
   await townBtn.click(graphicsWait);
   const townCaption = coastalControls.locator("[data-town-caption]");
@@ -611,23 +668,36 @@ async function mockupOrbit(page) {
   const townNow = await page.evaluate(() => window.__VAPOR_SEASCAPE_DEBUG__.town());
   assert.ok(townNow && townNow.villagers >= 30, "Vapor Town must have its people.");
   await inspect(page, townCaption, "desktop-town-caption");
-  // Escape is the way back to the desk.
+  await dragShowcase(page, canvas, graphicsWait);
+  // Clicking "Back to the desk" returns cleanly to the desk.
+  await deskBtn.click(graphicsWait);
+  await townCaption.waitFor({ state: "hidden", ...graphicsWait });
+  assert.equal(await townBtn.getAttribute("aria-pressed"), "false", "Back to the desk button must return to the desk.");
+  // Clicking directly on Pine Island / Vapor Town in the 3D canvas also enters City Orbit, and Escape exits it.
+  const cityCanvasBox = await coastalControls.evaluate(el => el.parentElement.getBoundingClientRect().toJSON());
+  await page.mouse.click(cityCanvasBox.x + cityCanvasBox.width * 0.82, cityCanvasBox.y + cityCanvasBox.height * 0.38);
+  await deskBtn.waitFor(graphicsWait);
+  assert.equal(await deskBtn.getAttribute("aria-pressed"), "true", "Clicking Vapor Town in 3D must fly into City Orbit.");
   await page.keyboard.press("Escape");
   await townCaption.waitFor({ state: "hidden", ...graphicsWait });
   assert.equal(await townBtn.getAttribute("aria-pressed"), "false", "Escape must return to the desk.");
+
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("vapor.habitat") ?? "null"));
   assert.ok(stored && stored.v === 1 && stored.visits === 1 && stored.daysSeen === 1,
     "The visit must be recorded in the browser's habitat record.");
-  // Recovery: the clock returns to live island time at the real rate.
-  const goLive = coastalControls.getByRole("button", { name: /^Return to live island time/ });
+
+  // Recovery: re-open Sky popover, return clock to live island time, and verify local weather privacy & fallback.
+  await skyTrigger.click(graphicsWait);
+  await skyPanel.waitFor(graphicsWait);
+  const goLive = skyPanel.getByRole("button", { name: /^Return to live island time/ });
   await goLive.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /^Island time is live/ }).waitFor(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Island time is live/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => {
     const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
     return t && t.live === true && t.speed === 1;
   }, undefined, graphicsWait);
   // The visitor's own sky and weather. No forecast is on offer yet, so the island shows its own.
-  const placeBtn = coastalControls.getByRole("button", { name: /^Whose sky and weather the island shows/ });
+  const placeBtn = skyPanel.getByRole("button", { name: /^Whose sky and weather the island shows/ });
   assert.match(await placeBtn.getAttribute("aria-label"),
     /shows: the island's own\. Press to use your precise location\.$/,
     "Without a forecast the island must say it shows its own sky.");
@@ -644,7 +714,7 @@ async function mockupOrbit(page) {
     })),
   });
   await placeBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /shows: the approximate place near you\./ }).waitFor(graphicsWait);
+  await skyPanel.getByRole("button", { name: /shows: the approximate place near you\./ }).waitFor(graphicsWait);
   assert.match(await placeBtn.getAttribute("title"), /location was not shared/,
     "A refused location must be explained.");
   // A forecast only replaces the island's own weather, so return the sky control to automatic.
@@ -659,11 +729,13 @@ async function mockupOrbit(page) {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
   await placeBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /shows: your precise location\./ }).waitFor(graphicsWait);
+  await skyPanel.getByRole("button", { name: /shows: your precise location\./ }).waitFor(graphicsWait);
   for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
   assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "The precise request must carry the snapped cell.");
   assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may be sent.");
+  // Opening the journal automatically closes the sky popover (single openPanel discipline).
   await journalBtn.click(graphicsWait);
+  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
   await journal.waitFor(graphicsWait);
   assert.match(await journal.innerText(), /follow your precise location[\s\S]*Synthetic forecast for the journey/,
     "The journal must credit the forecast and say whose sky it is.");
@@ -671,8 +743,10 @@ async function mockupOrbit(page) {
   await page.keyboard.press("Escape");
   await journal.waitFor({ state: "hidden", ...graphicsWait });
   // And off again: the island's own sky, with only the choice remembered.
+  await skyTrigger.click(graphicsWait);
+  await skyPanel.waitFor(graphicsWait);
   await placeBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: /shows: the island's own\. Press to use the approximate place/ })
+  await skyPanel.getByRole("button", { name: /shows: the island's own\. Press to use the approximate place/ })
     .waitFor(graphicsWait);
   await page.waitForFunction(() => {
     const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
@@ -683,7 +757,64 @@ async function mockupOrbit(page) {
   assert.ok(!/12\.[23]|56\.7/.test(remembered), "No position may be stored.");
   weatherForecast = null;
   await skyBtn.click(graphicsWait);
-  await coastalControls.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
+  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
+  await page.keyboard.press("Escape");
+  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
+
+  // Story & Era progressive-disclosure popover: 12-era jump selector & reset.
+  await eraTrigger.click(graphicsWait);
+  const eraPanel = coastalControls.getByRole("region", { name: "Vapor Town story and era controls", exact: true });
+  await eraPanel.waitFor(graphicsWait);
+  await inspect(page, eraPanel, "desktop-singularity-popover");
+  const era6Btn = eraPanel.getByRole("button", { name: /^Era 6:/ });
+  await era6Btn.click(graphicsWait);
+  assert.equal(await era6Btn.getAttribute("aria-pressed"), "true", "Jumping to Era 6 must mark Era 6 active.");
+  assert.match(await eraTrigger.innerText(), /^Era 6\/12/, "The HUD trigger must reflect the selected era.");
+
+  // Self-healing WebGL context loss in Era 6: remounts a fresh canvas & renderer with zero error banner.
+  const epochBeforeLoss = await canvas.getAttribute("data-gl-epoch");
+  await page.evaluate(() => window.__VAPOR_SEASCAPE_DEBUG__.simulateContextLoss?.());
+  assert.equal(
+    await showcase.getByText("3D WebGL stage unavailable").isVisible(),
+    false,
+    "Context loss must never show the dead 3D WebGL stage unavailable error screen.",
+  );
+  await page.waitForFunction(
+    (prevEpoch) => {
+      const nextCanvas = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
+      const busyNode = nextCanvas?.closest("[aria-busy]");
+      return (
+        Boolean(nextCanvas) &&
+        nextCanvas.getAttribute("data-gl-epoch") !== prevEpoch &&
+        getComputedStyle(nextCanvas).opacity === "1" &&
+        busyNode?.getAttribute("aria-busy") === "false" &&
+        (window.__VAPOR_SEASCAPE_TELEMETRY__?.drawCalls ?? 0) > 10 &&
+        Boolean(window.__VAPOR_SINGULARITY_DEBUG__?.state())
+      );
+    },
+    epochBeforeLoss,
+    graphicsWait,
+  );
+  assert.equal(
+    await showcase.getByText("3D WebGL stage unavailable").isVisible(),
+    false,
+    "3D WebGL stage unavailable must remain hidden after WebGL self-healing.",
+  );
+  assert.equal(
+    await canvas.evaluate((element) => getComputedStyle(element).cursor),
+    "grab",
+    "Self-healed WebGL canvas must preserve grab cursor.",
+  );
+
+  await eraPanel.getByRole("button", { name: "Reset island evolution to the beginning", exact: true }).click(graphicsWait);
+  assert.equal(
+    await eraPanel.getByRole("button", { name: /^Era 1:/ }).getAttribute("aria-pressed"),
+    "true",
+    "Resetting island evolution must return to Era 1.",
+  );
+  await page.keyboard.press("Escape");
+  await eraPanel.waitFor({ state: "hidden", ...graphicsWait });
+  assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
 
   await page.waitForFunction(() => {
     const element = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
@@ -726,8 +857,9 @@ async function mockupOrbit(page) {
     const style = element ? getComputedStyle(element) : null;
     return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
   }, undefined, graphicsWait);
-  // On a phone, Town must pan across the village and close journal before Town on Escape.
+  // On a phone, Town must orbit 360° around the village and close journal before Town on Escape.
   const phoneControls = showcase.getByRole("group", { name: "Coastal time of day and sea state", exact: true });
+  await phoneControls.getByRole("button", { name: "Open Vapor Town story and era controls", exact: true }).waitFor(graphicsWait);
   await inspect(page, phoneControls, "phone-seascape-controls");
   await phoneControls.getByRole("button", { name: "Look closer at Vapor Town", exact: true }).click(graphicsWait);
   assert.equal(await orbitButtons.count(), 0, "No orbit toggle button while looking at Vapor Town.");
@@ -736,6 +868,7 @@ async function mockupOrbit(page) {
     const style = element ? getComputedStyle(element) : null;
     return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
   }, undefined, graphicsWait);
+  await dragShowcase(page, canvas, graphicsWait);
   await phoneControls.getByRole("button", { name: /^Island journal/ }).click(graphicsWait);
   const phoneJournal = phoneControls.getByRole("region", { name: "Island journal", exact: true });
   await phoneJournal.waitFor(graphicsWait);

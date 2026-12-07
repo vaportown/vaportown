@@ -301,10 +301,13 @@ export class Player {
   async play() {
     if (this.disposed) return;
     this.audioError = '';
-    this.audioSession ??= createDjSession();
+    this.audioSession ??= createDjSession({onEvict: () => { this.pause().catch(() => {}); }});
     if (!this.ctx) {
       const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
       this.ctx = new Context({latencyHint: 'playback'});
+      this.ctx.addEventListener?.('statechange', () => {
+        if (this.ctx?.state === 'interrupted') this.pause().catch(() => {});
+      });
       this.output = this.ctx.createGain();
       this.output.gain.value = 0;
       this.output.connect(this.ctx.destination);
@@ -314,8 +317,15 @@ export class Player {
     const ctx = this.ctx;
     // Unlock on the gesture with the output muted. A resumed graph can still hold signed bars from before a pause.
     try {
-      const [access] = await Promise.all([this.audioSession.claim(), ctx.resume()]);
+      let [access] = await Promise.all([this.audioSession.claim(), ctx.resume()]);
       if (this.disposed) return;
+      if (access.status === 'busy') {
+        const holder = await this.audioSession.context(undefined, {timeout: 900});
+        if (this.disposed) return;
+        if (holder.status === 'unavailable' || holder.status === 'idle' || holder.status === 'stale') {
+          access = await this.audioSession.claim({steal: true});
+        }
+      }
       if (access.status !== 'owner') {
         this.audioError = access.status === 'busy' ? 'Pause the music in your other tab to play this score.'
           : 'This browser could not reserve audio for this score.';

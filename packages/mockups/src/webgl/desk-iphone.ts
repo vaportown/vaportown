@@ -83,9 +83,10 @@ export function buildDeskIPhone() {
     paintOverlay(
       key: string,
       painter: (ctx: CanvasRenderingContext2D, width: number, height: number) => void,
+      force = false,
     ) {
       group.visible = true;
-      if (lastOverlayKey === key) return;
+      if (!force && lastOverlayKey === key) return;
       releasePaint?.();
       releasePaint = undefined;
       lastStep = undefined;
@@ -96,7 +97,7 @@ export function buildDeskIPhone() {
       ctx.setTransform(canvas.width / PHONE_WIDTH, 0, 0, canvas.height / PHONE_HEIGHT, 0, 0);
       ctx.clearRect(0, 0, PHONE_WIDTH, PHONE_HEIGHT);
       drawIPhone(ctx, {
-        homePage: 0,
+        time: "",
         drawApp(appCtx) {
           painter(appCtx, IPHONE.width, IPHONE.height);
         },

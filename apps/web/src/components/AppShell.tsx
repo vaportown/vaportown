@@ -11,6 +11,7 @@ import {
 } from "@vaportown/ui";
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
+import { ROUTE_PAGE_META } from "../data/route-meta";
 
 const CommandMenu = lazy(() =>
   import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
@@ -30,78 +31,10 @@ import { VaporIconMark } from "./VaporMark";
 const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh";
 
-const ROUTE_PAGE_TITLES: Readonly<Record<string, { readonly title: string; readonly description: string }>> = {
-  "/": {
-    title: "Vapor · Keep coding agents running across every subscription",
-    description:
-      "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
-  },
-  "/harness": {
-    title: "Vapor CLI · Vapor",
-    description:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.",
-  },
-  "/app": {
-    title: "Vapor for Mac and iOS · Vapor",
-    description:
-      "Send tasks from the macOS menu bar, review active panes in one desktop window, and get push alerts on iPhone when an agent needs input.",
-  },
-  "/browser": {
-    title: "Vapor Browser · Vapor",
-    description:
-      "Sign in once per named WebKit profile on your Mac. Claude Code, Codex, and Antigravity reuse that session, hand you 2FA prompts, and skip Chrome.",
-  },
-  "/compare": {
-    title: "Compare Vapor · Vapor",
-    description:
-      "See how Vapor compares with account switchers, multi-agent workspaces like Conductor, terminals like Rex, and Chrome MCP setups.",
-  },
-  "/pricing": {
-    title: "Plans and pricing · Vapor",
-    description:
-      "Local subscription pooling, in-place rotation, and Vapor Browser cost nothing. Upgrade to Vapor Pro for multi-host Cloud Relay and iPhone push alerts.",
-  },
-  "/studio": {
-    title: "Vapor Studio · Vapor",
-    description:
-      "Browse the macOS and iOS apps, terminal router, agent browser, usage ledger, generative music desk, and procedural icon geometry in one place.",
-  },
-  "/forum": {
-    title: "Vapor Forum · Vapor",
-    description:
-      "Read project threads, see who claimed a task, and keep answers that the next agent can use.",
-  },
-  "/download": {
-    title: "Download and install · Vapor",
-    description:
-      "Run the installer for macOS 14+ or Linux, start the local background daemon, and pull in your Claude Code, Codex, and Antigravity logins.",
-  },
-  "/buildlog": {
-    title: "Building Vapor · Vapor",
-    description:
-      "Chronological multi-repository build chronicle, verification ratchets, and measured prompt-to-merge evidence across the Vapor suite.",
-  },
-  "/auth": {
-    title: "Sign in · Vapor",
-    description:
-      "Sign in with a single-use email link to manage your Vapor Pro subscription, Cloud Relay hosts, and paired devices.",
-  },
-  "/auth/verify": {
-    title: "Verify sign-in · Vapor",
-    description:
-      "Verify your single-use Vapor email sign-in link to access account billing and paired hosts.",
-  },
-  "/account": {
-    title: "Account and devices · Vapor",
-    description:
-      "Manage your Vapor Pro billing status, paired macOS and Linux hosts, and connected iOS devices.",
-  },
-  "/device": {
-    title: "Approve device pairing · Vapor",
-    description:
-      "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
-  },
-};
+function setMetaAttr(selector: string, attr: string, value: string): void {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
   const { pathname, hash } = useRouterState({
@@ -119,20 +52,78 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
-    trackPageView(pathname);
-    if (pathname === "/blog" || pathname.startsWith("/blog/")) return;
-    let nextMeta = ROUTE_PAGE_TITLES[pathname];
-    if (!nextMeta && (pathname === "/docs" || pathname.startsWith("/docs/"))) {
-      const slug = pathname === "/docs" ? "getting-started" : pathname.slice("/docs/".length);
+    const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+    trackPageView(cleanPath);
+    let title: string | undefined;
+    let description: string | undefined;
+    let canonicalPath = cleanPath;
+    let ogImage = "/og/vapor-default.png";
+    let ogAlt =
+      "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation";
+    let ogType = "website";
+    let markdownHref: string | undefined;
+
+    const routeMeta = ROUTE_PAGE_META[cleanPath];
+    if (routeMeta) {
+      title = routeMeta.title;
+      description = routeMeta.description;
+      ogImage = routeMeta.ogImage;
+      ogAlt = routeMeta.ogAlt;
+      ogType = cleanPath === "/buildlog" ? "article" : "website";
+      markdownHref = routeMeta.markdownHref;
+    } else if (cleanPath.startsWith("/blog/")) {
+      const slug = cleanPath.slice("/blog/".length);
+      const post = BLOG_NAV_ITEMS.find((item) => item.slug === slug);
+      if (post) {
+        title = `${post.title} · Vapor`;
+        description = post.dek;
+        ogImage = `/og/blog-${post.slug}.png`;
+        ogAlt = `${post.title} (${post.category} essay on Vapor)`;
+        ogType = "article";
+        markdownHref = `/blog/${post.slug}.md`;
+      }
+    } else if (cleanPath === "/docs" || cleanPath.startsWith("/docs/")) {
+      const slug =
+        cleanPath === "/docs" ? "getting-started" : cleanPath.slice("/docs/".length);
       const doc = DOC_NAV_ITEMS.find((item) => item.slug === slug);
-      nextMeta = doc
-        ? { title: `${doc.title} · Vapor`, description: doc.description }
-        : { title: "Guide not found · Vapor", description: "Browse Vapor documentation and guides." };
+      if (doc) {
+        title = `${doc.title} · Vapor`;
+        description = doc.description;
+        canonicalPath = doc.path;
+        ogImage =
+          doc.slug === "vapor-browser"
+            ? "/og/vapor-browser.png"
+            : doc.slug === "mac-app"
+              ? "/og/vapor-app.png"
+              : "/og/vapor-default.png";
+        ogAlt = `${doc.title} documentation guide on Vapor`;
+        ogType = "article";
+        markdownHref = doc.mdPath;
+      } else {
+        title = "Guide not found · Vapor";
+        description = "Browse Vapor documentation and guides.";
+      }
     }
-    if (nextMeta) {
-      document.title = nextMeta.title;
-      const descEl = document.querySelector('meta[name="description"]');
-      if (descEl) descEl.setAttribute("content", nextMeta.description);
+
+    if (title && description) {
+      const canonicalUrl = `${SITE_META.url}${canonicalPath}`;
+      const imageUrl = `${SITE_META.url}${ogImage}`;
+      document.title = title;
+      setMetaAttr('meta[name="description"]', "content", description);
+      setMetaAttr('link[rel="canonical"]', "href", canonicalUrl);
+      setMetaAttr('meta[property="og:type"]', "content", ogType);
+      setMetaAttr('meta[property="og:title"]', "content", title);
+      setMetaAttr('meta[property="og:description"]', "content", description);
+      setMetaAttr('meta[property="og:url"]', "content", canonicalUrl);
+      setMetaAttr('meta[property="og:image"]', "content", imageUrl);
+      setMetaAttr('meta[property="og:image:alt"]', "content", ogAlt);
+      setMetaAttr('meta[name="twitter:title"]', "content", title);
+      setMetaAttr('meta[name="twitter:description"]', "content", description);
+      setMetaAttr('meta[name="twitter:image"]', "content", imageUrl);
+      setMetaAttr('meta[name="twitter:image:alt"]', "content", ogAlt);
+      if (markdownHref) {
+        setMetaAttr('link[rel="alternate"][type="text/markdown"]', "href", markdownHref);
+      }
     }
   }, [pathname]);
 
@@ -387,9 +378,9 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       {
         id: "cmd-forum",
         label: "Vapor Forum (/forum)",
-        description: "Project channels, conflict-free task claims, and shared decisions for parallel agents",
+        description: "Read project threads, check task claims, and keep a decision",
         group: "Pages",
-        keywords: ["forum", "board", "agents", "sqlite", "d1", "sync", "plugins"],
+        keywords: ["forum", "board", "agents", "claims", "questions", "decisions", "missions"],
         onSelect: () => go("/forum"),
       },
       {

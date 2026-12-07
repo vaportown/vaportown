@@ -15,6 +15,8 @@ export const PHONE_HEIGHT = IPHONE.height + 2 * IPHONE.bezel;
 
 export interface PhoneScreen {
   readonly time?: string;
+  /** Top edge of the gesture indicator, in display points. Use null to hide it. */
+  readonly homeIndicatorY?: number | null;
   readonly notification?: MockNotification;
   /** Zero-based page in the stock Home Screen. A custom homeApps grid takes precedence. */
   readonly homePage?: number;
@@ -51,20 +53,26 @@ function drawStatusBar(ctx: CanvasRenderingContext2D, time: string): void {
     rounded(ctx, clusterX + i * 5, 38 - height, 3.6, height, 1.2, "#fff");
   }
 
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = "round";
-  for (const radius of [4, 8, 12]) {
+  // Three concentric bands end at the same apex as the Wi-Fi status template.
+  const wifiX = clusterX + 33.5, wifiY = 38.7;
+  ctx.fillStyle = "#fff";
+  for (const [inner, outer] of [[8.5, 11.2], [4.1, 6.8], [0, 2.5]] as const) {
     ctx.beginPath();
-    ctx.arc(clusterX + 34, 38.5, radius, -2.30, -0.84);
-    ctx.stroke();
+    ctx.arc(wifiX, wifiY, outer, -2.36, -0.78);
+    if (inner) ctx.arc(wifiX, wifiY, inner, -0.78, -2.36, true);
+    else ctx.lineTo(wifiX, wifiY);
+    ctx.closePath();
+    ctx.fill();
   }
 
-  const batteryX = clusterX + 50;
-  rounded(ctx, batteryX, 25.5, 25, 13, 4.5, "#ffffff62");
-  rounded(ctx, batteryX + 1, 26.5, 23, 11, 3.4, "#18202a");
-  rounded(ctx, batteryX + 2, 27.5, 19, 9, 2.5, "#fff");
-  rounded(ctx, batteryX + 26, 30, 1.5, 4, 0.75, "#ffffff90");
+  const batteryX = clusterX + 46;
+  ctx.beginPath();
+  ctx.roundRect(batteryX, 26, 24, 12, 3.5);
+  ctx.strokeStyle = "#ffffffaa";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  rounded(ctx, batteryX + 1.5, 27.5, 21, 9, 2.2, "#fff");
+  rounded(ctx, batteryX + 25.2, 29.7, 1.6, 4.6, 0.8, "#ffffffaa");
 
   const { width, height, top } = IPHONE.island;
   rounded(ctx, (IPHONE.width - width) / 2, top, width, height, height / 2, "#07090d");
@@ -123,12 +131,13 @@ export function drawIPhone(ctx: CanvasRenderingContext2D, screen: PhoneScreen): 
     screen.drawApp(ctx);
     ctx.restore();
   } else {
-    drawHomeScreen(ctx, screen.homeApps, screen.homePage);
+    drawHomeScreen(ctx, screen.homeApps, screen.homePage, screen.time);
   }
   drawStatusBar(ctx, screen.time ?? "9:41");
   if (screen.notification) {
     drawNotification(ctx, screen.notification, 14, 70, width - 28);
   }
-  rounded(ctx, (width - 139) / 2, height - 14, 139, 5, 2.5, "#fff");
+  const indicatorY = screen.homeIndicatorY === undefined ? (screen.drawApp ? height - 14 : null) : screen.homeIndicatorY;
+  if (indicatorY !== null) rounded(ctx, (width - 139) / 2, indicatorY, 139, 5, 2.5, "#fff");
   ctx.restore();
 }

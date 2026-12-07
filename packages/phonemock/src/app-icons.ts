@@ -1,7 +1,8 @@
 import { type Ctx, fill, gradient, lettering, line, oval, rect, shape } from "./icon-drawing.js";
+import { drawCatalogArtwork } from "./phone-artwork.js";
 import { drawVaporMark } from "./vapor-mark.js";
 
-type Artwork = (ctx: Ctx) => void;
+type Artwork = (ctx: Ctx, time?: string) => void;
 const white = "#fff";
 const paper = ["#ffffff", "#f6f7fa"];
 const green = ["#70f487", "#08b936"];
@@ -73,7 +74,7 @@ export const APP_ICONS = {
     fill(c, "M42 26L52 20Q54 19 54 22V42Q54 45 52 44L42 38Z", white);
   }),
   calendar: icon("Calendar", paper, (c) => {
-    lettering(c, "FRI", 32, 16, "650 10px", "#e83440");
+    lettering(c, "Fri", 32, 18, "600 12px", "#f23d36");
     lettering(c, "4", 32, 53, "300 43px", "#202125");
   }),
   photos: icon("Photos", paper, (c) => {
@@ -96,15 +97,33 @@ export const APP_ICONS = {
     rect(c, 8, 17, 48, 32, 4, white);
     line(c, "M9.5 20L29 35Q32 38 35 35L54.5 20M10 47L23 34M54 47L41 34", "#4ea9f4", 1.8);
   }),
-  clock: icon("Clock", black, (c) => {
-    oval(c, 32, 32, 28.6, 28.6, "#fffefa");
-    for (let n = 1; n <= 12; n++) {
-      const a = n * Math.PI / 6;
-      lettering(c, String(n), 32 + 22 * Math.sin(a), 35.4 - 22 * Math.cos(a), "600 8.4px", "#17181b");
+  clock: icon("Clock", paper, (c, time = "9:41") => {
+    c.save();
+    c.translate(32, 32);
+    for (let i = 0; i < 60; i++) {
+      const hour = i % 5 === 0;
+      line(c, hour ? "M0 -30V-23" : "M0 -30V-26", hour ? "#242425" : "#818183", hour ? 1.3 : 0.65);
+      c.rotate(Math.PI / 30);
     }
-    line(c, "M32 32L18.5 28.5M32 32L16 40.5", "#18181a", 2.8);
-    line(c, "M32 11V36", "#ff892d", 0.9);
-    oval(c, 32, 32, 1.8, 1.8, "#fd9235");
+    c.restore();
+    for (const n of [3, 6, 9, 12]) {
+      const a = n * Math.PI / 6;
+      lettering(c, String(n), 32 + 18.2 * Math.sin(a), 35.2 - 18.2 * Math.cos(a), "550 9px", "#1b1b1d");
+    }
+    const match = /^(\d{1,2}):([0-5]\d)(?:\s*[ap]m)?$/i.exec(time.trim());
+    const hour = match ? Number(match[1]) % 12 : 9;
+    const minute = match ? Number(match[2]) : 41;
+    c.save();
+    c.translate(32, 32);
+    c.save();
+    c.rotate((hour + minute / 60) * Math.PI / 6);
+    line(c, "M0 2V-14", "#171719", 2.5);
+    c.restore();
+    c.rotate(minute * Math.PI / 30);
+    line(c, "M0 2V-23", "#171719", 1.9);
+    c.restore();
+    line(c, "M32 55V27", "#ff982f", 0.9);
+    oval(c, 32, 32, 1.9, 1.9, "#ff972e");
   }),
   maps: icon("Maps", ["#bee3a6", "#b6d9ec"], (c) => {
     fill(c, "M0 32L20 27L43 49L37 64H0Z", "#e3ead6");
@@ -403,7 +422,7 @@ export const APP_ICONS = {
 export type AppIconId = keyof typeof APP_ICONS;
 
 const tile =
-  "M32 0C48 0 55 0 60 6S64 19 64 32S64 53 59 59S46 64 32 64S11 64 5 58S0 46 0 32S0 11 5 6S17 0 32 0Z";
+  "M32 0H22C14.3 0 10.4 0 6.8 2.5C3.8 4.5 1.6 7.5.7 11.3C0 14.5 0 17 0 23V41C0 47 0 50 .8 53.3C1.8 57.3 4.5 60.6 8.2 62.3C11.5 64 15.1 64 22 64H42C48.9 64 52.5 64 55.8 62.3C59.5 60.6 62.2 57.3 63.2 53.3C64 50 64 47 64 41V23C64 17 64 14.5 63.3 11.3C62.4 7.5 60.2 4.5 57.2 2.5C53.6 0 49.7 0 42 0Z";
 
 export function drawAppIcon(
   ctx: Ctx,
@@ -411,18 +430,24 @@ export function drawAppIcon(
   x: number,
   y: number,
   size: number,
-  options: { mask?: boolean } = {},
+  options: { mask?: boolean; time?: string } = {},
 ): void {
   const artwork = APP_ICONS[id];
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);
   if (options.mask !== false) ctx.clip(shape(tile));
+  // The Apple assets supply their own bevels and antialiasing. Full-bleed
+  // unmasked exports keep the vector representation (the raster tiles arrive masked).
+  if (options.mask !== false && drawCatalogArtwork(ctx, id)) {
+    ctx.restore();
+    return;
+  }
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.fillStyle = gradient(ctx, artwork.background);
   ctx.fillRect(0, 0, 64, 64);
-  artwork.paint(ctx);
+  artwork.paint(ctx, options.time);
   if (options.mask !== false) line(ctx, tile, "#ffffff32", 1.2);
   ctx.restore();
 }

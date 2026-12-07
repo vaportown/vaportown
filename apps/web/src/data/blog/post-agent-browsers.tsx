@@ -88,10 +88,10 @@ Every familiar browser setup fails at least one of those three agents. Attaching
 
 \`vapor-browser\` (\`7.3 MB\` on macOS) takes a different path. Sign in once inside a named WebKit profile such as \`work\` or \`staging\`, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for \`⌘↩\`, and skips personal Chrome.
 
-> **Why this matters if you ship with AI:** What multi-agent browsing needs on a developer Mac, and why six existing categories miss at least one piece.
-> - Share one sign-in across Claude Code, Codex, and Antigravity without exposing personal Chrome cookies or hitting Chromium's single-process folder lock.
-> - Keep per-step page snapshots under 800 tokens, and block clicks when a page navigates or updates underneath the agent.
-> - Reach \`localhost:3000\` directly on your Mac and surface a native 120 Hz window when a site asks for 2FA or a CAPTCHA.
+> **Why this matters if you ship with AI:** Multi-agent web work on a Mac needs shared sign-ins without exposing personal Chrome.
+> - Share sign-ins across Claude Code, Codex, and Antigravity without cookie leaks or folder locks.
+> - Keep snapshots under 800 tokens and reject stale clicks after navigation.
+> - Reach \`localhost:3000\` directly and open a 120 Hz window for 2FA or CAPTCHAs.
 
 ## What breaks under three concurrent coding agents
 
@@ -204,13 +204,13 @@ Architectural differences sharpen when modeled across a multi-step debugging tas
 
 Context tokens sum documented turn-1 schemas plus ten observations. Tool-call wall time measures round-trip time from tool call to returned result, excluding network page loads and outer-model thinking. An ARIA MCP server spending 8,000 tokens per snapshot plus 5,000 schema tokens burns 85,000 tokens on browser state, crowding out repository diffs. Nested \`Stagehand\` or \`browser-use\` loops pay ten inner-LLM round-trips, while pixel drivers misclick under the 48-pixel banner shift and un-fenced ref drivers misclick after an interleaved snapshot.
 
-## Five compounding decisions inside vapor-browser
+## Five compounding decisions inside Vapor Browser
 
 We built \`vapor-browser\` (shipped at \`v0.6.0\`, commit \`bd023ed\`) for the upper-right cell of Figure 1. It runs as a persistent local macOS daemon shared across concurrent coding agents from any vendor, paired with an isolated desktop window for direct browsing. Five systems decisions compound inside its \`7.3 MB\` \`.app\` bundle (\`2.7 MB\` notarized \`.zip\`).
 
 ### 1. Deterministic UUIDv5 WebKit profiles and an isolated desktop window
 
-Instead of shipping a 450 to 730 MB Chromium build, \`VaporBrowser.app\` links macOS's system \`WebKit.framework\`. The signed \`7.3 MB\` bundle contains the \`2.8 MB\` \`vapor-browser\` Swift 6 executable, the \`1.1 MB\` \`vapor-engram-worker\` binary, and \`Sparkle.framework\`. Idle auto-updates run behind \`UpdateInstallGate\` so active agent tabs are never interrupted mid-run.
+Instead of shipping a 450 to 730 MB Chromium build, \`VaporBrowser.app\` links macOS's system \`WebKit.framework\`. The signed \`7.3 MB\` bundle contains the \`2.8 MB\` \`vapor-browser\` Swift 6 executable, the \`1.1 MB\` QuickJS workflow helper (\`vapor-engram-worker\`), and \`Sparkle.framework\`. Idle auto-updates run behind \`UpdateInstallGate\` so active agent tabs are never interrupted mid-run.
 
 To eliminate Chromium's \`--user-data-dir\` lock without touching Safari or Chrome data, [\`StoreId.swift\`](https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/StoreId.swift) maps profile names (\`work\`, \`staging\`, \`claude:team-a\`) to isolated containers via UUIDv5 and \`WKWebsiteDataStore\`. It rejects path traversal, separators, and reserved prefixes, then hashes each name under fixed namespace \`7B6E3A40-9C2D-4F18-B5A1-3E8D7C6B5A49\`. That store lives inside the LaunchAgent daemon (\`town.vapor.browser\` on \`127.0.0.1:7846\`), alongside \`nonPersistent()\` stores for \`--ephemeral\` tabs.
 
@@ -330,9 +330,9 @@ if let rawOrigin = headers["origin"], !allowedOrigins.contains(Self.normalizeOri
 
 [\`RequestAdmission.swift\`](https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/RequestAdmission.swift) checks headers **before reading any HTTP body**. It rejects unapproved \`Origin\` headers, \`Sec-Fetch-Site: cross-site\` or \`same-site\` requests, browser \`OPTIONS\` preflights, and non-loopback \`Host\` headers (blocking tricks like \`127.0.0.1:7846.evil.example\`). Binding off loopback requires \`--auth-token-file\` (\`chmod 600\`) verified in constant time, and \`WebNavigationPolicy\` blocks page-initiated \`file:\`, \`data:\`, and \`javascript:\` navigations. CI speed ratchets enforce \`swift_test_ms <= 6,000 ms\` and \`native_ui_test_ms <= 10,000 ms\`.
 
-## Where vapor-browser stops and other tools win
+## Where Vapor Browser stops and other tools win
 
-Choosing \`WKWebView\` and AppKit delivers a \`7.3 MB\` app bundle, concurrent UUIDv5 profile sharing, and 120 Hz native handoff, while defining exact boundaries where other tools win:
+Choosing \`WKWebView\` and AppKit delivers a \`7.3 MB\` app bundle, concurrent UUIDv5 profile sharing, and 120 Hz native handoff, while defining exact boundaries where other tools win. Figure 3 compares all seven options side by side, including the workloads where alternatives outperform \`vapor-browser\`:
 
 | Evaluation dimension | CLI + CDP refs (\`agent-browser\`) | Nested LLM loops (\`browser-use\`, \`Stagehand\`) | Cloud fleets (\`Browserbase\`, \`Steel\`, \`Anchor\`) | MCP protocol (\`Playwright\` & \`DevTools MCP\`) | CUA VLMs & ext (\`Operator\`, \`Claude ext\`, \`Skyvern\`) | Light DOM engines (\`Lightpanda\`) | Vapor Browser (\`v0.6.0\`) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -376,7 +376,7 @@ export VAPOR_BROWSER_URL=http://127.0.0.1:7846
 export const POST_AGENT_BROWSERS: BlogPostDocument = {
   slug: "agent-browsers-and-vapor-browser",
   title: "Why Chrome breaks when three coding agents browse at once",
-  dek: "Desktop Chrome exposes personal cookies or blocks concurrent agents behind a profile lock, while cloud browsers miss localhost. Vapor Browser shares WebKit profiles.",
+  dek: "Desktop Chrome exposes personal cookies or locks concurrent agents out, while cloud browsers miss localhost. Vapor Browser shares isolated WebKit profiles.",
   category: "Browser internals",
   publishedAt: "2026-12-06",
   readingMinutes: 16,
@@ -396,11 +396,11 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
     },
     {
       id: "inside-vapor-browser",
-      label: "Five compounding decisions inside vapor-browser",
+      label: "Five compounding decisions inside Vapor Browser",
     },
     {
       id: "where-vapor-browser-stops",
-      label: "Where vapor-browser stops and other tools win",
+      label: "Where Vapor Browser stops and other tools win",
     },
   ],
   highlights: [
@@ -432,16 +432,17 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </p>
 
       <TakeawayCard
-        title="What multi-agent browsing needs on a developer Mac, and why six existing categories miss at least one piece."
+        id="browsers-takeaway"
+        title="Multi-agent web work on a Mac needs shared sign-ins without exposing personal Chrome."
         items={[
           <>
-            Share one sign-in across Claude Code, Codex, and Antigravity without exposing personal Chrome cookies or hitting Chromium&apos;s single-process folder lock.
+            Share sign-ins across Claude Code, Codex, and Antigravity without cookie leaks or folder locks.
           </>,
           <>
-            Keep per-step page snapshots under 800 tokens, and block clicks when a page navigates or updates underneath the agent.
+            Keep snapshots under 800 tokens and reject stale clicks after navigation.
           </>,
           <>
-            Reach <code>localhost:3000</code> directly on your Mac and surface a native 120 Hz window when a site asks for 2FA or a CAPTCHA.
+            Reach <code>localhost:3000</code> directly and open a 120 Hz window for 2FA or CAPTCHAs.
           </>,
         ]}
       />
@@ -709,7 +710,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </p>
 
       <SectionHeading id="inside-vapor-browser">
-        Five compounding decisions inside vapor-browser
+        Five compounding decisions inside Vapor Browser
       </SectionHeading>
       <p>
         We built <code>vapor-browser</code> (shipped at <code>v0.6.0</code>, commit <code>bd023ed</code>) for the upper-right cell of Figure 1. It runs as a persistent local macOS daemon shared across concurrent coding agents from any vendor, paired with an isolated desktop window for direct browsing. Five systems decisions compound inside its <code>7.3 MB</code> <code>.app</code> bundle (<code>2.7 MB</code> notarized <code>.zip</code>).
@@ -719,7 +720,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         1. Deterministic UUIDv5 WebKit profiles and an isolated desktop window
       </h3>
       <p>
-        Instead of shipping a 450 to 730 MB Chromium build, <code>VaporBrowser.app</code> links macOS&apos;s system <code>WebKit.framework</code>. The signed <code>7.3 MB</code> bundle contains the <code>2.8 MB</code> <code>vapor-browser</code> Swift 6 executable, the <code>1.1 MB</code> <code>vapor-engram-worker</code> binary, and <code>Sparkle.framework</code>. Idle auto-updates run behind <code>UpdateInstallGate</code> so active agent tabs are never interrupted mid-run.
+        Instead of shipping a 450 to 730 MB Chromium build, <code>VaporBrowser.app</code> links macOS&apos;s system <code>WebKit.framework</code>. The signed <code>7.3 MB</code> bundle contains the <code>2.8 MB</code> <code>vapor-browser</code> Swift 6 executable, the <code>1.1 MB</code> QuickJS workflow helper (<code>vapor-engram-worker</code>), and <code>Sparkle.framework</code>. Idle auto-updates run behind <code>UpdateInstallGate</code> so active agent tabs are never interrupted mid-run.
       </p>
       <ProseWithNote
         note={
@@ -918,7 +919,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </p>
 
       <SectionHeading id="where-vapor-browser-stops">
-        Where vapor-browser stops and other tools win
+        Where Vapor Browser stops and other tools win
       </SectionHeading>
       <p>
         Choosing <code>WKWebView</code> and AppKit delivers a <code>7.3 MB</code> app bundle, concurrent UUIDv5 profile sharing, and 120 Hz native handoff, while defining exact boundaries where other tools win. Figure 3 compares all seven options side by side, including the workloads where alternatives outperform <code>vapor-browser</code>.

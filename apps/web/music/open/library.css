@@ -33,7 +33,12 @@
 #dj-open { margin-left: auto; flex: none; min-height: 28px; max-width: 48%; padding: 0 10px; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 #dj-state:not(:empty)::before { content: ' · '; }
 #dj-state { color: var(--ink-light-muted); }
-.dj-decks { margin: 18px 0 12px; border-top: 1px solid var(--rule-on-dark); }
+.dj-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; padding: 8px 10px; border: 1px solid var(--rule-on-dark); border-radius: 8px; background: var(--black); }
+.dj-mode-label { color: var(--ink-light-muted); font-size: 11px; }
+.dj-mode-pills { display: inline-flex; gap: 4px; }
+.dj-mode-pills button { min-height: 26px; padding: 0 10px; font-size: 11px; border-radius: 999px; }
+.dj-mode-pills button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.dj-decks { margin: 14px 0 12px; border-top: 1px solid var(--rule-on-dark); }
 .dj-decks > div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 3px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule-on-dark); }
 .dj-decks dt, .dj-agent, #dj-plan, #dj-current-meta { color: var(--ink-light-muted); font-size: 12px; }
 .dj-decks dd { grid-column: 2; margin: 0; overflow-wrap: anywhere; }

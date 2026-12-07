@@ -12,7 +12,7 @@ export const DOC_PAGES: readonly DocPage[] = [
     eyebrow: "Quickstart tutorial",
     title: "Getting started with Vapor",
     description:
-      "Install Vapor for Mac or the CLI, import your accounts, and launch an agent that rotates at a limit.",
+      "Install Vapor for Mac or the Linux CLI, import your Claude Code, Codex, and Antigravity accounts, and launch an agent that rotates at a limit.",
     sections: [
       {
         id: "what-vapor-does",
@@ -138,7 +138,7 @@ vapor pool ls`,
     group: "Overview",
     eyebrow: "Project work across sessions",
     title: "Running a Mission",
-    description: "Give an agent a standing brief, choose when it returns, and set how quickly it can use fuel.",
+    description: "Give an agent a standing brief, set a fuel allowance, and choose when it returns. Follow a pass, answer a Forum question, and resume after a pause.",
     sections: [
       {
         id: "start",
@@ -227,7 +227,7 @@ vapor pool ls`,
     eyebrow: "Desktop and mobile",
     title: "Vapor for Mac",
     description:
-      "Dispatch tasks with ⌘⇧V, manage sessions in the full ⌘O window, watch subscription meters, and claim resets.",
+      "Dispatch coding agents with ⌘⇧V, manage active panes in the ⌘O desktop window, monitor 5-hour and weekly subscription meters, and claim resets.",
     sections: [
       {
         id: "install-app",
@@ -491,7 +491,7 @@ vapor-browser run tab_1 check-staging`,
     eyebrow: "Account rotation",
     title: "What happens at a 5-hour or weekly limit",
     description:
-      "How Vapor detects a quota stop, selects the next subscription, and hands off context in the same pane.",
+      "See how Vapor detects a 5-hour or weekly quota stop, selects your healthiest backup subscription, and swaps sessions live in the same terminal pane.",
     sections: [
       {
         id: "sequence",
@@ -565,7 +565,7 @@ vapor-browser run tab_1 check-staging`,
     eyebrow: "Rex task routing",
     title: "Sending tasks into Rex",
     description:
-      "How tasks tile into 2×2 Rex panes, reuse exited panes, and follow routing.toml rules or plugins.",
+      "Route dispatched prompts into 2×2 Superlogical Rex panes, reclaim exited slots automatically, and customize placement with routing.toml or plugins.",
     sections: [
       {
         id: "rex-relationship",
@@ -651,7 +651,7 @@ max_panes_per_window = 1`,
     eyebrow: "Quota reset guide",
     title: "Claiming earned resets",
     description:
-      "Redeem banked Codex resets automatically and claim eligible Claude resets in one click.",
+      "Redeem banked OpenAI Codex quota resets automatically over app-server JSON-RPC and claim eligible Claude resets in one click on macOS.",
     sections: [
       {
         id: "what-a-reset-is",
@@ -822,7 +822,7 @@ vapor pool claim-reset claude:work`,
     eyebrow: "Hooks and plugins",
     title: "Plugins",
     description:
-      "Scaffold, hot-reload, and test JSON hooks and capability plugins in ~/.config/vapor/plugins/.",
+      "Scaffold, hot-reload, and test JSON lifecycle hooks, custom account selectors, and routing plugins inside ~/.config/vapor/plugins/.",
     sections: [
       {
         id: "manifest-format",
@@ -986,7 +986,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
     eyebrow: "Reference and FAQ",
     title: "Common questions",
     description:
-      "Pricing, vendor terms, credential storage, terminal compatibility, iOS pairing, and platform support.",
+      "Answers on Free vs. Vapor Pro pricing, vendor terms, Keychain credential storage, terminal support, token cost accounting, and OS requirements.",
     sections: [
       {
         id: "cost",
@@ -1036,6 +1036,14 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         paragraphs: [
           "Vapor routes Claude Code, Codex, and Antigravity across subscriptions, rotates in place, claims resets, and isolates agent web profiles without touching default Keychain slots.",
           "It leaves git worktrees and pull-request diff viewers to workspaces like Conductor and T3 Code. See vapor.town/compare for the full matrix.",
+        ],
+      },
+      {
+        id: "trail",
+        heading: "How do I measure Claude Code, Codex, and Antigravity token costs and quota runway?",
+        paragraphs: [
+          "Vapor Trail (github.com/vaportown/vapor-trail, MIT) indexes local Claude Code, Codex, and Antigravity JSONL transcripts into an owner-only SQLite database with zero prompt text stored on disk by default.",
+          "It normalizes fresh input, cache reads, cache writes, and output into cents (1 fuel = $0.01) at pinned models.dev API rates and calibrates 5-hour and weekly percentage meters into remaining hours of work inside Vapor.app and vapor tui.",
         ],
       },
     ],

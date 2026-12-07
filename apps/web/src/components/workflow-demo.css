@@ -1,7 +1,5 @@
 .wf-demo { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(11rem, 1fr); gap: clamp(15px, 3vw, 36px); align-items: start; }
 .wf-window { border: 1px solid #44484e; border-radius: 14px; background: #202124; color: #eeeff1; overflow: hidden; box-shadow: 0 12px 40px #0002; }
-.wf-titlebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 39px; padding: 0 14px; border-bottom: 1px solid #1b1d20; font-size: 12px; color: #d8dade; }
-.wf-titlebar .ps-dots { justify-self: start; }
 .wf-site { color: #16181d; background: #f6f6f3; font-family: inherit; font-size: 14px; line-height: 1.4; }
 .wf-brand { display: flex; gap: 9px; align-items: center; padding: 14px clamp(13px, 2.5vw, 28px); background: white; border-bottom: 1px solid #dce1de; }
 .wf-mark { flex: none; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; background: #1f5f4a; }

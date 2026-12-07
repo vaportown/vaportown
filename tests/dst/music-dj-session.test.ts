@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {test} from 'node:test';
 import {createDjSession} from '../../apps/web/music/open/dj-session.mjs';
 
@@ -8,46 +10,73 @@ type Packet = {type: string; [key: string]: unknown};
 function profile(seed: number, useStorage = false) {
   let state = seed >>> 0;
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0);
-  const peers = new Set<Channel>();
-  const documents = new Set<ReturnType<typeof tab>>();
+  const peers = new Map<Channel, string>();
+  const documents = new Map<string, ReturnType<typeof tab>>();
+  const frozenTabs = new Set<string>();
+  const deferredOnWake = new Map<string, Array<() => void>>();
   const stored = new Map<string, string>();
-  let holder = '', serial = 0, dropReplies = false;
+  let holder = '', breakHeldLock: (() => void) | null = null, serial = 0, dropReplies = false;
   let now = 0, nextTimer = 0;
   const timers = new Map<number, {at: number; run: () => void}>();
   function advance(ms: number) {
     now += ms;
-    for (const [id, timer] of timers) {
+    for (const [id, timer] of [...timers]) {
       if (timer.at <= now) { timers.delete(id); timer.run(); }
     }
   }
-
-  class Channel {
-    onmessage?: (event: {data: Packet}) => void;
-    constructor() { peers.add(this); }
-    postMessage(message: Packet) {
-      if (dropReplies && message.type === 'reply') return;
-      for (const peer of peers) {
-        if (peer === this) continue;
-        const copies = 1 + random() % 3;
-        for (let copy = 0; copy < copies; copy++)
-          queueMicrotask(() => { if (peers.has(peer)) peer.onmessage?.({data: structuredClone(message)}); });
-      }
+  function scheduleForTab(targetTab: string, fn: () => void) {
+    if (frozenTabs.has(targetTab)) {
+      const queue = deferredOnWake.get(targetTab) ?? [];
+      queue.push(fn);
+      deferredOnWake.set(targetTab, queue);
+      return;
     }
-    close() { peers.delete(this); }
+    queueMicrotask(fn);
+  }
+  function setFrozen(name: string, frozen: boolean) {
+    if (frozen) {
+      frozenTabs.add(name);
+      return;
+    }
+    frozenTabs.delete(name);
+    const pending = deferredOnWake.get(name) ?? [];
+    deferredOnWake.delete(name);
+    for (const fn of pending) fn();
+  }
+
+  function makeChannelClass(ownerTab: string) {
+    return class Channel {
+      onmessage?: (event: {data: Packet}) => void;
+      constructor() { peers.set(this, ownerTab); }
+      postMessage(message: Packet) {
+        if (frozenTabs.has(ownerTab)) return;
+        if (dropReplies && message.type === 'reply') return;
+        for (const [peer, peerTab] of peers) {
+          if (peer === this) continue;
+          const copies = 1 + random() % 3;
+          for (let copy = 0; copy < copies; copy++) {
+            const payload = structuredClone(message);
+            scheduleForTab(peerTab, () => { if (peers.has(peer)) peer.onmessage?.({data: payload}); });
+          }
+        }
+      }
+      close() { peers.delete(this); }
+    };
   }
 
   function tab(name: string) {
     const events = new EventTarget();
+    const TabChannel = makeChannelClass(name);
     const sendStorage = (key: string, newValue: string | null) => {
-      for (const other of documents) {
+      for (const [otherName, other] of documents) {
         if (other === doc) continue;
-        queueMicrotask(() => other.dispatchEvent(Object.assign(new Event('storage'), {
+        scheduleForTab(otherName, () => other.dispatchEvent(Object.assign(new Event('storage'), {
           key, newValue, storageArea: other.localStorage,
         })));
       }
     };
     const doc = Object.assign(events, {
-      BroadcastChannel: useStorage ? undefined : Channel,
+      BroadcastChannel: useStorage ? undefined : TabChannel,
       crypto: {randomUUID: () => 'uuid-' + ++serial},
       setTimeout(run: () => void, delay: number) {
         const id = ++nextTimer;
@@ -60,22 +89,46 @@ function profile(seed: number, useStorage = false) {
         removeItem(key: string) { stored.delete(key); sendStorage(key, null); },
       },
       navigator: {locks: {
-        async request(lock: string, options: {ifAvailable: boolean}, receive: (lock: object | null) => unknown) {
+        async request(lock: string, options: {ifAvailable?: boolean; steal?: boolean}, receive: (lock: object | null) => unknown) {
           assert.equal(lock, 'vapor-music-audio-v1');
-          assert.equal(options.ifAvailable, true);
+          assert.ok(options.ifAvailable === true || options.steal === true);
           await Promise.resolve();
-          if (holder) return receive(null);
+          if (holder && !options.steal) return receive(null);
+          if (holder && options.steal) {
+            breakHeldLock?.();
+          }
+          const myToken = {};
+          let releaseBroken!: () => void;
+          const broken = new Promise<void>(resolve => { releaseBroken = resolve; });
           holder = name;
-          try { return await receive({name: lock}); }
-          finally { assert.equal(holder, name); holder = ''; }
+          breakHeldLock = () => {
+            if (holder === name) holder = '';
+            scheduleForTab(name, releaseBroken);
+          };
+          (doc as {currentLockToken?: object}).currentLockToken = myToken;
+          try {
+            return await Promise.race([
+              Promise.resolve(receive({name: lock})),
+              broken,
+            ]);
+          } finally {
+            if ((doc as {currentLockToken?: object}).currentLockToken === myToken && holder === name) {
+              holder = '';
+              breakHeldLock = null;
+            }
+          }
         },
         async query() { return {held: holder ? [{name: 'vapor-music-audio-v1'}] : []}; },
       }},
     });
-    documents.add(doc);
+    documents.set(name, doc);
     return doc;
   }
-  return {tab, stored, random, advance, dropReplies(on: boolean) { dropReplies = on; }};
+  return {
+    tab, stored, random, advance, setFrozen,
+    get holder() { return holder; },
+    dropReplies(on: boolean) { dropReplies = on; },
+  };
 }
 
 async function simulate(seed: number, storage: boolean) {
@@ -180,4 +233,231 @@ test('without a wire local locked playback works, and an unavailable lock never 
     assert.equal((await unavailable.claim()).status, 'unavailable');
     assert.equal((await unavailable.context()).status, 'unavailable');
   } finally { unavailable.close(); }
+});
+
+function writeDjTrace(name: string, observations: Array<{action?: string; state: Record<string, unknown>}>) {
+  const dir = process.env.VAPOR_DJ_TRACE_DIR;
+  if (!dir) return;
+  mkdirSync(dir, {recursive: true});
+  writeFileSync(join(dir, `${name}.json`), JSON.stringify(observations, null, 2) + '\n');
+}
+
+function createClusterRig(seed: number) {
+  const world = profile(seed);
+  const browserA = world.tab('A'), browserB = world.tab('B'), browserC = world.tab('C');
+  let tabA: 'playing' | 'frozen' | 'interrupted' | 'paused' = 'playing';
+  let tabB: 'idle' | 'playing' = 'idle';
+  let deckSlotA: 'none' | 'auto' | 'explicit' = 'none';
+  let playOutcomeB: 'idle' | 'playingLocally' | 'queuedOnOwner' | 'rejectedDeckFull' | 'failedSilent' = 'idle';
+  let courierOutcome: 'idle' | 'queued' | 'rejectedBusy' | 'conflict' | 'stale' | 'unconfirmed' = 'idle';
+  let rejectedDeckWas: 'none' | 'auto' | 'explicit' = 'none';
+  let receiptStored: 'none' | 'score1' | 'score2' = 'none';
+  let sessionEpoch = 0;
+  let initialSessionA = '';
+
+  const sessionA = createDjSession({
+    browser: browserA,
+    timeout: 40,
+    getContext: () => (tabA === 'playing' ? {score: 'v19.Out/tempo=120'} : null),
+    onEvict: () => {
+      tabA = 'paused';
+      deckSlotA = 'none';
+    },
+    accept: request => {
+      if (deckSlotA === 'explicit') {
+        rejectedDeckWas = deckSlotA;
+        return {status: 'rejected', reason: 'A track is already on deck.'};
+      }
+      deckSlotA = 'explicit';
+      if (request.requestId === 'agent-take-1') {
+        receiptStored = request.score.includes('Score2') ? 'score2' : 'score1';
+      }
+      return {status: 'queued', title: 'Next'};
+    },
+  });
+
+  const sessionB = createDjSession({
+    browser: browserB,
+    timeout: 40,
+    getContext: () => (tabB === 'playing' ? {score: 'v19.TabB/tempo=124'} : null),
+    onEvict: () => { tabB = 'idle'; },
+  });
+
+  const courier = createDjSession({browser: browserC, timeout: 40});
+  const observations: Array<{action?: string; state: Record<string, unknown>}> = [];
+
+  const snapshot = () => ({
+    lockHolder: world.holder === 'A' ? 'A' : world.holder === 'B' ? 'B' : 'none',
+    sessionEpoch,
+    ownerEpochA: sessionA.sessionId === initialSessionA && initialSessionA !== '' ? 1 : 0,
+    tabA,
+    tabB,
+    deckSlotA,
+    playOutcomeB,
+    courierOutcome,
+    rejectedDeckWas,
+    receiptStored,
+  });
+
+  const record = (action?: string) => {
+    observations.push(action ? {action, state: snapshot()} : {state: snapshot()});
+  };
+
+  return {
+    world, sessionA, sessionB, courier, observations, snapshot,
+    async boot() {
+      const claim = await sessionA.claim();
+      assert.equal(claim.status, 'owner');
+      initialSessionA = claim.sessionId;
+      sessionEpoch = 1;
+      record();
+    },
+    autoQueueOnA() {
+      assert.equal(tabA, 'playing');
+      deckSlotA = 'auto';
+      record('AutoQueueOnA');
+    },
+    freezeTabA() {
+      tabA = 'frozen';
+      world.setFrozen('A', true);
+      record('FreezeTabAInBackground');
+    },
+    async interruptTabA() {
+      tabA = 'interrupted';
+      deckSlotA = 'none';
+      sessionA.release();
+      await tick();
+      record('InterruptTabAAudio');
+    },
+    async deliberatePlayOnB() {
+      const first = await sessionB.claim();
+      let owner = first;
+      if (owner.status === 'busy') {
+        const probePromise = sessionB.context(undefined, {timeout: 25});
+        await tick();
+        world.advance(30);
+        const active = await probePromise;
+        if (active.status === 'active') {
+          const ack = await sessionB.submit({
+            version: 1,
+            sessionId: active.sessionId,
+            requestId: 'tab-b-play',
+            score: 'v19.Score1/tempo=120',
+          }, {timeout: 25});
+          if (ack.status === 'queued') {
+            playOutcomeB = 'queuedOnOwner';
+            record('DeliberatePlayOnB');
+            return;
+          }
+          if (ack.status === 'rejected') {
+            playOutcomeB = 'rejectedDeckFull';
+            record('DeliberatePlayOnB');
+            return;
+          }
+        }
+        owner = await sessionB.claim({steal: true});
+      }
+      assert.equal(owner.status, 'owner');
+      sessionEpoch++;
+      tabB = 'playing';
+      playOutcomeB = 'playingLocally';
+      record('DeliberatePlayOnB');
+    },
+    async wakeTabA() {
+      world.setFrozen('A', false);
+      await tick();
+      await tick();
+      record('WakeFrozenTabA');
+    },
+    async courierSubmit(score: 'v19.Score1/tempo=120' | 'v19.Score2/tempo=120') {
+      const action = score.includes('Score2') ? 'CourierSubmitConflict' : 'CourierSubmitScore1';
+      const pending = courier.submit({
+        version: 1,
+        sessionId: initialSessionA,
+        requestId: 'agent-take-1',
+        score,
+      }, {timeout: 25});
+      await tick();
+      world.advance(30);
+      const ack = await pending;
+      courierOutcome = ack.status === 'queued' ? 'queued'
+        : ack.status === 'stale' ? 'stale'
+        : ack.reason === 'request-id-conflict' ? 'conflict'
+        : ack.status === 'rejected' ? 'rejectedBusy'
+        : 'unconfirmed';
+      record(action);
+      return ack;
+    },
+    close() {
+      sessionA.close();
+      sessionB.close();
+      courier.close();
+    },
+  };
+}
+
+test('frozen iOS background lock holder is stolen cleanly on Play and fenced on wake', async () => {
+  const rig = createClusterRig(401);
+  try {
+    await rig.boot();
+    rig.freezeTabA();
+    await rig.deliberatePlayOnB();
+    assert.equal(rig.snapshot().playOutcomeB, 'playingLocally');
+    assert.equal(rig.snapshot().lockHolder, 'B');
+    await rig.wakeTabA();
+    assert.equal(rig.snapshot().tabA, 'paused');
+    assert.equal(rig.sessionA.sessionId, null);
+    writeDjTrace('frozen-owner-takeover', rig.observations);
+  } finally { rig.close(); }
+});
+
+test('interrupted AudioContext releases session lock immediately so another tab claims without delay', async () => {
+  const rig = createClusterRig(402);
+  try {
+    await rig.boot();
+    await rig.interruptTabA();
+    assert.equal(rig.snapshot().lockHolder, 'none');
+    await rig.deliberatePlayOnB();
+    assert.equal(rig.snapshot().playOutcomeB, 'playingLocally');
+    writeDjTrace('interrupted-owner-takeover', rig.observations);
+  } finally { rig.close(); }
+});
+
+test('speculative auto-DJ deck slot is superseded by explicit listener submission from another tab', async () => {
+  const rig = createClusterRig(403);
+  try {
+    await rig.boot();
+    rig.autoQueueOnA();
+    await rig.deliberatePlayOnB();
+    assert.equal(rig.snapshot().playOutcomeB, 'queuedOnOwner');
+    assert.equal(rig.snapshot().deckSlotA, 'explicit');
+    assert.equal(rig.snapshot().rejectedDeckWas, 'none');
+    writeDjTrace('auto-deck-superseded', rig.observations);
+  } finally { rig.close(); }
+});
+
+test('courier submissions preserve idempotent receipts and reject conflicting payload reuse', async () => {
+  const rig = createClusterRig(404);
+  try {
+    await rig.boot();
+    assert.equal((await rig.courierSubmit('v19.Score1/tempo=120')).status, 'queued');
+    assert.equal((await rig.courierSubmit('v19.Score1/tempo=120')).status, 'queued');
+    const conflict = await rig.courierSubmit('v19.Score2/tempo=120');
+    assert.equal(conflict.status, 'rejected');
+    assert.equal(conflict.reason, 'request-id-conflict');
+    writeDjTrace('idempotent-courier-and-conflict', rig.observations);
+  } finally { rig.close(); }
+});
+
+test('courier link targeting a superseded session receives stale status instead of queuing on new owner', async () => {
+  const rig = createClusterRig(405);
+  try {
+    await rig.boot();
+    rig.freezeTabA();
+    await rig.deliberatePlayOnB();
+    await rig.wakeTabA();
+    const stale = await rig.courierSubmit('v19.Score1/tempo=120');
+    assert.equal(stale.status, 'stale');
+    writeDjTrace('stale-courier-after-takeover', rig.observations);
+  } finally { rig.close(); }
 });

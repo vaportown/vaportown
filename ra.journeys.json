@@ -138,7 +138,12 @@
           "image": "09-history.png"
         },
         {
-          "action": "Open a twelve-second link with Autoplay on and press Play.",
+          "action": "Open a twelve-second link with default Autoplay on and press Play.",
+          "expect": "Auto-DJ prepares the next track ahead of time in the inline deck bar with a beat-matched transition cue and crossfades into the new score without a gap in master output.",
+          "image": "02a-auto-dj-deck.png"
+        },
+        {
+          "action": "Switch Autoplay to Extend score in the DJ set panel, reopen the twelve-second link, and press Play.",
           "expect": "Autoplay writes the next scene before the music runs out. The address grows to include it, the timeline marks it, its notes are drawn on the road ahead, and playback carries on past the old ending without a gap. The live score follows the transport, and the inline edit opens to the written scene clauses.",
           "image": "02-autoplay.png"
         },
@@ -498,6 +503,39 @@
         "apps/web/src/lib/auth-return.ts"
       ]
     },
+    "inspect-device-artwork": {
+      "title": "Inspect the workstation and follow a handoff across devices",
+      "start": "Serve a fresh build with scripts/serve-cloud-journeys.mjs. Set VAPOR_URL to its loopback address and run on the browser lane with the pinned Chromium.",
+      "steps": [
+        {
+          "action": "Open the Mac detail at Dispatch.",
+          "expect": "The desktop paints its local artwork with the menu bar, Dock, and Rex window in place. Escape returns focus to Enlarge Mac.",
+          "image": "coastal-mac-desktop.png"
+        },
+        {
+          "action": "Enlarge the iPhone, inspect the widgets and first page, then go to page three.",
+          "expect": "Artwork finishes loading while paused. The Dock stays in place as the app grid changes.",
+          "image": "coastal-home-screen.png"
+        },
+        {
+          "action": "Switch to page two at 320px. Open and dismiss Search, advance to the notification, dismiss the device and replay the demo.",
+          "expect": "The second page has its own apps, search returns focus to the page control, and the sign-in and verification steps still work.",
+          "image": "coastal-app-icons.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/navigation-journey.mjs",
+        "--section=coastal"
+      ],
+      "sources": [
+        "packages/phonemock/src/home-screen.ts",
+        "packages/mockups/src/macos-chrome.ts",
+        "packages/mockups/src/webgl/coastal-browser.ts",
+        "packages/mockups/src/webgl/coastal-phone.ts",
+        "scripts/navigation-journey.mjs"
+      ]
+    },
     "navigate-vapor-town": {
       "title": "Navigate guides, search and mobile menus and recover destinations",
       "start": "Build first and serve scripts/serve-cloud-journeys.mjs outside the browser lease. Set VAPOR_URL to its loopback origin. Provision the lockfile browser with npx --no-install playwright-core install chromium; replay under host-run --lane=browser --mode=shared. Synthetic signed-out API replies and a disposable muted headless profile keep this journey read-only. Linux uses the pinned SwiftShader backend; reproduce that path locally with node scripts/navigation-journey.mjs --section=orbit --software-webgl under the same lease. Orbit closes the navigation browser and starts separate owned browsers for coarse and fine cases at CSS 1440x1000. Navigation and native graphics use DPR 1; software Orbit uses DPR 0.5 while preserving real shaders, controls and CSS layout. The progressive preview exposes aria-busy until a complete scene frame is rendered. Readiness, captures and graphics actions use a bounded 45s software budget (15s for native graphics); navigation UI waits remain 10s, and actual canvas, drag and wheel assertions remain mandatory.",
@@ -605,6 +643,11 @@
           "action": "Request a track from a preview tab, cancel it, pause the owner and retry the old link.",
           "expect": "The preview stays silent while the owner plays. The stale receipt explains recovery. The next deliberate Play acquires a new session.",
           "image": "04-ended-session.png"
+        },
+        {
+          "action": "Freeze the owning background tab while its Web Lock remains held, then press Play in a 390 px foreground tab.",
+          "expect": "The foreground tab detects the unresponsive owner, takes over audio ownership with a fresh session ID, plays audibly without showing an error banner, and fences the frozen tab into pause when woken.",
+          "image": "05-frozen-takeover.png"
         }
       ],
       "run": [
@@ -629,7 +672,7 @@
           "image": "01-blog-index.png"
         },
         {
-          "action": "Open the Vapor Trail subscription subsidy essay, toggle the token-to-fuel and quota forecast figures, and inspect desktop right-rail margin notes.",
+          "action": "Open the Vapor Trail transcript and quota essay, filter the 2D transcript market map, and inspect desktop right-rail margin notes.",
           "expect": "Interactive controls update state, margin notes sit in the right rail without vertical overlap, and the page fits without overflow.",
           "image": "02-post-trail.png"
         },

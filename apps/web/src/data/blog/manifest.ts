@@ -11,8 +11,8 @@ export interface BlogNavItem {
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "measuring-ai-subscription-subsidies",
-    title: "How to measure your own AI coding subscription subsidy",
-    dek: "Flat-rate AI plans can deliver thousands of dollars in API tokens behind opaque percentage bars. Vapor Trail prices local Claude, Codex, and Antigravity logs in cents.",
+    title: "What coding agent transcripts hide about token costs and quotas",
+    dek: "Atuin Threads, Letta Trajectory, and ccusage parse agent logs for different jobs. Vapor Trail prices local sessions in cents and forecasts quota runway.",
     category: "Token economics",
     publishedAt: "2026-12-06",
     readingMinutes: 14,
@@ -30,7 +30,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "rex-and-the-layer-above-the-harness",
     title: "Swapping rate-limited coding agents live in the same terminal pane",
-    dek: "Terminals like Ghostty and Rex made agent status badges native, yet vendor CLIs stop at one login per pane. Vapor pools accounts and swaps stalled sessions in place.",
+    dek: "Terminals like Ghostty and Rex made agent status badges native, while vendor CLIs bind one login per pane. Vapor pools accounts and swaps sessions in place.",
     category: "Systems",
     publishedAt: "2026-12-06",
     readingMinutes: 16,
@@ -39,7 +39,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "agent-browsers-and-vapor-browser",
     title: "Why Chrome breaks when three coding agents browse at once",
-    dek: "Desktop Chrome exposes personal cookies or blocks concurrent agents behind a profile lock, while cloud browsers miss localhost. Vapor Browser shares WebKit profiles.",
+    dek: "Desktop Chrome exposes personal cookies or locks concurrent agents out, while cloud browsers miss localhost. Vapor Browser shares isolated WebKit profiles.",
     category: "Browser internals",
     publishedAt: "2026-12-06",
     readingMinutes: 16,
@@ -53,6 +53,25 @@ function trimTrailingSlashes(value: string): string {
     end -= 1;
   }
   return end === value.length ? value : value.slice(0, end);
+}
+
+export function suiteLlmsSection(origin: string): string {
+  const base = trimTrailingSlashes(origin);
+  return [
+    "## Products and Comparisons",
+    "",
+    `- [Vapor Suite Overview](${base}/index.md): Pool Claude Code, Codex, and Antigravity subscriptions, swap stalled sessions live in the same terminal pane, and isolate agent web profiles.`,
+    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with native per-account credential isolation.`,
+    `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
+    `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
+    `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Zero-dependency Python 3.9+ SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
+    `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
+    `- [Building Vapor (Buildlog)](${base}/buildlog.md): 32-hour multi-repository commit chronicle, CI verification ratchets, and measured Vapor Trail token receipts.`,
+    `- [Plans and Pricing](${base}/pricing.md): Free local Missions and subscription switching on macOS and Linux. Vapor Pro ($10/mo) connects hosts and paired devices over Cloud Relay.`,
+    `- [Download and Install](${base}/download.md): Installers for Apple silicon macOS 14+, Linux x86_64 and ARM64, Vapor Browser, and Vapor Trail.`,
+    `- [Full LLM Reference](${base}/llms-full.txt): Single-file Markdown bundle of all Vapor product specs, documentation guides, and engineering essays.`,
+    "",
+  ].join("\n");
 }
 
 export function blogLlmsSection(origin: string): string {

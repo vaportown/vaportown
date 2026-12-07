@@ -154,7 +154,7 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
     </section>
 
     <section className="be-shell be-section be-evidence" id="sources">
-      <div className="be-story-heading" id="tokens"><h2>What the agents actually processed</h2></div>
+      <div className="be-story-heading" id="tokens"><h2>What the agents processed</h2></div>
       <EssayTrail operator={DATA.operator} chapters={DATA.chapters} />
       <EssayTokenFlow parents={tokenRows} workers={workers} />
       <details className="be-token-ledger"><summary>Token counters by source <span>{coveredSessions}/{analysis.totals.sessions} parent sessions · {workerSessions}/{discoveredWorkers} linked workers</span></summary>

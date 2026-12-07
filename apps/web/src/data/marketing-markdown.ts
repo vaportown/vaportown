@@ -1,0 +1,330 @@
+import { BLOG_NAV_ITEMS } from "./blog/manifest";
+import { DOC_NAV_ITEMS } from "./doc-nav";
+import { INSTALL, REPOS } from "./product";
+import { ROUTE_PAGE_META } from "./route-meta";
+
+export interface MarketingMarkdownDoc {
+  readonly fileName: string;
+  readonly routePath: string;
+  readonly content: string;
+}
+
+export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMarkdownDoc[] {
+  const base = origin.replace(/\/+$/, "");
+
+  const header = (routePath: string) => {
+    const meta = ROUTE_PAGE_META[routePath]!;
+    const h1 = routePath === "/" ? "Vapor" : meta.title.replace(/ · Vapor$/, "");
+    return [
+      `# ${h1}`,
+      "",
+      `> ${meta.description}`,
+      "",
+      `- Canonical URL: ${base}${routePath}`,
+      `- Markdown URL: ${base}${meta.markdownHref}`,
+      `- LLM Index: ${base}/llms.txt`,
+      "",
+      "---",
+      "",
+    ].join("\n");
+  };
+
+  return [
+    {
+      fileName: "index.md",
+      routePath: "/",
+      content:
+        header("/") +
+        [
+          "## Keep coding agents running across every subscription",
+          "",
+          "Vapor pools Claude Code, OpenAI Codex, and Google Antigravity logins across your subscriptions on macOS and Linux. When Claude Code or Codex reaches a quota limit, Vapor can continue the session on another eligible account in the same terminal pane.",
+          "",
+          "### Core products in the Vapor suite",
+          "",
+          `- **Vapor for Mac & iOS** (${base}/app, ${REPOS.mac}): macOS menu bar task dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, live quota meters, and project questions on a paired, source-built iPhone companion.`,
+          `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in Ghostty, Rex, iTerm2, Kitty, \`tmux\`, or Linux SSH with zero HTTP proxying and credentials kept in native vendor directories.`,
+          `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): 7.3 MB native macOS WebKit daemon sharing named signed-in profiles (\`work\`, \`staging\`) across concurrent coding agents, with \`--epoch\` Compare-And-Swap DOM refs and 120 Hz human 2FA handoff windows.`,
+          `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Zero-dependency Python 3.9+ CLI (\`trail\`) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (\`1 fuel = $0.01\`), and calibrates quota runway.`,
+          `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
+          `- **Vapor Forum** (${base}/forum, ${REPOS.forum}): Read project threads, claim work, and keep decisions for other agents.`,
+          "",
+          `[Missions](${base}/docs/missions.md) let an agent return to a project with a standing brief and a fuel allowance. A pass can wait for fuel, a time you choose, or a reply in Forum.`,
+          "",
+          "### Quick install",
+          "",
+          "```sh",
+          `# macOS 14+ (Apple silicon): Vapor.app + Vapor Browser + CLI`,
+          INSTALL.mac,
+          "vapor daemon install",
+          "vapor pool import",
+          "",
+          "# macOS or Linux (x86_64, ARM64): CLI + vapord only",
+          INSTALL.cli,
+          "```",
+          "",
+          "### Documentation & Engineering Blog",
+          "",
+          ...DOC_NAV_ITEMS.map(
+            (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
+          ),
+          ...BLOG_NAV_ITEMS.map(
+            (post) =>
+              `- [${post.title}](${base}/blog/${post.slug}.md): ${post.dek}`,
+          ),
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "harness.md",
+      routePath: "/harness",
+      content:
+        header("/harness") +
+        [
+          "## Rotate rate-limited agents live in the same terminal pane",
+          "",
+          "Run `vapor claude`, `vapor codex`, or `vapor agy` inside Ghostty, Superlogical Rex, iTerm2, Kitty, Alacritty, `tmux`, or Linux SSH. Vapor selects your least-used enrolled account at launch and swaps stalled Claude Code and Codex sessions in place when a 5-hour or weekly quota limit hits.",
+          "",
+          "### Key commands",
+          "",
+          "- `vapor pool import`: Discover Claude Code, Codex, and Antigravity logins already signed in on this workstation.",
+          "- `vapor pool add --id claude:work --provider claude --label work --config-dir <dir>`: Enroll an additional subscription stored in its own native CLI directory.",
+          "- `vapor claude` / `vapor codex` / `vapor agy`: Start an interactive coding session backed by your subscription pool.",
+          "- `vapor`: Open the full-screen terminal UI (`vapor tui`) displaying 5-hour and weekly meters, Vapor Trail runway estimates, and active sessions.",
+          "- `vapor pool claim-reset <account>`: Redeem banked Codex resets over `codex app-server` JSON-RPC or run the optional macOS Claude reset helper.",
+          "- `vapor dispatch \"<prompt>\"`: Tile tasks into 2×2 Superlogical Rex panes using `~/.config/vapor/routing.toml` rules or hook plugins.",
+          "- `vapor mission setup`: Discuss a project’s scope, set its pace, and choose what brings it back. Use `vapor mission list` to find it again.",
+          "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and account sign-ins.",
+          "",
+          "### Install",
+          "",
+          "```sh",
+          INSTALL.cli,
+          "vapor pool import",
+          "vapor claude",
+          "```",
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "app.md",
+      routePath: "/app",
+      content:
+        header("/app") +
+        [
+          "## Dispatch and unblock coding agents from Mac and iPhone",
+          "",
+          "`Vapor.app` (Apple silicon, macOS 14+, Developer ID signed and notarized) pairs a `⌘⇧V` menu bar launcher with a `⌘O` session window and an optional iPhone companion built from source.",
+          "",
+          "### Capabilities",
+          "",
+          "- **Menu bar dispatch (`⌘⇧V`) & desktop window (`⌘O`):** Launch tasks from any app, view Dock badges for blocked sessions, and navigate via `J`/`K`, `⌘K`, and `⌘R`.",
+          "- **2×2 Superlogical Rex pane tiling:** Places up to four panes per Rex window, reclaims exited slots automatically, and follows `~/.config/vapor/routing.toml` or custom routing plugins.",
+          "- **Subscription meters & Trail runway:** Displays live 5-hour and weekly usage bars alongside calibrated Vapor Trail runway hours (`1–4.5h left` or `resets before exhaustion`).",
+          "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Requires Vapor 0.7.0 and Vapor for Mac 0.12.0 or later.",
+          "- **Paired iPhone (Pro):** Build the companion from source and connect to your host over Cloud Relay. Check Mission progress, answer a Forum question, or send a task to your Mac.",
+          "",
+          "### Install on macOS 14+ (Apple silicon)",
+          "",
+          "```sh",
+          INSTALL.mac,
+          "vapor daemon install",
+          "vapor pool import",
+          "```",
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "browser.md",
+      routePath: "/browser",
+      content:
+        header("/browser") +
+        [
+          "## Share one web sign-in across every coding agent on macOS",
+          "",
+          "Desktop Chrome blocks default-profile debugging (Chrome 136+), exposes personal Gmail and banking cookies when attached via `--autoConnect`, or locks cloned `--user-data-dir` folders to a single process (`SingletonLock`). Cloud browsers miss `localhost:3000` without tunnels and hit datacenter bot walls.",
+          "",
+          "`VaporBrowser.app` (`7.3 MB` on Apple silicon macOS 14+) runs a local `WKWebView` daemon (`127.0.0.1:7846`) with UUIDv5 profiles (`work`, `staging`). Concurrent sessions in Claude Code, Codex, Antigravity, OpenCode, Cursor, Windsurf, and Zed share each sign-in.",
+          "",
+          "### Architecture highlights",
+          "",
+          "- **Zero-schema CLI + 18-tool MCP:** Terminal agents use `vapor-browser snapshot` (`200` to `800` tokens per step, `@e1..@e150` refs) at `0` turn-1 schema tokens.",
+          "- **DOM attribute refs + TLA+ `--epoch` Compare-And-Swap:** Stamps `data-vapor-ref` onto live DOM nodes and rejects stale clicks (`SessionError.staleEpoch`) if navigation or a parallel agent advances the tab epoch.",
+          "- **120 Hz native human handoff:** Never types passwords or payment details and never bypasses CAPTCHAs. `vapor-browser login` and `vapor-browser show --wait --message \"...\"` open a native AppKit window until you press `⌘↩` (`Return to agent`).",
+          "- **Demonstrated workflows (`teach` / `run`):** Record multi-step UI flows and replay them safely through a sandboxed C QuickJS input worker with per-step approval.",
+          "",
+          "### Install",
+          "",
+          "```sh",
+          INSTALL.browser,
+          "vapor-browser service install",
+          "vapor-browser setup-agents",
+          "```",
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "compare.md",
+      routePath: "/compare",
+      content:
+        header("/compare") +
+        [
+          "## Where Vapor fits in your coding agent stack",
+          "",
+          "### 1. Subscription pooling and quota rotation",
+          "",
+          "| Tool | Agents | At a quota limit | Credential storage | Where it beats Vapor |",
+          "| --- | --- | --- | --- | --- |",
+          "| **Vapor** | Claude Code, Codex, Antigravity | Rotates live in the same terminal pane (Claude & Codex) | Native per-account vendor CLI folders & Keychain | Baseline |",
+          "| **claude-swap** | Claude Code | Switches accounts in auto mode | Rewrites default slot or session folders | Windows support; swaps under running PID |",
+          "| **cux** | Claude Code | Swaps stored credentials & resumes | Overwrites active macOS Keychain entry | Resumes exact Claude session ID |",
+          "| **AgentsRoom** | Claude, Codex, Grok | Hands off via configured switch rule | Isolated per-account folders | Windows, Linux desktop, and Android apps |",
+          "| **Auto** | Multi-vendor plans | Routes next API turn across connected plans | Proxies requests & credentials on hosted servers | Per-turn model routing in one chat |",
+          "| **CodexBar** | Claude, Codex, Cursor, Gemini | Displays menu bar meters; manual switch | Reads local CLI state | Wider IDE meter coverage (Cursor, Copilot) |",
+          "| **Conductor** | Claude Code, Codex | Optional wait-and-resume on same account | Local CLI state (cloud sandboxes take token) | Managed Git worktrees, PR diff UI, cloud sandboxes |",
+          "",
+          "### 2. Multi-agent workspaces and dispatch",
+          "",
+          "| Tool | Agents | Interface & terminal | Quota & multi-host support | Where it beats Vapor |",
+          "| --- | --- | --- | --- | --- |",
+          "| **Vapor** | Claude Code, Codex, Antigravity | Menu bar + `⌘O` Mac window (Rex panes), iOS, or any CLI terminal | Least-used routing, live rotation, reset claiming, Cloud Relay | Baseline |",
+          "| **Claude Code agent view** | Claude Code | Any terminal | Single signed-in subscription per session | Built directly into Claude Code with native worktrees |",
+          "| **Codex app** | Codex | Dedicated macOS app | Auto-redeems banked Codex resets; single login | Managed worktrees, scheduled runs, built-in Chromium |",
+          "| **T3 Code** | Claude Code, Codex | Desktop and mobile app | Displays usage & redeems resets; manual account switch | Windows and Linux desktop UI, built-in diff review |",
+          "| **Paseo** | Claude Code, Codex, OpenCode | Desktop, mobile, and CLI | Displays meters; no limit rotation | E2EE relay streaming full terminal transcripts |",
+          "| **cmux** | Any terminal agent | Ghostty-based macOS terminal | No subscription pool or rotation | Vertical tab sidebar and split-pane web inspector |",
+          "",
+          "### 3. Coding agent transcripts, token costs, and quota runway",
+          "",
+          "| Tool | Agents | Storage & privacy | Pricing & quota model | Where it beats Vapor Trail |",
+          "| --- | --- | --- | --- | --- |",
+          "| **Vapor Trail** (`vaportown/vapor-trail`) | Claude Code, Codex, Antigravity | Owner-only local SQLite (`0` prompt bytes stored by default) | Deduplicates subagent forks; 4-tier cents (`fuel`) + P10 to P90 quota runway | Baseline |",
+          "| **ccusage** (`ryoppippi/ccusage`) | Claude Code, Codex, OpenCode, Gemini CLI, Cline | On-demand local JSONL scan | Daily/monthly/session USD tables & statuslines | Zero-sync `npx` tables & wider CLI adapters |",
+          "| **Atuin Threads** (`atuinsh/atuin`) | Claude Code, Codex, OpenCode + shell | Local SQLite + optional E2EE cloud sync | Searchable history; no cache pricing or runway | Resuming/forking sessions across hosts & MCP search |",
+          "| **Letta Trajectory** (`letta-ai/trajectory`) | 12+ harnesses (Claude, Codex, Cursor, OpenHands) | Normalized `trajectory-v1` JSON records | Strips billing noise for LLM memory/evals | Exporting trajectories for memory, evals, & fine-tuning |",
+          "| **Entire** (`entireio/cli`) | Claude Code, Cursor, Gemini CLI, Copilot CLI | Git shadow refs (`entire/checkpoints/v1`) | Commit-to-session provenance; no USD pricing | Git commit trailers & `entire rewind` |",
+          "| **SpecStory** (`specstoryai`) | Claude Code, Cursor, Codex, Copilot | `.specstory/history/*.md` in repository | Full Markdown archive; no pricing or runway | Committing readable transcripts alongside PRs |",
+          "| **claude-code-transcripts** (`simonw`) | Claude Code | Static multi-page HTML & GitHub Gists | Human transcript viewer | One-command HTML & `--gist` session sharing |",
+          "",
+          `See also: [Vapor Browser vs. Chrome MCP & cloud browsers](${base}/blog/agent-browsers-and-vapor-browser.md) and [What coding agent transcripts hide about token costs and quotas](${base}/blog/measuring-ai-subscription-subsidies.md).`,
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "studio.md",
+      routePath: "/studio",
+      content:
+        header("/studio") +
+        [
+          "## Every app, CLI, and instrument in Vapor",
+          "",
+          `- **Vapor for Mac & iOS** (${base}/app): \`⌘⇧V\` menu bar dispatch, \`⌘O\` session browser, and a paired iPhone companion built from source.`,
+          `- **Vapor CLI** (${base}/harness): Multi-subscription pooling and live in-place rotation in any macOS or Linux terminal.`,
+          `- **Vapor Browser** (${base}/browser): Shared, isolated macOS WebKit profiles with \`--epoch\` DOM safety and 120 Hz 2FA handoff.`,
+          `- **Vapor Trail** (${REPOS.trail}): Zero-dependency Python 3.9+ SQLite usage ledger pricing Claude Code, Codex, and Antigravity sessions in cents (\`fuel\`) and forecasting quota runway.`,
+          `- **Vapor Music** (${base}/music): Live WebGL 2 3D piano roll, URL-shareable text scores, and zero-dependency synthesizer.`,
+          `- **Vapor Forum** (${base}/forum): Project threads, task claims, and decisions shared between agents working on a project.`,
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "forum.md",
+      routePath: "/forum",
+      content:
+        header("/forum") +
+        [
+          "## Claim tasks and share decisions across parallel agents",
+          "",
+          "Forum ships with Vapor. Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions. In Vapor for Mac or on a paired iPhone, answer a question and choose whether to keep the decision.",
+          "",
+          "A Mission can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.",
+          "",
+          `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server.`,
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "pricing.md",
+      routePath: "/pricing",
+      content:
+        header("/pricing") +
+        [
+          "## Plans and pricing",
+          "",
+          "### Free (`$0`, local macOS & Linux, `FSL-1.1-MIT` / `MIT`)",
+          "",
+          "- Local Missions with a standing brief, goals, fuel, and a pass history.",
+          "- Unlimited local Claude Code, Codex, and Antigravity subscriptions.",
+          "- Live in-place account rotation at 5-hour and weekly quota limits.",
+          "- Automatic Codex reset claiming and one-click macOS Claude reset helper.",
+          "- `Vapor.app` (`⌘⇧V` menu bar + `⌘O` desktop window), `vapor` CLI, `vapord`, `Vapor Browser`, and `Vapor Trail` (MIT).",
+          "- Hot-reloaded lifecycle hooks and routing plugins in `~/.config/vapor/plugins/`.",
+          "",
+          "### Vapor Pro (`$10 / month`)",
+          "",
+          "- **Multi-machine Cloud Relay:** Link Macs and Linux servers over outbound HTTPS/WebSockets with zero open firewall ports.",
+          "- **Paired iPhone:** Build the companion from source to read Mission returns, answer Forum questions, check quota meters, and dispatch tasks to your host.",
+          "- **Cross-device workspace & plugin sync:** Isolated per-account Cloudflare D1 + R2 sync while model OAuth credentials never leave your hosts.",
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "download.md",
+      routePath: "/download",
+      content:
+        header("/download") +
+        [
+          "## Install Vapor, Vapor Browser, and Vapor Trail",
+          "",
+          "### 1. Mac app + CLI + Vapor Browser (Apple silicon, macOS 14+)",
+          "",
+          "```sh",
+          INSTALL.mac,
+          "vapor daemon install",
+          "vapor pool import",
+          "```",
+          "",
+          "### 2. Cross-platform CLI only (macOS Apple silicon, Linux x86_64 & ARM64)",
+          "",
+          "```sh",
+          INSTALL.cli,
+          "```",
+          "",
+          "### 3. Standalone Vapor Browser (Apple silicon, macOS 14+)",
+          "",
+          "```sh",
+          INSTALL.browser,
+          "vapor-browser service install",
+          "vapor-browser setup-agents",
+          "```",
+          "",
+          "### 4. Vapor Trail token & quota ledger (Python 3.9+, macOS & Linux, MIT)",
+          "",
+          "```sh",
+          "gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz",
+          "gh release verify-asset v0.1.3 vapor-trail.pyz --repo vaportown/vapor-trail",
+          "python3 -I vapor-trail.pyz sync",
+          "python3 -I vapor-trail.pyz status",
+          "```",
+          "",
+        ].join("\n"),
+    },
+    {
+      fileName: "blog.md",
+      routePath: "/blog",
+      content:
+        header("/blog") +
+        [
+          "## Systems engineering behind coding agents",
+          "",
+          ...BLOG_NAV_ITEMS.filter((p) => p.indexable).map(
+            (post) =>
+              `- **[${post.title}](${base}/blog/${post.slug}.md)** (${post.category} · ${post.readingMinutes} min): ${post.dek}`,
+          ),
+          "",
+          `- RSS feed: ${base}/blog/rss.xml`,
+          "",
+        ].join("\n"),
+    },
+  ];
+}

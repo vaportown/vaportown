@@ -21,7 +21,12 @@ import {
   renderLlmsTxt,
   renderSitemapXml,
 } from "@vaportown/domain";
-import { BLOG_NAV_ITEMS, blogLlmsSection, blogSitemapPaths } from "./data/blog/manifest";
+import {
+  BLOG_NAV_ITEMS,
+  blogLlmsSection,
+  blogSitemapPaths,
+  suiteLlmsSection,
+} from "./data/blog/manifest";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
 import { musicDocument, musicLlmsSection } from "./music-route";
 import {
@@ -86,6 +91,106 @@ const SESSION_COOKIE_NAME = "vt_session";
 const DEVICE_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
+const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
+const MARKETING_MD_ROUTES = new Set([
+  "/harness",
+  "/app",
+  "/browser",
+  "/compare",
+  "/studio",
+  "/forum",
+  "/pricing",
+  "/download",
+  "/buildlog",
+  "/blog",
+]);
+const ROOT_MD_FILES = new Set([
+  "/index.md",
+  "/harness.md",
+  "/app.md",
+  "/browser.md",
+  "/compare.md",
+  "/studio.md",
+  "/forum.md",
+  "/pricing.md",
+  "/download.md",
+  "/blog.md",
+  "/buildlog.md",
+]);
+const PRERENDERED_NOINDEX_ROUTES = new Set([
+  "/auth",
+  "/auth/verify",
+  "/account",
+  "/device",
+]);
+
+function prefersMarkdown(request: Request): boolean {
+  const accept = request.headers.get("accept");
+  if (!accept || !accept.toLowerCase().includes("text/markdown")) return false;
+  let mdQ = 0;
+  let htmlQ = 0;
+  let wildcardQ = 0;
+  for (const raw of accept.split(",")) {
+    const parts = raw.trim().toLowerCase().split(";");
+    const mime = parts[0]?.trim() ?? "";
+    let q = 1;
+    for (let i = 1; i < parts.length; i++) {
+      const m = parts[i]?.trim().match(/^q=([0-9.]+)$/);
+      if (m) q = Number.parseFloat(m[1]!);
+    }
+    if (mime === "text/markdown") mdQ = Math.max(mdQ, q);
+    else if (mime === "text/html" || mime === "application/xhtml+xml") htmlQ = Math.max(htmlQ, q);
+    else if (mime === "*/*" || mime === "text/*") wildcardQ = Math.max(wildcardQ, q);
+  }
+  const effectiveHtmlQ = htmlQ > 0 ? htmlQ : wildcardQ;
+  return mdQ > 0 && mdQ >= effectiveHtmlQ;
+}
+
+function resolveMarkdownTwin(pathname: string): string | null {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (clean === "/") return "/index.md";
+  if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;
+  if (clean === "/docs") return "/docs/getting-started.md";
+  if (clean.startsWith("/docs/")) {
+    const slug = clean.slice("/docs/".length);
+    return DOC_NAV_ITEMS.some((d) => d.slug === slug) ? `/docs/${slug}.md` : null;
+  }
+  if (clean.startsWith("/blog/")) {
+    const slug = clean.slice("/blog/".length);
+    return BLOG_NAV_ITEMS.some((p) => p.slug === slug) ? `/blog/${slug}.md` : null;
+  }
+  return null;
+}
+
+function renderRobotsTxt(origin: string): string {
+  const base = origin.replace(/\/+$/, "");
+  const agents = [
+    "*",
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-SearchBot",
+    "Claude-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Google-Extended",
+    "Applebot-Extended",
+    "Amazonbot",
+    "DuckAssistBot",
+  ];
+  return [
+    "# Vapor robots.txt and AI search indexing policy",
+    "# Machine-readable index: /llms.txt and /llms-full.txt",
+    "",
+    ...agents.map(
+      (ua) =>
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\n`,
+    ),
+    `Sitemap: ${base}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
 
 const devFallbackStore = createInMemoryAuthStore();
 const devFallbackBillingStore = createInMemoryBillingStore();
@@ -345,19 +450,55 @@ export default {
       );
     }
 
-    // 2. Machine-Readable Docs & Discovery
-    if (pathname === "/llms.txt" && method === "GET") {
-      const body =
-        renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin) +
-        "\n" +
-        blogLlmsSection(siteForOrigin.url) +
-        "\n" +
-        musicLlmsSection(siteForOrigin.url);
-      return new Response(body, {
+    // 2. Machine-Readable Docs, Crawl Policy, & Markdown Content Negotiation
+    if (pathname === "/robots.txt" && (method === "GET" || method === "HEAD")) {
+      const robots = renderRobotsTxt(siteForOrigin.url);
+      return new Response(method === "HEAD" ? null : robots, {
         status: 200,
         headers: {
           "content-type": "text/plain; charset=utf-8",
           "cache-control": "public, max-age=300",
+          "content-signal": CONTENT_SIGNAL,
+        },
+      });
+    }
+
+    if (pathname === "/llms.txt" && (method === "GET" || method === "HEAD")) {
+      const body = [
+        renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin).trimEnd(),
+        "",
+        suiteLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        blogLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        musicLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+      ].join("\n");
+      return new Response(method === "HEAD" ? null : body, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=300",
+          "content-signal": CONTENT_SIGNAL,
+        },
+      });
+    }
+
+    if (pathname === "/llms-full.txt" && (method === "GET" || method === "HEAD")) {
+      if (!env.ASSETS) return new Response("Assets unavailable\n", { status: 503 });
+      const assetRes = await env.ASSETS.fetch(new URL("/llms-full.txt", url.origin));
+      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
+      let text = await assetRes.text();
+      if (siteForOrigin.url !== SITE_META.url) {
+        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
+      }
+      return new Response(method === "HEAD" ? null : text, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=300",
+          "content-signal": CONTENT_SIGNAL,
+          "access-control-allow-origin": "*",
         },
       });
     }
@@ -366,21 +507,33 @@ export default {
       return new Response(
         renderSitemapXml(DOC_NAV_ITEMS, siteForOrigin, [
           "/",
+          "/index.md",
           "/pricing",
+          "/pricing.md",
           "/harness",
+          "/harness.md",
           "/app",
+          "/app.md",
           "/studio",
+          "/studio.md",
           "/forum",
+          "/forum.md",
           "/music",
           "/music/docs",
           "/music/skill.md",
           "/browser",
+          "/browser.md",
           "/compare",
+          "/compare.md",
           "/download",
+          "/download.md",
           "/buildlog",
+          "/buildlog.md",
+          "/blog.md",
           ...blogSitemapPaths(),
           "/docs",
           "/llms.txt",
+          "/llms-full.txt",
         ]),
         {
           status: 200,
@@ -392,75 +545,71 @@ export default {
       );
     }
 
-    if (
-      (pathname === "/blog/rss.xml" ||
-        (pathname.startsWith("/blog/") && pathname.endsWith(".md"))) &&
-      (method === "GET" || method === "HEAD")
-    ) {
-      if (pathname.endsWith(".md")) {
-        const slug = pathname.slice("/blog/".length, -".md".length);
-        if (!BLOG_NAV_ITEMS.some((item) => item.slug === slug)) {
-          return new Response("Not Found\n", {
-            status: 404,
-            headers: { "content-type": "text/plain; charset=utf-8" },
-          });
-        }
-      }
+    const serveMarkdownAsset = async (
+      assetPath: string,
+      negotiated: boolean,
+    ): Promise<Response> => {
       if (!env.ASSETS) {
-        return new Response("Blog assets unavailable\n", { status: 503 });
+        return new Response("Markdown assets unavailable\n", { status: 503 });
       }
-      const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
+      const assetRes = await env.ASSETS.fetch(new URL(assetPath, url.origin));
       if (!assetRes.ok) {
         return new Response("Not Found\n", {
           status: 404,
           headers: { "content-type": "text/plain; charset=utf-8" },
         });
       }
-      const headers = new Headers(assetRes.headers);
-      headers.set(
-        "content-type",
-        pathname.endsWith(".xml")
-          ? "application/rss+xml; charset=utf-8"
-          : "text/markdown; charset=utf-8",
-      );
-      headers.set("cache-control", "public, max-age=300");
-      headers.set("access-control-allow-origin", "*");
+      let text = await assetRes.text();
+      if (siteForOrigin.url !== SITE_META.url) {
+        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
+      }
+      const headers = new Headers({
+        "content-type": "text/markdown; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "access-control-allow-origin": "*",
+        "content-signal": CONTENT_SIGNAL,
+        "x-markdown-tokens": String(Math.max(1, Math.ceil(text.length / 4))),
+      });
+      if (negotiated) headers.set("vary", "Accept");
+      return new Response(method === "HEAD" ? null : text, { status: 200, headers });
+    };
+
+    if (pathname === "/blog/rss.xml" && (method === "GET" || method === "HEAD")) {
+      if (!env.ASSETS) return new Response("Blog assets unavailable\n", { status: 503 });
+      const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
+      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: 200,
-        headers,
-      });
-    }
-
-    if (pathname.startsWith("/docs/") && pathname.endsWith(".md") && (method === "GET" || method === "HEAD")) {
-      const slug = pathname.slice("/docs/".length, -".md".length);
-      if (!DOC_NAV_ITEMS.some((item) => item.slug === slug)) {
-        return new Response("Not Found\n", {
-          status: 404,
-          headers: { "content-type": "text/plain; charset=utf-8" },
-        });
-      }
-      if (!env.ASSETS) {
-        return new Response("Docs assets unavailable\n", { status: 503 });
-      }
-      const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
-      if (!assetRes.ok) {
-        return new Response("Not Found\n", {
-          status: 404,
-          headers: { "content-type": "text/plain; charset=utf-8" },
-        });
-      }
-      let body: BodyInit | null = method === "HEAD" ? null : assetRes.body;
-      if (method === "GET" && siteForOrigin.url !== SITE_META.url) {
-        body = (await assetRes.text()).replaceAll(SITE_META.url, siteForOrigin.url);
-      }
-      return new Response(body, {
-        status: 200,
         headers: {
-          "content-type": "text/markdown; charset=utf-8",
+          "content-type": "application/rss+xml; charset=utf-8",
           "cache-control": "public, max-age=300",
           "access-control-allow-origin": "*",
         },
       });
+    }
+
+    if (pathname.endsWith(".md") && (method === "GET" || method === "HEAD")) {
+      let validMd = ROOT_MD_FILES.has(pathname);
+      if (!validMd && pathname.startsWith("/blog/")) {
+        const slug = pathname.slice("/blog/".length, -".md".length);
+        validMd = BLOG_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/docs/")) {
+        const slug = pathname.slice("/docs/".length, -".md".length);
+        validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);
+      }
+      if (!validMd) {
+        return new Response("Not Found\n", {
+          status: 404,
+          headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+      }
+      return serveMarkdownAsset(pathname, false);
+    }
+
+    const mdTwin =
+      (method === "GET" || method === "HEAD") ? resolveMarkdownTwin(pathname) : null;
+    if (mdTwin && prefersMarkdown(request)) {
+      return serveMarkdownAsset(mdTwin, true);
     }
 
     // Shared runtime services for /api/* routes
@@ -1302,9 +1451,31 @@ export default {
       return stub.fetch(forwarded);
     }
 
-    // 7. Static Assets + SPA Fallback
+    // 7. Static Assets + SPA Fallback (resolve prerendered folder indexes directly to avoid 307 trailing-slash redirects)
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+      const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
+      const isPrerenderedHtml =
+        (method === "GET" || method === "HEAD") &&
+        (mdTwin !== null || isNoindexHtml);
+      const assetTarget = isPrerenderedHtml
+        ? new URL(cleanPath === "/" ? "/" : `${cleanPath}/`, url.origin)
+        : request;
+      const assetRes = await env.ASSETS.fetch(assetTarget);
+      if (!mdTwin && !isNoindexHtml) return assetRes;
+      const headers = new Headers(assetRes.headers);
+      if (mdTwin) {
+        headers.set("vary", "Accept");
+        headers.set("content-signal", CONTENT_SIGNAL);
+        headers.append("link", `<${mdTwin}>; rel="alternate"; type="text/markdown"`);
+      }
+      if (isNoindexHtml) {
+        headers.set("x-robots-tag", "noindex, nofollow");
+      }
+      return new Response(method === "HEAD" ? null : assetRes.body, {
+        status: assetRes.status,
+        headers,
+      });
     }
 
     return new Response("Not Found", { status: 404 });

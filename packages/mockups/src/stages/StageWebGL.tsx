@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as THREE from "three";
+import { getPhoneArtwork, getPhoneWallpaper } from "@vaportown/phonemock";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { computeCameraFraming } from "../webgl/camera-framing.js";
@@ -13,6 +14,7 @@ import {
   CANVAS_WIDTH,
   renderSceneToCanvas,
 } from "../webgl/canvas-renderer.js";
+import { preloadMacArtwork } from "../webgl/mac-desktop-artwork.js";
 import { buildCoastalBirds } from "../webgl/coastal-birds.js";
 import {
   DOLPHIN_SLOT_MS,
@@ -149,6 +151,8 @@ declare global {
       readonly holdLightning: (flash: number | null, bearing?: number) => void;
       /** Turns the closer view of Vapor Town on or off, without the transition. */
       readonly setSpyglass: (on: boolean) => void;
+      /** Places the camera at an exact spherical pose around Vapor Town in City Orbit. */
+      readonly setCityOrbitPose?: (azimuthRad: number, polarRad: number, distance: number, targetOffsetY?: number) => void;
       /** What is going on in town, once it has loaded. */
       readonly town: () => VillageReport | null;
       /**
@@ -156,6 +160,8 @@ declare global {
        * capture, even while an hour is held; null for either removes it.
        */
       readonly setSurroundings: (place: SeascapePlace | null, weather?: unknown) => void;
+      /** Simulates a GPU WebGL context loss via WEBGL_lose_context for resilience testing. */
+      readonly simulateContextLoss?: () => void;
     };
     __VAPOR_SINGULARITY_DEBUG__?: {
       readonly setBeat: (beatIndex: number, progress?: number) => SingularityHudSnapshot | null;
@@ -179,6 +185,10 @@ const COASTAL_DESK_TARGET = new THREE.Vector3(-0.36, 0.77, -0.58);
 const COASTAL_DESK_DISTANCE = 5.4;
 /** Roughly the middle of Vapor Town, until the town itself has loaded and says exactly. */
 const TOWN_VIEW_CENTRE: readonly [number, number, number] = [139, -15, -252];
+/** World-space bounding sphere around Pine Island & Vapor Town for direct click-to-orbit hit testing. */
+const CITY_CLICK_SPHERE = new THREE.Sphere(new THREE.Vector3(142, -4, -268), 96);
+
+type HudPanel = "sky" | "era" | "journal";
 
 const CAMERA_PRESETS: Record<CameraPreset, PresetSpherical> = {
   hero: { azimuth: 0.0, elevation: 0.14, distance: 3.88 },
@@ -374,6 +384,7 @@ interface WebGLController {
   readonly singularityCycleSpeed: () => void;
   readonly singularityNextBeat: () => void;
   readonly singularityReset: () => void;
+  readonly singularityJumpEra: (eraId: number) => void;
   readonly dispose: () => void;
 }
 
@@ -401,10 +412,33 @@ export function StageWebGL({
   onPresetChangeRef.current = onCameraPresetChange;
 
   const [shouldInit, setShouldInit] = useState(false);
+  const [glEpoch, setGlEpoch] = useState(0);
+  const [hibernated, setHibernated] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+
+  const recoveryCountRef = useRef(0);
+  const sessionStateRef = useRef<{
+    worldMs: number | null;
+    isLive: boolean;
+    isFrozen: boolean;
+    speedMultiplier: number;
+    spyOn: boolean;
+    cameraPos: [number, number, number] | null;
+    targetPos: [number, number, number] | null;
+    fov: number;
+  }>({
+    worldMs: null,
+    isLive: true,
+    isFrozen: false,
+    speedMultiplier: 1,
+    spyOn: false,
+    cameraPos: null,
+    targetPos: null,
+    fov: 34,
+  });
 
   // The island keeps the visitor's own wall-clock time, at real speed, until a
   // preset or a faster rate is chosen. "Live" returns to the present.
@@ -420,11 +454,10 @@ export function StageWebGL({
       (window.matchMedia?.(COMPACT_HUD_QUERY).matches ?? false),
   );
   const [journal, setJournal] = useState<HabitatJournal | null>(null);
-  const [journalOpen, setJournalOpen] = useState(false);
-  // The spyglass: a closer look at Vapor Town.
+  const [openPanel, setOpenPanel] = useState<HudPanel | null>(null);
+  // True 3D City Orbit around Vapor Town & Pine Island.
   const [spyglass, setSpyglass] = useState(false);
-  const [spyCanPan, setSpyCanPan] = useState(false);
-  const [spyDragging, setSpyDragging] = useState(false);
+  const [hoveringTown, setHoveringTown] = useState(false);
   const [townLine, setTownLine] = useState("Vapor Town");
   const [singularityHud, setSingularityHud] = useState<SingularityHudSnapshot | null>(null);
   const [placeReadout, setPlaceReadout] = useState<PlaceReadout>({
@@ -435,6 +468,8 @@ export function StageWebGL({
     temperatureC: null,
     note: "",
   });
+  const skyPanelId = useId();
+  const eraPanelId = useId();
   const journalId = useId();
   const hudRef = useRef<HTMLDivElement | null>(null);
   const [hud, setHud] = useState<HudReadout>(() => {
@@ -456,18 +491,23 @@ export function StageWebGL({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // The journal closes on Escape from anywhere and on a press outside the controls.
+  // Escape closes any open HUD popover first, and only exits City Orbit when all popovers are closed.
   useEffect(() => {
-    if (!journalOpen) return;
+    if (openPanel === null && !spyglass) return;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       event.preventDefault();
-      setJournalOpen(false);
+      if (openPanel !== null) {
+        setOpenPanel(null);
+      } else if (spyglass) {
+        setSpyglass(false);
+      }
     };
     const onPointerDown = (event: PointerEvent): void => {
+      if (openPanel === null) return;
       if (event.target instanceof Node && hudRef.current?.contains(event.target)) return;
-      setJournalOpen(false);
+      setOpenPanel(null);
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -475,7 +515,7 @@ export function StageWebGL({
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown, true);
     };
-  }, [journalOpen]);
+  }, [openPanel, spyglass]);
 
   useEffect(() => {
     if (shouldInit) return;
@@ -504,31 +544,83 @@ export function StageWebGL({
   }, [hideCallout, shouldInit]);
 
   useEffect(() => {
-    if (!shouldInit) return;
+    if (!hibernated) return;
+    const tryWake = (): void => {
+      if (!document.hidden && isTabActive()) {
+        setHibernated(false);
+        setGlEpoch((n) => n + 1);
+      }
+    };
+    tryWake();
+    document.addEventListener("visibilitychange", tryWake);
+    const unsubscribe = subscribeTabActivity(() => {
+      tryWake();
+    });
+    return () => {
+      document.removeEventListener("visibilitychange", tryWake);
+      unsubscribe();
+    };
+  }, [hibernated]);
+
+  useEffect(() => {
+    if (!shouldInit || hibernated) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
+    setSceneReady(false);
+    setCanvasReady(false);
+
     let qualityTier = detectQualityTier(cachedSoftwareWebGL ?? false);
-    let renderer: THREE.WebGLRenderer;
-    let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: qualityTier === "high",
-        alpha: false,
-        powerPreference: "high-performance",
-      });
-      gl = renderer.getContext();
-      if (!gl) {
-        setWebglError("WebGL context could not be initialized.");
+    const tryCreateRenderer = (
+      antialias: boolean,
+      powerPreference: WebGLPowerPreference,
+    ): {
+      readonly renderer: THREE.WebGLRenderer;
+      readonly gl: WebGLRenderingContext | WebGL2RenderingContext;
+    } | null => {
+      try {
+        const candidate = new THREE.WebGLRenderer({
+          canvas,
+          antialias,
+          alpha: false,
+          powerPreference,
+        });
+        const ctx = candidate.getContext();
+        if (!ctx || ctx.isContextLost()) {
+          candidate.dispose();
+          return null;
+        }
+        return { renderer: candidate, gl: ctx };
+      } catch {
+        return null;
+      }
+    };
+
+    const created =
+      tryCreateRenderer(qualityTier === "high", "high-performance") ??
+      tryCreateRenderer(false, "default");
+
+    if (!created) {
+      if (document.hidden || !isTabActive()) {
+        setHibernated(true);
         return;
       }
-    } catch {
-      setWebglError("WebGL is unavailable in this browser environment.");
+      if (recoveryCountRef.current < 5) {
+        recoveryCountRef.current += 1;
+        const retryDelay = Math.min(2500, 280 * Math.pow(2, recoveryCountRef.current - 1));
+        const retryTimer = window.setTimeout(() => {
+          setGlEpoch((n) => n + 1);
+        }, retryDelay);
+        return () => {
+          window.clearTimeout(retryTimer);
+        };
+      }
+      setWebglError("WebGL context could not be initialized.");
       return;
     }
 
+    const { renderer, gl } = created;
     setWebglError(null);
 
     const softwareRenderer = isSoftwareWebGL(gl);
@@ -575,13 +667,16 @@ export function StageWebGL({
     threeScene.fog = sceneFog;
 
     // Studio Environment Map (modulated dynamically across day/night via environmentIntensity!)
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    threeScene.environment = envRenderTarget.texture;
-    threeScene.environmentIntensity = 0.95;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
+    let envRenderTarget: THREE.WebGLRenderTarget | null = null;
+    if (!gl.isContextLost()) {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+      threeScene.environment = envRenderTarget.texture;
+      threeScene.environmentIntensity = 0.95;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+    }
 
     // World clock. Live mode re-reads the wall clock every frame; otherwise the
     // world advances by rendered time times the chosen rate. ?seascapeHour=4.15
@@ -590,6 +685,7 @@ export function StageWebGL({
     let isLive = true;
     let isFrozen = false;
     let speedMultiplier = 1;
+    let forcedByQuery = false;
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const qHour = params.get("seascapeHour");
@@ -597,12 +693,22 @@ export function StageWebGL({
         worldMs = REFERENCE_WORLD_DAY_MS + wrapClockHour(Number(qHour)) * MS_PER_HOUR;
         isLive = false;
         isFrozen = true;
+        forcedByQuery = true;
         setLive(false);
       }
+    }
+    const savedSession = sessionStateRef.current;
+    if (savedSession.worldMs !== null && !forcedByQuery) {
+      worldMs = savedSession.isLive ? localWorldMs() : savedSession.worldMs;
+      isLive = savedSession.isLive;
+      isFrozen = savedSession.isFrozen;
+      speedMultiplier = savedSession.speedMultiplier;
     }
 
     let islandLife: IslandLifeAssembly | null = null;
     let singularityWorld: SingularityWorldAssembly | null = null;
+    const getModernFactor = (): number =>
+      singularityWorld ? clamp((singularityWorld.hudSnapshot().beatIndex - 12) / 14, 0, 1) : 0;
     let lastSingularityHudKey = "";
     const syncSingularityHud = (snap: SingularityHudSnapshot): void => {
       const key = `${snap.beatIndex}:${snap.paused ? 1 : 0}:${snap.speed}:${snap.dismissedCount}:${snap.completed ? 1 : 0}:${snap.wonderBanner ?? ""}`;
@@ -842,15 +948,6 @@ export function StageWebGL({
     const MIN_ORBIT_DISTANCE = 1.65;
     const MAX_ORBIT_DISTANCE = 15.0;
 
-    // Allow pinch-to-zoom (trackpad ctrlKey wheel + touch 2-finger pinch) and
-    // Ctrl/Cmd+wheel to zoom in/out of the 3D world without trapping plain page scrolling.
-    const onCanvasWheelCapture = (e: WheelEvent): void => {
-      if (!e.ctrlKey && !e.metaKey) {
-        e.stopImmediatePropagation();
-      }
-    };
-    canvas.addEventListener("wheel", onCanvasWheelCapture, { capture: true, passive: true });
-
     const controls = new OrbitControls(camera, canvas);
     controls.enabled = true;
     controls.enableDamping = true;
@@ -904,7 +1001,7 @@ export function StageWebGL({
       precipitationRequested = true;
       void import("../webgl/precipitation.js")
         .then(({ buildPrecipitation }) => {
-          if (disposed) return;
+          if (disposed || contextLost || gl.isContextLost()) return;
           precipitation = buildPrecipitation(softwareRenderer ? "low" : qualityTier);
           threeScene.add(precipitation.group);
           needsImmediateRender = true;
@@ -921,132 +1018,207 @@ export function StageWebGL({
       deskPhone ? 0.55 : -0.15,
     );
 
-    // ---- The spyglass ---------------------------------------------------------
-    // A closer look at Vapor Town: the camera lifts a little, turns to the town
-    // and narrows its field of view. The desk's own camera is put back before
-    // the orbit controls run, so they never see the borrowed pose.
+    // ---- 360° City Orbit & Direct Click-on-Town Hit Detection ---------------
+    const HERO_FOV = 34;
+    const CITY_FOV = 40;
+    const CITY_MIN_ORBIT_DISTANCE = 28;
+    const CITY_MAX_ORBIT_DISTANCE = 440;
+
     let spyOn = false;
-    let spyBlend = 0;
-    let spyApplied = false;
-    let spyYaw = 0;
-    let spyPitch = 0;
+    let inCityLimits = false;
     let townLineClock = 0;
     let lastTownLine = "";
-    const heroPos = new THREE.Vector3();
-    const heroQuat = new THREE.Quaternion();
-    const spyEye = new THREE.Vector3(0.45, 2.2, 2.75);
-    const spyTarget = new THREE.Vector3();
-    const spyQuat = new THREE.Quaternion();
-    const spyMatrix = new THREE.Matrix4();
-    const HERO_FOV = 34;
-    const HERO_HALF_TAN = Math.tan(THREE.MathUtils.degToRad(HERO_FOV / 2));
-    // Wide screens see the whole town; narrow ones see part of it and can drag.
-    const spyHalfTan = (): number =>
-      Math.min(Math.tan(THREE.MathUtils.degToRad(6.2)), Math.tan(THREE.MathUtils.degToRad(12.6)) / camera.aspect);
-    const spyLimits = (): { yaw: number; pitch: number; halfH: number; halfV: number } => {
-      const halfV = Math.atan(spyHalfTan());
-      const halfH = Math.atan(spyHalfTan() * camera.aspect);
-      return {
-        yaw: Math.max(0, THREE.MathUtils.degToRad(13) - halfH),
-        pitch: Math.max(0, THREE.MathUtils.degToRad(6.6) - halfV),
-        halfH,
-        halfV,
+    const deskSavedPos = camera.position.clone();
+    const cityCentre = new THREE.Vector3();
+    const cityArrivalPos = new THREE.Vector3();
+
+    let lastModernSent = -1;
+    const syncModernization = (force = false): void => {
+      const m = getModernFactor();
+      if (!force && Math.abs(m - lastModernSent) <= 0.005) return;
+      lastModernSent = m;
+      (islandLife as unknown as { setModernization?: (v: number) => void } | null)?.setModernization?.(m);
+      (oceanDeck as unknown as { setModernization?: (v: number) => void } | null)?.setModernization?.(m);
+    };
+
+    const computeCityPose = (): void => {
+      const centre = islandLife?.townReport().centre ?? TOWN_VIEW_CENTRE;
+      const m = getModernFactor();
+      cityCentre.set(centre[0], centre[1] + 8 + m * 16, centre[2]);
+      cityArrivalPos.set(
+        centre[0] - (44 + m * 16),
+        centre[1] + (34 + m * 16),
+        centre[2] + (110 + m * 44),
+      );
+    };
+
+    const applyOrbitLimits = (cityMode: boolean): void => {
+      inCityLimits = cityMode;
+      if (cityMode) {
+        controls.minAzimuthAngle = -Infinity;
+        controls.maxAzimuthAngle = Infinity;
+        controls.minPolarAngle = Math.PI * 0.08;
+        controls.maxPolarAngle = Math.PI * 0.485;
+        controls.minDistance = CITY_MIN_ORBIT_DISTANCE;
+        controls.maxDistance = CITY_MAX_ORBIT_DISTANCE;
+      } else {
+        controls.minAzimuthAngle = -0.75;
+        controls.maxAzimuthAngle = 0.75;
+        controls.minPolarAngle = Math.PI * 0.24;
+        controls.maxPolarAngle = Math.PI * 0.49;
+        controls.minDistance = MIN_ORBIT_DISTANCE;
+        controls.maxDistance = MAX_ORBIT_DISTANCE;
+      }
+    };
+
+    let lastShowDesk = true;
+    const syncDeskVisibility = (): boolean => {
+      const showDesk = camera.position.z > -42;
+      macbook.group.visible = showDesk;
+      deskProps.group.visible = showDesk;
+      if (deskPhone) deskPhone.group.visible = showDesk;
+      if (glass) glass.group.visible = showDesk;
+      if (studioEnv) studioEnv.group.visible = showDesk;
+      if (windTree) windTree.group.visible = showDesk;
+      if (showDesk !== lastShowDesk) {
+        lastShowDesk = showDesk;
+        renderer.shadowMap.needsUpdate = true;
+      }
+      return showDesk;
+    };
+
+    if (savedSession.cameraPos !== null && savedSession.targetPos !== null) {
+      spyOn = savedSession.spyOn;
+      applyOrbitLimits(spyOn);
+      controls.target.set(
+        savedSession.targetPos[0],
+        savedSession.targetPos[1],
+        savedSession.targetPos[2],
+      );
+      camera.position.set(
+        savedSession.cameraPos[0],
+        savedSession.cameraPos[1],
+        savedSession.cameraPos[2],
+      );
+      camera.fov = savedSession.fov;
+      camera.updateProjectionMatrix();
+      controls.update();
+      syncDeskVisibility();
+    }
+
+    let cameraFlight: {
+      mode: "to-city" | "to-desk";
+      fromPos: THREE.Vector3;
+      fromTarget: THREE.Vector3;
+      fromFov: number;
+      toPos: THREE.Vector3;
+      toTarget: THREE.Vector3;
+      toFov: number;
+      progress: number;
+    } | null = null;
+
+    const saveSessionSnapshot = (): void => {
+      const pos = cameraFlight ? cameraFlight.toPos : camera.position;
+      const tgt = cameraFlight ? cameraFlight.toTarget : controls.target;
+      const fov = cameraFlight ? cameraFlight.toFov : camera.fov;
+      sessionStateRef.current = {
+        worldMs,
+        isLive,
+        isFrozen,
+        speedMultiplier,
+        spyOn,
+        cameraPos: [pos.x, pos.y, pos.z],
+        targetPos: [tgt.x, tgt.y, tgt.z],
+        fov,
       };
     };
-    const syncSpyCanPan = (): void => {
-      const limits = spyLimits();
-      setSpyCanPan(limits.yaw > 0 || limits.pitch > 0);
-    };
-    const restoreHeroCamera = (): void => {
-      if (!spyApplied) return;
-      camera.position.copy(heroPos);
-      camera.quaternion.copy(heroQuat);
-      if (camera.fov !== HERO_FOV) {
-        camera.fov = HERO_FOV;
-        camera.updateProjectionMatrix();
-      }
-      spyApplied = false;
-    };
-    const applySpyglass = (dt: number): void => {
-      const want = spyOn ? 1 : 0;
-      if (spyBlend === 0 && want === 0) {
-        spyYaw = 0;
-        spyPitch = 0;
-        controls.enabled = true;
-        if (camera.fov !== HERO_FOV) {
-          camera.fov = HERO_FOV;
-          camera.updateProjectionMatrix();
-        }
-        return;
-      }
-      spyBlend = reducedMotion ? want : spyBlend + (want - spyBlend) * (1 - Math.exp(-4.6 * dt));
-      if (Math.abs(want - spyBlend) < 0.002) spyBlend = want;
-      if (spyBlend === 0 && want === 0) {
-        spyYaw = 0;
-        spyPitch = 0;
-        controls.enabled = true;
-        if (camera.fov !== HERO_FOV) {
-          camera.fov = HERO_FOV;
-          camera.updateProjectionMatrix();
-        }
-        return;
-      }
-      controls.enabled = false;
-      const ease = spyBlend * spyBlend * (3 - 2 * spyBlend);
-      heroPos.copy(camera.position);
-      heroQuat.copy(camera.quaternion);
-      spyApplied = true;
-      const centre = islandLife?.townReport().centre ?? TOWN_VIEW_CENTRE;
-      camera.position.lerpVectors(heroPos, spyEye, ease);
-      const limits = spyLimits();
-      spyYaw = clamp(spyYaw, -limits.yaw, limits.yaw);
-      spyPitch = clamp(spyPitch, -limits.pitch, limits.pitch);
-      const dx = centre[0] - camera.position.x;
-      // Aimed a little below the square, so the quay clears the controls.
-      const dy = centre[1] - 1.5 - camera.position.y;
-      const dz = centre[2] - camera.position.z;
-      const yaw = Math.atan2(dx, -dz) + spyYaw;
-      const pitch = Math.atan2(dy, Math.hypot(dx, dz)) + spyPitch;
-      spyTarget.set(
-        camera.position.x + Math.sin(yaw) * Math.cos(pitch) * 100,
-        camera.position.y + Math.sin(pitch) * 100,
-        camera.position.z - Math.cos(yaw) * Math.cos(pitch) * 100,
-      );
-      spyMatrix.lookAt(camera.position, spyTarget, camera.up);
-      spyQuat.setFromRotationMatrix(spyMatrix);
-      camera.quaternion.copy(heroQuat).slerp(spyQuat, ease);
-      const halfTan = HERO_HALF_TAN + (spyHalfTan() - HERO_HALF_TAN) * ease;
-      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfTan));
-      camera.updateProjectionMatrix();
-    };
-    // Dragging pans the closer view across the town.
-    let spyDrag: { id: number; x: number; y: number } | null = null;
-    const onSpyPointerDown = (e: PointerEvent): void => {
-      if (!spyOn) return;
-      const limits = spyLimits();
-      if (limits.yaw <= 0 && limits.pitch <= 0) return;
-      spyDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      setSpyDragging(true);
-    };
-    const onSpyPointerMove = (e: PointerEvent): void => {
-      if (!spyOn || !spyDrag || spyDrag.id !== e.pointerId) return;
+
+    const pointerRaycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const foregroundOccluders: THREE.Object3D[] = [macbook.group, deskProps.group];
+    if (deskPhone) foregroundOccluders.push(deskPhone.group);
+    const rayHitsTown = (clientX: number, clientY: number): boolean => {
       const rect = canvas.getBoundingClientRect();
-      const limits = spyLimits();
-      spyYaw -= ((e.clientX - spyDrag.x) / Math.max(1, rect.width)) * 2 * limits.halfH;
-      spyPitch += ((e.clientY - spyDrag.y) / Math.max(1, rect.height)) * 2 * limits.halfV;
-      spyDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      needsImmediateRender = true;
+      if (rect.width < 1 || rect.height < 1) return false;
+      pointerNdc.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      camera.updateMatrixWorld();
+      pointerRaycaster.setFromCamera(pointerNdc, camera);
+      if (!pointerRaycaster.ray.intersectsSphere(CITY_CLICK_SPHERE)) return false;
+      // Never trigger town hover/fly-in through the foreground MacBook, desk, phone, or glass.
+      pointerRaycaster.near = camera.near;
+      pointerRaycaster.far = 16;
+      const hitForeground =
+        pointerRaycaster.intersectObjects(foregroundOccluders, true).length > 0 ||
+        (glass !== null && pointerRaycaster.intersectObject(glass.group, true).length > 0);
+      pointerRaycaster.far = Infinity;
+      return !hitForeground;
     };
-    const onSpyPointerUp = (e: PointerEvent): void => {
-      if (spyDrag?.id === e.pointerId) {
-        spyDrag = null;
-        setSpyDragging(false);
+
+    let townTapDown: { id: number; x: number; y: number; timeMs: number } | null = null;
+    let lastHoverTown = false;
+    const clearTownHover = (): void => {
+      if (!lastHoverTown) return;
+      lastHoverTown = false;
+      setHoveringTown(false);
+    };
+
+    const onTownPointerDown = (e: PointerEvent): void => {
+      if (spyOn || (e.pointerType === "mouse" && e.button !== 0)) return;
+      townTapDown = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        timeMs: performance.now(),
+      };
+    };
+
+    const onTownPointerMove = (e: PointerEvent): void => {
+      if (townTapDown && townTapDown.id === e.pointerId) {
+        if (Math.hypot(e.clientX - townTapDown.x, e.clientY - townTapDown.y) >= 6) {
+          townTapDown = null;
+        }
+        clearTownHover();
+        return;
+      }
+      if (spyOn || e.pointerType !== "mouse") {
+        clearTownHover();
+        return;
+      }
+      const hits = rayHitsTown(e.clientX, e.clientY);
+      if (hits !== lastHoverTown) {
+        lastHoverTown = hits;
+        setHoveringTown(hits);
       }
     };
-    canvas.addEventListener("pointerdown", onSpyPointerDown, { passive: true });
-    window.addEventListener("pointermove", onSpyPointerMove, { passive: true });
-    window.addEventListener("pointerup", onSpyPointerUp, { passive: true });
-    window.addEventListener("pointercancel", onSpyPointerUp, { passive: true });
+
+    const onTownPointerUp = (e: PointerEvent): void => {
+      if (!townTapDown || townTapDown.id !== e.pointerId) return;
+      const down = townTapDown;
+      townTapDown = null;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      const elapsed = performance.now() - down.timeMs;
+      if (!spyOn && moved < 6 && elapsed < 450 && rayHitsTown(e.clientX, e.clientY)) {
+        clearTownHover();
+        setOpenPanel(null);
+        setSpyglass(true);
+      }
+    };
+
+    const onTownPointerCancel = (e: PointerEvent): void => {
+      if (townTapDown?.id === e.pointerId) {
+        townTapDown = null;
+      }
+      clearTownHover();
+    };
+
+    canvas.addEventListener("pointerdown", onTownPointerDown, { passive: true });
+    canvas.addEventListener("pointermove", onTownPointerMove, { passive: true });
+    canvas.addEventListener("pointerup", onTownPointerUp, { passive: true });
+    canvas.addEventListener("pointerleave", clearTownHover, { passive: true });
+    canvas.addEventListener("pointercancel", onTownPointerCancel, { passive: true });
 
     let presetTweenTarget: THREE.Vector3 | null = null;
     let isVisible = true;
@@ -1056,19 +1228,23 @@ export function StageWebGL({
     let lastTimeMs = 0;
     let lastWorldWallMs = performance.now();
     let contextLost = false;
+    let intentionalRelease = false;
     let presetAtMs: number | null = null;
     let shadowElapsed = 0;
+    let snapshotElapsed = 0;
     let emaFrameMs = 16.6;
     let dprEvalElapsed = 0;
     let lastDprStepDownSec = -100;
     let disposed = false;
     let lastUploadedKey = "";
+    let stopPhoneArtworkWatch: (() => void) | undefined;
     let lastTextureUploadMs = -1000;
     let pendingTextureUpload = false;
     let lastTelemetryPublishMs = -1000;
     let lastHudKey = "";
     let sceneAssembled = false;
     let completeFrameRendered = false;
+    let completeFrameAtMs = 0;
     let needsImmediateRender = true;
     let lastSoftwareRenderMs = -1000;
 
@@ -1175,7 +1351,7 @@ export function StageWebGL({
 
     const tick = (nowMs: number): void => {
       rafId = null;
-      if (disposed || contextLost || !isVisible || !tabActive) return;
+      if (disposed || contextLost || gl.isContextLost() || !isVisible || !tabActive || document.hidden) return;
 
       if (
         softwareRenderer &&
@@ -1230,18 +1406,44 @@ export function StageWebGL({
         }
       }
 
-      restoreHeroCamera();
-      if (presetTweenTarget !== null) {
-        const alpha = 1 - Math.exp(-7.5 * dt);
-        camera.position.lerp(presetTweenTarget, alpha);
-        if (camera.position.distanceToSquared(presetTweenTarget) < 0.0001) {
-          camera.position.copy(presetTweenTarget);
-          presetTweenTarget = null;
+      if (cameraFlight !== null) {
+        cameraFlight.progress = Math.min(1, cameraFlight.progress + dt / 0.88);
+        const p = cameraFlight.progress;
+        const ease = p * p * (3 - 2 * p);
+        controls.target.lerpVectors(cameraFlight.fromTarget, cameraFlight.toTarget, ease);
+        camera.position.lerpVectors(cameraFlight.fromPos, cameraFlight.toPos, ease);
+        camera.position.y += Math.sin(Math.PI * ease) * 16;
+        camera.lookAt(controls.target);
+        const nextFov = cameraFlight.fromFov + (cameraFlight.toFov - cameraFlight.fromFov) * ease;
+        if (Math.abs(camera.fov - nextFov) > 1e-4) {
+          camera.fov = nextFov;
+          camera.updateProjectionMatrix();
         }
+        if (p >= 1) {
+          const landedCity = cameraFlight.mode === "to-city";
+          applyOrbitLimits(landedCity);
+          controls.target.copy(cameraFlight.toTarget);
+          camera.position.copy(cameraFlight.toPos);
+          camera.fov = cameraFlight.toFov;
+          camera.updateProjectionMatrix();
+          cameraFlight = null;
+          controls.enabled = true;
+          controls.update();
+        }
+      } else {
+        if (presetTweenTarget !== null) {
+          const alpha = 1 - Math.exp(-7.5 * dt);
+          camera.position.lerp(presetTweenTarget, alpha);
+          if (camera.position.distanceToSquared(presetTweenTarget) < 0.0001) {
+            camera.position.copy(presetTweenTarget);
+            presetTweenTarget = null;
+          }
+        }
+        controls.update();
       }
 
-      controls.update();
-      applySpyglass(dt);
+      const showDesk = syncDeskVisibility();
+
       townLineClock += dt;
       if (spyOn && islandLife && townLineClock > 0.8) {
         townLineClock = 0;
@@ -1252,31 +1454,38 @@ export function StageWebGL({
         }
       }
 
-      studioEnv?.update(elapsedSec, latestSeascape);
+      if (showDesk) {
+        studioEnv?.update(elapsedSec, latestSeascape);
+      }
       oceanDeck?.update(elapsedSec, latestSeascape);
       coastalBirds?.update(elapsedSec, latestSeascape);
-      islandLife?.update(elapsedSec, latestSeascape);
       if (singularityWorld) {
         const sChanged = singularityWorld.update(dt, elapsedSec, latestSeascape);
         if (sChanged) {
           syncSingularityHud(singularityWorld.hudSnapshot());
+          syncModernization(false);
           updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, false);
         }
       }
+      islandLife?.update(elapsedSec, latestSeascape);
       if (pendingTextureUpload) {
         updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, false);
       }
       noteSightings(dt, latestSeascape);
-      windTree?.update(elapsedSec, latestSeascape);
+      if (showDesk) {
+        windTree?.update(elapsedSec, latestSeascape);
+      }
       volumetricVapor?.update(elapsedSec, latestSeascape);
       if (latestSeascape.rainAmount > 0.01 || latestSeascape.snowAmount > 0.01) ensurePrecipitation();
       precipitation?.update(elapsedSec, latestSeascape);
-      deskProps.update(elapsedSec, latestSeascape);
-      if (glass) {
-        const sunTrans = windTree
-          ? windTree.sampleSunTransmission(glassWorldPos, keyDirVec, elapsedSec)
-          : 1;
-        glass.update(renderer, elapsedSec, sunTrans, latestSeascape);
+      if (showDesk) {
+        deskProps.update(elapsedSec, latestSeascape);
+        if (glass && !gl.isContextLost()) {
+          const sunTrans = windTree
+            ? windTree.sampleSunTransmission(glassWorldPos, keyDirVec, elapsedSec)
+            : 1;
+          glass.update(renderer, elapsedSec, sunTrans, latestSeascape);
+        }
       }
 
       const activeShadowIntervalSec =
@@ -1287,38 +1496,98 @@ export function StageWebGL({
         renderer.shadowMap.needsUpdate = true;
       }
 
+      if (gl.isContextLost()) return;
       volumetricVapor?.renderPass(renderer, camera);
+      if (gl.isContextLost()) return;
       renderer.render(threeScene, camera);
-      restoreHeroCamera();
-      if (nowMs - lastTelemetryPublishMs >= 100) {
+
+      const firstComplete = sceneAssembled && !completeFrameRendered;
+      if (nowMs - lastTelemetryPublishMs >= 100 || firstComplete) {
         publishTelemetry(latestSeascape);
       }
 
-      if (sceneAssembled && !completeFrameRendered) {
+      if (firstComplete) {
         completeFrameRendered = true;
+        completeFrameAtMs = nowMs;
         setSceneReady(true);
+      } else if (
+        completeFrameRendered &&
+        recoveryCountRef.current !== 0 &&
+        nowMs - completeFrameAtMs > 2500
+      ) {
+        recoveryCountRef.current = 0;
+      }
+
+      snapshotElapsed += wallDeltaMs / 1000;
+      if (snapshotElapsed >= 1.0) {
+        snapshotElapsed = 0;
+        saveSessionSnapshot();
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
     const startLoop = (): void => {
-      if (disposed || contextLost || !isVisible || !tabActive) return;
+      if (disposed || contextLost || gl.isContextLost() || !isVisible || !tabActive || document.hidden) return;
       if (rafId === null) {
         rafId = requestAnimationFrame(tick);
       }
     };
 
-    const unsubscribeTab = subscribeTabActivity((active: boolean) => {
-      tabActive = active;
-      if (!active) {
+    // In City Orbit (spyOn), plain wheel/trackpad scrolling zooms Vapor Town without scrolling the page.
+    // Over the desk (!spyOn), keep plain wheel scrolling the page while Ctrl/Cmd+wheel & pinch zoom the 3D scene.
+    const onCanvasWheelCapture = (e: WheelEvent): void => {
+      if (spyOn) {
+        e.preventDefault();
+        needsImmediateRender = true;
+        startLoop();
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey) {
+        e.stopImmediatePropagation();
+      }
+    };
+    canvas.addEventListener("wheel", onCanvasWheelCapture, { capture: true, passive: false });
+
+    let hibernateTimer: number | null = null;
+    const clearHibernateTimer = (): void => {
+      if (hibernateTimer !== null) {
+        window.clearTimeout(hibernateTimer);
+        hibernateTimer = null;
+      }
+    };
+    const syncBackgroundState = (): void => {
+      if (disposed || contextLost) return;
+      const inBackground = document.hidden || !tabActive;
+      if (inBackground) {
         stopLoop();
+        if (!isFrozen && hibernateTimer === null) {
+          hibernateTimer = window.setTimeout(() => {
+            hibernateTimer = null;
+            if (disposed || contextLost) return;
+            if ((document.hidden || !tabActive) && !isFrozen) {
+              saveSessionSnapshot();
+              intentionalRelease = true;
+              setHibernated(true);
+            }
+          }, 15_000);
+        }
       } else {
+        clearHibernateTimer();
         lastTimeMs = 0;
         lastWorldWallMs = performance.now();
         startLoop();
       }
+    };
+
+    document.addEventListener("visibilitychange", syncBackgroundState);
+    const unsubscribeTab = subscribeTabActivity((active: boolean) => {
+      tabActive = active;
+      syncBackgroundState();
     });
+    if (document.hidden || !tabActive) {
+      syncBackgroundState();
+    }
 
     const updateTextureIfNeeded = (
       nextScene: EvaluatedScene,
@@ -1351,7 +1620,7 @@ export function StageWebGL({
         renderSceneToCanvas(offscreenCanvas, sw.rexScene(elapsedSec), nextTheme, true, (ctx) =>
           sw.paintMacBook(ctx, elapsedSec),
         );
-        deskPhone?.paintOverlay(sw.phoneRevisionKey(), (ctx, w, h) => sw.paintPhone(ctx, w, h));
+        deskPhone?.paintOverlay(sw.phoneRevisionKey(), (ctx, w, h) => sw.paintPhone(ctx, w, h), force);
       } else {
         renderSceneToCanvas(offscreenCanvas, nextScene, nextTheme, true);
         deskPhone?.update(nextScene.coastalStep);
@@ -1370,19 +1639,26 @@ export function StageWebGL({
     };
 
     const setPreset = (preset: CameraPreset): void => {
-      presetTweenTarget = computePresetPosition(preset, currentDistanceScale * deskDistanceScale, cameraTarget);
+      const nextDeskPos = computePresetPosition(
+        preset,
+        currentDistanceScale * deskDistanceScale,
+        cameraTarget,
+      );
+      if (spyOn) {
+        deskSavedPos.copy(nextDeskPos);
+        return;
+      }
+      presetTweenTarget = nextDeskPos;
       needsImmediateRender = true;
     };
 
     const zoomBy = (factor: number): void => {
-      if (spyOn) return;
+      if (cameraFlight !== null) return;
       const basePos = presetTweenTarget ?? camera.position;
       const offset = basePos.clone().sub(controls.target);
-      const nextDist = clamp(
-        offset.length() * factor,
-        MIN_ORBIT_DISTANCE,
-        MAX_ORBIT_DISTANCE,
-      );
+      const minD = spyOn ? CITY_MIN_ORBIT_DISTANCE : MIN_ORBIT_DISTANCE;
+      const maxD = spyOn ? CITY_MAX_ORBIT_DISTANCE : MAX_ORBIT_DISTANCE;
+      const nextDist = clamp(offset.length() * factor, minD, maxD);
       offset.setLength(nextDist);
       presetTweenTarget = controls.target.clone().add(offset);
       needsImmediateRender = true;
@@ -1401,11 +1677,13 @@ export function StageWebGL({
       worldMs = nextMs;
       isLive = false;
       isFrozen = frozen;
+      if (frozen) clearHibernateTimer();
       sampledAtMs = Number.NaN;
       islandLife?.weatherChanged();
       refreshNow();
       publishPlace();
       publishTelemetry(latestSeascape);
+      saveSessionSnapshot();
     };
 
     // A preset travels to the next time its scene really occurs on the island.
@@ -1431,6 +1709,7 @@ export function StageWebGL({
       if (!weatherAsked && placeMode !== "island") setPlaceMode(placeMode, false);
       else publishPlace();
       publishTelemetry(latestSeascape);
+      saveSessionSnapshot();
     };
 
     const setSpeedControl = (multiplier: number): void => {
@@ -1438,6 +1717,7 @@ export function StageWebGL({
       isFrozen = false;
       if (speedMultiplier !== 1) isLive = false;
       publishTelemetry(latestSeascape);
+      saveSessionSnapshot();
       needsImmediateRender = true;
       startLoop();
     };
@@ -1633,6 +1913,31 @@ export function StageWebGL({
           setSpyglass(on);
           setSpyglassControl(on, true);
         },
+        setCityOrbitPose: (
+          azimuthRad: number,
+          polarRad: number,
+          distance: number,
+          targetOffsetY = 8 + getModernFactor() * 14,
+        ) => {
+          setSpyglass(true);
+          setSpyglassControl(true, true);
+          const centre = islandLife?.townReport().centre ?? TOWN_VIEW_CENTRE;
+          const clampedDist = clamp(distance, CITY_MIN_ORBIT_DISTANCE, CITY_MAX_ORBIT_DISTANCE);
+          const clampedPolar = clamp(polarRad, Math.PI * 0.08, Math.PI * 0.485);
+          controls.target.set(centre[0], centre[1] + targetOffsetY, centre[2]);
+          const sinP = Math.sin(clampedPolar);
+          camera.position.set(
+            controls.target.x + Math.sin(azimuthRad) * sinP * clampedDist,
+            controls.target.y + Math.cos(clampedPolar) * clampedDist,
+            controls.target.z + Math.cos(azimuthRad) * sinP * clampedDist,
+          );
+          camera.lookAt(controls.target);
+          controls.update();
+          syncDeskVisibility();
+          saveSessionSnapshot();
+          needsImmediateRender = true;
+          startLoop();
+        },
         town: () => islandLife?.townReport() ?? null,
         holdLightning: (flash: number | null, bearing = 0) => {
           heldLightning = flash === null ? null : [Math.min(1, Math.max(0, flash)), bearing];
@@ -1655,6 +1960,9 @@ export function StageWebGL({
           setActiveTimePresetId(null);
           goLive();
         },
+        simulateContextLoss: () => {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        },
       };
     }
 
@@ -1665,7 +1973,8 @@ export function StageWebGL({
       latestThemeRef.current,
       true,
     );
-    if (!softwareRenderer) {
+    syncDeskVisibility();
+    if (!softwareRenderer && !gl.isContextLost()) {
       renderer.shadowMap.needsUpdate = true;
       renderer.render(threeScene, camera);
     }
@@ -1674,7 +1983,7 @@ export function StageWebGL({
     // Stage 3: Timber platform & dock + rocky island shoreline + coastal seabirds
     const runStage3 = (): void => {
       stageRafId = null;
-      if (disposed) return;
+      if (disposed || contextLost || gl.isContextLost()) return;
 
       studioEnv = buildDappledStudioEnvironment(keyDirVec);
       threeScene.add(studioEnv.group);
@@ -1684,14 +1993,16 @@ export function StageWebGL({
 
       coastalBirds = buildCoastalBirds(qualityTier);
       threeScene.add(coastalBirds.group);
+      const showDeskNow = syncDeskVisibility();
       // The sailboat, the islander and sea life are not needed for the first
       // frame: they load as their own chunk and join the scene when it arrives.
       void import("../webgl/island-life.js")
         .then(({ buildIslandLife }) => {
-          if (disposed) return;
+          if (disposed || contextLost || gl.isContextLost()) return;
           islandLife = buildIslandLife(qualityTier);
           threeScene.add(islandLife.group);
           islandLife.setGrowth(habitatGrowth(habitat));
+          syncModernization(true);
           // The town plans around the sky to come: the visitor's own, when the island has it.
           islandLife.setForecast((atMs) => {
             const here = activePlace();
@@ -1702,6 +2013,13 @@ export function StageWebGL({
             });
           });
           islandLife.update(elapsedSec, latestSeascape);
+          if (spyOn) {
+            const line = describeTown(islandLife.townReport());
+            if (line !== lastTownLine) {
+              lastTownLine = line;
+              setTownLine(line);
+            }
+          }
           oceanDeck?.setSailboatPresent(true);
           needsImmediateRender = true;
           startLoop();
@@ -1713,11 +2031,20 @@ export function StageWebGL({
       if (hideCallout) {
         void import("../webgl/singularity-world.js")
           .then(({ buildSingularityWorld }) => {
-            if (disposed) return;
+            if (disposed || contextLost || gl.isContextLost()) return;
             singularityWorld = buildSingularityWorld(qualityTier);
+            // The lock screen can be paused on its very first frame.
+            const images = [getPhoneArtwork(), getPhoneWallpaper()].filter(
+              (img): img is HTMLImageElement => Boolean(img && !img.complete),
+            );
+            for (const img of images) img.addEventListener("load", refreshScreen, { once: true });
+            stopPhoneArtworkWatch = () => {
+              for (const img of images) img.removeEventListener("load", refreshScreen);
+            };
             threeScene.add(singularityWorld.group);
             singularityWorld.update(0, elapsedSec, latestSeascape);
             syncSingularityHud(singularityWorld.hudSnapshot());
+            syncModernization(true);
             updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
             if (typeof window !== "undefined") {
               window.__VAPOR_SINGULARITY_DEBUG__ = {
@@ -1726,6 +2053,7 @@ export function StageWebGL({
                   const snap = singularityWorld.jumpBeat(beatIndex, progress);
                   singularityWorld.update(0, elapsedSec, latestSeascape);
                   syncSingularityHud(snap);
+                  syncModernization(false);
                   updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
                   needsImmediateRender = true;
                   startLoop();
@@ -1736,6 +2064,7 @@ export function StageWebGL({
                   const snap = singularityWorld.nextBeat();
                   singularityWorld.update(0, elapsedSec, latestSeascape);
                   syncSingularityHud(snap);
+                  syncModernization(false);
                   updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
                   needsImmediateRender = true;
                   startLoop();
@@ -1746,6 +2075,7 @@ export function StageWebGL({
                   const snap = singularityWorld.reset();
                   singularityWorld.update(0, elapsedSec, latestSeascape);
                   syncSingularityHud(snap);
+                  syncModernization(false);
                   updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
                   needsImmediateRender = true;
                   startLoop();
@@ -1762,8 +2092,10 @@ export function StageWebGL({
           });
       }
 
-      studioEnv.update(elapsedSec, latestSeascape);
-      windTree.update(elapsedSec, latestSeascape);
+      if (showDeskNow) {
+        studioEnv.update(elapsedSec, latestSeascape);
+        windTree.update(elapsedSec, latestSeascape);
+      }
       coastalBirds.update(elapsedSec, latestSeascape);
 
       renderer.shadowMap.needsUpdate = true;
@@ -1774,9 +2106,10 @@ export function StageWebGL({
     // Stage 2: Diurnal sky, Pacific Ocean, pine-forested vista islands + volumetric vapor
     const runStage2 = (): void => {
       stageRafId = null;
-      if (disposed) return;
+      if (disposed || contextLost || gl.isContextLost()) return;
 
       oceanDeck = buildOceanDeck(keyDirVec, qualityTier);
+      syncModernization(true);
       oceanDeck.update(elapsedSec, latestSeascape);
       threeScene.add(oceanDeck.group);
 
@@ -1784,51 +2117,71 @@ export function StageWebGL({
       volumetricVapor.update(elapsedSec, latestSeascape);
       threeScene.add(volumetricVapor.group);
 
-      if (!softwareRenderer) {
+      if (!softwareRenderer && !gl.isContextLost()) {
         renderer.shadowMap.needsUpdate = true;
         volumetricVapor.renderPass(renderer, camera);
-        renderer.render(threeScene, camera);
+        if (!gl.isContextLost()) {
+          renderer.render(threeScene, camera);
+        }
       }
 
-      stageRafId = requestAnimationFrame(runStage3);
+      if (!disposed && !contextLost && !gl.isContextLost()) {
+        stageRafId = requestAnimationFrame(runStage3);
+      }
     };
 
     // Stage 1: Glasslight water tumbler + GPU dispersive caustics on LEFT bare walnut
     const runStage1 = (): void => {
       stageRafId = null;
-      if (disposed) return;
+      if (disposed || contextLost || gl.isContextLost()) return;
 
       glass = buildGlassWithCaustics(keyDirVec, qualityTier);
       glass.group.position.set(deskPhone ? -2.18 : -1.94, 0, deskPhone ? 0.55 : -0.15);
       threeScene.add(glass.group);
+      const showDeskNow = syncDeskVisibility();
 
-      if (!softwareRenderer) {
-        glass.update(renderer, elapsedSec, 1, latestSeascape);
+      if (!softwareRenderer && !gl.isContextLost()) {
+        if (showDeskNow) {
+          glass.update(renderer, elapsedSec, 1, latestSeascape);
+        }
         renderer.shadowMap.needsUpdate = true;
-        renderer.render(threeScene, camera);
+        if (!gl.isContextLost()) {
+          renderer.render(threeScene, camera);
+        }
       }
 
-      stageRafId = requestAnimationFrame(runStage2);
+      if (!disposed && !contextLost && !gl.isContextLost()) {
+        stageRafId = requestAnimationFrame(runStage2);
+      }
     };
 
     stageRafId = requestAnimationFrame(runStage1);
 
-    let fontCancelled = false;
-    if (typeof document !== "undefined" && "fonts" in document) {
-      void document.fonts.ready.then(() => {
-        if (!disposed && !fontCancelled) {
-          updateTextureIfNeeded(
-            latestSceneRef.current,
-            latestThemeRef.current,
-            true,
-          );
-        }
-      });
-    }
+    // A paused scene still needs a texture upload when its first-party artwork
+    // or terminal font arrives. Both promises share the lifetime of this scene.
+    const refreshScreen = () => {
+      if (disposed || contextLost) return;
+      updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
+      needsImmediateRender = true;
+    };
+    void preloadMacArtwork().then(refreshScreen);
+    if (document.fonts) void document.fonts.ready.then(refreshScreen);
 
-    // OrbitControls user interaction: drag always cancels preset tween immediately
+    // OrbitControls user interaction: drag cancels preset tween & hands over live orbit immediately
     const onControlsStart = (): void => {
       presetTweenTarget = null;
+      if (cameraFlight !== null) {
+        const toCity = cameraFlight.mode === "to-city";
+        applyOrbitLimits(toCity);
+        controls.target.copy(cameraFlight.toTarget);
+        const maxAllowed = toCity ? CITY_MAX_ORBIT_DISTANCE : MAX_ORBIT_DISTANCE;
+        if (camera.position.distanceTo(cameraFlight.toTarget) > maxAllowed) {
+          camera.position.copy(cameraFlight.toPos);
+        }
+        camera.fov = cameraFlight.toFov;
+        camera.updateProjectionMatrix();
+        cameraFlight = null;
+      }
       needsImmediateRender = true;
       setIsDragging(true);
     };
@@ -1838,17 +2191,62 @@ export function StageWebGL({
     };
 
     const onDoubleClick = (): void => {
-      if (spyOn) return;
+      if (spyOn) {
+        computeCityPose();
+        controls.target.copy(cityCentre);
+        presetTweenTarget = cityArrivalPos.clone();
+        needsImmediateRender = true;
+        startLoop();
+        return;
+      }
       const preset = latestPresetRef.current;
       setPreset(preset);
       onPresetChangeRef.current?.(preset);
     };
 
+    let recoveryTimer: number | null = null;
+    let recoveryTriggered = false;
+    const triggerEpochRecovery = (): void => {
+      if (disposed || recoveryTriggered) return;
+      recoveryTriggered = true;
+      if (recoveryTimer !== null) {
+        window.clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      setGlEpoch((n) => n + 1);
+    };
+    const onContextRestored = (): void => {
+      triggerEpochRecovery();
+    };
+
     const onContextLost = (e: Event): void => {
       e.preventDefault();
+      if (disposed || intentionalRelease) return;
       contextLost = true;
+      if (stageRafId !== null) {
+        cancelAnimationFrame(stageRafId);
+        stageRafId = null;
+      }
       stopLoop();
-      setWebglError("WebGL context was lost.");
+      clearHibernateTimer();
+      setIsDragging(false);
+      saveSessionSnapshot();
+
+      if (document.hidden || !tabActive) {
+        setHibernated(true);
+        return;
+      }
+
+      if (recoveryCountRef.current < 5) {
+        recoveryCountRef.current += 1;
+        setSceneReady(false);
+        const delayMs = Math.min(2500, 280 * Math.pow(2, recoveryCountRef.current - 1));
+        canvas.addEventListener("webglcontextrestored", onContextRestored, { once: true });
+        recoveryTimer = window.setTimeout(triggerEpochRecovery, delayMs);
+      } else {
+        setWebglError("WebGL context was interrupted.");
+      }
     };
 
     controls.addEventListener("start", onControlsStart);
@@ -1862,21 +2260,26 @@ export function StageWebGL({
       const w = Math.max(1, Math.round(entry.contentRect.width));
       const h = Math.max(1, Math.round(entry.contentRect.height));
       const framing = measureFraming(w, h);
-      restoreHeroCamera();
       if (Math.abs(framing.distanceScale - currentDistanceScale) > 1e-4) {
-        const offset = camera.position.clone().sub(controls.target);
-        offset.multiplyScalar(framing.distanceScale / currentDistanceScale);
-        camera.position.copy(controls.target).add(offset);
-        if (presetTweenTarget !== null) {
-          const tweenOffset = presetTweenTarget.clone().sub(controls.target);
-          tweenOffset.multiplyScalar(framing.distanceScale / currentDistanceScale);
-          presetTweenTarget = controls.target.clone().add(tweenOffset);
+        const scaleRatio = framing.distanceScale / currentDistanceScale;
+        if (spyOn) {
+          const savedOffset = deskSavedPos.clone().sub(cameraTarget);
+          savedOffset.multiplyScalar(scaleRatio);
+          deskSavedPos.copy(cameraTarget).add(savedOffset);
+        } else {
+          const offset = camera.position.clone().sub(controls.target);
+          offset.multiplyScalar(scaleRatio);
+          camera.position.copy(controls.target).add(offset);
+          if (presetTweenTarget !== null) {
+            const tweenOffset = presetTweenTarget.clone().sub(controls.target);
+            tweenOffset.multiplyScalar(scaleRatio);
+            presetTweenTarget = controls.target.clone().add(tweenOffset);
+          }
+          controls.update();
         }
         currentDistanceScale = framing.distanceScale;
-        controls.update();
       }
       applyCameraProjection(framing);
-      syncSpyCanPan();
       maxDpr = computeMaxDpr(framing.canvasWidth, framing.canvasHeight);
       currentDpr = Math.min(currentDpr, maxDpr);
       renderer.setPixelRatio(currentDpr);
@@ -1905,7 +2308,12 @@ export function StageWebGL({
 
     const dispose = (): void => {
       disposed = true;
-      fontCancelled = true;
+      stopPhoneArtworkWatch?.();
+      clearHibernateTimer();
+      if (recoveryTimer !== null) {
+        window.clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
       if (typeof window !== "undefined") {
         delete window.__VAPOR_SEASCAPE_SET__;
         delete window.__VAPOR_SEASCAPE_DEBUG__;
@@ -1916,6 +2324,7 @@ export function StageWebGL({
         stageRafId = null;
       }
       stopLoop();
+      document.removeEventListener("visibilitychange", syncBackgroundState);
       unsubscribeTab();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -1924,15 +2333,17 @@ export function StageWebGL({
       controls.removeEventListener("end", onControlsEnd);
       controls.dispose();
       canvas.removeEventListener("wheel", onCanvasWheelCapture, { capture: true });
-      canvas.removeEventListener("pointerdown", onSpyPointerDown);
-      window.removeEventListener("pointermove", onSpyPointerMove);
-      window.removeEventListener("pointerup", onSpyPointerUp);
-      window.removeEventListener("pointercancel", onSpyPointerUp);
+      canvas.removeEventListener("pointerdown", onTownPointerDown);
+      canvas.removeEventListener("pointermove", onTownPointerMove);
+      canvas.removeEventListener("pointerup", onTownPointerUp);
+      canvas.removeEventListener("pointerleave", clearTownHover);
+      canvas.removeEventListener("pointercancel", onTownPointerCancel);
 
       window.removeEventListener("storage", onStorage);
       window.clearInterval(weatherTimer);
       canvas.removeEventListener("dblclick", onDoubleClick);
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
 
       studioEnv?.dispose();
       oceanDeck?.dispose();
@@ -1947,27 +2358,55 @@ export function StageWebGL({
       macbook.dispose();
       glass?.dispose();
       canvasTexture.dispose();
-      envRenderTarget.dispose();
+      envRenderTarget?.dispose();
       renderer.dispose();
+      if (intentionalRelease && !gl.isContextLost()) {
+        renderer.forceContextLoss();
+      }
     };
 
     const setSpyglassControl = (on: boolean, instant = false): void => {
+      if (on === spyOn && !instant) return;
+      const wasSpyOn = spyOn;
       spyOn = on;
-      if (!on) {
-        spyDrag = null;
-        setSpyDragging(false);
-        if (instant) {
-          spyYaw = 0;
-          spyPitch = 0;
-        }
-      } else if (spyBlend === 0) {
-        spyYaw = 0;
-        spyPitch = 0;
+      presetTweenTarget = null;
+      clearTownHover();
+      computeCityPose();
+      if (on && !wasSpyOn && !inCityLimits && cameraFlight === null) {
+        deskSavedPos.copy(camera.position);
       }
-      if (instant) spyBlend = on ? 1 : 0;
-      syncSpyCanPan();
-      controls.enabled = !on && spyBlend === 0;
+      if (on && islandLife) {
+        const line = describeTown(islandLife.townReport());
+        if (line !== lastTownLine) {
+          lastTownLine = line;
+          setTownLine(line);
+        }
+      }
       townLineClock = 1;
+      if (instant || reducedMotion) {
+        cameraFlight = null;
+        applyOrbitLimits(on);
+        controls.target.copy(on ? cityCentre : cameraTarget);
+        camera.position.copy(on ? cityArrivalPos : deskSavedPos);
+        camera.fov = on ? CITY_FOV : HERO_FOV;
+        camera.updateProjectionMatrix();
+        controls.enabled = true;
+        controls.update();
+        syncDeskVisibility();
+      } else {
+        cameraFlight = {
+          mode: on ? "to-city" : "to-desk",
+          fromPos: camera.position.clone(),
+          fromTarget: controls.target.clone(),
+          fromFov: camera.fov,
+          toPos: (on ? cityArrivalPos : deskSavedPos).clone(),
+          toTarget: (on ? cityCentre : cameraTarget).clone(),
+          toFov: on ? CITY_FOV : HERO_FOV,
+          progress: 0,
+        };
+        controls.enabled = true;
+      }
+      saveSessionSnapshot();
       needsImmediateRender = true;
       startLoop();
     };
@@ -2000,6 +2439,7 @@ export function StageWebGL({
         if (!singularityWorld) return;
         syncSingularityHud(singularityWorld.nextBeat());
         singularityWorld.update(0, elapsedSec, latestSeascape);
+        syncModernization(false);
         updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
         needsImmediateRender = true;
         startLoop();
@@ -2008,6 +2448,16 @@ export function StageWebGL({
         if (!singularityWorld) return;
         syncSingularityHud(singularityWorld.reset());
         singularityWorld.update(0, elapsedSec, latestSeascape);
+        syncModernization(false);
+        updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
+        needsImmediateRender = true;
+        startLoop();
+      },
+      singularityJumpEra: (eraId: number) => {
+        if (!singularityWorld) return;
+        syncSingularityHud(singularityWorld.jumpEra(eraId));
+        singularityWorld.update(0, elapsedSec, latestSeascape);
+        syncModernization(false);
         updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
         needsImmediateRender = true;
         startLoop();
@@ -2019,7 +2469,7 @@ export function StageWebGL({
       controllerRef.current = null;
       dispose();
     };
-  }, [shouldInit]);
+  }, [shouldInit, glEpoch, hibernated]);
 
   useEffect(() => {
     controllerRef.current?.updateTextureIfNeeded(scene, theme);
@@ -2036,17 +2486,6 @@ export function StageWebGL({
   useEffect(() => {
     controllerRef.current?.setSpyglass(spyglass);
   }, [spyglass]);
-
-  useEffect(() => {
-    if (!spyglass || journalOpen) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
-      setSpyglass(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [spyglass, journalOpen]);
 
   const handleGoLive = (): void => {
     setLive(true);
@@ -2089,16 +2528,6 @@ export function StageWebGL({
     controllerRef.current?.setSeaPreset(nextSpec.id);
   };
 
-  const handleCycleCompactTime = (): void => {
-    const curIdx = TIME_OF_DAY_PRESETS.findIndex(
-      (p) => p.id === activeTimePresetId,
-    );
-    const nextPreset =
-      TIME_OF_DAY_PRESETS[(curIdx + 1) % TIME_OF_DAY_PRESETS.length] ??
-      TIME_OF_DAY_PRESETS[0]!;
-    handleSelectTimePreset(nextPreset.id);
-  };
-
   const activeSeaLabel =
     SEA_STATE_PRESETS.find((s) => s.id === seaPreset)?.label ?? "Auto Sea";
   const activeSkyLabel =
@@ -2108,6 +2537,13 @@ export function StageWebGL({
   const shownPlaceMode: PlaceMode = placeReadout.active ? placeReadout.mode : "island";
   const clockReadout = `${hud.weekday} ${hud.formattedClock}`;
 
+  const townCaptionText =
+    singularityHud && singularityHud.eraId >= 6 && /^Vapor Town · /.test(townLine)
+      ? compactHud
+        ? `Vapor Town · Era ${singularityHud.eraId} · Drag 360° · Pinch to zoom`
+        : `Vapor Town · Era ${singularityHud.eraId} · ${townLine.replace(/^Vapor Town · /, "")} · Drag 360° · Scroll to zoom`
+      : townLine;
+
   const calloutAccent = scene.callout
     ? calloutToneColor(scene.callout.tone, theme)
     : theme.accent;
@@ -2116,7 +2552,7 @@ export function StageWebGL({
     <div
       ref={containerRef}
       className={className}
-      aria-busy={!sceneReady && !webglError}
+      aria-busy={!sceneReady && !webglError && !hibernated}
       style={{
         position: "relative",
         width: "100%",
@@ -2164,10 +2600,36 @@ export function StageWebGL({
               ? <a href="#workstation-demo">Replay the demo above.</a>
               : "Switch to 2D mode to inspect the live terminal mockup."}
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              recoveryCountRef.current = 0;
+              setWebglError(null);
+              setHibernated(false);
+              setGlEpoch((n) => n + 1);
+            }}
+            style={{
+              ...HUD_PILL,
+              marginTop: "4px",
+              padding: "6px 14px",
+              fontSize: "12px",
+              fontWeight: 600,
+              border: "1px solid rgba(246, 196, 106, 0.68)",
+              backgroundColor: "rgba(22, 27, 38, 0.94)",
+              color: "#fde68a",
+              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.24)",
+            }}
+          >
+            Reload 3D scene
+          </button>
         </div>
+      ) : hibernated ? (
+        <div aria-hidden="true" style={{ width: "100%", height: "100%" }} />
       ) : (
         <canvas
+          key={glEpoch}
           ref={canvasRef}
+          data-gl-epoch={glEpoch}
           aria-label={scene.coastalStep ? "3D MacBook Air terminal mockup with an iPhone" : "3D MacBook Air terminal mockup"}
           style={{
             display: "block",
@@ -2176,16 +2638,8 @@ export function StageWebGL({
             opacity: canvasReady ? 1 : 0,
             transition: "opacity 280ms ease",
             pointerEvents: "auto",
-            cursor: spyglass
-              ? spyCanPan
-                ? spyDragging
-                  ? "grabbing"
-                  : "grab"
-                : "default"
-              : isDragging
-                ? "grabbing"
-                : "grab",
-            touchAction: spyglass ? (spyCanPan ? "none" : "pan-y") : "none",
+            cursor: isDragging ? "grabbing" : "grab",
+            touchAction: "none",
           }}
         />
       )}
@@ -2203,7 +2657,7 @@ export function StageWebGL({
           zIndex: 20,
         }}
       >
-        {/* Bottom-left island controls: time, rate, sea and sky. Opaque capsule, so text contrast never depends on the scene behind it. */}
+        {/* Calm, consolidated bottom-left HUD capsule with progressive-disclosure Rex-native popovers. */}
         {!webglError ? (
           <div
             ref={hudRef}
@@ -2215,448 +2669,649 @@ export function StageWebGL({
               left: "14px",
               pointerEvents: "auto",
               display: "inline-flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            gap: "4px",
-            maxWidth: "calc(100% - 28px)",
-            padding: "4px 6px",
-            // On a phone the controls wrap to two rows, which a full pill cannot hold.
-            borderRadius: compactHud ? "16px" : "9999px",
-            border: "1px solid rgba(255, 255, 255, 0.20)",
-            backgroundColor: "rgba(13, 16, 23, 0.92)",
-            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.28)",
-            fontFamily: "var(--font-mono)",
-            fontSize: "11px",
-          }}
-        >
-          <button
-            type="button"
-            aria-label={
-              live
-                ? `Island time is live (${clockReadout} ${hud.phaseLabel})`
-                : `Return to live island time (${clockReadout} ${hud.phaseLabel})`
-            }
-            title={
-              live
-                ? `Live: the island keeps your local time · ${hud.moonPhaseLabel} · ${hud.weatherLabel}`
-                : `${hud.moonPhaseLabel} · ${hud.weatherLabel} — click to return to the present`
-            }
-            onClick={handleGoLive}
-            style={{
-              ...HUD_PILL,
-              border: live
-                ? "1px solid rgba(255, 204, 136, 0.65)"
-                : "1px solid rgba(255, 255, 255, 0.16)",
-              backgroundColor: live
-                ? "rgba(42, 33, 24, 0.94)"
-                : "rgba(22, 26, 36, 0.92)",
-              color: live ? "#ffe4ba" : "#f1f4f9",
-              fontWeight: 600,
-              fontVariantNumeric: "tabular-nums",
-              padding: "3px 9px",
-            }}
-          >
-            {compactHud ? clockReadout : `${clockReadout} · ${hud.phaseLabel}`}
-          </button>
-
-          {compactHud ? (
-            <button
-              type="button"
-              onClick={handleCycleCompactTime}
-              aria-label="Cycle time of day preset"
-              style={{
-                ...HUD_PILL,
-                border: "1px solid rgba(255, 255, 255, 0.14)",
-                backgroundColor: "rgba(22, 26, 36, 0.92)",
-                color: "#f1f4f9",
-                padding: "3px 8px",
-              }}
-            >
-              {hud.phaseLabel}
-            </button>
-          ) : (
-            TIME_OF_DAY_PRESETS.map((preset) => {
-              const active = activeTimePresetId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={active}
-                  title={`Go to the next ${preset.label.toLowerCase()} on the island`}
-                  onClick={() => handleSelectTimePreset(preset.id)}
-                  style={{
-                    ...HUD_PILL,
-                    border: active
-                      ? "1px solid rgba(164, 202, 255, 0.72)"
-                      : "1px solid transparent",
-                    backgroundColor: active
-                      ? "rgba(32, 46, 74, 0.95)"
-                      : "transparent",
-                    color: active ? "#f4f8ff" : "#d8dee9",
-                    fontWeight: active ? 600 : 500,
-                  }}
-                >
-                  {preset.label}
-                </button>
-              );
-            })
-          )}
-
-          <button
-            type="button"
-            onClick={handleCycleSpeed}
-            aria-label={`Change time rate (${activeSpeed.label}, ${activeSpeed.description})`}
-            title={`Time rate: ${activeSpeed.description} (click to change)`}
-            style={{
-              ...HUD_PILL,
-              border:
-                activeSpeed.multiplier === 1
-                  ? "1px solid rgba(255, 255, 255, 0.16)"
-                  : "1px solid rgba(255, 204, 136, 0.65)",
-              backgroundColor: "rgba(22, 28, 38, 0.92)",
-              color: activeSpeed.multiplier === 1 ? "#dbeafe" : "#ffe4ba",
-              fontVariantNumeric: "tabular-nums",
-              padding: "3px 8px",
-            }}
-          >
-            {activeSpeed.label}
-          </button>
-
-          {(
-            <>
-              <button
-                type="button"
-                onClick={handleCycleSeaPreset}
-                aria-label={`Cycle sea and wind turbulence (${activeSeaLabel}, ${hud.tideLabel})`}
-                title={`Wind & wave state: ${activeSeaLabel} · ${hud.tideLabel} (click to cycle)`}
-                style={{
-                  ...HUD_PILL,
-                  border: "1px solid rgba(255, 255, 255, 0.16)",
-                  backgroundColor: "rgba(22, 28, 38, 0.92)",
-                  color: "#dbeafe",
-                  padding: "3px 8px",
-                }}
-              >
-                {compactHud ? activeSeaLabel : `${activeSeaLabel} · ${hud.tideLabel}`}
-              </button>
-              <button
-                type="button"
-                onClick={handleCycleSkyPreset}
-                aria-label={`Cycle sky and weather (${activeSkyLabel}, ${hud.weatherLabel})`}
-                title={`Weather: ${activeSkyLabel} · ${hud.weatherLabel}${
-                  skyPreset === "auto" && hud.weatherSource === "local" && placeReadout.attribution
-                    ? ` · ${placeReadout.attribution}`
-                    : ""
-                } (click to cycle)`}
-                style={{
-                  ...HUD_PILL,
-                  border: "1px solid rgba(255, 255, 255, 0.16)",
-                  backgroundColor: "rgba(22, 28, 38, 0.92)",
-                  color: "#dbeafe",
-                  padding: "3px 8px",
-                }}
-              >
-                {skyPreset === "auto"
-                  ? `${hud.weatherSource === "local" ? "Local" : "Auto"} · ${hud.weatherLabel}`
-                  : activeSkyLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => controllerRef.current?.cyclePlaceMode()}
-                aria-label={`Whose sky and weather the island shows: ${PLACE_LABELS[shownPlaceMode].long}. ${PLACE_LABELS[placeReadout.mode].next}`}
-                title={
-                  placeReadout.note ||
-                  `The island's sky and weather follow ${PLACE_LABELS[shownPlaceMode].long}. ${PLACE_LABELS[placeReadout.mode].next}${
-                    placeReadout.active && placeReadout.attribution ? ` · ${placeReadout.attribution}` : ""
-                  }`
-                }
-                style={{
-                  ...HUD_PILL,
-                  border: placeReadout.active
-                    ? "1px solid rgba(160, 214, 255, 0.55)"
-                    : "1px solid rgba(255, 255, 255, 0.16)",
-                  backgroundColor: "rgba(22, 28, 38, 0.92)",
-                  color: "#dbeafe",
-                  padding: "3px 8px",
-                }}
-              >
-                {PLACE_LABELS[shownPlaceMode].short}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setJournalOpen(false);
-                  setSpyglass((on) => !on);
-                }}
-                aria-pressed={spyglass}
-                aria-label={spyglass ? "Back to the desk" : "Look closer at Vapor Town"}
-                title={
-                  spyglass
-                    ? "Back to the desk (Esc)"
-                    : "Look closer at Vapor Town, the village on the island"
-                }
-                style={{
-                  ...HUD_PILL,
-                  border: spyglass
-                    ? "1px solid rgba(255, 204, 136, 0.65)"
-                    : "1px solid rgba(255, 255, 255, 0.16)",
-                  backgroundColor: "rgba(22, 28, 38, 0.92)",
-                  color: spyglass ? "#ffe4ba" : "#dbeafe",
-                  padding: "3px 8px",
-                }}
-              >
-                Town
-              </button>
-              {!spyglass ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => controllerRef.current?.zoomBy(0.72)}
-                    aria-label="Zoom in toward the laptop"
-                    title="Zoom in (or pinch / Ctrl+scroll · double-click to reset)"
-                    style={{
-                      ...HUD_PILL,
-                      border: "1px solid rgba(255, 255, 255, 0.16)",
-                      backgroundColor: "rgba(22, 28, 38, 0.92)",
-                      color: "#dbeafe",
-                      padding: "3px 7px",
-                    }}
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => controllerRef.current?.zoomBy(1.38)}
-                    aria-label="Zoom out to see the island"
-                    title="Zoom out (or pinch / Ctrl+scroll · double-click to reset)"
-                    style={{
-                      ...HUD_PILL,
-                      border: "1px solid rgba(255, 255, 255, 0.16)",
-                      backgroundColor: "rgba(22, 28, 38, 0.92)",
-                      color: "#dbeafe",
-                      padding: "3px 7px",
-                    }}
-                  >
-                    −
-                  </button>
-                </>
-              ) : null}
-              {journal ? (
-                <button
-                  type="button"
-                  onClick={() => setJournalOpen((open) => !open)}
-                  aria-expanded={journalOpen}
-                  aria-controls={journalOpen ? journalId : undefined}
-                  aria-label={`Island journal (day ${journal.day}, ${journal.sightingCount} sightings)`}
-                  title="What has changed on the island since you first came, and what you have seen"
-                  style={{
-                    ...HUD_PILL,
-                    border: journalOpen
-                      ? "1px solid rgba(255, 204, 136, 0.65)"
-                      : "1px solid rgba(255, 255, 255, 0.16)",
-                    backgroundColor: "rgba(22, 28, 38, 0.92)",
-                    color: journalOpen ? "#ffe4ba" : "#dbeafe",
-                    fontVariantNumeric: "tabular-nums",
-                    padding: "3px 8px",
-                  }}
-                >
-                  {`Day ${journal.day}`}
-                </button>
-              ) : null}
-            </>
-          )}
-          {spyglass && !journalOpen ? (
-            <div
-              role="status"
-              aria-live="polite"
-              data-town-caption
-              style={{
-                position: "absolute",
-                left: 0,
-                bottom: "calc(100% + 8px)",
-                maxWidth: "min(520px, calc(100vw - 28px))",
-                padding: "5px 10px",
-                borderRadius: "999px",
-                border: "1px solid rgba(255, 255, 255, 0.20)",
-                backgroundColor: "rgba(13, 16, 23, 0.92)",
-                color: "#dbeafe",
-                fontSize: "11px",
-                lineHeight: 1.4,
-                whiteSpace: "normal",
-              }}
-            >
-              {townLine}
-            </div>
-          ) : null}
-          {journal && journalOpen ? (
-            <div
-              id={journalId}
-              role="region"
-              aria-label="Island journal"
-              style={{
-                position: "absolute",
-                left: 0,
-                bottom: "calc(100% + 8px)",
-                width: "min(340px, calc(100vw - 28px))",
-                padding: "10px 12px",
-                borderRadius: "12px",
-                border: "1px solid rgba(255, 255, 255, 0.20)",
-                backgroundColor: "rgba(13, 16, 23, 0.94)",
-                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.28)",
-                color: "#dbeafe",
-                fontSize: "11px",
-                lineHeight: 1.5,
-                whiteSpace: "normal",
-              }}
-            >
-              {journal.lines.map((line, index) => (
-                <p key={line} style={{ margin: index === 0 ? 0 : "4px 0 0", fontWeight: index === 0 ? 700 : 400 }}>
-                  {line}
-                </p>
-              ))}
-              <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
-                {`Tonight: ${hud.moonPhaseLabel.toLowerCase()} moon. Kept in this browser only.`}
-              </p>
-              <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
-                {placeReadout.active
-                  ? `${hud.weatherSource === "local" ? "Sun, Moon and weather" : "Sun and Moon"} follow ${
-                      PLACE_LABELS[placeReadout.mode].long
-                    }${
-                      placeReadout.temperatureC === null ? "" : ` (${Math.round(placeReadout.temperatureC)}° there now)`
-                    }${
-                      hud.weatherSource === "local" ? "" : ", with the island's own weather"
-                    }. Only a grid square about 25 km across is ever sent, and nothing about it is kept.`
-                  : placeReadout.note || "Sun, Moon and weather are the island's own."}
-              </p>
-              {placeReadout.active && placeReadout.attribution ? (
-                <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
-                  {placeReadout.licenseUrl ? (
-                    <a
-                      href={placeReadout.licenseUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      style={{ color: "#cfe3ff", textDecoration: "underline" }}
-                    >
-                      {placeReadout.attribution}
-                    </a>
-                  ) : (
-                    placeReadout.attribution
-                  )}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-        ) : null}
-
-        {hideCallout && singularityHud && !webglError ? (
-          <div
-            role="group"
-            aria-label="Vapor Town singularity evolution"
-            data-singularity-hud
-            style={{
-              position: "absolute",
-              right: compactHud ? "10px" : "14px",
-              top: compactHud ? "10px" : "12px",
-              zIndex: 5,
-              display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
-              justifyContent: "flex-end",
-              gap: "4px 6px",
-              maxWidth: compactHud ? "calc(100vw - 20px)" : "min(760px, calc(100vw - 28px))",
-              padding: "5px 8px",
-              borderRadius: "16px",
-              border: "1px solid rgba(246, 196, 106, 0.34)",
-              backgroundColor: "rgba(13, 16, 23, 0.92)",
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.28)",
-              color: "#f3ead8",
-              fontSize: "11px",
-              lineHeight: 1.35,
-              pointerEvents: "auto",
+              gap: compactHud ? "4px" : "5px",
+              maxWidth: "calc(100% - 28px)",
+              padding: "4px 6px",
+              borderRadius: compactHud ? "16px" : "9999px",
+              border: "1px solid rgba(255, 255, 255, 0.22)",
+              backgroundColor: "rgba(13, 16, 23, 0.94)",
+              boxShadow: "0 4px 18px rgba(0, 0, 0, 0.32)",
+              fontFamily: "var(--font-mono)",
+              fontSize: compactHud ? "10.5px" : "11px",
             }}
           >
-            <span
-              style={{
-                padding: "2px 6px",
-                color: "#f6c46a",
-                fontWeight: 700,
-                whiteSpace: "nowrap",
-              }}
-              title={singularityHud.statusLine}
-            >
-              {`E${singularityHud.eraId} · K${singularityHud.kardashev}`}
-            </span>
-            {!compactHud ? (
-              <span
-                style={{
-                  color: "#dce6f5",
-                  whiteSpace: "normal",
-                  overflowWrap: "anywhere",
-                  maxWidth: "430px",
-                }}
-              >
-                {singularityHud.completed
-                  ? "Singularity complete · getting a sandwich"
-                  : `“${singularityHud.humanPrompt}”`}
-              </span>
-            ) : null}
             <button
               type="button"
-              onClick={() => controllerRef.current?.singularityTogglePause()}
-              aria-label={singularityHud.paused ? "Resume island evolution" : "Pause island evolution"}
+              onClick={() => {
+                setOpenPanel(null);
+                setSpyglass((on) => !on);
+              }}
+              aria-pressed={spyglass}
+              aria-label={spyglass ? "Back to the desk" : "Look closer at Vapor Town"}
+              title={
+                spyglass
+                  ? "Return to the desk (Esc)"
+                  : "Fly to Vapor Town and orbit 360° around the island"
+              }
               style={{
                 ...HUD_PILL,
-                border: "1px solid rgba(255, 255, 255, 0.22)",
-                backgroundColor: "rgba(255, 255, 255, 0.08)",
-                color: "#f1f5f9",
+                fontSize: compactHud ? "10.5px" : "11px",
+                border: spyglass
+                  ? "1px solid rgba(255, 210, 130, 0.85)"
+                  : hoveringTown
+                    ? "1px solid rgba(255, 210, 130, 0.78)"
+                    : "1px solid rgba(246, 196, 106, 0.48)",
+                backgroundColor: spyglass
+                  ? "rgba(58, 41, 18, 0.96)"
+                  : hoveringTown
+                    ? "rgba(48, 35, 18, 0.96)"
+                    : "rgba(32, 27, 22, 0.94)",
+                color: spyglass ? "#ffebc4" : "#fde68a",
+                fontWeight: spyglass ? 700 : 600,
+                padding: compactHud ? "3px 7px" : "4px 10px",
               }}
             >
-              {singularityHud.paused ? "Play" : "Pause"}
+              {spyglass
+                ? compactHud
+                  ? "← Desk"
+                  : "← Back to desk"
+                : compactHud
+                  ? "Town ↗"
+                  : "Visit Town ↗"}
             </button>
+
             <button
               type="button"
-              onClick={() => controllerRef.current?.singularityCycleSpeed()}
-              aria-label={`Evolution speed ${singularityHud.speed}x`}
+              onClick={() => setOpenPanel((cur) => (cur === "sky" ? null : "sky"))}
+              aria-expanded={openPanel === "sky"}
+              aria-controls={openPanel === "sky" ? skyPanelId : undefined}
+              aria-label="Open sky, time and sea controls"
+              title={`Sky, time & sea: ${clockReadout} · ${hud.phaseLabel} · ${hud.weatherLabel}`}
               style={{
                 ...HUD_PILL,
-                border: "1px solid rgba(255, 255, 255, 0.22)",
-                backgroundColor: "rgba(255, 255, 255, 0.08)",
-                color: "#f1f5f9",
+                fontSize: compactHud ? "10.5px" : "11px",
+                border:
+                  openPanel === "sky"
+                    ? "1px solid rgba(164, 202, 255, 0.75)"
+                    : live
+                      ? "1px solid rgba(255, 255, 255, 0.20)"
+                      : "1px solid rgba(255, 204, 136, 0.55)",
+                backgroundColor:
+                  openPanel === "sky"
+                    ? "rgba(30, 44, 70, 0.96)"
+                    : "rgba(22, 27, 38, 0.94)",
+                color: openPanel === "sky" ? "#f8fafc" : live ? "#e2e8f0" : "#ffe4ba",
+                fontWeight: 500,
+                fontVariantNumeric: "tabular-nums",
+                padding: compactHud ? "3px 7px" : "4px 9px",
               }}
             >
-              {`${singularityHud.speed}×`}
+              {compactHud
+                ? `${hud.formattedClock} ▾`
+                : `${clockReadout} · ${hud.weatherLabel} ▾`}
             </button>
-            {!singularityHud.completed ? (
+
+            {hideCallout && singularityHud ? (
               <button
                 type="button"
-                onClick={() => controllerRef.current?.singularityNextBeat()}
-                aria-label="Send next prompt to Vapor Town"
+                data-singularity-trigger
+                onClick={() => setOpenPanel((cur) => (cur === "era" ? null : "era"))}
+                aria-expanded={openPanel === "era"}
+                aria-controls={openPanel === "era" ? eraPanelId : undefined}
+                aria-label="Open Vapor Town story and era controls"
+                title={singularityHud.statusLine}
                 style={{
                   ...HUD_PILL,
-                  border: "1px solid rgba(124, 224, 178, 0.42)",
-                  backgroundColor: "rgba(124, 224, 178, 0.14)",
-                  color: "#bbf7d0",
+                  fontSize: compactHud ? "10.5px" : "11px",
+                  border:
+                    openPanel === "era"
+                      ? "1px solid rgba(246, 196, 106, 0.80)"
+                      : "1px solid rgba(246, 196, 106, 0.36)",
+                  backgroundColor:
+                    openPanel === "era"
+                      ? "rgba(52, 38, 18, 0.96)"
+                      : "rgba(22, 27, 38, 0.94)",
+                  color: openPanel === "era" ? "#ffebc4" : "#f8fafc",
+                  fontWeight: 500,
+                  fontVariantNumeric: "tabular-nums",
+                  padding: compactHud ? "3px 7px" : "4px 9px",
                 }}
               >
-                Next
+                {compactHud
+                  ? `Era ${singularityHud.eraId}/12 ▾`
+                  : `Era ${singularityHud.eraId}/12 · ${singularityHud.eraName} ▾`}
               </button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => controllerRef.current?.singularityReset()}
-              aria-label="Reset island evolution to the beginning"
-              style={{
-                ...HUD_PILL,
-                border: "1px solid rgba(246, 196, 106, 0.42)",
-                backgroundColor: singularityHud.completed
-                  ? "rgba(246, 196, 106, 0.22)"
-                  : "rgba(255, 255, 255, 0.08)",
-                color: "#fde68a",
-              }}
-            >
-              {singularityHud.completed ? "Seed New Island" : "Reset"}
-            </button>
+
+            {journal ? (
+              <button
+                type="button"
+                onClick={() => setOpenPanel((cur) => (cur === "journal" ? null : "journal"))}
+                aria-expanded={openPanel === "journal"}
+                aria-controls={openPanel === "journal" ? journalId : undefined}
+                aria-label={`Island journal (day ${journal.day}, ${journal.sightingCount} sightings)`}
+                title="What has changed on the island since you first came, and what you have seen"
+                style={{
+                  ...HUD_PILL,
+                  fontSize: compactHud ? "10.5px" : "11px",
+                  border:
+                    openPanel === "journal"
+                      ? "1px solid rgba(255, 204, 136, 0.72)"
+                      : "1px solid rgba(255, 255, 255, 0.18)",
+                  backgroundColor:
+                    openPanel === "journal"
+                      ? "rgba(48, 36, 20, 0.96)"
+                      : "rgba(22, 27, 38, 0.94)",
+                  color: openPanel === "journal" ? "#ffebc4" : "#e2e8f0",
+                  fontVariantNumeric: "tabular-nums",
+                  padding: compactHud ? "3px 7px" : "4px 9px",
+                }}
+              >
+                {`Day ${journal.day}`}
+              </button>
+            ) : null}
+
+            {spyglass && openPanel === null ? (
+              <div
+                role="status"
+                aria-live="polite"
+                data-town-caption
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: "calc(100% + 8px)",
+                  maxWidth: "min(560px, calc(100vw - 28px))",
+                  padding: "5px 10px",
+                  borderRadius: "16px",
+                  border: "1px solid rgba(255, 255, 255, 0.22)",
+                  backgroundColor: "rgba(13, 16, 23, 0.94)",
+                  color: "#e2e8f0",
+                  fontSize: "11px",
+                  lineHeight: 1.4,
+                  whiteSpace: "normal",
+                }}
+              >
+                {townCaptionText}
+              </div>
+            ) : !spyglass && hoveringTown && openPanel === null ? (
+              <div
+                data-town-hover-hint
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: "calc(100% + 8px)",
+                  maxWidth: "min(420px, calc(100vw - 28px))",
+                  padding: "5px 10px",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(246, 196, 106, 0.58)",
+                  backgroundColor: "rgba(13, 16, 23, 0.94)",
+                  color: "#fde68a",
+                  fontSize: "11px",
+                  lineHeight: 1.4,
+                  whiteSpace: "nowrap",
+                  pointerEvents: "none",
+                }}
+              >
+                Click Vapor Town to explore ↗
+              </div>
+            ) : null}
+
+            {openPanel === "sky" ? (
+              <div
+                id={skyPanelId}
+                role="region"
+                aria-label="Sky, time and sea controls"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: "calc(100% + 8px)",
+                  width: "min(380px, calc(100vw - 28px))",
+                  boxSizing: "border-box",
+                  padding: "10px 12px",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(255, 255, 255, 0.22)",
+                  backgroundColor: "rgba(13, 16, 23, 0.94)",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.36)",
+                  color: "#e2e8f0",
+                  fontSize: "11px",
+                  lineHeight: 1.4,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label={
+                      live
+                        ? `Island time is live (${clockReadout} ${hud.phaseLabel})`
+                        : `Return to live island time (${clockReadout} ${hud.phaseLabel})`
+                    }
+                    title={
+                      live
+                        ? `Live: the island keeps your local time · ${hud.moonPhaseLabel} · ${hud.weatherLabel}`
+                        : `${hud.moonPhaseLabel} · ${hud.weatherLabel} — click to return to the present`
+                    }
+                    onClick={handleGoLive}
+                    style={{
+                      ...HUD_PILL,
+                      border: live
+                        ? "1px solid rgba(255, 204, 136, 0.68)"
+                        : "1px solid rgba(255, 255, 255, 0.20)",
+                      backgroundColor: live
+                        ? "rgba(44, 34, 22, 0.96)"
+                        : "rgba(22, 28, 38, 0.94)",
+                      color: live ? "#ffebc4" : "#f1f5f9",
+                      fontWeight: 600,
+                      fontVariantNumeric: "tabular-nums",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {`${clockReadout} · ${hud.phaseLabel}`}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCycleSpeed}
+                    aria-label={`Change time rate (${activeSpeed.label}, ${activeSpeed.description})`}
+                    title={`Time rate: ${activeSpeed.description} (click to change)`}
+                    style={{
+                      ...HUD_PILL,
+                      border:
+                        activeSpeed.multiplier === 1
+                          ? "1px solid rgba(255, 255, 255, 0.20)"
+                          : "1px solid rgba(255, 204, 136, 0.68)",
+                      backgroundColor: "rgba(22, 28, 38, 0.94)",
+                      color: activeSpeed.multiplier === 1 ? "#e2e8f0" : "#ffebc4",
+                      fontVariantNumeric: "tabular-nums",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {`Clock ${activeSpeed.label}`}
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  {TIME_OF_DAY_PRESETS.map((preset) => {
+                    const active = activeTimePresetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        title={`Go to the next ${preset.label.toLowerCase()} on the island`}
+                        onClick={() => handleSelectTimePreset(preset.id)}
+                        style={{
+                          ...HUD_PILL,
+                          border: active
+                            ? "1px solid rgba(164, 202, 255, 0.78)"
+                            : "1px solid rgba(255, 255, 255, 0.16)",
+                          backgroundColor: active
+                            ? "rgba(32, 46, 74, 0.96)"
+                            : "rgba(22, 28, 38, 0.94)",
+                          color: active ? "#f8fafc" : "#e2e8f0",
+                          fontWeight: active ? 600 : 500,
+                          padding: "4px 8px",
+                        }}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={handleCycleSeaPreset}
+                    aria-label={`Cycle sea and wind turbulence (${activeSeaLabel}, ${hud.tideLabel})`}
+                    title={`Wind & wave state: ${activeSeaLabel} · ${hud.tideLabel} (click to cycle)`}
+                    style={{
+                      ...HUD_PILL,
+                      border: "1px solid rgba(255, 255, 255, 0.20)",
+                      backgroundColor: "rgba(22, 28, 38, 0.94)",
+                      color: "#e2e8f0",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {`${activeSeaLabel} · ${hud.tideLabel}`}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCycleSkyPreset}
+                    aria-label={`Cycle sky and weather (${activeSkyLabel}, ${hud.weatherLabel})`}
+                    title={`Weather: ${activeSkyLabel} · ${hud.weatherLabel}${
+                      skyPreset === "auto" && hud.weatherSource === "local" && placeReadout.attribution
+                        ? ` · ${placeReadout.attribution}`
+                        : ""
+                    } (click to cycle)`}
+                    style={{
+                      ...HUD_PILL,
+                      border: "1px solid rgba(255, 255, 255, 0.20)",
+                      backgroundColor: "rgba(22, 28, 38, 0.94)",
+                      color: "#e2e8f0",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {skyPreset === "auto"
+                      ? `${hud.weatherSource === "local" ? "Local" : "Auto"} · ${hud.weatherLabel}`
+                      : activeSkyLabel}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => controllerRef.current?.cyclePlaceMode()}
+                    aria-label={`Whose sky and weather the island shows: ${PLACE_LABELS[shownPlaceMode].long}. ${PLACE_LABELS[placeReadout.mode].next}`}
+                    title={
+                      placeReadout.note ||
+                      `The island's sky and weather follow ${PLACE_LABELS[shownPlaceMode].long}. ${PLACE_LABELS[placeReadout.mode].next}${
+                        placeReadout.active && placeReadout.attribution ? ` · ${placeReadout.attribution}` : ""
+                      }`
+                    }
+                    style={{
+                      ...HUD_PILL,
+                      border: placeReadout.active
+                        ? "1px solid rgba(160, 214, 255, 0.62)"
+                        : "1px solid rgba(255, 255, 255, 0.20)",
+                      backgroundColor: "rgba(22, 28, 38, 0.94)",
+                      color: "#e2e8f0",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {PLACE_LABELS[shownPlaceMode].short}
+                  </button>
+
+                  <div
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      marginLeft: "auto",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => controllerRef.current?.zoomBy(0.72)}
+                      aria-label={spyglass ? "Zoom in toward Vapor Town" : "Zoom in toward the laptop"}
+                      title="Zoom in (or pinch / Ctrl+scroll · double-click to reset)"
+                      style={{
+                        ...HUD_PILL,
+                        border: "1px solid rgba(255, 255, 255, 0.20)",
+                        backgroundColor: "rgba(22, 28, 38, 0.94)",
+                        color: "#e2e8f0",
+                        padding: "4px 8px",
+                      }}
+                    >
+                      +
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => controllerRef.current?.zoomBy(1.38)}
+                      aria-label={spyglass ? "Zoom out around Vapor Town" : "Zoom out to see the island"}
+                      title="Zoom out (or pinch / Ctrl+scroll · double-click to reset)"
+                      style={{
+                        ...HUD_PILL,
+                        border: "1px solid rgba(255, 255, 255, 0.20)",
+                        backgroundColor: "rgba(22, 28, 38, 0.94)",
+                        color: "#e2e8f0",
+                        padding: "4px 8px",
+                      }}
+                    >
+                      −
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {hideCallout && singularityHud && openPanel === "era" ? (
+              <div
+                id={eraPanelId}
+                role="region"
+                aria-label="Vapor Town story and era controls"
+                data-singularity-hud
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: "calc(100% + 8px)",
+                  width: "min(456px, calc(100vw - 28px))",
+                  maxHeight: "min(340px, calc(100vh - 130px))",
+                  overflowY: "auto",
+                  overflowX: "hidden",
+                  boxSizing: "border-box",
+                  padding: "10px 12px",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(246, 196, 106, 0.42)",
+                  backgroundColor: "rgba(13, 16, 23, 0.94)",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.38)",
+                  color: "#f1f5f9",
+                  fontSize: "11px",
+                  lineHeight: 1.45,
+                  whiteSpace: "normal",
+                }}
+              >
+                <div style={{ color: "#fde68a", fontWeight: 700, margin: 0 }}>
+                  {`Era ${singularityHud.eraId}/12 · ${singularityHud.eraName} · K ${singularityHud.kardashev} · ${singularityHud.agentsLabel} agents`}
+                </div>
+                <div style={{ color: "#e2e8f0", marginTop: "3px" }}>
+                  {singularityHud.completed
+                    ? "Singularity complete · getting a sandwich"
+                    : `“${singularityHud.humanPrompt}”`}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "5px",
+                    marginTop: "8px",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => controllerRef.current?.singularityTogglePause()}
+                    aria-label={
+                      singularityHud.paused
+                        ? "Resume island evolution"
+                        : "Pause island evolution"
+                    }
+                    style={{
+                      ...HUD_PILL,
+                      border: "1px solid rgba(255, 255, 255, 0.24)",
+                      backgroundColor: "rgba(24, 30, 42, 0.96)",
+                      color: "#f8fafc",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {singularityHud.paused ? "Play" : "Pause"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => controllerRef.current?.singularityCycleSpeed()}
+                    aria-label={`Evolution speed ${singularityHud.speed}x`}
+                    style={{
+                      ...HUD_PILL,
+                      border: "1px solid rgba(255, 255, 255, 0.24)",
+                      backgroundColor: "rgba(24, 30, 42, 0.96)",
+                      color: "#f8fafc",
+                      fontVariantNumeric: "tabular-nums",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {`${singularityHud.speed}×`}
+                  </button>
+                  {!singularityHud.completed ? (
+                    <button
+                      type="button"
+                      onClick={() => controllerRef.current?.singularityNextBeat()}
+                      aria-label="Send next prompt to Vapor Town"
+                      style={{
+                        ...HUD_PILL,
+                        border: "1px solid rgba(124, 224, 178, 0.50)",
+                        backgroundColor: "rgba(18, 44, 36, 0.96)",
+                        color: "#d1fae5",
+                        padding: "4px 9px",
+                      }}
+                    >
+                      Next
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => controllerRef.current?.singularityReset()}
+                    aria-label="Reset island evolution to the beginning"
+                    style={{
+                      ...HUD_PILL,
+                      border: "1px solid rgba(246, 196, 106, 0.52)",
+                      backgroundColor: singularityHud.completed
+                        ? "rgba(56, 40, 18, 0.96)"
+                        : "rgba(24, 30, 42, 0.96)",
+                      color: "#fde68a",
+                      padding: "4px 9px",
+                    }}
+                  >
+                    {singularityHud.completed ? "Seed New Island" : "Reset"}
+                  </button>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Jump to island era"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: compactHud
+                      ? "minmax(0, 1fr)"
+                      : "repeat(2, minmax(0, 1fr))",
+                    gap: "4px",
+                    marginTop: "8px",
+                  }}
+                >
+                  {singularityHud.eras.map((era) => {
+                    const active = era.id === singularityHud.eraId;
+                    return (
+                      <button
+                        key={era.id}
+                        type="button"
+                        aria-pressed={active}
+                        aria-label={`Era ${era.id}: ${era.name}`}
+                        onClick={() => controllerRef.current?.singularityJumpEra(era.id)}
+                        style={{
+                          appearance: "none",
+                          display: "flex",
+                          alignItems: "center",
+                          minHeight: "30px",
+                          fontFamily: "inherit",
+                          fontSize: "11px",
+                          fontWeight: active ? 700 : 500,
+                          lineHeight: 1.3,
+                          textAlign: "left",
+                          whiteSpace: "normal",
+                          padding: "5px 8px",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          border: active
+                            ? "1px solid rgba(246, 196, 106, 0.80)"
+                            : "1px solid rgba(255, 255, 255, 0.16)",
+                          backgroundColor: active
+                            ? "rgba(54, 40, 18, 0.96)"
+                            : "rgba(22, 28, 38, 0.94)",
+                          color: active ? "#ffebc4" : "#e2e8f0",
+                        }}
+                      >
+                        {`${era.id}. ${era.name}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            {journal && openPanel === "journal" ? (
+              <div
+                id={journalId}
+                role="region"
+                aria-label="Island journal"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  bottom: "calc(100% + 8px)",
+                  width: "min(340px, calc(100vw - 28px))",
+                  boxSizing: "border-box",
+                  padding: "10px 12px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(255, 255, 255, 0.22)",
+                  backgroundColor: "rgba(13, 16, 23, 0.94)",
+                  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.32)",
+                  color: "#dbeafe",
+                  fontSize: "11px",
+                  lineHeight: 1.5,
+                  whiteSpace: "normal",
+                }}
+              >
+                {journal.lines.map((line, index) => (
+                  <p key={line} style={{ margin: index === 0 ? 0 : "4px 0 0", fontWeight: index === 0 ? 700 : 400 }}>
+                    {line}
+                  </p>
+                ))}
+                <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
+                  {`Tonight: ${hud.moonPhaseLabel.toLowerCase()} moon. Kept in this browser only.`}
+                </p>
+                <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
+                  {placeReadout.active
+                    ? `${hud.weatherSource === "local" ? "Sun, Moon and weather" : "Sun and Moon"} follow ${
+                        PLACE_LABELS[placeReadout.mode].long
+                      }${
+                        placeReadout.temperatureC === null ? "" : ` (${Math.round(placeReadout.temperatureC)}° there now)`
+                      }${
+                        hud.weatherSource === "local" ? "" : ", with the island's own weather"
+                      }. Only a grid square about 25 km across is ever sent, and nothing about it is kept.`
+                    : placeReadout.note || "Sun, Moon and weather are the island's own."}
+                </p>
+                {placeReadout.active && placeReadout.attribution ? (
+                  <p style={{ margin: "4px 0 0", color: "#b8c4d6" }}>
+                    {placeReadout.licenseUrl ? (
+                      <a
+                        href={placeReadout.licenseUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        style={{ color: "#cfe3ff", textDecoration: "underline" }}
+                      >
+                        {placeReadout.attribution}
+                      </a>
+                    ) : (
+                      placeReadout.attribution
+                    )}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
 

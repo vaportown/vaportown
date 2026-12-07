@@ -1,5 +1,8 @@
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
-import type { SingularityView } from "./singularity-sim.js";
+import { IPHONE, drawAppIcon, drawHomeWallpaper } from "@vaportown/phonemock";
+import { COASTAL_TIME } from "../coastal-story.js";
+import { paintSystemAppIcon } from "./mac-desktop-artwork.js";
+import type { NotificationApp, NotificationDevice, SingularityView } from "./singularity-sim.js";
 
 const TOTAL_BEATS = 48;
 
@@ -7,12 +10,6 @@ const MAC_NOTIF_X = 554;
 const MAC_NOTIF_Y = 36;
 const MAC_NOTIF_W = 384;
 const MAC_NOTIF_H = 92;
-
-interface AppBadgeStyle {
-  readonly bg: string;
-  readonly glyph: string;
-  readonly label: string;
-}
 
 function monoFont(size: number, weight: 400 | 500 | 600 | 700 = 400): string {
   return `${weight} ${size}px ${VAPOR_FONT_FAMILY}`;
@@ -128,59 +125,18 @@ function wrapText(
   return lines.slice(0, maxLines);
 }
 
-function getAppBadgeStyle(app: string, isPhone: boolean): AppBadgeStyle {
-  switch (app) {
-    case "Slack":
-      return { bg: "#E01E5A", glyph: "#", label: "Slack" };
-    case "Calendar":
-      return { bg: isPhone ? "#FF3B30" : "#E5484D", glyph: "4", label: "Calendar" };
-    case "iMessage":
-      return { bg: "#34C759", glyph: "●", label: "Messages" };
-    case "Mail":
-      return { bg: "#3B82F6", glyph: "✉", label: "Mail" };
-    default:
-      return { bg: "#F59E0B", glyph: "!", label: "Alert" };
-  }
-}
-
 function drawAppBadge(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  style: AppBadgeStyle,
-): void {
-  const radius = Math.round(size * 0.24);
-  fillRoundRect(ctx, x, y, size, size, radius, style.bg);
-  const sheen = ctx.createLinearGradient(x, y, x, y + size);
-  sheen.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-  sheen.addColorStop(0.55, "rgba(255, 255, 255, 0.0)");
-  fillRoundRect(ctx, x, y, size, size, radius, sheen);
-
-  ctx.save();
-  ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  if (style.label === "Messages") {
-    const cx = x + size / 2;
-    const cy = y + size / 2 - 1;
-    const rx = size * 0.29;
-    const ry = size * 0.23;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx - rx * 0.45, cy + ry * 0.72);
-    ctx.lineTo(cx - rx * 0.85, cy + ry * 1.25);
-    ctx.lineTo(cx - rx * 0.02, cy + ry * 0.92);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    const fontSize = style.glyph.length > 1 ? Math.round(size * 0.44) : Math.round(size * 0.56);
-    ctx.font = uiFont(fontSize, 700);
-    ctx.fillText(style.glyph, x + size / 2, y + size / 2 + 1);
+  ctx: CanvasRenderingContext2D, app: NotificationApp, device: NotificationDevice,
+  x: number, y: number, size: number,
+): string {
+  const label = app === "iMessage" ? "Messages" : app;
+  if (app === "Alert" || app === "Slack") {
+    paintSystemAppIcon(ctx, app === "Slack" && device === "iphone" ? "Slack iOS" : app, x, y, size);
+  } else if (device === "iphone" || !paintSystemAppIcon(ctx, label, x, y, size)) {
+    const icon = app === "iMessage" ? "messages" : app === "Mail" ? "mail" : "calendar";
+    drawAppIcon(ctx, icon, x, y, size);
   }
-  ctx.restore();
+  return label;
 }
 
 function drawLayeredShadow(
@@ -194,31 +150,42 @@ function drawLayeredShadow(
 ): void {
   fillRoundRect(
     ctx,
-    x - 6,
-    y + 3,
-    w + 12,
-    h + 13,
-    radius + 6,
-    `rgba(0, 0, 0, ${(peakAlpha * 0.34).toFixed(3)})`,
-  );
-  fillRoundRect(
-    ctx,
     x - 3,
     y + 2,
     w + 6,
-    h + 8,
+    h + 5,
     radius + 3,
-    `rgba(0, 0, 0, ${(peakAlpha * 0.58).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.20).toFixed(3)})`,
+  );
+  fillRoundRect(
+    ctx,
+    x - 1.7,
+    y + 1.5,
+    w + 3.4,
+    h + 2.8,
+    radius + 1.7,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.35).toFixed(3)})`,
   );
   fillRoundRect(
     ctx,
     x - 1,
     y + 1,
     w + 2,
-    h + 4,
+    h + 1.6,
     radius + 1,
-    `rgba(0, 0, 0, ${peakAlpha.toFixed(3)})`,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.6).toFixed(3)})`,
   );
+}
+
+function drawBannerGlass(
+  ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number,
+): void {
+  drawLayeredShadow(ctx, x, y, width, height, radius, 0.28);
+  const tint = ctx.createLinearGradient(x, y, x + width * 0.3, y + height);
+  tint.addColorStop(0, "rgba(57, 61, 69, .90)");
+  tint.addColorStop(1, "rgba(32, 36, 43, .91)");
+  fillRoundRect(ctx, x, y, width, height, radius, tint);
+  strokeRoundRect(ctx, x + 0.5, y + 0.5, width - 1, height - 1, radius - 0.5, "rgba(255, 255, 255, .23)");
 }
 
 function drawPillGlow(
@@ -300,16 +267,8 @@ export function paintMacBookSingularityOverlay(
 
   ctx.globalAlpha = clamp(slide * 1.25, 0, 1);
 
-  drawLayeredShadow(ctx, cardX, cardY, cardW, cardH, 16, 0.36);
-  const glassGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-  glassGrad.addColorStop(0, "rgba(32, 37, 50, 0.96)");
-  glassGrad.addColorStop(1, "rgba(21, 25, 35, 0.96)");
-  fillRoundRect(ctx, cardX, cardY, cardW, cardH, 16, glassGrad);
-
-  strokeRoundRect(ctx, cardX, cardY, cardW, cardH, 16, "rgba(255, 255, 255, 0.22)", 1);
-
-  const badgeStyle = getAppBadgeStyle(notif.app, false);
-  drawAppBadge(ctx, cardX + 14, cardY + 26, 38, badgeStyle);
+  drawBannerGlass(ctx, cardX, cardY, cardW, cardH, 16);
+  const appLabel = drawAppBadge(ctx, notif.app, notif.device, cardX + 11, cardY + 24, 44);
 
   ctx.font = uiFont(11.5, 600);
   const pillLabel = notif.dismissLabel || "Snooze";
@@ -337,7 +296,7 @@ export function paintMacBookSingularityOverlay(
   const textX = cardX + 62;
   const textMaxW = pillX - textX - 10;
 
-  const metaSuffix = ` · ${badgeStyle.label} · now`;
+  const metaSuffix = ` · ${appLabel} · now`;
   ctx.font = uiFont(11, 500);
   const metaW = ctx.measureText(metaSuffix).width;
   ctx.font = uiFont(13, 700);
@@ -364,6 +323,42 @@ export function paintMacBookSingularityOverlay(
   ctx.restore();
 }
 
+function drawLockControls(ctx: CanvasRenderingContext2D, width: number, centerY: number): void {
+  const radius = 24;
+  for (const [index, centerX] of [48, width - 48].entries()) {
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(29, 37, 48, .60)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, .30)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (index === 0) {
+      fillRoundRect(ctx, -5.5, -10, 11, 3, 1.2, "#fff");
+      ctx.beginPath();
+      ctx.moveTo(-5.5, -5.8);
+      ctx.lineTo(5.5, -5.8);
+      ctx.lineTo(3, 0);
+      ctx.lineTo(3, 8);
+      ctx.quadraticCurveTo(0, 11, -3, 8);
+      ctx.lineTo(-3, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      fillRoundRect(ctx, -10.5, -6, 21, 14, 3, "#fff");
+      fillRoundRect(ctx, -5, -8.5, 10, 6, 2, "#fff");
+      ctx.beginPath();
+      ctx.arc(0, 0.5, 4.4, 0, Math.PI * 2);
+      ctx.strokeStyle = "#575d66";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 /**
  * Paints an authentic iOS Lock / Focus Screen inside the desk iPhone with a
  * minimal Vapor live-activity widget and stacked real-life notifications.
@@ -378,25 +373,16 @@ export function paintPhoneSingularityOverlay(
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 
-  const bg = ctx.createLinearGradient(0, 0, 0, height);
-  bg.addColorStop(0, "#0d1520");
-  bg.addColorStop(0.55, "#122030");
-  bg.addColorStop(1, "#172738");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-
-  const horizonGlow = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.76,
-    width * 0.05,
-    width * 0.5,
-    height * 0.76,
-    width * 0.9,
-  );
-  horizonGlow.addColorStop(0, "rgba(246, 196, 106, 0.14)");
-  horizonGlow.addColorStop(0.45, "rgba(124, 224, 178, 0.06)");
-  horizonGlow.addColorStop(1, "rgba(13, 21, 32, 0)");
-  ctx.fillStyle = horizonGlow;
+  ctx.save();
+  ctx.scale(width / IPHONE.width, height / IPHONE.height);
+  drawHomeWallpaper(ctx);
+  ctx.restore();
+  // The active Focus dims the same wallpaper that appears on the Home Screen.
+  const shade = ctx.createLinearGradient(0, 0, 0, height);
+  shade.addColorStop(0, "rgba(8, 17, 34, .37)");
+  shade.addColorStop(0.48, "rgba(8, 17, 34, .18)");
+  shade.addColorStop(1, "rgba(8, 17, 34, .56)");
+  ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
 
   const topSafe = Math.max(66, Math.round(height * 0.085));
@@ -414,26 +400,27 @@ export function paintPhoneSingularityOverlay(
   const clockY = dateY + clockSize * 0.96;
   ctx.font = uiFont(clockSize, 700);
   ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
-  ctx.fillText("4:37", width / 2, clockY + 1.5);
+  ctx.fillText(COASTAL_TIME, width / 2, clockY + 1.5);
   ctx.fillStyle = "#f8fafc";
-  ctx.fillText("4:37", width / 2, clockY);
+  ctx.fillText(COASTAL_TIME, width / 2, clockY);
 
-  const focusLabel = "🌴 Focus: Locked In";
-  ctx.font = uiFont(Math.round(width * 0.036), 600);
-  const focusW = Math.min(contentW, ctx.measureText(focusLabel).width + 32);
-  const focusH = 30;
-  const focusX = (width - focusW) / 2;
-  const focusY = clockY + 18;
-
-  fillRoundRect(ctx, focusX, focusY, focusW, focusH, 15, "rgba(15, 25, 40, 0.72)");
-  strokeRoundRect(ctx, focusX, focusY, focusW, focusH, 15, "rgba(124, 224, 178, 0.38)", 1);
-  ctx.fillStyle = "#d1fae5";
-  ctx.fillText(focusLabel, width / 2, focusY + 20);
+  ctx.font = uiFont(15, 600);
+  ctx.fillStyle = "#fff";
   ctx.textAlign = "left";
+  const focusX = (width - ctx.measureText("Locked In").width - 21) / 2;
+  const focusY = height - bottomSafe - 6;
+  ctx.beginPath();
+  ctx.moveTo(focusX + 8, focusY - 12);
+  ctx.bezierCurveTo(focusX - 3, focusY - 10, focusX, focusY + 4, focusX + 10, focusY + 1);
+  ctx.quadraticCurveTo(focusX + 13, focusY, focusX + 15, focusY - 3);
+  ctx.bezierCurveTo(focusX + 6, focusY - 1, focusX + 4, focusY - 7, focusX + 8, focusY - 12);
+  ctx.fill();
+  ctx.fillText("Locked In", focusX + 21, focusY);
+  drawLockControls(ctx, width, height - bottomSafe - 14);
 
-  // Compact Vapor Live Activity Card
-  const widgetY = focusY + focusH + 22;
+  // Leave the upper wallpaper open; pin the live activity and incoming stack above the shortcuts.
   const widgetH = 112;
+  const widgetY = Math.max(clockY + 30, height - bottomSafe - 386);
 
   drawLayeredShadow(ctx, padX, widgetY, contentW, widgetH, 22, 0.22);
   fillRoundRect(ctx, padX, widgetY, contentW, widgetH, 22, "rgba(17, 28, 44, 0.84)");
@@ -504,19 +491,12 @@ export function paintPhoneSingularityOverlay(
       "rgba(20, 31, 48, 0.56)",
     );
 
-    drawLayeredShadow(ctx, cardX, cardTop, contentW, cardH, 22, 0.28);
-    const cardGrad = ctx.createLinearGradient(cardX, cardTop, cardX, cardTop + cardH);
-    cardGrad.addColorStop(0, "rgba(31, 43, 62, 0.94)");
-    cardGrad.addColorStop(1, "rgba(21, 31, 47, 0.94)");
-    fillRoundRect(ctx, cardX, cardTop, contentW, cardH, 22, cardGrad);
-    strokeRoundRect(ctx, cardX, cardTop, contentW, cardH, 22, "rgba(255, 255, 255, 0.18)", 1);
-
-    const badgeStyle = getAppBadgeStyle(notif.app, true);
-    drawAppBadge(ctx, cardX + 16, cardTop + 16, 36, badgeStyle);
+    drawBannerGlass(ctx, cardX, cardTop, contentW, cardH, 22);
+    const appLabel = drawAppBadge(ctx, notif.app, notif.device, cardX + 16, cardTop + 16, 36);
 
     ctx.font = uiFont(12, 600);
     ctx.fillStyle = "rgba(203, 213, 225, 0.72)";
-    ctx.fillText(badgeStyle.label.toUpperCase(), cardX + 62, cardTop + 30);
+    ctx.fillText(appLabel, cardX + 62, cardTop + 30);
 
     ctx.textAlign = "right";
     ctx.fillText(notif.timestamp || "now", cardX + contentW - 16, cardTop + 30);
