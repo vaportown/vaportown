@@ -158,7 +158,7 @@ try {
   assert.equal(address.hostname, "127.0.0.1");
   for (let i = 0; i < releases.length; i += 2) {
     const version = releases[i];
-    assert.ok(["0.7.0", "0.7.2", "0.7.3"].includes(version), "Unsupported fixture release");
+    assert.ok(["0.7.0", "0.7.2", "0.7.3", "0.7.4"].includes(version), "Unsupported fixture release");
     await exercise(address.origin, releases[i + 1], version, version === "0.7.0");
   }
 } finally {
