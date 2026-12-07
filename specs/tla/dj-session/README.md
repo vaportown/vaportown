@@ -21,7 +21,7 @@ Emit traces from the deterministic session simulation and check conformance with
 
 ```sh
 trace_dir=$(mktemp -d)
-VAPOR_DJ_TRACE_DIR="$trace_dir" node --import tsx --test tests/dst/music-dj-session.test.ts
+VAPOR_DJ_TRACE_DIR="$trace_dir" node --test tests/dst/music-dj-session.test.ts
 python3 specs/tla/dj-session/check.py --traces "$trace_dir"
 ```
 

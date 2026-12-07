@@ -245,5 +245,5 @@ jobs:
         env:
           VAPOR_DJ_TRACE_DIR: ${{ runner.temp }}/dj-traces
         run: |
-          node --import tsx --test tests/dst/music-dj-session.test.ts
+          node --test tests/dst/music-dj-session.test.ts
           python3 specs/tla/dj-session/check.py --traces "$RUNNER_TEMP/dj-traces"
