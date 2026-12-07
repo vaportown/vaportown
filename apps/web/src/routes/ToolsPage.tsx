@@ -4,10 +4,12 @@ import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import {
   AGENT_RATE_MODELS,
+  AGENTS_MD_PRESETS,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
   SUBSCRIPTION_PLAN_TIERS,
   TOOL_PAGES,
+  auditAgentsMarkdown,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
   getToolBySlug,
@@ -730,5 +732,202 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   if (tool.slug === "agent-cost-calculator") {
     return <AgentCostCalculatorBody tool={tool} />;
   }
+  if (tool.slug === "agents-md-token-auditor") {
+    return <AgentsMdAuditorBody tool={tool} />;
+  }
   return <McpTokenEstimatorBody tool={tool} />;
+}
+
+function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [presetId, setPresetId] = useState<string>(AGENTS_MD_PRESETS[0]!.id);
+  const [content, setContent] = useState<string>(AGENTS_MD_PRESETS[0]!.content);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(180);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+
+  const audit = auditAgentsMarkdown({
+    content,
+    turnsPerDay,
+    activeDaysPerMonth: 22,
+    modelId,
+    cacheHitPct: 95,
+  });
+
+  function selectPreset(id: string) {
+    const found = AGENTS_MD_PRESETS.find((p) => p.id === id);
+    if (!found) return;
+    setPresetId(found.id);
+    setContent(found.content);
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "portable-agents-md-and-claude-md" }}
+              className="btn"
+            >
+              <span>AGENTS.md &amp; CLAUDE.md guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Paste or select an instruction file (local browser-only)
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Sample instruction files">
+                {AGENTS_MD_PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={presetId === p.id}
+                    onClick={() => selectPreset(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="agents-md-input">
+                  <span>Markdown source (CLAUDE.md or AGENTS.md)</span>
+                  <span className="vt-field-val">
+                    {audit.lineCount} lines · {audit.wordCount} words
+                  </span>
+                </label>
+                <textarea
+                  id="agents-md-input"
+                  className="vt-textarea"
+                  value={content}
+                  spellCheck={false}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setContent(e.target.value);
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="auditor-model">
+                  <span>Reference pricing model (95% cached, 22 days/mo)</span>
+                </label>
+                <select
+                  id="auditor-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="auditor-turns">
+                  <span>Agent turns per active day (including subagents)</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="auditor-turns"
+                  className="vt-range"
+                  type="range"
+                  min={20}
+                  max={600}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => setTurnsPerDay(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Token footprint &amp; cross-harness diagnostics
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Estimated tokens / turn</div>
+                  <div className="vt-stat-num">
+                    {audit.estimatedTokens.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    Tier: {audit.budgetTier} · {audit.headingCount} headings ·{" "}
+                    {audit.codeBlockCount} code blocks
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly preamble volume</div>
+                  <div className="vt-stat-num">
+                    {audit.monthlyTokensM.toFixed(2)}M tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(audit.monthlyCachedUsd, 2)} warm ·{" "}
+                    {formatUsd(audit.monthlyUncachedUsd, 2)} uncached
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Portability findings">
+                {audit.findings.map((f) => (
+                  <li className="vt-diag-item" key={f.id}>
+                    <span className="vt-diag-badge">
+                      {f.severity === "ok"
+                        ? "Pass"
+                        : f.severity === "warn"
+                          ? "Advisory"
+                          : "Action"}
+                    </span>
+                    <strong>{f.title}</strong>
+                    <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                      {f.detail}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <CodeBlock
+                title="Bridge CLAUDE.md to AGENTS.md"
+                lang="bash"
+                code={`# 1. Keep canonical rules in AGENTS.md (<= 800 tok)
+# 2. Point CLAUDE.md at AGENTS.md:
+printf '@AGENTS.md\\n' > CLAUDE.md
+
+# 3. Extract domain playbooks into SKILL.md files:
+mkdir -p .agents/skills/db-migrations \\
+  .claude/skills/db-migrations`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }

@@ -98,6 +98,27 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03-mcp-estimator.png");
 
+  // 2b. Open CLAUDE.md and AGENTS.md token auditor and switch sample presets.
+  await page.goto(`${origin}/tools/agents-md-token-auditor`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "CLAUDE.md and AGENTS.md token and portability auditor",
+    })
+    .waitFor();
+  const bloatedBtn = page.getByRole("button", {
+    name: /Bloated kitchen-sink CLAUDE\.md/,
+  });
+  await bloatedBtn.click();
+  assert.equal(await bloatedBtn.getAttribute("aria-pressed"), "true");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /Machine-specific home directory path detected/,
+  );
+  await assertNoOverflow(page, "/tools/agents-md-token-auditor desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03b-agents-md-auditor.png");
+
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await page.goto(`${origin}/tools/no-such-tool`);
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
@@ -132,8 +153,13 @@ try {
   for (const [mdPath, marker] of [
     ["/tools.md", "# Interactive Agent Calculators and Tools"],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
+    ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
     ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
+    ["/compare/vapor-music-vs-strudel-and-sonic-pi.md", "# Vapor Music vs. Strudel, Sonic Pi, and browser synths"],
+    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (ra) vs. pixel-diff tools"],
     ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
+    ["/docs/portable-agents-md-and-claude-md.md", "# Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity"],
+    ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshooting Claude Code, Codex, and Antigravity quota and session limits"],
     ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
   ]) {
     const res = await page.request.get(`${origin}${mdPath}`);
@@ -148,10 +174,13 @@ try {
     "/tools",
     "/tools/agent-cost-calculator",
     "/tools/mcp-vs-cli-token-estimator",
+    "/tools/agents-md-token-auditor",
     "/compare/codex-vs-claude-code",
-    "/compare/terminals-for-coding-agents",
+    "/compare/vapor-music-vs-strudel-and-sonic-pi",
+    "/compare/user-journey-verification-vs-visual-regression",
     "/docs/git-worktrees-for-coding-agents",
-    "/docs/remote-and-mobile-coding-agents",
+    "/docs/portable-agents-md-and-claude-md",
+    "/docs/quota-errors-and-limit-troubleshooting",
   ]) {
     await page.goto(`${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();

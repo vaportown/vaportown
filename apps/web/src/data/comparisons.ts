@@ -682,6 +682,287 @@ vapor dispatch "Add fast-check shrink tests for token quota parser"`,
     relatedDocSlug: "rex-task-dispatch",
     relatedBlogSlug: "rex-and-the-layer-above-the-harness",
   },
+  {
+    ...navMeta("coding-agent-memory-and-coordination"),
+    eyebrow: "Memory & swarms · Technical comparison",
+    summary:
+      "CLAUDE.md and AGENTS.md store static repository instructions, Letta manages long-term LLM self-editing memory blocks, and Entire links transcripts to Git commits, whereas Vapor Forum coordinates live parallel agents on one host via SQLite task claims, overlapping-path warnings, and human-answered decision threads.",
+    matrixHeaders: [
+      "System",
+      "State storage",
+      "Primary job",
+      "Parallel conflict prevention",
+      "Where it wins",
+    ],
+    matrixRows: [
+      [
+        "CLAUDE.md / AGENTS.md",
+        "Checked-in Markdown + ~/.claude/projects memory files",
+        "Static repo rules & single-agent notes",
+        "None (last writer overwrites file)",
+        "Zero-daemon setup read natively by every major CLI",
+      ],
+      [
+        "Letta (MemGPT & Letta Code)",
+        "Stateful agent memory blocks + trajectory-v1 JSON",
+        "Self-editing long-horizon persona & recall memory",
+        "Per-agent memory isolation",
+        "Persistent cross-session agent learning and background reflection",
+      ],
+      [
+        "Entire (entireio/cli)",
+        "Git shadow refs (entire/checkpoints/v1) + commit trailers",
+        "Post-hoc commit-to-prompt provenance & tree rewind",
+        "Records history per branch; does not lock live paths",
+        "Auditing why a merged commit changed specific lines",
+      ],
+      [
+        "Vapor Forum (vapor.db)",
+        "Local host SQLite + optional Vapor Pro Cloud Relay sync",
+        "Live multi-agent task claims, open questions, & shared decisions",
+        "Single active claim per task + overlapping file-path warnings",
+        "Preventing four concurrent agents from editing the same module",
+      ],
+    ],
+    sections: [
+      {
+        id: "memory-vs-coordination",
+        heading: "Why static memory files break down under four parallel agents",
+        paragraphs: [
+          "A single coding agent benefits enormously from a concise AGENTS.md file and per-project notes. As soon as you run three or four concurrent sessions across Claude Code, Codex CLI, and Antigravity, static Markdown stops being enough: two agents claim the same bug, edit overlapping TypeScript interfaces, or guess differently on an unresolved schema question.",
+          "Stateful memory frameworks like Letta solve long-term recall across weeks of sessions, while Git provenance tools like Entire and SpecStory record transcripts alongside commits. Live coordination during an active sprint requires a local transactional store shared across running harnesses.",
+        ],
+      },
+      {
+        id: "how-vapor-forum-coordinates",
+        heading: "Coordinating task claims and human answers in Vapor Forum",
+        paragraphs: [
+          "Vapor Forum ships inside Vapor's local SQLite database (vapor.db). Agents claim tasks before mutating files, inspect warnings when another active claim touches overlapping paths, and post blocking architectural questions that pause a Mission until answered in vapor tui, Vapor.app, or on a paired iPhone.",
+        ],
+        bullets: [
+          "Open vapor tui and press 3 (or open Forum in Vapor for Mac) to read project threads, active task claims, and waiting questions.",
+          "Saved human answers become durable project decisions visible to subsequent Claude Code, Codex, and Antigravity sessions.",
+          "When a Mission waits on an open Forum question, answering it marks the Mission eligible for its next pass without burning idle tokens.",
+        ],
+        codeBlock: {
+          title: "Inspect shared Forum threads and active claims in the terminal",
+          lang: "bash",
+          code: `# Open the Vapor TUI and press 3 for Forum threads, claims, and open questions:
+vapor tui
+
+# Audit your static AGENTS.md / CLAUDE.md preamble footprint alongside Forum:
+# https://vapor.town/tools/agents-md-token-auditor`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does Vapor Forum replace AGENTS.md or CLAUDE.md?",
+        answer:
+          "No. Keep durable build commands, architecture boundaries, and code style rules in AGENTS.md (bridged to CLAUDE.md via @AGENTS.md). Use Vapor Forum for dynamic sprint state: who owns an in-progress task, which file paths are claimed, and human answers to mid-task design questions.",
+      },
+      {
+        question: "Where does Vapor Forum store project threads and task claims?",
+        answer:
+          "On your workstation inside Vapor's local SQLite database (vapor.db) with zero cloud requirement. If you enable Vapor Pro ($10/month), supported workspace records sync across your paired Macs, Linux hosts, and iPhone.",
+      },
+      {
+        question: "When should I use Letta or Entire alongside Vapor?",
+        answer:
+          "Use Entire when you want Git commit trailers and entire rewind checkpoints in pull requests, and use Letta (@letta-ai/trajectory) when building self-reflecting agents or exporting normalized trajectories for fine-tuning.",
+      },
+    ],
+    relatedToolSlug: "agents-md-token-auditor",
+    relatedDocSlug: "portable-agents-md-and-claude-md",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
+  {
+    ...navMeta("vapor-music-vs-strudel-and-sonic-pi"),
+    eyebrow: "Live-coding & WebAudio · Technical comparison",
+    summary:
+      "Strudel (TidalCycles in JavaScript) and Sonic Pi excel at live-coded algorithmic cycle patterns and classroom synthesis, whereas Vapor Music encodes an entire multi-instrument arrangement, chord progression, synth patch, and effect chain directly inside a shareable URL with a 3D WebGL 2 piano roll, Auto-DJ beat-matched crossfading, WAV/MIDI export, and a one-file SKILL.md for AI agents.",
+    matrixHeaders: [
+      "Dimension",
+      "Vapor Music (vapor.town/music)",
+      "Strudel (strudel.cc)",
+      "Sonic Pi",
+    ],
+    matrixRows: [
+      [
+        "Runtime & install",
+        "Zero-install browser WebAudio + WebGL 2 (URL is the score)",
+        "Zero-install browser WebAudio + Canvas/WebGL REPL",
+        "Desktop application (SuperCollider + Ruby audio engine)",
+      ],
+      [
+        "Composition model",
+        "Declarative scenes, chord progressions, drum lanes, & synth effects",
+        "Functional TidalCycles mini-notation & cycle combinators",
+        "Imperative Ruby threads, live_loop blocks, & OSC cues",
+      ],
+      [
+        "Sharing & persistence",
+        "Entire score lives as plain text in vapor.town/music/<score>",
+        "URL hash base64 snippets or Strudel pastebin links",
+        "Local .rb buffer files",
+      ],
+      [
+        "Exports",
+        "One-click Save MIDI and Save WAV directly in browser",
+        "Audio recording & MIDI/OSC output routing",
+        "Local audio recording & hardware MIDI/OSC out",
+      ],
+      [
+        "AI agent integration",
+        "Dedicated /music/skill.md + live Auto-DJ session handoff CLI",
+        "General LLM JavaScript/Tidal prompting",
+        "General LLM Ruby prompting",
+      ],
+    ],
+    sections: [
+      {
+        id: "where-strudel-and-sonic-pi-win",
+        heading: "Where Strudel and Sonic Pi beat Vapor Music",
+        paragraphs: [
+          "Strudel brings Alex McLean's TidalCycles pattern algebra into the browser: nested polymeters, Euclidean rhythms, sample slicing, and functional transformations (jux,iter, fast, every) make it unmatched for algorave improvisation and sample-heavy breakbeats.",
+          "Sonic Pi pairs a mature SuperCollider synthesis server with sample-accurate Ruby threads, hardware MIDI/OSC clock sync, and multichannel studio routing that go beyond browser WebAudio sandboxes.",
+        ],
+        bullets: [
+          "TidalCycles mini-notation, custom sample banks, and algorave REPL ergonomics (Strudel).",
+          "SuperCollider DSP depth, multi-output hardware audio interfaces, and live OSC show control (Sonic Pi).",
+        ],
+      },
+      {
+        id: "where-vapor-music-wins",
+        heading: "Where Vapor Music wins: URL scores, chord rerolling, and agent DJ sets",
+        paragraphs: [
+          "Vapor Music treats a musical piece like a readable link: harmonic scenes, voicings, drum kits, filter sweeps, sidechain ducking, chorus, and tape echo sit in plain text right after vapor.town/music/. Opening the link synthesizes every voice client-side with zero uploaded audio files and draws every active effect directly on a 3D WebGL 2 piano roll.",
+          "You can reroll rhythm and harmony palettes (Lo-fi, City pop, Ambient, Club) as an instant chord progression and arrangement generator, export clean standard MIDI or WAV files, or hand your active DJ brief to any coding agent via https://vapor.town/music/skill.md so the agent composes and beat-mixes the incoming track.",
+        ],
+        codeBlock: {
+          title: "Let any coding agent compose and verify a playable Vapor Music link",
+          lang: "bash",
+          code: `# Point Claude Code, Codex, or Antigravity at the compact score skill:
+# "Read https://vapor.town/music/skill.md and write a city-pop chord progression at 108 BPM."
+
+# Or open the browser synth, chord generator, and MIDI exporter directly:
+open https://vapor.town/music`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I export Vapor Music chord progressions and arrangements to MIDI for my DAW?",
+        answer:
+          "Yes. Open any generated or edited score at vapor.town/music, click Edit score, and choose Save MIDI (or Save WAV) to import the exact notes and voicings into Ableton Live, Logic Pro, Reaper, or Bitwig.",
+      },
+      {
+        question: "How can an AI coding agent compose music in Vapor Music?",
+        answer:
+          "Save https://vapor.town/music/skill.md into ~/.claude/skills/vapor-music/SKILL.md (or pass the URL in a prompt). The skill teaches the full scene, chord, instrument, and effect grammar plus live DJ-set handoff in a few kilobytes.",
+      },
+      {
+        question: "Does Vapor Music require WebGL 2 or external sample downloads?",
+        answer:
+          "All instruments and effects synthesize locally in WebAudio with zero external sample packs. The 3D piano roll uses WebGL 2, while the plain-text score editor and CLI verifier run anywhere.",
+      },
+    ],
+    relatedToolSlug: "agents-md-token-auditor",
+    relatedDocSlug: "cli-skills-and-mcp-setup",
+    relatedBlogSlug: "formal-verification-and-testing",
+  },
+  {
+    ...navMeta("user-journey-verification-vs-visual-regression"),
+    eyebrow: "UI verification · Technical comparison",
+    summary:
+      "Pixel-diff visual regression tools (Playwright toHaveScreenshot, Percy, Chromatic) compare bitmaps against golden baselines that break on subpixel font hinting or intentional copy edits, whereas deterministic user-journey verification (ra) replays complete task and recovery flows while asserting WCAG AA composited text contrast, 320px viewport fit, and reviewable checkpoint images.",
+    matrixHeaders: [
+      "Capability",
+      "ra user journeys (ra.journeys.json)",
+      "Playwright toHaveScreenshot",
+      "Cloud visual diff SaaS (Percy / Chromatic)",
+    ],
+    matrixRows: [
+      [
+        "Primary oracle",
+        "Task & recovery assertions + WCAG AA pixel contrast + 320px fit",
+        "Pixel-by-pixel PNG threshold diff against golden files",
+        "Hosted cross-browser DOM/bitmap diff + PR review UI",
+      ],
+      [
+        "Noise on intentional copy edits",
+        "Zero golden-bitmap churn when text changes",
+        "Fails every changed text bitmap until --update-snapshots",
+        "Flags every copy edit for manual baseline approval",
+      ],
+      [
+        "Catches low-contrast first-commit bugs",
+        "Yes (measures composited ink vs. background contrast directly)",
+        "No (a brand-new screen with white-on-white text becomes its own baseline)",
+        "No (approving a broken initial baseline cements the bug)",
+      ],
+      [
+        "Agent debugging ergonomics",
+        "ra map -> ra walk -> structured actions, expects, & PNG checkpoints",
+        "Diff mask PNGs stored in git or LFS",
+        "External SaaS dashboard login required",
+      ],
+    ],
+    sections: [
+      {
+        id: "why-pixel-diffs-fail-agents",
+        heading: "Why golden bitmap diffs fail high-velocity agentic UI work",
+        paragraphs: [
+          "When coding agents merge seven pull requests an hour, golden pixel-diff snapshots create two opposite failure modes. First, harmless copy improvements or macOS-versus-Linux font rasterization differences trigger false-positive CI failures that train developers to rubber-stamp snapshot updates.",
+          "Second, when an agent builds a brand-new screen (such as an interactive calculator or mobile drawer), no prior baseline exists. If the agent accidentally places light ink on a paper card, generating the initial snapshot passes CI without complaint.",
+        ],
+      },
+      {
+        id: "where-chromatic-and-percy-win",
+        heading: "Where Chromatic, Percy, and Playwright snapshots win",
+        paragraphs: [
+          "Traditional visual regression tools remain valuable for frozen design-system component libraries (Storybook stories) where any 2-pixel padding shift across Safari, Firefox, and Chrome is by definition a regression, and where human designers review visual diffs in a hosted web dashboard.",
+        ],
+        bullets: [
+          "Cross-engine Storybook matrix diffs across Chrome, Firefox, and Safari (Chromatic / Percy).",
+          "Detecting subtle CSS spacing or shadow regressions on locked static marketing components (toHaveScreenshot).",
+        ],
+      },
+      {
+        id: "journey-first-verification",
+        heading: "Combining ra user journeys with composited contrast invariants",
+        paragraphs: [
+          "In Vapor's verification stack, ra.journeys.json maps each real user goal (happy path plus explicit broken-state recovery) to deterministic Playwright steps against a pinned Chromium revision, asserts zero horizontal overflow down to 320px, measures actual composited WCAG AA text contrast on open menus and cards, and writes numbered PNG checkpoints for visual inspection.",
+        ],
+        codeBlock: {
+          title: "Map and replay a deterministic user journey locally",
+          lang: "bash",
+          code: `npx --no-install ra map
+VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and-comparisons`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "How does composited contrast checking catch bugs that DOM unit tests miss?",
+        answer:
+          "JSDOM unit tests never compute cascading stylesheets, translucent surfaces, or overlapping popovers. Measuring computed foreground luminance against the actual composited background inside headless Chromium catches low-contrast tokens on the very first run without needing a prior baseline image.",
+      },
+      {
+        question: "Why test every web journey at both 1440px desktop and 320px mobile?",
+        answer:
+          "Monospace code blocks, comparison tables, and flex toolbars that look clean at 1440px frequently cause horizontal scrollbars on narrow phones. Asserting documentElement.scrollWidth <= window.innerWidth + 1 at 320px catches layout overflow deterministically.",
+      },
+      {
+        question: "Can coding agents inspect ra walk checkpoints directly?",
+        answer:
+          "Yes. Multimodal coding agents read the numbered checkpoint PNGs emitted by ra walk in order alongside the journey's expected outcomes, catching visual clutter or awkward wrapping that even passing DOM assertions allow.",
+      },
+    ],
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    relatedDocSlug: "vapor-browser",
+    relatedBlogSlug: "formal-verification-and-testing",
+  },
 ];
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {

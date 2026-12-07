@@ -157,6 +157,15 @@ const CARDS = [
     footerRight: "github.com/vaportown",
   },
   {
+    file: "vapor-music.png",
+    eyebrow: "WebAudio synth & live score desk",
+    title: "Browser synth, chord progressions, and music as a URL",
+    subtitle:
+      "Generate harmonic arrangements on a 3D WebGL 2 piano roll, mix Auto-DJ sets, and export MIDI or WAV.",
+    pathLabel: "vapor.town/music",
+    footerRight: "WebAudio + WebGL 2 · /music/skill.md",
+  },
+  {
     file: "vapor-buildlog.png",
     eyebrow: "Multi-repository build chronicle",
     title: "32 hours of multi-agent commits and CI ratchets",

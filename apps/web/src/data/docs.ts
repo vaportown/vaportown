@@ -871,6 +871,78 @@ git worktree prune`,
     ],
   },
   {
+    slug: "portable-agents-md-and-claude-md",
+    path: "/docs/portable-agents-md-and-claude-md",
+    mdPath: "/docs/portable-agents-md-and-claude-md.md",
+    navLabel: "AGENTS.md & CLAUDE.md",
+    group: "Architecture",
+    eyebrow: "Cross-harness context files",
+    title: "Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity",
+    description:
+      "Keep one lean AGENTS.md below 800 tokens, bridge CLAUDE.md with @AGENTS.md, and extract domain runbooks into on-demand SKILL.md files.",
+    sections: [
+      {
+        id: "one-source-of-truth",
+        heading: "Preventing CLAUDE.md and AGENTS.md drift",
+        paragraphs: [
+          "Maintaining separate instruction files for Claude Code (CLAUDE.md), OpenAI Codex CLI (AGENTS.md), and Google Antigravity (AGENTS.md and rule files) guarantees that one file falls behind whenever test commands or architecture rules change.",
+          "Put your canonical repository instructions inside AGENTS.md at the repository root, then create a one-line CLAUDE.md containing @AGENTS.md so Claude Code expands the exact same bytes natively.",
+        ],
+        table: {
+          headers: [
+            "Harness",
+            "Native root file",
+            "Subdirectory override support",
+            "Recommended setup",
+          ],
+          rows: [
+            [
+              "OpenAI Codex CLI",
+              "AGENTS.md",
+              "Nested AGENTS.md merged from root downward",
+              "Primary source of truth",
+            ],
+            [
+              "Google Antigravity",
+              "AGENTS.md + user rules",
+              "Workspace & directory rules",
+              "Reads canonical AGENTS.md directly",
+            ],
+            [
+              "Claude Code",
+              "CLAUDE.md",
+              "Nested CLAUDE.md + @path imports",
+              "One-line @AGENTS.md import in CLAUDE.md",
+            ],
+          ],
+        },
+        codeBlocks: [
+          {
+            title: "Bridge CLAUDE.md to AGENTS.md without symlinks",
+            lang: "bash",
+            code: `# Keep canonical rules in AGENTS.md and import them into CLAUDE.md:
+printf '@AGENTS.md\\n' > CLAUDE.md`,
+          },
+        ],
+      },
+      {
+        id: "eight-hundred-token-rule",
+        heading: "Keeping root instructions under 800 tokens",
+        paragraphs: [
+          "Every token in your root AGENTS.md is billed and counted against quota on every parent turn and every spawned subagent fork. A 3,500-token kitchen-sink file adds over 13 million input tokens per month across a 180-turn daily workflow.",
+          "Reserve AGENTS.md strictly for invariants needed on 90% of commits, and move specialized runbooks into progressive-disclosure SKILL.md files.",
+        ],
+        bullets: [
+          "Keep in root AGENTS.md (300 to 800 tokens): package boundaries, exact typecheck/test commands, and branch or PR delivery rules.",
+          "Move to SKILL.md files: database migration procedures, browser QA recipes, release tagging, and third-party API schemas.",
+          "Never commit workstation-specific paths (/Users/<name>/...) or API tokens into repository instruction files.",
+        ],
+        callout:
+          "Paste your current CLAUDE.md or AGENTS.md into vapor.town/tools/agents-md-token-auditor to check token footprint and portability locally in your browser.",
+      },
+    ],
+  },
+  {
     slug: "reset-claiming",
     path: "/docs/reset-claiming",
     mdPath: "/docs/reset-claiming.md",
@@ -1426,6 +1498,166 @@ vapor-browser mcp-config --agent cursor
 vapor-browser open https://staging.example.com --profile work
 vapor-browser teach tab_1 --as verify-staging
 vapor-browser capabilities tab_1`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "hooks-and-cross-agent-lifecycle",
+    path: "/docs/hooks-and-cross-agent-lifecycle",
+    mdPath: "/docs/hooks-and-cross-agent-lifecycle.md",
+    navLabel: "Hooks & cross-agent lifecycle",
+    group: "Operations",
+    eyebrow: "Lifecycle automation",
+    title: "Claude Code hooks versus cross-harness Vapor lifecycle plugins",
+    description:
+      "Compare Claude Code PreToolUse and Stop hooks with Vapor JSON lifecycle and capability plugins across Claude Code, Codex, and Antigravity.",
+    sections: [
+      {
+        id: "two-hook-layers",
+        heading: "In-harness tool hooks versus supervisor lifecycle plugins",
+        paragraphs: [
+          "Claude Code hooks (.claude/settings.json) intercept individual tool calls inside a single Claude session, such as running a formatter on PostToolUse or blocking a dangerous shell flag on PreToolUse.",
+          "Vapor plugins (~/.config/vapor/plugins/) operate one layer higher inside vapord: they fire across Claude Code, OpenAI Codex CLI, and Google Antigravity whenever tasks dispatch, sessions block, quotas hit 100%, accounts rotate, or resets become claimable.",
+        ],
+        table: {
+          headers: [
+            "Automation layer",
+            "Configured in",
+            "Agents covered",
+            "Typical use cases",
+          ],
+          rows: [
+            [
+              "Claude Code hooks",
+              ".claude/settings.json",
+              "Claude Code only",
+              "PreToolUse command guards, PostToolUse auto-formatting, Stop lint gate",
+            ],
+            [
+              "Vapor hook plugins",
+              "~/.config/vapor/plugins/*/plugin.toml",
+              "Claude Code, Codex CLI, Antigravity",
+              "Desktop/Slack alerts on quota hits, handoff logging, audit receipts",
+            ],
+            [
+              "Vapor capability plugins",
+              "~/.config/vapor/plugins/*/plugin.toml",
+              "Claude Code, Codex CLI, Antigravity",
+              "Custom account selection (select_account), pane placement (route_dispatch)",
+            ],
+          ],
+        },
+      },
+      {
+        id: "combining-hooks-and-plugins",
+        heading: "Combining per-tool guards with cross-agent supervision",
+        paragraphs: [
+          "Use harness-level hooks for repository code formatting and command policy, and use Vapor plugins for multi-account routing, task naming, and cross-vendor notifications so you never write three incompatible notification scripts.",
+        ],
+        codeBlocks: [
+          {
+            title: "Claude Code PostToolUse check (.claude/settings.json)",
+            lang: "json",
+            code: `{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run typecheck --silent"
+          }
+        ]
+      }
+    ]
+  }
+}`,
+          },
+          {
+            title: "Scaffold and test a cross-harness Vapor lifecycle plugin",
+            lang: "bash",
+            code: `vapor plugin new quota-alert
+vapor plugin reload
+vapor plugin test quota-alert`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "quota-errors-and-limit-troubleshooting",
+    path: "/docs/quota-errors-and-limit-troubleshooting",
+    mdPath: "/docs/quota-errors-and-limit-troubleshooting.md",
+    navLabel: "Quota & rate-limit recovery",
+    group: "Operations",
+    eyebrow: "Diagnostics & recovery",
+    title: "Troubleshooting Claude Code, Codex, and Antigravity quota and session limits",
+    description:
+      "Diagnose 5-hour rolling bars, model-specific weekly sub-caps, per-turn tool limits, and 200K context cliffs, and recover with Vapor rotation.",
+    sections: [
+      {
+        id: "limit-taxonomy",
+        heading: "Identifying which limit stopped your coding agent",
+        paragraphs: [
+          "Terminal coding agents pause for four distinct reasons that often look similar in a TUI banner: rolling 5-hour subscription exhaustion, weekly model-tier sub-caps, single-turn tool-call caps, and upstream HTTP 429/529 capacity bursts.",
+        ],
+        table: {
+          headers: [
+            "Observed symptom or message",
+            "Root cause",
+            "Immediate recovery",
+          ],
+          rows: [
+            [
+              "5-hour usage limit reached / session limit reset timer",
+              "Rolling 5-hour subscription window hit 100%",
+              "Vapor rotates in place to your next ready account (~1.65s)",
+            ],
+            [
+              "Weekly limit reached while overall bar looks below 100%",
+              "Model-specific weekly sub-cap (for example Fable/Sonnet 0.50 cap or Astra burn)",
+              "Switch model tier or rotate to a secondary subscription / provider in Vapor",
+            ],
+            [
+              "Reached tool-use limit for this turn",
+              "Per-turn safety cap on consecutive tool invocations, not a billing block",
+              "Reply 'continue' (or let Vapor's auto-continue resume) after compacting loops",
+            ],
+            [
+              "Sudden 2x faster quota drain mid-session",
+              "Single request crossed 200K (Claude/Gemini) or 272K (Codex) long-context threshold",
+              "Compact context (/compact) and disable unused global MCP servers",
+            ],
+            [
+              "Codex quota stop with banked reset available",
+              "Weekly or 5-hour bar exhausted while account holds an earned reset",
+              "vapord redeems automatically, or run vapor pool claim-reset <account>",
+            ],
+          ],
+        },
+      },
+      {
+        id: "preventive-commands",
+        heading: "Checking live quota runway before starting a large refactor",
+        paragraphs: [
+          "Before kicking off a multi-repository migration, check empirically calibrated P10 to P90 runway hours across your enrolled accounts so you route heavy runs onto accounts whose reset arrives before exhaustion.",
+        ],
+        codeBlocks: [
+          {
+            title: "Inspect account headroom, claim resets, and forecast runway",
+            lang: "bash",
+            code: `# View live 5-hour and weekly meters across all enrolled accounts:
+vapor pool ls
+
+# Redeem an available banked reset on demand:
+vapor pool claim-reset codex:work
+
+# Forecast whether a 150-fuel ($1.50 API-equivalent) task fits before reset:
+trail sync
+trail forecast --account work-claude --model claude-opus-5-5 --fuel 150`,
           },
         ],
       },

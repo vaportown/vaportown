@@ -69,6 +69,27 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Ghostty, WezTerm, tmux, Zellij, cmux, and Rex compared",
     "Compare Ghostty, WezTerm, Kitty, tmux, Zellij, cmux, and Superlogical Rex across DEC 2026 rendering, SSH persistence, and agent pane handoff.",
   ),
+  compareItem(
+    "coding-agent-memory-and-coordination",
+    "Agent memory & coordination",
+    "Memory & swarms",
+    "CLAUDE.md memory, Letta, Entire, and Vapor Forum",
+    "Compare CLAUDE.md auto-memory, Letta stateful agents, Entire Git checkpoints, and Vapor Forum SQLite task claims for parallel coding agents.",
+  ),
+  compareItem(
+    "vapor-music-vs-strudel-and-sonic-pi",
+    "Vapor Music vs. Strudel & Sonic Pi",
+    "Live-coding & WebAudio",
+    "Vapor Music vs. Strudel, Sonic Pi, and browser synths",
+    "Compare Vapor Music's URL-encoded WebAudio synth, chord progression generator, and MIDI export against Strudel, TidalCycles, and Sonic Pi.",
+  ),
+  compareItem(
+    "user-journey-verification-vs-visual-regression",
+    "User journeys vs. visual regression",
+    "UI verification",
+    "User journey verification (ra) vs. pixel-diff tools",
+    "Compare deterministic ra user journeys and WCAG AA contrast assertions against Playwright toHaveScreenshot, Percy, and Chromatic pixel diffs.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {
