@@ -13,11 +13,17 @@
   ·
   <a href="https://vapor.town/download">Download</a>
   ·
+  <a href="https://vapor.town/tools">Interactive tools</a>
+  ·
+  <a href="https://vapor.town/compare">Comparisons</a>
+  ·
   <a href="https://vapor.town/docs/getting-started">Documentation</a>
   ·
   <a href="https://vapor.town/blog">Blog</a>
   ·
   <a href="https://vapor.town/buildlog">Buildlog</a>
+  ·
+  <a href="https://vapor.town/llms-full.txt">llms-full.txt</a>
 </p>
 
 <p align="center">
@@ -28,10 +34,12 @@
 
 Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates stalled sessions live in the same terminal pane, and shares isolated web sign-ins across agents. This repository powers [vapor.town](https://vapor.town):
 
-- **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum), plus [stack comparisons](https://vapor.town/compare).
-- **Documentation** rendered both as interactive pages and as raw Markdown for agents (`/docs/*.md`, `/llms.txt`).
-- **[Engineering blog](https://vapor.town/blog)** (`/blog`) and **[Buildlog](https://vapor.town/buildlog)** (`/buildlog`), documenting protocol design, formal verification, token economics, and multi-repository commit history.
-- **Vapor Pro & Cloud Relay**: passwordless email sign-in, Stripe billing, 8-character device pairing, multi-machine Cloud Relay, and cross-device workspace sync.
+- **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum).
+- **[Interactive engineering tools](https://vapor.town/tools)** (`/tools` + `.md` twins): browser-local calculators and generators for [cache-tier agent token costs](https://vapor.town/tools/agent-cost-calculator), [MCP vs. CLI schema overhead](https://vapor.town/tools/mcp-vs-cli-token-estimator), [`CLAUDE.md` & `AGENTS.md` portability](https://vapor.town/tools/agents-md-token-auditor), [`$20` to `$250` subscription pools](https://vapor.town/tools/subscription-pool-planner), [scoped `.claude/settings.json` & Seatbelt sandboxes](https://vapor.town/tools/agent-sandbox-policy-builder), [`routing.toml` task policies](https://vapor.town/tools/routing-toml-simulator), [macOS/Linux multi-account bootstrap scripts](https://vapor.town/tools/coding-agent-workstation-bootstrap), [200K/272K context cliffs & `/compact` savings](https://vapor.town/tools/context-window-and-compaction-simulator), and [zero-upload JSONL transcript scrubbing](https://vapor.town/tools/agent-transcript-markdown-scrubber).
+- **[Technical comparisons](https://vapor.town/compare)** (`/compare/:slug` + `.md` twins): head-to-head matrices covering [Codex CLI vs. Claude Code](https://vapor.town/compare/codex-vs-claude-code), [Claude Code vs. Cursor](https://vapor.town/compare/claude-code-vs-cursor), [Antigravity vs. Claude Code](https://vapor.town/compare/antigravity-vs-claude-code), [OpenCode vs. Claude Code](https://vapor.town/compare/opencode-vs-claude-code), [Claude Max vs. ChatGPT Pro vs. AI Ultra](https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), [Vapor Browser vs. Playwright MCP & agent-browser](https://vapor.town/compare/vapor-browser-vs-agent-browser-and-browser-use), [terminals for coding agents](https://vapor.town/compare/terminals-for-coding-agents), [Vapor Music vs. Strudel & Sonic Pi](https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi), and [user journeys (`ra`) vs. pixel-diff visual regression](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
+- **Documentation & agent discovery** rendered both as interactive pages and via HTTP `Accept: text/markdown` negotiation (`/docs/*.md`, [`/llms.txt`](https://vapor.town/llms.txt), [`/llms-full.txt`](https://vapor.town/llms-full.txt)), plus a portable Agent Skill (`npx skills add vaportown/vaportown`).
+- **[Engineering blog](https://vapor.town/blog)** (`/blog`, RSS 2.0, and `.md` twins) covering [transcript & subscription token economics](https://vapor.town/blog/measuring-ai-subscription-subsidies), [five-layer formal verification](https://vapor.town/blog/formal-verification-and-testing), [live terminal handoffs in Rex](https://vapor.town/blog/rex-and-the-layer-above-the-harness), and [isolated WebKit agent browsers](https://vapor.town/blog/agent-browsers-and-vapor-browser), alongside the **[32-hour Buildlog](https://vapor.town/buildlog)** (`/buildlog`).
+- **Vapor Pro & Cloud Relay**: passwordless email sign-in and passkeys, Stripe billing, 8-character device pairing, multi-machine Cloud Relay, and cross-device HLC workspace sync.
 
 Product figures render directly from Vapor's native macOS views, Vapor Browser's chrome, and deterministic terminal mockups, exported to PNG via `scripts/product-shots.mjs`.
 

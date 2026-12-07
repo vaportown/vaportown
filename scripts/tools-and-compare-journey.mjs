@@ -163,6 +163,47 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03e-routing-simulator.png");
 
+  // 2d. Exercise Wave 4 interactive tools (workstation bootstrap, compaction simulator, JSONL scrubber).
+  await page.goto(`${origin}/tools/coding-agent-workstation-bootstrap`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Code, Codex, and Antigravity install and account bootstrapper",
+    })
+    .waitFor();
+  const linuxBtn = page.getByRole("button", { name: "Linux x86_64", exact: true });
+  await linuxBtn.click();
+  assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
+  await assertNoOverflow(page, "/tools/coding-agent-workstation-bootstrap desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03f-workstation-bootstrap.png");
+
+  await page.goto(`${origin}/tools/context-window-and-compaction-simulator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Context window cliff, extended thinking, and compaction simulator",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools/context-window-and-compaction-simulator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03g-compaction-simulator.png");
+
+  await page.goto(`${origin}/tools/agent-transcript-markdown-scrubber`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Coding agent JSONL transcript scrubber and Markdown exporter",
+    })
+    .waitFor();
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /\[REDACTED_CREDENTIAL\]/,
+  );
+  await assertNoOverflow(page, "/tools/agent-transcript-markdown-scrubber desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03h-transcript-scrubber.png");
+
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await page.goto(`${origin}/tools/no-such-tool`);
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
@@ -201,6 +242,13 @@ try {
     ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
     ["/tools/agent-sandbox-policy-builder.md", "# Claude Code and Codex sandbox and permission policy builder"],
     ["/tools/routing-toml-simulator.md", "# Multi-agent task router and routing.toml generator"],
+    ["/tools/coding-agent-workstation-bootstrap.md", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+    ["/tools/context-window-and-compaction-simulator.md", "# Context window cliff, extended thinking, and compaction simulator"],
+    ["/tools/agent-transcript-markdown-scrubber.md", "# Coding agent JSONL transcript scrubber and Markdown exporter"],
+    ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms"],
+    ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic repository engineering vs. vibe-coding app builders"],
+    ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
+    ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Surviving Claude Code and Codex outages with cross-vendor failover"],
     ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
     ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
     ["/compare/vapor-browser-vs-agent-browser-and-browser-use.md", "# Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand"],
@@ -228,6 +276,12 @@ try {
     "/tools/agents-md-token-auditor",
     "/tools/subscription-pool-planner",
     "/tools/agent-sandbox-policy-builder",
+    "/tools/coding-agent-workstation-bootstrap",
+    "/tools/context-window-and-compaction-simulator",
+    "/tools/agent-transcript-markdown-scrubber",
+    "/compare/claude-agent-teams-and-cowork-vs-vapor",
+    "/docs/install-and-update-claude-code-codex-and-antigravity",
+    "/docs/coding-agent-outage-and-cross-vendor-failover",
     "/tools/routing-toml-simulator",
     "/compare/codex-vs-claude-code",
     "/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",

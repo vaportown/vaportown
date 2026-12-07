@@ -15,14 +15,20 @@ import {
   MCP_SERVER_PROFILES,
   SANDBOX_CAPABILITIES,
   SUBSCRIPTION_POOL_PORTFOLIOS,
+  TRANSCRIPT_SAMPLE_JSONL,
   auditAgentsMarkdown,
   buildAgentSandboxPolicy,
+  buildWorkstationBootstrap,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
   computeSubscriptionPoolEstimate,
   estimateMarkdownTokens,
+  scrubTranscriptToMarkdown,
+  simulateContextCompaction,
   simulateRoutingConfig,
+  type BootstrapPlatform,
   type HarnessId,
+  type ThinkingEffortId,
 } from "../../apps/web/src/data/tools/catalog.ts";
 import worker from "../../apps/web/src/worker.ts";
 
@@ -481,5 +487,85 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ),
       { numRuns: 60 },
     );
+
+    const platformArb = fc.constantFrom<BootstrapPlatform>(
+      "macos-arm64",
+      "linux-x64",
+      "linux-arm64",
+    );
+    fc.assert(
+      fc.property(
+        platformArb,
+        fc.subarray<HarnessId>(["claude", "codex", "agy"], { minLength: 1 }),
+        fc.integer({ min: 1, max: 4 }),
+        fc.boolean(),
+        fc.boolean(),
+        (platform, harnesses, seatsPerHarness, includeVaporBrowser, includeVaporTrail) => {
+          const boot = buildWorkstationBootstrap({
+            platform,
+            harnesses,
+            seatsPerHarness,
+            includeVaporBrowser,
+            includeVaporTrail,
+          });
+          assert.equal(boot.totalConfiguredSeats, harnesses.length * seatsPerHarness);
+          if (platform !== "macos-arm64") {
+            assert.equal(boot.browserIncluded, false);
+          }
+          assert.ok(boot.installScript.includes("vapor login import --all"));
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const effortArb = fc.constantFrom<ThinkingEffortId>(
+      "standard",
+      "medium",
+      "high",
+      "max",
+    );
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...AGENT_RATE_MODELS.map((m) => m.id)),
+        fc.integer({ min: 200, max: 4000 }),
+        fc.integer({ min: 0, max: 30000 }),
+        fc.integer({ min: 4000, max: 20000 }),
+        effortArb,
+        fc.integer({ min: 15, max: 50 }),
+        (modelId, rootAgentsMdTokens, mcpSchemaTokens, turnGrowthTokens, thinkingEffort, sessionTurns) => {
+          const forks = simulateContextCompaction({
+            modelId,
+            rootAgentsMdTokens,
+            mcpSchemaTokens,
+            turnGrowthTokens,
+            baseOutputTokens: 2000,
+            thinkingEffort,
+            strategy: "subagent-forks",
+            sessionTurns,
+          });
+          const unbounded = simulateContextCompaction({
+            modelId,
+            rootAgentsMdTokens,
+            mcpSchemaTokens,
+            turnGrowthTokens,
+            baseOutputTokens: 2000,
+            thinkingEffort,
+            strategy: "unbounded",
+            sessionTurns,
+          });
+          assert.ok(forks.peakContextTokens <= unbounded.peakContextTokens);
+          assert.ok(forks.turnsOverCliff <= unbounded.turnsOverCliff);
+          assert.equal(unbounded.savingsPct, 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const sampleScrub = scrubTranscriptToMarkdown(TRANSCRIPT_SAMPLE_JSONL);
+    assert.ok(sampleScrub.redactedCredentials >= 1);
+    assert.ok(sampleScrub.redactedPaths >= 1);
+    assert.ok(!sampleScrub.markdown.includes("/Users/alex"));
+    assert.ok(!sampleScrub.markdown.includes("demo_staging_token_9876543210abcdef"));
+    assert.equal(sampleScrub.cacheReadTokens, 96400);
   });
 });

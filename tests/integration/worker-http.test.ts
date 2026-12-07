@@ -171,6 +171,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/subscription-pool-planner</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-sandbox-policy-builder</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/routing-toml-simulator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/coding-agent-workstation-bootstrap</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/context-window-and-compaction-simulator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-transcript-markdown-scrubber</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/claude-agent-teams-and-cowork-vs-vapor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/install-and-update-claude-code-codex-and-antigravity</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/coding-agent-sandboxing-and-permissions</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/git-worktrees-for-coding-agents</loc>"));
@@ -239,6 +244,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
+        ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+        ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic repository engineering vs. vibe-coding app builders"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
         ["/docs/getting-started", "# Getting started with Vapor"],

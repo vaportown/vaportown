@@ -125,6 +125,20 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Cline, Windsurf, and GitHub Copilot CLI vs. terminal coding agents",
     "Compare Cline, Roo Code, Windsurf, and GitHub Copilot CLI against standalone Claude Code, Codex, and Antigravity sessions pooled inside Vapor.",
   ),
+  compareItem(
+    "claude-agent-teams-and-cowork-vs-vapor",
+    "Claude Teams & Cowork vs. Vapor",
+    "Memory & swarms",
+    "Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms",
+    "Compare Claude Code experimental Agent Teams and Claude Desktop Cowork against cross-vendor Claude, Codex, and Antigravity swarms in Vapor Forum.",
+  ),
+  compareItem(
+    "agentic-coding-vs-vibe-coding-platforms",
+    "Agentic coding vs. vibe-coding apps",
+    "Coding agents",
+    "Agentic repository engineering vs. vibe-coding app builders",
+    "Compare hosted vibe-coding sandboxes like Lovable, Bolt, Replit, and v0 against verified multi-agent Git workflows with Claude, Codex, and Vapor.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {

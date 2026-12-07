@@ -736,7 +736,7 @@
       "steps": [
         {
           "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
-          "expect": "The index lists all six calculators, planners, and builders with direct links and Raw .md mirrors.",
+          "expect": "The index lists all nine calculators, planners, builders, and scrubbers with direct links and Raw .md mirrors.",
           "image": "01-tools-index.png"
         },
         {
@@ -765,9 +765,24 @@
           "image": "03d-sandbox-builder.png"
         },
         {
-          "action": "Open the routing.toml simulator, switch planning to Antigravity, and recover from an unknown /tools/no-such-tool URL.",
-          "expect": "The generated routing.toml updates live, and unknown tool slugs offer a working link back to /tools.",
+          "action": "Open the routing.toml simulator and switch planning to Antigravity.",
+          "expect": "The generated routing.toml updates live.",
           "image": "03e-routing-simulator.png"
+        },
+        {
+          "action": "Open the workstation bootstrapper and switch to Linux x86_64.",
+          "expect": "Non-root install and update commands update live without macOS-only browser flags.",
+          "image": "03f-workstation-bootstrap.png"
+        },
+        {
+          "action": "Open the context window cliff and compaction simulator.",
+          "expect": "Peak context, 200K cliff turn, and session savings render cleanly.",
+          "image": "03g-compaction-simulator.png"
+        },
+        {
+          "action": "Open the JSONL transcript scrubber and Markdown exporter, then recover from an unknown /tools/no-such-tool URL.",
+          "expect": "Sample Bearer tokens and /Users home paths are redacted client-side, and unknown tool slugs offer a working link back to /tools.",
+          "image": "03h-transcript-scrubber.png"
         },
         {
           "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",

@@ -1233,6 +1233,436 @@ export function simulateRoutingConfig(input: RoutingSimInput): RoutingSimResult 
   };
 }
 
+export type BootstrapPlatform = "macos-arm64" | "linux-x64" | "linux-arm64";
+
+export interface WorkstationBootstrapInput {
+  readonly platform: BootstrapPlatform;
+  readonly harnesses: readonly HarnessId[];
+  readonly seatsPerHarness: number;
+  readonly includeVaporBrowser: boolean;
+  readonly includeVaporTrail: boolean;
+}
+
+export interface WorkstationBootstrapResult {
+  readonly totalConfiguredSeats: number;
+  readonly browserIncluded: boolean;
+  readonly installScript: string;
+  readonly updateScript: string;
+}
+
+export function buildWorkstationBootstrap(
+  input: WorkstationBootstrapInput,
+): WorkstationBootstrapResult {
+  const activeHarnesses: readonly HarnessId[] =
+    input.harnesses.length > 0 ? input.harnesses : ["claude"];
+  const seats = Math.max(1, Math.min(4, Math.round(input.seatsPerHarness)));
+  const isMac = input.platform === "macos-arm64";
+  const browserIncluded = isMac && input.includeVaporBrowser;
+
+  const lines: string[] = [
+    `# Target: ${input.platform} · ${seats} seat(s) per harness`,
+    "mkdir -p ~/.local/bin",
+    "",
+  ];
+
+  if (activeHarnesses.includes("claude")) {
+    lines.push(
+      "# 1. Native Claude Code binary (no sudo npm)",
+      "curl -fsSL https://claude.ai/install.sh | bash",
+    );
+    if (seats > 1) {
+      const dirs = Array.from(
+        { length: seats },
+        (_, idx) => `~/.claude-seats/seat-${idx + 1}`,
+      ).join(" ");
+      lines.push(`mkdir -p ${dirs}`);
+    }
+    lines.push("");
+  }
+
+  if (activeHarnesses.includes("codex")) {
+    lines.push(
+      "# 2. OpenAI Codex CLI",
+      "npm install --prefix ~/.local -g @openai/codex",
+    );
+    if (seats > 1) {
+      const dirs = Array.from(
+        { length: seats },
+        (_, idx) => `~/.codex-seats/seat-${idx + 1}`,
+      ).join(" ");
+      lines.push(`mkdir -p ${dirs}`);
+    }
+    lines.push("");
+  }
+
+  if (activeHarnesses.includes("agy")) {
+    lines.push(
+      "# 3. Google Antigravity CLI",
+      "agy --version || echo 'Install agy CLI'",
+      "",
+    );
+  }
+
+  lines.push(
+    "# 4. Vapor CLI & local pool service (v0.7.4)",
+    "curl -fsSL \\",
+    "  https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh \\",
+    "  | VAPOR_VERSION=v0.7.4 sh",
+    "vapor login import --all",
+    "vapor pool status",
+  );
+
+  if (browserIncluded) {
+    lines.push(
+      "",
+      "# 5. Vapor Browser WebKit daemon (macOS 14+)",
+      "vapor-browser setup-agents --agent all",
+    );
+  }
+
+  if (input.includeVaporTrail) {
+    lines.push(
+      "",
+      "# 6. Vapor Trail zero-prompt usage ledger (v0.1.3)",
+      "gh release download v0.1.3 --repo vaportown/vapor-trail \\",
+      "  --pattern vapor-trail.pyz",
+      "python3 -I vapor-trail.pyz sync",
+    );
+  }
+
+  const updateLines: string[] = [];
+  if (activeHarnesses.includes("claude")) updateLines.push("claude update");
+  if (activeHarnesses.includes("codex")) {
+    updateLines.push("npm install --prefix ~/.local -g @openai/codex@latest");
+  }
+  updateLines.push("vapor self update || vapor --version");
+
+  return {
+    totalConfiguredSeats: activeHarnesses.length * seats,
+    browserIncluded,
+    installScript: lines.join("\n").trimEnd(),
+    updateScript: updateLines.join("\n"),
+  };
+}
+
+export type ThinkingEffortId = "standard" | "medium" | "high" | "max";
+export type CompactionStrategyId = "unbounded" | "compact-75pct" | "subagent-forks";
+
+export const THINKING_EFFORT_LEVELS: readonly {
+  readonly id: ThinkingEffortId;
+  readonly label: string;
+  readonly outputMultiplier: number;
+}[] = [
+  { id: "standard", label: "Standard (1.0x output)", outputMultiplier: 1.0 },
+  { id: "medium", label: "Medium thinking (1.8x output)", outputMultiplier: 1.8 },
+  { id: "high", label: "High extended thinking (3.2x output)", outputMultiplier: 3.2 },
+  { id: "max", label: "Max deep reasoning (5.5x output)", outputMultiplier: 5.5 },
+];
+
+export const COMPACTION_STRATEGIES: readonly {
+  readonly id: CompactionStrategyId;
+  readonly label: string;
+  readonly detail: string;
+}[] = [
+  {
+    id: "unbounded",
+    label: "Unbounded single thread (no /compact)",
+    detail: "Accumulates every file read and test log until crossing the 2x cliff.",
+  },
+  {
+    id: "compact-75pct",
+    label: "Checkpoint /compact at 75% of cliff",
+    detail: "Summarizes history down to ~18K tokens before 2x long-context billing fires.",
+  },
+  {
+    id: "subagent-forks",
+    label: "Subagent search forks + /compact",
+    detail: "Delegates grep and test loops to short-lived forks (0.42x parent growth).",
+  },
+];
+
+export interface ContextCompactionInput {
+  readonly modelId: string;
+  readonly rootAgentsMdTokens: number;
+  readonly mcpSchemaTokens: number;
+  readonly turnGrowthTokens: number;
+  readonly baseOutputTokens: number;
+  readonly thinkingEffort: ThinkingEffortId;
+  readonly strategy: CompactionStrategyId;
+  readonly sessionTurns: number;
+}
+
+export interface ContextCompactionResult {
+  readonly model: AgentRateModel;
+  readonly cliffTurnUnbounded: number | null;
+  readonly peakContextTokens: number;
+  readonly turnsOverCliff: number;
+  readonly compactCount: number;
+  readonly sessionUsd: number;
+  readonly unboundedSessionUsd: number;
+  readonly savingsPct: number;
+}
+
+function simulateSessionPass(
+  model: AgentRateModel,
+  fixedPreamble: number,
+  growthPerTurn: number,
+  outputPerTurn: number,
+  turns: number,
+  strategy: CompactionStrategyId,
+): {
+  readonly cliffTurn: number | null;
+  readonly peakContext: number;
+  readonly turnsOverCliff: number;
+  readonly compactCount: number;
+  readonly totalUsd: number;
+} {
+  const effectiveGrowth =
+    strategy === "subagent-forks" ? Math.round(growthPerTurn * 0.42) : growthPerTurn;
+  const compactTrigger = Math.round(model.longContextThresholdTokens * 0.78);
+  let historyTokens = 4_000;
+  let peakContext = 0;
+  let cliffTurn: number | null = null;
+  let turnsOverCliff = 0;
+  let compactCount = 0;
+  let totalUsd = 0;
+
+  for (let turn = 1; turn <= turns; turn += 1) {
+    if (
+      strategy !== "unbounded" &&
+      fixedPreamble + historyTokens >= compactTrigger
+    ) {
+      historyTokens = 16_000;
+      compactCount += 1;
+    }
+    const ctx = fixedPreamble + historyTokens;
+    if (ctx > peakContext) peakContext = ctx;
+    const overCliff = ctx > model.longContextThresholdTokens;
+    if (overCliff) {
+      turnsOverCliff += 1;
+      if (cliffTurn === null) cliffTurn = turn;
+    }
+    const mult = overCliff ? model.longContextMultiplier : 1.0;
+    const readTokens = turn === 1 ? 0 : Math.max(0, ctx - effectiveGrowth);
+    const freshTokens = ctx - readTokens;
+    const turnInUsd =
+      (readTokens / 1_000_000) * model.cacheReadPerM * mult +
+      (freshTokens / 1_000_000) * model.freshInputPerM * mult;
+    const turnOutUsd = (outputPerTurn / 1_000_000) * model.outputPerM;
+    totalUsd += turnInUsd + turnOutUsd;
+    historyTokens += effectiveGrowth;
+  }
+
+  return { cliffTurn, peakContext, turnsOverCliff, compactCount, totalUsd };
+}
+
+export function simulateContextCompaction(
+  input: ContextCompactionInput,
+): ContextCompactionResult {
+  const model =
+    AGENT_RATE_MODELS.find((m) => m.id === input.modelId) ?? AGENT_RATE_MODELS[0]!;
+  const effort =
+    THINKING_EFFORT_LEVELS.find((e) => e.id === input.thinkingEffort) ??
+    THINKING_EFFORT_LEVELS[0]!;
+  const turns = Math.max(5, Math.min(80, Math.round(input.sessionTurns)));
+  const fixedPreamble =
+    Math.max(0, Math.round(input.rootAgentsMdTokens)) +
+    Math.max(0, Math.round(input.mcpSchemaTokens));
+  const growth = Math.max(1_000, Math.round(input.turnGrowthTokens));
+  const outTokens = Math.round(
+    Math.max(200, input.baseOutputTokens) * effort.outputMultiplier,
+  );
+
+  const unbounded = simulateSessionPass(
+    model,
+    fixedPreamble,
+    growth,
+    outTokens,
+    turns,
+    "unbounded",
+  );
+  const chosen = simulateSessionPass(
+    model,
+    fixedPreamble,
+    growth,
+    outTokens,
+    turns,
+    input.strategy,
+  );
+
+  const savingsPct =
+    unbounded.totalUsd > 0
+      ? Math.max(
+          0,
+          Math.round(
+            ((unbounded.totalUsd - chosen.totalUsd) / unbounded.totalUsd) * 100,
+          ),
+        )
+      : 0;
+
+  return {
+    model,
+    cliffTurnUnbounded: unbounded.cliffTurn,
+    peakContextTokens: chosen.peakContext,
+    turnsOverCliff: chosen.turnsOverCliff,
+    compactCount: chosen.compactCount,
+    sessionUsd: chosen.totalUsd,
+    unboundedSessionUsd: unbounded.totalUsd,
+    savingsPct,
+  };
+}
+
+export const TRANSCRIPT_SAMPLE_JSONL = [
+  JSON.stringify({
+    type: "user",
+    message: {
+      role: "user",
+      content:
+        "Debug /Users/alex/work/billing/retry.ts\nAuth: Bearer demo_staging_token_9876543210abcdef",
+    },
+  }),
+  JSON.stringify({
+    type: "assistant",
+    message: {
+      role: "assistant",
+      model: "claude-opus-5-5",
+      content:
+        "Patched ~/work/billing/retry.ts jitter\nand verified unit tests pass.",
+      usage: {
+        input_tokens: 1840,
+        cache_creation_input_tokens: 4200,
+        cache_read_input_tokens: 96400,
+        output_tokens: 1420,
+      },
+    },
+  }),
+].join("\n");
+
+export interface TranscriptScrubResult {
+  readonly turnCount: number;
+  readonly redactedCredentials: number;
+  readonly redactedPaths: number;
+  readonly freshInputTokens: number;
+  readonly cacheReadTokens: number;
+  readonly cacheWriteTokens: number;
+  readonly outputTokens: number;
+  readonly markdown: string;
+}
+
+function redactSensitiveText(raw: string): {
+  readonly cleaned: string;
+  readonly credentialHits: number;
+  readonly pathHits: number;
+} {
+  let credentialHits = 0;
+  let pathHits = 0;
+  const credRe =
+    /\b(?:Bearer\s+[A-Za-z0-9_.-]{14,}|[s]k-[A-Za-z0-9_-]{14,}|[g]hp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16})\b/g;
+  const pathRe = /(?:\/Users\/|\/home\/|C:\\Users\\)[A-Za-z0-9._-]+/g;
+
+  const step1 = raw.replace(credRe, () => {
+    credentialHits += 1;
+    return "[REDACTED_CREDENTIAL]";
+  });
+  const cleaned = step1.replace(pathRe, () => {
+    pathHits += 1;
+    return "~";
+  });
+  return { cleaned, credentialHits, pathHits };
+}
+
+export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResult {
+  const lines = rawInput
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let turnCount = 0;
+  let redactedCredentials = 0;
+  let redactedPaths = 0;
+  let freshInputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  let outputTokens = 0;
+  const mdTurns: string[] = [];
+
+  for (const line of lines) {
+    let role = "note";
+    let model = "";
+    let body = line;
+    try {
+      const parsed = JSON.parse(line) as Record<string, unknown>;
+      const msg =
+        typeof parsed.message === "object" && parsed.message !== null
+          ? (parsed.message as Record<string, unknown>)
+          : parsed;
+      role = String(msg.role ?? parsed.type ?? "turn");
+      model = typeof msg.model === "string" ? msg.model : "";
+      if (typeof msg.content === "string") {
+        body = msg.content;
+      } else if (Array.isArray(msg.content)) {
+        body = msg.content
+          .map((part) =>
+            typeof part === "object" && part !== null && "text" in part
+              ? String((part as { text: unknown }).text)
+              : "",
+          )
+          .filter(Boolean)
+          .join("\n");
+      }
+      const usage =
+        typeof msg.usage === "object" && msg.usage !== null
+          ? (msg.usage as Record<string, unknown>)
+          : typeof parsed.usage === "object" && parsed.usage !== null
+            ? (parsed.usage as Record<string, unknown>)
+            : null;
+      if (usage) {
+        const rawIn = Number(usage.input_tokens ?? usage.prompt_tokens ?? 0) || 0;
+        const cachedNested = Number(usage.cached_tokens ?? 0) || 0;
+        const cacheRead =
+          (Number(usage.cache_read_input_tokens ?? 0) || 0) + cachedNested;
+        const cacheWrite = Number(usage.cache_creation_input_tokens ?? 0) || 0;
+        const out =
+          Number(usage.output_tokens ?? usage.completion_tokens ?? 0) || 0;
+        freshInputTokens += Math.max(0, rawIn - cachedNested);
+        cacheReadTokens += cacheRead;
+        cacheWriteTokens += cacheWrite;
+        outputTokens += out;
+      }
+    } catch {
+      role = "text";
+      body = line;
+    }
+
+    const { cleaned, credentialHits, pathHits } = redactSensitiveText(body);
+    redactedCredentials += credentialHits;
+    redactedPaths += pathHits;
+    turnCount += 1;
+    const headingRole = role.charAt(0).toUpperCase() + role.slice(1);
+    const modelSuffix = model ? ` (\`${model}\`)` : "";
+    mdTurns.push(`### ${headingRole}${modelSuffix}\n\n${cleaned}`);
+  }
+
+  const headerLines = [
+    "## Scrubbed Agent Session Summary",
+    "",
+    `- **Turns:** ${turnCount}\n- **Redacted:** ${redactedCredentials} cred · ${redactedPaths} path(s)\n- **Cache read / out:** ${cacheReadTokens.toLocaleString("en-US")} / ${outputTokens.toLocaleString("en-US")} tok`,
+    "",
+    ...mdTurns,
+  ];
+
+  return {
+    turnCount,
+    redactedCredentials,
+    redactedPaths,
+    freshInputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+    outputTokens,
+    markdown: headerLines.join("\n\n").replace(/\n{3,}/g, "\n\n").trim(),
+  };
+}
+
 export interface ToolFaqItem {
   readonly question: string;
   readonly answer: string;
@@ -1379,6 +1809,72 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
         question: "Where does routing.toml live on macOS and Linux?",
         answer:
           "Place your global policy at ~/.config/vapor/routing.toml (with optional per-repository overrides in .vapor/routing.toml). Both Vapor.app on macOS and the vapor CLI on macOS and Linux read the same file.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[6]!,
+    eyebrow: "Setup & operations · Interactive workstation bootstrapper",
+    lead: "Pick your operating system, coding agent harnesses, and seat count per provider to generate a non-root shell install and update script with isolated CLAUDE_CONFIG_DIR and CODEX_HOME directories ready for Vapor pooling.",
+    faqs: [
+      {
+        question: "How do I install Claude Code and Codex CLI without sudo npm EACCES errors?",
+        answer:
+          "Use Anthropic's native standalone installer (curl -fsSL https://claude.ai/install.sh | bash) so Claude Code updates its own binary under ~/.local/bin, and configure npm with a user-owned prefix (--prefix ~/.local) for @openai/codex so neither CLI touches system root directories.",
+      },
+      {
+        question: "How do I update Claude Code, Codex CLI, and Vapor to the latest release?",
+        answer:
+          "Run claude update for native Claude Code builds, npm install --prefix ~/.local -g @openai/codex@latest for Codex CLI, and re-run the pinned Vapor release installer or Sparkle check for Updates inside Vapor.app on macOS.",
+      },
+      {
+        question: "How do I sign in to multiple Claude or OpenAI accounts on one workstation?",
+        answer:
+          "Create separate config directories (for example, ~/.claude-seats/seat-1 and ~/.claude-seats/seat-2 via CLAUDE_CONFIG_DIR, or separate CODEX_HOME folders), sign in once per folder, and run vapor login import --all so Vapor pools them automatically.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[7]!,
+    eyebrow: "Context engineering · Cliff & thinking simulator",
+    lead: "Simulate how AGENTS.md preambles, MCP schemas, file reads, and extended-thinking effort levels accumulate across a multi-turn coding session, find the exact turn where 200K or 272K 2x long-context pricing fires, and compare /compact checkpoints against subagent forks.",
+    faqs: [
+      {
+        question: "What is the context window size and 2x pricing cliff for Claude Code, Codex, and Antigravity?",
+        answer:
+          "Claude Opus 5.5 and Fable 5.2 apply a 2x input and cache-read rate multiplier once a single request exceeds 200,000 input tokens. OpenAI GPT-6.2 Astra and Sol apply their 2x cliff above 272,000 input tokens, and Google Gemini 4 Carbon and Ion step up 2x above 200,000 input tokens across their 1M window.",
+      },
+      {
+        question: "Why does extended thinking or max reasoning effort drain 5-hour quota bars faster?",
+        answer:
+          "Extended thinking bills internal reasoning tokens at the model's full output rate ($12 to $25 per 1M tokens, never the $0.18 to $0.50 cache-read rate). Stepping from standard output to max deep reasoning can multiply per-turn output spend by 3x to 5.5x.",
+      },
+      {
+        question: "Should I run /compact or delegate searches to subagents?",
+        answer:
+          "Use both. Delegating broad grep, file exploration, and verbose test triage to subagents keeps tens of thousands of transient log tokens out of your parent thread, and running /compact around 140K to 160K tokens prevents crossing the 200K 2x cliff.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[8]!,
+    eyebrow: "Transcripts & privacy · Zero-upload browser scrubber",
+    lead: "Paste raw Claude Code, Codex CLI, or Antigravity JSONL transcript lines to redact Bearer/API tokens and local /Users home paths, sum four-bucket prompt-cache usage, and export clean Markdown for pull requests or postmortems. Runs 100% locally in your browser.",
+    faqs: [
+      {
+        question: "Where do Claude Code, Codex CLI, and Antigravity store local JSONL transcripts?",
+        answer:
+          "Claude Code writes per-project JSONL logs under ~/.claude/projects/, OpenAI Codex CLI writes session logs under ~/.codex/sessions/, and Google Antigravity writes conversation logs under ~/.gemini/antigravity-cli/brain/.",
+      },
+      {
+        question: "Does this JSONL transcript scrubber upload any session text to a server?",
+        answer:
+          "No. Parsing, token summation, and regex redaction execute entirely inside your browser tab's JavaScript runtime with zero network requests. For automated machine-wide indexing with zero prompt text written to disk, run Vapor Trail (vaportown/vapor-trail) locally.",
+      },
+      {
+        question: "Why do raw JSONL files contain sensitive paths and tokens even when .env is gitignored?",
+        answer:
+          "Tool outputs, stack traces, curl commands, and environment dumps printed to stdout during debugging are recorded verbatim inside local session JSONL files. Always scrub credentials and workstation paths before attaching session excerpts to public issues or PRs.",
       },
     ],
   },
@@ -1577,6 +2073,50 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "```toml",
       sampleRoute.routingToml,
+      "```",
+      "",
+    );
+  } else if (tool.slug === "coding-agent-workstation-bootstrap") {
+    const sampleBoot = buildWorkstationBootstrap({
+      platform: "macos-arm64",
+      harnesses: ["claude", "codex", "agy"],
+      seatsPerHarness: 2,
+      includeVaporBrowser: true,
+      includeVaporTrail: true,
+    });
+    header.push(
+      "## Reference macOS Apple silicon multi-account bootstrap",
+      "",
+      "```sh",
+      sampleBoot.installScript,
+      "```",
+      "",
+    );
+  } else if (tool.slug === "context-window-and-compaction-simulator") {
+    const sampleSim = simulateContextCompaction({
+      modelId: "claude-opus-5-5",
+      rootAgentsMdTokens: 900,
+      mcpSchemaTokens: 12_000,
+      turnGrowthTokens: 9_500,
+      baseOutputTokens: 2_200,
+      thinkingEffort: "high",
+      strategy: "subagent-forks",
+      sessionTurns: 30,
+    });
+    header.push(
+      "## Sample 30-turn Opus 5.5 session (high thinking, 12K MCP schemas)",
+      "",
+      `- **Unbounded 200K cliff turn:** Turn ${sampleSim.cliffTurnUnbounded ?? "none"} ($${sampleSim.unboundedSessionUsd.toFixed(2)} session cost)`,
+      `- **With subagent forks + /compact:** Peak ${sampleSim.peakContextTokens.toLocaleString("en-US")} tokens, $${sampleSim.sessionUsd.toFixed(2)} session cost (${sampleSim.savingsPct}% saved)`,
+      "",
+    );
+  } else if (tool.slug === "agent-transcript-markdown-scrubber") {
+    const sampleScrub = scrubTranscriptToMarkdown(TRANSCRIPT_SAMPLE_JSONL);
+    header.push(
+      "## Sample scrubbed Markdown output",
+      "",
+      "```markdown",
+      sampleScrub.markdown,
       "```",
       "",
     );

@@ -56,6 +56,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Install Vapor for Mac or the Linux CLI, import your Claude Code, Codex, and Antigravity accounts, and launch an agent that rotates at a limit.",
   ),
   item(
+    "install-and-update-claude-code-codex-and-antigravity",
+    "Install & update harnesses",
+    "Overview",
+    "Installing and updating Claude Code, Codex CLI, and Antigravity",
+    "Install and update native Claude Code, OpenAI Codex CLI, Google Antigravity, and Vapor on macOS and Linux without sudo npm permission errors.",
+  ),
+  item(
     "missions",
     "Missions",
     "Overview",
@@ -119,6 +126,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Replace bare dangerously-skip-permissions flags with scoped settings.json rules, macOS Seatbelt, Linux Landlock, Git worktrees, and WebKit profiles.",
   ),
   item(
+    "context-engineering-compaction-and-subagents",
+    "Context cliffs & compaction",
+    "Architecture",
+    "Context engineering, /compact checkpoints, and subagent isolation",
+    "Keep coding sessions below the 200K and 272K 2x pricing cliffs using lean AGENTS.md preambles, subagent search forks, and /compact checkpoints.",
+  ),
+  item(
     "reset-claiming",
     "Reset claiming",
     "Operations",
@@ -180,6 +194,20 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Operations",
     "Driving authenticated web workflows and human 2FA handoffs in Vapor Browser",
     "Run persistent isolated WebKit profiles, inspect compact --epoch snapshots, and hand off logins or 2FA in a native window without Chrome cookies.",
+  ),
+  item(
+    "structured-agent-skills-and-tdd-workflows",
+    "Structured skills & TDD loops",
+    "Operations",
+    "Structured SKILL.md, property-based testing, and review workflows",
+    "Compose portable SKILL.md playbooks, fast-check property tests, and cross-vendor diff reviews across Claude Code, Codex CLI, and Antigravity.",
+  ),
+  item(
+    "coding-agent-outage-and-cross-vendor-failover",
+    "Outage & brownout failover",
+    "Operations",
+    "Surviving Claude Code and Codex outages with cross-vendor failover",
+    "Separate upstream 529 brownouts from local OAuth or 5-hour quota stops, and resume an in-flight Git worktree on a healthy vendor in Vapor.",
   ),
   item(
     "faq",
