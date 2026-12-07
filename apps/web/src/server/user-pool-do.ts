@@ -121,6 +121,8 @@ interface HostConnection {
 }
 
 interface PendingRpc {
+  readonly exactNumbers: boolean;
+  readonly fuelPool: boolean;
   readonly hostId: string;
   readonly resolve: (value: { status: number; body: unknown }) => void;
   readonly reject: (err: Error) => void;
@@ -128,7 +130,21 @@ interface PendingRpc {
 }
 
 const DEFAULT_RPC_TIMEOUT_MS = 15_000;
+// Account discovery on the host can consume 20 seconds before returning the preview.
+const ROUTING_PREVIEW_RPC_TIMEOUT_MS = 30_000;
 const DEFAULT_PUSH_COOLDOWN_MS = 60_000;
+
+// Older hosts remove path-shaped Mission IDs from a pool's weights before sending it.
+export function supportsCompletePoolWeights(version: string): boolean {
+  if (version.length > 128) return false;
+  const release = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$/.exec(version);
+  if (!release) return false;
+  const major = Number(release[1]);
+  const minor = Number(release[2]);
+  const patch = Number(release[3]);
+  return [major, minor, patch].every(Number.isSafeInteger)
+    && (major > 0 || minor > 7 || (minor === 7 && patch >= 2));
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response([204, 205, 304].includes(status) ? null : JSON.stringify(body), {
@@ -159,6 +175,22 @@ async function readLimitedBody(req: Pick<Request, "headers" | "body">, limit: nu
   let offset = 0;
   for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.byteLength; }
   return buffer;
+}
+
+// The WebSocket carries parsed JSON. A paired host must receive the exact
+// integer the owner sent, including nested amounts, revisions, and Unix times.
+export function exactWireIntegers(raw: string): boolean {
+  const tokens = raw.matchAll(/"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g);
+  for (const [token] of tokens) {
+    if (!token.startsWith('"') && (!/^-?\d+$/.test(token) || !Number.isSafeInteger(Number(token)))) return false;
+  }
+  return true;
+}
+
+function missionPayload(bytes: Uint8Array): Record<string, unknown> | null {
+  const raw = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+  const payload: unknown = JSON.parse(raw);
+  return exactWireIntegers(raw) ? asObj(payload) : null;
 }
 
 function asObj(val: unknown): Record<string, unknown> | null {
@@ -895,8 +927,7 @@ export class UserPoolDO {
     if (type === "host_hello") {
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
-      const version = asStr(msg["version"]);
-      if (version) host.version = version;
+      host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
 
       const snapshot = asObj(msg["snapshot"]);
       if (Array.isArray(msg["accounts"])) {
@@ -953,6 +984,10 @@ export class UserPoolDO {
       this.pendingRpcs.delete(reqId);
       clearTimeout(pending.timer);
 
+      if (pending.exactNumbers && !exactWireIntegers(rawData)) {
+        pending.resolve({status:502,body:{error:{code:"INEXACT_MISSION_NUMBER",message:"Read this value directly on the execution host."}}});
+        return;
+      }
       const rawStatus = msg["status"];
       if (rawStatus !== undefined && (typeof rawStatus !== "number" || !Number.isInteger(rawStatus) || rawStatus < 200 || rawStatus > 599)) {
         pending.resolve({ status: 502, body: { ok: false, error: { code: "INVALID_HOST_RESPONSE" } } });
@@ -960,6 +995,19 @@ export class UserPoolDO {
       }
       const status = typeof rawStatus === "number" ? rawStatus : msg["ok"] === false ? 500 : 200;
       const body = msg["body"] !== undefined ? msg["body"] : msg["result"] ?? { ok: status < 400 };
+      if (pending.fuelPool && status === 200) {
+        const publicBody = asObj(body);
+        const original = asObj(rawParsedObj?.["body"] ?? rawParsedObj?.["result"]);
+        const weights = asObj(original?.["weights"]);
+        if (!publicBody || !weights || Object.keys(weights).length > 128 ||
+            Object.entries(weights).some(([id, n]) => !/^[A-Za-z0-9_-]{1,128}$/.test(id) || typeof n !== "number" || !Number.isSafeInteger(n) || n < 1 || n > 4294967295)) {
+          pending.resolve({status:502,body:{error:{code:"INVALID_FUEL_POOL"}}});
+          return;
+        }
+        // Inside this map every key is a Mission ID and every value is a weight.
+        pending.resolve({status,body:{...publicBody,weights}});
+        return;
+      }
       pending.resolve({ status, body });
     }
   }
@@ -1017,6 +1065,12 @@ export class UserPoolDO {
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
     if (!device || device.accountId !== accountId || device.hostId !== hostId || device.revokedAtMs !== null ||
         this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
+    if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
+      return jsonResponse({ error: {
+        code: "HOST_UPDATE_REQUIRED",
+        message: "Remote fuel pools require a stable Vapor host 0.7.2 or later. Update the selected host or run vapor mission pool and vapor mission share directly on it.",
+      } }, 409);
+    }
     return this.dispatchRpcToHost(host, method, path, body);
   }
 
@@ -1027,7 +1081,10 @@ export class UserPoolDO {
     body: unknown,
   ): Promise<Response> {
     const requestId = `rpc_${crypto.randomUUID().replaceAll("-", "")}`;
-    const timeoutMs = this.env.__rpcTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
+    const routeTimeoutMs = method === "POST" && path === "/v1/routing/preview"
+      ? ROUTING_PREVIEW_RPC_TIMEOUT_MS
+      : DEFAULT_RPC_TIMEOUT_MS;
+    const timeoutMs = this.env.__rpcTimeoutMs ?? routeTimeoutMs;
 
     const promise = new Promise<{ status: number; body: unknown }>((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -1036,6 +1093,8 @@ export class UserPoolDO {
       }, timeoutMs);
 
       this.pendingRpcs.set(requestId, {
+        fuelPool: path.startsWith("/v1/fuel-pools/"),
+        exactNumbers: /^\/v1\/(?:missions|fuel-pools)(?:[/?]|$)/.test(path),
         hostId: host.hostId,
         resolve,
         reject,
@@ -1700,6 +1759,108 @@ export class UserPoolDO {
         return jsonResponse({ error: "Invalid session projection" }, 400);
       }
       return this.dispatchToAuthorizedHost(this.accountId, hostId, method, relaySubPath, input);
+    }
+    if (relaySubPath.startsWith("/v1/fuel-pools/")) {
+      const id = relaySubPath.slice("/v1/fuel-pools/".length);
+      const setting = method === "POST" && id === "commands";
+      if (!setting && !(method === "GET" && id !== "commands" && /^[A-Za-z0-9_-]{1,128}$/.test(id))) {
+        return jsonResponse({ error: "Unknown fuel pool endpoint" }, 404);
+      }
+      const hosts = url.searchParams.getAll("host_id");
+      const host = hosts[0];
+      if (!this.accountId || hosts.length !== 1 || !host || host.length > 256 || [...url.searchParams.keys()].some(key => key !== "host_id")) {
+        return jsonResponse({ error: "Select one fuel pool host" }, 400);
+      }
+      let payload: Record<string,unknown> | null = null;
+      if (setting) {
+        const bytes = await readLimitedBody(request, 65536);
+        if (!bytes) return jsonResponse({ error: "Fuel pool request exceeds 64 KiB" }, 413);
+        try { payload = missionPayload(bytes); }
+        catch { return jsonResponse({error:"Invalid fuel pool command"},400); }
+        const weights = asObj(payload?.["weights"]);
+        if (!payload || payload["host"] !== host || !weights || Object.keys(weights).length > 128 ||
+            !Number.isSafeInteger(payload["daily_microfuel"]) || !Number.isSafeInteger(payload["expected_revision"]) ||
+            typeof payload["request_id"] !== "string" || typeof payload["pool_id"] !== "string" ||
+            Object.keys(payload).some(key => !["request_id","pool_id","host","expected_revision","daily_microfuel","weights"].includes(key)) ||
+            Object.entries(weights).some(([name,value])=> !/^[A-Za-z0-9_-]{1,128}$/.test(name) || !Number.isSafeInteger(value) || Number(value) <= 0)) {
+          return jsonResponse({error:"Invalid fuel pool or selected host"},400);
+        }
+      }
+      return this.dispatchToAuthorizedHost(this.accountId,host,method,relaySubPath,payload);
+    }
+    if (relaySubPath.startsWith("/v1/routing/") || /^\/v1\/forum\/questions\/[A-Za-z0-9_-]{1,128}$/.test(relaySubPath)) {
+      const question = relaySubPath.startsWith("/v1/forum/");
+      const preview = relaySubPath === "/v1/routing/preview";
+      if (!(method === "GET" && (question || relaySubPath === "/v1/routing/preferences")) && !(method === "POST" && preview)) {
+        return jsonResponse({ error: "Unknown workspace endpoint" }, 404);
+      }
+      const hosts = url.searchParams.getAll("host_id");
+      const selected = hosts[0];
+      if (!this.accountId || hosts.length !== 1 || !selected || selected.length > 256 ||
+          [...url.searchParams.keys()].some(key => key !== "host_id" && !(question && key === "project"))) {
+        return jsonResponse({ error: "Select one workspace host" }, 400);
+      }
+      let target = relaySubPath;
+      let payload: Record<string, unknown> | null = null;
+      if (question) {
+        const projects = url.searchParams.getAll("project");
+        if (projects.length !== 1 || !projects[0] || projects[0].length > 256) {
+          return jsonResponse({ error: "Select the project that owns this question" }, 400);
+        }
+        target += "?" + new URLSearchParams({ project: projects[0] });
+      }
+      if (preview) {
+        const bytes = await readLimitedBody(request, 8192);
+        if (!bytes) return jsonResponse({ error: "Route preview exceeds 8 KiB" }, 413);
+        try { payload = asObj(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); }
+        catch { return jsonResponse({ error: "Invalid route preview" }, 400); }
+        if (!payload || Object.keys(payload).some(key => !["project", "cwd", "work_class"].includes(key)) ||
+            typeof payload["project"] !== "string" || !payload["project"] || typeof payload["cwd"] !== "string" ||
+            !payload["cwd"].startsWith("/") || !["taste", "complex", "routine"].includes(String(payload["work_class"]))) {
+          return jsonResponse({ error: "Choose a project, directory, and work class" }, 400);
+        }
+      }
+      return this.dispatchToAuthorizedHost(this.accountId, selected, method, target, payload);
+    }
+    if (relaySubPath === "/v1/missions" || relaySubPath.startsWith("/v1/missions/")) {
+      const list = relaySubPath === "/v1/missions";
+      const command = relaySubPath === "/v1/missions/commands";
+      const detail = /^\/v1\/missions\/[A-Za-z0-9_-]{1,128}$/.test(relaySubPath) && !command;
+      const history = /^\/v1\/missions\/[A-Za-z0-9_-]{1,128}\/passes$/.test(relaySubPath);
+      if (!(method === "GET" && (list || detail || history)) && !(method === "POST" && command)) {
+        return jsonResponse({ error: "Unknown Mission endpoint" }, 404);
+      }
+      const hosts = url.searchParams.getAll("host_id");
+      const selected = hosts[0];
+      if (!this.accountId || hosts.length !== 1 || !selected || selected.length > 256 ||
+          [...url.searchParams.keys()].some(key => key !== "host_id" && !((list || history) && ["limit", "after"].includes(key)))) {
+        return jsonResponse({ error: "Select one Mission host and a supported query" }, 400);
+      }
+      let payload: Record<string, unknown> | null = null;
+      if (command) {
+        const encoded = await readLimitedBody(request, 65536);
+        if (!encoded) return jsonResponse({ error: "Mission request exceeds 64 KiB" }, 413);
+        try { payload = missionPayload(encoded); }
+        catch { return jsonResponse({ error: "Invalid Mission command" }, 400); }
+        if (!payload || payload["host"] !== selected || typeof payload["mission_id"] !== "string" ||
+            typeof payload["request_id"] !== "string" || !Number.isSafeInteger(payload["expected_revision"]) ||
+            !asObj(payload["action"]) || Object.keys(payload).some(key =>
+              !["request_id", "mission_id", "host", "expected_revision", "action"].includes(key))) {
+          return jsonResponse({ error: "Invalid Mission command or selected host" }, 400);
+        }
+      }
+      const page = new URLSearchParams();
+      for (const key of ["after", "limit"]) {
+        const values = url.searchParams.getAll(key);
+        if (!values.length) continue;
+        const value = values[0]!;
+        if (values.length !== 1 || (key === "after" ? !/^[A-Za-z0-9_-]{1,128}$/.test(value) :
+            !/^[1-9][0-9]{0,2}$/.test(value) || Number(value) > 256)) {
+          return jsonResponse({ error: "Invalid Mission page" }, 400);
+        }
+        page.set(key, value);
+      }
+      return this.dispatchToAuthorizedHost(this.accountId, selected, method, page.size ? relaySubPath + "?" + page : relaySubPath, payload);
     }
     if (relaySubPath === "/v1/registry" || relaySubPath.startsWith("/v1/registry/")) {
       const list = method === "GET" && relaySubPath === "/v1/registry";

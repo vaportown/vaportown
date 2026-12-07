@@ -182,6 +182,7 @@ vapor pool ls`,
         paragraphs: [
           "Two Missions on the same host can share a daily allowance. Split 120 fuel per day between the guide and the installer with weights of two and one. The guide earns 80 per day and the installer earns 40.",
           "Create both Missions first. Use revision 0 to create the pool, then read its current revision before changing the weights. Existing savings and debt stay with each member. Removing a member sets its daily rate to zero.",
+          "Vapor 0.7.0 supports local fuel pools and ordinary Mission commands on a paired host. To read or change shared pool membership over Cloud Relay, the selected host must run a stable Vapor 0.7.2 or later. On an earlier host, run the pool and share commands directly there.",
           "For one funded pass, create a Mission with a daily rate of zero and set its savings cap to the pass estimate. Its opening balance covers one pass. You can grant more fuel if it needs another visit.",
         ],
         terminal: { title: "Share an allowance, inspect the pool, or grant fuel once", commands: ["vapor mission share studio 120 0 synth-guide=2 installer=1", "vapor mission pool studio", "vapor mission grant synth-guide 300"] },
