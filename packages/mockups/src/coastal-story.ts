@@ -1,5 +1,7 @@
 import type { MockNotification } from "@vaportown/phonemock";
 
+export const COASTAL_TIME = "4:37";
+
 export const COASTAL_PROMPT =
   "Open Fernhill in my work profile. Ask me to sign in, then help me record how to find the latest staging checks and tell me if the site is ready to ship.";
 

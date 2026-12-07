@@ -1,4 +1,5 @@
 import "@vaportown/mockups/styles.css";
+import { MacMenuBar } from "@vaportown/mockups/mac-window";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   RexWindow,
@@ -98,21 +99,7 @@ export function LiveMockupFrame({
     <div ref={containerRef}>
       {showDesktopChrome ? (
         <div className="sl-desktop" data-wallpaper={wallpaper}>
-          <div className="sl-menubar" aria-hidden="true">
-            <div className="sl-menubar-left">
-              <span></span>
-              <span>Rex</span>
-              <span className="sl-menubar-muted">Shell</span>
-              <span className="sl-menubar-muted">Sessions</span>
-              <span className="sl-menubar-muted">Window</span>
-            </div>
-            <div className="sl-menubar-right">
-              <span className="sl-menubar-muted sl-menubar-status font-mono" style={{ fontSize: 11 }}>
-                {menuBarStatus}
-              </span>
-              <span>19:08</span>
-            </div>
-          </div>
+          <MacMenuBar status={menuBarStatus} />
           {windowNode}
         </div>
       ) : (

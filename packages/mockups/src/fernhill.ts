@@ -1,3 +1,5 @@
+export const authenticatorIconUrl = new URL("./assets/authenticator-icon.webp", import.meta.url).href;
+
 export const fernhillDeployments = [
   { id: 184, target: "Staging", project: "web", branch: "main", sha: "41d07e3", age: "4 min ago", duration: "38s" },
   { id: 183, target: "Production", project: "api", branch: "main", sha: "9f2c1ab", age: "22 min ago", duration: "46s" },

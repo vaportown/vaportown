@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { EvaluatedScene, TerminalTheme } from "../types.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, renderSceneToCanvas } from "../webgl/canvas-renderer.js";
+import { preloadMacArtwork } from "../webgl/mac-desktop-artwork.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 export function DesktopCanvas({ scene, theme }: {
@@ -22,14 +23,17 @@ export function DesktopCanvas({ scene, theme }: {
 
   useEffect(() => {
     const fontSpec = `500 11px ${VAPOR_FONT_FAMILY}`;
-    if (!document.fonts || document.fonts.check(fontSpec)) return;
     let active = true;
-    void document.fonts.load(fontSpec).then(() => {
+    const repaint = () => {
       if (active && canvas.current) {
         renderSceneToCanvas(canvas.current, latestScene.current, theme);
         lastDraw.current = latestScene.current.revisionKey + ":" + theme.id;
       }
-    }).catch(() => {});
+    };
+    void preloadMacArtwork(theme.mode).then(repaint);
+    if (document.fonts && !document.fonts.check(fontSpec)) {
+      void document.fonts.load(fontSpec).then(repaint, () => {});
+    }
     return () => { active = false; };
   }, [theme]);
 

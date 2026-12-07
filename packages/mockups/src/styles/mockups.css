@@ -5,6 +5,7 @@
    ========================================================================== */
 
 .mk-rex-window {
+  container: rex / inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -94,55 +95,47 @@
   flex-shrink: 0;
 }
 
-/* Real macOS Traffic Lights: 12px, 8px spacing, 0.5px inner rim */
-.mk-rex-lights {
+/* AppKit draws the close, minimize and zoom marks together on group hover. */
+.mk-window-lights {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
-  padding: 2px 0;
+  flex: none;
+  padding: 4px 0;
 }
 
-.mk-rex-light {
+.mk-window-light {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 12px;
   height: 12px;
-  border-radius: 999px;
-  box-shadow:
-    inset 0 0 0 0.5px rgba(0, 0, 0, 0.24),
-    inset 0 0.5px 0.5px rgba(255, 255, 255, 0.22);
-  transition: filter 120ms ease;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .5px #0004, inset 0 .7px 1px #fff3;
 }
 
-.mk-rex-light[data-action="close"] {
-  background: #ff5f57;
-}
-
-.mk-rex-light[data-action="minimize"] {
-  background: #febc2e;
-}
-
-.mk-rex-light[data-action="zoom"] {
-  background: #28c840;
-}
-
-.mk-rex-light-glyph {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1;
-  color: rgba(0, 0, 0, 0.64);
+.mk-window-light i {
+  position: absolute;
+  inset: 2.5px;
+  color: #0009;
   opacity: 0;
-  transform: translateY(-0.5px);
-  transition: opacity 110ms ease;
-  pointer-events: none;
 }
 
-.mk-rex-lights:hover .mk-rex-light-glyph {
-  opacity: 1;
+.mk-window-lights:hover i { opacity: 1; }
+.mk-window-light i::before, .mk-window-light i::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+.mk-window-light[data-action="close"] i::before,
+.mk-window-light[data-action="close"] i::after,
+.mk-window-light[data-action="minimize"] i::before {
+  inset: 3px 0;
+  border-radius: 1px;
+}
+.mk-window-light[data-action="close"] i::before { transform: rotate(45deg); }
+.mk-window-light[data-action="close"] i::after { transform: rotate(-45deg); }
+.mk-window-light[data-action="zoom"] i::before {
+  inset: 0;
+  clip-path: polygon(0 0, 62% 0, 0 62%, 0 0, 100% 100%, 38% 100%, 100% 38%, 100% 100%);
 }
 
 .mk-rex-sidebar-toggle {
@@ -1915,7 +1908,7 @@
    Responsive & Motion Restraint
    -------------------------------------------------------------------------- */
 
-@media (max-width: 860px) {
+@container rex (max-width: 720px) {
   .mk-rex-sidebar {
     display: none;
   }
@@ -1925,7 +1918,7 @@
   }
 }
 
-@media (max-width: 780px) {
+@container rex (max-width: 610px) {
   .mk-rex-layout-split-v,
   .mk-rex-layout-split-3 {
     grid-template-columns: minmax(0, 1fr);

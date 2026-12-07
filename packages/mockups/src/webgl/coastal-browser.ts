@@ -1,4 +1,5 @@
-import { drawFernhillLandscape, fernhillDeployments } from "../fernhill.js";
+import { drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";
+import { fernhillDeployments } from "../fernhill.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import type { CoastalStep } from "../coastal-story.js";
 
@@ -11,11 +12,15 @@ const TOP = 89;
 const WIDTH = 808;
 const HEIGHT = 448;
 const FOOTER = 394;
-const ink = "#182824";
-const muted = "#556761";
+const ink = "#151921";
+const muted = "#596475";
 const green = "#1f5f4a";
 const greenHover = "#184d3b";
-const rule = "#d5ded7";
+const rule = "#d8dee6";
+const formX = 276;
+const formWidth = 256;
+const codeGap = 6;
+const codeWidth = (formWidth - codeGap * 5) / 6;
 
 const OTP_CODE = "419728";
 const OTP_TIMES = [12050, 12260, 12480, 12700, 12940, 13160] as const;
@@ -29,9 +34,9 @@ interface ClickRippleSpec {
 }
 
 const CLICK_RIPPLES: readonly ClickRippleSpec[] = [
-  { atMs: 10050, x: 551, y: 328, color: green },
-  { atMs: 11850, x: 399, y: 233, color: green },
-  { atMs: 14300, x: 551, y: 296, color: green },
+  { atMs: 10050, x: 404, y: 284, color: green },
+  { atMs: 11850, x: 295, y: 221, color: green },
+  { atMs: 14300, x: 404, y: 270, color: green },
   { atMs: 16080, x: 726, y: 420, color: "#cf5123" },
   { atMs: 20480, x: 524, y: 212, color: "#ce4d20" },
   { atMs: 21680, x: 222, y: 177, color: "#e85d2a", recording: true },
@@ -126,25 +131,25 @@ function evaluateCursor(t: number): BrowserCursorState {
 
   let pt: { readonly x: number; readonly y: number };
   if (t < 9100) {
-    pt = { x: 480, y: 281 };
+    pt = { x: 345, y: 237 };
   } else if (t < 9950) {
-    pt = arcPoint(t, 9100, 9950, 480, 281, 551, 328, 14, -12);
+    pt = arcPoint(t, 9100, 9950, 345, 237, 404, 284, 14, -12);
   } else if (t < 11050) {
-    pt = { x: 551, y: 328 };
+    pt = { x: 404, y: 284 };
   } else if (t < 11800) {
-    pt = arcPoint(t, 11050, 11800, 551, 328, 399, 233, -24, 18);
+    pt = arcPoint(t, 11050, 11800, 404, 284, 295, 221, -24, 18);
   } else if (t < 11920) {
-    pt = { x: 399, y: 233 };
+    pt = { x: 295, y: 221 };
   } else if (t < 12220) {
-    pt = arcPoint(t, 11920, 12220, 399, 233, 415, 240, 2, 4);
+    pt = arcPoint(t, 11920, 12220, 295, 221, 317, 226, 2, 4);
   } else if (t < 13400) {
-    pt = { x: 415, y: 240 };
+    pt = { x: 317, y: 226 };
   } else if (t < 14250) {
-    pt = arcPoint(t, 13400, 14250, 415, 240, 551, 296, 18, -14);
+    pt = arcPoint(t, 13400, 14250, 317, 226, 404, 270, 18, -14);
   } else if (t < 15450) {
-    pt = { x: 551, y: 296 };
+    pt = { x: 404, y: 270 };
   } else if (t < 16050) {
-    pt = arcPoint(t, 15450, 16050, 551, 296, 726, 420, 28, -18);
+    pt = arcPoint(t, 15450, 16050, 404, 270, 726, 420, 28, -18);
   } else if (t < 19700) {
     pt = { x: 726, y: 420 };
   } else if (t < 20450) {
@@ -208,7 +213,6 @@ export function evaluateCoastalBrowserState(timeMs: number): CoastalBrowserVisua
   }));
 
   // Smoothly glide focus box X from box i to box i+1 as each digit enters
-  const baseFieldX = 374;
   let otpFocusIndex = 0;
   for (let i = 0; i < OTP_TIMES.length; i++) {
     const at = OTP_TIMES[i]!;
@@ -217,7 +221,7 @@ export function evaluateCoastalBrowserState(timeMs: number): CoastalBrowserVisua
       otpFocusIndex = Math.min(5, i + slide);
     }
   }
-  const otpFocusX = baseFieldX + otpFocusIndex * 60;
+  const otpFocusX = formX + otpFocusIndex * (codeWidth + codeGap);
   const enteredCount = OTP_TIMES.filter((at) => t >= at).length;
   const otpFocused = t >= 11850 && t < 14300;
   const otpCaretVisible =
@@ -350,131 +354,91 @@ function dot(ctx: Context, x: number, y: number, r: number, color: string): void
   ctx.fill();
 }
 
-function fernhill(ctx: Context, x: number, y: number, light = false): void {
-  const paper = light ? "#eaf4dd" : "#fff";
-  box(ctx, x, y, 23, 23, 6.5, light ? paper : green);
-  dot(ctx, x + 11.5, y + 11.5, 4.3, light ? green : paper);
-  text(ctx, "Fernhill", x + 32, y + 11, 18, light ? paper : ink, 700);
+function fernhillHeader(ctx: Context, signedIn = false): void {
+  box(ctx, 0, 37, WIDTH, 39, 0, "#fff");
+  box(ctx, 0, 75, WIDTH, 1, 0, rule);
+  box(ctx, 20, 49, 16, 16, 4, green);
+  dot(ctx, 28, 57, 3.1, "#fff");
+  text(ctx, "Fernhill", 43, 57, 12, ink, 650);
+  text(ctx, signedIn ? "Console / atlas" : "Console", 91, 57, 12, muted);
+  if (signedIn) {
+    ctx.textAlign = "right";
+    text(ctx, "dev@atlas-team.example", WIDTH - 20, 57, 10.5, muted);
+    ctx.textAlign = "left";
+  }
 }
 
 function authPage(ctx: Context, verify: boolean, state: CoastalBrowserVisualState): void {
-  box(ctx, 0, 37, WIDTH, FOOTER - 37, 0, "#fafaf6");
+  box(ctx, 0, 37, WIDTH, FOOTER - 37, 0, "#f6f6f4");
+  fernhillHeader(ctx);
   ctx.save();
-  ctx.translate(0, 37);
-  drawFernhillLandscape(ctx);
-  fernhill(ctx, 24, 25, true);
-  ctx.restore();
-
-  const x = 374;
-  const w = 355;
-  const email = "dev@atlas-team.example";
-  text(ctx, "Fernhill Console", x, 78, 12, muted, 600);
-
+  const reveal = verify ? state.authRevealProgress : 1;
+  ctx.globalAlpha *= 0.25 + 0.75 * reveal;
+  ctx.translate(0, (1 - reveal) * 6);
+  const x = formX;
+  const w = formWidth;
   if (verify) {
-    ctx.save();
-    const reveal = state.authRevealProgress;
-    ctx.globalAlpha *= 0.25 + 0.75 * reveal;
-    ctx.translate(0, (1 - reveal) * 7);
-
-    text(ctx, "Two-step verification", x, 113, 28, ink, 650);
-    text(ctx, "Enter the six-digit code from your authenticator.", x, 149, 14);
-    text(ctx, email, x, 173, 13, muted, 550);
-
+    box(ctx, x - 22, 100, w + 44, 235, 9, "#fff", rule);
+    text(ctx, "Two-step verification", x, 128, 19, ink, 650);
+    text(ctx, "Enter the 6-digit code from your authenticator", x, 152, 11.5, muted);
+    text(ctx, "app for dev@atlas-team.example.", x, 170, 11.5, muted);
     if (state.clipboardBadgeAlpha > 0.01) {
       ctx.save();
       ctx.globalAlpha *= state.clipboardBadgeAlpha;
-      box(ctx, x + 190, 163, 165, 19, 9.5, "#e6f2ec", "#b9d7c8");
-      text(ctx, "⌘V · From iPhone Authenticator", x + 199, 172.5, 10, green, 600);
-      ctx.restore();
-    }
-
-    // Smoothly gliding focus ring behind the active OTP box
-    if (state.otpFocused) {
-      const allEntered = state.otpDigits.every((d) => d.progress >= 0.99);
-      ctx.save();
-      if (allEntered) ctx.globalAlpha *= 0.55;
-      box(ctx, state.otpFocusX - 2, 205, 54, 57, 8, "#b9d7c8");
+      text(ctx, "Pasted from iPhone", x, 189, 10, green, 550);
       ctx.restore();
     }
 
     const enteredCount = state.otpDigits.filter((d) => d.progress > 0).length;
-    for (let i = 0; i < 6; i++) {
-      const fieldX = x + i * 60;
-      const digit = state.otpDigits[i]!;
+    if (state.otpFocused) {
+      box(ctx, state.otpFocusX - 2, 200, codeWidth + 4, 42, 7, "#cfdfd9");
+    }
+    for (const [i, digit] of state.otpDigits.entries()) {
+      const fieldX = x + i * (codeWidth + codeGap);
       const isActive = state.otpFocused && i === Math.min(5, enteredCount);
       const hasDigit = digit.progress > 0;
-      box(ctx, fieldX, 207, 50, 53, 6, "#fff", isActive || hasDigit ? green : rule);
-
+      box(ctx, fieldX, 202, codeWidth, 38, 5, "#fff", isActive || hasDigit ? green : rule);
       if (hasDigit) {
         ctx.save();
-        const s = 0.75 + 0.25 * digit.progress;
+        const scale = 0.75 + 0.25 * digit.progress;
         ctx.globalAlpha *= digit.progress;
-        ctx.translate(fieldX + 25, 233.5);
-        ctx.scale(s, s);
+        ctx.translate(fieldX + codeWidth / 2, 221);
+        ctx.scale(scale, scale);
         ctx.textAlign = "center";
-        text(ctx, digit.char, 0, 0, 23, ink, 550, true);
-        ctx.textAlign = "left";
+        text(ctx, digit.char, 0, 0, 19, ink, 600);
         ctx.restore();
       } else if (isActive && state.otpCaretVisible) {
-        box(ctx, fieldX + 24.25, 221, 1.5, 23, 0, green);
+        box(ctx, fieldX + codeWidth / 2, 212, 1.5, 18, 0, green);
       }
     }
-
-    const verifyFill = state.verifySubmitting
-      ? "#2a6f59"
-      : state.verifyHovered
-        ? greenHover
-        : green;
-    button(
-      ctx,
-      state.verifySubmitting ? "Verifying…" : "Verify",
-      x,
-      279,
-      w,
-      35,
-      verifyFill,
-      "#fff",
-      undefined,
-      false,
-      state.cursor.pressed && state.verifyHovered,
-    );
-    text(ctx, "Use a recovery code", x, 340, 13, green, 600);
-    ctx.restore();
-    return;
+    const verifyFill = state.verifySubmitting ? "#2a6f59" : state.verifyHovered ? greenHover : green;
+    button(ctx, state.verifySubmitting ? "Verifying…" : "Verify", x, 255, w, 30,
+      verifyFill, "#fff", undefined, false, state.cursor.pressed && state.verifyHovered);
+    button(ctx, "Use a recovery code", x, 294, w, 29, "#fff", ink, rule);
+  } else {
+    box(ctx, x - 22, 84, w + 44, 279, 9, "#fff", rule);
+    text(ctx, "Sign in to Fernhill", x, 105, 19, ink, 650);
+    text(ctx, "Use your work account to open the", x, 126, 11.5, muted);
+    text(ctx, "deployment console.", x, 141, 11.5, muted);
+    text(ctx, "Work email", x, 159, 11.5, ink, 600);
+    box(ctx, x, 170, w, 28, 5, "#fff", rule);
+    text(ctx, "dev@atlas-team.example", x + 11, 184, 12);
+    text(ctx, "Password", x, 212, 11.5, ink, 600);
+    box(ctx, x - 2, 223, w + 4, 32, 7, "#cfdfd9");
+    box(ctx, x, 225, w, 28, 5, "#fff", green);
+    for (let i = 0; i < state.passwordDots; i++) dot(ctx, x + 12 + i * 6, 239, 1.9, ink);
+    const continueFill = state.continueSubmitting ? "#2a6f59" : state.continueHovered ? greenHover : green;
+    button(ctx, state.continueSubmitting ? "Signing in…" : "Continue", x, 269, w, 30,
+      continueFill, "#fff", undefined, false, state.cursor.pressed && state.continueHovered);
+    box(ctx, x, 313, w / 2 - 14, 1, 0, rule);
+    box(ctx, x + w / 2 + 14, 313, w / 2 - 14, 1, 0, rule);
+    text(ctx, "or", x + w / 2 - 5, 314, 10.5, muted);
+    button(ctx, "Sign in with a passkey", x, 326, w, 28, "#fff", ink, rule);
   }
-
-  text(ctx, "Sign in to Fernhill", x, 113, 28, ink, 650);
-  text(ctx, "Use your work account to open the deployment console.", x, 145, 12.5, muted);
-  text(ctx, "Work email", x, 181, 12, ink, 600);
-  box(ctx, x, 194, w, 34, 6, "#fff", rule);
-  text(ctx, email, x + 12, 211, 13);
-  text(ctx, "Password", x, 251, 12, ink, 600);
-  box(ctx, x - 2, 262, w + 4, 38, 8, "#bcd6c8");
-  box(ctx, x, 264, w, 34, 6, "#fff", green);
-  for (let i = 0; i < state.passwordDots; i++) {
-    dot(ctx, x + 14 + i * 7.5, 281, 2.1, ink);
-  }
-  const continueFill = state.continueSubmitting
-    ? "#2a6f59"
-    : state.continueHovered
-      ? greenHover
-      : green;
-  button(
-    ctx,
-    state.continueSubmitting ? "Signing in…" : "Continue",
-    x,
-    311,
-    w,
-    35,
-    continueFill,
-    "#fff",
-    undefined,
-    false,
-    state.cursor.pressed && state.continueHovered,
-  );
   ctx.textAlign = "center";
-  text(ctx, "Sign in with a passkey", x + w / 2, 367, 13, green, 600);
-  ctx.textAlign = "left";
+  text(ctx, verify ? "Keep this device signed in for 30 days." : "Single sign-on is managed by your workspace admin.",
+    WIDTH / 2, verify ? 355 : 378, 10, muted);
+  ctx.restore();
 }
 
 let pointerArrow: Path2D | null = null;
@@ -608,14 +572,7 @@ function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualS
     ctx.translate(0, (1 - p) * 6);
   }
 
-  box(ctx, 0, 37, WIDTH, 45, 0, "#fff");
-  box(ctx, 0, 81.5, WIDTH, 1, 0, rule);
-  fernhill(ctx, 25, 48);
-  text(ctx, "/   Atlas workspace", 135, 59, 12.5, muted, 500);
-  dot(ctx, WIDTH - 35, 60, 12, "#e6ece2");
-  ctx.textAlign = "center";
-  text(ctx, "AT", WIDTH - 35, 60, 9.5, green, 700);
-  ctx.textAlign = "left";
+  fernhillHeader(ctx, true);
 
   const selected = teaching && state.stagingProgress > 0.35;
   text(ctx, "Deployments", 35, 114, 26, ink, 650);
@@ -718,7 +675,7 @@ function footer(ctx: Context, stage: BrowserStep, state: CoastalBrowserVisualSta
             teach: "Demonstrate the checks, then return to save.",
           }[stage];
   box(ctx, 0, FOOTER, WIDTH, HEIGHT - FOOTER, 0, "#1e1f22");
-  dot(ctx, 17, FOOTER + 20, 3.5, returned ? "#68a57d" : "#e85d2a");
+  dot(ctx, 17, FOOTER + 27, 3.4, returned ? "#8e9198" : "#e85d2a");
   text(ctx, instruction, 30, FOOTER + 19, 12.5, "#f1f1ef", 600, true);
   text(ctx, "profile: work · console.fernhill.example", 30, FOOTER + 37, 10.5, "#b4b7bc", 400, true);
   button(ctx, returned ? "Hide" : "Cancel", 581, FOOTER + 12, 67, 30, "#313235", "#d9dadd", "#515254", true);
@@ -768,12 +725,15 @@ export function drawCoastalBrowser(ctx: Context, stage: BrowserStep, timeOrBeat?
   ctx.clip();
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  box(ctx, 0, 0, WIDTH, 37, 0, "#28292d");
-  for (const [i, color] of ["#ff6058", "#ffbd2d", "#29c841"].entries()) {
-    dot(ctx, 18 + i * 16, 18, 5.4, color);
-  }
+  const titlebar = ctx.createLinearGradient(0, 0, 0, 37);
+  titlebar.addColorStop(0, "#39393b");
+  titlebar.addColorStop(1, "#303032");
+  box(ctx, 0, 0, WIDTH, 37, 0, titlebar);
+  drawMacWindowButtons(ctx, 18, 18, 11.5);
   ctx.textAlign = "center";
-  text(ctx, "Fernhill Console — work [tab-1]", WIDTH / 2, 18, 12, "#ececee", 550, true);
+  ctx.font = `600 13px ${MAC_SYSTEM_FONT}`;
+  ctx.fillStyle = "#e0e0e1";
+  ctx.fillText("Fernhill Console — work [tab_1]", WIDTH / 2, 18);
   ctx.textAlign = "left";
 
   if (stage === "handoff" || stage === "verify") {

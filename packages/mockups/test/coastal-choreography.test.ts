@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   COASTAL_DURATION,
   COASTAL_STEPS,
+  COASTAL_TIME,
   coastalStepAt,
   isCoastalAnimatingAt,
   nextCoastalWakeDelayMs,
@@ -26,6 +27,7 @@ function createRecordingCanvas(width = 804, height = 1748) {
     (globalThis as unknown as { Path2D: unknown }).Path2D = class FakePath2D {};
   }
   const texts: string[] = [];
+  const drawnImages: unknown[] = [];
   let shadowBlurWrites = 0;
   let currentShadowBlur = 0;
 
@@ -68,6 +70,7 @@ function createRecordingCanvas(width = 804, height = 1748) {
     clip() {},
     fill() {},
     stroke() {},
+    drawImage(image: unknown) { drawnImages.push(image); },
     fillText(value: unknown) {
       texts.push(String(value));
     },
@@ -104,7 +107,7 @@ function createRecordingCanvas(width = 804, height = 1748) {
   return {
     canvas,
     ctx: ctxStub as unknown as CanvasRenderingContext2D,
-    texts,
+    texts, drawnImages,
     getShadowBlurWrites: () => shadowBlurWrites,
   };
 }
@@ -216,7 +219,7 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
 
     const swipeIn = evaluateCoastalPhoneState(verifyStep, 11500);
     assert.equal(swipeIn.mode, "switcher-to-auth");
-    assert.ok(swipeIn.switcherScale >= 0.899 && swipeIn.switcherScale < 0.92);
+    assert.ok(swipeIn.switcherScale >= 0.799 && swipeIn.switcherScale < 0.82);
     assert.ok(swipeIn.vaporCardX > 100 && swipeIn.authCardX > -300);
 
     const sample = evaluateCoastalPhoneState(verifyStep, verifyStep.sample);
@@ -226,18 +229,18 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
 
     const swipeBack = evaluateCoastalPhoneState(verifyStep, 13935);
     assert.equal(swipeBack.mode, "switcher-to-vapor");
-    assert.ok(swipeBack.switcherScale >= 0.899 && swipeBack.switcherScale < 0.92);
+    assert.ok(swipeBack.switcherScale >= 0.799 && swipeBack.switcherScale < 0.82);
 
     const settledBack = evaluateCoastalPhoneState(verifyStep, 14500);
     assert.equal(settledBack.mode, "verify-vapor");
   });
 
-  it("renders crisp vector Authenticator app and phone screens with zero shadowBlur", () => {
+  it("renders the Authenticator fallback, demo rows and copy confirmation with zero shadowBlur", () => {
     const rec = createRecordingCanvas();
     drawAuthenticatorApp(rec.ctx, { remainingSec: 19.1, copiedProgress: 1 });
     assert.equal(rec.getShadowBlurWrites(), 0);
-    assert.ok(rec.texts.includes("Authenticator"));
-    assert.ok(rec.texts.includes(AUTHENTICATOR_PRIMARY.issuer));
+    assert.ok(rec.texts.includes("Google Authenticator"));
+    assert.ok(rec.texts.includes(`${AUTHENTICATOR_PRIMARY.issuer}: ${AUTHENTICATOR_PRIMARY.account}`));
     assert.ok(rec.texts.includes(AUTHENTICATOR_PRIMARY.code));
     assert.ok(rec.texts.includes("Copied 419 728 · Universal Clipboard"));
 
@@ -254,6 +257,78 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
       renderSceneToCanvas(desktopRec.canvas, scenario.evaluate(t), theme);
     }
     assert.equal(desktopRec.getShadowBlurWrites(), 0);
+  });
+
+  it("repaints a paused frame on artwork arrival and detaches failed or obsolete image listeners", t => {
+    const assets = new Map<string, DeferredImage>();
+    class DeferredImage extends EventTarget {
+      complete = false;
+      naturalWidth = 0;
+      naturalHeight = 0;
+      set src(value: string) {
+        assets.set(new URL(value).pathname.split("/").pop()!, this);
+      }
+      settle(ok: boolean) {
+        this.complete = true;
+        this.naturalWidth = ok ? 1024 : 0;
+        this.naturalHeight = this.naturalWidth;
+        this.dispatchEvent(new Event(ok ? "load" : "error"));
+      }
+    }
+    const original = Object.getOwnPropertyDescriptor(globalThis, "Image");
+    Object.defineProperty(globalThis, "Image", { value: DeferredImage, configurable: true });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, "Image", original);
+      else Reflect.deleteProperty(globalThis, "Image");
+    });
+
+    const rec = createRecordingCanvas();
+    const home = COASTAL_STEPS[0];
+    let paints = 0;
+    const onPaint = () => paints++;
+    for (const order of [["ios-apps.webp", "ios-wallpaper.webp"], ["ios-wallpaper.webp", "ios-apps.webp"]]) {
+      for (const image of assets.values()) {
+        image.complete = false;
+        image.naturalWidth = 0;
+      }
+      const before = paints;
+      const releaseHome = paintCoastalPhone(rec.canvas, home, 0, onPaint);
+      assert.equal(rec.canvas.dataset.phoneScreen, "fallback");
+      assert.ok(rec.texts.includes(COASTAL_TIME));
+      const [first, second] = order.map(key => assets.get(key)!);
+      first!.settle(true);
+      assert.ok(rec.drawnImages.includes(first!));
+      assert.equal(rec.canvas.dataset.phoneScreen, "fallback", "One Home Screen layer is still loading");
+      second!.settle(true);
+      assert.ok(rec.drawnImages.includes(second!));
+      assert.equal(rec.canvas.dataset.phoneScreen, "ready");
+      assert.equal(paints - before, 3, "The paused texture repaints once per completed layer");
+      releaseHome();
+    }
+
+    const verify = COASTAL_STEPS[2];
+    const releaseSwitch = paintCoastalPhone(rec.canvas, verify, 0, onPaint, 11500);
+    const verifyScreen = assets.get("ios-verify.webp")!;
+    const wordmark = assets.get("authenticator-wordmark.webp")!;
+    const authIcon = assets.get("authenticator-icon.webp")!;
+    const initial = paints;
+    verifyScreen.settle(false);
+    assert.equal(paints, initial, "A failed bitmap already has a drawn fallback");
+    // A different visible image can load after the error, while the failed one
+    // keeps the frame's fallback status.
+    authIcon.settle(true);
+    assert.ok(rec.drawnImages.includes(authIcon));
+    assert.equal(paints, initial + 1);
+    assert.equal(rec.canvas.dataset.phoneScreen, "fallback");
+
+    releaseSwitch();
+    const settledFrame = paintCoastalPhone(rec.canvas, verify, 0, onPaint, verify.sample);
+    const beforeWordmark = paints;
+    wordmark.settle(true);
+    assert.ok(rec.drawnImages.includes(wordmark));
+    assert.equal(rec.canvas.dataset.phoneScreen, "ready", "Only this frame's visible images count");
+    assert.equal(paints, beforeWordmark + 1, "A late load cannot repaint the previous animation frame");
+    settledFrame();
   });
 });
 
