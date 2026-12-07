@@ -2078,7 +2078,7 @@ vapor agy`,
         paragraphs: [
           "Single-machine Vapor is free with zero telemetry and no Vapor account.",
           "Local installs include Vapor.app (⌘⇧V menu bar and ⌘O window), the macOS/Linux CLI, Vapor Browser, hot-reloaded plugins, in-place rotation, and reset helpers.",
-          "Vapor Pro ($10/month) adds multi-machine Cloud Relay, Vapor for iOS with push alerts, and cross-device workspace sync. Source is FSL-1.1-MIT (MIT after two years).",
+          "Vapor Pro ($10/month) connects your hosts through Cloud Relay and syncs supported workspace records. A source-built iPhone companion can check a paired host and answer its Forum questions. Source is FSL-1.1-MIT (MIT after two years).",
         ],
       },
       {

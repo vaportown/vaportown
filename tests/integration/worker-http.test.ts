@@ -241,6 +241,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       for (const [routePath, expectedSnippet] of [
         ["/", "Keep coding agents running across every subscription"],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
+        ["/docs/faq", "A source-built iPhone companion can check a paired host and answer its Forum questions."],
         ["/app", "Build the companion from source"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
