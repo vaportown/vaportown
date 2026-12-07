@@ -165,6 +165,86 @@ const TASK_ROWS: readonly Row[] = [
   },
 ];
 
+const TRAIL_COLUMNS = [
+  "Agents",
+  "Storage & privacy",
+  "Pricing & quota model",
+  "Where it beats Vapor Trail",
+] as const;
+
+const TRAIL_ROWS: readonly Row[] = [
+  {
+    name: "Vapor Trail",
+    href: "https://github.com/vaportown/vapor-trail",
+    cells: [
+      "Claude Code, Codex, and Antigravity",
+      "Owner-only local SQLite storing 0 bytes of prompt or tool text by default",
+      "Deduplicates subagent forks; 4-tier cents (fuel) + calibrated P10 to P90 quota runway",
+      "Baseline",
+    ],
+  },
+  {
+    name: "ccusage",
+    href: "https://github.com/ryoppippi/ccusage",
+    cells: [
+      "Claude Code, Codex, OpenCode, Gemini CLI, and Cline",
+      "Reads local JSONL folders on demand (Node/Bun CLI)",
+      "Daily, monthly, and 5-hour block USD tables plus statusline hooks",
+      "Zero-sync npx tables and wider third-party CLI adapter coverage",
+    ],
+  },
+  {
+    name: "Atuin Threads",
+    href: "https://github.com/atuinsh/atuin",
+    cells: [
+      "Claude Code, Codex, OpenCode, and shell history",
+      "Local SQLite plus optional end-to-end encrypted cloud sync",
+      "Searchable shell and agent history; no cache-tier pricing or quota runway",
+      "Resuming or forking threads across machines and built-in MCP history search",
+    ],
+  },
+  {
+    name: "Letta Trajectory",
+    href: "https://github.com/letta-ai/trajectory",
+    cells: [
+      "12+ harnesses (Claude Code, Codex, Cursor, OpenHands, Letta)",
+      "Normalizes transcripts into typed trajectory-v1 JSON records",
+      "Strips billing noise for downstream LLM context; no API pricing",
+      "Exporting normalized prompt and tool trajectories for memory, evals, and fine-tuning",
+    ],
+  },
+  {
+    name: "Entire",
+    href: "https://github.com/entireio/cli",
+    cells: [
+      "Claude Code, Cursor, Gemini CLI, and Copilot CLI",
+      "Stores full prompts and checkpoints on Git shadow refs (entire/checkpoints/v1)",
+      "Links commits to agent sessions; no token cost or quota forecasting",
+      "Git commit provenance trailers and rewinding working trees with entire rewind",
+    ],
+  },
+  {
+    name: "SpecStory",
+    href: "https://github.com/specstoryai",
+    cells: [
+      "Claude Code, Cursor, Codex, and Copilot",
+      "Writes Markdown session transcripts into .specstory/history/ in the repo",
+      "Chronological prompt and tool archive; no dollar pricing or quota math",
+      "Committing human-readable Markdown transcripts alongside pull requests",
+    ],
+  },
+  {
+    name: "claude-code-transcripts",
+    href: "https://github.com/simonw/claude-code-transcripts",
+    cells: [
+      "Claude Code (CLI and web sessions)",
+      "Generates static multi-page HTML locally or publishes to GitHub Gists",
+      "Human transcript reader; no multi-vendor SQLite index or pricing",
+      "One-command HTML rendering and --gist sharing for session postmortems",
+    ],
+  },
+];
+
 function CompareTable({
   columns,
   rows,
@@ -224,9 +304,10 @@ export function ComparePage() {
               Where Vapor fits in your coding agent stack
             </h1>
             <p className="section-lead">
-              See how Vapor compares with account switchers, multi-agent
-              workspaces like Conductor, terminals like Rex, and Chrome MCP
-              setups.
+              See how Vapor, Vapor Browser, and Vapor Trail compare with account
+              switchers, multi-agent workspaces like Conductor, terminals like
+              Rex, Chrome MCP setups, and transcript tools like Atuin Threads,
+              Letta Trajectory, and ccusage.
             </p>
           </div>
           <div className="cols-3">
@@ -295,6 +376,33 @@ export function ComparePage() {
             </p>
           </div>
           <CompareTable columns={TASK_COLUMNS} rows={TASK_ROWS} />
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="trail">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Transcripts and token economics</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Compare transcript tools, token pricing, and quota runway
+            </h2>
+            <p className="section-lead">
+              Tools reading local agent logs split between preserving full
+              conversational text for resumption, Git provenance, or training,
+              and pricing cache-tier token usage without storing prompts.
+            </p>
+          </div>
+          <CompareTable columns={TRAIL_COLUMNS} rows={TRAIL_ROWS} />
+          <div className="cta-row" style={{ marginTop: 18 }}>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="btn"
+            >
+              <span>Read the transcript market map</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+          </div>
         </div>
       </section>
 

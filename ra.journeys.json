@@ -606,7 +606,7 @@
           "image": "01-blog-index.png"
         },
         {
-          "action": "Open the Vapor Trail subscription subsidy essay, toggle the token-to-fuel and quota forecast figures, and inspect desktop right-rail margin notes.",
+          "action": "Open the Vapor Trail transcript and quota essay, filter the 2D transcript market map, and inspect desktop right-rail margin notes.",
           "expect": "Interactive controls update state, margin notes sit in the right rail without vertical overlap, and the page fits without overflow.",
           "image": "02-post-trail.png"
         },
