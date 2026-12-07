@@ -69,6 +69,23 @@ jobs:
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
         run: node --import tsx --test tests/integration/relay-runtime.test.ts
+      - name: Exercise released Vapor clients and daemons against the built relay
+        env:
+          VAPOR_TEST_BUILT_WORKER: "1"
+        run: |
+          set -euo pipefail
+          releases="$RUNNER_TEMP/mission-relay-hosts"
+          fetch_host() {
+            local version="$1" digest="$2" name="vapor-v$1-x86_64-unknown-linux-gnu"
+            mkdir -p "$releases/$version"
+            curl --fail --silent --show-error --location --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 120 \
+              "https://github.com/vaportown/vapor/releases/download/v$version/$name.tar.gz" -o "$releases/$name.tar.gz"
+            printf '%s  %s\n' "$digest" "$releases/$name.tar.gz" | sha256sum --check --strict -
+            tar -xzf "$releases/$name.tar.gz" --strip-components=1 -C "$releases/$version"
+          }
+          fetch_host 0.7.0 3cc8558967c1fc2aeaa8e674ea55908aef9c101861355093ca018f338c2d8f73
+          fetch_host 0.7.2 2a5ab09248c6a667b79e8f2aa4a084dc5a552ab02bb0cacecc38241a165403b9
+          node --import tsx scripts/test-released-mission-relay.mjs "$releases/0.7.0" "$releases/0.7.2"
       - name: Enforce performance & bundle budgets
         run: npm run budgets
       - name: Provision pinned navigation browser

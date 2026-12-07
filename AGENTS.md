@@ -115,6 +115,8 @@ The control database holds one immutable tenant database registration per accoun
 
 Replay using `node --import tsx --test tests/integration/sync-d1-r2.test.ts` for Worker, D1, R2 and hibernating sockets, or `DST_SEED=1701 node --import tsx --test tests/dst/sync-multi-device-dst.test.ts` for disconnected and replayed operations. CI partitions 250 seeds across four shards. The protocol check is `npm run spec:relay`.
 
+Run `node --import tsx scripts/test-released-mission-relay.mjs /path/to/extracted-0.7.0 /path/to/extracted-0.7.2` with the release archives for your platform. The real CLI and daemon exchange Mission commands with a loopback Worker using disposable paired devices. The journey retries a grant, checks every shared fuel allocation, and verifies that an older host keeps its saved shares after a refused remote edit. CI runs it against the built Worker with checksummed Linux releases.
+
 ### Official plugin registry
 
 The scheduled Worker in `apps/registry/` reconciles the public `vaportown/vapor` registry every 15 minutes. It verifies each package against the official Ed25519 key at an exact commit, checks the detached Minisign file signature and signed identity comment, stages immutable digest-addressed bundles and `.vpkg.minisig` files alongside `publisher.minisign.pub`, then conditionally replaces `index.json`. Cloudflare serves the public bucket at `https://registry.vapor.town`. The publisher has only the `PUBLIC_REGISTRY` R2 binding. Replay publication and concurrent-safe R2 conditions with `node --import tsx --test tests/integration/plugin-registry.test.ts`. Publisher key rotation requires a reviewed update here and in the native client.
