@@ -422,6 +422,7 @@ export function buildBoatGeometry(hull: Rgb, trim: Rgb): THREE.BufferGeometry {
 
 export interface BuiltTown {
   readonly staticGeometry: THREE.BufferGeometry;
+  readonly historicGeometry: THREE.BufferGeometry;
   readonly windowGeometry: THREE.BufferGeometry;
   readonly windows: readonly TownWindow[];
   readonly buildings: readonly BuiltBuilding[];
@@ -443,6 +444,7 @@ export interface BuiltTown {
 
 export function buildTown(plan: TownPlan, level: number): BuiltTown {
   const b = new PropMeshBuilder();
+  const historic = new PropMeshBuilder();
   const windows = new WindowBuilder();
   const flat = frameAt(0, 0, 0, 0);
   const node = (n: number): [number, number, number] => [
@@ -630,7 +632,7 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
   const staged: { stage: number; finished: THREE.BufferGeometry; scaffold: THREE.BufferGeometry }[] = [];
   for (const building of plan.buildings) {
     if (building.stage === 0) {
-      built.push(raiseBuilding(b, windows, building));
+      built.push(raiseBuilding(historic, windows, building));
       continue;
     }
     const finished = new PropMeshBuilder();
@@ -666,11 +668,11 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
       case "stall":
       case "fishstall": {
         // The trestle stays out; the awning goes up when someone is selling.
-        obox(b, f, 0, 0.82, 0.75, 2.4, 0.1, 0.9, PLANK);
-        for (const lx of [-1.05, 1.05]) obox(b, f, lx, 0.4, 0.75, 0.1, 0.8, 0.7, TIMBER);
+        obox(historic, f, 0, 0.82, 0.75, 2.4, 0.1, 0.9, PLANK);
+        for (const lx of [-1.05, 1.05]) obox(historic, f, lx, 0.4, 0.75, 0.1, 0.8, 0.7, TIMBER);
         const goods = place.kind === "fishstall" ? ([0.2, 0.23, 0.26] as Rgb) : stallIndex % 2 ? ([0.3, 0.13, 0.04] as Rgb) : LEAF;
-        obox(b, f, -0.5, 0.96, 0.75, 0.8, 0.16, 0.6, goods);
-        obox(b, f, 0.55, 0.94, 0.75, 0.7, 0.12, 0.6, shade(goods, 0.7));
+        obox(historic, f, -0.5, 0.96, 0.75, 0.8, 0.16, 0.6, goods);
+        obox(historic, f, 0.55, 0.94, 0.75, 0.7, 0.12, 0.6, shade(goods, 0.7));
         const awning = new PropMeshBuilder();
         const cloth = stallColors[stallIndex++ % stallColors.length]!;
         for (const lx of [-1.3, 1.3]) {
@@ -687,11 +689,11 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
       case "well": {
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * Math.PI * 2;
-          obox(b, frameAt(x + Math.cos(a) * 0.72, y, z + Math.sin(a) * 0.72, -a), 0, 0.42, 0, 0.62, 0.84, 0.3, STONE);
+          obox(historic, frameAt(x + Math.cos(a) * 0.72, y, z + Math.sin(a) * 0.72, -a), 0, 0.42, 0, 0.62, 0.84, 0.3, STONE);
         }
-        for (const lx of [-0.8, 0.8]) obox(b, f, lx, 1.4, 0, 0.14, 2.8, 0.14, TIMBER);
-        obox(b, f, 0, 3.0, 0, 2.3, 0.7, 1.6, ROOFS[0]!, 1, 0.08);
-        obox(b, f, 0, 2.45, 0, 1.6, 0.1, 0.1, TIMBER);
+        for (const lx of [-0.8, 0.8]) obox(historic, f, lx, 1.4, 0, 0.14, 2.8, 0.14, TIMBER);
+        obox(historic, f, 0, 3.0, 0, 2.3, 0.7, 1.6, ROOFS[0]!, 1, 0.08);
+        obox(historic, f, 0, 2.45, 0, 1.6, 0.1, 0.1, TIMBER);
         break;
       }
       case "bench": {
@@ -708,10 +710,10 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
       case "nets": {
         // Drying racks hung with net.
         for (const lx of [-3.2, 0.2]) {
-          obox(b, f, lx, 1.1, -1.5, 0.12, 2.2, 0.12, TIMBER);
-          obox(b, f, lx + 2.6, 1.1, -1.5, 0.12, 2.2, 0.12, TIMBER);
-          obox(b, f, lx + 1.3, 2.15, -1.5, 2.8, 0.1, 0.1, TIMBER);
-          obox(b, f, lx + 1.3, 1.35, -1.5, 2.5, 1.5, 0.04, [0.09, 0.105, 0.085]);
+          obox(historic, f, lx, 1.1, -1.5, 0.12, 2.2, 0.12, TIMBER);
+          obox(historic, f, lx + 2.6, 1.1, -1.5, 0.12, 2.2, 0.12, TIMBER);
+          obox(historic, f, lx + 1.3, 2.15, -1.5, 2.8, 0.1, 0.1, TIMBER);
+          obox(historic, f, lx + 1.3, 1.35, -1.5, 2.5, 1.5, 0.04, [0.09, 0.105, 0.085]);
         }
         break;
       }
@@ -719,10 +721,10 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
         // Crates, a barrel or two, lobster pots.
         const [qx, qy, qz] = node(place.spots[place.spots.length - 1] ?? place.door);
         const qf = frameAt(qx, qy, qz, seaward);
-        obox(b, qf, 0.9, 0.35, -1.1, 0.9, 0.7, 0.9, PLANK);
-        obox(b, qf, 1.7, 0.3, -0.9, 0.8, 0.6, 0.8, shade(PLANK, 0.8));
-        obox(b, qf, 1.2, 0.95, -1.0, 0.8, 0.5, 0.8, shade(PLANK, 1.1));
-        obox(b, qf, -0.9, 0.45, -1.2, 0.7, 0.9, 0.7, TIMBER, 0.85, 0.85);
+        obox(historic, qf, 0.9, 0.35, -1.1, 0.9, 0.7, 0.9, PLANK);
+        obox(historic, qf, 1.7, 0.3, -0.9, 0.8, 0.6, 0.8, shade(PLANK, 0.8));
+        obox(historic, qf, 1.2, 0.95, -1.0, 0.8, 0.5, 0.8, shade(PLANK, 1.1));
+        obox(historic, qf, -0.9, 0.45, -1.2, 0.7, 0.9, 0.7, TIMBER, 0.85, 0.85);
         break;
       }
       case "lookout": {
@@ -730,7 +732,7 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
         const lf = frameAt(lx, ly, lz, seaward);
         obox(b, lf, 0, 0.72, -0.9, 2.4, 0.1, 0.6, PLANK);
         obox(b, lf, 0, 0.36, -0.9, 2.0, 0.72, 0.12, STONE);
-        obox(b, lf, -2.6, 3.4, -1.2, 1.3, 6.8, 1.3, CYPRESS, 0.14, 0.14);
+        obox(historic, lf, -2.6, 3.4, -1.2, 1.3, 6.8, 1.3, CYPRESS, 0.14, 0.14);
         break;
       }
       default:
@@ -755,12 +757,12 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
         [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + 0.3, p[2] + (q[2] - p[2]) * t] as const;
       const tone = shade(crop, k % 2 ? 1.12 : 0.92);
       const q = [lerp(a, g, t0), lerp(c, e, t0), lerp(c, e, t1), lerp(a, g, t1)].map(([x, y, z]) =>
-        b.vertex(x, y, z, tone),
+        historic.vertex(x, y, z, tone),
       );
-      b.quad(q[0]!, q[1]!, q[2]!, q[3]!);
+      historic.quad(q[0]!, q[1]!, q[2]!, q[3]!);
     }
     // A haystack at the corner.
-    obox(b, flat, e[0], e[1] + 1.0, e[2], 1.9, 2.2, 1.9, [0.3, 0.24, 0.1], 0.3, 0.3);
+    obox(historic, flat, e[0], e[1] + 1.0, e[2], 1.9, 2.2, 1.9, [0.3, 0.24, 0.1], 0.3, 0.3);
   }
 
   // ---- A few cypresses and fruit trees ------------------------------------------------------
@@ -769,10 +771,10 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
     const f = frameAt(building.x, building.y, building.z, building.facing);
     const side = building.width / 2 + 1.5;
     if (building.kind === "chapel") {
-      for (const lx of [-side, side, side + 1.7]) obox(b, f, lx, 3.6, -1.6, 1.3, 7.2, 1.3, CYPRESS, 0.14, 0.14);
+      for (const lx of [-side, side, side + 1.7]) obox(historic, f, lx, 3.6, -1.6, 1.3, 7.2, 1.3, CYPRESS, 0.14, 0.14);
     } else {
-      obox(b, f, side, 1.1, -1.2, 0.26, 2.2, 0.26, TIMBER);
-      obox(b, f, side, 3.1, -1.2, 2.6, 2.6, 2.6, LEAF, 0.55, 0.55);
+      obox(historic, f, side, 1.1, -1.2, 0.26, 2.2, 0.26, TIMBER);
+      obox(historic, f, side, 3.1, -1.2, 2.6, 2.6, 2.6, LEAF, 0.55, 0.55);
     }
   }
 
@@ -829,6 +831,7 @@ export function buildTown(plan: TownPlan, level: number): BuiltTown {
 
   return {
     staticGeometry: b.build(),
+    historicGeometry: historic.build(),
     windowGeometry: windows.build(),
     windows: windows.list,
     buildings: built,

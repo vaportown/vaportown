@@ -18,6 +18,7 @@ import {
 } from "./singularity-screen.js";
 import {
   SINGULARITY_BEATS,
+  SINGULARITY_ERAS,
   SINGULARITY_STORAGE_KEY,
   advanceSingularityBeat,
   cycleSingularitySpeed,
@@ -29,11 +30,27 @@ import {
   serializeSingularityState,
   stepSingularity,
   toggleSingularityPause,
+  type EraId,
   type SingularitySpeed,
   type SingularityState,
   type SingularityView,
 } from "./singularity-sim.js";
 import { buildSingularityTraffic } from "./singularity-traffic.js";
+
+export interface SingularityEraOption {
+  readonly id: EraId;
+  readonly name: string;
+  readonly firstBeat: number;
+  readonly accentHex: string;
+}
+
+export const SINGULARITY_ERA_OPTIONS: ReadonlyArray<SingularityEraOption> =
+  SINGULARITY_ERAS.map((era) => ({
+    id: era.id,
+    name: era.name,
+    firstBeat: era.beatRange[0],
+    accentHex: era.accentHex,
+  }));
 
 export interface SingularityHudSnapshot {
   readonly eraId: number;
@@ -49,6 +66,7 @@ export interface SingularityHudSnapshot {
   readonly completed: boolean;
   readonly wonderBanner: string | null;
   readonly statusLine: string;
+  readonly eras: ReadonlyArray<SingularityEraOption>;
 }
 
 export interface SingularityWorldAssembly {
@@ -61,12 +79,14 @@ export interface SingularityWorldAssembly {
   phoneRevisionKey(): string;
   isAnimatingTransition(): boolean;
   hudSnapshot(): SingularityHudSnapshot;
+  eras(): ReadonlyArray<SingularityEraOption>;
   state(): SingularityState;
   togglePause(): SingularityHudSnapshot;
   cycleSpeed(): SingularityHudSnapshot;
   nextBeat(): SingularityHudSnapshot;
   reset(): SingularityHudSnapshot;
   jumpBeat(beatIndex: number, progress?: number): SingularityHudSnapshot;
+  jumpEra(eraId: number): SingularityHudSnapshot;
   dispose(): void;
 }
 
@@ -106,6 +126,7 @@ function toHudSnapshot(view: SingularityView): SingularityHudSnapshot {
     completed: view.state.completed,
     wonderBanner: view.wonderVisible ? (view.beat.wonderBanner ?? null) : null,
     statusLine: describeSingularityStatus(view),
+    eras: SINGULARITY_ERA_OPTIONS,
   };
 }
 
@@ -259,6 +280,10 @@ export function buildSingularityWorld(
       return toHudSnapshot(currentView);
     },
 
+    eras(): ReadonlyArray<SingularityEraOption> {
+      return SINGULARITY_ERA_OPTIONS;
+    },
+
     state(): SingularityState {
       return currentState;
     },
@@ -276,18 +301,31 @@ export function buildSingularityWorld(
     nextBeat(): SingularityHudSnapshot {
       commitState(advanceSingularityBeat(currentState), true);
       architecture.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
+      traffic.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
       return toHudSnapshot(currentView);
     },
 
     reset(): SingularityHudSnapshot {
       commitState(resetSingularityState(), true);
       architecture.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
+      traffic.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
       return toHudSnapshot(currentView);
     },
 
     jumpBeat(beatIndex: number, progress = 0.85): SingularityHudSnapshot {
       commitState(jumpSingularityBeat(currentState, beatIndex, progress), true);
       architecture.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
+      traffic.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
+      return toHudSnapshot(currentView);
+    },
+
+    jumpEra(eraId: number): SingularityHudSnapshot {
+      const clampedEra = Math.max(1, Math.min(SINGULARITY_ERA_OPTIONS.length, Math.round(eraId)));
+      const targetBeat =
+        SINGULARITY_ERA_OPTIONS[clampedEra - 1]?.firstBeat ?? (clampedEra - 1) * 4;
+      commitState(jumpSingularityBeat(currentState, targetBeat, 0.65), true);
+      architecture.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
+      traffic.update(lastElapsedSec, currentView.buildWeights, lastNightFactor);
       return toHudSnapshot(currentView);
     },
 

@@ -17,6 +17,8 @@ export interface IslandLifeAssembly {
   readonly update: (elapsedSec: number, seascape: SeascapeState) => void;
   /** Shows what has accumulated on the island for this visitor. */
   readonly setGrowth: (growth: HabitatGrowth) => void;
+  /** Transitions the harbor village from 18th-century timber town (0) to modern pearl promenade (1). */
+  readonly setModernization?: (modernization: number) => void;
   /** Gives the town the sky at any moment, so its people can plan around the weather. */
   readonly setForecast: (stateAt: (worldMs: number) => SeascapeState) => void;
   /** The sky or sea was set by hand. */
@@ -44,6 +46,10 @@ export function buildIslandLife(qualityTier: "low" | "high" = "high"): IslandLif
       islander.setGrowth(growth);
       sailboat.setPennant(growth.pennant);
       village.setGrowth(growth);
+    },
+    setModernization: (m) => {
+      islander.setModernization?.(m);
+      village.setModernization?.(m);
     },
     setForecast: village.setForecast,
     weatherChanged: village.weatherChanged,

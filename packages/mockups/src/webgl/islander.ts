@@ -25,6 +25,7 @@ export interface IslanderAssembly {
   readonly group: THREE.Group;
   readonly update: (elapsedSec: number, seascape: SeascapeState) => void;
   readonly setGrowth: (growth: HabitatGrowth) => void;
+  readonly setModernization?: (modernization: number) => void;
   readonly dispose: () => void;
 }
 
@@ -304,7 +305,7 @@ export function buildIslander(): IslanderAssembly {
     const fire = state.fire * (0.4 + 0.6 * dusk);
     glows.add(fireAt.x, fireAt.y + 0.9, fireAt.z, 3.4, 1.0, 0.5, 0.14, fire * flicker * 1.5);
     glows.add(fireAt.x, fireAt.y + 0.5, fireAt.z, 9.0, 1.0, 0.36, 0.08, fire * flicker * 0.3);
-    const windowGlow = state.cabinLight * dusk * 1.2;
+    const windowGlow = state.cabinLight * dusk * 1.2 * (1 - modernization);
     cabinFront(1.3, 2.1, tmp);
     glows.add(tmp.x, tmp.y, tmp.z, 1.5, 1.0, 0.68, 0.3, windowGlow);
     if (growth.secondWindow) {
@@ -344,11 +345,13 @@ export function buildIslander(): IslanderAssembly {
       }
     };
     tmp2.set(2.0, 7.2, -1.2).applyEuler(cabinMesh.rotation).add(cabinMesh.position);
-    smoke(tmp2, 9, state.smoke, 13);
+    smoke(tmp2, 9, state.smoke * (1 - modernization), 13);
     tmp2.copy(fireAt).setY(fireAt.y + 1.2);
-    smoke(tmp2, 7, state.fire * 0.8, 9);
+    smoke(tmp2, 7, state.fire * 0.8 * (1 - modernization * 0.7), 9);
     puffs.end();
   };
+
+  let modernization = 0;
 
   const dispose = (): void => {
     for (const geometry of geometries) geometry.dispose();
@@ -363,6 +366,15 @@ export function buildIslander(): IslanderAssembly {
     setGrowth: (next) => {
       growth = next;
       applyGrowth();
+    },
+    setModernization: (m) => {
+      modernization = Math.max(0, Math.min(1, m));
+      const sink = modernization * 12;
+      cabinMesh.position.y = cabinY - sink;
+      gardenMesh.position.y = cabinY - sink;
+      const showCabin = modernization < 0.85;
+      cabinMesh.visible = showCabin;
+      gardenMesh.visible = showCabin;
     },
     dispose,
   };
