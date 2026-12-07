@@ -165,7 +165,7 @@ async function readLimitedBody(req: Pick<Request, "headers" | "body">, limit: nu
 
 // The WebSocket carries parsed JSON. A paired host must receive the exact
 // integer the owner sent, including nested amounts, revisions, and Unix times.
-function exactWireIntegers(raw: string): boolean {
+export function exactWireIntegers(raw: string): boolean {
   const tokens = raw.matchAll(/"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g);
   for (const [token] of tokens) {
     if (!token.startsWith('"') && (!/^-?\d+$/.test(token) || !Number.isSafeInteger(Number(token)))) return false;
