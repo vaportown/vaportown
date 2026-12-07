@@ -22,6 +22,9 @@
       "/app",
       "/browser",
       "/compare",
+      "/compare/*",
+      "/tools",
+      "/tools/*",
       "/studio",
       "/forum",
       "/pricing",
@@ -34,7 +37,9 @@
       "/auth",
       "/auth/*",
       "/account",
-      "/device"
+      "/device",
+      "/lab",
+      "/lab/*"
     ]
   },
   "vars": {

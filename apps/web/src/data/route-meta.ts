@@ -54,6 +54,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
     markdownHref: "/compare.md",
   },
+  "/tools": {
+    path: "/tools",
+    title: "Interactive Agent Calculators and Tools · Vapor",
+    description:
+      "Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
+    ogImage: "/og/vapor-tools.png",
+    ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
+    markdownHref: "/tools.md",
+  },
   "/pricing": {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
@@ -142,6 +151,33 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
       "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor device pairing approval card",
+    noindex: true,
+  },
+  "/lab": {
+    path: "/lab",
+    title: "Vapor Lab · Internal design experiments",
+    description:
+      "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and physical water rendering.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab internal experiment index",
+    noindex: true,
+  },
+  "/lab/icons": {
+    path: "/lab/icons",
+    title: "App Icons Lab · Vapor Lab",
+    description:
+      "Internal icon workbench for iterating on Vapor and Vapor Browser app icons, carried-forward material references, and Euler spiral geometry.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab native app icon workbench",
+    noindex: true,
+  },
+  "/lab/ripple": {
+    path: "/lab/ripple",
+    title: "Water Ripple Lab · Vapor Lab",
+    description:
+      "Internal water optics workbench exploring 3D physical ocean wave modeling, skybox reflections, and animated 2D SVG synthesis techniques.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab water ripple and 2D SVG synthesis workbench",
     noindex: true,
   },
 };

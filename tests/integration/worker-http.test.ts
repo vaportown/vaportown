@@ -163,7 +163,34 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare.md</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/codex-vs-claude-code</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/user-journey-verification-vs-visual-regression</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-cost-calculator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agents-md-token-auditor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/subscription-pool-planner</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-sandbox-policy-builder</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/routing-toml-simulator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/coding-agent-workstation-bootstrap</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/context-window-and-compaction-simulator</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-transcript-markdown-scrubber</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/claude-agent-teams-and-cowork-vs-vapor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/install-and-update-claude-code-codex-and-antigravity</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/coding-agent-sandboxing-and-permissions</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/git-worktrees-for-coding-agents</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/hooks-and-cross-agent-lifecycle</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/llms-full.txt</loc>"));
+
+      const wwwRes = await worker.fetch(
+        new Request("https://www.vapor.town/compare/codex-vs-claude-code?src=test"),
+        env,
+      );
+      assert.equal(wwwRes.status, 301);
+      assert.equal(
+        wwwRes.headers.get("location"),
+        "https://vapor.town/compare/codex-vs-claude-code?src=test",
+      );
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/vapor-browser</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/rex-task-dispatch</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog</loc>"));
@@ -217,6 +244,12 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/app", "Build the companion from source"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
+        ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
+        ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
+        ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+        ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic repository engineering vs. vibe-coding app builders"],
+        ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
+        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
       ] as const) {

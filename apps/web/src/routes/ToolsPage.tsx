@@ -1,0 +1,2107 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { CodeBlock } from "../components/CodeBlock";
+import { NerdGlyph } from "../components/NerdGlyph";
+import {
+  AGENT_RATE_MODELS,
+  AGENTS_MD_PRESETS,
+  COMPACTION_STRATEGIES,
+  COST_PRESETS,
+  MCP_SERVER_PROFILES,
+  ROUTING_TASK_LANES,
+  SANDBOX_CAPABILITIES,
+  SUBSCRIPTION_PLAN_TIERS,
+  SUBSCRIPTION_POOL_PORTFOLIOS,
+  THINKING_EFFORT_LEVELS,
+  TOOL_PAGES,
+  TRANSCRIPT_SAMPLE_JSONL,
+  auditAgentsMarkdown,
+  buildAgentSandboxPolicy,
+  buildWorkstationBootstrap,
+  computeAgentCostEstimate,
+  computeMcpVsCliEstimate,
+  computeSubscriptionPoolEstimate,
+  getToolBySlug,
+  scrubTranscriptToMarkdown,
+  simulateContextCompaction,
+  simulateRoutingConfig,
+  type BootstrapPlatform,
+  type CompactionStrategyId,
+  type HarnessId,
+  type LaneAssignment,
+  type ThinkingEffortId,
+  type ToolPageSpec,
+} from "../data/tools/catalog";
+import "../styles/tools.css";
+
+function formatUsd(value: number, decimals = 0): string {
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`;
+}
+
+function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const defaultPreset = COST_PRESETS[1]!;
+  const [presetId, setPresetId] = useState<string>(defaultPreset.id);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+  const [activeDays, setActiveDays] = useState<number>(defaultPreset.activeDaysPerMonth);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(defaultPreset.turnsPerDay);
+  const [contextTokens, setContextTokens] = useState<number>(
+    defaultPreset.contextTokensPerTurn,
+  );
+  const [outputTokens, setOutputTokens] = useState<number>(
+    defaultPreset.outputTokensPerTurn,
+  );
+  const [cacheHitPct, setCacheHitPct] = useState<number>(defaultPreset.cacheHitPct);
+
+  const estimate = computeAgentCostEstimate({
+    modelId,
+    activeDaysPerMonth: activeDays,
+    turnsPerDay,
+    contextTokensPerTurn: contextTokens,
+    outputTokensPerTurn: outputTokens,
+    cacheHitPct,
+    cacheSeedSharePct: Math.min(3, Math.max(0, 100 - cacheHitPct)),
+  });
+
+  function applyPreset(id: string) {
+    const found = COST_PRESETS.find((p) => p.id === id);
+    if (!found) return;
+    setPresetId(found.id);
+    setActiveDays(found.activeDaysPerMonth);
+    setTurnsPerDay(found.turnsPerDay);
+    setContextTokens(found.contextTokensPerTurn);
+    setOutputTokens(found.outputTokensPerTurn);
+    setCacheHitPct(found.cacheHitPct);
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-pricing-and-quotas" }}
+              className="btn"
+            >
+              <span>Pricing &amp; quota guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Workload &amp; model inputs
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Workload presets">
+                {COST_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={presetId === preset.id}
+                    onClick={() => applyPreset(preset.id)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-model">
+                  <span>Model &amp; harness</span>
+                  <span className="vt-field-val">{estimate.model.vendor}</span>
+                </label>
+                <select
+                  id="calc-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} (${m.freshInputPerM}/${m.outputPerM} per M)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-turns">
+                  <span>Agent turns per active day</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="calc-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={600}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setTurnsPerDay(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-days">
+                  <span>Active coding days per month</span>
+                  <span className="vt-field-val">{activeDays} days/mo</span>
+                </label>
+                <input
+                  id="calc-days"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={30}
+                  step={1}
+                  value={activeDays}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setActiveDays(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-ctx">
+                  <span>Average context window per turn</span>
+                  <span className="vt-field-val">
+                    {Math.round(contextTokens / 1000)}K tokens
+                    {estimate.isLongContext ? ` (${estimate.rateMultiplier}x long-ctx)` : ""}
+                  </span>
+                </label>
+                <input
+                  id="calc-ctx"
+                  className="vt-range"
+                  type="range"
+                  min={20_000}
+                  max={300_000}
+                  step={5_000}
+                  value={contextTokens}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setContextTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-out">
+                  <span>Average output &amp; reasoning tokens per turn</span>
+                  <span className="vt-field-val">
+                    {outputTokens.toLocaleString("en-US")} tokens
+                  </span>
+                </label>
+                <input
+                  id="calc-out"
+                  className="vt-range"
+                  type="range"
+                  min={500}
+                  max={20_000}
+                  step={500}
+                  value={outputTokens}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setOutputTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-cache">
+                  <span>Prompt cache hit rate</span>
+                  <span className="vt-field-val">{cacheHitPct}% cache reads</span>
+                </label>
+                <input
+                  id="calc-cache"
+                  className="vt-range"
+                  type="range"
+                  min={50}
+                  max={99}
+                  step={1}
+                  value={cacheHitPct}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setCacheHitPct(Number(e.target.value));
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · API list cost vs. subscription value
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly API spend ({cacheHitPct}% cached)</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.monthlyApiCachedUsd, 0)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    {Math.round(estimate.monthlyFuel).toLocaleString("en-US")} Trail fuel ·{" "}
+                    {estimate.totalMonthlyTurns.toLocaleString("en-US")} turns
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Uncached API equivalent</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.monthlyApiUncachedUsd, 0)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    Prompt caching saves {formatUsd(estimate.monthlyCacheSavingsUsd, 0)}/mo
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Per-turn cost spread</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(estimate.warmTurnUsd, 2)} warm
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(estimate.coldTurnUsd, 2)} cold ·{" "}
+                    {formatUsd(estimate.seedTurnUsd, 2)} 5m cache seed
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Value on one $200 plan</div>
+                  <div className="vt-stat-num">
+                    {estimate.realizedMultipleOn200Plan.toFixed(1)}x fee
+                  </div>
+                  <div className="vt-stat-sub">
+                    {estimate.estimatedSubscriptionsNeeded === 1
+                      ? `Fits inside 1 ${estimate.recommendedSinglePlan.planName} ($${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo) ceiling`
+                      : `Needs ~${estimate.estimatedSubscriptionsNeeded} pooled $200 subscriptions in Vapor`}
+                  </div>
+                </div>
+              </div>
+
+              <p className="ps-note" style={{ marginTop: 0, marginBottom: 14 }}>
+                <strong>Routing takeaway:</strong> At{" "}
+                {estimate.totalInputTokensM.toFixed(0)}M input and{" "}
+                {estimate.totalOutputTokensM.toFixed(1)}M output tokens/month,{" "}
+                {estimate.monthlyApiCachedUsd <= 220
+                  ? "a $20 Pro/Plus tier or pay-as-you-go API key covers most days, while a $100 Max 5x tier eliminates 5-hour stalls."
+                  : estimate.estimatedSubscriptionsNeeded === 1
+                    ? `a single $${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo ${estimate.recommendedSinglePlan.planName} subscription delivers ${formatUsd(estimate.monthlyApiCachedUsd, 0)} of API tokens without overage billing.`
+                    : `one $200 subscription will hit 5-hour or weekly quota walls mid-sprint. Pooling ${estimate.estimatedSubscriptionsNeeded} subscriptions in Vapor (${formatUsd(estimate.estimatedSubscriptionsNeeded * 200, 0)}/mo) still costs ${formatUsd(Math.max(0, estimate.monthlyApiCachedUsd - estimate.estimatedSubscriptionsNeeded * 200), 0)}/mo less than raw API billing.`}
+              </p>
+
+              <CodeBlock
+                title="Price your actual local JSONL transcripts (0 prompt bytes stored)"
+                lang="bash"
+                code={`gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz
+python3 -I vapor-trail.pyz sync
+python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200`}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-light" id="subscription-ceilings">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Subscription reference · Dec 2026</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Claude Code, Codex CLI, and Antigravity plan ceilings compared
+            </h2>
+            <p className="section-lead">
+              Flat-rate subscriptions meter usage behind 5-hour and weekly
+              percentage bars rather than showing dollars. Below are the
+              published fees, supported CLIs, and measured monthly API-equivalent
+              ceilings.
+            </p>
+          </div>
+          <div className="doc-table-wrap">
+            <table className="doc-table cmp-table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Vendor</th>
+                  <th>Fee</th>
+                  <th>Harnesses</th>
+                  <th>API ceiling</th>
+                  <th>Quota window rules</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SUBSCRIPTION_PLAN_TIERS.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <strong>{p.planName}</strong>
+                    </td>
+                    <td data-label="Vendor">{p.vendor}</td>
+                    <td data-label="Fee">${p.monthlyFeeUsd}/mo</td>
+                    <td data-label="Harnesses">{p.harnesses}</td>
+                    <td data-label="API ceiling">
+                      ~{formatUsd(p.estimatedMonthlyApiCeilingUsd, 0)}/mo
+                    </td>
+                    <td data-label="Quota window rules">{p.quotaStructure}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="cache-rates">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">models.dev/2026-12-06/standard-text-v1</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Four-bucket cache-tier API rates per 1M tokens
+            </h2>
+            <p className="section-lead">
+              Summing input plus output tokens without separating cache reads
+              from fresh input misstates coding-agent API bills by up to an order
+              of magnitude.
+            </p>
+          </div>
+          <div className="doc-table-wrap">
+            <table className="doc-table cmp-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Harness</th>
+                  <th>Fresh input</th>
+                  <th>Cache read</th>
+                  <th>5m cache write</th>
+                  <th>Output</th>
+                  <th>Long-context rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AGENT_RATE_MODELS.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <code>{m.id}</code>
+                    </td>
+                    <td data-label="Harness">{m.harness}</td>
+                    <td data-label="Fresh input">${m.freshInputPerM.toFixed(2)}</td>
+                    <td data-label="Cache read">${m.cacheReadPerM.toFixed(2)}</td>
+                    <td data-label="5m cache write">${m.cacheWritePerM.toFixed(2)}</td>
+                    <td data-label="Output">${m.outputPerM.toFixed(2)}</td>
+                    <td data-label="Long-context rule">
+                      &gt;{Math.round(m.longContextThresholdTokens / 1000)}K (
+                      {m.longContextMultiplier}x)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="vt-faq-list" id="faq">
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+
+          <div className="cta-row" style={{ marginTop: 24 }}>
+            <Link to="/download" className="btn btn-primary">
+              <span>Pool subscriptions in Vapor</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="btn"
+            >
+              <span>Read the Vapor Trail market map</span>
+            </Link>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "codex-vs-claude-code" }}
+              className="btn"
+            >
+              <span>Codex CLI vs. Claude Code</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [enabledIds, setEnabledIds] = useState<readonly string[]>([
+    "browser-mcp",
+    "github-mcp",
+    "database-mcp",
+  ]);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(120);
+  const [activeDays, setActiveDays] = useState<number>(22);
+  const [toolUsePct, setToolUsePct] = useState<number>(35);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+
+  const result = computeMcpVsCliEstimate({
+    enabledServerIds: enabledIds,
+    turnsPerDay,
+    activeDaysPerMonth: activeDays,
+    toolUseTurnRatioPct: toolUsePct,
+    modelId,
+    cacheHitPct: 95,
+  });
+
+  function toggleServer(id: string) {
+    setEnabledIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "cli-skills-and-mcp-setup" }}
+              className="btn"
+            >
+              <span>CLI skills &amp; MCP setup guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Toggle active MCP servers in your session
+              </div>
+              <div className="vt-check-list">
+                {MCP_SERVER_PROFILES.map((server) => {
+                  const checked = enabledIds.includes(server.id);
+                  return (
+                    <label className="vt-check-row" key={server.id}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleServer(server.id)}
+                      />
+                      <span>
+                        <strong>{server.name}</strong> ({server.toolCount} tools ·{" "}
+                        {server.mcpSchemaTokens.toLocaleString("en-US")} schema
+                        tok/turn)
+                        <br />
+                        <span style={{ color: "var(--ink-dark-muted)" }}>
+                          CLI alternative: <code>{server.cliAlternativeName}</code> (
+                          {server.skillFrontmatterTokens} idle tok/turn)
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="vt-field" style={{ marginTop: 18 }}>
+                <label className="vt-field-head" htmlFor="mcp-model">
+                  <span>Pricing reference model (95% cached)</span>
+                </label>
+                <select
+                  id="mcp-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="mcp-turns">
+                  <span>Agent turns per active day</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="mcp-turns"
+                  className="vt-range"
+                  type="range"
+                  min={20}
+                  max={500}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => setTurnsPerDay(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="mcp-ratio">
+                  <span>Share of turns invoking external tools</span>
+                  <span className="vt-field-val">{toolUsePct}% of turns</span>
+                </label>
+                <input
+                  id="mcp-ratio"
+                  className="vt-range"
+                  type="range"
+                  min={5}
+                  max={90}
+                  step={5}
+                  value={toolUsePct}
+                  onChange={(e) => setToolUsePct(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Context overhead &amp; monthly token savings
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">MCP preamble on every turn</div>
+                  <div className="vt-stat-num">
+                    {result.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.totalMcpTools} tool schemas ·{" "}
+                    {result.contextPctOf200kWindow.toFixed(1)}% of 200K window
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">SKILL.md idle preamble</div>
+                  <div className="vt-stat-num">
+                    {result.cliFixedFrontmatterTokensPerTurn.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    Loads full instructions strictly on matching tasks
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly tool token volume</div>
+                  <div className="vt-stat-num">
+                    {result.reductionMultiple.toFixed(1)}x lower
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.mcpMonthlyTokensM.toFixed(1)}M (MCP) vs.{" "}
+                    {result.cliMonthlyTokensM.toFixed(1)}M (CLI skills)
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly tool-schema tax saved</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(result.savedMonthlyUsd, 2)}/mo
+                  </div>
+                  <div className="vt-stat-sub">
+                    {result.savedMonthlyTokensM.toFixed(1)}M fewer tokens counted
+                    against 5h/weekly quotas
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Sync CLI skills across Claude Code, Codex, and Antigravity"
+                lang="bash"
+                code={`# Prefer compact CLI + SKILL.md in terminal agents:
+vapor-browser setup-agents
+vapor-browser open https://staging.example.com --profile work
+vapor-browser snapshot tab_1 --selector "main" --max-elements 120
+
+# Or emit scoped MCP config only where an IDE client requires stdio MCP:
+vapor-browser mcp-config --agent cursor`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [portfolioId, setPortfolioId] = useState<string>("dual-200-cross-vendor");
+  const [parallelPanes, setParallelPanes] = useState<number>(3);
+  const [activeHours, setActiveHours] = useState<number>(8);
+  const [turnsPerPaneHour, setTurnsPerPaneHour] = useState<number>(25);
+  const [claimResets, setClaimResets] = useState<boolean>(true);
+
+  const est = computeSubscriptionPoolEstimate({
+    portfolioId,
+    parallelPanes,
+    activeHoursPerDay: activeHours,
+    turnsPerPaneHour,
+    claimBankedResets: claimResets,
+  });
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "claude-max-vs-chatgpt-pro-vs-google-ai-ultra" }}
+              className="btn"
+            >
+              <span>Max vs. Pro vs. Ultra</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select a subscription seat or Vapor pool
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Subscription portfolios">
+                {SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={portfolioId === p.id}
+                    onClick={() => setPortfolioId(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-panes">
+                  <span>Concurrent active agent panes / worktrees</span>
+                  <span className="vt-field-val">{parallelPanes} panes</span>
+                </label>
+                <input
+                  id="pool-panes"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={8}
+                  step={1}
+                  value={parallelPanes}
+                  onChange={(e) => setParallelPanes(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-hours">
+                  <span>Active coding hours per workday (22 days/mo)</span>
+                  <span className="vt-field-val">{activeHours} hr/day</span>
+                </label>
+                <input
+                  id="pool-hours"
+                  className="vt-range"
+                  type="range"
+                  min={2}
+                  max={14}
+                  step={1}
+                  value={activeHours}
+                  onChange={(e) => setActiveHours(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-turns">
+                  <span>Turns per pane per hour (including tool loops)</span>
+                  <span className="vt-field-val">{turnsPerPaneHour} turns/hr</span>
+                </label>
+                <input
+                  id="pool-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={50}
+                  step={5}
+                  value={turnsPerPaneHour}
+                  onChange={(e) => setTurnsPerPaneHour(Number(e.target.value))}
+                />
+              </div>
+
+              <label className="vt-check-row" style={{ marginTop: 12 }}>
+                <input
+                  type="checkbox"
+                  checked={claimResets}
+                  onChange={(e) => setClaimResets(e.target.checked)}
+                />
+                <span>
+                  <strong>Auto-claim banked 5-hour resets in Vapor</strong>
+                  <br />
+                  <span style={{ color: "var(--ink-dark-muted)" }}>
+                    Adds eligible Claude free-reset bursts via{" "}
+                    <code>vapor pool claim-reset</code>
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · 5-hour burst headroom &amp; monthly API multiple
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">5-hour burst coverage</div>
+                  <div className="vt-stat-num">{est.fiveHourCoveragePct}%</div>
+                  <div className="vt-stat-sub">
+                    {est.effectiveFiveHourCapacity.toLocaleString("en-US")} cap vs.{" "}
+                    {est.peakFiveHourTurnDemand.toLocaleString("en-US")} peak turns
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Realized plan multiple</div>
+                  <div className="vt-stat-num">
+                    {est.realizedSubsidyMultiple.toFixed(1)}x
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(est.portfolio.monthlyFeeUsd)}/mo fee · up to{" "}
+                    {formatUsd(est.effectiveMonthlyCeilingUsd)} API ceiling
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Portfolio diagnostics">
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {est.fitsFiveHourBurst ? "Pass" : "Action"}
+                  </span>
+                  <strong>
+                    {est.fitsFiveHourBurst
+                      ? "Covers peak 5-hour multi-pane burst"
+                      : "5-hour rolling bar saturates under peak burst"}
+                  </strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    {est.portfolio.summary}
+                  </div>
+                </li>
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {est.portfolio.vendorCount >= 2 ? "Pass" : "Advisory"}
+                  </span>
+                  <strong>{est.resilienceLabel}</strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    Harnesses: {est.portfolio.harnesses}. Monthly demand:{" "}
+                    {est.monthlyTurnDemand.toLocaleString("en-US")} turns (~
+                    {formatUsd(est.estimatedMonthlyApiDemandUsd)} warm API list value).
+                  </div>
+                </li>
+              </ul>
+
+              <CodeBlock
+                title="Pool logins in Vapor"
+                lang="bash"
+                code={`vapor login import --all
+vapor pool status
+vapor claude`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [enabledIds, setEnabledIds] = useState<readonly string[]>([
+    "run-tests",
+    "git-local",
+    "loopback-server",
+    "vapor-browser",
+  ]);
+  const [useWorktree, setUseWorktree] = useState<boolean>(true);
+  const [unattended, setUnattended] = useState<boolean>(false);
+
+  const policy = buildAgentSandboxPolicy({
+    enabledCapabilityIds: enabledIds,
+    useGitWorktree: useWorktree,
+    unattendedMission: unattended,
+  });
+
+  function toggleCap(id: string) {
+    setEnabledIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-sandboxing-and-permissions" }}
+              className="btn"
+            >
+              <span>Sandboxing guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select workspace capabilities &amp; isolation boundaries
+              </div>
+              <div className="vt-check-list">
+                {SANDBOX_CAPABILITIES.map((cap) => (
+                  <label className="vt-check-row" key={cap.id}>
+                    <input
+                      type="checkbox"
+                      checked={enabledIds.includes(cap.id)}
+                      onChange={() => toggleCap(cap.id)}
+                    />
+                    <span>
+                      <strong>{cap.label}</strong>
+                      <br />
+                      <span style={{ color: "var(--ink-dark-muted)" }}>
+                        {cap.detail}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="vt-check-list" style={{ marginTop: 16 }}>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={useWorktree}
+                    onChange={(e) => setUseWorktree(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Isolate inside a dedicated git worktree</strong>
+                  </span>
+                </label>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={unattended}
+                    onChange={(e) => setUnattended(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Unattended background or overnight Mission</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Generated .claude/settings.json &amp; Codex sandbox policy
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Exposure profile</div>
+                  <div className="vt-stat-num">{policy.riskTier}</div>
+                  <div className="vt-stat-sub">
+                    {policy.allowRuleCount} allow rules · {policy.denyRuleCount} deny
+                    rules
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Checkout boundary</div>
+                  <div className="vt-stat-num">
+                    {useWorktree ? "worktree" : "shared"}
+                  </div>
+                  <div className="vt-stat-sub">
+                    {unattended ? "Unattended run" : "Interactive supervision"}
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Sandbox diagnostics">
+                {policy.findings.map((f) => (
+                  <li className="vt-diag-item" key={f.id}>
+                    <span className="vt-diag-badge">
+                      {f.severity === "ok"
+                        ? "Pass"
+                        : f.severity === "warn"
+                          ? "Advisory"
+                          : "Action"}
+                    </span>
+                    <strong>{f.title}</strong>
+                    <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                      {f.detail}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <CodeBlock
+                title=".claude/settings.json"
+                lang="json"
+                code={policy.claudeSettingsJson}
+              />
+
+              <div style={{ marginTop: 14 }}>
+                <CodeBlock
+                  title="Codex & worktree launch"
+                  lang="bash"
+                  code={`${policy.worktreeSnippet}\n${policy.codexCommand}`}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+const HARNESS_OPTIONS: readonly { readonly id: HarnessId; readonly label: string }[] = [
+  { id: "claude", label: "Claude Code (claude)" },
+  { id: "codex", label: "OpenAI Codex CLI (codex)" },
+  { id: "agy", label: "Google Antigravity (agy)" },
+];
+
+function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [assignments, setAssignments] = useState<
+    Readonly<Record<string, LaneAssignment>>
+  >(() =>
+    Object.fromEntries(
+      ROUTING_TASK_LANES.map((l) => [
+        l.id,
+        { primary: l.defaultPrimary, fallback: l.defaultFallback },
+      ]),
+    ),
+  );
+  const [rotatePct, setRotatePct] = useState<number>(88);
+  const [crossReview, setCrossReview] = useState<boolean>(true);
+
+  const sim = simulateRoutingConfig({
+    assignments,
+    rotateAtQuotaPct: rotatePct,
+    enforceCrossVendorReview: crossReview,
+  });
+
+  function updateLane(laneId: string, field: "primary" | "fallback", value: HarnessId) {
+    setAssignments((prev) => {
+      const current = prev[laneId] ?? { primary: "claude", fallback: "codex" };
+      return {
+        ...prev,
+        [laneId]: {
+          ...current,
+          [field]: value,
+        },
+      };
+    });
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "local-subscription-routing-vs-api-gateways" }}
+              className="btn"
+            >
+              <span>Local routing vs. API gateways</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Assign primary &amp; fallback harnesses per task lane
+              </div>
+              {ROUTING_TASK_LANES.map((lane) => {
+                const picked = assignments[lane.id] ?? {
+                  primary: lane.defaultPrimary,
+                  fallback: lane.defaultFallback,
+                };
+                return (
+                  <div className="vt-field" key={lane.id}>
+                    <div className="vt-field-head">
+                      <span>
+                        <strong>{lane.label}</strong>
+                      </span>
+                      <span className="vt-field-val">{lane.taskSharePct}% share</span>
+                    </div>
+                    <div className="vt-stat-grid">
+                      <div>
+                        <label
+                          className="vt-stat-label"
+                          htmlFor={`route-${lane.id}-primary`}
+                        >
+                          Primary
+                        </label>
+                        <select
+                          id={`route-${lane.id}-primary`}
+                          className="vt-select"
+                          value={picked.primary}
+                          onChange={(e) =>
+                            updateLane(
+                              lane.id,
+                              "primary",
+                              e.target.value as HarnessId,
+                            )
+                          }
+                        >
+                          {HARNESS_OPTIONS.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          className="vt-stat-label"
+                          htmlFor={`route-${lane.id}-fallback`}
+                        >
+                          Quota fallback
+                        </label>
+                        <select
+                          id={`route-${lane.id}-fallback`}
+                          className="vt-select"
+                          value={picked.fallback}
+                          onChange={(e) =>
+                            updateLane(
+                              lane.id,
+                              "fallback",
+                              e.target.value as HarnessId,
+                            )
+                          }
+                        >
+                          {HARNESS_OPTIONS.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="vt-field" style={{ marginTop: 14 }}>
+                <label className="vt-field-head" htmlFor="route-rotate-pct">
+                  <span>Pre-limit 5-hour quota rotation threshold</span>
+                  <span className="vt-field-val">{rotatePct}%</span>
+                </label>
+                <input
+                  id="route-rotate-pct"
+                  className="vt-range"
+                  type="range"
+                  min={65}
+                  max={98}
+                  step={1}
+                  value={rotatePct}
+                  onChange={(e) => setRotatePct(Number(e.target.value))}
+                />
+              </div>
+
+              <label className="vt-check-row" style={{ marginTop: 10 }}>
+                <input
+                  type="checkbox"
+                  checked={crossReview}
+                  onChange={(e) => setCrossReview(e.target.checked)}
+                />
+                <span>
+                  <strong>Require distinct vendor for PR review</strong>
+                </span>
+              </label>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Primary workload split &amp; generated routing.toml
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Primary lane split</div>
+                  <div className="vt-stat-num">
+                    {sim.shareByHarness.claude}/{sim.shareByHarness.codex}/
+                    {sim.shareByHarness.agy}%
+                  </div>
+                  <div className="vt-stat-sub">Claude / Codex / Antigravity</div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Vendor diversity</div>
+                  <div className="vt-stat-num">
+                    {sim.activeVendorCount} vendors
+                  </div>
+                  <div className="vt-stat-sub">
+                    {sim.crossVendorReviewActive
+                      ? "Cross-model review active"
+                      : "Same-vendor review warning"}
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="~/.config/vapor/routing.toml"
+                lang="toml"
+                code={sim.routingToml}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function ToolsIndexPage() {
+  return (
+    <>
+      <section className="panel t-dark">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Interactive tools · Vapor</div>
+          <div className="section-head">
+            <h1 className="section-title">
+              Calculators for coding agent token costs, quotas, and context
+            </h1>
+            <p className="section-lead">
+              Model real four-bucket cache pricing across Claude Code, Codex CLI,
+              and Antigravity, compare $20 to $200 subscription ceilings, and
+              quantify MCP tool-schema overhead before it burns your 5-hour bar.
+            </p>
+          </div>
+          <div className="cta-row">
+            <a href="/tools.md" className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link to="/compare" className="btn">
+              <span>Stack comparisons</span>
+            </Link>
+            <Link to="/buildlog" className="btn">
+              <span>32-hour Buildlog receipts</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Select a calculator</div>
+          <div className="vt-hub-grid">
+            {TOOL_PAGES.map((tool) => (
+              <article className="vt-card" key={tool.slug}>
+                <div className="eyebrow-quiet">{tool.category}</div>
+                <h2 style={{ fontSize: 22, margin: "10px 0" }}>{tool.title}</h2>
+                <p
+                  style={{
+                    fontSize: 14,
+                    lineHeight: 1.65,
+                    color: "var(--ink-dark-muted)",
+                    marginBottom: 18,
+                  }}
+                >
+                  {tool.description}
+                </p>
+                <div className="cta-row">
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: tool.slug }}
+                    className="btn btn-primary"
+                  >
+                    <span>Open calculator</span>
+                    <NerdGlyph name="arrowRight" size="sm" />
+                  </Link>
+                  <a href={tool.mdPath} className="btn">
+                    <span>Raw .md</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function ToolDetailPage({ slug }: { readonly slug: string }) {
+  const tool = getToolBySlug(slug);
+  if (!tool) {
+    return (
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <h1 className="docs-title">Tool not found.</h1>
+          <p className="docs-desc">
+            Choose an interactive engineering calculator from the tools index.
+          </p>
+          <Link to="/tools" className="btn btn-primary">
+            Browse all tools
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (tool.slug === "agent-cost-calculator") {
+    return <AgentCostCalculatorBody tool={tool} />;
+  }
+  if (tool.slug === "agents-md-token-auditor") {
+    return <AgentsMdAuditorBody tool={tool} />;
+  }
+  if (tool.slug === "subscription-pool-planner") {
+    return <SubscriptionPoolPlannerBody tool={tool} />;
+  }
+  if (tool.slug === "agent-sandbox-policy-builder") {
+    return <SandboxPolicyBuilderBody tool={tool} />;
+  }
+  if (tool.slug === "routing-toml-simulator") {
+    return <RoutingTomlSimulatorBody tool={tool} />;
+  }
+  if (tool.slug === "coding-agent-workstation-bootstrap") {
+    return <WorkstationBootstrapBody tool={tool} />;
+  }
+  if (tool.slug === "context-window-and-compaction-simulator") {
+    return <ContextCompactionSimulatorBody tool={tool} />;
+  }
+  if (tool.slug === "agent-transcript-markdown-scrubber") {
+    return <TranscriptScrubberBody tool={tool} />;
+  }
+  return <McpTokenEstimatorBody tool={tool} />;
+}
+
+function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [presetId, setPresetId] = useState<string>(AGENTS_MD_PRESETS[0]!.id);
+  const [content, setContent] = useState<string>(AGENTS_MD_PRESETS[0]!.content);
+  const [turnsPerDay, setTurnsPerDay] = useState<number>(180);
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+
+  const audit = auditAgentsMarkdown({
+    content,
+    turnsPerDay,
+    activeDaysPerMonth: 22,
+    modelId,
+    cacheHitPct: 95,
+  });
+
+  function selectPreset(id: string) {
+    const found = AGENTS_MD_PRESETS.find((p) => p.id === id);
+    if (!found) return;
+    setPresetId(found.id);
+    setContent(found.content);
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "portable-agents-md-and-claude-md" }}
+              className="btn"
+            >
+              <span>AGENTS.md &amp; CLAUDE.md guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Paste or select an instruction file (local browser-only)
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Sample instruction files">
+                {AGENTS_MD_PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={presetId === p.id}
+                    onClick={() => selectPreset(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="agents-md-input">
+                  <span>Markdown source (CLAUDE.md or AGENTS.md)</span>
+                  <span className="vt-field-val">
+                    {audit.lineCount} lines · {audit.wordCount} words
+                  </span>
+                </label>
+                <textarea
+                  id="agents-md-input"
+                  className="vt-textarea"
+                  value={content}
+                  spellCheck={false}
+                  onChange={(e) => {
+                    setPresetId("custom");
+                    setContent(e.target.value);
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="auditor-model">
+                  <span>Reference pricing model (95% cached, 22 days/mo)</span>
+                </label>
+                <select
+                  id="auditor-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="auditor-turns">
+                  <span>Agent turns per active day (including subagents)</span>
+                  <span className="vt-field-val">{turnsPerDay} turns/day</span>
+                </label>
+                <input
+                  id="auditor-turns"
+                  className="vt-range"
+                  type="range"
+                  min={20}
+                  max={600}
+                  step={10}
+                  value={turnsPerDay}
+                  onChange={(e) => setTurnsPerDay(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Token footprint &amp; cross-harness diagnostics
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Estimated tokens / turn</div>
+                  <div className="vt-stat-num">
+                    {audit.estimatedTokens.toLocaleString("en-US")} tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    Tier: {audit.budgetTier} · {audit.headingCount} headings ·{" "}
+                    {audit.codeBlockCount} code blocks
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Monthly preamble volume</div>
+                  <div className="vt-stat-num">
+                    {audit.monthlyTokensM.toFixed(2)}M tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(audit.monthlyCachedUsd, 2)} warm ·{" "}
+                    {formatUsd(audit.monthlyUncachedUsd, 2)} uncached
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Portability findings">
+                {audit.findings.map((f) => (
+                  <li className="vt-diag-item" key={f.id}>
+                    <span className="vt-diag-badge">
+                      {f.severity === "ok"
+                        ? "Pass"
+                        : f.severity === "warn"
+                          ? "Advisory"
+                          : "Action"}
+                    </span>
+                    <strong>{f.title}</strong>
+                    <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                      {f.detail}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <CodeBlock
+                title="Bridge CLAUDE.md to AGENTS.md"
+                lang="bash"
+                code={`# 1. Keep canonical rules in AGENTS.md (<= 800 tok)
+# 2. Point CLAUDE.md at AGENTS.md:
+printf '@AGENTS.md\\n' > CLAUDE.md
+
+# 3. Extract domain playbooks into SKILL.md files:
+mkdir -p .agents/skills/db-migrations \\
+  .claude/skills/db-migrations`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+const BOOTSTRAP_PLATFORMS: readonly {
+  readonly id: BootstrapPlatform;
+  readonly label: string;
+}[] = [
+  { id: "macos-arm64", label: "macOS 14+ (Apple silicon)" },
+  { id: "linux-x64", label: "Linux x86_64" },
+  { id: "linux-arm64", label: "Linux ARM64" },
+];
+
+function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [platform, setPlatform] = useState<BootstrapPlatform>("macos-arm64");
+  const [harnesses, setHarnesses] = useState<readonly HarnessId[]>([
+    "claude",
+    "codex",
+    "agy",
+  ]);
+  const [seats, setSeats] = useState<number>(2);
+  const [includeBrowser, setIncludeBrowser] = useState<boolean>(true);
+  const [includeTrail, setIncludeTrail] = useState<boolean>(true);
+
+  const boot = buildWorkstationBootstrap({
+    platform,
+    harnesses,
+    seatsPerHarness: seats,
+    includeVaporBrowser: includeBrowser,
+    includeVaporTrail: includeTrail,
+  });
+
+  function toggleHarness(id: HarnessId) {
+    setHarnesses((prev) => {
+      if (prev.includes(id)) {
+        return prev.length > 1 ? prev.filter((x) => x !== id) : prev;
+      }
+      return [...prev, id];
+    });
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{
+                slug: "install-and-update-claude-code-codex-and-antigravity",
+              }}
+              className="btn"
+            >
+              <span>Install &amp; update guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select workstation OS, harnesses, and seats
+              </div>
+              <div
+                className="vt-preset-row"
+                role="group"
+                aria-label="Workstation OS"
+              >
+                {BOOTSTRAP_PLATFORMS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={platform === p.id}
+                    onClick={() => setPlatform(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-check-list">
+                {HARNESS_OPTIONS.map((h) => (
+                  <label className="vt-check-row" key={h.id}>
+                    <input
+                      type="checkbox"
+                      checked={harnesses.includes(h.id)}
+                      onChange={() => toggleHarness(h.id)}
+                    />
+                    <span>
+                      <strong>{h.label}</strong>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="vt-field" style={{ marginTop: 16 }}>
+                <label className="vt-field-head" htmlFor="boot-seats">
+                  <span>Subscription seats per selected harness</span>
+                  <span className="vt-field-val">{seats} seat(s)</span>
+                </label>
+                <input
+                  id="boot-seats"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={4}
+                  step={1}
+                  value={seats}
+                  onChange={(e) => setSeats(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-check-list" style={{ marginTop: 12 }}>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={includeBrowser}
+                    disabled={platform !== "macos-arm64"}
+                    onChange={(e) => setIncludeBrowser(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Include Vapor Browser WebKit skill sync (macOS)</strong>
+                  </span>
+                </label>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={includeTrail}
+                    onChange={(e) => setIncludeTrail(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Include Vapor Trail zero-prompt usage ledger</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Non-root bootstrap &amp; update commands
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Pooled seats</div>
+                  <div className="vt-stat-num">
+                    {boot.totalConfiguredSeats} seats
+                  </div>
+                  <div className="vt-stat-sub">
+                    Across {harnesses.length} vendor harness(es)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Install prefix</div>
+                  <div className="vt-stat-num">~/.local</div>
+                  <div className="vt-stat-sub">
+                    Zero sudo or global /usr/local writes
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Workstation setup script"
+                lang="bash"
+                code={boot.installScript}
+              />
+
+              <div style={{ marginTop: 14 }}>
+                <CodeBlock
+                  title="Update all binaries"
+                  lang="bash"
+                  code={boot.updateScript}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ContextCompactionSimulatorBody({
+  tool,
+}: {
+  readonly tool: ToolPageSpec;
+}) {
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+  const [agentsMdTokens, setAgentsMdTokens] = useState<number>(800);
+  const [mcpTokens, setMcpTokens] = useState<number>(12_000);
+  const [turnGrowth, setTurnGrowth] = useState<number>(9_000);
+  const [thinking, setThinking] = useState<ThinkingEffortId>("high");
+  const [strategy, setStrategy] =
+    useState<CompactionStrategyId>("subagent-forks");
+  const [sessionTurns, setSessionTurns] = useState<number>(30);
+
+  const sim = simulateContextCompaction({
+    modelId,
+    rootAgentsMdTokens: agentsMdTokens,
+    mcpSchemaTokens: mcpTokens,
+    turnGrowthTokens: turnGrowth,
+    baseOutputTokens: 2_200,
+    thinkingEffort: thinking,
+    strategy,
+    sessionTurns,
+  });
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "context-engineering-compaction-and-subagents" }}
+              className="btn"
+            >
+              <span>Context &amp; compaction guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Configure context growth, thinking effort, &amp; compaction
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-model">
+                  <span>Model &amp; long-context cliff</span>
+                </label>
+                <select
+                  id="ctx-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} (&gt;
+                      {Math.round(m.longContextThresholdTokens / 1000)}K 2x)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-thinking">
+                  <span>Extended thinking / reasoning effort</span>
+                </label>
+                <select
+                  id="ctx-thinking"
+                  className="vt-select"
+                  value={thinking}
+                  onChange={(e) =>
+                    setThinking(e.target.value as ThinkingEffortId)
+                  }
+                >
+                  {THINKING_EFFORT_LEVELS.map((lvl) => (
+                    <option key={lvl.id} value={lvl.id}>
+                      {lvl.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div
+                className="vt-preset-row"
+                role="group"
+                aria-label="Compaction strategy"
+                style={{ marginTop: 12 }}
+              >
+                {COMPACTION_STRATEGIES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={strategy === s.id}
+                    onClick={() => setStrategy(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-mcp">
+                  <span>Fixed AGENTS.md + MCP schema preamble</span>
+                  <span className="vt-field-val">
+                    {(agentsMdTokens + mcpTokens).toLocaleString("en-US")} tok
+                  </span>
+                </label>
+                <input
+                  id="ctx-mcp"
+                  className="vt-range"
+                  type="range"
+                  min={0}
+                  max={36_000}
+                  step={1_500}
+                  value={mcpTokens}
+                  onChange={(e) => {
+                    setAgentsMdTokens(800);
+                    setMcpTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-growth">
+                  <span>File read + tool stdout added per turn</span>
+                  <span className="vt-field-val">
+                    {turnGrowth.toLocaleString("en-US")} tok/turn
+                  </span>
+                </label>
+                <input
+                  id="ctx-growth"
+                  className="vt-range"
+                  type="range"
+                  min={3_000}
+                  max={24_000}
+                  step={1_000}
+                  value={turnGrowth}
+                  onChange={(e) => setTurnGrowth(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-turns">
+                  <span>Turns in coding session</span>
+                  <span className="vt-field-val">{sessionTurns} turns</span>
+                </label>
+                <input
+                  id="ctx-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={60}
+                  step={5}
+                  value={sessionTurns}
+                  onChange={(e) => setSessionTurns(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Context cliff turn &amp; session API cost
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Session API cost</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(sim.sessionUsd, 2)}
+                  </div>
+                  <div className="vt-stat-sub">
+                    vs. {formatUsd(sim.unboundedSessionUsd, 2)} unbounded (
+                    {sim.savingsPct}% saved)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Peak context</div>
+                  <div className="vt-stat-num">
+                    {Math.round(sim.peakContextTokens / 1000)}K tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {sim.turnsOverCliff} turn(s) over{" "}
+                    {Math.round(sim.model.longContextThresholdTokens / 1000)}K
+                    cliff
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Compaction diagnostics">
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {sim.cliffTurnUnbounded === null ? "Pass" : "Advisory"}
+                  </span>
+                  <strong>
+                    {sim.cliffTurnUnbounded === null
+                      ? "Unbounded thread stays under the 2x cliff"
+                      : `Unbounded thread crosses ${Math.round(sim.model.longContextThresholdTokens / 1000)}K on turn ${sim.cliffTurnUnbounded}`}
+                  </strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    Selected strategy ran {sim.compactCount} /compact
+                    checkpoint(s) across {sessionTurns} turns.
+                  </div>
+                </li>
+              </ul>
+
+              <CodeBlock
+                title="Checkpoint before 200K cliff"
+                lang="bash"
+                code={`# Inside Claude Code or Antigravity (~150K tok):
+/compact Keep branch plan and failing tests.
+
+# Measure long-context turns with Trail:
+trail sync && trail status`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [rawInput, setRawInput] = useState<string>(TRANSCRIPT_SAMPLE_JSONL);
+  const scrubbed = scrubTranscriptToMarkdown(rawInput);
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="btn"
+            >
+              <span>Transcript market map</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Paste JSONL lines (runs 100% in your browser)
+              </div>
+              <div className="vt-preset-row">
+                <button
+                  type="button"
+                  className="vt-chip"
+                  onClick={() => setRawInput(TRANSCRIPT_SAMPLE_JSONL)}
+                >
+                  Load sample JSONL with token &amp; home path
+                </button>
+              </div>
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="jsonl-input">
+                  <span>Raw JSONL or transcript excerpt</span>
+                  <span className="vt-field-val">
+                    {scrubbed.turnCount} turn(s)
+                  </span>
+                </label>
+                <textarea
+                  id="jsonl-input"
+                  className="vt-textarea"
+                  value={rawInput}
+                  spellCheck={false}
+                  onChange={(e) => setRawInput(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Redaction summary &amp; clean Markdown export
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Redacted items</div>
+                  <div className="vt-stat-num">
+                    {scrubbed.redactedCredentials + scrubbed.redactedPaths}
+                  </div>
+                  <div className="vt-stat-sub">
+                    {scrubbed.redactedCredentials} credential(s) ·{" "}
+                    {scrubbed.redactedPaths} home path(s)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Cache read / output</div>
+                  <div className="vt-stat-num">
+                    {scrubbed.cacheReadTokens.toLocaleString("en-US")} /{" "}
+                    {scrubbed.outputTokens.toLocaleString("en-US")}
+                  </div>
+                  <div className="vt-stat-sub">
+                    Fresh input:{" "}
+                    {scrubbed.freshInputTokens.toLocaleString("en-US")} tok
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Scrubbed PR Markdown"
+                lang="markdown"
+                code={scrubbed.markdown}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

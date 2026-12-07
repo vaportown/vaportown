@@ -10,6 +10,13 @@ import {
   STAR_VERT,
 } from "./sky-shaders.js";
 import { buildStarField, starColor } from "./star-catalog.js";
+import {
+  DIURNAL_SKY_REFLECTION_GLSL,
+  PACIFIC_WAVE_HEIGHT_GLSL,
+  RAIN_RINGS_GLSL,
+  WATER_NOISE_AND_TONEMAP_GLSL,
+  WATER_OPTICS_GLSL,
+} from "./water-foundation.js";
 
 export interface OceanDeckAssembly {
   readonly group: THREE.Group;
@@ -255,145 +262,11 @@ const vec2 HERO_CENTER = vec2(${HERO_ISLAND_CENTER_X.toFixed(1)}, ${HERO_ISLAND_
 const vec2 LIGHTHOUSE_XZ = vec2(${LIGHTHOUSE_WORLD_X.toFixed(1)}, ${LIGHTHOUSE_WORLD_Z.toFixed(1)});
 const vec2 DOCK_LANTERN_XZ = vec2(-84.5, -2.0);
 
-float sq(float x) {
-  return x * x;
-}
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(127.1, 311.7));
-  p += dot(p, p + 34.53);
-  return fract(p.x * p.y);
-}
-
-float noise2D(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  float a = hash21(i);
-  float b = hash21(i + vec2(1.0, 0.0));
-  float c = hash21(i + vec2(0.0, 1.0));
-  float d = hash21(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm2(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
-  for (int i = 0; i < 3; i++) {
-    v += a * noise2D(p);
-    p = m * p * 2.04 + vec2(5.2, 1.3);
-    a *= 0.5;
-  }
-  return v;
-}
-
-vec3 acesFilm(vec3 x) {
-  const float a = 2.51;
-  const float b = 0.03;
-  const float c = 2.43;
-  const float d = 0.59;
-  const float e = 0.14;
-  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
-}
-
-// Coupled Wind-Aligned Gerstner-Inspired Swells + Beaufort Turbulence Chop
-float oceanWaveHeight(vec2 xz, float t, float detailAtten, vec2 wDir, float swellScale, float turb) {
-  vec2 wCross = vec2(-wDir.y, wDir.x);
-  float speedBoost = 0.82 + 0.35 * turb;
-  float h = 0.0;
-
-  // Primary long-period Pacific groundswell blended with live wind direction
-  vec2 k1 = normalize(mix(vec2(0.95, 0.28), wDir, 0.55)) * 0.076;
-  float p1 = dot(xz, k1) - t * 1.06 * speedBoost;
-  float w1 = pow(0.5 + 0.5 * sin(p1 + 0.52 * sin(dot(xz, wCross) * 0.017)), 1.65);
-  h += w1 * 0.96 * swellScale;
-
-  // Secondary oblique cross-swell
-  vec2 k2 = normalize(wDir * 0.82 - wCross * 0.57) * 0.128;
-  float p2 = dot(xz, k2) - t * 1.42 * speedBoost;
-  float w2 = pow(0.5 + 0.5 * sin(p2 + 0.34 * cos(dot(xz, wDir) * 0.022)), 1.5);
-  h += w2 * 0.50 * swellScale;
-
-  // Wind-driven mid-scale gravity waves
-  vec2 k3 = normalize(wDir * 0.88 + wCross * 0.46) * 0.235;
-  h += (0.5 + 0.5 * sin(dot(xz, k3) - t * 1.95 * speedBoost)) * 0.24 * turb;
-
-  if (detailAtten > 0.02) {
-    vec2 k4 = normalize(wDir * 0.78 - wCross * 0.62) * 0.38;
-    h += (0.5 + 0.5 * sin(dot(xz, k4) - t * 2.48 * speedBoost)) * 0.13 * turb * detailAtten;
-
-    vec2 warpUV = xz * 0.074 - wDir * (t * 0.34 * speedBoost);
-    float warp = noise2D(warpUV * 0.65);
-    float chop = fbm2(warpUV + vec2(warp * 0.95, -warp * 0.72));
-    h += (chop - 0.5) * 0.48 * turb * detailAtten;
-
-    float capillary = noise2D(xz * 0.48 - wDir * (t * 0.95 * speedBoost));
-    h += (capillary - 0.5) * 0.11 * turb * detailAtten * detailAtten;
-  }
-
-  return h;
-}
-
-// Coherent diurnal sky reflection lookup matched to SKY_DOME_FRAG across all 24 hours
-vec3 sampleDiurnalSky(vec3 dir, vec3 sunDir, vec3 moonDir, float daylight, float night) {
-  float upT = clamp(dir.y, 0.0, 1.0);
-  vec2 horizDir = normalize(dir.xz + vec2(1e-5, 0.0));
-  vec2 sunHoriz = normalize(sunDir.xz + vec2(1e-5, 0.0));
-  float sunAzimuth = clamp(0.5 + 0.5 * dot(horizDir, sunHoriz), 0.0, 1.0);
-  float sunCos = max(dot(dir, sunDir), 0.0);
-  float moonCos = max(dot(dir, moonDir), 0.0);
-
-  // Day cerulean reflection
-  vec3 dayCol = mix(
-    mix(vec3(0.48, 0.68, 0.86), vec3(0.66, 0.80, 0.94), pow(sunAzimuth, 1.3)),
-    vec3(0.06, 0.22, 0.56),
-    smoothstep(0.02, 0.72, upT)
-  );
-
-  // Sunset molten gold-lavender reflection
-  vec3 goldZenith = mix(vec3(0.112, 0.152, 0.285), vec3(0.064, 0.144, 0.312), 0.45 + 0.55 * sunAzimuth);
-  vec3 goldMid = mix(vec3(0.24, 0.25, 0.42), vec3(0.64, 0.35, 0.42), 0.55 * sunAzimuth + 0.25);
-  vec3 goldHorizon = mix(vec3(0.42, 0.34, 0.46), vec3(1.48, 0.66, 0.28), pow(sunAzimuth, 1.25));
-  vec3 goldCol = mix(goldHorizon, goldMid, smoothstep(0.015, 0.28, upT));
-  goldCol = mix(goldCol, goldZenith, smoothstep(0.24, 0.85, upT));
-
-  // Twilight & Night sky reflection (with subtle starlight & lunar glow)
-  vec3 twiCol = mix(
-    mix(vec3(0.06, 0.08, 0.16), vec3(0.46, 0.20, 0.20), pow(sunAzimuth, 2.2)),
-    vec3(0.016, 0.032, 0.092),
-    smoothstep(0.02, 0.55, upT)
-  );
-  vec3 nightCol = mix(vec3(0.011, 0.018, 0.038), vec3(0.004, 0.008, 0.019), smoothstep(0.0, 0.55, upT));
-  nightCol += vec3(0.07, 0.095, 0.15) * pow(moonCos, 8.0) * step(0.0, moonDir.y) * uMoonLight;
-
-  float sunEl = sunDir.y;
-  vec3 col = mix(nightCol, twiCol, smoothstep(-0.24, -0.06, sunEl));
-  col = mix(col, goldCol, smoothstep(-0.06, 0.08, sunEl));
-  col = mix(col, dayCol, smoothstep(0.15, 0.44, sunEl));
-
-  if (sunEl > -0.06) {
-    float vis = smoothstep(-0.06, 0.04, sunEl);
-    vec3 haloTint = mix(vec3(1.68, 0.80, 0.34), vec3(1.35, 1.32, 1.22), daylight);
-    col += haloTint * pow(sunCos, 6.0) * 0.16 * vis;
-  }
-  return col;
-}
-
-// One layer of raindrop rings on a unit grid: xy is the slope they give the
-// surface, z how strongly a ring crest shows.
-vec3 rainRings(vec2 p, float time) {
-  vec2 cell = floor(p);
-  vec2 local = fract(p) - 0.5;
-  float seed = hash21(cell);
-  vec2 drop = (vec2(hash21(cell + 7.1), hash21(cell + 13.7)) - 0.5) * 0.5;
-  float age = fract(time * (0.9 + 0.5 * seed) + seed * 9.0);
-  vec2 away = local - drop;
-  float r = length(away);
-  float ring = sin((r - age * 0.42) * 46.0) * (1.0 - smoothstep(0.0, 0.07, abs(r - age * 0.42)));
-  float life = (1.0 - age) * (1.0 - age);
-  return vec3(away / max(r, 1e-3) * ring * life, max(ring, 0.0) * life);
-}
+${WATER_NOISE_AND_TONEMAP_GLSL}
+${PACIFIC_WAVE_HEIGHT_GLSL}
+${DIURNAL_SKY_REFLECTION_GLSL}
+${RAIN_RINGS_GLSL}
+${WATER_OPTICS_GLSL}
 
 void main() {
   vec3 V = normalize(cameraPosition - vWorldPos);
@@ -458,8 +331,7 @@ void main() {
   // grazing angles, and its mean reflected ray tilts up toward brighter sky.
   float sigma2 = mix(0.012, 0.050, clamp(uTurbulence / 1.3, 0.0, 1.0));
   float sigma = sqrt(sigma2);
-  float NdotV = max(dot(N, V), 0.001);
-  float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0 * exp(-2.69 * sigma)) / (1.0 + 22.7 * pow(sigma, 1.5));
+  float fresnel = roughSeaFresnel(dot(N, V), sigma);
   vec3 R = reflect(-V, N);
   R.y = max(R.y, 0.0) + sigma * 0.55;
   vec3 skyRefl = sampleDiurnalSky(normalize(R), sunDir, moonDir, uDaylight, uNight);
@@ -477,30 +349,24 @@ void main() {
   if (sunDir.y > -0.02) {
     float sunVis = smoothstep(-0.02, 0.03, sunDir.y) * clearAir;
     vec3 Hsun = normalize(sunDir + V);
-    float c = max(dot(meanN, Hsun), 0.05);
-    float c2 = c * c;
-    float lobe = exp(-(1.0 - c2) / (c2 * sigma2)) / (3.14159 * sigma2 * c2 * c2);
-    float sheen = exp(-(1.0 - c2) / (c2 * sigma2 * 7.0));
+    vec2 gSun = coxMunkGlitterLobe(meanN, Hsun, sigma2);
     // The low sun is reddened by its long path through the air.
     vec3 sunRadiance = mix(
       mix(vec3(5.2, 1.55, 0.40), vec3(6.4, 3.3, 1.25), smoothstep(0.0, 0.14, sunDir.y)),
       vec3(6.0, 5.8, 5.4),
       uDaylight
     );
-    color += sunRadiance * min(lobe, 30.0) * 0.040 * sparkle * sunVis;
-    color += sunRadiance * sheen * 0.022 * sunVis;
+    color += sunRadiance * gSun.x * 0.040 * sparkle * sunVis;
+    color += sunRadiance * gSun.y * 0.022 * sunVis;
   }
 
   if (moonDir.y > 0.0 && uNight > 0.05) {
     float moonVis = smoothstep(0.0, 0.06, moonDir.y) * uNight * clearAir * (0.25 + 0.75 * uMoonLight);
     vec3 Hmoon = normalize(moonDir + V);
-    float c = max(dot(meanN, Hmoon), 0.05);
-    float c2 = c * c;
-    float lobe = exp(-(1.0 - c2) / (c2 * sigma2)) / (3.14159 * sigma2 * c2 * c2);
-    float sheen = exp(-(1.0 - c2) / (c2 * sigma2 * 7.0));
+    vec2 gMoon = coxMunkGlitterLobe(meanN, Hmoon, sigma2);
     vec3 moonRadiance = mix(vec3(1.25, 1.05, 0.72), vec3(0.95, 1.12, 1.45), smoothstep(0.02, 0.22, moonDir.y));
-    color += moonRadiance * min(lobe, 30.0) * 0.034 * sparkle * moonVis;
-    color += moonRadiance * sheen * 0.016 * moonVis;
+    color += moonRadiance * gMoon.x * 0.034 * sparkle * moonVis;
+    color += moonRadiance * gMoon.y * 0.016 * moonVis;
   }
 
   // Diurnal Foam Albedo + Electric-Cyan Noctiluca Bioluminescence at Night!

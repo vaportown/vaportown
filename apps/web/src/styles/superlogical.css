@@ -150,7 +150,7 @@ button.pill { background: transparent; color: inherit; cursor: pointer; }
 .studio-tag[data-tone="live"]::before { background: var(--ok); }
 .studio-tag[data-tone="preview"]::before { background: var(--accent); }
 .studio-family-strip {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 2vw, 22px);
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(24px, 4vw, 48px);
   padding: 20px 0 var(--pad-y); border-top: 1px solid var(--rule);
 }
 .studio-family-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }

@@ -12,6 +12,8 @@ const webRoot = path.resolve(blogDir, "..");
 const publicDir = path.join(webRoot, "public");
 const publicBlogDir = path.join(publicDir, "blog");
 const publicDocsDir = path.join(publicDir, "docs");
+const publicToolsDir = path.join(publicDir, "tools");
+const publicCompareDir = path.join(publicDir, "compare");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 
@@ -142,6 +144,7 @@ function formatRobotsTxt(origin) {
       "Disallow: /auth",
       "Disallow: /account",
       "Disallow: /device",
+      "Disallow: /lab",
       "",
     ].join("\n"),
   );
@@ -411,6 +414,90 @@ function buildDocJsonLd(doc, imageUrl) {
   };
 }
 
+function buildToolJsonLd(tool, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${tool.path}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "Interactive Tools", url: `${CANONICAL_ORIGIN}/tools` },
+      { name: tool.title, url: fullUrl },
+    ]),
+    {
+      "@type": "WebApplication",
+      name: tool.title,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "All",
+      description: tool.description,
+      url: fullUrl,
+      image: imageUrl,
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+  ];
+  if (Array.isArray(tool.faqs) && tool.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: tool.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    });
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
+function buildComparisonJsonLd(cmp, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${cmp.path}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "Compare", url: `${CANONICAL_ORIGIN}/compare` },
+      { name: cmp.title, url: fullUrl },
+    ]),
+    {
+      "@type": "TechArticle",
+      headline: cmp.title,
+      description: cmp.description,
+      articleSection: cmp.category,
+      url: fullUrl,
+      image: imageUrl,
+      author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      mainEntityOfPage: fullUrl,
+    },
+  ];
+  if (Array.isArray(cmp.faqs) && cmp.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: cmp.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    });
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
 const SEO_START_MARKER = "<!-- vapor-seo:start -->";
 const SEO_END_MARKER = "<!-- vapor-seo:end -->";
 
@@ -478,15 +565,21 @@ export async function prepareBlog() {
   const {
     BLOG_POSTS,
     BLOG_NAV_ITEMS,
+    COMPARE_PAGES,
     DOC_NAV_ITEMS,
     DOC_PAGES,
     SITE_META,
+    TOOL_PAGES,
     blogLlmsSection,
     buildMarketingMarkdownDocs,
+    compareLlmsSection,
     musicLlmsSection,
+    renderComparisonMarkdown,
     renderDocMarkdown,
     renderLlmsTxt,
+    renderToolMarkdown,
     suiteLlmsSection,
+    toolsLlmsSection,
   } = bundle;
 
   if (BLOG_NAV_ITEMS.length !== BLOG_POSTS.length) {
@@ -539,6 +632,24 @@ export async function prepareBlog() {
     await writeFile(path.join(publicDocsDir, `${doc.slug}.md`), md, "utf8");
   }
 
+  await rm(publicToolsDir, { recursive: true, force: true });
+  await mkdir(publicToolsDir, { recursive: true });
+  const toolMarkdownList = [];
+  for (const tool of TOOL_PAGES) {
+    const md = renderToolMarkdown(tool, SITE_META.url);
+    toolMarkdownList.push({ tool, md });
+    await writeFile(path.join(publicToolsDir, `${tool.slug}.md`), md, "utf8");
+  }
+
+  await rm(publicCompareDir, { recursive: true, force: true });
+  await mkdir(publicCompareDir, { recursive: true });
+  const compareMarkdownList = [];
+  for (const cmp of COMPARE_PAGES) {
+    const md = renderComparisonMarkdown(cmp, SITE_META.url);
+    compareMarkdownList.push({ cmp, md });
+    await writeFile(path.join(publicCompareDir, `${cmp.slug}.md`), md, "utf8");
+  }
+
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -548,6 +659,10 @@ export async function prepareBlog() {
     renderLlmsTxt(DOC_NAV_ITEMS, SITE_META).trimEnd(),
     "",
     suiteLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    toolsLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    compareLlmsSection(SITE_META.url).trimEnd(),
     "",
     blogLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -566,6 +681,8 @@ export async function prepareBlog() {
     "---",
     "",
     ...marketingDocs.map((m) => m.content.trim()),
+    ...toolMarkdownList.map((t) => t.md.trim()),
+    ...compareMarkdownList.map((c) => c.md.trim()),
     ...docMarkdownList.map((d) => d.md.trim()),
     ...postMarkdownList
       .filter((p) => p.post.indexable)
@@ -593,7 +710,13 @@ export function emitStaticBlogHtmlPlugin() {
       const indexHtmlPath = path.join(distClientDir, "index.html");
       if (!existsSync(indexHtmlPath)) return;
       const bundle = cachedBundle ?? (await loadBlogBundle());
-      const { BLOG_POSTS, DOC_PAGES, ROUTE_PAGE_META } = bundle;
+      const {
+        BLOG_POSTS,
+        COMPARE_PAGES,
+        DOC_PAGES,
+        ROUTE_PAGE_META,
+        TOOL_PAGES,
+      } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
 
       const writeRouteHtml = async (routePath, meta) => {
@@ -680,6 +803,38 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${post.title} (${post.category} essay on Vapor)`,
           noindex: !post.indexable,
           jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg) : null,
+        });
+      }
+
+      // 4. Interactive Tools (/tools/<slug>)
+      for (const tool of TOOL_PAGES) {
+        const toolImg = `${CANONICAL_ORIGIN}/og/tool-${tool.slug}.png`;
+        await writeRouteHtml(tool.path, {
+          title: `${tool.title} · Vapor`,
+          description: tool.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${tool.path}`,
+          markdownHref: tool.mdPath,
+          ogType: "website",
+          imageUrl: toolImg,
+          imageAlt: `${tool.title} interactive calculator card on Vapor`,
+          noindex: false,
+          jsonLd: buildToolJsonLd(tool, toolImg),
+        });
+      }
+
+      // 5. Head-to-head Comparisons (/compare/<slug>)
+      for (const cmp of COMPARE_PAGES) {
+        const cmpImg = `${CANONICAL_ORIGIN}/og/compare-${cmp.slug}.png`;
+        await writeRouteHtml(cmp.path, {
+          title: `${cmp.title} · Vapor`,
+          description: cmp.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${cmp.path}`,
+          markdownHref: cmp.mdPath,
+          ogType: "article",
+          imageUrl: cmpImg,
+          imageAlt: `${cmp.title} comparison card on Vapor`,
+          noindex: false,
+          jsonLd: buildComparisonJsonLd(cmp, cmpImg),
         });
       }
     },

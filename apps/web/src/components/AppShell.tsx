@@ -10,8 +10,10 @@ import {
   type ShortcutHandlerBinding,
 } from "@vaportown/ui";
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
+import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { ROUTE_PAGE_META } from "../data/route-meta";
+import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 
 const CommandMenu = lazy(() =>
   import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
@@ -81,6 +83,36 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         ogAlt = `${post.title} (${post.category} essay on Vapor)`;
         ogType = "article";
         markdownHref = `/blog/${post.slug}.md`;
+      }
+    } else if (cleanPath.startsWith("/compare/")) {
+      const slug = cleanPath.slice("/compare/".length);
+      const cmp = COMPARE_NAV_ITEMS.find((item) => item.slug === slug);
+      if (cmp) {
+        title = `${cmp.title} · Vapor`;
+        description = cmp.description;
+        canonicalPath = cmp.path;
+        ogImage = `/og/compare-${cmp.slug}.png`;
+        ogAlt = `${cmp.title} comparison card on Vapor`;
+        ogType = "article";
+        markdownHref = cmp.mdPath;
+      } else {
+        title = "Comparison not found · Vapor";
+        description = "Browse technical comparisons across coding agents, browsers, and terminals.";
+      }
+    } else if (cleanPath.startsWith("/tools/")) {
+      const slug = cleanPath.slice("/tools/".length);
+      const tool = TOOL_NAV_ITEMS.find((item) => item.slug === slug);
+      if (tool) {
+        title = `${tool.title} · Vapor`;
+        description = tool.description;
+        canonicalPath = tool.path;
+        ogImage = `/og/tool-${tool.slug}.png`;
+        ogAlt = `${tool.title} interactive calculator card on Vapor`;
+        ogType = "website";
+        markdownHref = tool.mdPath;
+      } else {
+        title = "Tool not found · Vapor";
+        description = "Browse interactive coding agent calculators and tools on Vapor.";
       }
     } else if (cleanPath === "/docs" || cleanPath.startsWith("/docs/")) {
       const slug =
@@ -409,6 +441,32 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onSelect: () => go("/compare"),
       },
       {
+        id: "cmd-tools",
+        label: "Interactive Tools (/tools)",
+        description: "Calculators for coding agent token costs, $200 plan ceilings, and MCP schema overhead",
+        group: "Pages",
+        keywords: ["tools", "calculator", "pricing", "claude code pricing", "cost", "mcp", "tokens", "fuel"],
+        onSelect: () => go("/tools"),
+      },
+      ...TOOL_NAV_ITEMS.map((tool) => ({
+        id: `cmd-tool-${tool.slug}`,
+        label: tool.title,
+        description: `${tool.category} · ${tool.path}`,
+        group: "Interactive tools",
+        keywords: [tool.slug, tool.navLabel, tool.category, tool.description],
+        searchOnly: true,
+        onSelect: () => go(tool.path),
+      })),
+      ...COMPARE_NAV_ITEMS.map((cmp) => ({
+        id: `cmd-cmp-${cmp.slug}`,
+        label: cmp.title,
+        description: `${cmp.category} · ${cmp.path}`,
+        group: "Comparisons",
+        keywords: [cmp.slug, cmp.navLabel, cmp.category, cmp.description],
+        searchOnly: true,
+        onSelect: () => go(cmp.path),
+      })),
+      {
         id: "cmd-buildlog",
         label: "Buildlog (/buildlog)",
         description: "Chronological multi-repo build chronicle and swimlane",
@@ -432,6 +490,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${post.category} · /blog/${post.slug}`,
         group: "Engineering blog",
         keywords: [post.slug, post.category, post.dek],
+        searchOnly: true,
         onSelect: () => go(`/blog/${post.slug}`),
       })),
       {
@@ -465,6 +524,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${doc.group} · ${doc.path}`,
         group: "Documentation",
         keywords: [doc.slug, doc.navLabel, doc.group, doc.description],
+        searchOnly: doc.group !== "Overview",
         onSelect: () => go(doc.path),
       })),
       {
@@ -581,6 +641,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Studio", "/studio"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
+                ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],

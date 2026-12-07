@@ -1,0 +1,311 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { openBrowser } from "@hraness/ra";
+import { assertReadableOverlay } from "./navigation-assertions.mjs";
+
+const base = process.env.VAPOR_URL;
+assert.ok(base, "Set VAPOR_URL to a fresh build served outside the browser lease.");
+const origin = new URL(base).origin;
+const output = process.env.RA_WALK_DIR;
+const owned = await openBrowser();
+console.log(JSON.stringify(owned.receipt));
+
+async function checkpoint(page, name) {
+  if (!output) return;
+  await mkdir(output, { recursive: true });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: join(output, name), fullPage: true });
+}
+
+async function assertNoOverflow(page, label) {
+  await page.evaluate(() => document.fonts.ready);
+  const ok = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+  );
+  assert.ok(ok, `${label} overflowed horizontally.`);
+}
+
+try {
+  const context = await owned.browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname.startsWith("/api/")) {
+      if (url.pathname === "/api/analytics/config") {
+        return route.fulfill({ json: { enabled: false } });
+      }
+      return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
+    }
+    return route.continue();
+  });
+
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. Open /tools index and launch the interactive agent cost calculator.
+  await page.goto(`${origin}/tools`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Calculators for coding agent token costs, quotas, and context",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "01-tools-index.png");
+
+  await page.getByRole("link", { name: "Open calculator" }).first().click();
+  await page.waitForURL("**/tools/agent-cost-calculator");
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Coding agent pricing and subscription cost calculator",
+    })
+    .waitFor();
+
+  const parallelBtn = page.getByRole("button", {
+    name: /Parallel 4-pane worktrees/,
+  });
+  await parallelBtn.click();
+  assert.equal(await parallelBtn.getAttribute("aria-pressed"), "true");
+  await page.locator("#calc-model").selectOption("gpt-6.2-sol");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /Trail fuel/,
+  );
+  await assertNoOverflow(page, "/tools/agent-cost-calculator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "02-cost-calculator.png");
+
+  // 2. Open MCP vs. CLI token estimator and toggle server checkboxes.
+  await page.goto(`${origin}/tools/mcp-vs-cli-token-estimator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "MCP server schema tax vs. CLI skill token estimator",
+    })
+    .waitFor();
+  const firstCheckbox = page.locator('.vt-check-row input[type="checkbox"]').first();
+  const beforeChecked = await firstCheckbox.isChecked();
+  await firstCheckbox.click();
+  assert.equal(await firstCheckbox.isChecked(), !beforeChecked);
+  await assertNoOverflow(page, "/tools/mcp-vs-cli-token-estimator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03-mcp-estimator.png");
+
+  // 2b. Open CLAUDE.md and AGENTS.md token auditor and switch sample presets.
+  await page.goto(`${origin}/tools/agents-md-token-auditor`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "CLAUDE.md and AGENTS.md token and portability auditor",
+    })
+    .waitFor();
+  const bloatedBtn = page.getByRole("button", {
+    name: /Bloated kitchen-sink CLAUDE\.md/,
+  });
+  await bloatedBtn.click();
+  assert.equal(await bloatedBtn.getAttribute("aria-pressed"), "true");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /Machine-specific home directory path detected/,
+  );
+  await assertNoOverflow(page, "/tools/agents-md-token-auditor desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03b-agents-md-auditor.png");
+
+  // 2c. Exercise Wave 3 interactive tools (pool planner, sandbox builder, routing.toml simulator).
+  await page.goto(`${origin}/tools/subscription-pool-planner`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner",
+    })
+    .waitFor();
+  const triBtn = page.getByRole("button", {
+    name: /Max 20x \+ ChatGPT Pro \+ AI Ultra/,
+  });
+  await triBtn.click();
+  assert.equal(await triBtn.getAttribute("aria-pressed"), "true");
+  await assertNoOverflow(page, "/tools/subscription-pool-planner desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03c-pool-planner.png");
+
+  await page.goto(`${origin}/tools/agent-sandbox-policy-builder`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Code and Codex sandbox and permission policy builder",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools/agent-sandbox-policy-builder desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03d-sandbox-builder.png");
+
+  await page.goto(`${origin}/tools/routing-toml-simulator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Multi-agent task router and routing.toml generator",
+    })
+    .waitFor();
+  await page.locator("#route-planning-primary").selectOption("agy");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /primary = "agy"/,
+  );
+  await assertNoOverflow(page, "/tools/routing-toml-simulator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03e-routing-simulator.png");
+
+  // 2d. Exercise Wave 4 interactive tools (workstation bootstrap, compaction simulator, JSONL scrubber).
+  await page.goto(`${origin}/tools/coding-agent-workstation-bootstrap`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Code, Codex, and Antigravity install and account bootstrapper",
+    })
+    .waitFor();
+  const linuxBtn = page.getByRole("button", { name: "Linux x86_64", exact: true });
+  await linuxBtn.click();
+  assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
+  await assertNoOverflow(page, "/tools/coding-agent-workstation-bootstrap desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03f-workstation-bootstrap.png");
+
+  await page.goto(`${origin}/tools/context-window-and-compaction-simulator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Context window cliff, extended thinking, and compaction simulator",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools/context-window-and-compaction-simulator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03g-compaction-simulator.png");
+
+  await page.goto(`${origin}/tools/agent-transcript-markdown-scrubber`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Coding agent JSONL transcript scrubber and Markdown exporter",
+    })
+    .waitFor();
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /\[REDACTED_CREDENTIAL\]/,
+  );
+  await assertNoOverflow(page, "/tools/agent-transcript-markdown-scrubber desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03h-transcript-scrubber.png");
+
+  // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
+  await page.goto(`${origin}/tools/no-such-tool`);
+  await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Browse all tools", exact: true }).click();
+  await page.waitForURL(`${origin}/tools`);
+
+  // 4. Dedicated head-to-head comparison route & unknown comparison recovery.
+  await page.goto(`${origin}/compare`);
+  await page
+    .getByRole("link", { name: "Read comparison →" })
+    .first()
+    .click();
+  await page.waitForURL("**/compare/codex-vs-claude-code");
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Codex CLI vs. Claude Code for terminal engineering",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/compare/codex-vs-claude-code desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "04-compare-codex-claude.png");
+
+  await page.goto(`${origin}/compare/no-such-comparison`);
+  await page
+    .getByRole("heading", { level: 1, name: "Comparison not found.", exact: true })
+    .waitFor();
+  await page.getByRole("link", { name: "Browse all comparisons", exact: true }).click();
+  await page.waitForURL(`${origin}/compare`);
+
+  // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
+  for (const [mdPath, marker] of [
+    ["/tools.md", "# Interactive Agent Calculators and Tools"],
+    ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
+    ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
+    ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
+    ["/tools/agent-sandbox-policy-builder.md", "# Claude Code and Codex sandbox and permission policy builder"],
+    ["/tools/routing-toml-simulator.md", "# Multi-agent task router and routing.toml generator"],
+    ["/tools/coding-agent-workstation-bootstrap.md", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+    ["/tools/context-window-and-compaction-simulator.md", "# Context window cliff, extended thinking, and compaction simulator"],
+    ["/tools/agent-transcript-markdown-scrubber.md", "# Coding agent JSONL transcript scrubber and Markdown exporter"],
+    ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms"],
+    ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic repository engineering vs. vibe-coding app builders"],
+    ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
+    ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Surviving Claude Code and Codex outages with cross-vendor failover"],
+    ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
+    ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
+    ["/compare/vapor-browser-vs-agent-browser-and-browser-use.md", "# Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand"],
+    ["/docs/coding-agent-sandboxing-and-permissions.md", "# Sandboxing Claude Code, Codex, and Antigravity without skip-permissions"],
+    ["/docs/authenticated-browser-workflows-and-human-handoff.md", "# Driving authenticated web workflows and human 2FA handoffs in Vapor Browser"],
+    ["/compare/vapor-music-vs-strudel-and-sonic-pi.md", "# Vapor Music vs. Strudel, Sonic Pi, and browser synths"],
+    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (ra) vs. pixel-diff tools"],
+    ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
+    ["/docs/portable-agents-md-and-claude-md.md", "# Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity"],
+    ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshooting Claude Code, Codex, and Antigravity quota and session limits"],
+    ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
+  ]) {
+    const res = await page.request.get(`${origin}${mdPath}`);
+    assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
+    const body = await res.text();
+    assert.ok(body.includes(marker), `Missing heading marker in ${mdPath}`);
+  }
+
+  // 6. 320px narrow phone check across tools, comparisons, and new guides.
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const route of [
+    "/tools",
+    "/tools/agent-cost-calculator",
+    "/tools/mcp-vs-cli-token-estimator",
+    "/tools/agents-md-token-auditor",
+    "/tools/subscription-pool-planner",
+    "/tools/agent-sandbox-policy-builder",
+    "/tools/coding-agent-workstation-bootstrap",
+    "/tools/context-window-and-compaction-simulator",
+    "/tools/agent-transcript-markdown-scrubber",
+    "/compare/claude-agent-teams-and-cowork-vs-vapor",
+    "/docs/install-and-update-claude-code-codex-and-antigravity",
+    "/docs/coding-agent-outage-and-cross-vendor-failover",
+    "/tools/routing-toml-simulator",
+    "/compare/codex-vs-claude-code",
+    "/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
+    "/compare/local-subscription-routing-vs-api-gateways",
+    "/docs/coding-agent-sandboxing-and-permissions",
+    "/docs/authenticated-browser-workflows-and-human-handoff",
+    "/compare/vapor-music-vs-strudel-and-sonic-pi",
+    "/compare/user-journey-verification-vs-visual-regression",
+    "/docs/git-worktrees-for-coding-agents",
+    "/docs/portable-agents-md-and-claude-md",
+    "/docs/quota-errors-and-limit-troubleshooting",
+  ]) {
+    await page.goto(`${origin}${route}`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await assertNoOverflow(page, `${route} 320px phone`);
+  }
+  await page.goto(`${origin}/tools/agent-cost-calculator`);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await checkpoint(page, "05-calculator-phone.png");
+
+  assert.deepEqual(errors, [], "Uncaught page errors on /tools or /compare/:slug.");
+  console.log(
+    "Interactive tools, dedicated comparisons, Markdown twins, unknown-slug recovery, and 320px phone layouts passed.",
+  );
+} finally {
+  await owned.close();
+}

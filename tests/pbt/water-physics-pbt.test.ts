@@ -1,0 +1,335 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import fc from "fast-check";
+import {
+  DEFAULT_WATER_LAB_PARAMS,
+  SEAWATER_IOR,
+  ShallowWaveGrid,
+  beerLambertTransmittance,
+  capillaryCrossoverCm,
+  coxMunkSlopeVariance,
+  dielectricFresnel,
+  dispersionOmega,
+  evaluateSpectrumDensity,
+  evaluateWaterTelemetry,
+  evaluateWaveFieldPoint,
+  groupVelocity,
+  phaseSpeed,
+  roughSeaFresnel,
+  synthesizeWaveBank,
+  type WaterSkyboxId,
+  type WaveSpectrumId,
+} from "../../packages/mockups/src/webgl/water-physics.ts";
+import {
+  SVG_WATER_TECHNIQUE_CATALOG,
+  synthesizeWaterSvg,
+} from "../../packages/mockups/src/webgl/water-svg-synth.ts";
+import {
+  DEFAULT_RIPPLE_STUDIO_PARAMS,
+  RIPPLE_STUDIO_PRESETS,
+  buildCascadeSpecs,
+  evaluateOceanSpectrum1D,
+  evaluateStudioTelemetry,
+  generateCascadeInitData,
+  horvathDirectionalSpread,
+  stockhamRadix4MixedIfft1D,
+  type OceanSpectrumModel,
+} from "../../packages/mockups/src/webgl/ocean-spectrum.ts";
+
+describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", () => {
+  it("satisfies finite-depth gravity-capillary dispersion and positive group/phase velocities", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.02, max: 600, noNaN: true }),
+        fc.double({ min: 0.2, max: 200, noNaN: true }),
+        fc.double({ min: 0.2, max: 2.5, noNaN: true }),
+        (k, depth, tension) => {
+          const omega = dispersionOmega(k, depth, tension);
+          const cp = phaseSpeed(k, depth, tension);
+          const cg = groupVelocity(k, depth, tension);
+          assert.ok(Number.isFinite(omega) && omega > 0);
+          assert.ok(Number.isFinite(cp) && cp > 0);
+          assert.ok(Number.isFinite(cg) && cg > 0);
+          // Deep-water gravity limit: cg <= cp for pure gravity waves; capillary regime allows cg > cp
+          if (k < 20 && depth > 50) {
+            assert.ok(cg <= cp * 1.05, `gravity cg=${cg} should not exceed cp=${cp}`);
+          }
+        },
+      ),
+      { numRuns: 150 },
+    );
+
+    const lambdaM = capillaryCrossoverCm(1);
+    assert.ok(lambdaM > 1.6 && lambdaM < 1.85, `Expected ~1.71 cm crossover, got ${lambdaM}`);
+  });
+
+  it("enforces physical Fresnel bounds, monotonicity, Brewster polarization zero, and Beer-Lambert decay", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.01, max: 1, noNaN: true }),
+        fc.double({ min: 0.0, max: 0.5, noNaN: true }),
+        (cosTheta, sigma) => {
+          const exact = dielectricFresnel(cosTheta, SEAWATER_IOR);
+          assert.ok(exact.reflectance >= 0.019 && exact.reflectance <= 1.0001);
+          assert.ok(exact.rs >= exact.rp - 1e-9);
+          const rough = roughSeaFresnel(cosTheta, sigma);
+          assert.ok(rough >= 0.019 && rough <= 1.0001);
+        },
+      ),
+      { numRuns: 150 },
+    );
+
+    // At Brewster's angle (cos(arctan(n)) = 1/sqrt(1 + n^2)), p-polarized reflectance vanishes.
+    const cosBrewster = 1 / Math.sqrt(1 + SEAWATER_IOR * SEAWATER_IOR);
+    const atBrewster = dielectricFresnel(cosBrewster, SEAWATER_IOR);
+    assert.ok(atBrewster.rp < 1e-6, `Expected rp ~= 0 at Brewster angle, got ${atBrewster.rp}`);
+
+    // Beer-Lambert absorbs red faster than green faster than blue.
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.5, max: 40, noNaN: true }),
+        fc.double({ min: 0.2, max: 2.5, noNaN: true }),
+        (depth, turbidity) => {
+          const [tr, tg, tb] = beerLambertTransmittance(depth, turbidity);
+          assert.ok(tr > 0 && tr < tg && tg < tb && tb <= 1);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("synthesizes bounded, deterministic wave banks and unit-length Gerstner normals across all spectra", () => {
+    const spectra: WaveSpectrumId[] = [
+      "jonswap",
+      "pierson-moskowitz",
+      "tma-shallow",
+      "phillips-capillary",
+    ];
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...spectra),
+        fc.double({ min: 0.5, max: 22, noNaN: true }),
+        fc.double({ min: 0.1, max: 1.6, noNaN: true }),
+        fc.double({ min: 1, max: 80, noNaN: true }),
+        fc.double({ min: -50, max: 50, noNaN: true }),
+        fc.double({ min: 0, max: 100, noNaN: true }),
+        (spectrum, windSpeedMps, turbulence, depthMeters, x, timeSec) => {
+          const params = {
+            ...DEFAULT_WATER_LAB_PARAMS,
+            spectrum,
+            windSpeedMps,
+            turbulence,
+            depthMeters,
+          };
+          const bank = synthesizeWaveBank(params);
+          assert.equal(bank.length, params.waveCount);
+          for (const w of bank) {
+            assert.ok(Number.isFinite(w.amplitude) && w.amplitude >= 0);
+            assert.ok(Number.isFinite(w.omega) && w.omega > 0);
+            assert.ok(w.steepness >= 0 && w.steepness <= 0.3);
+          }
+
+          const pt = evaluateWaveFieldPoint(x, -x * 0.5, timeSec, bank);
+          const nLen = Math.hypot(pt.nx, pt.ny, pt.nz);
+          assert.ok(Math.abs(nLen - 1) < 1e-5, `Normal length ${nLen} not unit`);
+          assert.ok(pt.ny > 0, `Wave normal must point upward, got ny=${pt.ny}`);
+
+          const cm = coxMunkSlopeVariance(windSpeedMps, turbulence);
+          assert.ok(cm.sigmaU2 > 0 && cm.sigmaC2 > 0 && cm.sigma2 > cm.sigmaU2);
+
+          const specDensity = evaluateSpectrumDensity(1.4, params);
+          assert.ok(Number.isFinite(specDensity) && specDensity >= 0);
+
+          const tel = evaluateWaterTelemetry(params, bank);
+          assert.ok(tel.significantWaveHeightM >= 0 && Number.isFinite(tel.significantWaveHeightM));
+          assert.ok(tel.beaufort >= 0 && tel.beaufort <= 10);
+        },
+      ),
+      { numRuns: 80 },
+    );
+  });
+
+  it("keeps the 2D shallow-water wave PDE finite and energy-bounded under impulses", () => {
+    const grid = new ShallowWaveGrid(48);
+    grid.addImpulse(0.5, 0.5, 3, 1.0);
+    for (let step = 0; step < 60; step++) {
+      grid.step(0.42, 0.986);
+    }
+    const h = grid.heights();
+    let maxAbs = 0;
+    for (let i = 0; i < h.length; i++) {
+      assert.ok(Number.isFinite(h[i]!), `Non-finite PDE height at index ${i}`);
+      maxAbs = Math.max(maxAbs, Math.abs(h[i]!));
+    }
+    assert.ok(maxAbs > 0.001 && maxAbs <= 2.5, `Unexpected PDE wave amplitude ${maxAbs}`);
+
+    const rgba = new Uint8Array(48 * 48 * 4);
+    grid.writeNormalHeightRgba(rgba);
+    assert.equal(rgba[3], 255);
+  });
+
+  it("synthesizes valid, compact standalone SVG markup across all 5 2D techniques and 6 skyboxes", () => {
+    const skyboxes: WaterSkyboxId[] = [
+      "vapor-diurnal",
+      "overcast-nordic",
+      "alpine-zenith",
+      "studio-chrome",
+      "biolum-squall",
+      "monochrome-ink",
+    ];
+    for (const skybox of skyboxes) {
+      const params = { ...DEFAULT_WATER_LAB_PARAMS, skybox };
+      const bank = synthesizeWaveBank(params);
+      for (const spec of SVG_WATER_TECHNIQUE_CATALOG) {
+        const res = synthesizeWaterSvg(params, spec.id, 2.4, {
+          uid: `t-${skybox}-${spec.id}`,
+          bank,
+          smil: true,
+        });
+        assert.ok(res.svgMarkup.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
+        assert.ok(res.svgMarkup.endsWith("</svg>"));
+        assert.ok(!res.svgMarkup.includes("NaN"), `NaN in SVG output for ${skybox}/${spec.id}`);
+        assert.ok(
+          res.metrics.byteSize < 24_000,
+          `SVG output ${spec.id} too large: ${res.metrics.byteSize} bytes`,
+        );
+        assert.ok(res.metrics.elementCount >= 4);
+      }
+    }
+  });
+
+  it("verifies Horvath directional spread normalization, 3-cascade non-overlapping partitions, Hermitian H0 pairing, and Stockham IFFT exactness", () => {
+    // 1. Horvath directional spreading integrates to 1 over [-pi, pi]
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.2, max: 6.0, noNaN: true }),
+        fc.double({ min: 0.3, max: 3.0, noNaN: true }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (omega, omegaPeak, swell) => {
+          const samples = 180;
+          const dTheta = (Math.PI * 2) / samples;
+          let integral = 0;
+          for (let i = 0; i < samples; i++) {
+            const theta = -Math.PI + (i + 0.5) * dTheta;
+            const val = horvathDirectionalSpread(theta, 0.3, omega, omegaPeak, swell);
+            assert.ok(Number.isFinite(val) && val >= 0);
+            integral += val * dTheta;
+          }
+          assert.ok(
+            Math.abs(integral - 1) < 0.04,
+            `Directional spread integral ${integral} drifted from 1`,
+          );
+        },
+      ),
+      { numRuns: 40 },
+    );
+
+    // 2. All 4 ocean spectra and 12 studio presets are finite and well-conditioned
+    const models: OceanSpectrumModel[] = [
+      "horvath-tma",
+      "jonswap",
+      "elfouhaily-unified",
+      "pierson-moskowitz",
+    ];
+    for (const spectrum of models) {
+      const p = { ...DEFAULT_RIPPLE_STUDIO_PARAMS, spectrum, fftSize: 64 as const };
+      const cascades = buildCascadeSpecs(p.fftSize, p.domainScale);
+      assert.equal(cascades.length, 3);
+      assert.ok(cascades[0].kMax <= cascades[1].kMin + 1e-9);
+      assert.ok(cascades[1].kMax <= cascades[2].kMin + 1e-9);
+
+      const { S, omegaPeak } = evaluateOceanSpectrum1D(1.5, 0.25, p);
+      assert.ok(Number.isFinite(S) && S >= 0 && omegaPeak > 0);
+
+      const init = generateCascadeInitData(p, cascades[1]);
+      assert.equal(init.h0Data.length, 64 * 64 * 4);
+      assert.ok(Number.isFinite(init.varianceM0) && init.varianceM0 >= 0);
+      // Verify Hermitian pair matches h0(k) and conj(h0(-k))
+      const x = 13;
+      const y = 21;
+      const nx = (64 - x) % 64;
+      const ny = (64 - y) % 64;
+      const idx = (y * 64 + x) * 4;
+      const nIdx = (ny * 64 + nx) * 4;
+      assert.ok(Math.abs(init.h0Data[idx + 2]! - init.h0Data[nIdx]!) < 1e-6);
+      assert.ok(Math.abs(init.h0Data[idx + 3]! + init.h0Data[nIdx + 1]!) < 1e-6);
+    }
+
+    for (const preset of RIPPLE_STUDIO_PRESETS) {
+      const merged = { ...DEFAULT_RIPPLE_STUDIO_PARAMS, ...preset.patch };
+      const tel = evaluateStudioTelemetry(merged);
+      assert.ok(Number.isFinite(tel.significantWaveHeightM) && tel.significantWaveHeightM >= 0);
+      assert.ok(tel.spectralModes === 3 * merged.fftSize * merged.fftSize);
+    }
+
+    // 3. Verify Stockham radix-2 IFFT indexing matches exact naive IDFT to 1e-5
+    const N = 16;
+    const stages = Math.round(Math.log2(N));
+    let curRe = Array.from({ length: N }, (_, i) => Math.sin(i * 1.7 + 0.3));
+    let curIm = Array.from({ length: N }, (_, i) => Math.cos(i * 0.9 - 0.5));
+    const initRe = [...curRe];
+    const initIm = [...curIm];
+
+    for (let s = 0; s < stages; s++) {
+      const halfSpan = 1 << s;
+      const span = halfSpan * 2;
+      const nextRe = new Array<number>(N);
+      const nextIm = new Array<number>(N);
+      for (let x = 0; x < N; x++) {
+        const group = Math.floor(x / span);
+        const pos = x - group * span;
+        const j = pos < halfSpan ? pos : pos - halfSpan;
+        const i0 = group * halfSpan + j;
+        const i1 = i0 + N / 2;
+        const ang = (2 * Math.PI * j) / span;
+        const wr = Math.cos(ang);
+        const wi = Math.sin(ang);
+        const tr = wr * curRe[i1]! - wi * curIm[i1]!;
+        const ti = wr * curIm[i1]! + wi * curRe[i1]!;
+        const sign = pos < halfSpan ? 1 : -1;
+        nextRe[x] = curRe[i0]! + sign * tr;
+        nextIm[x] = curIm[i0]! + sign * ti;
+      }
+      curRe = nextRe;
+      curIm = nextIm;
+    }
+
+    for (let x = 0; x < N; x++) {
+      let refRe = 0;
+      let refIm = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = (2 * Math.PI * k * x) / N;
+        refRe += initRe[k]! * Math.cos(ang) - initIm[k]! * Math.sin(ang);
+        refIm += initRe[k]! * Math.sin(ang) + initIm[k]! * Math.cos(ang);
+      }
+      assert.ok(Math.abs(curRe[x]! - refRe) < 1e-5, `Stockham Re mismatch at ${x}`);
+      assert.ok(Math.abs(curIm[x]! - refIm) < 1e-5, `Stockham Im mismatch at ${x}`);
+    }
+
+    // 4. Verify Mixed Radix-4 / Radix-2 Stockham IFFT exactness for N = 16, 64, 128, 256
+    for (const M of [16, 64, 128, 256]) {
+      const inRe = Float64Array.from({ length: M }, (_, i) => Math.sin(i * 1.13 + 0.4) * 0.7);
+      const inIm = Float64Array.from({ length: M }, (_, i) => Math.cos(i * 0.77 - 0.2) * 0.5);
+      const res = stockhamRadix4MixedIfft1D(inRe, inIm);
+      // Sample 16 indices evenly across [0, M) and compare against exact naive IDFT
+      for (let s = 0; s < 16; s++) {
+        const x = Math.floor((s * M) / 16);
+        let refRe = 0;
+        let refIm = 0;
+        for (let k = 0; k < M; k++) {
+          const ang = (2 * Math.PI * k * x) / M;
+          refRe += inRe[k]! * Math.cos(ang) - inIm[k]! * Math.sin(ang);
+          refIm += inRe[k]! * Math.sin(ang) + inIm[k]! * Math.cos(ang);
+        }
+        assert.ok(
+          Math.abs(res.re[x]! - refRe) < 1e-5,
+          `Radix-4 Stockham Re mismatch for N=${M} at x=${x}: got ${res.re[x]} vs ${refRe}`,
+        );
+        assert.ok(
+          Math.abs(res.im[x]! - refIm) < 1e-5,
+          `Radix-4 Stockham Im mismatch for N=${M} at x=${x}: got ${res.im[x]} vs ${refIm}`,
+        );
+      }
+    }
+  });
+});

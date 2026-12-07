@@ -27,7 +27,17 @@ import {
   blogSitemapPaths,
   suiteLlmsSection,
 } from "./data/blog/manifest";
+import {
+  COMPARE_NAV_ITEMS,
+  compareLlmsSection,
+  compareSitemapPaths,
+} from "./data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
+import {
+  TOOL_NAV_ITEMS,
+  toolsLlmsSection,
+  toolsSitemapPaths,
+} from "./data/tool-nav";
 import { musicDocument, musicLlmsSection } from "./music-route";
 import {
   createD1BillingStore,
@@ -97,6 +107,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/app",
   "/browser",
   "/compare",
+  "/tools",
   "/studio",
   "/forum",
   "/pricing",
@@ -110,6 +121,7 @@ const ROOT_MD_FILES = new Set([
   "/app.md",
   "/browser.md",
   "/compare.md",
+  "/tools.md",
   "/studio.md",
   "/forum.md",
   "/pricing.md",
@@ -122,6 +134,9 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/auth/verify",
   "/account",
   "/device",
+  "/lab",
+  "/lab/icons",
+  "/lab/ripple",
 ]);
 
 function prefersMarkdown(request: Request): boolean {
@@ -159,6 +174,14 @@ function resolveMarkdownTwin(pathname: string): string | null {
     const slug = clean.slice("/blog/".length);
     return BLOG_NAV_ITEMS.some((p) => p.slug === slug) ? `/blog/${slug}.md` : null;
   }
+  if (clean.startsWith("/compare/")) {
+    const slug = clean.slice("/compare/".length);
+    return COMPARE_NAV_ITEMS.some((c) => c.slug === slug) ? `/compare/${slug}.md` : null;
+  }
+  if (clean.startsWith("/tools/")) {
+    const slug = clean.slice("/tools/".length);
+    return TOOL_NAV_ITEMS.some((t) => t.slug === slug) ? `/tools/${slug}.md` : null;
+  }
   return null;
 }
 
@@ -185,7 +208,7 @@ function renderRobotsTxt(origin: string): string {
     "",
     ...agents.map(
       (ua) =>
-        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\n`,
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
     ),
     `Sitemap: ${base}/sitemap.xml`,
     "",
@@ -379,6 +402,12 @@ interface AuthenticatedActor {
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+    if (url.hostname === "www.vapor.town") {
+      const canonical = new URL(request.url);
+      canonical.protocol = "https:";
+      canonical.hostname = "vapor.town";
+      return Response.redirect(canonical.toString(), 301);
+    }
     const { pathname } = url;
     const method = request.method.toUpperCase();
     const isHttps = url.protocol === "https:";
@@ -469,6 +498,10 @@ export default {
         "",
         suiteLlmsSection(siteForOrigin.url).trimEnd(),
         "",
+        toolsLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        compareLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
         blogLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         musicLlmsSection(siteForOrigin.url).trimEnd(),
@@ -525,6 +558,8 @@ export default {
           "/browser.md",
           "/compare",
           "/compare.md",
+          ...compareSitemapPaths(),
+          ...toolsSitemapPaths(),
           "/download",
           "/download.md",
           "/buildlog",
@@ -596,6 +631,12 @@ export default {
       } else if (!validMd && pathname.startsWith("/docs/")) {
         const slug = pathname.slice("/docs/".length, -".md".length);
         validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/compare/")) {
+        const slug = pathname.slice("/compare/".length, -".md".length);
+        validMd = COMPARE_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/tools/")) {
+        const slug = pathname.slice("/tools/".length, -".md".length);
+        validMd = TOOL_NAV_ITEMS.some((item) => item.slug === slug);
       }
       if (!validMd) {
         return new Response("Not Found\n", {

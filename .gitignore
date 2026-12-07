@@ -22,6 +22,8 @@ apps/web/public/music/
 apps/web/public/music-assets/
 apps/web/public/blog/
 apps/web/public/docs/
+apps/web/public/tools/
+apps/web/public/compare/
 apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/robots.txt
@@ -30,8 +32,10 @@ apps/web/public/harness.md
 apps/web/public/app.md
 apps/web/public/browser.md
 apps/web/public/compare.md
+apps/web/public/tools.md
 apps/web/public/studio.md
 apps/web/public/forum.md
 apps/web/public/pricing.md
 apps/web/public/download.md
 apps/web/public/blog.md
+apps/web/public/buildlog.md

@@ -5,8 +5,31 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
+import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
+import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
+import {
+  AGENT_RATE_MODELS,
+  AGENTS_MD_PRESETS,
+  MCP_SERVER_PROFILES,
+  SANDBOX_CAPABILITIES,
+  SUBSCRIPTION_POOL_PORTFOLIOS,
+  TRANSCRIPT_SAMPLE_JSONL,
+  auditAgentsMarkdown,
+  buildAgentSandboxPolicy,
+  buildWorkstationBootstrap,
+  computeAgentCostEstimate,
+  computeMcpVsCliEstimate,
+  computeSubscriptionPoolEstimate,
+  estimateMarkdownTokens,
+  scrubTranscriptToMarkdown,
+  simulateContextCompaction,
+  simulateRoutingConfig,
+  type BootstrapPlatform,
+  type HarnessId,
+  type ThinkingEffortId,
+} from "../../apps/web/src/data/tools/catalog.ts";
 import worker from "../../apps/web/src/worker.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -72,6 +95,38 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const postOgFile = path.join(PUBLIC_DIR, "og", `blog-${post.slug}.png`);
       assert.ok(existsSync(postOgFile), `Missing blog OG PNG: blog-${post.slug}.png`);
     }
+
+    for (const tool of TOOL_NAV_ITEMS) {
+      assert.ok(tool.title.length <= 68, `Tool ${tool.slug} title length ${tool.title.length} > 68`);
+      assert.ok(
+        tool.description.length >= 110 && tool.description.length <= 160,
+        `Tool ${tool.slug} description length ${tool.description.length} outside [110, 160]`,
+      );
+      assert.ok(!tool.title.includes("\u2014"), `Em dash in tool title: ${tool.slug}`);
+      assert.ok(!tool.description.includes("\u2014"), `Em dash in tool description: ${tool.slug}`);
+      assert.ok(!seenTitles.has(`${tool.title} · Vapor`), `Duplicate tool title: ${tool.slug}`);
+      seenTitles.add(`${tool.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(tool.description), `Duplicate tool description: ${tool.slug}`);
+      seenDescriptions.add(tool.description);
+      const toolOg = path.join(PUBLIC_DIR, "og", `tool-${tool.slug}.png`);
+      assert.ok(existsSync(toolOg), `Missing tool OG PNG: tool-${tool.slug}.png`);
+    }
+
+    for (const cmp of COMPARE_NAV_ITEMS) {
+      assert.ok(cmp.title.length <= 68, `Compare ${cmp.slug} title length ${cmp.title.length} > 68`);
+      assert.ok(
+        cmp.description.length >= 110 && cmp.description.length <= 160,
+        `Compare ${cmp.slug} description length ${cmp.description.length} outside [110, 160]`,
+      );
+      assert.ok(!cmp.title.includes("\u2014"), `Em dash in compare title: ${cmp.slug}`);
+      assert.ok(!cmp.description.includes("\u2014"), `Em dash in compare description: ${cmp.slug}`);
+      assert.ok(!seenTitles.has(`${cmp.title} · Vapor`), `Duplicate compare title: ${cmp.slug}`);
+      seenTitles.add(`${cmp.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(cmp.description), `Duplicate compare description: ${cmp.slug}`);
+      seenDescriptions.add(cmp.description);
+      const cmpOg = path.join(PUBLIC_DIR, "og", `compare-${cmp.slug}.png`);
+      assert.ok(existsSync(cmpOg), `Missing compare OG PNG: compare-${cmp.slug}.png`);
+    }
   });
 
   it("verifies built static HTML routes carry single canonicals, OG/Twitter images, and valid JSON-LD", () => {
@@ -89,9 +144,19 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/download",
       "/buildlog",
       "/blog",
+      "/tools",
       "/docs/getting-started",
       "/docs/faq",
+      "/docs/coding-agent-pricing-and-quotas",
+      "/docs/git-worktrees-for-coding-agents",
+      "/docs/remote-and-mobile-coding-agents",
+      "/docs/cli-skills-and-mcp-setup",
+      "/docs/portable-agents-md-and-claude-md",
+      "/docs/hooks-and-cross-agent-lifecycle",
+      "/docs/quota-errors-and-limit-troubleshooting",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
+      ...TOOL_NAV_ITEMS.map((t) => t.path),
+      ...COMPARE_NAV_ITEMS.map((c) => c.path),
     ];
 
     for (const route of indexableRoutes) {
@@ -116,15 +181,23 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(ldMatch, `Missing JSON-LD script on ${route}`);
       const parsed = JSON.parse(ldMatch[1]!);
       assert.equal(parsed["@context"], "https://schema.org");
-      if (route === "/docs/faq") {
+      if (route === "/docs/faq" || route.startsWith("/tools/") || route.startsWith("/compare/")) {
         assert.ok(
           JSON.stringify(parsed).includes('"FAQPage"'),
-          "Expected FAQPage schema on /docs/faq",
+          `Expected FAQPage schema on ${route}`,
         );
       }
     }
 
-    for (const privateRoute of ["/auth", "/auth/verify", "/account", "/device"]) {
+    for (const privateRoute of [
+      "/auth",
+      "/auth/verify",
+      "/account",
+      "/device",
+      "/lab",
+      "/lab/icons",
+      "/lab/ripple",
+    ]) {
       const htmlPath = path.join(DIST_CLIENT_DIR, privateRoute.slice(1), "index.html");
       assert.ok(existsSync(htmlPath), `Missing static HTML for ${privateRoute}`);
       const html = readFileSync(htmlPath, "utf8");
@@ -151,7 +224,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
 
     await fc.assert(
       fc.asyncProperty(
-        fc.constantFrom("/", "/compare", "/harness", "/docs/getting-started", "/blog/formal-verification-and-testing"),
+        fc.constantFrom(
+          "/",
+          "/compare",
+          "/compare/codex-vs-claude-code",
+          "/tools",
+          "/tools/agent-cost-calculator",
+          "/harness",
+          "/docs/getting-started",
+          "/docs/git-worktrees-for-coding-agents",
+          "/blog/formal-verification-and-testing",
+        ),
         fc.integer({ min: 0, max: 10 }),
         fc.integer({ min: 0, max: 10 }),
         async (routePath, mdTenths, htmlTenths) => {
@@ -202,5 +285,287 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
     assert.equal(authHtml.status, 200);
     assert.equal(authHtml.headers.get("x-robots-tag"), "noindex, nofollow");
+
+    const wwwRedirect = await worker.fetch(
+      new Request("https://www.vapor.town/tools/agent-cost-calculator?utm=test"),
+      env,
+    );
+    assert.equal(wwwRedirect.status, 301);
+    assert.equal(
+      wwwRedirect.headers.get("location"),
+      "https://vapor.town/tools/agent-cost-calculator?utm=test",
+    );
+  });
+
+  it("maintains cache-tier pricing and MCP context-reduction invariants across arbitrary workloads", () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...AGENT_RATE_MODELS.map((m) => m.id)),
+        fc.integer({ min: 1, max: 30 }),
+        fc.integer({ min: 1, max: 800 }),
+        fc.integer({ min: 5_000, max: 400_000 }),
+        fc.integer({ min: 200, max: 32_000 }),
+        fc.integer({ min: 0, max: 99 }),
+        (modelId, days, turns, ctxTokens, outTokens, cacheHitPct) => {
+          const est = computeAgentCostEstimate({
+            modelId,
+            activeDaysPerMonth: days,
+            turnsPerDay: turns,
+            contextTokensPerTurn: ctxTokens,
+            outputTokensPerTurn: outTokens,
+            cacheHitPct,
+            cacheSeedSharePct: 2,
+          });
+          assert.ok(est.warmTurnUsd > 0 && Number.isFinite(est.warmTurnUsd));
+          assert.ok(est.warmTurnUsd <= est.coldTurnUsd + 1e-9);
+          assert.ok(est.coldTurnUsd <= est.seedTurnUsd + 1e-9);
+          assert.ok(est.monthlyApiCachedUsd <= est.monthlyApiUncachedUsd + 1e-6);
+          assert.ok(Math.abs(est.monthlyFuel - est.monthlyApiCachedUsd * 100) < 1e-4);
+
+          const moreTurns = computeAgentCostEstimate({
+            modelId,
+            activeDaysPerMonth: days,
+            turnsPerDay: turns + 10,
+            contextTokensPerTurn: ctxTokens,
+            outputTokensPerTurn: outTokens,
+            cacheHitPct,
+            cacheSeedSharePct: 2,
+          });
+          assert.ok(moreTurns.monthlyApiCachedUsd > est.monthlyApiCachedUsd);
+        },
+      ),
+      { numRuns: 80 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.subarray(MCP_SERVER_PROFILES.map((s) => s.id), { minLength: 1 }),
+        fc.integer({ min: 10, max: 500 }),
+        fc.integer({ min: 1, max: 30 }),
+        fc.integer({ min: 5, max: 95 }),
+        (enabledServerIds, turnsPerDay, activeDaysPerMonth, toolUseTurnRatioPct) => {
+          const res = computeMcpVsCliEstimate({
+            enabledServerIds,
+            turnsPerDay,
+            activeDaysPerMonth,
+            toolUseTurnRatioPct,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          assert.ok(res.cliFixedFrontmatterTokensPerTurn < res.mcpFixedSchemaTokensPerTurn);
+          assert.ok(res.cliMonthlyTokensM < res.mcpMonthlyTokensM);
+          assert.ok(res.reductionMultiple > 1);
+          assert.ok(res.savedMonthlyUsd >= 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    assert.equal(estimateMarkdownTokens(""), 0);
+    assert.ok(estimateMarkdownTokens(AGENTS_MD_PRESETS[0]!.content) <= 400);
+    assert.ok(estimateMarkdownTokens(AGENTS_MD_PRESETS[1]!.content) > 800);
+    fc.assert(
+      fc.property(
+        fc.string({ minLength: 1, maxLength: 600 }),
+        fc.string({ minLength: 20, maxLength: 600 }),
+        fc.integer({ min: 10, max: 400 }),
+        (partA, partB, turnsPerDay) => {
+          const base = auditAgentsMarkdown({
+            content: partA,
+            turnsPerDay,
+            activeDaysPerMonth: 22,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          const extended = auditAgentsMarkdown({
+            content: `${partA}\n\n${partB}`,
+            turnsPerDay,
+            activeDaysPerMonth: 22,
+            modelId: "claude-opus-5-5",
+            cacheHitPct: 95,
+          });
+          assert.ok(base.estimatedTokens > 0);
+          assert.ok(extended.estimatedTokens >= base.estimatedTokens);
+          assert.ok(extended.monthlyCachedUsd <= extended.monthlyUncachedUsd + 1e-9);
+          assert.equal(base.findings.length, 4);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => p.id)),
+        fc.integer({ min: 1, max: 8 }),
+        fc.integer({ min: 2, max: 14 }),
+        fc.integer({ min: 10, max: 50 }),
+        (portfolioId, parallelPanes, activeHoursPerDay, turnsPerPaneHour) => {
+          const noReset = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: false,
+          });
+          const withReset = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: true,
+          });
+          const morePanes = computeSubscriptionPoolEstimate({
+            portfolioId,
+            parallelPanes: parallelPanes + 1,
+            activeHoursPerDay,
+            turnsPerPaneHour,
+            claimBankedResets: false,
+          });
+          assert.ok(withReset.effectiveFiveHourCapacity >= noReset.effectiveFiveHourCapacity);
+          assert.ok(withReset.effectiveMonthlyCeilingUsd >= noReset.effectiveMonthlyCeilingUsd);
+          assert.ok(morePanes.peakFiveHourTurnDemand > noReset.peakFiveHourTurnDemand);
+          assert.ok(noReset.realizedSubsidyMultiple >= 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    fc.assert(
+      fc.property(
+        fc.subarray(SANDBOX_CAPABILITIES.map((c) => c.id)),
+        fc.boolean(),
+        fc.boolean(),
+        (enabledCapabilityIds, useGitWorktree, unattendedMission) => {
+          const policy = buildAgentSandboxPolicy({
+            enabledCapabilityIds,
+            useGitWorktree,
+            unattendedMission,
+          });
+          const parsed = JSON.parse(policy.claudeSettingsJson) as {
+            permissions: { allow: string[]; deny: string[] };
+          };
+          assert.equal(parsed.permissions.allow.length, policy.allowRuleCount);
+          assert.equal(parsed.permissions.deny.length, policy.denyRuleCount);
+          if (enabledCapabilityIds.includes("host-secrets")) {
+            assert.equal(policy.riskTier, "elevated");
+          } else {
+            assert.ok(parsed.permissions.deny.includes("Read(~/.ssh/**)"));
+          }
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const harnessArb = fc.constantFrom<HarnessId>("claude", "codex", "agy");
+    fc.assert(
+      fc.property(
+        harnessArb,
+        harnessArb,
+        harnessArb,
+        harnessArb,
+        fc.integer({ min: 65, max: 98 }),
+        fc.boolean(),
+        (p1, p2, p3, p4, rotateAtQuotaPct, enforceCrossVendorReview) => {
+          const sim = simulateRoutingConfig({
+            assignments: {
+              planning: { primary: p1, fallback: p2 },
+              implementation: { primary: p2, fallback: p3 },
+              review: { primary: p3, fallback: p1 },
+              browser_ui: { primary: p4, fallback: p1 },
+            },
+            rotateAtQuotaPct,
+            enforceCrossVendorReview,
+          });
+          const sum =
+            sim.shareByHarness.claude +
+            sim.shareByHarness.codex +
+            sim.shareByHarness.agy;
+          assert.equal(sum, 100);
+          assert.ok(sim.activeVendorCount >= 1 && sim.activeVendorCount <= 3);
+          assert.ok(sim.routingToml.includes(`rotate_at_five_hour_pct = ${rotateAtQuotaPct}`));
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const platformArb = fc.constantFrom<BootstrapPlatform>(
+      "macos-arm64",
+      "linux-x64",
+      "linux-arm64",
+    );
+    fc.assert(
+      fc.property(
+        platformArb,
+        fc.subarray<HarnessId>(["claude", "codex", "agy"], { minLength: 1 }),
+        fc.integer({ min: 1, max: 4 }),
+        fc.boolean(),
+        fc.boolean(),
+        (platform, harnesses, seatsPerHarness, includeVaporBrowser, includeVaporTrail) => {
+          const boot = buildWorkstationBootstrap({
+            platform,
+            harnesses,
+            seatsPerHarness,
+            includeVaporBrowser,
+            includeVaporTrail,
+          });
+          assert.equal(boot.totalConfiguredSeats, harnesses.length * seatsPerHarness);
+          if (platform !== "macos-arm64") {
+            assert.equal(boot.browserIncluded, false);
+          }
+          assert.ok(boot.installScript.includes("vapor login import --all"));
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const effortArb = fc.constantFrom<ThinkingEffortId>(
+      "standard",
+      "medium",
+      "high",
+      "max",
+    );
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...AGENT_RATE_MODELS.map((m) => m.id)),
+        fc.integer({ min: 200, max: 4000 }),
+        fc.integer({ min: 0, max: 30000 }),
+        fc.integer({ min: 4000, max: 20000 }),
+        effortArb,
+        fc.integer({ min: 15, max: 50 }),
+        (modelId, rootAgentsMdTokens, mcpSchemaTokens, turnGrowthTokens, thinkingEffort, sessionTurns) => {
+          const forks = simulateContextCompaction({
+            modelId,
+            rootAgentsMdTokens,
+            mcpSchemaTokens,
+            turnGrowthTokens,
+            baseOutputTokens: 2000,
+            thinkingEffort,
+            strategy: "subagent-forks",
+            sessionTurns,
+          });
+          const unbounded = simulateContextCompaction({
+            modelId,
+            rootAgentsMdTokens,
+            mcpSchemaTokens,
+            turnGrowthTokens,
+            baseOutputTokens: 2000,
+            thinkingEffort,
+            strategy: "unbounded",
+            sessionTurns,
+          });
+          assert.ok(forks.peakContextTokens <= unbounded.peakContextTokens);
+          assert.ok(forks.turnsOverCliff <= unbounded.turnsOverCliff);
+          assert.equal(unbounded.savingsPct, 0);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    const sampleScrub = scrubTranscriptToMarkdown(TRANSCRIPT_SAMPLE_JSONL);
+    assert.ok(sampleScrub.redactedCredentials >= 1);
+    assert.ok(sampleScrub.redactedPaths >= 1);
+    assert.ok(!sampleScrub.markdown.includes("/Users/alex"));
+    assert.ok(!sampleScrub.markdown.includes("demo_staging_token_9876543210abcdef"));
+    assert.equal(sampleScrub.cacheReadTokens, 96400);
   });
 });

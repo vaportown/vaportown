@@ -729,6 +729,91 @@
         "apps/web/src/worker.ts",
         "scripts/blog-journey.mjs"
       ]
+    },
+    "explore-vapor-tools-and-comparisons": {
+      "title": "Estimate coding agent token costs and MCP overhead, read head-to-head comparisons, and recover unknown slugs",
+      "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs outside any browser lease and pass its loopback address as VAPOR_URL. Run under host-run --lane=browser --mode=shared with the pinned Playwright Chromium.",
+      "steps": [
+        {
+          "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
+          "expect": "The index lists all nine calculators, planners, builders, and scrubbers with direct links and Raw .md mirrors.",
+          "image": "01-tools-index.png"
+        },
+        {
+          "action": "Open the coding agent pricing and subscription calculator, select the 4-pane worktree preset, and switch models.",
+          "expect": "Live monthly API spend, Trail fuel, and $200 plan value multiples update without page overflow.",
+          "image": "02-cost-calculator.png"
+        },
+        {
+          "action": "Open the MCP vs. CLI token estimator and toggle active MCP servers.",
+          "expect": "Per-turn schema token counts and monthly overhead update live.",
+          "image": "03-mcp-estimator.png"
+        },
+        {
+          "action": "Open the CLAUDE.md and AGENTS.md token auditor and select the bloated kitchen-sink sample.",
+          "expect": "Live token cost and portability diagnostics flag machine-specific paths and moderate preamble weight.",
+          "image": "03b-agents-md-auditor.png"
+        },
+        {
+          "action": "Open the subscription pool planner and select the three-vendor flagship portfolio.",
+          "expect": "5-hour burst coverage, realized subsidy multiples, and vendor resilience diagnostics update live.",
+          "image": "03c-pool-planner.png"
+        },
+        {
+          "action": "Open the sandbox and permission policy builder and inspect the generated .claude/settings.json and Codex flags.",
+          "expect": "Scoped allow and deny rules render with zero page overflow and readable contrast.",
+          "image": "03d-sandbox-builder.png"
+        },
+        {
+          "action": "Open the routing.toml simulator and switch planning to Antigravity.",
+          "expect": "The generated routing.toml updates live.",
+          "image": "03e-routing-simulator.png"
+        },
+        {
+          "action": "Open the workstation bootstrapper and switch to Linux x86_64.",
+          "expect": "Non-root install and update commands update live without macOS-only browser flags.",
+          "image": "03f-workstation-bootstrap.png"
+        },
+        {
+          "action": "Open the context window cliff and compaction simulator.",
+          "expect": "Peak context, 200K cliff turn, and session savings render cleanly.",
+          "image": "03g-compaction-simulator.png"
+        },
+        {
+          "action": "Open the JSONL transcript scrubber and Markdown exporter, then recover from an unknown /tools/no-such-tool URL.",
+          "expect": "Sample Bearer tokens and /Users home paths are redacted client-side, and unknown tool slugs offer a working link back to /tools.",
+          "image": "03h-transcript-scrubber.png"
+        },
+        {
+          "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",
+          "expect": "The dedicated comparison renders its side-by-side matrix and FAQs, unknown comparison slugs recover to /compare, and .md mirrors return 200.",
+          "image": "04-compare-codex-claude.png"
+        },
+        {
+          "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
+          "expect": "Controls, tables, and FAQ cards fit within 320px with zero horizontal overflow.",
+          "image": "05-calculator-phone.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/tools-and-compare-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/ToolsPage.tsx",
+        "apps/web/src/routes/ComparePage.tsx",
+        "apps/web/src/routes/CompareDetailPage.tsx",
+        "apps/web/src/styles/tools.css",
+        "apps/web/src/data/tool-nav.ts",
+        "apps/web/src/data/tools/catalog.ts",
+        "apps/web/src/data/compare-nav.ts",
+        "apps/web/src/data/comparisons.ts",
+        "apps/web/src/data/doc-nav.ts",
+        "apps/web/src/data/docs.ts",
+        "apps/web/blog/build.mjs",
+        "apps/web/src/worker.ts",
+        "scripts/tools-and-compare-journey.mjs"
+      ]
     }
   }
 }
