@@ -54,8 +54,8 @@ export function DownloadPage() {
             Install Vapor and import your signed-in accounts
           </h1>
           <p className="section-lead">
-            Run the installer for macOS 14+ or Linux, start the local background
-            daemon, and pull in your Claude Code, Codex, and Antigravity logins.
+            Choose the Mac app or use the CLI in your terminal. CLI release
+            downloads include Trail, which measures the work your Missions do.
           </p>
         </div>
 
@@ -95,7 +95,7 @@ export function DownloadPage() {
 
         <div className="cols-3" style={{ marginTop: 28 }}>
           <article className="col-card">
-            <h3>1. Start Vapor and import accounts</h3>
+            <h3>Start Vapor and import accounts</h3>
             <p>
               Run <code>vapor daemon install</code> on macOS (or{" "}
               <code>vapord --state ~/.config/vapor/pool.json</code> on Linux),
@@ -113,7 +113,7 @@ export function DownloadPage() {
           </article>
 
           <article className="col-card">
-            <h3>2. Claude reset helper</h3>
+            <h3>Optional Claude reset helper</h3>
             <p>
               Optional macOS plugin that clicks Claude&apos;s{" "}
               <strong>Reset for free</strong> button inside a dedicated sign-in
@@ -139,7 +139,7 @@ export function DownloadPage() {
           </article>
 
           <article className="col-card">
-            <h3>3. Pair iOS and hosts</h3>
+            <h3>Connect another device</h3>
             <p>
               Link Macs, Linux hosts, and Vapor for iOS with{" "}
               <Link to="/pricing" className="sl-link">

@@ -25,7 +25,8 @@ export const DOC_PAGES: readonly DocPage[] = [
           chart: "how-vapor-works",
         },
         bullets: [
-          "Launches each agent on the subscription with the most remaining headroom.",
+          "Starts each agent on an eligible account with room for more work.",
+          "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
           "Continues Claude Code and Codex sessions in the same terminal pane when a 5-hour or weekly quota hits.",
           "Redeems banked Codex resets automatically and claims eligible Claude resets in one click.",
           "Dispatches tasks from anywhere on macOS via the ⌘⇧V menu bar popover or the ⌘O desktop window.",
@@ -36,7 +37,7 @@ export const DOC_PAGES: readonly DocPage[] = [
       },
       {
         id: "quickstart",
-        heading: "Quickstart in three commands",
+        heading: "Install Vapor and open a session",
         paragraphs: [
           "On an Apple silicon Mac (macOS 14+), run three commands to install Vapor, import your existing sign-ins, and launch an agent.",
         ],

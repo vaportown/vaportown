@@ -26,7 +26,7 @@
 
 ## About
 
-Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates stalled sessions live in the same terminal pane, and shares isolated web sign-ins across agents. This repository powers [vapor.town](https://vapor.town):
+Vapor runs Claude Code, Codex, and Antigravity on your own accounts. When a supported session reaches a quota limit, another account can pick up in the same terminal pane. A Mission lets the agent return to the project after a release, when you answer a question in Forum, or at a time the agent chose at its last checkpoint.
 
 - **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum), plus [stack comparisons](https://vapor.town/compare).
 - **Missions** have a [hands-on example](https://vapor.town/app#missions) and a [guide](https://vapor.town/docs/missions) to standing briefs, return conditions, and fuel. Every guide is available in raw Markdown (`/docs/*.md`, `/llms.txt`).
