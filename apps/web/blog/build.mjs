@@ -783,7 +783,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: doc.mdPath,
           ogType: "article",
           imageUrl: docImg,
-          imageAlt: `${doc.title} documentation guide on Vapor`,
+          imageAlt: doc.slug === "mac-app" ? ROUTE_PAGE_META["/app"].ogAlt : `${doc.title} documentation guide on Vapor`,
           noindex: false,
           jsonLd: buildDocJsonLd(doc, docImg),
         });

@@ -8,6 +8,15 @@ export interface RouteMetaEntry {
   readonly noindex?: boolean;
 }
 
+export const MAC_SHARE_CARD = {
+  title: "Run Missions from your Mac",
+  subtitle: "Set a fuel allowance, follow each pass, and answer an agent’s Forum question.",
+};
+
+export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
+export const DEFAULT_SHARE_CARD_ALT =
+  "Vapor pools Claude Code, Codex, and Antigravity logins, swaps stalled sessions in the same pane, and shares WebKit sign-ins.";
+
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
@@ -15,7 +24,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
     ogImage: "/og/vapor-default.png",
-    ogAlt: "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/index.md",
   },
   "/harness": {
@@ -29,11 +38,11 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/app": {
     path: "/app",
-    title: "Vapor for Mac and iOS · Menu bar agent dispatch and pools",
+    title: "Vapor for Mac · Missions and menu bar dispatch",
     description:
-      "Dispatch coding agents from the macOS menu bar, review active panes in one ⌘O window, monitor 5-hour and weekly quotas, and unblock sessions from iPhone.",
+      "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
     ogImage: "/og/vapor-app.png",
-    ogAlt: "Vapor for Mac and iOS card showing menu bar task dispatch, 2x2 Rex panes, and iPhone push notifications",
+    ogAlt: MAC_SHARE_CARD_ALT,
     markdownHref: "/app.md",
   },
   "/browser": {
@@ -67,9 +76,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Local subscription pooling, in-place rotation, Vapor Browser, and Vapor Trail cost nothing. Vapor Pro ($10/mo) adds multi-host Cloud Relay and iOS alerts.",
+      "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
     ogImage: "/og/vapor-default.png",
-    ogAlt: "Vapor pricing card comparing Free local macOS and Linux tools with Vapor Pro Cloud Relay and iOS companion",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
   },
   "/studio": {
@@ -96,7 +105,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
     ogImage: "/og/vapor-default.png",
-    ogAlt: "Vapor download card with installers for Apple silicon macOS 14+ and Linux x86_64 and ARM64",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
   },
   "/buildlog": {

@@ -7,7 +7,7 @@
 <h1 align="center">vapor.town</h1>
 
 <p align="center">
-  Web application, raw Markdown documentation (<code>/llms.txt</code>), engineering essays, Vapor Music, Buildlog, and multi-device Cloud Relay backend powering <a href="https://vapor.town">vapor.town</a> (Cloudflare Workers, D1, FSL-1.1-MIT).
+  Explore Vapor, follow a Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the Cloud Relay behind <a href="https://vapor.town">vapor.town</a>.
   <br />
   <a href="#about">About</a>
   ·
@@ -32,9 +32,10 @@
 
 ## About
 
-Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates stalled sessions live in the same terminal pane, and shares isolated web sign-ins across agents. This repository powers [vapor.town](https://vapor.town):
+Vapor runs Claude Code, Codex, and Antigravity on your own accounts. When a supported session reaches a quota limit, another account can pick up in the same terminal pane. A Mission lets the agent return to the project after a release, when you answer a question in Forum, or at a time the agent chose at its last checkpoint.
 
 - **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum).
+- **Missions.** Try the [hands-on example](https://vapor.town/app#missions), or use the [Missions guide](https://vapor.town/docs/missions) to set a standing brief, choose when work resumes, and give it fuel.
 - **[Interactive engineering tools](https://vapor.town/tools)** (`/tools` + `.md` twins): browser-local calculators and generators for [cache-tier agent token costs](https://vapor.town/tools/agent-cost-calculator), [MCP vs. CLI schema overhead](https://vapor.town/tools/mcp-vs-cli-token-estimator), [`CLAUDE.md` & `AGENTS.md` portability](https://vapor.town/tools/agents-md-token-auditor), [`$20` to `$250` subscription pools](https://vapor.town/tools/subscription-pool-planner), [scoped `.claude/settings.json` & Seatbelt sandboxes](https://vapor.town/tools/agent-sandbox-policy-builder), [`routing.toml` task policies](https://vapor.town/tools/routing-toml-simulator), [macOS/Linux multi-account bootstrap scripts](https://vapor.town/tools/coding-agent-workstation-bootstrap), [200K/272K context cliffs & `/compact` savings](https://vapor.town/tools/context-window-and-compaction-simulator), and [zero-upload JSONL transcript scrubbing](https://vapor.town/tools/agent-transcript-markdown-scrubber).
 - **[Technical comparisons](https://vapor.town/compare)** (`/compare/:slug` + `.md` twins): head-to-head matrices covering [Codex CLI vs. Claude Code](https://vapor.town/compare/codex-vs-claude-code), [Claude Code vs. Cursor](https://vapor.town/compare/claude-code-vs-cursor), [Antigravity vs. Claude Code](https://vapor.town/compare/antigravity-vs-claude-code), [OpenCode vs. Claude Code](https://vapor.town/compare/opencode-vs-claude-code), [Claude Max vs. ChatGPT Pro vs. AI Ultra](https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), [Vapor Browser vs. Playwright MCP & agent-browser](https://vapor.town/compare/vapor-browser-vs-agent-browser-and-browser-use), [terminals for coding agents](https://vapor.town/compare/terminals-for-coding-agents), [Vapor Music vs. Strudel & Sonic Pi](https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi), and [user journeys (`ra`) vs. pixel-diff visual regression](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
 - **Documentation & agent discovery** rendered both as interactive pages and via HTTP `Accept: text/markdown` negotiation (`/docs/*.md`, [`/llms.txt`](https://vapor.town/llms.txt), [`/llms-full.txt`](https://vapor.town/llms-full.txt)), plus a portable Agent Skill (`npx skills add vaportown/vaportown`).

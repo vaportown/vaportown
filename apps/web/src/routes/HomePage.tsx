@@ -40,21 +40,21 @@ function MockupFallback({
 const PIECES = [
   {
     name: "Vapor for Mac",
-    what: "Menu bar popover and ⌘O session window to dispatch tasks, monitor quotas, and focus blocked agents.",
+    what: "Send a task from the menu bar. Open the session window to see what finished and what needs your answer.",
     needs: "Apple silicon Mac, macOS 14+ · Optional iOS companion",
     to: "/app" as const,
     cta: "See Mac & iOS apps",
   },
   {
     name: "Vapor CLI",
-    what: "Wrap claude, codex, or agy in any terminal to pick your least-used account and rotate in place at a limit.",
+    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor picks an available account and keeps the session in its pane.",
     needs: "macOS (Apple silicon) and Linux (x86_64, ARM64)",
     to: "/harness" as const,
     cta: "Inspect CLI commands",
   },
   {
     name: "Vapor Browser",
-    what: "Shared WebKit profiles for agents plus standalone desktop browsing, two-factor handoffs, and saved workflows.",
+    what: "Give agents a browser profile for each account. Step in to sign in, then return the page to the agent.",
     needs: "Apple silicon Mac, macOS 14+ · Bundled or standalone",
     to: "/browser" as const,
     cta: "See browser isolation",
@@ -82,8 +82,8 @@ export function HomePage() {
               </h1>
               <p className="hero-sub">
                 Vapor pools Claude Code, Codex, and Antigravity on Mac and
-                Linux. When one account hits a quota limit, your session
-                continues in the same terminal pane.
+                Linux. When one account reaches its limit, the next can pick up
+                the work in the same terminal pane.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -403,7 +403,7 @@ export function HomePage() {
               </p>
             </article>
             <article className="col-card">
-              <h3>CLI parity</h3>
+              <h3>Claim a reset from the terminal</h3>
               <p>
                 Run <code>vapor pool claim-reset &lt;account&gt;</code> from any
                 terminal to redeem a reset on demand.{" "}
@@ -537,16 +537,15 @@ export function HomePage() {
             <article className="col-card">
               <h3>Free locally</h3>
               <p>
-                Includes unlimited local accounts, Vapor.app (<code>⌘O</code>{" "}
-                window and Vapor Browser), the macOS/Linux CLI, hot-reloaded
-                plugins, and zero telemetry.
+                Run Missions on your own machine, switch between your provider
+                accounts, and open sessions in the Mac app or your terminal.
               </p>
             </article>
             <article className="col-card">
               <h3>Vapor Pro · $10/month</h3>
               <p>
-                Links your Macs, Linux machines, and iPhone over Cloud Relay
-                with push alerts and cross-device workspace sync.{" "}
+                Check a session on another machine, answer a project question,
+                or pause a Mission from a paired device.{" "}
                 <Link to="/pricing" className="sl-link">
                   See pricing
                 </Link>
@@ -557,7 +556,8 @@ export function HomePage() {
               <h3>Credentials stay local</h3>
               <p>
                 Each account signs in through its vendor CLI and keeps tokens in
-                its own folder or Keychain. Vapor runs no proxy; source is{" "}
+                its own folder or Keychain. Model requests go directly to the
+                provider. Vapor’s source is{" "}
                 <a
                   href={SITE_META.repoUrl}
                   target="_blank"
@@ -578,7 +578,7 @@ export function HomePage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Get started</div>
           <div className="section-head" style={{ marginBottom: 22 }}>
-            <h2 className="section-title">Install Vapor in under a minute</h2>
+            <h2 className="section-title">Start with the accounts you already use</h2>
             <p className="section-lead">
               Vapor imports the Claude Code, Codex, and Antigravity accounts
               already signed in on your machine.

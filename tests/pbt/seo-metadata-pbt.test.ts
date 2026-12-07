@@ -146,6 +146,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/blog",
       "/tools",
       "/docs/getting-started",
+      "/docs/mac-app",
       "/docs/faq",
       "/docs/coding-agent-pricing-and-quotas",
       "/docs/git-worktrees-for-coding-agents",
@@ -177,6 +178,12 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const ogTitles = html.match(/<meta property="og:title"/g) ?? [];
       assert.equal(ogTitles.length, 1, `Expected 1 og:title tag on ${route}`);
       assert.match(html, /<meta property="og:image" content="https:\/\/vapor\.town\/og\/[^"]+\.png" \/>/);
+      if (route === "/app" || route === "/docs/mac-app") {
+        const card = ROUTE_PAGE_META["/app"]!;
+        assert.ok(html.includes(`property="og:image" content="https://vapor.town${card.ogImage}"`));
+        assert.ok(html.includes(`property="og:image:alt" content="${card.ogAlt}"`));
+        assert.ok(html.includes(`name="twitter:image:alt" content="${card.ogAlt}"`));
+      }
       const ldMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
       assert.ok(ldMatch, `Missing JSON-LD script on ${route}`);
       const parsed = JSON.parse(ldMatch[1]!);

@@ -33,6 +33,7 @@ interface MagicLinkResponse {
 
 const FREE_FEATURES = [
   "Unlimited local Claude Code, Codex, and Antigravity subscriptions",
+  "Project Missions with editable briefs, fuel allowances, and session history",
   "In-place account rotation at 5-hour and weekly limits",
   "Automatic Codex reset claiming and one-click Claude reset helper",
   "Vapor for Mac (⌘⇧V menu bar + ⌘O session window) and cross-platform CLI",
@@ -47,9 +48,9 @@ const PRO_FEATURES = [
       "Sign in from Vapor for Mac or run vapor login on any Mac or Linux host. Inspect pools, monitor active sessions, and dispatch tasks across machines over outbound HTTPS with zero open ports.",
   },
   {
-    title: "Vapor for iOS & push notifications",
+    title: "Sessions on your iPhone",
     detail:
-      "Pair your iPhone with an 8-character code to view blocked sessions across every Mac, check 5-hour and weekly pools, dispatch work away from your desk, and receive push alerts.",
+      "Pair the iPhone companion with your host. See which sessions need attention, check the next quota reset, or send a task back to your Mac.",
   },
   {
     title: "Your project’s Forum on iPhone",
@@ -232,9 +233,9 @@ export function PricingPage() {
             Run free locally or connect devices for $10/month
           </h1>
           <p className="section-lead">
-            Local subscription pooling, in-place rotation, and Vapor Browser
-            cost nothing. Upgrade to Vapor Pro for multi-host Cloud Relay and
-            iPhone push alerts.
+            Run Missions and switch between your own subscriptions for free on
+            one machine. With Vapor Pro, you can follow that work or answer a
+            Forum question from another paired device.
           </p>
         </div>
 

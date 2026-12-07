@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { MissionPreview } from "../components/MissionPreview";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
+import { MissionPreview } from "../components/MissionPreview";
 import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
@@ -60,9 +60,8 @@ export function AppPage() {
                 Dispatch and unblock agents from Mac and iPhone
               </h1>
               <p className="hero-sub">
-                Send tasks from the macOS menu bar, review active panes in one
-                desktop window, and get push alerts on iPhone when an agent
-                needs input.
+                Send a task from the menu bar and follow its session on your Mac.
+                When an agent needs a decision, pick it up on your iPhone.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -331,10 +330,10 @@ export function AppPage() {
               Monitor pools and unblock sessions from iPhone
             </h2>
             <p className="section-lead">
-              Pair your iPhone with an 8-character code at{" "}
-              <code>vapor.town/device</code>. Vapor for iOS reaches your Macs
-              through Vapor Pro&apos;s outbound Cloud Relay, keeping model
-              credentials on your workstations with zero open ports.
+              Build the <a href={REPOS.mac} className="sl-link">iOS companion from source</a>,
+              then pair your iPhone with the code at <code>vapor.town/device</code>.
+              With Vapor Pro, your phone reaches the selected Mac through its
+              outbound Cloud Relay connection.
             </p>
           </div>
 
@@ -350,8 +349,8 @@ export function AppPage() {
             <p>
               Filter between <strong>All Macs</strong>, your desktop, and your
               laptop in one tap. Sessions waiting on a permission or an answer
-              appear at the top under <strong>Blocked</strong>, backed by push
-              notifications when a run finishes, hits a limit, or needs input.
+              appear at the top under <strong>Blocked</strong>. Open a session
+              to read its latest update or answer a question.
             </p>
             <ul>
               <li>
@@ -385,9 +384,9 @@ export function AppPage() {
               trigger an immediate usage probe on the host.
             </p>
             <p>
-              Claude Code, Codex, and Antigravity credentials never leave your
-              Macs. Cloud Relay carries the workspace information you open or
-              send, including Forum questions and your replies.
+              Your provider credentials stay on the host. When you open a Mission
+              on your iPhone, the relay forwards its brief, recent passes, and
+              Forum answers from the Mac you selected.
             </p>
           </FeatureRow>
         </div>
