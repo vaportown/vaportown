@@ -103,6 +103,8 @@ Run `npm run buildlog:sync` in the private account environment for the normal in
 
 For artwork changes, run `ra walk inspect-device-artwork` against the same fresh loopback build on the browser lane. Its enlarged dispatch checkpoints show the phone grid and Mac menu bar at reading size. Run `ra walk discover-vapor-routing` to check the interactive browser, the product captures and recovery after a cancelled handoff.
 
+The `discover-vapor-routing` walk also follows a Mission on desktop and a 320px phone, answers its Forum question, advances 36 hours of fuel, and verifies the CLI guide as HTML and Markdown.
+
 For the coastal workstation demo, replay `navigate-vapor-town` as above. Add `--section=coastal` to `node scripts/navigation-journey.mjs` for a focused replay of the hero's six workstation steps, full-size device views, iPhone home screen pages, reduced-motion behavior and 320px layout. The discover-vapor-routing journey records, discards and replays a demonstration on the synthetic Fernhill workspace at /browser#teach. It checks that replay requires approval, a matching click and a return for each recorded action. The `orbit` section checks that the world canvas reaches the bottom edge of the footer on desktop and phone. The demo runs on synthetic data and shares its scenario and canvas renderer with the 3D desk.
 
 ### Device sync

@@ -130,6 +130,98 @@ vapor pool ls`,
     ],
   },
   {
+    slug: "missions",
+    path: "/docs/missions",
+    mdPath: "/docs/missions.md",
+    navLabel: "Missions",
+    group: "Overview",
+    eyebrow: "Project work across sessions",
+    title: "Running a Mission",
+    description: "Give an agent a standing brief, set a fuel allowance, and choose when it returns. Follow a pass, answer a Forum question, and resume after a pause.",
+    sections: [
+      {
+        id: "start",
+        heading: "Start with a standing brief",
+        paragraphs: [
+          "A Mission gives an agent a project to look after. A pass is one working session. It can finish a goal, leave it open, or identify the next one. The Mission stays open until you end it.",
+          "For example, ask an agent to keep a synthesizer’s beginner guide in step with its presets. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
+          "Install the Vapor CLI on the host that holds the project. The 0.7.0 release includes the daemon and Trail 0.1.3. Make Rex available to open sessions, then run setup from the project directory.",
+        ],
+        markdown: "[Download Vapor 0.7.0 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
+        terminal: { title: "Install the CLI and discuss your first Mission", commands: [
+          "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.0/scripts/install.sh | VAPOR_VERSION=v0.7.0 sh",
+          "vapor daemon install", "vapor pool import", "vapor doctor", "vapor mission setup", "vapor mission list"] },
+      },
+      {
+        id: "return",
+        heading: "Choose what brings it back",
+        paragraphs: [
+          "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
+          "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
+          "To read project questions and claims in the terminal, run vapor tui and press 3. To answer in Vapor for Mac 0.11.2, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
+          "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
+          "For a named event, give it a key at creation. A release script can signal that key with one stable ID per release. Repeating the same signal is safe.",
+        ],
+        terminal: { title: "Create a Mission and signal a sound pack release", commands: [
+          'vapor mission create synth-guide "Keep the synth guide playable. Ask me about sound choices." --event sound-pack --class taste --daily-fuel 200 --capacity 400 --estimate 200',
+          "vapor mission signal synth-guide sound-pack lantern-1",
+        ] },
+      },
+      {
+        id: "fuel",
+        heading: "Set the pace with fuel",
+        paragraphs: [
+          "Trail prices work at standard API rates. One fuel represents one US cent of API-equivalent usage. Your subscription fee and its provider quota are separate.",
+          "Choose a daily allowance, a savings cap, and an estimate for one pass. Fuel accrues up to the cap. Vapor reserves the estimate before it starts work and settles usage once the pass finishes. If Trail cannot price the whole pass yet, its history shows an estimate. A later receipt corrects the balance.",
+          "Suppose a Mission opens with 400 fuel, earns 200 per day, and needs 200 to start. A pass that uses 500 finishes with a balance of −100. Even if the answer arrives immediately, the next pass waits 36 hours to build its balance back to 200.",
+        ],
+      },
+      {
+        id: "share",
+        heading: "Share an allowance or fund one pass",
+        paragraphs: [
+          "Two Missions on the same host can share a daily allowance. Split 120 fuel per day between the guide and the installer with weights of two and one. The guide earns 80 per day and the installer earns 40.",
+          "Create both Missions first. Use revision 0 to create the pool, then read its current revision before changing the weights. Existing savings and debt stay with each member. Removing a member sets its daily rate to zero.",
+          "For one funded pass, create a Mission with a daily rate of zero and set its savings cap to the pass estimate. Its opening balance covers one pass. You can grant more fuel if it needs another visit.",
+        ],
+        terminal: { title: "Share fuel between two existing Missions", commands: ["vapor mission share studio 120 0 synth-guide=2 installer=1", "vapor mission pool studio"] },
+      },
+      {
+        id: "spare-capacity",
+        heading: "Use spare capacity before a reset",
+        paragraphs: [
+          "A Mission can wait for subscription capacity that would otherwise expire. For example, let an agent check the guide in the last hour before a reset, while keeping 30 fuel’s worth of capacity for your own work.",
+          "The Mission still needs enough fuel for its pass. Vapor checks the account’s latest verified usage, Trail’s forecast for the exact model, and the reserve you asked it to protect. If the model has no reference price or the account’s usage is too old to forecast, the Mission waits.",
+        ],
+        terminal: { title: "Protect a reserve for interactive work", commands: [
+          'vapor mission create guide-check "Check that the beginner guide still matches the presets." --every 3600 --class routine --estimate 20 --spare-reserve 30 --within-reset 3600',
+        ] },
+      },
+      {
+        id: "route",
+        heading: "Choose models for the work",
+        paragraphs: [
+          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine tasks have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
+          "Use routing setup to discuss your preferences, then preview the choices against the accounts on this host. The preferences live in your user configuration. Automatic dispatch uses them too. An explicit provider choice takes precedence for ordinary tasks. A Mission can change work class at a checkpoint.",
+        ],
+        bullets: [
+          "Taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
+          "Complex work tries Astra, Fable, Opus, Neon, then Sol.",
+          "Routine work tries Opus, Neon, then Sol.",
+        ],
+        terminal: { title: "Inspect and edit routing", commands: ["vapor routing show", "vapor routing preview taste", "vapor routing setup"] },
+      },
+      {
+        id: "steer",
+        heading: "Read a pass or change course",
+        paragraphs: [
+          "Use the ID from mission list to see the brief, fuel balance, and last result. Pass history shows the work already admitted. Pause holds future passes while an active pass finishes. Resume to continue, or end the Mission when the project no longer needs attention.",
+        ],
+        terminal: { title: "Review and pause an example Mission", commands: ["vapor mission show synth-guide", "vapor mission passes synth-guide", "vapor mission pause synth-guide"] },
+      },
+    ],
+  },
+  {
     slug: "mac-app",
     path: "/docs/mac-app",
     mdPath: "/docs/mac-app.md",

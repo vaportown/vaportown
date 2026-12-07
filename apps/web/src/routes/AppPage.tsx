@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { MissionPreview } from "../components/MissionPreview";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
@@ -101,6 +102,8 @@ export function AppPage() {
       </section>
 
       {/* 2. The whole app, screen by screen */}
+      <MissionPreview />
+
       <section className="panel t-paper" id="tour">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Vapor for Mac</div>

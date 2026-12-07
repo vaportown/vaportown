@@ -56,6 +56,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Install Vapor for Mac or the Linux CLI, import your Claude Code, Codex, and Antigravity accounts, and launch an agent that rotates at a limit.",
   ),
   item(
+    "missions",
+    "Missions",
+    "Overview",
+    "Running a Mission",
+    "Give an agent a standing brief, set a fuel allowance, and choose when it returns. Follow a pass, answer a Forum question, and resume after a pause.",
+  ),
+  item(
     "mac-app",
     "Vapor for Mac",
     "Overview",

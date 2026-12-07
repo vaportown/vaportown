@@ -169,6 +169,16 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/rex-and-the-layer-above-the-harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/agent-browsers-and-vapor-browser</loc>"));
 
+      assert.ok(llmsText.includes("https://vapor.town/docs/missions.md"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/missions</loc>"));
+      const mission = await worker.fetch(new Request("https://vapor.town/docs/missions.md"), env);
+      assert.equal(mission.status, 200);
+      assert.equal(mission.headers.get("content-type"), "text/markdown; charset=utf-8");
+      const guide = await mission.text();
+      assert.ok(guide.includes("# Running a Mission") && guide.includes("36 hours"));
+      assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.0"));
+      assert.ok(guide.includes("https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3"));
+
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
       assert.equal(docMdRes.status, 200);
       assert.ok((await docMdRes.text()).includes("Sending tasks into Rex"));
