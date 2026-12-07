@@ -9,6 +9,7 @@
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
   pointer-events: none;
+  z-index: 1;
 }
 #live-score:empty, main:has(#unavailable:not([hidden])) #live-score { display: none; }
 .live-toggle {
@@ -23,8 +24,8 @@
 .live-meter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-light-muted); }
 .live-body {
   width: 100%; max-width: 100%;
-  padding: 4px 10px 5px; border-inline-start: 1px solid var(--rule-on-dark);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--black) 86%, transparent) 0%, color-mix(in srgb, var(--black) 69%, transparent) 72%, transparent);
+  padding: 5px 10px 6px; border-inline-start: 1px solid var(--rule-on-dark); border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--black) 94%, transparent) 0%, color-mix(in srgb, var(--black) 84%, transparent) 78%, color-mix(in srgb, var(--black) 48%, transparent));
   text-shadow: 0 1px 3px var(--black);
 }
 .live-scene { display: flex; gap: 12px; align-items: baseline; margin: 0 0 4px; }

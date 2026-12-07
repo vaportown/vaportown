@@ -87,12 +87,14 @@ export function createLiveScore(root) {
   const toggle = make('button', 'live-toggle');
   toggle.type = 'button';
   toggle.title = 'Follow the written rhythm and sounding notes. Select a part to isolate its line.';
-  toggle.setAttribute('aria-expanded', 'true');
+  const initialCompact = (globalThis.innerWidth ?? 1280) <= 720;
+  toggle.setAttribute('aria-expanded', String(!initialCompact));
   toggle.setAttribute('aria-controls', 'live-body');
   const name = make('strong', 'live-label', 'Live score'), meter = make('span', 'live-meter');
   toggle.append(name, meter);
   const body = make('div', 'live-body');
   body.id = 'live-body';
+  body.hidden = initialCompact;
   const scene = make('div', 'live-scene');
   const declaration = make('b', ''), harmony = make('span', 'live-harmony'), barNumber = make('span', 'live-bar');
   harmony.title = 'Written chord and sounding harmony';

@@ -33,7 +33,7 @@ jobs:
           fi
           BASE="${{ github.event.pull_request.base.sha }}"
           HEAD="${{ github.event.pull_request.head.sha }}"
-          if git diff --name-only "$BASE" "$HEAD" | grep -Eq '^(specs/|packages/(contracts|domain)/|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE" "$HEAD" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml)'; then
             echo "formal=true" >> "$GITHUB_OUTPUT"
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
@@ -240,3 +240,10 @@ jobs:
       - name: Run TLA+ model checker
         if: needs.changes.outputs.formal == 'true'
         run: npm run spec:tla
+      - name: Check DjSessionOwnership TLA+ model and recorded DST traces
+        if: needs.changes.outputs.formal == 'true'
+        env:
+          VAPOR_DJ_TRACE_DIR: ${{ runner.temp }}/dj-traces
+        run: |
+          node --import tsx --test tests/dst/music-dj-session.test.ts
+          python3 specs/tla/dj-session/check.py --traces "$RUNNER_TEMP/dj-traces"

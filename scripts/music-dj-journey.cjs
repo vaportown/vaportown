@@ -95,9 +95,38 @@ async function run() {
     await preview.close();
     await owner.locator('#play').click();
     await owner.waitForSelector('#field[data-playing=true]');
-    assert.notEqual((await owner.evaluate(() => vaporMusic.context())).sessionId, newBrief.sessionId);
+    const preFreezeSession = (await owner.evaluate(() => vaporMusic.context())).sessionId;
+    assert.notEqual(preFreezeSession, newBrief.sessionId);
+
+    // 5. Frozen background tab recovery (Chrome/Safari iOS): owner holds Web Lock while its channel stops replying;
+    // pressing Play in a foreground phone tab steals audio cleanly and fences the frozen tab when it wakes.
+    await owner.addInitScript(() => {});
+    await owner.evaluate(() => {
+      // Simulate iOS WebKit freezing background tab BroadcastChannel delivery while keeping Web Locks held.
+      const origPost = BroadcastChannel.prototype.postMessage;
+      window.__restoreChannel = () => { BroadcastChannel.prototype.postMessage = origPost; };
+      BroadcastChannel.prototype.postMessage = function () {};
+    });
+    const mobileTab = await context.newPage();
+    await mobileTab.setViewportSize({width: 390, height: 844});
+    await mobileTab.goto(base + '/music/' + first);
+    await ready(mobileTab);
+    await mobileTab.locator('#play').click();
+    await mobileTab.waitForSelector('#field[data-playing=true]', {timeout: 8000});
+    const takeoverPeak = await sounding(mobileTab);
+    assert.ok(takeoverPeak > 0.002, 'Foreground phone tab plays audibly after taking over from frozen holder');
+    const statusText = await mobileTab.locator('#status').textContent();
+    assert.doesNotMatch(statusText, /could not receive a track/i);
+    const stolenBrief = await mobileTab.evaluate(() => vaporMusic.context());
+    assert.equal(stolenBrief.status, 'active');
+    assert.notEqual(stolenBrief.sessionId, preFreezeSession);
+    await owner.evaluate(() => window.__restoreChannel?.());
+    await owner.waitForFunction(() => !vaporMusic.playback.playing, undefined, {timeout: 5000});
+    await image(mobileTab, '05-frozen-takeover.png');
+    await mobileTab.close();
+
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({strategy:ack.plan.strategy, overlap:ack.plan.duration, meter, errors}));
+    console.log(JSON.stringify({strategy:ack.plan.strategy, overlap:ack.plan.duration, meter, takeoverPeak, errors}));
   } finally {
     await context.close(); await browser.close(); await rm(dir,{recursive:true,force:true});
   }

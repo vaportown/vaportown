@@ -1,5 +1,5 @@
 // The player. The address is the score: it is read from the URL, played, drawn,
-// and written back to the URL whenever the music grows.
+// and mixed into the next score ahead of time when Auto-DJ is on.
 import {check, generate, surprise, evolve, styles, styleNames, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
@@ -13,10 +13,12 @@ import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
-const root = '/music/', budget = 2000;                 // characters a piece may grow to before it is left to end
+const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
 const store = {
   get auto() { try { return localStorage.getItem('vapor-music-autoplay') !== 'off'; } catch { return true; } },
-  set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } }
+  set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } },
+  get mode() { try { return localStorage.getItem('vapor-music-autoplay-mode') === 'extend' ? 'extend' : 'fade'; } catch { return 'fade'; } },
+  set mode(value) { try { localStorage.setItem('vapor-music-autoplay-mode', value === 'extend' ? 'extend' : 'fade'); } catch { /* private mode */ } },
 };
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 function say(message, onScore = false) {
@@ -29,7 +31,9 @@ function say(message, onScore = false) {
 
 let sourceEditor, dj, playAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
-let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [], focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
+let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
+let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
+let autoMode = 'fade', autoDismissedForPiece = false;
 
 /** Take a checked score as the current one and work out what a listener is told about it. */
 function adopt(result, score) {
@@ -56,31 +60,74 @@ function previewRecipe() {
   const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : 'Harmony follows the rhythm style';
   $('ingredients').textContent = rhythmLine + ' / ' + harmonyLine;
 }
-function fresh({initial = false, play = false, push = false, related = false} = {}) {
-  const seed = randomSeed(), picked = surprise(seed);
-  let style = initial ? picked.style : $('style').value;
-  const cross = initial ? picked.with : $('cross').value;
-  if (!style) {
-    style = picked.style;
-    if (style === cross) {
-      const others = styleNames.filter(name => name !== cross);
-      style = randomSource(seed).pick(others);
+
+function composeCandidate({initial = false, related = false, camelot = false} = {}) {
+  const chosenStyle = initial ? '' : $('style').value;
+  const chosenCross = initial ? '' : $('cross').value;
+  const activeCtx = (related || camelot) && performance_?.sections.length
+    ? djContext(text, performance_, Math.min(performance_.seconds, playback.time))
+    : null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const seed = randomSeed(), r = randomSource((seed ^ 0x5bd1e995) >>> 0), picked = surprise(seed);
+    let style = chosenStyle;
+    let cross = initial ? picked.with : chosenCross;
+    if (!style) {
+      if (camelot && activeCtx) {
+        const close = styleNames.filter(name => {
+          const [lo, hi] = styles[name].tempo;
+          return name !== cross && activeCtx.tempo >= lo - 18 && activeCtx.tempo <= hi + 18;
+        });
+        const pool = close.length && r() < .82 ? close : styleNames.filter(name => name !== cross);
+        style = r.pick(pool.length ? pool : styleNames);
+        if (!chosenCross && r() < .32) {
+          cross = r.pick(styleNames.filter(name => name !== style));
+        }
+      } else {
+        style = picked.style;
+        if (style === cross) {
+          style = r.pick(styleNames.filter(name => name !== cross));
+        }
+      }
+    }
+    const score = activeCtx
+      ? generateForContext(activeCtx, {
+          style,
+          with: cross || undefined,
+          seed,
+          follow: camelot ? 'camelot' : 'exact',
+        })
+      : generate({style, with: cross || undefined, seed});
+    const recipe = [style, cross && style !== cross && cross].filter(Boolean).join('.');
+    if (attempt === 2 || !track?.title || !score.startsWith('v19.' + track.title.replace(/\s+/g, '-') + '/')) {
+      return {score, recipe};
     }
   }
-  const recipe = [style, cross && style !== cross && cross].filter(Boolean).join('.');
-  const options = {style, with: cross || undefined, seed};
-  const score = related && playback.playing
-    ? generateForContext(djContext(text, performance_, playback.time), options)
-    : generate(options);
+  const seed = randomSeed(), picked = surprise(seed);
+  return {score: generate({style: picked.style, seed}), recipe: picked.style};
+}
+
+function fresh({initial = false, play = false, push = false, related = false} = {}) {
+  const {score, recipe} = composeCandidate({initial, related, camelot: related});
   if (play && playback.playing) {
-    const answer = dj.queue(score, recipe, 'Generator', initial);
+    autoDismissedForPiece = false;
+    const answer = dj.queue(score, recipe, 'Generator', initial, {origin: 'explicit', mode: 'soon', replace: true});
     if (answer.status !== 'queued') say(answer.reason);
-    return;
+    else say('Fading into ' + answer.title + (recipe ? ' · ' + mixLabel(recipe) : ''), true);
+    return false;
   }
   const opened = open(score, {recipe, play, push, syncControls: initial});
   if (opened) live.generated(track, performance_, mixLabel(recipe));
   return opened;
 }
+
+function queueAutoTrack({replace = false} = {}) {
+  if (disposed || silent || !playback.playing || !$('autoplay').checked || autoMode !== 'fade') return false;
+  if (dj.pending && (!replace || dj.pendingOrigin !== 'auto' || dj.phase === 'mixing')) return false;
+  const {score, recipe} = composeCandidate({initial: false, related: true, camelot: true});
+  const answer = dj.queue(score, recipe, 'Generator', false, {origin: 'auto', mode: 'outro', replace: true});
+  return answer.status === 'queued';
+}
+
 function address(next, push = false) {
   const url = new URL(root + next, location.origin);
   if (mix) url.searchParams.set('mix', mix);
@@ -100,7 +147,7 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   // A clean score is kept in its plainest spelling. One with something wrong is kept as it was written, so nothing typed is lost.
   adopt(result, result.warnings.length ? next : formatTrack(result.track));
   clearTimeout(restartTimer);
-  grownAt = Infinity; growing = null; focus = null; lastTime = 0;
+  grownAt = Infinity; growing = null; focus = null; lastTime = 0; autoDismissedForPiece = false;
   live.clearWrite();
   delete canvas.dataset.chosen;
   delete canvas.dataset.grown;
@@ -132,6 +179,7 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   fit();
   canvas.dataset.score = text; canvas.dataset.scenes = String(performance_.sections.length);
   if (track.auto?.some(p => p.name === 'off')) setAuto(false, false);
+  else if (track.auto?.some(p => p.name === 'extend')) setAutoMode('extend', false);
   // A link with no music in it yet is shown as text, with what is wrong, so it can be put right here.
   silent = !performance_.events.length;
   canvas.dataset.silent = String(silent);
@@ -209,19 +257,42 @@ function showWarnings(warnings) {
 
 async function seek(seconds) {
   if (silent) return;
+  autoDismissedForPiece = false;
   const at = Math.max(0, Math.min(performance_.seconds - .05, seconds));
-  await growFrom(at);
+  if (autoMode === 'extend') await growFrom(at);
   playback.text = text; playback.load(text, at);
 }
 
-// ---- autoplay: when the written music is about to run out, write one more scene.
+// ---- autoplay: by default ('fade'), prepare the next track ahead of time and crossfade cleanly.
+// In 'extend' mode, write one more scene onto the current score before it runs out.
+function syncModeButtons() {
+  canvas.dataset.automode = autoMode;
+  $('mode-fade')?.setAttribute('aria-pressed', String(autoMode === 'fade'));
+  $('mode-extend')?.setAttribute('aria-pressed', String(autoMode === 'extend'));
+}
+function setAutoMode(nextMode, remember = true) {
+  autoMode = nextMode === 'extend' ? 'extend' : 'fade';
+  if (remember) store.mode = autoMode;
+  syncModeButtons();
+  if (autoMode === 'extend' && dj?.pendingOrigin === 'auto' && dj.phase !== 'mixing') {
+    dj.cancel(false);
+  } else if (autoMode === 'fade' && playback?.playing && $('autoplay').checked) {
+    autoDismissedForPiece = false;
+    maintainContinuity(playback.time);
+  }
+}
 function setAuto(on, remember = true) {
   $('autoplay').checked = on;
   if (remember) store.auto = on;
   canvas.dataset.autoplay = String(on);
+  if (!on && dj?.pendingOrigin === 'auto' && dj.phase !== 'mixing') {
+    dj.cancel(false);
+  } else if (on) {
+    autoDismissedForPiece = false;
+    if (playback?.playing) maintainContinuity(playback.time);
+  }
 }
 /** Ask the browser's own language model, when it has one, which way the music should go. */
-// Who chose the scene autoplay wrote last: the browser's own language model when it has one and answers in time, otherwise the engine.
 async function chooser(options, context) {
   const api = globalThis.LanguageModel;
   if (!api?.availability || await api.availability() !== 'available') throw new Error('no model');
@@ -256,18 +327,33 @@ function take(step, seam, chosenBy, candidates) {
   canvas.dataset.score = text; canvas.dataset.scenes = String(performance_.sections.length); canvas.dataset.grown = step.scene; canvas.dataset.chosen = chosenBy;
   say((chosenBy === 'model' ? 'This browser\u2019s model chose ' : 'Autoplay wrote ') + step.scene + ': ' + step.about, true);
 }
-/** While playing: write the next scene early enough that it follows without a gap. */
+/** Maintain either ahead-of-time DJ track preparation ('fade') or scene growth ('extend'). */
+function maintainContinuity(now) {
+  if (disposed || silent || now <= 0 || !$('autoplay').checked || !playback.playing) return;
+  if (autoMode === 'fade') {
+    if (dj.pending || autoDismissedForPiece || !performance_?.sections.length) return;
+    const minStart = Math.min(.75, performance_.seconds * .12);
+    if (now < minStart) return;
+    const remaining = performance_.seconds - now;
+    const lookahead = Math.max(24, Math.min(30, performance_.seconds * .45));
+    if (remaining > .25 && remaining <= lookahead) {
+      queueAutoTrack();
+    }
+    return;
+  }
+  void grow(now);
+}
+/** While playing in Extend mode: write the next scene early enough that it follows without a gap. */
 async function grow(now) {
-  if (growing || dj.pending || !$('autoplay').checked || !playback.playing) return;
+  if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing) return;
   if (text.length > budget) {
     const remaining = performance_.seconds - now;
-    if (remaining > .2 && remaining < 15) fresh({initial: true, play: true, related: true});
+    if (remaining > .2 && remaining < 22) queueAutoTrack();
     return;
   }
   const seam = seamOf(performance_), lead = seam - now;
-  // Late enough that the new scene is seen arriving. Nine seconds or more ahead it joins without a seam;
-  // closer than that (autoplay switched on near the end) the player takes back what it had rendered past the join.
-  if (lead > 15 || lead < 1.5) return;
+  const maxLead = performance_.sections.length > 2 ? 10.5 : 15;
+  if (lead > maxLead || lead < 1.5) return;
   const job = {}, from = text;
   growing = job;
   try {
@@ -279,25 +365,24 @@ async function grow(now) {
       return selected;
     };
     const step = await evolve(from, {seed: randomSeed(), choose: globalThis.LanguageModel ? choose : null});
-    if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || !playback.playing || playback.time > seam - .8) return;
-    if (step.text.length > budget + 400) { fresh({initial: true, play: true, related: true}); return; }
+    if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing || playback.time > seam - .8) return;
+    if (step.text.length > budget + 400) { queueAutoTrack(); return; }
     take(step, seam, chosenBy, candidates);
     playback.text = text; playback.extend(text);
   } catch (error) { console.warn(error); } finally { if (growing === job) growing = null; }
 }
 /**
- * Starting or jumping to a point with too little written music left to extend it in passing: write the
- * next scene now, before the audio is loaded there. Returns whether the score grew.
+ * Starting or jumping in Extend mode with too little written music left to extend in passing.
  */
 async function growFrom(at) {
-  if (growing || !$('autoplay').checked || text.length > budget) return false;
+  if (growing || !$('autoplay').checked || autoMode !== 'extend' || text.length > budget) return false;
   const seam = seamOf(performance_);
   if (at >= seam || seam - at >= 9) return false;
   const job = {}, from = text;
   growing = job;
   try {
     const step = await evolve(from, {seed: randomSeed()});
-    if (disposed || growing !== job || text !== from || !$('autoplay').checked) return false;
+    if (disposed || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend') return false;
     take(step, seam, 'engine');
     return true;
   } catch (error) { console.warn(error); return false; } finally { if (growing === job) growing = null; }
@@ -335,12 +420,12 @@ function frame() {
   const next = sections[i + 1], bar = (sec.end - sec.start) / Math.max(1, sec.bars), until = sec.end - now;
   let line = '';
   if (next && until < bar * 2 + .01 && (next.name !== sec.name || changes[i + 1]?.length)) line = ['Next: ' + next.name, ...(changes[i + 1] ?? []).slice(0, 4)].join(' · ');
-  else if (!next && until < bar * 2) line = $('autoplay').checked ? 'Ends here. Autoplay starts a new piece' : 'Ends here';
+  else if (!next && until < bar * 2) line = dj.pending ? '' : ($('autoplay').checked && !autoDismissedForPiece) ? 'Ends here. Fading into next track' : 'Ends here';
   if ($('next').textContent !== line) $('next').textContent = line;
   $('playhead').style.left = (100 * Math.min(1, now / performance_.seconds)) + '%';
   $('timeline').setAttribute('aria-valuenow', String(Math.round(100 * now / performance_.seconds)));
   canvas.dataset.time = now.toFixed(2);
-  grow(now);
+  maintainContinuity(now);
 }
 
 // ---- controls
@@ -353,15 +438,35 @@ async function pauseOwned() {
 async function playOwned(prepareFrom = null) {
   const token = ++playAttempt;
   try {
-    // Resume from the gesture. No sources are started until this tab owns the transport.
-    const [claim] = await Promise.all([dj.session.claim(), playback.unlock()]);
+    // Unlock AudioContext synchronously on the user gesture before any async lock or channel wait.
+    const unlocking = playback.unlock();
+    const [claim] = await Promise.all([dj.session.claim(), unlocking]);
     if (token !== playAttempt || disposed) return;
-    if (claim.status === 'busy') { await dj.send(text, mix); return; }
-    if (claim.status !== 'owner') {
+    let owner = claim;
+    if (owner.status === 'busy') {
+      const handoff = await dj.send(text, mix);
+      if (token !== playAttempt || disposed) return;
+      if (handoff.status === 'queued') {
+        playback.context?.suspend?.().catch(() => {});
+        return;
+      }
+      if (handoff.status === 'rejected' && handoff.reason !== 'no-transition-deck') {
+        playback.context?.suspend?.().catch(() => {});
+        return;
+      }
+      // Former holder is frozen in the background, interrupted, ended, or lacks a DJ deck: take over here.
+      owner = await dj.session.claim({steal: true});
+      if (token !== playAttempt || disposed) return;
+      if (playback.context && playback.context.state !== 'running') await playback.unlock();
+    }
+    if (owner.status !== 'owner') {
       say('This tab could not reserve audio. Open the player in a browser with Web Locks enabled.');
       return;
     }
-    if (prepareFrom !== null && await growFrom(prepareFrom)) { playback.text = text; playback.load(text, prepareFrom); }
+    if (prepareFrom !== null && autoMode === 'extend' && await growFrom(prepareFrom)) {
+      playback.text = text;
+      playback.load(text, prepareFrom);
+    }
     if (token !== playAttempt || disposed) return;
     await playback.play();
     dj.refresh(true);
@@ -381,8 +486,8 @@ async function toggle() {
   await playOwned(at);
 }
 function newPiece(related = false) {
-  if (dj.pending) return;
-  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + ' · ' + mixLabel(mix), true);
+  if (dj.phase === 'mixing') return;
+  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : ''), true);
 }
 async function copy() {
   try { await navigator.clipboard.writeText(location.href); say('Link copied'); }
@@ -404,15 +509,16 @@ function fit() {
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
     $('editor').style.setProperty('--editor-visible', Math.min(box.bottom, bottom) - Math.max(box.top, viewport.offsetTop) + 'px');
   }
+  const bottomEdge = phone ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
   roll.inset({
     left: phone ? 0 : Math.round(legend.right - box.left + 14),
     right: phone || $('editor').hidden ? 0 : Math.round($('editor').getBoundingClientRect().width),
-    bottom: Math.round(box.bottom - (phone ? legend.top : $('now').getBoundingClientRect().top) + 6)
+    bottom: Math.round(box.bottom - bottomEdge + 6)
   });
 }
 function editor(show) {
   $('editor').hidden = !show; $('edit').setAttribute('aria-expanded', String(show));
-  if (show) sourceEditor.show();
+  if (show) { clearTimeout(say.timer); $('status').textContent = ''; sourceEditor.show(); }
   else $('edit').focus();
   fit();
 }
@@ -434,8 +540,9 @@ function start() {
     onReplay: (score, label) => {
       const recipe = mixFromLabel(label);
       if (!playback.playing) { open(score, {push: true, play: true, recipe}); return; }
-      const result = dj.queue(score, recipe, 'History');
+      const result = dj.queue(score, recipe, 'History', true, {origin: 'explicit', mode: 'soon', replace: true});
       if (result.status !== 'queued') say(result.reason);
+      else say('Fading into ' + result.title, true);
     },
     onRename: (score, title) => {
       const oldHeader = asLines(text).split('\n', 1)[0];
@@ -451,30 +558,50 @@ function start() {
   });
   const createWorker = () => new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'});
   playback = createPlayback({
-    worker: createWorker(), createWorker, onTransition: event => dj.changed(event),
+    worker: createWorker(), createWorker,
+    onTransition: event => { dj.changed(event); fit(); },
+    onInterrupt: () => {
+      dj?.session.release();
+      dj?.refresh(true);
+    },
     onError: error => {
       if (playback?.playing) void pauseOwned();
       else dj?.session.release();
       say(error.message);
     },
+    onTick: time => {
+      if (playback.playing && time > 0) maintainContinuity(time);
+    },
     onLevels: () => {
       if (playback.playing && playback.time > 0) {
         library.heard();
-        if (document.hidden) void grow(playback.time);
+        if (document.hidden) maintainContinuity(playback.time);
       }
     },
     onEnd: () => {
       library.heard();
       if (dj.pending) return;
-      if (!$('autoplay').checked) dj.session.release();
-      // A background tab can wake after the scheduled ending.
-      if ($('autoplay').checked) restartTimer = setTimeout(() => {
-        if (!disposed && playback.ended && $('autoplay').checked) fresh({initial: true, push: true, play: true});
+      if (!$('autoplay').checked || autoDismissedForPiece) {
+        dj.session.release();
+        return;
+      }
+      // A background tab or tiny 1-bar sketch can reach end before an outro fade ran: start the next piece cleanly.
+      restartTimer = setTimeout(() => {
+        if (!disposed && playback.ended && $('autoplay').checked && !autoDismissedForPiece) {
+          fresh({initial: false, push: true, play: true, related: true});
+        }
       }, 0);
     }
   });
   dj = createDjDesk({
     playback, announce: say, generate: () => newPiece(true),
+    modeControl: {sync: syncModeButtons},
+    onCancel: wasAuto => { if (wasAuto) autoDismissedForPiece = true; fit(); },
+    onEvict: () => {
+      playAttempt++;
+      void playback.pause();
+      dj.refresh(true);
+    },
     current: () => ({score: text, title: track?.title, performance: performance_, recipe: mix, now: $('now').textContent}),
     switchTo: next => {
       library.heard();
@@ -484,13 +611,37 @@ function start() {
     },
   });
   for (const select of [$('style'), $('cross')]) {
-    select.onchange = previewRecipe;
+    select.onchange = () => {
+      previewRecipe();
+      if (dj.pendingOrigin === 'auto' && dj.phase !== 'mixing' && playback.playing && $('autoplay').checked && autoMode === 'fade') {
+        queueAutoTrack({replace: true});
+      }
+    };
     select.append(new Option(select.id === 'style' ? 'Random' : 'Same', ''));
     for (const name of styleNames) select.append(new Option(styles[name].name ?? name, name));
     recipePickers.push(enhanceSelect(select));
   }
-  globalThis.vaporMusic = {playback, roll, context: dj.session.context, submit: dj.session.submit, get text() { return text; }};      // for the console and for tests
+  const initialParams = new URLSearchParams(location.search);
+  const urlMode = initialParams.get('auto');
+  autoMode = urlMode === 'extend' || urlMode === 'fade' ? urlMode : store.mode;
+  syncModeButtons();
   setAuto(store.auto, false);
+  $('mode-fade')?.addEventListener('click', () => {
+    setAutoMode('fade');
+    say('Autoplay: prepares the next track ahead of time and fades into it');
+  });
+  $('mode-extend')?.addEventListener('click', () => {
+    setAutoMode('extend');
+    say('Autoplay: writes new scenes onto the current score');
+  });
+
+  globalThis.vaporMusic = {
+    playback, roll, context: dj.session.context, submit: dj.session.submit,
+    get text() { return text; },
+    get autoMode() { return autoMode; },
+    setAutoMode: mode => setAutoMode(mode),
+    fadeNow: () => dj.fadeNow(),
+  };
   const resize = new ResizeObserver(fit);
   const editorViewport = () => { if (!$('editor').hidden) fit(); };
   window.visualViewport?.addEventListener('resize', editorViewport);
@@ -504,7 +655,12 @@ function start() {
 
   $('play').onclick = toggle;
   $('reroll').onsubmit = event => { event.preventDefault(); newPiece(); };
-  $('autoplay').onchange = event => { setAuto(event.target.checked); say(event.target.checked ? 'Autoplay on: the music keeps composing' : 'Autoplay off: the piece ends where it is written to'); };
+  $('autoplay').onchange = event => {
+    setAuto(event.target.checked);
+    say(event.target.checked
+      ? (autoMode === 'extend' ? 'Autoplay on: the music keeps composing scenes' : 'Autoplay on: prepares the next track ahead of time and fades into it')
+      : 'Autoplay off: the piece ends where it is written to');
+  };
   $('share').onclick = copy; $('copytext').onclick = copy;
   $('edit').onclick = () => editor($('editor').hidden);
   $('close').onclick = () => editor(false);
@@ -526,10 +682,17 @@ function start() {
     if (event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest?.('textarea, input, select, [contenteditable=true], .cm-editor') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === ' ' && !event.target.closest?.('button, a, summary, label')) { toggle(); event.preventDefault(); }
     else if (event.key === 'n') newPiece();
+    else if (event.key === 'f' && dj.pending) { dj.fadeNow(); event.preventDefault(); }
     else if (event.key === 'a') { setAuto(!$('autoplay').checked); }
     else if (event.key === 'e') { editor($('editor').hidden); event.preventDefault(); }
     else if (event.key === 'Escape') editor(false);
     else if (event.key === 'Home') roll.home();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !disposed) {
+      dj.refresh(true);
+      if (playback.playing) maintainContinuity(playback.time);
+    }
   });
   addEventListener('popstate', () => { const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
   let drag = null;

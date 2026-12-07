@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#232323" />
     <meta
       name="description"
-      content="Music as a link. The whole score is plain text in the address: play it, watch every note and effect on the piano roll, let it keep composing, or write your own."
+      content="Music as a link. The whole score is plain text in the address: play it, watch every note and effect on the piano roll, let Auto-DJ mix the next track ahead of time, or write your own."
     />
     <title>Vapor Music · Vapor Town</title>
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
@@ -48,7 +48,7 @@
         </div>
         <div class="actions">
           <button id="play" type="button" class="primary" aria-pressed="false">Play</button>
-          <label class="switch" title="When on, the music keeps composing itself past the end of what is written (A)">
+          <label class="switch" title="When on, prepares the next track ahead of time and fades into it (A)">
             <input id="autoplay" type="checkbox" checked /><span>Autoplay</span>
           </label>
           <button id="share" type="button" title="Copy the link to this piece">Share</button>
@@ -81,6 +81,15 @@
       </aside>
 
       <footer class="hud bottom">
+        <div id="deck-bar" class="deck-bar" hidden aria-live="polite">
+          <span id="deck-badge" class="deck-badge">Auto-DJ</span>
+          <strong id="deck-title" class="deck-title"></strong>
+          <span id="deck-cue" class="deck-cue"></span>
+          <div class="deck-controls">
+            <button id="deck-now" type="button" class="deck-action">Fade now</button>
+            <button id="deck-cancel" type="button" class="deck-dismiss" aria-label="Cancel queued track">Cancel</button>
+          </div>
+        </div>
         <div class="transport-caption">
           <p id="now" role="status" aria-live="polite"></p>
           <p id="next"></p>
@@ -94,18 +103,29 @@
           </div>
           <div class="recipe-field"><label for="style">Rhythm<span class="select-detail"> &amp; tempo</span></label><select id="style" name="style"></select></div>
           <div class="recipe-field"><label for="cross">Harmony<span class="select-detail"> &amp; voices</span></label><select id="cross" name="cross"></select></div>
-          <button id="newscore" class="primary" type="submit" title="Generate and play a new score using these styles (N)">Reroll &amp; play</button>
+          <button id="newscore" class="primary" type="submit" title="Generate a score using these styles and fade into it while playing (N)">Reroll &amp; play</button>
         </form>
       </footer>
 
       <dialog id="dj-set" class="library-dialog" aria-labelledby="dj-heading">
         <header><h2 id="dj-heading">DJ set</h2><button id="dj-close" type="button">Close</button></header>
+        <div class="dj-mode-row" role="group" aria-label="Autoplay behavior">
+          <span class="dj-mode-label">When Autoplay is on</span>
+          <div class="dj-mode-pills">
+            <button id="mode-fade" type="button" aria-pressed="true">Fade next track</button>
+            <button id="mode-extend" type="button" aria-pressed="false">Extend score</button>
+          </div>
+        </div>
         <dl class="dj-decks">
           <div><dt>Current</dt><dd id="dj-current"></dd><dd id="dj-current-meta"></dd></div>
           <div><dt>Up next</dt><dd id="dj-up-next"></dd><dd id="dj-plan"></dd></div>
         </dl>
-        <div class="dj-actions"><button id="dj-make" class="primary" type="button">Generate &amp; mix</button><button id="dj-cancel" type="button" hidden>Cancel mix</button></div>
-        <p class="dj-agent">Give your coding agent the current score, key, tempo and session so it can write the next track. <a id="dj-agent-guide" href="/music/docs#dj">Agent guide</a></p>
+        <div class="dj-actions">
+          <button id="dj-make" class="primary" type="button">Generate &amp; mix</button>
+          <button id="dj-now" type="button" hidden>Fade now</button>
+          <button id="dj-cancel" type="button" hidden>Cancel mix</button>
+        </div>
+        <p class="dj-agent">Give your coding agent the current score, key, tempo, and session so it can write the next track. <a id="dj-agent-guide" href="/music/docs#dj">Agent guide</a></p>
         <button id="dj-copy" type="button">Copy agent brief</button>
         <textarea id="dj-brief" aria-label="DJ context for your agent" readonly hidden></textarea>
         <p id="dj-receipt" role="status"></p>

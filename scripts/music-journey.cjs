@@ -259,12 +259,48 @@ async function run() {
     await page.waitForURL(url => url.searchParams.get('mix')?.endsWith('.citypop') && !decodeURI(url.pathname).endsWith(first));
     assert.equal(await page.locator('#style').inputValue(), '');
 
-    // 2. A short link with autoplay on: the piece is extended before it runs out, and the link grows with it.
+    // 2. Default Autoplay ('fade') prepares the next track ahead of time on deck and crossfades without a gap.
     await page.goto(base + short);
     await ready(page);
     assert.equal(await score(page), short.slice('/music/'.length));
     assert.equal(await field(page, 'autoplay'), 'true');
+    assert.equal(await field(page, 'automode'), 'fade');
     assert.equal(await field(page, 'scenes'), '2');
+    await tap(page, 'play');
+    await sounding(page);
+    await page.waitForSelector('#deck-bar:not([hidden])', {timeout: 12000});
+    assert.equal(await page.locator('#deck-badge').textContent(), 'Auto-DJ');
+    const queuedNextTitle = (await page.locator('#deck-title').textContent()).trim();
+    assert.ok(queuedNextTitle.length > 0, 'Ahead-of-time Auto-DJ names the incoming track');
+    await image(page, '02a-auto-dj-deck.png');
+    await page.evaluate(() => {
+      const analyser = window.musicAnalyser, samples = new Float32Array(analyser.fftSize);
+      window.autoFadePeaks = [];
+      window.autoFadeMeter = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        let peak = 0;
+        for (const s of samples) peak = Math.max(peak, Math.abs(s));
+        window.autoFadePeaks.push(peak);
+      }, 45);
+    });
+    await page.waitForURL(url => url.pathname.startsWith('/music/v19.') && !url.pathname.includes('Short-Walk'), {timeout: 25000});
+    await until(page, 0.8);
+    const fadeMeter = await page.evaluate(() => {
+      clearInterval(window.autoFadeMeter);
+      return {count: window.autoFadePeaks.length, minimum: Math.min(...window.autoFadePeaks), maximum: Math.max(...window.autoFadePeaks)};
+    });
+    assert.ok(fadeMeter.count >= 6 && fadeMeter.minimum > 0.00005 && fadeMeter.maximum < 1.05, 'Continuous master output across Auto-DJ crossfade: ' + JSON.stringify(fadeMeter));
+    assert.equal(await field(page, 'playing'), 'true');
+    assert.equal((await page.locator('#title').textContent()).trim(), queuedNextTitle);
+
+    // 2b. Extend score mode in DJ set: the piece writes new scenes onto the current score before it runs out.
+    await tap(page, 'dj-open');
+    await page.locator('#mode-extend').click();
+    await tap(page, 'dj-close');
+    assert.equal(await field(page, 'automode'), 'extend');
+    await page.goto(base + short);
+    await ready(page);
+    assert.equal(await field(page, 'automode'), 'extend', 'Extend mode choice persists across navigation');
     await tap(page, 'play');
     await page.waitForSelector('#field[data-grown]', {timeout: 15000});
     const grown = await score(page), written = await field(page, 'grown');
@@ -338,7 +374,7 @@ async function run() {
     });
     const guided = await modelled.newPage();
     guided.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
-    await guided.goto(base + short);
+    await guided.goto(base + short + '?auto=extend');
     await ready(guided);
     await tap(guided, 'play');
     await guided.waitForSelector('#field[data-grown]', {timeout: 15000});
@@ -352,6 +388,7 @@ async function run() {
     assert.match(await guided.locator('#status').textContent(), /model chose/);
     await modelled.close();
     assert.equal(await field(page, 'grown'), null);
+    await page.evaluate(() => globalThis.vaporMusic.setAutoMode('fade'));
 
     // 4. The score is text. A slip is named as it is typed; a correction plays at once and becomes the link.
     await tap(page, 'edit');
@@ -454,10 +491,17 @@ async function run() {
     await mobile.waitForSelector('#field[data-silent="false"][data-playing="true"]');
     await sounding(mobile);
     await tap(mobile, 'close');
+    assert.equal(await mobile.locator('#live-score details').evaluate(el => el.open), false, 'Live score stays collapsed by default on mobile so it never covers the roll');
     await pick(mobile, 'style', 'ambnt', 'Ambient', true);
     await pick(mobile, 'cross', 'sam', 'Same', true);
     await tap(mobile, 'newscore');
-    await mobile.waitForURL(url => url.pathname.startsWith('/music/v19.') && !url.pathname.includes('Lost-Song'));
+    await mobile.waitForSelector('#deck-bar:not([hidden])', {timeout: 8000});
+    const deckFitsPhone = await mobile.locator('#deck-bar').evaluate(bar => {
+      const box = bar.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth;
+    });
+    assert.ok(deckFitsPhone, 'On-deck bar fits cleanly within a 390px phone viewport');
+    await mobile.waitForURL(url => url.pathname.startsWith('/music/v19.') && !url.pathname.includes('Lost-Song'), {timeout: 25000});
     await mobile.waitForSelector('#field[data-playing="true"]');
     await until(mobile, 1.5);
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390, 'Nothing spills off a phone');

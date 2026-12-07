@@ -138,7 +138,12 @@
           "image": "09-history.png"
         },
         {
-          "action": "Open a twelve-second link with Autoplay on and press Play.",
+          "action": "Open a twelve-second link with default Autoplay on and press Play.",
+          "expect": "Auto-DJ prepares the next track ahead of time in the inline deck bar with a beat-matched transition cue and crossfades into the new score without a gap in master output.",
+          "image": "02a-auto-dj-deck.png"
+        },
+        {
+          "action": "Switch Autoplay to Extend score in the DJ set panel, reopen the twelve-second link, and press Play.",
           "expect": "Autoplay writes the next scene before the music runs out. The address grows to include it, the timeline marks it, its notes are drawn on the road ahead, and playback carries on past the old ending without a gap. The live score follows the transport, and the inline edit opens to the written scene clauses.",
           "image": "02-autoplay.png"
         },
@@ -615,6 +620,11 @@
           "action": "Request a track from a preview tab, cancel it, pause the owner and retry the old link.",
           "expect": "The preview stays silent while the owner plays. The stale receipt explains recovery. The next deliberate Play acquires a new session.",
           "image": "04-ended-session.png"
+        },
+        {
+          "action": "Freeze the owning background tab while its Web Lock remains held, then press Play in a 390 px foreground tab.",
+          "expect": "The foreground tab detects the unresponsive owner, takes over audio ownership with a fresh session ID, plays audibly without showing an error banner, and fences the frozen tab into pause when woken.",
+          "image": "05-frozen-takeover.png"
         }
       ],
       "run": [

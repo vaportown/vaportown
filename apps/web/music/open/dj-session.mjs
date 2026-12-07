@@ -1,5 +1,6 @@
 // Web Locks assigns the one audio output. Messages carry requests to its owner;
-// a delayed heartbeat or an unfocused tab never transfers the output.
+// an unresponsive or interrupted background holder can be superseded by a
+// deliberate foreground Play, with an eviction fence so thawed tabs stay silent.
 const lockName = 'vapor-music-audio-v1';
 const channelName = 'vapor-music-dj-v1';
 const idPattern = /^[A-Za-z0-9._-]{1,128}$/;
@@ -37,7 +38,7 @@ function delayed() {
 }
 
 /** claim before making sound, release after stopping it. Paused pages can still submit or inspect. */
-export function createDjSession({getContext, accept, styleNames = [], browser = globalThis, timeout = 2500} = {}) {
+export function createDjSession({getContext, accept, onEvict, styleNames = [], browser = globalThis, timeout = 2500} = {}) {
   const uuid = () => browser.crypto.randomUUID();
   let locks;
   try { locks = browser.navigator.locks; } catch { /* A sandboxed or opaque origin cannot own audio. */ }
@@ -47,27 +48,51 @@ export function createDjSession({getContext, accept, styleNames = [], browser = 
   const receipts = new Map();
   let wire = connect(browser, receive);
 
-  function claim() {
+  function evictCurrent() {
+    if (!sessionId && !claiming) return;
+    release();
+    try { onEvict?.(); } catch { /* Eviction handler errors never block lock cleanup. */ }
+  }
+
+  function claim({steal = false} = {}) {
     if (sessionId) return Promise.resolve({status: 'owner', sessionId});
     if (closed || suspended || !locks?.request || !browser.crypto?.randomUUID) {
       return Promise.resolve(unavailable('exclusive-playback-unavailable'));
     }
-    if (claiming) return claiming.promise;
+    if (claiming && !steal) return claiming.promise;
+    if (claiming && steal) {
+      claiming.resolve(unavailable('claim-superseded'));
+      claiming = null;
+    }
     const attempt = delayed();
     claiming = attempt;
+    const options = steal ? {steal: true} : {ifAvailable: true};
     // A tab may pause and press Play again before its previous lock callback settles.
-    lastLock = lastLock.then(async () => {
+    const run = async () => {
       if (claiming !== attempt) return;
-      await locks.request(lockName, {ifAvailable: true}, lock => {
-        if (claiming !== attempt) return;
-        if (!lock) { attempt.resolve({status: 'busy'}); return; }
-        const held = delayed();
-        unlock = held.resolve;
-        sessionId = uuid();
-        attempt.resolve({status: 'owner', sessionId});
-        return held.promise;
-      });
-    }).catch(() => attempt.resolve(unavailable('exclusive-playback-unavailable')));
+      let grantedId = null;
+      try {
+        await locks.request(lockName, options, lock => {
+          if (claiming !== attempt) return;
+          if (!lock) { attempt.resolve({status: 'busy'}); return; }
+          const held = delayed();
+          const id = uuid();
+          grantedId = id;
+          unlock = held.resolve;
+          sessionId = id;
+          if (steal) {
+            try { wire?.send({v: 1, type: 'evict', id: uuid(), sessionId: id}); } catch { /* Best-effort notice; lock break also fences. */ }
+          }
+          attempt.resolve({status: 'owner', sessionId: id});
+          return held.promise;
+        });
+      } finally {
+        // If another tab stole the Web Lock while this tab was frozen, fence on wake.
+        if (grantedId && sessionId === grantedId) evictCurrent();
+      }
+    };
+    lastLock = (steal ? Promise.resolve().then(run) : lastLock.then(run))
+      .catch(() => attempt.resolve(unavailable('exclusive-playback-unavailable')));
     attempt.promise.then(() => { if (claiming === attempt) claiming = null; });
     return attempt.promise;
   }
@@ -126,6 +151,10 @@ export function createDjSession({getContext, accept, styleNames = [], browser = 
 
   function receive(message) {
     if (!message || message.v !== 1 || typeof message.id !== 'string') return;
+    if (message.type === 'evict') {
+      if (sessionId && message.sessionId && message.sessionId !== sessionId) evictCurrent();
+      return;
+    }
     if (message.type === 'reply') {
       if (typeof message.result?.status === 'string') waiting.get(message.id)?.(message.result);
       return;
@@ -139,7 +168,7 @@ export function createDjSession({getContext, accept, styleNames = [], browser = 
     });
   }
 
-  async function ask(command, request) {
+  async function ask(command, request, customTimeout = timeout) {
     if (closed || suspended) return unavailable('page-inactive');
     if (sessionId) return handle(command, request);
     if (!locks?.request || !browser.crypto?.randomUUID) return unavailable('exclusive-playback-unavailable');
@@ -158,7 +187,7 @@ export function createDjSession({getContext, accept, styleNames = [], browser = 
         waiting.delete(id);
         resolve(result);
       };
-      const timer = browser.setTimeout(() => finish(unavailable('receipt-timeout')), timeout);
+      const timer = browser.setTimeout(() => finish(unavailable('receipt-timeout')), customTimeout);
       waiting.set(id, finish);
       try { wire.send({v: 1, type: command, id, request}); }
       catch { finish(unavailable('channel-unavailable')); }
@@ -181,12 +210,18 @@ export function createDjSession({getContext, accept, styleNames = [], browser = 
   browser.addEventListener('pageshow', wake);
   return {
     claim, release, get sessionId() { return sessionId; },
-    context: sessionId => ask('context', {sessionId}),
-    async submit(request) {
+    context(targetSessionId, options) {
+      if (targetSessionId && typeof targetSessionId === 'object') {
+        options = targetSessionId;
+        targetSessionId = undefined;
+      }
+      return ask('context', {sessionId: targetSessionId}, options?.timeout ?? timeout);
+    },
+    async submit(request, options) {
       if (!validSubmission(request)) return {status: 'rejected', reason: 'invalid-request'};
-      const {sessionId, requestId, score, mix} = request;
-      const reply = await ask('submit', {version: 1, sessionId, requestId, score, mix});
-      return {...reply, sessionId, requestId};
+      const {sessionId: targetSessionId, requestId, score, mix} = request;
+      const reply = await ask('submit', {version: 1, sessionId: targetSessionId, requestId, score, mix}, options?.timeout ?? timeout);
+      return {...reply, sessionId: targetSessionId, requestId};
     },
     close() {
       closed = true;

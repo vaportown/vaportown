@@ -1,4 +1,5 @@
-// One playing tab stages both scores. Other same-origin desks can ask that tab to mix one in.
+// One playing tab stages both scores. Ahead-of-time auto-DJ tracks and agent
+// or listener submissions share the same beat-aligned dual-deck crossfader.
 import {djContext, planTransition, readSubmission} from '../track/dj.mjs';
 import {createDjSession} from './dj-session.mjs';
 import {asScore} from './text.mjs';
@@ -14,41 +15,62 @@ function rejection(reason) {
   return reason || 'The playing tab declined this score.';
 }
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const strategyWord = strategy => strategy === 'blend' ? 'blend' : strategy === 'echo' ? 'echo handoff' : 'quick cut';
 
-export function createDjDesk({playback, current, switchTo, generate, announce}) {
+export function createDjDesk({playback, current, switchTo, generate, onCancel, onEvict, modeControl, announce}) {
   const dialog = $('dj-set');
-  let pending = null, lastReceipt = '', lastSecond = -1;
+  let pending = null, lastReceipt = '', lastKey = '';
   const getContext = () => {
     const {score, performance, recipe} = current();
     if (!playback.playing || !performance?.sections.length) return null;
     return {...djContext(score, performance, Math.min(performance.seconds, playback.time)), mix: recipe || undefined,
-      upNext: pending ? {title: pending.title, phase: pending.phase, strategy: pending.plan.strategy} : null,
+      upNext: pending ? {title: pending.title, phase: pending.phase, strategy: pending.plan.strategy, auto: pending.origin === 'auto'} : null,
       skill: new URL('/music/skill.md', location.origin).href};
   };
-  const session = createDjSession({styleNames, getContext, accept: request => queue(request.score, request.mix, 'Submission')});
-  function receipt(message) {
+  const session = createDjSession({
+    styleNames,
+    getContext,
+    onEvict: () => {
+      pending = null;
+      refresh(true);
+      onEvict?.();
+    },
+    accept: request => queue(request.score, request.mix, 'Submission', true, {origin: 'explicit', mode: 'soon', replaceAuto: true}),
+  });
+  function receipt(message, quiet = false) {
     lastReceipt = message;
-    $('dj-receipt').textContent = message;
-    announce(message);
+    const node = $('dj-receipt');
+    if (node) node.textContent = message;
+    if (!quiet && message) announce(message);
   }
 
-  function queue(score, recipe, author, syncControls = true) {
+  function queue(score, recipe, author, syncControls = true, {origin = 'explicit', mode = 'soon', replace = false, replaceAuto = true} = {}) {
     if (!playback.playing) return refusal('Start playback before submitting a track.');
-    if (pending) return refusal('A track is already on deck. Submit a new request after it plays.');
+    const canSupersede = pending && pending.phase !== 'mixing' && (replace || (replaceAuto && pending.origin === 'auto'));
+    if (pending && !canSupersede) return refusal('A track is already on deck. Submit a new request after it plays.');
     let result, plan;
     try {
       score = asScore(score);
       result = check(score);
       if (!result.performance.events.length) return refusal('The submitted score has no playable notes.');
-      plan = planTransition(current().performance, result.performance, {at: playback.time});
+      const leadSeconds = mode === 'outro' ? 1.5 : .9;
+      plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode});
     } catch (error) { return refusal(error.message); }
-    const next = {score, recipe, author, syncControls, result, plan, phase: 'preparing', title: result.track.title || 'Untitled'};
+    const next = {
+      score, recipe, author, syncControls, origin, mode, result, plan,
+      phase: 'preparing', title: result.track.title || 'Untitled',
+    };
+    const shouldReplace = Boolean(pending);
     pending = next;
     lastReceipt = '';
     try {
-      const completion = playback.transition(score, plan);
+      const completion = playback.transition(score, plan, {
+        origin,
+        cueKind: mode === 'outro' ? 'outro' : 'soon',
+        replace: shouldReplace,
+      });
       Promise.resolve(completion).then(state => {
-        if (pending === next) changed(state);
+        if (pending === next && !state?.replaced) changed(state);
       }, error => {
         if (pending === next) changed({phase: 'failed', reason: error.message});
       });
@@ -62,8 +84,29 @@ export function createDjDesk({playback, current, switchTo, generate, announce}) 
     return {status: 'queued', title: next.title, plan};
   }
 
+  function fadeNow() {
+    if (!pending || pending.phase === 'mixing' || !playback.playing) return false;
+    const answer = queue(pending.score, pending.recipe, pending.author, pending.syncControls, {
+      origin: 'explicit',
+      mode: 'soon',
+      replace: true,
+    });
+    if (answer.status === 'queued') {
+      receipt('Fading into ' + answer.title + ' on the next bar.', true);
+      return true;
+    }
+    return false;
+  }
+
+  function cancel(userInitiated = true) {
+    if (!pending) return;
+    const wasAuto = pending.origin === 'auto';
+    playback.cancelTransition();
+    if (userInitiated) onCancel?.(wasAuto);
+  }
+
   function changed(event) {
-    if (!event || !pending) return;
+    if (!event || event.replaced || !pending) return;
     const phase = event.phase ?? event.status;
     if (!phase || (event.text && event.text !== pending.score)) return;
     if (event.plan) pending.plan = event.plan;
@@ -72,45 +115,76 @@ export function createDjDesk({playback, current, switchTo, generate, announce}) 
       const next = pending;
       pending = null;
       switchTo(next);
-      receipt('Mixed in ' + next.title + '. ' + next.plan.reason + '.');
+      receipt('Mixed in ' + next.title + '. ' + next.plan.reason + '.', next.origin === 'auto' || next.author === 'Generator');
     } else if (phase === 'cancelled' || phase === 'failed') {
+      const wasAuto = pending.origin === 'auto';
       pending = null;
-      receipt(phase === 'cancelled' ? 'Queued mix cancelled.' : (event.message || event.reason || 'The next score could not be cued.'));
+      if (!wasAuto || phase === 'failed') {
+        receipt(phase === 'cancelled' ? 'Queued mix cancelled.' : (event.message || event.reason || 'The next score could not be cued.'));
+      }
     }
     refresh(true);
   }
 
   function refresh(force = false) {
-    if (!dialog.open && !pending && !force) return;
+    const progress = playback.transitionProgress;
     const second = Math.floor(playback.time);
-    if (!force && second === lastSecond) return;
-    lastSecond = second;
+    const pct = progress?.phase === 'mixing' ? Math.round(progress.progress * 100) : -1;
+    const wait = progress ? Math.ceil(progress.startsIn) : -1;
+    const key = [dialog.open, playback.playing, second, pending?.score ?? '', pending?.phase ?? '', pct, wait, lastReceipt].join('|');
+    if (!force && key === lastKey) return;
+    lastKey = key;
+
     const active = current(), plan = pending?.plan;
+    const running = pending?.phase === 'mixing';
+    const bars = plan?.barSeconds ? Math.max(1, Math.round(plan.duration / plan.barSeconds)) : null;
+    const blendDetail = plan
+      ? (plan.strategy === 'blend' && bars ? bars + (bars === 1 ? '-bar blend' : '-bar blend') : strategyWord(plan.strategy))
+      : '';
+    const countdown = wait > 0 ? clock(wait) : 'next beat';
+    const cue = !pending ? ''
+      : running ? 'Mixing · ' + Math.max(1, pct) + '%'
+      : pending.phase === 'preparing' ? 'Preparing'
+      : 'Fade in ' + countdown;
+
+    const bar = $('deck-bar');
+    if (bar) {
+      bar.hidden = !pending;
+      bar.dataset.phase = pending?.phase ?? 'idle';
+      bar.style.setProperty('--mix-progress', running ? (Math.max(0.02, progress?.progress ?? 0) * 100).toFixed(1) + '%' : '0%');
+      if (pending) {
+        $('deck-badge').textContent = running ? 'Mixing' : pending.origin === 'auto' ? 'Auto-DJ' : 'Up next';
+        $('deck-title').textContent = pending.title;
+        $('deck-cue').textContent = running ? blendDetail + ' · ' + Math.max(1, pct) + '%' : blendDetail + ' · ' + (pending.phase === 'preparing' ? 'buffering' : countdown);
+        $('deck-now').hidden = running || wait <= 2;
+        $('deck-cancel').hidden = running;
+      }
+    }
+
     $('dj-current').textContent = active.title || 'Untitled';
     $('dj-current-meta').textContent = playback.playing ? active.now + ' · ' + clock(second) : 'Paused';
-    const running = pending?.phase === 'mixing';
-    const cue = pending ? running ? 'Mixing now' : pending.phase === 'preparing' ? 'Cueing' : plan.delaySeconds > 0 ? 'Next beat' : 'Mix in ' + Math.max(0, Math.ceil(plan.at - playback.time)) + 's' : '';
     $('dj-up-next').textContent = pending ? pending.title : 'No track queued';
     $('dj-plan').textContent = plan ? [cue, plan.reason, Math.round(plan.duration * 10) / 10 + 's overlap'].join(' · ') : '';
-    $('dj-state').textContent = pending ? cue + ' · ' + pending.title : '';
+    $('dj-state').textContent = pending ? (running ? 'Mixing' : 'Queued') : '';
     $('dj-cancel').hidden = !pending || running;
-    $('dj-make').disabled = !!pending;
-    $('dj-make').textContent = playback.playing ? 'Generate & mix' : 'Generate & play';
+    const djNow = $('dj-now');
+    if (djNow) djNow.hidden = !pending || running || wait <= 2;
+    $('dj-make').disabled = running;
+    $('dj-make').textContent = playback.playing ? (pending ? 'Reroll deck' : 'Generate & mix') : 'Generate & play';
     $('dj-receipt').textContent = lastReceipt;
-    $('newscore').disabled = !!pending;
-    $('newscore').textContent = pending ? 'On deck' : playback.playing ? 'Reroll & mix' : 'Reroll & play';
+    $('newscore').disabled = running;
+    $('newscore').textContent = playback.playing ? 'Reroll & fade' : 'Reroll & play';
+    modeControl?.sync?.();
   }
 
-  async function send(score, mix, target) {
-    const active = await session.context(target);
-    if (active.status !== 'active') {
-      receipt(active.status === 'idle' || active.status === 'stale' ? 'That set has ended. Press Play to start this score here.' : 'The playing tab could not receive a track. Try again there.');
-      return false;
-    }
-    return submit({version: 1, sessionId: active.sessionId, requestId: crypto.randomUUID(), score, mix: mix || undefined});
+  async function send(score, mix, target, {probeTimeout = 550} = {}) {
+    const active = await session.context(target, {timeout: probeTimeout});
+    if (active.status !== 'active') return {status: active.status, reason: active.reason};
+    const ack = await submit({version: 1, sessionId: active.sessionId, requestId: crypto.randomUUID(), score, mix: mix || undefined}, {timeout: 1800});
+    return ack;
   }
-  async function submit(request) {
-    const ack = await session.submit(request);
+  async function submit(request, options) {
+    const ack = await session.submit(request, options);
     receipt(ack.status === 'queued' ? 'Queued ' + (ack.title || 'score') + ' in the playing tab.'
       : ack.status === 'stale' ? 'That set has ended. Press Play to start this score here.'
       : ack.status === 'rejected' ? rejection(ack.reason)
@@ -121,7 +195,10 @@ export function createDjDesk({playback, current, switchTo, generate, announce}) 
   $('dj-open').onclick = () => { dialog.showModal(); refresh(true); };
   $('dj-close').onclick = () => dialog.close();
   $('dj-make').onclick = () => generate();
-  $('dj-cancel').onclick = () => playback.cancelTransition();
+  $('dj-cancel').onclick = () => cancel(true);
+  if ($('dj-now')) $('dj-now').onclick = () => fadeNow();
+  if ($('deck-now')) $('deck-now').onclick = () => fadeNow();
+  if ($('deck-cancel')) $('deck-cancel').onclick = () => cancel(true);
   $('dj-copy').onclick = async () => {
     const active = await session.context();
     if (active.status !== 'active' || !active.context) { receipt('Play a score to start a DJ session.'); return; }
@@ -136,8 +213,10 @@ export function createDjDesk({playback, current, switchTo, generate, announce}) 
   dialog.addEventListener('close', () => { $('dj-brief').hidden = true; $('dj-brief').value = ''; });
   dialog.addEventListener('keydown', event => event.stopPropagation());
   return {
-    queue, changed, refresh, send, submit, session,
+    queue, fadeNow, cancel, changed, refresh, send, submit, session,
     get pending() { return pending !== null; },
+    get pendingOrigin() { return pending?.origin ?? null; },
+    get phase() { return pending?.phase ?? 'idle'; },
     receipt,
   };
 }
