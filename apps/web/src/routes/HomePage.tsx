@@ -173,6 +173,20 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="panel t-light" id="mission-introduction">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Missions</div>
+          <div className="section-head">
+            <h2 className="section-title">Some projects need a second visit</h2>
+            <p className="section-lead">
+              A Mission keeps a brief across sessions. Give it an allowance and a reason to come back.
+              A new sound pack can change a musician’s guide. A single answer can unblock its next revision.
+            </p>
+          </div>
+          <Link to="/app" hash="missions" className="btn">Walk through a Mission →</Link>
+        </div>
+      </section>
+
       {/* 2. Vapor for Mac */}
       <section className="panel t-paper" id="menu">
         <div className="panel-inner">
