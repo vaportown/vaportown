@@ -150,30 +150,30 @@ function drawLayeredShadow(
 ): void {
   fillRoundRect(
     ctx,
-    x - 6,
-    y + 3,
-    w + 12,
-    h + 13,
-    radius + 6,
-    `rgba(0, 0, 0, ${(peakAlpha * 0.34).toFixed(3)})`,
-  );
-  fillRoundRect(
-    ctx,
     x - 3,
     y + 2,
     w + 6,
-    h + 8,
+    h + 5,
     radius + 3,
-    `rgba(0, 0, 0, ${(peakAlpha * 0.58).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.20).toFixed(3)})`,
+  );
+  fillRoundRect(
+    ctx,
+    x - 1.7,
+    y + 1.5,
+    w + 3.4,
+    h + 2.8,
+    radius + 1.7,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.35).toFixed(3)})`,
   );
   fillRoundRect(
     ctx,
     x - 1,
     y + 1,
     w + 2,
-    h + 4,
+    h + 1.6,
     radius + 1,
-    `rgba(0, 0, 0, ${peakAlpha.toFixed(3)})`,
+    `rgba(0, 0, 0, ${(peakAlpha * 0.6).toFixed(3)})`,
   );
 }
 
@@ -406,9 +406,17 @@ export function paintPhoneSingularityOverlay(
 
   ctx.font = uiFont(15, 600);
   ctx.fillStyle = "#fff";
-  ctx.fillText("🌴 Locked In", width / 2, height - bottomSafe - 6);
-  drawLockControls(ctx, width, height - bottomSafe - 14);
   ctx.textAlign = "left";
+  const focusX = (width - ctx.measureText("Locked In").width - 21) / 2;
+  const focusY = height - bottomSafe - 6;
+  ctx.beginPath();
+  ctx.moveTo(focusX + 8, focusY - 12);
+  ctx.bezierCurveTo(focusX - 3, focusY - 10, focusX, focusY + 4, focusX + 10, focusY + 1);
+  ctx.quadraticCurveTo(focusX + 13, focusY, focusX + 15, focusY - 3);
+  ctx.bezierCurveTo(focusX + 6, focusY - 1, focusX + 4, focusY - 7, focusX + 8, focusY - 12);
+  ctx.fill();
+  ctx.fillText("Locked In", focusX + 21, focusY);
+  drawLockControls(ctx, width, height - bottomSafe - 14);
 
   // Leave the upper wallpaper open; pin the live activity and incoming stack above the shortcuts.
   const widgetH = 112;
