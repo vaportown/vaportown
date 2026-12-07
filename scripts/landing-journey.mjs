@@ -235,11 +235,8 @@ try {
   await fits(page);
   const trail = page.locator("#trail");
   assert.equal(await trail.getByRole("link", { name: "Explore Trail" }).getAttribute("href"), "https://github.com/vaportown/vapor-trail");
-  for (const name of ["trail", "music"]) {
-    const mark = page.locator(`.studio-family-strip img[src="/studio-icons/${name}.svg"]`);
-    await mark.evaluate(img => img.decode());
-    assert.ok(await mark.evaluate(img => img.naturalWidth > 0), `Loaded ${name} mark`);
-  }
+  assert.equal(await page.locator(".studio-family-strip .studio-family-item").count(), 2, "Studio app strip shows only native apps (Vapor and Vapor Browser)");
+  assert.equal(await page.locator(".studio-family-strip svg[aria-label*='Vapor Browser'] linearGradient, .studio-family-strip svg[aria-label*='Vapor Browser'] radialGradient").count(), 0, "Vapor Browser icon uses solid black sky with no gradients");
   await checkpoint(page, "studio-family.png");
   await page.getByRole("link", { name: "Explore Vapor Forum", exact: true }).first().click();
   await page.waitForURL("**/forum");

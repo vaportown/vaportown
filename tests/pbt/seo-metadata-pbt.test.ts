@@ -124,7 +124,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       }
     }
 
-    for (const privateRoute of ["/auth", "/auth/verify", "/account", "/device"]) {
+    for (const privateRoute of [
+      "/auth",
+      "/auth/verify",
+      "/account",
+      "/device",
+      "/lab",
+      "/lab/icons",
+      "/lab/ripple",
+    ]) {
       const htmlPath = path.join(DIST_CLIENT_DIR, privateRoute.slice(1), "index.html");
       assert.ok(existsSync(htmlPath), `Missing static HTML for ${privateRoute}`);
       const html = readFileSync(htmlPath, "utf8");
