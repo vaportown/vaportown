@@ -414,7 +414,7 @@ async function recovery(page) {
   await page.getByRole("heading", { level: 1, name: "App iconography for Vapor & Vapor Browser" }).waitFor();
   await page.getByRole("link", { name: "Ripple", exact: true }).click();
   await page.waitForURL("**/lab/ripple");
-  await page.getByRole("heading", { level: 1, name: "Physical water surface modeling & 2D SVG synthesis" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Studio Chrome & Hyperreal Ocean Optics Engine" }).waitFor();
   await page.goto(`${origin}/no-such-coordinate`);
   await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
   await page.getByRole("link", { name: "Back to Index", exact: true }).click();

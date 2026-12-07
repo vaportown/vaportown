@@ -1,894 +1,1094 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from "react";
 import * as THREE from "three";
-import { evaluateSeascapeState } from "@vaportown/mockups/seascape-sim";
 import {
-  DIURNAL_SKY_REFLECTION_GLSL,
-  PACIFIC_WAVE_HEIGHT_GLSL,
-  RAIN_RINGS_GLSL,
   WATER_NOISE_AND_TONEMAP_GLSL,
+  RAIN_RINGS_GLSL,
   WATER_OPTICS_GLSL,
 } from "@vaportown/mockups/water-foundation";
-import {
-  ShallowWaveGrid,
-  coxMunkSlopeVariance,
-  synthesizeWaveBank,
-  type WaterDiagnosticChannel,
-  type WaterLabParams,
-  type WaterRenderTechniqueId,
-  type WaterSkyboxId,
-} from "@vaportown/mockups/water-physics";
+import { ShallowWaveGrid } from "@vaportown/mockups/water-physics";
+import type {
+  DiagnosticAovMode,
+  RippleStudioParams,
+  SkyEnvironmentMode,
+} from "@vaportown/mockups/ocean-spectrum";
+import { OceanFftGpuEngine } from "./ocean-fft-gpu";
+import { RipplePostPipeline } from "./ripple-postprocess";
 
-const MAX_WAVES = 24;
-
-const TECHNIQUE_INDEX: Record<WaterRenderTechniqueId, number> = {
-  "pacific-seascape": 0,
-  "gerstner-trochoidal": 1,
-  "spectral-jonswap": 2,
-  "capillary-microfacet": 3,
-  "shallow-wave-pde": 4,
-  "stylized-bridge": 5,
+const SKY_MODE_INDEX: Record<SkyEnvironmentMode, number> = {
+  "studio-chrome": 0,
+  "physical-atmosphere": 1,
+  "neon-architectural": 2,
+  "custom-gradient": 3,
 };
 
-const SKYBOX_INDEX: Record<WaterSkyboxId, number> = {
-  "vapor-diurnal": 0,
-  "overcast-nordic": 1,
-  "alpine-zenith": 2,
-  "studio-chrome": 3,
-  "biolum-squall": 4,
-  "monochrome-ink": 5,
-};
-
-const CHANNEL_INDEX: Record<WaterDiagnosticChannel, number> = {
-  beauty: 0,
+const AOV_INDEX: Record<DiagnosticAovMode, number> = {
   normals: 1,
   fresnel: 2,
   glitter: 3,
-  "height-foam": 4,
-  "absorption-caustics": 5,
+  "jacobian-foam": 4,
+  "cascades-height": 5,
+  "caustics-depth": 6,
 };
 
-const LAB_SKY_SAMPLE_GLSL = /* glsl */ `
-vec3 sampleLabSky(vec3 dir, int skyId, vec3 sunDir, vec3 moonDir, float daylight, float night, float t) {
+/**
+ * Shared linear-HDR Sky & Studio Illumination function sampled identically by
+ * both the 360-degree sky dome and the multi-cascade ocean surface reflection shader.
+ */
+const STUDIO_SKY_HDR_GLSL = /* glsl */ `
+uniform int uSkyMode;
+uniform vec3 uSkyZenith;
+uniform vec3 uSkyMid;
+uniform vec3 uSkyHorizon;
+uniform vec3 uLightColor;
+uniform vec3 uAccentLight;
+uniform vec3 uSunDir;
+uniform float uSunIntensity;
+uniform float uLightSize;
+uniform float uHazeDensity;
+uniform float uCloudCover;
+uniform float uStudioRibCount;
+uniform float uStudioStripElev;
+uniform float uStudioHorizonGlow;
+uniform float uAmbientIntensity;
+uniform float uTime;
+
+float hgPhase(float cosT, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.001), 1.5));
+}
+
+vec3 sampleStudioSkyHDR(vec3 dir, bool includeDisk) {
   vec3 d = normalize(dir);
   float upT = clamp(d.y, 0.0, 1.0);
+  vec3 sunDir = normalize(uSunDir);
   float sunCos = max(dot(d, sunDir), 0.0);
+  vec2 horizD = normalize(d.xz + vec2(1e-5, 0.0));
+  vec2 horizS = normalize(sunDir.xz + vec2(1e-5, 0.0));
+  float sunAz = 0.5 + 0.5 * dot(horizD, horizS);
 
-  if (skyId == 0) {
-    // Shared Vapor Town diurnal sky foundation
-    return sampleDiurnalSky(d, sunDir, moonDir, daylight, night);
-  }
+  // --- Mode 0: Studio Chrome Cyclorama (high-contrast velvet obsidian voids + razor softbox strips) ---
+  if (uSkyMode == 0) {
+    vec3 base = mix(uSkyHorizon * 0.10, uSkyMid * 0.26, smoothstep(0.0, 0.24, upT));
+    base = mix(base, uSkyZenith * 0.22, smoothstep(0.22, 0.85, upT));
+    base *= (0.35 + 0.65 * uAmbientIntensity);
 
-  if (skyId == 1) {
-    // Overcast Nordic Slate: layered diffuse stratus deck
-    vec2 uv = d.xz / (upT + 0.24) * 0.9 + vec2(t * 0.015, -t * 0.008);
-    float cloud = fbm2(uv * 1.4);
-    vec3 base = mix(vec3(0.76, 0.80, 0.84), vec3(0.34, 0.39, 0.44), smoothstep(0.02, 0.72, upT));
-    base *= 0.86 + 0.24 * cloud;
-    base += vec3(0.18, 0.20, 0.22) * pow(sunCos, 4.0);
+    // Crisp narrow horizon wrap slit
+    float horizBand = exp(-sq((upT - 0.026) / max(0.018 * uLightSize, 0.008)));
+    base += mix(uSkyHorizon, uLightColor, 0.65) * horizBand * uStudioHorizonGlow * 0.65;
+
+    // Architectural studio softbox strips separated by deep black negative space
+    float azAngle = atan(d.x, -d.z);
+    float ribs = 0.5 + 0.5 * cos(azAngle * max(1.0, uStudioRibCount) * 2.0);
+    float sharpRibs = smoothstep(0.55, 0.94, ribs);
+
+    float halfW = 0.036 * uLightSize;
+    float strip1 = smoothstep(uStudioStripElev - halfW, uStudioStripElev - halfW * 0.25, upT)
+                 * (1.0 - smoothstep(uStudioStripElev + halfW * 0.25, uStudioStripElev + halfW, upT));
+    float upperEl = clamp(uStudioStripElev + 0.30, 0.45, 0.92);
+    float strip2 = smoothstep(upperEl - halfW * 0.7, upperEl - halfW * 0.15, upT)
+                 * (1.0 - smoothstep(upperEl + halfW * 0.15, upperEl + halfW * 0.7, upT));
+
+    vec3 keyStripCol = uLightColor * uSunIntensity * 0.82;
+    vec3 accStripCol = mix(uLightColor, uAccentLight, 0.65) * uSunIntensity * 0.55;
+
+    base += keyStripCol * strip1 * (0.12 + 0.88 * sharpRibs);
+    base += accStripCol * strip2 * (0.16 + 0.84 * (1.0 - sharpRibs));
+
+    // Tight directional studio key reflector aligned with uSunDir
+    float spotPow = mix(180.0, 28.0, clamp((uLightSize - 0.3) / 3.7, 0.0, 1.0));
+    base += uLightColor * pow(sunCos, spotPow) * uSunIntensity * (includeDisk ? 1.15 : 1.55);
     return base;
   }
 
-  if (skyId == 2) {
-    // Crisp Alpine Zenith: deep Rayleigh cobalt + bright horizon snow bounce
-    vec3 col = mix(vec3(0.72, 0.86, 0.96), vec3(0.03, 0.14, 0.44), smoothstep(0.0, 0.68, upT));
-    col += vec3(1.5, 1.45, 1.38) * pow(sunCos, 16.0) * 0.45;
-    col += vec3(4.5, 4.3, 4.0) * smoothstep(0.996, 0.9995, sunCos);
+  // --- Mode 2: Neon Architectural Monoliths (deep black obsidian + crisp electric light columns) ---
+  if (uSkyMode == 2) {
+    vec3 base = mix(uSkyHorizon * 0.14, uSkyZenith * 0.25, smoothstep(0.0, 0.58, upT));
+    float az = atan(d.x, -d.z);
+    float cols = sin(az * max(2.0, uStudioRibCount * 2.0));
+    float pillarA = smoothstep(0.76, 0.97, cols) * smoothstep(0.01, 0.12, upT) * (1.0 - smoothstep(0.28, 0.60, upT));
+    float pillarB = smoothstep(0.76, 0.97, -cols) * smoothstep(0.01, 0.10, upT) * (1.0 - smoothstep(0.24, 0.54, upT));
+    float horizSlit = exp(-sq((upT - 0.022) / 0.014));
+    float overheadBar = exp(-sq((upT - uStudioStripElev) / (0.018 * uLightSize)));
+
+    base += uLightColor * pillarA * uSunIntensity * 0.92;
+    base += uAccentLight * pillarB * uSunIntensity * 0.90;
+    base += mix(uLightColor, uAccentLight, 0.5 + 0.5 * sin(az * 3.0)) * horizSlit * uStudioHorizonGlow * 0.58;
+    base += uLightColor * overheadBar * uSunIntensity * 0.48;
+    return base;
+  }
+
+  // --- Mode 3: Custom Art-Directed Gradient ---
+  if (uSkyMode == 3) {
+    vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.32, upT));
+    col = mix(col, uSkyZenith, smoothstep(0.26, 0.88, upT));
+    col *= (0.55 + 0.75 * uAmbientIntensity);
+    float mie = hgPhase(sunCos, 0.68) * (0.25 + 0.95 * uHazeDensity);
+    col += uLightColor * mie * uSunIntensity * 0.35;
+    if (includeDisk) {
+      float discEdge = cos(0.018 * uLightSize);
+      float disc = smoothstep(discEdge - 0.0018, discEdge + 0.0004, sunCos);
+      col += uLightColor * disc * uSunIntensity * 4.5;
+    }
     return col;
   }
 
-  if (skyId == 3) {
-    // Studio Chrome Cyclorama: architectural softbox strips over obsidian
-    vec3 col = mix(vec3(0.24, 0.26, 0.30), vec3(0.02, 0.024, 0.032), smoothstep(0.0, 0.45, upT));
-    float horizonBand = exp(-sq((upT - 0.055) / 0.038));
-    float strip1 = smoothstep(0.32, 0.36, upT) * (1.0 - smoothstep(0.46, 0.50, upT)) * smoothstep(-0.35, 0.1, -d.z);
-    float strip2 = smoothstep(0.62, 0.66, upT) * (1.0 - smoothstep(0.74, 0.78, upT));
-    float rib = 0.5 + 0.5 * cos(atan(d.x, -d.z) * 6.0);
-    col += vec3(1.35, 1.40, 1.48) * horizonBand * 0.95;
-    col += vec3(2.4, 2.45, 2.55) * strip1 * (0.45 + 0.55 * rib);
-    col += vec3(1.8, 1.85, 1.95) * strip2 * 0.72;
-    return col;
+  // --- Mode 1: Physical Rayleigh-Mie Atmosphere + Volumetric Cloud Deck ---
+  float airmass = 1.0 / (upT + 0.085);
+  float horizonDensity = clamp(1.0 - exp(-airmass * (0.22 + 0.25 * uHazeDensity)), 0.0, 1.0);
+  vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.01, 0.30, upT));
+  col = mix(col, uSkyZenith, smoothstep(0.22, 0.86, upT));
+  col = mix(col, mix(uSkyHorizon, uLightColor, 0.45), horizonDensity * (0.25 + 0.55 * pow(sunAz, 1.4)) * (0.35 + 0.65 * uHazeDensity));
+
+  // Rayleigh & Mie forward scattering
+  float rayleigh = 0.75 * (1.0 + sunCos * sunCos);
+  float mie = hgPhase(sunCos, 0.76) * (0.35 + 1.15 * uHazeDensity);
+  float sunVis = smoothstep(-0.14, 0.04, sunDir.y);
+  col += mix(uSkyMid, uLightColor, 0.55) * rayleigh * 0.14 * sunVis * uAmbientIntensity;
+  col += uLightColor * mie * uSunIntensity * 0.28 * sunVis;
+
+  // Dual-layer wind-drifted procedural clouds lit by sun direction
+  if (uCloudCover > 0.02 && upT > 0.015) {
+    vec2 cUv = d.xz / (upT + 0.19) * 0.55 + vec2(uTime * 0.012, -uTime * 0.007);
+    float w1 = fbm2(cUv * 1.15 + vec2(1.7, 4.3));
+    float dens = fbm2(cUv * 1.95 + vec2(w1 * 0.9, -w1 * 0.65));
+    float lo = mix(0.68, 0.30, uCloudCover);
+    float mask = smoothstep(lo, lo + 0.28, dens) * smoothstep(0.015, 0.14, upT) * (1.0 - smoothstep(0.75, 0.99, upT) * 0.35);
+    float silverLining = pow(sunCos, 6.0) * 1.6 * sunVis;
+    vec3 cloudLit = mix(uSkyMid * 0.65, uLightColor * (0.95 + 0.45 * uSunIntensity * 0.35), clamp(0.35 + dens * 0.45 + silverLining * 0.35, 0.0, 1.4));
+    vec3 cloudShadow = mix(uSkyZenith * 0.55, uSkyMid * 0.5, 0.5);
+    vec3 cloudCol = mix(cloudShadow, cloudLit, smoothstep(0.32, 0.84, dens)) + uLightColor * silverLining * (1.0 - dens * 0.5) * 0.45;
+    col = mix(col, cloudCol, mask * mix(0.45, 0.92, uCloudCover));
   }
 
-  if (skyId == 4) {
-    // Bioluminescent Squall: brooding night deck + cyan electric rim
-    vec2 uv = d.xz / (upT + 0.18) * 1.1 + vec2(t * 0.04, t * 0.02);
-    float storm = fbm2(uv * 1.6);
-    vec3 col = mix(vec3(0.06, 0.13, 0.20), vec3(0.012, 0.022, 0.048), smoothstep(0.0, 0.6, upT));
-    col *= 0.65 + 0.55 * storm;
-    col += vec3(0.16, 0.68, 0.85) * pow(sunCos, 10.0) * 0.65;
-    return col;
+  // Crisp HDR sun disc
+  if (includeDisk && sunDir.y > -0.05) {
+    float discEdge = cos(0.015 * uLightSize);
+    float disc = smoothstep(discEdge - 0.0014, discEdge + 0.0003, sunCos);
+    col += uLightColor * disc * uSunIntensity * 5.2 * smoothstep(-0.04, 0.02, sunDir.y);
   }
 
-  // skyId == 5: Monochrome Ink Study (Vapor stark white-to-charcoal bridge)
-  vec3 mono = mix(vec3(0.92, 0.92, 0.90), vec3(0.04, 0.042, 0.048), smoothstep(0.0, 0.58, upT));
-  mono += vec3(1.6) * smoothstep(0.988, 0.998, sunCos);
-  return mono;
+  return col;
 }
 `;
 
-const LAB_SKY_VERT = /* glsl */ `
-varying vec3 vDir;
+const SKY_DOME_VERT = /* glsl */ `
+out vec3 vDir;
 void main() {
   vDir = normalize(position);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
-const LAB_SKY_FRAG = /* glsl */ `
-uniform int uSkyId;
-uniform vec3 uSunDir;
-uniform vec3 uMoonDir;
-uniform float uDaylight;
-uniform float uNight;
-uniform float uMoonLight;
-uniform float uTime;
-
-varying vec3 vDir;
+const SKY_DOME_FRAG = /* glsl */ `
+precision highp float;
+in vec3 vDir;
+out vec4 fragColor;
 
 ${WATER_NOISE_AND_TONEMAP_GLSL}
-${DIURNAL_SKY_REFLECTION_GLSL}
-${LAB_SKY_SAMPLE_GLSL}
+${STUDIO_SKY_HDR_GLSL}
 
 void main() {
-  vec3 dir = normalize(vDir);
-  vec3 col = sampleLabSky(dir, uSkyId, normalize(uSunDir), normalize(uMoonDir), uDaylight, uNight, uTime);
-  if (uSkyId == 0) {
-    float sunDisc = smoothstep(0.9982, 0.9994, dot(dir, normalize(uSunDir)));
-    vec3 sunCol = mix(vec3(3.4, 1.4, 0.55), vec3(3.6, 3.5, 3.2), uDaylight);
-    col += sunCol * sunDisc * smoothstep(-0.03, 0.03, uSunDir.y);
-    float moonDisc = smoothstep(0.9986, 0.9995, dot(dir, normalize(uMoonDir)));
-    col += vec3(1.2, 1.25, 1.35) * moonDisc * uNight * smoothstep(-0.02, 0.04, uMoonDir.y);
-  }
-  gl_FragColor = vec4(acesFilm(col), 1.0);
+  vec3 hdr = sampleStudioSkyHDR(normalize(vDir), true);
+  // Alpha = 0.0 marks sky pixels for exact water-only ripple isolation in post-processing!
+  fragColor = vec4(hdr, 0.0);
 }
 `;
 
-const LAB_WATER_VERT = /* glsl */ `
-uniform int uTechnique;
+const OCEAN_STUDIO_VERT = /* glsl */ `
+uniform sampler2D uDisp0;
+uniform sampler2D uDisp1;
+uniform sampler2D uDisp2;
+uniform vec3 uCascadeLengths;
+uniform vec2 uCamXZ;
+uniform int uFftActive;
 uniform float uTime;
-uniform int uWaveCount;
-uniform vec2 uWaveK[${MAX_WAVES}];
-uniform vec4 uWaveParam[${MAX_WAVES}]; // x=omega, y=amp, z=steepness, w=phase
-uniform float uChoppiness;
+uniform float uTurbulence;
 
-varying vec3 vWorldPos;
-varying vec3 vNormal;
-varying float vHeight;
-varying float vJacobian;
-varying vec2 vUv;
+out vec3 vWorldPos;
+out float vCamDist;
+out float vTotalHeight;
 
 void main() {
-  vUv = uv;
-  vec4 baseWorld = modelMatrix * vec4(position, 1.0);
-  vec2 xz = baseWorld.xz;
+  // Radial mesh follows camera XZ snapped softly so vertices stay dense right in front of the lens
+  vec3 worldBase = vec3(position.x + uCamXZ.x, 0.0, position.z + uCamXZ.y);
+  float dist = length(worldBase.xz - cameraPosition.xz);
 
-  vec3 displaced = baseWorld.xyz;
-  vec3 N = vec3(0.0, 1.0, 0.0);
-  float jacobian = 1.0;
+  vec3 disp = vec3(0.0);
+  if (uFftActive == 1) {
+    vec2 uv0 = worldBase.xz / uCascadeLengths.x;
+    vec2 uv1 = worldBase.xz / uCascadeLengths.y;
+    vec2 uv2 = worldBase.xz / uCascadeLengths.z;
 
-  // Vertex Gerstner displacement active for Gerstner, Spectral, Capillary, and Stylized Bridge
-  if (uTechnique == 1 || uTechnique == 2 || uTechnique == 3 || uTechnique == 5) {
-    vec3 disp = vec3(0.0);
-    vec3 T = vec3(1.0, 0.0, 0.0);
-    vec3 B = vec3(0.0, 0.0, 1.0);
-    float jxx = 1.0;
-    float jzz = 1.0;
-    float jxz = 0.0;
-    float chopScale = uTechnique == 3 ? 0.45 : 1.0;
+    float fade1 = 1.0 - smoothstep(140.0, 560.0, dist);
+    float fade2 = 1.0 - smoothstep(24.0, 120.0, dist);
 
-    for (int i = 0; i < ${MAX_WAVES}; i++) {
-      if (i >= uWaveCount) break;
-      vec2 kv = uWaveK[i];
-      float kLen = max(length(kv), 1e-4);
-      vec2 dir = kv / kLen;
-      vec4 wp = uWaveParam[i];
-      float theta = dot(kv, xz) - wp.x * uTime + wp.w;
-      float s = sin(theta);
-      float c = cos(theta);
-      float amp = wp.y;
-      float steep = wp.z * chopScale;
-      float q = steep / max(kLen * amp, 1e-4);
-
-      disp.x += dir.x * (q * amp) * c;
-      disp.z += dir.y * (q * amp) * c;
-      disp.y += amp * s;
-
-      float wa = kLen * amp;
-      T.x -= dir.x * dir.x * steep * s;
-      T.y += dir.x * wa * c;
-      T.z -= dir.x * dir.y * steep * s;
-
-      B.x -= dir.x * dir.y * steep * s;
-      B.y += dir.y * wa * c;
-      B.z -= dir.y * dir.y * steep * s;
-
-      jxx -= dir.x * dir.x * steep * s;
-      jzz -= dir.y * dir.y * steep * s;
-      jxz -= dir.x * dir.y * steep * s;
-    }
-
-    displaced += disp;
-    N = normalize(cross(B, T));
-    jacobian = jxx * jzz - jxz * jxz;
+    vec3 d0 = textureLod(uDisp0, uv0, 0.0).xyz;
+    vec3 d1 = textureLod(uDisp1, uv1, 0.0).xyz * fade1;
+    vec3 d2 = textureLod(uDisp2, uv2, 0.0).xyz * fade2;
+    disp = d0 + d1 + d2;
+  } else {
+    // Graceful analytical fallback if float render targets are unavailable
+    float w1 = sin(worldBase.x * 0.14 + worldBase.z * 0.08 - uTime * 1.4) * 0.35 * uTurbulence;
+    float w2 = sin(worldBase.x * 0.31 - worldBase.z * 0.24 - uTime * 2.1) * 0.14 * uTurbulence;
+    disp.y = (w1 + w2) * (1.0 - smoothstep(180.0, 700.0, dist));
   }
 
+  vec3 displaced = worldBase + disp;
   vWorldPos = displaced;
-  vNormal = N;
-  vHeight = displaced.y;
-  vJacobian = jacobian;
+  vCamDist = dist;
+  vTotalHeight = disp.y;
   gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
 }
 `;
 
-const LAB_WATER_FRAG = /* glsl */ `
-uniform int uTechnique;
-uniform int uSkyId;
-uniform int uChannel;
-uniform float uTime;
-uniform vec3 uSunDir;
-uniform vec3 uMoonDir;
-uniform vec2 uWindDir;
-uniform float uTurbulence;
-uniform float uSwellScale;
-uniform float uDepth;
-uniform float uTurbidity;
-uniform float uCapillary;
-uniform float uRain;
-uniform float uSigmaU2;
-uniform float uSigmaC2;
-uniform float uDaylight;
-uniform float uNight;
-uniform float uMoonLight;
-uniform sampler2D uPdeTex;
+const OCEAN_STUDIO_FRAG = /* glsl */ `
+precision highp float;
 
-varying vec3 vWorldPos;
-varying vec3 vNormal;
-varying float vHeight;
-varying float vJacobian;
-varying vec2 vUv;
+uniform sampler2D uDisp0;
+uniform sampler2D uDisp1;
+uniform sampler2D uDisp2;
+uniform sampler2D uDeriv0;
+uniform sampler2D uDeriv1;
+uniform sampler2D uDeriv2;
+uniform sampler2D uPdeTex;
+uniform vec3 uCascadeLengths;
+uniform vec2 uWindDir;
+uniform vec2 uPdeOriginXZ;
+uniform float uPdeSpanM;
+uniform int uFftActive;
+uniform int uAovMode;
+
+uniform float uIor;
+uniform float uChromeBlend;
+uniform vec3 uDeepColor;
+uniform vec3 uShallowColor;
+uniform float uSssIntensity;
+uniform float uTurbidity;
+uniform float uDepth;
+uniform float uCausticIntensity;
+uniform float uRoughnessFloor;
+uniform float uLeadrStrength;
+uniform float uGlitterBoost;
+uniform float uFoamIntensity;
+uniform float uMicroDetail;
+uniform float uTurbulence;
+uniform float uRain;
+uniform float uPdeStrength;
+
+in vec3 vWorldPos;
+in float vCamDist;
+in float vTotalHeight;
+
+out vec4 fragColor;
 
 ${WATER_NOISE_AND_TONEMAP_GLSL}
-${PACIFIC_WAVE_HEIGHT_GLSL}
-${DIURNAL_SKY_REFLECTION_GLSL}
 ${RAIN_RINGS_GLSL}
 ${WATER_OPTICS_GLSL}
-${LAB_SKY_SAMPLE_GLSL}
+${STUDIO_SKY_HDR_GLSL}
 
-// Dual-octave Voronoi-like optical caustics projected onto the refracted seabed
+// Dual-octave cellular optical caustics projected onto the Snell-refracted seabed
 float seabedCaustics(vec2 p, float t) {
-  vec2 uv1 = p * 0.42 + vec2(t * 0.24, -t * 0.17);
-  vec2 uv2 = p * 0.68 - vec2(t * 0.19, t * 0.29);
+  vec2 uv1 = p * 0.38 + vec2(t * 0.22, -t * 0.16);
+  vec2 uv2 = p * 0.64 - vec2(t * 0.18, t * 0.27);
   float w1 = abs(noise2D(uv1 + vec2(noise2D(uv1 * 0.9), -noise2D(uv2 * 0.8))) - 0.5);
   float w2 = abs(noise2D(uv2 + vec2(-noise2D(uv2 * 1.1), noise2D(uv1 * 0.7))) - 0.5);
-  float ridge = 1.0 - smoothstep(0.0, 0.22, min(w1, w2));
-  return pow(ridge, 2.4);
+  return pow(1.0 - smoothstep(0.0, 0.20, min(w1, w2)), 2.6);
+}
+
+// Smith-GGX isotropic microfacet BRDF specular term
+float ggxDistribution(float NdotH, float alpha) {
+  float a2 = alpha * alpha;
+  float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
+  return a2 / max(3.14159265 * denom * denom, 1e-5);
+}
+
+float smithGeometry(float NdotV, float NdotL, float alpha) {
+  float k = (alpha + 1.0) * (alpha + 1.0) * 0.125;
+  float gv = NdotV / max(NdotV * (1.0 - k) + k, 1e-4);
+  float gl = NdotL / max(NdotL * (1.0 - k) + k, 1e-4);
+  return gv * gl;
 }
 
 void main() {
   vec3 V = normalize(cameraPosition - vWorldPos);
   vec3 sunDir = normalize(uSunDir);
-  vec3 moonDir = normalize(uMoonDir);
   vec2 windDir = normalize(uWindDir + vec2(1e-5, 0.0));
   vec2 windCross = vec2(-windDir.y, windDir.x);
-  float dist = length(cameraPosition - vWorldPos);
-  float detailAtten = 1.0 - smoothstep(14.0, 120.0, dist);
 
-  vec3 N = normalize(vNormal);
-  float heightVal = vHeight;
-  float foamMask = 0.0;
-  float sigma2 = max(uSigmaU2 + uSigmaC2, 0.0025);
+  float sx = 0.0;
+  float sz = 0.0;
+  float foamAccum = 0.0;
+  float jacobianMin = 1.0;
 
-  if (uTechnique == 0) {
-    // 0: Exact Vapor Town Homepage Pacific Seascape shader reference
-    float eps = mix(0.14, 1.1, smoothstep(10.0, 95.0, dist));
-    float hC = oceanWaveHeight(vWorldPos.xz * 1.6, uTime, detailAtten, windDir, uSwellScale, uTurbulence);
-    float hX = oceanWaveHeight((vWorldPos.xz + vec2(eps, 0.0)) * 1.6, uTime, detailAtten, windDir, uSwellScale, uTurbulence);
-    float hZ = oceanWaveHeight((vWorldPos.xz + vec2(0.0, eps)) * 1.6, uTime, detailAtten, windDir, uSwellScale, uTurbulence);
-    N = normalize(vec3(hC - hX, eps * 0.92, hC - hZ));
-    heightVal = hC;
-    float wcNoise = noise2D(vWorldPos.xz * 0.45 - windDir * (uTime * 0.35));
-    foamMask = smoothstep(1.05 * uSwellScale, 1.55 * uSwellScale, hC) * smoothstep(0.45, 0.82, wcNoise) * clamp(uTurbulence, 0.0, 1.0);
-  } else if (uTechnique == 1) {
-    // 1: Trochoidal Gerstner Mesh + Jacobian crest-folding foam + micro-ripple detail
-    float eps = 0.16;
-    vec2 pUV = vWorldPos.xz * 0.95 - windDir * (uTime * 0.65);
-    float mC = fbm2(pUV) * 0.16 * uTurbulence * detailAtten;
-    float mX = fbm2(pUV + vec2(eps, 0.0)) * 0.16 * uTurbulence * detailAtten;
-    float mZ = fbm2(pUV + vec2(0.0, eps)) * 0.16 * uTurbulence * detailAtten;
-    N = normalize(N + vec3(mC - mX, 0.0, mC - mZ) * 2.2);
-    float fold = 1.0 - smoothstep(0.12, 0.74, vJacobian);
-    float foamTex = fbm2(vWorldPos.xz * 0.85 - windDir * (uTime * 0.32));
-    foamMask = clamp(fold * smoothstep(0.32, 0.78, foamTex) * (0.5 + 0.7 * uTurbulence), 0.0, 1.0);
-  } else if (uTechnique == 2) {
-    // 2: Spectral JONSWAP / TMA + LEAN/Toksvig distance-aware normal-variance anti-aliasing
-    float footPrint = length(fwidth(vWorldPos.xz));
-    float toksvigVar = clamp(footPrint * 0.065 * uTurbulence, 0.0, 0.08);
-    sigma2 += toksvigVar;
-    float damp = 1.0 / (1.0 + footPrint * 0.55);
-    vec2 capUV = vWorldPos.xz * 2.4 - windDir * (uTime * 1.45);
-    float c0 = noise2D(capUV);
-    float cX = noise2D(capUV + vec2(0.18, 0.0));
-    float cZ = noise2D(capUV + vec2(0.0, 0.18));
-    N = normalize(mix(vec3(0.0, 1.0, 0.0), N + vec3(c0 - cX, 0.0, c0 - cZ) * 0.34 * uCapillary * damp, clamp(0.45 + 0.55 * damp, 0.0, 1.0)));
-    float fold = 1.0 - smoothstep(0.2, 0.78, vJacobian);
-    foamMask = clamp(fold * smoothstep(0.42, 0.82, fbm2(vWorldPos.xz * 0.6)) * uTurbulence, 0.0, 1.0);
-  } else if (uTechnique == 3) {
-    // 3: Capillary Micro-Facet + Exact Dielectric Fresnel + Refracted Seabed Caustics
-    vec2 cap1 = vWorldPos.xz * 3.1 - windDir * (uTime * 1.9);
-    vec2 cap2 = vWorldPos.xz * 6.4 + windCross * (uTime * 2.3);
-    float eps = 0.09;
-    float h0 = (noise2D(cap1) - 0.5) * 0.24 + (noise2D(cap2) - 0.5) * 0.12;
-    float hx = (noise2D(cap1 + vec2(eps, 0.0)) - 0.5) * 0.24 + (noise2D(cap2 + vec2(eps, 0.0)) - 0.5) * 0.12;
-    float hz = (noise2D(cap1 + vec2(0.0, eps)) - 0.5) * 0.24 + (noise2D(cap2 + vec2(0.0, eps)) - 0.5) * 0.12;
-    N = normalize(N + vec3(h0 - hx, 0.0, h0 - hz) * (1.2 + 1.8 * uCapillary) * detailAtten);
-    foamMask = clamp((1.0 - smoothstep(0.18, 0.65, vJacobian)) * 0.45, 0.0, 1.0);
-  } else if (uTechnique == 4) {
-    // 4: Interactive 2D Shallow-Water Wave PDE coupled to gentle ambient swell
-    vec4 pde = texture2D(uPdeTex, vUv);
-    float pdeH = (pde.r - 0.5) * 2.4;
-    float pdeDx = (pde.g - 0.5) * 2.2;
-    float pdeDz = (pde.b - 0.5) * 2.2;
-    float swellH = oceanWaveHeight(vWorldPos.xz * 0.9, uTime, detailAtten, windDir, uSwellScale * 0.35, uTurbulence * 0.35);
-    float swellDx = oceanWaveHeight((vWorldPos.xz + vec2(0.2, 0.0)) * 0.9, uTime, detailAtten, windDir, uSwellScale * 0.35, uTurbulence * 0.35) - swellH;
-    float swellDz = oceanWaveHeight((vWorldPos.xz + vec2(0.0, 0.2)) * 0.9, uTime, detailAtten, windDir, uSwellScale * 0.35, uTurbulence * 0.35) - swellH;
-    N = normalize(vec3(-pdeDx * 1.45 - swellDx * 1.8, 1.0, -pdeDz * 1.45 - swellDz * 1.8));
-    heightVal = pdeH + swellH * 0.25;
-    foamMask = smoothstep(0.45, 1.15, abs(pdeH)) * 0.65;
+  if (uFftActive == 1) {
+    vec2 uv0 = vWorldPos.xz / uCascadeLengths.x;
+    vec2 uv1 = vWorldPos.xz / uCascadeLengths.y;
+    vec2 uv2 = vWorldPos.xz / uCascadeLengths.z;
+
+    // Hardware-mipmapped, anisotropically-filtered derivative & displacement fetches (Dupuy-Bruneton LEADR)
+    vec4 der0 = texture(uDeriv0, uv0);
+    vec4 der1 = texture(uDeriv1, uv1);
+    vec4 der2 = texture(uDeriv2, uv2);
+
+    float d2Fade = 1.0 - smoothstep(26.0, 210.0, vCamDist);
+    float d1Fade = 1.0 - smoothstep(140.0, 780.0, vCamDist);
+
+    sx = der0.x + der1.x * d1Fade + der2.x * d2Fade;
+    sz = der0.y + der1.y * d1Fade + der2.y * d2Fade;
+
+    float f0 = texture(uDisp0, uv0).a;
+    float f1 = texture(uDisp1, uv1).a;
+    float f2 = texture(uDisp2, uv2).a;
+    foamAccum = f0 * 0.55 + f1 * 0.72 + f2 * 0.35;
+    jacobianMin = min(der0.w, min(der1.w, der2.w));
   } else {
-    // 5: 3D -> 2D Vector Bridge (quantized slope normal & Fresnel tiers)
-    vec3 qN = normalize(vec3(floor(N.x * 5.0 + 0.5) / 5.0, N.y, floor(N.z * 5.0 + 0.5) / 5.0));
-    N = normalize(mix(N, qN, 0.72));
-    foamMask = step(0.55, 1.0 - vJacobian) * 0.65;
+    float eps = 0.18;
+    float h0 = fbm2(vWorldPos.xz * 0.16 - windDir * uTime * 0.45);
+    float hx = fbm2((vWorldPos.xz + vec2(eps, 0.0)) * 0.16 - windDir * uTime * 0.45);
+    float hz = fbm2((vWorldPos.xz + vec2(0.0, eps)) * 0.16 - windDir * uTime * 0.45);
+    sx = (hx - h0) / eps * 1.4 * uTurbulence;
+    sz = (hz - h0) / eps * 1.4 * uTurbulence;
   }
 
-  // Optional raindrop capillary rings across every technique
+  // 4th-scale smooth analytic capillary ripple octave (silky liquid-mercury micro-facets, zero pixel grit!)
+  float microFade = 1.0 - smoothstep(3.5, 54.0, vCamDist);
+  if (uMicroDetail > 0.01 && microFade > 0.005) {
+    vec2 p = vWorldPos.xz;
+    vec2 d1 = normalize(windDir * 0.92 + windCross * 0.39);
+    vec2 d2 = normalize(windDir * 0.84 - windCross * 0.54);
+    vec2 d3 = normalize(windDir * 0.60 + windCross * 0.80);
+    float warp = fbm2(p * 0.45 - windDir * (uTime * 0.42)) * 2.2;
+    float p1 = dot(p, d1) * 4.2 - uTime * 3.4 + warp;
+    float p2 = dot(p, d2) * 6.8 - uTime * 4.7 - warp * 0.85;
+    float p3 = dot(p, d3) * 10.5 - uTime * 6.1 + warp * 0.5;
+    float gain = uMicroDetail * microFade * (0.35 + 0.65 * clamp(uTurbulence, 0.0, 1.4));
+    vec2 gradCap = (d1 * cos(p1) * 0.075 + d2 * cos(p2) * 0.048 + d3 * cos(p3) * 0.026) * gain;
+    sx += gradCap.x;
+    sz += gradCap.y;
+  }
+
+  // Interactive Sparse-Fluid PDE ripples (click/drag water impulses)
+  if (uPdeStrength > 0.01) {
+    vec2 pdeUv = (vWorldPos.xz - uPdeOriginXZ) / uPdeSpanM + 0.5;
+    if (pdeUv.x > 0.01 && pdeUv.x < 0.99 && pdeUv.y > 0.01 && pdeUv.y < 0.99) {
+      vec4 pde = texture(uPdeTex, pdeUv);
+      float edgeEnv = smoothstep(0.01, 0.12, pdeUv.x) * (1.0 - smoothstep(0.88, 0.99, pdeUv.x))
+                    * smoothstep(0.01, 0.12, pdeUv.y) * (1.0 - smoothstep(0.88, 0.99, pdeUv.y));
+      sx += (pde.g - 0.5) * 2.6 * uPdeStrength * edgeEnv;
+      sz += (pde.b - 0.5) * 2.6 * uPdeStrength * edgeEnv;
+      foamAccum += smoothstep(0.55, 1.2, abs((pde.r - 0.5) * 2.4)) * 0.5 * uPdeStrength * edgeEnv;
+    }
+  }
+
+  // Multi-scale raindrop capillary impact rings
   if (uRain > 0.01) {
-    float ringFade = 1.0 - smoothstep(10.0, 55.0, dist);
-    vec3 rings = rainRings(vWorldPos.xz * 0.95, uTime) + rainRings(vWorldPos.xz * 0.62 + 11.4, uTime * 0.85 + 0.3);
-    N = normalize(N + vec3(rings.x, 0.0, rings.y) * uRain * ringFade * 0.55);
+    float rainFade = 1.0 - smoothstep(8.0, 58.0, vCamDist);
+    if (rainFade > 0.005) {
+      vec3 r1 = rainRings(vWorldPos.xz * 1.15, uTime);
+      vec3 r2 = rainRings(vWorldPos.xz * 0.72 + 13.7, uTime * 0.84 + 0.35);
+      vec2 rSlope = (r1.xy + r2.xy) * uRain * rainFade * 0.65;
+      sx += rSlope.x;
+      sz += rSlope.y;
+    }
   }
 
-  float NdotV = max(dot(N, V), 0.001);
-  float sigma = sqrt(sigma2);
-  float fresnel = uTechnique == 3
-    ? exactDielectricFresnel(NdotV, 1.333)
-    : roughSeaFresnel(NdotV, sigma);
+  vec3 N = normalize(vec3(-sx, 1.0, -sz));
 
-  // Beer-Lambert RGB depth absorption & Snell-refracted seabed caustics
-  vec3 refrDir = refract(-V, N, 1.0 / 1.333);
-  float pathLen = uDepth / max(-refrDir.y, 0.12);
-  vec3 transmittance = exp(-vec3(0.45, 0.065, 0.022) * pathLen * uTurbidity);
-  vec2 seabedXZ = vWorldPos.xz + refrDir.xz * (uDepth / max(-refrDir.y, 0.15));
-  float caustic = seabedCaustics(seabedXZ, uTime) * smoothstep(32.0, 1.5, uDepth);
+  // LEADR / Toksvig screen-space normal-variance anti-aliasing (eliminates distant horizon moire & foreground fizz!)
+  vec3 dNdx = dFdx(N);
+  vec3 dNdy = dFdy(N);
+  float screenVariance = clamp((dot(dNdx, dNdx) + dot(dNdy, dNdy)) * 0.5, 0.0, 0.45);
+  float distRough = smoothstep(38.0, 820.0, vCamDist) * (0.045 + 0.095 * clamp(uTurbulence, 0.0, 1.5));
+  float effAlpha = clamp(sqrt(uRoughnessFloor * uRoughnessFloor + (screenVariance * 0.68 + distRough * distRough) * uLeadrStrength), 0.012, 0.65);
 
-  // Base water-body color matched to skybox illumination
-  vec3 deepTrough = vec3(0.012, 0.075, 0.155);
-  vec3 crestTeal = vec3(0.045, 0.285, 0.355);
-  if (uSkyId == 0) {
-    deepTrough = mix(mix(vec3(0.004, 0.013, 0.028), vec3(0.022, 0.088, 0.168), smoothstep(-0.14, 0.06, sunDir.y)), vec3(0.016, 0.115, 0.245), uDaylight);
-    crestTeal = mix(mix(vec3(0.012, 0.036, 0.065), vec3(0.078, 0.275, 0.345), smoothstep(-0.14, 0.06, sunDir.y)), vec3(0.048, 0.345, 0.425), uDaylight);
-  } else if (uSkyId == 1) {
-    deepTrough = vec3(0.04, 0.08, 0.11);
-    crestTeal = vec3(0.11, 0.20, 0.25);
-  } else if (uSkyId == 3) {
-    deepTrough = vec3(0.012, 0.015, 0.022);
-    crestTeal = vec3(0.06, 0.07, 0.09);
-  } else if (uSkyId == 4) {
-    deepTrough = vec3(0.006, 0.022, 0.045);
-    crestTeal = vec3(0.02, 0.18, 0.26);
-  } else if (uSkyId == 5) {
-    deepTrough = vec3(0.018, 0.019, 0.022);
-    crestTeal = vec3(0.12, 0.125, 0.13);
-  }
-
-  vec3 seabedSand = uSkyId == 5 ? vec3(0.45) : vec3(0.54, 0.49, 0.38);
-  vec3 refractedBed = seabedSand * (0.35 + 1.35 * caustic) * transmittance;
-
-  // Subsurface forward scattering through thin wave crests
-  vec3 activeLight = (uSkyId == 0 && sunDir.y < -0.02) ? moonDir : sunDir;
-  float crestFactor = smoothstep(-0.15, 0.65, heightVal);
-  float sss = pow(max(dot(V, normalize(-activeLight + N * 0.55)), 0.0), 3.0) * (0.45 + 0.55 * crestFactor);
-  vec3 waterBody = mix(deepTrough, crestTeal, clamp(crestFactor * 0.68 + sss * 0.72, 0.0, 1.0));
-  waterBody += refractedBed * (0.45 + 0.55 * float(uTechnique == 3));
-  waterBody += crestTeal * sss * 0.42;
-
-  // Skybox reflection
+  // Guard back-facing slopes at grazing angles so reflections never dip below horizon
+  float NdotV = max(dot(N, V), 0.005);
   vec3 R = reflect(-V, N);
-  R.y = max(R.y, 0.0) + sigma * 0.35;
-  vec3 skyRefl = sampleLabSky(normalize(R), uSkyId, sunDir, moonDir, uDaylight, uNight, uTime);
-
-  // Specular Cox-Munk glitter (anisotropic in Capillary mode, Beckmann isotropic in others)
-  vec3 H = normalize(activeLight + V);
-  float glitterEnergy = 0.0;
-  vec3 glitterCol = vec3(0.0);
-  if (activeLight.y > -0.02) {
-    float vis = smoothstep(-0.02, 0.04, activeLight.y);
-    if (uTechnique == 3) {
-      // Anisotropic Cox-Munk upwind/crosswind slope distribution
-      float slopeU = -dot(H.xz, windDir) / max(H.y, 0.08);
-      float slopeC = -dot(H.xz, windCross) / max(H.y, 0.08);
-      float anisoLobe = exp(-0.5 * (slopeU * slopeU / max(uSigmaU2, 0.001) + slopeC * slopeC / max(uSigmaC2, 0.001)))
-        / (6.28318 * sqrt(max(uSigmaU2 * uSigmaC2, 1e-6)) * pow(max(H.y, 0.1), 4.0));
-      glitterEnergy = min(anisoLobe, 32.0) * 0.055 * vis;
-    } else {
-      vec3 meanN = normalize(mix(vec3(0.0, 1.0, 0.0), N, 0.48));
-      vec2 lobe = coxMunkGlitterLobe(meanN, H, sigma2);
-      float glintNoise = noise2D(vWorldPos.xz * 1.4 - windDir * (uTime * 0.6));
-      float sparkle = mix(1.0, 0.38 + 1.55 * glintNoise * glintNoise, detailAtten);
-      glitterEnergy = (lobe.x * 0.044 * sparkle + lobe.y * 0.024) * vis;
-    }
-
-    vec3 lightRad = vec3(5.2, 4.9, 4.4);
-    if (uSkyId == 0) {
-      lightRad = sunDir.y > -0.02
-        ? mix(mix(vec3(5.2, 1.55, 0.40), vec3(6.4, 3.3, 1.25), smoothstep(0.0, 0.14, sunDir.y)), vec3(6.0, 5.8, 5.4), uDaylight)
-        : vec3(1.15, 1.28, 1.55) * uMoonLight;
-    } else if (uSkyId == 1) {
-      lightRad = vec3(1.3, 1.35, 1.4);
-    } else if (uSkyId == 3) {
-      lightRad = vec3(4.5, 4.6, 4.8);
-    } else if (uSkyId == 4) {
-      lightRad = vec3(0.9, 2.8, 3.4);
-    } else if (uSkyId == 5) {
-      lightRad = vec3(4.8, 4.8, 4.7);
-    }
-    glitterCol = lightRad * glitterEnergy;
+  if (R.y < 0.015) {
+    R = normalize(vec3(R.x, 0.015 + effAlpha * 0.32, R.z));
   }
 
-  vec3 color = mix(waterBody, skyRefl, clamp(fresnel, 0.0, 0.96)) + glitterCol;
+  // Exact dielectric Fresnel smoothly blended toward sculpted liquid-chrome conductor reflectance
+  float fDiel = exactDielectricFresnel(NdotV, uIor);
+  float fMetal = mix(0.68, 0.98, pow(1.0 - NdotV, 4.0));
+  float fresnel = mix(fDiel, fMetal, uChromeBlend);
 
-  // Foam & bioluminescence
-  vec3 foamCol = uSkyId == 4 ? vec3(0.18, 0.92, 1.15) : (uSkyId == 5 ? vec3(0.95) : vec3(0.92, 0.94, 0.96));
-  if (uSkyId == 0 && uDaylight < 0.5) {
-    foamCol = mix(vec3(0.12, 0.16, 0.24), vec3(1.08, 0.80, 0.62), smoothstep(-0.08, 0.06, sunDir.y));
+  // Sample sky / studio cyclorama HDR environment along reflected vector R
+  // At high roughness (far distance), blend slightly toward zenith/horizon mean for LEADR energy conservation
+  vec3 reflDirSoft = normalize(mix(R, vec3(R.x, max(R.y, 0.08) + effAlpha * 0.45, R.z), clamp(effAlpha * 1.2, 0.0, 0.7)));
+  vec3 skyRefl = sampleStudioSkyHDR(reflDirSoft, true);
+
+  // Beer-Lambert depth absorption & Snell-refracted seabed caustics
+  vec3 refrDir = refract(-V, N, 1.0 / max(uIor, 1.05));
+  float refrDown = max(-refrDir.y, 0.14);
+  float pathLen = uDepth / refrDown;
+  vec3 transmittance = exp(-vec3(0.45, 0.065, 0.022) * pathLen * uTurbidity);
+  vec2 seabedXZ = vWorldPos.xz + refrDir.xz * (uDepth / refrDown);
+  float caustic = seabedCaustics(seabedXZ, uTime) * smoothstep(38.0, 1.2, uDepth) * uCausticIntensity;
+
+  // Subsurface forward-scattering through backlit elevated wave crests
+  float crestFactor = smoothstep(-0.15, 1.15, vTotalHeight);
+  float backLight = pow(max(dot(V, normalize(-sunDir + N * 0.58)), 0.0), 3.4);
+  float sss = backLight * (0.35 + 0.65 * crestFactor) * uSssIntensity * max(uSunIntensity * 0.45, 0.25);
+
+  vec3 waterBody = mix(uDeepColor, uShallowColor, clamp(crestFactor * 0.48 + sss * 0.65, 0.0, 1.0));
+  waterBody += uShallowColor * uLightColor * sss * 0.35;
+  vec3 seabedCol = mix(uShallowColor * 0.55, vec3(0.72, 0.68, 0.58), 0.55);
+  waterBody += seabedCol * (0.28 + 1.45 * caustic) * transmittance * max(uAmbientIntensity, 0.25);
+
+  // Dual-lobe GGX specular glint + wide Cox-Munk glitter column
+  vec3 specular = vec3(0.0);
+  float NdotL = max(dot(N, sunDir), 0.0);
+  if (sunDir.y > -0.06 && uSunIntensity > 0.01) {
+    float sunVis = smoothstep(-0.06, 0.03, sunDir.y);
+    vec3 H = normalize(sunDir + V);
+    float NdotH = max(dot(N, H), 0.0);
+    float specAlpha = clamp(effAlpha * mix(0.65, 1.65, clamp((uLightSize - 0.3) / 3.7, 0.0, 1.0)), 0.008, 0.65);
+    float D = ggxDistribution(NdotH, specAlpha);
+    float G = smithGeometry(NdotV, max(NdotL, 0.05), specAlpha);
+    float ggx = min((D * G * fresnel) / max(4.0 * NdotV * max(NdotL, 0.14), 0.05), 24.0);
+
+    // Broad Beckmann sheen for continuous glitter column at grazing sun
+    vec3 meanN = normalize(mix(vec3(0.0, 1.0, 0.0), N, 0.55));
+    vec2 cmLobe = coxMunkGlitterLobe(meanN, H, max(specAlpha * specAlpha * 2.2, 0.005));
+    specular = uLightColor * uSunIntensity * uGlitterBoost * sunVis * (ggx * 0.14 + cmLobe.x * 0.026 + cmLobe.y * 0.014);
   }
-  color = mix(color, foamCol, clamp(foamMask * 0.82, 0.0, 0.88));
 
-  // Stylized bridge quantizes beauty color into crisp 2D-like luminance tiers
-  if (uTechnique == 5) {
-    vec3 tm = acesFilm(color);
-    color = floor(tm * 7.0 + 0.35) / 7.0;
-    // Restore crisp unquantized glitter flecks on top
-    color += clamp(glitterCol * 0.28, 0.0, 0.95);
+  // Secondary chrome rim glint on wave ridges in studio/neon modes
+  if (uSkyMode == 0 || uSkyMode == 2) {
+    vec3 rimDir = normalize(vec3(-sunDir.x, max(0.24, sunDir.y + 0.12), -sunDir.z));
+    vec3 Hr = normalize(rimDir + V);
+    float Dr = ggxDistribution(max(dot(N, Hr), 0.0), max(effAlpha * 1.15, 0.022));
+    specular += uAccentLight * min(Dr, 16.0) * fresnel * uSunIntensity * 0.036 * (0.35 + 0.65 * uChromeBlend);
   }
 
-  // Horizon atmospheric blend
+  vec3 color = mix(waterBody, skyRefl, clamp(fresnel, 0.0, 0.99)) + specular;
+
+  // Dupuy-Bruneton persistent cellular Jacobian whitecap foam
+  float cellular = fbm2(vWorldPos.xz * 0.85 - windDir * (uTime * 0.35));
+  float fineBubbles = noise2D(vWorldPos.xz * 3.8 + vec2(cellular * 1.4, -uTime * 0.5));
+  float foamMask = clamp(smoothstep(0.26, 1.15, foamAccum) * smoothstep(0.28, 0.78, cellular * 0.72 + fineBubbles * 0.42) * uFoamIntensity, 0.0, 0.96);
+  vec3 foamLight = mix(uSkyHorizon * 0.55 + uAmbientIntensity * 0.35, uLightColor * (0.45 + 0.32 * uSunIntensity), 0.55);
+  color = mix(color, clamp(foamLight, vec3(0.08), vec3(2.4)), foamMask);
+
+  // Aerial perspective horizon blend matched 1:1 to sky dome (100% seamless infinite horizon)
   vec3 viewDir = normalize(vWorldPos - cameraPosition);
-  vec3 horizCol = sampleLabSky(normalize(vec3(viewDir.x, 0.02, viewDir.z)), uSkyId, sunDir, moonDir, uDaylight, uNight, uTime);
-  float distFade = smoothstep(42.0, 88.0, dist);
-  color = mix(color, horizCol, distFade);
+  vec3 horizonSky = sampleStudioSkyHDR(normalize(vec3(viewDir.x, 0.008, viewDir.z)), false);
+  float fogStart = mix(220.0, 85.0, clamp(uHazeDensity * 0.65, 0.0, 1.0));
+  float fogEnd = mix(1280.0, 560.0, clamp(uHazeDensity * 0.65, 0.0, 1.0));
+  float distFade = smoothstep(fogStart, fogEnd, vCamDist);
+  color = mix(color, horizonSky, distFade);
 
-  // Diagnostic AOV inspection channels
-  if (uChannel == 1) {
-    gl_FragColor = vec4(N * 0.5 + 0.5, 1.0);
+  // Diagnostic AOV buffer outputs (when postMode == "diagnostic-aov")
+  if (uAovMode == 1) {
+    fragColor = vec4(N * 0.5 + 0.5, 1.0);
     return;
   }
-  if (uChannel == 2) {
-    // Highlight Brewster's angle (~53.1 deg -> cosTheta ~= 0.600) as a crisp cyan line
-    float brewsterBand = exp(-sq((NdotV - 0.600) / 0.018));
-    vec3 fVis = mix(vec3(fresnel), vec3(0.15, 0.92, 0.96), brewsterBand * 0.85);
-    gl_FragColor = vec4(fVis, 1.0);
+  if (uAovMode == 2) {
+    float cosB = 1.0 / sqrt(1.0 + uIor * uIor);
+    float brewster = exp(-sq((NdotV - cosB) / 0.016));
+    fragColor = vec4(mix(vec3(fresnel), vec3(0.12, 0.94, 0.98), brewster * 0.88), 1.0);
     return;
   }
-  if (uChannel == 3) {
-    gl_FragColor = vec4(acesFilm(glitterCol * 1.4), 1.0);
+  if (uAovMode == 3) {
+    fragColor = vec4(acesFilm(specular * 1.5), 1.0);
     return;
   }
-  if (uChannel == 4) {
-    float hNorm = clamp(heightVal * 0.45 + 0.5, 0.0, 1.0);
-    vec3 hCol = mix(vec3(0.04, 0.14, 0.28), vec3(0.78, 0.94, 0.96), hNorm);
-    hCol = mix(hCol, vec3(1.0, 0.64, 0.18), clamp(foamMask, 0.0, 1.0));
-    gl_FragColor = vec4(hCol, 1.0);
+  if (uAovMode == 4) {
+    float fold = clamp(1.0 - jacobianMin, 0.0, 1.0);
+    vec3 colF = mix(vec3(0.03, 0.08, 0.16), vec3(0.18, 0.72, 0.95), fold);
+    colF = mix(colF, vec3(1.0, 0.58, 0.15), foamMask);
+    fragColor = vec4(colF, 1.0);
     return;
   }
-  if (uChannel == 5) {
-    vec3 caustVis = transmittance * 0.45 + vec3(0.22, 0.85, 0.92) * caustic * 0.95;
-    gl_FragColor = vec4(acesFilm(caustVis), 1.0);
+  if (uAovMode == 5) {
+    float hNorm = clamp(vTotalHeight * 0.35 + 0.5, 0.0, 1.0);
+    fragColor = vec4(mix(vec3(0.03, 0.07, 0.14), vec3(0.92, 0.96, 1.0), hNorm), 1.0);
+    return;
+  }
+  if (uAovMode == 6) {
+    fragColor = vec4(acesFilm(transmittance * 0.4 + vec3(0.15, 0.88, 0.95) * caustic * 1.1), 1.0);
     return;
   }
 
-  gl_FragColor = vec4(uTechnique == 5 ? clamp(color, 0.0, 1.0) : acesFilm(color), 1.0);
+  // Alpha = 1.0 marks water pixels for exact water-only ripple isolation in post-processing!
+  fragColor = vec4(color, 1.0);
 }
 `;
 
-export interface RippleStage3DProps {
-  readonly params: WaterLabParams;
-  readonly playing: boolean;
-  readonly wireframe: boolean;
-  readonly impulseSignal: number;
-  readonly onPitchChange?: (pitchDeg: number) => void;
-  readonly onStats?: (stats: { readonly fps: number; readonly frameMs: number }) => void;
+/**
+ * Builds a camera-centered logarithmic radial concentric LOD ocean disc:
+ * ultra-fine ~18cm vertex density near the camera smoothly stepping out to 1,800m horizon.
+ */
+function buildRadialOceanGeometry(rings = 136, sectors = 176): THREE.BufferGeometry {
+  const rMin = 0.35;
+  const rMax = 1800;
+  const vertCount = 1 + rings * sectors;
+  const positions = new Float32Array(vertCount * 3);
+  positions[0] = 0;
+  positions[1] = 0;
+  positions[2] = 0;
+
+  let vIdx = 1;
+  for (let r = 1; r <= rings; r++) {
+    const t = r / rings;
+    const radius = rMin * Math.pow(rMax / rMin, Math.pow(t, 1.48));
+    for (let s = 0; s < sectors; s++) {
+      const ang = (s / sectors) * Math.PI * 2;
+      positions[vIdx * 3] = Math.cos(ang) * radius;
+      positions[vIdx * 3 + 1] = 0;
+      positions[vIdx * 3 + 2] = Math.sin(ang) * radius;
+      vIdx++;
+    }
+  }
+
+  const indices: number[] = [];
+  // Center fan
+  for (let s = 0; s < sectors; s++) {
+    const next = (s + 1) % sectors;
+    indices.push(0, 1 + next, 1 + s);
+  }
+  // Concentric quad rings
+  for (let r = 1; r < rings; r++) {
+    const innerStart = 1 + (r - 1) * sectors;
+    const outerStart = 1 + r * sectors;
+    for (let s = 0; s < sectors; s++) {
+      const next = (s + 1) % sectors;
+      const a = innerStart + s;
+      const b = innerStart + next;
+      const c = outerStart + s;
+      const d = outerStart + next;
+      indices.push(a, b, d, a, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  return geo;
 }
 
-export function RippleStage3D({
-  params,
-  playing,
-  wireframe,
-  impulseSignal,
-  onPitchChange,
-  onStats,
-}: RippleStage3DProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const paramsRef = useRef(params);
-  const playingRef = useRef(playing);
-  const wireframeRef = useRef(wireframe);
-  const onPitchRef = useRef(onPitchChange);
-  const onStatsRef = useRef(onStats);
-  const pdeRef = useRef<ShallowWaveGrid | null>(null);
-  const [webglError, setWebglError] = useState<string | null>(null);
+export interface RippleEngineStats {
+  readonly fps: number;
+  readonly frameMs: number;
+  readonly simTimeSec: number;
+  readonly varianceM0: number;
+  readonly fftSupported: boolean;
+}
 
-  paramsRef.current = params;
-  playingRef.current = playing;
-  wireframeRef.current = wireframe;
-  onPitchRef.current = onPitchChange;
-  onStatsRef.current = onStats;
+export interface RippleStage3DHandle {
+  readonly setTimeSec: (t: number) => void;
+  readonly stepFrame: (deltaSec: number) => void;
+  readonly dropImpulse: () => void;
+  readonly capturePngDataUrl: () => string | null;
+}
 
-  useEffect(() => {
-    if (impulseSignal > 0 && pdeRef.current) {
-      pdeRef.current.addImpulse(
-        0.35 + ((impulseSignal * 0.23) % 0.3),
-        0.35 + ((impulseSignal * 0.31) % 0.3),
-        3.6,
-        1.15,
-      );
-    }
-  }, [impulseSignal]);
+export interface RippleStage3DProps {
+  readonly params: RippleStudioParams;
+  readonly playing: boolean;
+  readonly wireframe: boolean;
+  readonly autoOrbit: boolean;
+  readonly clickToRipple: boolean;
+  readonly onCameraChange?: (patch: {
+    readonly cameraPitchDeg: number;
+    readonly cameraYawDeg: number;
+    readonly cameraDistM: number;
+  }) => void;
+  readonly onStats?: (stats: RippleEngineStats) => void;
+}
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {
+  const c = new THREE.Color(hex);
+  return out.set(c.r, c.g, c.b);
+}
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: false,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      setWebglError("WebGL 2 context unavailable in this browser.");
-      return;
-    }
+export const RippleStage3D = forwardRef<RippleStage3DHandle, RippleStage3DProps>(
+  function RippleStage3D(
+    {
+      params,
+      playing,
+      wireframe,
+      autoOrbit,
+      clickToRipple,
+      onCameraChange,
+      onStats,
+    },
+    ref,
+  ) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const paramsRef = useRef(params);
+    const playingRef = useRef(playing);
+    const wireframeRef = useRef(wireframe);
+    const autoOrbitRef = useRef(autoOrbit);
+    const clickToRippleRef = useRef(clickToRipple);
+    const onCamRef = useRef(onCameraChange);
+    const onStatsRef = useRef(onStats);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth || 640, container.clientHeight || 400);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
+    const simTimeRef = useRef<number>(4.2);
+    const forceRenderRef = useRef<boolean>(true);
+    const pdeRef = useRef<ShallowWaveGrid | null>(null);
+    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+    const [webglError, setWebglError] = useState<string | null>(null);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      46,
-      (container.clientWidth || 640) / Math.max(container.clientHeight || 400, 1),
-      0.2,
-      600,
+    paramsRef.current = params;
+    playingRef.current = playing;
+    wireframeRef.current = wireframe;
+    autoOrbitRef.current = autoOrbit;
+    clickToRippleRef.current = clickToRipple;
+    onCamRef.current = onCameraChange;
+    onStatsRef.current = onStats;
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        setTimeSec(t: number) {
+          simTimeRef.current = Math.max(0, t);
+          forceRenderRef.current = true;
+        },
+        stepFrame(deltaSec: number) {
+          simTimeRef.current = Math.max(0, simTimeRef.current + deltaSec);
+          forceRenderRef.current = true;
+        },
+        dropImpulse() {
+          if (pdeRef.current) {
+            const rx = 0.36 + Math.random() * 0.28;
+            const ry = 0.36 + Math.random() * 0.28;
+            pdeRef.current.addImpulse(rx, ry, 3.2, 1.35);
+            forceRenderRef.current = true;
+          }
+        },
+        capturePngDataUrl() {
+          const r = rendererRef.current;
+          if (!r) return null;
+          forceRenderRef.current = true;
+          return r.domElement.toDataURL("image/png");
+        },
+      }),
+      [],
     );
 
-    const pde = new ShallowWaveGrid(96);
-    pde.addImpulse(0.46, 0.52, 4.0, 1.1);
-    pde.addImpulse(0.62, 0.42, 3.0, 0.8);
-    pdeRef.current = pde;
+    useEffect(() => {
+      const container = containerRef.current;
+      if (!container) return;
 
-    const pdeRgba = new Uint8Array(pde.size * pde.size * 4);
-    pde.writeNormalHeightRgba(pdeRgba);
-    const pdeTex = new THREE.DataTexture(pdeRgba, pde.size, pde.size, THREE.RGBAFormat);
-    pdeTex.wrapS = THREE.ClampToEdgeWrapping;
-    pdeTex.wrapT = THREE.ClampToEdgeWrapping;
-    pdeTex.magFilter = THREE.LinearFilter;
-    pdeTex.minFilter = THREE.LinearFilter;
-    pdeTex.needsUpdate = true;
-
-    // Sky dome
-    const skyGeo = new THREE.SphereGeometry(240, 32, 20);
-    const skyUniforms = {
-      uSkyId: { value: 0 },
-      uSunDir: { value: new THREE.Vector3(-0.3, 0.15, -0.94) },
-      uMoonDir: { value: new THREE.Vector3(0.3, 0.25, -0.9) },
-      uDaylight: { value: 0.4 },
-      uNight: { value: 0.1 },
-      uMoonLight: { value: 0.6 },
-      uTime: { value: 0 },
-    };
-    const skyMat = new THREE.ShaderMaterial({
-      vertexShader: LAB_SKY_VERT,
-      fragmentShader: LAB_SKY_FRAG,
-      uniforms: skyUniforms,
-      side: THREE.BackSide,
-      depthWrite: false,
-    });
-    const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-    scene.add(skyMesh);
-
-    // Water surface mesh (192x192 subdivided plane for smooth Gerstner trochoids)
-    const waterGeo = new THREE.PlaneGeometry(180, 180, 160, 160);
-    waterGeo.rotateX(-Math.PI / 2);
-
-    const waveKArr = Array.from({ length: MAX_WAVES }, () => new THREE.Vector2(0.2, 0));
-    const waveParamArr = Array.from({ length: MAX_WAVES }, () => new THREE.Vector4(1, 0, 0, 0));
-
-    const waterUniforms = {
-      uTechnique: { value: 1 },
-      uSkyId: { value: 0 },
-      uChannel: { value: 0 },
-      uTime: { value: 0 },
-      uWaveCount: { value: 24 },
-      uWaveK: { value: waveKArr },
-      uWaveParam: { value: waveParamArr },
-      uChoppiness: { value: 0.62 },
-      uSunDir: { value: new THREE.Vector3(-0.3, 0.15, -0.94) },
-      uMoonDir: { value: new THREE.Vector3(0.3, 0.25, -0.9) },
-      uWindDir: { value: new THREE.Vector2(0.88, 0.46) },
-      uTurbulence: { value: 0.72 },
-      uSwellScale: { value: 0.9 },
-      uDepth: { value: 18 },
-      uTurbidity: { value: 0.65 },
-      uCapillary: { value: 0.85 },
-      uRain: { value: 0 },
-      uSigmaU2: { value: 0.02 },
-      uSigmaC2: { value: 0.015 },
-      uDaylight: { value: 0.4 },
-      uNight: { value: 0.1 },
-      uMoonLight: { value: 0.6 },
-      uPdeTex: { value: pdeTex },
-    };
-
-    const waterMat = new THREE.ShaderMaterial({
-      vertexShader: LAB_WATER_VERT,
-      fragmentShader: LAB_WATER_FRAG,
-      uniforms: waterUniforms,
-      wireframe: false,
-    });
-    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    scene.add(waterMesh);
-
-    // Interactive orbit & PDE ripple raycaster
-    let yawRad = 0;
-    let pitchRad = (paramsRef.current.cameraPitchDeg * Math.PI) / 180;
-    let camDist = 26;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    const raycaster = new THREE.Raycaster();
-    const pointerNdc = new THREE.Vector2();
-    const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    const hitPoint = new THREE.Vector3();
-
-    const injectRippleAtClient = (clientX: number, clientY: number) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointerNdc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      pointerNdc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      raycaster.setFromCamera(pointerNdc, camera);
-      if (raycaster.ray.intersectPlane(waterPlane, hitPoint)) {
-        const u = (hitPoint.x + 90) / 180;
-        const v = (hitPoint.z + 90) / 180;
-        if (u > 0.04 && u < 0.96 && v > 0.04 && v < 0.96) {
-          pde.addImpulse(u, v, 2.8, 1.0);
-        }
-      }
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      renderer.domElement.setPointerCapture(e.pointerId);
-      if (paramsRef.current.technique === "shallow-wave-pde") {
-        injectRippleAtClient(e.clientX, e.clientY);
-      }
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!dragging) return;
-      if (paramsRef.current.technique === "shallow-wave-pde" && !e.shiftKey) {
-        injectRippleAtClient(e.clientX, e.clientY);
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false, // Post-process HDR pipeline handles clean sampling
+          alpha: false,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: true, // Enables crisp PNG snapshots
+        });
+      } catch {
+        setWebglError("WebGL 2 context unavailable in this browser.");
         return;
       }
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      yawRad -= dx * 0.0055;
-      pitchRad = Math.max(0.105, Math.min(1.43, pitchRad + dy * 0.005));
-      onPitchRef.current?.(Math.round((pitchRad * 180) / Math.PI));
-    };
+      rendererRef.current = renderer;
 
-    const onPointerUp = (e: PointerEvent) => {
-      dragging = false;
-      try {
-        renderer.domElement.releasePointerCapture(e.pointerId);
-      } catch {
-        // Ignore if capture was already released.
-      }
-    };
+      const initW = Math.max(container.clientWidth || 960, 64);
+      const initH = Math.max(container.clientHeight || 540, 64);
+      const initialDpr = Math.min(window.devicePixelRatio || 1, paramsRef.current.dprCap);
+      renderer.setPixelRatio(initialDpr);
+      renderer.setSize(initW, initH, false);
+      renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // AgX/PBR Neutral handles display encoding in post
+      container.innerHTML = "";
+      container.appendChild(renderer.domElement);
 
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      camDist = Math.max(10, Math.min(54, camDist + e.deltaY * 0.02));
-    };
-
-    renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    renderer.domElement.addEventListener("pointermove", onPointerMove);
-    renderer.domElement.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
-
-    const resizeObserver = new ResizeObserver(() => {
-      const w = container.clientWidth || 640;
-      const h = Math.max(container.clientHeight || 400, 1);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    });
-    resizeObserver.observe(container);
-
-    let lastBankKey = "";
-    let simTime = 0;
-    let lastNow = performance.now();
-    let frames = 0;
-    let statAccumMs = 0;
-    let rafId = 0;
-
-    const syncUniforms = () => {
-      const p = paramsRef.current;
-      waterMat.wireframe = wireframeRef.current;
-      waterUniforms.uTechnique.value = TECHNIQUE_INDEX[p.technique];
-      waterUniforms.uSkyId.value = SKYBOX_INDEX[p.skybox];
-      waterUniforms.uChannel.value = CHANNEL_INDEX[p.channel];
-      skyUniforms.uSkyId.value = SKYBOX_INDEX[p.skybox];
-
-      const bankKey = `${p.spectrum}:${p.windSpeedMps}:${p.windAngleDeg}:${p.turbulence}:${p.fetchKm}:${p.depthMeters}:${p.choppiness}:${p.directionalSpread}:${p.capillaryBoost}:${p.waveCount}`;
-      if (bankKey !== lastBankKey) {
-        lastBankKey = bankKey;
-        const bank = synthesizeWaveBank(p);
-        const count = Math.min(bank.length, MAX_WAVES);
-        waterUniforms.uWaveCount.value = count;
-        for (let i = 0; i < count; i++) {
-          const w = bank[i]!;
-          waveKArr[i]!.set(w.kx, w.kz);
-          waveParamArr[i]!.set(w.omega, w.amplitude, w.steepness, w.phase);
-        }
-      }
-
-      const cm = coxMunkSlopeVariance(p.windSpeedMps, 0.55 + p.turbulence * 0.7);
-      waterUniforms.uSigmaU2.value = cm.sigmaU2;
-      waterUniforms.uSigmaC2.value = cm.sigmaC2;
-      waterUniforms.uChoppiness.value = p.choppiness;
-      waterUniforms.uTurbulence.value = p.turbulence;
-      waterUniforms.uSwellScale.value = 0.5 + (p.windSpeedMps / 12) * 0.85;
-      waterUniforms.uDepth.value = p.depthMeters;
-      waterUniforms.uTurbidity.value = p.turbidity;
-      waterUniforms.uCapillary.value = p.capillaryBoost;
-      waterUniforms.uRain.value = p.rainAmount;
-
-      const rad = (p.windAngleDeg * Math.PI) / 180;
-      waterUniforms.uWindDir.value.set(Math.cos(rad), Math.sin(rad));
-
-      if (p.skybox === "vapor-diurnal") {
-        const sea = evaluateSeascapeState(p.clockHour, simTime, "auto");
-        waterUniforms.uSunDir.value.set(sea.sunDir[0], sea.sunDir[1], sea.sunDir[2]);
-        waterUniforms.uMoonDir.value.set(sea.moonDir[0], sea.moonDir[1], sea.moonDir[2]);
-        waterUniforms.uDaylight.value = sea.daylightFactor;
-        waterUniforms.uNight.value = sea.nightFactor;
-        waterUniforms.uMoonLight.value = sea.moonIllumination;
-
-        skyUniforms.uSunDir.value.copy(waterUniforms.uSunDir.value);
-        skyUniforms.uMoonDir.value.copy(waterUniforms.uMoonDir.value);
-        skyUniforms.uDaylight.value = sea.daylightFactor;
-        skyUniforms.uNight.value = sea.nightFactor;
-        skyUniforms.uMoonLight.value = sea.moonIllumination;
-      } else {
-        const elRad =
-          p.skybox === "alpine-zenith"
-            ? 0.82
-            : p.skybox === "overcast-nordic"
-              ? 0.54
-              : p.skybox === "studio-chrome"
-                ? 0.42
-                : p.skybox === "biolum-squall"
-                  ? 0.24
-                  : 0.34;
-        const sunVec = new THREE.Vector3(
-          Math.sin(-0.18) * Math.cos(elRad),
-          Math.sin(elRad),
-          -Math.cos(-0.18) * Math.cos(elRad),
-        ).normalize();
-        waterUniforms.uSunDir.value.copy(sunVec);
-        skyUniforms.uSunDir.value.copy(sunVec);
-        waterUniforms.uDaylight.value = p.skybox === "biolum-squall" ? 0.05 : 0.85;
-        waterUniforms.uNight.value = p.skybox === "biolum-squall" ? 0.9 : 0.0;
-        skyUniforms.uDaylight.value = waterUniforms.uDaylight.value;
-        skyUniforms.uNight.value = waterUniforms.uNight.value;
-      }
-
-      if (!dragging) {
-        pitchRad = (p.cameraPitchDeg * Math.PI) / 180;
-      }
-      const eyeY = Math.max(1.4, Math.sin(pitchRad) * camDist);
-      const horizR = Math.cos(pitchRad) * camDist;
-      camera.position.set(
-        Math.sin(yawRad) * horizR,
-        eyeY,
-        Math.cos(yawRad) * horizR,
+      const fftEngine = new OceanFftGpuEngine(renderer, paramsRef.current);
+      const postPipeline = new RipplePostPipeline(
+        renderer,
+        Math.round(initW * initialDpr),
+        Math.round(initH * initialDpr),
       );
-      camera.lookAt(0, 0, -Math.cos(pitchRad) * 14);
-      skyMesh.position.copy(camera.position);
-    };
 
-    const tick = (now: number) => {
-      rafId = requestAnimationFrame(tick);
-      const dtMs = Math.min(now - lastNow, 50);
-      lastNow = now;
+      // Interactive sparse-fluid 2D PDE grid
+      const pde = new ShallowWaveGrid(96);
+      pdeRef.current = pde;
+      const pdeRgba = new Uint8Array(pde.size * pde.size * 4);
+      pde.writeNormalHeightRgba(pdeRgba);
+      const pdeTex = new THREE.DataTexture(pdeRgba, pde.size, pde.size, THREE.RGBAFormat);
+      pdeTex.minFilter = THREE.LinearFilter;
+      pdeTex.magFilter = THREE.LinearFilter;
+      pdeTex.wrapS = THREE.ClampToEdgeWrapping;
+      pdeTex.wrapT = THREE.ClampToEdgeWrapping;
+      pdeTex.needsUpdate = true;
 
-      if (playingRef.current) {
-        simTime += dtMs * 0.001;
-        if (paramsRef.current.technique === "shallow-wave-pde") {
-          pde.step(0.42, 0.988);
-          if (paramsRef.current.rainAmount > 0.05 && Math.sin(simTime * 19.3) > 0.72) {
-            const rx = Math.abs(Math.sin(simTime * 12.7)) * 0.8 + 0.1;
-            const ry = Math.abs(Math.cos(simTime * 17.1)) * 0.8 + 0.1;
-            pde.addImpulse(rx, ry, 2.0, 0.55 * paramsRef.current.rainAmount);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(paramsRef.current.fovDeg, initW / initH, 0.25, 4000);
+
+      const sharedSkyUniforms = {
+        uSkyMode: { value: 0 },
+        uSkyZenith: { value: new THREE.Vector3() },
+        uSkyMid: { value: new THREE.Vector3() },
+        uSkyHorizon: { value: new THREE.Vector3() },
+        uLightColor: { value: new THREE.Vector3() },
+        uAccentLight: { value: new THREE.Vector3() },
+        uSunDir: { value: new THREE.Vector3(-0.2, 0.3, -0.9) },
+        uSunIntensity: { value: 2.35 },
+        uLightSize: { value: 1.15 },
+        uHazeDensity: { value: 0.28 },
+        uCloudCover: { value: 0.25 },
+        uStudioRibCount: { value: 5 },
+        uStudioStripElev: { value: 0.36 },
+        uStudioHorizonGlow: { value: 1.15 },
+        uAmbientIntensity: { value: 0.68 },
+        uTime: { value: 0 },
+      };
+
+      const skyGeo = new THREE.SphereGeometry(2400, 40, 24);
+      const skyMat = new THREE.ShaderMaterial({
+        glslVersion: THREE.GLSL3,
+        vertexShader: SKY_DOME_VERT,
+        fragmentShader: SKY_DOME_FRAG,
+        uniforms: sharedSkyUniforms,
+        side: THREE.BackSide,
+        depthWrite: false,
+      });
+      const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+      scene.add(skyMesh);
+
+      const oceanGeo = buildRadialOceanGeometry(136, 176);
+      const oceanUniforms = {
+        ...sharedSkyUniforms,
+        uDisp0: { value: null as THREE.Texture | null },
+        uDisp1: { value: null as THREE.Texture | null },
+        uDisp2: { value: null as THREE.Texture | null },
+        uDeriv0: { value: null as THREE.Texture | null },
+        uDeriv1: { value: null as THREE.Texture | null },
+        uDeriv2: { value: null as THREE.Texture | null },
+        uPdeTex: { value: pdeTex },
+        uCascadeLengths: { value: new THREE.Vector3(236, 41.3, 6.7) },
+        uCamXZ: { value: new THREE.Vector2(0, 0) },
+        uWindDir: { value: new THREE.Vector2(0.9, 0.4) },
+        uPdeOriginXZ: { value: new THREE.Vector2(0, 0) },
+        uPdeSpanM: { value: 84 },
+        uFftActive: { value: fftEngine.supported ? 1 : 0 },
+        uAovMode: { value: 0 },
+        uIor: { value: 1.48 },
+        uChromeBlend: { value: 0.56 },
+        uDeepColor: { value: new THREE.Vector3() },
+        uShallowColor: { value: new THREE.Vector3() },
+        uSssIntensity: { value: 0.55 },
+        uTurbidity: { value: 0.65 },
+        uDepth: { value: 28 },
+        uCausticIntensity: { value: 0.25 },
+        uRoughnessFloor: { value: 0.018 },
+        uLeadrStrength: { value: 1.05 },
+        uGlitterBoost: { value: 1.45 },
+        uFoamIntensity: { value: 0.32 },
+        uMicroDetail: { value: 1.05 },
+        uTurbulence: { value: 0.92 },
+        uRain: { value: 0 },
+        uPdeStrength: { value: 0.85 },
+      };
+
+      const oceanMat = new THREE.ShaderMaterial({
+        glslVersion: THREE.GLSL3,
+        vertexShader: OCEAN_STUDIO_VERT,
+        fragmentShader: OCEAN_STUDIO_FRAG,
+        uniforms: oceanUniforms,
+        wireframe: false,
+      });
+      const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+      oceanMesh.frustumCulled = false;
+      scene.add(oceanMesh);
+
+      // Orbit & interactive ripple injection
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let yawDeg = paramsRef.current.cameraYawDeg;
+      let pitchDeg = paramsRef.current.cameraPitchDeg;
+      let distM = paramsRef.current.cameraDistM;
+      const raycaster = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const hitPt = new THREE.Vector3();
+
+      const injectAtClient = (clientX: number, clientY: number) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        ndc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        ndc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+        raycaster.setFromCamera(ndc, camera);
+        if (raycaster.ray.intersectPlane(waterPlane, hitPt)) {
+          const origin = oceanUniforms.uPdeOriginXZ.value;
+          const span = oceanUniforms.uPdeSpanM.value;
+          const u = (hitPt.x - origin.x) / span + 0.5;
+          const v = (hitPt.z - origin.y) / span + 0.5;
+          if (u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97) {
+            pde.addImpulse(u, v, 2.6, 1.15);
+            forceRenderRef.current = true;
           }
+        }
+      };
+
+      const onPointerDown = (e: PointerEvent) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        renderer.domElement.setPointerCapture(e.pointerId);
+        if (clickToRippleRef.current && !e.shiftKey) {
+          injectAtClient(e.clientX, e.clientY);
+        }
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (!dragging) return;
+        if (clickToRippleRef.current && !e.shiftKey) {
+          injectAtClient(e.clientX, e.clientY);
+          return;
+        }
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        yawDeg = ((yawDeg - dx * 0.28 + 540) % 360) - 180;
+        pitchDeg = Math.max(4, Math.min(84, pitchDeg + dy * 0.22));
+        forceRenderRef.current = true;
+        onCamRef.current?.({
+          cameraPitchDeg: Math.round(pitchDeg),
+          cameraYawDeg: Math.round(yawDeg),
+          cameraDistM: Math.round(distM),
+        });
+      };
+
+      const onPointerUp = (e: PointerEvent) => {
+        dragging = false;
+        try {
+          renderer.domElement.releasePointerCapture(e.pointerId);
+        } catch {
+          // Ignore if already released.
+        }
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        distM = Math.max(6, Math.min(65, distM + e.deltaY * 0.025));
+        forceRenderRef.current = true;
+        onCamRef.current?.({
+          cameraPitchDeg: Math.round(pitchDeg),
+          cameraYawDeg: Math.round(yawDeg),
+          cameraDistM: Math.round(distM),
+        });
+      };
+
+      renderer.domElement.addEventListener("pointerdown", onPointerDown);
+      renderer.domElement.addEventListener("pointermove", onPointerMove);
+      renderer.domElement.addEventListener("pointerup", onPointerUp);
+      renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
+
+      let lastDprCap = paramsRef.current.dprCap;
+      const syncSize = () => {
+        const w = Math.max(container.clientWidth || 960, 64);
+        const h = Math.max(container.clientHeight || 540, 64);
+        const dpr = Math.min(window.devicePixelRatio || 1, paramsRef.current.dprCap);
+        lastDprCap = paramsRef.current.dprCap;
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h, false);
+        postPipeline.resize(Math.round(w * dpr), Math.round(h * dpr));
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        forceRenderRef.current = true;
+      };
+
+      const resizeObserver = new ResizeObserver(syncSize);
+      resizeObserver.observe(container);
+
+      let lastNow = performance.now();
+      let frames = 0;
+      let statAccumMs = 0;
+      let rafId = 0;
+
+      const syncUniforms = (t: number) => {
+        const p = paramsRef.current;
+        if (p.dprCap !== lastDprCap) syncSize();
+        if (Math.abs(camera.fov - p.fovDeg) > 0.1) {
+          camera.fov = p.fovDeg;
+          camera.updateProjectionMatrix();
+        }
+        if (!dragging && !autoOrbitRef.current) {
+          yawDeg = p.cameraYawDeg;
+          pitchDeg = p.cameraPitchDeg;
+          distM = p.cameraDistM;
+        }
+
+        oceanMat.wireframe = wireframeRef.current;
+        sharedSkyUniforms.uSkyMode.value = SKY_MODE_INDEX[p.skyMode];
+        hexToLinearVec3(p.skyZenithHex, sharedSkyUniforms.uSkyZenith.value);
+        hexToLinearVec3(p.skyMidHex, sharedSkyUniforms.uSkyMid.value);
+        hexToLinearVec3(p.skyHorizonHex, sharedSkyUniforms.uSkyHorizon.value);
+        hexToLinearVec3(p.lightColorHex, sharedSkyUniforms.uLightColor.value);
+        hexToLinearVec3(p.accentLightHex, sharedSkyUniforms.uAccentLight.value);
+
+        const el = (p.sunElevationDeg * Math.PI) / 180;
+        const az = (p.sunAzimuthDeg * Math.PI) / 180;
+        sharedSkyUniforms.uSunDir.value
+          .set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el))
+          .normalize();
+        sharedSkyUniforms.uSunIntensity.value = p.sunIntensity;
+        sharedSkyUniforms.uLightSize.value = p.lightSize;
+        sharedSkyUniforms.uHazeDensity.value = p.hazeDensity;
+        sharedSkyUniforms.uCloudCover.value = p.cloudCover;
+        sharedSkyUniforms.uStudioRibCount.value = p.studioRibCount;
+        sharedSkyUniforms.uStudioStripElev.value = p.studioStripElev;
+        sharedSkyUniforms.uStudioHorizonGlow.value = p.studioHorizonGlow;
+        sharedSkyUniforms.uAmbientIntensity.value = p.ambientIntensity;
+        sharedSkyUniforms.uTime.value = t;
+
+        oceanUniforms.uAovMode.value = p.postMode === "diagnostic-aov" ? AOV_INDEX[p.diagnosticAov] : 0;
+        oceanUniforms.uIor.value = p.ior;
+        oceanUniforms.uChromeBlend.value = p.chromeBlend;
+        hexToLinearVec3(p.deepColorHex, oceanUniforms.uDeepColor.value);
+        hexToLinearVec3(p.shallowColorHex, oceanUniforms.uShallowColor.value);
+        oceanUniforms.uSssIntensity.value = p.sssIntensity;
+        oceanUniforms.uTurbidity.value = p.turbidity;
+        oceanUniforms.uDepth.value = p.depthMeters;
+        oceanUniforms.uCausticIntensity.value = p.causticIntensity;
+        oceanUniforms.uRoughnessFloor.value = p.roughnessFloor;
+        oceanUniforms.uLeadrStrength.value = p.leadrStrength;
+        oceanUniforms.uGlitterBoost.value = p.glitterBoost;
+        oceanUniforms.uFoamIntensity.value = p.foamIntensity;
+        oceanUniforms.uMicroDetail.value = p.microDetail;
+        oceanUniforms.uTurbulence.value = p.turbulence;
+        oceanUniforms.uRain.value = p.rainAmount;
+        oceanUniforms.uPdeStrength.value = p.pdeStrength;
+
+        const wRad = (p.windAngleDeg * Math.PI) / 180;
+        oceanUniforms.uWindDir.value.set(Math.cos(wRad), Math.sin(wRad));
+
+        if (fftEngine.supported) {
+          const cascades = fftEngine.getCascades();
+          oceanUniforms.uDisp0.value = cascades[0]!.displacement;
+          oceanUniforms.uDisp1.value = cascades[1]!.displacement;
+          oceanUniforms.uDisp2.value = cascades[2]!.displacement;
+          oceanUniforms.uDeriv0.value = cascades[0]!.derivatives;
+          oceanUniforms.uDeriv1.value = cascades[1]!.derivatives;
+          oceanUniforms.uDeriv2.value = cascades[2]!.derivatives;
+          oceanUniforms.uCascadeLengths.value.set(
+            cascades[0]!.spec.lengthM,
+            cascades[1]!.spec.lengthM,
+            cascades[2]!.spec.lengthM,
+          );
+        }
+
+        const pRad = (pitchDeg * Math.PI) / 180;
+        const yRad = (yawDeg * Math.PI) / 180;
+        const eyeY = Math.max(1.2, Math.sin(pRad) * distM);
+        const hR = Math.cos(pRad) * distM;
+        camera.position.set(Math.sin(yRad) * hR, eyeY, Math.cos(yRad) * hR);
+        const lookZ = -Math.cos(pRad) * 18;
+        camera.lookAt(
+          -Math.sin(yRad) * Math.cos(pRad) * 18,
+          0,
+          Math.cos(yRad) * lookZ,
+        );
+        oceanUniforms.uCamXZ.value.set(camera.position.x, camera.position.z);
+        skyMesh.position.copy(camera.position);
+      };
+
+      const renderFrame = (dtSec: number) => {
+        const p = paramsRef.current;
+        const t = simTimeRef.current;
+
+        if (fftEngine.supported) {
+          fftEngine.update(t, dtSec, p);
+        }
+        if (dtSec !== 0 && p.pdeStrength > 0.01) {
+          pde.step(0.42, 0.986);
           pde.writeNormalHeightRgba(pdeRgba);
           pdeTex.needsUpdate = true;
         }
-      }
 
-      syncUniforms();
-      waterUniforms.uTime.value = simTime;
-      skyUniforms.uTime.value = simTime;
-      renderer.render(scene, camera);
+        syncUniforms(t);
+        renderer.setRenderTarget(postPipeline.sceneRT);
+        renderer.clear();
+        renderer.render(scene, camera);
+        postPipeline.render(p, t);
+      };
 
-      frames += 1;
-      statAccumMs += dtMs;
-      if (statAccumMs >= 650) {
-        onStatsRef.current?.({
-          fps: Math.round((frames * 1000) / statAccumMs),
-          frameMs: Number((statAccumMs / frames).toFixed(1)),
-        });
-        frames = 0;
-        statAccumMs = 0;
-      }
-    };
+      renderFrame(0.016);
 
-    syncUniforms();
-    renderer.render(scene, camera);
-    rafId = requestAnimationFrame(tick);
+      const tick = (now: number) => {
+        rafId = requestAnimationFrame(tick);
+        const dtMs = Math.min(now - lastNow, 50);
+        lastNow = now;
+        const p = paramsRef.current;
 
-    return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
-      renderer.domElement.removeEventListener("pointerup", onPointerUp);
-      renderer.domElement.removeEventListener("wheel", onWheel);
-      skyGeo.dispose();
-      skyMat.dispose();
-      waterGeo.dispose();
-      waterMat.dispose();
-      pdeTex.dispose();
-      renderer.dispose();
-      pdeRef.current = null;
-    };
-  }, []);
+        let simDt = 0;
+        if (playingRef.current) {
+          simDt = (dtMs * 0.001) * p.timeScale;
+          simTimeRef.current = Math.max(0, simTimeRef.current + simDt);
+          if (autoOrbitRef.current && !dragging) {
+            yawDeg = ((yawDeg + dtMs * 0.008 + 540) % 360) - 180;
+          }
+          renderFrame(simDt);
+        } else if (forceRenderRef.current) {
+          forceRenderRef.current = false;
+          renderFrame(0);
+        }
 
-  if (webglError) {
+        frames += 1;
+        statAccumMs += dtMs;
+        if (statAccumMs >= 500) {
+          onStatsRef.current?.({
+            fps: Math.round((frames * 1000) / statAccumMs),
+            frameMs: Number((statAccumMs / frames).toFixed(1)),
+            simTimeSec: simTimeRef.current,
+            varianceM0: fftEngine.getVarianceM0(),
+            fftSupported: fftEngine.supported,
+          });
+          frames = 0;
+          statAccumMs = 0;
+        }
+      };
+
+      rafId = requestAnimationFrame(tick);
+
+      return () => {
+        cancelAnimationFrame(rafId);
+        resizeObserver.disconnect();
+        renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+        renderer.domElement.removeEventListener("pointermove", onPointerMove);
+        renderer.domElement.removeEventListener("pointerup", onPointerUp);
+        renderer.domElement.removeEventListener("wheel", onWheel);
+        fftEngine.dispose();
+        postPipeline.dispose();
+        skyGeo.dispose();
+        skyMat.dispose();
+        oceanGeo.dispose();
+        oceanMat.dispose();
+        pdeTex.dispose();
+        renderer.dispose();
+        rendererRef.current = null;
+        pdeRef.current = null;
+      };
+    }, []);
+
+    // Trigger re-render when paused and any studio param changes
+    useEffect(() => {
+      forceRenderRef.current = true;
+    }, [params, wireframe, playing]);
+
+    if (webglError) {
+      return (
+        <div className="ripple-cinema-canvas" style={{ display: "grid", placeItems: "center", padding: 28 }}>
+          <p className="ps-note" style={{ margin: 0 }}>{webglError}</p>
+        </div>
+      );
+    }
+
     return (
-      <div className="ripple-canvas-wrap" style={{ display: "grid", placeItems: "center", padding: 24 }}>
-        <p className="ps-note" style={{ margin: 0 }}>{webglError}</p>
+      <div
+        className="ripple-cinema-canvas"
+        data-ripple-mode={clickToRipple ? "true" : undefined}
+      >
+        <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
+        <span className="ripple-canvas-hint">
+          {clickToRipple
+            ? "Click/drag water to inject sparse-fluid PDE ripples · Shift+drag to orbit · Scroll to zoom"
+            : "Drag to orbit & tilt · Scroll to zoom · Toggle Click-to-Ripple for live PDE drops"}
+        </span>
       </div>
     );
-  }
-
-  return (
-    <div
-      className="ripple-canvas-wrap"
-      data-pde={params.technique === "shallow-wave-pde" ? "true" : undefined}
-    >
-      <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
-      <span className="ripple-canvas-hint">
-        {params.technique === "shallow-wave-pde"
-          ? "Click/drag water to inject PDE ripples · Shift+drag to orbit · Scroll to zoom"
-          : "Drag to orbit & tilt pitch · Scroll to zoom"}
-      </span>
-    </div>
-  );
-}
+  },
+);

@@ -1,254 +1,196 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { NerdGlyph, useToast } from "@vaportown/ui";
 import {
-  DEFAULT_WATER_LAB_PARAMS,
-  WATER_SKYBOX_CATALOG,
-  WATER_TECHNIQUE_CATALOG,
-  WAVE_SPECTRUM_CATALOG,
-  evaluateWaterTelemetry,
-  synthesizeWaveBank,
-  type WaterDiagnosticChannel,
-  type WaterLabParams,
-} from "@vaportown/mockups/water-physics";
-import {
-  SVG_WATER_TECHNIQUE_CATALOG,
-  synthesizeWaterSvg,
-  type SvgWaterTechniqueId,
-} from "@vaportown/mockups/water-svg-synth";
+  DEFAULT_RIPPLE_STUDIO_PARAMS,
+  RIPPLE_STUDIO_PRESETS,
+  evaluateStudioTelemetry,
+  type DiagnosticAovMode,
+  type FftResolution,
+  type OceanSpectrumModel,
+  type PostProcessMode,
+  type RippleStudioParams,
+  type SkyEnvironmentMode,
+} from "@vaportown/mockups/ocean-spectrum";
 import { LabNav } from "../components/lab/LabNav";
-import { RippleStage3D } from "../components/lab/RippleStage3D";
+import {
+  RippleStage3D,
+  type RippleEngineStats,
+  type RippleStage3DHandle,
+} from "../components/lab/RippleStage3D";
 import "../styles/lab.css";
 
-interface RipplePreset {
-  readonly id: string;
-  readonly label: string;
-  readonly params: Partial<WaterLabParams>;
-  readonly svgTechnique: SvgWaterTechniqueId;
-}
+type ControlTab = "waves" | "lighting" | "optics" | "post" | "camera";
 
-const RIPPLE_PRESETS: readonly RipplePreset[] = [
-  {
-    id: "vapor-sunset",
-    label: "Vapor Sunset Swell",
-    svgTechnique: "hybrid-vector",
-    params: {
-      technique: "pacific-seascape",
-      spectrum: "jonswap",
-      skybox: "vapor-diurnal",
-      clockHour: 19.65,
-      windSpeedMps: 7.4,
-      turbulence: 0.72,
-      choppiness: 0.62,
-      cameraPitchDeg: 18,
-      depthMeters: 18,
-      rainAmount: 0,
-    },
-  },
-  {
-    id: "glassy-alpine",
-    label: "Glassy Alpine Mirror",
-    svgTechnique: "scanline-ribbons",
-    params: {
-      technique: "capillary-microfacet",
-      spectrum: "phillips-capillary",
-      skybox: "alpine-zenith",
-      windSpeedMps: 2.2,
-      turbulence: 0.24,
-      choppiness: 0.22,
-      capillaryBoost: 1.35,
-      depthMeters: 4.5,
-      turbidity: 0.35,
-      cameraPitchDeg: 24,
-      rainAmount: 0,
-    },
-  },
-  {
-    id: "beaufort-6",
-    label: "Beaufort 6 Whitecaps",
-    svgTechnique: "hybrid-vector",
-    params: {
-      technique: "gerstner-trochoidal",
-      spectrum: "jonswap",
-      skybox: "overcast-nordic",
-      windSpeedMps: 13.6,
-      turbulence: 1.28,
-      choppiness: 0.88,
-      fetchKm: 180,
-      depthMeters: 48,
-      cameraPitchDeg: 20,
-      rainAmount: 0.25,
-    },
-  },
-  {
-    id: "studio-chrome",
-    label: "Studio Chrome Normals",
-    svgTechnique: "fe-turbulence-optics",
-    params: {
-      technique: "spectral-jonswap",
-      spectrum: "phillips-capillary",
-      skybox: "studio-chrome",
-      windSpeedMps: 6.0,
-      turbulence: 0.68,
-      choppiness: 0.58,
-      capillaryBoost: 1.25,
-      cameraPitchDeg: 26,
-      rainAmount: 0,
-    },
-  },
-  {
-    id: "mono-editorial",
-    label: "Monochrome Ink → SVG",
-    svgTechnique: "cox-munk-glitter",
-    params: {
-      technique: "stylized-bridge",
-      spectrum: "pierson-moskowitz",
-      skybox: "monochrome-ink",
-      windSpeedMps: 5.4,
-      turbulence: 0.54,
-      choppiness: 0.45,
-      cameraPitchDeg: 14,
-      rainAmount: 0,
-    },
-  },
-  {
-    id: "ripple-pool",
-    label: "Interactive Ripple Pool",
-    svgTechnique: "caustic-contours",
-    params: {
-      technique: "shallow-wave-pde",
-      spectrum: "tma-shallow",
-      skybox: "biolum-squall",
-      windSpeedMps: 3.1,
-      turbulence: 0.35,
-      depthMeters: 3.2,
-      turbidity: 0.4,
-      cameraPitchDeg: 44,
-      rainAmount: 0.45,
-    },
-  },
-];
-
-const DIAGNOSTIC_CHANNELS: readonly {
-  readonly id: WaterDiagnosticChannel;
+const POST_MODES: readonly {
+  readonly id: PostProcessMode;
   readonly label: string;
+  readonly hint: string;
 }[] = [
-  { id: "beauty", label: "Beauty PBR" },
-  { id: "normals", label: "Normals XYZ" },
-  { id: "fresnel", label: "Fresnel + Brewster" },
-  { id: "glitter", label: "Cox-Munk Glitter" },
-  { id: "height-foam", label: "Height & Jacobian" },
-  { id: "absorption-caustics", label: "Beer-Lambert Caustics" },
+  { id: "agx-cinema", label: "AgX Cinema", hint: "Hue-preserving filmic HDR + Kawase bloom" },
+  { id: "light-ripples-white", label: "Light Ripples · White/Black", hint: "Isolates luminous water ripples in pure white on black" },
+  { id: "anamorphic-chrome", label: "Anamorphic Chrome", hint: "Horizontal anamorphic lens streaks off chrome peaks" },
+  { id: "inverted-ink", label: "Vapor Ink · Black/Paper", hint: "Carbon-ink water highlights on warm archival paper" },
+  { id: "iso-contours", label: "Iso-Contours", hint: "Glowing topographic iso-luminance ripple rings" },
+  { id: "sobel-etch", label: "Sobel Etch", hint: "Screen-space Sobel ripple edge filaments" },
+  { id: "halftone-litho", label: "Halftone Litho", hint: "Rotated monochrome halftone highlight print" },
+  { id: "pbr-neutral", label: "Khronos PBR Neutral", hint: "Color-faithful neutral display transform" },
+  { id: "aces-filmic", label: "ACES Filmic", hint: "Classic ACES RRT/ODT curve" },
+  { id: "diagnostic-aov", label: "Diagnostic AOV", hint: "Raw Normals, Fresnel, Glitter, Jacobian, Caustics" },
 ];
+
+const AOV_MODES: readonly { readonly id: DiagnosticAovMode; readonly label: string }[] = [
+  { id: "normals", label: "Surface Normals XYZ" },
+  { id: "fresnel", label: "Fresnel + Brewster" },
+  { id: "glitter", label: "GGX Specular Glitter" },
+  { id: "jacobian-foam", label: "Jacobian Folding & Foam" },
+  { id: "cascades-height", label: "3-Cascade Elevation" },
+  { id: "caustics-depth", label: "Beer-Lambert & Caustics" },
+];
+
+const SPECTRA: readonly { readonly id: OceanSpectrumModel; readonly label: string }[] = [
+  { id: "horvath-tma", label: "Horvath TMA (Depth)" },
+  { id: "jonswap", label: "JONSWAP (Fetch)" },
+  { id: "elfouhaily-unified", label: "Elfouhaily (Capillary)" },
+  { id: "pierson-moskowitz", label: "Pierson-Moskowitz" },
+];
+
+const SKY_MODES: readonly { readonly id: SkyEnvironmentMode; readonly label: string }[] = [
+  { id: "studio-chrome", label: "Studio Chrome Cyclorama" },
+  { id: "physical-atmosphere", label: "Physical Rayleigh-Mie Sky" },
+  { id: "neon-architectural", label: "Neon Architectural" },
+  { id: "custom-gradient", label: "Custom Sky Gradient" },
+];
+
+const SPEED_PRESETS: readonly { readonly label: string; readonly val: number }[] = [
+  { label: "-0.5×", val: -0.5 },
+  { label: "0.1×", val: 0.1 },
+  { label: "0.25×", val: 0.25 },
+  { label: "0.5×", val: 0.5 },
+  { label: "1×", val: 1.0 },
+  { label: "2×", val: 2.0 },
+  { label: "4×", val: 4.0 },
+];
+
+function Slider({
+  label,
+  valueText,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  readonly label: string;
+  readonly valueText: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly value: number;
+  readonly onChange: (val: number) => void;
+}) {
+  return (
+    <label className="ripple-slider-row">
+      <span className="ripple-slider-head">
+        <span>{label}</span>
+        <span>{valueText}</span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}
 
 export function LabRipplePage() {
   const toast = useToast();
-  const [params, setParams] = useState<WaterLabParams>(DEFAULT_WATER_LAB_PARAMS);
-  const [svgTechnique, setSvgTechnique] = useState<SvgWaterTechniqueId>("hybrid-vector");
-  const [layout, setLayout] = useState<"split" | "single-3d" | "single-2d">("split");
+  const stageRef = useRef<RippleStage3DHandle | null>(null);
+
+  const [params, setParams] = useState<RippleStudioParams>(DEFAULT_RIPPLE_STUDIO_PARAMS);
+  const [activePresetId, setActivePresetId] = useState<string>("studio-chrome-obsidian");
+  const [presetFilter, setPresetFilter] = useState<"all" | "chrome" | "post" | "atmosphere" | "extreme">("all");
+  const [tab, setTab] = useState<ControlTab>("post");
   const [playing, setPlaying] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
   const [wireframe, setWireframe] = useState<boolean>(false);
-  const [impulseSignal, setImpulseSignal] = useState<number>(0);
-  const [svgClockSec, setSvgClockSec] = useState<number>(1.8);
-  const [stats3d, setStats3d] = useState<{ readonly fps: number; readonly frameMs: number }>({
+  const [autoOrbit, setAutoOrbit] = useState<boolean>(false);
+  const [clickToRipple, setClickToRipple] = useState<boolean>(false);
+  const [theater, setTheater] = useState<boolean>(false);
+  const [scrubSec, setScrubSec] = useState<number>(4.2);
+  const [stats, setStats] = useState<RippleEngineStats>({
     fps: 60,
     frameMs: 16.6,
+    simTimeSec: 4.2,
+    varianceM0: 0,
+    fftSupported: true,
   });
 
-  // Drive live 2D SVG wave phase animation at ~24fps for smooth observation without heavy React churn
-  useEffect(() => {
-    if (!playing || layout === "single-3d") return;
-    if (svgTechnique === "fe-turbulence-optics") return; // Declarative SMIL handles animation natively!
-    const id = window.setInterval(() => {
-      setSvgClockSec((t) => Number(((t + 0.055) % 600).toFixed(3)));
-    }, 45);
-    return () => window.clearInterval(id);
-  }, [playing, layout, svgTechnique]);
-
-  const waveBank = useMemo(() => synthesizeWaveBank(params), [params]);
   const telemetry = useMemo(
-    () => evaluateWaterTelemetry(params, waveBank),
-    [params, waveBank],
-  );
-  const liveSvg = useMemo(
-    () =>
-      synthesizeWaterSvg(params, svgTechnique, svgClockSec, {
-        width: 640,
-        height: 400,
-        uid: "ripple-live",
-        bank: waveBank,
-        smil: svgTechnique === "fe-turbulence-optics" || !playing,
-      }),
-    [params, svgTechnique, svgClockSec, waveBank, playing],
+    () => evaluateStudioTelemetry(params, stats.varianceM0),
+    [params, stats.varianceM0],
   );
 
-  function update<K extends keyof WaterLabParams>(key: K, value: WaterLabParams[K]) {
+  function update<K extends keyof RippleStudioParams>(key: K, value: RippleStudioParams[K]) {
+    setActivePresetId("");
     setParams((prev) => ({ ...prev, [key]: value }));
   }
 
-  function applyPreset(preset: RipplePreset) {
-    setParams((prev) => ({ ...prev, ...preset.params, channel: "beauty" }));
-    setSvgTechnique(preset.svgTechnique);
-    if (preset.params.technique === "shallow-wave-pde") {
-      setImpulseSignal((n) => n + 1);
-    }
+  function applyPreset(id: string) {
+    const preset = RIPPLE_STUDIO_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    setActivePresetId(preset.id);
+    setParams((prev) => ({
+      ...DEFAULT_RIPPLE_STUDIO_PARAMS,
+      fftSize: prev.fftSize,
+      dprCap: prev.dprCap,
+      ...preset.patch,
+    }));
   }
 
-  async function copyStandaloneSvg() {
-    const exportable = synthesizeWaterSvg(params, svgTechnique, svgClockSec, {
-      width: 640,
-      height: 400,
-      uid: "vapor-water",
-      bank: waveBank,
-      smil: true,
-    });
-    try {
-      await navigator.clipboard.writeText(exportable.svgMarkup);
-      toast.push({
-        title: "Copied standalone animated SVG",
-        description: `${svgTechnique} · ${(exportable.metrics.byteSize / 1024).toFixed(1)} KB · ${exportable.metrics.elementCount} nodes`,
-        tone: "ok",
-      });
-    } catch {
-      toast.push({
-        title: "Clipboard unavailable",
-        description: "Use Download .svg to save the file.",
-        tone: "warn",
-      });
-    }
+  function handleTimeScrub(nextSec: number) {
+    setPlaying(false);
+    setScrubSec(nextSec);
+    stageRef.current?.setTimeSec(nextSec);
   }
 
-  function downloadStandaloneSvg() {
-    const exportable = synthesizeWaterSvg(params, svgTechnique, svgClockSec, {
-      width: 640,
-      height: 400,
-      uid: "vapor-water",
-      bank: waveBank,
-      smil: true,
-    });
-    const blob = new Blob([exportable.svgMarkup], {
-      type: "image/svg+xml;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
+  function handleStepFrame(deltaSec: number) {
+    setPlaying(false);
+    const next = Math.max(0, Number((stats.simTimeSec + deltaSec).toFixed(3)));
+    setScrubSec(next);
+    stageRef.current?.stepFrame(deltaSec);
+  }
+
+  function saveSnapshot() {
+    const dataUrl = stageRef.current?.capturePngDataUrl();
+    if (!dataUrl) {
+      toast.push({ title: "Snapshot unavailable", tone: "warn" });
+      return;
+    }
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `vapor-ripple-${svgTechnique}-${params.skybox}.svg`;
+    a.href = dataUrl;
+    a.download = `vapor-ripple-${params.postMode}-${params.skyMode}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    toast.push({
+      title: "Saved PNG snapshot",
+      description: `${params.postMode} · ${params.fftSize}²×3 FFT cascades`,
+      tone: "ok",
+    });
   }
 
-  async function copyPhysicsJson() {
+  async function copyPresetJson() {
     try {
-      await navigator.clipboard.writeText(
-        JSON.stringify({ params, telemetry, svgTechnique }, null, 2),
-      );
+      await navigator.clipboard.writeText(JSON.stringify(params, null, 2));
       toast.push({
-        title: "Copied water physics JSON",
-        description: `${params.spectrum} · Bft ${telemetry.beaufort} · Hs ${telemetry.significantWaveHeightM.toFixed(2)} m`,
+        title: "Copied studio preset JSON",
+        description: `${params.skyMode} · ${params.postMode} · Bft ${telemetry.beaufort}`,
         tone: "ok",
       });
     } catch {
@@ -256,177 +198,255 @@ export function LabRipplePage() {
     }
   }
 
-  const activeTechSpec =
-    WATER_TECHNIQUE_CATALOG.find((t) => t.id === params.technique) ??
-    WATER_TECHNIQUE_CATALOG[0]!;
-  const activeSvgSpec =
-    SVG_WATER_TECHNIQUE_CATALOG.find((t) => t.id === svgTechnique) ??
-    SVG_WATER_TECHNIQUE_CATALOG[0]!;
+  const visiblePresets =
+    presetFilter === "all"
+      ? RIPPLE_STUDIO_PRESETS
+      : RIPPLE_STUDIO_PRESETS.filter((p) => p.category === presetFilter);
+
+  const activePostSpec =
+    POST_MODES.find((m) => m.id === params.postMode) ?? POST_MODES[0]!;
+  const displayTime = playing ? stats.simTimeSec : scrubSec;
 
   return (
     <>
       <LabNav active="ripple" />
 
-      {/* 1. Observatory Stage: 3D Physical Water + 2D Animated SVG Distillation */}
+      {/* 1. Cinema Observatory Stage */}
       <section className="panel t-dark hero-panel">
         <div className="panel-inner">
-          <div style={{ marginTop: 4, paddingBottom: 14, maxWidth: "88ch" }}>
-            <div className="eyebrow-quiet">/lab/ripple · Water Optics &amp; 3D→2D Distillation</div>
+          <div style={{ marginTop: 4, paddingBottom: 14, maxWidth: "92ch" }}>
+            <div className="eyebrow-quiet">
+              /lab/ripple · Real-Time 3-Cascade GPU Stockham FFT &amp; HDR Post-Processing
+            </div>
             <h1 className="hero-claim" style={{ fontSize: "clamp(26px, 3vw, 40px)" }}>
-              Physical water surface modeling &amp; 2D SVG synthesis
+              Studio Chrome &amp; Hyperreal Ocean Optics Engine
             </h1>
-            <p className="hero-sub" style={{ marginTop: 8, fontSize: 13.5 }}>
-              Explore ocean wave spectra (JONSWAP, Pierson-Moskowitz, TMA,
-              Phillips-Capillary), Cox-Munk slope statistics, rough-sea &amp;
-              dielectric Fresnel, Beer-Lambert caustics, and interactive 2D wave
-              PDEs on the shared Vapor Town seascape foundation — then observe
-              how those cues distill into hyper-performant animated 2D SVG.
+            <p className="hero-sub" style={{ marginTop: 6, fontSize: 13.5 }}>
+              GPU-accelerated 3-cascade Horvath (2015) / Elfouhaily spectral FFT
+              waves on a camera-tracked radial LOD ocean disc, Dupuy-Bruneton
+              LEADR anti-aliased normals &amp; Jacobian whitecaps, Beer-Lambert
+              caustics, and a 10-mode HDR Dual-Kawase post-processing compositor.
             </p>
           </div>
 
-          {/* Preset & View Toolbar */}
-          <div className="ripple-toolbar">
-            <div className="ripple-chip-group" role="group" aria-label="Study presets">
-              {RIPPLE_PRESETS.map((preset) => (
+          {/* Main Full-Width Cinema Frame */}
+          <div className="ripple-cinema-frame" data-theater={theater ? "true" : undefined}>
+            <div className="ripple-cinema-bar">
+              <div className="ripple-cinema-title">
+                <strong>
+                  {stats.fftSupported
+                    ? `GPU FFT 3×${params.fftSize}²`
+                    : "Analytical Fallback"}
+                </strong>
+                <span className="ripple-stat-pill">{activePostSpec.label}</span>
+                <span className="ripple-stat-pill">
+                  {stats.fps} fps ({stats.frameMs} ms)
+                </span>
+                <span className="ripple-stat-pill">
+                  t = {displayTime.toFixed(2)}s · {params.timeScale.toFixed(2)}×
+                </span>
+              </div>
+
+              <div className="ripple-chip-group">
                 <button
-                  key={preset.id}
                   type="button"
                   className="sl-chip-btn"
-                  onClick={() => applyPreset(preset)}
+                  data-active={clickToRipple ? "true" : undefined}
+                  onClick={() => setClickToRipple((v) => !v)}
                 >
-                  {preset.label}
+                  {clickToRipple ? "Click-to-Ripple: ON" : "Click-to-Ripple"}
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  onClick={() => stageRef.current?.dropImpulse()}
+                >
+                  Drop Ripple
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={autoOrbit ? "true" : undefined}
+                  onClick={() => setAutoOrbit((v) => !v)}
+                >
+                  Orbit
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={wireframe ? "true" : undefined}
+                  onClick={() => setWireframe((v) => !v)}
+                >
+                  Mesh
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={theater ? "true" : undefined}
+                  onClick={() => setTheater((v) => !v)}
+                >
+                  {theater ? "Standard" : "Theater"}
+                </button>
+                <button type="button" className="sl-chip-btn" onClick={saveSnapshot}>
+                  Save PNG
+                </button>
+              </div>
+            </div>
+
+            <RippleStage3D
+              ref={stageRef}
+              params={params}
+              playing={playing}
+              wireframe={wireframe}
+              autoOrbit={autoOrbit}
+              clickToRipple={clickToRipple}
+              onCameraChange={(cam) =>
+                setParams((prev) => ({
+                  ...prev,
+                  cameraPitchDeg: cam.cameraPitchDeg,
+                  cameraYawDeg: cam.cameraYawDeg,
+                  cameraDistM: cam.cameraDistM,
+                }))
+              }
+              onStats={(s) => {
+                setStats(s);
+                if (playing) setScrubSec(s.simTimeSec);
+              }}
+            />
+
+            {/* Precision Time Transport Bar */}
+            <div className="ripple-transport-bar" aria-label="Simulation time controls">
+              <div className="ripple-chip-group">
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={playing ? "true" : undefined}
+                  onClick={() => setPlaying((p) => !p)}
+                >
+                  {playing ? "Pause" : "Play"}
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  onClick={() => handleStepFrame(-1 / 60)}
+                  title="Step back 1 frame"
+                >
+                  −1f
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  onClick={() => handleStepFrame(1 / 60)}
+                  title="Step forward 1 frame"
+                >
+                  +1f
+                </button>
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  onClick={() => handleTimeScrub(0)}
+                >
+                  t=0
+                </button>
+              </div>
+
+              <label className="ripple-slider-row" style={{ margin: 0 }}>
+                <span className="ripple-slider-head">
+                  <span>Time scrub (freeze &amp; inspect exact wave phase)</span>
+                  <span>{displayTime.toFixed(2)} s</span>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={120}
+                  step={0.02}
+                  value={displayTime % 120}
+                  onChange={(e) => handleTimeScrub(Number(e.target.value))}
+                />
+              </label>
+
+              <label className="ripple-slider-row" style={{ margin: 0 }}>
+                <span className="ripple-slider-head">
+                  <span>Time speed</span>
+                  <span>{params.timeScale.toFixed(2)}×</span>
+                </span>
+                <input
+                  type="range"
+                  min={-2.0}
+                  max={4.0}
+                  step={0.05}
+                  value={params.timeScale}
+                  onChange={(e) => update("timeScale", Number(e.target.value))}
+                />
+              </label>
+
+              <div className="ripple-chip-group">
+                {SPEED_PRESETS.map((sp) => (
+                  <button
+                    key={sp.label}
+                    type="button"
+                    className="sl-chip-btn"
+                    data-active={Math.abs(params.timeScale - sp.val) < 0.02 ? "true" : undefined}
+                    onClick={() => update("timeScale", sp.val)}
+                  >
+                    {sp.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Instant Full-Scene Post-Processing Shader Strip */}
+          <div className="ripple-post-strip" role="group" aria-label="Full-scene post-processing shaders">
+            <div className="ripple-chip-group">
+              <span className="ripple-metric-label" style={{ marginRight: 6 }}>
+                Post Shader
+              </span>
+              {POST_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={params.postMode === m.id ? "true" : undefined}
+                  title={m.hint}
+                  onClick={() => update("postMode", m.id)}
+                >
+                  {m.label}
                 </button>
               ))}
             </div>
-
-            <div className="ripple-chip-group" role="group" aria-label="Viewport layout and playback">
-              <button
-                type="button"
-                className="sl-chip-btn"
-                data-active={layout === "split" ? "true" : undefined}
-                onClick={() => setLayout("split")}
-              >
-                Split 3D + 2D
-              </button>
-              <button
-                type="button"
-                className="sl-chip-btn"
-                data-active={layout === "single-3d" ? "true" : undefined}
-                onClick={() => setLayout("single-3d")}
-              >
-                3D Only
-              </button>
-              <button
-                type="button"
-                className="sl-chip-btn"
-                data-active={layout === "single-2d" ? "true" : undefined}
-                onClick={() => setLayout("single-2d")}
-              >
-                2D SVG Only
-              </button>
-              <button
-                type="button"
-                className="sl-chip-btn"
-                data-active={playing ? "true" : undefined}
-                onClick={() => setPlaying((p) => !p)}
-              >
-                {playing ? "Pause" : "Play"}
-              </button>
-              <button
-                type="button"
-                className="sl-chip-btn"
-                data-active={wireframe ? "true" : undefined}
-                onClick={() => setWireframe((w) => !w)}
-              >
-                Wireframe
-              </button>
-              {params.technique === "shallow-wave-pde" && (
-                <button
-                  type="button"
-                  className="sl-chip-btn"
-                  onClick={() => setImpulseSignal((n) => n + 1)}
-                >
-                  Drop stone
-                </button>
-              )}
-            </div>
+            <button type="button" className="btn" onClick={copyPresetJson}>
+              <NerdGlyph name="code" size="sm" />
+              <span>Copy preset JSON</span>
+            </button>
           </div>
 
-          {/* Dual / Single Observatory Stage */}
-          <div className="ripple-stage-grid" data-layout={layout}>
-            {layout !== "single-2d" && (
-              <div className="ripple-viewport-card">
-                <div className="ripple-viewport-head">
-                  <strong>3D WebGL · {activeTechSpec.name}</strong>
-                  <div className="ripple-viewport-meta">
-                    <span>{stats3d.fps} fps ({stats3d.frameMs} ms)</span>
-                    <span>{params.channel}</span>
-                  </div>
-                </div>
-                <RippleStage3D
-                  params={params}
-                  playing={playing}
-                  wireframe={wireframe}
-                  impulseSignal={impulseSignal}
-                  onPitchChange={(pitch) => update("cameraPitchDeg", pitch)}
-                  onStats={setStats3d}
-                />
+          {/* Diagnostic AOV sub-bar when Diagnostic AOV is active */}
+          {params.postMode === "diagnostic-aov" && (
+            <div className="ripple-post-strip" style={{ marginTop: 10 }}>
+              <div className="ripple-chip-group">
+                <span className="ripple-metric-label" style={{ marginRight: 6 }}>
+                  AOV Buffer
+                </span>
+                {AOV_MODES.map((aov) => (
+                  <button
+                    key={aov.id}
+                    type="button"
+                    className="sl-chip-btn"
+                    data-active={params.diagnosticAov === aov.id ? "true" : undefined}
+                    onClick={() => update("diagnosticAov", aov.id)}
+                  >
+                    {aov.label}
+                  </button>
+                ))}
               </div>
-            )}
-
-            {layout !== "single-3d" && (
-              <div className="ripple-viewport-card">
-                <div className="ripple-viewport-head">
-                  <strong>2D SVG · {activeSvgSpec.name}</strong>
-                  <div className="ripple-viewport-meta">
-                    <span>{liveSvg.metrics.elementCount} nodes</span>
-                    <span>{liveSvg.metrics.pathCount} paths</span>
-                    <span>{(liveSvg.metrics.byteSize / 1024).toFixed(1)} KB</span>
-                  </div>
-                </div>
-                <div
-                  className="ripple-svg-wrap"
-                  dangerouslySetInnerHTML={{ __html: liveSvg.svgMarkup }}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Diagnostic Channel Bar + Export Actions */}
-          <div className="ripple-toolbar" style={{ marginTop: 14, marginBottom: 0 }}>
-            <div className="ripple-chip-group" role="group" aria-label="3D optical diagnostic channel">
-              {DIAGNOSTIC_CHANNELS.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className="sl-chip-btn"
-                  data-active={params.channel === ch.id ? "true" : undefined}
-                  onClick={() => update("channel", ch.id)}
-                >
-                  {ch.label}
-                </button>
-              ))}
             </div>
+          )}
 
-            <div className="cta-row" style={{ margin: 0 }}>
-              <button type="button" className="btn btn-primary" onClick={copyStandaloneSvg}>
-                <NerdGlyph name="copy" size="sm" />
-                <span>Copy animated SVG</span>
-              </button>
-              <button type="button" className="btn" onClick={downloadStandaloneSvg}>
-                <span>Download .svg</span>
-              </button>
-              <button type="button" className="btn" onClick={copyPhysicsJson}>
-                <NerdGlyph name="code" size="sm" />
-                <span>Copy physics JSON</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Exhaustive Physical Telemetry Readout */}
-          <div className="ripple-telemetry-bar" aria-label="Physical oceanography telemetry">
+          {/* Live Physical Oceanography & GPU Telemetry Strip */}
+          <div className="ripple-telemetry-bar" aria-label="Ocean physics telemetry">
             <div className="ripple-metric">
-              <span className="ripple-metric-label">Beaufort / Wind</span>
+              <span className="ripple-metric-label">Sea State / Wind</span>
               <span className="ripple-metric-val">
                 Bft {telemetry.beaufort} · {params.windSpeedMps.toFixed(1)} m/s
               </span>
@@ -438,29 +458,34 @@ export function LabRipplePage() {
                 {telemetry.significantWaveHeightM.toFixed(2)} m · {telemetry.peakPeriodSec.toFixed(1)} s
               </span>
               <span className="ripple-metric-sub">
-                Peak λp {telemetry.peakWavelengthM.toFixed(1)} m
+                Swell {Math.round(params.swell * 100)}% · Chop {params.choppiness.toFixed(2)}
               </span>
             </div>
             <div className="ripple-metric">
-              <span className="ripple-metric-label">Cox-Munk Slopes</span>
+              <span className="ripple-metric-label">GPU FFT Cascades</span>
               <span className="ripple-metric-val">
-                σu {telemetry.coxMunkSigmaU.toFixed(3)} / σc {telemetry.coxMunkSigmaC.toFixed(3)}
+                {telemetry.spectralModes.toLocaleString()} modes
+              </span>
+              <span className="ripple-metric-sub">{telemetry.cascadeDomainsLabel}</span>
+            </div>
+            <div className="ripple-metric">
+              <span className="ripple-metric-label">Cox-Munk Slope</span>
+              <span className="ripple-metric-val">
+                σ {telemetry.coxMunkSigmaIso.toFixed(3)} ({telemetry.rmsSlopeDeg.toFixed(1)}°)
+              </span>
+              <span className="ripple-metric-sub">LEADR AA {params.leadrStrength.toFixed(2)}×</span>
+            </div>
+            <div className="ripple-metric">
+              <span className="ripple-metric-label">Surface Fresnel</span>
+              <span className="ripple-metric-val">
+                {(telemetry.fresnelAtView * 100).toFixed(1)}% @ {params.cameraPitchDeg}°
               </span>
               <span className="ripple-metric-sub">
-                RMS tilt {telemetry.rmsSlopeDeg.toFixed(1)}°
+                IOR {params.ior.toFixed(3)} · Chrome {Math.round(params.chromeBlend * 100)}%
               </span>
             </div>
             <div className="ripple-metric">
-              <span className="ripple-metric-label">Fresnel @ {params.cameraPitchDeg}°</span>
-              <span className="ripple-metric-val">
-                {(telemetry.fresnelAtView * 100).toFixed(1)}% rough
-              </span>
-              <span className="ripple-metric-sub">
-                {(telemetry.exactFresnelAtView * 100).toFixed(1)}% exact · θB {telemetry.brewsterDeg.toFixed(1)}°
-              </span>
-            </div>
-            <div className="ripple-metric">
-              <span className="ripple-metric-label">Capillary Crossover</span>
+              <span className="ripple-metric-label">Capillary &amp; Depth</span>
               <span className="ripple-metric-val">
                 λm {telemetry.capillaryCrossoverCm.toFixed(2)} cm
               </span>
@@ -468,413 +493,822 @@ export function LabRipplePage() {
                 Depth {params.depthMeters.toFixed(1)} m · Fetch {params.fetchKm} km
               </span>
             </div>
-            <div className="ripple-metric">
-              <span className="ripple-metric-label">Breaking / 2D SVG</span>
-              <span className="ripple-metric-val">
-                {(telemetry.breakingRatio * 100).toFixed(0)}% Stokes
-              </span>
-              <span className="ripple-metric-sub">
-                {liveSvg.metrics.elementCount} SVG nodes ({(liveSvg.metrics.byteSize / 1024).toFixed(1)} KB)
-              </span>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Technique Matrix + Physical Parameter Workbench */}
-      <section className="panel t-paper" id="controls">
+      {/* 2. Studio Look Presets + Deep Tabbed Controls */}
+      <section className="panel t-paper" id="studio-controls">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Rendering techniques &amp; skybox reflections</div>
-          <div className="section-head">
-            <h2 className="section-title">
-              Compare 3D water solvers, skybox reflections &amp; 2D SVG distillers
-            </h2>
-            <p className="section-lead">
-              Every slider updates the shared spectral wave bank, Cox-Munk slope
-              variance, and optical lookup driving both the 3D WebGL viewport
-              and the 2D SVG synthesizer simultaneously.
-            </p>
-          </div>
-
-          {/* 6 Skybox Environments */}
-          <div style={{ marginTop: 18 }}>
-            <div className="studio-meta" style={{ justifyContent: "flex-start", marginBottom: 8 }}>
-              <span>Skybox &amp; Reflection Environment</span>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 14 }}>
+            <div>
+              <div className="eyebrow-quiet">Studio Looks &amp; Parameter Matrix</div>
+              <h2 className="section-title" style={{ marginTop: 4 }}>
+                Explore hyperreal ocean lighting, chrome optics &amp; post shaders
+              </h2>
             </div>
-            <div className="ripple-chip-group">
-              {WATER_SKYBOX_CATALOG.map((sky) => (
+            <div className="ripple-chip-group" role="group" aria-label="Preset category filter">
+              {(["all", "chrome", "post", "atmosphere", "extreme"] as const).map((cat) => (
                 <button
-                  key={sky.id}
+                  key={cat}
                   type="button"
                   className="sl-chip-btn"
-                  data-active={params.skybox === sky.id ? "true" : undefined}
-                  onClick={() => update("skybox", sky.id)}
+                  data-active={presetFilter === cat ? "true" : undefined}
+                  onClick={() => setPresetFilter(cat)}
                 >
-                  {sky.label}
+                  {cat === "all"
+                    ? `All (${RIPPLE_STUDIO_PRESETS.length})`
+                    : cat === "chrome"
+                      ? "Studio Chrome"
+                      : cat === "post"
+                        ? "Post-FX & Ripples"
+                        : cat === "atmosphere"
+                          ? "Atmosphere"
+                          : "Extreme"}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 6 3D Rendering Techniques */}
-          <div style={{ marginTop: 22 }}>
-            <div className="studio-meta" style={{ justifyContent: "flex-start" }}>
-              <span>3D WebGL Water Techniques (6)</span>
-            </div>
-            <div className="ripple-tech-grid">
-              {WATER_TECHNIQUE_CATALOG.map((tech) => (
-                <button
-                  key={tech.id}
-                  type="button"
-                  className="ripple-tech-btn"
-                  data-active={params.technique === tech.id ? "true" : undefined}
-                  onClick={() => update("technique", tech.id)}
-                >
-                  <div className="ripple-tech-foot">
-                    <span>{tech.badge}</span>
-                    <span>{tech.costNote}</span>
-                  </div>
-                  <strong>{tech.name}</strong>
-                  <p>{tech.summary}</p>
-                </button>
-              ))}
-            </div>
+          <div className="ripple-preset-grid">
+            {visiblePresets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="ripple-preset-card"
+                data-active={activePresetId === preset.id ? "true" : undefined}
+                onClick={() => applyPreset(preset.id)}
+              >
+                <span className="ripple-preset-cat">{preset.category}</span>
+                <strong>{preset.name}</strong>
+                <p>{preset.subtitle}</p>
+              </button>
+            ))}
           </div>
 
-          {/* 5 2D Animated SVG Techniques */}
-          <div style={{ marginTop: 24 }}>
-            <div className="studio-meta" style={{ justifyContent: "flex-start" }}>
-              <span>2D Animated SVG Distillation Techniques (5)</span>
-            </div>
-            <div className="ripple-tech-grid">
-              {SVG_WATER_TECHNIQUE_CATALOG.map((tech) => (
-                <button
-                  key={tech.id}
-                  type="button"
-                  className="ripple-tech-btn"
-                  data-active={svgTechnique === tech.id ? "true" : undefined}
-                  onClick={() => setSvgTechnique(tech.id)}
-                >
-                  <div className="ripple-tech-foot">
-                    <span>{tech.badge}</span>
-                    <span>{tech.perfProfile}</span>
-                  </div>
-                  <strong>{tech.name}</strong>
-                  <p>{tech.summary}</p>
-                </button>
-              ))}
-            </div>
+          {/* 5-Tab Studio Parameter Workbench */}
+          <div className="ripple-deck-tabs" role="tablist" aria-label="Studio parameter categories">
+            {(
+              [
+                ["post", "1. Post-Processing & Ripple Isolation"],
+                ["lighting", "2. Illumination & Skybox"],
+                ["waves", "3. Wave Spectra & Turbulence"],
+                ["optics", "4. Water Optics, Chrome & Foam"],
+                ["camera", "5. Camera, FFT Resolution & Quality"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className="sl-chip-btn"
+                data-active={tab === id ? "true" : undefined}
+                onClick={() => setTab(id)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {/* 3-Column Exhaustive Physics Sliders */}
-          <div className="ripple-controls-grid">
-            {/* Column 1: Spectrum & Wind */}
-            <div className="ripple-control-panel">
-              <h3>1. Wave Spectrum &amp; Wind</h3>
-              <div className="ripple-chip-group">
-                {WAVE_SPECTRUM_CATALOG.map((sp) => (
-                  <button
-                    key={sp.id}
-                    type="button"
-                    className="sl-chip-btn"
-                    data-active={params.spectrum === sp.id ? "true" : undefined}
-                    onClick={() => update("spectrum", sp.id)}
-                    title={sp.formula}
-                  >
-                    {sp.label}
-                  </button>
-                ))}
+          {/* TAB: Post-Processing */}
+          {tab === "post" && (
+            <div className="ripple-controls-grid">
+              <div className="ripple-control-panel">
+                <h3>Light-Ripple Isolation (White/Black, Ink, Contours)</h3>
+                <Slider
+                  label="Ripple threshold"
+                  valueText={params.rippleThreshold.toFixed(2)}
+                  min={0.05}
+                  max={2.4}
+                  step={0.02}
+                  value={params.rippleThreshold}
+                  onChange={(v) => update("rippleThreshold", v)}
+                />
+                <Slider
+                  label="Edge softness / feather"
+                  valueText={params.rippleSoftness.toFixed(2)}
+                  min={0.01}
+                  max={0.85}
+                  step={0.01}
+                  value={params.rippleSoftness}
+                  onChange={(v) => update("rippleSoftness", v)}
+                />
+                <Slider
+                  label="Luminance ↔ Sobel slope mix"
+                  valueText={`${Math.round(params.rippleSlopeMix * 100)}%`}
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={params.rippleSlopeMix}
+                  onChange={(v) => update("rippleSlopeMix", v)}
+                />
+                <Slider
+                  label="Crush sky to black (water-only mask)"
+                  valueText={`${Math.round(params.maskSkyInPost * 100)}%`}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={params.maskSkyInPost}
+                  onChange={(v) => update("maskSkyInPost", v)}
+                />
               </div>
 
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Wind speed U10</span>
-                  <span>{params.windSpeedMps.toFixed(1)} m/s</span>
-                </span>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={22}
-                  step={0.1}
-                  value={params.windSpeedMps}
-                  onChange={(e) => update("windSpeedMps", Number(e.target.value))}
+              <div className="ripple-control-panel">
+                <h3>Dual-Kawase HDR Bloom</h3>
+                <Slider
+                  label="Bloom intensity"
+                  valueText={params.bloomIntensity.toFixed(2)}
+                  min={0}
+                  max={2.0}
+                  step={0.02}
+                  value={params.bloomIntensity}
+                  onChange={(v) => update("bloomIntensity", v)}
                 />
-              </label>
+                <Slider
+                  label="Bloom HDR threshold"
+                  valueText={params.bloomThreshold.toFixed(2)}
+                  min={0.1}
+                  max={3.5}
+                  step={0.05}
+                  value={params.bloomThreshold}
+                  onChange={(v) => update("bloomThreshold", v)}
+                />
+                <Slider
+                  label="Kawase scatter radius"
+                  valueText={`${params.bloomRadius.toFixed(2)}×`}
+                  min={0.4}
+                  max={2.6}
+                  step={0.05}
+                  value={params.bloomRadius}
+                  onChange={(v) => update("bloomRadius", v)}
+                />
+              </div>
 
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Wind bearing</span>
-                  <span>{params.windAngleDeg}°</span>
-                </span>
-                <input
-                  type="range"
+              <div className="ripple-control-panel">
+                <h3>Exposure, Grading &amp; Optical Lens</h3>
+                <Slider
+                  label="Exposure (EV)"
+                  valueText={`${params.exposureEv >= 0 ? "+" : ""}${params.exposureEv.toFixed(2)} EV`}
+                  min={-3.0}
+                  max={3.0}
+                  step={0.05}
+                  value={params.exposureEv}
+                  onChange={(v) => update("exposureEv", v)}
+                />
+                <Slider
+                  label="Contrast"
+                  valueText={`${params.contrast.toFixed(2)}×`}
+                  min={0.5}
+                  max={2.2}
+                  step={0.02}
+                  value={params.contrast}
+                  onChange={(v) => update("contrast", v)}
+                />
+                <Slider
+                  label="Saturation"
+                  valueText={`${Math.round(params.saturation * 100)}%`}
+                  min={0}
+                  max={2.0}
+                  step={0.02}
+                  value={params.saturation}
+                  onChange={(v) => update("saturation", v)}
+                />
+                <Slider
+                  label="Chromatic aberration"
+                  valueText={params.chromaticAberration.toFixed(2)}
+                  min={0}
+                  max={1.5}
+                  step={0.02}
+                  value={params.chromaticAberration}
+                  onChange={(v) => update("chromaticAberration", v)}
+                />
+                <Slider
+                  label="Film grain / Optical vignette"
+                  valueText={`${Math.round(params.filmGrain * 100)}% / ${Math.round(params.vignette * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.02}
+                  value={params.vignette}
+                  onChange={(v) => update("vignette", v)}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* TAB: Illumination & Sky */}
+          {tab === "lighting" && (
+            <div className="ripple-controls-grid">
+              <div className="ripple-control-panel">
+                <h3>Sky Environment Architecture</h3>
+                <div className="ripple-chip-group">
+                  {SKY_MODES.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className="sl-chip-btn"
+                      data-active={params.skyMode === m.id ? "true" : undefined}
+                      onClick={() => update("skyMode", m.id)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="ripple-color-grid">
+                  <label className="ripple-color-field">
+                    <span>Zenith</span>
+                    <input
+                      type="color"
+                      value={params.skyZenithHex}
+                      onChange={(e) => update("skyZenithHex", e.target.value)}
+                    />
+                  </label>
+                  <label className="ripple-color-field">
+                    <span>Mid Sky</span>
+                    <input
+                      type="color"
+                      value={params.skyMidHex}
+                      onChange={(e) => update("skyMidHex", e.target.value)}
+                    />
+                  </label>
+                  <label className="ripple-color-field">
+                    <span>Horizon</span>
+                    <input
+                      type="color"
+                      value={params.skyHorizonHex}
+                      onChange={(e) => update("skyHorizonHex", e.target.value)}
+                    />
+                  </label>
+                  <label className="ripple-color-field">
+                    <span>Key Light</span>
+                    <input
+                      type="color"
+                      value={params.lightColorHex}
+                      onChange={(e) => update("lightColorHex", e.target.value)}
+                    />
+                  </label>
+                  <label className="ripple-color-field">
+                    <span>Rim / Accent</span>
+                    <input
+                      type="color"
+                      value={params.accentLightHex}
+                      onChange={(e) => update("accentLightHex", e.target.value)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Key Light, Sun &amp; Atmosphere</h3>
+                <Slider
+                  label="Key / Sun elevation"
+                  valueText={`${params.sunElevationDeg.toFixed(1)}°`}
+                  min={-10}
+                  max={85}
+                  step={0.5}
+                  value={params.sunElevationDeg}
+                  onChange={(v) => update("sunElevationDeg", v)}
+                />
+                <Slider
+                  label="Key / Sun azimuth"
+                  valueText={`${params.sunAzimuthDeg}°`}
+                  min={-180}
+                  max={180}
+                  step={2}
+                  value={params.sunAzimuthDeg}
+                  onChange={(v) => update("sunAzimuthDeg", v)}
+                />
+                <Slider
+                  label="Key radiance intensity"
+                  valueText={`${params.sunIntensity.toFixed(2)}`}
+                  min={0}
+                  max={6.0}
+                  step={0.05}
+                  value={params.sunIntensity}
+                  onChange={(v) => update("sunIntensity", v)}
+                />
+                <Slider
+                  label="Light angular size / softbox width"
+                  valueText={`${params.lightSize.toFixed(2)}×`}
+                  min={0.3}
+                  max={4.0}
+                  step={0.05}
+                  value={params.lightSize}
+                  onChange={(v) => update("lightSize", v)}
+                />
+                <Slider
+                  label="Ambient fill intensity"
+                  valueText={`${params.ambientIntensity.toFixed(2)}`}
+                  min={0}
+                  max={2.0}
+                  step={0.04}
+                  value={params.ambientIntensity}
+                  onChange={(v) => update("ambientIntensity", v)}
+                />
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Studio Cyclorama &amp; Volumetric Clouds</h3>
+                <Slider
+                  label="Studio softbox rib count"
+                  valueText={`${params.studioRibCount}`}
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={params.studioRibCount}
+                  onChange={(v) => update("studioRibCount", v)}
+                />
+                <Slider
+                  label="Overhead softbox elevation"
+                  valueText={`${Math.round(params.studioStripElev * 100)}%`}
+                  min={0.12}
+                  max={0.82}
+                  step={0.02}
+                  value={params.studioStripElev}
+                  onChange={(v) => update("studioStripElev", v)}
+                />
+                <Slider
+                  label="Studio horizon wrap glow"
+                  valueText={`${params.studioHorizonGlow.toFixed(2)}`}
+                  min={0}
+                  max={2.5}
+                  step={0.05}
+                  value={params.studioHorizonGlow}
+                  onChange={(v) => update("studioHorizonGlow", v)}
+                />
+                <Slider
+                  label="Atmospheric haze / Mie scatter"
+                  valueText={`${Math.round(params.hazeDensity * 100)}%`}
+                  min={0}
+                  max={1.5}
+                  step={0.03}
+                  value={params.hazeDensity}
+                  onChange={(v) => update("hazeDensity", v)}
+                />
+                <Slider
+                  label="Volumetric cloud cover"
+                  valueText={`${Math.round(params.cloudCover * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.02}
+                  value={params.cloudCover}
+                  onChange={(v) => update("cloudCover", v)}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* TAB: Wave Spectra & Turbulence */}
+          {tab === "waves" && (
+            <div className="ripple-controls-grid">
+              <div className="ripple-control-panel">
+                <h3>Horvath / Elfouhaily Wave Spectrum</h3>
+                <div className="ripple-chip-group">
+                  {SPECTRA.map((sp) => (
+                    <button
+                      key={sp.id}
+                      type="button"
+                      className="sl-chip-btn"
+                      data-active={params.spectrum === sp.id ? "true" : undefined}
+                      onClick={() => update("spectrum", sp.id)}
+                    >
+                      {sp.label}
+                    </button>
+                  ))}
+                </div>
+                <Slider
+                  label="Wind speed U10"
+                  valueText={`${params.windSpeedMps.toFixed(1)} m/s`}
+                  min={0.6}
+                  max={26}
+                  step={0.2}
+                  value={params.windSpeedMps}
+                  onChange={(v) => update("windSpeedMps", v)}
+                />
+                <Slider
+                  label="Wind bearing"
+                  valueText={`${params.windAngleDeg}°`}
                   min={-180}
                   max={180}
                   step={2}
                   value={params.windAngleDeg}
-                  onChange={(e) => update("windAngleDeg", Number(e.target.value))}
+                  onChange={(v) => update("windAngleDeg", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Fetch length F</span>
-                  <span>{params.fetchKm} km</span>
-                </span>
-                <input
-                  type="range"
+                <Slider
+                  label="Fetch distance F"
+                  valueText={`${params.fetchKm} km`}
                   min={2}
-                  max={350}
+                  max={500}
                   step={2}
                   value={params.fetchKm}
-                  onChange={(e) => update("fetchKm", Number(e.target.value))}
+                  onChange={(v) => update("fetchKm", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Spectral octaves N</span>
-                  <span>{params.waveCount} waves</span>
-                </span>
-                <input
-                  type="range"
-                  min={8}
-                  max={24}
-                  step={2}
-                  value={params.waveCount}
-                  onChange={(e) => update("waveCount", Number(e.target.value))}
+                <Slider
+                  label="JONSWAP peak gamma γ"
+                  valueText={params.jonswapGamma.toFixed(2)}
+                  min={1.0}
+                  max={6.0}
+                  step={0.1}
+                  value={params.jonswapGamma}
+                  onChange={(v) => update("jonswapGamma", v)}
                 />
-              </label>
-            </div>
+              </div>
 
-            {/* Column 2: Turbulence & Surface Mechanics */}
-            <div className="ripple-control-panel">
-              <h3>2. Turbulence &amp; Surface Mechanics</h3>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Turbulence / chop</span>
-                  <span>{params.turbulence.toFixed(2)}</span>
-                </span>
-                <input
-                  type="range"
-                  min={0.1}
-                  max={1.6}
-                  step={0.02}
+              <div className="ripple-control-panel">
+                <h3>Turbulence, Swell &amp; Choppiness</h3>
+                <Slider
+                  label="Wave turbulence / amplitude gain"
+                  valueText={`${params.turbulence.toFixed(2)}×`}
+                  min={0.15}
+                  max={2.0}
+                  step={0.03}
                   value={params.turbulence}
-                  onChange={(e) => update("turbulence", Number(e.target.value))}
+                  onChange={(v) => update("turbulence", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Gerstner orbital choppiness Q</span>
-                  <span>{params.choppiness.toFixed(2)}</span>
-                </span>
-                <input
-                  type="range"
+                <Slider
+                  label="Horvath swell elongation"
+                  valueText={`${Math.round(params.swell * 100)}%`}
                   min={0}
-                  max={1}
+                  max={1.0}
                   step={0.02}
-                  value={params.choppiness}
-                  onChange={(e) => update("choppiness", Number(e.target.value))}
+                  value={params.swell}
+                  onChange={(v) => update("swell", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Directional spread s</span>
-                  <span>cos²ˢ ({params.directionalSpread.toFixed(1)})</span>
-                </span>
-                <input
-                  type="range"
-                  min={1}
-                  max={14}
-                  step={0.5}
-                  value={params.directionalSpread}
-                  onChange={(e) => update("directionalSpread", Number(e.target.value))}
+                <Slider
+                  label="Oblique cross-swell angle offset"
+                  valueText={`${params.swellOffsetDeg}°`}
+                  min={-90}
+                  max={90}
+                  step={2}
+                  value={params.swellOffsetDeg}
+                  onChange={(v) => update("swellOffsetDeg", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Capillary ripple energy</span>
-                  <span>{params.capillaryBoost.toFixed(2)}×</span>
-                </span>
-                <input
-                  type="range"
+                <Slider
+                  label="Tessendorf horizontal choppiness λ"
+                  valueText={params.choppiness.toFixed(2)}
                   min={0}
-                  max={2}
+                  max={1.6}
+                  step={0.03}
+                  value={params.choppiness}
+                  onChange={(v) => update("choppiness", v)}
+                />
+                <Slider
+                  label="Cascade domain scale"
+                  valueText={`${params.domainScale.toFixed(2)}×`}
+                  min={0.5}
+                  max={2.0}
+                  step={0.05}
+                  value={params.domainScale}
+                  onChange={(v) => update("domainScale", v)}
+                />
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Capillary Ripples, Rain &amp; PDE Wakes</h3>
+                <Slider
+                  label="Capillary spectrum boost (Cascade 2)"
+                  valueText={`${params.capillaryBoost.toFixed(2)}×`}
+                  min={0}
+                  max={2.5}
                   step={0.05}
                   value={params.capillaryBoost}
-                  onChange={(e) => update("capillaryBoost", Number(e.target.value))}
+                  onChange={(v) => update("capillaryBoost", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Raindrop capillary rings</span>
-                  <span>{Math.round(params.rainAmount * 100)}%</span>
-                </span>
-                <input
-                  type="range"
+                <Slider
+                  label="4th-octave micro-capillary detail"
+                  valueText={`${params.microDetail.toFixed(2)}×`}
                   min={0}
-                  max={1}
+                  max={2.0}
                   step={0.05}
+                  value={params.microDetail}
+                  onChange={(v) => update("microDetail", v)}
+                />
+                <Slider
+                  label="Raindrop capillary impact rings"
+                  valueText={`${Math.round(params.rainAmount * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.03}
                   value={params.rainAmount}
-                  onChange={(e) => update("rainAmount", Number(e.target.value))}
+                  onChange={(v) => update("rainAmount", v)}
                 />
-              </label>
+                <Slider
+                  label="Sparse-fluid PDE splash coupling"
+                  valueText={`${params.pdeStrength.toFixed(2)}×`}
+                  min={0}
+                  max={1.5}
+                  step={0.05}
+                  value={params.pdeStrength}
+                  onChange={(v) => update("pdeStrength", v)}
+                />
+              </div>
             </div>
+          )}
 
-            {/* Column 3: Optics, Bathymetry & Diurnal Sky */}
-            <div className="ripple-control-panel">
-              <h3>3. Optics, Depth &amp; Camera</h3>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Camera pitch angle</span>
-                  <span>{params.cameraPitchDeg}°</span>
-                </span>
-                <input
-                  type="range"
-                  min={6}
-                  max={82}
-                  step={1}
-                  value={params.cameraPitchDeg}
-                  onChange={(e) => update("cameraPitchDeg", Number(e.target.value))}
+          {/* TAB: Water Optics & Chrome */}
+          {tab === "optics" && (
+            <div className="ripple-controls-grid">
+              <div className="ripple-control-panel">
+                <h3>Fresnel, IOR &amp; Liquid Chrome</h3>
+                <Slider
+                  label="Refractive index (IOR: 1.33 water → 2.3 chrome)"
+                  valueText={params.ior.toFixed(3)}
+                  min={1.2}
+                  max={2.4}
+                  step={0.01}
+                  value={params.ior}
+                  onChange={(v) => update("ior", v)}
                 />
-              </label>
+                <Slider
+                  label="Liquid chrome / conductor blend"
+                  valueText={`${Math.round(params.chromeBlend * 100)}%`}
+                  min={0}
+                  max={1.0}
+                  step={0.02}
+                  value={params.chromeBlend}
+                  onChange={(v) => update("chromeBlend", v)}
+                />
+                <Slider
+                  label="Micro-roughness floor"
+                  valueText={params.roughnessFloor.toFixed(3)}
+                  min={0.004}
+                  max={0.25}
+                  step={0.002}
+                  value={params.roughnessFloor}
+                  onChange={(v) => update("roughnessFloor", v)}
+                />
+                <Slider
+                  label="LEADR distance normal-variance AA"
+                  valueText={`${params.leadrStrength.toFixed(2)}×`}
+                  min={0}
+                  max={2.0}
+                  step={0.05}
+                  value={params.leadrStrength}
+                  onChange={(v) => update("leadrStrength", v)}
+                />
+                <Slider
+                  label="GGX specular glitter brilliance"
+                  valueText={`${params.glitterBoost.toFixed(2)}×`}
+                  min={0}
+                  max={3.0}
+                  step={0.05}
+                  value={params.glitterBoost}
+                  onChange={(v) => update("glitterBoost", v)}
+                />
+              </div>
 
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Water depth h (TMA &amp; caustics)</span>
-                  <span>{params.depthMeters.toFixed(1)} m</span>
-                </span>
-                <input
-                  type="range"
-                  min={1}
-                  max={80}
+              <div className="ripple-control-panel">
+                <h3>Beer-Lambert Absorption, SSS &amp; Caustics</h3>
+                <div className="ripple-color-grid">
+                  <label className="ripple-color-field">
+                    <span>Deep Trough</span>
+                    <input
+                      type="color"
+                      value={params.deepColorHex}
+                      onChange={(e) => update("deepColorHex", e.target.value)}
+                    />
+                  </label>
+                  <label className="ripple-color-field">
+                    <span>Crest / Shallow</span>
+                    <input
+                      type="color"
+                      value={params.shallowColorHex}
+                      onChange={(e) => update("shallowColorHex", e.target.value)}
+                    />
+                  </label>
+                </div>
+                <Slider
+                  label="Water depth h (TMA + seabed caustics)"
+                  valueText={`${params.depthMeters.toFixed(1)} m`}
+                  min={1.2}
+                  max={140}
                   step={0.5}
                   value={params.depthMeters}
-                  onChange={(e) => update("depthMeters", Number(e.target.value))}
+                  onChange={(v) => update("depthMeters", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Turbidity (Beer-Lambert)</span>
-                  <span>{params.turbidity.toFixed(2)}×</span>
-                </span>
-                <input
-                  type="range"
-                  min={0.2}
-                  max={2.4}
+                <Slider
+                  label="Subsurface wave-crest scattering (SSS)"
+                  valueText={`${params.sssIntensity.toFixed(2)}×`}
+                  min={0}
+                  max={2.0}
+                  step={0.05}
+                  value={params.sssIntensity}
+                  onChange={(v) => update("sssIntensity", v)}
+                />
+                <Slider
+                  label="Beer-Lambert turbidity"
+                  valueText={`${params.turbidity.toFixed(2)}×`}
+                  min={0.15}
+                  max={2.5}
                   step={0.05}
                   value={params.turbidity}
-                  onChange={(e) => update("turbidity", Number(e.target.value))}
+                  onChange={(v) => update("turbidity", v)}
                 />
-              </label>
-
-              <label className="ripple-slider-row">
-                <span className="ripple-slider-head">
-                  <span>Diurnal clock (Vapor Sky)</span>
-                  <span>
-                    {String(Math.floor(params.clockHour)).padStart(2, "0")}:
-                    {String(Math.floor((params.clockHour % 1) * 60)).padStart(2, "0")}
-                  </span>
-                </span>
-                <input
-                  type="range"
+                <Slider
+                  label="Snell seabed caustic intensity"
+                  valueText={`${params.causticIntensity.toFixed(2)}×`}
                   min={0}
-                  max={23.95}
+                  max={2.0}
                   step={0.05}
-                  value={params.clockHour}
-                  onChange={(e) => {
-                    update("skybox", "vapor-diurnal");
-                    update("clockHour", Number(e.target.value));
-                  }}
+                  value={params.causticIntensity}
+                  onChange={(v) => update("causticIntensity", v)}
                 />
-              </label>
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Dupuy-Bruneton Jacobian Whitecaps</h3>
+                <Slider
+                  label="Persistent foam coverage"
+                  valueText={`${params.foamIntensity.toFixed(2)}×`}
+                  min={0}
+                  max={2.0}
+                  step={0.04}
+                  value={params.foamIntensity}
+                  onChange={(v) => update("foamIntensity", v)}
+                />
+                <Slider
+                  label="Jacobian breaking threshold bias"
+                  valueText={params.foamThreshold.toFixed(2)}
+                  min={-0.4}
+                  max={0.8}
+                  step={0.02}
+                  value={params.foamThreshold}
+                  onChange={(v) => update("foamThreshold", v)}
+                />
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* TAB: Camera & GPU Performance */}
+          {tab === "camera" && (
+            <div className="ripple-controls-grid">
+              <div className="ripple-control-panel">
+                <h3>GPU FFT Cascade Resolution</h3>
+                <div className="ripple-chip-group">
+                  {([64, 128, 256] as const satisfies readonly FftResolution[]).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className="sl-chip-btn"
+                      data-active={params.fftSize === n ? "true" : undefined}
+                      onClick={() => update("fftSize", n)}
+                    >
+                      {n}²×3 ({(3 * n * n).toLocaleString()} modes)
+                    </button>
+                  ))}
+                </div>
+                <div className="ripple-chip-group" style={{ marginTop: 6 }}>
+                  {([0.75, 1.0, 1.5, 2.0] as const).map((dpr) => (
+                    <button
+                      key={dpr}
+                      type="button"
+                      className="sl-chip-btn"
+                      data-active={Math.abs(params.dprCap - dpr) < 0.02 ? "true" : undefined}
+                      onClick={() => update("dprCap", dpr)}
+                    >
+                      {dpr}× DPR
+                    </button>
+                  ))}
+                </div>
+                <p className="ps-note" style={{ marginTop: 6 }}>
+                  256²×3 synthesizes 196,608 independent spectral wave modes on
+                  the GPU every frame via MRT Stockham butterfly passes.
+                </p>
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Camera Rig &amp; Lens</h3>
+                <Slider
+                  label="Pitch angle above horizon"
+                  valueText={`${params.cameraPitchDeg}°`}
+                  min={4}
+                  max={84}
+                  step={1}
+                  value={params.cameraPitchDeg}
+                  onChange={(v) => update("cameraPitchDeg", v)}
+                />
+                <Slider
+                  label="Yaw orbit azimuth"
+                  valueText={`${params.cameraYawDeg}°`}
+                  min={-180}
+                  max={180}
+                  step={2}
+                  value={params.cameraYawDeg}
+                  onChange={(v) => update("cameraYawDeg", v)}
+                />
+                <Slider
+                  label="Altitude / Distance"
+                  valueText={`${params.cameraDistM} m`}
+                  min={6}
+                  max={65}
+                  step={1}
+                  value={params.cameraDistM}
+                  onChange={(v) => update("cameraDistM", v)}
+                />
+                <Slider
+                  label="Vertical FOV"
+                  valueText={`${params.fovDeg}°`}
+                  min={26}
+                  max={72}
+                  step={1}
+                  value={params.fovDeg}
+                  onChange={(v) => update("fovDeg", v)}
+                />
+              </div>
+
+              <div className="ripple-control-panel">
+                <h3>Session Actions</h3>
+                <div className="cta-row" style={{ marginTop: 4 }}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => applyPreset("studio-chrome-obsidian")}
+                  >
+                    Reset to Studio Chrome
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={saveSnapshot}>
+                    Save PNG Snapshot
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 3. Exhaustive Physical Modeling & 3D->2D SVG Distillation Notes */}
-      <section className="panel t-light" id="physics-notes">
+      {/* 3. AAA Graphics Research & Pipeline Architecture Notes */}
+      <section className="panel t-light" id="architecture">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Physical foundations &amp; 2D distillation guide</div>
+          <div className="eyebrow-quiet">Research &amp; GPU pipeline architecture</div>
           <div className="section-head">
             <h2 className="section-title">
-              From exact hydrodynamics to 6 KB animated 2D SVG
+              Inside the 3-cascade WebGL2 Stockham FFT &amp; HDR compositor
             </h2>
             <p className="section-lead">
-              The Vapor Town homepage seascape (`ocean-deck.ts`) and this
-              laboratory share one canonical GLSL and pure-TypeScript foundation
-              (`water-foundation.ts`, `water-physics.ts`, `water-svg-synth.ts`).
+              Built directly on the same modern ocean rendering stack powering
+              open-world AAA engines (RAGE 9, Unreal 5, Sea of Thieves) and
+              SIGGRAPH oceanography papers, sharing optical primitives with the
+              vapor.town homepage seascape.
             </p>
           </div>
 
           <div className="ripple-notes-grid">
             <article className="ripple-formula-card">
-              <h3>1. Gravity-Capillary Dispersion &amp; Spectra</h3>
+              <h3>1. 3-Cascade GPU Stockham IFFT (MRT × 2)</h3>
               <p>
-                Long ocean swells are restored by gravity while millimeter-scale
-                wind ripples are restored by surface tension σ/ρ. Below the
-                capillary crossover λm ≈ 1.71 cm, shorter ripples outrun longer
-                ones, creating crisp micro-glint clusters ahead of swell crests.
+                Packs all 8 real spatial fields (Dx, Dy, Dz, Jxz, ∂h/∂x, ∂h/∂z,
+                Jxx, Jzz) into two RGBA16F render targets using Hermitian-paired
+                complex superposition (f̃ + i·g̃), running autosorting Stockham
+                butterflies across 3 incommensurate domains (236 m / 41.3 m /
+                6.7 m) with zero visible tiling seams.
               </p>
               <code className="ripple-formula-code">
-                ω(k) = √((g·k + (σ/ρ)·k³) · tanh(k·h)){"\n"}
-                S_TMA(ω, h) = S_JONSWAP(ω; U10, F, γ=3.3) · φ_Kitaigorodskii(ω√(h/g))
+                h̃(k,t) = h̃₀(k)·e^(iωt) + h̃₀*(−k)·e^(−iωt){"\n"}
+                ω(k) = √((g·k + (σ/ρ)·k³) · tanh(k·h))
               </code>
             </article>
 
             <article className="ripple-formula-card">
-              <h3>2. Trochoidal Gerstner &amp; Jacobian Folding</h3>
+              <h3>2. Horvath (2015) &amp; Elfouhaily (1997) Spectra</h3>
               <p>
-                Real ocean parcels trace closed orbital circles, pinching crests
-                sharp and widening troughs. Tracking the 2D surface Jacobian
-                determinant J identifies exact breaking crests where whitecaps
-                and bioluminescent foam nucleate without ad-hoc height hacks.
+                Supports fetch-limited JONSWAP, finite-depth TMA with
+                Kitaigorodskii attenuation, and Elfouhaily’s bimodal
+                gravity-capillary curvature spectrum alongside Horvath’s
+                normalized swell elongation and oblique cross-swell trains.
               </p>
               <code className="ripple-formula-code">
-                P(x,t) = x + Σ Qᵢ·Aᵢ·k̂ᵢ·cos(kᵢ·x − ωᵢt + φᵢ),  y = Σ Aᵢ·sin(θᵢ){"\n"}
-                J = (1 − ∂Dx/∂x)(1 − ∂Dz/∂z) − (∂Dx/∂z)²  →  foam when J &lt; 0.55
+                s_eff(ω) = s_Hasselmann(ω/ωp) + 16·tanh(ωp/ω)·swell²{"\n"}
+                E(kx,kz) = 2·S(ω)·(cg/k)·D(θ,ω)·Δk²
               </code>
             </article>
 
             <article className="ripple-formula-card">
-              <h3>3. Cox-Munk Slopes, Rough Fresnel &amp; Beer-Lambert</h3>
+              <h3>3. Dupuy-Bruneton LEADR AA &amp; Persistent Foam</h3>
               <p>
-                At grazing angles, wind-ruffled water never reaches 100% mirror
-                reflectance because tilted wave faces expose steeper incidence
-                angles. Meanwhile seawater absorbs red ~20× faster than blue,
-                giving deep troughs sapphire tone and thin backlit crests
-                emerald-teal scatter.
+                Output displacement and derivative targets generate full
+                hardware mipmaps with anisotropic filtering. Screen-space normal
+                derivatives convert sub-pixel horizon ripples into GGX roughness
+                variance (zero moiré), while the Jacobian determinant drives
+                temporally decaying cellular whitecaps.
               </p>
               <code className="ripple-formula-code">
-                σu² = 0.00316·U10,  σc² = 0.003 + 0.00192·U10{"\n"}
-                F_rough(θ, σ) = 0.02 + 0.98·(1 − cosθ)^(5·e^(−2.69σ)) / (1 + 22.7·σ^1.5){"\n"}
-                T_RGB(d) = exp(−[0.45, 0.065, 0.022] · d · turbidity)
+                J = (1 + λ·∂Dx/∂x)(1 + λ·∂Dz/∂z) − (λ·∂Dx/∂z)²{"\n"}
+                α_eff = √(α_floor² + (‖∂N/∂x‖² + ‖∂N/∂y‖²) · LEADR)
               </code>
             </article>
 
             <article className="ripple-formula-card">
-              <h3>4. Distilling 3D Water into Hyper-Performant 2D SVG</h3>
+              <h3>4. HDR Dual-Kawase Bloom &amp; Ripple Isolation Post-FX</h3>
               <p>
-                Observing the 3D diagnostic channels shows three cues carry over
-                90% of perceptual water realism: (1) monotonic Fresnel brightening
-                toward the horizon, (2) perspective-foreshortened alternating
-                sky-slope vs dark-trough ribbons, and (3) a Cox-Munk Beckmann
-                glitter column whose width scales with √(σ²). Rendering just 16
-                projected Gerstner paths + 22 specular facets achieves 120 Hz
-                vector fluidity under ~8 KB with zero WebGL context overhead.
+                Sky writes alpha=0 and water writes alpha=1 into the RGBA16F HDR
+                buffer. A 4-level Dual-Kawase pyramid extracts glowing specular
+                halos before AgX / PBR Neutral tone mapping — or isolates purely
+                the white light ripples against pitch black with exact sky
+                suppression and Sobel slope-gradient weighting.
               </p>
               <code className="ripple-formula-code">
-                Hybrid Vector: ~38 DOM nodes · GPU translate / SMIL · ~7 KB SVG{"\n"}
-                feTurbulence:  &lt;3 KB declarative filter graph · zero JS loop
+                signal = mix(luma(HDR·EV), sobel(log₂(1 + luma)), slopeMix){"\n"}
+                out = smoothstep(thr − soft, thr + soft, signal) · waterMask
               </code>
             </article>
           </div>
