@@ -24,6 +24,17 @@ import {
   SVG_WATER_TECHNIQUE_CATALOG,
   synthesizeWaterSvg,
 } from "../../packages/mockups/src/webgl/water-svg-synth.ts";
+import {
+  DEFAULT_RIPPLE_STUDIO_PARAMS,
+  RIPPLE_STUDIO_PRESETS,
+  buildCascadeSpecs,
+  evaluateOceanSpectrum1D,
+  evaluateStudioTelemetry,
+  generateCascadeInitData,
+  horvathDirectionalSpread,
+  stockhamRadix4MixedIfft1D,
+  type OceanSpectrumModel,
+} from "../../packages/mockups/src/webgl/ocean-spectrum.ts";
 
 describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", () => {
   it("satisfies finite-depth gravity-capillary dispersion and positive group/phase velocities", () => {
@@ -183,6 +194,141 @@ describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", (
           `SVG output ${spec.id} too large: ${res.metrics.byteSize} bytes`,
         );
         assert.ok(res.metrics.elementCount >= 4);
+      }
+    }
+  });
+
+  it("verifies Horvath directional spread normalization, 3-cascade non-overlapping partitions, Hermitian H0 pairing, and Stockham IFFT exactness", () => {
+    // 1. Horvath directional spreading integrates to 1 over [-pi, pi]
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.2, max: 6.0, noNaN: true }),
+        fc.double({ min: 0.3, max: 3.0, noNaN: true }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (omega, omegaPeak, swell) => {
+          const samples = 180;
+          const dTheta = (Math.PI * 2) / samples;
+          let integral = 0;
+          for (let i = 0; i < samples; i++) {
+            const theta = -Math.PI + (i + 0.5) * dTheta;
+            const val = horvathDirectionalSpread(theta, 0.3, omega, omegaPeak, swell);
+            assert.ok(Number.isFinite(val) && val >= 0);
+            integral += val * dTheta;
+          }
+          assert.ok(
+            Math.abs(integral - 1) < 0.04,
+            `Directional spread integral ${integral} drifted from 1`,
+          );
+        },
+      ),
+      { numRuns: 40 },
+    );
+
+    // 2. All 4 ocean spectra and 12 studio presets are finite and well-conditioned
+    const models: OceanSpectrumModel[] = [
+      "horvath-tma",
+      "jonswap",
+      "elfouhaily-unified",
+      "pierson-moskowitz",
+    ];
+    for (const spectrum of models) {
+      const p = { ...DEFAULT_RIPPLE_STUDIO_PARAMS, spectrum, fftSize: 64 as const };
+      const cascades = buildCascadeSpecs(p.fftSize, p.domainScale);
+      assert.equal(cascades.length, 3);
+      assert.ok(cascades[0].kMax <= cascades[1].kMin + 1e-9);
+      assert.ok(cascades[1].kMax <= cascades[2].kMin + 1e-9);
+
+      const { S, omegaPeak } = evaluateOceanSpectrum1D(1.5, 0.25, p);
+      assert.ok(Number.isFinite(S) && S >= 0 && omegaPeak > 0);
+
+      const init = generateCascadeInitData(p, cascades[1]);
+      assert.equal(init.h0Data.length, 64 * 64 * 4);
+      assert.ok(Number.isFinite(init.varianceM0) && init.varianceM0 >= 0);
+      // Verify Hermitian pair matches h0(k) and conj(h0(-k))
+      const x = 13;
+      const y = 21;
+      const nx = (64 - x) % 64;
+      const ny = (64 - y) % 64;
+      const idx = (y * 64 + x) * 4;
+      const nIdx = (ny * 64 + nx) * 4;
+      assert.ok(Math.abs(init.h0Data[idx + 2]! - init.h0Data[nIdx]!) < 1e-6);
+      assert.ok(Math.abs(init.h0Data[idx + 3]! + init.h0Data[nIdx + 1]!) < 1e-6);
+    }
+
+    for (const preset of RIPPLE_STUDIO_PRESETS) {
+      const merged = { ...DEFAULT_RIPPLE_STUDIO_PARAMS, ...preset.patch };
+      const tel = evaluateStudioTelemetry(merged);
+      assert.ok(Number.isFinite(tel.significantWaveHeightM) && tel.significantWaveHeightM >= 0);
+      assert.ok(tel.spectralModes === 3 * merged.fftSize * merged.fftSize);
+    }
+
+    // 3. Verify Stockham radix-2 IFFT indexing matches exact naive IDFT to 1e-5
+    const N = 16;
+    const stages = Math.round(Math.log2(N));
+    let curRe = Array.from({ length: N }, (_, i) => Math.sin(i * 1.7 + 0.3));
+    let curIm = Array.from({ length: N }, (_, i) => Math.cos(i * 0.9 - 0.5));
+    const initRe = [...curRe];
+    const initIm = [...curIm];
+
+    for (let s = 0; s < stages; s++) {
+      const halfSpan = 1 << s;
+      const span = halfSpan * 2;
+      const nextRe = new Array<number>(N);
+      const nextIm = new Array<number>(N);
+      for (let x = 0; x < N; x++) {
+        const group = Math.floor(x / span);
+        const pos = x - group * span;
+        const j = pos < halfSpan ? pos : pos - halfSpan;
+        const i0 = group * halfSpan + j;
+        const i1 = i0 + N / 2;
+        const ang = (2 * Math.PI * j) / span;
+        const wr = Math.cos(ang);
+        const wi = Math.sin(ang);
+        const tr = wr * curRe[i1]! - wi * curIm[i1]!;
+        const ti = wr * curIm[i1]! + wi * curRe[i1]!;
+        const sign = pos < halfSpan ? 1 : -1;
+        nextRe[x] = curRe[i0]! + sign * tr;
+        nextIm[x] = curIm[i0]! + sign * ti;
+      }
+      curRe = nextRe;
+      curIm = nextIm;
+    }
+
+    for (let x = 0; x < N; x++) {
+      let refRe = 0;
+      let refIm = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = (2 * Math.PI * k * x) / N;
+        refRe += initRe[k]! * Math.cos(ang) - initIm[k]! * Math.sin(ang);
+        refIm += initRe[k]! * Math.sin(ang) + initIm[k]! * Math.cos(ang);
+      }
+      assert.ok(Math.abs(curRe[x]! - refRe) < 1e-5, `Stockham Re mismatch at ${x}`);
+      assert.ok(Math.abs(curIm[x]! - refIm) < 1e-5, `Stockham Im mismatch at ${x}`);
+    }
+
+    // 4. Verify Mixed Radix-4 / Radix-2 Stockham IFFT exactness for N = 16, 64, 128, 256
+    for (const M of [16, 64, 128, 256]) {
+      const inRe = Float64Array.from({ length: M }, (_, i) => Math.sin(i * 1.13 + 0.4) * 0.7);
+      const inIm = Float64Array.from({ length: M }, (_, i) => Math.cos(i * 0.77 - 0.2) * 0.5);
+      const res = stockhamRadix4MixedIfft1D(inRe, inIm);
+      // Sample 16 indices evenly across [0, M) and compare against exact naive IDFT
+      for (let s = 0; s < 16; s++) {
+        const x = Math.floor((s * M) / 16);
+        let refRe = 0;
+        let refIm = 0;
+        for (let k = 0; k < M; k++) {
+          const ang = (2 * Math.PI * k * x) / M;
+          refRe += inRe[k]! * Math.cos(ang) - inIm[k]! * Math.sin(ang);
+          refIm += inRe[k]! * Math.sin(ang) + inIm[k]! * Math.cos(ang);
+        }
+        assert.ok(
+          Math.abs(res.re[x]! - refRe) < 1e-5,
+          `Radix-4 Stockham Re mismatch for N=${M} at x=${x}: got ${res.re[x]} vs ${refRe}`,
+        );
+        assert.ok(
+          Math.abs(res.im[x]! - refIm) < 1e-5,
+          `Radix-4 Stockham Im mismatch for N=${M} at x=${x}: got ${res.im[x]} vs ${refIm}`,
+        );
       }
     }
   });

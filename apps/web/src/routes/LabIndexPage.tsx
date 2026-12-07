@@ -1,8 +1,5 @@
-import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
-import { DEFAULT_WATER_LAB_PARAMS } from "@vaportown/mockups/water-physics";
-import { synthesizeWaterSvg } from "@vaportown/mockups/water-svg-synth";
 import { LabNav } from "../components/lab/LabNav";
 import {
   VaporBrowserIcon,
@@ -11,18 +8,60 @@ import {
 import { CARRIED_FORWARD_ICON_REFS } from "../lib/studio-icons";
 import "../styles/lab.css";
 
-export function LabIndexPage() {
-  const rippleThumb = useMemo(
-    () =>
-      synthesizeWaterSvg(DEFAULT_WATER_LAB_PARAMS, "hybrid-vector", 1.8, {
-        width: 560,
-        height: 220,
-        uid: "labidx",
-        smil: true,
-      }),
-    [],
+function ChromeRipplePreview() {
+  return (
+    <svg
+      viewBox="0 0 560 172"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label="Studio chrome liquid ripple preview"
+    >
+      <defs>
+        <linearGradient id="cr-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#07080c" />
+          <stop offset="55%" stopColor="#1c2230" />
+          <stop offset="100%" stopColor="#c4ccd8" />
+        </linearGradient>
+        <linearGradient id="cr-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#9aa5b5" />
+          <stop offset="22%" stopColor="#262e3d" />
+          <stop offset="68%" stopColor="#0d1118" />
+          <stop offset="100%" stopColor="#040508" />
+        </linearGradient>
+        <linearGradient id="cr-glint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#a8c2e8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="560" height="72" fill="url(#cr-sky)" />
+      <rect x="115" y="20" width="330" height="10" rx="5" fill="#f5f8ff" opacity="0.88" />
+      <rect y="72" width="560" height="100" fill="url(#cr-sea)" />
+      <polygon points="242,72 318,72 378,172 182,172" fill="url(#cr-glint)" opacity="0.34" />
+      {[80, 88, 97, 108, 121, 136, 152, 165].map((y, idx) => (
+        <path
+          key={y}
+          d={`M 0 ${y} Q 140 ${y - 2 - idx * 0.4} 280 ${y + 1.5} T 560 ${y}`}
+          fill="none"
+          stroke={idx % 2 === 0 ? "#eef4ff" : "#566378"}
+          strokeWidth={1 + idx * 0.35}
+          opacity={0.78 - idx * 0.06}
+        />
+      ))}
+      {[
+        [278, 82, 22, 1.2],
+        [266, 94, 30, 1.4],
+        [292, 106, 26, 1.5],
+        [272, 122, 38, 1.8],
+        [284, 140, 46, 2.0],
+        [274, 158, 32, 2.1],
+      ].map(([cx, cy, rx, ry], i) => (
+        <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill="#ffffff" opacity={0.92 - i * 0.07} />
+      ))}
+    </svg>
   );
+}
 
+export function LabIndexPage() {
   return (
     <>
       <LabNav active="index" />
@@ -36,8 +75,8 @@ export function LabIndexPage() {
             </h1>
             <p className="hero-sub">
               An internal playground for iterating on native app iconography,
-              material studies, physical ocean shaders, and hyper-performant 2D
-              SVG synthesis before promoting work to public product surfaces.
+              material studies, GPU FFT ocean shaders, and full-scene HDR
+              post-processing before promoting work to public product surfaces.
             </p>
           </div>
 
@@ -86,11 +125,9 @@ export function LabIndexPage() {
             {/* Experiment 2: /lab/ripple */}
             <article className="lab-exp-card">
               <div>
-                <div
-                  className="lab-exp-preview lab-exp-preview-svg"
-                  aria-label="Animated 2D SVG water ripple synthesis preview"
-                  dangerouslySetInnerHTML={{ __html: rippleThumb.svgMarkup }}
-                />
+                <div className="lab-exp-preview lab-exp-preview-chrome">
+                  <ChromeRipplePreview />
+                </div>
 
                 <div className="studio-meta" style={{ marginTop: 14 }}>
                   <span>/lab/ripple</span>
@@ -98,18 +135,19 @@ export function LabIndexPage() {
                     Research
                   </span>
                 </div>
-                <h2>Water Ripple &amp; Surface Optics</h2>
+                <h2>Studio Chrome &amp; Ocean Optics Engine</h2>
                 <p>
-                  Exhaustive physical water modeling workbench built on the
-                  shared Vapor Town coastal seascape shader foundation. Compare
-                  six 3D WebGL wave techniques, six skybox reflections,
-                  JONSWAP/TMA/capillary spectra, and live 2D animated SVG
-                  distillations side by side.
+                  Real-time 3-cascade WebGL 2 GPU Stockham FFT ocean engine
+                  (Horvath TMA, JONSWAP, Elfouhaily) with radial LOD geometry,
+                  LEADR anti-aliased normals, Studio Chrome &amp; atmospheric
+                  illumination, precision time scrubbing, and 10 full-scene HDR
+                  post-processing shaders including pure white-on-black light
+                  ripples.
                 </p>
                 <div className="lab-tag-row">
-                  <span className="lab-tag-chip">6 3D WebGL solvers</span>
-                  <span className="lab-tag-chip">6 skybox environments</span>
-                  <span className="lab-tag-chip">5 2D SVG distillers</span>
+                  <span className="lab-tag-chip">3-cascade GPU FFT</span>
+                  <span className="lab-tag-chip">10 HDR post shaders</span>
+                  <span className="lab-tag-chip">12 studio looks</span>
                 </div>
               </div>
 
