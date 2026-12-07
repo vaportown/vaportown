@@ -12,6 +12,7 @@ export interface CommandItem {
   readonly glyph?: NerdGlyphName | undefined;
   readonly shortcut?: string | undefined;
   readonly keywords?: readonly string[] | undefined;
+  readonly searchOnly?: boolean | undefined;
   readonly onSelect: () => void;
 }
 
@@ -35,7 +36,9 @@ export function CommandMenu({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const grouped = useMemo(() => {
-    const choices = items.map(item => ({
+    const trimmed = query.trim();
+    const visibleItems = trimmed ? items : items.filter(item => !item.searchOnly);
+    const choices = visibleItems.map(item => ({
       label: item.label, group: [item.group, item.description, ...(item.keywords ?? [])].filter(Boolean).join(" "), item,
     }));
     const sections = new Map<string, CommandItem[]>();

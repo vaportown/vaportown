@@ -454,6 +454,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${tool.category} · ${tool.path}`,
         group: "Interactive tools",
         keywords: [tool.slug, tool.navLabel, tool.category, tool.description],
+        searchOnly: true,
         onSelect: () => go(tool.path),
       })),
       ...COMPARE_NAV_ITEMS.map((cmp) => ({
@@ -462,6 +463,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${cmp.category} · ${cmp.path}`,
         group: "Comparisons",
         keywords: [cmp.slug, cmp.navLabel, cmp.category, cmp.description],
+        searchOnly: true,
         onSelect: () => go(cmp.path),
       })),
       {
@@ -488,6 +490,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${post.category} · /blog/${post.slug}`,
         group: "Engineering blog",
         keywords: [post.slug, post.category, post.dek],
+        searchOnly: true,
         onSelect: () => go(`/blog/${post.slug}`),
       })),
       {
@@ -521,6 +524,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description: `${doc.group} · ${doc.path}`,
         group: "Documentation",
         keywords: [doc.slug, doc.navLabel, doc.group, doc.description],
+        searchOnly: doc.group !== "Overview",
         onSelect: () => go(doc.path),
       })),
       {
