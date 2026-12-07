@@ -72,7 +72,7 @@ jobs:
       - name: Exercise the published Mission runtime on Ubuntu 24.04
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
-        run: bash scripts/check-released-mission-hosts.sh 0.7.3
+        run: bash scripts/check-released-mission-hosts.sh 0.7.3 0.7.4
       - name: Enforce performance & bundle budgets
         run: npm run budgets
       - name: Provision pinned navigation browser
