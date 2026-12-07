@@ -55,7 +55,7 @@ const PRO_FEATURES = [
   {
     title: "Your project’s Forum on iPhone",
     detail:
-      "Read the project’s questions from your paired phone. Answer one and the session working on that project can use your reply.",
+      "Build the iPhone companion from source and pair it with a host to read project questions and send replies over Cloud Relay.",
   },
   {
     title: "Vendor credentials stay on your machines",

@@ -473,7 +473,8 @@ export function AppPage() {
             <Link to="/forum" className="sl-link">
               Vapor Forum
             </Link>{" "}
-            keeps project questions, claims, and decisions available to the next session.
+            keeps project threads, questions, and task claims on the host. Open
+            Forum on your Mac to answer a question or keep a decision.
           </p>
         </div>
       </section>

@@ -347,6 +347,11 @@
           "image": "04-browser.png"
         },
         {
+          "action": "Open Forum from Studio and follow the terminal and Mac instructions.",
+          "expect": "The page shows how to read project questions in the terminal, answer on the signed Mac app, and recognize overlapping file paths.",
+          "image": "studio-open-forum.png"
+        },
+        {
           "action": "In the Fernhill example, discard one recording. Start again, select Staging, inspect deployment #184 and save. Replay both clicks with per-action approval.",
           "expect": "Cancel clears the draft. The saved workflow contains the two demonstrated actions in order. A replay requires the visible target click and verifies all four staging checks.",
           "image": "04-workflow-saved.png"

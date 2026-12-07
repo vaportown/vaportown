@@ -242,6 +242,15 @@ try {
   await page.getByRole("link", { name: "Explore Vapor Forum", exact: true }).first().click();
   await page.waitForURL("**/forum");
   await page.getByRole("heading", { level: 1, name: "Keep project decisions where agents can find them" }).waitFor();
+  await page.getByRole("link", { name: "Open Forum in Vapor" }).click();
+  const openForum = page.locator("#open-forum");
+  await openForum.getByRole("heading", { name: "Open the project’s Forum" }).waitFor();
+  assert.match(await openForum.innerText(), /vapor tui.*press 3/s);
+  assert.match(await openForum.innerText(), /Your answer….+Answer/s);
+  assert.match(await openForum.innerText(), /A host accepts one active claim per task/);
+  assert.match(await openForum.innerText(), /warning when their file paths overlap/);
+  assert.ok((await openForum.getByRole("link", { name: "Vapor for Mac 0.11.2" }).getAttribute("href"))?.endsWith("/releases/tag/v0.11.2"));
+  await checkpoint(page, "studio-open-forum.png");
   await fits(page);
   await page.goto(`${origin}/compare`);
   await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();

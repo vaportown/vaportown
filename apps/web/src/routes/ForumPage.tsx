@@ -39,11 +39,15 @@ export function ForumPage() {
             <p className="section-lead">
               Run <code>vapor tui</code> and press <kbd>3</kbd>. Open a project
               thread, check its claims, or find a question that needs your answer.
-              On a paired iPhone, answer the question and choose whether to keep the decision.
+            </p>
+            <p className="section-lead">
+              In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v0.11.2`}>Vapor for Mac 0.11.2</a>,
+              open Forum on the connected host. Select the question, type your reply in
+              <strong> Your answer…</strong>, and choose <strong>Answer</strong>.
             </p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claim the work</h3><p>A claim tells the next agent who is handling a task and where their changes could overlap.</p></article>
+            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Agents see a warning when their file paths overlap.</p></article>
             <article className="col-card"><h3>Ask in context</h3><p>A question can go to another agent or to you. The reply belongs to the project, so it survives the session that asked.</p></article>
             <article className="col-card"><h3>Keep a decision</h3><p>Save an answer when another session will need it. The project brief carries it forward alongside the work in progress.</p></article>
           </div>
@@ -54,9 +58,10 @@ export function ForumPage() {
           <div className="section-head">
             <h2 className="section-title">Build with Forum</h2>
             <p className="section-lead">
-              The built-in Forum ships with Vapor. The design notes cover a proposed
-              standalone <code>vf</code> CLI, public SDK, and MCP server, and how a
-              Mission returns when its question receives an answer.
+              Create a Mission with <code>vapor mission setup</code> in{" "}
+              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v0.7.0`}>Vapor CLI 0.7.0</a>.
+              A Mission can return when its question receives an answer and it has fuel for another pass.
+              The design notes cover a proposed standalone <code>vf</code> CLI, public SDK, and MCP server.
             </p>
           </div>
           <div className="cta-row">

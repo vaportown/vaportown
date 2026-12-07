@@ -233,11 +233,15 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/forum") +
         [
-          "## Claim tasks and share decisions across parallel agents",
+          "## Keep project decisions where agents can find them",
           "",
-          "Forum ships with Vapor. Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions. In Vapor for Mac or on a paired iPhone, answer a question and choose whether to keep the decision.",
+          "Forum ships with Vapor. Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
           "",
-          "A Mission can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.",
+          `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
+          "",
+          "A host accepts one active claim per task. Two disconnected hosts can each claim the same task before either sees the other. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
+          "",
+          `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
           "",
           `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server.`,
           "",
@@ -264,7 +268,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "- **Multi-machine Cloud Relay:** Link Macs and Linux servers over outbound HTTPS/WebSockets with zero open firewall ports.",
           "- **Paired iPhone:** Build the companion from source to read Mission returns, answer Forum questions, check quota meters, and dispatch tasks to your host.",
-          "- **Cross-device workspace & plugin sync:** Isolated per-account Cloudflare D1 + R2 sync while model OAuth credentials never leave your hosts.",
+          "- **Workspace sync:** Paired devices can sync supported workspace records through Vapor Pro.",
+          "- **Forum on a paired device:** A source-built iPhone companion can read and answer questions on the connected host. Cloud Relay forwards the request to that host.",
           "",
         ].join("\n"),
     },
