@@ -21,10 +21,12 @@
 
 import { buildDeployWranglerConfig } from './deploy-config.mjs';
 import { verifyHealth } from './deploy-health.mjs';
+import { liveRelayBuild, relayBuild, relayUpdateDelay } from './relay-build.mjs';
 import { createHash } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -196,35 +198,6 @@ function readDeployEnv() {
   };
 }
 
-function runCmdWithStdin(cmd, args, stdinText, opts = {}) {
-  return new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn(cmd, args, {
-      cwd: opts.cwd ?? ROOT,
-      env: { ...process.env, CI: 'true', ...(opts.env ?? {}) },
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (chunk) => {
-      stdout += chunk.toString('utf8');
-    });
-    child.stderr.on('data', (chunk) => {
-      stderr += chunk.toString('utf8');
-    });
-    child.on('error', rejectPromise);
-    child.on('close', (code) => {
-      if (code === 0) {
-        resolvePromise({ stdout: stdout.trim(), stderr: stderr.trim() });
-      } else {
-        rejectPromise(
-          new Error(`${cmd} ${args.join(' ')} exited with code ${code}: ${stderr.trim() || stdout.trim()}`),
-        );
-      }
-    });
-    child.stdin.end(stdinText);
-  });
-}
-
 async function runCmd(cmd, args, opts = {}) {
   const { stdout, stderr } = await execFileAsync(cmd, args, {
     cwd: opts.cwd ?? ROOT,
@@ -375,11 +348,24 @@ async function runDeploy(args) {
     databaseName: env.databaseName,
     appOrigin: env.appOrigin,
     customDomain: env.customDomain,
+    relayBuild: null,
+    relayUpdateDelaySeconds: null,
     health: null,
     error: null,
   };
+  let secretsDir = null;
 
   try {
+    receipt.relayBuild = await relayBuild(ROOT, deployConfig);
+    receipt.relayUpdateDelaySeconds = relayUpdateDelay({
+      candidate: receipt.relayBuild,
+      live: await liveRelayBuild(env.appOrigin),
+      manual: process.env.GITHUB_EVENT_NAME !== 'workflow_run',
+    });
+    deployConfig.vars.RELAY_BUILD = receipt.relayBuild;
+    deployConfig.durable_objects.code_update_strategy = {
+      mode: 'deferred', max_delay: receipt.relayUpdateDelaySeconds,
+    };
     await writeFile(
       DEPLOY_WRANGLER_PATH,
       JSON.stringify(deployConfig, null, 2) + '\n',
@@ -406,23 +392,17 @@ async function runDeploy(args) {
     console.log('Building web application...');
     await runCmd('npm', ['run', 'build']);
 
-    console.log('Deploying Worker via wrangler...');
-    await runCmd(
-      'npx',
-      ['--no-install', 'wrangler', 'deploy', '--config', DEPLOY_WRANGLER_PATH],
-      { cwd: WEB_DIR },
-    );
-
+    // Secrets ship in the same deployment: a second one would start a short reset timer.
     const secretNames = Object.keys(env.secrets ?? {});
+    const deployArgs = ['--no-install', 'wrangler', 'deploy', '--config', DEPLOY_WRANGLER_PATH];
     if (secretNames.length > 0) {
-      console.log(`Syncing ${secretNames.length} Worker secret(s) (${secretNames.join(', ')})...`);
-      await runCmdWithStdin(
-        'npx',
-        ['--no-install', 'wrangler', 'secret', 'bulk', '--config', DEPLOY_WRANGLER_PATH],
-        JSON.stringify(env.secrets),
-        { cwd: WEB_DIR },
-      );
+      secretsDir = await mkdtemp(resolve(tmpdir(), 'vaportown-secrets-'));
+      const secretsPath = resolve(secretsDir, 'secrets.json');
+      await writeFile(secretsPath, JSON.stringify(env.secrets), { mode: 0o600 });
+      deployArgs.push('--secrets-file', secretsPath);
     }
+    console.log(`Deploying Worker with ${secretNames.length} secret(s); active relays reset within ${receipt.relayUpdateDelaySeconds}s...`);
+    await runCmd('npx', deployArgs, { cwd: WEB_DIR });
 
     console.log(`Verifying health at ${env.appOrigin}/api/health...`);
     receipt.health = await verifyHealth(env.appOrigin, targetSha);
@@ -435,6 +415,7 @@ async function runDeploy(args) {
     throw err;
   } finally {
     await rm(DEPLOY_WRANGLER_PATH, { force: true });
+    if (secretsDir) await rm(secretsDir, { recursive: true, force: true });
     await writeReceipt(args.receipt, receipt);
   }
 }
