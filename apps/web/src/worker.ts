@@ -72,6 +72,7 @@ export interface WorkerEnv {
   readonly USER_BLOBS?: R2BucketLike;
   readonly SEND_EMAIL?: CloudflareEmailBinding;
   readonly USER_POOL_DO?: DurableObjectNamespaceLike;
+  readonly RELAY_BUILD?: string;
   readonly CF_ACCOUNT_ID?: string;
   readonly CF_D1_API_TOKEN?: string;
   readonly APP_ORIGIN?: string;
@@ -448,6 +449,7 @@ export default {
         service: "vaportown",
         timestamp: new Date().toISOString(),
         commitSha: env.COMMIT_SHA ?? "dev",
+        ...(env.RELAY_BUILD ? { relayBuild: env.RELAY_BUILD } : {}),
         auth: { mode: authMode, emailBindingReady },
       }, healthy ? 200 : 503);
     }
