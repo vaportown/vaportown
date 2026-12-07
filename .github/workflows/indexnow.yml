@@ -1,0 +1,74 @@
+name: IndexNow
+
+on:
+  workflow_run:
+    workflows: [Production deploy]
+    types: [completed]
+  schedule:
+    - cron: '29 6 * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Submit every sitemap URL, not only changed pages
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: vaportown-indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit changed pages to IndexNow
+    if: >-
+      github.repository == 'vaportown/vaportown' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Fetch previous accepted fingerprints
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ runner.temp }}/indexnow
+        run: |
+          set -euo pipefail
+          mkdir -p "$STATE"
+          : > "$RUNNER_TEMP/before.json"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/fingerprints.zip"
+            unzip -q -o "$RUNNER_TEMP/fingerprints.zip" -d "$STATE"
+            cp "$STATE/state.json" "$RUNNER_TEMP/before.json"
+          fi
+      - name: Submit changed URLs
+        id: submit
+        env:
+          ALL: ${{ inputs.all && '--all' || '' }}
+          STATE: ${{ runner.temp }}/indexnow/state.json
+        run: |
+          set -euo pipefail
+          node scripts/indexnow.mjs --state "$STATE" $ALL
+          if cmp -s "$STATE" "$RUNNER_TEMP/before.json"; then echo save=false; else echo save=true; fi >> "$GITHUB_OUTPUT"
+      - name: Save updated fingerprints
+        if: steps.submit.outputs.save == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
+        with:
+          name: indexnow-fingerprints
+          path: ${{ runner.temp }}/indexnow/state.json
+          if-no-files-found: error
+          retention-days: 90
