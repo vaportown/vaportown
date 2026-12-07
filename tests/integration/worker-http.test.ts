@@ -150,6 +150,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(llmsFullText.includes("Atuin Threads"));
       assert.ok(llmsFullText.includes("Letta Trajectory"));
       assert.ok(llmsFullText.includes("Agents see a warning when claimed paths overlap"));
+      assert.ok(llmsFullText.includes("shared pool membership over Cloud Relay, the selected host must run a stable Vapor 0.7.2"));
 
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
