@@ -108,9 +108,9 @@ try {
   await page.waitForURL("**/docs/missions");
   await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
   await page.getByRole("heading", { name: /^Set the pace with fuel/ }).waitFor();
-  const hostDownload = page.getByRole("link", { name: "Download Vapor 0.7.2 for Apple silicon or Linux" });
+  const hostDownload = page.getByRole("link", { name: "Download Vapor 0.7.3 for Apple silicon or Linux" });
   await hostDownload.waitFor();
-  assert.equal(await hostDownload.getAttribute("href"), "https://github.com/vaportown/vapor/releases/tag/v0.7.2");
+  assert.equal(await hostDownload.getAttribute("href"), "https://github.com/vaportown/vapor/releases/tag/v0.7.3");
   const guide = await context.request.get(origin + "/docs/missions.md");
   assert.equal(guide.status(), 200);
   assert.match(guide.headers()["content-type"], /^text\/markdown; charset=utf-8/i);

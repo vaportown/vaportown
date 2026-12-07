@@ -115,7 +115,7 @@ The control database holds one immutable tenant database registration per accoun
 
 Replay using `node --import tsx --test tests/integration/sync-d1-r2.test.ts` for Worker, D1, R2 and hibernating sockets, or `DST_SEED=1701 node --import tsx --test tests/dst/sync-multi-device-dst.test.ts` for disconnected and replayed operations. CI partitions 250 seeds across four shards. The protocol check is `npm run spec:relay`.
 
-Run `node --import tsx scripts/test-released-mission-relay.mjs /path/to/extracted-0.7.0 /path/to/extracted-0.7.2` with the release archives for your platform. The real CLI and daemon exchange Mission commands with a loopback Worker using disposable paired devices. The journey retries a grant, checks every shared fuel allocation, and verifies that an older host keeps its saved shares after a refused remote edit. CI runs it against the built Worker with checksummed Linux releases.
+Run `node --import tsx scripts/test-released-mission-relay.mjs 0.7.0 /path/to/extracted-0.7.0 0.7.3 /path/to/extracted-0.7.3` with the release archives for your platform. The real CLI and daemon exchange Mission commands with a loopback Worker using disposable paired devices. The journey retries a grant, checks every shared fuel allocation, and verifies that an older host keeps its saved shares after a refused remote edit. CI runs the 0.7.3 archive on Ubuntu 24.04. It also runs the immutable 0.7.0 and 0.7.2 archives, which require glibc 2.43, on Ubuntu 26.04. On each supported host from 0.7.2 onward, nine synthetic CLI profiles return slowly enough to exercise the longer routing preview timeout. Both checks exercise the built Worker.
 
 ### Official plugin registry
 

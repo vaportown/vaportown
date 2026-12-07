@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -9,8 +9,8 @@ import { promisify } from "node:util";
 import { startRelayFixture } from "../tests/fixtures/relay-runtime.ts";
 
 const run = promisify(execFile);
-const [older, current] = process.argv.slice(2);
-assert.ok(older && current, "Pass the extracted Vapor 0.7.0 and 0.7.2 release directories.");
+const releases = process.argv.slice(2);
+assert.ok(releases.length && releases.length % 2 === 0, "Pass a version and an extracted release directory for each host.");
 
 function request(url, init) {
   return fetch(url, { ...init, signal: AbortSignal.timeout(3000) });
@@ -33,7 +33,8 @@ async function exercise(origin, directory, version, oldHost) {
   const home = join(root, "host"), clientHome = join(root, "client");
   const project = join(home, "src", "sample"), socket = join(root, "h.sock");
   const host = oldHost ? "mac1" : "linux2";
-  const env = { PATH: "/usr/bin:/bin", TMPDIR: root };
+  const fixtureBin = join(root, "bin");
+  const env = { PATH: fixtureBin + ":/usr/bin:/bin", TMPDIR: root };
   const headers = { authorization: "Bearer phone-token" };
   const endpoint = origin + "/api/relay";
   let daemon, stopped;
@@ -41,6 +42,11 @@ async function exercise(origin, directory, version, oldHost) {
     await mkdir(join(home, ".config/vapor"), { recursive: true });
     await mkdir(join(project, ".git"), { recursive: true });
     await mkdir(clientHome, { mode: 0o700 });
+    if (!oldHost) {
+      await mkdir(fixtureBin, { mode: 0o700 });
+      const provider = await readFile(new URL("../tests/fixtures/slow-model-catalog.sh", import.meta.url));
+      await writeFile(join(fixtureBin, "claude"), provider, { mode: 0o700 });
+    }
     await writeFile(join(home, ".config/vapor/host-id"), host, { mode: 0o600 });
     for (const name of ["vapor", "vapord"]) {
       const { stdout } = await run(join(bin, name), ["--version"], { env: { ...env, HOME: home }, timeout: 5000 });
@@ -69,11 +75,11 @@ async function exercise(origin, directory, version, oldHost) {
       assert.ok(daemon.exitCode === null && Date.now() < deadline, "Timed out waiting for the fixture host");
       await delay(50);
     }
-    async function client(args, local = false) {
+    async function client(args, local = false, timeout = 10_000) {
       const location = local
         ? { HOME: home, VAPOR_DAEMON_URL: "unix://" + socket }
         : { HOME: clientHome, VAPOR_DAEMON_URL: endpoint, VAPOR_HOST_ID: host, VAPOR_AUTH_TOKEN: "phone-token" };
-      const { stdout } = await run(join(bin, "vapor"), args, { cwd: project, env: { ...env, ...location }, timeout: 10_000 });
+      const { stdout } = await run(join(bin, "vapor"), args, { cwd: project, env: { ...env, ...location }, timeout });
       return stdout;
     }
     // These legal Mission IDs overlap names that carry private data in other messages.
@@ -112,6 +118,29 @@ async function exercise(origin, directory, version, oldHost) {
     }
     assert.deepEqual(JSON.parse(await client(get, true)), receipt);
     console.log("Verified Mission commands, grant replay and fuel-pool compatibility with Vapor " + version);
+    if (!oldHost) {
+      // The real host probes these accounts in bounded batches. Together their catalogs
+      // take longer than the ordinary relay timeout, as can happen on a user's first preview.
+      const ids = Array.from({ length: 9 }, (_, i) => "claude:wire-" + i);
+      for (const [index, id] of ids.entries()) {
+        const profile = join(home, "wire-profile-" + index);
+        await mkdir(profile);
+        await client(["pool", "add", "--provider", "claude", "--id", id,
+          "--label", "Fixture " + index, "--config-dir", profile], true);
+      }
+      const start = performance.now();
+      const preview = JSON.parse(await client(["routing", "preview", "taste", "--project", "sample",
+        "--cwd", project], false, 40_000));
+      const elapsed = Math.round(performance.now() - start);
+      assert.ok(elapsed > 15_000, "The cold fixture must outlast the ordinary 15-second relay timeout");
+      assert.deepEqual(preview.routes.map(r => r.account_id).sort(), ids);
+      for (const route of preview.routes) {
+        assert.equal(route.family, "fable");
+        assert.equal(route.model, "claude-fable-20-1");
+        assert.equal(route.effort, "max");
+      }
+      console.log("Verified all nine cold routing results in " + elapsed + " ms");
+    }
   } finally {
     try {
       if (daemon) await stopHost(daemon, stopped);
@@ -127,8 +156,11 @@ const { mf } = await startRelayFixture();
 try {
   const address = await mf.ready;
   assert.equal(address.hostname, "127.0.0.1");
-  await exercise(address.origin, older, "0.7.0", true);
-  await exercise(address.origin, current, "0.7.2", false);
+  for (let i = 0; i < releases.length; i += 2) {
+    const version = releases[i];
+    assert.ok(["0.7.0", "0.7.2", "0.7.3"].includes(version), "Unsupported fixture release");
+    await exercise(address.origin, releases[i + 1], version, version === "0.7.0");
+  }
 } finally {
   await mf.dispose();
 }

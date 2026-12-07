@@ -180,9 +180,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const guide = await mission.text();
       assert.ok(guide.includes("# Running a Mission") && guide.includes("36 hours"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.0"));
-      assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.2"));
-      assert.ok(guide.includes("/v0.7.2/scripts/install.sh | VAPOR_VERSION=v0.7.2 sh"));
-      assert.ok(guide.includes("Missions work on Vapor 0.7.0 or later"));
+      assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.3"));
+      assert.ok(guide.includes("/v0.7.3/scripts/install.sh | VAPOR_VERSION=v0.7.3 sh"));
+      assert.ok(guide.includes("The Mission commands are available from Vapor 0.7.0"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3"));
 
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
