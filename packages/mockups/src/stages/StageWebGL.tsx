@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as THREE from "three";
+import { getPhoneArtwork, getPhoneWallpaper } from "@vaportown/phonemock";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { computeCameraFraming } from "../webgl/camera-framing.js";
@@ -13,6 +14,7 @@ import {
   CANVAS_WIDTH,
   renderSceneToCanvas,
 } from "../webgl/canvas-renderer.js";
+import { preloadMacArtwork } from "../webgl/mac-desktop-artwork.js";
 import { buildCoastalBirds } from "../webgl/coastal-birds.js";
 import {
   DOLPHIN_SLOT_MS,
@@ -1063,6 +1065,7 @@ export function StageWebGL({
     let lastDprStepDownSec = -100;
     let disposed = false;
     let lastUploadedKey = "";
+    let stopPhoneArtworkWatch: (() => void) | undefined;
     let lastTextureUploadMs = -1000;
     let pendingTextureUpload = false;
     let lastTelemetryPublishMs = -1000;
@@ -1351,7 +1354,7 @@ export function StageWebGL({
         renderSceneToCanvas(offscreenCanvas, sw.rexScene(elapsedSec), nextTheme, true, (ctx) =>
           sw.paintMacBook(ctx, elapsedSec),
         );
-        deskPhone?.paintOverlay(sw.phoneRevisionKey(), (ctx, w, h) => sw.paintPhone(ctx, w, h));
+        deskPhone?.paintOverlay(sw.phoneRevisionKey(), (ctx, w, h) => sw.paintPhone(ctx, w, h), force);
       } else {
         renderSceneToCanvas(offscreenCanvas, nextScene, nextTheme, true);
         deskPhone?.update(nextScene.coastalStep);
@@ -1715,6 +1718,14 @@ export function StageWebGL({
           .then(({ buildSingularityWorld }) => {
             if (disposed) return;
             singularityWorld = buildSingularityWorld(qualityTier);
+            // The lock screen can be paused on its very first frame.
+            const images = [getPhoneArtwork(), getPhoneWallpaper()].filter(
+              (img): img is HTMLImageElement => Boolean(img && !img.complete),
+            );
+            for (const img of images) img.addEventListener("load", refreshScreen, { once: true });
+            stopPhoneArtworkWatch = () => {
+              for (const img of images) img.removeEventListener("load", refreshScreen);
+            };
             threeScene.add(singularityWorld.group);
             singularityWorld.update(0, elapsedSec, latestSeascape);
             syncSingularityHud(singularityWorld.hudSnapshot());
@@ -1813,18 +1824,15 @@ export function StageWebGL({
 
     stageRafId = requestAnimationFrame(runStage1);
 
-    let fontCancelled = false;
-    if (typeof document !== "undefined" && "fonts" in document) {
-      void document.fonts.ready.then(() => {
-        if (!disposed && !fontCancelled) {
-          updateTextureIfNeeded(
-            latestSceneRef.current,
-            latestThemeRef.current,
-            true,
-          );
-        }
-      });
-    }
+    // A paused scene still needs a texture upload when its first-party artwork
+    // or terminal font arrives. Both promises share the lifetime of this scene.
+    const refreshScreen = () => {
+      if (disposed || contextLost) return;
+      updateTextureIfNeeded(latestSceneRef.current, latestThemeRef.current, true);
+      needsImmediateRender = true;
+    };
+    void preloadMacArtwork().then(refreshScreen);
+    if (document.fonts) void document.fonts.ready.then(refreshScreen);
 
     // OrbitControls user interaction: drag always cancels preset tween immediately
     const onControlsStart = (): void => {
@@ -1905,7 +1913,7 @@ export function StageWebGL({
 
     const dispose = (): void => {
       disposed = true;
-      fontCancelled = true;
+      stopPhoneArtworkWatch?.();
       if (typeof window !== "undefined") {
         delete window.__VAPOR_SEASCAPE_SET__;
         delete window.__VAPOR_SEASCAPE_DEBUG__;

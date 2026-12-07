@@ -1,3 +1,4 @@
+import { MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import { useEffect, useRef, useState } from "react";
 import { fernhillDeployments as deployments } from "@vaportown/mockups/fernhill";
 import "./workflow-demo.css";
@@ -75,10 +76,7 @@ export default function WorkflowDemo() {
   return (
     <div ref={demo} className="wf-demo" data-mode={mode} aria-label="Workflow recording example" role="region">
       <div className="wf-window">
-        <div className="wf-titlebar">
-          <span className="ps-dots" aria-hidden="true"><i /><i /><i /></span>
-          <span>Vapor Browser · work</span>
-        </div>
+        <MacWindowTitleBar title="Fernhill Console — work [tab_1]" />
         <div className="wf-site">
           <header className="wf-brand">
             <span className="wf-mark" aria-hidden="true" /><b>Fernhill</b><span>Console / atlas</span>

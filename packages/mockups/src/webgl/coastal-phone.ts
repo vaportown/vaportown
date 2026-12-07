@@ -1,5 +1,9 @@
 import {
+  drawAppIcon,
   drawHomeScreen,
+  drawHomeWallpaper,
+  getPhoneArtwork,
+  getPhoneWallpaper,
   drawIPhone,
   drawNotification,
   IPHONE,
@@ -7,7 +11,8 @@ import {
   PHONE_WIDTH,
 } from "@vaportown/phonemock";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
-import { coastalNotification, type CoastalStep } from "../coastal-story.js";
+import { COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
+import { authenticatorIconUrl } from "../fernhill.js";
 import { drawAuthenticatorApp } from "./ios-authenticator.js";
 
 export { PHONE_HEIGHT, PHONE_WIDTH };
@@ -28,6 +33,7 @@ const previousTaskStep: Partial<Record<TaskStepId, TaskStepId>> = {
   done: "teach",
 };
 
+const authenticatorWordmarkUrl = new URL("../assets/authenticator-wordmark.webp", import.meta.url).href;
 const images = new Map<string, HTMLImageElement>();
 const noop = () => {};
 let preloadedAll = false;
@@ -175,7 +181,7 @@ export function evaluateCoastalPhoneState(
     if (t < 11780) {
       const u = clamp01((t - 11220) / 560);
       const slide = cubicBezier(0.28, 0.88, 0.22, 1, u);
-      const switcherScale = 1 - 0.1 * Math.sin(Math.PI * u);
+      const switcherScale = 1 - 0.20 * Math.sin(Math.PI * u);
       return {
         ...base,
         mode: "switcher-to-auth",
@@ -200,7 +206,7 @@ export function evaluateCoastalPhoneState(
     if (t < 14220) {
       const u = clamp01((t - 13650) / 570);
       const slide = cubicBezier(0.28, 0.88, 0.22, 1, u);
-      const switcherScale = 1 - 0.1 * Math.sin(Math.PI * u);
+      const switcherScale = 1 - 0.20 * Math.sin(Math.PI * u);
       return {
         ...base,
         mode: "switcher-to-vapor",
@@ -243,7 +249,6 @@ function screenImage(url: string): HTMLImageElement | undefined {
   if (!image) {
     image = new Image();
     images.set(url, image);
-    image.addEventListener("error", () => images.delete(url), { once: true });
     image.src = url;
   }
   return image;
@@ -287,6 +292,8 @@ function drawSwitcherCard(
   ctx: CanvasRenderingContext2D,
   offsetX: number,
   scale: number,
+  title: string,
+  drawIcon: (x: number, y: number) => void,
   drawBody: (cardCtx: CanvasRenderingContext2D) => void,
 ): void {
   const { width, height } = IPHONE;
@@ -297,6 +304,18 @@ function drawSwitcherCard(
   ctx.translate(width / 2 + offsetX, height / 2);
   ctx.scale(scale, scale);
   ctx.translate(-width / 2, -height / 2);
+
+  if (scale < 0.92) {
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, (0.92 - scale) * 18);
+    drawIcon(13, -38);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 17px -apple-system, BlinkMacSystemFont, system-ui";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(title, 50, -23);
+    ctx.restore();
+  }
 
   if (scale < 0.996) {
     // Layered card elevation against darkened switcher backdrop (zero shadowBlur)
@@ -351,20 +370,37 @@ export function paintCoastalPhone(
   const primaryImage = primaryTaskId ? screenImage(taskScreens[primaryTaskId].url) : undefined;
   const prevImage = prevTaskId ? screenImage(taskScreens[prevTaskId].url) : undefined;
 
+  const switching = state.mode === "switcher-to-auth" || state.mode === "switcher-to-vapor";
+  const showsHome = step.id === "dispatch" || step.id === "handoff";
+  const showsAuthenticator = state.mode === "authenticator" || switching;
+  const homeArtwork = showsHome ? getPhoneArtwork() : undefined;
+  const wallpaper = showsHome || switching ? getPhoneWallpaper() : undefined;
+  const wordmark = showsAuthenticator ? screenImage(authenticatorWordmarkUrl) : undefined;
+  const authIcon = switching ? screenImage(authenticatorIconUrl) : undefined;
+  const visibleImages = [
+    state.mode === "authenticator" ? undefined : primaryImage,
+    prevImage, homeArtwork, wallpaper, wordmark, authIcon,
+  ].filter((img): img is HTMLImageElement => img !== undefined);
+  const drawAuth = (appCtx: CanvasRenderingContext2D) => drawAuthenticatorApp(appCtx, {
+    remainingSec: state.remainingSec,
+    copiedProgress: state.copiedProgress,
+    wordmark,
+  });
+
   const paint = () => {
-    const primaryReady = isImageLoaded(primaryImage);
     ctx.save();
     ctx.setTransform(canvas.width / PHONE_WIDTH, 0, 0, canvas.height / PHONE_HEIGHT, 0, 0);
     ctx.clearRect(0, 0, PHONE_WIDTH, PHONE_HEIGHT);
 
     if (step.id === "dispatch") {
-      drawIPhone(ctx, { homePage });
+      drawIPhone(ctx, { homePage, time: COASTAL_TIME });
     } else if (step.id === "handoff") {
       drawIPhone(ctx, {
-        homePage,
+        homePage, time: COASTAL_TIME,
+        homeIndicatorY: state.launchProgress > 0.85 ? IPHONE.height - 14 : null,
         drawApp(appCtx) {
           if (state.mode === "handoff-banner") {
-            drawHomeScreen(appCtx, undefined, homePage);
+            drawHomeScreen(appCtx, undefined, homePage, COASTAL_TIME);
             if (notification) {
               drawNotification(appCtx, notification, 14, state.bannerY, IPHONE.width - 28);
             }
@@ -381,7 +417,7 @@ export function paintCoastalPhone(
           appCtx.translate(IPHONE.width / 2, IPHONE.height / 2);
           appCtx.scale(homeScale, homeScale);
           appCtx.translate(-IPHONE.width / 2, -IPHONE.height / 2);
-          drawHomeScreen(appCtx, undefined, homePage);
+          drawHomeScreen(appCtx, undefined, homePage, COASTAL_TIME);
           if (notification && p < 0.42) {
             appCtx.save();
             appCtx.globalAlpha = 1 - p / 0.42;
@@ -424,85 +460,37 @@ export function paintCoastalPhone(
       });
     } else if (step.id === "verify") {
       drawIPhone(ctx, {
-        homePage,
+        homePage, time: COASTAL_TIME,
+        homeIndicatorY: state.homeBarY,
         drawApp(appCtx) {
           if (state.mode === "authenticator") {
-            drawAuthenticatorApp(appCtx, {
-              remainingSec: state.remainingSec,
-              copiedProgress: state.copiedProgress,
-            });
+            drawAuth(appCtx);
             return;
           }
           if (state.mode === "verify-vapor") {
             drawTaskOrFallback(appCtx, "verify", primaryImage);
             return;
           }
-          // Real iOS Home-Bar App Switcher Swipe (Vapor <-> Authenticator)
-          appCtx.fillStyle = "#0c121d";
+          // Both application snapshots lift off the same wallpaper as the Home Screen.
+          drawHomeWallpaper(appCtx);
+          appCtx.fillStyle = "rgba(17,21,30,0.56)";
           appCtx.fillRect(0, 0, IPHONE.width, IPHONE.height);
-          // Subtle ambient glass glow at top of switcher backdrop
-          const switcherGlow = appCtx.createLinearGradient(0, 0, 0, IPHONE.height);
-          switcherGlow.addColorStop(0, "rgba(38, 56, 89, 0.34)");
-          switcherGlow.addColorStop(0.5, "rgba(15, 23, 38, 0.12)");
-          switcherGlow.addColorStop(1, "rgba(8, 12, 20, 0.45)");
-          appCtx.fillStyle = switcherGlow;
-          appCtx.fillRect(0, 0, IPHONE.width, IPHONE.height);
-
-          drawSwitcherCard(appCtx, state.vaporCardX, state.switcherScale, (cardCtx) => {
-            drawTaskOrFallback(cardCtx, "verify", primaryImage);
-          });
-          drawSwitcherCard(appCtx, state.authCardX, state.switcherScale, (cardCtx) => {
-            drawAuthenticatorApp(cardCtx, {
-              remainingSec: state.remainingSec,
-              copiedProgress: state.copiedProgress,
-            });
-          });
+          drawSwitcherCard(appCtx, state.vaporCardX, state.switcherScale, "Vapor", (x, y) => {
+            drawAppIcon(appCtx, "vapor", x, y, 29);
+          }, (cardCtx) => drawTaskOrFallback(cardCtx, "verify", primaryImage));
+          drawSwitcherCard(appCtx, state.authCardX, state.switcherScale, "Authenticator", (x, y) => {
+            appCtx.save();
+            appCtx.beginPath();
+            appCtx.roundRect(x, y, 29, 29, 6.5);
+            appCtx.clip();
+            if (isImageLoaded(authIcon)) appCtx.drawImage(authIcon, x, y, 29, 29);
+            appCtx.restore();
+          }, drawAuth);
         },
       });
-
-      // Animate lifted iOS Home Indicator pill during home-bar swipe gesture
-      if (state.homeBarY < IPHONE.height - 14.2) {
-        ctx.save();
-        ctx.translate(4 + IPHONE.bezel, IPHONE.bezel);
-        ctx.beginPath();
-        ctx.roundRect(0, 0, IPHONE.width, IPHONE.height, IPHONE.radius);
-        ctx.clip();
-        // Clear stock resting home bar when lifted or swiping over #0c121d
-        const barCoverFill =
-          state.mode === "switcher-to-auth" || state.mode === "switcher-to-vapor"
-            ? "#0c121d"
-            : "#141414";
-        ctx.fillStyle = barCoverFill;
-        ctx.fillRect((IPHONE.width - 145) / 2, IPHONE.height - 15.5, 145, 8);
-        if (state.mode === "verify-vapor" && primaryReady && primaryImage) {
-          const sampleX = Math.round(primaryImage.naturalWidth * 0.08);
-          const scaleY = primaryImage.naturalHeight / IPHONE.height;
-          ctx.drawImage(
-            primaryImage,
-            sampleX,
-            (IPHONE.height - 16) * scaleY,
-            1,
-            16 * scaleY,
-            (IPHONE.width - 148) / 2,
-            IPHONE.height - 16,
-            148,
-            16,
-          );
-        }
-        // Subtle glow halo + lifted white Home Indicator bar
-        ctx.beginPath();
-        ctx.roundRect((IPHONE.width - 147) / 2, state.homeBarY - 2, 147, 9, 4.5);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect((IPHONE.width - 141) / 2, state.homeBarY, 141, 5, 2.5);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.restore();
-      }
     } else if (primaryTaskId) {
       drawIPhone(ctx, {
-        homePage,
+        homePage, time: COASTAL_TIME,
         drawApp(appCtx) {
           if (state.mode === "task-transition" && prevTaskId) {
             const p = state.stepCrossfade;
@@ -527,28 +515,31 @@ export function paintCoastalPhone(
 
     ctx.restore();
 
-    // Home Screen and vector Authenticator are immediately ready without waiting for external webp.
-    const requiresWebp =
-      primaryTaskId !== undefined &&
-      state.mode !== "authenticator" &&
-      state.mode !== "handoff-banner";
-    canvas.dataset.phoneScreen = !requiresWebp || primaryReady ? "ready" : "fallback";
+    canvas.dataset.phoneScreen = visibleImages.every(isImageLoaded) ? "ready" : "fallback";
     onPaint?.();
   };
 
   paint();
 
-  const pending: HTMLImageElement[] = [];
-  if (primaryImage && !primaryImage.complete) pending.push(primaryImage);
-  if (prevImage && !prevImage.complete && prevImage !== primaryImage) pending.push(prevImage);
+  const pending = visibleImages.filter((img) => !img.complete);
   if (pending.length === 0) return noop;
 
+  // A failed image keeps its vector/text fallback. Release that image's
+  // listener independently; the other images may still finish on this frame.
+  function settled(event: Event) {
+    const img = event.currentTarget as HTMLImageElement;
+    img.removeEventListener("load", settled);
+    img.removeEventListener("error", settled);
+    if (event.type === "load") paint();
+  }
   for (const img of pending) {
-    img.addEventListener("load", paint, { once: true });
+    img.addEventListener("load", settled);
+    img.addEventListener("error", settled);
   }
   return () => {
     for (const img of pending) {
-      img.removeEventListener("load", paint);
+      img.removeEventListener("load", settled);
+      img.removeEventListener("error", settled);
     }
   };
 }

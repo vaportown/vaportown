@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import "@vaportown/phonemock/frame.css";
 
 /**
@@ -43,25 +44,6 @@ export function PanelShot({
   );
 }
 
-/** A macOS menu bar with the Vapor item lit, as a caption for what hangs below it. */
-export function MenuBar({ app = "Rex" }: { readonly app?: string }) {
-  return (
-    <div className="sl-menubar" aria-hidden="true">
-      <div className="sl-menubar-left">
-        <span></span>
-        <span>{app}</span>
-        <span className="sl-menubar-muted">Shell</span>
-        <span className="sl-menubar-muted">Sessions</span>
-        <span className="sl-menubar-muted">Window</span>
-      </div>
-      <div className="sl-menubar-right">
-        <span className="ps-tray">vapor</span>
-        <span>19:08</span>
-      </div>
-    </div>
-  );
-}
-
 /** One panel hanging from the menu bar on a desktop wallpaper. */
 export function MenuBarPanel({
   name,
@@ -78,7 +60,7 @@ export function MenuBarPanel({
 }) {
   return (
     <figure className="sl-desktop ps-solo" data-wallpaper={wallpaper} data-shot={shot}>
-      <MenuBar />
+      <MacMenuBar activeVapor />
       <PanelShot name={name} alt={alt} eager={eager} />
     </figure>
   );
@@ -123,7 +105,7 @@ export function AppDevicesHero({
 }) {
   return (
     <figure className="sl-desktop ps-duo" data-wallpaper={wallpaper} data-shot={shot}>
-      <MenuBar />
+      <MacMenuBar activeVapor />
       <div className="ps-duo-stage">
         <PanelShot
           name="dispatch"
@@ -152,14 +134,7 @@ export function BrowserShot({
 }) {
   return (
     <figure className="ps-win" data-shot={shot}>
-      <div className="ps-win-bar" aria-hidden="true">
-        <span className="ps-dots">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>Vapor Browser · work</span>
-      </div>
+      <MacWindowTitleBar title="Fernhill Console — work [tab_1]" />
       <img
         src={`/product/browser-${name}.webp`}
         alt={alt}

@@ -413,6 +413,23 @@ async function recovery(page) {
   await page.waitForURL(`${origin}/`);
 }
 
+// Compare just the shelf and the application rows. Two different page dots
+// alone must not make a blank or duplicated grid pass the journey.
+async function homeScreenParts(canvas) {
+  return canvas.evaluate(element => {
+    const sample = document.createElement("canvas");
+    sample.width = 160;
+    sample.height = 60;
+    const ctx = sample.getContext("2d");
+    function strip(top, bottom) {
+      ctx.drawImage(element, 0, top * element.height, element.width, (bottom - top) * element.height,
+        0, 0, sample.width, sample.height);
+      return sample.toDataURL();
+    }
+    return { grid: strip(0.30, 0.67), dock: strip(0.85, 0.96) };
+  });
+}
+
 async function coastalDemo(page) {
   activeState = "coastal-demo";
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -451,15 +468,39 @@ async function coastalDemo(page) {
     await checkpoint(demo, image);
   }
 
+  await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
+  await demo.getByRole("button", { name: "Enlarge Mac screen" }).click();
+  const mac = page.getByRole("dialog", { name: "Mac screen detail" });
+  await mac.locator("canvas[data-desktop-artwork=ready]").waitFor();
+  await checkpoint(mac.locator("canvas"), "coastal-mac-desktop.png");
+  await page.keyboard.press("Escape");
+  await focusIs(demo.getByRole("button", { name: "Enlarge Mac screen" }), "Closing the Mac inspector restores focus.");
+  await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
+  const home = page.getByRole("dialog", { name: "iPhone screen detail" });
+  const screen = home.locator("canvas[data-phone-screen=ready]");
+  await screen.waitFor();
+  const first = await homeScreenParts(screen);
+  await checkpoint(screen, "coastal-home-screen.png");
+  await home.getByRole("button", { name: "Home screen page 3" }).click();
+  await home.getByRole("img", { name: /page 3/ }).waitFor();
+  const third = await homeScreenParts(screen);
+  assert.notEqual(first.grid, third.grid, "Page three must paint a different grid.");
+  assert.equal(first.dock, third.dock, "The four dock apps stay in place across pages.");
+  await checkpoint(screen, "coastal-home-page-three.png");
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 760 });
   await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
   assert.ok(await demo.evaluate(element => element.scrollWidth <= element.clientWidth + 1));
   await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
   const detail = page.getByRole("dialog", { name: "iPhone screen detail" });
-  const firstPage = await detail.locator("canvas").evaluate(c => c.toDataURL());
+  const detailCanvas = detail.locator("canvas[data-phone-screen=ready]");
+  await detailCanvas.waitFor();
+  const firstPage = await homeScreenParts(detailCanvas);
   await detail.getByRole("button", { name: "Home screen page 2" }).click();
   await detail.getByRole("img", { name: /page 2/ }).waitFor();
-  assert.notEqual(await detail.locator("canvas").evaluate(c => c.toDataURL()), firstPage);
+  const secondPage = await homeScreenParts(detailCanvas);
+  assert.notEqual(secondPage.grid, firstPage.grid);
+  assert.equal(secondPage.dock, firstPage.dock);
   await checkpoint(detail, "coastal-app-icons.png");
   await commandShortcut(page);
   const search = page.getByRole("dialog", {name: "Command Palette"});

@@ -12,6 +12,9 @@
       "types": "./src/entry-2d.ts",
       "default": "./src/entry-2d.ts"
     },
+    "./mac-window": "./src/surfaces/MacWindowChrome.tsx",
+    "./macos-artwork": "./src/webgl/mac-desktop-artwork.ts",
+    "./macos-chrome": "./src/macos-chrome.ts",
     "./fernhill": "./src/fernhill.ts",
     "./CoastalDemo": "./src/CoastalDemo.tsx",
     "./styles.css": "./src/styles/mockups.css"

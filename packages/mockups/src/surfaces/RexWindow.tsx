@@ -8,6 +8,7 @@ import type {
   TerminalTheme,
   TuiKind,
 } from "../types.js";
+import { MacWindowLights } from "./MacWindowLights.js";
 import { AntigravityTui } from "./AntigravityTui.js";
 import { ClaudeCodeTui } from "./ClaudeCodeTui.js";
 import { CodexTui } from "./CodexTui.js";
@@ -339,17 +340,7 @@ function RexWindowInner({ scene, theme, className }: RexWindowProps) {
       {/* Real macOS Rex Unified Titlebar */}
       <div className="mk-rex-titlebar">
         <div className="mk-rex-titlebar-left">
-          <div className="mk-rex-lights" aria-hidden="true">
-            <span className="mk-rex-light" data-action="close">
-              <span className="mk-rex-light-glyph">×</span>
-            </span>
-            <span className="mk-rex-light" data-action="minimize">
-              <span className="mk-rex-light-glyph">−</span>
-            </span>
-            <span className="mk-rex-light" data-action="zoom">
-              <span className="mk-rex-light-glyph">+</span>
-            </span>
-          </div>
+          <MacWindowLights />
 
           <button
             type="button"

@@ -101,6 +101,8 @@ Run `npm run buildlog:sync` in the private account environment for the normal in
 - The canonical cloud JSON fixture is `tests/fixtures/cloud-contract-v1.json`, asserted against real HTTP handlers, SQLite, and typed Rust host messages by `tests/integration/cloud-contract.test.ts`; the Apple client consumes the same bytes. Update intentionally with `UPDATE_CLOUD_CONTRACT=1 node --import tsx --test tests/integration/cloud-contract.test.ts` and coordinate downstream copies.
 - `npm run spec:relay` exhaustively checks the bounded account-DO billing queue and atomic pairing protocol. `DST_SEED=1701 npm run test:dst` replays pairing/revocation/push faults.
 
+For artwork changes, run `ra walk inspect-device-artwork` against the same fresh loopback build on the browser lane. Its enlarged dispatch checkpoints show the phone grid and Mac menu bar at reading size. Run `ra walk discover-vapor-routing` to check the interactive browser, the product captures and recovery after a cancelled handoff.
+
 For the coastal workstation demo, replay `navigate-vapor-town` as above. Add `--section=coastal` to `node scripts/navigation-journey.mjs` for a focused replay of the hero's six workstation steps, full-size device views, iPhone home screen pages, reduced-motion behavior and 320px layout. The discover-vapor-routing journey records, discards and replays a demonstration on the synthetic Fernhill workspace at /browser#teach. It checks that replay requires approval, a matching click and a return for each recorded action. The `orbit` section checks that the world canvas reaches the bottom edge of the footer on desktop and phone. The demo runs on synthetic data and shares its scenario and canvas renderer with the 3D desk.
 
 ### Device sync

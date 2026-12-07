@@ -1,6 +1,8 @@
 import { drawNotification } from "@vaportown/phonemock";
+import { drawMacMenuBar, drawMacWindowButtons } from "../macos-chrome.js";
+import { MAC_DOCK_HEIGHT, hasMacArtwork, macArtworkRevision, paintMacDesktop, paintPanelStrip } from "./mac-desktop-artwork.js";
 import { drawCoastalBrowser } from "./coastal-browser.js";
-import { COASTAL_DURATION, coastalNotification } from "../coastal-story.js";
+import { COASTAL_DURATION, COASTAL_TIME, coastalNotification } from "../coastal-story.js";
 import { wrapPrompt } from "./prompt-layout.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import type {
@@ -28,14 +30,11 @@ const LOGICAL_HEIGHT = 580;
 const PIXEL_SCALE = CANVAS_WIDTH / LOGICAL_WIDTH;
 
 const MENU_BAR_H = 26;
-const NOTCH_W = 126;
-const NOTCH_H = 26;
-const NOTCH_R = 9;
 
-const WIN_MARGIN_TOP = 6;
-const WIN_MARGIN_X = 8;
-const WIN_MARGIN_BOTTOM = 8;
-const WIN_RADIUS = 14;
+const WIN_MARGIN_TOP = 8;
+const WIN_MARGIN_X = 13;
+const WIN_MARGIN_BOTTOM = MAC_DOCK_HEIGHT + 8;
+const WIN_RADIUS = 11;
 const TITLEBAR_H = 38;
 
 interface Rect {
@@ -531,434 +530,99 @@ function drawUnicodeBoxFrame(
  * 1. macOS Sequoia / Tahoe Desktop Wallpaper + Menu Bar + Camera Notch
  * ========================================================================== */
 
-function drawMacWallpaper(
+function drawUsageBars(
   ctx: CanvasRenderingContext2D,
   theme: TerminalTheme,
+  usageBars: readonly MenubarUsageBar[],
+  poolBadge: string | undefined,
+  availableLeft: number,
+  right: number,
+  midY: number,
 ): void {
   const isDark = theme.mode === "dark";
-
-  // Base architectural / atmospheric macOS Sequoia/Tahoe gradient
-  const baseGrad = ctx.createLinearGradient(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-  if (isDark) {
-    baseGrad.addColorStop(0.0, "#0b101d");
-    baseGrad.addColorStop(0.32, "#131c32");
-    baseGrad.addColorStop(0.68, "#18253a");
-    baseGrad.addColorStop(1.0, "#151629");
-  } else {
-    baseGrad.addColorStop(0.0, "#eee8df");
-    baseGrad.addColorStop(0.34, "#e7d8cc");
-    baseGrad.addColorStop(0.68, "#d4e0ee");
-    baseGrad.addColorStop(1.0, "#cad4e5");
-  }
-  ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-
-  // Atmospheric radial light blooms
-  const bloom1 = ctx.createRadialGradient(
-    LOGICAL_WIDTH * 0.18,
-    LOGICAL_HEIGHT * 0.16,
-    20,
-    LOGICAL_WIDTH * 0.18,
-    LOGICAL_HEIGHT * 0.16,
-    LOGICAL_WIDTH * 0.55,
-  );
-  if (isDark) {
-    bloom1.addColorStop(0, hexToRgba(theme.accent, 0.2));
-    bloom1.addColorStop(0.55, "rgba(79, 70, 229, 0.10)");
-    bloom1.addColorStop(1, "rgba(0, 0, 0, 0)");
-  } else {
-    bloom1.addColorStop(0, "rgba(255, 248, 236, 0.72)");
-    bloom1.addColorStop(0.55, "rgba(247, 219, 198, 0.34)");
-    bloom1.addColorStop(1, "rgba(255, 255, 255, 0)");
-  }
-  ctx.fillStyle = bloom1;
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-
-  const bloom2 = ctx.createRadialGradient(
-    LOGICAL_WIDTH * 0.84,
-    LOGICAL_HEIGHT * 0.82,
-    20,
-    LOGICAL_WIDTH * 0.84,
-    LOGICAL_HEIGHT * 0.82,
-    LOGICAL_WIDTH * 0.52,
-  );
-  if (isDark) {
-    bloom2.addColorStop(0, "rgba(56, 189, 248, 0.16)");
-    bloom2.addColorStop(0.5, hexToRgba(theme.agy, 0.12));
-    bloom2.addColorStop(1, "rgba(0, 0, 0, 0)");
-  } else {
-    bloom2.addColorStop(0, "rgba(186, 214, 245, 0.56)");
-    bloom2.addColorStop(0.55, "rgba(209, 206, 238, 0.28)");
-    bloom2.addColorStop(1, "rgba(255, 255, 255, 0)");
-  }
-  ctx.fillStyle = bloom2;
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-
-  // Subtle flowing abstract architectural ribbons (macOS daylight/twilight depth)
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, LOGICAL_HEIGHT * 0.68);
-  ctx.bezierCurveTo(
-    LOGICAL_WIDTH * 0.26,
-    LOGICAL_HEIGHT * 0.48,
-    LOGICAL_WIDTH * 0.56,
-    LOGICAL_HEIGHT * 0.86,
-    LOGICAL_WIDTH,
-    LOGICAL_HEIGHT * 0.56,
-  );
-  ctx.lineTo(LOGICAL_WIDTH, LOGICAL_HEIGHT);
-  ctx.lineTo(0, LOGICAL_HEIGHT);
-  ctx.closePath();
-  const waveGrad1 = ctx.createLinearGradient(0, LOGICAL_HEIGHT * 0.45, 0, LOGICAL_HEIGHT);
-  if (isDark) {
-    waveGrad1.addColorStop(0, "rgba(99, 102, 241, 0.13)");
-    waveGrad1.addColorStop(1, "rgba(15, 23, 42, 0.24)");
-  } else {
-    waveGrad1.addColorStop(0, "rgba(255, 255, 255, 0.28)");
-    waveGrad1.addColorStop(1, "rgba(148, 163, 184, 0.16)");
-  }
-  ctx.fillStyle = waveGrad1;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(0, LOGICAL_HEIGHT * 0.28);
-  ctx.bezierCurveTo(
-    LOGICAL_WIDTH * 0.32,
-    LOGICAL_HEIGHT * 0.12,
-    LOGICAL_WIDTH * 0.66,
-    LOGICAL_HEIGHT * 0.42,
-    LOGICAL_WIDTH,
-    LOGICAL_HEIGHT * 0.22,
-  );
-  ctx.lineTo(LOGICAL_WIDTH, 0);
-  ctx.lineTo(0, 0);
-  ctx.closePath();
-  const waveGrad2 = ctx.createLinearGradient(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT * 0.4);
-  if (isDark) {
-    waveGrad2.addColorStop(0, "rgba(56, 189, 248, 0.08)");
-    waveGrad2.addColorStop(1, "rgba(30, 41, 59, 0.14)");
-  } else {
-    waveGrad2.addColorStop(0, "rgba(255, 250, 244, 0.34)");
-    waveGrad2.addColorStop(1, "rgba(226, 232, 240, 0.12)");
-  }
-  ctx.fillStyle = waveGrad2;
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawAppleLogoIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  color: string,
-): void {
-  ctx.save();
-  ctx.fillStyle = color;
-  // Crisp minimalist Apple-style silhouette
-  ctx.beginPath();
-  ctx.moveTo(cx + 0.2, cy - 2.6);
-  ctx.bezierCurveTo(cx + 1.8, cy - 3.6, cx + 4.3, cy - 2.8, cx + 4.5, cy - 0.5);
-  ctx.bezierCurveTo(cx + 3.2, cy + 0.1, cx + 3.1, cy + 2.0, cx + 4.4, cy + 2.6);
-  ctx.bezierCurveTo(cx + 3.8, cy + 4.3, cx + 2.6, cy + 5.5, cx + 1.5, cy + 5.5);
-  ctx.bezierCurveTo(cx + 0.8, cy + 5.5, cx + 0.5, cy + 5.0, cx - 0.1, cy + 5.0);
-  ctx.bezierCurveTo(cx - 0.8, cy + 5.0, cx - 1.1, cy + 5.5, cx - 1.8, cy + 5.5);
-  ctx.bezierCurveTo(cx - 3.0, cy + 5.5, cx - 4.6, cy + 3.4, cx - 4.6, cy + 0.8);
-  ctx.bezierCurveTo(cx - 4.6, cy - 1.8, cx - 2.9, cy - 3.3, cx - 1.4, cy - 3.3);
-  ctx.bezierCurveTo(cx - 0.6, cy - 3.3, cx - 0.2, cy - 2.6, cx + 0.2, cy - 2.6);
-  ctx.closePath();
-  ctx.fill();
-
-  // Stem leaf
-  ctx.beginPath();
-  ctx.moveTo(cx + 0.2, cy - 3.4);
-  ctx.quadraticCurveTo(cx + 0.5, cy - 5.8, cx + 2.5, cy - 6.0);
-  ctx.quadraticCurveTo(cx + 2.3, cy - 3.8, cx + 0.2, cy - 3.4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawWifiIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  color: string,
-): void {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineCap = "round";
-  ctx.lineWidth = 1.25;
-  const radii = [6.2, 4.1, 2.1];
-  for (const r of radii) {
-    ctx.beginPath();
-    ctx.arc(cx, cy + 3.4, r, Math.PI * 1.23, Math.PI * 1.77);
-    ctx.stroke();
-  }
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(cx, cy + 3.6, 1.0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawBatteryIcon(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  pct: number,
-  strokeColor: string,
-  fillColor: string,
-): void {
-  const bw = 20;
-  const bh = 10;
-  strokeRoundRect(ctx, x, y, bw, bh, 2.5, hexToRgba(strokeColor, 0.74), 1);
-  // Terminal nub
-  fillRoundRect(
-    ctx,
-    x + bw + 0.8,
-    y + 3,
-    1.7,
-    4,
-    0.85,
-    hexToRgba(strokeColor, 0.74),
-  );
-  // Inner charge bar
-  const innerW = (bw - 4) * clamp(pct / 100, 0, 1);
-  fillRoundRect(ctx, x + 2, y + 2, innerW, bh - 4, 1.3, fillColor);
-}
-
-function drawMacMenuBarAndNotch(
-  ctx: CanvasRenderingContext2D,
-  theme: TerminalTheme,
-  menubarOpen: boolean,
-  frontApp: string,
-  usageBars?: readonly MenubarUsageBar[],
-  poolBadge?: string,
-): number {
-  const isDark = theme.mode === "dark";
-
-  // Translucent macOS menu bar (26px logical height)
-  const barGrad = ctx.createLinearGradient(0, 0, 0, MENU_BAR_H);
-  if (isDark) {
-    barGrad.addColorStop(0, "rgba(18, 22, 32, 0.78)");
-    barGrad.addColorStop(1, "rgba(14, 17, 25, 0.68)");
-  } else {
-    barGrad.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-    barGrad.addColorStop(1, "rgba(246, 248, 252, 0.58)");
-  }
-  ctx.fillStyle = barGrad;
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, MENU_BAR_H);
-
-  // Subtle bottom hairline
-  ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)";
-  ctx.fillRect(0, MENU_BAR_H - 0.5, LOGICAL_WIDTH, 0.5);
-
-  const textColor = isDark
-    ? "rgba(244, 247, 252, 0.92)"
-    : "rgba(15, 23, 42, 0.88)";
-  const midY = MENU_BAR_H / 2 + 0.5;
-
-  // Left-side menus follow the frontmost Mac application.
-  drawAppleLogoIcon(ctx, 18, midY - 0.5, textColor);
-
-  const menuItems: readonly { readonly label: string; readonly bold?: boolean }[] = [
-    { label: frontApp, bold: true },
-    { label: "File" },
-    { label: "Edit" },
-    { label: "View" },
-    { label: "Window" },
-    { label: "Help" },
-  ];
-
-  let mx = 34;
-  ctx.fillStyle = textColor;
-  ctx.textBaseline = "middle";
-  for (const item of menuItems) {
-    ctx.font = monoFont(11, item.bold ? 700 : 500);
-    ctx.fillText(item.label, mx, midY);
-    mx += ctx.measureText(item.label).width + 15;
-  }
-
-  // Center: hardware-black MacBook Pro camera notch (126x26px, bottom corners 9px)
-  const notchX = (LOGICAL_WIDTH - NOTCH_W) / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(notchX, 0);
-  ctx.lineTo(notchX + NOTCH_W, 0);
-  ctx.lineTo(notchX + NOTCH_W, NOTCH_H - NOTCH_R);
-  ctx.arcTo(
-    notchX + NOTCH_W,
-    NOTCH_H,
-    notchX + NOTCH_W - NOTCH_R,
-    NOTCH_H,
-    NOTCH_R,
-  );
-  ctx.lineTo(notchX + NOTCH_R, NOTCH_H);
-  ctx.arcTo(notchX, NOTCH_H, notchX, NOTCH_H - NOTCH_R, NOTCH_R);
-  ctx.closePath();
-  ctx.fillStyle = "#050608";
-  ctx.fill();
-
-  // Subtle FaceTime camera lens inside notch
-  const camX = LOGICAL_WIDTH / 2;
-  const camY = 12.5;
-  ctx.beginPath();
-  ctx.arc(camX, camY, 3.0, 0, Math.PI * 2);
-  ctx.fillStyle = "#121620";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(camX, camY, 1.7, 0, Math.PI * 2);
-  ctx.fillStyle = "#0b1a30";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(camX - 0.55, camY - 0.55, 0.5, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(130, 185, 255, 0.48)";
-  ctx.fill();
-  ctx.restore();
-
-  // Right: Wi-Fi + Battery 87% + Clock (padded generously from rounded bezel corner)
-  const hasUsageBars = Boolean(usageBars && usageBars.length > 0);
-  const timeText = hasUsageBars ? "4:37 PM" : "Fri Dec 4  4:37 PM";
-  ctx.font = monoFont(10.5, 500);
-  ctx.fillStyle = textColor;
-  ctx.textBaseline = "middle";
-  const timeW = ctx.measureText(timeText).width;
-  const timeX = LOGICAL_WIDTH - timeW - 24;
-  ctx.fillText(timeText, timeX, midY);
-
-  // Battery icon + 87%
-  const batX = timeX - 31;
-  drawBatteryIcon(
-    ctx,
-    batX,
-    midY - 5,
-    87,
-    textColor,
-    isDark ? "#e2e8f0" : "#1e293b",
-  );
-  const pctText = "87%";
-  ctx.font = monoFont(10, 500);
-  const pctW = ctx.measureText(pctText).width;
-  const pctX = batX - pctW - 5;
-  ctx.fillStyle = isDark ? "rgba(244, 247, 252, 0.82)" : "rgba(15, 23, 42, 0.78)";
-  ctx.fillText(pctText, pctX, midY);
-
-  // Wi-Fi icon
-  const wifiX = pctX - 17;
-  drawWifiIcon(ctx, wifiX, midY - 0.5, textColor);
-
-  // Vapor menubar tray icon (highlighted when the Vapor menubar popover is open)
-  const vaporPillW = 30;
-  const vaporPillH = 18;
-  const vaporPillX = wifiX - vaporPillW - 12;
-  const vaporPillY = (MENU_BAR_H - vaporPillH) / 2;
-  if (menubarOpen) {
-    fillRoundRect(
-      ctx,
-      vaporPillX,
-      vaporPillY,
-      vaporPillW,
-      vaporPillH,
-      5,
-      isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(15, 23, 42, 0.14)",
-    );
-  }
-  ctx.font = monoFont(11.5, 700);
-  ctx.fillStyle = textColor;
-  ctx.textBaseline = "middle";
-  ctx.fillText("◈", vaporPillX + 6, midY);
-  drawStatusDot(ctx, vaporPillX + 22, midY, 2.3, "#34d399", false);
-
-  // Live-draining subscription quota bars packed between the camera notch and Vapor tray icon
-  if (hasUsageBars && usageBars) {
-    const notchRightX = (LOGICAL_WIDTH + NOTCH_W) / 2 + 10;
-    let rightEdge = vaporPillX - 8;
-
-    if (poolBadge) {
-      ctx.font = monoFont(9, 700);
-      const badgeW = ctx.measureText(poolBadge).width + 10;
-      const badgeX = rightEdge - badgeW;
-      if (badgeX > notchRightX + 24) {
-        fillRoundRect(
-          ctx,
-          badgeX,
-          midY - 7,
-          badgeW,
-          14,
-          4,
-          isDark ? "rgba(246, 196, 106, 0.18)" : "rgba(217, 119, 6, 0.14)",
-        );
-        strokeRoundRect(
-          ctx,
-          badgeX,
-          midY - 7,
-          badgeW,
-          14,
-          4,
-          isDark ? "rgba(246, 196, 106, 0.45)" : "rgba(217, 119, 6, 0.35)",
-          0.75,
-        );
-        ctx.fillStyle = isDark ? "#fcd34d" : "#b45309";
-        ctx.fillText(poolBadge, badgeX + 5, midY + 0.5);
-        rightEdge = badgeX - 6;
-      }
-    }
-
-    const availW = Math.max(0, rightEdge - notchRightX);
-    const barGap = 4;
-    const barW = Math.min(18, Math.max(10, Math.floor((availW - barGap * (usageBars.length - 1)) / Math.max(1, usageBars.length))));
-    const barH = 10;
-    const barY = midY - barH / 2;
-    const maxVisible = Math.max(1, Math.floor((availW + barGap) / (barW + barGap)));
-    const visibleCount = Math.min(usageBars.length, maxVisible);
-    const totalBarsW = visibleCount * barW + (visibleCount - 1) * barGap;
-    let bx = rightEdge - totalBarsW;
-
-    for (let i = 0; i < visibleCount; i += 1) {
-      const bar = usageBars[i];
-      if (!bar) continue;
-      const pct = clamp(bar.remainingPct / 100, 0, 1);
-      const baseColor = providerColor(bar.provider, theme);
-      const fillColor = bar.rotating
-        ? "#fde68a"
-        : pct < 0.18
-          ? theme.err
-          : pct < 0.38
-            ? theme.warn
-            : baseColor;
-
-      // Track
+  let rightEdge = right;
+  if (poolBadge) {
+    ctx.font = monoFont(9, 700);
+    const badgeW = ctx.measureText(poolBadge).width + 10;
+    const badgeX = rightEdge - badgeW;
+    if (badgeX > availableLeft + 24) {
       fillRoundRect(
         ctx,
-        bx,
-        barY,
-        barW,
-        barH,
-        2.5,
-        isDark ? "rgba(255, 255, 255, 0.11)" : "rgba(15, 23, 42, 0.12)",
+        badgeX,
+        midY - 7,
+        badgeW,
+        14,
+        4,
+        isDark ? "rgba(246, 196, 106, 0.18)" : "rgba(217, 119, 6, 0.14)",
       );
-      // Remaining quota fill (drains right-to-left)
-      const innerW = Math.max(pct > 0.01 ? 1.5 : 0, (barW - 2) * pct);
-      if (innerW > 0) {
-        fillRoundRect(ctx, bx + 1, barY + 1, innerW, barH - 2, 1.8, fillColor);
-      }
       strokeRoundRect(
         ctx,
-        bx,
-        barY,
-        barW,
-        barH,
-        2.5,
-        bar.rotating
-          ? "rgba(253, 230, 138, 0.85)"
-          : hexToRgba(baseColor, isDark ? 0.55 : 0.45),
+        badgeX,
+        midY - 7,
+        badgeW,
+        14,
+        4,
+        isDark ? "rgba(246, 196, 106, 0.45)" : "rgba(217, 119, 6, 0.35)",
         0.75,
       );
-      bx += barW + barGap;
+      ctx.fillStyle = isDark ? "#fcd34d" : "#b45309";
+      ctx.fillText(poolBadge, badgeX + 5, midY + 0.5);
+      rightEdge = badgeX - 6;
     }
   }
 
-  return vaporPillX + vaporPillW / 2;
+  const availW = Math.max(0, rightEdge - availableLeft);
+  const barGap = 4;
+  const barW = Math.min(18, Math.max(10, Math.floor((availW - barGap * (usageBars.length - 1)) / Math.max(1, usageBars.length))));
+  const barH = 10;
+  const barY = midY - barH / 2;
+  const maxVisible = Math.max(0, Math.floor((availW + barGap) / (barW + barGap)));
+  const visibleCount = Math.min(usageBars.length, maxVisible);
+  const totalBarsW = visibleCount * barW + (visibleCount - 1) * barGap;
+  let bx = rightEdge - totalBarsW;
+
+  for (let i = 0; i < visibleCount; i += 1) {
+    const bar = usageBars[i];
+    if (!bar) continue;
+    const pct = clamp(bar.remainingPct / 100, 0, 1);
+    const baseColor = providerColor(bar.provider, theme);
+    const fillColor = bar.rotating
+      ? "#fde68a"
+      : pct < 0.18
+        ? theme.err
+        : pct < 0.38
+          ? theme.warn
+          : baseColor;
+
+    // Track
+    fillRoundRect(
+      ctx,
+      bx,
+      barY,
+      barW,
+      barH,
+      2.5,
+      isDark ? "rgba(255, 255, 255, 0.11)" : "rgba(15, 23, 42, 0.12)",
+    );
+    // Remaining quota fill (drains right-to-left)
+    const innerW = Math.max(pct > 0.01 ? 1.5 : 0, (barW - 2) * pct);
+    if (innerW > 0) {
+      fillRoundRect(ctx, bx + 1, barY + 1, innerW, barH - 2, 1.8, fillColor);
+    }
+    strokeRoundRect(
+      ctx,
+      bx,
+      barY,
+      barW,
+      barH,
+      2.5,
+      bar.rotating
+        ? "rgba(253, 230, 138, 0.85)"
+        : hexToRgba(baseColor, isDark ? 0.55 : 0.45),
+      0.75,
+    );
+    bx += barW + barGap;
+  }
 }
 
 function drawProviderBadgeIcon(
@@ -1011,7 +675,7 @@ function drawVaporMenubarPopover(
   if (hasOpenAnim && openProgress <= 0.001) return;
 
   const popW = 342;
-  const popX = clamp(Math.round(trayAnchorX - popW * 0.72), 16, LOGICAL_WIDTH - popW - 14);
+  const popX = clamp(Math.round(trayAnchorX - popW / 2), 10, LOGICAL_WIDTH - popW - 10);
   const popY = MENU_BAR_H + 6;
   if (hasOpenAnim) {
     const p = clamp(openProgress, 0, 1);
@@ -1035,12 +699,13 @@ function drawVaporMenubarPopover(
   const lineHeight = 15;
   const growth = (visibleLines.length - 1) * lineHeight;
   const composerH = 34 + growth;
-  const popH = 448 + growth;
+  // The shipping floating panel keeps its frame while the composer grows inside it.
+  const popH = 448;
 
   // Lightweight layered drop shadow (avoids costly 2D shadowBlur on 1920x1160 uploads)
   fillRoundRect(ctx, popX - 3, popY + 6, popW + 6, popH + 6, radius + 3, "rgba(0, 0, 0, 0.24)");
   fillRoundRect(ctx, popX - 1, popY + 3, popW + 2, popH + 3, radius + 1, "rgba(0, 0, 0, 0.42)");
-  fillRoundRect(ctx, popX, popY, popW, popH, radius, "#121316");
+  fillRoundRect(ctx, popX, popY, popW, popH, radius, "#141414");
 
   // Clip interior
   ctx.save();
@@ -1048,7 +713,7 @@ function drawVaporMenubarPopover(
   ctx.clip();
 
   // Base surface
-  ctx.fillStyle = "#121316";
+  ctx.fillStyle = "#141414";
   ctx.fillRect(popX, popY, popW, popH);
 
   let y = popY + 12;
@@ -1116,6 +781,9 @@ function drawVaporMenubarPopover(
   // Send button [ ↑ ] on the right
   const sendSize = 24;
   const sendX = innerX + innerW - sendSize;
+  if (sendX - 62 > provX + provW) {
+    paintPanelStrip(ctx, "compose", sendX - 62, y + pillH / 2, 56);
+  }
   const sendActive = hasDraft || menubar.sendPressed;
   fillRoundRect(
     ctx,
@@ -1302,7 +970,11 @@ function drawVaporMenubarPopover(
   // 6. Bottom bar (anchored to bottom of popover with opaque fill)
   const footerH = 30;
   const footerY = popY + popH - footerH;
-  ctx.fillStyle = "#121316";
+  const actionsHeight = innerW * 60 / 752;
+  if (footerY - y >= actionsHeight) {
+    paintPanelStrip(ctx, "accounts", innerX, footerY - actionsHeight / 2, innerW);
+  }
+  ctx.fillStyle = "#101010";
   ctx.fillRect(popX, footerY, popW, footerH);
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
   ctx.fillRect(popX, footerY, popW, 1);
@@ -1320,12 +992,13 @@ function drawVaporMenubarPopover(
   ctx.fillStyle = "rgba(255, 255, 255, 0.54)";
   ctx.fillText("Activity", innerX + 66, fMidY);
 
-  const openLabel = "Open VaporBrowser";
-  ctx.font = monoFont(9, 600);
-  ctx.fillStyle = "#e5e7eb";
-  const openW = ctx.measureText(openLabel).width;
-  ctx.fillText(openLabel, innerX + innerW - openW - 18, fMidY);
-  drawStatusDot(ctx, innerX + innerW - 7, fMidY, 2.4, "#34d399", false);
+  const footerToolsW = 184;
+  if (!paintPanelStrip(ctx, "footer", innerX + innerW - footerToolsW, fMidY, footerToolsW)) {
+    ctx.font = monoFont(9, 600);
+    ctx.fillStyle = "#e5e7eb";
+    ctx.fillText("Open Vapor", innerX + innerW - 82, fMidY);
+    drawStatusDot(ctx, innerX + innerW - 7, fMidY, 2.4, "#34d399", false);
+  }
 
   ctx.restore();
 
@@ -1366,38 +1039,6 @@ function coastalMacNotificationX(stepStart: number, stepEnd: number, timeMs: num
 /* ============================================================================
  * 2. Real macOS Rex Unified Titlebar (No Open Sidebar by Default)
  * ========================================================================== */
-
-function drawTrafficLights(
-  ctx: CanvasRenderingContext2D,
-  startX: number,
-  cy: number,
-  active: boolean,
-): void {
-  const lights: readonly { readonly fill: string; readonly rim: string }[] = [
-    { fill: "#ff5f57", rim: "#d93d37" },
-    { fill: "#febc2e", rim: "#d49419" },
-    { fill: "#28c840", rim: "#179f28" },
-  ];
-  for (let i = 0; i < lights.length; i += 1) {
-    const light = lights[i];
-    if (!light) continue;
-    // 12px circles (r = 6) with 8px spacing => 20px center-to-center
-    const cx = startX + i * 20;
-    const r = 6;
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = active ? light.fill : "#808184";
-    ctx.fill();
-
-    // Subtle 0.5px inner rim
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 0.25, 0, Math.PI * 2);
-    ctx.strokeStyle = active ? hexToRgba(light.rim, 0.68) : "#67686b";
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
-  }
-}
 
 function drawSidebarToggleIcon(
   ctx: CanvasRenderingContext2D,
@@ -1498,7 +1139,7 @@ function drawRexTitlebar(
   const midY = win.y + TITLEBAR_H / 2;
 
   // Left: traffic lights + collapsed sidebar toggle icon
-  drawTrafficLights(ctx, win.x + 18, midY, active);
+  drawMacWindowButtons(ctx, win.x + 18, midY, 12, active);
 
   const iconColor = hexToRgba(theme.muted, 0.88);
   const toggleX = win.x + 76;
@@ -3091,7 +2732,7 @@ function getCachedWallpaper(
   theme: TerminalTheme,
   hardwareBezel: boolean,
 ): HTMLCanvasElement | undefined {
-  const key = `${theme.id}:${hardwareBezel ? 1 : 0}`;
+  const key = `${theme.id}:${hardwareBezel ? 1 : 0}:${macArtworkRevision(theme.mode)}`;
   const acquired = acquireCacheSlot(
     wallpaperCacheSlots,
     MAX_WALLPAPER_CACHE_SLOTS,
@@ -3113,7 +2754,7 @@ function getCachedWallpaper(
   }
   asymmetricRoundRectPath(offCtx, 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT, 14, 9);
   offCtx.clip();
-  drawMacWallpaper(offCtx, theme);
+  paintMacDesktop(offCtx, LOGICAL_WIDTH, LOGICAL_HEIGHT, theme.mode);
   drawWinDropShadow(offCtx, WIN_RECT, theme.mode === "dark");
   offCtx.restore();
 
@@ -3126,7 +2767,7 @@ function getCachedRexLayer(
   hardwareBezel: boolean,
   browserInFront: boolean,
 ): HTMLCanvasElement | undefined {
-  const key = rexLayerKey(scene, theme, browserInFront, hardwareBezel);
+  const key = `${macArtworkRevision(theme.mode)}:${rexLayerKey(scene, theme, browserInFront, hardwareBezel)}`;
   const acquired = acquireCacheSlot(rexCacheSlots, MAX_REX_CACHE_SLOTS, key);
   if (!acquired) return undefined;
   if (acquired.hit) return acquired.slot.canvas;
@@ -3205,19 +2846,25 @@ export function renderSceneToCanvas(
     // (14px top / 9px bottom in 960x580 logical space = 28px / 18px on 1920x1160 canvas)
     asymmetricRoundRectPath(ctx, 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT, 14, 9);
     ctx.clip();
-    drawMacWallpaper(ctx, theme);
+    paintMacDesktop(ctx, LOGICAL_WIDTH, LOGICAL_HEIGHT, theme.mode);
     drawWinDropShadow(ctx, WIN_RECT, theme.mode === "dark");
     renderRexWindowBody(ctx, scene, theme, !browserInFront);
   }
 
-  const vaporTrayX = drawMacMenuBarAndNotch(
-    ctx,
-    theme,
-    Boolean(scene.menubar),
-    browserInFront ? "Vapor Browser" : "Rex",
-    scene.menubarUsageBars,
-    scene.menubarPoolBadge,
-  );
+  const vaporTrayX = drawMacMenuBar(ctx, {
+    width: LOGICAL_WIDTH,
+    height: MENU_BAR_H,
+    dark: theme.mode === "dark",
+    notch: hardwareBezel,
+    app: browserInFront ? "Vapor Browser" : "Rex",
+    activeVapor: Boolean(scene.menubar),
+    clock: scene.menubarUsageBars?.length ? `${COASTAL_TIME} PM` : `Fri Dec 4  ${COASTAL_TIME} PM`,
+    status(ctx, area) {
+      if (scene.menubarUsageBars?.length) {
+        drawUsageBars(ctx, theme, scene.menubarUsageBars, scene.menubarPoolBadge, area.left, area.right, area.midY);
+      }
+    },
+  });
 
   // 3. Open Vapor macOS Menubar Popover hovering over Rex when present
   if (scene.menubar) {
@@ -3242,4 +2889,5 @@ export function renderSceneToCanvas(
   }
 
   ctx.restore();
+  canvas.dataset.desktopArtwork = hasMacArtwork(theme.mode, Boolean(scene.menubar)) ? "ready" : "fallback";
 }

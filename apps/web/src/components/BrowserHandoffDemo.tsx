@@ -1,39 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { drawFernhillLandscape, fernhillDeployments } from "@vaportown/mockups/fernhill";
+import { MacWindowTitleBar } from "@vaportown/mockups/mac-window";
+import { authenticatorIconUrl, fernhillDeployments } from "@vaportown/mockups/fernhill";
 import "./browser-handoff.css";
 
 type Page = "signin" | "verify" | "deployments";
 type Handoff = "open" | "returned" | "cancelled" | "hidden";
-
-function Landscape() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (ctx) {
-      ctx.setTransform(3, 0, 0, 3, 0, 0);
-      drawFernhillLandscape(ctx);
-    }
-  }, []);
-  return <div className="fh-landscape">
-    <canvas aria-hidden="true" ref={canvas} width={900} height={1071} />
-    <div className="fh-brand"><i aria-hidden="true" />Fernhill</div>
-  </div>;
-}
 
 function AuthenticatorSource({ seconds }: { readonly seconds: number }) {
   const r = 6.5;
   const circumference = 2 * Math.PI * r;
   const dashOffset = circumference * (1 - Math.max(0, Math.min(30, seconds)) / 30);
   return <div className="fh-auth-source">
-    <svg className="fh-auth-emblem" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="21" height="21" rx="5.5" fill="#fff" stroke="#c5d4c9" />
-      <path d="M11 4.8v6.2l4.4-4.4" stroke="#4285F4" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M11 11l5.4 3.1" stroke="#34A853" strokeWidth="2.1" strokeLinecap="round" fill="none" />
-      <path d="M11 11v6.2" stroke="#34A853" strokeWidth="2.1" strokeLinecap="round" fill="none" />
-      <path d="M11 11l-5.4 3.1" stroke="#FBBC04" strokeWidth="2.1" strokeLinecap="round" fill="none" />
-      <path d="M11 11L6.6 6.6" stroke="#EA4335" strokeWidth="2.1" strokeLinecap="round" fill="none" />
-      <circle cx="11" cy="11" r="1.6" fill="#4285F4" />
-    </svg>
+    <img className="fh-auth-emblem" src={authenticatorIconUrl} alt="" width={25} height={25} />
     <div className="fh-auth-meta">
       <span className="fh-auth-origin">Authenticator · iPhone<span className="fh-auth-inline-code"> — 419 728</span></span>
       <small>Copied via Universal Clipboard</small>
@@ -103,19 +81,15 @@ export default function BrowserHandoffDemo() {
     deployments: "You’re signed in. Return the window to the agent.",
   };
   return <section className="fh-demo" aria-label="Browser sign-in example" data-page={page} data-handoff={handoff}>
-    <div className="fh-titlebar">
-      <span className="ps-dots" aria-hidden="true"><i /><i /><i /></span>
-      <span>{closed ? "Vapor Browser" : "Fernhill Console"} · work</span>
-    </div>
+    <MacWindowTitleBar title={`${closed ? "Vapor Browser" : "Fernhill Console"} — work [tab_1]`} />
     {closed ? <div className="fh-closed" key={handoff}>
       <h2 tabIndex={-1} ref={title}>{handoff === "cancelled" ? "Handoff cancelled" : "Window hidden"}</h2>
       <p>{handoff === "cancelled" ? "The window closed and the agent received a cancelled response." : "The agent has control of the work profile."}</p>
       <button className="btn" onClick={restart}>{handoff === "cancelled" ? "Retry handoff" : "Replay example"}</button>
     </div> : <div className="fh-window-stage">
+      <div className="fh-brand"><i aria-hidden="true" />Fernhill <span>{page === "deployments" ? "Console / atlas" : "Console"}</span></div>
       {page !== "deployments" ? <div className="fh-auth">
-        <Landscape />
         <div className="fh-paper"><div className="fh-form" key={page}>
-          <div className="fh-site-name">Fernhill Console</div>
           {page === "signin" ? <>
             <h2 ref={title} tabIndex={-1}>Sign in to Fernhill</h2>
             <p>Use your work account to open the deployment console.</p>
@@ -135,7 +109,6 @@ export default function BrowserHandoffDemo() {
           </>}
         </div></div>
       </div> : <div className="fh-dashboard">
-        <div className="fh-brand"><i aria-hidden="true" />Fernhill <span>/ Atlas workspace</span></div>
         <div className="fh-summary">
           <h2 ref={title} tabIndex={-1}>Deployments</h2>
           <p>Recent releases for the Atlas workspace.</p>
