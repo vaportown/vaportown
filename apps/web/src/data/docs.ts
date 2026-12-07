@@ -198,10 +198,12 @@ vapor pool status`,
             ["Claude Code", "claude update", "claude --version"],
             ["OpenAI Codex CLI", "npm install --prefix ~/.local -g @openai/codex@latest", "codex --version"],
             ["Google Antigravity", "agy update (or IDE/CLI auto-updater)", "agy --version"],
-            ["Vapor CLI & Vapor.app", "Re-run pinned install.sh or Sparkle Check for Updates in Vapor.app", "vapor --version"],
+            ["Vapor CLI", "Install the tag shown on the latest stable release", "vapor --version"],
+            ["Vapor for Mac", "Choose Check for Updates… in the Vapor menu", "About Vapor"],
             ["Vapor Trail", "gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz", "trail --version"],
           ],
         },
+        markdown: "For a CLI upgrade, open the [latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest). Use that release’s tag in both the install script URL and VAPOR_VERSION. The example above installs its named version each time.",
         callout:
           "Generate a tailored macOS or Linux setup script for your exact seat count at vapor.town/tools/coding-agent-workstation-bootstrap.",
       },
@@ -223,13 +225,20 @@ vapor pool status`,
         paragraphs: [
           "A Mission gives an agent a project to look after. A pass is one working session. It can finish a goal, leave it open, or identify the next one. The Mission stays open until you end it.",
           "For example, ask an agent to keep a synthesizer’s beginner guide in step with its presets. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
-          "Install Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. Make Rex available to open sessions, then run setup from the project directory.",
+          "This walkthrough uses Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. A host on this version can show when an answered Mission is waiting for fuel.",
+          "If vapord already runs on this host, keep using that service and its state. On a new host, choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. Make Rex available to open sessions, then run setup from the project directory.",
           "The Mission commands are available from Vapor 0.7.0. The linked Linux download runs on x86-64 Ubuntu 24.04. To manage a shared fuel pool from a paired device, use a host running a stable Vapor 0.7.2 or later.",
         ],
         markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
-        terminal: { title: "Install the CLI and discuss your first Mission", commands: [
-          "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh",
-          "vapor daemon install", "vapor pool import", "vapor doctor", "vapor mission setup", "vapor mission list"] },
+        codeBlocks: [
+          { title: "Install the CLI and host used in this walkthrough", lang: "bash", code: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh" },
+          { title: "macOS: start a new host with a LaunchAgent", lang: "bash", code: "vapor daemon install" },
+          { title: "Linux: start a new host in the foreground", lang: "bash", code: 'vapord --state "$HOME/.config/vapor/pool.json"' },
+          { title: "Set up a Mission in your project", lang: "bash", code: `vapor pool import
+vapor doctor
+vapor mission setup
+vapor mission list` },
+        ],
       },
       {
         id: "return",
