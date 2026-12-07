@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import "./mission-preview.css";
 
 const passes = {
@@ -47,10 +47,19 @@ const passes = {
 
 export function MissionPreview() {
   const [step, setStep] = useState<keyof typeof passes>("question");
+  const section = useRef<HTMLElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
+  const linked = useRouterState({ select: state => state.location.hash === "missions" });
+  useEffect(() => {
+    // The app route can finish loading after the browser first looks for its fragment.
+    if (linked && section.current) {
+      section.current.focus({ preventScroll: true });
+      section.current.scrollIntoView({ block: "start" });
+    }
+  }, [linked]);
   const pass = passes[step];
   return (
-    <section className="panel t-paper" id="missions" aria-labelledby="mission-intro">
+    <section className="panel t-paper" id="missions" aria-labelledby="mission-intro" ref={section} tabIndex={-1}>
       <div className="panel-inner">
         <div className="eyebrow-quiet">Missions</div>
         <div className="section-head">
