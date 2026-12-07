@@ -22,6 +22,46 @@ export interface VaporIconStyleEntry {
   }[];
 }
 
+export interface CarriedForwardIconRef {
+  readonly slug: string;
+  readonly candidate: CandidateLetter;
+  readonly name: string;
+  readonly src: string;
+  readonly note: string;
+  readonly surface: "dark" | "light";
+}
+
+/**
+ * Curated generated material finishes carried forward as reference images
+ * for future Vapor app icon switcher passes.
+ */
+export const CARRIED_FORWARD_ICON_REFS: readonly CarriedForwardIconRef[] = [
+  {
+    slug: "liquid-chrome",
+    candidate: "a",
+    name: "Liquid Chrome A",
+    src: "/studio-icons/liquid-chrome-a.webp",
+    note: "Mirror chrome · crisp rim on satin obsidian",
+    surface: "dark",
+  },
+  {
+    slug: "morning-canopy",
+    candidate: "b",
+    name: "Morning Canopy B",
+    src: "/studio-icons/morning-canopy-b.webp",
+    note: "Olive-leaf golden hour on warm plaster",
+    surface: "light",
+  },
+  {
+    slug: "silver-nacre",
+    candidate: "a",
+    name: "Silver Nacre A",
+    src: "/studio-icons/silver-nacre-a.webp",
+    note: "Pastel white mother-of-pearl inlaid in brushed sterling",
+    surface: "light",
+  },
+] as const;
+
 export const VAPOR_ICON_STYLES: readonly VaporIconStyleEntry[] = [
   {
     slug: "liquid-chrome",

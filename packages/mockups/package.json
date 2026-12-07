@@ -17,6 +17,11 @@
     "./macos-chrome": "./src/macos-chrome.ts",
     "./fernhill": "./src/fernhill.ts",
     "./CoastalDemo": "./src/CoastalDemo.tsx",
+    "./water-foundation": "./src/webgl/water-foundation.ts",
+    "./water-physics": "./src/webgl/water-physics.ts",
+    "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
+    "./sky-shaders": "./src/webgl/sky-shaders.ts",
+    "./seascape-sim": "./src/webgl/seascape-sim.ts",
     "./styles.css": "./src/styles/mockups.css"
   },
   "peerDependencies": {

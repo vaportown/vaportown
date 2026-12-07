@@ -35,6 +35,15 @@ const HarnessPage = lazy(() =>
 const StudioPage = lazy(() =>
   import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
 );
+const LabIndexPage = lazy(() =>
+  import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
+);
+const LabIconsPage = lazy(() =>
+  import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
+);
+const LabRipplePage = lazy(() =>
+  import("./routes/LabRipplePage").then((m) => ({ default: m.LabRipplePage })),
+);
 const ForumPage = lazy(() =>
   import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
 );
@@ -180,10 +189,19 @@ const studioRoute = createRoute({
 const labRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab",
-  beforeLoad: ({ location }) => {
-    const hash = location.hash.replace(/^#/, "");
-    throw redirect({ to: "/studio", ...(hash ? { hash } : {}), replace: true });
-  },
+  component: LabIndexPage,
+});
+
+const labIconsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/icons",
+  component: LabIconsPage,
+});
+
+const labRippleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/ripple",
+  component: LabRipplePage,
 });
 
 const forumRoute = createRoute({
@@ -326,6 +344,8 @@ const routeTree = rootRoute.addChildren([
   dispatchRoute,
   studioRoute,
   labRoute,
+  labIconsRoute,
+  labRippleRoute,
   forumRoute,
   browserRoute,
   vaporBrowserRoute,

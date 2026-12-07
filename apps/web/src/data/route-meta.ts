@@ -153,4 +153,31 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor device pairing approval card",
     noindex: true,
   },
+  "/lab": {
+    path: "/lab",
+    title: "Vapor Lab · Internal design experiments",
+    description:
+      "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and physical water rendering.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab internal experiment index",
+    noindex: true,
+  },
+  "/lab/icons": {
+    path: "/lab/icons",
+    title: "App Icons Lab · Vapor Lab",
+    description:
+      "Internal icon workbench for iterating on Vapor and Vapor Browser app icons, carried-forward material references, and Euler spiral geometry.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab native app icon workbench",
+    noindex: true,
+  },
+  "/lab/ripple": {
+    path: "/lab/ripple",
+    title: "Water Ripple Lab · Vapor Lab",
+    description:
+      "Internal water optics workbench exploring 3D physical ocean wave modeling, skybox reflections, and animated 2D SVG synthesis techniques.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab water ripple and 2D SVG synthesis workbench",
+    noindex: true,
+  },
 };

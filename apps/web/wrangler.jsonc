@@ -37,7 +37,9 @@
       "/auth",
       "/auth/*",
       "/account",
-      "/device"
+      "/device",
+      "/lab",
+      "/lab/*"
     ]
   },
   "vars": {

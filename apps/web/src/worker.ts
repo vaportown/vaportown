@@ -134,6 +134,9 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/auth/verify",
   "/account",
   "/device",
+  "/lab",
+  "/lab/icons",
+  "/lab/ripple",
 ]);
 
 function prefersMarkdown(request: Request): boolean {
@@ -205,7 +208,7 @@ function renderRobotsTxt(origin: string): string {
     "",
     ...agents.map(
       (ua) =>
-        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\n`,
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
     ),
     `Sitemap: ${base}/sitemap.xml`,
     "",

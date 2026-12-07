@@ -144,6 +144,7 @@ function formatRobotsTxt(origin) {
       "Disallow: /auth",
       "Disallow: /account",
       "Disallow: /device",
+      "Disallow: /lab",
       "",
     ].join("\n"),
   );
