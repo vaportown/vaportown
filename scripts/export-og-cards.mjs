@@ -5,12 +5,14 @@
  * Tufte charcoal/paper typography.
  *
  * Run: `node --import tsx scripts/export-og-cards.mjs`
+ * To export one card, append its filename, for example `vapor-app.png`.
  */
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
+import { MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
@@ -113,10 +115,8 @@ const CARDS = [
   },
   {
     file: "vapor-app.png",
-    eyebrow: "macOS and iOS apps",
-    title: "Dispatch and unblock agents from Mac and iPhone",
-    subtitle:
-      "Menu bar launcher, 2x2 Superlogical Rex pane tiling, live quota runway, and iPhone push notifications.",
+    eyebrow: "Vapor for Mac",
+    ...MAC_SHARE_CARD,
     pathLabel: "vapor.town/app",
     footerRight: "Apple silicon, macOS 14+",
   },
@@ -209,7 +209,10 @@ const CARDS = [
   })),
 ];
 
-for (const card of CARDS) {
+const filename = process.argv[2];
+const cards = filename ? CARDS.filter((card) => card.file === filename) : CARDS;
+if (!cards.length) throw new Error(`Unknown share card: ${filename}`);
+for (const card of cards) {
   const svg = buildCardSvg(card);
   const target = resolve(outDir, card.file);
   await sharp(Buffer.from(svg))
@@ -217,4 +220,4 @@ for (const card of CARDS) {
     .toFile(target);
 }
 
-console.log(`Exported ${CARDS.length} social share cards to apps/web/public/og/`);
+console.log(`Exported ${cards.length} social share card(s) to apps/web/public/og/`);

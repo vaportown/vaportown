@@ -12,7 +12,7 @@ import {
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
 import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
-import { ROUTE_PAGE_META } from "../data/route-meta";
+import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 
 const CommandMenu = lazy(() =>
@@ -60,8 +60,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     let description: string | undefined;
     let canonicalPath = cleanPath;
     let ogImage = "/og/vapor-default.png";
-    let ogAlt =
-      "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation";
+    let ogAlt = DEFAULT_SHARE_CARD_ALT;
     let ogType = "website";
     let markdownHref: string | undefined;
 
@@ -128,7 +127,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             : doc.slug === "mac-app"
               ? "/og/vapor-app.png"
               : "/og/vapor-default.png";
-        ogAlt = `${doc.title} documentation guide on Vapor`;
+        ogAlt = doc.slug === "mac-app" ? MAC_SHARE_CARD_ALT : `${doc.title} documentation guide on Vapor`;
         ogType = "article";
         markdownHref = doc.mdPath;
       } else {
