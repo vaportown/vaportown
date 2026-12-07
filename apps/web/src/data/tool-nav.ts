@@ -69,6 +69,27 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Multi-agent task router and routing.toml generator",
     "Route planning, implementation, adversarial diff review, and browser tasks across Claude Code, Codex CLI, and Antigravity without API proxy shims.",
   ),
+  toolItem(
+    "coding-agent-workstation-bootstrap",
+    "Agent install & account bootstrapper",
+    "Setup & operations",
+    "Claude Code, Codex, and Antigravity install and account bootstrapper",
+    "Generate a non-root macOS or Linux setup script for Claude Code, Codex CLI, Antigravity, and Vapor with isolated multi-account directories.",
+  ),
+  toolItem(
+    "context-window-and-compaction-simulator",
+    "Context cliff & compaction simulator",
+    "Context engineering",
+    "Context window cliff, extended thinking, and compaction simulator",
+    "Simulate 30-turn coding sessions across 200K, 272K, and 1M context windows, extended thinking levels, /compact checkpoints, and subagent forks.",
+  ),
+  toolItem(
+    "agent-transcript-markdown-scrubber",
+    "JSONL transcript scrubber & exporter",
+    "Transcripts & privacy",
+    "Coding agent JSONL transcript scrubber and Markdown exporter",
+    "Convert local Claude Code, Codex, and Antigravity JSONL session logs into clean Markdown in your browser with secrets and home paths redacted.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

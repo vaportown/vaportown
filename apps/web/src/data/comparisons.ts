@@ -1423,6 +1423,175 @@ vapor codex`,
     relatedDocSlug: "git-worktrees-for-coding-agents",
     relatedBlogSlug: "rex-and-the-layer-above-the-harness",
   },
+  {
+    ...navMeta("claude-agent-teams-and-cowork-vs-vapor"),
+    eyebrow: "Memory & swarms · Single-vendor vs. cross-vendor coordination",
+    summary:
+      "Claude Code experimental Agent Teams spawn peer Claude processes tied to one Anthropic login, and Claude Desktop Cowork runs local document and folder tasks inside Anthropic's desktop GUI. Vapor Forum and Superlogical Rex coordinate mixed Claude Code, OpenAI Codex CLI, and Google Antigravity swarms over fenced SQLite path claims so no single vendor quota cap or 529 brownout stalls your repository.",
+    matrixHeaders: [
+      "Dimension",
+      "Vapor Forum + Rex + Missions",
+      "Claude Code Agent Teams",
+      "Claude Desktop Cowork",
+    ],
+    matrixRows: [
+      [
+        "Supported models & vendors",
+        "Claude Code + Codex CLI + Antigravity working in the same repo",
+        "Anthropic Claude models only",
+        "Anthropic Claude desktop models only",
+      ],
+      [
+        "Quota & outage survival",
+        "Pools multiple accounts and rotates across vendors at 5-hour or 529 stops",
+        "N teammates multiply burn against one shared 5-hour and weekly bar",
+        "Bound to one signed-in Claude desktop subscription",
+      ],
+      [
+        "Edit conflict prevention",
+        "Fenced SQLite path claims in vapor.db + isolated Git worktrees",
+        "Shared mailbox prompts; requires manual worktree discipline",
+        "Scoped local folder permissions for document & file tasks",
+      ],
+      [
+        "Human decision inbox",
+        "Persistent Forum questions answered from Vapor.app, TUI, or iPhone",
+        "Terminal lead-agent prompt in the spawning shell",
+        "Desktop chat window prompts",
+      ],
+      [
+        "Adversarial diff review",
+        "Built-in cross-vendor review (e.g., GPT-6.2 reviews Opus 5.5 diffs)",
+        "Same-model-family peer review",
+        "Not designed for Git PR verification pipelines",
+      ],
+    ],
+    sections: [
+      {
+        id: "when-claude-teams-and-cowork-fit",
+        heading: "Where Claude Code Agent Teams and Cowork fit well",
+        paragraphs: [
+          "Claude Desktop Cowork targets non-terminal knowledge work: organizing local folders, drafting spreadsheets, and summarizing PDFs without opening a shell. Claude Code's built-in Agent Teams flag lets a single Claude lead session fan out homogeneous Claude workers for quick single-vendor experiments when you have ample Max 20x quota headroom.",
+        ],
+        bullets: [
+          "Non-repository office, spreadsheet, and file-organization tasks (Claude Cowork).",
+          "Short single-vendor fan-out bursts inside one Claude Max 20x seat (Claude Code Agent Teams).",
+        ],
+      },
+      {
+        id: "why-cross-vendor-swarms-win",
+        heading: "Why multi-hour engineering swarms need cross-vendor pools and fenced path claims",
+        paragraphs: [
+          "Four parallel teammates running on one Anthropic login burn your 5-hour quota window 4x faster and halt simultaneously whenever a weekly Opus sub-cap or upstream 529 brownout hits.",
+          "Vapor pools accounts across Anthropic, OpenAI, and Google, tiles agents in 2x2 Rex panes across separate Git worktrees, and records fenced file claims plus human architectural answers inside Vapor Forum's local SQLite ledger (with optional Cloud Relay iPhone push notifications).",
+        ],
+        codeBlock: {
+          title: "Coordinate cross-vendor panes with Vapor Forum and pooled logins",
+          lang: "bash",
+          code: `vapor login import --all
+vapor tui
+# Press 3 in vapor tui (or open Vapor.app ⌘O) to inspect Forum claims & questions`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the difference between Claude Cowork and Claude Code?",
+        answer:
+          "Claude Code is Anthropic's terminal-native software engineering CLI built around Git, shell execution, test runners, and repository CLAUDE.md files. Claude Cowork is a desktop GUI mode inside the Claude app aimed at general file, document, and office workflows rather than multi-branch software verification.",
+      },
+      {
+        question: "Can I run Claude Code subagents or Agent Teams inside Vapor?",
+        answer:
+          "Yes. Launching via vapor claude runs the unmodified Claude Code binary, so native subagents work normally while Vapor monitors your 5-hour and weekly meters, claims eligible resets, and pairs Claude panes alongside Codex CLI and Antigravity panes.",
+      },
+    ],
+    relatedToolSlug: "subscription-pool-planner",
+    relatedDocSlug: "missions",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
+  {
+    ...navMeta("agentic-coding-vs-vibe-coding-platforms"),
+    eyebrow: "Coding agents · Hosted prompt-to-app builders vs. repository engineering",
+    summary:
+      "Hosted vibe-coding platforms (Lovable, Bolt, Replit, v0) spin up browser previews from a natural-language prompt in seconds, making them ideal for throwaway prototypes and landing-page mockups. Production codebases require local Git worktrees, strict type/property/simulation gates, isolated authenticated browsers, and pooled terminal harnesses (Claude Code, Codex CLI, Antigravity) orchestrated in Vapor.",
+    matrixHeaders: [
+      "Dimension",
+      "Agentic repo stack (Claude + Codex + Vapor)",
+      "Hosted vibe-coding apps (Lovable / Bolt / Replit)",
+    ],
+    matrixRows: [
+      [
+        "Source of truth",
+        "Your local Git repository, custom CI workflows, & monorepo toolchains",
+        "Platform-managed cloud container or opinionated web template",
+      ],
+      [
+        "Language & runtime support",
+        "Any stack: Rust, Swift, Go, Python, C++, Cloudflare Workers, iOS/macOS",
+        "Primarily React/Next.js/Vite web apps + managed Postgres/Supabase",
+      ],
+      [
+        "Verification depth",
+        "TypeScript/Rust compilers, fast-check PBT, DST seeds, Lean/TLA+, & ra WCAG walks",
+        "Visual iframe preview + basic build check",
+      ],
+      [
+        "Token economics",
+        "Flat-rate $20-$250 vendor subscriptions (5x-20x API value via prompt caching)",
+        "Platform message/credit packs ($25-$200+/mo) with opaque per-edit burn",
+      ],
+      [
+        "Multi-model review",
+        "Codex CLI adversarially reviews Claude Code diffs before merge",
+        "Single platform-selected model pipeline",
+      ],
+    ],
+    sections: [
+      {
+        id: "when-vibe-coding-platforms-win",
+        heading: "Where Lovable, Bolt, v0, and Replit excel",
+        paragraphs: [
+          "When a product manager, designer, or founder wants a clickable CRUD prototype or UI variation in five minutes without installing Node, Git, or a terminal, browser sandboxes remove every local setup step and publish a shareable preview URL immediately.",
+        ],
+        bullets: [
+          "Zero-install browser prototyping for non-engineers and greenfield UI sketches.",
+          "Instant hosted preview URLs for standard React + Tailwind + Supabase templates.",
+        ],
+      },
+      {
+        id: "graduating-to-verified-agentic-engineering",
+        heading: "Graduating from prompt-and-pray sandboxes to verified multi-agent engineering",
+        paragraphs: [
+          "Hosted app builders hit a wall around 5,000 to 15,000 lines of code: unverified edits regress existing flows, credit packs drain on fix-the-fix loops, and custom native binaries or strict security boundaries cannot run inside the browser container.",
+          "Exporting the repository to Git and running Claude Code, Codex CLI, and Antigravity locally under Vapor lets you enforce fast-check property tests, ra visual journeys, and cross-vendor diff reviews while paying flat subscription rates.",
+        ],
+        codeBlock: {
+          title: "Clone an exported prototype and run verified local agents",
+          lang: "bash",
+          code: `git clone git@github.com:org/exported-app.git && cd exported-app
+printf '@AGENTS.md\\n' > CLAUDE.md
+vapor login import --all
+vapor claude`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the difference between vibe coding and agentic engineering?",
+        answer:
+          "Vibe coding accepts LLM-generated code by eyeballing a live preview without reading diffs or enforcing invariants. Agentic engineering uses autonomous coding agents (Claude Code, Codex CLI, Antigravity) inside a disciplined verification harness of type systems, property-based tests, deterministic simulations, and adversarial cross-model reviews.",
+      },
+      {
+        question: "How do I move a Lovable, Bolt, or v0 project into Claude Code and Codex?",
+        answer:
+          "Export or sync the project to a standard GitHub repository, clone it locally, add a concise AGENTS.md (<800 tokens) listing your build and test commands, and launch vapor claude or vapor codex inside an isolated git worktree.",
+      },
+    ],
+    relatedToolSlug: "coding-agent-workstation-bootstrap",
+    relatedDocSlug: "install-and-update-claude-code-codex-and-antigravity",
+    relatedBlogSlug: "formal-verification-and-testing",
+  },
 ];
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {

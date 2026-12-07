@@ -5,22 +5,31 @@ import { NerdGlyph } from "../components/NerdGlyph";
 import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
+  COMPACTION_STRATEGIES,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
   ROUTING_TASK_LANES,
   SANDBOX_CAPABILITIES,
   SUBSCRIPTION_PLAN_TIERS,
   SUBSCRIPTION_POOL_PORTFOLIOS,
+  THINKING_EFFORT_LEVELS,
   TOOL_PAGES,
+  TRANSCRIPT_SAMPLE_JSONL,
   auditAgentsMarkdown,
   buildAgentSandboxPolicy,
+  buildWorkstationBootstrap,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
   computeSubscriptionPoolEstimate,
   getToolBySlug,
+  scrubTranscriptToMarkdown,
+  simulateContextCompaction,
   simulateRoutingConfig,
+  type BootstrapPlatform,
+  type CompactionStrategyId,
   type HarnessId,
   type LaneAssignment,
+  type ThinkingEffortId,
   type ToolPageSpec,
 } from "../data/tools/catalog";
 import "../styles/tools.css";
@@ -1340,6 +1349,15 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   if (tool.slug === "routing-toml-simulator") {
     return <RoutingTomlSimulatorBody tool={tool} />;
   }
+  if (tool.slug === "coding-agent-workstation-bootstrap") {
+    return <WorkstationBootstrapBody tool={tool} />;
+  }
+  if (tool.slug === "context-window-and-compaction-simulator") {
+    return <ContextCompactionSimulatorBody tool={tool} />;
+  }
+  if (tool.slug === "agent-transcript-markdown-scrubber") {
+    return <TranscriptScrubberBody tool={tool} />;
+  }
   return <McpTokenEstimatorBody tool={tool} />;
 }
 
@@ -1519,6 +1537,557 @@ printf '@AGENTS.md\\n' > CLAUDE.md
 # 3. Extract domain playbooks into SKILL.md files:
 mkdir -p .agents/skills/db-migrations \\
   .claude/skills/db-migrations`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+const BOOTSTRAP_PLATFORMS: readonly {
+  readonly id: BootstrapPlatform;
+  readonly label: string;
+}[] = [
+  { id: "macos-arm64", label: "macOS 14+ (Apple silicon)" },
+  { id: "linux-x64", label: "Linux x86_64" },
+  { id: "linux-arm64", label: "Linux ARM64" },
+];
+
+function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [platform, setPlatform] = useState<BootstrapPlatform>("macos-arm64");
+  const [harnesses, setHarnesses] = useState<readonly HarnessId[]>([
+    "claude",
+    "codex",
+    "agy",
+  ]);
+  const [seats, setSeats] = useState<number>(2);
+  const [includeBrowser, setIncludeBrowser] = useState<boolean>(true);
+  const [includeTrail, setIncludeTrail] = useState<boolean>(true);
+
+  const boot = buildWorkstationBootstrap({
+    platform,
+    harnesses,
+    seatsPerHarness: seats,
+    includeVaporBrowser: includeBrowser,
+    includeVaporTrail: includeTrail,
+  });
+
+  function toggleHarness(id: HarnessId) {
+    setHarnesses((prev) => {
+      if (prev.includes(id)) {
+        return prev.length > 1 ? prev.filter((x) => x !== id) : prev;
+      }
+      return [...prev, id];
+    });
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{
+                slug: "install-and-update-claude-code-codex-and-antigravity",
+              }}
+              className="btn"
+            >
+              <span>Install &amp; update guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select workstation OS, harnesses, and seats
+              </div>
+              <div
+                className="vt-preset-row"
+                role="group"
+                aria-label="Workstation OS"
+              >
+                {BOOTSTRAP_PLATFORMS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={platform === p.id}
+                    onClick={() => setPlatform(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-check-list">
+                {HARNESS_OPTIONS.map((h) => (
+                  <label className="vt-check-row" key={h.id}>
+                    <input
+                      type="checkbox"
+                      checked={harnesses.includes(h.id)}
+                      onChange={() => toggleHarness(h.id)}
+                    />
+                    <span>
+                      <strong>{h.label}</strong>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="vt-field" style={{ marginTop: 16 }}>
+                <label className="vt-field-head" htmlFor="boot-seats">
+                  <span>Subscription seats per selected harness</span>
+                  <span className="vt-field-val">{seats} seat(s)</span>
+                </label>
+                <input
+                  id="boot-seats"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={4}
+                  step={1}
+                  value={seats}
+                  onChange={(e) => setSeats(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-check-list" style={{ marginTop: 12 }}>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={includeBrowser}
+                    disabled={platform !== "macos-arm64"}
+                    onChange={(e) => setIncludeBrowser(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Include Vapor Browser WebKit skill sync (macOS)</strong>
+                  </span>
+                </label>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={includeTrail}
+                    onChange={(e) => setIncludeTrail(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Include Vapor Trail zero-prompt usage ledger</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Non-root bootstrap &amp; update commands
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Pooled seats</div>
+                  <div className="vt-stat-num">
+                    {boot.totalConfiguredSeats} seats
+                  </div>
+                  <div className="vt-stat-sub">
+                    Across {harnesses.length} vendor harness(es)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Install prefix</div>
+                  <div className="vt-stat-num">~/.local</div>
+                  <div className="vt-stat-sub">
+                    Zero sudo or global /usr/local writes
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Workstation setup script"
+                lang="bash"
+                code={boot.installScript}
+              />
+
+              <div style={{ marginTop: 14 }}>
+                <CodeBlock
+                  title="Update all binaries"
+                  lang="bash"
+                  code={boot.updateScript}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ContextCompactionSimulatorBody({
+  tool,
+}: {
+  readonly tool: ToolPageSpec;
+}) {
+  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+  const [agentsMdTokens, setAgentsMdTokens] = useState<number>(800);
+  const [mcpTokens, setMcpTokens] = useState<number>(12_000);
+  const [turnGrowth, setTurnGrowth] = useState<number>(9_000);
+  const [thinking, setThinking] = useState<ThinkingEffortId>("high");
+  const [strategy, setStrategy] =
+    useState<CompactionStrategyId>("subagent-forks");
+  const [sessionTurns, setSessionTurns] = useState<number>(30);
+
+  const sim = simulateContextCompaction({
+    modelId,
+    rootAgentsMdTokens: agentsMdTokens,
+    mcpSchemaTokens: mcpTokens,
+    turnGrowthTokens: turnGrowth,
+    baseOutputTokens: 2_200,
+    thinkingEffort: thinking,
+    strategy,
+    sessionTurns,
+  });
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "context-engineering-compaction-and-subagents" }}
+              className="btn"
+            >
+              <span>Context &amp; compaction guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Configure context growth, thinking effort, &amp; compaction
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-model">
+                  <span>Model &amp; long-context cliff</span>
+                </label>
+                <select
+                  id="ctx-model"
+                  className="vt-select"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                >
+                  {AGENT_RATE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} (&gt;
+                      {Math.round(m.longContextThresholdTokens / 1000)}K 2x)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-thinking">
+                  <span>Extended thinking / reasoning effort</span>
+                </label>
+                <select
+                  id="ctx-thinking"
+                  className="vt-select"
+                  value={thinking}
+                  onChange={(e) =>
+                    setThinking(e.target.value as ThinkingEffortId)
+                  }
+                >
+                  {THINKING_EFFORT_LEVELS.map((lvl) => (
+                    <option key={lvl.id} value={lvl.id}>
+                      {lvl.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div
+                className="vt-preset-row"
+                role="group"
+                aria-label="Compaction strategy"
+                style={{ marginTop: 12 }}
+              >
+                {COMPACTION_STRATEGIES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={strategy === s.id}
+                    onClick={() => setStrategy(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-mcp">
+                  <span>Fixed AGENTS.md + MCP schema preamble</span>
+                  <span className="vt-field-val">
+                    {(agentsMdTokens + mcpTokens).toLocaleString("en-US")} tok
+                  </span>
+                </label>
+                <input
+                  id="ctx-mcp"
+                  className="vt-range"
+                  type="range"
+                  min={0}
+                  max={36_000}
+                  step={1_500}
+                  value={mcpTokens}
+                  onChange={(e) => {
+                    setAgentsMdTokens(800);
+                    setMcpTokens(Number(e.target.value));
+                  }}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-growth">
+                  <span>File read + tool stdout added per turn</span>
+                  <span className="vt-field-val">
+                    {turnGrowth.toLocaleString("en-US")} tok/turn
+                  </span>
+                </label>
+                <input
+                  id="ctx-growth"
+                  className="vt-range"
+                  type="range"
+                  min={3_000}
+                  max={24_000}
+                  step={1_000}
+                  value={turnGrowth}
+                  onChange={(e) => setTurnGrowth(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="ctx-turns">
+                  <span>Turns in coding session</span>
+                  <span className="vt-field-val">{sessionTurns} turns</span>
+                </label>
+                <input
+                  id="ctx-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={60}
+                  step={5}
+                  value={sessionTurns}
+                  onChange={(e) => setSessionTurns(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Context cliff turn &amp; session API cost
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Session API cost</div>
+                  <div className="vt-stat-num">
+                    {formatUsd(sim.sessionUsd, 2)}
+                  </div>
+                  <div className="vt-stat-sub">
+                    vs. {formatUsd(sim.unboundedSessionUsd, 2)} unbounded (
+                    {sim.savingsPct}% saved)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Peak context</div>
+                  <div className="vt-stat-num">
+                    {Math.round(sim.peakContextTokens / 1000)}K tok
+                  </div>
+                  <div className="vt-stat-sub">
+                    {sim.turnsOverCliff} turn(s) over{" "}
+                    {Math.round(sim.model.longContextThresholdTokens / 1000)}K
+                    cliff
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Compaction diagnostics">
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {sim.cliffTurnUnbounded === null ? "Pass" : "Advisory"}
+                  </span>
+                  <strong>
+                    {sim.cliffTurnUnbounded === null
+                      ? "Unbounded thread stays under the 2x cliff"
+                      : `Unbounded thread crosses ${Math.round(sim.model.longContextThresholdTokens / 1000)}K on turn ${sim.cliffTurnUnbounded}`}
+                  </strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    Selected strategy ran {sim.compactCount} /compact
+                    checkpoint(s) across {sessionTurns} turns.
+                  </div>
+                </li>
+              </ul>
+
+              <CodeBlock
+                title="Checkpoint before 200K cliff"
+                lang="bash"
+                code={`# Inside Claude Code or Antigravity (~150K tok):
+/compact Keep branch plan and failing tests.
+
+# Measure long-context turns with Trail:
+trail sync && trail status`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [rawInput, setRawInput] = useState<string>(TRANSCRIPT_SAMPLE_JSONL);
+  const scrubbed = scrubTranscriptToMarkdown(rawInput);
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="btn"
+            >
+              <span>Transcript market map</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Paste JSONL lines (runs 100% in your browser)
+              </div>
+              <div className="vt-preset-row">
+                <button
+                  type="button"
+                  className="vt-chip"
+                  onClick={() => setRawInput(TRANSCRIPT_SAMPLE_JSONL)}
+                >
+                  Load sample JSONL with token &amp; home path
+                </button>
+              </div>
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="jsonl-input">
+                  <span>Raw JSONL or transcript excerpt</span>
+                  <span className="vt-field-val">
+                    {scrubbed.turnCount} turn(s)
+                  </span>
+                </label>
+                <textarea
+                  id="jsonl-input"
+                  className="vt-textarea"
+                  value={rawInput}
+                  spellCheck={false}
+                  onChange={(e) => setRawInput(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Redaction summary &amp; clean Markdown export
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Redacted items</div>
+                  <div className="vt-stat-num">
+                    {scrubbed.redactedCredentials + scrubbed.redactedPaths}
+                  </div>
+                  <div className="vt-stat-sub">
+                    {scrubbed.redactedCredentials} credential(s) ·{" "}
+                    {scrubbed.redactedPaths} home path(s)
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Cache read / output</div>
+                  <div className="vt-stat-num">
+                    {scrubbed.cacheReadTokens.toLocaleString("en-US")} /{" "}
+                    {scrubbed.outputTokens.toLocaleString("en-US")}
+                  </div>
+                  <div className="vt-stat-sub">
+                    Fresh input:{" "}
+                    {scrubbed.freshInputTokens.toLocaleString("en-US")} tok
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="Scrubbed PR Markdown"
+                lang="markdown"
+                code={scrubbed.markdown}
               />
             </div>
           </div>

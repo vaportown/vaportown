@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you cite Vapor's formal verification funnel, multi-agent Buildlog, live terminal handoff architecture, WebKit agent browser, or four-bucket subscription subsidy measurements, please use this metadata."
+title: "Vapor: Multi-Subscription Coding Agent Orchestration, Isolated WebKit Browsing, and Formal Verification"
+type: software
+authors:
+  - name: "Vapor"
+    website: "https://vapor.town"
+repository-code: "https://github.com/vaportown/vaportown"
+url: "https://vapor.town"
+license: "NOASSERTION"
+date-released: "2026-12-07"
+keywords:
+  - coding-agents
+  - claude-code
+  - codex
+  - antigravity
+  - formal-verification
+  - tla-plus
+  - lean4
+  - prompt-caching
+  - wkwebview
