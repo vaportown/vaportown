@@ -8,54 +8,53 @@ import {
 import { CARRIED_FORWARD_ICON_REFS } from "../lib/studio-icons";
 import "../styles/lab.css";
 
-function ChromeRipplePreview() {
+function LeonidaSunsetPreview() {
   return (
     <svg
       viewBox="0 0 560 172"
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label="Studio chrome liquid ripple preview"
+      aria-label="Leonida sunset ocean, 3D cumulus clouds, and turquoise sandbar preview"
     >
       <defs>
-        <linearGradient id="cr-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#07080c" />
-          <stop offset="55%" stopColor="#1c2230" />
-          <stop offset="100%" stopColor="#c4ccd8" />
+        <linearGradient id="leo-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1b2b52" />
+          <stop offset="48%" stopColor="#8b4d68" />
+          <stop offset="82%" stopColor="#e88a54" />
+          <stop offset="100%" stopColor="#ffd78c" />
         </linearGradient>
-        <linearGradient id="cr-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#9aa5b5" />
-          <stop offset="22%" stopColor="#262e3d" />
-          <stop offset="68%" stopColor="#0d1118" />
-          <stop offset="100%" stopColor="#040508" />
+        <linearGradient id="leo-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d99362" />
+          <stop offset="18%" stopColor="#26546a" />
+          <stop offset="58%" stopColor="#11767d" />
+          <stop offset="100%" stopColor="#1c9e96" />
         </linearGradient>
-        <linearGradient id="cr-glint" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#a8c2e8" stopOpacity="0" />
+        <linearGradient id="leo-glint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff4d2" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#ffaa5c" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="560" height="72" fill="url(#cr-sky)" />
-      <rect x="115" y="20" width="330" height="10" rx="5" fill="#f5f8ff" opacity="0.88" />
-      <rect y="72" width="560" height="100" fill="url(#cr-sea)" />
-      <polygon points="242,72 318,72 378,172 182,172" fill="url(#cr-glint)" opacity="0.34" />
-      {[80, 88, 97, 108, 121, 136, 152, 165].map((y, idx) => (
+      <rect width="560" height="78" fill="url(#leo-sky)" />
+      {/* Sculpted 3D-style sunset cumulus puffs */}
+      <g opacity="0.88">
+        <ellipse cx="145" cy="48" rx="68" ry="18" fill="#5e3a54" />
+        <ellipse cx="132" cy="43" rx="46" ry="15" fill="#f2a26b" />
+        <ellipse cx="418" cy="44" rx="76" ry="20" fill="#52334c" />
+        <ellipse cx="404" cy="39" rx="52" ry="16" fill="#f6b274" />
+        <ellipse cx="290" cy="56" rx="44" ry="11" fill="#ffd99a" opacity="0.65" />
+      </g>
+      <circle cx="280" cy="68" r="10" fill="#fff7dd" opacity="0.95" />
+      <rect y="78" width="560" height="94" fill="url(#leo-sea)" />
+      <polygon points="246,78 314,78 370,172 190,172" fill="url(#leo-glint)" opacity="0.52" />
+      {[88, 97, 108, 121, 136, 152, 165].map((y, idx) => (
         <path
           key={y}
           d={`M 0 ${y} Q 140 ${y - 2 - idx * 0.4} 280 ${y + 1.5} T 560 ${y}`}
           fill="none"
-          stroke={idx % 2 === 0 ? "#eef4ff" : "#566378"}
-          strokeWidth={1 + idx * 0.35}
-          opacity={0.78 - idx * 0.06}
+          stroke={idx % 2 === 0 ? "#ffd99e" : "#56d4c8"}
+          strokeWidth={1 + idx * 0.32}
+          opacity={0.72 - idx * 0.06}
         />
-      ))}
-      {[
-        [278, 82, 22, 1.2],
-        [266, 94, 30, 1.4],
-        [292, 106, 26, 1.5],
-        [272, 122, 38, 1.8],
-        [284, 140, 46, 2.0],
-        [274, 158, 32, 2.1],
-      ].map(([cx, cy, rx, ry], i) => (
-        <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill="#ffffff" opacity={0.92 - i * 0.07} />
       ))}
     </svg>
   );
@@ -126,7 +125,7 @@ export function LabIndexPage() {
             <article className="lab-exp-card">
               <div>
                 <div className="lab-exp-preview lab-exp-preview-chrome">
-                  <ChromeRipplePreview />
+                  <LeonidaSunsetPreview />
                 </div>
 
                 <div className="studio-meta" style={{ marginTop: 14 }}>
@@ -135,19 +134,17 @@ export function LabIndexPage() {
                     Research
                   </span>
                 </div>
-                <h2>Studio Chrome &amp; Ocean Optics Engine</h2>
+                <h2>Leonida Hyperreal Ocean &amp; 3D Cloud Engine</h2>
                 <p>
-                  Real-time 3-cascade WebGL 2 GPU Stockham FFT ocean engine
-                  (Horvath TMA, JONSWAP, Elfouhaily) with radial LOD geometry,
-                  LEADR anti-aliased normals, Studio Chrome &amp; atmospheric
-                  illumination, precision time scrubbing, and 10 full-scene HDR
-                  post-processing shaders including pure white-on-black light
-                  ripples.
+                  Real-time Hillaire (2020) Rayleigh-Mie-Ozone sky LUTs, 7 true
+                  3D raymarched volumetric cloud formations reflected onto
+                  3-cascade Radix-4 FFT waves, spatially-varying 2D bathymetry
+                  &amp; sand-coupled water optics, and midnight bioluminescence.
                 </p>
                 <div className="lab-tag-row">
-                  <span className="lab-tag-chip">3-cascade GPU FFT</span>
-                  <span className="lab-tag-chip">10 HDR post shaders</span>
-                  <span className="lab-tag-chip">12 studio looks</span>
+                  <span className="lab-tag-chip">3D volumetric clouds</span>
+                  <span className="lab-tag-chip">2D bathymetry texture</span>
+                  <span className="lab-tag-chip">Bioluminescent bay</span>
                 </div>
               </div>
 

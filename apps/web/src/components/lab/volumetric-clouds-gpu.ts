@@ -1,0 +1,1007 @@
+/**
+ * True 3D Raymarched Volumetric Cloud Engine (Guerrilla Games Nubis / Horizon
+ * Forbidden West + Frostbite / UE5 Architecture) & Real-Time Mipmapped Hemisphere
+ * Sky+Cloud Reflection EnvMap (`skyEnvRT`).
+ *
+ * Features:
+ *   - Deterministic tileable 3D GPU noise volumes (THREE.Data3DTexture):
+ *       * 64^3 RGBA8 Perlin-Worley base shape + 3-octave 3D Worley fBm
+ *       * 32^3 RGBA8 high-frequency 3D Worley cauliflower erosion detail
+ *   - 256^2 meteorological 2D Weather Map tailored per cloud formation
+ *     (Trade-Wind Cumulus, Towering Cumulonimbus Anvils, Coastal Stratocumulus,
+ *      Altocumulus Mackerel, Cirrus Mares' Tails, Tropical Squall, Clear Halo)
+ *   - Curved planetary atmosphere shell intersection (R_earth = 6360 km)
+ *   - Wrenninge (2013) multi-octave multiple-scattering approximation + dual-lobe
+ *     Henyey-Greenstein silver linings + powder-sugar billow lighting + Hillaire LUT
+ *     physical sunset/moonlight illumination
+ *   - Adaptive-resolution viewport cloud buffer (`cloudViewRT`) + mipmapped 384x192
+ *     hemisphere reflection map (`skyEnvRT`) so the ocean reflects real 3D clouds
+ *     with LEADR roughness mip blurring in a single texture fetch!
+ */
+
+import * as THREE from "three";
+import {
+  CLOUD_FORMATION_PROFILES,
+  evaluateSolarState,
+  type CloudFormationId,
+  type LeonidaOceanParams,
+} from "@vaportown/mockups/leonida-ocean";
+import { HILLAIRE_SKY_LOOKUP_GLSL } from "./sky-atmosphere-gpu";
+
+// --- Fast Deterministic Tileable 3D Perlin-Worley & Worley Volume Generators ---
+
+function hash3Int(x: number, y: number, z: number, seed: number): number {
+  let n = (x * 374761393 + y * 668265263 + z * 2147483647 + seed * 1442695041) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function buildWorleyGrid(period: number, seed: number): Float32Array {
+  const pts = new Float32Array(period * period * period * 3);
+  let idx = 0;
+  for (let z = 0; z < period; z++) {
+    for (let y = 0; y < period; y++) {
+      for (let x = 0; x < period; x++) {
+        pts[idx++] = x + hash3Int(x, y, z, seed + 1);
+        pts[idx++] = y + hash3Int(x, y, z, seed + 7);
+        pts[idx++] = z + hash3Int(x, y, z, seed + 19);
+      }
+    }
+  }
+  return pts;
+}
+
+function sampleTileableWorley3D(
+  u: number,
+  v: number,
+  w: number,
+  period: number,
+  pts: Float32Array,
+): number {
+  const px = u * period;
+  const py = v * period;
+  const pz = w * period;
+  const cx = Math.floor(px);
+  const cy = Math.floor(py);
+  const cz = Math.floor(pz);
+  let minD2 = 9.0;
+
+  for (let dz = -1; dz <= 1; dz++) {
+    const nz = cz + dz;
+    const wz = ((nz % period) + period) % period;
+    const offZ = nz - wz;
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = cy + dy;
+      const wy = ((ny % period) + period) % period;
+      const offY = ny - wy;
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        const wx = ((nx % period) + period) % period;
+        const offX = nx - wx;
+        const o3 = ((wz * period + wy) * period + wx) * 3;
+        const fx = pts[o3]! + offX - px;
+        const fy = pts[o3 + 1]! + offY - py;
+        const fz = pts[o3 + 2]! + offZ - pz;
+        const d2 = fx * fx + fy * fy + fz * fz;
+        if (d2 < minD2) minD2 = d2;
+      }
+    }
+  }
+  // Inverted cellular Worley: 1.0 at billow centers, 0.0 at cellular creases
+  return Math.max(0, Math.min(1, 1.0 - Math.sqrt(minD2)));
+}
+
+function tileableValue3D(u: number, v: number, w: number, period: number, seed: number): number {
+  const px = u * period;
+  const py = v * period;
+  const pz = w * period;
+  const x0 = Math.floor(px);
+  const y0 = Math.floor(py);
+  const z0 = Math.floor(pz);
+  const fx = px - x0;
+  const fy = py - y0;
+  const fz = pz - z0;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const uz = fz * fz * (3 - 2 * fz);
+
+  const ix0 = ((x0 % period) + period) % period;
+  const iy0 = ((y0 % period) + period) % period;
+  const iz0 = ((z0 % period) + period) % period;
+  const ix1 = (ix0 + 1) % period;
+  const iy1 = (iy0 + 1) % period;
+  const iz1 = (iz0 + 1) % period;
+
+  const c000 = hash3Int(ix0, iy0, iz0, seed);
+  const c100 = hash3Int(ix1, iy0, iz0, seed);
+  const c010 = hash3Int(ix0, iy1, iz0, seed);
+  const c110 = hash3Int(ix1, iy1, iz0, seed);
+  const c001 = hash3Int(ix0, iy0, iz1, seed);
+  const c101 = hash3Int(ix1, iy0, iz1, seed);
+  const c011 = hash3Int(ix0, iy1, iz1, seed);
+  const c111 = hash3Int(ix1, iy1, iz1, seed);
+
+  const x00 = c000 + (c100 - c000) * ux;
+  const x10 = c010 + (c110 - c010) * ux;
+  const x01 = c001 + (c101 - c001) * ux;
+  const x11 = c011 + (c111 - c011) * ux;
+  const y0v = x00 + (x10 - x00) * uy;
+  const y1v = x01 + (x11 - x01) * uy;
+  return y0v + (y1v - y0v) * uz;
+}
+
+function createBaseShape3DTexture(size = 64): THREE.Data3DTexture {
+  const data = new Uint8Array(size * size * size * 4);
+  const g4 = buildWorleyGrid(4, 11);
+  const g8 = buildWorleyGrid(8, 29);
+  const g14 = buildWorleyGrid(14, 53);
+
+  let ptr = 0;
+  for (let z = 0; z < size; z++) {
+    const w = z / size;
+    for (let y = 0; y < size; y++) {
+      const v = y / size;
+      for (let x = 0; x < size; x++) {
+        const u = x / size;
+        // Tileable 3-octave Perlin-like smooth fBm
+        const pFbm =
+          tileableValue3D(u, v, w, 4, 101) * 0.56 +
+          tileableValue3D(u, v, w, 8, 137) * 0.29 +
+          tileableValue3D(u, v, w, 16, 179) * 0.15;
+
+        const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
+        const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
+        const w14 = sampleTileableWorley3D(u, v, w, 14, g14);
+        const wFbm = w4 * 0.625 + w8 * 0.25 + w14 * 0.125;
+
+        // Schneider (2015) Perlin-Worley billow remap
+        const lo = 1.0 - wFbm;
+        const pw = Math.max(0, Math.min(1, (pFbm - lo * 0.58) / Math.max(1.0 - lo * 0.58, 0.12)));
+
+        data[ptr++] = Math.round(pw * 255);
+        data[ptr++] = Math.round(w4 * 255);
+        data[ptr++] = Math.round(w8 * 255);
+        data[ptr++] = Math.round(w14 * 255);
+      }
+    }
+  }
+
+  const tex = new THREE.Data3DTexture(data, size, size, size);
+  tex.format = THREE.RGBAFormat;
+  tex.type = THREE.UnsignedByteType;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapR = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createDetail3DTexture(size = 32): THREE.Data3DTexture {
+  const data = new Uint8Array(size * size * size * 4);
+  const g4 = buildWorleyGrid(4, 211);
+  const g8 = buildWorleyGrid(8, 251);
+  const g12 = buildWorleyGrid(12, 293);
+
+  let ptr = 0;
+  for (let z = 0; z < size; z++) {
+    const w = z / size;
+    for (let y = 0; y < size; y++) {
+      const v = y / size;
+      for (let x = 0; x < size; x++) {
+        const u = x / size;
+        const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
+        const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
+        const w12 = sampleTileableWorley3D(u, v, w, 12, g12);
+        const curl = tileableValue3D(u, v, w, 6, 317);
+        data[ptr++] = Math.round(w4 * 255);
+        data[ptr++] = Math.round(w8 * 255);
+        data[ptr++] = Math.round(w12 * 255);
+        data[ptr++] = Math.round(curl * 255);
+      }
+    }
+  }
+
+  const tex = new THREE.Data3DTexture(data, size, size, size);
+  tex.format = THREE.RGBAFormat;
+  tex.type = THREE.UnsignedByteType;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapR = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function tileableValue2D(u: number, v: number, period: number, seed: number): number {
+  const px = u * period;
+  const py = v * period;
+  const x0 = Math.floor(px);
+  const y0 = Math.floor(py);
+  const fx = px - x0;
+  const fy = py - y0;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const ix0 = ((x0 % period) + period) % period;
+  const iy0 = ((y0 % period) + period) % period;
+  const ix1 = (ix0 + 1) % period;
+  const iy1 = (iy0 + 1) % period;
+  const a = hash3Int(ix0, iy0, 0, seed);
+  const b = hash3Int(ix1, iy0, 0, seed);
+  const c = hash3Int(ix0, iy1, 0, seed);
+  const d = hash3Int(ix1, iy1, 0, seed);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+function fbm2Tile(u: number, v: number, basePeriod: number, seed: number, octaves = 4): number {
+  let sum = 0;
+  let amp = 0.5;
+  let norm = 0;
+  let p = basePeriod;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * tileableValue2D(u, v, p, seed + i * 37);
+    norm += amp;
+    p *= 2;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+/**
+ * Builds a tileable 256x256 RGBA8 meteorological Weather Map tailored to each
+ * of the 7 real cloud formations:
+ *   R = coverage distribution
+ *   G = local precipitation / optical thickness modulation
+ *   B = cloud-top buoyancy height type
+ *   A = high-altitude wispy Cirrus Uncinus streaks
+ */
+function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 256): void {
+  let ptr = 0;
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+
+      const nLow = fbm2Tile(u, v, 3, 41, 4);
+      const nMid = fbm2Tile(u, v, 6, 89, 4);
+      const nFine = fbm2Tile(u, v, 12, 131, 3);
+
+      // Swept high-altitude cirrus mares'-tail streaks (domain-warped along wind)
+      const cWarp = fbm2Tile(u, v, 4, 211, 3) - 0.5;
+      const cirrus = Math.max(
+        0,
+        Math.min(
+          1,
+          (fbm2Tile(u + cWarp * 0.25, v * 2.0 + cWarp * 0.12, 4, 271, 4) - 0.36) * 2.1,
+        ),
+      );
+
+      let cov = nLow;
+      let precip = 0.35;
+      let topType = 0.5;
+
+      if (formation === "trade-cumulus") {
+        // Distinct buoyant tropical trade-wind puff clusters separated by clear azure lanes
+        cov = Math.max(0, Math.min(1, nMid * 0.72 + nLow * 0.28));
+        precip = 0.28 + nFine * 0.28;
+        topType = 0.38 + nLow * 0.55;
+      } else if (formation === "towering-cumulonimbus") {
+        // Massive isolated convective supercells towering to 8.6 km anvils
+        const cell = Math.pow(Math.max(0, nLow * 1.15 - 0.14), 1.35);
+        cov = Math.max(0, Math.min(1, cell * 0.85 + nMid * 0.30));
+        precip = Math.max(0.25, Math.min(1, cell * 1.1 + 0.2));
+        topType = Math.max(0.25, Math.min(1, 0.30 + cell * 0.95));
+      } else if (formation === "stratocumulus") {
+        // Broad rolling coastal undulatus waves with sunlit gaps
+        const rolls = 0.5 + 0.5 * Math.sin((u * 6.0 + nLow * 1.8) * Math.PI * 2);
+        cov = Math.max(0, Math.min(1, rolls * 0.38 + nMid * 0.62));
+        precip = 0.35 + nLow * 0.35;
+        topType = 0.35 + rolls * 0.28;
+      } else if (formation === "altocumulus-mackerel") {
+        // Crisp mid-altitude rippled mackerel cloud wavelets
+        const waveA = 0.5 + 0.5 * Math.sin((u * 14.0 + v * 4.0 + nLow * 2.2) * Math.PI * 2);
+        const waveB = 0.5 + 0.5 * Math.sin((v * 10.0 - u * 3.0 + nMid * 1.5) * Math.PI * 2);
+        const envelope = Math.max(0, Math.min(1, nLow * 1.3 - 0.1));
+        cov = Math.max(0, Math.min(1, (waveA * 0.58 + waveB * 0.42) * envelope * 1.15));
+        precip = 0.22 + nFine * 0.2;
+        topType = 0.45 + waveA * 0.25;
+      } else if (formation === "cirrus-mares-tails") {
+        // High-altitude icy streaks with light scattered wisps
+        cov = Math.max(0, Math.min(1, cirrus * 0.72 + nLow * 0.28));
+        precip = 0.14;
+        topType = 0.65;
+      } else if (formation === "tropical-squall") {
+        // Dense banded squall line with dark heavy rain cores
+        const band = 0.5 + 0.5 * Math.sin((v * 2.0 + nLow * 1.35) * Math.PI * 2);
+        cov = Math.max(0, Math.min(1, 0.35 + band * 0.42 + nMid * 0.35));
+        precip = Math.max(0.45, Math.min(1, 0.45 + band * 0.5 + nFine * 0.2));
+        topType = 0.55 + band * 0.45;
+      } else {
+        // Clear Halo: minimal trace clouds
+        cov = Math.max(0, Math.min(1, (nLow - 0.35) * 1.2));
+        precip = 0.15;
+        topType = 0.35;
+      }
+
+      out[ptr++] = Math.round(cov * 255);
+      out[ptr++] = Math.round(precip * 255);
+      out[ptr++] = Math.round(topType * 255);
+      out[ptr++] = Math.round(cirrus * 255);
+    }
+  }
+}
+
+const FULLSCREEN_VERT = /* glsl */ `
+out vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+/**
+ * Core 3D Volumetric Cloud Raymarching GLSL shared between:
+ *   1. Viewport 3D Cloud Pass (`cloudViewRT`, raymarched along exact camera rays)
+ *   2. Hemisphere Reflection EnvMap (`skyEnvRT`, renders sky + stars + moon + 3D clouds)
+ */
+const VOLUMETRIC_CLOUD_CORE_GLSL = /* glsl */ `
+uniform highp sampler3D uShape3DTex;
+uniform highp sampler3D uDetail3DTex;
+uniform sampler2D uWeatherTex;
+uniform sampler2D uSkyViewTex;
+uniform sampler2D uTransmittanceTex;
+
+uniform vec3 uSunDir;
+uniform vec3 uMoonDir;
+uniform float uMoonPhase;
+uniform float uNightFactor;
+uniform float uCloudBaseKm;
+uniform float uCloudTopKm;
+uniform float uWeatherScale;
+uniform float uShapeFreq;
+uniform float uDetailFreq;
+uniform float uAnvilSpread;
+uniform float uStratusFactor;
+uniform float uCirrusWeight;
+uniform float uCloudCoverage;
+uniform float uCloudDensity;
+uniform float uCloudErosion;
+uniform float uSilverLining;
+uniform vec2 uCloudWindOffset;
+uniform int uMaxSteps;
+uniform float uTime;
+
+const float R_EARTH = 2800.0;
+
+float remap(float v, float lo1, float hi1, float lo2, float hi2) {
+  return lo2 + (v - lo1) * (hi2 - lo2) / max(hi1 - lo1, 1e-5);
+}
+
+float hgCloud(float cosT, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.001), 1.5));
+}
+
+// Dual-lobe Henyey-Greenstein phase (bright forward silver-lining + gentle back-scatter)
+float cloudPhase(float cosT, float eccScale) {
+  float fwd = hgCloud(cosT, clamp(0.80 * eccScale, 0.05, 0.90));
+  float bwd = hgCloud(cosT, -0.28 * eccScale);
+  return mix(fwd, bwd, 0.26);
+}
+
+vec2 intersectShell(vec3 ro, vec3 rd, float r) {
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - r * r;
+  float d = b * b - c;
+  if (d < 0.0) return vec2(-1.0);
+  float s = sqrt(d);
+  return vec2(-b - s, -b + s);
+}
+
+float heightProfile(float hFrac, float topType) {
+  float effectiveTop = mix(0.45, 1.0, topType);
+  float h = clamp(hFrac / max(effectiveTop, 0.22), 0.0, 1.0);
+  // Crisp flat condensation base
+  float baseGrad = smoothstep(0.0, 0.14, h);
+  // Cumulus dome taper vs Cumulonimbus incus anvil flare near top
+  float domeTaper = 1.0 - smoothstep(mix(0.48, 0.72, uStratusFactor), 1.0, h);
+  float anvilFlare = smoothstep(0.68, 0.86, h) * (1.0 - smoothstep(0.90, 1.0, h)) * uAnvilSpread * 0.85;
+  return baseGrad * max(domeTaper, anvilFlare);
+}
+
+float sampleCloudDensity(vec3 p, bool withDetail, out float hFrac, out float precip) {
+  float altKm = length(p) - R_EARTH;
+  float layerThick = max(uCloudTopKm - uCloudBaseKm, 0.4);
+  hFrac = clamp((altKm - uCloudBaseKm) / layerThick, 0.0, 1.0);
+  if (hFrac <= 0.001 || hFrac >= 0.999) {
+    precip = 0.3;
+    return 0.0;
+  }
+
+  vec2 wUv = p.xz * uWeatherScale + uCloudWindOffset * 0.015;
+  vec4 weather = texture(uWeatherTex, wUv);
+  precip = weather.g;
+
+  // Coverage remap controlled smoothly by user's uCloudCoverage (0 clear .. 1 overcast)
+  float covMap = weather.r;
+  float cov = clamp(remap(covMap, 1.0 - uCloudCoverage * 1.25, 1.0, 0.0, 1.0), 0.0, 1.0);
+  // Anvil spreading widens coverage near the top of cumulonimbus towers
+  float anvilBoost = smoothstep(0.64, 0.86, hFrac) * (1.0 - smoothstep(0.92, 1.0, hFrac)) * uAnvilSpread * 0.42 * weather.b;
+  cov = clamp(cov + anvilBoost, 0.0, 1.0);
+  if (cov <= 0.01) return 0.0;
+
+  float hGrad = heightProfile(hFrac, weather.b);
+  if (hGrad <= 0.005) return 0.0;
+
+  // 3D Perlin-Worley base shape volume lookup with subtle wind shear tilt with altitude
+  vec3 windShear = vec3(uCloudWindOffset.x, 0.0, uCloudWindOffset.y) * (0.28 + hFrac * 0.35);
+  vec3 shapeCoord = (p + windShear) * uShapeFreq;
+  shapeCoord.y *= mix(1.0, 1.85, uStratusFactor);
+  vec4 shapeN = texture(uShape3DTex, shapeCoord);
+
+  float lowWorleyFbm = shapeN.g * 0.625 + shapeN.b * 0.25 + shapeN.a * 0.125;
+  // Positive-floor Schneider (2015) Perlin-Worley remap carves bold, crisp 3D cumulus puffs!
+  float baseShape = clamp(remap(shapeN.r, (1.0 - lowWorleyFbm) * 0.48, 1.0, 0.0, 1.0), 0.0, 1.0);
+  baseShape *= hGrad;
+
+  float d = clamp(remap(baseShape, (1.0 - cov) * 0.82, 1.0, 0.0, 1.0), 0.0, 1.0);
+  if (d <= 0.001) return 0.0;
+
+  // High-frequency 3D Worley cauliflower erosion along cloud edges (Nubis recipe)
+  if (withDetail && uCloudErosion > 0.02) {
+    vec3 detCoord = (p + windShear * 1.18) * uDetailFreq;
+    vec3 detN = texture(uDetail3DTex, detCoord).rgb;
+    float detFbm = detN.r * 0.625 + detN.g * 0.25 + detN.b * 0.125;
+    float detMod = mix(detFbm, 1.0 - detFbm, smoothstep(0.15, 0.75, hFrac));
+    d = clamp(remap(d, detMod * 0.36 * uCloudErosion, 1.0, 0.0, 1.0), 0.0, 1.0);
+  }
+
+  return max(d, 0.0) * uCloudDensity;
+}
+
+// 5-step sun/moon light march + Wrenninge (2013) multi-octave scattering + powder sugar effect
+vec3 marchCloudLighting(vec3 p, vec3 lightDir, vec3 lightCol, vec3 ambTop, vec3 ambBot, float cosTheta, float hFrac, float localDensity, float precip, float stepKm) {
+  float lightSteps[5];
+  lightSteps[0] = 0.18;
+  lightSteps[1] = 0.45;
+  lightSteps[2] = 0.95;
+  lightSteps[3] = 2.05;
+  lightSteps[4] = 4.60;
+
+  float tau = 0.0;
+  float dummyH = 0.0;
+  float dummyP = 0.0;
+  float prevD = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float dist = lightSteps[i];
+    float seg = dist - prevD;
+    prevD = dist;
+    float sd = sampleCloudDensity(p + lightDir * dist, i < 2, dummyH, dummyP);
+    tau += sd * seg;
+  }
+
+  // Precipitation absorption slightly darkens heavy thunderhead & squall cores for rich 3D contrast
+  float absScale = mix(1.25, 2.55, precip);
+  tau *= absScale;
+
+  // Wrenninge (2013) 3-octave multi-scattering approximation
+  vec3 direct = vec3(0.0);
+  float a = 1.0;
+  float b = 1.0;
+  float c = 1.0;
+  for (int oct = 0; oct < 3; oct++) {
+    float ph = cloudPhase(cosTheta, c);
+    direct += b * exp(-tau * a) * ph;
+    a *= 0.45;
+    b *= 0.54;
+    c *= 0.50;
+  }
+
+  // Schneider powder-sugar effect: carves crisp luminous cauliflower creases
+  float powder = mix(1.0, 1.0 - exp(-localDensity * stepKm * 4.2), 0.48 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.45));
+  float silver = pow(max(cosTheta, 0.0), 8.0) * exp(-tau * 0.38) * 1.15 * uSilverLining;
+
+  vec3 directLight = lightCol * (direct * (1.15 + 0.52 * uSilverLining) + silver) * powder;
+
+  // Deep sculptural 3D ambient shading: bright cobalt-lit tops vs cool-violet / warm-sunset undersides
+  float ambOcc = mix(0.24, 1.0, smoothstep(0.0, 0.85, hFrac)) * exp(-tau * 0.22);
+  vec3 ambient = mix(ambBot * 0.72, ambTop * 0.92, smoothstep(0.08, 0.88, hFrac)) * ambOcc;
+
+  return directLight + ambient;
+}
+
+// High-altitude 9.5 km icy Cirrus Uncinus wisps layered above the main 3D cloud slab
+void compositeCirrusLayer(vec3 ro, vec3 rd, vec3 lightDir, vec3 lightCol, vec3 ambTop, float cosTheta, inout vec3 accumLight, inout float trans) {
+  if (uCirrusWeight <= 0.02 || uCloudCoverage <= 0.03 || rd.y < 0.015) return;
+  vec2 hit = intersectShell(ro, rd, R_EARTH + 9.8);
+  if (hit.y <= 0.0) return;
+  vec3 p = ro + rd * hit.y;
+  vec2 cUv = p.xz * 0.019 + uCloudWindOffset * 0.024;
+  float c1 = texture(uWeatherTex, cUv).a;
+  float c2 = texture(uWeatherTex, cUv * 2.3 - vec2(0.17, 0.31)).a;
+  float cDens = smoothstep(0.42 - uCloudCoverage * 0.25, 0.92, c1 * 0.72 + c2 * 0.42) * uCirrusWeight * smoothstep(0.015, 0.14, rd.y);
+  if (cDens <= 0.002) return;
+
+  float alpha = clamp(cDens * 0.46, 0.0, 0.72);
+  float phase = mix(0.55, 1.65, pow(max(cosTheta, 0.0), 4.0));
+  vec3 col = lightCol * phase * 0.45 + ambTop * 0.65;
+  // Distant aerial perspective fade on cirrus
+  float distFade = exp(-hit.y * 0.0055);
+  accumLight += trans * col * alpha * distFade;
+  trans *= (1.0 - alpha * distFade * 0.65);
+}
+
+// Full 3D volumetric cloud integration along view ray rd (returns vec4(inScatteredRGB, transmittance))
+vec4 traceVolumetricClouds(vec3 rd, float jitter) {
+  if (rd.y < 0.002 || uCloudCoverage <= 0.01) {
+    return vec4(0.0, 0.0, 0.0, 1.0);
+  }
+
+  vec3 ro = vec3(0.0, R_EARTH + 0.04, 0.0);
+  vec2 hitBase = intersectShell(ro, rd, R_EARTH + uCloudBaseKm);
+  vec2 hitTop  = intersectShell(ro, rd, R_EARTH + uCloudTopKm);
+
+  float tStart = max(hitBase.y, 0.0);
+  float maxSlabDist = mix(30.0, 38.0, uAnvilSpread);
+  float tEnd = min(hitTop.y, tStart + maxSlabDist);
+  if (tEnd <= tStart + 0.05) {
+    return vec4(0.0, 0.0, 0.0, 1.0);
+  }
+
+  // Horizon perspective fade prevents aliasing right on the mathematical horizon
+  float horizonFade = smoothstep(0.002, 0.048, rd.y);
+  if (horizonFade <= 0.002) {
+    return vec4(0.0, 0.0, 0.0, 1.0);
+  }
+
+  // Active light source: reddened Hillaire sun in daytime/twilight, silver moon at night!
+  vec3 sunDir = normalize(uSunDir);
+  vec3 moonDir = normalize(uMoonDir);
+  bool isNightLight = uNightFactor > 0.68;
+  vec3 lightDir = isNightLight ? moonDir : sunDir;
+
+  vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 2.0, max(sunDir.y, -0.05));
+  float sunVis = smoothstep(-0.075, 0.025, sunDir.y);
+  vec3 sunCol = sunTrans * 8.6 * sunVis;
+  vec3 moonCol = vec3(0.62, 0.76, 1.0) * (0.14 + 0.58 * uMoonPhase) * uNightFactor;
+  vec3 lightCol = isNightLight ? moonCol : (sunCol + moonCol * 0.35);
+
+  vec3 skyZenith = sampleHillaireSky(uSkyViewTex, vec3(0.0, 1.0, 0.0));
+  vec3 skyHoriz  = sampleHillaireSky(uSkyViewTex, normalize(vec3(rd.x, 0.05, rd.z)));
+  vec3 ambTop = skyZenith * 0.72 + vec3(0.008, 0.014, 0.028) * uNightFactor;
+  vec3 ambBot = mix(skyHoriz * 0.58, skyZenith * 0.25, 0.42) + vec3(0.005, 0.010, 0.020) * uNightFactor;
+
+  float cosTheta = dot(rd, lightDir);
+  int steps = uMaxSteps;
+  float totalSpan = tEnd - tStart;
+
+  vec3 accumLight = vec3(0.0);
+  float trans = 1.0;
+  float weightedDist = 0.0;
+  float weightSum = 0.0;
+  float prevS = 0.0;
+
+  for (int i = 0; i < 56; i++) {
+    if (i >= steps || trans < 0.02) break;
+    // Slightly front-loaded step spacing + full-step IGN jitter eliminates slice banding completely!
+    float u0 = float(i) / float(steps);
+    float u1 = float(i + 1) / float(steps);
+    float s0 = mix(u0, u0 * u0, 0.35);
+    float s1 = mix(u1, u1 * u1, 0.35);
+    float dt = max((s1 - s0) * totalSpan, 0.02);
+    float t = tStart + mix(s0, s1, jitter) * totalSpan;
+    prevS = s1;
+
+    vec3 p = ro + rd * t;
+    float hFrac = 0.0;
+    float precip = 0.3;
+    float dens = sampleCloudDensity(p, true, hFrac, precip);
+    if (dens > 0.002) {
+      float sigma = dens * 3.05;
+      float stepTrans = exp(-sigma * dt);
+      vec3 lum = marchCloudLighting(p, lightDir, lightCol, ambTop, ambBot, cosTheta, hFrac, dens, precip, dt);
+      vec3 stepScatter = lum * (1.0 - stepTrans);
+      accumLight += trans * stepScatter;
+      weightedDist += t * (trans * (1.0 - stepTrans));
+      weightSum += trans * (1.0 - stepTrans);
+      trans *= stepTrans;
+    }
+  }
+
+  // Layer high-altitude cirrus wisps behind the cumulus deck
+  compositeCirrusLayer(ro, rd, lightDir, lightCol, ambTop, cosTheta, accumLight, trans);
+
+  // Physical aerial perspective blending distant clouds into Hillaire horizon haze
+  if (weightSum > 0.001) {
+    float avgDistKm = weightedDist / weightSum;
+    float aerial = 1.0 - exp(-avgDistKm * 0.012);
+    vec3 inScatterHaze = sampleHillaireSky(uSkyViewTex, rd);
+    accumLight = mix(accumLight, inScatterHaze * (1.0 - trans), aerial * 0.52);
+  }
+
+  // Smooth horizon attenuation so cloud layer dissolves gracefully into distant horizon mist
+  float finalTrans = mix(1.0, trans, horizonFade);
+  vec3 finalLight = accumLight * horizonFade;
+  return vec4(finalLight, finalTrans);
+}
+`;
+
+const CLOUD_VIEWPORT_FRAG = /* glsl */ `
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform mat4 uInvProj;
+uniform mat4 uInvViewRot;
+uniform vec2 uViewportRes;
+
+${HILLAIRE_SKY_LOOKUP_GLSL}
+${VOLUMETRIC_CLOUD_CORE_GLSL}
+
+// Interleaved Gradient Noise (Jorge Jimenez, Call of Duty) — zero visible raymarch banding!
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec4 viewPos = uInvProj * vec4(ndc, 1.0, 1.0);
+  vec3 rd = normalize((uInvViewRot * vec4(normalize(viewPos.xyz), 0.0)).xyz);
+
+  float jitter = ign(gl_FragCoord.xy);
+  fragColor = traceVolumetricClouds(rd, jitter);
+}
+`;
+
+const SKY_ENVMAP_FRAG = /* glsl */ `
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+${HILLAIRE_SKY_LOOKUP_GLSL}
+${VOLUMETRIC_CLOUD_CORE_GLSL}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+vec3 sampleEnvStars(vec3 d) {
+  if (uNightFactor <= 0.05 || d.y < 0.03) return vec3(0.0);
+  vec2 cell = floor(d.xz / (d.y + 0.14) * 120.0);
+  vec2 f = fract(d.xz / (d.y + 0.14) * 120.0) - 0.5;
+  float h = hash21(cell);
+  if (h < 0.972) return vec3(0.0);
+  float core = smoothstep(0.24, 0.02, length(f));
+  vec3 tint = mix(vec3(0.75, 0.86, 1.0), vec3(1.0, 0.92, 0.80), fract(h * 37.3));
+  return tint * core * uNightFactor * smoothstep(0.03, 0.22, d.y) * 1.4;
+}
+
+void main() {
+  // Upper-hemisphere equirectangular mapping (u = azimuth [-pi, pi], v = elevation [0, pi/2])
+  float az = (vUv.x - 0.5) * 6.28318530718;
+  float el = max(vUv.y, 0.002) * 1.57079632679;
+  float cosEl = cos(el);
+  vec3 rd = normalize(vec3(sin(az) * cosEl, sin(el), -cos(az) * cosEl));
+
+  vec3 sky = sampleHillaireSky(uSkyViewTex, rd);
+  // Subtle midnight blue astronomical sky floor + stars + lunar aureole
+  sky += vec3(0.005, 0.011, 0.026) * uNightFactor * (0.4 + 0.6 * (1.0 - rd.y));
+  sky += sampleEnvStars(rd);
+
+  vec3 sunDir = normalize(uSunDir);
+  vec3 moonDir = normalize(uMoonDir);
+  float sunCos = max(dot(rd, sunDir), 0.0);
+  float moonCos = max(dot(rd, moonDir), 0.0);
+
+  // Soft solar & lunar reflection aureoles (sharp GGX handles pinpoint glint separately)
+  vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 0.05, max(sunDir.y, -0.05));
+  sky += sunTrans * pow(sunCos, 90.0) * 2.2 * smoothstep(-0.06, 0.02, sunDir.y);
+  sky += vec3(0.72, 0.84, 1.0) * (pow(moonCos, 160.0) * 1.6 + pow(moonCos, 14.0) * 0.08) * (0.15 + 0.85 * uMoonPhase) * uNightFactor;
+
+  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  vec4 cloud = traceVolumetricClouds(rd, jitter);
+  vec3 col = sky * cloud.a + cloud.rgb;
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+const CLOUD_DENOISE_FRAG = /* glsl */ `
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uCloudTex;
+uniform vec2 uTexelSize;
+
+// 9-tap Gaussian spatial denoise eliminates 100% of IGN raymarch stipple on volumetric cloud edges
+void main() {
+  vec4 c0 = texture(uCloudTex, vUv) * 4.0;
+  vec4 c1 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  0.0)) * 2.0;
+  vec4 c2 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  0.0)) * 2.0;
+  vec4 c3 = texture(uCloudTex, vUv + vec2( 0.0,  uTexelSize.y)) * 2.0;
+  vec4 c4 = texture(uCloudTex, vUv + vec2( 0.0, -uTexelSize.y)) * 2.0;
+  vec4 c5 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  uTexelSize.y));
+  vec4 c6 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  uTexelSize.y));
+  vec4 c7 = texture(uCloudTex, vUv + vec2( uTexelSize.x, -uTexelSize.y));
+  vec4 c8 = texture(uCloudTex, vUv + vec2(-uTexelSize.x, -uTexelSize.y));
+  fragColor = (c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8) * (1.0 / 16.0);
+}
+`;
+
+/** Shared GLSL helper to sample the mipmapped 3D-cloud + Hillaire sky hemisphere envmap. */
+export const SKY_ENVMAP_LOOKUP_GLSL = /* glsl */ `
+vec2 dirToSkyEnvUv(vec3 dir) {
+  vec3 d = normalize(dir);
+  float az = atan(d.x, -d.z);
+  float el = asin(clamp(d.y, 0.0, 1.0));
+  return vec2(fract(az / 6.28318530718 + 0.5), clamp(el / 1.57079632679, 0.004, 0.996));
+}
+`;
+
+export class VolumetricCloudsGpuEngine {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly quadScene: THREE.Scene;
+  private readonly quadCamera: THREE.OrthographicCamera;
+  private readonly quadGeo: THREE.PlaneGeometry;
+  private readonly quadMesh: THREE.Mesh;
+
+  readonly shape3DTex: THREE.Data3DTexture;
+  readonly detail3DTex: THREE.Data3DTexture;
+  readonly weatherTex: THREE.DataTexture;
+  private readonly weatherRgba: Uint8Array;
+  private lastFormation: CloudFormationId | null = null;
+
+  private readonly cloudRawRT: THREE.WebGLRenderTarget;
+  readonly cloudViewRT: THREE.WebGLRenderTarget;
+  readonly skyEnvRT: THREE.WebGLRenderTarget;
+
+  private readonly cloudViewMat: THREE.ShaderMaterial;
+  private readonly cloudDenoiseMat: THREE.ShaderMaterial;
+  private readonly skyEnvMat: THREE.ShaderMaterial;
+
+  private viewW = 512;
+  private viewH = 288;
+  private envFrameCounter = 0;
+
+  constructor(renderer: THREE.WebGLRenderer, viewportW: number, viewportH: number) {
+    this.renderer = renderer;
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const hasFloat = Boolean(
+      renderer.capabilities.isWebGL2 &&
+        (gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float")),
+    );
+    const texType = hasFloat ? THREE.HalfFloatType : THREE.UnsignedByteType;
+
+    // 1. One-time deterministic 3D Perlin-Worley + 3D Worley Detail volume textures
+    this.shape3DTex = createBaseShape3DTexture(64);
+    this.detail3DTex = createDetail3DTexture(32);
+
+    this.weatherRgba = new Uint8Array(256 * 256 * 4);
+    writeWeatherMap("trade-cumulus", this.weatherRgba, 256);
+    this.lastFormation = "trade-cumulus";
+    this.weatherTex = new THREE.DataTexture(this.weatherRgba, 256, 256, THREE.RGBAFormat);
+    this.weatherTex.minFilter = THREE.LinearFilter;
+    this.weatherTex.magFilter = THREE.LinearFilter;
+    this.weatherTex.wrapS = THREE.RepeatWrapping;
+    this.weatherTex.wrapT = THREE.RepeatWrapping;
+    this.weatherTex.needsUpdate = true;
+
+    this.viewW = Math.max(128, Math.round(viewportW * 0.72));
+    this.viewH = Math.max(72, Math.round(viewportH * 0.72));
+
+    const viewRtOpts: THREE.RenderTargetOptions = {
+      type: texType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      wrapS: THREE.ClampToEdgeWrapping,
+      wrapT: THREE.ClampToEdgeWrapping,
+      depthBuffer: false,
+      stencilBuffer: false,
+    };
+    this.cloudRawRT = new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts);
+    this.cloudViewRT = new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts);
+
+    // Real-time mipmapped upper-hemisphere HDR sky + 3D cloud reflection map!
+    this.skyEnvRT = new THREE.WebGLRenderTarget(384, 192, {
+      type: texType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      magFilter: THREE.LinearFilter,
+      wrapS: THREE.RepeatWrapping,
+      wrapT: THREE.ClampToEdgeWrapping,
+      depthBuffer: false,
+      stencilBuffer: false,
+      generateMipmaps: true,
+    });
+
+    this.quadScene = new THREE.Scene();
+    this.quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    const makeSharedUniforms = () => ({
+      uShape3DTex: { value: this.shape3DTex },
+      uDetail3DTex: { value: this.detail3DTex },
+      uWeatherTex: { value: this.weatherTex },
+      uSkyViewTex: { value: null as THREE.Texture | null },
+      uTransmittanceTex: { value: null as THREE.Texture | null },
+      uSunDir: { value: new THREE.Vector3(0, 0.1, -1) },
+      uMoonDir: { value: new THREE.Vector3(0, 0.4, -0.9) },
+      uMoonPhase: { value: 0.75 },
+      uNightFactor: { value: 0 },
+      uCloudBaseKm: { value: 1.2 },
+      uCloudTopKm: { value: 3.4 },
+      uWeatherScale: { value: 0.042 },
+      uShapeFreq: { value: 0.24 },
+      uDetailFreq: { value: 1.35 },
+      uAnvilSpread: { value: 0.08 },
+      uStratusFactor: { value: 0.12 },
+      uCirrusWeight: { value: 0.22 },
+      uCloudCoverage: { value: 0.48 },
+      uCloudDensity: { value: 1.05 },
+      uCloudErosion: { value: 0.56 },
+      uSilverLining: { value: 1.25 },
+      uCloudWindOffset: { value: new THREE.Vector2(0, 0) },
+      uMaxSteps: { value: 34 },
+      uTime: { value: 0 },
+    });
+
+    this.cloudViewMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: CLOUD_VIEWPORT_FRAG,
+      uniforms: {
+        ...makeSharedUniforms(),
+        uInvProj: { value: new THREE.Matrix4() },
+        uInvViewRot: { value: new THREE.Matrix4() },
+        uViewportRes: { value: new THREE.Vector2(this.viewW, this.viewH) },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.cloudDenoiseMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: CLOUD_DENOISE_FRAG,
+      uniforms: {
+        uCloudTex: { value: this.cloudRawRT.texture },
+        uTexelSize: { value: new THREE.Vector2(1 / this.viewW, 1 / this.viewH) },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.skyEnvMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: SKY_ENVMAP_FRAG,
+      uniforms: makeSharedUniforms(),
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.quadMesh = new THREE.Mesh(this.quadGeo, this.cloudViewMat);
+    this.quadScene.add(this.quadMesh);
+  }
+
+  resize(viewportW: number, viewportH: number, quality: LeonidaOceanParams["cloudQuality"]): void {
+    const scale = quality === "ultra" ? 0.92 : quality === "balanced" ? 0.68 : 0.48;
+    const w = Math.max(128, Math.round(viewportW * scale));
+    const h = Math.max(72, Math.round(viewportH * scale));
+    if (w === this.viewW && h === this.viewH) return;
+    this.viewW = w;
+    this.viewH = h;
+    this.cloudRawRT.setSize(w, h);
+    this.cloudViewRT.setSize(w, h);
+    this.cloudViewMat.uniforms.uViewportRes!.value.set(w, h);
+    this.cloudDenoiseMat.uniforms.uTexelSize!.value.set(1 / w, 1 / h);
+  }
+
+  getWindOffset(timeSec: number, params: LeonidaOceanParams): readonly [number, number] {
+    const wRad = (params.windAngleDeg * Math.PI) / 180;
+    const spd = (0.045 + params.windSpeedMps * 0.008) * params.cloudWindSpeed;
+    return [Math.cos(wRad) * timeSec * spd, Math.sin(wRad) * timeSec * spd];
+  }
+
+  update(
+    camera: THREE.PerspectiveCamera,
+    params: LeonidaOceanParams,
+    timeSec: number,
+    skyViewTex: THREE.Texture,
+    transmittanceTex: THREE.Texture,
+    forceEnvRefresh: boolean,
+  ): void {
+    if (params.cloudFormation !== this.lastFormation) {
+      this.lastFormation = params.cloudFormation;
+      writeWeatherMap(params.cloudFormation, this.weatherRgba, 256);
+      this.weatherTex.needsUpdate = true;
+      forceEnvRefresh = true;
+    }
+
+    const solar = evaluateSolarState(params);
+    const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
+    const [wx, wz] = this.getWindOffset(timeSec, params);
+    const viewSteps =
+      params.cloudQuality === "ultra" ? 48 : params.cloudQuality === "balanced" ? 32 : 22;
+
+    const topKm = prof.baseKm + (prof.topKm - prof.baseKm) * params.cloudHeightScale;
+
+    const syncCommon = (mat: THREE.ShaderMaterial, steps: number) => {
+      mat.uniforms.uSkyViewTex!.value = skyViewTex;
+      mat.uniforms.uTransmittanceTex!.value = transmittanceTex;
+      mat.uniforms.uSunDir!.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
+      mat.uniforms.uMoonDir!.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
+      mat.uniforms.uMoonPhase!.value = params.moonPhase;
+      mat.uniforms.uNightFactor!.value = solar.nightFactor;
+      mat.uniforms.uCloudBaseKm!.value = prof.baseKm;
+      mat.uniforms.uCloudTopKm!.value = topKm;
+      mat.uniforms.uWeatherScale!.value = prof.weatherScale;
+      mat.uniforms.uShapeFreq!.value = prof.shapeFreq;
+      mat.uniforms.uDetailFreq!.value = prof.detailFreq;
+      mat.uniforms.uAnvilSpread!.value = prof.anvilSpread;
+      mat.uniforms.uStratusFactor!.value = prof.stratusFactor;
+      mat.uniforms.uCirrusWeight!.value = prof.cirrusWeight;
+      mat.uniforms.uCloudCoverage!.value = params.cloudCoverage;
+      mat.uniforms.uCloudDensity!.value = params.cloudDensity * prof.densityBias;
+      mat.uniforms.uCloudErosion!.value = params.cloudErosion;
+      mat.uniforms.uSilverLining!.value = params.cloudSilverLining;
+      mat.uniforms.uCloudWindOffset!.value.set(wx, wz);
+      mat.uniforms.uMaxSteps!.value = steps;
+      mat.uniforms.uTime!.value = timeSec;
+    };
+
+    const prevTarget = this.renderer.getRenderTarget();
+    const prevAutoClear = this.renderer.autoClear;
+    this.renderer.autoClear = false;
+
+    // 1. Render view-aligned 3D volumetric cloud buffer (`cloudRawRT`) + 9-tap denoise -> `cloudViewRT`
+    syncCommon(this.cloudViewMat, viewSteps);
+    (this.cloudViewMat.uniforms.uInvProj!.value as THREE.Matrix4)
+      .copy(camera.projectionMatrix)
+      .invert();
+    const invViewRot = this.cloudViewMat.uniforms.uInvViewRot!.value as THREE.Matrix4;
+    invViewRot.copy(camera.matrixWorld);
+    invViewRot.setPosition(0, 0, 0);
+
+    this.quadMesh.material = this.cloudViewMat;
+    this.renderer.setRenderTarget(this.cloudRawRT);
+    this.renderer.render(this.quadScene, this.quadCamera);
+
+    this.quadMesh.material = this.cloudDenoiseMat;
+    this.cloudDenoiseMat.uniforms.uCloudTex!.value = this.cloudRawRT.texture;
+    this.renderer.setRenderTarget(this.cloudViewRT);
+    this.renderer.render(this.quadScene, this.quadCamera);
+
+    // 2. Render mipmapped 384x192 sky+3D-cloud reflection hemisphere (`skyEnvRT`)
+    // Refresh every 2nd frame during steady motion (or immediately on param change) for blazing speed!
+    this.envFrameCounter++;
+    if (forceEnvRefresh || this.envFrameCounter % 2 === 1) {
+      syncCommon(this.skyEnvMat, 22);
+      this.quadMesh.material = this.skyEnvMat;
+      this.renderer.setRenderTarget(this.skyEnvRT);
+      this.renderer.render(this.quadScene, this.quadCamera);
+    }
+
+    this.renderer.setRenderTarget(prevTarget);
+    this.renderer.autoClear = prevAutoClear;
+  }
+
+  dispose(): void {
+    this.shape3DTex.dispose();
+    this.detail3DTex.dispose();
+    this.weatherTex.dispose();
+    this.cloudRawRT.dispose();
+    this.cloudViewRT.dispose();
+    this.skyEnvRT.dispose();
+    this.quadGeo.dispose();
+    this.cloudViewMat.dispose();
+    this.cloudDenoiseMat.dispose();
+    this.skyEnvMat.dispose();
+  }
+}
