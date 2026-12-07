@@ -146,9 +146,12 @@ vapor pool ls`,
         paragraphs: [
           "A Mission gives an agent a project to look after. A pass is one working session. It can finish a goal, leave it open, or identify the next one. The Mission stays open until you end it.",
           "For example, ask an agent to keep a synthesizer’s beginner guide in step with its presets. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
-          "Use Vapor 0.7.0 or later on the project’s host. Start the daemon, import a provider account, and make Rex available to open sessions. Run setup from the project directory.",
+          "Install the Vapor CLI on the host that holds the project. The 0.7.0 release includes the daemon and Trail 0.1.3. Make Rex available to open sessions, then run setup from the project directory.",
         ],
-        terminal: { title: "Check the host and discuss your first Mission", commands: ["vapor doctor", "vapor mission setup", "vapor mission list"] },
+        markdown: "[Download Vapor 0.7.0 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
+        terminal: { title: "Install the CLI and discuss your first Mission", commands: [
+          "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.0/scripts/install.sh | VAPOR_VERSION=v0.7.0 sh",
+          "vapor daemon install", "vapor pool import", "vapor doctor", "vapor mission setup", "vapor mission list"] },
       },
       {
         id: "return",
@@ -156,6 +159,7 @@ vapor pool ls`,
         paragraphs: [
           "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
           "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
+          "To read project questions and claims in the terminal, run vapor tui and press 3. To answer in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
           "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
           "For a named event, give it a key at creation. A release script can signal that key with one stable ID per release. Repeating the same signal is safe.",
         ],

@@ -173,7 +173,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Vapor for Mac */}
       <section className="panel t-light" id="mission-introduction">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Missions</div>
@@ -188,6 +187,7 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* 2. Vapor for Mac */}
       <section className="panel t-paper" id="menu">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Vapor for Mac</div>

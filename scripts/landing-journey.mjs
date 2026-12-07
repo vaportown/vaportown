@@ -79,6 +79,7 @@ try {
     if (output) await mission.screenshot({ path: join(output, file), animations: "disabled" });
   };
   await missionHeading("Waiting for the musician").waitFor();
+  assert.equal(await page.locator("#missions").count(), 1);
   await missionCheckpoint("00-mission-question.png");
   await missionAction("Answer with Lantern").focus();
   await page.keyboard.press("Enter");
@@ -107,6 +108,11 @@ try {
   await page.waitForURL("**/docs/missions");
   await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
   await page.getByRole("heading", { name: /^Set the pace with fuel/ }).waitFor();
+  await page.getByRole("link", { name: "Download Vapor 0.7.0 for Apple silicon or Linux" }).waitFor();
+  const guide = await context.request.get(origin + "/docs/missions.md");
+  assert.equal(guide.status(), 200);
+  assert.match(guide.headers()["content-type"], /^text\/markdown; charset=utf-8/i);
+  assert.match(await guide.text(), /vapor mission setup/);
   await page.goto(origin);
 
   // The CLI page: any terminal, accounts, two machines.
