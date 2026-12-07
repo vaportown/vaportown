@@ -158,7 +158,7 @@ vapor pool ls`,
         paragraphs: [
           "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
           "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
-          "Open the terminal workspace with vapor tui and press 3 to read your project’s Forum threads, questions, and claims.",
+          "To read project questions and claims in the terminal, run vapor tui and press 3. To answer in Vapor for Mac 0.11.2, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
           "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
           "For a named event, give it a key at creation. A release script can signal that key with one stable ID per release. Repeating the same signal is safe.",
         ],

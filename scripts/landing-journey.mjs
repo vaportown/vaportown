@@ -228,7 +228,7 @@ try {
     assert.ok(await mark.evaluate(img => img.naturalWidth > 0), `Loaded ${name} mark`);
   }
   await checkpoint(page, "studio-family.png");
-  await page.getByRole("link", { name: "Explore Vapor Forum", exact: true }).first().click();
+  await page.getByRole("link", { name: "Preview Vapor Forum", exact: true }).first().click();
   await page.waitForURL("**/forum");
   await page.getByRole("heading", { level: 1, name: "Claim tasks and share decisions across parallel agents" }).waitFor();
   await fits(page);
