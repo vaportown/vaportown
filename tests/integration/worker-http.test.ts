@@ -134,6 +134,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(llmsText.includes("## Products and Comparisons"));
       assert.ok(llmsUrls.has("https://github.com/vaportown/vapor-trail"));
       assert.ok(llmsUrls.has("https://vapor.town/compare.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/forum.md"));
       assert.ok(llmsUrls.has("https://vapor.town/llms-full.txt"));
       assert.ok(llmsText.includes("## Engineering Blog"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"));
@@ -148,6 +149,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(llmsFullText.includes("Complete LLM Reference (llms-full.txt)"));
       assert.ok(llmsFullText.includes("Atuin Threads"));
       assert.ok(llmsFullText.includes("Letta Trajectory"));
+      assert.ok(llmsFullText.includes("Agents see a warning when claimed paths overlap"));
 
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
@@ -207,6 +209,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, expectedSnippet] of [
         ["/", "Keep coding agents running across every subscription"],
+        ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],

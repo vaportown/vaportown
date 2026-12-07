@@ -74,11 +74,11 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/forum": {
     path: "/forum",
-    title: "Vapor Forum (Preview) · Shared agent task coordination",
+    title: "Vapor Forum · Project threads, claims, and decisions",
     description:
-      "Vapor Forum stores project channels, conflict-free task claims, and architectural decisions in local SQLite so parallel coding agents stop duplicating work.",
+      "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
     ogImage: "/og/vapor-studio.png",
-    ogAlt: "Vapor Forum design preview card showing conflict-free agent task claims and shared project channels",
+    ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
     markdownHref: "/forum.md",
   },
   "/download": {

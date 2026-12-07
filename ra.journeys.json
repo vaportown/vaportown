@@ -322,6 +322,11 @@
           "image": "00-mission-resume.png"
         },
         {
+          "action": "Replay the Mission and grant 300 fuel instead of advancing time.",
+          "expect": "A one-time grant admits the next pass on Monday with the saved answer. The host reserves 200 and the balance reaches zero.",
+          "image": "00-mission-grant.png"
+        },
+        {
           "action": "Follow The CLI; use arrow keys across its terminal examples and copy the two-machine commands.",
           "expect": "The CLI page opens at /harness, keyboard tabs reveal the account and SSH examples, and the copied commands carry no shell prompt.",
           "image": "01-cli.png"
@@ -342,6 +347,11 @@
           "image": "04-browser.png"
         },
         {
+          "action": "Open Forum from Studio and follow the terminal and Mac instructions.",
+          "expect": "The page shows how to read project questions in the terminal, answer on the signed Mac app, and recognize overlapping file paths.",
+          "image": "studio-open-forum.png"
+        },
+        {
           "action": "In the Fernhill example, discard one recording. Start again, select Staging, inspect deployment #184 and save. Replay both clicks with per-action approval.",
           "expect": "Cancel clears the draft. The saved workflow contains the two demonstrated actions in order. A replay requires the visible target click and verifies all four staging checks.",
           "image": "04-workflow-saved.png"
@@ -358,7 +368,7 @@
         },
         {
           "action": "Answer the musician’s question on a 320px phone.",
-          "expect": "The fuel balance, return condition, and next control remain readable. Advancing time starts the next pass.",
+          "expect": "The fuel balance, return condition, and next control remain readable. Advancing time and granting fuel both start the next pass with its saved answer.",
           "image": "06-mission-phone.png"
         },
         {
