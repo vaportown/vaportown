@@ -70,7 +70,7 @@ try {
   await checkpoint(page, "00-home.png");
 
   // Follow the owner’s reason to return, then wait for the allowance.
-  await page.getByRole("link", { name: "Walk through a Mission" }).click();
+  await page.getByRole("link", { name: "Walk through a Mission" }).press("Enter");
   await page.waitForURL("**/app#missions");
   const mission = page.getByRole("region", { name: "Mission example" });
   const missionHeading = name => mission.getByRole("heading", { name, exact: true });
@@ -80,8 +80,14 @@ try {
   };
   await missionHeading("Waiting for the musician").waitFor();
   assert.equal(await page.locator("#missions").count(), 1);
+  const enteredMission = p => p.waitForFunction(() => {
+    const heading = document.getElementById("mission-intro")?.getBoundingClientRect();
+    return document.activeElement?.id === "missions" && heading && heading.top >= 0 && heading.top < innerHeight;
+  });
+  await enteredMission(page);
+  await page.keyboard.press("Tab");
+  assert.equal(await missionAction("Answer with Lantern").evaluate(button => document.activeElement === button), true);
   await missionCheckpoint("00-mission-question.png");
-  await missionAction("Answer with Lantern").focus();
   await page.keyboard.press("Enter");
   await missionHeading("Answer received. Waiting for fuel.").waitFor();
   assert.match(await mission.innerText(), /300 fuel short/);
@@ -91,9 +97,8 @@ try {
   await missionHeading("Back at work on the guide").waitFor();
   assert.match(await mission.innerText(), /200 available, then 200 reserved/);
   await missionCheckpoint("00-mission-resume.png");
-  await missionAction("Replay the example").click();
+  await page.keyboard.press("Enter");
   await missionHeading("Waiting for the musician").waitFor();
-  await missionAction("Answer with Lantern").focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   assert.equal(await missionAction("Grant 300 fuel now").evaluate(button => document.activeElement === button), true);
@@ -104,7 +109,9 @@ try {
   assert.match(await mission.innerText(), /−100 \+ 300 granted − 200 reserved/);
   assert.equal(await missionAction("Replay the example").evaluate(button => document.activeElement === button), true);
   await missionCheckpoint("00-mission-grant.png");
-  await page.getByRole("link", { name: "Read the Missions guide" }).click();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.getByRole("link", { name: "Read the Missions guide" }).evaluate(link => document.activeElement === link), true);
+  await page.keyboard.press("Enter");
   await page.waitForURL("**/docs/missions");
   await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
   await page.getByRole("heading", { name: /^Set the pace with fuel/ }).waitFor();
@@ -115,6 +122,16 @@ try {
   assert.equal(guide.status(), 200);
   assert.match(guide.headers()["content-type"], /^text\/markdown; charset=utf-8/i);
   assert.match(await guide.text(), /vapor mission setup/);
+  await page.goBack();
+  await page.waitForURL("**/app#missions");
+  await enteredMission(page);
+  const direct = await context.newPage();
+  try {
+    await direct.goto(origin + "/app#missions");
+    await enteredMission(direct);
+  } finally {
+    await direct.close();
+  }
   await page.goto(origin);
 
   // The CLI page: any terminal, accounts, two machines.
