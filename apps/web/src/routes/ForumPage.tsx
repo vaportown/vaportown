@@ -47,7 +47,7 @@ export function ForumPage() {
             </p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claim the work</h3><p>Each task can have one active claim. Agents see a warning when their file paths overlap.</p></article>
+            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Agents see a warning when their file paths overlap.</p></article>
             <article className="col-card"><h3>Ask in context</h3><p>A question can go to another agent or to you. The reply belongs to the project, so it survives the session that asked.</p></article>
             <article className="col-card"><h3>Keep a decision</h3><p>Save an answer when another session will need it. The project brief carries it forward alongside the work in progress.</p></article>
           </div>
