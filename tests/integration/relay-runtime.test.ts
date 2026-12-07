@@ -48,7 +48,7 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal(phoneResponse.status, 101); phone = phoneResponse.webSocket as unknown as WebSocket;
     (phone as WebSocket & { accept(): void }).accept();
     const snapshot = messageWhere(phone, (event) => event.type === "snapshot" && Array.isArray(event.accounts) && event.accounts.length === 1);
-    agent.send(JSON.stringify({ type: "host_hello", accounts: [{ id: "account", config_dir: "/private/auth" }], tasks: [{ id: "task" }], projects: [] }));
+    agent.send(JSON.stringify({ type: "host_hello", version: "0.7.0", accounts: [{ id: "account", config_dir: "/private/auth" }], tasks: [{ id: "task" }], projects: [] }));
     const state = await snapshot;
     assert.equal(JSON.stringify(state).includes("/private/auth"), false);
     assert.equal((state.accounts as Array<Record<string, unknown>>)[0]!.host_id, "mac1");
@@ -134,6 +134,17 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
       const raw = JSON.stringify({...wake,action:{kind:"grant",microfuel:1}}).replace('"microfuel":1','"microfuel":'+number);
       assert.equal((await request(missions + "/commands?host_id=mac1", "phone-token", {method:"POST",body:raw})).status,400);
     }
+    // The released host accepted the request but omitted two valid IDs from its result.
+    const poolCommand = { host: "mac1", pool_id: "docs", request_id: "once", expected_revision: 0, daily_microfuel: 40, weights: { guides: 3, install: 1 } };
+    for (const [path, init] of [["docs", {}], ["commands", rpcBody(poolCommand)]] as const) {
+      const refused = await request("/api/relay/v1/fuel-pools/" + path + "?host_id=mac1", "phone-token", init);
+      assert.equal(refused.status, 409);
+      assert.equal((await refused.json() as {error:{code:string}}).error.code, "HOST_UPDATE_REQUIRED");
+    }
+    const updated = messageWhere(agent, e => e.type === "pong");
+    agent.send(JSON.stringify({ type: "host_hello", version: "0.7.2" }));
+    agent.send(JSON.stringify({ type: "ping" }));
+    await updated;
     for (const [target, payload, value] of [[missions + "/docs", null, "9007199254740993"], [missions + "/commands", wake, "-9007199254740993"],
       ["/api/relay/v1/fuel-pools/docs", null, "9007199254740993"]] as const) {
       const incoming = messageWhere(agent, event => event.type === "rpc_request");
@@ -155,7 +166,7 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     for (const [path, query, forwarded, payload] of [
       ["/v1/routing/preferences", "", "", null],
       ["/v1/fuel-pools/docs", "", "", null],
-      ["/v1/fuel-pools/commands", "", "", {host:"mac1",pool_id:"docs",request_id:"once",expected_revision:0,daily_microfuel:40,weights:{guides:3,install:1}}],
+      ["/v1/fuel-pools/commands", "", "", poolCommand],
       ["/v1/routing/preview", "", "", route],
       ["/v1/forum/questions/first", "&project=Docs%26Support", "?project=Docs%26Support", null],
     ] as const) {
@@ -165,11 +176,11 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
       const rpc = await incoming;
       assert.equal(rpc.path, path + forwarded);
       if (payload) assert.deepEqual(rpc.body, payload);
-      const responseBody = path.startsWith("/v1/fuel-pools/") ? {host:"mac1",weights:{authorization:2,config_dir:1},access_token:"removed"} : {host:"mac1"};
+      const responseBody = path.startsWith("/v1/fuel-pools/") ? {host:"mac1",weights:{authorization:2,config_dir:1,transcript_path:3},access_token:"removed"} : {host:"mac1"};
       agent.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body: responseBody }));
       const reply = await pending;
       assert.equal(reply.status,200);
-      if (path.startsWith("/v1/fuel-pools/")) assert.deepEqual(await reply.json(),{host:"mac1",weights:{authorization:2,config_dir:1}});
+      if (path.startsWith("/v1/fuel-pools/")) assert.deepEqual(await reply.json(),{host:"mac1",weights:{authorization:2,config_dir:1,transcript_path:3}});
     }
     assert.equal((await request("/api/relay/v1/routing/preview?host_id=mac1", "phone-token", rpcBody({ ...route, work_class: "cheap" }))).status, 400);
     assert.equal((await request("/api/relay/v1/forum/questions/first?host_id=mac1")).status, 400);

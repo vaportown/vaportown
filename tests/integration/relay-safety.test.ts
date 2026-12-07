@@ -62,6 +62,28 @@ it("allows a host catalog probe to finish while preserving the ordinary RPC dead
   assert.match(await expired.text(), /timed out after 30000ms/);
 });
 
+it("requires a current host version before forwarding a pool replacement", async () => {
+  const relay = await relayHarness();
+  const host = relay.sockets[0]!;
+  const requests: unknown[] = [];
+  host.addEventListener("message", event => {
+    const frame = JSON.parse(String(event.data));
+    if (frame.type === "rpc_request") requests.push(frame);
+  });
+  const change = { host: "mac1", pool_id: "guide", request_id: "replace-weights", expected_revision: 2, daily_microfuel: 20, weights: { config_dir: 1 } };
+  for (const version of ["0.7.1", "0.7.2-rc.1", "invalid", undefined]) {
+    host.send(JSON.stringify({ type: "host_hello", version: "0.7.2" }));
+    host.send(JSON.stringify({ type: "host_hello", version }));
+    await relay.flush();
+    const refused = await relay.request("/api/relay/v1/fuel-pools/commands?host_id=mac1", "phone", {
+      method: "POST", body: JSON.stringify(change),
+    });
+    assert.equal(refused.status, 409);
+    assert.match(await refused.text(), /run vapor mission pool and vapor mission share directly/);
+  }
+  assert.deepEqual(requests, []);
+});
+
 it("atomically redeems approved device codes under duplicate polls and rolls back failed inserts", async () => {
   const { db, d1 } = createSqliteD1Shim();
   try {
