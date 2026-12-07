@@ -411,29 +411,27 @@ function buildDocJsonLd(doc, imageUrl) {
   };
 }
 
+const SEO_START_MARKER = "<!-- vapor-seo:start -->";
+const SEO_END_MARKER = "<!-- vapor-seo:end -->";
+
 function injectHeadMetadata(baseHtml, meta) {
-  let html = baseHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeXml(meta.title)}</title>`)
-    .replace(
-      /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/,
-      `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
-    )
-    .replace(/\s*<link\s+rel="canonical"\s+[^>]*\/?>/g, "")
-    .replace(/\s*<link\s+rel="alternate"\s+[^>]*\/?>/g, "")
-    .replace(/\s*<meta\s+property="og:[^"]+"\s+[\s\S]*?\/?>/g, "")
-    .replace(/\s*<meta\s+name="twitter:[^"]+"\s+[\s\S]*?\/?>/g, "")
-    .replace(/\s*<meta\s+name="robots"\s+[^>]*\/?>/g, "")
-    .replace(
-      /\s*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/g,
-      "",
+  const startIdx = baseHtml.indexOf(SEO_START_MARKER);
+  const endIdx =
+    startIdx === -1 ? -1 : baseHtml.indexOf(SEO_END_MARKER, startIdx);
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error(
+      "apps/web/index.html is missing <!-- vapor-seo:start --> / <!-- vapor-seo:end --> markers.",
     );
+  }
 
   const imageUrl = meta.imageUrl || `${CANONICAL_ORIGIN}/og/vapor-default.png`;
   const imageAlt =
     meta.imageAlt ||
     "Vapor suite card showing pooled coding agent subscriptions, live pane rotation, and WebKit browser isolation";
 
-  const extraTags = [
+  const headTags = [
+    `    <title>${escapeXml(meta.title)}</title>`,
+    `    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
     `    <link rel="alternate" type="application/rss+xml" title="Vapor Engineering Blog" href="/blog/rss.xml" />`,
     ...(meta.markdownHref
@@ -457,21 +455,20 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <meta name="twitter:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`,
   ];
   if (meta.noindex) {
-    extraTags.push('    <meta name="robots" content="noindex, nofollow" />');
+    headTags.push('    <meta name="robots" content="noindex, nofollow" />');
   }
   if (meta.publishedAt) {
-    extraTags.push(
+    headTags.push(
       `    <meta property="article:published_time" content="${escapeHtmlAttr(meta.publishedAt)}" />`,
     );
   }
   if (meta.jsonLd) {
-    extraTags.push(
+    headTags.push(
       `    <script type="application/ld+json">${serializeJsonLd(meta.jsonLd)}</script>`,
     );
   }
 
-  html = html.replace("</head>", `${extraTags.join("\n")}\n  </head>`);
-  return html;
+  return `${baseHtml.slice(0, startIdx)}${SEO_START_MARKER}\n${headTags.join("\n")}\n    ${baseHtml.slice(endIdx)}`;
 }
 
 let cachedBundle = null;
@@ -592,6 +589,7 @@ export function emitStaticBlogHtmlPlugin() {
     name: "vaportown:static-site-html",
     apply: "build",
     async closeBundle() {
+      if (this.environment && this.environment.name !== "client") return;
       const indexHtmlPath = path.join(distClientDir, "index.html");
       if (!existsSync(indexHtmlPath)) return;
       const bundle = cachedBundle ?? (await loadBlogBundle());

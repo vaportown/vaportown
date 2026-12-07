@@ -127,16 +127,19 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(llmsRes.status, 200);
       assert.equal(llmsRes.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
       const llmsText = await llmsRes.text();
+      const llmsUrls = new Set(
+        Array.from(llmsText.matchAll(/\]\((https:\/\/[^)\s]+)\)/g), (m) => m[1]),
+      );
       assert.ok(llmsText.includes("# VAPOR.TOWN"));
       assert.ok(llmsText.includes("## Products and Comparisons"));
-      assert.ok(llmsText.includes("https://github.com/vaportown/vapor-trail"));
-      assert.ok(llmsText.includes("https://vapor.town/compare.md"));
-      assert.ok(llmsText.includes("https://vapor.town/llms-full.txt"));
+      assert.ok(llmsUrls.has("https://github.com/vaportown/vapor-trail"));
+      assert.ok(llmsUrls.has("https://vapor.town/compare.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/llms-full.txt"));
       assert.ok(llmsText.includes("## Engineering Blog"));
-      assert.ok(llmsText.includes("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"));
-      assert.ok(llmsText.includes("https://vapor.town/blog/formal-verification-and-testing.md"));
-      assert.ok(llmsText.includes("https://vapor.town/blog/rex-and-the-layer-above-the-harness.md"));
-      assert.ok(llmsText.includes("https://vapor.town/blog/agent-browsers-and-vapor-browser.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/formal-verification-and-testing.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/rex-and-the-layer-above-the-harness.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/agent-browsers-and-vapor-browser.md"));
 
       const llmsFullRes = await worker.fetch(new Request("https://vapor.town/llms-full.txt"), env);
       assert.equal(llmsFullRes.status, 200);
