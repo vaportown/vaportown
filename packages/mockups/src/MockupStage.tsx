@@ -352,20 +352,6 @@ export function MockupStage({
             hideCallout
           />
         </Suspense>
-        <button
-          type="button"
-          className="vt-coastal-playback"
-          style={{
-            ...controlButtonStyle,
-            position: "absolute",
-            zIndex: 21,
-            insetBlockStart: "14px",
-            insetInlineStart: "14px",
-          }}
-          onClick={handleTogglePlay}
-        >
-          {playing ? "Pause demo" : "Play demo"}
-        </button>
       </div>
     );
   }

@@ -19,6 +19,7 @@ import { islanderLandmarks } from "./islander.js";
 import { SEA_LEVEL_Y, islandSurfaceY } from "./ocean-deck.js";
 import {
   PROP_LIGHT_GLSL,
+  PROP_VERT,
   PropMeshBuilder,
   SpriteField,
   createPropLightUniforms,
@@ -42,6 +43,7 @@ export interface VillageAssembly {
   readonly group: THREE.Group;
   readonly update: (elapsedSec: number, seascape: SeascapeState) => void;
   readonly setGrowth: (growth: HabitatGrowth) => void;
+  readonly setModernization?: (modernization: number) => void;
   /** Gives the town the sky at any moment, so it can plan around the weather to come. */
   readonly setForecast: (stateAt: (worldMs: number) => SeascapeState) => void;
   /** The sky or sea was changed by hand: people should look up now. */
@@ -68,6 +70,21 @@ const BOTTOMS: readonly Rgb[] = [
   [0.07, 0.07, 0.07],
   [0.14, 0.12, 0.09],
   [0.09, 0.05, 0.05],
+];
+const MODERN_TOPS: readonly Rgb[] = [
+  [0.42, 0.41, 0.38],
+  [0.38, 0.3, 0.15],
+  [0.09, 0.3, 0.29],
+  [0.05, 0.12, 0.26],
+  [0.39, 0.37, 0.33],
+  [0.14, 0.28, 0.34],
+];
+const MODERN_BOTTOMS: readonly Rgb[] = [
+  [0.36, 0.35, 0.32],
+  [0.04, 0.09, 0.2],
+  [0.12, 0.16, 0.22],
+  [0.28, 0.24, 0.16],
+  [0.06, 0.19, 0.22],
 ];
 const HAIRS: readonly Rgb[] = [
   [0.03, 0.022, 0.016],
@@ -118,6 +135,29 @@ void main() {
 }
 `;
 
+const PROMENADE_FRAG = /* glsl */ `
+${PROP_LIGHT_GLSL}
+uniform float uModern;
+varying vec3 vColor;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+
+void main() {
+  vec3 N = normalize(vNormal);
+  if (!gl_FrontFacing) N = -N;
+  float ndl = max(dot(N, normalize(uKeyDir)), 0.0);
+  float luminance = clamp(dot(vColor, vec3(1.2, 2.3, 0.5)), 0.0, 1.0);
+  vec3 base = mix(vColor, mix(vec3(0.46, 0.44, 0.40), vec3(0.60, 0.57, 0.51), luminance), uModern * 0.88);
+  vec3 lit = base * (propKeyRadiance() * ndl + propSkyFill(N))
+    + vec3(0.42, 0.30, 0.16) * uNight * uModern * (0.45 + 0.55 * clamp(N.y, 0.0, 1.0));
+  gl_FragColor = propFinish(lit, vWorldPos);
+}
+`;
+
+function lerpRgb(a: Rgb, b: Rgb, t: number): Rgb {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
 function hash(a: number, b: number): number {
   const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
   return x - Math.floor(x);
@@ -128,6 +168,16 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
   group.name = "VaporTown";
   const uniforms = createPropLightUniforms();
   const material = createPropMaterial(uniforms);
+  let modernization = 0;
+  const uModern = { value: 0 };
+  const promenadeMaterial = new THREE.ShaderMaterial({
+    vertexShader: PROP_VERT,
+    fragmentShader: PROMENADE_FRAG,
+    uniforms: { ...uniforms, uModern },
+    side: THREE.DoubleSide,
+    fog: false,
+    toneMapped: false,
+  });
   const groundY = (x: number, z: number): number => islandSurfaceY(0, x, z, qualityTier);
   const landmarks = islanderLandmarks();
   const plan: TownPlan = buildTownPlan({
@@ -158,6 +208,9 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
   let town: BuiltTown | null = null;
   let sim: VillageSim | null = null;
   const owned: { geometry: THREE.BufferGeometry; mesh: THREE.Mesh }[] = [];
+  let historicMesh: THREE.Mesh | null = null;
+  let windowMesh: THREE.Mesh | null = null;
+  let stagedMeshes: THREE.Mesh[] = [];
   let awnings: { place: number; mesh: THREE.Mesh }[] = [];
   let sails: THREE.Mesh | null = null;
   let festoon: THREE.Mesh | null = null;
@@ -165,12 +218,45 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
   const kites: THREE.Mesh[] = [];
   const litNow = new Float32Array(32);
 
-  const track = (geometry: THREE.BufferGeometry, parent: THREE.Object3D = group): THREE.Mesh => {
-    const mesh = new THREE.Mesh(geometry, material);
+  const track = (
+    geometry: THREE.BufferGeometry,
+    parent: THREE.Object3D = group,
+    mat: THREE.Material = material,
+  ): THREE.Mesh => {
+    const mesh = new THREE.Mesh(geometry, mat);
     mesh.frustumCulled = false;
     owned.push({ geometry, mesh });
     parent.add(mesh);
     return mesh;
+  };
+
+  const applyModernization = (): void => {
+    uModern.value = modernization;
+    const sinkY = -modernization * 16;
+    const showHistoric = modernization < 0.92;
+    if (historicMesh) {
+      historicMesh.position.y = sinkY;
+      historicMesh.visible = showHistoric;
+    }
+    if (windowMesh) {
+      windowMesh.position.y = sinkY;
+      windowMesh.visible = showHistoric;
+    }
+    for (const m of stagedMeshes) {
+      m.position.y = sinkY;
+      m.visible = showHistoric;
+    }
+    if (sails && town?.sails) {
+      sails.position.set(town.sails.hub.x, town.sails.hub.y + sinkY, town.sails.hub.z);
+      sails.visible = showHistoric;
+    }
+    for (const awning of awnings) {
+      awning.mesh.position.y = sinkY;
+      if (modernization > 0.45) awning.mesh.visible = false;
+    }
+    for (const boat of boats) {
+      if (modernization > 0.6) boat.mesh.visible = false;
+    }
   };
 
   const rebuild = (nextLevel: number): void => {
@@ -183,15 +269,14 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
     level = nextLevel;
     town = buildTown(plan, level);
     sim = new VillageSim(plan, { level });
-    track(town.staticGeometry);
-    const windowMesh = new THREE.Mesh(town.windowGeometry, windowMaterial);
-    windowMesh.frustumCulled = false;
-    owned.push({ geometry: town.windowGeometry, mesh: windowMesh });
-    group.add(windowMesh);
+    track(town.staticGeometry, group, promenadeMaterial);
+    historicMesh = track(town.historicGeometry);
+    windowMesh = track(town.windowGeometry, group, windowMaterial);
+    stagedMeshes = [];
     for (const staged of town.staged) {
-      if (staged.stage <= level) track(staged.finished);
+      if (staged.stage <= level) stagedMeshes.push(track(staged.finished));
       else staged.finished.dispose();
-      if (staged.stage === level + 1) track(staged.scaffold);
+      if (staged.stage === level + 1) stagedMeshes.push(track(staged.scaffold));
       else staged.scaffold.dispose();
     }
     awnings = town.awnings.map(({ place, geometry }) => ({ place, mesh: track(geometry) }));
@@ -242,6 +327,7 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
       }
     }
     litNow.fill(0);
+    applyModernization();
   };
 
   // ---- The sky, as the town sees it ---------------------------------------------------
@@ -291,13 +377,16 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
     const c = hash(v.id, 9);
     const hatted = v.role === "fisher" || v.role === "farmer" || v.role === "shepherd" || v.role === "elder" || v.role === "vendor" || c < 0.2;
     const straw = v.role === "farmer" || v.role === "vendor" || v.role === "shepherd";
+    const wearingHat = hatted && modernization <= 0.55;
     let flags = 0;
-    if (hatted) flags |= FIGURE_FLAG_HAT;
+    if (wearingHat) flags |= FIGURE_FLAG_HAT;
     if (v.role !== "fisher" && v.role !== "carpenter" && v.role !== "watchman" && b < 0.45) flags |= FIGURE_FLAG_SKIRT;
+    const baseTop: Rgb = v.role === "fisher" ? OILSKIN : v.role === "priest" ? [0.03, 0.03, 0.035] : TOPS[Math.floor(a * TOPS.length)]!;
+    const baseBottom: Rgb = v.role === "priest" ? [0.03, 0.03, 0.035] : BOTTOMS[Math.floor(b * BOTTOMS.length)]!;
     return {
-      top: v.role === "fisher" ? OILSKIN : v.role === "priest" ? [0.03, 0.03, 0.035] : TOPS[Math.floor(a * TOPS.length)]!,
-      bottom: v.role === "priest" ? [0.03, 0.03, 0.035] : BOTTOMS[Math.floor(b * BOTTOMS.length)]!,
-      hair: hatted ? (straw ? STRAW : CAP) : HAIRS[Math.floor(c * HAIRS.length)]!,
+      top: modernization > 0 ? lerpRgb(baseTop, MODERN_TOPS[Math.floor(a * MODERN_TOPS.length)]!, modernization) : baseTop,
+      bottom: modernization > 0 ? lerpRgb(baseBottom, MODERN_BOTTOMS[Math.floor(b * MODERN_BOTTOMS.length)]!, modernization) : baseBottom,
+      hair: wearingHat ? (straw ? STRAW : CAP) : HAIRS[Math.floor(c * HAIRS.length)]!,
       skin: hash(v.id, 11) * 0.8,
       flags,
       scale: (v.child ? 0.62 + v.trait * 0.12 : 0.95 + v.trait * 0.13) * (FIGURE_HEIGHT / 3.5),
@@ -328,10 +417,12 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
     animals.begin();
 
     // ---- Boats -------------------------------------------------------------------------
+    const showBoats = modernization <= 0.6;
     boatsOut = 0;
     for (let i = 0; i < boats.length; i++) {
       const boat = boats[i]!;
       sim.boat(i, t, boatSample, scratch);
+      boat.mesh.visible = showBoats;
       const bob = 0.1 * swell * Math.sin(elapsedSec * 1.1 + i * 2.3);
       boat.mesh.position.set(boatSample.x, seaY + 0.1 + bob, boatSample.z);
       boat.mesh.rotation.set(
@@ -345,24 +436,26 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
       boat.sail.rotation.y = 0.5 * Math.sign(seascape.windDirXZ[0] * boatSample.hz - seascape.windDirXZ[1] * boatSample.hx || 1);
       if (boatSample.out) {
         boatsOut++;
-        const f = frameAt(boatSample.x, seaY + 0.1 + bob, boatSample.z, Math.atan2(boatSample.hx, boatSample.hz));
-        if (dark) {
-          toWorld(f, 0, 5.3, 0.75, tmp);
-          glows.add(tmp.x, tmp.y, tmp.z, 1.3, 1.0, 0.78, 0.42, 1.1);
-        }
-        // The crew: one at the helm, the other hauling when they are fishing.
-        for (let k = 0; k < boatSample.crew; k++) {
-          const look = wardrobes[(i * 2 + k) % wardrobes.length]!;
-          toWorld(f, k === 0 ? 0.2 : -0.2, 0.42, k === 0 ? -1.9 : 0.6, tmp);
-          const haul = boatSample.fishing && k === 1 ? Math.sin(elapsedSec * 2.2) : 0;
-          people.add(
-            tmp.x, tmp.y, tmp.z, boatSample.hx, boatSample.hz, look.scale,
-            k === 0 ? -0.95 * look.scale : 0,
-            k === 0 ? -1.4 : 0, k === 0 ? -1.4 : 0,
-            k === 0 ? -0.5 : -0.9 - haul * 0.5, k === 0 ? -0.5 : -0.9 - haul * 0.5,
-            k === 0 ? 0 : 0.5 + haul * 0.25,
-            look.flags, look.top, look.bottom, look.hair, look.skin,
-          );
+        if (showBoats) {
+          const f = frameAt(boatSample.x, seaY + 0.1 + bob, boatSample.z, Math.atan2(boatSample.hx, boatSample.hz));
+          if (dark) {
+            toWorld(f, 0, 5.3, 0.75, tmp);
+            glows.add(tmp.x, tmp.y, tmp.z, 1.3, 1.0, 0.78, 0.42, 1.1);
+          }
+          // The crew: one at the helm, the other hauling when they are fishing.
+          for (let k = 0; k < boatSample.crew; k++) {
+            const look = wardrobes[(i * 2 + k) % wardrobes.length]!;
+            toWorld(f, k === 0 ? 0.2 : -0.2, 0.42, k === 0 ? -1.9 : 0.6, tmp);
+            const haul = boatSample.fishing && k === 1 ? Math.sin(elapsedSec * 2.2) : 0;
+            people.add(
+              tmp.x, tmp.y, tmp.z, boatSample.hx, boatSample.hz, look.scale,
+              k === 0 ? -0.95 * look.scale : 0,
+              k === 0 ? -1.4 : 0, k === 0 ? -1.4 : 0,
+              k === 0 ? -0.5 : -0.9 - haul * 0.5, k === 0 ? -0.5 : -0.9 - haul * 0.5,
+              k === 0 ? 0 : 0.5 + haul * 0.25,
+              look.flags, look.top, look.bottom, look.hair, look.skin,
+            );
+          }
         }
       }
     }
@@ -526,7 +619,7 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
 
     // ---- The flock -------------------------------------------------------------------------
     const flockOut = sim.flock(t, scratch);
-    if (fold) {
+    if (fold && modernization <= 0.65) {
       const foldFrame = frameAt(fold.x, fold.y, fold.z, fold.facing);
       const moving = flockOut && scratch.speed > 0;
       for (let i = 0; i < 9; i++) {
@@ -573,6 +666,8 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
     const [wx, wz] = seascape.windDirXZ;
     const leanWind = 0.4 + seascape.windSpeedMps * 0.22;
     const perStack = qualityTier === "high" ? 6 : 3;
+    const historicFade = Math.max(0, 1 - modernization);
+    const sinkY = -modernization * 16;
     for (const built of town.buildings) {
       const b = built.building;
       if (b.stage > level) continue;
@@ -584,41 +679,43 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
       const lit = litNow[b.id]! + (target - litNow[b.id]!) * Math.min(1, dt * 1.6 + 0.02);
       litNow[b.id] = lit;
       if (lit > 0.5) windowsLit++;
-      if (built.lantern && inside.awake > 0) {
-        glows.add(built.lantern.x, built.lantern.y, built.lantern.z, 1.5, 1.0, 0.7, 0.34, lampGlow);
+      if (built.lantern && inside.awake > 0 && historicFade > 0.08) {
+        glows.add(built.lantern.x, built.lantern.y + sinkY, built.lantern.z, 1.5, 1.0, 0.7, 0.34, lampGlow * historicFade);
       }
-      if (built.chimney && inside.awake > 0) {
+      if (built.chimney && inside.awake > 0 && historicFade > 0.01) {
         const strength = b.kind === "bakery" ? 1 : b.kind === "tavern" ? 0.7 : mealtime ? 0.85 : 0.22;
         for (let i = 0; i < perStack; i++) {
           const age = (elapsedSec * 0.07 + i / perStack + b.id * 0.37) % 1;
           const sway = Math.sin(elapsedSec * 0.6 + i * 2.1 + b.id) * 0.4 * age;
           puffs.add(
             built.chimney.x + (wx * leanWind * age + sway) * 3,
-            built.chimney.y + age * 6.5,
+            built.chimney.y + sinkY + age * 6.5,
             built.chimney.z + wz * leanWind * age * 3,
             0.9 + age * 3.4,
             smokeGrey * (0.7 + 0.3 * seascape.hemiSkyColor[0]),
             smokeGrey * (0.7 + 0.3 * seascape.hemiSkyColor[1]),
             smokeGrey * (0.7 + 0.3 * seascape.hemiSkyColor[2]),
-            strength * (1 - age) * Math.min(1, age * 6) * 0.3,
+            strength * (1 - age) * Math.min(1, age * 6) * 0.3 * historicFade,
           );
         }
       }
     }
     litUniform.value.set(litNow);
-    for (const window of town.windows) {
-      const lit = litNow[window.building]!;
-      if (lit > 0.05) glows.add(window.x, window.y, window.z, 1.15, 1.0, 0.64, 0.3, lit * 0.75);
+    if (historicFade > 0.08) {
+      for (const window of town.windows) {
+        const lit = litNow[window.building]!;
+        if (lit > 0.05) glows.add(window.x, window.y + sinkY, window.z, 1.15, 1.0, 0.64, 0.3, lit * 0.75 * historicFade);
+      }
     }
 
     // ---- Stalls, the mill, festival nights -------------------------------------------------------
-    for (const awning of awnings) awning.mesh.visible = sim.isSelling(awning.place);
-    if (sails && town.sails) {
+    for (const awning of awnings) awning.mesh.visible = modernization <= 0.45 && sim.isSelling(awning.place);
+    if (sails && town.sails && sails.visible) {
       millAngle += dt * (0.12 + seascape.windSpeedMps * 0.07);
       sails.rotation.set(0, town.sails.facing, millAngle);
     }
     const festival = sim.festival(t);
-    if (festoon) festoon.visible = festival.lit > 0.01;
+    if (festoon) festoon.visible = festival.lit > 0.01 && modernization < 0.92;
     if (festival.lit > 0.01) {
       // The square glows with the lanterns over it, so the dancers can be seen.
       glows.add(centre[0], centre[1] + 2.2, centre[2], 30, 1.0, 0.66, 0.34, 0.34 * festival.lit * dusk);
@@ -687,6 +784,14 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
     setGrowth: (growth) => {
       if (growth.town !== level) rebuild(growth.town);
     },
+    setModernization: (next) => {
+      const m = Math.max(0, Math.min(1, next));
+      if (Math.abs(m - modernization) > 1e-4) {
+        modernization = m;
+        wardrobes = [];
+        applyModernization();
+      }
+    },
     setForecast: (next) => {
       stateAt = next;
       cache.clear();
@@ -700,6 +805,7 @@ export function buildVillage(qualityTier: "low" | "high" = "high"): VillageAssem
       for (const { geometry } of owned) geometry.dispose();
       for (const kite of kites) kite.geometry.dispose();
       material.dispose();
+      promenadeMaterial.dispose();
       windowMaterial.dispose();
       people.dispose();
       animals.dispose();

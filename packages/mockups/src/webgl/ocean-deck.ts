@@ -16,6 +16,8 @@ export interface OceanDeckAssembly {
   readonly update: (elapsedSec: number, seascape?: SeascapeState) => void;
   /** Tells the sea whether the sloop is in the scene, so it draws a wake only behind a boat. */
   readonly setSailboatPresent: (present: boolean) => void;
+  /** Scales Pine Island urban amphitheater trees into manicured park cypresses as eras modernize (0..1). */
+  readonly setModernization?: (modernization: number) => void;
   readonly dispose: () => void;
 }
 
@@ -986,6 +988,7 @@ const RIDGE_CONIFER_VERT = /* glsl */ `
 uniform float uTime;
 uniform vec2 uWindDir;
 uniform float uGust;
+uniform float uUrbanModern;
 
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
@@ -997,17 +1000,23 @@ void main() {
   vCrownT = clamp(position.y / 12.2, 0.0, 1.0);
   vIsFoliage = uv.x;
   vTierShade = uv.y;
-  vec4 localPos = vec4(position, 1.0);
   #ifdef USE_INSTANCING
     mat4 worldMat = modelMatrix * instanceMatrix;
   #else
     mat4 worldMat = modelMatrix;
   #endif
+  vec3 baseWorld = worldMat[3].xyz;
+  float urbanMask = smoothstep(72.0, 92.0, baseWorld.x)
+    * (1.0 - smoothstep(198.0, 216.0, baseWorld.x))
+    * smoothstep(-346.0, -326.0, baseWorld.z)
+    * (1.0 - smoothstep(-222.0, -205.0, baseWorld.z));
+  float treeScale = mix(1.0, 0.34, uUrbanModern * urbanMask);
+  vec4 localPos = vec4(position * treeScale, 1.0);
   vec4 wp = worldMat * localPos;
 
   // Coherent wind-driven crown bend + per-tree harmonic gust sway
   float treePhase = wp.x * 0.085 + wp.z * 0.065;
-  float swayEnv = pow(vCrownT, 1.85) * (0.28 + 0.52 * uGust);
+  float swayEnv = pow(vCrownT, 1.85) * (0.28 + 0.52 * uGust) * treeScale;
   float swayOsc = 0.65 + 0.35 * sin(uTime * 1.45 + treePhase);
   wp.xz += normalize(uWindDir + vec2(1e-5, 0.0)) * swayEnv * swayOsc * 0.85;
 
@@ -1517,6 +1526,7 @@ interface SharedDiurnalUniforms {
   readonly uCloudCover: { value: number };
   readonly uFog: { value: number };
   readonly uMoonLight: { value: number };
+  readonly uUrbanModern: { value: number };
 }
 
 function buildArchipelagoAndLighthouse(
@@ -1651,6 +1661,7 @@ function buildArchipelagoAndLighthouse(
           uDaylight: shared.uDaylight,
           uFog: shared.uFog,
           uGolden: shared.uGolden,
+          uUrbanModern: shared.uUrbanModern,
         },
         fog: false,
         toneMapped: false,
@@ -1894,6 +1905,7 @@ export function buildOceanDeck(
     uCloudCover: { value: 0.2 },
     uFog: { value: 0 },
     uMoonLight: { value: 0.5 },
+    uUrbanModern: { value: 0 },
   };
 
   const oceanFlashUniform = { value: 0 };
@@ -2171,6 +2183,9 @@ export function buildOceanDeck(
     update,
     setSailboatPresent: (present: boolean): void => {
       sailboatPresent = present;
+    },
+    setModernization: (modernization: number): void => {
+      shared.uUrbanModern.value = THREE.MathUtils.clamp(modernization, 0, 1);
     },
     dispose,
   };
