@@ -61,8 +61,8 @@ const PIECES = [
   },
   {
     name: "Vapor Studio",
-    what: "Vapor Trail's usage ledger, Vapor Music's live WebGL 2 score desk, Vapor Forum's coordination preview, and icon geometry.",
-    needs: "Web instruments, CLI tools, and architecture previews",
+    what: "Trace usage with Trail, play a score in Vapor Music, or find your team’s decisions in Forum.",
+    needs: "Tools for music, usage, and shared project work",
     to: "/studio" as const,
     cta: "Open Vapor Studio",
   },

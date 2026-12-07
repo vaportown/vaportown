@@ -378,9 +378,9 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       {
         id: "cmd-forum",
         label: "Vapor Forum (/forum)",
-        description: "Project channels, conflict-free task claims, and shared decisions for parallel agents",
+        description: "Read project threads, check task claims, and keep a decision",
         group: "Pages",
-        keywords: ["forum", "board", "agents", "sqlite", "d1", "sync", "plugins"],
+        keywords: ["forum", "board", "agents", "claims", "questions", "decisions", "missions"],
         onSelect: () => go("/forum"),
       },
       {

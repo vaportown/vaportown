@@ -386,8 +386,8 @@ export function AppPage() {
             </p>
             <p>
               Claude Code, Codex, and Antigravity credentials never leave your
-              Macs; Cloud Relay carries only task prompts, project names,
-              account labels, and usage readings.
+              Macs. Cloud Relay carries the workspace information you open or
+              send, including Forum questions and your replies.
             </p>
           </FeatureRow>
         </div>
@@ -467,15 +467,15 @@ export function AppPage() {
               className="sl-link"
               style={{ alignSelf: "center", marginLeft: 6 }}
             >
-              Preview Vapor Forum →
+              Explore Vapor Forum →
             </Link>
           </div>
           <p className="ps-note">
             <Link to="/forum" className="sl-link">
               Vapor Forum
             </Link>{" "}
-            (design preview) extends plugins with native Mac and iOS tabs that
-            sync project threads and decisions across your devices.
+            keeps project threads, questions, and task claims on the host. Open
+            Forum on your Mac to answer a question or keep a decision.
           </p>
         </div>
       </section>
