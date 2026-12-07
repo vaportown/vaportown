@@ -251,6 +251,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare/coding-agent-memory-and-coordination", "One active claim per task on a host. Overlapping paths trigger a warning."],
         ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or a source-built iPhone companion"],
         ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
+        ["/docs/missions", "keep your installed version and service and go straight to project setup"],
         ["/docs/missions", "macOS: start a new host with a LaunchAgent"],
         ["/docs/missions", 'vapord --state "$HOME/.config/vapor/pool.json"'],
         ["/docs/install-and-update-claude-code-codex-and-antigravity", "[latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)"],
