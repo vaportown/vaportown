@@ -330,10 +330,10 @@ export function AppPage() {
               Monitor pools and unblock sessions from iPhone
             </h2>
             <p className="section-lead">
-              Pair your iPhone with an 8-character code at{" "}
-              <code>vapor.town/device</code>. Vapor for iOS reaches your Macs
-              through Vapor Pro&apos;s outbound Cloud Relay, keeping model
-              credentials on your workstations with zero open ports.
+              Build the <a href={REPOS.mac} className="sl-link">iOS companion from source</a>,
+              then pair your iPhone with the code at <code>vapor.town/device</code>.
+              With Vapor Pro, your phone reaches the selected Mac through its
+              outbound Cloud Relay connection.
             </p>
           </div>
 
@@ -349,8 +349,8 @@ export function AppPage() {
             <p>
               Filter between <strong>All Macs</strong>, your desktop, and your
               laptop in one tap. Sessions waiting on a permission or an answer
-              appear at the top under <strong>Blocked</strong>, backed by push
-              notifications when a run finishes, hits a limit, or needs input.
+              appear at the top under <strong>Blocked</strong>. Open a session
+              to read its latest update or answer a question.
             </p>
             <ul>
               <li>
@@ -384,9 +384,9 @@ export function AppPage() {
               trigger an immediate usage probe on the host.
             </p>
             <p>
-              Claude Code, Codex, and Antigravity credentials never leave your
-              Macs; Cloud Relay carries only task prompts, project names,
-              account labels, and usage readings.
+              Your provider credentials stay on the host. When you open a Mission
+              on your iPhone, the relay forwards its brief, recent passes, and
+              Forum answers from the Mac you selected.
             </p>
           </FeatureRow>
         </div>
