@@ -17,7 +17,7 @@ async function relayHarness(extra: Partial<UserPoolEnv> = {}) {
   const relay = new UserPoolDO({ waitUntil(p) { pending.push(p); } }, {
     __billingStore: store, __nowMs: () => 100,
     __createWebSocketPair() { const pair = createMockWebSocketPair(); sockets.push(pair[0]); return pair; },
-    __createUpgradeResponse() { return new Response(null, { status: 200 }); }, __rpcTimeoutMs: 500,
+    __createUpgradeResponse() { return new Response(null, { status: 200 }); },
     ...extra,
   });
   const request = (path: string, id = "phone", init?: RequestInit) => relay.fetch(new Request(`https://vapor.town${path}`, {
@@ -27,6 +27,62 @@ async function relayHarness(extra: Partial<UserPoolEnv> = {}) {
   const flush = async () => { let n = 0; while (n < pending.length) { const batch = pending.slice(n); n = pending.length; await Promise.all(batch); } };
   return { store, sockets, relay, request, flush };
 }
+
+it("allows a host catalog probe to finish while preserving the ordinary RPC deadline", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const relay = await relayHarness();
+  const host = relay.sockets[0]!;
+  const dispatched = Promise.withResolvers<void>();
+  let count = 0;
+  let completedPreviewId = "";
+  host.addEventListener("message", event => {
+    const rpc = JSON.parse(String(event.data));
+    if (rpc.type !== "rpc_request") return;
+    if (rpc.body?.project === "reply") completedPreviewId = rpc.request_id;
+    if (++count === 3) dispatched.resolve();
+  });
+
+  const requestPreview = (project: string) => relay.request("/api/relay/v1/routing/preview?host_id=mac1", "phone", {
+    method: "POST",
+    body: JSON.stringify({ project, cwd: "/work", work_class: "complex" }),
+  });
+  const ordinary = relay.request("/api/relay/v1/routing/preferences?host_id=mac1");
+  const completed = requestPreview("reply");
+  const silent = requestPreview("silent");
+  await dispatched.promise;
+
+  t.mock.timers.tick(15_000);
+  assert.equal((await ordinary).status, 504);
+  t.mock.timers.tick(8_000);
+  host.send(JSON.stringify({ type: "rpc_response", request_id: completedPreviewId, status: 200, body: { available: true } }));
+  assert.deepEqual(await (await completed).json(), { available: true });
+  t.mock.timers.tick(7_000);
+  const expired = await silent;
+  assert.equal(expired.status, 504);
+  assert.match(await expired.text(), /timed out after 30000ms/);
+});
+
+it("requires a current host version before forwarding a pool replacement", async () => {
+  const relay = await relayHarness();
+  const host = relay.sockets[0]!;
+  const requests: unknown[] = [];
+  host.addEventListener("message", event => {
+    const frame = JSON.parse(String(event.data));
+    if (frame.type === "rpc_request") requests.push(frame);
+  });
+  const change = { host: "mac1", pool_id: "guide", request_id: "replace-weights", expected_revision: 2, daily_microfuel: 20, weights: { config_dir: 1 } };
+  for (const version of ["0.7.1", "0.7.2-rc.1", "invalid", undefined]) {
+    host.send(JSON.stringify({ type: "host_hello", version: "0.7.2" }));
+    host.send(JSON.stringify({ type: "host_hello", version }));
+    await relay.flush();
+    const refused = await relay.request("/api/relay/v1/fuel-pools/commands?host_id=mac1", "phone", {
+      method: "POST", body: JSON.stringify(change),
+    });
+    assert.equal(refused.status, 409);
+    assert.match(await refused.text(), /run vapor mission pool and vapor mission share directly/);
+  }
+  assert.deepEqual(requests, []);
+});
 
 it("atomically redeems approved device codes under duplicate polls and rolls back failed inserts", async () => {
   const { db, d1 } = createSqliteD1Shim();

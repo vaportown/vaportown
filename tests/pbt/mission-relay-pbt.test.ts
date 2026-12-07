@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { exactWireIntegers } from "../../apps/web/src/server/user-pool-do.ts";
+import { exactWireIntegers, supportsCompletePoolWeights } from "../../apps/web/src/server/user-pool-do.ts";
 
 const safe = BigInt(Number.MAX_SAFE_INTEGER);
 const wireInteger = fc.oneof(
@@ -37,5 +37,20 @@ describe("Mission relay integer precision", () => {
         assert.equal(exactWireIntegers(JSON.stringify({ [token]: token })), true);
       },
     ), { numRuns: 150 });
+  });
+});
+
+describe("Fuel pool host compatibility", () => {
+  it("admits only stable releases that preserve complete weights", () => {
+    fc.assert(fc.property(fc.nat(3), fc.nat(15), fc.nat(20), (major, minor, patch) => {
+      const version = [major, minor, patch].join(".");
+      const supported = major > 0 || minor > 7 || (minor === 7 && patch >= 2);
+      assert.equal(supportsCompletePoolWeights(version), supported);
+      assert.equal(supportsCompletePoolWeights(version + "+release.1"), supported);
+      assert.equal(supportsCompletePoolWeights(version + "-beta.1"), false);
+    }));
+    for (const invalid of ["", "unknown", "0.7", "v0.7.2", "0.7.02", " 0.7.2", "0.7.2 ", "0.7.2+", "0.7.2+..", "0.7.2\n", "1".repeat(130)]) {
+      assert.equal(supportsCompletePoolWeights(invalid), false, invalid);
+    }
   });
 });

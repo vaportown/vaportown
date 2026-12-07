@@ -146,11 +146,12 @@ vapor pool ls`,
         paragraphs: [
           "A Mission gives an agent a project to look after. A pass is one working session. It can finish a goal, leave it open, or identify the next one. The Mission stays open until you end it.",
           "For example, ask an agent to keep a synthesizer’s beginner guide in step with its presets. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
-          "Install the Vapor CLI on the host that holds the project. The 0.7.0 release includes the daemon and Trail 0.1.3. Make Rex available to open sessions, then run setup from the project directory.",
+          "Install Vapor 0.7.3 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. Make Rex available to open sessions, then run setup from the project directory.",
+          "The Mission commands are available from Vapor 0.7.0. On Ubuntu 24.04 for x86-64, use the 0.7.3 Linux download. To manage a shared fuel pool from a paired device, use a host running a stable Vapor 0.7.2 or later.",
         ],
-        markdown: "[Download Vapor 0.7.0 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
+        markdown: "[Download Vapor 0.7.3 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.3) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
         terminal: { title: "Install the CLI and discuss your first Mission", commands: [
-          "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.0/scripts/install.sh | VAPOR_VERSION=v0.7.0 sh",
+          "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.3/scripts/install.sh | VAPOR_VERSION=v0.7.3 sh",
           "vapor daemon install", "vapor pool import", "vapor doctor", "vapor mission setup", "vapor mission list"] },
       },
       {
@@ -183,6 +184,7 @@ vapor pool ls`,
         paragraphs: [
           "Two Missions on the same host can share a daily allowance. Split 120 fuel per day between the guide and the installer with weights of two and one. The guide earns 80 per day and the installer earns 40.",
           "Create both Missions first. Use revision 0 to create the pool, then read its current revision before changing the weights. Existing savings and debt stay with each member. Removing a member sets its daily rate to zero.",
+          "Vapor 0.7.0 supports local fuel pools and ordinary Mission commands on a paired host. To read or change shared pool membership over Cloud Relay, the selected host must run a stable Vapor 0.7.2 or later. On an earlier host, run the pool and share commands directly there.",
           "For one funded pass, create a Mission with a daily rate of zero and set its savings cap to the pass estimate. Its opening balance covers one pass. You can grant more fuel if it needs another visit.",
         ],
         terminal: { title: "Share an allowance, inspect the pool, or grant fuel once", commands: ["vapor mission share studio 120 0 synth-guide=2 installer=1", "vapor mission pool studio", "vapor mission grant synth-guide 300"] },

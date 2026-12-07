@@ -121,7 +121,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- **Menu bar dispatch (`⌘⇧V`) & desktop window (`⌘O`):** Launch tasks from any app, view Dock badges for blocked sessions, and navigate via `J`/`K`, `⌘K`, and `⌘R`.",
           "- **2×2 Superlogical Rex pane tiling:** Places up to four panes per Rex window, reclaims exited slots automatically, and follows `~/.config/vapor/routing.toml` or custom routing plugins.",
           "- **Subscription meters & Trail runway:** Displays live 5-hour and weekly usage bars alongside calibrated Vapor Trail runway hours (`1–4.5h left` or `resets before exhaustion`).",
-          "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Requires Vapor 0.7.0 and Vapor for Mac 0.12.0 or later.",
+          "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Use Vapor for Mac 0.12.0 or later with a host running Vapor 0.7.0 or later. To manage shared fuel pools from a paired device, the host needs a stable Vapor 0.7.2 or later.",
           "- **Paired iPhone (Pro):** Build the companion from source and connect to your host over Cloud Relay. Check Mission progress, answer a Forum question, or send a task to your Mac.",
           "",
           "### Install on macOS 14+ (Apple silicon)",

@@ -130,7 +130,21 @@ interface PendingRpc {
 }
 
 const DEFAULT_RPC_TIMEOUT_MS = 15_000;
+// Account discovery on the host can consume 20 seconds before returning the preview.
+const ROUTING_PREVIEW_RPC_TIMEOUT_MS = 30_000;
 const DEFAULT_PUSH_COOLDOWN_MS = 60_000;
+
+// Older hosts remove path-shaped Mission IDs from a pool's weights before sending it.
+export function supportsCompletePoolWeights(version: string): boolean {
+  if (version.length > 128) return false;
+  const release = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$/.exec(version);
+  if (!release) return false;
+  const major = Number(release[1]);
+  const minor = Number(release[2]);
+  const patch = Number(release[3]);
+  return [major, minor, patch].every(Number.isSafeInteger)
+    && (major > 0 || minor > 7 || (minor === 7 && patch >= 2));
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response([204, 205, 304].includes(status) ? null : JSON.stringify(body), {
@@ -913,8 +927,7 @@ export class UserPoolDO {
     if (type === "host_hello") {
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
-      const version = asStr(msg["version"]);
-      if (version) host.version = version;
+      host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
 
       const snapshot = asObj(msg["snapshot"]);
       if (Array.isArray(msg["accounts"])) {
@@ -1052,6 +1065,12 @@ export class UserPoolDO {
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
     if (!device || device.accountId !== accountId || device.hostId !== hostId || device.revokedAtMs !== null ||
         this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
+    if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
+      return jsonResponse({ error: {
+        code: "HOST_UPDATE_REQUIRED",
+        message: "Remote fuel pools require a stable Vapor host 0.7.2 or later. Update the selected host or run vapor mission pool and vapor mission share directly on it.",
+      } }, 409);
+    }
     return this.dispatchRpcToHost(host, method, path, body);
   }
 
@@ -1062,7 +1081,10 @@ export class UserPoolDO {
     body: unknown,
   ): Promise<Response> {
     const requestId = `rpc_${crypto.randomUUID().replaceAll("-", "")}`;
-    const timeoutMs = this.env.__rpcTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
+    const routeTimeoutMs = method === "POST" && path === "/v1/routing/preview"
+      ? ROUTING_PREVIEW_RPC_TIMEOUT_MS
+      : DEFAULT_RPC_TIMEOUT_MS;
+    const timeoutMs = this.env.__rpcTimeoutMs ?? routeTimeoutMs;
 
     const promise = new Promise<{ status: number; body: unknown }>((resolve, reject) => {
       const timer = setTimeout(() => {
