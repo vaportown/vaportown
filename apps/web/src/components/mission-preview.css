@@ -60,8 +60,8 @@
 .mission-reading > span { font-size: .82rem; color: #455a50; }
 .mission-next b { display: block; margin-bottom: 3px; font-size: .82rem; }
 .mission-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.mission-log .btn { cursor: pointer; color: #f9f9ed; background: #254942; border-color: #254942; }
-.mission-log .mission-grant { background: transparent; color: #254942; }
+.mission-log .btn { --surface-hover: #193c36; cursor: pointer; color: #f9f9ed; background: #254942; border-color: #254942; }
+.mission-log .mission-grant { --surface-hover: #e0eadf; background: transparent; color: #254942; }
 .mission-log .btn:focus-visible { outline: 3px solid #ba5d2e; outline-offset: 3px; }
 .mission-foot { margin: 16px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
 .mission-foot a { white-space: normal; }
