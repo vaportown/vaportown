@@ -7,12 +7,20 @@ import {
   AGENTS_MD_PRESETS,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
+  ROUTING_TASK_LANES,
+  SANDBOX_CAPABILITIES,
   SUBSCRIPTION_PLAN_TIERS,
+  SUBSCRIPTION_POOL_PORTFOLIOS,
   TOOL_PAGES,
   auditAgentsMarkdown,
+  buildAgentSandboxPolicy,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
+  computeSubscriptionPoolEstimate,
   getToolBySlug,
+  simulateRoutingConfig,
+  type HarnessId,
+  type LaneAssignment,
   type ToolPageSpec,
 } from "../data/tools/catalog";
 import "../styles/tools.css";
@@ -641,6 +649,594 @@ vapor-browser mcp-config --agent cursor`}
   );
 }
 
+function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [portfolioId, setPortfolioId] = useState<string>("dual-200-cross-vendor");
+  const [parallelPanes, setParallelPanes] = useState<number>(3);
+  const [activeHours, setActiveHours] = useState<number>(8);
+  const [turnsPerPaneHour, setTurnsPerPaneHour] = useState<number>(25);
+  const [claimResets, setClaimResets] = useState<boolean>(true);
+
+  const est = computeSubscriptionPoolEstimate({
+    portfolioId,
+    parallelPanes,
+    activeHoursPerDay: activeHours,
+    turnsPerPaneHour,
+    claimBankedResets: claimResets,
+  });
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "claude-max-vs-chatgpt-pro-vs-google-ai-ultra" }}
+              className="btn"
+            >
+              <span>Max vs. Pro vs. Ultra</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select a subscription seat or Vapor pool
+              </div>
+              <div className="vt-preset-row" role="group" aria-label="Subscription portfolios">
+                {SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="vt-chip"
+                    aria-pressed={portfolioId === p.id}
+                    onClick={() => setPortfolioId(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-panes">
+                  <span>Concurrent active agent panes / worktrees</span>
+                  <span className="vt-field-val">{parallelPanes} panes</span>
+                </label>
+                <input
+                  id="pool-panes"
+                  className="vt-range"
+                  type="range"
+                  min={1}
+                  max={8}
+                  step={1}
+                  value={parallelPanes}
+                  onChange={(e) => setParallelPanes(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-hours">
+                  <span>Active coding hours per workday (22 days/mo)</span>
+                  <span className="vt-field-val">{activeHours} hr/day</span>
+                </label>
+                <input
+                  id="pool-hours"
+                  className="vt-range"
+                  type="range"
+                  min={2}
+                  max={14}
+                  step={1}
+                  value={activeHours}
+                  onChange={(e) => setActiveHours(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pool-turns">
+                  <span>Turns per pane per hour (including tool loops)</span>
+                  <span className="vt-field-val">{turnsPerPaneHour} turns/hr</span>
+                </label>
+                <input
+                  id="pool-turns"
+                  className="vt-range"
+                  type="range"
+                  min={10}
+                  max={50}
+                  step={5}
+                  value={turnsPerPaneHour}
+                  onChange={(e) => setTurnsPerPaneHour(Number(e.target.value))}
+                />
+              </div>
+
+              <label className="vt-check-row" style={{ marginTop: 12 }}>
+                <input
+                  type="checkbox"
+                  checked={claimResets}
+                  onChange={(e) => setClaimResets(e.target.checked)}
+                />
+                <span>
+                  <strong>Auto-claim banked 5-hour resets in Vapor</strong>
+                  <br />
+                  <span style={{ color: "var(--ink-dark-muted)" }}>
+                    Adds eligible Claude free-reset bursts via{" "}
+                    <code>vapor pool claim-reset</code>
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · 5-hour burst headroom &amp; monthly API multiple
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">5-hour burst coverage</div>
+                  <div className="vt-stat-num">{est.fiveHourCoveragePct}%</div>
+                  <div className="vt-stat-sub">
+                    {est.effectiveFiveHourCapacity.toLocaleString("en-US")} cap vs.{" "}
+                    {est.peakFiveHourTurnDemand.toLocaleString("en-US")} peak turns
+                  </div>
+                </div>
+
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Realized plan multiple</div>
+                  <div className="vt-stat-num">
+                    {est.realizedSubsidyMultiple.toFixed(1)}x
+                  </div>
+                  <div className="vt-stat-sub">
+                    {formatUsd(est.portfolio.monthlyFeeUsd)}/mo fee · up to{" "}
+                    {formatUsd(est.effectiveMonthlyCeilingUsd)} API ceiling
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Portfolio diagnostics">
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {est.fitsFiveHourBurst ? "Pass" : "Action"}
+                  </span>
+                  <strong>
+                    {est.fitsFiveHourBurst
+                      ? "Covers peak 5-hour multi-pane burst"
+                      : "5-hour rolling bar saturates under peak burst"}
+                  </strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    {est.portfolio.summary}
+                  </div>
+                </li>
+                <li className="vt-diag-item">
+                  <span className="vt-diag-badge">
+                    {est.portfolio.vendorCount >= 2 ? "Pass" : "Advisory"}
+                  </span>
+                  <strong>{est.resilienceLabel}</strong>
+                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                    Harnesses: {est.portfolio.harnesses}. Monthly demand:{" "}
+                    {est.monthlyTurnDemand.toLocaleString("en-US")} turns (~
+                    {formatUsd(est.estimatedMonthlyApiDemandUsd)} warm API list value).
+                  </div>
+                </li>
+              </ul>
+
+              <CodeBlock
+                title="Pool logins in Vapor"
+                lang="bash"
+                code={`vapor login import --all
+vapor pool status
+vapor claude`}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [enabledIds, setEnabledIds] = useState<readonly string[]>([
+    "run-tests",
+    "git-local",
+    "loopback-server",
+    "vapor-browser",
+  ]);
+  const [useWorktree, setUseWorktree] = useState<boolean>(true);
+  const [unattended, setUnattended] = useState<boolean>(false);
+
+  const policy = buildAgentSandboxPolicy({
+    enabledCapabilityIds: enabledIds,
+    useGitWorktree: useWorktree,
+    unattendedMission: unattended,
+  });
+
+  function toggleCap(id: string) {
+    setEnabledIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-sandboxing-and-permissions" }}
+              className="btn"
+            >
+              <span>Sandboxing guide</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Select workspace capabilities &amp; isolation boundaries
+              </div>
+              <div className="vt-check-list">
+                {SANDBOX_CAPABILITIES.map((cap) => (
+                  <label className="vt-check-row" key={cap.id}>
+                    <input
+                      type="checkbox"
+                      checked={enabledIds.includes(cap.id)}
+                      onChange={() => toggleCap(cap.id)}
+                    />
+                    <span>
+                      <strong>{cap.label}</strong>
+                      <br />
+                      <span style={{ color: "var(--ink-dark-muted)" }}>
+                        {cap.detail}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="vt-check-list" style={{ marginTop: 16 }}>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={useWorktree}
+                    onChange={(e) => setUseWorktree(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Isolate inside a dedicated git worktree</strong>
+                  </span>
+                </label>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={unattended}
+                    onChange={(e) => setUnattended(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Unattended background or overnight Mission</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Generated .claude/settings.json &amp; Codex sandbox policy
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Exposure profile</div>
+                  <div className="vt-stat-num">{policy.riskTier}</div>
+                  <div className="vt-stat-sub">
+                    {policy.allowRuleCount} allow rules · {policy.denyRuleCount} deny
+                    rules
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Checkout boundary</div>
+                  <div className="vt-stat-num">
+                    {useWorktree ? "worktree" : "shared"}
+                  </div>
+                  <div className="vt-stat-sub">
+                    {unattended ? "Unattended run" : "Interactive supervision"}
+                  </div>
+                </div>
+              </div>
+
+              <ul className="vt-diag-list" aria-label="Sandbox diagnostics">
+                {policy.findings.map((f) => (
+                  <li className="vt-diag-item" key={f.id}>
+                    <span className="vt-diag-badge">
+                      {f.severity === "ok"
+                        ? "Pass"
+                        : f.severity === "warn"
+                          ? "Advisory"
+                          : "Action"}
+                    </span>
+                    <strong>{f.title}</strong>
+                    <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
+                      {f.detail}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <CodeBlock
+                title=".claude/settings.json"
+                lang="json"
+                code={policy.claudeSettingsJson}
+              />
+
+              <div style={{ marginTop: 14 }}>
+                <CodeBlock
+                  title="Codex & worktree launch"
+                  lang="bash"
+                  code={`${policy.worktreeSnippet}\n${policy.codexCommand}`}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+const HARNESS_OPTIONS: readonly { readonly id: HarnessId; readonly label: string }[] = [
+  { id: "claude", label: "Claude Code (claude)" },
+  { id: "codex", label: "OpenAI Codex CLI (codex)" },
+  { id: "agy", label: "Google Antigravity (agy)" },
+];
+
+function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [assignments, setAssignments] = useState<
+    Readonly<Record<string, LaneAssignment>>
+  >(() =>
+    Object.fromEntries(
+      ROUTING_TASK_LANES.map((l) => [
+        l.id,
+        { primary: l.defaultPrimary, fallback: l.defaultFallback },
+      ]),
+    ),
+  );
+  const [rotatePct, setRotatePct] = useState<number>(88);
+  const [crossReview, setCrossReview] = useState<boolean>(true);
+
+  const sim = simulateRoutingConfig({
+    assignments,
+    rotateAtQuotaPct: rotatePct,
+    enforceCrossVendorReview: crossReview,
+  });
+
+  function updateLane(laneId: string, field: "primary" | "fallback", value: HarnessId) {
+    setAssignments((prev) => {
+      const current = prev[laneId] ?? { primary: "claude", fallback: "codex" };
+      return {
+        ...prev,
+        [laneId]: {
+          ...current,
+          [field]: value,
+        },
+      };
+    });
+  }
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "local-subscription-routing-vs-api-gateways" }}
+              className="btn"
+            >
+              <span>Local routing vs. API gateways</span>
+            </Link>
+          </div>
+
+          <div className="vt-tool-grid">
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Assign primary &amp; fallback harnesses per task lane
+              </div>
+              {ROUTING_TASK_LANES.map((lane) => {
+                const picked = assignments[lane.id] ?? {
+                  primary: lane.defaultPrimary,
+                  fallback: lane.defaultFallback,
+                };
+                return (
+                  <div className="vt-field" key={lane.id}>
+                    <div className="vt-field-head">
+                      <span>
+                        <strong>{lane.label}</strong>
+                      </span>
+                      <span className="vt-field-val">{lane.taskSharePct}% share</span>
+                    </div>
+                    <div className="vt-stat-grid">
+                      <div>
+                        <label
+                          className="vt-stat-label"
+                          htmlFor={`route-${lane.id}-primary`}
+                        >
+                          Primary
+                        </label>
+                        <select
+                          id={`route-${lane.id}-primary`}
+                          className="vt-select"
+                          value={picked.primary}
+                          onChange={(e) =>
+                            updateLane(
+                              lane.id,
+                              "primary",
+                              e.target.value as HarnessId,
+                            )
+                          }
+                        >
+                          {HARNESS_OPTIONS.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          className="vt-stat-label"
+                          htmlFor={`route-${lane.id}-fallback`}
+                        >
+                          Quota fallback
+                        </label>
+                        <select
+                          id={`route-${lane.id}-fallback`}
+                          className="vt-select"
+                          value={picked.fallback}
+                          onChange={(e) =>
+                            updateLane(
+                              lane.id,
+                              "fallback",
+                              e.target.value as HarnessId,
+                            )
+                          }
+                        >
+                          {HARNESS_OPTIONS.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="vt-field" style={{ marginTop: 14 }}>
+                <label className="vt-field-head" htmlFor="route-rotate-pct">
+                  <span>Pre-limit 5-hour quota rotation threshold</span>
+                  <span className="vt-field-val">{rotatePct}%</span>
+                </label>
+                <input
+                  id="route-rotate-pct"
+                  className="vt-range"
+                  type="range"
+                  min={65}
+                  max={98}
+                  step={1}
+                  value={rotatePct}
+                  onChange={(e) => setRotatePct(Number(e.target.value))}
+                />
+              </div>
+
+              <label className="vt-check-row" style={{ marginTop: 10 }}>
+                <input
+                  type="checkbox"
+                  checked={crossReview}
+                  onChange={(e) => setCrossReview(e.target.checked)}
+                />
+                <span>
+                  <strong>Require distinct vendor for PR review</strong>
+                </span>
+              </label>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Primary workload split &amp; generated routing.toml
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Primary lane split</div>
+                  <div className="vt-stat-num">
+                    {sim.shareByHarness.claude}/{sim.shareByHarness.codex}/
+                    {sim.shareByHarness.agy}%
+                  </div>
+                  <div className="vt-stat-sub">Claude / Codex / Antigravity</div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Vendor diversity</div>
+                  <div className="vt-stat-num">
+                    {sim.activeVendorCount} vendors
+                  </div>
+                  <div className="vt-stat-sub">
+                    {sim.crossVendorReviewActive
+                      ? "Cross-model review active"
+                      : "Same-vendor review warning"}
+                  </div>
+                </div>
+              </div>
+
+              <CodeBlock
+                title="~/.config/vapor/routing.toml"
+                lang="toml"
+                code={sim.routingToml}
+              />
+            </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export function ToolsIndexPage() {
   return (
     <>
@@ -734,6 +1330,15 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   }
   if (tool.slug === "agents-md-token-auditor") {
     return <AgentsMdAuditorBody tool={tool} />;
+  }
+  if (tool.slug === "subscription-pool-planner") {
+    return <SubscriptionPoolPlannerBody tool={tool} />;
+  }
+  if (tool.slug === "agent-sandbox-policy-builder") {
+    return <SandboxPolicyBuilderBody tool={tool} />;
+  }
+  if (tool.slug === "routing-toml-simulator") {
+    return <RoutingTomlSimulatorBody tool={tool} />;
   }
   return <McpTokenEstimatorBody tool={tool} />;
 }

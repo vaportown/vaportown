@@ -754,6 +754,485 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
   };
 }
 
+export interface SubscriptionPoolPortfolio {
+  readonly id: string;
+  readonly label: string;
+  readonly monthlyFeeUsd: number;
+  readonly seatCount: number;
+  readonly vendorCount: 1 | 2 | 3;
+  readonly harnesses: string;
+  readonly fiveHourBurstTurns: number;
+  readonly monthlyApiCeilingUsd: number;
+  readonly resetClaimSeats: number;
+  readonly summary: string;
+}
+
+export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] = [
+  {
+    id: "claude-pro-20",
+    label: "Claude Pro ($20)",
+    monthlyFeeUsd: 20,
+    seatCount: 1,
+    vendorCount: 1,
+    harnesses: "Claude Code",
+    fiveHourBurstTurns: 45,
+    monthlyApiCeilingUsd: 260,
+    resetClaimSeats: 0,
+    summary: "Entry single-pane tier for light daily prompts and small diffs.",
+  },
+  {
+    id: "claude-max-100",
+    label: "Claude Max 5x ($100)",
+    monthlyFeeUsd: 100,
+    seatCount: 1,
+    vendorCount: 1,
+    harnesses: "Claude Code",
+    fiveHourBurstTurns: 210,
+    monthlyApiCeilingUsd: 1_230,
+    resetClaimSeats: 1,
+    summary: "Steady single-pane Claude Code development across normal workdays.",
+  },
+  {
+    id: "claude-max-200",
+    label: "Claude Max 20x ($200)",
+    monthlyFeeUsd: 200,
+    seatCount: 1,
+    vendorCount: 1,
+    harnesses: "Claude Code",
+    fiveHourBurstTurns: 780,
+    monthlyApiCeilingUsd: 4_800,
+    resetClaimSeats: 1,
+    summary: "High single-seat burst ceiling; shares one weekly Opus sub-cap.",
+  },
+  {
+    id: "chatgpt-pro-200",
+    label: "ChatGPT Pro 200 ($200)",
+    monthlyFeeUsd: 200,
+    seatCount: 1,
+    vendorCount: 1,
+    harnesses: "Codex CLI",
+    fiveHourBurstTurns: 820,
+    monthlyApiCeilingUsd: 4_010,
+    resetClaimSeats: 0,
+    summary: "High-autonomy GPT-6.2 runs inside Seatbelt and Landlock sandboxes.",
+  },
+  {
+    id: "dual-max-100-pool",
+    label: "2x Claude Max 5x Pool ($200)",
+    monthlyFeeUsd: 200,
+    seatCount: 2,
+    vendorCount: 1,
+    harnesses: "Claude Code (2 accounts)",
+    fiveHourBurstTurns: 420,
+    monthlyApiCeilingUsd: 2_460,
+    resetClaimSeats: 2,
+    summary: "Two independent 5-hour windows and two banked resets in Vapor.",
+  },
+  {
+    id: "dual-200-cross-vendor",
+    label: "Claude Max 20x + ChatGPT Pro ($400)",
+    monthlyFeeUsd: 400,
+    seatCount: 2,
+    vendorCount: 2,
+    harnesses: "Claude Code + Codex CLI",
+    fiveHourBurstTurns: 1_600,
+    monthlyApiCeilingUsd: 8_810,
+    resetClaimSeats: 1,
+    summary: "Uncorrelated quota clocks plus cross-model adversarial PR review.",
+  },
+  {
+    id: "tri-vendor-flagship",
+    label: "Max 20x + ChatGPT Pro + AI Ultra ($650)",
+    monthlyFeeUsd: 650,
+    seatCount: 3,
+    vendorCount: 3,
+    harnesses: "Claude Code + Codex CLI + Antigravity",
+    fiveHourBurstTurns: 2_450,
+    monthlyApiCeilingUsd: 15_760,
+    resetClaimSeats: 1,
+    summary: "Full three-vendor pool for parallel worktrees and overnight Missions.",
+  },
+];
+
+export interface SubscriptionPoolInput {
+  readonly portfolioId: string;
+  readonly parallelPanes: number;
+  readonly activeHoursPerDay: number;
+  readonly turnsPerPaneHour: number;
+  readonly claimBankedResets: boolean;
+}
+
+export interface SubscriptionPoolEstimate {
+  readonly portfolio: SubscriptionPoolPortfolio;
+  readonly peakFiveHourTurnDemand: number;
+  readonly monthlyTurnDemand: number;
+  readonly effectiveFiveHourCapacity: number;
+  readonly fiveHourCoveragePct: number;
+  readonly estimatedMonthlyApiDemandUsd: number;
+  readonly effectiveMonthlyCeilingUsd: number;
+  readonly realizedSubsidyMultiple: number;
+  readonly resilienceLabel: string;
+  readonly fitsFiveHourBurst: boolean;
+}
+
+export function computeSubscriptionPoolEstimate(
+  input: SubscriptionPoolInput,
+): SubscriptionPoolEstimate {
+  const portfolio =
+    SUBSCRIPTION_POOL_PORTFOLIOS.find((p) => p.id === input.portfolioId) ??
+    SUBSCRIPTION_POOL_PORTFOLIOS[2]!;
+  const panes = Math.max(1, Math.min(12, Math.round(input.parallelPanes)));
+  const hours = Math.max(1, Math.min(16, Math.round(input.activeHoursPerDay)));
+  const turnsPerHour = Math.max(5, Math.min(60, Math.round(input.turnsPerPaneHour)));
+
+  const burstWindowHours = Math.min(5, hours);
+  const peakFiveHourTurnDemand = panes * burstWindowHours * turnsPerHour;
+  const monthlyTurnDemand = panes * hours * turnsPerHour * 22;
+
+  const resetTurnBonus = input.claimBankedResets ? portfolio.resetClaimSeats * 140 : 0;
+  const resetUsdBonus = input.claimBankedResets ? portfolio.resetClaimSeats * 310 : 0;
+
+  const effectiveFiveHourCapacity = portfolio.fiveHourBurstTurns + resetTurnBonus;
+  const fiveHourCoveragePct = Math.round(
+    (effectiveFiveHourCapacity / Math.max(1, peakFiveHourTurnDemand)) * 100,
+  );
+  const estimatedMonthlyApiDemandUsd = monthlyTurnDemand * 0.24;
+  const effectiveMonthlyCeilingUsd = portfolio.monthlyApiCeilingUsd + resetUsdBonus;
+  const realizedSubsidyMultiple =
+    Math.min(estimatedMonthlyApiDemandUsd, effectiveMonthlyCeilingUsd) /
+    Math.max(1, portfolio.monthlyFeeUsd);
+
+  const resilienceLabel =
+    portfolio.vendorCount === 1
+      ? portfolio.seatCount > 1
+        ? "Multi-seat single-vendor clock"
+        : "Single-seat single-vendor clock"
+      : portfolio.vendorCount === 2
+        ? "Dual-vendor independent clocks"
+        : "Tri-vendor independent clocks";
+
+  return {
+    portfolio,
+    peakFiveHourTurnDemand,
+    monthlyTurnDemand,
+    effectiveFiveHourCapacity,
+    fiveHourCoveragePct,
+    estimatedMonthlyApiDemandUsd,
+    effectiveMonthlyCeilingUsd,
+    realizedSubsidyMultiple,
+    resilienceLabel,
+    fitsFiveHourBurst: effectiveFiveHourCapacity >= peakFiveHourTurnDemand,
+  };
+}
+
+export interface SandboxCapabilityOption {
+  readonly id: string;
+  readonly label: string;
+  readonly detail: string;
+  readonly claudeAllowRules: readonly string[];
+}
+
+export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
+  {
+    id: "run-tests",
+    label: "Run workspace typecheck, unit, and PBT suites",
+    detail: "Allows npm, pnpm, cargo test, and pytest inside the repository root.",
+    claudeAllowRules: [
+      "Bash(npm run *)",
+      "Bash(pnpm *)",
+      "Bash(cargo test*)",
+      "Bash(pytest*)",
+    ],
+  },
+  {
+    id: "git-local",
+    label: "Create local branches, commits, and diffs",
+    detail: "Allows local git status, diff, checkout, and commit without remote push.",
+    claudeAllowRules: [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+    ],
+  },
+  {
+    id: "loopback-server",
+    label: "Bind 127.0.0.1 loopback servers for local UI verification",
+    detail: "Permits local build servers and ra walk visual journey runners.",
+    claudeAllowRules: ["Bash(npx --no-install ra *)", "Bash(node scripts/*)"],
+  },
+  {
+    id: "git-push-pr",
+    label: "Push task branches and open GitHub pull requests",
+    detail: "Grants controlled git push and gh pr create or checks commands.",
+    claudeAllowRules: [
+      "Bash(git push -u origin *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr checks *)",
+    ],
+  },
+  {
+    id: "vapor-browser",
+    label: "Drive authenticated web apps via isolated Vapor Browser",
+    detail: "Uses a dedicated WKWebView cookie store instead of personal Chrome.",
+    claudeAllowRules: ["Bash(vapor-browser *)"],
+  },
+  {
+    id: "host-secrets",
+    label: "Permit reading ~/.ssh, ~/.aws, and .env* credentials (high risk)",
+    detail: "Disables secret-path deny rules; avoid during unattended agent sessions.",
+    claudeAllowRules: [],
+  },
+];
+
+export interface SandboxPolicyInput {
+  readonly enabledCapabilityIds: readonly string[];
+  readonly useGitWorktree: boolean;
+  readonly unattendedMission: boolean;
+}
+
+export interface SandboxPolicyResult {
+  readonly riskTier: "low" | "moderate" | "elevated";
+  readonly allowRuleCount: number;
+  readonly denyRuleCount: number;
+  readonly claudeSettingsJson: string;
+  readonly codexCommand: string;
+  readonly worktreeSnippet: string;
+  readonly findings: readonly AgentsMdFinding[];
+}
+
+export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolicyResult {
+  const enabled = new Set(input.enabledCapabilityIds);
+  const allowRules: string[] = ["Read(**)", "Edit(**)"];
+  for (const cap of SANDBOX_CAPABILITIES) {
+    if (enabled.has(cap.id)) {
+      allowRules.push(...cap.claudeAllowRules);
+    }
+  }
+
+  const denyRules: string[] = [
+    "Bash(rm -rf /*)",
+    "Bash(sudo *)",
+    "Bash(curl * | sh*)",
+    "Bash(wget * | sh*)",
+  ];
+  if (!enabled.has("host-secrets")) {
+    denyRules.push(
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+    );
+  }
+  if (!enabled.has("git-push-pr")) {
+    denyRules.push("Bash(git push*)", "Bash(gh pr merge*)");
+  }
+
+  const exposesSecrets = enabled.has("host-secrets");
+  const missingWorktreeOnMission = input.unattendedMission && !input.useGitWorktree;
+  const riskTier: "low" | "moderate" | "elevated" =
+    exposesSecrets || missingWorktreeOnMission
+      ? "elevated"
+      : enabled.has("git-push-pr")
+        ? "moderate"
+        : "low";
+
+  const claudeSettingsJson = JSON.stringify(
+    {
+      permissions: {
+        allow: allowRules,
+        deny: denyRules,
+      },
+    },
+    null,
+    2,
+  );
+
+  const codexSandboxFlag =
+    enabled.size === 0 ? "read-only" : "workspace-write";
+  const codexApprovalFlag = input.unattendedMission ? "never" : "on-request";
+  const codexCommand = `vapor codex --sandbox ${codexSandboxFlag} \\\n  --ask-for-approval ${codexApprovalFlag}`;
+
+  const worktreeLines: string[] = [];
+  if (input.useGitWorktree) {
+    worktreeLines.push(
+      "git worktree add ../repo-agent-task \\",
+      "  -b feat/agent-task origin/main",
+      "cd ../repo-agent-task",
+    );
+  }
+  worktreeLines.push("vapor claude");
+  if (enabled.has("vapor-browser")) {
+    worktreeLines.push(
+      "vapor-browser open https://staging.example.com \\",
+      "  --profile staging",
+    );
+  }
+  const worktreeSnippet = worktreeLines.join("\n");
+
+  const findings: AgentsMdFinding[] = [
+    {
+      id: "skip-permissions-replacement",
+      severity: exposesSecrets ? "action" : "ok",
+      title: exposesSecrets
+        ? "Host credential paths exposed to tool reads"
+        : "Scoped settings.json replaces bare dangerously-skip-permissions",
+      detail: exposesSecrets
+        ? "Turn off ~/.ssh, ~/.aws, and .env access before running unattended prompts against external web content or third-party packages."
+        : `Grants ${allowRules.length} explicit workspace capabilities while enforcing ${denyRules.length} hard deny rules on credentials and destructive shell pipes.`,
+    },
+    {
+      id: "worktree-isolation",
+      severity: input.useGitWorktree ? "ok" : missingWorktreeOnMission ? "action" : "warn",
+      title: input.useGitWorktree
+        ? "Isolated git worktree protects uncommitted main-tree edits"
+        : "Shared working tree risks branch and index collisions",
+      detail: input.useGitWorktree
+        ? "Each agent runs inside its own checkout directory so builds, git resets, and test artifacts stay isolated."
+        : "Run git worktree add before launching unattended Missions or parallel panes.",
+    },
+    {
+      id: "browser-isolation",
+      severity: "ok",
+      title: enabled.has("vapor-browser")
+        ? "Dedicated Vapor Browser WKWebView cookie boundary active"
+        : "No ambient browser cookie access granted",
+      detail: enabled.has("vapor-browser")
+        ? "Keeps staging or SaaS sessions in a named profile separate from personal Chrome and password autofill."
+        : "Enable the Vapor Browser capability when an agent needs authenticated UI verification or human 2FA handoff.",
+    },
+  ];
+
+  return {
+    riskTier,
+    allowRuleCount: allowRules.length,
+    denyRuleCount: denyRules.length,
+    claudeSettingsJson,
+    codexCommand,
+    worktreeSnippet,
+    findings,
+  };
+}
+
+export type HarnessId = "claude" | "codex" | "agy";
+
+export interface RoutingTaskLane {
+  readonly id: string;
+  readonly label: string;
+  readonly taskSharePct: number;
+  readonly defaultPrimary: HarnessId;
+  readonly defaultFallback: HarnessId;
+}
+
+export const ROUTING_TASK_LANES: readonly RoutingTaskLane[] = [
+  {
+    id: "planning",
+    label: "Architecture & long-context planning",
+    taskSharePct: 20,
+    defaultPrimary: "claude",
+    defaultFallback: "agy",
+  },
+  {
+    id: "implementation",
+    label: "Multi-file implementation & refactors",
+    taskSharePct: 45,
+    defaultPrimary: "codex",
+    defaultFallback: "claude",
+  },
+  {
+    id: "review",
+    label: "Adversarial PR & security review",
+    taskSharePct: 20,
+    defaultPrimary: "claude",
+    defaultFallback: "codex",
+  },
+  {
+    id: "browser_ui",
+    label: "UI journeys & browser verification",
+    taskSharePct: 15,
+    defaultPrimary: "agy",
+    defaultFallback: "claude",
+  },
+];
+
+export interface LaneAssignment {
+  readonly primary: HarnessId;
+  readonly fallback: HarnessId;
+}
+
+export interface RoutingSimInput {
+  readonly assignments: Readonly<Record<string, LaneAssignment>>;
+  readonly rotateAtQuotaPct: number;
+  readonly enforceCrossVendorReview: boolean;
+}
+
+export interface RoutingSimResult {
+  readonly shareByHarness: Readonly<Record<HarnessId, number>>;
+  readonly activeVendorCount: number;
+  readonly crossVendorReviewActive: boolean;
+  readonly routingToml: string;
+}
+
+export function simulateRoutingConfig(input: RoutingSimInput): RoutingSimResult {
+  const shares: Record<HarnessId, number> = { claude: 0, codex: 0, agy: 0 };
+  const activeVendors = new Set<HarnessId>();
+
+  for (const lane of ROUTING_TASK_LANES) {
+    const picked = input.assignments[lane.id] ?? {
+      primary: lane.defaultPrimary,
+      fallback: lane.defaultFallback,
+    };
+    shares[picked.primary] += lane.taskSharePct;
+    activeVendors.add(picked.primary);
+    activeVendors.add(picked.fallback);
+  }
+
+  const implPrimary =
+    input.assignments.implementation?.primary ??
+    ROUTING_TASK_LANES[1]!.defaultPrimary;
+  const reviewPrimary =
+    input.assignments.review?.primary ?? ROUTING_TASK_LANES[2]!.defaultPrimary;
+  const crossVendorReviewActive =
+    input.enforceCrossVendorReview || implPrimary !== reviewPrimary;
+
+  const rotatePct = Math.max(60, Math.min(98, Math.round(input.rotateAtQuotaPct)));
+
+  const tomlLines: string[] = [
+    "# ~/.config/vapor/routing.toml",
+    "# Native CLI routing over official OAuth logins",
+    "",
+    "[pool]",
+    `rotate_at_five_hour_pct = ${rotatePct}`,
+    "claim_banked_resets = true",
+    "in_place_pane_handoff = true",
+    "",
+    "[review]",
+    `require_distinct_vendor = ${input.enforceCrossVendorReview ? "true" : "false"}`,
+    "",
+  ];
+
+  for (const lane of ROUTING_TASK_LANES) {
+    const picked = input.assignments[lane.id] ?? {
+      primary: lane.defaultPrimary,
+      fallback: lane.defaultFallback,
+    };
+    tomlLines.push(
+      `[routes.${lane.id}]`,
+      `primary = "${picked.primary}"`,
+      `fallback = "${picked.fallback}"`,
+      "",
+    );
+  }
+
+  return {
+    shareByHarness: shares,
+    activeVendorCount: activeVendors.size,
+    crossVendorReviewActive,
+    routingToml: tomlLines.join("\n").trimEnd(),
+  };
+}
+
 export interface ToolFaqItem {
   readonly question: string;
   readonly answer: string;
@@ -834,6 +1313,72 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
         question: "Does this auditor upload my private CLAUDE.md or AGENTS.md text?",
         answer:
           "No. Token estimation and portability checks run synchronously inside your browser tab with zero API requests or telemetry.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[3]!,
+    eyebrow: "Token economics · Subscription portfolio planner",
+    lead: "Compare a single $20, $100, or $200 coding plan against 2x $100 seat pools and cross-vendor Claude Max + ChatGPT Pro + Google AI Ultra portfolios across 5-hour burst demand, weekly sub-caps, and banked resets.",
+    faqs: [
+      {
+        question: "What is the difference between Claude Pro ($20), Claude Max 5x ($100), and Claude Max 20x ($200) for Claude Code?",
+        answer:
+          "Claude Pro ($20/month) fits light single-pane sessions, whereas Claude Max 5x ($100/month) and Max 20x ($200/month) scale 5-hour rolling token allowances by roughly 5x and 20x for heavy agentic coding. All single-account tiers still enforce one shared weekly model sub-cap, which is why full-time multi-pane engineers often pool two seats or add ChatGPT Pro in Vapor.",
+      },
+      {
+        question: "Is one $200 Claude Max 20x plan better than two $100 Max 5x plans or adding ChatGPT Pro ($200)?",
+        answer:
+          "One $200 Max 20x seat delivers roughly double the monthly token volume of two $100 Max 5x seats, while two $100 seats provide two independent weekly clocks and two banked 5-hour resets. Once you spend $400/month, pairing $200 Claude Max 20x with $200 ChatGPT Pro beats two single-vendor seats because Codex CLI and Claude Code run on uncorrelated quota clocks and can adversarially review each other's pull requests.",
+      },
+      {
+        question: "How does Vapor rotate across pooled subscriptions when a 5-hour bar hits 100%?",
+        answer:
+          "Wrap your harness as vapor claude, vapor codex, or vapor agy. Vapor monitors 5-hour and weekly quota headroom across every imported subscription, claims banked free resets when eligible, and swaps to your next healthy seat or fallback provider inside the same terminal pane without losing repo context.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[4]!,
+    eyebrow: "Security & sandboxing · Local policy generator",
+    lead: "Select the exact repository capabilities your coding agent needs and generate a scoped Claude Code .claude/settings.json policy, matched Codex CLI Seatbelt or Landlock flags, and an isolated git worktree command instead of running bare --dangerously-skip-permissions.",
+    faqs: [
+      {
+        question: "What does claude --dangerously-skip-permissions do and why is it risky?",
+        answer:
+          "Passing --dangerously-skip-permissions disables all interactive tool and shell approval prompts in Claude Code. Running it directly in a home directory or primary checkout exposes ~/.ssh, ~/.aws, .env files, and remote git push credentials if untrusted test output, dependencies, or web pages contain prompt-injection payloads.",
+      },
+      {
+        question: "What is the safest alternative to --dangerously-skip-permissions for autonomous coding?",
+        answer:
+          "Combine three boundaries: run each task in an isolated git worktree, check in a scoped .claude/settings.json with explicit Bash allow prefixes plus hard Read deny rules on ~/.ssh, ~/.aws, and .env*, and pair Codex CLI with OS-enforced --sandbox workspace-write (macOS Seatbelt and Linux Landlock).",
+      },
+      {
+        question: "How do I isolate authenticated browser sessions from prompt injection?",
+        answer:
+          "Never attach remote debugging or automation extensions to your personal Default Chrome profile. Use Vapor Browser named profiles (--profile staging) so cookies live in a dedicated macOS WKWebsiteDataStore, and handle logins or 2FA manually via vapor-browser show --wait.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[5]!,
+    eyebrow: "Multi-agent routing · Interactive routing.toml builder",
+    lead: "Assign planning, implementation, adversarial diff review, and UI verification lanes across Claude Code, Codex CLI, and Antigravity, preview workload balance, and export a ready-to-use ~/.config/vapor/routing.toml.",
+    faqs: [
+      {
+        question: "How is Vapor routing different from claude-code-router, LiteLLM, or OpenRouter?",
+        answer:
+          "API proxy routers intercept ANTHROPIC_BASE_URL and translate requests into pay-per-token API calls, forfeiting your $200 flat-rate subscription subsidy and risking prompt-cache misses or OAuth header mismatches. Vapor orchestrates the official native claude, codex, and agy CLIs directly over their first-party OAuth subscriptions.",
+      },
+      {
+        question: "Why assign implementation and PR review to different coding agent vendors?",
+        answer:
+          "Models from the same family share blind spots on edge cases they authored. Routing implementation to Codex CLI and adversarial diff review to Claude Code (or vice versa) catches state-machine and boundary regressions before CI runs.",
+      },
+      {
+        question: "Where does routing.toml live on macOS and Linux?",
+        answer:
+          "Place your global policy at ~/.config/vapor/routing.toml (with optional per-repository overrides in .vapor/routing.toml). Both Vapor.app on macOS and the vapor CLI on macOS and Linux read the same file.",
       },
     ],
   },
@@ -951,7 +1496,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       `- **Monthly tool context volume:** ${sampleMcp.mcpMonthlyTokensM.toFixed(1)}M tokens (MCP) vs. ${sampleMcp.cliMonthlyTokensM.toFixed(1)}M tokens (CLI skills), a **${sampleMcp.reductionMultiple.toFixed(1)}x reduction**`,
       "",
     );
-  } else {
+  } else if (tool.slug === "agents-md-token-auditor") {
     const leanAudit = auditAgentsMarkdown({
       content: AGENTS_MD_PRESETS[0]!.content,
       turnsPerDay: 180,
@@ -986,6 +1531,52 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "# Keep canonical instructions in AGENTS.md (read by Codex CLI & Antigravity)",
       "# Reference it in one line from CLAUDE.md (expanded natively by Claude Code):",
       "printf '@AGENTS.md\\n' > CLAUDE.md",
+      "```",
+      "",
+    );
+  } else if (tool.slug === "subscription-pool-planner") {
+    header.push(
+      "## Coding subscription portfolio matrix",
+      "",
+      "| Portfolio | Monthly fee | Harnesses | 5-hour burst turns | Monthly API ceiling | Independent vendor clocks |",
+      "| --- | ---: | --- | ---: | ---: | ---: |",
+      ...SUBSCRIPTION_POOL_PORTFOLIOS.map(
+        (p) =>
+          `| **${p.label}** | $${p.monthlyFeeUsd}/mo | ${p.harnesses} | ~${p.fiveHourBurstTurns.toLocaleString("en-US")} turns | ~$${p.monthlyApiCeilingUsd.toLocaleString("en-US")}/mo | ${p.vendorCount} |`,
+      ),
+      "",
+    );
+  } else if (tool.slug === "agent-sandbox-policy-builder") {
+    const samplePolicy = buildAgentSandboxPolicy({
+      enabledCapabilityIds: ["run-tests", "git-local", "loopback-server", "vapor-browser"],
+      useGitWorktree: true,
+      unattendedMission: false,
+    });
+    header.push(
+      "## Recommended scoped `.claude/settings.json` baseline",
+      "",
+      "```json",
+      samplePolicy.claudeSettingsJson,
+      "```",
+      "",
+      "## Matched Codex CLI Seatbelt / Landlock invocation",
+      "",
+      "```sh",
+      samplePolicy.codexCommand,
+      "```",
+      "",
+    );
+  } else if (tool.slug === "routing-toml-simulator") {
+    const sampleRoute = simulateRoutingConfig({
+      assignments: {},
+      rotateAtQuotaPct: 88,
+      enforceCrossVendorReview: true,
+    });
+    header.push(
+      "## Reference `~/.config/vapor/routing.toml`",
+      "",
+      "```toml",
+      sampleRoute.routingToml,
       "```",
       "",
     );

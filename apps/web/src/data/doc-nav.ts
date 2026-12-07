@@ -112,6 +112,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Keep one lean AGENTS.md below 800 tokens, bridge CLAUDE.md with @AGENTS.md, and extract domain runbooks into on-demand SKILL.md files.",
   ),
   item(
+    "coding-agent-sandboxing-and-permissions",
+    "Sandboxing & permissions",
+    "Architecture",
+    "Sandboxing Claude Code, Codex, and Antigravity without skip-permissions",
+    "Replace bare dangerously-skip-permissions flags with scoped settings.json rules, macOS Seatbelt, Linux Landlock, Git worktrees, and WebKit profiles.",
+  ),
+  item(
     "reset-claiming",
     "Reset claiming",
     "Operations",
@@ -166,6 +173,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Operations",
     "Troubleshooting Claude Code, Codex, and Antigravity quota and session limits",
     "Diagnose 5-hour rolling bars, model-specific weekly sub-caps, per-turn tool limits, and 200K context cliffs, and recover with Vapor rotation.",
+  ),
+  item(
+    "authenticated-browser-workflows-and-human-handoff",
+    "Authenticated web handoffs",
+    "Operations",
+    "Driving authenticated web workflows and human 2FA handoffs in Vapor Browser",
+    "Run persistent isolated WebKit profiles, inspect compact --epoch snapshots, and hand off logins or 2FA in a native window without Chrome cookies.",
   ),
   item(
     "faq",

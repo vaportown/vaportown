@@ -736,7 +736,7 @@
       "steps": [
         {
           "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
-          "expect": "The index lists all three tools and auditors with direct links and Raw .md mirrors.",
+          "expect": "The index lists all six calculators, planners, and builders with direct links and Raw .md mirrors.",
           "image": "01-tools-index.png"
         },
         {
@@ -750,9 +750,24 @@
           "image": "03-mcp-estimator.png"
         },
         {
-          "action": "Open the CLAUDE.md and AGENTS.md token auditor, select the bloated kitchen-sink sample, and recover from an unknown /tools/no-such-tool URL.",
-          "expect": "Live token cost and portability diagnostics flag machine-specific paths, and unknown tool slugs offer a working link back to /tools.",
+          "action": "Open the CLAUDE.md and AGENTS.md token auditor and select the bloated kitchen-sink sample.",
+          "expect": "Live token cost and portability diagnostics flag machine-specific paths and moderate preamble weight.",
           "image": "03b-agents-md-auditor.png"
+        },
+        {
+          "action": "Open the subscription pool planner and select the three-vendor flagship portfolio.",
+          "expect": "5-hour burst coverage, realized subsidy multiples, and vendor resilience diagnostics update live.",
+          "image": "03c-pool-planner.png"
+        },
+        {
+          "action": "Open the sandbox and permission policy builder and inspect the generated .claude/settings.json and Codex flags.",
+          "expect": "Scoped allow and deny rules render with zero page overflow and readable contrast.",
+          "image": "03d-sandbox-builder.png"
+        },
+        {
+          "action": "Open the routing.toml simulator, switch planning to Antigravity, and recover from an unknown /tools/no-such-tool URL.",
+          "expect": "The generated routing.toml updates live, and unknown tool slugs offer a working link back to /tools.",
+          "image": "03e-routing-simulator.png"
         },
         {
           "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",

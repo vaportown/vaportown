@@ -48,6 +48,27 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "CLAUDE.md and AGENTS.md token and portability auditor",
     "Audit CLAUDE.md and AGENTS.md instruction files locally for per-turn token cost, cross-harness drift, and progressive SKILL.md extraction.",
   ),
+  toolItem(
+    "subscription-pool-planner",
+    "Subscription pool & tier planner",
+    "Token economics",
+    "Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner",
+    "Compare $20, $100, $200, and $250 coding plans against multi-seat and cross-vendor Vapor pools across 5-hour limits, weekly caps, and API value.",
+  ),
+  toolItem(
+    "agent-sandbox-policy-builder",
+    "Sandbox & permission builder",
+    "Security & sandboxing",
+    "Claude Code and Codex sandbox and permission policy builder",
+    "Replace bare dangerously-skip-permissions flags with scoped Claude settings.json rules, Codex Seatbelt or Landlock flags, and isolated Git worktrees.",
+  ),
+  toolItem(
+    "routing-toml-simulator",
+    "Multi-agent routing.toml builder",
+    "Multi-agent routing",
+    "Multi-agent task router and routing.toml generator",
+    "Route planning, implementation, adversarial diff review, and browser tasks across Claude Code, Codex CLI, and Antigravity without API proxy shims.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

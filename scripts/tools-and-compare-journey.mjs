@@ -119,6 +119,50 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03b-agents-md-auditor.png");
 
+  // 2c. Exercise Wave 3 interactive tools (pool planner, sandbox builder, routing.toml simulator).
+  await page.goto(`${origin}/tools/subscription-pool-planner`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner",
+    })
+    .waitFor();
+  const triBtn = page.getByRole("button", {
+    name: /Max 20x \+ ChatGPT Pro \+ AI Ultra/,
+  });
+  await triBtn.click();
+  assert.equal(await triBtn.getAttribute("aria-pressed"), "true");
+  await assertNoOverflow(page, "/tools/subscription-pool-planner desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03c-pool-planner.png");
+
+  await page.goto(`${origin}/tools/agent-sandbox-policy-builder`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Code and Codex sandbox and permission policy builder",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/tools/agent-sandbox-policy-builder desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03d-sandbox-builder.png");
+
+  await page.goto(`${origin}/tools/routing-toml-simulator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Multi-agent task router and routing.toml generator",
+    })
+    .waitFor();
+  await page.locator("#route-planning-primary").selectOption("agy");
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /primary = "agy"/,
+  );
+  await assertNoOverflow(page, "/tools/routing-toml-simulator desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03e-routing-simulator.png");
+
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await page.goto(`${origin}/tools/no-such-tool`);
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
@@ -154,7 +198,14 @@ try {
     ["/tools.md", "# Interactive Agent Calculators and Tools"],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
     ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
+    ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
+    ["/tools/agent-sandbox-policy-builder.md", "# Claude Code and Codex sandbox and permission policy builder"],
+    ["/tools/routing-toml-simulator.md", "# Multi-agent task router and routing.toml generator"],
     ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
+    ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
+    ["/compare/vapor-browser-vs-agent-browser-and-browser-use.md", "# Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand"],
+    ["/docs/coding-agent-sandboxing-and-permissions.md", "# Sandboxing Claude Code, Codex, and Antigravity without skip-permissions"],
+    ["/docs/authenticated-browser-workflows-and-human-handoff.md", "# Driving authenticated web workflows and human 2FA handoffs in Vapor Browser"],
     ["/compare/vapor-music-vs-strudel-and-sonic-pi.md", "# Vapor Music vs. Strudel, Sonic Pi, and browser synths"],
     ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (ra) vs. pixel-diff tools"],
     ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
@@ -175,7 +226,14 @@ try {
     "/tools/agent-cost-calculator",
     "/tools/mcp-vs-cli-token-estimator",
     "/tools/agents-md-token-auditor",
+    "/tools/subscription-pool-planner",
+    "/tools/agent-sandbox-policy-builder",
+    "/tools/routing-toml-simulator",
     "/compare/codex-vs-claude-code",
+    "/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
+    "/compare/local-subscription-routing-vs-api-gateways",
+    "/docs/coding-agent-sandboxing-and-permissions",
+    "/docs/authenticated-browser-workflows-and-human-handoff",
     "/compare/vapor-music-vs-strudel-and-sonic-pi",
     "/compare/user-journey-verification-vs-visual-regression",
     "/docs/git-worktrees-for-coding-agents",

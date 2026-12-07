@@ -963,6 +963,466 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and
     relatedDocSlug: "vapor-browser",
     relatedBlogSlug: "formal-verification-and-testing",
   },
+  {
+    ...navMeta("claude-max-vs-chatgpt-pro-vs-google-ai-ultra"),
+    eyebrow: "Token economics · Flagship coding subscriptions",
+    summary:
+      "Claude Max ($100 5x and $200 20x), ChatGPT Pro ($200), and Google AI Ultra ($250) each subsidize thousands of dollars in monthly cached API tokens behind opaque 5-hour and weekly meters. Pooling cross-vendor plans inside Vapor eliminates single-vendor weekly lockouts and unlocks cross-model adversarial review.",
+    matrixHeaders: [
+      "Dimension",
+      "Claude Pro / Max ($20, $100, $200)",
+      "ChatGPT Plus / Pro ($20, $200)",
+      "Google AI Pro / Ultra ($20, $250)",
+    ],
+    matrixRows: [
+      [
+        "Native terminal harness",
+        "Claude Code (claude)",
+        "OpenAI Codex CLI (codex)",
+        "Google Antigravity (agy)",
+      ],
+      [
+        "Flagship coding model",
+        "Claude Opus 5.5 & Fable 5.2",
+        "GPT-6.2 Astra & Sol",
+        "Gemini 4 Carbon & Ion",
+      ],
+      [
+        "Published $200/$250 API ceiling",
+        "~$2,460 to $11,726/mo (cache-tier dependent)",
+        "~$3,538 to $4,484/mo",
+        "~$3,477 to $10,436/mo",
+      ],
+      [
+        "Quota enforcement",
+        "5-hour rolling window + shared weekly Opus sub-cap",
+        "5-hour rolling window + weekly burst cap + banked resets",
+        "Rolling prompt/compute allowance across 1M-context sessions",
+      ],
+      [
+        "Long-context pricing cliff",
+        "2x rate above 200K input tokens",
+        "2x rate above 272K input tokens",
+        "2x rate above 200K input tokens (up to 1M window)",
+      ],
+      [
+        "Vapor integration",
+        "CLAUDE_CONFIG_DIR pooling, in-place rotation, macOS reset helper",
+        "CODEX_HOME pooling, JSON-RPC auto reset claiming, pane swap",
+        "Antigravity login import, live quota probe, fallback routing",
+      ],
+    ],
+    sections: [
+      {
+        id: "twenty-vs-hundred-vs-two-hundred",
+        heading: "When to step up from $20 plans to $100 Max 5x or $200 flagship tiers",
+        paragraphs: [
+          "Entry $20 plans (Claude Pro, ChatGPT Plus, Google AI Pro) handle light solo coding, quick explanations, and occasional 20-turn bug fixes. Once an agent runs multi-file refactors or automated test loops at 100+ turns per workday, a single 5-hour bar on a $20 plan saturates mid-morning.",
+          "Stepping up to Claude Max 5x ($100) covers steady single-pane workdays. Stepping up to $200 flagship plans (Claude Max 20x or ChatGPT Pro) delivers 12x to 24x your monthly subscription fee in warm cached API tokens.",
+        ],
+        bullets: [
+          "Choose one $100 Max 5x seat for single-pane daily feature work (~100 to 160 turns/day).",
+          "Choose one $200 Max 20x or ChatGPT Pro seat for heavy multi-hour refactors on a single vendor.",
+          "Choose a $400 cross-vendor pair ($200 Claude Max + $200 ChatGPT Pro) over two single-vendor $200 seats so weekly model sub-caps and provider outages never halt your terminal.",
+        ],
+      },
+      {
+        id: "pooling-and-trail-calibration",
+        heading: "Pooling subscriptions in Vapor and pricing real value with Vapor Trail",
+        paragraphs: [
+          "Percentage bars hide cache warmth: seeding a cold 150K context burns 5-hour quota roughly 10x faster than warm 0.10x cache reads. Vapor Trail prices every local Claude Code, Codex, and Antigravity turn in cents (1 fuel = $0.01) with zero prompt text stored on disk, while Vapor rotates across your pooled accounts inside the same terminal pane.",
+        ],
+        codeBlock: {
+          title: "Pool cross-vendor plans and audit monthly subsidy multiples",
+          lang: "bash",
+          code: `vapor login import --all
+vapor pool status
+
+# Price your local month against a $200 subscription fee:
+python3 -I vapor-trail.pyz sync
+python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Is Claude Max ($100 or $200) worth it over Claude Pro ($20) for Claude Code?",
+        answer:
+          "Yes for daily terminal engineering. Claude Pro ($20) routinely hits its 5-hour cap within 30 to 50 multi-file turns on Opus, whereas Max 5x ($100) and Max 20x ($200) expand 5-hour throughput by roughly 5x and 20x while keeping per-token costs far below raw API billing.",
+      },
+      {
+        question: "Should I buy ChatGPT Pro ($200) or Claude Max 20x ($200) for coding?",
+        answer:
+          "Claude Max 20x excels at interactive planning, nuanced UI edits, and subagent orchestration in Claude Code, while ChatGPT Pro excels at long unattended Seatbelt/Landlock runs and deep systems debugging in Codex CLI. Engineers running parallel panes get the highest uptime by pairing one seat of each inside Vapor.",
+      },
+      {
+        question: "Can I use two $100 Claude Max 5x accounts instead of one $200 Max 20x account?",
+        answer:
+          "Vapor supports pooling two $100 accounts via separate CLAUDE_CONFIG_DIR directories, giving you two independent weekly clocks and two banked 5-hour resets, though one $200 Max 20x account still provides roughly twice the total monthly token allowance.",
+      },
+    ],
+    relatedToolSlug: "subscription-pool-planner",
+    relatedDocSlug: "coding-agent-pricing-and-quotas",
+    relatedBlogSlug: "measuring-ai-subscription-subsidies",
+  },
+  {
+    ...navMeta("local-subscription-routing-vs-api-gateways"),
+    eyebrow: "Multi-agent routing · Architecture comparison",
+    summary:
+      "API proxy routers (claude-code-router, LiteLLM, OpenRouter) override ANTHROPIC_BASE_URL to translate Claude Code requests into pay-per-token API calls, forfeiting flat-rate $200 subscription subsidies and first-party prompt caches. Vapor routes native claude, codex, and agy CLIs directly over their official OAuth logins.",
+    matrixHeaders: [
+      "Dimension",
+      "Vapor (routing.toml + native CLIs)",
+      "claude-code-router (local proxy)",
+      "LiteLLM / OpenRouter gateways",
+    ],
+    matrixRows: [
+      [
+        "Billing model",
+        "Preserves flat-rate $20-$250 OAuth subscriptions & banked resets",
+        "Pay-per-token API keys on downstream providers",
+        "Pay-per-token API keys (+ gateway markup on hosted tiers)",
+      ],
+      [
+        "Transport mechanism",
+        "Launches unmodified claude, codex, and agy binaries per isolated config dir",
+        "Intercepts ANTHROPIC_BASE_URL HTTP JSON and rewrites tool schemas",
+        "Central HTTP proxy translating OpenAI/Anthropic chat completions",
+      ],
+      [
+        "Prompt cache fidelity",
+        "100% native vendor ephemeral & prefix cache hit rates (95%-98%)",
+        "Cache breakpoints often degrade across schema translation",
+        "Provider-dependent; cross-model failover starts with cold cache",
+      ],
+      [
+        "Vendor harness features",
+        "Full native subagents, Seatbelt/Landlock sandboxes, & compaction",
+        "Limited to Claude Code client surface; non-Anthropic tool quirks",
+        "No terminal pane rotation or local quota-bar awareness",
+      ],
+      [
+        "Vendor ToS posture",
+        "Uses documented CLAUDE_CONFIG_DIR and CODEX_HOME isolation",
+        "Requires API keys; never spoof subscription OAuth tokens",
+        "Enterprise API billing compliance & team spend caps",
+      ],
+    ],
+    sections: [
+      {
+        id: "when-api-gateways-win",
+        heading: "Where API gateways and claude-code-router make sense",
+        paragraphs: [
+          "If your organization mandates centralized zero-data-retention enterprise API billing, per-department chargeback keys, or routing Claude Code's terminal UI onto self-hosted open-weight models (DeepSeek, Qwen, local vLLM), an HTTP gateway like LiteLLM, OpenRouter, or claude-code-router solves a problem OAuth subscriptions do not target.",
+        ],
+        bullets: [
+          "Routing requests to self-hosted or open-weight models behind an OpenAI-compatible endpoint.",
+          "Centralized enterprise API key governance, SSO spend budgets, and Bedrock or Vertex IAM roles.",
+        ],
+      },
+      {
+        id: "why-native-cli-routing-wins",
+        heading: "Why native CLI orchestration wins on cost, caching, and tool reliability",
+        paragraphs: [
+          "Heavy agentic coding burns $1,000 to $4,500/month at raw API rates. Routing through an API proxy forces every turn onto metered per-token billing and discards Codex CLI's native OS sandboxing and Antigravity's native workspace tools.",
+          "Vapor sits one layer above the harness: ~/.config/vapor/routing.toml dispatches each task to the right unmodified vendor binary, watches real 5-hour and weekly subscription headroom, and swaps rate-limited sessions in place inside your terminal pane.",
+        ],
+        codeBlock: {
+          title: "Route tasks across native OAuth harnesses with Vapor",
+          lang: "bash",
+          code: `# Launch unmodified vendor CLIs against your healthiest subscription:
+vapor claude
+vapor codex
+
+# Or inspect your active routing.toml and pool meters:
+vapor pool status`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does Vapor proxy ANTHROPIC_BASE_URL or spoof OAuth headers?",
+        answer:
+          "No. Vapor never intercepts HTTPS traffic, rewrites model payloads, or spoofs client headers. It sets documented environment directories such as CLAUDE_CONFIG_DIR and CODEX_HOME and spawns the official vendor CLI binary.",
+      },
+      {
+        question: "Can I combine flat-rate OAuth subscriptions with API fallback?",
+        answer:
+          "Yes. Keep your primary and secondary OAuth subscriptions enrolled in Vapor so 99% of daily work runs under flat-rate subscription pools, and reserve API keys strictly for headless CI runners where interactive OAuth logins are inappropriate.",
+      },
+    ],
+    relatedToolSlug: "routing-toml-simulator",
+    relatedDocSlug: "in-place-rotation",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
+  {
+    ...navMeta("vapor-browser-vs-agent-browser-and-browser-use"),
+    eyebrow: "Agent browsers · CLI, LLM wrapper, and cloud comparison",
+    summary:
+      "Vercel agent-browser wraps Playwright Chromium in a compact CLI, Browser Use and Stagehand add internal LLM planning loops over DOM/vision snapshots, and Browserbase hosts headless fleets in the cloud. Vapor Browser runs a native macOS WKWebView daemon (~130 MB idle) with persistent named profiles, @eN --epoch stale-ref protection, and a 120 Hz native window for human 2FA handoffs.",
+    matrixHeaders: [
+      "Dimension",
+      "Vapor Browser (macOS CLI)",
+      "Vercel agent-browser",
+      "Browser Use / Stagehand",
+      "Browserbase (Cloud)",
+    ],
+    matrixRows: [
+      [
+        "Browser engine & RAM",
+        "macOS WKWebView (~130 MB idle, zero bundled browser download)",
+        "Playwright Chromium (~450 MB+ per active profile)",
+        "Playwright Chromium + Python/TS SDK runtime",
+        "Remote cloud Chromium fleet (billed per browser-hour)",
+      ],
+      [
+        "Token model",
+        "External CLI skill; compact @eN accessibility refs + --epoch guard",
+        "External CLI skill; compact @eN accessibility refs",
+        "Nested inner LLM calls per step (compounds token & latency cost)",
+        "Depends on client driver (Playwright, Stagehand, or MCP)",
+      ],
+      [
+        "Human login & 2FA handoff",
+        "First-class vapor-browser login / show --wait with ⌘↩ return bar",
+        "Manual headed launch; no dedicated handoff lifecycle bar",
+        "Programmatic cookie injection or custom pause hooks",
+        "Remote Live View iframe over WebRTC",
+      ],
+      [
+        "Cookie isolation",
+        "Per-profile persistent WKWebsiteDataStore apart from personal Chrome",
+        "Isolated Chromium user-data-dir on disk",
+        "Chromium user-data-dir or ephemeral context",
+        "Ephemeral or persisted remote cloud context",
+      ],
+      [
+        "OS support",
+        "macOS 14+ (Apple silicon)",
+        "macOS, Linux, Windows",
+        "macOS, Linux, Windows",
+        "Any OS (cloud API)",
+      ],
+    ],
+    sections: [
+      {
+        id: "where-alternatives-win",
+        heading: "Where agent-browser, Browser Use, and Browserbase fit best",
+        paragraphs: [
+          "On Linux CI containers or Windows workstations where Apple's WKWebView does not exist, Vercel agent-browser gives coding agents a clean CLI ref workflow without MCP schema bloat. When you need 500 concurrent scraping sessions from a serverless worker, Browserbase avoids local memory limits. And when building a standalone Python product without an outer coding agent, Browser Use bundles its own agent loop.",
+        ],
+        bullets: [
+          "Linux and Windows developer machines or headless Docker CI containers (agent-browser / Playwright).",
+          "High-concurrency remote scraping and residential proxy pools (Browserbase).",
+          "Chrome-specific extension testing or WebAuthn hardware USB key flows.",
+        ],
+      },
+      {
+        id: "where-vapor-browser-wins",
+        heading: "Why macOS coding agents run leaner on Vapor Browser",
+        paragraphs: [
+          "Inside Claude Code, Codex, or Antigravity, the outer coding agent is already a frontier reasoning model. Wrapping the browser in a second inner LLM loop (Stagehand or Browser Use) pays double token and latency tax on every click.",
+          "Vapor Browser keeps the outer coding agent directly in control via fast CLI calls against a local macOS daemon, rejects stale clicks whenever a navigation increments --epoch, and brings forward a native 120 Hz window whenever SSO, passkeys, or 2FA need a human touch.",
+        ],
+        codeBlock: {
+          title: "Sign in once per named WebKit profile and drive with --epoch refs",
+          lang: "bash",
+          code: `vapor-browser login staging https://staging.example.com \\
+  --message "Sign in to staging so the agent can verify the billing flow."
+
+vapor-browser snapshot tab_1
+vapor-browser click tab_1 @e14 --epoch 3
+vapor-browser close tab_1`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "How does Vapor Browser differ from Vercel agent-browser?",
+        answer:
+          "Both favor a token-lean CLI ref loop over verbose Playwright MCP schemas. Vapor Browser uses macOS's native WKWebView instead of bundling Chromium, cutting idle RAM by roughly 3x, and adds built-in --epoch navigation safety plus a native macOS human handoff bar (⌘↩) that protects human-held tabs from background eviction.",
+      },
+      {
+        question: "Why avoid attaching coding agents to my personal Chrome browser?",
+        answer:
+          "Attaching CDP or automation extensions to your Default Chrome profile exposes banking, email, and production cloud sessions to any prompt-injection text rendered on an untrusted page. Named Vapor Browser profiles isolate cookies per task domain.",
+      },
+    ],
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    relatedDocSlug: "authenticated-browser-workflows-and-human-handoff",
+    relatedBlogSlug: "agent-browsers-and-vapor-browser",
+  },
+  {
+    ...navMeta("adversarial-agent-review-vs-ai-code-review-bots"),
+    eyebrow: "Verification & review · Engineering workflow comparison",
+    summary:
+      "SaaS AI code review bots (CodeRabbit, Greptile, GitHub Copilot Review) post asynchronous PR comments after a branch is pushed, without executing your state machines or visual UI journeys. Pairing cross-vendor local coding agents (Codex reviewing Claude diffs and vice versa) with fast-check property-based tests, deterministic simulation, and ra browser journeys blocks bugs before merge.",
+    matrixHeaders: [
+      "Dimension",
+      "Cross-vendor Vapor review + 5-layer gates",
+      "SaaS PR review bots (CodeRabbit / Greptile)",
+      "Same-session self-review",
+    ],
+    matrixRows: [
+      [
+        "Model independence",
+        "Distinct model family critiques the author's diff (e.g., Codex reviews Claude)",
+        "Single configured SaaS model reading PR diff hunks",
+        "Same model & contaminated context that authored the bug",
+      ],
+      [
+        "Execution authority",
+        "Runs typecheck, fast-check PBT counterexamples, DST seeds, & ra screenshots",
+        "Static AST/RAG graph reading; does not execute local browser or DB invariants",
+        "Runs whichever unit tests the authoring prompt remembered",
+      ],
+      [
+        "Feedback latency",
+        "Pre-push or local worktree check in 15-45 seconds",
+        "2-8 minutes after GitHub webhook round-trip",
+        "Immediate, but misses shared-assumption blind spots",
+      ],
+      [
+        "Marginal cost",
+        "$0 extra on pooled flat-rate Claude Max + ChatGPT Pro subscriptions",
+        "$15-$30+ per developer seat per month",
+        "Burns extra quota on the authoring account",
+      ],
+    ],
+    sections: [
+      {
+        id: "where-pr-bots-help",
+        heading: "Where hosted GitHub PR review bots still add value",
+        paragraphs: [
+          "Hosted review bots require zero workstation setup and enforce baseline hygiene across large teams where contributors push from varied editors without local agent harnesses. Repository-indexed bots like Greptile or CodeRabbit can also summarize unfamiliar PRs for human reviewers.",
+        ],
+        bullets: [
+          "Zero-install PR summaries and style checks across heterogeneous org contributors.",
+          "Automated changelog drafting and ticket-link reminders on GitHub webhooks.",
+        ],
+      },
+      {
+        id: "adversarial-funnel",
+        heading: "Why cross-vendor adversarial review + executable proofs catch deeper bugs",
+        paragraphs: [
+          "At seven agent commits an hour, line-by-line comment bots produce noise on style while missing race conditions, cache-math edge cases, and light-on-light CSS regressions. Routing implementation to one model family and adversarial review to a second vendor inside Vapor breaks correlated reasoning blind spots.",
+          "Coupling that adversarial pass with fast-check shrinking, deterministic simulation testing, and ra walk composited WCAG contrast assertions turns subjective review comments into deterministic CI gates.",
+        ],
+        codeBlock: {
+          title: "Run cross-vendor diff review and executable verification gates",
+          lang: "bash",
+          code: `# Author on Claude Code, then run an adversarial review pass on Codex CLI:
+vapor codex exec "Review git diff origin/main...HEAD for state, auth, and edge-case bugs."
+
+# Back the review with executable property and journey proofs:
+npm run test:pbt && npx --no-install ra walk explore-vapor-tools-and-comparisons`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Why shouldn't the same coding agent session review its own pull request?",
+        answer:
+          "An agent reviewing its own session carries the exact assumptions that produced the implementation. Spawning a fresh session on a different model vendor (for example, OpenAI GPT-6.2 reviewing an Anthropic Claude Opus 5.5 diff) surfaces unstated assumptions and boundary errors.",
+      },
+      {
+        question: "How do I automate cross-vendor review routing in Vapor?",
+        answer:
+          "Set require_distinct_vendor = true under [review] and assign distinct primary harnesses to [routes.implementation] and [routes.review] in ~/.config/vapor/routing.toml.",
+      },
+    ],
+    relatedToolSlug: "routing-toml-simulator",
+    relatedDocSlug: "rex-task-dispatch",
+    relatedBlogSlug: "formal-verification-and-testing",
+  },
+  {
+    ...navMeta("cline-windsurf-and-copilot-cli-vs-terminal-agents"),
+    eyebrow: "Coding agents · IDE extensions & forks vs. terminal harnesses",
+    summary:
+      "Cline and Roo Code run inside VS Code with bring-your-own API keys, Windsurf embeds an agentic Cascade sidebar inside a VS Code fork, and GitHub Copilot CLI extends Copilot seats to the shell. Standalone terminal harnesses (Claude Code, Codex CLI, Antigravity) pooled in Vapor avoid per-token API bills, survive editor restarts, and tile across parallel Git worktrees and SSH hosts.",
+    matrixHeaders: [
+      "Dimension",
+      "Claude Code + Codex + Antigravity in Vapor",
+      "Cline / Roo Code (VS Code)",
+      "Windsurf (VS Code fork)",
+      "GitHub Copilot CLI",
+    ],
+    matrixRows: [
+      [
+        "Runtime host",
+        "Any terminal (Ghostty, Rex, tmux, SSH, or VS Code integrated terminal)",
+        "VS Code extension host process",
+        "Dedicated Windsurf desktop editor fork",
+        "Terminal CLI tied to GitHub Copilot seat",
+      ],
+      [
+        "Pricing & token ceiling",
+        "Flat-rate $20-$250 OAuth subscriptions pooled with live rotation",
+        "Metered BYOK API billing (OpenRouter, Anthropic, OpenAI)",
+        "Monthly seat credits ($15-$60/mo) + overage packs",
+        "Included premium request allowance per Copilot tier",
+      ],
+      [
+        "Parallelism",
+        "4-8 concurrent Git worktrees tiled in 2x2 Rex panes or headless Missions",
+        "One active task loop per VS Code window",
+        "Editor-bound Cascade threads per workspace window",
+        "Interactive shell command & agent sessions",
+      ],
+      [
+        "OS sandboxing",
+        "Native Codex Seatbelt/Landlock + scoped Claude settings.json",
+        "VS Code workspace approval prompts or auto-approve toggles",
+        "Editor command allowlist prompts",
+        "Interactive shell confirmation prompts",
+      ],
+    ],
+    sections: [
+      {
+        id: "when-ide-extensions-fit",
+        heading: "Where Cline, Roo Code, Windsurf, and Copilot CLI shine",
+        paragraphs: [
+          "Developers who prefer visual inline diff hunk approval inside an editor sidebar get immediate ergonomics from Windsurf or Cline/Roo Code. Teams standardized on enterprise GitHub Copilot seats can adopt GitHub Copilot CLI without procuring separate Anthropic or OpenAI subscriptions.",
+        ],
+        bullets: [
+          "Open-weight or custom OpenRouter model experimentation via BYOK keys (Cline / Roo Code).",
+          "Inline autocomplete + visual sidebar flow inside one editor binary (Windsurf).",
+          "Existing enterprise GitHub Copilot billing and org policy integration (Copilot CLI).",
+        ],
+      },
+      {
+        id: "why-terminal-harnesses-scale",
+        heading: "Why full-time multi-agent builders move to terminal harnesses + Vapor",
+        paragraphs: [
+          "BYOK extensions like Cline charge raw API rates on every 120K-token turn, turning a heavy week of parallel refactors into hundreds of dollars in metered invoices. Editor-bound forks tie every agent loop to a heavy Electron window that cannot persist on a remote Linux server or rotate across vendors mid-task.",
+          "Running Claude Code, Codex CLI, and Antigravity inside your terminal with Vapor lets you keep your favorite editor (Zed, Neovim, VS Code, JetBrains) purely for reading and editing while pooled flat-rate subscriptions handle parallel background execution.",
+        ],
+        codeBlock: {
+          title: "Run pooled terminal agents alongside any editor",
+          lang: "bash",
+          code: `# Keep Zed, Neovim, or VS Code open for editing while Vapor pools terminal panes:
+vapor login import --all
+vapor claude
+vapor codex`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Why is Cline or Roo Code often more expensive per month than Claude Code or Codex CLI?",
+        answer:
+          "Cline and Roo Code bill every prompt token directly against an API key (Anthropic, OpenAI, or OpenRouter), whereas Claude Code ($100-$200 Max) and Codex CLI ($200 ChatGPT Pro) run on flat-rate subscriptions that subsidize 5x to 20x their monthly fee in cached API tokens.",
+      },
+      {
+        question: "Can I use Vapor inside VS Code, Cursor, Windsurf, or Zed?",
+        answer:
+          "Yes. Open the integrated terminal inside any editor and run vapor claude, vapor codex, or vapor agy to get multi-account subscription pooling and live quota rotation without leaving your editor.",
+      },
+    ],
+    relatedToolSlug: "agent-cost-calculator",
+    relatedDocSlug: "git-worktrees-for-coding-agents",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
 ];
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {
