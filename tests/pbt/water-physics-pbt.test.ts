@@ -35,6 +35,15 @@ import {
   stockhamRadix4MixedIfft1D,
   type OceanSpectrumModel,
 } from "../../packages/mockups/src/webgl/ocean-spectrum.ts";
+import {
+  CLOUD_FORMATION_PROFILES,
+  DEFAULT_LEONIDA_PARAMS,
+  LEONIDA_PRESETS,
+  evaluateLeonidaTelemetry,
+  evaluateSolarState,
+  generateBathymetryTextureData,
+  type BathymetryMapId,
+} from "../../packages/mockups/src/webgl/leonida-ocean.ts";
 
 describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", () => {
   it("satisfies finite-depth gravity-capillary dispersion and positive group/phase velocities", () => {
@@ -330,6 +339,78 @@ describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", (
           `Radix-4 Stockham Im mismatch for N=${M} at x=${x}: got ${res.im[x]} vs ${refIm}`,
         );
       }
+    }
+  });
+
+  it("enforces Leonida 24h solar ephemeris, spatially-varying bathymetry texture, cloud profiles, and preset invariants", () => {
+    // 1. Solar & lunar vectors are unit length and nightFactor is 0 at noon and 1 at midnight
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0, max: 24, noNaN: true }),
+        fc.double({ min: 10, max: 45, noNaN: true }),
+        fc.integer({ min: -180, max: 180 }),
+        (hour, lat, azOff) => {
+          const s = evaluateSolarState({
+            ...DEFAULT_LEONIDA_PARAMS,
+            timeOfDayHours: hour,
+            latitudeDeg: lat,
+            sunAzimuthOffsetDeg: azOff,
+          });
+          const sunLen = Math.hypot(s.sunDir[0], s.sunDir[1], s.sunDir[2]);
+          const moonLen = Math.hypot(s.moonDir[0], s.moonDir[1], s.moonDir[2]);
+          assert.ok(Math.abs(sunLen - 1) < 1e-6);
+          assert.ok(Math.abs(moonLen - 1) < 1e-6);
+          assert.ok(s.nightFactor >= 0 && s.nightFactor <= 1);
+          assert.ok(s.autoExposureGain > 0 && Number.isFinite(s.autoExposureGain));
+        },
+      ),
+      { numRuns: 50 },
+    );
+
+    const noon = evaluateSolarState({ ...DEFAULT_LEONIDA_PARAMS, timeOfDayHours: 12.2 });
+    const midnight = evaluateSolarState({ ...DEFAULT_LEONIDA_PARAMS, timeOfDayHours: 23.5 });
+    assert.equal(noon.nightFactor, 0);
+    assert.ok(noon.sunElevationDeg > 45);
+    assert.equal(midnight.nightFactor, 1);
+    assert.ok(midnight.sunElevationDeg < -12);
+
+    // 2. Spatially-varying 2D bathymetry texture has real depth relief (never constant!) across all 5 maps
+    const maps: BathymetryMapId[] = [
+      "leonida-sandbars",
+      "bahamian-lagoon",
+      "coral-atoll-dropoff",
+      "bioluminescent-cove",
+      "open-shelf-slope",
+    ];
+    for (const bathymetryMap of maps) {
+      const bath = generateBathymetryTextureData(
+        { ...DEFAULT_LEONIDA_PARAMS, bathymetryMap },
+        64,
+      );
+      assert.equal(bath.data.length, 64 * 64 * 4);
+      assert.ok(bath.minDepthM >= 0.25 && bath.maxDepthM <= 55.1);
+      assert.ok(
+        bath.maxDepthM - bath.minDepthM > 3.0,
+        `Bathymetry map ${bathymetryMap} must vary spatially in depth`,
+      );
+      for (let i = 0; i < bath.data.length; i += 4) {
+        assert.ok(Number.isFinite(bath.data[i]!) && bath.data[i]! > 0);
+        assert.ok(bath.data[i + 1]! >= 0 && bath.data[i + 1]! <= 1);
+        assert.ok(bath.data[i + 2]! >= 0 && bath.data[i + 2]! <= 1);
+        assert.ok(bath.data[i + 3]! >= 0 && bath.data[i + 3]! <= 1);
+      }
+    }
+
+    // 3. All 7 real 3D cloud formation profiles and 8 Leonida presets are well-conditioned
+    for (const prof of Object.values(CLOUD_FORMATION_PROFILES)) {
+      assert.ok(prof.baseKm > 0.4 && prof.topKm > prof.baseKm);
+    }
+    for (const preset of LEONIDA_PRESETS) {
+      const merged = { ...DEFAULT_LEONIDA_PARAMS, ...preset.patch };
+      const tel = evaluateLeonidaTelemetry(merged);
+      assert.ok(Number.isFinite(tel.significantWaveHeightM) && tel.significantWaveHeightM >= 0);
+      assert.ok(tel.attenuationDepthRgbM[0] < tel.attenuationDepthRgbM[1]);
+      assert.ok(tel.attenuationDepthRgbM[2] > tel.attenuationDepthRgbM[0]);
     }
   });
 });

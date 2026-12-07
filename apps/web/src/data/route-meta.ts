@@ -173,11 +173,11 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/lab/ripple": {
     path: "/lab/ripple",
-    title: "Water Ripple Lab · Vapor Lab",
+    title: "Leonida Ocean & 3D Cloud Lab · Vapor Lab",
     description:
-      "Internal water optics workbench exploring 3D physical ocean wave modeling, skybox reflections, and animated 2D SVG synthesis techniques.",
+      "Internal hyperreal ocean workbench combining Hillaire 2020 sky LUTs, 3D volumetric cloud formations, bathymetry depth textures, and bioluminescence.",
     ogImage: "/og/vapor-studio.png",
-    ogAlt: "Vapor Lab water ripple and 2D SVG synthesis workbench",
+    ogAlt: "Vapor Lab Leonida ocean, 3D clouds, and bathymetry workbench",
     noindex: true,
   },
 };
