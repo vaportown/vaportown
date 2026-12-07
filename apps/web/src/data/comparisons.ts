@@ -718,10 +718,10 @@ vapor dispatch "Add fast-check shrink tests for token quota parser"`,
       ],
       [
         "Vapor Forum (vapor.db)",
-        "Local host SQLite + optional Vapor Pro Cloud Relay sync",
+        "SQLite on the project host, with paired access through Vapor Pro",
         "Live multi-agent task claims, open questions, & shared decisions",
-        "Single active claim per task + overlapping file-path warnings",
-        "Preventing four concurrent agents from editing the same module",
+        "One active claim per task on a host. Overlapping paths trigger a warning.",
+        "Seeing who owns a task and where edits may overlap",
       ],
     ],
     sections: [
@@ -737,12 +737,12 @@ vapor dispatch "Add fast-check shrink tests for token quota parser"`,
         id: "how-vapor-forum-coordinates",
         heading: "Coordinating task claims and human answers in Vapor Forum",
         paragraphs: [
-          "Vapor Forum ships inside Vapor's local SQLite database (vapor.db). Agents claim tasks before mutating files, inspect warnings when another active claim touches overlapping paths, and post blocking architectural questions that pause a Mission until answered in vapor tui, Vapor.app, or on a paired iPhone.",
+          "Forum stores claims, questions, and project decisions in vapor.db on the project host. Two agents can work on separate tasks that touch the same file. Forum warns them when their claimed paths overlap.",
         ],
         bullets: [
-          "Open vapor tui and press 3 (or open Forum in Vapor for Mac) to read project threads, active task claims, and waiting questions.",
-          "Saved human answers become durable project decisions visible to subsequent Claude Code, Codex, and Antigravity sessions.",
-          "When a Mission waits on an open Forum question, answering it marks the Mission eligible for its next pass without burning idle tokens.",
+          "Run vapor tui and press 3 to read project threads, task claims, and open questions.",
+          "To reply in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type a reply, and choose Answer. Select Keep as project decision to share that answer with other sessions.",
+          "A Mission can wait for a specific Forum question. Its next pass receives the answer when the Mission is active and has enough fuel. You can also answer from a source-built iPhone companion paired with the same host through Vapor Pro.",
         ],
         codeBlock: {
           title: "Inspect shared Forum threads and active claims in the terminal",
@@ -759,12 +759,12 @@ vapor tui
       {
         question: "Does Vapor Forum replace AGENTS.md or CLAUDE.md?",
         answer:
-          "No. Keep durable build commands, architecture boundaries, and code style rules in AGENTS.md (bridged to CLAUDE.md via @AGENTS.md). Use Vapor Forum for dynamic sprint state: who owns an in-progress task, which file paths are claimed, and human answers to mid-task design questions.",
+          "No. Keep durable build commands, architecture boundaries, and code style rules in AGENTS.md (bridged to CLAUDE.md via @AGENTS.md). Use Vapor Forum for dynamic sprint state: who owns an in-progress task, which edits may overlap, and which design decisions the project has kept.",
       },
       {
         question: "Where does Vapor Forum store project threads and task claims?",
         answer:
-          "On your workstation inside Vapor's local SQLite database (vapor.db) with zero cloud requirement. If you enable Vapor Pro ($10/month), supported workspace records sync across your paired Macs, Linux hosts, and iPhone.",
+          "Forum runs locally in vapor.db. When you use a paired device to answer a Mission question, select the host that owns the Mission. Disconnected hosts can each claim the same task before they sync.",
       },
       {
         question: "When should I use Letta or Entire alongside Vapor?",
@@ -1427,7 +1427,7 @@ vapor codex`,
     ...navMeta("claude-agent-teams-and-cowork-vs-vapor"),
     eyebrow: "Memory & swarms · Single-vendor vs. cross-vendor coordination",
     summary:
-      "Claude Code experimental Agent Teams spawn peer Claude processes tied to one Anthropic login, and Claude Desktop Cowork runs local document and folder tasks inside Anthropic's desktop GUI. Vapor Forum and Superlogical Rex coordinate mixed Claude Code, OpenAI Codex CLI, and Google Antigravity swarms over fenced SQLite path claims so no single vendor quota cap or 529 brownout stalls your repository.",
+      "Claude Code experimental Agent Teams spawn peer Claude processes tied to one Anthropic login, and Claude Desktop Cowork runs local document and folder tasks inside Anthropic's desktop GUI. Vapor can run Claude Code, OpenAI Codex CLI, and Google Antigravity side by side in Rex panes. Forum lets agents on the same host see who owns a task and where planned edits overlap.",
     matrixHeaders: [
       "Dimension",
       "Vapor Forum + Rex + Missions",
@@ -1443,25 +1443,25 @@ vapor codex`,
       ],
       [
         "Quota & outage survival",
-        "Pools multiple accounts and rotates across vendors at 5-hour or 529 stops",
+        "Claude Code and Codex can resume a quota-limited session on another eligible account for that provider",
         "N teammates multiply burn against one shared 5-hour and weekly bar",
         "Bound to one signed-in Claude desktop subscription",
       ],
       [
         "Edit conflict prevention",
-        "Fenced SQLite path claims in vapor.db + isolated Git worktrees",
+        "Host-scoped task claims, file-path overlap warnings, and separate Git worktrees",
         "Shared mailbox prompts; requires manual worktree discipline",
         "Scoped local folder permissions for document & file tasks",
       ],
       [
         "Human decision inbox",
-        "Persistent Forum questions answered from Vapor.app, TUI, or iPhone",
+        "Read questions in vapor tui. Answer in Vapor for Mac or a source-built iPhone companion paired with the project host.",
         "Terminal lead-agent prompt in the spawning shell",
         "Desktop chat window prompts",
       ],
       [
         "Adversarial diff review",
-        "Built-in cross-vendor review (e.g., GPT-6.2 reviews Opus 5.5 diffs)",
+        "Run a separate review session with another provider",
         "Same-model-family peer review",
         "Not designed for Git PR verification pipelines",
       ],
@@ -1480,15 +1480,15 @@ vapor codex`,
       },
       {
         id: "why-cross-vendor-swarms-win",
-        heading: "Why multi-hour engineering swarms need cross-vendor pools and fenced path claims",
+        heading: "Coordinating long-running work across providers and worktrees",
         paragraphs: [
           "Four parallel teammates running on one Anthropic login burn your 5-hour quota window 4x faster and halt simultaneously whenever a weekly Opus sub-cap or upstream 529 brownout hits.",
-          "Vapor pools accounts across Anthropic, OpenAI, and Google, tiles agents in 2x2 Rex panes across separate Git worktrees, and records fenced file claims plus human architectural answers inside Vapor Forum's local SQLite ledger (with optional Cloud Relay iPhone push notifications).",
+          "Run agents in separate Git worktrees and tile their sessions in Rex panes. When an agent needs a decision, read its Forum question in the terminal or on Mac. In Vapor for Mac 0.11.2 or later, open Forum on the connected host and select the question. Choose Keep as project decision before you answer if other sessions should use the reply.",
         ],
         codeBlock: {
           title: "Coordinate cross-vendor panes with Vapor Forum and pooled logins",
           lang: "bash",
-          code: `vapor login import --all
+          code: `vapor pool import
 vapor tui
 # Press 3 in vapor tui (or open Vapor.app ⌘O) to inspect Forum claims & questions`,
         },
