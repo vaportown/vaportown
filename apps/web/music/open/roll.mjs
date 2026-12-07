@@ -222,7 +222,8 @@ export function createRoll(canvas) {
     camera.aspect = aspect; camera.fov = fov;
     // The stage, with its rail of words, fills whatever the legend and an open panel leave free; the keys end above the captions.
     const free = Math.max(.35, 1 - (inset.left + inset.right) / Math.max(1, width));
-    const span = (stage.right - stage.left + stage.rail + 1) / free, cx = stage.left - .5 - span * inset.left / Math.max(1, width) + span / 2;
+    const railRoom = width <= 420 ? 5.8 : width <= 720 ? 4.6 : stage.rail;
+    const span = (stage.right - stage.left + railRoom + 1) / free, cx = stage.left - .5 - span * inset.left / Math.max(1, width) + span / 2;
     stage.px = width / span;
     const lineAt = Math.min(.86, Math.max(.5, (height - inset.bottom - padDepth * stage.px * .8 - 6) / Math.max(1, height)));
     const below = Math.atan((lineAt - .5) * 2 * tanV), pitch = (42 + tilt * 9) * Math.PI / 180;
@@ -256,10 +257,17 @@ export function createRoll(canvas) {
   function paintWords(now) {
     const far = uniforms.uFar.value, near = place(stage.right, 0)[2];
     for (const label of labels) {
-      const z = label.fixed ? label.z : -(label.t - now) * speed - label.lift;
+      const heldScene = label.end != null && now > label.t && now < label.end - .6;
+      const rawZ = -(label.t - now) * speed - label.lift;
+      const z = label.fixed ? label.z : heldScene ? Math.min(.22, rawZ) : rawZ;
       // A caption about a change is only worth reading when the change is close; names and chords can be seen coming.
-      const reach = far * (label.kind === 'change' ? .42 : .9);
-      const visible = label.fixed ? stage.laneW * stage.px >= 15 : z < .25 && -z < reach;
+      const reach = far * (label.kind === 'change' ? .36 : .9);
+      const [rawX, y, depth] = place(label.x, z);
+      const scale = label.fixed ? 1 : Math.max(label.min ?? .5, Math.min(1.15, near / depth));
+      const rawFade = label.fixed ? 1 : heldScene ? Math.min(1, (label.end - .6 - now) * 2) : Math.min(1, Math.max(0, (reach + z) / (far * .14))) * (z > 0 ? 1 - z / .25 : 1);
+      const visible = label.fixed
+        ? stage.laneW * stage.px >= 15
+        : (heldScene || z < .25) && -z < reach && y >= 48 && (label.kind !== 'change' || rawFade >= .9);
       let element = shown.get(label);
       if (!visible) { if (element) { element.remove(); shown.delete(label); } continue; }
       if (!element) {
@@ -268,8 +276,10 @@ export function createRoll(canvas) {
         if (label.sub) element.prepend(Object.assign(document.createElement('i'), {textContent: label.sub}));
         layer.append(element); shown.set(label, element);
       }
-      const [x, y, depth] = place(label.x, z), scale = label.fixed ? 1 : Math.max(label.min ?? .5, Math.min(1.15, near / depth));
-      const fade = label.fixed ? 1 : Math.min(1, Math.max(0, (reach + z) / (far * .14))) * (z > 0 ? 1 - z / .25 : 1);
+      const halfCentre = (label.text.length * 8 + 16) * scale * .5;
+      const maxRight = width - Math.max(label.sub ? Math.max(label.text.length, label.sub.length) * 10 : label.text.length * 10, 44) * scale - 8;
+      const x = label.fixed ? rawX : label.centre ? Math.max(halfCentre + 6, Math.min(rawX, width - halfCentre - 6)) : Math.max(8, Math.min(rawX, maxRight));
+      const fade = label.kind === 'change' ? 1 : rawFade;
       element.style.opacity = fade.toFixed(2);
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)}) ` + (label.fixed ? 'rotate(-90deg) translate(-50%,-50%)' : label.centre ? 'translate(-50%,-100%)' : 'translate(0,-100%)');
     }
@@ -375,7 +385,7 @@ export function createRoll(canvas) {
         for (let q = 1; q < beats && bar / beats > .25; q++) F.push(mid, sec.start + (b + q / beats) * bar, wide, .006, ...ink, .028, 0, .002, 0, 0, 0, 0, 0, 0);
       }
       const rail = stage.right + .45, written = sec.start >= bornFrom - .02;
-      labels.push({kind: written ? 'scene written' : 'scene', text: sec.name, sub: sec.chords[0]?.name, t: sec.start, x: rail, lift: .14, colour: css(ink), min: .55});
+      labels.push({kind: written ? 'scene written' : 'scene', text: sec.name, sub: sec.chords[0]?.name, t: sec.start, end: sec.end, x: rail, lift: .14, colour: css(ink), min: .55});
       // What changes here is written on the road just ahead of the gate, over the part it is about and in its colour.
       const changes = i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into' && c.kind !== 'harmony').slice(0, 6) : [];
       changes.forEach((change, n) => {

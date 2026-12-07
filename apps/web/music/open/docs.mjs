@@ -70,7 +70,7 @@ function markdown(source, page) {
 // ---- try it
 const box = $('try-text');
 let playback = null, attempt = 0, starting = false;
-const preview = createDjSession({styleNames});
+const preview = createDjSession({styleNames, onEvict: () => stop()});
 const previewStatus = message => {
   const status = $('try-status');
   status.hidden = !message;
@@ -115,12 +115,26 @@ $('try-play').onclick = async () => {
   starting = true;
   $('try-play').textContent = 'Stop';
   try {
-    playback ??= createPlayback({worker: new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'}),
-      onEnd: stop, onError(error) { stop(); previewStatus(error.message); }});
+    playback ??= createPlayback({
+      worker: new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'}),
+      onEnd: stop,
+      onInterrupt: () => stop(),
+      onError(error) { stop(); previewStatus(error.message); },
+    });
     // Unlock on the initiating gesture. No notes are scheduled until the lock is ours.
     playback.volume(1);
-    const [grant] = await Promise.all([preview.claim(), playback.context.resume()]);
+    const unlocking = playback.unlock();
+    let [grant] = await Promise.all([preview.claim(), unlocking]);
     if (current !== attempt) return;
+    if (grant.status === 'busy') {
+      const holder = await preview.context(undefined, {timeout: 450});
+      if (current !== attempt) return;
+      if (holder.status === 'unavailable' || holder.status === 'idle' || holder.status === 'stale') {
+        grant = await preview.claim({steal: true});
+        if (current !== attempt) return;
+        if (playback.context && playback.context.state !== 'running') await playback.unlock();
+      }
+    }
     if (grant.status !== 'owner') {
       stop();
       previewStatus(grant.status === 'busy' ? 'Pause the music in your other tab to play this example.'
