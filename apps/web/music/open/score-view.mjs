@@ -82,6 +82,7 @@ void main() {
     if (cls > 2.5 && cls < 3.5) { float inner = clamp(.5 - (d + 1.25), 0., 1.); a = body - inner * .72; }   // passing or neighbour: outline
     if (cls > 3.5) { float s = step(.5, fract((vLocal.x + vLocal.y) / 4.)); a = body * mix(.42, 1., s); }  // chromatic: hatched
     if ((flags & 1) == 1) col = mix(col, vec3(1.), .55 * (1. - smoothstep(0., 3., vLocal.x)) * body);  // accent: a bright attack
+    if ((flags & 4) == 4) { float dot_ = length(vec2(vLocal.x - c.x, vLocal.y + 2.6)) - 1.1; float s = clamp(.5 - dot_, 0., 1.); a = max(a, s * .9); col = mix(col, col * 1.2 + .15, s); }  // staccato: a dot above
     if (tail > 0. && vLocal.x > vSize.x) {                              // left to ring
       float u = (vLocal.x - vSize.x) / tail, th = c.y * .42;
       float td = max(abs(p.y) - th, 0.);
@@ -491,7 +492,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const energy = analysis.energy;
     for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
       const t = i * energy.step;
-      shape(back, 0, t, Math.min(energy.step, seconds - t), box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .07], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .16, 0], [0, 0, 0], -1, born(t));
+      shape(back, 0, t, Math.min(energy.step, seconds - t), box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .1], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .28, 0], [0, 0, 0], -1, born(t));
     }
     sections.forEach((sec, i) => {
       const hue = hueOf(sec.name), prev = sections[i - 1], b = born(sec.start);
@@ -642,7 +643,10 @@ export function createScoreView(canvas, {onSeek} = {}) {
         const lp = fx('lp') ? Math.min(1, Math.max(0, 1 - Math.log2(fx('lp') / 220) / Math.log2(11000 / 220))) : 0;
         const tail = e.ring ? Math.max(.5, Math.min(2.4, e.d * 1.5)) : 0;
         const melodic = part.role === 'melody' || part.role === 'bass' || part.role === 'arp';
-        const flags = e.vel >= .86 ? 1 : 0;
+        // Staccato: struck short and let go well before the part's next note.
+        const nextOnset = analysis.next[i] >= 0 ? events[analysis.next[i]].t : Infinity, beat = 60 / sec.tempo;
+        const staccato = e.d < beat * .45 && nextOnset - e.t > e.d * 2.2 && !e.ring && lane.row >= 4;
+        const flags = (e.vel >= .86 ? 1 : 0) + (staccato ? 4 : 0);
         notes.push(e.t, e.d + tail, e.t, e.d, y - h / 2, h, c[0], c[1], c[2], 1, K.note, e.vel, melodic ? cls[i] : tone.none, flags, tail, lp, e.t + e.d + tail * .5, 0, e.part, b, 0, e.t);
         keyY[i] = y; keyH[i] = lane.row; hitY[i] = y;
         // A glide: the line bends from the pitch it left.
@@ -723,7 +727,15 @@ export function createScoreView(canvas, {onSeek} = {}) {
     colours = partColours(next.parts);
     sound = describeSound(next);
     const chords = chordTimeline(next, theory.parseChord);
-    analysis = {chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next)};
+    // The next onset of the same part after each note (notes struck together share it).
+    const following = new Int32Array(next.events.length).fill(-1), cluster = new Map();
+    next.events.forEach((e, i) => {
+      const group = cluster.get(e.part);
+      if (group && e.t - next.events[group[0]].t <= .02) { group.push(i); return; }
+      if (group) for (const j of group) following[j] = i;
+      cluster.set(e.part, [i]);
+    });
+    analysis = {next: following, chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next)};
     canvas.dataset.notes = String(next.events.length);
     dirty = true;
   }
