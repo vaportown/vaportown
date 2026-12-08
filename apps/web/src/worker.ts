@@ -1545,7 +1545,7 @@ export default {
       const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
       const isPrerenderedHtml =
         (method === "GET" || method === "HEAD") &&
-        (mdTwin !== null || isNoindexHtml);
+        (mdTwin !== null || isNoindexHtml || cleanPath === "/town");
       const assetTarget = isPrerenderedHtml
         ? new URL(cleanPath === "/" ? "/" : `${cleanPath}/`, url.origin)
         : request;
