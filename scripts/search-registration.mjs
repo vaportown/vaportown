@@ -402,7 +402,7 @@ async function localGoogleToken(serviceAccount, scopes) {
   );
   if (!response.ok) {
     throw new Error(
-      `Impersonating ${serviceAccount} failed (${response.status}); ensure gcloud login holds roles/iam.serviceAccountTokenCreator`,
+      `Impersonating Search Console service account failed (${response.status}); ensure gcloud login holds roles/iam.serviceAccountTokenCreator`,
     );
   }
   return (await response.json()).accessToken;
@@ -461,7 +461,7 @@ async function main() {
           owner: await localGcloudAccount(),
         })
       : await register(domains, { token, dryRun: mode === 'plan' });
-  console.log(JSON.stringify({ mode, engine, serviceAccount, results }, null, 2));
+  console.log(JSON.stringify({ mode, engine, results }, null, 2));
   if (
     results.some(
       (r) => !['ok', 'planned', 'verified', 'already_owner', 'no_sitemap'].includes(r.status),
