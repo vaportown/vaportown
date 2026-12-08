@@ -1610,12 +1610,14 @@ export const LeonidaOceanStage = forwardRef<LeonidaOceanStageHandle, LeonidaOcea
           wzDir * (0.6 + p.windSpeedMps * 0.25),
         );
 
+        skyUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
         skyUniforms.uSunDir.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
         skyUniforms.uMoonDir.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
         skyUniforms.uMoonIllum.value = solar.moonIllumination;
         skyUniforms.uNightFactor.value = solar.nightFactor;
         skyUniforms.uTime.value = t;
 
+        starUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
         starUniforms.uNightFactor.value = solar.nightFactor;
         starUniforms.uMoonIllum.value = solar.moonIllumination;
         starUniforms.uFogDensity.value = p.fogDensity;
