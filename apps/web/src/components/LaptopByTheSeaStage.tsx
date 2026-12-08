@@ -1,0 +1,917 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import * as THREE from "three";
+import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
+import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  renderSceneToCanvas,
+} from "@vaportown/mockups/canvas-renderer";
+import { preloadMacArtwork } from "@vaportown/mockups/macos-artwork";
+import { buildMacBookPro } from "@vaportown/mockups/macbook-geometry";
+import {
+  parseLocalWeather,
+  snapToWeatherGrid,
+  type LocalWeatherPayload,
+} from "@vaportown/mockups/local-weather";
+import { getScenarioById } from "@vaportown/mockups/scenarios";
+import { getThemeById } from "@vaportown/mockups/themes";
+import {
+  CLOUD_FORMATION_PROFILES,
+  evaluateSolarState,
+  generateBathymetryTextureData,
+  toFftEngineParams,
+} from "@vaportown/mockups/leonida-ocean";
+import { captureException, trackEvent } from "../lib/analytics";
+import { OceanFftGpuEngine } from "./lab/ocean-fft-gpu";
+import { OceanPdeGpuEngine } from "./lab/ocean-pde-gpu";
+import { SkyAtmosphereGpuEngine } from "./lab/sky-atmosphere-gpu";
+import { VolumetricCloudsGpuEngine } from "./lab/volumetric-clouds-gpu";
+import { LeonidaPostPipeline } from "./lab/leonida-postprocess";
+import {
+  LEONIDA_OCEAN_FRAG,
+  LEONIDA_OCEAN_VERT,
+  LEONIDA_SKY_FRAG,
+  LEONIDA_SKY_VERT,
+  STAR_SPHERE_FRAG,
+  STAR_SPHERE_VERT,
+  buildAllSkyStarGeometry,
+  buildRadialOceanGeometry,
+} from "./lab/LeonidaOceanStage";
+import {
+  buildLiveChillSeaParams,
+  type LiveSeasideWeatherSummary,
+} from "./lab/live-location-ocean";
+
+const FLEET_SCENARIO = getScenarioById("multi-agent-fleet");
+const MAC_THEME = getThemeById("tokyo-night");
+
+declare global {
+  interface Window {
+    __VAPOR_SEASIDE_TELEMETRY__?: {
+      readonly fps: number;
+      readonly weatherMatched: boolean;
+      readonly weatherLabel: string;
+      readonly locationLabel: string;
+      readonly clockLabel: string;
+      readonly cloudFormation: string;
+      readonly latitudeDeg: number;
+      readonly longitudeDeg: number;
+      readonly scenarioPhase: string;
+    };
+  }
+}
+
+/** Procedurally paints a rich matte coastal cedar/teak wood grain texture for the seaside desk ledge. */
+function buildSeasideWoodTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+    grad.addColorStop(0, "#4e392a");
+    grad.addColorStop(0.5, "#3f2e22");
+    grad.addColorStop(1, "#33241a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Subtle organic horizontal teak grain lines & soft plank seam
+    for (let y = 0; y < c.height; y += 2) {
+      const wave = Math.sin(y * 0.14) * 0.5 + Math.sin(y * 0.41 + 1.3) * 0.5;
+      const alpha = 0.035 + 0.045 * Math.abs(wave);
+      ctx.fillStyle = wave > 0 ? `rgba(196, 152, 108, ${alpha})` : `rgba(18, 11, 7, ${alpha * 1.4})`;
+      ctx.fillRect(0, y, c.width, 1.5);
+    }
+    ctx.fillStyle = "rgba(12, 8, 5, 0.34)";
+    ctx.fillRect(0, 128, c.width, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {
+  const c = new THREE.Color(hex);
+  return out.set(c.r, c.g, c.b);
+}
+
+export function LaptopByTheSeaStage() {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const weatherRef = useRef<LocalWeatherPayload | null>(null);
+  const [webglFallback, setWebglFallback] = useState(false);
+  const [locBusy, setLocBusy] = useState(false);
+  const [stageReady, setStageReady] = useState(false);
+  const [hud, setHud] = useState<{
+    readonly locationLabel: string;
+    readonly clockLabel: string;
+    readonly weatherLabel: string;
+    readonly temperatureC: number | null;
+    readonly precise: boolean;
+    readonly weatherMatched: boolean;
+  }>(() => {
+    const initial = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: null });
+    const solar = evaluateSolarState(initial.params);
+    return {
+      locationLabel: initial.locationLabel,
+      clockLabel: solar.clockLabel,
+      weatherLabel: initial.weatherLabel,
+      temperatureC: null,
+      precise: false,
+      weatherMatched: false,
+    };
+  });
+
+  const applyWeatherPayload = (payload: LocalWeatherPayload | null) => {
+    weatherRef.current = payload;
+    const summary = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: payload });
+    const solar = evaluateSolarState(summary.params);
+    setHud({
+      locationLabel: summary.locationLabel,
+      clockLabel: solar.clockLabel,
+      weatherLabel: summary.weatherLabel,
+      temperatureC: summary.temperatureC,
+      precise: summary.precise,
+      weatherMatched: summary.weatherMatched,
+    });
+  };
+
+  // Automatic coarse local weather & Earth location lookup (zero permission prompts)
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/weather", {
+      headers: { accept: "application/json" },
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        const parsed = parseLocalWeather(raw);
+        if (parsed && !controller.signal.aborted) {
+          applyWeatherPayload(parsed);
+        }
+      })
+      .catch(() => {
+        // Offline / stub weather cleanly keeps local-clock chill sea defaults.
+      });
+    return () => controller.abort();
+  }, []);
+
+  const handleRequestExactLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation || locBusy) return;
+    setLocBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = snapToWeatherGrid(pos.coords.latitude);
+        const lon = snapToWeatherGrid(pos.coords.longitude);
+        void fetch(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`, {
+          headers: { accept: "application/json" },
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((raw) => {
+            const parsed = parseLocalWeather(raw);
+            if (parsed) applyWeatherPayload(parsed);
+          })
+          .catch(() => {})
+          .finally(() => setLocBusy(false));
+      },
+      () => setLocBusy(false),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600_000 },
+    );
+  };
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const bootStart = performance.now();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+    } catch (err) {
+      captureException(err, { source: "LaptopByTheSeaStage:webgl-init", handled: true });
+      void trackEvent("landing_stage_error", { stage_type: "laptop-by-sea", reason: "webgl-unavailable" });
+      setWebglFallback(true);
+      return;
+    }
+
+    const initW = Math.max(container.clientWidth || 1280, 64);
+    const initH = Math.max(container.clientHeight || 640, 64);
+    const glProbe = renderer.getContext();
+    const dbgInfo = glProbe.getExtension("WEBGL_debug_renderer_info");
+    const rendererStr = dbgInfo ? String(glProbe.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : "";
+    const isSoftwareGl = /swiftshader|llvmpipe|software|angle.*basic/i.test(rendererStr);
+    const dpr = isSoftwareGl
+      ? Math.min(window.devicePixelRatio || 0.5, 0.6)
+      : Math.min(window.devicePixelRatio || 1, 1.5);
+    const pixelW = Math.round(initW * dpr);
+    const pixelH = Math.round(initH * dpr);
+
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(initW, initH, false);
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.domElement.setAttribute("aria-label", "3D MacBook Air terminal mockup facing the sea");
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.cursor = "grab";
+    renderer.domElement.style.touchAction = "none";
+
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      void trackEvent("webgl_context_lost", { stage_type: "laptop-by-sea" });
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+
+    const initialSummary: LiveSeasideWeatherSummary = buildLiveChillSeaParams({
+      nowMs: Date.now(),
+      weatherPayload: weatherRef.current,
+    });
+    let liveSummary = initialSummary;
+    let lastLiveSyncMs = performance.now();
+
+    const fftEngine = new OceanFftGpuEngine(renderer, toFftEngineParams(liveSummary.params));
+    const pdeEngine = new OceanPdeGpuEngine(renderer, 128);
+    const atmosEngine = new SkyAtmosphereGpuEngine(renderer);
+    const cloudEngine = new VolumetricCloudsGpuEngine(renderer, pixelW, pixelH);
+    const postPipeline = new LeonidaPostPipeline(renderer, pixelW, pixelH);
+
+    const bathResult = generateBathymetryTextureData(liveSummary.params, 128);
+    const bathTex = new THREE.DataTexture(
+      bathResult.data,
+      bathResult.size,
+      bathResult.size,
+      THREE.RGBAFormat,
+      THREE.FloatType,
+    );
+    bathTex.minFilter = THREE.LinearFilter;
+    bathTex.magFilter = THREE.LinearFilter;
+    bathTex.wrapS = THREE.ClampToEdgeWrapping;
+    bathTex.wrapT = THREE.ClampToEdgeWrapping;
+    bathTex.needsUpdate = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.2, 4200);
+
+    // --- 1. Hillaire 2020 Sky, Real J2000 Star Sphere & Leonida Calm Ocean ---
+    const eqToLocalMat = new THREE.Matrix3();
+    const localToEqMat = new THREE.Matrix3();
+
+    const sharedFogUniforms = {
+      uFogNoise3DTex: { value: cloudEngine.shape3DTex },
+      uFogDensity: { value: liveSummary.params.fogDensity },
+      uFogHeightM: { value: liveSummary.params.fogHeightM },
+      uFogWindVel: { value: new THREE.Vector2(1.0, 0.3) },
+    };
+
+    const skyUniforms = {
+      ...sharedFogUniforms,
+      uSkyViewTex: { value: atmosEngine.skyViewRT.texture },
+      uTransmittanceTex: { value: atmosEngine.transmittanceRT.texture },
+      uCloudViewTex: { value: cloudEngine.cloudViewRT.texture },
+      uViewportSize: { value: new THREE.Vector2(pixelW, pixelH) },
+      uLocalToEq: { value: localToEqMat },
+      uSunDir: { value: new THREE.Vector3(0, 0.1, -1) },
+      uMoonDir: { value: new THREE.Vector3(0, 0.4, -0.9) },
+      uMoonIllum: { value: 0.2 },
+      uNightFactor: { value: 0 },
+      uTime: { value: 0 },
+    };
+
+    const skyGeo = new THREE.SphereGeometry(2400, 40, 24);
+    const skyMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: LEONIDA_SKY_VERT,
+      fragmentShader: LEONIDA_SKY_FRAG,
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+    });
+    const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+    skyMesh.renderOrder = 0;
+    scene.add(skyMesh);
+
+    const starGeo = buildAllSkyStarGeometry();
+    const starUniforms = {
+      uEqToLocal: { value: eqToLocalMat },
+      uPixelRatio: { value: dpr },
+      uCloudViewTex: { value: cloudEngine.cloudViewRT.texture },
+      uViewportSize: { value: skyUniforms.uViewportSize.value },
+      uNightFactor: { value: 0 },
+      uMoonIllum: { value: 0.2 },
+      uFogDensity: { value: 0.04 },
+      uTime: { value: 0 },
+    };
+    const starMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: STAR_SPHERE_VERT,
+      fragmentShader: STAR_SPHERE_FRAG,
+      uniforms: starUniforms,
+      transparent: true,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneFactor,
+      blendEquationAlpha: THREE.AddEquation,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+      depthWrite: false,
+      depthTest: false,
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.frustumCulled = false;
+    starPoints.renderOrder = 1;
+    scene.add(starPoints);
+
+    const oceanGeo = buildRadialOceanGeometry(120, 160);
+    const oceanUniforms = {
+      ...sharedFogUniforms,
+      uDisp0: { value: null as THREE.Texture | null },
+      uDisp1: { value: null as THREE.Texture | null },
+      uDisp2: { value: null as THREE.Texture | null },
+      uDeriv0: { value: null as THREE.Texture | null },
+      uDeriv1: { value: null as THREE.Texture | null },
+      uDeriv2: { value: null as THREE.Texture | null },
+      uPdeTex: { value: pdeEngine.getTexture() },
+      uBathymetryTex: { value: bathTex },
+      uSkyEnvTex: { value: cloudEngine.skyEnvRT.texture },
+      uSkyViewTex: { value: atmosEngine.skyViewRT.texture },
+      uTransmittanceTex: { value: atmosEngine.transmittanceRT.texture },
+      uWeatherTex: { value: cloudEngine.weatherTex },
+      uCascadeLengths: { value: new THREE.Vector3(236, 41.3, 6.7) },
+      uCamXZ: { value: new THREE.Vector2(0, 0) },
+      uWindDir: { value: new THREE.Vector2(0.9, 0.4) },
+      uWindSpeedMps: { value: 4.2 },
+      uPdeOriginXZ: { value: new THREE.Vector2(0, 0) },
+      uPdeSpanM: { value: 84 },
+      uBathymetryOriginXZ: { value: new THREE.Vector2(0, -32) },
+      uBathymetrySpanM: { value: bathResult.spanMeters },
+      uDeepShelfM: { value: 26 },
+      uCrestBreaking: { value: 0.22 },
+      uFftActive: { value: fftEngine.supported ? 1 : 0 },
+      uInspectMode: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(0, 0.1, -1) },
+      uMoonDir: { value: new THREE.Vector3(0, 0.4, -0.9) },
+      uMoonIllum: { value: 0.2 },
+      uNightFactor: { value: 0 },
+      uBiolumMoonContrast: { value: 1.1 },
+      uCloudBaseKm: { value: 0.95 },
+      uWeatherScale: { value: 0.032 },
+      uCloudCoverage: { value: 0.48 },
+      uCloudShadows: { value: 0.72 },
+      uCloudWindOffset: { value: new THREE.Vector2(0, 0) },
+      uSandColor: { value: new THREE.Vector3() },
+      uWaterClarity: { value: 1.08 },
+      uChlorophyll: { value: 0.24 },
+      uCausticIntensity: { value: 1.1 },
+      uChromaticCaustics: { value: 0.7 },
+      uSssIntensity: { value: 1.2 },
+      uBioluminescence: { value: 1.38 },
+      uBioShearThreshold: { value: 0.15 },
+      uBioColor: { value: new THREE.Vector3() },
+      uBioAmbientPlankton: { value: 0.72 },
+      uFoamIntensity: { value: 0.20 },
+      uSelfReflection: { value: 0.74 },
+      uSelfShadow: { value: 0.52 },
+      uMicroDetail: { value: 0.78 },
+      uTurbulence: { value: 0.54 },
+      uRain: { value: 0 },
+      uPdeStrength: { value: 0.35 },
+      uTime: { value: 0 },
+    };
+
+    const oceanMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: LEONIDA_OCEAN_VERT,
+      fragmentShader: LEONIDA_OCEAN_FRAG,
+      uniforms: oceanUniforms,
+    });
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.frustumCulled = false;
+    oceanMesh.renderOrder = 2;
+    scene.add(oceanMesh);
+
+    // --- 2. Cozy Seaside Wooden Ledge & 3D MacBook Air Facing the Ocean ---
+    const screenCanvas = document.createElement("canvas");
+    screenCanvas.width = CANVAS_WIDTH;
+    screenCanvas.height = CANVAS_HEIGHT;
+    const initialScreenScene = FLEET_SCENARIO.evaluate(1800);
+    renderSceneToCanvas(screenCanvas, initialScreenScene, MAC_THEME);
+
+    const screenTexture = new THREE.CanvasTexture(screenCanvas);
+    screenTexture.colorSpace = THREE.SRGBColorSpace;
+    screenTexture.generateMipmaps = false;
+    screenTexture.minFilter = THREE.LinearFilter;
+    screenTexture.magFilter = THREE.LinearFilter;
+    screenTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+
+    const deskGroup = new THREE.Group();
+    const DESK_Y = 1.56;
+
+    const woodTex = buildSeasideWoodTexture();
+    const tableGeo = new THREE.BoxGeometry(8.6, 0.14, 3.1);
+    const tableMat = new THREE.MeshStandardMaterial({
+      map: woodTex,
+      roughness: 0.76,
+      metalness: 0.04,
+    });
+    const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+    tableMesh.position.set(0, DESK_Y - 0.07, 0.55);
+    deskGroup.add(tableMesh);
+
+    // Subtle dark brushed coastal railing bar behind the table edge
+    const railGeo = new THREE.CylinderGeometry(0.032, 0.032, 9.0, 14);
+    railGeo.rotateZ(Math.PI / 2);
+    const railMat = new THREE.MeshStandardMaterial({
+      color: 0x262930,
+      roughness: 0.55,
+      metalness: 0.45,
+    });
+    const railMesh = new THREE.Mesh(railGeo, railMat);
+    railMesh.position.set(0, DESK_Y - 0.02, -1.04);
+    deskGroup.add(railMesh);
+
+    const macbook = buildMacBookPro(screenTexture, "dark");
+    macbook.group.position.set(0, DESK_Y, 0.35);
+    deskGroup.add(macbook.group);
+    scene.add(deskGroup);
+
+    // Physical lighting on the MacBook & coastal teak deck synced to real sun/moon/sky!
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.2);
+    scene.add(keyLight);
+    const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0x204868, 1.15);
+    scene.add(hemiLight);
+    const screenFillLight = new THREE.PointLight(0x7aa2f7, 0.7, 4.5, 1.8);
+    screenFillLight.position.set(0, DESK_Y + 0.85, 0.15);
+    scene.add(screenFillLight);
+
+    // Load bundled OpenMono font + macOS artwork and force clean repaint once ready
+    let lastScreenRev = initialScreenScene.revisionKey;
+    let screenElapsedMs = 1800;
+    let mounted = true;
+    const repaintScreenNow = () => {
+      if (!mounted) return;
+      const evaluated = FLEET_SCENARIO.evaluate(screenElapsedMs % FLEET_SCENARIO.durationMs);
+      renderSceneToCanvas(screenCanvas, evaluated, MAC_THEME);
+      screenTexture.needsUpdate = true;
+      lastScreenRev = evaluated.revisionKey;
+    };
+    void preloadMacArtwork("dark").then(repaintScreenNow);
+    const fontSpec = `500 11px ${VAPOR_FONT_FAMILY}`;
+    if (typeof document !== "undefined" && document.fonts && !document.fonts.check(fontSpec)) {
+      void document.fonts.load(fontSpec).then(repaintScreenNow, () => {});
+    }
+
+    // Gentle always-on drag orbit around the MacBook facing the sea
+    let dragging = false;
+    let lastPtrX = 0;
+    let lastPtrY = 0;
+    let yawDeg = 0;
+    let pitchDeg = 10.5;
+    let targetYawDeg = 0;
+    let targetPitchDeg = 10.5;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      lastPtrX = e.clientX;
+      lastPtrY = e.clientY;
+      renderer.domElement.style.cursor = "grabbing";
+      renderer.domElement.setPointerCapture?.(e.pointerId);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastPtrX;
+      const dy = e.clientY - lastPtrY;
+      lastPtrX = e.clientX;
+      lastPtrY = e.clientY;
+      targetYawDeg = Math.max(-36, Math.min(36, targetYawDeg - dx * 0.18));
+      targetPitchDeg = Math.max(5.5, Math.min(22, targetPitchDeg + dy * 0.12));
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      renderer.domElement.style.cursor = "grab";
+      renderer.domElement.releasePointerCapture?.(e.pointerId);
+    };
+
+    renderer.domElement.addEventListener("pointerdown", onPointerDown);
+    renderer.domElement.addEventListener("pointermove", onPointerMove);
+    renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerUp);
+
+    const syncSize = () => {
+      const w = Math.max(container.clientWidth || 1280, 64);
+      const h = Math.max(container.clientHeight || 640, 64);
+      const curDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const pw = Math.round(w * curDpr);
+      const ph = Math.round(h * curDpr);
+      renderer.setPixelRatio(curDpr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      cloudEngine.resize(pw, ph, "balanced");
+      postPipeline.resize(pw, ph);
+      skyUniforms.uViewportSize.value.set(pw, ph);
+      starUniforms.uPixelRatio.value = curDpr;
+    };
+
+    const resizeObserver = new ResizeObserver(syncSize);
+    resizeObserver.observe(container);
+
+    // Visibility-gated animation loop (saves 100% GPU when scrolled offscreen or tab hidden)
+    let inViewport = true;
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inViewport = entries.some((entry) => entry.isIntersecting);
+        },
+        { rootMargin: "200px 0px" },
+      );
+      io.observe(container);
+    }
+
+    let rafId = 0;
+    let lastNow = performance.now();
+    let simTimeSec = 4.2;
+    let frames = 0;
+    let statAccumMs = 0;
+    let firstFrameReported = false;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+
+    const renderFrame = (dtMs: number) => {
+      const nowMs = Date.now();
+      let weatherChanged = false;
+      // Refresh real local clock & weather every 15s (or immediately when weatherRef changes)
+      if (performance.now() - lastLiveSyncMs > 15_000 || weatherRef.current !== null) {
+        const next = buildLiveChillSeaParams({ nowMs, weatherPayload: weatherRef.current });
+        weatherChanged =
+          next.weatherMatched !== liveSummary.weatherMatched ||
+          next.precise !== liveSummary.precise ||
+          next.weatherLabel !== liveSummary.weatherLabel;
+        if (weatherChanged || performance.now() - lastLiveSyncMs > 15_000) {
+          liveSummary = next;
+          lastLiveSyncMs = performance.now();
+        }
+      }
+
+      const p = isSoftwareGl
+        ? { ...liveSummary.params, cloudQuality: "fast" as const }
+        : liveSummary.params;
+      const simDt = reducedMotion ? 0 : (dtMs * 0.001) * 0.56;
+      simTimeSec += simDt;
+
+      // Advance live Vapor Menu Bar typing + Rex 3-pane terminal animation!
+      if (!reducedMotion) {
+        screenElapsedMs = (screenElapsedMs + dtMs) % FLEET_SCENARIO.durationMs;
+      }
+      const screenScene = FLEET_SCENARIO.evaluate(screenElapsedMs);
+      if (screenScene.revisionKey !== lastScreenRev) {
+        renderSceneToCanvas(screenCanvas, screenScene, MAC_THEME);
+        screenTexture.needsUpdate = true;
+        lastScreenRev = screenScene.revisionKey;
+      }
+
+      // Smooth damped camera orbit focused cleanly on the MacBook facing the calm ocean
+      yawDeg += (targetYawDeg - yawDeg) * Math.min(1, dtMs * 0.012);
+      pitchDeg += (targetPitchDeg - pitchDeg) * Math.min(1, dtMs * 0.012);
+      const yRad = (yawDeg * Math.PI) / 180;
+      const pRad = (pitchDeg * Math.PI) / 180;
+      const orbitDist = 5.15;
+      const pivotZ = 0.05;
+      const pivotY = DESK_Y + 0.88;
+      camera.position.set(
+        Math.sin(yRad) * Math.cos(pRad) * orbitDist,
+        pivotY + Math.sin(pRad) * orbitDist * 0.56,
+        pivotZ + Math.cos(yRad) * Math.cos(pRad) * orbitDist,
+      );
+      camera.lookAt(
+        -Math.sin(yRad) * 2.2,
+        DESK_Y + 0.92,
+        -2.4,
+      );
+      camera.updateMatrixWorld();
+
+      const atmosDirty = atmosEngine.update(p);
+      cloudEngine.update(
+        camera,
+        p,
+        simTimeSec,
+        atmosEngine.skyViewRT.texture,
+        atmosEngine.transmittanceRT.texture,
+        atmosDirty,
+      );
+
+      if (fftEngine.supported) {
+        fftEngine.update(simTimeSec, simDt, toFftEngineParams(p));
+      }
+      if (simDt > 0 && p.rainAmount > 0.02) {
+        pdeEngine.step(simTimeSec, simDt, 0, p.rainAmount);
+      }
+
+      const solar = evaluateSolarState(p);
+      const cloudProf = CLOUD_FORMATION_PROFILES[p.cloudFormation];
+      const [cwx, cwz] = cloudEngine.getWindOffset(simTimeSec, p);
+      const wRad = (p.windAngleDeg * Math.PI) / 180;
+      const wxDir = Math.cos(wRad);
+      const wzDir = Math.sin(wRad);
+
+      eqToLocalMat.fromArray(solar.eqToLocalMat3);
+      localToEqMat.copy(eqToLocalMat).transpose();
+
+      sharedFogUniforms.uFogDensity.value = p.fogDensity;
+      sharedFogUniforms.uFogHeightM.value = p.fogHeightM;
+      sharedFogUniforms.uFogWindVel.value.set(
+        wxDir * (0.5 + p.windSpeedMps * 0.22),
+        wzDir * (0.5 + p.windSpeedMps * 0.22),
+      );
+
+      skyUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
+      skyUniforms.uSunDir.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
+      skyUniforms.uMoonDir.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
+      skyUniforms.uMoonIllum.value = solar.moonIllumination;
+      skyUniforms.uNightFactor.value = solar.nightFactor;
+      skyUniforms.uTime.value = simTimeSec;
+
+      starUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
+      starUniforms.uNightFactor.value = solar.nightFactor;
+      starUniforms.uMoonIllum.value = solar.moonIllumination;
+      starUniforms.uFogDensity.value = p.fogDensity;
+      starUniforms.uTime.value = simTimeSec;
+
+      oceanUniforms.uSunDir.value.copy(skyUniforms.uSunDir.value);
+      oceanUniforms.uMoonDir.value.copy(skyUniforms.uMoonDir.value);
+      oceanUniforms.uMoonIllum.value = solar.moonIllumination;
+      oceanUniforms.uNightFactor.value = solar.nightFactor;
+      oceanUniforms.uBiolumMoonContrast.value = solar.biolumMoonContrast;
+      oceanUniforms.uCloudBaseKm.value = Math.max(0.55, cloudProf.baseKm - p.rainAmount * 0.25);
+      oceanUniforms.uWeatherScale.value = cloudProf.weatherScale;
+      oceanUniforms.uCloudCoverage.value = p.cloudCoverage;
+      oceanUniforms.uCloudWindOffset.value.set(cwx, cwz);
+      hexToLinearVec3(p.sandColorHex, oceanUniforms.uSandColor.value);
+      hexToLinearVec3(p.bioColorHex, oceanUniforms.uBioColor.value);
+      oceanUniforms.uRain.value = p.rainAmount;
+      oceanUniforms.uWindDir.value.set(wxDir, wzDir);
+      oceanUniforms.uWindSpeedMps.value = p.windSpeedMps;
+      oceanUniforms.uTime.value = simTimeSec;
+
+      if (fftEngine.supported) {
+        const cascades = fftEngine.getCascades();
+        oceanUniforms.uDisp0.value = cascades[0]!.displacement;
+        oceanUniforms.uDisp1.value = cascades[1]!.displacement;
+        oceanUniforms.uDisp2.value = cascades[2]!.displacement;
+        oceanUniforms.uDeriv0.value = cascades[0]!.derivatives;
+        oceanUniforms.uDeriv1.value = cascades[1]!.derivatives;
+        oceanUniforms.uDeriv2.value = cascades[2]!.derivatives;
+        oceanUniforms.uCascadeLengths.value.set(
+          cascades[0]!.spec.lengthM,
+          cascades[1]!.spec.lengthM,
+          cascades[2]!.spec.lengthM,
+        );
+      }
+
+      // Sync physical MacBook lighting & ALS keyboard backlight to live local sky!
+      const isNight = solar.nightFactor > 0.55;
+      const sunUp = Math.max(0, Math.min(1, (solar.sunElevationDeg + 4) / 18));
+      const kbBacklight = Math.max(0, Math.min(1, (4.5 - solar.sunElevationDeg) / 9.0));
+      // Compensate for diurnal auto-exposure so the MacBook display stays vibrant & legible day or night!
+      const exposureLin = solar.autoExposureGain * Math.pow(2, p.exposureEv);
+      const targetDisplayGain = Math.min(2.4, Math.max(0.58, 0.96 / Math.max(exposureLin, 0.32)));
+      macbook.screenMat.color.setScalar(targetDisplayGain);
+      macbook.setLighting(kbBacklight, 0.35 + kbBacklight * 0.65, "#7aa2f7");
+
+      const lightDir = isNight ? solar.moonDir : solar.sunDir;
+      keyLight.position.set(lightDir[0] * 18, Math.max(3, lightDir[1] * 18), lightDir[2] * 18 + 4);
+      if (isNight) {
+        keyLight.color.setHex(0x9ec0ff);
+        keyLight.intensity = 0.45 + solar.moonIllumination * 0.85;
+        hemiLight.color.setHex(0x28436e);
+        hemiLight.groundColor.setHex(0x0b1a2e);
+        hemiLight.intensity = 0.62;
+        screenFillLight.intensity = 1.05;
+      } else {
+        const warmMix = solar.twilightFactor;
+        keyLight.color.setRGB(1.0, 0.94 - warmMix * 0.24, 0.88 - warmMix * 0.42);
+        keyLight.intensity = (1.35 + sunUp * 1.45) / Math.max(exposureLin * 1.4, 0.45);
+        hemiLight.color.setRGB(0.68 + warmMix * 0.25, 0.78 - warmMix * 0.14, 0.96 - warmMix * 0.28);
+        hemiLight.groundColor.setRGB(0.14, 0.28, 0.38);
+        hemiLight.intensity = 1.15 / Math.max(exposureLin * 1.35, 0.48);
+        screenFillLight.intensity = 0.25 + warmMix * 0.45;
+      }
+
+      oceanUniforms.uCamXZ.value.set(camera.position.x, camera.position.z);
+      skyMesh.position.copy(camera.position);
+
+      renderer.setRenderTarget(postPipeline.sceneRT);
+      renderer.clear();
+      renderer.render(scene, camera);
+      postPipeline.render(p, simTimeSec, yawDeg);
+
+      const publishTelemetry = (fps: number, solarState: ReturnType<typeof evaluateSolarState>) => {
+        window.__VAPOR_SEASIDE_TELEMETRY__ = {
+          fps,
+          weatherMatched: liveSummary.weatherMatched,
+          weatherLabel: liveSummary.weatherLabel,
+          locationLabel: liveSummary.locationLabel,
+          clockLabel: solarState.clockLabel,
+          cloudFormation: liveSummary.params.cloudFormation,
+          latitudeDeg: liveSummary.params.latitudeDeg,
+          longitudeDeg: liveSummary.params.longitudeDeg,
+          scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+        };
+      };
+
+      if (weatherChanged) {
+        publishTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60, solar);
+      }
+
+      if (!firstFrameReported) {
+        firstFrameReported = true;
+        if (mounted) setStageReady(true);
+        const gpuRenderer = rendererStr || "webgl2";
+        publishTelemetry(60, solar);
+        void trackEvent("landing_stage_loaded", {
+          stage_type: "laptop-by-sea",
+          load_ms: Math.round(performance.now() - bootStart),
+          webgl_renderer: gpuRenderer.slice(0, 120),
+          weather_matched: liveSummary.weatherMatched,
+          cloud_formation: p.cloudFormation,
+          hour_local: Number(p.timeOfDayHours.toFixed(1)),
+        });
+      }
+    };
+
+    renderFrame(16);
+
+    const tick = (now: number) => {
+      rafId = requestAnimationFrame(tick);
+      const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
+      lastNow = now;
+      if (!inViewport || document.hidden) return;
+
+      renderFrame(dtMs);
+
+      frames += 1;
+      statAccumMs += dtMs;
+      if (statAccumMs >= 1000) {
+        const fps = Math.round((frames * 1000) / statAccumMs);
+        const solar = evaluateSolarState(liveSummary.params);
+        window.__VAPOR_SEASIDE_TELEMETRY__ = {
+          fps,
+          weatherMatched: liveSummary.weatherMatched,
+          weatherLabel: liveSummary.weatherLabel,
+          locationLabel: liveSummary.locationLabel,
+          clockLabel: solar.clockLabel,
+          cloudFormation: liveSummary.params.cloudFormation,
+          latitudeDeg: liveSummary.params.latitudeDeg,
+          longitudeDeg: liveSummary.params.longitudeDeg,
+          scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+        };
+        frames = 0;
+        statAccumMs = 0;
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      mounted = false;
+      cancelAnimationFrame(rafId);
+      io?.disconnect();
+      resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointermove", onPointerMove);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+      fftEngine.dispose();
+      pdeEngine.dispose();
+      atmosEngine.dispose();
+      cloudEngine.dispose();
+      postPipeline.dispose();
+      macbook.dispose();
+      screenTexture.dispose();
+      woodTex.dispose();
+      tableGeo.dispose();
+      tableMat.dispose();
+      railGeo.dispose();
+      railMat.dispose();
+      bathTex.dispose();
+      skyGeo.dispose();
+      skyMat.dispose();
+      starGeo.dispose();
+      starMat.dispose();
+      oceanGeo.dispose();
+      oceanMat.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  if (webglFallback) {
+    return (
+      <div
+        className="home-showcase-preview"
+        style={{
+          display: "grid",
+          placeItems: "center",
+          background: "linear-gradient(180deg, #1b2842 0%, #3a547a 52%, #183650 100%)",
+          color: "#e2e8f0",
+          padding: 24,
+        }}
+      >
+        <div style={{ textAlign: "center", fontSize: 13 }}>
+          <p style={{ margin: "0 0 10px" }}>Calm coastal live stage requires WebGL 2.</p>
+          <Link to="/town" className="btn">
+            Explore Vapor Town ↗
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const pillStyle: React.CSSProperties = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "4px 10px",
+    borderRadius: 9999,
+    border: "1px solid rgba(255, 255, 255, 0.18)",
+    background: "rgba(12, 16, 24, 0.72)",
+    backdropFilter: "blur(10px)",
+    color: "rgba(236, 242, 252, 0.92)",
+    fontSize: 11,
+    lineHeight: 1.3,
+    textDecoration: "none",
+    cursor: "pointer",
+  };
+
+  return (
+    <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
+
+      {/* Minimal chill seaside telemetry & /town portal */}
+      <div
+        role="group"
+        aria-label="Live local seaside atmosphere"
+        style={{
+          position: "absolute",
+          top: 14,
+          left: 16,
+          right: 16,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          pointerEvents: "none",
+          zIndex: 3,
+        }}
+      >
+        <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6, pointerEvents: "auto" }}>
+          <span style={{ ...pillStyle, cursor: "default", fontVariantNumeric: "tabular-nums" }}>
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 999,
+                background: hud.weatherMatched ? "#38bdf8" : "#f59e0b",
+              }}
+            />
+            {hud.locationLabel} · {hud.clockLabel} · {hud.weatherLabel}
+            {hud.temperatureC !== null ? ` · ${hud.temperatureC}°C` : ""}
+          </span>
+          {!hud.precise && (
+            <button
+              type="button"
+              onClick={handleRequestExactLocation}
+              disabled={locBusy}
+              style={{ ...pillStyle, color: "rgba(216, 228, 245, 0.85)" }}
+              title="Snap your coordinates to a 0.25° grid to match exact local sky, stars, and weather"
+            >
+              {locBusy ? "Locating…" : "Match my sky"}
+            </button>
+          )}
+        </div>
+
+        <Link to="/town" style={{ ...pillStyle, pointerEvents: "auto" }}>
+          Visit Vapor Town ↗
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default LaptopByTheSeaStage;

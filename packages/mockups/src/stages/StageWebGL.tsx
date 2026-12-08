@@ -86,6 +86,7 @@ export interface StageWebGLProps {
   readonly cameraPreset: CameraPreset;
   readonly onCameraPresetChange?: ((preset: CameraPreset) => void) | undefined;
   readonly hideCallout?: boolean | undefined;
+  readonly townOnly?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -394,6 +395,7 @@ export function StageWebGL({
   cameraPreset,
   onCameraPresetChange,
   hideCallout = false,
+  townOnly = false,
   className,
 }: StageWebGLProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -455,8 +457,8 @@ export function StageWebGL({
   );
   const [journal, setJournal] = useState<HabitatJournal | null>(null);
   const [openPanel, setOpenPanel] = useState<HudPanel | null>(null);
-  // True 3D City Orbit around Vapor Town & Pine Island.
-  const [spyglass, setSpyglass] = useState(false);
+  // True 3D City Orbit around Vapor Town & Pine Island (starts active in dedicated /town mode).
+  const [spyglass, setSpyglass] = useState(townOnly);
   const [hoveringTown, setHoveringTown] = useState(false);
   const [townLine, setTownLine] = useState("Vapor Town");
   const [singularityHud, setSingularityHud] = useState<SingularityHudSnapshot | null>(null);
@@ -656,7 +658,7 @@ export function StageWebGL({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = softwareRenderer
       ? THREE.BasicShadowMap
-      : THREE.PCFSoftShadowMap;
+      : THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(currentDpr);
@@ -949,6 +951,10 @@ export function StageWebGL({
     const MAX_ORBIT_DISTANCE = 15.0;
 
     const controls = new OrbitControls(camera, canvas);
+    if ("cursorStyle" in controls) {
+      (controls as unknown as { cursorStyle: string }).cursorStyle = "grab";
+    }
+    canvas.style.cursor = "grab";
     controls.enabled = true;
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
@@ -1071,9 +1077,9 @@ export function StageWebGL({
       }
     };
 
-    let lastShowDesk = true;
+    let lastShowDesk = !townOnly;
     const syncDeskVisibility = (): boolean => {
-      const showDesk = camera.position.z > -42;
+      const showDesk = !townOnly && camera.position.z > -42;
       macbook.group.visible = showDesk;
       deskProps.group.visible = showDesk;
       if (deskPhone) deskPhone.group.visible = showDesk;
@@ -1088,7 +1094,7 @@ export function StageWebGL({
     };
 
     if (savedSession.cameraPos !== null && savedSession.targetPos !== null) {
-      spyOn = savedSession.spyOn;
+      spyOn = townOnly ? true : savedSession.spyOn;
       applyOrbitLimits(spyOn);
       controls.target.set(
         savedSession.targetPos[0],
@@ -1101,6 +1107,16 @@ export function StageWebGL({
         savedSession.cameraPos[2],
       );
       camera.fov = savedSession.fov;
+      camera.updateProjectionMatrix();
+      controls.update();
+      syncDeskVisibility();
+    } else if (townOnly) {
+      spyOn = true;
+      applyOrbitLimits(true);
+      computeCityPose();
+      camera.position.copy(cityArrivalPos);
+      controls.target.copy(cityCentre);
+      camera.fov = CITY_FOV;
       camera.updateProjectionMatrix();
       controls.update();
       syncDeskVisibility();
@@ -2630,7 +2646,13 @@ export function StageWebGL({
           key={glEpoch}
           ref={canvasRef}
           data-gl-epoch={glEpoch}
-          aria-label={scene.coastalStep ? "3D MacBook Air terminal mockup with an iPhone" : "3D MacBook Air terminal mockup"}
+          aria-label={
+            townOnly
+              ? "Vapor Town procedural 3D coastal town"
+              : scene.coastalStep
+                ? "3D MacBook Air terminal mockup with an iPhone"
+                : "3D MacBook Air terminal mockup"
+          }
           style={{
             display: "block",
             width: "100%",
@@ -2682,45 +2704,47 @@ export function StageWebGL({
               fontSize: compactHud ? "10.5px" : "11px",
             }}
           >
-            <button
-              type="button"
-              onClick={() => {
-                setOpenPanel(null);
-                setSpyglass((on) => !on);
-              }}
-              aria-pressed={spyglass}
-              aria-label={spyglass ? "Back to the desk" : "Look closer at Vapor Town"}
-              title={
-                spyglass
-                  ? "Return to the desk (Esc)"
-                  : "Fly to Vapor Town and orbit 360° around the island"
-              }
-              style={{
-                ...HUD_PILL,
-                fontSize: compactHud ? "10.5px" : "11px",
-                border: spyglass
-                  ? "1px solid rgba(255, 210, 130, 0.85)"
-                  : hoveringTown
-                    ? "1px solid rgba(255, 210, 130, 0.78)"
-                    : "1px solid rgba(246, 196, 106, 0.48)",
-                backgroundColor: spyglass
-                  ? "rgba(58, 41, 18, 0.96)"
-                  : hoveringTown
-                    ? "rgba(48, 35, 18, 0.96)"
-                    : "rgba(32, 27, 22, 0.94)",
-                color: spyglass ? "#ffebc4" : "#fde68a",
-                fontWeight: spyglass ? 700 : 600,
-                padding: compactHud ? "3px 7px" : "4px 10px",
-              }}
-            >
-              {spyglass
-                ? compactHud
-                  ? "← Desk"
-                  : "← Back to desk"
-                : compactHud
-                  ? "Town ↗"
-                  : "Visit Town ↗"}
-            </button>
+            {!townOnly ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPanel(null);
+                  setSpyglass((on) => !on);
+                }}
+                aria-pressed={spyglass}
+                aria-label={spyglass ? "Back to the desk" : "Look closer at Vapor Town"}
+                title={
+                  spyglass
+                    ? "Return to the desk (Esc)"
+                    : "Fly to Vapor Town and orbit 360° around the island"
+                }
+                style={{
+                  ...HUD_PILL,
+                  fontSize: compactHud ? "10.5px" : "11px",
+                  border: spyglass
+                    ? "1px solid rgba(255, 210, 130, 0.85)"
+                    : hoveringTown
+                      ? "1px solid rgba(255, 210, 130, 0.78)"
+                      : "1px solid rgba(246, 196, 106, 0.48)",
+                  backgroundColor: spyglass
+                    ? "rgba(58, 41, 18, 0.96)"
+                    : hoveringTown
+                      ? "rgba(48, 35, 18, 0.96)"
+                      : "rgba(32, 27, 22, 0.94)",
+                  color: spyglass ? "#ffebc4" : "#fde68a",
+                  fontWeight: spyglass ? 700 : 600,
+                  padding: compactHud ? "3px 7px" : "4px 10px",
+                }}
+              >
+                {spyglass
+                  ? compactHud
+                    ? "← Desk"
+                    : "← Back to desk"
+                  : compactHud
+                    ? "Town ↗"
+                    : "Visit Town ↗"}
+              </button>
+            ) : null}
 
             <button
               type="button"

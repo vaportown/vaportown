@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   SiteHeader,
@@ -14,14 +14,18 @@ import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
+import { lazyWithRetry } from "../lib/resilient-lazy";
 
-const CommandMenu = lazy(() =>
-  import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
+const CommandMenu = lazyWithRetry(
+  () => import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
+  "CommandMenu",
 );
-const ShortcutCheatsheet = lazy(() =>
-  import("@vaportown/ui/ShortcutCheatsheet").then((m) => ({
-    default: m.ShortcutCheatsheet,
-  })),
+const ShortcutCheatsheet = lazyWithRetry(
+  () =>
+    import("@vaportown/ui/ShortcutCheatsheet").then((m) => ({
+      default: m.ShortcutCheatsheet,
+    })),
+  "ShortcutCheatsheet",
 );
 import { trackPageView } from "../lib/analytics";
 import {
@@ -638,6 +642,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
                 ["Studio", "/studio"],
+                ["Town", "/town"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
                 ["Tools", "/tools"],

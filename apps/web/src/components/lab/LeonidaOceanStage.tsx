@@ -134,7 +134,7 @@ vec4 traceMarineVaporFog(
 `;
 
 // --- All-Earth Real J2000 Star Points Shader (Zero Horizon Striations!) ---
-const STAR_SPHERE_VERT = /* glsl */ `
+export const STAR_SPHERE_VERT = /* glsl */ `
 in float aMag;
 in vec3 aColor;
 
@@ -160,7 +160,7 @@ void main() {
 }
 `;
 
-const STAR_SPHERE_FRAG = /* glsl */ `
+export const STAR_SPHERE_FRAG = /* glsl */ `
 precision highp float;
 
 in vec3 vColor;
@@ -204,7 +204,7 @@ void main() {
 }
 `;
 
-const LEONIDA_SKY_VERT = /* glsl */ `
+export const LEONIDA_SKY_VERT = /* glsl */ `
 out vec3 vDir;
 void main() {
   vDir = normalize(position);
@@ -212,7 +212,7 @@ void main() {
 }
 `;
 
-const LEONIDA_SKY_FRAG = /* glsl */ `
+export const LEONIDA_SKY_FRAG = /* glsl */ `
 precision highp float;
 in vec3 vDir;
 out vec4 fragColor;
@@ -340,7 +340,7 @@ void main() {
 }
 `;
 
-const LEONIDA_OCEAN_VERT = /* glsl */ `
+export const LEONIDA_OCEAN_VERT = /* glsl */ `
 uniform sampler2D uDisp0;
 uniform sampler2D uDisp1;
 uniform sampler2D uDisp2;
@@ -452,7 +452,7 @@ void main() {
 }
 `;
 
-const LEONIDA_OCEAN_FRAG = /* glsl */ `
+export const LEONIDA_OCEAN_FRAG = /* glsl */ `
 precision highp float;
 
 uniform sampler2D uDisp0;
@@ -1029,7 +1029,7 @@ void main() {
 }
 `;
 
-function buildRadialOceanGeometry(rings = 140, sectors = 176): THREE.BufferGeometry {
+export function buildRadialOceanGeometry(rings = 140, sectors = 176): THREE.BufferGeometry {
   const rMin = 0.35;
   const rMax = 2350;
   const vertCount = 1 + rings * sectors;
@@ -1075,7 +1075,7 @@ function buildRadialOceanGeometry(rings = 140, sectors = 176): THREE.BufferGeome
   return geo;
 }
 
-function buildAllSkyStarGeometry(): THREE.BufferGeometry {
+export function buildAllSkyStarGeometry(): THREE.BufferGeometry {
   const catalog = getAllSkyStarCatalog();
   const count = catalog.length;
   const positions = new Float32Array(count * 3);

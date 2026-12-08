@@ -99,6 +99,14 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
     markdownHref: "/forum.md",
   },
+  "/town": {
+    path: "/town",
+    title: "Vapor Town · Procedural 3D coastal town simulation",
+    description:
+      "Explore Vapor Town in 360-degree 3D as the hillside coastal settlement constructs itself across twelve eras with live weather, villagers, and sailboats.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
+  },
   "/download": {
     path: "/download",
     title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",

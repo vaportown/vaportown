@@ -505,6 +505,7 @@ export default {
           enabled,
           token: enabled ? token : null,
           host: "https://us.i.posthog.com",
+          commitSha: env.COMMIT_SHA ?? "dev",
         },
         200,
         { "cache-control": "public, max-age=300" },
@@ -589,6 +590,7 @@ export default {
           ...musicSitemapPaths(),
           "/browser",
           "/browser.md",
+          "/town",
           "/compare",
           "/compare.md",
           ...compareSitemapPaths(),
@@ -1540,6 +1542,7 @@ export default {
     // 7. Static Assets + SPA Fallback (resolve prerendered folder indexes directly to avoid 307 trailing-slash redirects)
     if (env.ASSETS) {
       const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+      const isHashedAsset = pathname.startsWith("/assets/");
       const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
       const isPrerenderedHtml =
         (method === "GET" || method === "HEAD") &&
@@ -1548,8 +1551,24 @@ export default {
         ? new URL(cleanPath === "/" ? "/" : `${cleanPath}/`, url.origin)
         : request;
       const assetRes = await env.ASSETS.fetch(assetTarget);
-      if (!mdTwin && !isNoindexHtml) return assetRes;
+      const contentType = assetRes.headers.get("content-type") ?? "";
+      // Never serve an HTML SPA fallback for a missing hashed JS/CSS chunk — return a clean uncached 404.
+      if (isHashedAsset && (!assetRes.ok || contentType.includes("text/html"))) {
+        return new Response("Asset Not Found", {
+          status: 404,
+          headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "no-store",
+          },
+        });
+      }
+      const isHtml = contentType.includes("text/html");
+      if (!mdTwin && !isNoindexHtml && !isHtml) return assetRes;
       const headers = new Headers(assetRes.headers);
+      if (isHtml) {
+        // Always revalidate HTML shells so deploys never serve stale index.html pointing at replaced chunk hashes.
+        headers.set("cache-control", "no-cache, must-revalidate");
+      }
       if (mdTwin) {
         headers.set("vary", "Accept");
         headers.set("content-signal", CONTENT_SIGNAL);

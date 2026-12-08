@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import {
   Link,
   Outlet,
@@ -9,77 +9,106 @@ import {
 } from "@tanstack/react-router";
 import { AppShell } from "./components/AppShell";
 import { Guides } from "./components/Guides";
+import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
 import { HomePage } from "./routes/HomePage";
 
-const AuthPage = lazy(() =>
-  import("./routes/AuthPage").then((m) => ({ default: m.AuthPage })),
+const AuthPage = lazyWithRetry(
+  () => import("./routes/AuthPage").then((m) => ({ default: m.AuthPage })),
+  "AuthPage",
 );
-const BuildlogPage = lazy(() =>
-  import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
+const BuildlogPage = lazyWithRetry(
+  () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
+  "BuildlogPage",
 );
-const BlogIndexPage = lazy(() =>
-  import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
+const BlogIndexPage = lazyWithRetry(
+  () => import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
+  "BlogIndexPage",
 );
-const BlogPostPage = lazy(() =>
-  import("./data/blog").then((m) => ({ default: m.BlogPostRoutePage })),
+const BlogPostPage = lazyWithRetry(
+  () => import("./data/blog").then((m) => ({ default: m.BlogPostRoutePage })),
+  "BlogPostPage",
 );
-const DocsPage = lazy(() =>
-  import("./routes/DocsPage").then((m) => ({ default: m.DocsPage })),
+const DocsPage = lazyWithRetry(
+  () => import("./routes/DocsPage").then((m) => ({ default: m.DocsPage })),
+  "DocsPage",
 );
-const BrowserPage = lazy(() =>
-  import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
+const BrowserPage = lazyWithRetry(
+  () => import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
+  "BrowserPage",
 );
-const HarnessPage = lazy(() =>
-  import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
+const HarnessPage = lazyWithRetry(
+  () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
+  "HarnessPage",
 );
-const StudioPage = lazy(() =>
-  import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
+const StudioPage = lazyWithRetry(
+  () => import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
+  "StudioPage",
 );
-const LabIndexPage = lazy(() =>
-  import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
+const TownPage = lazyWithRetry(
+  () => import("./routes/TownPage").then((m) => ({ default: m.TownPage })),
+  "TownPage",
 );
-const LabIconsPage = lazy(() =>
-  import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
+const LabIndexPage = lazyWithRetry(
+  () => import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
+  "LabIndexPage",
 );
-const LabRipplePage = lazy(() =>
-  import("./routes/LabRipplePage").then((m) => ({ default: m.LabRipplePage })),
+const LabIconsPage = lazyWithRetry(
+  () => import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
+  "LabIconsPage",
 );
-const ForumPage = lazy(() =>
-  import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
+const LabRipplePage = lazyWithRetry(
+  () => import("./routes/LabRipplePage").then((m) => ({ default: m.LabRipplePage })),
+  "LabRipplePage",
 );
-const ForumThreadDetailPage = lazy(() =>
-  import("./routes/ForumPage").then((m) => ({
-    default: m.ForumThreadDetailPage,
-  })),
+const ForumPage = lazyWithRetry(
+  () => import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
+  "ForumPage",
 );
-const ComparePage = lazy(() =>
-  import("./routes/ComparePage").then((m) => ({ default: m.ComparePage })),
+const ForumThreadDetailPage = lazyWithRetry(
+  () =>
+    import("./routes/ForumPage").then((m) => ({
+      default: m.ForumThreadDetailPage,
+    })),
+  "ForumThreadDetailPage",
 );
-const CompareDetailPage = lazy(() =>
-  import("./routes/CompareDetailPage").then((m) => ({
-    default: m.CompareDetailPage,
-  })),
+const ComparePage = lazyWithRetry(
+  () => import("./routes/ComparePage").then((m) => ({ default: m.ComparePage })),
+  "ComparePage",
 );
-const ToolsIndexPage = lazy(() =>
-  import("./routes/ToolsPage").then((m) => ({ default: m.ToolsIndexPage })),
+const CompareDetailPage = lazyWithRetry(
+  () =>
+    import("./routes/CompareDetailPage").then((m) => ({
+      default: m.CompareDetailPage,
+    })),
+  "CompareDetailPage",
 );
-const ToolDetailPage = lazy(() =>
-  import("./routes/ToolsPage").then((m) => ({ default: m.ToolDetailPage })),
+const ToolsIndexPage = lazyWithRetry(
+  () => import("./routes/ToolsPage").then((m) => ({ default: m.ToolsIndexPage })),
+  "ToolsIndexPage",
 );
-const AppPage = lazy(() =>
-  import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
+const ToolDetailPage = lazyWithRetry(
+  () => import("./routes/ToolsPage").then((m) => ({ default: m.ToolDetailPage })),
+  "ToolDetailPage",
 );
-const DownloadPage = lazy(() =>
-  import("./routes/DownloadPage").then((m) => ({ default: m.DownloadPage })),
+const AppPage = lazyWithRetry(
+  () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
+  "AppPage",
 );
-const PricingPage = lazy(() =>
-  import("./routes/PricingPage").then((m) => ({ default: m.PricingPage })),
+const DownloadPage = lazyWithRetry(
+  () => import("./routes/DownloadPage").then((m) => ({ default: m.DownloadPage })),
+  "DownloadPage",
 );
-const AccountPage = lazy(() =>
-  import("./routes/AccountPage").then((m) => ({ default: m.AccountPage })),
+const PricingPage = lazyWithRetry(
+  () => import("./routes/PricingPage").then((m) => ({ default: m.PricingPage })),
+  "PricingPage",
 );
-const DevicePage = lazy(() =>
-  import("./routes/DevicePage").then((m) => ({ default: m.DevicePage })),
+const AccountPage = lazyWithRetry(
+  () => import("./routes/AccountPage").then((m) => ({ default: m.AccountPage })),
+  "AccountPage",
+);
+const DevicePage = lazyWithRetry(
+  () => import("./routes/DevicePage").then((m) => ({ default: m.DevicePage })),
+  "DevicePage",
 );
 
 function RootLayout() {
@@ -133,6 +162,7 @@ function NotFoundView() {
 const rootRoute = createRootRoute({
   component: RootLayout,
   notFoundComponent: NotFoundView,
+  errorComponent: AppErrorView,
 });
 
 const indexRoute = createRoute({
@@ -350,6 +380,12 @@ const deviceRoute = createRoute({
   component: DevicePage,
 });
 
+const townRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/town",
+  component: TownPage,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   harnessRoute,
@@ -357,6 +393,7 @@ const routeTree = rootRoute.addChildren([
   appRoute,
   dispatchRoute,
   studioRoute,
+  townRoute,
   labRoute,
   labIconsRoute,
   labRippleRoute,
@@ -387,6 +424,7 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
+  defaultErrorComponent: AppErrorView,
 });
 
 declare module "@tanstack/react-router" {

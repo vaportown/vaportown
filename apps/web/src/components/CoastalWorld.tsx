@@ -1,7 +1,9 @@
-import { Suspense, lazy, useEffect, useRef, useState, type RefObject } from "react";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
+import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
-const Stage = lazy(() =>
-  import("@vaportown/mockups").then(({ MockupStage }) => ({ default: MockupStage })),
+const LaptopByTheSeaStage = lazyWithRetry(
+  () => import("./LaptopByTheSeaStage"),
+  "LaptopByTheSeaStage",
 );
 
 export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivElement | null> }) {
@@ -41,14 +43,18 @@ export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivEle
     return () => observer.disconnect();
   }, [footer]);
 
+  const fallback = <div className="home-showcase-preview" aria-hidden="true" />;
+
   return (
     <section ref={world} aria-label="Vapor 3D workstation showcase" className="home-showcase-stage">
       {shouldLoad ? (
-        <Suspense fallback={<div className="home-showcase-preview" aria-hidden="true" />}>
-          <Stage variant="hero" initialScenarioId="coastal-handoff" initialThemeId="tokyo-night" />
-        </Suspense>
+        <StageErrorBoundary name="LaptopByTheSeaStage" fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <LaptopByTheSeaStage />
+          </Suspense>
+        </StageErrorBoundary>
       ) : (
-        <div className="home-showcase-preview" aria-hidden="true" />
+        fallback
       )}
     </section>
   );

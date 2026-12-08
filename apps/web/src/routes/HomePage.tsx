@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import {
@@ -9,17 +9,22 @@ import {
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
 import { INSTALL } from "../data/product";
+import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
-const LiveMockupFrame = lazy(() =>
-  import("../components/LiveMockupFrame").then((m) => ({
-    default: m.LiveMockupFrame,
-  })),
+const LiveMockupFrame = lazyWithRetry(
+  () =>
+    import("../components/LiveMockupFrame").then((m) => ({
+      default: m.LiveMockupFrame,
+    })),
+  "LiveMockupFrame",
 );
 
-const CoastalDemo = lazy(() =>
-  import("@vaportown/mockups/CoastalDemo").then((m) => ({
-    default: m.CoastalDemo,
-  })),
+const CoastalDemo = lazyWithRetry(
+  () =>
+    import("@vaportown/mockups/CoastalDemo").then((m) => ({
+      default: m.CoastalDemo,
+    })),
+  "CoastalDemo",
 );
 
 function MockupFallback({
@@ -166,9 +171,14 @@ export function HomePage() {
           </div>
 
           <div style={{ paddingBottom: "var(--pad-y)" }}>
-            <Suspense fallback={<div className="ps-coastal-placeholder" aria-hidden="true" />}>
-              <CoastalDemo />
-            </Suspense>
+            <StageErrorBoundary
+              name="CoastalDemo"
+              fallback={<div className="ps-coastal-placeholder" aria-hidden="true" />}
+            >
+              <Suspense fallback={<div className="ps-coastal-placeholder" aria-hidden="true" />}>
+                <CoastalDemo />
+              </Suspense>
+            </StageErrorBoundary>
           </div>
         </div>
       </section>
@@ -318,15 +328,17 @@ export function HomePage() {
           </div>
 
           <div data-shot="limit-switch">
-            <Suspense fallback={<MockupFallback wallpaper="sage" />}>
-              <LiveMockupFrame
-                scenarioId="in-place-rotation"
-                initialThemeId="tokyo-night"
-                wallpaper="sage"
-                startMs={3200}
-                menuBarStatus="vapor · switching pro-1 → pro-2"
-              />
-            </Suspense>
+            <StageErrorBoundary name="LiveMockupFrame:rotation" fallback={<MockupFallback wallpaper="sage" />}>
+              <Suspense fallback={<MockupFallback wallpaper="sage" />}>
+                <LiveMockupFrame
+                  scenarioId="in-place-rotation"
+                  initialThemeId="tokyo-night"
+                  wallpaper="sage"
+                  startMs={3200}
+                  menuBarStatus="vapor · switching pro-1 → pro-2"
+                />
+              </Suspense>
+            </StageErrorBoundary>
           </div>
 
           <div className="cols-3" style={{ marginTop: 28 }}>
@@ -373,15 +385,17 @@ export function HomePage() {
           </div>
 
           <div data-shot="reset-claim">
-            <Suspense fallback={<MockupFallback wallpaper="amber" />}>
-              <LiveMockupFrame
-                scenarioId="codex-reset-claim"
-                initialThemeId="tokyo-night"
-                wallpaper="amber"
-                startMs={2400}
-                menuBarStatus="vapor · codex reset ready"
-              />
-            </Suspense>
+            <StageErrorBoundary name="LiveMockupFrame:reset" fallback={<MockupFallback wallpaper="amber" />}>
+              <Suspense fallback={<MockupFallback wallpaper="amber" />}>
+                <LiveMockupFrame
+                  scenarioId="codex-reset-claim"
+                  initialThemeId="tokyo-night"
+                  wallpaper="amber"
+                  startMs={2400}
+                  menuBarStatus="vapor · codex reset ready"
+                />
+              </Suspense>
+            </StageErrorBoundary>
           </div>
 
           <div className="cols-3" style={{ marginTop: 28 }}>
