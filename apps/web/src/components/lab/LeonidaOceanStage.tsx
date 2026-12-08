@@ -83,8 +83,8 @@ vec4 traceMarineVaporFog(
   float phaseMoon = mix(0.28, hgFog(cosMoon, 0.56) * 1.8, 0.68);
   vec3 scatterLight = ambSkyCol * 0.78 + sunCol * phaseSun * 0.62 + moonCol * phaseMoon * 0.55;
 
-  const int FSTEPS = 8;
-  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  const int FSTEPS = 10;
+  float jitter = mix(0.32, 0.68, fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
   float invH = 1.0 / max(uFogHeightM, 3.0);
   // Keep sky rays softly stratified to marine boundary layer so clouds above remain dramatic!
   float skyAtten = 1.0 - smoothstep(0.03, 0.22, rd.y) * 0.72;
@@ -423,12 +423,12 @@ void main() {
     breakCrest = clamp((steepBreak + shoalBreak * 0.95) * uCrestBreaking * breakFade, 0.0, 1.55);
 
     if (breakCrest > 0.005) {
-      float hPos = max(disp.y, 0.0);
-      // Pitch upper wave crest asymmetrically FORWARD downwind into an overhanging curling lip!
-      float forwardPitch = breakCrest * pow(hPos, 1.18) * 1.42;
+      float hPos = min(max(disp.y, 0.0), 1.55);
+      // Smooth bounded downwind curling crest pitch (prevents triangle self-intersection in heavy gales!)
+      float forwardPitch = min(breakCrest * pow(hPos, 1.15) * 0.72, 1.15);
       disp.xz += windDir * forwardPitch;
       // Lift & sharpen the curling crest ridge before the plunging lip
-      disp.y += breakCrest * smoothstep(0.12, 0.78, hPos) * 0.34;
+      disp.y += min(breakCrest * smoothstep(0.12, 0.78, hPos) * 0.26, 0.42);
     }
   }
   vBreakCrest = breakCrest;
@@ -593,66 +593,47 @@ vec3 rainImpactOctave(vec2 xz, float scale, float t, float freq, float seed) {
   return vec3(slope, splash);
 }
 
-// Ultra-fine, abundant microscopic bioluminescent dinoflagellate plankton (4 jittered Voronoi octaves!)
-float sampleFineMicroPlankton(vec2 xz, float t) {
+// Anti-aliased, band-limited organic liquid dinoflagellate glints (ZERO sub-pixel TV-static aliasing!)
+float sampleLiquidBioGlints(vec2 xz, float t) {
+  // Measure world-space pixel footprint so high-frequency sparkles dissolve smoothly before aliasing!
+  float fw = length(fwidth(xz));
   float glow = 0.0;
-  // Octave 1: fine drifting sparkles
-  {
-    vec2 p = xz * 5.8;
+
+  // Octave 1: delicate near-field glowing plankton sparkles (~24 cm spacing), smoothly band-limited
+  float aa1 = 1.0 - smoothstep(0.025, 0.095, fw);
+  if (aa1 > 0.01) {
+    vec2 p = xz * 4.2;
     vec2 cell = floor(p);
     vec2 f = fract(p);
     float h1 = hash21(cell);
     float h2 = hash21(cell + vec2(37.1, 91.7));
-    if (h1 > 0.30) {
-      vec2 pt = vec2(0.14 + 0.72 * h1, 0.14 + 0.72 * h2) + 0.06 * vec2(sin(t * 1.4 + h1 * 40.0), cos(t * 1.1 + h2 * 40.0));
+    if (h1 > 0.52) {
+      vec2 pt = vec2(0.18 + 0.64 * h1, 0.18 + 0.64 * h2) + 0.04 * vec2(sin(t * 0.9 + h1 * 40.0), cos(t * 0.8 + h2 * 40.0));
       float d = length(f - pt);
-      float pulse = 0.42 + 0.58 * sin(t * (2.4 + h2 * 3.8) + h1 * 90.0);
-      glow += smoothstep(0.058, 0.007, d) * pulse * (h1 - 0.26) * 2.1;
+      float softR = max(0.055, fw * 1.65);
+      float pulse = 0.42 + 0.58 * sin(t * (1.3 + h2 * 2.0) + h1 * 90.0);
+      glow += exp(-(d * d) / (softR * softR * 0.42)) * pulse * (h1 - 0.48) * 1.55 * aa1;
     }
   }
-  // Octave 2: dense microscopic stardust pinpoints
-  {
-    vec2 p = xz * 13.4 + vec2(11.3, 7.9);
+
+  // Octave 2: very near-lens pinpoint sparks (~11 cm spacing, ONLY within ~7m where pixels resolve them!)
+  float aa2 = 1.0 - smoothstep(0.012, 0.048, fw);
+  if (aa2 > 0.01) {
+    vec2 p = xz * 8.8 + vec2(11.3, 7.9);
     vec2 cell = floor(p);
     vec2 f = fract(p);
     float h1 = hash21(cell + 19.3);
     float h2 = hash21(cell + vec2(53.7, 29.1));
-    if (h1 > 0.24) {
-      vec2 pt = vec2(0.12 + 0.76 * h1, 0.12 + 0.76 * h2);
+    if (h1 > 0.50) {
+      vec2 pt = vec2(0.18 + 0.64 * h1, 0.18 + 0.64 * h2);
       float d = length(f - pt);
-      float pulse = 0.38 + 0.62 * sin(t * (3.2 + h2 * 4.5) + h1 * 140.0);
-      glow += smoothstep(0.074, 0.010, d) * pulse * (h1 - 0.20) * 1.85;
+      float softR = max(0.062, fw * 3.0);
+      float pulse = 0.38 + 0.62 * sin(t * (1.8 + h2 * 2.3) + h1 * 140.0);
+      glow += exp(-(d * d) / (softR * softR * 0.38)) * pulse * (h1 - 0.46) * 1.35 * aa2;
     }
   }
-  // Octave 3: ultra-fine glittering dinoflagellate cloud
-  {
-    vec2 p = xz * 26.5 + vec2(43.1, 17.7);
-    vec2 cell = floor(p);
-    vec2 f = fract(p);
-    float h1 = hash21(cell + 71.1);
-    float h2 = hash21(cell + vec2(13.9, 83.3));
-    if (h1 > 0.26) {
-      vec2 pt = vec2(0.15 + 0.70 * h1, 0.15 + 0.70 * h2);
-      float d = length(f - pt);
-      float pulse = 0.35 + 0.65 * sin(t * (4.1 + h1 * 5.0) + h2 * 160.0);
-      glow += smoothstep(0.092, 0.014, d) * pulse * 1.55;
-    }
-  }
-  // Octave 4: sub-centimeter foreground sparkling dust
-  {
-    vec2 p = xz * 46.0 + vec2(89.3, 31.2);
-    vec2 cell = floor(p);
-    vec2 f = fract(p);
-    float h1 = hash21(cell + 113.7);
-    float h2 = hash21(cell + vec2(23.1, 61.7));
-    if (h1 > 0.32) {
-      vec2 pt = vec2(0.16 + 0.68 * h1, 0.16 + 0.68 * h2);
-      float d = length(f - pt);
-      float pulse = 0.32 + 0.68 * sin(t * (5.2 + h2 * 4.2) + h1 * 210.0);
-      glow += smoothstep(0.115, 0.018, d) * pulse * 1.25;
-    }
-  }
-  return clamp(glow, 0.0, 2.8);
+
+  return clamp(glow, 0.0, 2.0);
 }
 
 void main() {
@@ -707,19 +688,19 @@ void main() {
     sz += windDir.y * vBreakCrest * 0.52;
   }
 
-  // 4th-scale smooth analytic capillary ripple octave
-  float microFade = 1.0 - smoothstep(3.5, 54.0, vCamDist);
+  // 4th-scale realistic centimeter-scale capillary cat's-paws (physically calibrated speed & wavelength!)
+  float microFade = 1.0 - smoothstep(2.5, 36.0, vCamDist);
   if (uMicroDetail > 0.01 && microFade > 0.005) {
     vec2 p = vWorldPos.xz;
     vec2 d1 = normalize(windDir * 0.92 + windCross * 0.39);
     vec2 d2 = normalize(windDir * 0.84 - windCross * 0.54);
     vec2 d3 = normalize(windDir * 0.60 + windCross * 0.80);
-    float warp = fbm2(p * 0.45 - windDir * (uTime * 0.42)) * 2.2;
-    float p1 = dot(p, d1) * 4.2 - uTime * 3.4 + warp;
-    float p2 = dot(p, d2) * 6.8 - uTime * 4.7 - warp * 0.85;
-    float p3 = dot(p, d3) * 10.5 - uTime * 6.1 + warp * 0.5;
-    float gain = uMicroDetail * microFade * (0.35 + 0.65 * clamp(uTurbulence, 0.0, 1.4));
-    vec2 gradCap = (d1 * cos(p1) * 0.075 + d2 * cos(p2) * 0.048 + d3 * cos(p3) * 0.026) * gain;
+    float warp = fbm2(p * 0.55 - windDir * (uTime * 0.18)) * 1.85;
+    float p1 = dot(p, d1) * 7.2 - uTime * 1.05 + warp;
+    float p2 = dot(p, d2) * 11.4 - uTime * 1.48 - warp * 0.82;
+    float p3 = dot(p, d3) * 16.8 - uTime * 1.92 + warp * 0.50;
+    float gain = uMicroDetail * microFade * (0.30 + 0.55 * clamp(uTurbulence, 0.0, 1.4));
+    vec2 gradCap = (d1 * cos(p1) * 0.044 + d2 * cos(p2) * 0.028 + d3 * cos(p3) * 0.015) * gain;
     sx += gradCap.x;
     sz += gradCap.y;
   }
@@ -740,32 +721,31 @@ void main() {
     }
   }
 
-  // 4-Octave Physically-Based Rain Ripples (Drizzle pinpricks -> Heavy Downpour splash crowns!)
+  // Physically-scaled 4-Octave Rain Impact Ripples (authentic 6-18 cm rings, band-limited, zero giant bullseyes!)
   float rainShear = 0.0;
   float rainSplashMist = 0.0;
   if (uRain > 0.01) {
-    float rainFade = 1.0 - smoothstep(10.0, 74.0, vCamDist);
+    float rainFade = 1.0 - smoothstep(4.5, 32.0, vCamDist);
     if (rainFade > 0.005) {
-      // Wind slightly elongates rain-impact rings downwind
-      vec2 windDrift = windDir * (uTime * uWindSpeedMps * 0.05);
-      vec3 r1 = rainImpactOctave(vWorldPos.xz - windDrift, 2.8, uTime, 1.45, 1.3);
-      vec3 r2 = rainImpactOctave(vWorldPos.xz - windDrift * 0.8 + 7.4, 1.85, uTime, 1.12, 5.7);
-      vec2 rSlope = (r1.xy * 0.65 + r2.xy * 0.85) * smoothstep(0.01, 0.35, uRain);
-      float splash = (r1.z * 0.5 + r2.z * 0.7) * smoothstep(0.10, 0.65, uRain);
+      vec2 windDrift = windDir * (uTime * uWindSpeedMps * 0.03);
+      vec3 r1 = rainImpactOctave(vWorldPos.xz - windDrift, 5.8, uTime, 0.92, 1.3);
+      vec3 r2 = rainImpactOctave(vWorldPos.xz - windDrift * 0.8 + 7.4, 8.6, uTime, 1.08, 5.7);
+      vec2 rSlope = (r1.xy * 0.55 + r2.xy * 0.65) * smoothstep(0.01, 0.35, uRain);
+      float splash = (r1.z * 0.45 + r2.z * 0.65) * smoothstep(0.10, 0.65, uRain);
 
       if (uRain > 0.32) {
-        vec3 r3 = rainImpactOctave(vWorldPos.xz - windDrift * 0.6 + 19.1, 1.15, uTime, 0.88, 11.9);
-        vec3 r4 = rainImpactOctave(vWorldPos.xz - windDrift * 0.4 + 31.7, 0.78, uTime, 0.72, 23.1);
+        vec3 r3 = rainImpactOctave(vWorldPos.xz - windDrift * 0.6 + 19.1, 12.4, uTime, 1.18, 11.9);
+        vec3 r4 = rainImpactOctave(vWorldPos.xz - windDrift * 0.4 + 31.7, 17.5, uTime, 1.32, 23.1);
         float heavyGain = smoothstep(0.32, 0.95, uRain);
-        rSlope += (r3.xy * 0.95 + r4.xy * 0.80) * heavyGain;
-        splash += (r3.z + r4.z * 1.2) * heavyGain;
+        rSlope += (r3.xy * 0.68 + r4.xy * 0.52) * heavyGain;
+        splash += (r3.z * 0.85 + r4.z * 0.95) * heavyGain;
       }
 
-      rSlope *= (0.45 + 0.85 * uRain) * rainFade;
+      rSlope *= (0.34 + 0.56 * uRain) * rainFade;
       sx += rSlope.x;
       sz += rSlope.y;
-      rainShear = length(rSlope) * 2.6 + splash * 0.9;
-      rainSplashMist = clamp(splash * uRain * rainFade * 0.48, 0.0, 0.75);
+      rainShear = length(rSlope) * 2.2 + splash * 0.75;
+      rainSplashMist = clamp(splash * uRain * rainFade * 0.36, 0.0, 0.58);
     }
   }
 
@@ -904,41 +884,47 @@ void main() {
 
   vec3 waterBody = seabedRadiance + volumeScatter + sssRadiance;
 
-  // 7. Ultra-Fine Abundant Nighttime Bioluminescent Bay (modulated by Moon-Phase Scotopic Contrast!)
+  // 7. Radiant Liquid-Neon Nighttime Bioluminescent Bay (true HDR underwater glow + bloom, ZERO static!)
   float bioVis = smoothstep(0.03, 0.48, uNightFactor) * uBioluminescence * uBiolumMoonContrast;
   float totalBioGlow = 0.0;
   vec3 bioFogContribution = vec3(0.0);
   if (bioVis > 0.005 || uInspectMode == 4) {
-    vec2 swirlP = vWorldPos.xz * 0.78 - windDir * (uTime * 0.28);
+    // Smooth domain-warped organic dinoflagellate current ribbons & glowing subsurface plumes
+    vec2 swirlP = vWorldPos.xz * 0.48 - windDir * (uTime * 0.14);
     float w1 = fbm2(swirlP);
-    float swirl = fbm2(swirlP * 2.2 + vec2(w1 * 2.1, -w1 * 1.7));
-    // Crisp narrow swirling filaments (NOT soft round blobs!)
-    float fineFilaments = pow(smoothstep(0.38, 0.88, swirl), 1.6);
+    float w2 = fbm2(swirlP * 1.65 + vec2(w1 * 1.9, -w1 * 1.6));
+    float currentRibbons = smoothstep(0.32, 0.84, w2);
+    float ambientPlume = smoothstep(0.40, 0.88, w1 * 0.55 + w2 * 0.45) * uBioAmbientPlankton * (0.45 + 0.75 * bioDensity);
 
-    // 4-octave ultra-fine microscopic glowing plankton stardust!
-    float microSpark = sampleFineMicroPlankton(vWorldPos.xz - windDir * uTime * 0.16, uTime);
-    float nearSparkFade = 1.0 - smoothstep(22.0, 96.0, vCamDist);
-    float plankton = microSpark * uBioAmbientPlankton * (0.48 + 0.72 * bioDensity) * smoothstep(28.0, 0.6, depthM) * nearSparkFade;
+    // Band-limited near-field soft floating bio glints (anti-aliased via fwidth -> ZERO static!)
+    float softGlints = sampleLiquidBioGlints(vWorldPos.xz - windDir * uTime * 0.10, uTime) * (0.35 + 0.65 * currentRibbons);
 
-    float crestShear = max(0.0, 1.0 - jacobianMin) * 0.95 + smoothstep(0.28, 0.92, slopeMag) * 0.45 + vBreakCrest * 1.25;
-    float shoalShear = vShoalFactor * smoothstep(0.18, 0.68, slopeMag) * 0.55;
-    // Soft-rolloff wake energy modulated by fine swirling filaments + micro-sparks (no solid white-cyan pancake!)
-    float wakeRaw = min(pdeShear * 0.72, 1.8);
-    float wakeShear = (wakeRaw / (1.0 + wakeRaw * 0.85)) * (0.28 + 0.95 * fineFilaments + 0.85 * microSpark * 0.5);
-    float rawShear = (crestShear + shoalShear + rainShear * 1.10) * (0.50 + 0.65 * bioDensity);
-    // Concentrate shear flashes into razor-sharp micro-spark clusters + delicate electric veins
-    float shearFlash = smoothstep(uBioShearThreshold + 0.06, uBioShearThreshold + 0.72, rawShear) * (0.16 + 0.72 * fineFilaments + 1.15 * microSpark * 0.45) + wakeShear * 0.95;
+    // Hydrodynamic shear excitation: breaking crests, steep slopes, shallow reefs, rain & PDE boat wakes!
+    float crestShear = max(0.0, 1.0 - jacobianMin) * 1.35 + smoothstep(0.18, 0.78, slopeMag) * 0.72 + vBreakCrest * 1.65;
+    float shoalShear = vShoalFactor * smoothstep(0.14, 0.58, slopeMag) * 0.65;
+    float wakeRaw = min(pdeShear * 0.95, 2.4);
+    float wakeShear = (wakeRaw / (1.0 + wakeRaw * 0.55)) * (0.52 + 0.85 * currentRibbons);
+    float rawShear = (crestShear + shoalShear + rainShear * 1.15) * (0.55 + 0.70 * bioDensity);
 
-    float distFadeBio = 1.0 - smoothstep(55.0, 250.0, vCamDist);
-    float rawGlow = (shearFlash * 0.92 + plankton * 1.48) * distFadeBio;
-    totalBioGlow = rawGlow / (1.0 + rawGlow * 0.78);
+    // Smooth subsurface halo around disturbed crests + intense glowing electric crest cores!
+    float haloField = smoothstep(uBioShearThreshold * 0.7, uBioShearThreshold + 0.85, rawShear) * (0.35 + 0.65 * currentRibbons) + ambientPlume * 0.24;
+    float coreField = smoothstep(uBioShearThreshold + 0.18, uBioShearThreshold + 0.80, rawShear) * (0.45 + 0.85 * currentRibbons) + wakeShear * 0.82 + softGlints * 0.42 * uBioAmbientPlankton;
+
+    float distFadeBio = 1.0 - smoothstep(42.0, 220.0, vCamDist);
+    float haloGlow = haloField * distFadeBio;
+    float coreGlow = coreField * distFadeBio;
+    totalBioGlow = clamp(haloGlow * 0.42 + coreGlow * 0.82, 0.0, 2.5);
 
     if (bioVis > 0.005) {
-      vec3 deepBio = vec3(0.006, 0.10, 0.78);
-      vec3 coreBio = mix(deepBio, uBioColor * 1.18, smoothstep(0.08, 0.78, totalBioGlow));
-      vec3 bioEmission = coreBio * (totalBioGlow * bioVis * 1.45);
-      waterBody += bioEmission * (0.45 + 0.55 * exp(-sigmaT * 0.50));
-      bioFogContribution = bioEmission * 0.16;
+      // Physical 475nm bioluminescent spectrum: deep volumetric sapphire halo -> blazing electric cyan core (triggers HDR bloom!)
+      vec3 deepCobalt = vec3(0.005, 0.16, 1.00);
+      vec3 electricCyan = mix(uBioColor, vec3(0.20, 0.94, 1.0), 0.38);
+      vec3 subsurfaceHalo = deepCobalt * (haloGlow * bioVis * 1.35);
+      vec3 radiantCore = electricCyan * (pow(clamp(coreGlow, 0.0, 2.0), 1.24) * bioVis * 3.15);
+      vec3 bioEmission = subsurfaceHalo + radiantCore;
+      waterBody += bioEmission * (0.55 + 0.45 * exp(-sigmaT * 0.42));
+      // Subtle ethereal cyan glow scattering up into the night mist right above glowing waves
+      bioFogContribution = bioEmission * 0.25;
     }
   }
 
@@ -987,9 +973,10 @@ void main() {
   float foamSunLit = 0.42 + 0.58 * max(dot(N, sunDir), 0.0);
   vec3 foamLit = downwellingSky * 0.82 + (directSunIrr * foamSunLit + directMoonIrr) * 0.68;
   if (bioVis > 0.01) {
-    foamLit += uBioColor * bioVis * (0.45 + 0.75 * bioDensity) * 1.55;
+    vec3 bioFoamCol = mix(vec3(0.04, 0.42, 1.0), mix(uBioColor, vec3(0.28, 0.96, 1.0), 0.45), 0.72);
+    foamLit += bioFoamCol * bioVis * (0.55 + 0.85 * bioDensity) * 2.85;
   }
-  color = mix(color, clamp(foamLit, vec3(0.02), vec3(2.9)), foamMask);
+  color = mix(color, clamp(foamLit, vec3(0.02), vec3(5.8)), foamMask);
 
   // Wind-blown spindrift spray mist shearing downwind off high-wind breaking crests!
   float windSpindrift = smoothstep(6.0, 18.0, uWindSpeedMps) * smoothstep(0.28, 0.95, vBreakCrest) * (0.35 + 0.65 * laceVeins);
@@ -1559,13 +1546,17 @@ export const LeonidaOceanStage = forwardRef<LeonidaOceanStageHandle, LeonidaOcea
 
         const pRad = (pitchDeg * Math.PI) / 180;
         const yRad = (yawDeg * Math.PI) / 180;
-        const eyeY = Math.max(1.2, Math.sin(pRad) * distM);
+        // Buoyant sea-state height clearance so camera rides safely above tall gale swells (never clips underwater!)
+        const waveSafeFloor = 1.45 + Math.max(0, (p.windSpeedMps - 8.5) * 0.24) * Math.max(0.5, p.turbulence);
+        const eyeY = Math.max(waveSafeFloor, Math.sin(pRad) * distM);
         const hR = Math.cos(pRad) * distM;
         camera.position.set(Math.sin(yRad) * hR, eyeY, Math.cos(yRad) * hR);
+        // Natural human-scale horizon framing: low boat-deck vantage looks across rolling swells!
+        const lookAhead = Math.max(18, distM * 1.55);
         camera.lookAt(
-          -Math.sin(yRad) * Math.cos(pRad) * 18,
-          0,
-          -Math.cos(yRad) * Math.cos(pRad) * 18,
+          -Math.sin(yRad) * Math.cos(pRad) * lookAhead,
+          Math.max(-0.2, eyeY * 0.18 - 0.35),
+          -Math.cos(yRad) * Math.cos(pRad) * lookAhead,
         );
         camera.updateMatrixWorld();
 
@@ -1610,12 +1601,14 @@ export const LeonidaOceanStage = forwardRef<LeonidaOceanStageHandle, LeonidaOcea
           wzDir * (0.6 + p.windSpeedMps * 0.25),
         );
 
+        skyUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
         skyUniforms.uSunDir.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
         skyUniforms.uMoonDir.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
         skyUniforms.uMoonIllum.value = solar.moonIllumination;
         skyUniforms.uNightFactor.value = solar.nightFactor;
         skyUniforms.uTime.value = t;
 
+        starUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
         starUniforms.uNightFactor.value = solar.nightFactor;
         starUniforms.uMoonIllum.value = solar.moonIllumination;
         starUniforms.uFogDensity.value = p.fogDensity;
@@ -1693,7 +1686,8 @@ export const LeonidaOceanStage = forwardRef<LeonidaOceanStageHandle, LeonidaOcea
 
         let simDt = 0;
         if (playingRef.current) {
-          simDt = (dtMs * 0.001) * p.timeScale;
+          // Calibrated heavy ocean inertia (0.58x) so swells and ripples roll at true physical scale!
+          simDt = (dtMs * 0.001) * p.timeScale * 0.58;
           simTimeRef.current = Math.max(0, simTimeRef.current + simDt);
           if (autoOrbitRef.current && !dragging) {
             yawDeg = ((yawDeg + dtMs * 0.008 + 540) % 360) - 180;

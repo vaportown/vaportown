@@ -542,15 +542,15 @@ vec3 marchCloudLighting(vec3 p, vec3 lightDir, vec3 lightCol, vec3 ambTop, vec3 
     c *= 0.50;
   }
 
-  // Schneider powder-sugar effect: carves crisp luminous cauliflower creases
-  float powder = mix(1.0, 1.0 - exp(-localDensity * stepKm * 3.8), 0.42 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.50));
-  float silver = pow(max(cosTheta, 0.0), 7.0) * exp(-tau * 0.36) * 1.45 * uSilverLining;
+  // Step-size-independent Schneider powder-sugar effect: carves crisp cauliflower creases without slice banding!
+  float powder = mix(1.0, 1.0 - exp(-localDensity * 1.15 - tau * 0.35), 0.42 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.50));
+  float silver = pow(max(cosTheta, 0.0), 7.0) * exp(-tau * 0.38) * 1.45 * uSilverLining;
 
-  vec3 directLight = lightCol * (direct * (1.55 + 0.58 * uSilverLining) + silver) * powder;
+  vec3 directLight = lightCol * (direct * (1.58 + 0.58 * uSilverLining) + silver) * powder;
 
   // Deep sculptural 3D ambient shading: bright sunlit tops vs cool-violet / slate underbellies
-  float ambOcc = mix(0.22, 1.0, smoothstep(0.0, 0.82, hFrac)) * exp(-tau * 0.24);
-  vec3 ambient = mix(ambBot * 0.68, ambTop * 1.08, smoothstep(0.08, 0.86, hFrac)) * ambOcc;
+  float ambOcc = mix(0.24, 1.0, smoothstep(0.0, 0.82, hFrac)) * exp(-tau * 0.22);
+  vec3 ambient = mix(ambBot * 0.70, ambTop * 1.08, smoothstep(0.08, 0.86, hFrac)) * ambOcc;
 
   return directLight + ambient;
 }
@@ -621,36 +621,61 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
   int steps = uMaxSteps;
   float totalSpan = tEnd - tStart;
 
+  // Adaptive 2-tier empty-space-skipping + half-step surface backtrack (Nubis / Frostbite standard):
+  // Skips empty sky cheaply at coarseDt, then switches to 2.5x finer fineDt right on cloud surfaces
+  // to completely eliminate concentric raymarch slice ripples!
+  float fineDt = max(totalSpan / float(steps * 2), 0.035);
+  float coarseDt = fineDt * 2.5;
+
   vec3 accumLight = vec3(0.0);
   float trans = 1.0;
   float weightedDist = 0.0;
   float weightSum = 0.0;
-  float prevS = 0.0;
 
-  for (int i = 0; i < 56; i++) {
-    if (i >= steps || trans < 0.02) break;
-    // Slightly front-loaded step spacing + full-step IGN jitter eliminates slice banding completely!
-    float u0 = float(i) / float(steps);
-    float u1 = float(i + 1) / float(steps);
-    float s0 = mix(u0, u0 * u0, 0.35);
-    float s1 = mix(u1, u1 * u1, 0.35);
-    float dt = max((s1 - s0) * totalSpan, 0.02);
-    float t = tStart + mix(s0, s1, jitter) * totalSpan;
-    prevS = s1;
+  float t = tStart + jitter * coarseDt;
+  bool inCloud = false;
+  int emptyCount = 0;
 
-    vec3 p = ro + rd * t;
-    float hFrac = 0.0;
-    float precip = 0.3;
-    float dens = sampleCloudDensity(p, true, hFrac, precip);
-    if (dens > 0.002) {
-      float sigma = dens * 3.05;
-      float stepTrans = exp(-sigma * dt);
-      vec3 lum = marchCloudLighting(p, lightDir, lightCol, ambTop, ambBot, cosTheta, hFrac, dens, precip, dt);
-      vec3 stepScatter = lum * (1.0 - stepTrans);
-      accumLight += trans * stepScatter;
-      weightedDist += t * (trans * (1.0 - stepTrans));
-      weightSum += trans * (1.0 - stepTrans);
-      trans *= stepTrans;
+  for (int i = 0; i < 96; i++) {
+    if (t >= tEnd || trans < 0.015) break;
+
+    if (!inCloud) {
+      vec3 p = ro + rd * t;
+      float hFrac = 0.0;
+      float precip = 0.3;
+      float coarseDens = sampleCloudDensity(p, false, hFrac, precip);
+      if (coarseDens > 0.0015) {
+        // Backtrack to catch exact cloud boundary at fine resolution (eliminates entry slice step!)
+        t = max(tStart + jitter * fineDt, t - coarseDt * 0.72);
+        inCloud = true;
+        emptyCount = 0;
+        continue;
+      }
+      t += coarseDt;
+    } else {
+      float dt = min(fineDt, tEnd - t);
+      vec3 p = ro + rd * (t + dt * 0.5);
+      float hFrac = 0.0;
+      float precip = 0.3;
+      float dens = sampleCloudDensity(p, true, hFrac, precip);
+      if (dens > 0.0015) {
+        emptyCount = 0;
+        float sigma = dens * 1.72;
+        float stepTrans = exp(-sigma * dt);
+        vec3 lum = marchCloudLighting(p, lightDir, lightCol, ambTop, ambBot, cosTheta, hFrac, dens, precip, dt);
+        vec3 stepScatter = lum * (1.0 - stepTrans);
+        accumLight += trans * stepScatter;
+        weightedDist += t * (trans * (1.0 - stepTrans));
+        weightSum += trans * (1.0 - stepTrans);
+        trans *= stepTrans;
+      } else {
+        emptyCount++;
+        if (emptyCount >= 3) {
+          inCloud = false;
+          emptyCount = 0;
+        }
+      }
+      t += fineDt;
     }
   }
 
@@ -680,13 +705,14 @@ out vec4 fragColor;
 uniform mat4 uInvProj;
 uniform mat4 uInvViewRot;
 uniform vec2 uViewportRes;
+uniform float uFramePhase;
 
 ${HILLAIRE_SKY_LOOKUP_GLSL}
 ${VOLUMETRIC_CLOUD_CORE_GLSL}
 
-// Interleaved Gradient Noise (Jorge Jimenez, Call of Duty) — zero visible raymarch banding!
-float ign(vec2 p) {
-  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+// Spatio-temporal Interleaved Gradient Noise (Jorge Jimenez + Golden Ratio temporal sequence)
+float ignTemporal(vec2 p, float phase) {
+  return fract(52.9829189 * fract(dot(p + vec2(5.588238 * phase, 7.131912 * phase), vec2(0.06711056, 0.00583715))) + phase * 0.61803398875);
 }
 
 void main() {
@@ -694,7 +720,7 @@ void main() {
   vec4 viewPos = uInvProj * vec4(ndc, 1.0, 1.0);
   vec3 rd = normalize((uInvViewRot * vec4(normalize(viewPos.xyz), 0.0)).xyz);
 
-  float jitter = ign(gl_FragCoord.xy);
+  float jitter = ignTemporal(gl_FragCoord.xy, uFramePhase);
   fragColor = traceVolumetricClouds(rd, jitter);
 }
 `;
@@ -755,26 +781,60 @@ void main() {
 }
 `;
 
-const CLOUD_DENOISE_FRAG = /* glsl */ `
+const CLOUD_TEMPORAL_FRAG = /* glsl */ `
 precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
 
 uniform sampler2D uCloudTex;
+uniform sampler2D uHistoryTex;
 uniform vec2 uTexelSize;
+uniform mat4 uInvProj;
+uniform mat4 uInvViewRot;
+uniform mat4 uPrevViewProjRot;
+uniform float uHistoryBlend;
 
-// 9-tap Gaussian spatial denoise eliminates 100% of IGN raymarch stipple on volumetric cloud edges
+// Combined 9-tap spatial denoise + camera-reprojected temporal variance-clamped accumulation:
+// Averages multiple golden-ratio raymarch offsets per pixel -> silky-smooth zero-ripple volumetric clouds!
 void main() {
-  vec4 c0 = texture(uCloudTex, vUv) * 4.0;
-  vec4 c1 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  0.0)) * 2.0;
-  vec4 c2 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  0.0)) * 2.0;
-  vec4 c3 = texture(uCloudTex, vUv + vec2( 0.0,  uTexelSize.y)) * 2.0;
-  vec4 c4 = texture(uCloudTex, vUv + vec2( 0.0, -uTexelSize.y)) * 2.0;
-  vec4 c5 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  uTexelSize.y));
-  vec4 c6 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  uTexelSize.y));
-  vec4 c7 = texture(uCloudTex, vUv + vec2( uTexelSize.x, -uTexelSize.y));
-  vec4 c8 = texture(uCloudTex, vUv + vec2(-uTexelSize.x, -uTexelSize.y));
-  fragColor = (c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8) * (1.0 / 16.0);
+  vec4 s0 = texture(uCloudTex, vUv);
+  vec4 s1 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  0.0));
+  vec4 s2 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  0.0));
+  vec4 s3 = texture(uCloudTex, vUv + vec2( 0.0,  uTexelSize.y));
+  vec4 s4 = texture(uCloudTex, vUv + vec2( 0.0, -uTexelSize.y));
+  vec4 s5 = texture(uCloudTex, vUv + vec2( uTexelSize.x,  uTexelSize.y));
+  vec4 s6 = texture(uCloudTex, vUv + vec2(-uTexelSize.x,  uTexelSize.y));
+  vec4 s7 = texture(uCloudTex, vUv + vec2( uTexelSize.x, -uTexelSize.y));
+  vec4 s8 = texture(uCloudTex, vUv + vec2(-uTexelSize.x, -uTexelSize.y));
+
+  vec4 curSmooth = (s0 * 4.0 + (s1 + s2 + s3 + s4) * 2.0 + (s5 + s6 + s7 + s8)) * (1.0 / 16.0);
+
+  if (uHistoryBlend <= 0.01) {
+    fragColor = curSmooth;
+    return;
+  }
+
+  // Reproject world sky ray into previous frame clip coordinates
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec4 viewPos = uInvProj * vec4(ndc, 1.0, 1.0);
+  vec3 rd = normalize((uInvViewRot * vec4(normalize(viewPos.xyz), 0.0)).xyz);
+  vec4 prevClip = uPrevViewProjRot * vec4(rd, 1.0);
+  vec2 prevUv = (prevClip.xy / max(prevClip.w, 1e-4)) * 0.5 + 0.5;
+
+  if (prevClip.w <= 0.0 || prevUv.x <= 0.002 || prevUv.x >= 0.998 || prevUv.y <= 0.002 || prevUv.y >= 0.998) {
+    fragColor = curSmooth;
+    return;
+  }
+
+  // 3x3 neighborhood variance-clamped AABB prevents ghosting during fast wind or orbit
+  vec4 m1 = (s0 + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) * (1.0 / 9.0);
+  vec4 m2 = (s0*s0 + s1*s1 + s2*s2 + s3*s3 + s4*s4 + s5*s5 + s6*s6 + s7*s7 + s8*s8) * (1.0 / 9.0);
+  vec4 sigma = sqrt(max(m2 - m1 * m1, vec4(0.0)));
+  vec4 boxMin = m1 - sigma * 1.45;
+  vec4 boxMax = m1 + sigma * 1.45;
+
+  vec4 hist = clamp(texture(uHistoryTex, prevUv), boxMin, boxMax);
+  fragColor = mix(curSmooth, hist, uHistoryBlend);
 }
 `;
 
@@ -802,16 +862,26 @@ export class VolumetricCloudsGpuEngine {
   private lastFormation: CloudFormationId | null = null;
 
   private readonly cloudRawRT: THREE.WebGLRenderTarget;
-  readonly cloudViewRT: THREE.WebGLRenderTarget;
+  private readonly cloudHistoryRTs: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
+  private historyWriteIdx: 0 | 1 = 0;
+  private historyValid = false;
+  private lastHistoryKey = "";
+  private readonly prevViewProjRot = new THREE.Matrix4();
+  private readonly tmpViewRot = new THREE.Matrix4();
   readonly skyEnvRT: THREE.WebGLRenderTarget;
 
   private readonly cloudViewMat: THREE.ShaderMaterial;
-  private readonly cloudDenoiseMat: THREE.ShaderMaterial;
+  private readonly cloudTemporalMat: THREE.ShaderMaterial;
   private readonly skyEnvMat: THREE.ShaderMaterial;
 
   private viewW = 512;
   private viewH = 288;
+  private frameCounter = 0;
   private envFrameCounter = 0;
+
+  get cloudViewRT(): THREE.WebGLRenderTarget {
+    return this.cloudHistoryRTs[this.historyWriteIdx];
+  }
 
   constructor(renderer: THREE.WebGLRenderer, viewportW: number, viewportH: number) {
     this.renderer = renderer;
@@ -850,7 +920,10 @@ export class VolumetricCloudsGpuEngine {
       stencilBuffer: false,
     };
     this.cloudRawRT = new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts);
-    this.cloudViewRT = new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts);
+    this.cloudHistoryRTs = [
+      new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts),
+      new THREE.WebGLRenderTarget(this.viewW, this.viewH, viewRtOpts),
+    ];
 
     // Real-time mipmapped upper-hemisphere HDR sky + 3D cloud reflection map!
     this.skyEnvRT = new THREE.WebGLRenderTarget(384, 192, {
@@ -907,18 +980,24 @@ export class VolumetricCloudsGpuEngine {
         uInvProj: { value: new THREE.Matrix4() },
         uInvViewRot: { value: new THREE.Matrix4() },
         uViewportRes: { value: new THREE.Vector2(this.viewW, this.viewH) },
+        uFramePhase: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
     });
 
-    this.cloudDenoiseMat = new THREE.ShaderMaterial({
+    this.cloudTemporalMat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: FULLSCREEN_VERT,
-      fragmentShader: CLOUD_DENOISE_FRAG,
+      fragmentShader: CLOUD_TEMPORAL_FRAG,
       uniforms: {
         uCloudTex: { value: this.cloudRawRT.texture },
+        uHistoryTex: { value: this.cloudHistoryRTs[0].texture },
         uTexelSize: { value: new THREE.Vector2(1 / this.viewW, 1 / this.viewH) },
+        uInvProj: { value: new THREE.Matrix4() },
+        uInvViewRot: { value: new THREE.Matrix4() },
+        uPrevViewProjRot: { value: new THREE.Matrix4() },
+        uHistoryBlend: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -945,9 +1024,11 @@ export class VolumetricCloudsGpuEngine {
     this.viewW = w;
     this.viewH = h;
     this.cloudRawRT.setSize(w, h);
-    this.cloudViewRT.setSize(w, h);
+    this.cloudHistoryRTs[0].setSize(w, h);
+    this.cloudHistoryRTs[1].setSize(w, h);
+    this.historyValid = false;
     this.cloudViewMat.uniforms.uViewportRes!.value.set(w, h);
-    this.cloudDenoiseMat.uniforms.uTexelSize!.value.set(1 / w, 1 / h);
+    this.cloudTemporalMat.uniforms.uTexelSize!.value.set(1 / w, 1 / h);
   }
 
   getWindOffset(timeSec: number, params: LeonidaOceanParams): readonly [number, number] {
@@ -976,7 +1057,14 @@ export class VolumetricCloudsGpuEngine {
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
     const [wx, wz] = this.getWindOffset(timeSec, params);
     const viewSteps =
-      params.cloudQuality === "ultra" ? 48 : params.cloudQuality === "balanced" ? 32 : 22;
+      params.cloudQuality === "ultra" ? 48 : params.cloudQuality === "balanced" ? 36 : 24;
+
+    // Detect abrupt parameter jumps (preset/slider scrub) so temporal history resets cleanly with zero ghosting
+    const histKey = `${params.cloudFormation}|${params.timeOfDayHours.toFixed(2)}|${params.cloudCoverage.toFixed(2)}|${params.cloudDensity.toFixed(2)}|${params.cloudHeightScale.toFixed(2)}|${params.rainAmount.toFixed(2)}`;
+    if (histKey !== this.lastHistoryKey) {
+      this.lastHistoryKey = histKey;
+      this.historyValid = false;
+    }
 
     const topKm = prof.baseKm + (prof.topKm - prof.baseKm) * params.cloudHeightScale;
 
@@ -1010,23 +1098,41 @@ export class VolumetricCloudsGpuEngine {
     const prevAutoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
 
-    // 1. Render view-aligned 3D volumetric cloud buffer (`cloudRawRT`) + 9-tap denoise -> `cloudViewRT`
+    // 1. Render view-aligned 3D volumetric cloud buffer (`cloudRawRT`) with animated golden-ratio jitter
+    this.frameCounter = (this.frameCounter + 1) % 64;
     syncCommon(this.cloudViewMat, viewSteps);
-    (this.cloudViewMat.uniforms.uInvProj!.value as THREE.Matrix4)
+    const invProj = (this.cloudViewMat.uniforms.uInvProj!.value as THREE.Matrix4)
       .copy(camera.projectionMatrix)
       .invert();
     const invViewRot = this.cloudViewMat.uniforms.uInvViewRot!.value as THREE.Matrix4;
     invViewRot.copy(camera.matrixWorld);
     invViewRot.setPosition(0, 0, 0);
+    this.cloudViewMat.uniforms.uFramePhase!.value = this.frameCounter;
 
     this.quadMesh.material = this.cloudViewMat;
     this.renderer.setRenderTarget(this.cloudRawRT);
     this.renderer.render(this.quadScene, this.quadCamera);
 
-    this.quadMesh.material = this.cloudDenoiseMat;
-    this.cloudDenoiseMat.uniforms.uCloudTex!.value = this.cloudRawRT.texture;
-    this.renderer.setRenderTarget(this.cloudViewRT);
+    // 2. Combined 9-tap spatial denoise + camera-reprojected temporal variance-clamped accumulation
+    const readIdx: 0 | 1 = this.historyWriteIdx;
+    const writeIdx: 0 | 1 = readIdx === 0 ? 1 : 0;
+    this.cloudTemporalMat.uniforms.uCloudTex!.value = this.cloudRawRT.texture;
+    this.cloudTemporalMat.uniforms.uHistoryTex!.value = this.cloudHistoryRTs[readIdx].texture;
+    (this.cloudTemporalMat.uniforms.uInvProj!.value as THREE.Matrix4).copy(invProj);
+    (this.cloudTemporalMat.uniforms.uInvViewRot!.value as THREE.Matrix4).copy(invViewRot);
+    (this.cloudTemporalMat.uniforms.uPrevViewProjRot!.value as THREE.Matrix4).copy(this.prevViewProjRot);
+    this.cloudTemporalMat.uniforms.uHistoryBlend!.value = this.historyValid ? 0.80 : 0.0;
+
+    this.quadMesh.material = this.cloudTemporalMat;
+    this.renderer.setRenderTarget(this.cloudHistoryRTs[writeIdx]);
     this.renderer.render(this.quadScene, this.quadCamera);
+    this.historyWriteIdx = writeIdx;
+    this.historyValid = true;
+
+    // Save current rotation-only ViewProj for next frame's reprojection
+    this.tmpViewRot.copy(camera.matrixWorldInverse);
+    this.tmpViewRot.setPosition(0, 0, 0);
+    this.prevViewProjRot.multiplyMatrices(camera.projectionMatrix, this.tmpViewRot);
 
     // 2. Render mipmapped 384x192 sky+3D-cloud reflection hemisphere (`skyEnvRT`)
     // Refresh every 2nd frame during steady motion (or immediately on param change) for blazing speed!
@@ -1047,11 +1153,12 @@ export class VolumetricCloudsGpuEngine {
     this.detail3DTex.dispose();
     this.weatherTex.dispose();
     this.cloudRawRT.dispose();
-    this.cloudViewRT.dispose();
+    this.cloudHistoryRTs[0].dispose();
+    this.cloudHistoryRTs[1].dispose();
     this.skyEnvRT.dispose();
     this.quadGeo.dispose();
     this.cloudViewMat.dispose();
-    this.cloudDenoiseMat.dispose();
+    this.cloudTemporalMat.dispose();
     this.skyEnvMat.dispose();
   }
 }

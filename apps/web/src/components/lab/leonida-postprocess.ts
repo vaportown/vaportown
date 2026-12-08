@@ -35,11 +35,13 @@ uniform float uThreshold;
 void main() {
   vec3 col = texture(uSceneTex, vUv).rgb * uExposure;
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  float knee = max(uThreshold * 0.45, 0.12);
-  float soft = clamp(luma - uThreshold + knee, 0.0, 2.0 * knee);
+  // Peak-channel hybrid ensures pure 480nm electric-blue bioluminescence blooms vividly!
+  float energy = max(luma, max(col.r, max(col.g, col.b)) * 0.88);
+  float knee = max(uThreshold * 0.48, 0.14);
+  float soft = clamp(energy - uThreshold + knee, 0.0, 2.0 * knee);
   soft = (soft * soft) / (4.0 * knee + 1e-5);
-  float contrib = max(luma - uThreshold, soft) / max(luma, 1e-4);
-  vec3 extracted = min(col * clamp(contrib, 0.0, 1.4), vec3(2.6));
+  float contrib = max(energy - uThreshold, soft) / max(energy, 1e-4);
+  vec3 extracted = min(col * clamp(contrib, 0.0, 1.85), vec3(4.2));
   fragColor = vec4(extracted, 1.0);
 }
 `;
@@ -53,7 +55,7 @@ uniform sampler2D uTex;
 uniform vec2 uTexelSize;
 
 void main() {
-  vec2 d = uTexelSize * 1.15;
+  vec2 d = uTexelSize * 1.32;
   vec3 sum = texture(uTex, vUv).rgb * 4.0;
   sum += texture(uTex, vUv + vec2(-d.x, -d.y)).rgb;
   sum += texture(uTex, vUv + vec2( d.x, -d.y)).rgb;
@@ -72,7 +74,7 @@ uniform sampler2D uTex;
 uniform vec2 uTexelSize;
 
 void main() {
-  vec2 d = uTexelSize * 1.15;
+  vec2 d = uTexelSize * 1.35;
   vec3 sum = vec3(0.0);
   sum += texture(uTex, vUv + vec2(-d.x * 2.0, 0.0)).rgb;
   sum += texture(uTex, vUv + vec2(-d.x,  d.y)).rgb * 2.0;
@@ -113,47 +115,68 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-// 3-layer wind-slanted 3D parallax rain sheets (short crisp motion-blurred falling drops + misty rain curtain!)
-float evalRainLayer(vec2 uv, float cols, float rows, float speed, float tilt, float density, float t, float seed) {
-  // Tilt rain coordinates physically along camera-projected wind vector
-  vec2 p = vec2(uv.x + uv.y * tilt, uv.y);
+float smoothNoise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+// Photorealistic soft-feathered wind-slanted falling raindrop layer (translucent, natural, ZERO harsh blocks!)
+float evalRainLayer(vec2 uv, float cols, float rows, float speed, float tilt, float density, float softW, float t, float seed) {
+  // Gently curved wind-slanted rain coordinates
+  float gust = (smoothNoise2(vec2(uv.x * 2.2 - t * 0.35, uv.y * 1.4)) - 0.5) * 0.06;
+  vec2 p = vec2(uv.x + uv.y * (tilt + gust), uv.y);
   p.x *= cols;
   float colId = floor(p.x);
   float colRnd = hash12(vec2(colId, seed));
 
-  // High vertical row count produces authentic short motion-blurred droplet streaks (NOT full-screen lines!)
-  float y = p.y * rows + t * speed * (0.85 + colRnd * 0.35) + colRnd * 37.3;
+  float y = p.y * rows + t * speed * (0.82 + colRnd * 0.36) + colRnd * 47.3;
   float rowId = floor(y);
   float cellRnd = hash12(vec2(colId, rowId + seed * 31.7));
   if (cellRnd > density) return 0.0;
 
   float cellRnd2 = hash12(vec2(colId * 1.7 + 3.1, rowId * 2.3 + seed * 11.1));
-  float fx = fract(p.x) - (0.18 + 0.64 * cellRnd2);
+  float fx = fract(p.x) - (0.16 + 0.68 * cellRnd2);
   float fy = fract(y);
-  float width = mix(0.055, 0.095, density);
-  float streakX = smoothstep(width, 0.0, abs(fx));
+  float streakX = exp(- (fx * fx) / max(softW * softW, 1e-4));
 
-  // Short varied-length droplet streak with bright leading raindrop head and fading motion-blur tail
-  float len = 0.22 + 0.36 * fract(cellRnd * 19.7);
+  // Softly tapered short motion-blurred drop streak
+  float len = 0.24 + 0.34 * fract(cellRnd * 19.7);
   float startY = (1.0 - len) * fract(cellRnd2 * 23.1);
   float localY = (fy - startY) / max(len, 0.05);
   float inStreak = step(0.0, localY) * step(localY, 1.0);
-  float streakY = inStreak * smoothstep(0.0, 0.22, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.35);
-  return streakX * streakY * (0.40 + 0.60 * fract(cellRnd * 13.7));
+  float streakY = inStreak * smoothstep(0.0, 0.28, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.45);
+  return streakX * streakY * (0.35 + 0.65 * fract(cellRnd * 13.7));
 }
 
-float sampleWindRain(vec2 uv, float amount, float tilt, float speed, float t) {
-  if (amount <= 0.01) return 0.0;
-  float dNear = clamp(amount * 0.36, 0.0, 0.48);
-  float dMid  = clamp(amount * 0.56, 0.0, 0.68);
-  float dFar  = clamp(amount * 0.74, 0.0, 0.82);
-  float r1 = evalRainLayer(uv, 58.0, 7.5, 9.5 * speed, tilt * 1.15, dNear, t, 1.1) * 0.68;
-  float r2 = evalRainLayer(uv + vec2(0.37, 0.19), 112.0, 13.0, 11.5 * speed, tilt * 0.95, dMid, t, 4.7) * 0.46;
-  float r3 = evalRainLayer(uv + vec2(0.71, 0.53), 186.0, 21.0, 14.0 * speed, tilt * 0.80, dFar, t, 9.3) * 0.28;
-  // Subtle wind-streaked misty rain curtain veil in heavy downpours
-  vec2 vp = vec2((uv.x + uv.y * tilt * 0.85) * 14.0, uv.y * 1.8 + t * speed * 1.6);
-  float veil = smoothstep(0.38, 0.95, hash12(floor(vp)) * 0.4 + 0.5 * sin(vp.x * 2.1 + sin(vp.y * 1.7)) * 0.5 + 0.25) * amount * amount * 0.09;
-  return clamp((r1 + r2 + r3 + veil) * smoothstep(0.01, 0.20, amount), 0.0, 1.25);
+// Returns vec2(fineRainStreaks, smoothAtmosphericRainCurtain) — 100% continuous, ZERO grid blocks!
+vec2 sampleWindRain(vec2 uv, float amount, float tilt, float speed, float t) {
+  if (amount <= 0.01) return vec2(0.0);
+  float a = smoothstep(0.01, 0.25, amount);
+  float dNear = clamp(amount * 0.26, 0.0, 0.34);
+  float dMid  = clamp(amount * 0.44, 0.0, 0.56);
+  float dFar  = clamp(amount * 0.66, 0.0, 0.76);
+  float dMist = clamp(amount * 0.78, 0.0, 0.85);
+
+  // Near defocused bokeh drops + crisp mid drops + fine dense background rain sheets
+  float rNear = evalRainLayer(uv, 36.0, 5.2, 6.8 * speed, tilt * 1.12, dNear, 0.075, t, 1.1) * 0.26;
+  float rMid  = evalRainLayer(uv + vec2(0.37, 0.19), 76.0, 10.5, 8.2 * speed, tilt * 0.96, dMid, 0.048, t, 4.7) * 0.32;
+  float rFar  = evalRainLayer(uv + vec2(0.71, 0.53), 138.0, 17.5, 9.6 * speed, tilt * 0.84, dFar, 0.055, t, 9.3) * 0.26;
+  float rFine = evalRainLayer(uv + vec2(0.19, 0.83), 210.0, 24.0, 10.8 * speed, tilt * 0.76, dMist, 0.070, t, 15.3) * 0.18;
+
+  // Smooth continuous 2-octave drifting squall rain curtains (virga/sheets driven by wind!)
+  vec2 cUv = vec2((uv.x + uv.y * tilt * 0.78) * 3.8 - t * speed * 0.24, uv.y * 1.6 + t * speed * 0.55);
+  float c1 = smoothNoise2(cUv);
+  float c2 = smoothNoise2(cUv * 2.3 + vec2(4.7, -2.3));
+  float curtain = smoothstep(0.28, 0.86, c1 * 0.65 + c2 * 0.35) * amount * amount * (0.25 + 0.75 * smoothstep(0.05, 0.65, uv.y));
+
+  float streaks = clamp((rNear + rMid + rFar + rFine) * a, 0.0, 0.85);
+  return vec2(streaks, curtain * a);
 }
 
 vec3 linearToSrgb(vec3 c) {
@@ -219,16 +242,19 @@ void main() {
   }
 
   vec3 bloom = texture(uBloomTex, vUv).rgb;
-  vec3 lin = hdr * uExposure + (uToneMode == 2 ? vec3(0.0) : bloom * uBloomIntensity * 0.58);
+  vec3 lin = hdr * uExposure + (uToneMode == 2 ? vec3(0.0) : bloom * uBloomIntensity * 0.78);
 
-  // Wind-slanted 3D parallax falling rain streaks lit by physical sun/sky/moonlight
+  // Photorealistic translucent wind-slanted rain & smooth drifting atmospheric squall curtains!
   if (uRainAmount > 0.01 && uToneMode != 2) {
-    float rain = sampleWindRain(vUv, uRainAmount, uRainTilt, uRainSpeed, uTime);
-    // Subtle light-catching sheen + contrast boost so heavy tropical downpour sheets read clearly over bright squall clouds
-    float rainGain = 0.36 + 0.88 * uRainAmount;
-    vec3 rainLit = max(uRainLight, vec3(0.24, 0.28, 0.34));
-    lin = mix(lin, lin * 0.86 + rainLit * 1.15, clamp(rain * uRainAmount * 0.28, 0.0, 0.42));
-    lin += rainLit * rain * rainGain;
+    vec2 rain = sampleWindRain(vUv, uRainAmount, uRainTilt, uRainSpeed, uTime);
+    // Moody storm atmosphere deepening + smooth misty rain-curtain scatter
+    vec3 mistCol = uRainLight * 0.52 + vec3(0.04, 0.06, 0.09);
+    lin *= (1.0 - uRainAmount * 0.16);
+    lin = mix(lin, mistCol, clamp(rain.y * 0.26, 0.0, 0.30));
+    // Translucent refracting droplets blend softly with ambient sky light (NEVER opaque white razor lines!)
+    vec3 dropCol = mix(lin * 1.38 + vec3(0.08), uRainLight * 1.18 + vec3(0.08, 0.10, 0.13), 0.62);
+    float dropAlpha = clamp(rain.x * (0.34 + 0.42 * uRainAmount), 0.0, 0.56);
+    lin = mix(lin, dropCol, dropAlpha);
   }
 
   vec3 ldr = uToneMode == 1 ? tonemapPbrNeutral(lin) : tonemapAgX(lin);
@@ -497,20 +523,20 @@ export class LeonidaPostPipeline {
     const windZ = Math.sin(wRad) * params.windSpeedMps;
     // Camera right vector in XZ is (cos(yRad), -sin(yRad))
     const crossWind = windX * Math.cos(yRad) - windZ * Math.sin(yRad);
-    const rainTilt = Math.max(-0.95, Math.min(0.95, crossWind / 11.5));
-    const rainSpeed = 0.85 + Math.min(params.windSpeedMps, 24) * 0.045;
+    const rainTilt = Math.max(-0.52, Math.min(0.52, crossWind / 22.0));
+    const rainSpeed = 0.85 + Math.min(params.windSpeedMps, 24) * 0.04;
     const rainLum = solar.nightFactor > 0.5
-      ? 0.22 + 0.45 * solar.moonIllumination
-      : 0.55 + 0.45 * (1 - solar.twilightFactor * 0.3);
-    const rainTintR = solar.twilightFactor > 0.3 ? 0.95 : 0.76;
-    const rainTintG = solar.twilightFactor > 0.3 ? 0.82 : 0.84;
-    const rainTintB = solar.nightFactor > 0.5 ? 1.05 : 0.92;
+      ? 0.20 + 0.42 * solar.moonIllumination
+      : 0.42 + 0.36 * (1 - solar.twilightFactor * 0.3);
+    const rainTintR = solar.twilightFactor > 0.3 ? 0.92 : 0.72;
+    const rainTintG = solar.twilightFactor > 0.3 ? 0.80 : 0.80;
+    const rainTintB = solar.nightFactor > 0.5 ? 1.05 : 0.90;
 
     if (!isInspect && params.bloomIntensity > 0.005) {
       this.extractMat.uniforms.uSceneTex!.value = this.sceneRT.texture;
       this.extractMat.uniforms.uExposure!.value = exposureLin;
-      // Lower bloom threshold slightly at night so electric-blue bioluminescence glows softly
-      this.extractMat.uniforms.uThreshold!.value = 1.05 - solar.nightFactor * 0.35;
+      // Lower bloom threshold at night so 480nm electric-cyan bioluminescence blooms vividly!
+      this.extractMat.uniforms.uThreshold!.value = 1.05 - solar.nightFactor * 0.52;
       this.quadMesh.material = this.extractMat;
       this.renderer.setRenderTarget(this.bloomMipRTs[0]!);
       this.renderer.render(this.quadScene, this.quadCamera);
