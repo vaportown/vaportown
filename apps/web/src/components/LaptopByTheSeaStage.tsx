@@ -1734,7 +1734,14 @@ export function LaptopByTheSeaStage() {
                 step={0.1}
                 value={Number(hud.timeHours.toFixed(2))}
                 onChange={(e) => handleSetTimeOverride(Number(e.target.value))}
-                style={{ width: "100%", accentColor: "#38bdf8", cursor: "pointer", margin: "2px 0 0" }}
+                style={{
+                  width: "100%",
+                  accentColor: "#38bdf8",
+                  color: "#f1f5f9",
+                  backgroundColor: "transparent",
+                  cursor: "pointer",
+                  margin: "2px 0 0",
+                }}
               />
             </div>
 
