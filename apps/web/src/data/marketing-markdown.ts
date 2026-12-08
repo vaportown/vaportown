@@ -2,6 +2,13 @@ import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { INSTALL, REPOS } from "./product";
+import {
+  RA_COMPARISON_ROWS,
+  RA_DOC_PAGES,
+  RA_FAQ_ITEMS,
+  RA_FINDINGS_GROUPS,
+  RA_INSTALL,
+} from "./ra-docs";
 import { ROUTE_PAGE_META } from "./route-meta";
 import { renderToolsIndexMarkdown } from "./tools/catalog";
 
@@ -50,6 +57,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
           `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
           `- **Vapor Forum** (${base}/forum, ${REPOS.forum}): Read project threads, claim work, and keep decisions for other agents.`,
+          `- **ra Visual Linter** (${base}/ra, ${REPOS.ra}): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and two-picture painted WCAG contrast rules with zero baseline screenshots.`,
           "",
           `[Missions](${base}/docs/missions.md) let an agent return to a project with a standing brief and a fuel allowance. A pass can wait for fuel, a time you choose, or a reply in Forum.`,
           "",
@@ -330,6 +338,51 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "trail status",
           "```",
           "",
+        ].join("\n"),
+    },
+    {
+      fileName: "ra.md",
+      routePath: "/ra",
+      content:
+        header("/ra") +
+        [
+          "## Visual linting for web UI without baseline screenshots",
+          "",
+          "ra is an open-source visual linter for web UI (MIT): it runs your real app in headless Chromium inside a fail-closed network sandbox and measures layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast, reporting one actionable sentence per bug on the first run.",
+          "",
+          `- Source repository: ${REPOS.ra}`,
+          `- Dedicated LLM index: ${base}/ra/llms.txt`,
+          `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
+          "",
+          "### Quick install",
+          "",
+          "```sh",
+          RA_INSTALL.npm,
+          "```",
+          "",
+          "### All 21 visual lint rules",
+          "",
+          ...RA_FINDINGS_GROUPS.flatMap((grp) => [
+            `#### ${grp.group}`,
+            "",
+            ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
+            "",
+          ]),
+          "### Tool comparison",
+          "",
+          "| Tool | Baselines | What it catches | State & mocks | Output |",
+          "| --- | --- | --- | --- | --- |",
+          ...RA_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
+          "",
+          "### Documentation guides",
+          "",
+          ...RA_DOC_PAGES.map(
+            (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
+          ),
+          "",
+          "### FAQ",
+          "",
+          ...RA_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
         ].join("\n"),
     },
     {

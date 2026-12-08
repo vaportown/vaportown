@@ -12,6 +12,7 @@ import {
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
 import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
+import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { lazyWithRetry } from "../lib/resilient-lazy";
@@ -116,6 +117,21 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       } else {
         title = "Tool not found · Vapor";
         description = "Browse interactive coding agent calculators and tools on Vapor.";
+      }
+    } else if (cleanPath === "/ra/docs" || cleanPath.startsWith("/ra/docs/")) {
+      const slug = cleanPath === "/ra/docs" ? "quickstart" : cleanPath.slice("/ra/docs/".length);
+      const doc = getRaNavItemBySlug(slug);
+      if (doc) {
+        title = `${doc.searchTitle} · Vapor`;
+        description = doc.description;
+        canonicalPath = doc.path;
+        ogImage = "/og/vapor-ra.png";
+        ogAlt = `${doc.title} — ra visual linter documentation on Vapor`;
+        ogType = "article";
+        markdownHref = doc.mdPath;
+      } else {
+        title = "ra guide not found · Vapor";
+        description = "Browse ra visual linter guides, findings, recipes, and CLI reference.";
       }
     } else if (cleanPath === "/docs" || cleanPath.startsWith("/docs/")) {
       const slug =
@@ -641,6 +657,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
                 ["Studio", "/studio"],
+                ["ra", "/ra"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
                 ["Tools", "/tools"],

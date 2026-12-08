@@ -54,6 +54,15 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     readingMinutes: 15,
     indexable: true,
   },
+  {
+    slug: "visual-linting-without-screenshots",
+    title: "Visual linting without screenshots: catching CSS bugs in Chromium",
+    dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How ra lints rendered Chromium geometry and painted pixels directly.",
+    category: "Visual linting",
+    publishedAt: "2026-12-08",
+    readingMinutes: 12,
+    indexable: true,
+  },
 ];
 
 function trimTrailingSlashes(value: string): string {
@@ -74,6 +83,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
+    `- [ra Visual Linter](${base}/ra.md): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
     `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
     `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
     `- [Building Vapor (Buildlog)](${base}/buildlog.md): 32-hour multi-repository commit chronicle, CI verification ratchets, and measured Vapor Trail token receipts.`,

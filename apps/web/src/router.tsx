@@ -36,6 +36,14 @@ const BrowserPage = lazyWithRetry(
   () => import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
   "BrowserPage",
 );
+const RaLandingPage = lazyWithRetry(
+  () => import("./routes/RaPage").then((m) => ({ default: m.RaLandingPage })),
+  "RaLandingPage",
+);
+const RaDocPage = lazyWithRetry(
+  () => import("./routes/RaPage").then((m) => ({ default: m.RaDocPage })),
+  "RaDocPage",
+);
 const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
   "HarnessPage",
@@ -404,6 +412,27 @@ const townRoute = createRoute({
   },
 });
 
+const raRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ra",
+  component: RaLandingPage,
+});
+
+const raDocsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ra/docs",
+  component: () => <RaDocPage slug="quickstart" />,
+});
+
+const raDocsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ra/docs/$slug",
+  component: function RaDocSlugView() {
+    const { slug } = raDocsSlugRoute.useParams();
+    return <RaDocPage slug={slug} />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   harnessRoute,
@@ -421,6 +450,9 @@ const routeTree = rootRoute.addChildren([
   forumSlugRoute,
   browserRoute,
   vaporBrowserRoute,
+  raRoute,
+  raDocsIndexRoute,
+  raDocsSlugRoute,
   docsIndexRoute,
   docsSlugRoute,
   blogIndexRoute,

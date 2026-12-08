@@ -34,6 +34,13 @@ import {
 } from "./data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
 import {
+  RA_NAV_ITEMS,
+  getRaNavItemBySlug,
+  raLlmsSection,
+  raSitemapPaths,
+  renderRaStandaloneLlmsTxt,
+} from "./data/ra-nav";
+import {
   FORUM_NAV_ITEMS,
   forumLlmsSection,
   forumSitemapPaths,
@@ -119,6 +126,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/harness",
   "/app",
   "/browser",
+  "/ra",
   "/compare",
   "/tools",
   "/studio",
@@ -133,6 +141,7 @@ const ROOT_MD_FILES = new Set([
   "/harness.md",
   "/app.md",
   "/browser.md",
+  "/ra.md",
   "/compare.md",
   "/tools.md",
   "/studio.md",
@@ -178,6 +187,12 @@ function resolveMarkdownTwin(pathname: string): string | null {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (clean === "/") return "/index.md";
   if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;
+  if (clean === "/ra/docs") return "/ra/docs/quickstart.md";
+  if (clean.startsWith("/ra/docs/")) {
+    const slug = clean.slice("/ra/docs/".length);
+    const doc = getRaNavItemBySlug(slug);
+    return doc ? doc.mdPath : null;
+  }
   if (clean === "/docs") return "/docs/getting-started.md";
   if (clean.startsWith("/docs/")) {
     const slug = clean.slice("/docs/".length);
@@ -525,11 +540,26 @@ export default {
       });
     }
 
+    if (pathname === "/ra/llms.txt" && (method === "GET" || method === "HEAD")) {
+      const body = renderRaStandaloneLlmsTxt(siteForOrigin.url);
+      return new Response(method === "HEAD" ? null : body, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=300",
+          "content-signal": CONTENT_SIGNAL,
+          "access-control-allow-origin": "*",
+        },
+      });
+    }
+
     if (pathname === "/llms.txt" && (method === "GET" || method === "HEAD")) {
       const body = [
         renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin).trimEnd(),
         "",
         suiteLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        raLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         toolsLlmsSection(siteForOrigin.url).trimEnd(),
         "",
@@ -590,6 +620,7 @@ export default {
           ...musicSitemapPaths(),
           "/browser",
           "/browser.md",
+          ...raSitemapPaths(),
           "/compare",
           "/compare.md",
           ...compareSitemapPaths(),
@@ -671,6 +702,9 @@ export default {
       if (!validMd && pathname.startsWith("/blog/")) {
         const slug = pathname.slice("/blog/".length, -".md".length);
         validMd = BLOG_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/ra/docs/")) {
+        const slug = pathname.slice("/ra/docs/".length, -".md".length);
+        validMd = RA_NAV_ITEMS.some((item) => item.slug === slug);
       } else if (!validMd && pathname.startsWith("/docs/")) {
         const slug = pathname.slice("/docs/".length, -".md".length);
         validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);

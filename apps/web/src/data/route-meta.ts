@@ -54,6 +54,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
     markdownHref: "/browser.md",
   },
+  "/ra": {
+    path: "/ra",
+    title: "ra · Visual linter for web UI without baseline screenshots",
+    description:
+      "Open-source Chromium visual linter catching CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast with zero baselines.",
+    ogImage: "/og/vapor-ra.png",
+    ogAlt: "ra visual linter card showing Chromium CSS layout, uneven-gutter, edge-sliver, and painted WCAG contrast checks",
+    markdownHref: "/ra.md",
+  },
   "/compare": {
     path: "/compare",
     title: "Compare Vapor · Agent routers, browsers, and usage tools",

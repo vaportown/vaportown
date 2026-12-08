@@ -25,6 +25,7 @@ apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/compare/
 apps/web/public/forum/
+apps/web/public/ra/
 apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/robots.txt
@@ -32,6 +33,7 @@ apps/web/public/index.md
 apps/web/public/harness.md
 apps/web/public/app.md
 apps/web/public/browser.md
+apps/web/public/ra.md
 apps/web/public/compare.md
 apps/web/public/tools.md
 apps/web/public/studio.md
