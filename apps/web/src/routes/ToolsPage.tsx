@@ -307,11 +307,10 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </p>
 
               <CodeBlock
-                title="Price your actual local JSONL transcripts (0 prompt bytes stored)"
+                title="After installing Vapor Trail, price your local JSONL transcripts (0 prompt bytes stored)"
                 lang="bash"
-                code={`gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz
-python3 -I vapor-trail.pyz sync
-python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200`}
+                code={`trail sync
+trail fuel --month 2026-12 --fee 200`}
               />
             </div>
           </div>
