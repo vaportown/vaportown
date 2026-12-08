@@ -173,7 +173,9 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
     $('dj-make').textContent = playback.playing ? (pending ? 'Reroll deck' : 'Generate & mix') : 'Generate & play';
     $('dj-receipt').textContent = lastReceipt;
     $('newscore').disabled = running;
-    $('newscore').textContent = playback.playing ? 'Reroll & fade' : 'Reroll & play';
+    // Same words again make a new take; new words (or none) compose afresh.
+    const words = $('prompt')?.value.trim().replace(/\s+/g, ' ') ?? '', same = words && words === $('prompt')?.dataset.composed;
+    $('newscore').textContent = same ? 'New take' : playback.playing ? 'Compose & fade' : 'Compose';
     modeControl?.sync?.();
   }
 

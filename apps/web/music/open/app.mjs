@@ -1,6 +1,6 @@
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {cssColour} from './roll.mjs';
@@ -35,6 +35,9 @@ let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
 let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
+// The words the listener asked for, and how they were read. Autoplay keeps following them.
+let wanted = {prompt: '', intent: null, label: ''};
+const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
 const studioMode = document.querySelector('main')?.dataset.studioMode || '';
 let preserveLandingUrl = Boolean(studioMode);
 function releaseLandingUrl(push = false) {
@@ -63,6 +66,12 @@ const mixLabel = value => value ? value.split('.').map(name => styles[name].name
 const mixFromLabel = label => readMix((label || '').split(' × ').map(part => styleNames.find(name => styles[name].name === part)).join('.'));
 const recipePickers = [];
 function previewRecipe() {
+  if (wanted.intent) {
+    const read = wanted.intent.heard.length ? wanted.intent.heard.join(' · ') : 'no words I know yet; I will choose freely';
+    $('ingredients').textContent = (wanted.label ? wanted.label + '  ·  ' : '') + 'heard ' + read;
+    $('ingredients').title = 'Heard: ' + read;
+    return;
+  }
   const rhythm = styles[$('style').value], colour = styles[$('cross').value] || rhythm;
   const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm & tempo';
   const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : 'Harmony follows the rhythm style';
@@ -75,6 +84,13 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
   const activeCtx = (related || camelot) && performance_?.sections.length
     ? djContext(text, performance_, Math.min(performance_.seconds, playback.time))
     : null;
+  if (wanted.intent && !initial) {
+    const seed = randomSeed();
+    const score = activeCtx
+      ? generateForContext(activeCtx, {intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
+      : generate({intent: wanted.intent, seed, drafts: 3});
+    return {score, recipe: ''};
+  }
   for (let attempt = 0; attempt < 3; attempt++) {
     const seed = randomSeed(), r = randomSource((seed ^ 0x5bd1e995) >>> 0), picked = surprise(seed);
     let style = chosenStyle;
@@ -120,11 +136,11 @@ function fresh({initial = false, play = false, push = false, related = false} = 
     autoDismissedForPiece = false;
     const answer = dj.queue(score, recipe, 'Generator', initial, {origin: 'explicit', mode: 'soon', replace: true});
     if (answer.status !== 'queued') say(answer.reason);
-    else say('Fading into ' + answer.title + (recipe ? ' · ' + mixLabel(recipe) : ''), true);
+    else say('Fading into ' + answer.title + (recipe ? ' · ' + mixLabel(recipe) : wanted.label ? ' · ' + wanted.label : ''), true);
     return false;
   }
   const opened = open(score, {recipe, play, push, syncControls: initial});
-  if (opened) live.generated(track, performance_, mixLabel(recipe));
+  if (opened) live.generated(track, performance_, mixLabel(recipe) || wanted.label);
   return opened;
 }
 
@@ -139,6 +155,7 @@ function queueAutoTrack({replace = false} = {}) {
 function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
   if (mix) url.searchParams.set('mix', mix);
+  if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
 }
 function address(next, push = false) {
@@ -502,7 +519,47 @@ async function toggle() {
 function newPiece(related = false) {
   if (dj.phase === 'mixing') return;
   releaseLandingUrl(false);
-  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : ''), true);
+  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : wanted.label ? ' · ' + wanted.label : ''), true);
+}
+const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
+const readings = new Map();
+/** Read the words: the vocabulary always, and this browser's own language model when it has one. */
+async function readPrompt(words) {
+  const base = interpret(words);
+  if (readings.has(words)) return readings.get(words);
+  let intent = base;
+  const api = globalThis.LanguageModel;
+  try {
+    if (api?.availability && await api.availability() === 'available') {
+      const session = await api.create({initialPrompts: [{role: 'system', content: intentInstructions()}]});
+      try {
+        const answer = await Promise.race([session.prompt(words, {responseConstraint: intentSchema}), new Promise((_, reject) => setTimeout(reject, 4000, new Error('slow')))]);
+        intent = mergeIntent(base, JSON.parse(String(answer)));
+      } finally { session.destroy?.(); }
+    }
+  } catch { intent = base; }
+  readings.set(words, intent);
+  return intent;
+}
+/** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
+async function composeFromPrompt() {
+  const words = $('prompt').value.trim().replace(/\s+/g, ' ');
+  if (!words) { wanted = {prompt: '', intent: null, label: ''}; delete $('prompt').dataset.composed; previewRecipe(); newPiece(); return; }
+  if (words !== wanted.prompt || !wanted.intent) {
+    $('newscore').disabled = true;
+    try { wanted = {prompt: words, intent: await readPrompt(words), label: ''}; } finally { $('newscore').disabled = false; }
+    wanted.label = wanted.intent.blend.length ? blendLabel(wanted.intent) : '';
+    for (const select of [$('style'), $('cross')]) select.value = '';
+    for (const picker of recipePickers) picker.sync();
+  }
+  $('prompt').dataset.composed = words;
+  previewRecipe();
+  newPiece();
+  relabel();
+}
+function relabel() {
+  const words = $('prompt').value.trim().replace(/\s+/g, ' ');
+  $('newscore').textContent = words && words === $('prompt').dataset.composed ? 'New take' : playback?.playing ? 'Compose & fade' : 'Compose';
 }
 async function copy() {
   const target = text ? scoreUrl(text).href : location.href;
@@ -629,6 +686,7 @@ function start() {
   });
   for (const select of [$('style'), $('cross')]) {
     select.onchange = () => {
+      wanted = {prompt: '', intent: null, label: ''}; $('prompt').value = ''; delete $('prompt').dataset.composed; relabel();
       previewRecipe();
       if (dj.pendingOrigin === 'auto' && dj.phase !== 'mixing' && playback.playing && $('autoplay').checked && autoMode === 'fade') {
         queueAutoTrack({replace: true});
@@ -673,7 +731,7 @@ function start() {
     $('keybox').hidden = false;
     $('key').setAttribute('aria-expanded', 'true');
   } else if (studioMode === 'chord-generator') {
-    say('Choose Harmony & voices below and press Reroll & play (N) to generate a new chord progression');
+    say('Describe a mood or style below, or open Styles by hand, and press Compose (N) for a new chord progression');
   } else if (studioMode === 'synth') {
     say('Press Play (Space) to hear the WebAudio synthesizer, or click any voice on the left to focus its effects');
   }
@@ -681,7 +739,19 @@ function start() {
   canvas.dataset.graphics = 'ready';
 
   $('play').onclick = toggle;
-  $('reroll').onsubmit = event => { event.preventDefault(); newPiece(); };
+  $('reroll').onsubmit = event => { event.preventDefault(); composeFromPrompt(); };
+  $('prompt').addEventListener('input', relabel);
+  for (const idea of ideas) {
+    const button = Object.assign(document.createElement('button'), {type: 'button', textContent: idea.split(',')[0]});
+    button.title = 'Compose “' + idea + '”';
+    button.onclick = () => { $('prompt').value = idea; composeFromPrompt(); };
+    $('ideas').append(button);
+  }
+  const askedFor = new URLSearchParams(location.search).get('prompt');
+  if (askedFor) {
+    $('prompt').value = askedFor.slice(0, 200);
+    readPrompt(askedFor.slice(0, 200)).then(intent => { wanted = {prompt: askedFor.slice(0, 200), intent, label: intent.blend.length ? blendLabel(intent) : ''}; $('prompt').dataset.composed = wanted.prompt; relabel(); previewRecipe(); });
+  }
   $('autoplay').onchange = event => {
     setAuto(event.target.checked);
     say(event.target.checked

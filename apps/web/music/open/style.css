@@ -185,11 +185,33 @@ select { padding: 0 8px; border-radius: 8px; }
 .transport-caption { display: flex; align-items: baseline; gap: 12px; min-height: 24px; }
 #now { flex: none; }
 #next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
-#reroll { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-on-dark); }
+#reroll { display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-on-dark); }
 #reroll .recipe-field { display: grid; gap: 4px; min-width: 0; }
 #reroll label { color: var(--ink-light-muted); font-size: 11px; }
 #reroll :is(select, .ui-select-trigger) { min-width: 124px; min-height: 34px; color: var(--ink-light); background: var(--dark); }
 #reroll button { min-height: 34px; }
+.prompt-row { display: flex; gap: 8px; min-width: 0; }
+#prompt {
+  flex: 1; min-width: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-on-dark); border-radius: 6px;
+  background: var(--dark); color: var(--ink-light); font: 500 13px/1.2 var(--font-mono);
+}
+#prompt::placeholder { color: var(--ink-light-muted); }
+#prompt:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.prompt-under { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 22px; }
+#ingredients { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-light-muted); font-size: 11px; }
+.ideas { display: flex; gap: 5px; flex: none; }
+.ideas button { min-height: 22px !important; padding: 0 8px; border-radius: 11px; font-size: 10.5px; color: var(--ink-light-muted); }
+.ideas button:hover { color: var(--ink-light); border-color: var(--accent); }
+.by-hand { flex: none; position: relative; }
+.by-hand summary { cursor: pointer; color: var(--ink-light-muted); font-size: 11px; list-style: none; white-space: nowrap; }
+.by-hand summary::-webkit-details-marker { display: none; }
+.by-hand summary::after { content: ' ▾'; }
+.by-hand[open] summary { color: var(--ink-light); }
+.by-hand-fields {
+  position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; gap: 8px; padding: 10px;
+  border: 1px solid var(--rule-on-dark); border-radius: 8px; background: var(--dark); box-shadow: 0 8px 28px rgb(0 0 0 / .45);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #status { z-index: 4; bottom: 155px; }
 @media (max-width: 720px) {
   .title { width: 100%; }
@@ -199,10 +221,11 @@ select { padding: 0 8px; border-radius: 8px; }
   .actions button, .actions .switch { font-size: 11px; padding: 0 8px; }
   .legend { bottom: calc(149px + env(safe-area-inset-bottom, 0px)); }
   .transport-caption { min-height: 23px; }
-  #reroll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
   #reroll :is(select, .ui-select-trigger) { width: 100%; min-width: 0; padding: 0 6px; gap: 4px; }
   #reroll label { font-size: 10px; }
   #reroll button { padding: 0 9px; font-size: 11px; }
+  .ideas { display: none; }
+  .by-hand-fields { position: fixed; left: 8px; right: 8px; bottom: calc(120px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 1fr 1fr; }
   .deck-bar { padding: 4px 6px 4px 8px; gap: 6px; margin-bottom: 6px; }
   .deck-cue { display: none; }
   .deck-controls button { min-height: 24px; padding: 0 7px; font-size: 10.5px; }
@@ -210,12 +233,6 @@ select { padding: 0 8px; border-radius: 8px; }
   #status { top: calc(var(--live-top, 114px) + 34px); bottom: auto; }
 }
 
-.recipe-preview { display: grid; gap: 3px; align-self: center; margin-right: auto; min-width: 0; }
-.recipe-preview strong { font-size: 14px; }
-.recipe-preview span { color: var(--ink-light-muted); font-size: 11px; }
-@media (max-width: 720px) {
-  .recipe-preview { display: none; }
-}
 
 /* The visible score already names each write. Its announcement still reaches screen readers. */
 main:has(.live-toggle[aria-expanded=true]) #status[data-on-score=true] {

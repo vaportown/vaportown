@@ -112,14 +112,23 @@
           <button id="dj-open" type="button" aria-haspopup="dialog" aria-controls="dj-set">DJ set<span id="dj-state"></span></button>
         </div>
         <div id="timeline" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-        <form id="reroll" aria-label="Generate a score">
-          <div class="recipe-preview">
-            <strong>Next score</strong>
-            <span id="ingredients" aria-live="polite"></span>
+        <form id="reroll" aria-label="Compose a track">
+          <div class="prompt-row">
+            <label for="prompt" class="sr-only">Describe the next track</label>
+            <input id="prompt" name="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track: rainy Tokyo night, Rhodes and brushes">
+            <button id="newscore" class="primary" type="submit" title="Compose a track from the words (or a surprise when empty) and fade into it while playing (N)">Compose</button>
           </div>
-          <div class="recipe-field"><label for="style">Rhythm<span class="select-detail"> &amp; tempo</span></label><select id="style" name="style"></select></div>
-          <div class="recipe-field"><label for="cross">Harmony<span class="select-detail"> &amp; voices</span></label><select id="cross" name="cross"></select></div>
-          <button id="newscore" class="primary" type="submit" title="Generate a score using these styles and fade into it while playing (N)">Reroll &amp; play</button>
+          <div class="prompt-under">
+            <span id="ingredients" aria-live="polite"></span>
+            <div id="ideas" class="ideas" role="group" aria-label="Ideas"></div>
+            <details id="by-hand" class="by-hand">
+              <summary>Styles by hand</summary>
+              <div class="by-hand-fields">
+                <div class="recipe-field"><label for="style">Rhythm<span class="select-detail"> &amp; tempo</span></label><select id="style" name="style"></select></div>
+                <div class="recipe-field"><label for="cross">Harmony<span class="select-detail"> &amp; voices</span></label><select id="cross" name="cross"></select></div>
+              </div>
+            </details>
+          </div>
         </form>
       </footer>
 
