@@ -11,7 +11,7 @@ import {
 import type { BlogPostDocument, BlogPostMeta } from "./types";
 
 const CODE_FIRST_LOOK = `# Install ra and run a zero-config visual lint against any running URL
-npm install -D https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz playwright-core
+npm install -D https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
 npx playwright-core install chromium
 npx ra look http://127.0.0.1:4173/ --at desktop,phone
 
@@ -189,7 +189,7 @@ During a risky CSS or design-token refactor, pair \`ra snap\` and \`ra diff\` to
 ${CODE_AGENT_WORKFLOW}
 \`\`\`
 
-Read the full documentation, all 21 finding rules, and the coding-agent skill at [vapor.town/ra](https://vapor.town/ra) (or fetch the Markdown index at [vapor.town/ra/llms.txt](https://vapor.town/ra/llms.txt)).
+Read the full documentation, all 21 finding rules, and the coding-agent skill at [vapor.town/ra](https://vapor.town/ra) (or fetch the Markdown index at [vapor.town/ra/llms.txt](https://vapor.town/ra/llms.txt)). For tool-by-tool breakdowns, see [Playwright toHaveScreenshot vs. visual linting](https://vapor.town/compare/playwright-tohavescreenshot-vs-visual-linting) and [Applitools, Percy, Chromatic, and Argos CI alternatives](https://vapor.town/compare/applitools-percy-chromatic-alternatives).
 `;
 
 const META: BlogPostMeta = {

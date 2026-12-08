@@ -260,6 +260,30 @@ export function RaLandingPage() {
               </tbody>
             </table>
           </div>
+
+          <div className="cta-row" style={{ marginTop: 18 }}>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "playwright-tohavescreenshot-vs-visual-linting" }}
+              className="sl-link"
+            >
+              Playwright toHaveScreenshot vs. ra →
+            </Link>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "applitools-percy-chromatic-alternatives" }}
+              className="sl-link"
+            >
+              Applitools, Percy, Chromatic &amp; Argos CI alternatives →
+            </Link>
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "user-journey-verification-vs-visual-regression" }}
+              className="sl-link"
+            >
+              User journeys vs. pixel diffs →
+            </Link>
+          </div>
         </div>
       </section>
 

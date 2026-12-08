@@ -181,6 +181,20 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Claude Code UI wrappers and Claude Desktop vs. Vapor",
     "Compare web and desktop Claude Code UI wrappers and standard Claude chat against Vapor for Mac, 2x2 Rex GPU terminal panes, and live subscription rotation.",
   ),
+  compareItem(
+    "playwright-tohavescreenshot-vs-visual-linting",
+    "Playwright screenshots vs. visual linting",
+    "UI verification",
+    "Playwright toHaveScreenshot vs. deterministic visual linting (ra)",
+    "Compare Playwright toHaveScreenshot and axe-core against deterministic Chromium visual linting (ra) for layout bugs, uneven gutters, and zero font flake.",
+  ),
+  compareItem(
+    "applitools-percy-chromatic-alternatives",
+    "Applitools, Percy & Chromatic alternatives",
+    "UI verification",
+    "Applitools, Percy, Chromatic & Argos CI vs. visual linting (ra)",
+    "Compare Applitools Eyes, BrowserStack Percy, Chromatic, Argos CI, and Lost Pixel against open-source visual linting (ra) with zero baseline screenshots.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {
