@@ -14,6 +14,7 @@
     { "url": "https://vapor.town/blog/atom.xml" },
     { "url": "https://vapor.town/music" },
     { "url": "https://vapor.town/music/piano-roll" },
+    { "url": "https://vapor.town/town" },
     { "url": "https://vapor.town/forum/claude-code-429-rate-limit-and-5-hour-window-recovery" },
     { "url": "https://vapor.town/api/trail/badge.svg?spend=2840&fee=200&cache=96.4&window=30d" },
     { "url": "https://vapor.town/sitemap.xml" },
