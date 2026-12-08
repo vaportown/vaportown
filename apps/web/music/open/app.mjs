@@ -737,9 +737,9 @@ function startSmart(announce) {
     $('smart-progress').value = progress; $('smart-progress').title = detail;
     syncSmart(progress);
   }});
-  const own = smart;
+  const own = smart, loading = own.load();
   syncSmart();
-  own.load().then(() => {
+  loading.then(() => {
     if (smart !== own) return;
     syncSmart(); relabel();
     if (announce) say('Smart composer ready: your words are planned on this device');
