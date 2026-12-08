@@ -156,7 +156,7 @@ async function localGoogleToken(serviceAccount) {
     },
   );
   if (!response.ok) {
-    throw new Error(`Impersonating ${serviceAccount} failed (${response.status})`);
+    throw new Error(`Impersonating Search Console service account failed (${response.status})`);
   }
   return (await response.json()).accessToken;
 }
