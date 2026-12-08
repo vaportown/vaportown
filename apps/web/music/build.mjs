@@ -185,6 +185,14 @@ export async function prepareMusic() {
   files.set('runtime/three.mjs', three.outputFiles[0].contents);
   const threeRoot = path.resolve(path.dirname(require.resolve('three')), '..');
   files.set('runtime/licenses/three.txt', await readFile(path.join(threeRoot, 'LICENSE')));
+  // The smart composer's runtime: WebLLM, with the TVM, tokenizer and grammar runtimes it ships inside. Imported only after opt-in.
+  const webllm = await build({
+    entryPoints: [path.join(source, 'webllm.mjs')], platform: 'browser', format: 'esm',
+    bundle: true, write: false, minify: true, legalComments: 'eof',
+  });
+  files.set('runtime/webllm.mjs', webllm.outputFiles[0].contents);
+  const webllmRoot = path.dirname(require.resolve('@mlc-ai/web-llm/package.json'));
+  files.set('runtime/licenses/web-llm.txt', await readFile(path.join(webllmRoot, 'LICENSE')));
 
   const scoreEditor = await build({
     entryPoints: [path.join(source, 'editor/view.mjs')], platform: 'browser', format: 'esm',
