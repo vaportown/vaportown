@@ -2210,7 +2210,7 @@ vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
         id: "drop-in-playwright-workflow",
         heading: "Running ra alongside an existing Playwright suite",
         paragraphs: [
-          "Because ra builds on playwright-core and reuses Playwright's installed Chromium binary, teams already running Playwright tests can add zero-baseline visual linting in two minutes without adding a SaaS account or committing binary snapshot folders to Git.",
+          "Because ra builds on playwright-core and reuses Playwright's installed Chromium binary, teams already running Playwright tests can add zero-baseline visual linting in two minutes without signing up for a hosted SaaS dashboard or committing binary snapshot folders to Git.",
         ],
         codeBlock: {
           title: "Lint any running Playwright dev or preview server with zero baselines",
