@@ -1,50 +1,56 @@
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph, useToast } from "@vaportown/ui";
+import { NerdGlyph } from "@vaportown/ui";
+import { CodeBlock } from "../components/CodeBlock";
 import { INSTALL } from "../data/product";
+
+const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
 
 const OPTIONS = [
   {
-    title: "Mac app + CLI",
-    label: "macOS install command",
+    title: "Mac app and CLI",
     cmd: INSTALL.mac,
-    body: "Installs Vapor.app (⌘O window and Vapor Browser), vapor, and vapord on Apple silicon Macs (macOS 14+). Developer ID signed, Apple notarized, and updated via Sparkle 2.",
-    extra: { href: "https://github.com/vaportown/vapor-mac/releases", text: "Releases ↗" },
+    body: (
+      <>
+        Vapor.app, Vapor Browser, <code>vapor</code> and <code>vapord</code>{" "}
+        for Apple silicon Macs on macOS 14 or later. Signed, notarized and
+        updated in place.{" "}
+        <a href={RELEASES} target="_blank" rel="noreferrer" className="sl-link">
+          Releases
+        </a>
+      </>
+    ),
   },
   {
     title: "CLI only",
-    label: "CLI install command",
     cmd: INSTALL.cli,
-    body: "Installs vapor and vapord into ~/.local/bin for Apple silicon Macs, Linux x86_64, and Linux ARM64.",
-    extra: null,
+    body: (
+      <>
+        <code>vapor</code> and <code>vapord</code> in ~/.local/bin, for Apple
+        silicon Macs and Linux on x86_64 or ARM64.
+      </>
+    ),
   },
   {
     title: "Vapor Browser",
-    label: "Vapor Browser install command",
     cmd: INSTALL.browser,
-    body: "Standalone installer for Apple silicon Macs (macOS 14+). Already bundled in Vapor.app; install standalone to launch from Applications or connect over CLI and MCP.",
-    extra: null,
+    body: <>The agent browser on its own. Vapor.app already includes it.</>,
   },
   {
     title: "From source",
-    label: "Cargo install command",
     cmd: INSTALL.cargo,
-    body: "Compile vapor and vapord from the main branch with a stable Rust toolchain.",
-    extra: null,
+    body: (
+      <>
+        Build <code>vapor</code> and <code>vapord</code> from main with stable
+        Rust.
+      </>
+    ),
   },
 ] as const;
 
+const START = `vapor daemon install   # Linux: vapord --state ~/.config/vapor/pool.json
+vapor pool import`;
+
 export function DownloadPage() {
-  const toast = useToast();
-
-  async function copy(cmd: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(cmd);
-      toast.push({ title: `${label} copied`, tone: "ok" });
-    } catch {
-      toast.push({ title: "Copy failed", description: cmd, tone: "warn" });
-    }
-  }
-
   return (
     <section className="panel t-dark">
       <div className="panel-inner">
@@ -54,103 +60,73 @@ export function DownloadPage() {
             Install Vapor and import your signed-in accounts
           </h1>
           <p className="section-lead">
-            Choose the Mac app or use the CLI in your terminal. CLI release
-            downloads include Trail, which measures the work your Missions do.
+            Choose the Mac app or the CLI. CLI downloads include Trail, which
+            measures the work your Missions do.
           </p>
         </div>
 
-        <div className="cols-4">
+        <div className="install-list">
           {OPTIONS.map((option) => (
-            <article className="col-card" key={option.title}>
-              <h3>{option.title}</h3>
-              <p>{option.body}</p>
-              <pre
-                className="sl-code-surface"
-                style={{ fontSize: 11.5, marginTop: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-              >
-                {option.cmd}
-              </pre>
-              <div className="cta-row" style={{ marginTop: "auto", paddingTop: 14 }}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => void copy(option.cmd, option.label)}
-                >
-                  Copy command
-                </button>
-                {option.extra && (
-                  <a
-                    href={option.extra.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn"
-                  >
-                    {option.extra.text}
-                  </a>
-                )}
+            <article className="install-row" key={option.title}>
+              <div className="install-copy">
+                <h3>{option.title}</h3>
+                <p>{option.body}</p>
               </div>
+              <CodeBlock code={option.cmd} lang="bash" className="install-cmd" />
             </article>
           ))}
         </div>
 
-        <div className="cols-3" style={{ marginTop: 28 }}>
-          <article className="col-card">
-            <h3>Start Vapor and import accounts</h3>
-            <p>
-              Run <code>vapor daemon install</code> on macOS (or{" "}
-              <code>vapord --state ~/.config/vapor/pool.json</code> on Linux),
-              then <code>vapor pool import</code>. Menu dispatch tiles panes in{" "}
-              <a
-                href="https://www.superlogical.com/rex"
-                target="_blank"
-                rel="noreferrer"
-                className="sl-link"
-              >
-                Rex
-              </a>
-              .
-            </p>
-          </article>
-
-          <article className="col-card">
-            <h3>Optional Claude reset helper</h3>
-            <p>
-              Optional macOS plugin that clicks Claude&apos;s{" "}
-              <strong>Reset for free</strong> button inside a dedicated sign-in
-              window kept apart from your browser:
-            </p>
-            <pre
-              className="sl-code-surface"
-              style={{ fontSize: 11, marginTop: 10, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-            >
-              {INSTALL.claudeReset}
-            </pre>
-            <div className="col-meta" style={{ marginTop: 10 }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  void copy(INSTALL.claudeReset, "Claude reset helper command")
-                }
-              >
-                Copy helper command
-              </button>
+        <h2 className="install-subhead">Then</h2>
+        <div className="install-list">
+          <article className="install-row">
+            <div className="install-copy">
+              <h3>Start Vapor and import accounts</h3>
+              <p>
+                Imports the accounts you are already signed in to. Dispatch from
+                the menu opens each session as a pane in{" "}
+                <a
+                  href="https://www.superlogical.com/rex"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="sl-link"
+                >
+                  Rex
+                </a>
+                .
+              </p>
             </div>
+            <CodeBlock code={START} lang="bash" className="install-cmd" />
           </article>
 
-          <article className="col-card">
-            <h3>Connect another device</h3>
-            <p>
-              Link Macs, Linux hosts, and Vapor for iOS with{" "}
-              <Link to="/pricing" className="sl-link">
-                Vapor Pro
-              </Link>{" "}
-              ($10/mo). Run <code>vapor login</code> and approve the code at{" "}
-              <Link to="/device" className="sl-link">
-                vapor.town/device
-              </Link>
-              .
-            </p>
+          <article className="install-row">
+            <div className="install-copy">
+              <h3>Claude reset helper (optional)</h3>
+              <p>
+                A macOS plugin that presses Claude&apos;s{" "}
+                <strong>Reset for free</strong> button in its own sign-in
+                window, apart from your browser.
+              </p>
+            </div>
+            <CodeBlock code={INSTALL.claudeReset} lang="bash" className="install-cmd" />
+          </article>
+
+          <article className="install-row">
+            <div className="install-copy">
+              <h3>Connect another device</h3>
+              <p>
+                Link Macs, Linux hosts and Vapor for iOS with{" "}
+                <Link to="/pricing" className="sl-link">
+                  Vapor Pro
+                </Link>{" "}
+                ($10/mo). Run <code>vapor login</code>, then approve the code at{" "}
+                <Link to="/device" className="sl-link">
+                  vapor.town/device
+                </Link>
+                .
+              </p>
+            </div>
+            <CodeBlock code="vapor login" lang="bash" className="install-cmd" />
           </article>
         </div>
 

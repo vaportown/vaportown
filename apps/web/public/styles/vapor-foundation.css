@@ -53,6 +53,10 @@
   --warn: #d49b27;
   --err: #d94b3d;
 
+  /* Inline code is told apart by a quiet wine tint, never a chip. */
+  --code-ink-on-light: #7c2636;
+  --code-ink-on-dark: #d39aa4;
+
   --radius: 12px;
   --gutter: 10px;
 

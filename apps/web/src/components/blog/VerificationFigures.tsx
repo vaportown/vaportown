@@ -215,9 +215,9 @@ export function VerificationFunnelExplorer() {
           <strong>Reading the funnel:</strong> Bar width shows approximate
           source-surface share across the 30 targets in Vapor's eight
           repositories. Coverage tapers from universal static gates (
-          <code>100%</code>, <code>30/30</code> targets) to bounded formal
-          proofs (<code>~5%</code> of lines across <code>5/30</code> kernels),
-          keeping formal CI jobs between <code>2s</code> and <code>4s</code>.
+          100%, 30/30 targets) to bounded formal
+          proofs (~5% of lines across 5/30 kernels),
+          keeping formal CI jobs between 2s and 4s.
         </>
       }
     >
@@ -707,14 +707,12 @@ export function RotationStateBridgeFigure() {
       }
       caption={
         <>
-          <strong>Eliminating disconnected specs:</strong> A standalone{" "}
-          <code>.tla</code> file only proves its own math. In Vapor, production
-          Rust (<code>InPlaceRotation::step</code>) and Swift (
-          <code>BrowserSessionLedger</code>) emit JSONL{" "}
-          <code>TraceEvent</code> lines during deterministic simulations, and{" "}
-          <code>specs/validate_trace.py</code> verifies every transition against
-          the TLA+ next-state relation inside <code>cargo test</code> and{" "}
-          <code>swift test</code>.
+          <strong>Eliminating disconnected specs:</strong> A standalone TLA+
+          file only proves its own math. In Vapor, production Rust and Swift
+          state machines emit JSONL trace events during deterministic
+          simulations, and a Python trace validator verifies every transition
+          against the TLA+ next-state relation inside <code>cargo test</code>{" "}
+          and <code>swift test</code>.
         </>
       }
     >
@@ -1131,7 +1129,7 @@ export function CiClockAndRatchetLedger() {
           green zones in the ledger mark the permitted operating region (below a
           ceiling or above a throughput floor); vertical black ticks mark
           observed values. When an optimization leaves more than{" "}
-          <code>20%</code> headroom, the budget runner prints a ratchet hint so
+          20% headroom, the budget runner prints a ratchet hint so
           the gate tightens; raising a ceiling for a new subsystem requires an
           explicit reviewed edit to <code>budgets.json</code>.
         </>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NerdGlyph, useToast } from "@vaportown/ui";
+import { useToast } from "@vaportown/ui";
 
 export interface TerminalFrameProps {
   readonly title: string;
@@ -27,17 +27,16 @@ export function TerminalFrame({ title, commands, prompt = "$" }: TerminalFramePr
   }
 
   return (
-    <div className="term-frame">
-      <div className="term-head">
-        <span className="term-title">
-          <NerdGlyph name="octTerminal" className="glyph-accent" />
-          <span>{title}</span>
-        </span>
-        <button type="button" className="term-copy" onClick={handleCopy}>
-          <NerdGlyph name={copied ? "check" : "copy"} />
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
+    <figure className="term-frame code-frame has-caption">
+      <figcaption className="code-caption">{title}</figcaption>
+      <button
+        type="button"
+        className="code-copy"
+        data-copied={copied || undefined}
+        onClick={handleCopy}
+      >
+        {copied ? "Copied" : "Copy"}
+      </button>
       <pre className="term-body">
         {commands.map((cmd, idx) => {
           const isComment = cmd.trimStart().startsWith("#");
@@ -51,6 +50,6 @@ export function TerminalFrame({ title, commands, prompt = "$" }: TerminalFramePr
           );
         })}
       </pre>
-    </div>
+    </figure>
   );
 }

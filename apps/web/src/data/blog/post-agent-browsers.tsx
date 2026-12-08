@@ -422,13 +422,13 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         Pointing one coding agent at a public documentation page works with almost any browser tool. Running three concurrent coding agents across Claude Code, Codex, and Antigravity on one MacBook breaks desktop Chrome within minutes.
       </p>
       <p>
-        Picture a Tuesday afternoon shipping a web feature. Agent 1 is verifying a staging deploy gated by single sign-on (SSO) and a six-digit two-factor code. Agent 2 is testing a pull request on <code>localhost:3000</code>, where a failing API route returns <code>HTTP 502</code> without rendering an error banner on screen. Agent 3 hits a five-hour Claude quota limit mid-checklist, so <code>vapor</code> moves the task onto a Codex login while you review pull requests in your own browser.
+        Picture a Tuesday afternoon shipping a web feature. Agent 1 is verifying a staging deploy gated by single sign-on (SSO) and a six-digit two-factor code. Agent 2 is testing a pull request on localhost:3000, where a failing API route returns HTTP 502 without rendering an error banner on screen. Agent 3 hits a five-hour Claude quota limit mid-checklist, so <code>vapor</code> moves the task onto a Codex login while you review pull requests in your own browser.
       </p>
       <p>
-        Every familiar browser setup fails at least one of those three agents. Attaching to your everyday Chrome exposes Gmail, banking tabs, password vaults, and production consoles to prompt injection. Cloning a separate <code>--user-data-dir</code> folder blocks the second agent behind Chromium&apos;s single-process folder lock. Cloud browsers cannot reach <code>localhost:3000</code> without reverse tunnels, and raw Model Context Protocol (MCP) page dumps burn 50,000 tokens on a single dashboard.
+        Every familiar browser setup fails at least one of those three agents. Attaching to your everyday Chrome exposes Gmail, banking tabs, password vaults, and production consoles to prompt injection. Cloning a separate <code>--user-data-dir</code> folder blocks the second agent behind Chromium&apos;s single-process folder lock. Cloud browsers cannot reach localhost:3000 without reverse tunnels, and raw Model Context Protocol (MCP) page dumps burn 50,000 tokens on a single dashboard.
       </p>
       <p>
-        <code>vapor-browser</code> (<code>7.3 MB</code> on macOS) takes a different path. Sign in once inside a named WebKit profile such as <code>work</code> or <code>staging</code>, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for <code>⌘↩</code>, and skips personal Chrome.
+        <code>vapor-browser</code> (7.3 MB on macOS) takes a different path. Sign in once inside a named WebKit profile such as <code>work</code> or <code>staging</code>, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for ⌘↩, and skips personal Chrome.
       </p>
 
       <TakeawayCard
@@ -442,7 +442,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
             Keep snapshots under 800 tokens and reject stale clicks after navigation.
           </>,
           <>
-            Reach <code>localhost:3000</code> directly and open a 120 Hz window for 2FA or CAPTCHAs.
+            Reach localhost:3000 directly and open a 120 Hz window for 2FA or CAPTCHAs.
           </>,
         ]}
       />
@@ -470,12 +470,12 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         <a href="https://developer.chrome.com/blog/remote-debugging-port">
           disabled <code>--remote-debugging-port</code> and <code>--remote-debugging-pipe</code>
         </a>{" "}
-        whenever the target points to the default <code>user-data-dir</code>. Chrome security engineers made this change because commodity infostealer malware was launching default profiles headlessly over loopback CDP to dump cookies and saved credentials.
+        whenever the target points to the default profile directory. Chrome security engineers made this change because commodity infostealer malware was launching default profiles headlessly over loopback CDP to dump cookies and saved credentials.
       </p>
       <p>
         Second, attaching to your personal browser collapses your trust boundary. Pairing{" "}
         <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">
-          <code>chrome-devtools-mcp</code>
+          chrome-devtools-mcp
         </a>{" "}
         <code>--autoConnect</code> with Chrome 144&apos;s <code>chrome://inspect/#remote-debugging</code> approval prompt, or installing a vendor extension, grants full browser reach. Your everyday Chrome holds active cookies for Gmail, Slack, banking tabs, password vaults, and production cloud root consoles. Chrome DevTools MCP&apos;s documentation states directly that an attached client can inspect and operate every tab in that browser. If an agent reads a GitHub issue or staging log carrying an indirect prompt injection, that untrusted prompt inherits your personal and production sessions.
       </p>
@@ -509,7 +509,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
           <MarginTerm noteId="mn-asn" number={3}>
             datacenter autonomous system numbers (ASNs)
           </MarginTerm>{" "}
-          trigger Cloudflare and SSO bot walls before login. Remote cloud VMs also cannot reach <code>localhost:3000</code> without reverse tunnels.
+          trigger Cloudflare and SSO bot walls before login. Remote cloud VMs also cannot reach localhost:3000 without reverse tunnels.
         </p>
       </ProseWithNote>
 
@@ -528,9 +528,9 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       <p>
         Vercel Labs&apos;{" "}
         <a href="https://github.com/vercel-labs/agent-browser">
-          <code>agent-browser</code>
+          agent-browser
         </a>{" "}
-        proved an important point about coding agents: terminal agents with Bash do not need forty MCP tool schemas to click a link. Its CLI walks interactive DOM nodes and prints short <code>@e1</code>, <code>@e2</code> references, cutting per-step context to 300 to 950 tokens with zero schema tax. Because it wraps Playwright and <code>chrome-for-testing</code>, it also runs natively on Linux workstations.
+        proved an important point about coding agents: terminal agents with Bash do not need forty MCP tool schemas to click a link. Its CLI walks interactive DOM nodes and prints short <code>@e1</code>, <code>@e2</code> references, cutting per-step context to 300 to 950 tokens with zero schema tax. Because it wraps Playwright and chrome-for-testing, it also runs natively on Linux workstations.
       </p>
       <ProseWithNote
         note={
@@ -549,13 +549,13 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </ProseWithNote>
       <ul>
         <li>
-          <strong>Unfenced <code>@eN</code> snapshots:</strong> An <code>@eN</code> reference in <code>agent-browser</code> carries no monotonic snapshot counter. If an async navigation, reload, or second agent snapshot updates the ref map before <code>click @e4</code> runs, the daemon dispatches against stale indices without failing closed.
+          <strong>Unfenced @eN snapshots:</strong> An <code>@eN</code> reference in agent-browser carries no monotonic snapshot counter. If an async navigation, reload, or second agent snapshot updates the ref map before <code>click @e4</code> runs, the daemon dispatches against stale indices without failing closed.
         </li>
         <li>
-          <strong>450 to 730 MB Chromium footprint and socket leaks:</strong> Installing <code>agent-browser</code> downloads <code>chrome-for-testing</code> (~450 to 730 MB with browser caches) alongside a Node socket daemon. When parallel agents time out or receive <code>SIGINT</code>, orphaned Chromium processes and stale <code>.sock</code>, <code>.config</code>, and <code>.target</code> files accumulate on disk. Agents that omit session flags also collide inside the shared default session.
+          <strong>450 to 730 MB Chromium footprint and socket leaks:</strong> Installing agent-browser downloads chrome-for-testing (~450 to 730 MB with browser caches) alongside a Node socket daemon. When parallel agents time out or receive <code>SIGINT</code>, orphaned Chromium processes and stale socket, config, and target files accumulate on disk. Agents that omit session flags also collide inside the shared default session.
         </li>
         <li>
-          <strong>CDP bot signals and missing handoff UI:</strong> Driving <code>chrome-for-testing</code> over Playwright and CDP exposes <code>Runtime.enable</code> and automation signals that trip Cloudflare Turnstile and enterprise SSO gates. When a gate appears, <code>agent-browser</code> has no native macOS window that displays instructions, waits while you enter a time-based one-time password (TOTP) code, and returns control.
+          <strong>CDP bot signals and missing handoff UI:</strong> Driving chrome-for-testing over Playwright and CDP exposes <code>Runtime.enable</code> and automation signals that trip Cloudflare Turnstile and enterprise SSO gates. When a gate appears, agent-browser has no native macOS window that displays instructions, waits while you enter a time-based one-time password (TOTP) code, and returns control.
         </li>
       </ul>
 
@@ -565,9 +565,9 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       <p>
         Libraries such as{" "}
         <a href="https://github.com/browser-use/browser-use">
-          <code>browser-use</code>
+          browser-use
         </a>{" "}
-        (Python) and <code>Stagehand</code> (TypeScript) wrap Playwright inside an inner language-model loop. Callers invoke high-level methods such as <code>agent.run(&quot;export November invoices&quot;)</code> or <code>stagehand.act(&quot;click deploy&quot;)</code>. Inside each call, an inner planner model reads DOM slices or screenshots to select elements and retry failed selectors.
+        (Python) and Stagehand (TypeScript) wrap Playwright inside an inner language-model loop. Callers invoke high-level methods such as <code>agent.run(&quot;export November invoices&quot;)</code> or <code>stagehand.act(&quot;click deploy&quot;)</code>. Inside each call, an inner planner model reads DOM slices or screenshots to select elements and retry failed selectors.
       </p>
       <p>
         Inside a standalone Python cron script where no outer coding agent exists, an inner LLM loop is practical. Called from Claude Code, Codex, or Antigravity, it puts two models in conflict:
@@ -577,7 +577,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
           <strong>Context split and double token burn:</strong> The outer coding agent holds your git diff, TypeScript types, API routes, and test assertions. The inner browser model lacks that repository context and sees only a cropped DOM slice. Every action pays an extra inner-LLM round-trip burning 5,000 to 25,000+ tokens and adding 1.5 to 5 seconds of latency.
         </li>
         <li>
-          <strong>Opaque error summarization:</strong> When a form submission fails because staging returned <code>HTTP 422</code> with a JSON validation error, coding agents need the status code and <code>console.error</code> trace. Nested frameworks summarize page state in prose, hiding network telemetry behind a second model while pulling in 500+ MB of Python, Node, and Chromium packages.
+          <strong>Opaque error summarization:</strong> When a form submission fails because staging returned HTTP 422 with a JSON validation error, coding agents need the status code and <code>console.error</code> trace. Nested frameworks summarize page state in prose, hiding network telemetry behind a second model while pulling in 500+ MB of Python, Node, and Chromium packages.
         </li>
       </ul>
 
@@ -600,7 +600,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
           <strong>Datacenter ASN bot walls and metered think time:</strong> Cloud VMs egress from datacenter IP blocks that Cloudflare, Akamai, and Okta challenge by default. Passing those checks requires residential proxies billed around $8 to $10 per gigabyte atop session plans ($30 to $250+ per month, or ~$0.10 per browser-hour). Hourly session meters continue ticking during the 10 to 30 seconds a coding LLM spends editing files between clicks.
         </li>
         <li>
-          <strong>No direct <code>localhost</code> and third-party cookie storage:</strong> A container in <code>us-east-1</code> cannot reach <code>http://localhost:3000</code> without running reverse tunnels such as ngrok or Cloudflare Tunnel. Authenticated staging portals require either uploading session cookies into third-party cloud storage or typing 2FA codes through a compressed WebRTC iframe.
+          <strong>No direct localhost and third-party cookie storage:</strong> A container in us-east-1 cannot reach <code>http://localhost:3000</code> without running reverse tunnels such as ngrok or Cloudflare Tunnel. Authenticated staging portals require either uploading session cookies into third-party cloud storage or typing 2FA codes through a compressed WebRTC iframe.
         </li>
       </ul>
 
@@ -610,11 +610,11 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       <p>
         Microsoft&apos;s{" "}
         <a href="https://github.com/microsoft/playwright-mcp">
-          <code>@playwright/mcp</code>
+          @playwright/mcp
         </a>{" "}
         and Google&apos;s{" "}
         <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">
-          <code>chrome-devtools-mcp</code>
+          chrome-devtools-mcp
         </a>{" "}
         expose browser protocols directly over MCP. For V8 CPU flamecharts, heap allocation timelines, Chrome extension service-worker debugging, or cross-browser Playwright test suites, these two servers are purpose-built tools.
       </p>
@@ -635,10 +635,10 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </ProseWithNote>
       <ul>
         <li>
-          <strong>Turn-1 schema overhead and ARIA context blowups:</strong> Exporting 20 to 60 MCP tools spends 3,000 to 8,000+ tokens on turn 1, even when a task never opens a browser. After navigation, <code>playwright-mcp</code> emits unpruned ARIA trees spanning 3,800 tokens on small pages and 50,000 to 100,000+ tokens on dense consoles (<code>microsoft/playwright-mcp</code> issue #889). Three snapshots on a cloud console can fill half a 200K context window and force lossy history compaction.
+          <strong>Turn-1 schema overhead and ARIA context blowups:</strong> Exporting 20 to 60 MCP tools spends 3,000 to 8,000+ tokens on turn 1, even when a task never opens a browser. After navigation, playwright-mcp emits unpruned ARIA trees spanning 3,800 tokens on small pages and 50,000 to 100,000+ tokens on dense consoles (microsoft/playwright-mcp issue #889). Three snapshots on a cloud console can fill half a 200K context window and force lossy history compaction.
         </li>
         <li>
-          <strong>The Chrome profile lock catch-22:</strong> Both servers inherit Chromium&apos;s profile rules. Pairing <code>chrome-devtools-mcp</code> <code>--autoConnect</code> with Chrome 144&apos;s <code>chrome://inspect/#remote-debugging</code> prompt exposes personal cookies and password vaults. Pointing <code>playwright-mcp</code> at a separate <code>--user-data-dir</code> locks that directory to one browser process, blocking concurrent agents from sharing the sign-in.
+          <strong>The Chrome profile lock catch-22:</strong> Both servers inherit Chromium&apos;s profile rules. Pairing chrome-devtools-mcp <code>--autoConnect</code> with Chrome 144&apos;s <code>chrome://inspect/#remote-debugging</code> prompt exposes personal cookies and password vaults. Pointing playwright-mcp at a separate <code>--user-data-dir</code> locks that directory to one browser process, blocking concurrent agents from sharing the sign-in.
         </li>
       </ul>
 
@@ -648,7 +648,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       <ProseWithNote
         note={
           <MarginNote id="mn-vlm-som" term="CUA & Set-of-Mark overlays" number={6}>
-            Computer-Using Agents (CUA) inspect screenshots and click predicted <code>(x, y)</code> pixel coordinates, which works even on <code>&lt;canvas&gt;</code> or WebGL apps. Set-of-Mark (SoM) hybrids draw numbered bounding boxes onto screenshots so a vision model picks a box label instead of raw coordinates.
+            Computer-Using Agents (CUA) inspect screenshots and click predicted (x, y) pixel coordinates, which works even on canvas or WebGL apps. Set-of-Mark (SoM) hybrids draw numbered bounding boxes onto screenshots so a vision model picks a box label instead of raw coordinates.
           </MarginNote>
         }
       >
@@ -657,21 +657,21 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
           <MarginTerm noteId="mn-vlm-som" number={6}>
             computer-use pixel loops and Set-of-Mark overlays
           </MarginTerm>
-          . OpenAI&apos;s <code>Operator</code> and desktop computer-use agents (CUA) operate on raw viewport pixels. <code>Skyvern</code> pairs Playwright DOM extraction with Set-of-Mark visual overlays, while <code>Claude in Chrome</code> runs inside Anthropic&apos;s Chrome extension.
+          . OpenAI&apos;s Operator and desktop computer-use agents (CUA) operate on raw viewport pixels. Skyvern pairs Playwright DOM extraction with Set-of-Mark visual overlays, while Claude in Chrome runs inside Anthropic&apos;s Chrome extension.
         </p>
       </ProseWithNote>
       <p>
-        Pixel CUA loops shine on legacy apps drawn inside a single <code>&lt;canvas&gt;</code> or native OS dialogs outside the browser. Across everyday web engineering, each variant introduces distinct bottlenecks:
+        Pixel CUA loops shine on legacy apps drawn inside a single canvas or native OS dialogs outside the browser. Across everyday web engineering, each variant introduces distinct bottlenecks:
       </p>
       <ul>
         <li>
-          <strong>3 to 15 second VLM round-trips and pixel drift:</strong> Screenshot encoding and VLM inference add 3 to 15 seconds per step across both pixel CUA and Set-of-Mark pipelines. On pure pixel CUA (<code>Operator</code> and desktop CUA), sticky headers, scroll offsets, or Retina <code>devicePixelRatio</code> mismatches shift targets beneath <code>(x, y)</code> coordinates.
+          <strong>3 to 15 second VLM round-trips and pixel drift:</strong> Screenshot encoding and VLM inference add 3 to 15 seconds per step across both pixel CUA and Set-of-Mark pipelines. On pure pixel CUA (Operator and desktop CUA), sticky headers, scroll offsets, or Retina <code>devicePixelRatio</code> mismatches shift targets beneath (x, y) coordinates.
         </li>
         <li>
-          <strong>Telemetry gaps in pixel-only loops:</strong> While <code>Skyvern</code> and Chrome extensions can inspect Playwright or browser state, pure pixel CUA loops see only rendered frames. A spinning button looks identical in pixels whether caused by a slow query, a CORS error, or an <code>HTTP 502</code> response.
+          <strong>Telemetry gaps in pixel-only loops:</strong> While Skyvern and Chrome extensions can inspect Playwright or browser state, pure pixel CUA loops see only rendered frames. A spinning button looks identical in pixels whether caused by a slow query, a CORS error, or an HTTP 502 response.
         </li>
         <li>
-          <strong>Extension cookie exposure and vendor lock-in:</strong> <code>Claude in Chrome</code> runs inside your personal Chrome profile and requires a Claude subscription. When <code>vapor</code> switches a rate-limited session from Claude Code to Codex, Codex cannot drive <code>Claude in Chrome</code>, and personal tabs share the extension&apos;s trust boundary.
+          <strong>Extension cookie exposure and vendor lock-in:</strong> Claude in Chrome runs inside your personal Chrome profile and requires a Claude subscription. When <code>vapor</code> switches a rate-limited session from Claude Code to Codex, Codex cannot drive Claude in Chrome, and personal tabs share the extension&apos;s trust boundary.
         </li>
       </ul>
 
@@ -680,19 +680,19 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </h3>
       <p>
         <a href="https://github.com/lightpanda-io/browser">
-          <code>Lightpanda</code>
+          Lightpanda
         </a>{" "}
-        implements a headless browser engine in Zig, pairing V8 and <code>libcurl</code> with a custom DOM tree while omitting the layout, compositor, and GPU paint pipeline. Using 30 to 50 MB of RAM with sub-100-millisecond startup, it excels at high-volume stateless HTML extraction on Linux servers.
+        implements a headless browser engine in Zig, pairing V8 and libcurl with a custom DOM tree while omitting the layout, compositor, and GPU paint pipeline. Using 30 to 50 MB of RAM with sub-100-millisecond startup, it excels at high-volume stateless HTML extraction on Linux servers.
       </p>
       <p>
         Omitting the pixel pipeline creates two hard limits for interactive web engineering:
       </p>
       <ul>
         <li>
-          <strong>No GPU paint pipeline and partial Web API coverage:</strong> Lightpanda provides partial DOM and Web API coverage without CSS layout geometry, <code>&lt;canvas&gt;</code>, or WebGL. Visual verification screenshots do not exist, and layout-dependent client SPAs hit compatibility gaps.
+          <strong>No GPU paint pipeline and partial Web API coverage:</strong> Lightpanda provides partial DOM and Web API coverage without CSS layout geometry, canvas, or WebGL. Visual verification screenshots do not exist, and layout-dependent client SPAs hit compatibility gaps.
         </li>
         <li>
-          <strong>Impossible human handoff:</strong> Without a window server or pixel renderer, <code>Lightpanda</code> cannot open a window for SSO, passkeys, TOTP 2FA, or CAPTCHAs.
+          <strong>Impossible human handoff:</strong> Without a window server or pixel renderer, Lightpanda cannot open a window for SSO, passkeys, TOTP 2FA, or CAPTCHAs.
         </li>
       </ul>
 
@@ -700,70 +700,70 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         Modeling a ten-step staging verification budget
       </SectionHeading>
       <p>
-        Architectural differences sharpen when modeled across a multi-step debugging task instead of a single page load. Consider an analytical ten-step staging budget on loopback or staging: complete one SSO and 2FA sign-in, navigate three routes, fill three inputs, and click four buttons. Step 7 inserts a 48-pixel async banner before the click, and step 8 interleaves a second snapshot. Step 9 logs an <code>HTTP 502</code> on <code>POST /api/deploy</code>, and step 10 swaps the session from Claude Code to Codex.
+        Architectural differences sharpen when modeled across a multi-step debugging task instead of a single page load. Consider an analytical ten-step staging budget on loopback or staging: complete one SSO and 2FA sign-in, navigate three routes, fill three inputs, and click four buttons. Step 7 inserts a 48-pixel async banner before the click, and step 8 interleaves a second snapshot. Step 9 logs an HTTP 502 on <code>POST /api/deploy</code>, and step 10 swaps the session from Claude Code to Codex.
       </p>
 
       <StagingVerificationBenchmarkFigure />
 
       <p>
-        Context tokens sum documented turn-1 schemas plus ten observations. Tool-call wall time measures round-trip time from tool call to returned result, excluding network page loads and outer-model thinking. An ARIA MCP server spending 8,000 tokens per snapshot plus 5,000 schema tokens burns 85,000 tokens on browser state, crowding out repository diffs. Nested <code>Stagehand</code> or <code>browser-use</code> loops pay ten inner-LLM round-trips, while pixel drivers misclick under the 48-pixel banner shift and un-fenced ref drivers misclick after an interleaved snapshot.
+        Context tokens sum documented turn-1 schemas plus ten observations. Tool-call wall time measures round-trip time from tool call to returned result, excluding network page loads and outer-model thinking. An ARIA MCP server spending 8,000 tokens per snapshot plus 5,000 schema tokens burns 85,000 tokens on browser state, crowding out repository diffs. Nested Stagehand or browser-use loops pay ten inner-LLM round-trips, while pixel drivers misclick under the 48-pixel banner shift and un-fenced ref drivers misclick after an interleaved snapshot.
       </p>
 
       <SectionHeading id="inside-vapor-browser">
         Five compounding decisions inside Vapor Browser
       </SectionHeading>
       <p>
-        We built <code>vapor-browser</code> (shipped at <code>v0.6.0</code>, commit <code>bd023ed</code>) for the upper-right cell of Figure 1. It runs as a persistent local macOS daemon shared across concurrent coding agents from any vendor, paired with an isolated desktop window for direct browsing. Five systems decisions compound inside its <code>7.3 MB</code> <code>.app</code> bundle (<code>2.7 MB</code> notarized <code>.zip</code>).
+        We built <code>vapor-browser</code> (shipped at v0.6.0, commit <code>bd023ed</code>) for the upper-right cell of Figure 1. It runs as a persistent local macOS daemon shared across concurrent coding agents from any vendor, paired with an isolated desktop window for direct browsing. Five systems decisions compound inside its 7.3 MB app bundle (2.7 MB notarized zip).
       </p>
 
       <h3 id="decision-1-uuidv5-profiles">
         1. Deterministic UUIDv5 WebKit profiles and an isolated desktop window
       </h3>
       <p>
-        Instead of shipping a 450 to 730 MB Chromium build, <code>VaporBrowser.app</code> links macOS&apos;s system <code>WebKit.framework</code>. The signed <code>7.3 MB</code> bundle contains the <code>2.8 MB</code> <code>vapor-browser</code> Swift 6 executable, the <code>1.1 MB</code> QuickJS workflow helper (<code>vapor-engram-worker</code>), and <code>Sparkle.framework</code>. Idle auto-updates run behind <code>UpdateInstallGate</code> so active agent tabs are never interrupted mid-run.
+        Instead of shipping a 450 to 730 MB Chromium build, Vapor Browser links macOS&apos;s system WebKit framework. The signed 7.3 MB bundle contains the 2.8 MB Swift 6 executable, the 1.1 MB QuickJS workflow helper, and the Sparkle updater framework. Idle auto-updates run behind an install gate so active agent tabs are never interrupted mid-run.
       </p>
       <ProseWithNote
         note={
           <MarginNote id="mn-uuidv5-webkit" term="UUIDv5 & WKWebsiteDataStore" number={7}>
-            UUIDv5 hashes a human name such as <code>&quot;work&quot;</code> under a fixed namespace into the same 128-bit identifier every time. Passing that UUID to macOS <code>WKWebsiteDataStore</code> opens an isolated cookie and storage container that multiple WebKit tabs share safely in memory.
+            UUIDv5 hashes a human name such as &quot;work&quot; under a fixed namespace into the same 128-bit identifier every time. Passing that UUID to macOS <code>WKWebsiteDataStore</code> opens an isolated cookie and storage container that multiple WebKit tabs share safely in memory.
           </MarginNote>
         }
       >
         <p>
-          To eliminate Chromium&apos;s <code>--user-data-dir</code> lock without touching Safari or Chrome data,{" "}
+          To eliminate Chromium&apos;s profile-folder lock without touching Safari or Chrome data, the{" "}
           <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/StoreId.swift">
-            <code>StoreId.swift</code>
+            profile-store module
           </a>{" "}
-          maps profile names (<code>work</code>, <code>staging</code>, <code>claude:team-a</code>) to isolated containers via{" "}
+          maps profile names (work, staging, claude:team-a) to isolated containers via{" "}
           <MarginTerm noteId="mn-uuidv5-webkit" number={7}>
-            UUIDv5 and <code>WKWebsiteDataStore</code>
+            UUIDv5 and WKWebsiteDataStore
           </MarginTerm>
-          . It rejects path traversal, separators, and reserved prefixes, then hashes each name under fixed namespace <code>7B6E3A40-9C2D-4F18-B5A1-3E8D7C6B5A49</code>. That store lives inside the LaunchAgent daemon (<code>town.vapor.browser</code> on <code>127.0.0.1:7846</code>), alongside <code>nonPersistent()</code> stores for <code>--ephemeral</code> tabs.
+          . It rejects path traversal, separators, and reserved prefixes, then hashes each name under fixed namespace <code>7B6E3A40-9C2D-4F18-B5A1-3E8D7C6B5A49</code>. That store lives inside the LaunchAgent daemon (town.vapor.browser on <code>127.0.0.1:7846</code>), alongside nonPersistent() stores for <code>--ephemeral</code> tabs.
         </p>
       </ProseWithNote>
       <p>
-        Because one local Swift daemon hosts the <code>WKWebsiteDataStore</code> objects in memory, concurrent agents in Claude Code, Codex, and Antigravity can call <code>vapor-browser open ... --profile work</code> simultaneously. Each agent receives its own <code>tabId</code> sharing live cookies, <code>localStorage</code>, and IndexedDB in the <code>work</code> store without SQLite lock errors. When <code>vapor</code> moves a rate-limited session from Claude to Codex, <code>work</code> stays signed in because the profile belongs to <code>town.vapor.browser</code> instead of a vendor extension. Personal Chrome and Safari cookies, saved passwords, and extensions do not exist in the process.
+        Because one local Swift daemon hosts the WKWebsiteDataStore objects in memory, concurrent agents in Claude Code, Codex, and Antigravity can call <code>vapor-browser open ... --profile work</code> simultaneously. Each agent receives its own <code>tabId</code> sharing live cookies, localStorage, and IndexedDB in the work store without SQLite lock errors. When <code>vapor</code> moves a rate-limited session from Claude to Codex, work stays signed in because the profile belongs to town.vapor.browser instead of a vendor extension. Personal Chrome and Safari cookies, saved passwords, and extensions do not exist in the process.
       </p>
       <p>
-        In <code>v0.6.0</code>, launching <code>VaporBrowser.app</code> from <code>~/Applications</code> or routing <code>http://</code> and <code>https://</code> links via LaunchServices opens{" "}
+        In v0.6.0, launching Vapor Browser from the user Applications folder or routing http:// and https:// links via LaunchServices opens{" "}
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserUI/DesktopBrowserWindow.swift">
-          <code>DesktopBrowserWindowController</code>
+          a dedicated desktop window
         </a>
-        . This 1060x720 desktop window provides native keyboard navigation backed by its own dedicated <code>WKWebsiteDataStore</code>, isolated from every agent profile.
+        . This 1060x720 window provides native keyboard navigation backed by its own dedicated WebKit data store, isolated from every agent profile.
       </p>
 
       <h3 id="decision-2-epoch-cas">
         2. Live data-vapor-ref DOM attributes and TLA+-verified --epoch Compare-And-Swap
       </h3>
       <p>
-        The local daemon speaks two transports. <code>POST /rpc</code> serves the CLI, while <code>POST /mcp</code> (and <code>vapor-browser mcp</code> stdio) exposes 18 tools for Cursor, Windsurf, and Zed. For terminal coding agents, <code>vapor-browser setup-agents</code> installs a 68-line <code>SKILL.md</code> that drives the CLI directly at <strong>0 upfront MCP schema tokens</strong>.
+        The local daemon speaks two transports. <code>POST /rpc</code> serves the CLI, while <code>POST /mcp</code> exposes 18 tools for Cursor, Windsurf, and Zed. Run <code>vapor-browser mcp</code> for the stdio variant. For terminal coding agents, <code>vapor-browser setup-agents</code> installs a 68-line skill file that drives the CLI directly at <strong>0 upfront MCP schema tokens</strong>.
       </p>
       <p>
         When an agent runs <code>vapor-browser snapshot tab_1</code>,{" "}
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/Snapshot.swift">
-          <code>Snapshot.swift</code>
+          the snapshot module
         </a>{" "}
-        extracts visible interactive elements (<code>a</code>, <code>button</code>, <code>input</code>, <code>textarea</code>, <code>select</code>, ARIA controls, and <code>contenteditable</code>) and tags <code>@e1</code> through <code>@e150</code>. It masks password values as <code>••••••</code>, caps accessible names at 160 characters, and appends a 1,000-character text preview plus a one-line diagnostic count. Typical snapshots use <strong>200 to 800 tokens</strong>.
+        extracts visible interactive elements (links, buttons, inputs, textareas, selects, ARIA controls, and contenteditable elements). It tags them <code>@e1</code> through <code>@e150</code>, masks password values as ••••••, caps accessible names at 160 characters, and appends a 1,000-character text preview plus a one-line diagnostic count. Typical snapshots use <strong>200 to 800 tokens</strong>.
       </p>
 
       <CodeBlock
@@ -773,18 +773,18 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       />
 
       <p>
-        <code>vapor-browser</code> prevents stale or shifted clicks with two complementary guards instead of a DOM mutation observer:
+        vapor-browser prevents stale or shifted clicks with two complementary guards instead of a DOM mutation observer:
       </p>
       <ol>
         <li>
-          <strong>In-place layout shifts:</strong> <code>Snapshot.swift</code> stamps <code>data-vapor-ref=&quot;@e2&quot;</code> directly onto the live DOM node instead of recording <code>(x, y)</code> coordinates or re-indexing elements at click time. If an async 48-pixel banner pushes <code>Promote build #418</code> downward, <code>clickRefJS</code> resolves the exact node carrying <code>data-vapor-ref=&quot;@e2&quot;</code>. If React unmounts that node, <code>clickRefJS</code> fails closed with <code>&quot;Element not found for ref @e2&quot;</code>.
+          <strong>In-place layout shifts:</strong> The snapshot module stamps <code>data-vapor-ref=&quot;@e2&quot;</code> directly onto the live DOM node instead of recording (x, y) coordinates or re-indexing elements at click time. If an async 48-pixel banner pushes &quot;Promote build #418&quot; downward, <code>clickRefJS</code> resolves the exact node carrying that attribute. If React unmounts that node, the click fails closed with <code>&quot;Element not found for ref @e2&quot;</code>.
         </li>
         <li>
           <strong>Interleaved navigations and concurrent snapshots:</strong> Inside{" "}
           <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/SessionState.swift">
-            <code>BrowserSessionLedger</code>
+            the browser session ledger
           </a>
-          , <code>open</code> starts at <code>epoch: 0</code>, and every explicit <code>navigate</code>, <code>back</code>, <code>reload</code>, <code>snapshot</code>, or <code>invalidateWorkflowRefs</code> RPC increments <code>epoch</code> and updates <code>knownRefs</code>. Every <code>click</code> and <code>type</code> requires <code>--epoch &lt;N&gt;</code>; if another navigation or concurrent agent snapshot advanced <code>epoch</code>, <code>validateAction</code> throws <code>SessionError.staleEpoch</code> before touching WebKit.
+          , opening a tab starts its epoch at 0, and every explicit navigate, back, reload, snapshot, or workflow-ref invalidation RPC increments the epoch and updates the known refs. Every click and type requires <code>--epoch &lt;N&gt;</code>; if another navigation or concurrent agent snapshot advanced the epoch, the validator throws <code>SessionError.staleEpoch</code> before touching WebKit.
         </li>
       </ol>
 
@@ -802,19 +802,19 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         }
       >
         <p>
-          We modeled <code>BrowserSessionLedger</code> in{" "}
+          We modeled the session ledger in{" "}
           <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/specs/BrowserSession.tla">
-            <code>specs/BrowserSession.tla</code>
+            the browser&apos;s formal session model
           </a>{" "}
-          and verified its state invariants (<code>ProfileIsolation</code>, <code>NoStaleRefAction</code>, <code>ClosedTabHasNoRefs</code>) and temporal properties (<code>ProfileIsolationStep</code>, <code>MonotonicEpoch</code>, <code>ClosedTabImmutable</code>) with{" "}
+          and verified its state invariants (profile isolation, no stale-ref action, closed tabs hold no refs) and temporal properties (profile isolation across steps, monotonic epochs, immutable closed tabs) with{" "}
           <MarginTerm noteId="mn-tlaplus-tlc" number={8}>
             TLA+ and TLC
           </MarginTerm>
           . Those rules guarantee that tabs never switch profiles, epochs never count backward, stale clicks never fire, and closed tabs reject actions. In Swift,{" "}
           <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Tests/VaporBrowserCoreTests/SimulationTests.swift">
-            <code>SimulationTests.swift</code>
+            a simulation test suite
           </a>{" "}
-          replays 100 deterministic random seeds (<code>SplitMix64</code>) across 150 steps each and validates JSONL traces via <code>specs/validate_trace.py</code>.
+          replays 100 deterministic random seeds (SplitMix64) across 150 steps each and validates JSONL traces with a trace validator script.
         </p>
       </ProseWithNote>
 
@@ -822,10 +822,10 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         3. Uninstrumented WKWebView and 120 Hz native human handoff
       </h3>
       <p>
-        Because <code>vapor-browser</code> drives <code>WKWebView</code> through Swift AppKit and WebKit APIs instead of CDP, <code>navigator.webdriver</code> stays <code>false</code> and zero <code>Runtime.enable</code> or <code>cdc_</code> globals appear in page context. Connections use macOS <code>Network.framework</code> and <code>CFNetwork</code> TLS and HTTP/2-HTTP/3 stacks from your residential IP.
+        Because vapor-browser drives WKWebView through Swift AppKit and WebKit APIs instead of CDP, <code>navigator.webdriver</code> stays false and zero <code>Runtime.enable</code> or cdc_ globals appear in page context. Connections use macOS Network.framework and CFNetwork TLS and HTTP/2-HTTP/3 stacks from your residential IP.
       </p>
       <p>
-        During automation, the daemon runs with activation policy <code>.accessory</code> offscreen, staying out of <code>⌘Tab</code> and never stealing focus. <code>vapor-browser</code> never types passwords or payment details and never solves or bypasses CAPTCHAs. When a site requires SSO, 2FA, or a CAPTCHA, the agent calls <code>login</code> or <code>show --wait --message &quot;...&quot;</code> so you complete that step directly in the window.
+        During automation, the daemon runs with activation policy <code>.accessory</code> offscreen, staying out of ⌘Tab and never stealing focus. vapor-browser never types passwords or payment details and never solves or bypasses CAPTCHAs. When a site requires SSO, 2FA, or a CAPTCHA, the agent calls <code>login</code> or <code>show --wait --message &quot;...&quot;</code> so you complete that step directly in the window.
       </p>
 
       <CodeBlock
@@ -836,13 +836,13 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
 
       <p>
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserUI/HandoffFooter.swift">
-          <code>HandoffFooter.swift</code>
+          The handoff footer
         </a>{" "}
-        renders a layer-backed 120 Hz <code>CALayer</code> bar (<code>#1e1f22</code> charcoal with an <code>#e85d2a</code> status dot) beneath the <code>WKWebView</code>. It displays <code>profile · host</code>, the agent&apos;s instruction, and <strong>Return to agent</strong> (<code>⌘↩</code>) plus <strong>Cancel</strong> (<code>Esc</code>). Pressing <code>⌘↩</code> returns <code>&#123; &quot;status&quot;: &quot;done&quot; &#125;</code> to the waiting CLI and leaves the signed-in tab open. Computed properties <code>TabHandle.isHumanHeld</code> (<code>WebKitEngine.swift</code>) and <code>TabActivitySnapshot.isProtected</code> (
+        renders a layer-backed 120 Hz CALayer bar (#1e1f22 charcoal with an #e85d2a status dot) beneath the WKWebView. It displays profile · host, the agent&apos;s instruction, and <strong>Return to agent</strong> (⌘↩) plus <strong>Cancel</strong> (Esc). Pressing ⌘↩ returns <code>&#123; &quot;status&quot;: &quot;done&quot; &#125;</code> to the waiting CLI and leaves the signed-in tab open. Computed properties <code>TabHandle.isHumanHeld</code> and <code>TabActivitySnapshot.isProtected</code> (see the{" "}
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/Lifecycle.swift">
-          <code>Lifecycle.swift</code>
+          tab lifecycle module
         </a>
-        ) guard visible, minimized, and handoff windows. Protected tabs never get closed by the 16-tab least-recently-used (LRU) cap, 30-minute idle reaper, or <code>DispatchSourceMemoryPressure</code> eviction.
+        ) guard visible, minimized, and handoff windows. Protected tabs never get closed by the 16-tab least-recently-used (LRU) cap, 30-minute idle reaper, or DispatchSourceMemoryPressure eviction.
       </p>
 
       <h3 id="decision-4-escape-hatches-and-workflows">
@@ -853,14 +853,14 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </p>
       <ul>
         <li>
-          <strong>Two-frame annotated vision fallback:</strong> For <code>&lt;canvas&gt;</code> views or custom widgets, <code>screenshot tab_1 --annotate</code> injects <code>#__vapor_annotate_overlay__</code> for two <code>requestAnimationFrame</code> ticks. WebKit composites <code>#e85d2a</code> <code>@eN</code> badges onto the PNG, removes the overlay, and pairs with <code>click tab_1 --xy &lt;x&gt; &lt;y&gt;</code>.
+          <strong>Two-frame annotated vision fallback:</strong> For canvas views or custom widgets, <code>screenshot tab_1 --annotate</code> injects <code>#__vapor_annotate_overlay__</code> for two requestAnimationFrame ticks. WebKit composites #e85d2a @eN badges onto the PNG, removes the overlay, and pairs with <code>click tab_1 --xy &lt;x&gt; &lt;y&gt;</code>.
         </li>
         <li>
           <strong>Passive 100-entry diagnostic ring buffer:</strong> At document start,{" "}
           <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/Diagnostics.swift">
-            <code>Diagnostics.swift</code>
+            a diagnostics hook
           </a>{" "}
-          captures <code>console.error</code>, <code>console.warn</code>, uncaught exceptions, unhandled rejections, and <code>fetch</code>/<code>XHR</code> statuses <code>&gt;= 400</code> into a 100-entry <code>TabDiagnosticBuffer</code> ring buffer. Synchronous <code>alert</code>, <code>confirm</code>, and <code>prompt</code> modals are logged and auto-dismissed so tabs cannot hang an agent. Snapshots append a one-line count so agents know when to run <code>vapor-browser logs tab_1</code>.
+          captures <code>console.error</code>, <code>console.warn</code>, uncaught exceptions, unhandled rejections, and fetch and XHR statuses of 400 or higher into a 100-entry ring buffer. Synchronous alert, confirm, and prompt modals are logged and auto-dismissed so tabs cannot hang an agent. Snapshots append a one-line count so agents know when to run <code>vapor-browser logs tab_1</code>.
         </li>
       </ul>
       <ProseWithNote
@@ -871,17 +871,17 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         }
       >
         <p>
-          In <code>v0.5.0</code>, <code>vapor-browser teach</code> records up to 32 clicks and edits on controls with stable <code>id</code> or <code>data-testid</code> attributes, omitting field values. Input transforms run in a{" "}
+          In v0.5.0, <code>vapor-browser teach</code> records up to 32 clicks and edits on controls with stable id or data-testid attributes, omitting field values. Input transforms run in a{" "}
           <MarginTerm noteId="mn-quickjs" number={9}>
             sandboxed QuickJS worker
           </MarginTerm>{" "}
-          (<code>vapor-engram-worker</code>) enforcing <code>64 KiB</code> source, <code>256 KiB</code> JSON, <code>16 MiB</code> heap, <code>512 KiB</code> stack, and <code>200 ms</code> deadline limits.
+          (<code>vapor-engram-worker</code>) enforcing 64 KiB source, 256 KiB JSON, 16 MiB heap, 512 KiB stack, and 200 ms deadline limits.
         </p>
       </ProseWithNote>
       <p>
         During <code>vapor-browser run</code>, text edits prompt a native <strong>Approve once</strong> sheet. Click steps highlight the target control so you click it yourself and choose <strong>Return to agent</strong>, governed by{" "}
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/specs/EngramExecution.tla">
-          <code>specs/EngramExecution.tla</code>
+          the workflow-execution formal model
         </a>
         .
       </p>
@@ -892,12 +892,12 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       <ProseWithNote
         note={
           <MarginNote id="mn-dns-rebinding" term="Cross-site localhost & DNS rebinding" number={10}>
-            An open Chrome tab can silently <code>POST</code> to localhost, or an attacker domain (<code>evil.example</code>) can expire its DNS record and re-point to <code>127.0.0.1</code>. Rejecting browser <code>Origin</code> headers and non-loopback <code>Host</code> headers at the socket blocks both attacks.
+            An open Chrome tab can silently POST to localhost, or an attacker domain (evil.example) can expire its DNS record and re-point to 127.0.0.1. Rejecting browser <code>Origin</code> headers and non-loopback <code>Host</code> headers at the socket blocks both attacks.
           </MarginNote>
         }
       >
         <p>
-          Because the local daemon holds your signed-in work profiles, any website open in Safari or Chrome could try to hijack those sessions over localhost. To stop untrusted tabs from driving your profiles, the daemon blocks two browser-to-localhost attacks: cross-site <code>POST</code> requests and{" "}
+          Because the local daemon holds your signed-in work profiles, any website open in Safari or Chrome could try to hijack those sessions over localhost. To stop untrusted tabs from driving your profiles, the daemon blocks two browser-to-localhost attacks: cross-site POST requests and{" "}
           <MarginTerm noteId="mn-dns-rebinding" number={10}>
             DNS rebinding
           </MarginTerm>
@@ -913,16 +913,16 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
 
       <p>
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/RequestAdmission.swift">
-          <code>RequestAdmission.swift</code>
+          The request-admission module
         </a>{" "}
-        checks headers <strong>before reading any HTTP body</strong>. It rejects unapproved <code>Origin</code> headers, <code>Sec-Fetch-Site: cross-site</code> or <code>same-site</code> requests, browser <code>OPTIONS</code> preflights, and non-loopback <code>Host</code> headers (blocking tricks like <code>127.0.0.1:7846.evil.example</code>). Binding off loopback requires <code>--auth-token-file</code> (<code>chmod 600</code>) verified in constant time, and <code>WebNavigationPolicy</code> blocks page-initiated <code>file:</code>, <code>data:</code>, and <code>javascript:</code> navigations. CI speed ratchets enforce <code>swift_test_ms &lt;= 6,000 ms</code> and <code>native_ui_test_ms &lt;= 10,000 ms</code>.
+        checks headers <strong>before reading any HTTP body</strong>. It rejects unapproved Origin headers, requests with a <code>Sec-Fetch-Site</code> of cross-site or same-site, browser OPTIONS preflights, and non-loopback Host headers (blocking tricks like <code>127.0.0.1:7846.evil.example</code>). Binding off loopback requires <code>--auth-token-file</code> (<code>chmod 600</code>) verified in constant time, and the web navigation policy blocks page-initiated file:, data:, and javascript: navigations. CI speed ratchets enforce <code>swift_test_ms &lt;= 6,000 ms</code> and <code>native_ui_test_ms &lt;= 10,000 ms</code>.
       </p>
 
       <SectionHeading id="where-vapor-browser-stops">
         Where Vapor Browser stops and other tools win
       </SectionHeading>
       <p>
-        Choosing <code>WKWebView</code> and AppKit delivers a <code>7.3 MB</code> app bundle, concurrent UUIDv5 profile sharing, and 120 Hz native handoff, while defining exact boundaries where other tools win. Figure 3 compares all seven options side by side, including the workloads where alternatives outperform <code>vapor-browser</code>.
+        Choosing WKWebView and AppKit delivers a 7.3 MB app bundle, concurrent UUIDv5 profile sharing, and 120 Hz native handoff, while defining exact boundaries where other tools win. Figure 3 compares all seven options side by side, including the workloads where alternatives outperform vapor-browser.
       </p>
 
       <AgentBrowserComparisonMatrixFigure />
@@ -932,19 +932,19 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </p>
       <ol>
         <li>
-          <strong>Apple silicon macOS 14+ WebKit only:</strong> <code>vapor-browser</code> links macOS <code>WebKit.framework</code>. Linux cloud agents connect to your Mac&apos;s profiles over <code>rex forward</code>, SSH port forwarding (<code>ssh -L</code>), or Tailscale with <code>--auth-token-file</code>. Without a Mac in the loop, use Playwright or <code>agent-browser</code> on Linux.
+          <strong>Apple silicon macOS 14+ WebKit only:</strong> vapor-browser links macOS WebKit.framework. Linux cloud agents connect to your Mac&apos;s profiles over <code>rex forward</code>, SSH port forwarding (ssh -L), or Tailscale with <code>--auth-token-file</code>. Without a Mac in the loop, use Playwright or agent-browser on Linux.
         </li>
         <li>
-          <strong>No Chrome extensions or Blink DevTools traces:</strong> WebKit is Safari&apos;s engine, not Blink. For Manifest V3 extensions, Blink-only CSS regressions, or V8 CPU flamecharts, use <code>chrome-devtools-mcp</code> or Playwright.
+          <strong>No Chrome extensions or Blink DevTools traces:</strong> WebKit is Safari&apos;s engine, not Blink. For Manifest V3 extensions, Blink-only CSS regressions, or V8 CPU flamecharts, use chrome-devtools-mcp or Playwright.
         </li>
         <li>
-          <strong>Google OAuth embedded web-view blocks (<code>disallowed_useragent</code>):</strong> Google blocks embedded web-view sign-in on several OAuth clients. Magic links, GitHub OAuth, and SAML/OIDC providers that permit WebKit sign in normally; restricted Google OAuth flows require a desktop browser.
+          <strong>Google OAuth embedded web-view blocks (disallowed_useragent):</strong> Google blocks embedded web-view sign-in on several OAuth clients. Magic links, GitHub OAuth, and SAML/OIDC providers that permit WebKit sign in normally; restricted Google OAuth flows require a desktop browser.
         </li>
       </ol>
       <ProseWithNote
         note={
           <MarginNote id="mn-webauthn" term="Hardware WebAuthn in WebKit" number={11}>
-            Physical USB or NFC security keys such as YubiKeys authenticate through the browser&apos;s WebAuthn API (<code>navigator.credentials.get</code>). Embedded macOS <code>WKWebView</code> instances reject hardware-key prompts with <code>NotAllowedError</code> when a site offers no six-digit TOTP fallback.
+            Physical USB or NFC security keys such as YubiKeys authenticate through the browser&apos;s WebAuthn API (<code>navigator.credentials.get</code>). Embedded macOS WKWebView instances reject hardware-key prompts with <code>NotAllowedError</code> when a site offers no six-digit TOTP fallback.
           </MarginNote>
         }
       >
@@ -953,12 +953,12 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
           <MarginTerm noteId="mn-webauthn" number={11}>
             hardware-key WebAuthn in WebKit
           </MarginTerm>{" "}
-          without an OTP fallback trigger <code>NotAllowedError</code> on <code>navigator.credentials.get()</code>. Since <code>v0.4.5</code>, <code>vapor-browser</code> logs <code>webauthn_blocked</code> and shows an <strong>Open in Browser</strong> button in the handoff footer so agents stop retrying immediately.
+          without an OTP fallback trigger <code>NotAllowedError</code> on <code>navigator.credentials.get()</code>. Since v0.4.5, vapor-browser logs <code>webauthn_blocked</code> and shows an <strong>Open in Browser</strong> button in the handoff footer so agents stop retrying immediately.
         </p>
       </ProseWithNote>
 
       <p>
-        Install the signed <code>VaporBrowser.app</code> bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands:
+        Install the signed Vapor Browser app bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands:
       </p>
 
       <CodeBlock

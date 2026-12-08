@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
 import { CodeBlock } from "../components/CodeBlock";
@@ -17,6 +17,17 @@ import {
 
 export interface DocsPageProps {
   readonly slug?: string;
+}
+
+
+/** Render `backtick` spans in docs strings as inline code; the same strings
+ *  feed the Markdown mirror, where backticks already mean code. */
+function withInlineCode(text: string): ReactNode {
+  const parts = text.split(/`([^`]+)`/);
+  if (parts.length === 1) return text;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? <code key={idx}>{part}</code> : <Fragment key={idx}>{part}</Fragment>,
+  );
 }
 
 export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
@@ -134,7 +145,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   </h2>
 
                   {section.paragraphs.map((paragraph, pIdx) => (
-                    <p key={pIdx}>{paragraph}</p>
+                    <p key={pIdx}>{withInlineCode(paragraph)}</p>
                   ))}
 
                   {section.markdown && (
@@ -144,7 +155,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   {section.bullets && section.bullets.length > 0 && (
                     <ul className="doc-bullets">
                       {section.bullets.map((bullet, bIdx) => (
-                        <li key={bIdx}>{bullet}</li>
+                        <li key={bIdx}>{withInlineCode(bullet)}</li>
                       ))}
                     </ul>
                   )}
@@ -163,7 +174,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                           {section.table.rows.map((row, rIdx) => (
                             <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx}>{cell}</td>
+                                <td key={cIdx}>{withInlineCode(cell)}</td>
                               ))}
                             </tr>
                           ))}

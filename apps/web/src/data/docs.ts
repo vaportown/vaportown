@@ -58,9 +58,9 @@ vapor claude`,
           },
         ],
         bullets: [
-          "Run vapor with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
+          "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
           "Press ⌘⇧V to toggle the menu bar popover, or press ⌘O to open the full desktop session window.",
-          "Run vapor doctor to verify vapord, Rex connectivity, Vapor Browser, and account sign-ins.",
+          "Run `vapor doctor` to verify `vapord`, Rex connectivity, Vapor Browser, and account sign-ins.",
         ],
       },
       {
@@ -85,9 +85,9 @@ vapor pool import`,
           },
         ],
         bullets: [
-          "Without vapord running, vapor claude still rotates accounts from ~/.config/vapor/pool.json, while usage probes and plugins stay off.",
-          "Vapor approves the startup folder prompt strictly for the launch directory. Disable it with --no-auto-approve or VAPOR_AUTO_APPROVE=0.",
-          "Vapor retries turns interrupted by transient API errors until you type. Disable retries with --no-auto-continue or VAPOR_AUTO_CONTINUE=0.",
+          "Without `vapord` running, `vapor claude` still rotates accounts from ~/.config/vapor/pool.json, while usage probes and plugins stay off.",
+          "Vapor approves the startup folder prompt strictly for the launch directory. Disable it with `--no-auto-approve` or `VAPOR_AUTO_APPROVE=0`.",
+          "Vapor retries turns interrupted by transient API errors until you type. Disable retries with `--no-auto-continue` or `VAPOR_AUTO_CONTINUE=0`.",
         ],
       },
       {
@@ -145,7 +145,7 @@ vapor pool ls`,
         id: "non-root-install",
         heading: "1. Install native binaries under ~/.local/bin (no sudo npm)",
         paragraphs: [
-          "Avoid sudo npm install -g, which writes root-owned files into /usr/local and breaks self-updaters. Install Claude Code's native binary installer, point npm's global prefix at ~/.local for OpenAI Codex CLI, and add ~/.local/bin to your shell PATH on macOS (Apple silicon) or Linux (x86_64 and ARM64).",
+          "Avoid `sudo npm install -g`, which writes root-owned files into /usr/local and breaks self-updaters. Install Claude Code's native binary installer, point npm's global prefix at ~/.local for OpenAI Codex CLI, and add `~/.local/bin` to your shell PATH on macOS (Apple silicon) or Linux (x86_64 and ARM64).",
         ],
         codeBlocks: [
           {
@@ -170,7 +170,7 @@ curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/inst
         id: "multi-account-layout",
         heading: "2. Set up multiple subscriptions without overwriting default logins",
         paragraphs: [
-          "Each vendor CLI supports an explicit state directory: CLAUDE_CONFIG_DIR for Claude Code and CODEX_HOME for Codex CLI. Enrolling secondary accounts in dedicated directories lets Vapor pool 5-hour and weekly allowances and swap stalled panes in place.",
+          "Each vendor CLI supports an explicit state directory: `CLAUDE_CONFIG_DIR` for Claude Code and `CODEX_HOME` for Codex CLI. Enrolling secondary accounts in dedicated directories lets Vapor pool 5-hour and weekly allowances and swap stalled panes in place.",
         ],
         codeBlocks: [
           {
@@ -247,7 +247,7 @@ vapor mission list` },
         paragraphs: [
           "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
           "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
-          "To read project questions and claims in the terminal, run vapor tui and press 3. To answer in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
+          "To read project questions and claims in the terminal, run `vapor tui` and press 3. To answer in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
           "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
           "For a named event, give it a key at creation. A release script can signal that key with one stable ID per release. Repeating the same signal is safe.",
         ],
@@ -330,7 +330,7 @@ vapor mission list` },
         heading: "Install and launch",
         paragraphs: [
           "Vapor.app runs on Apple silicon Macs with macOS 14 or later. It is Developer ID signed, Apple notarized, and updated via Sparkle 2.",
-          "The installer places Vapor.app in /Applications and installs both vapor and vapord into ~/.local/bin.",
+          "The installer places Vapor.app in /Applications and installs both `vapor` and `vapord` into ~/.local/bin.",
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",
@@ -376,7 +376,7 @@ vapor mission list` },
           "Pane dispatch requires Rex and vapord. Without Rex, subscription meters, account management, and reset claiming continue to work.",
           "Needs you lists agents blocked on a permission, question, sign-in, or error first and updates the menu bar badge.",
           "Paste or drag files, folders, and images into the composer (or click the paperclip) to pass their local paths.",
-          "Sessions started manually in a shell with vapor claude or vapor codex appear in the same list.",
+          "Sessions started manually in a shell with `vapor claude` or `vapor codex` appear in the same list.",
         ],
       },
       {
@@ -415,7 +415,7 @@ vapor mission list` },
         ],
         bullets: [
           "Copy Diagnostics places a redacted health snapshot onto your clipboard for bug reports.",
-          "vapor doctor --json runs the same health checks from any script or terminal.",
+          "`vapor doctor --json` runs the same health checks from any script or terminal.",
           "Structured application logs write to ~/Library/Logs/vapor-mac.jsonl.",
         ],
       },
@@ -481,7 +481,7 @@ vapor-browser profiles   # list named profiles and open tabs`,
         id: "connect-agents",
         heading: "Connect CLI and MCP agents",
         paragraphs: [
-          "Terminal agents invoke vapor-browser directly via shell commands (run vapor-browser skill for the full reference).",
+          "Terminal agents invoke `vapor-browser` directly via shell commands (run `vapor-browser skill` for the full reference).",
           "Code editors and desktop apps (Cursor, Windsurf, Zed) connect in one command over MCP.",
         ],
         table: {
@@ -501,7 +501,7 @@ vapor-browser profiles   # list named profiles and open tabs`,
         heading: "18 CLI commands and MCP tools",
         paragraphs: [
           "All 18 page and workflow commands are exposed identically on the CLI and over MCP.",
-          "Running snapshot lists clickable elements with short @eN labels and a page version number (--epoch). Every click or type checks --epoch <N> so actions stop safely if the page changed.",
+          "Running snapshot lists clickable elements with short @eN labels and a page version number (--epoch). Every click or type checks `--epoch <N>` so actions stop safely if the page changed.",
         ],
         table: {
           headers: ["Group", "Commands / MCP tools"],
@@ -531,7 +531,7 @@ vapor-browser close tab_1`,
         id: "workflows",
         heading: "Handing off prompts and teaching workflows",
         paragraphs: [
-          "When a page requires a password, OTP, or CAPTCHA, show --wait brings the window forward with a one-line message until you click Return to agent.",
+          "When a page requires a password, OTP, or CAPTCHA, `show --wait` brings the window forward with a one-line message until you click Return to agent.",
           "With teach, record a multi-step console demonstration once so agents can list it via capabilities and replay it with run.",
         ],
         codeBlocks: [
@@ -560,7 +560,7 @@ vapor-browser run tab_1 check-staging`,
           "Accepts commands only on your Mac at 127.0.0.1:7846 by default.",
           "Blocks requests from open Safari or Chrome tabs by rejecting browser Origin and cross-site Sec-Fetch-Site headers.",
           "Blocks disguised domain names pointing at 127.0.0.1 (DNS rebinding) by rejecting foreign Host headers.",
-          "Refuses non-loopback --listen addresses unless paired with --auth-token-file or VAPOR_BROWSER_SERVE_TOKEN.",
+          "Refuses non-loopback `--listen` addresses unless paired with `--auth-token-file` or VAPOR_BROWSER_SERVE_TOKEN.",
         ],
       },
       {
@@ -572,8 +572,8 @@ vapor-browser run tab_1 check-staging`,
         ],
         bullets: [
           "Caps concurrent tabs at 16 by default, evicting the least recently used tab first.",
-          "Closes idle tabs after 30 minutes (configurable via vapor-browser serve --max-tabs and --idle-ttl).",
-          "Pass --ephemeral on open for a disposable non-persistent tab.",
+          "Closes idle tabs after 30 minutes (configurable via `vapor-browser serve --max-tabs` and `--idle-ttl`).",
+          "Pass `--ephemeral` on open for a disposable non-persistent tab.",
         ],
       },
     ],
@@ -714,7 +714,7 @@ vapor claude`,
         id: "sequence",
         heading: "Sequence at a quota limit",
         paragraphs: [
-          "When you run vapor claude or vapor codex, Vapor runs the agent inside your terminal pane and watches its output for 5-hour or weekly quota messages.",
+          "When you run `vapor claude` or `vapor codex`, Vapor runs the agent inside your terminal pane and watches its output for 5-hour or weekly quota messages.",
         ],
         diagram: {
           title: "The CLI, vapord, and native vendor CLIs",
@@ -754,7 +754,7 @@ vapor claude`,
         id: "what-does-not-switch",
         heading: "Sessions that stay put",
         paragraphs: [
-          "Antigravity emits no machine-readable quota stop, so vapor agy picks your least-used account at launch and stays on it.",
+          "Antigravity emits no machine-readable quota stop, so `vapor agy` picks your least-used account at launch and stays on it.",
           "If every configured account across all providers is depleted, Vapor leaves the final quota message visible in the pane.",
         ],
         callout:
@@ -788,8 +788,8 @@ vapor claude`,
         id: "rex-relationship",
         heading: "Vapor and Rex",
         paragraphs: [
-          "Rex is a programmable terminal multiplexer that persists sessions and exposes pane layout controls. Vapor uses Rex for menu dispatch and vapor dispatch.",
-          "All other commands (vapor claude, vapor codex, vapor agy, TUI, and pool commands) run in any terminal.",
+          "Rex is a programmable terminal multiplexer that persists sessions and exposes pane layout controls. Vapor uses Rex for menu dispatch and `vapor dispatch`.",
+          "All other commands (`vapor claude`, `vapor codex`, vapor agy, TUI, and pool commands) run in any terminal.",
         ],
         terminal: {
           title: "Verify Rex connectivity",
@@ -803,10 +803,10 @@ vapor claude`,
           "Vapor maps every prompt to a project, window, and pane deterministically so related work stays grouped without manual tab management.",
         ],
         bullets: [
-          "Project: checks --project or --cwd first, then a leading @name token, then known repositories and Rex sessions, falling back to scratch.",
+          "Project: checks `--project` or `--cwd` first, then a leading @name token, then known repositories and Rex sessions, falling back to scratch.",
           "Window: routes test, build, lint, and release prompts to ci; interface work to ui; auth work to auth; and general prompts to main.",
-          "Pane: tiles up to four panes per window in a 2×2 grid (max_panes_per_window = 4), reuses exited panes, and opens main-2 on the fifth task.",
-          "Lifecycle: tracks launching, working, waiting, idle, exited, and failed states. Rename sessions via vapor tasks rename <id> <name> (or --auto).",
+          "Pane: tiles up to four panes per window in a 2×2 grid (`max_panes_per_window = 4`), reuses exited panes, and opens main-2 on the fifth task.",
+          "Lifecycle: tracks launching, working, waiting, idle, exited, and failed states. Rename sessions via `vapor tasks rename <id> <name>` (or `--auto`).",
         ],
         codeBlocks: [
           {
@@ -825,7 +825,7 @@ vapor tasks rename task-4f9a --auto`,
         id: "programmable-routing",
         heading: "Routing rules and capability hooks",
         paragraphs: [
-          "Create ~/.config/vapor/routing.toml (or routing.json) to customize placement. Every field in a rule must match, and the first matching rule wins.",
+          "Create `~/.config/vapor/routing.toml` (or `routing.json`) to customize placement. Every field in a rule must match, and the first matching rule wins.",
           "Custom buckets evaluate before built-in buckets, and changes apply on the next dispatch. Invalid TOML falls back to built-in defaults.",
         ],
         codeBlocks: [
@@ -852,9 +852,9 @@ max_panes_per_window = 1`,
           },
         ],
         bullets: [
-          "Install a route_dispatch plugin to decide in code. It reads the prompt and plan on stdin and prints window_label, pane_label, or provider.",
-          "vapord enforces a 1.5s timeout on route_dispatch and a 1.0s timeout on select_account. Slow or invalid responses fall back to defaults.",
-          "A select_account plugin returns an account_id that must still pass readiness and quota checks.",
+          "Install a `route_dispatch` plugin to decide in code. It reads the prompt and plan on stdin and prints window_label, pane_label, or provider.",
+          "vapord enforces a 1.5s timeout on `route_dispatch` and a 1.0s timeout on `select_account`. Slow or invalid responses fall back to defaults.",
+          "A `select_account` plugin returns an `account_id` that must still pass readiness and quota checks.",
         ],
       },
     ],
@@ -875,7 +875,7 @@ max_panes_per_window = 1`,
         heading: "Why parallel agents need separate working trees",
         paragraphs: [
           "Running two coding agents inside the same checkout causes race conditions on .git/index, half-written TypeScript or Rust files, and conflicting test fixtures.",
-          "git worktree creates additional working directories attached to the same local .git object store in milliseconds, giving each Claude Code, Codex CLI, or Antigravity session its own branch and filesystem without recloning the repository.",
+          "`git worktree` creates additional working directories attached to the same local .git object store in milliseconds, giving each Claude Code, Codex CLI, or Antigravity session its own branch and filesystem without recloning the repository.",
         ],
         table: {
           headers: [
@@ -932,7 +932,7 @@ export CARGO_TARGET_DIR="$HOME/.cache/cargo-targets/myapp"`,
         bullets: [
           "Keep sibling worktrees outside the parent repository (for example ../myapp-<task>) so file watchers and glob searches never traverse nested checkouts.",
           "Git forbids checking out the exact same branch name in two worktrees simultaneously, preventing accidental concurrent commits to one ref.",
-          "Bind ephemeral dev servers to port 0 (or pass PORT=0) so concurrent Playwright or ra walk browser journeys across worktrees never collide on localhost.",
+          "Bind ephemeral dev servers to port 0 (or pass `PORT=0`) so concurrent Playwright or ra walk browser journeys across worktrees never collide on localhost.",
         ],
       },
       {
@@ -976,8 +976,8 @@ git worktree prune`,
         id: "one-source-of-truth",
         heading: "Preventing CLAUDE.md and AGENTS.md drift",
         paragraphs: [
-          "Maintaining separate instruction files for Claude Code (CLAUDE.md), OpenAI Codex CLI (AGENTS.md), and Google Antigravity (AGENTS.md and rule files) guarantees that one file falls behind whenever test commands or architecture rules change.",
-          "Put your canonical repository instructions inside AGENTS.md at the repository root, then create a one-line CLAUDE.md containing @AGENTS.md so Claude Code expands the exact same bytes natively.",
+          "Maintaining separate instruction files for Claude Code (`CLAUDE.md`), OpenAI Codex CLI (`AGENTS.md`), and Google Antigravity (AGENTS.md and rule files) guarantees that one file falls behind whenever test commands or architecture rules change.",
+          "Put your canonical repository instructions inside `AGENTS.md` at the repository root, then create a one-line `CLAUDE.md` containing @AGENTS.md so Claude Code expands the exact same bytes natively.",
         ],
         table: {
           headers: [
@@ -1048,7 +1048,7 @@ printf '@AGENTS.md\\n' > CLAUDE.md`,
         id: "skip-permissions-risk",
         heading: "Why bare --dangerously-skip-permissions fails in real repositories",
         paragraphs: [
-          "Running claude --dangerously-skip-permissions or codex --dangerously-bypass-approvals-and-sandbox removes every approval prompt, but also exposes ~/.ssh, ~/.aws, ~/.config/gh, .env secrets, and your main Git branch to any prompt-injection string hidden in third-party test logs, issue descriptions, or fetched web pages.",
+          "Running `claude --dangerously-skip-permissions` or `codex --dangerously-bypass-approvals-and-sandbox` removes every approval prompt, but also exposes ~/.ssh, ~/.aws, ~/.config/gh, .env secrets, and your main Git branch to any prompt-injection string hidden in third-party test logs, issue descriptions, or fetched web pages.",
           "High-throughput autonomous coding does not require giving up isolation. Combining OS kernel sandboxes, scoped repository allow/deny policies, isolated Git worktrees, and separate browser cookie stores eliminates 95% of permission nagging while keeping credentials unreachable.",
         ],
       },
@@ -1088,7 +1088,7 @@ printf '@AGENTS.md\\n' > CLAUDE.md`,
         id: "scoped-policy-setup",
         heading: "Configuring .claude/settings.json and Codex Seatbelt/Landlock in Vapor",
         paragraphs: [
-          "Check a minimal .claude/settings.json into your repository so every team member and subagent inherits explicit test and local Git permissions alongside hard credential deny rules, then launch via Vapor so subscription rotation preserves those exact flags.",
+          "Check a minimal `.claude/settings.json` into your repository so every team member and subagent inherits explicit test and local Git permissions alongside hard credential deny rules, then launch via Vapor so subscription rotation preserves those exact flags.",
         ],
         codeBlocks: [
           {
@@ -1190,7 +1190,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
         id: "codex",
         heading: "Codex: automatic redemption",
         paragraphs: [
-          "When a Codex session hits a quota limit with a reset banked, vapord redeems it automatically so the session stays on the same account.",
+          "When a Codex session hits a quota limit with a reset banked, `vapord` redeems it automatically so the session stays on the same account.",
           "You can also redeem a banked Codex reset on demand from Vapor.app or the CLI.",
         ],
         terminal: {
@@ -1258,7 +1258,7 @@ vapor pool claim-reset claude:work`,
         id: "pool-topology",
         heading: "The vapord background service",
         paragraphs: [
-          "vapord is Vapor's local background service. It tracks remaining quota across your accounts, claims resets, supervises sessions, and watches ~/.config/vapor/plugins/.",
+          "`vapord` is Vapor's local background service. It tracks remaining quota across your accounts, claims resets, supervises sessions, and watches `~/.config/vapor/plugins/`.",
           "Both Vapor.app and the vapor CLI talk to vapord on 127.0.0.1:7845, keeping meters and active tasks synchronized.",
         ],
         terminal: {
@@ -1271,7 +1271,7 @@ vapor pool claim-reset claude:work`,
           ],
         },
         bullets: [
-          "On Linux, run vapord --state ~/.config/vapor/pool.json under systemd or your preferred supervisor.",
+          "On Linux, run `vapord --state ~/.config/vapor/pool.json` under systemd or your preferred supervisor.",
           "If vapord is stopped, the CLI reads ~/.config/vapor/pool.json directly so agents still rotate at limits without live probes or plugins.",
         ],
       },
@@ -1315,8 +1315,8 @@ vapor pool claim-reset claude:work`,
         id: "two-machines",
         heading: "Sharing one pool across two hosts over SSH",
         paragraphs: [
-          "Without Cloud Relay, forward port 7845 over SSH in the background (-fN) so two machines share one vapord pool.",
-          "Each host still signs in to its own local vendor CLIs; pass --host when registering an account present on only one machine.",
+          "Without Cloud Relay, forward port 7845 over SSH in the background (`-fN`) so two machines share one vapord pool.",
+          "Each host still signs in to its own local vendor CLIs; pass `--host` when registering an account present on only one machine.",
         ],
         terminal: {
           title: "Forward vapord over SSH",
@@ -1353,7 +1353,7 @@ vapor pool claim-reset claude:work`,
         id: "manifest-format",
         heading: "Plugin directory and manifest",
         paragraphs: [
-          "Each plugin lives in ~/.config/vapor/plugins/<name>/plugin.toml (or plugin.json) and points to an executable in any language.",
+          "Each plugin lives in `~/.config/vapor/plugins/<name>/plugin.toml` (or `plugin.json`) and points to an executable in any language.",
           "vapord watches the directory and reloads added or modified manifests within 1 to 2 seconds without restarting the daemon.",
         ],
         codeBlocks: [
@@ -1408,8 +1408,8 @@ command = ["/usr/local/bin/notify-slack"]`,
           ],
         },
         bullets: [
-          "Hook plugins default to a 60s timeout (override via timeout_secs in plugin.toml). Set events = [\"*\"] to receive every event.",
-          "vapor plugin eject session-namer writes the built-in namer into ~/.config/vapor/plugins/session-namer/ so you can customize task titles.",
+          "Hook plugins default to a 60s timeout (override via `timeout_secs` in plugin.toml). Set `events = [\"*\"]` to receive every event.",
+          "`vapor plugin eject session-namer` writes the built-in namer into ~/.config/vapor/plugins/session-namer/ so you can customize task titles.",
         ],
       },
       {
@@ -1461,7 +1461,7 @@ command = ["/usr/local/bin/notify-slack"]`,
         id: "link",
         heading: "Pair Macs, Linux hosts, and iPhone",
         paragraphs: [
-          "Subscribe at vapor.town/pricing, then run vapor login on each workstation or tap Sign in with Vapor Cloud in Vapor for iOS.",
+          "Subscribe at vapor.town/pricing, then run `vapor login` on each workstation or tap Sign in with Vapor Cloud in Vapor for iOS.",
           "Approve each 8-character device code at vapor.town/device.",
           "On a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
         ],
@@ -1564,7 +1564,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         id: "ssh-and-tmux",
         heading: "Pattern 1: Persistent SSH + tmux or Rex sessions (free)",
         paragraphs: [
-          "On a Linux build server or an always-on Mac mini, start vapord once and launch vapor claude or vapor codex inside a persistent tmux, Zellij, or Superlogical Rex session.",
+          "On a Linux build server or an always-on Mac mini, start `vapord` once and launch `vapor claude` or vapor codex inside a persistent tmux, Zellij, or Superlogical Rex session.",
           "If your laptop sleeps or your mobile SSH client drops coverage, the PTY remains alive on the host and rotates across backup subscriptions automatically if a 5-hour limit hits.",
         ],
         codeBlocks: [
@@ -1712,7 +1712,7 @@ args = ["mcp"]`,
         id: "sync-and-teach",
         heading: "Syncing skills and recording browser workflows",
         paragraphs: [
-          "Vapor Browser ships both a low-token CLI skill and an identical MCP server. Run setup-agents once to sync SKILL.md instructions across Claude Code, Codex CLI, and Antigravity, or record a multi-step browser action once with teach so agents can replay it as a named capability.",
+          "Vapor Browser ships both a low-token CLI skill and an identical MCP server. Run `setup-agents` once to sync SKILL.md instructions across Claude Code, Codex CLI, and Antigravity, or record a multi-step browser action once with `teach` so agents can replay it as a named capability.",
         ],
         codeBlocks: [
           {
@@ -1750,7 +1750,7 @@ vapor-browser capabilities tab_1`,
         id: "two-hook-layers",
         heading: "In-harness tool hooks versus supervisor lifecycle plugins",
         paragraphs: [
-          "Claude Code hooks (.claude/settings.json) intercept individual tool calls inside a single Claude session, such as running a formatter on PostToolUse or blocking a dangerous shell flag on PreToolUse.",
+          "Claude Code hooks (`.claude/settings.json`) intercept individual tool calls inside a single Claude session, such as running a formatter on PostToolUse or blocking a dangerous shell flag on PreToolUse.",
           "Vapor plugins (~/.config/vapor/plugins/) operate one layer higher inside vapord: they fire across Claude Code, OpenAI Codex CLI, and Google Antigravity whenever tasks dispatch, sessions block, quotas hit 100%, accounts rotate, or resets become claimable.",
         ],
         table: {
@@ -1918,7 +1918,7 @@ trail forecast --account work-claude --model claude-opus-5-5 --fuel 150`,
         id: "epoch-loop",
         heading: "The token-lean snapshot and --epoch interaction loop",
         paragraphs: [
-          "Instead of dumping 15,000 tokens of raw HTML or paying for an inner vision LLM on every click, Vapor Browser emits compact accessibility references (@e1, @e2) paired with a monotonically increasing navigation epoch. If a redirect or async submit changes the page before an agent's click arrives, --epoch rejects the stale action deterministically instead of clicking the wrong button.",
+          "Instead of dumping 15,000 tokens of raw HTML or paying for an inner vision LLM on every click, Vapor Browser emits compact accessibility references (@e1, @e2) paired with a monotonically increasing navigation epoch. If a redirect or async submit changes the page before an agent's click arrives, `--epoch` rejects the stale action deterministically instead of clicking the wrong button.",
         ],
         codeBlocks: [
           {
@@ -1942,7 +1942,7 @@ vapor-browser close tab_1`,
         id: "human-handoff-contract",
         heading: "Human handoff for passwords, SSO, passkeys, and verification gates",
         paragraphs: [
-          "Coding agents should never type user passwords, card numbers, or attempt to bypass anti-bot verification gates. Whenever a workflow hits an expired SSO cookie or 2FA challenge, the agent calls vapor-browser login or vapor-browser show --wait with a clear one-sentence explanation.",
+          "Coding agents should never type user passwords, card numbers, or attempt to bypass anti-bot verification gates. Whenever a workflow hits an expired SSO cookie or 2FA challenge, the agent calls `vapor-browser login` or `vapor-browser show --wait` with a clear one-sentence explanation.",
           "Vapor Browser brings forward a native 120 Hz macOS window displaying the profile name, active host, and the agent's message above a Return to agent (⌘↩) bar. While held by the human, the tab is marked protected so background LRU limits or memory-pressure reapers never close it mid-login.",
         ],
         codeBlocks: [
@@ -2005,7 +2005,7 @@ description: Run strict typecheck, fast-check property tests, and ra browser jou
         id: "tdd-plus-adversarial-review",
         heading: "Pairing property-based TDD with cross-vendor adversarial review",
         paragraphs: [
-          "Example-based unit tests written by the same agent that wrote the implementation often mirror the implementation's exact blind spot. Generating 100 random inputs per property with fast-check (or Hypothesis in Python / proptest in Rust) shrinks edge cases like zero-cache-hit surcharges or negative-zero state jumps automatically, and a second model vendor via vapor codex or vapor claude critiques the resulting diff.",
+          "Example-based unit tests written by the same agent that wrote the implementation often mirror the implementation's exact blind spot. Generating 100 random inputs per property with fast-check (or Hypothesis in Python / proptest in Rust) shrinks edge cases like zero-cache-hit surcharges or negative-zero state jumps automatically, and a second model vendor via `vapor codex` or `vapor claude` critiques the resulting diff.",
         ],
       },
     ],
@@ -2052,7 +2052,7 @@ description: Run strict typecheck, fast-check property tests, and ra browser jou
         id: "worktree-failover",
         heading: "2. Resume an in-flight branch on another vendor in 10 seconds",
         paragraphs: [
-          "Because your codebase state lives in an isolated Git worktree and canonical instructions live in AGENTS.md (bridged to CLAUDE.md via @AGENTS.md), failing over from a degraded provider to a healthy vendor requires zero manual copy-pasting of chat transcripts.",
+          "Because your codebase state lives in an isolated Git worktree and canonical instructions live in AGENTS.md (bridged to CLAUDE.md via `@AGENTS.md`), failing over from a degraded provider to a healthy vendor requires zero manual copy-pasting of chat transcripts.",
         ],
         codeBlocks: [
           {
@@ -2094,7 +2094,7 @@ vapor agy`,
         id: "allowed",
         heading: "How does multi-subscription switching interact with vendor terms?",
         paragraphs: [
-          "Anthropic documents isolating accounts via CLAUDE_CONFIG_DIR, and OpenAI Codex isolates state via CODEX_HOME.",
+          "Anthropic documents isolating accounts via `CLAUDE_CONFIG_DIR`, and OpenAI Codex isolates state via `CODEX_HOME`.",
           "Vapor launches unmodified vendor CLIs against those folders without proxying traffic, spoofing headers, or altering per-account rate limits.",
           "Review your plan's terms before use, especially before installing the optional vapor-plugin-claude-reset helper. Vapor is independent of Anthropic, OpenAI, and Google.",
         ],
@@ -2112,7 +2112,7 @@ vapor agy`,
         heading: "What works without Rex?",
         paragraphs: [
           "Everything works without Rex except managed pane dispatch.",
-          "You can run vapor claude, vapor codex, vapor agy, in-place rotation, reset claiming, the TUI, Vapor Browser, and Vapor.app meters in Ghostty, iTerm2, tmux, VS Code, or SSH.",
+          "You can run `vapor claude`, `vapor codex`, vapor agy, in-place rotation, reset claiming, the TUI, Vapor Browser, and Vapor.app meters in Ghostty, iTerm2, tmux, VS Code, or SSH.",
         ],
       },
       {

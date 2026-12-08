@@ -230,7 +230,7 @@ export function BrowserPage() {
               Sign in once per named profile so concurrent agents share cookies
               without profile-lock errors, while opening Vapor Browser from
               Applications gives you a separate desktop browser in its own
-              isolated macOS data store (<code>WKWebsiteDataStore</code>).
+              isolated macOS data store (WKWebsiteDataStore).
             </p>
           </div>
 
@@ -246,15 +246,15 @@ export function BrowserPage() {
             }
           >
             <p>
-              Each named profile (<code>work</code>, <code>staging</code>,{" "}
-              <code>docs</code>) keeps its own cookies and site storage in
+              Each named profile (work, staging,{" "}
+              docs) keeps its own cookies and site storage in
               macOS, separated from Safari, Chrome, and standalone desktop
               windows.
             </p>
             <p>
               Claude Code on your primary subscription, Claude Code after an
               in-place rotation, and Codex in a second pane can all drive tabs
-              in <code>work</code> concurrently without profile-lock errors.
+              in work concurrently without profile-lock errors.
             </p>
           </FeatureRow>
 
@@ -305,9 +305,8 @@ export function BrowserPage() {
               <li>
                 Accepts commands only from local CLI and MCP tools on your Mac (
                 <code>127.0.0.1:7846</code>), blocking websites open in Safari
-                or Chrome from driving your signed-in profiles via{" "}
-                <code>Origin</code>, <code>Sec-Fetch-Site</code>, and{" "}
-                <code>Host</code> checks.
+                or Chrome from driving your signed-in profiles via
+                Origin, Sec-Fetch-Site, and Host header checks.
               </li>
               <li>
                 Inspect or close active tabs from Vapor.app; idle tabs close
@@ -358,8 +357,7 @@ export function BrowserPage() {
             </table>
           </div>
           <p className="ps-note">
-            Known engine limits: Vapor Browser uses macOS WebKit (
-            <code>WKWebView</code>), so Chromium-only sites, Chrome extensions,
+            Known engine limits: Vapor Browser uses macOS WebKit (WKWebView), so Chromium-only sites, Chrome extensions,
             physical USB/NFC security keys (WebAuthn) on sites without a
             six-digit code fallback, and Google sign-ins that block embedded web
             views are unsupported. Linux hosts can connect to a Mac daemon over
@@ -379,13 +377,9 @@ export function BrowserPage() {
             <p className="section-lead">
               All 18 page and workflow actions ship identically on the CLI and
               over MCP:{" "}
-              <code>tabs</code>, <code>open</code>, <code>navigate</code>,{" "}
-              <code>snapshot</code>, <code>click</code>, <code>type</code>,{" "}
-              <code>press</code>, <code>wait</code>, <code>back</code>,{" "}
-              <code>reload</code>, <code>logs</code>, <code>eval</code>,{" "}
-              <code>screenshot</code>, <code>show</code>, <code>close</code>,{" "}
-              <code>teach</code>, <code>capabilities</code>, and{" "}
-              <code>run</code>.
+              tabs, open, navigate, snapshot, click, type, press, wait, back,
+              reload, logs, eval, screenshot, show, close, teach,
+              capabilities, and run.
             </p>
           </div>
 
@@ -393,8 +387,8 @@ export function BrowserPage() {
             <div className="sl-cli-list">
               <div className="sl-cli-item">
                 <div className="sl-cli-caption">
-                  Snapshots label every clickable control (<code>@e1</code>,{" "}
-                  <code>@e2</code>) and stamp a page version number (
+                  Snapshots label every clickable control with a ref such as{" "}
+                  <code>@e1</code> and stamp a page version number (
                   <code>--epoch</code>).
                 </div>
                 <pre className="sl-code-surface">

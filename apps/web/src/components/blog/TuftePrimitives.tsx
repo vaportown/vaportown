@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { markProseColumns } from "../../lib/table-columns";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 export { VAPOR_FONT_FAMILY };
@@ -231,7 +232,15 @@ export function TufteScrollTable({
 }: {
   readonly children: ReactNode;
 }) {
-  return <div className="vb-scroll">{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    ref.current?.querySelectorAll("table").forEach(markProseColumns);
+  });
+  return (
+    <div ref={ref} className="vb-scroll vb-data-table">
+      {children}
+    </div>
+  );
 }
 
 export interface SvgTextLabelProps {
