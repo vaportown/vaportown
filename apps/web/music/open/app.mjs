@@ -34,6 +34,13 @@ let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
 let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
+const studioMode = document.querySelector('main')?.dataset.studioMode || '';
+let preserveLandingUrl = Boolean(studioMode);
+function releaseLandingUrl(push = false) {
+  if (!preserveLandingUrl) return;
+  preserveLandingUrl = false;
+  if (text) { address(text, push); showTitle(); }
+}
 
 /** Take a checked score as the current one and work out what a listener is told about it. */
 function adopt(result, score) {
@@ -128,14 +135,19 @@ function queueAutoTrack({replace = false} = {}) {
   return answer.status === 'queued';
 }
 
-function address(next, push = false) {
+function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
   if (mix) url.searchParams.set('mix', mix);
+  return url;
+}
+function address(next, push = false) {
+  if (preserveLandingUrl) return;
+  const url = scoreUrl(next);
   if (location.href !== url.href) history[push ? 'pushState' : 'replaceState'](null, '', url.href);
 }
 function showTitle() {
   const title = track.title || 'Untitled';
-  document.title = title + ' · Vapor Music';
+  if (!preserveLandingUrl) document.title = title + ' · Vapor Music';
   $('title').textContent = title;
 }
 
@@ -476,6 +488,7 @@ async function playOwned(prepareFrom = null) {
   }
 }
 async function toggle() {
+  releaseLandingUrl(false);
   clearTimeout(restartTimer);
   if (silent) { editor(true); say('Nothing plays yet. The notes below say why'); return; }
   if (playback.playing) {
@@ -487,10 +500,12 @@ async function toggle() {
 }
 function newPiece(related = false) {
   if (dj.phase === 'mixing') return;
+  releaseLandingUrl(false);
   if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : ''), true);
 }
 async function copy() {
-  try { await navigator.clipboard.writeText(location.href); say('Link copied'); }
+  const target = text ? scoreUrl(text).href : location.href;
+  try { await navigator.clipboard.writeText(target); say('Link copied'); }
   catch { say('Copy the address from the address bar'); }
 }
 function save(name, bytes, type) {
@@ -552,6 +567,7 @@ function start() {
         sourceEditor.setSource($('text').value.replace(/^[^\n]*/, () => score.split('/', 1)[0]));
       }
       canvas.dataset.score = score;
+      releaseLandingUrl(false);
       address(score, true); showTitle();
       say('Renamed to ' + title);
     }
@@ -650,6 +666,16 @@ function start() {
   const given = scoreFromAddress(location.pathname, location.hash);
   const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
   if (!(given && open(given, {recipe: addressMix()}))) fresh({initial: true});
+  if (studioMode === 'midi-editor') {
+    editor(true);
+  } else if (studioMode === 'piano-roll') {
+    $('keybox').hidden = false;
+    $('key').setAttribute('aria-expanded', 'true');
+  } else if (studioMode === 'chord-generator') {
+    say('Choose Harmony & voices below and press Reroll & play (N) to generate a new chord progression');
+  } else if (studioMode === 'synth') {
+    say('Press Play (Space) to hear the WebAudio synthesizer, or click any voice on the left to focus its effects');
+  }
   $('loading-score')?.remove();
   canvas.dataset.graphics = 'ready';
 
@@ -665,6 +691,7 @@ function start() {
   $('edit').onclick = () => editor($('editor').hidden);
   $('close').onclick = () => editor(false);
   $('apply').onclick = () => {
+    releaseLandingUrl(false);
     const before = text;
     if (open(asScore($('text').value), {push: true, play: true, recipe: mix, editing: true})) {
       live.edited(before, text);

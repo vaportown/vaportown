@@ -12,8 +12,10 @@ import { resolve } from "node:path";
 import sharp from "sharp";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
+import { FORUM_NAV_ITEMS } from "../apps/web/src/data/forum-nav.ts";
 import { MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
+import { MUSIC_STUDIO_ROUTES } from "../apps/web/src/music-route.ts";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
@@ -206,6 +208,22 @@ const CARDS = [
     subtitle: cmp.description,
     pathLabel: `vapor.town${cmp.path}`,
     footerRight: "Decision matrix · Raw .md",
+  })),
+  ...FORUM_NAV_ITEMS.map((thread) => ({
+    file: `forum-${thread.slug}.png`,
+    eyebrow: `Vapor Forum · ${thread.category}`,
+    title: thread.title,
+    subtitle: thread.description,
+    pathLabel: `vapor.town${thread.path}`,
+    footerRight: "Verified Q&A · Raw .md",
+  })),
+  ...MUSIC_STUDIO_ROUTES.map((studio) => ({
+    file: `music-${studio.slug}.png`,
+    eyebrow: `Vapor Music · ${studio.navLabel}`,
+    title: studio.title.replace(/ · Vapor Music$/, ""),
+    subtitle: studio.description,
+    pathLabel: `vapor.town${studio.path}`,
+    footerRight: "WebAudio + WebGL 2 · MIDI & WAV",
   })),
 ];
 

@@ -47,6 +47,11 @@ const LabRipplePage = lazy(() =>
 const ForumPage = lazy(() =>
   import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
 );
+const ForumThreadDetailPage = lazy(() =>
+  import("./routes/ForumPage").then((m) => ({
+    default: m.ForumThreadDetailPage,
+  })),
+);
 const ComparePage = lazy(() =>
   import("./routes/ComparePage").then((m) => ({ default: m.ComparePage })),
 );
@@ -210,6 +215,15 @@ const forumRoute = createRoute({
   component: ForumPage,
 });
 
+const forumSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/forum/$slug",
+  component: function ForumSlugView() {
+    const { slug } = forumSlugRoute.useParams();
+    return <ForumThreadDetailPage slug={slug} />;
+  },
+});
+
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/app",
@@ -347,6 +361,7 @@ const routeTree = rootRoute.addChildren([
   labIconsRoute,
   labRippleRoute,
   forumRoute,
+  forumSlugRoute,
   browserRoute,
   vaporBrowserRoute,
   docsIndexRoute,

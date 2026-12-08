@@ -9,6 +9,134 @@ const source = path.dirname(fileURLToPath(import.meta.url));
 const publicRoot = path.resolve(source, '../public');
 const require = createRequire(import.meta.url);
 const sha = data => createHash('sha256').update(data).digest('hex');
+const CANONICAL_ORIGIN = 'https://vapor.town';
+
+function escapeXml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
+async function loadMusicRoutesModule() {
+  const entry = path.resolve(source, '../src/music-route.ts');
+  const bundled = await build({
+    entryPoints: [entry],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    write: false,
+  });
+  const mod = {exports: {}};
+  const fn = new Function('module', 'exports', 'require', bundled.outputFiles[0].text);
+  fn(mod, mod.exports, require);
+  return mod.exports;
+}
+
+function buildStudioPageHtml(playerTemplate, studio) {
+  const canonicalUrl = `${CANONICAL_ORIGIN}${studio.path}`;
+  const imageUrl = `${CANONICAL_ORIGIN}${studio.ogImage}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {'@type': 'ListItem', position: 1, name: 'Vapor', item: `${CANONICAL_ORIGIN}/`},
+          {'@type': 'ListItem', position: 2, name: 'Vapor Music', item: `${CANONICAL_ORIGIN}/music`},
+          {'@type': 'ListItem', position: 3, name: studio.navLabel, item: canonicalUrl},
+        ],
+      },
+      {
+        '@type': 'WebApplication',
+        name: studio.title.replace(/ · Vapor Music$/, ''),
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'All',
+        url: canonicalUrl,
+        image: imageUrl,
+        description: studio.description,
+        offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: studio.faqs.map(faq => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {'@type': 'Answer', text: faq.answer},
+        })),
+      },
+    ],
+  };
+
+  let html = playerTemplate;
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="description" content="${escapeXml(studio.description)}" />`,
+  );
+  html = html.replace(
+    /<title>[^<]*<\/title>/,
+    `<title>${escapeXml(studio.title)}</title>`,
+  );
+  html = html.replace(
+    '<link rel="canonical" href="https://vapor.town/music" />',
+    `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`,
+  );
+  html = html.replace(
+    '<link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />',
+    `<link rel="alternate" type="text/markdown" title="${escapeXml(studio.title)} (Markdown)" href="${escapeXml(studio.mdPath)}" />\n    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
+  );
+  html = html.replaceAll(
+    'content="Vapor Music · Browser synth, chord progressions, and URL scores"',
+    `content="${escapeXml(studio.title)}"`,
+  );
+  html = html.replaceAll(
+    'content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV."',
+    `content="${escapeXml(studio.description)}"`,
+  );
+  html = html.replace(
+    '<meta property="og:url" content="https://vapor.town/music" />',
+    `<meta property="og:url" content="${escapeXml(canonicalUrl)}" />`,
+  );
+  html = html.replaceAll(
+    'content="https://vapor.town/og/vapor-music.png"',
+    `content="${escapeXml(imageUrl)}"`,
+  );
+  html = html.replaceAll(
+    'content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll"',
+    `content="${escapeXml(studio.ogAlt)}"`,
+  );
+  html = html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`,
+  );
+  html = html.replace(
+    '<span aria-current="page">Music</span>',
+    `<a href="/music">Music</a><span aria-current="page">${escapeXml(studio.navLabel)}</span>`,
+  );
+  html = html.replace(
+    '<main aria-label="Vapor Music">',
+    `<main aria-label="${escapeXml(studio.navLabel)}" data-studio-mode="${escapeXml(studio.slug)}">`,
+  );
+  html = html.replace(
+    '<h1 id="title">Vapor Music</h1>',
+    `<h1 id="title">${escapeXml(studio.h1)}</h1>`,
+  );
+  const noscriptSummary = [
+    `<noscript><section aria-label="${escapeXml(studio.h1)} overview">`,
+    `<h2>${escapeXml(studio.h1)}</h2>`,
+    `<p>${escapeXml(studio.summary)}</p>`,
+    `<ul>${studio.highlights.map(h => `<li>${escapeXml(h)}</li>`).join('')}</ul>`,
+    '<p>Enable JavaScript and WebGL 2 to play the synthesizer, edit scores, and export MIDI or WAV.</p>',
+    '</section></noscript>',
+  ].join('');
+  html = html.replace(
+    '<noscript><p>This instrument needs JavaScript. Enable it and reload to play.</p></noscript>',
+    noscriptSummary,
+  );
+  return html;
+}
 
 async function addTree(files, directory, prefix) {
   for (const entry of await readdir(directory, {withFileTypes: true})) {
@@ -84,14 +212,30 @@ export async function prepareMusic() {
     await mkdir(path.dirname(target), {recursive: true});
     await writeFile(target, bytes);
   }
+  const replaceTokens = raw =>
+    raw
+      .replaceAll('__MUSIC_ASSETS__', base + '/runtime')
+      .replaceAll('__MUSIC_BASE__', base)
+      .replaceAll('__MUSIC_PACKAGE__', `https://github.com/vaportown/vapor-music/releases/download/v${version}/vapor-music-${version}.tgz`);
+
   // The player for text scores is the front door; signed scores from editions 1 to 18 keep the desk they were made on.
   for (const [from, to] of [['player.html', 'music'], ['legacy.html', 'music/legacy'], ['docs.html', 'music/docs'], ['transfer/index.html', 'music/transfer']]) {
     const template = await readFile(path.join(source, from), 'utf8');
     const directory = path.join(publicRoot, to);
     await mkdir(directory, {recursive: true});
-    await writeFile(path.join(directory, 'index.html'), template.replaceAll('__MUSIC_ASSETS__', base + '/runtime').replaceAll('__MUSIC_BASE__', base)
-      .replaceAll('__MUSIC_PACKAGE__', `https://github.com/vaportown/vapor-music/releases/download/v${version}/vapor-music-${version}.tgz`));
+    await writeFile(path.join(directory, 'index.html'), replaceTokens(template));
   }
+
+  // Mode-specific zero-login studio landing routes (/music/piano-roll, /music/midi-editor, /music/synth, /music/chord-generator).
+  const {MUSIC_STUDIO_ROUTES, renderMusicStudioMarkdown} = await loadMusicRoutesModule();
+  const playerTemplate = replaceTokens(await readFile(path.join(source, 'player.html'), 'utf8'));
+  for (const studio of MUSIC_STUDIO_ROUTES) {
+    const directory = path.join(publicRoot, 'music', studio.slug);
+    await mkdir(directory, {recursive: true});
+    await writeFile(path.join(directory, 'index.html'), buildStudioPageHtml(playerTemplate, studio), 'utf8');
+    await writeFile(path.join(publicRoot, 'music', `${studio.slug}.md`), renderMusicStudioMarkdown(studio, CANONICAL_ORIGIN), 'utf8');
+  }
+
   // The skill has one address that never changes, so a person can hand it to any agent.
   await writeFile(path.join(publicRoot, 'music', 'skill.md'), files.get('skill/SKILL.md'));
   // Keep builds from accumulating stale copies when an app, dependency or model changes.

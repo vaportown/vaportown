@@ -1592,6 +1592,549 @@ vapor claude`,
     relatedDocSlug: "install-and-update-claude-code-codex-and-antigravity",
     relatedBlogSlug: "formal-verification-and-testing",
   },
+  {
+    ...navMeta("openclaw-vs-hermes-agent-vs-vapor"),
+    eyebrow: "Always-on agents · Architectural comparison",
+    summary:
+      "OpenClaw is a self-hosted personal messaging gateway connecting WhatsApp, Telegram, Slack, Discord, and iMessage to ClawHub skills over API keys. Nous Research's Hermes Agent is a self-improving trajectory loop that synthesizes skills from past runs across SSH, Docker, and Modal sandboxes. Vapor sits above unmodified Claude Code, Codex CLI, and Antigravity binaries to run fuel-capped repository Missions across subsidized flat-rate coding subscriptions.",
+    matrixHeaders: [
+      "Dimension",
+      "OpenClaw",
+      "Nous Hermes Agent",
+      "Vapor Missions & Forum",
+    ],
+    matrixRows: [
+      [
+        "Primary job",
+        "24/7 personal messaging assistant across 15+ chat apps",
+        "Self-improving agent loop for research, servers, and API models",
+        "Multi-account repository engineering across vendor coding CLIs",
+      ],
+      [
+        "Token billing model",
+        "Pay-per-token API keys or routers (linear heartbeat spend)",
+        "Nous Portal, OpenRouter, or custom OpenAI-compatible endpoints",
+        "Pools flat-rate Claude Max, ChatGPT Pro, and AI Ultra logins",
+      ],
+      [
+        "Memory & skills",
+        "Markdown workspace notes + static ClawHub SKILL.md installs",
+        "Autonomous skill synthesis from trajectories + SQLite FTS5 search",
+        "Portable AGENTS.md + ClawHub/skills.sh skills + SQLite Forum decisions",
+      ],
+      [
+        "Execution isolation",
+        "Host shell daemon (optional Docker setup per user)",
+        "Local, Docker, SSH, Singularity, Daytona, and Modal backends",
+        "Git worktrees + vendor Seatbelt/Landlock + UUIDv5 WebKit profiles",
+      ],
+      [
+        "Browser automation",
+        "Chrome CDP or community browser skills",
+        "Headless browser or MCP web tools",
+        "Vapor Browser (7.3 MB macOS WebKit, --epoch refs, 120 Hz 2FA handoff)",
+      ],
+      [
+        "Budget & human Q&A",
+        "Provider API spend alerts + chat replies in Telegram/Slack",
+        "Token usage tracking + Telegram/Discord/Slack/CLI gateway",
+        "Cent-level fuel caps via Vapor Trail 0.2.0 + iPhone Forum answers",
+      ],
+    ],
+    sections: [
+      {
+        id: "where-openclaw-and-hermes-differ",
+        heading: "Where OpenClaw and Nous Hermes Agent each excel",
+        paragraphs: [
+          "OpenClaw optimizes for ambient reachability: one Node-based gateway on a Mac mini or Linux server keeps a persistent assistant inside WhatsApp, Telegram, Signal, Discord, Slack, and iMessage, backed by plain Markdown memory files and thousands of community SKILL.md packages on ClawHub.",
+          "Hermes Agent, built by Nous Research (MIT), optimizes for compounding procedural memory and remote compute isolation. When Hermes completes a complex debugging or ML workflow, it extracts a reusable skill from its own trajectory, indexes past transcripts in SQLite FTS5, and dispatches shell steps into Docker, SSH, Daytona, or Modal containers.",
+        ],
+        bullets: [
+          "Choose OpenClaw when you want one personal inbox assistant reachable from every consumer chat client.",
+          "Choose Hermes Agent when you run open-weight or OpenRouter models and want automatic skill synthesis plus remote container backends.",
+          "Install the vapor-browser ClawHub skill if you run OpenClaw or Hermes on macOS and want isolated WebKit sign-ins instead of personal Chrome attachment.",
+        ],
+      },
+      {
+        id: "why-vapor-missions-win-for-repos",
+        heading: "Why repository engineering favors Vapor Missions over API gateways",
+        paragraphs: [
+          "Sustained multi-repository engineering burns tens of millions of cached input tokens per day. Running 100,000-token heartbeat turns over raw API keys forfeits the 10x to 58x subsidy built into $200 flat-rate coding plans (Claude Max, ChatGPT Pro, and Google AI Ultra), especially when 15-minute idle intervals expire 5-minute prompt caches.",
+          "Vapor runs unmodified claude, codex, and agy binaries inside isolated Git worktrees, enforces per-pass fuel allowances priced in cents by Vapor Trail 0.2.0, prevents overlapping edits through Vapor Forum task claims, and rotates live to your healthiest backup subscription when a 5-hour bar hits.",
+        ],
+        codeBlock: {
+          title: "mac-mini-stack.sh",
+          lang: "bash",
+          code: `# Share isolated WebKit profiles with OpenClaw/Hermes via ClawHub
+npx clawhub@latest install vapor-browser
+
+# Run fuel-budgeted coding passes across pooled flat-rate subscriptions
+vapor pool import
+vapor mission setup`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the main architectural difference between Hermes Agent and OpenClaw?",
+        answer:
+          "OpenClaw is a messaging-centric personal gateway with static Markdown memory and ClawHub community skills across 15+ chat platforms. Nous Hermes Agent is a trajectory-learning harness with SQLite FTS5 session recall, closed-loop skill synthesis from completed tasks, and six execution backends including Docker, SSH, Daytona, and Modal.",
+      },
+      {
+        question: "Can OpenClaw, Hermes Agent, and Vapor run on the same Mac mini?",
+        answer:
+          "Yes. Many engineers run OpenClaw or Hermes for chat triage and open-weight API workflows, install the vapor-browser skill from ClawHub so web automation stays inside isolated macOS WebKit profiles, and use Vapor Missions to run repository coding passes across pooled Claude Max, ChatGPT Pro, and AI Ultra subscriptions.",
+      },
+      {
+        question: "How does Vapor cap runaway spend on autonomous background runs?",
+        answer:
+          "Every Vapor Mission defines an explicit fuel allowance in cents (1 fuel = $0.01 USD, measured locally by Vapor Trail 0.2.0 across four cache buckets) and pauses cleanly when its pass budget is spent or when it posts a blocking question to Vapor Forum.",
+      },
+    ],
+    relatedToolSlug: "subscription-pool-planner",
+    relatedDocSlug: "mac-mini-always-on-coding-agent-host",
+    relatedBlogSlug: "always-on-agent-harnesses-market-map",
+  },
+  {
+    ...navMeta("openclaw-vs-claude-code"),
+    eyebrow: "Always-on agents · Harness comparison",
+    summary:
+      "OpenClaw runs an always-on personal assistant daemon across WhatsApp, Telegram, Discord, and Slack using pay-per-token API keys, while Claude Code (paired with Claude Code Channels or Claude Desktop Cowork) is Anthropic's repository-focused coding harness backed by subsidized Pro and Max plans. Wrapping Claude Code inside Vapor adds 24/7 Mission scheduling, multi-account quota rotation, and cross-vendor Codex and Antigravity failover.",
+    matrixHeaders: [
+      "Dimension",
+      "OpenClaw",
+      "Claude Code (+ Channels / Cowork)",
+      "Claude Code + Codex in Vapor",
+    ],
+    matrixRows: [
+      [
+        "Core design target",
+        "Always-on personal chat gateway & life/ops assistant",
+        "Repository coding CLI, desktop folder Cowork, & webhook Channels",
+        "Multi-subscription CLI supervisor, Missions, Forum, & WebKit browser",
+      ],
+      [
+        "Cost on heavy coding",
+        "Metered API billing ($50 to $500+/mo on frequent 100K+ turns)",
+        "Flat-rate Pro ($20) or Max ($100/$200) up to $11,726/mo API value",
+        "Pools multiple Claude, Codex, and Antigravity plans; rotates at 100%",
+      ],
+      [
+        "Chat & mobile reach",
+        "Native WhatsApp, Telegram, Signal, Slack, Discord, iMessage",
+        "Claude Code Channels (Telegram/Discord/webhooks) into open session",
+        "Vapor Pro Cloud Relay ($10/mo) + paired iPhone Forum Q&A",
+      ],
+      [
+        "Security & sandboxing",
+        "Long-lived daemon with broad tool & third-party skill surface",
+        "Scoped .claude/settings.json permissions, Auto Mode, & hooks",
+        "Preserves native CLI sandboxes + isolated UUIDv5 WebKit profiles",
+      ],
+      [
+        "5-hour quota behavior",
+        "No 5-hour bar on API keys, subject to API RPM/TPM & wallet spend",
+        "Session halts until the 5-hour or weekly window resets",
+        "Swaps stalled session live in the same terminal pane to backup login",
+      ],
+    ],
+    sections: [
+      {
+        id: "openclaw-vs-claude-economics",
+        heading: "API heartbeat billing versus flat-rate coding subscriptions",
+        paragraphs: [
+          "OpenClaw excels when short conversational turns arrive throughout the day over WhatsApp or Telegram. Pointing an API-billed daemon at deep monorepo refactors changes the math: multi-turn coding loops carry 80,000 to 200,000 tokens of repository context on every tool call.",
+          "Claude Code runs directly against flat-rate Claude Pro and Max subscriptions where warm cache reads and subsidized 5-hour windows deliver multiples of their monthly fee. Claude Desktop Cowork extends similar agent loops to local document folders, while Claude Code Channels forwards Telegram or webhook events into an active terminal session.",
+        ],
+      },
+      {
+        id: "closing-the-always-on-gap-with-vapor",
+        heading: "Adding always-on persistence and failover with Vapor",
+        paragraphs: [
+          "The main reason developers reach for OpenClaw over standalone Claude Code is persistence: standalone Claude Code stops when a 5-hour quota hits or when a single vendor experiences a 529 brownout.",
+          "Running Claude Code under Vapor gives you standing background Missions with fuel budgets in cents, automatic in-place account rotation across multiple Claude and OpenAI Codex logins, and structured Forum questions you can answer from Vapor for Mac or a paired iPhone.",
+        ],
+        codeBlock: {
+          title: "pooled-claude-mission.sh",
+          lang: "bash",
+          code: `vapor pool import
+vapor claude                 # interactive session with live quota rotation
+vapor mission setup          # standing background passes with a fuel budget`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Should I use OpenClaw or Claude Code for software engineering?",
+        answer:
+          "Use Claude Code (standalone or pooled inside Vapor) for repository engineering, test execution, and pull-request workflows so you capture subsidized Pro/Max coding quotas and native diff tooling. Use OpenClaw when you want a multi-channel personal assistant across WhatsApp, Signal, Slack, and iMessage.",
+      },
+      {
+        question: "How does Claude Cowork compare to OpenClaw?",
+        answer:
+          "Claude Cowork runs inside Anthropic's desktop app over explicit folder grants for knowledge-work and file tasks on a Claude subscription, avoiding self-hosted daemon hardening. OpenClaw is open-source (MIT), runs headless 24/7 on your own server, and connects to external chat apps and arbitrary model providers via API keys.",
+      },
+      {
+        question: "Can OpenClaw use Vapor Browser on macOS?",
+        answer:
+          "Yes. Install the vapor-browser skill from ClawHub (npx clawhub@latest install vapor-browser) so OpenClaw drives named WKWebView profiles on 127.0.0.1:7846 without touching your personal Chrome cookies.",
+      },
+    ],
+    relatedToolSlug: "agent-cost-calculator",
+    relatedDocSlug: "claude-code-channels-and-webhook-triggers",
+    relatedBlogSlug: "always-on-agent-harnesses-market-map",
+  },
+  {
+    ...navMeta("codex-vs-cursor"),
+    eyebrow: "IDE vs. terminal · Workflow comparison",
+    summary:
+      "Cursor embeds fast tab autocomplete, inline cmd+K edits, and visual multi-file Composer diffs inside a VS Code fork, while OpenAI Codex CLI runs as an open-source (Apache-2.0) terminal harness enforced by macOS Seatbelt and Linux Landlock sandboxes on subsidized ChatGPT Plus and Pro plans. Many engineers keep Cursor or Zed open for manual inspection while running parallel Codex CLI and Claude Code worktrees in Vapor.",
+    matrixHeaders: [
+      "Dimension",
+      "OpenAI Codex CLI",
+      "Cursor (IDE + Composer)",
+      "Codex + Claude in Vapor",
+    ],
+    matrixRows: [
+      [
+        "Interface & footprint",
+        "Lightweight Rust/TS terminal CLI & JSON-RPC app-server",
+        "Full Electron VS Code fork with inline tab & Composer panes",
+        "Any GPU terminal (Ghostty, Rex, tmux, SSH) + ⌘⇧V Mac menu bar",
+      ],
+      [
+        "OS sandbox enforcement",
+        "Kernel-enforced macOS Seatbelt & Linux Landlock policies",
+        "Workspace command allowlists & optional cloud background VMs",
+        "Preserves Codex kernel sandboxes across isolated Git worktrees",
+      ],
+      [
+        "Pricing & $200 ceiling",
+        "Included in ChatGPT Plus ($20) & Pro ($200, ~$3.5K-$4.5K API value)",
+        "Pro ($20), Pro+ ($60), Ultra ($200) credit pool + overage billing",
+        "Pools Codex, Claude Max, & AI Ultra logins; claims Codex resets",
+      ],
+      [
+        "Tab autocomplete",
+        "None (turn-based autonomous execution & diff review)",
+        "Best-in-class sub-100ms multi-line tab prediction",
+        "Pairs cleanly alongside lightweight Zed, Neovim, or Cursor editors",
+      ],
+      [
+        "Parallel branch scaling",
+        "Low RAM per CLI process across 4 to 8 Git worktrees",
+        "Each open Electron window duplicates extension-host memory",
+        "Tiles 2x2 Rex panes, tracks Forum claims, & rotates stalled panes",
+      ],
+    ],
+    sections: [
+      {
+        id: "when-cursor-wins",
+        heading: "When Cursor beats a terminal CLI",
+        paragraphs: [
+          "When you are actively typing code by hand, sculpting UI styling line by line, or stepping through an unfamiliar codebase with Visual Studio Code debuggers and LSP hovers, Cursor's low-latency tab completion and inline hunk accept/reject UI provide tighter visual feedback than any terminal loop.",
+          "Cursor also lets you switch models mid-thread inside one GUI without managing separate provider accounts, up until your monthly included credit pool shifts to usage-based billing.",
+        ],
+      },
+      {
+        id: "when-codex-and-vapor-win",
+        heading: "When OpenAI Codex CLI and Vapor outperform Cursor",
+        paragraphs: [
+          "Once tasks shift from keystroke assistance to autonomous feature delivery, bug reproduction, and test-suite verification across three or four concurrent Git worktrees, Codex CLI's kernel-level Seatbelt/Landlock sandboxing and tiny memory footprint shine.",
+          "Running Codex CLI alongside Claude Code inside Vapor unlocks direct first-party ChatGPT Pro and Claude Max quota pools, automatic redemption of banked Codex resets over app-server JSON-RPC, and live in-place rotation when a five-hour limit arrives.",
+        ],
+        codeBlock: {
+          title: "codex-worktree-in-vapor.sh",
+          lang: "bash",
+          code: `git worktree add ../repo-fix-sandbox -b fix/sandbox origin/main
+cd ../repo-fix-sandbox
+vapor codex   # launches on least-used Codex login & claims banked resets`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does ChatGPT Plus or Pro include OpenAI Codex CLI without extra API bills?",
+        answer:
+          "Yes. Signing in to Codex CLI with a ChatGPT Plus ($20/month) or ChatGPT Pro ($200/month) account draws against rolling 5-hour and weekly subscription quotas rather than per-token API billing, and supports banked quota resets that Vapor can redeem automatically.",
+      },
+      {
+        question: "Can I use Cursor and OpenAI Codex CLI on the same repository?",
+        answer:
+          "Yes. Share one concise AGENTS.md at the repository root (read natively by both Cursor and Codex CLI), use Cursor for interactive editing and visual diff inspection, and dispatch parallel background worktrees through vapor codex and vapor claude.",
+      },
+      {
+        question: "How does Codex CLI sandboxing compare to Cursor's auto-run mode?",
+        answer:
+          "Cursor's auto-run relies primarily on command allowlists or remote Linux containers for Background Agents, whereas Codex CLI enforces local filesystem write paths and network blocks at the OS kernel level via macOS Seatbelt and Linux Landlock.",
+      },
+    ],
+    relatedToolSlug: "agent-sandbox-policy-builder",
+    relatedDocSlug: "coding-agent-sandboxing-and-permissions",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
+  {
+    ...navMeta("antigravity-vs-cursor"),
+    eyebrow: "IDE vs. terminal · Multi-agent comparison",
+    summary:
+      "Google Antigravity combines an agent-first IDE mission control view, structured plan and walkthrough artifacts, and the terminal agy CLI backed by Gemini 4 and Claude models on Google AI Pro and AI Ultra plans. Cursor focuses on fast inline tab prediction, Composer hunks, and model-agnostic IDE editing. Vapor pools Antigravity's agy CLI alongside Claude Code and Codex CLI so multi-agent teams are never bottlenecked on one vendor.",
+    matrixHeaders: [
+      "Dimension",
+      "Google Antigravity (IDE + agy CLI)",
+      "Cursor",
+      "Antigravity + Claude + Codex in Vapor",
+    ],
+    matrixRows: [
+      [
+        "Core workflow model",
+        "Manager view, structured plan artifacts, subagents, & agy CLI",
+        "Editor-first tab completion, cmd+K inline edits, & Composer",
+        "Cross-vendor CLI pooling, 2x2 Rex panes, Missions, & Vapor Forum",
+      ],
+      [
+        "CLI & headless support",
+        "First-party agy CLI with sandboxed run_command & SKILL.md skills",
+        "Cursor Agent CLI + cloud background containers",
+        "Wraps agy, claude, and codex across macOS and Linux SSH",
+      ],
+      [
+        "Subscription tiers",
+        "Free preview, Google AI Pro ($20), Google AI Ultra ($250, 20x)",
+        "Hobby, Pro ($20), Pro+ ($60), Ultra ($200) credit tiers",
+        "Combines AI Ultra, Claude Max, and ChatGPT Pro headroom",
+      ],
+      [
+        "Browser verification",
+        "Built-in browser subagent (Chrome-based) or Vapor Browser skill",
+        "MCP browser servers or simple embedded preview",
+        "Shared 7.3 MB macOS WebKit profiles across agy, claude, and codex",
+      ],
+      [
+        "Cost & transcript audit",
+        "JSONL transcripts in ~/.gemini/antigravity-cli/brain/",
+        "Opaque credit burn dashboard in account settings",
+        "Vapor Trail 0.2.0 prices agy, claude, & codex turns in cents locally",
+      ],
+    ],
+    sections: [
+      {
+        id: "antigravity-artifacts-vs-cursor-inline",
+        heading: "Antigravity's artifact-driven subagents versus Cursor's inline speed",
+        paragraphs: [
+          "Cursor grew out of speeding up the human programmer at the cursor position: multi-line tab prediction, quick inline rewrites, and side-by-side Composer diffs. If 70% of your day is spent writing code directly in an editor, Cursor feels immediately natural.",
+          "Google Antigravity treats autonomous task delegation as the primary surface. Both the Antigravity IDE and the terminal agy CLI organize work around reviewable Markdown plan artifacts, parallel research subagents, and sandboxed command execution powered by long-context Gemini 4 models alongside third-party frontier models.",
+        ],
+      },
+      {
+        id: "pooling-agy-with-vapor",
+        heading: "Running agy CLI alongside Claude Code and Codex in Vapor",
+        paragraphs: [
+          "Relying on any single IDE leaves you exposed to quota exhaustion and single-model blind spots during code review. Running agy inside Vapor lets you pair Antigravity's 1M-context Gemini 4 exploration with Claude Opus 5.5 architecture passes and Codex CLI's surgical test fixes.",
+          "Vapor Trail 0.2.0 also indexes ~/.gemini/antigravity-cli transcripts alongside ~/.claude and ~/.codex, pricing every cached and uncached turn in cents with zero prompt text stored on disk.",
+        ],
+        codeBlock: {
+          title: "pool-antigravity-vapor.sh",
+          lang: "bash",
+          code: `vapor pool import          # discovers claude, codex, and agy sign-ins
+vapor agy                  # launch Antigravity CLI through Vapor
+trail sync && trail status # price agy, claude, and codex logs in cents`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the main difference between Google Antigravity and Cursor?",
+        answer:
+          "Cursor is an editor-centric IDE optimized around sub-100ms tab completions and inline Composer diffs, while Google Antigravity pairs a multi-agent Manager interface and structured plan/walkthrough artifacts with the standalone agy terminal CLI on Google AI Pro and AI Ultra plans.",
+      },
+      {
+        question: "Does Antigravity have a terminal CLI like Claude Code and Codex?",
+        answer:
+          "Yes. Antigravity ships the agy CLI with sandboxed command execution, subagent delegation, conversation transcripts, and portable SKILL.md customization folders, which Vapor can launch and track alongside Claude Code and Codex CLI.",
+      },
+      {
+        question: "Can Antigravity and Cursor share the same repository instructions?",
+        answer:
+          "Yes. Keep shared build, test, and style rules in a root AGENTS.md file under 800 tokens and place progressive-disclosure workflows in SKILL.md folders so Antigravity, Cursor, Claude Code, and Codex CLI follow identical project invariants.",
+      },
+    ],
+    relatedToolSlug: "context-window-and-compaction-simulator",
+    relatedDocSlug: "install-and-update-claude-code-codex-and-antigravity",
+    relatedBlogSlug: "measuring-ai-subscription-subsidies",
+  },
+  {
+    ...navMeta("aws-kiro-spec-driven-ide-vs-vapor"),
+    eyebrow: "Verification & review · Spec-driven engineering",
+    summary:
+      "Amazon's AWS Kiro IDE structures AI coding around three generated Markdown files (requirements.md in EARS notation, design.md, and tasks.md) plus file-save agent hooks. While prose specs clarify intent before coding, Markdown checklists cannot prove absence of race conditions or state-machine deadlocks. Vapor pairs multi-vendor terminal agents with executable five-layer formal verification (TypeScript/Rust types, fast-check PBT, deterministic simulation, Lean 4, and TLA+) running in 40 seconds of CI.",
+    matrixHeaders: [
+      "Dimension",
+      "AWS Kiro (IDE & CLI)",
+      "Executable specs + Vapor stack",
+    ],
+    matrixRows: [
+      [
+        "Specification medium",
+        "Generated Markdown prose (EARS requirements.md, design.md, tasks.md)",
+        "Executable TLA+ models, Lean 4 proofs, fast-check PBTs, & ra journeys",
+      ],
+      [
+        "What catches a bug",
+        "Human reading the Markdown spec or LLM file-save review hook",
+        "Deterministic compiler, model checker, and 10,000-seed simulation",
+      ],
+      [
+        "Runtime & editor lock-in",
+        "Code OSS fork IDE + Kiro CLI tied to Kiro credit tiers",
+        "Any editor or GPU terminal wrapping unmodified claude, codex, & agy",
+      ],
+      [
+        "Spec drift risk",
+        "High once hotfixes land outside the three-file Kiro ceremony",
+        "Zero drift: CI fails in <40s whenever code diverges from the proof/PBT",
+      ],
+      [
+        "Cross-model adversarial check",
+        "Primarily Claude-backed Kiro agent inside one vendor pool",
+        "Author on Claude Opus 5.5, adversarially review on Codex or Gemini 4",
+      ],
+    ],
+    sections: [
+      {
+        id: "what-aws-kiro-gets-right",
+        heading: "What AWS Kiro gets right about upfront planning",
+        paragraphs: [
+          "AWS Kiro rightly pushes back against blind prompt-and-pray coding. Translating a vague feature request into EARS (Easy Approach to Requirements Syntax) acceptance criteria, an explicit data-flow design, and ordered implementation tasks prevents many avoidable misunderstandings on greenfield CRUD features.",
+          "Kiro's IDE hooks also automate routine chores when files change, such as refreshing documentation stubs or running unit tests on save.",
+        ],
+      },
+      {
+        id: "why-prose-specs-are-not-verification",
+        heading: "Why Markdown specs drift while executable invariants compound",
+        paragraphs: [
+          "At seven or more agent commits an hour, three prose Markdown files per feature quickly turn into ceremony that humans skim and future commits silently invalidate. A prose paragraph saying 'sessions never double-claim a task or lose messages during relay reconnects' cannot explore interleavings.",
+          "In the Vapor engineering stack, planning artifacts stay lightweight (Vapor Forum decisions, plan reviews, and concise AGENTS.md rules), while invariants live as machine-checked TLA+ state specifications, Lean 4 theorems, fast-check property suites, deterministic fault-injected simulations, and pinned ra UI journeys.",
+        ],
+        codeBlock: {
+          title: "verify-in-40s.sh",
+          lang: "bash",
+          code: `npm run typecheck          # Layer 1: strict static contracts
+npm run test:pbt           # Layer 2: fast-check property invariants
+npm run test:dst           # Layer 3: deterministic fault simulation
+# Layer 4 & 5 in CI: TLA+ Apalache/TLC model checking & Lean 4 oracle proofs`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is AWS Kiro and how is it priced?",
+        answer:
+          "AWS Kiro is Amazon's agentic IDE (built on Code OSS) and companion CLI built around spec-driven development (EARS requirements, design docs, and task lists) and automated agent hooks, billed via monthly Kiro Pro, Pro+, and Power credit tiers.",
+      },
+      {
+        question: "Can I do spec-driven development in Claude Code, Codex, and Vapor without Kiro?",
+        answer:
+          "Yes. Portable SKILL.md files and plan-mode workflows generate EARS requirements and task checklists in any repository, and pairing them with fast-check property tests, deterministic simulations, and cross-vendor agent review in Vapor enforces those specs mechanically on every PR.",
+      },
+      {
+        question: "When is AWS Kiro a better fit than terminal agents?",
+        answer:
+          "Kiro fits enterprise teams standardized on AWS IAM Identity Center who want an opinionated VS Code fork guiding junior and mid-level developers through a uniform requirements-design-tasks document template.",
+      },
+    ],
+    relatedToolSlug: "agents-md-token-auditor",
+    relatedDocSlug: "structured-agent-skills-and-tdd-workflows",
+    relatedBlogSlug: "formal-verification-and-testing",
+  },
+  {
+    ...navMeta("claude-code-ui-wrappers-vs-vapor"),
+    eyebrow: "IDE vs. terminal · Desktop & GUI orchestration",
+    summary:
+      "Standard Claude web/desktop chat cannot directly edit local Git worktrees or run test suites, which led developers to adopt third-party web and Electron wrappers ('Claude Code UI' dashboards) around the claude CLI. While browser wrappers render markdown chats nicely, they struggle with interactive TUI prompts, multi-vendor Codex and Antigravity sessions, and 5-hour quota stops. Vapor for Mac pairs native 120 Hz AppKit menus (⌘⇧V / ⌘O) and 2x2 GPU terminal panes with live subscription rotation.",
+    matrixHeaders: [
+      "Dimension",
+      "Claude chat (web / desktop)",
+      "Community Claude Code UI wrappers",
+      "Vapor for Mac + Rex / Ghostty",
+    ],
+    matrixRows: [
+      [
+        "Local repo & shell execution",
+        "Sandboxed cloud artifacts or limited Cowork folder grants",
+        "Spawns local claude -p or SDK subprocesses behind a local web server",
+        "Native PTY execution in Rex, Ghostty, iTerm2, tmux, or SSH",
+      ],
+      [
+        "Multi-vendor support",
+        "Anthropic models only",
+        "Usually Claude-only (breaks when Anthropic hits 529 or 5h cap)",
+        "Pools Claude Code, OpenAI Codex CLI, and Google Antigravity",
+      ],
+      [
+        "5-hour quota exhaustion",
+        "Blocks thread until window resets",
+        "Subprocess exits or stalls with rate-limit error",
+        "Swaps session live in the same pane to healthiest backup account",
+      ],
+      [
+        "Mobile remote access",
+        "Claude iOS app (cloud chat only, not your local Git branch)",
+        "Requires exposing a local Node/Vite web port over VPN/tunnel",
+        "Outbound-only Cloud Relay ($10/mo Pro) + paired iPhone Forum Q&A",
+      ],
+      [
+        "UI overhead & latency",
+        "Browser tab / Electron wrapper",
+        "Extra localhost Node server + browser DOM re-rendering",
+        "Native Apple silicon menu bar app + 120 Hz GPU terminal rendering",
+      ],
+    ],
+    sections: [
+      {
+        id: "claude-vs-claude-code",
+        heading: "Claude vs. Claude Code: chat assistant versus repository harness",
+        paragraphs: [
+          "Standard Claude (claude.ai and the chat tab of Claude Desktop) runs in Anthropic's cloud without direct access to your local compiler toolchain, Git worktrees, SSH keys, or localhost dev servers. Claude Code runs locally on your workstation inside your repository, reading files, executing tests, and committing verified diffs against the same Pro or Max subscription.",
+          "Community 'Claude Code UI' projects wrap that CLI in a localhost React dashboard so developers can browse sessions in a browser or on a phone over Tailscale. The trade-off is losing raw PTY responsiveness, interactive diff/permission prompts, and cross-vendor resilience.",
+        ],
+      },
+      {
+        id: "native-mac-dispatch-with-vapor",
+        heading: "Native macOS control without wrapping the PTY in a browser",
+        paragraphs: [
+          "Vapor for Mac gives you visual multi-session control without sacrificing a real terminal. Press ⌘⇧V from any window to dispatch a task, open the ⌘O session manager to watch 5-hour and weekly quota meters alongside calibrated Vapor Trail runway estimates, and tile 2x2 live panes in Superlogical Rex.",
+          "When you step away from your desk, Vapor Pro's outbound-only Cloud Relay lets a paired iPhone check Mission fuel balances and answer blocking Forum questions without opening inbound ports on your workstation.",
+        ],
+        codeBlock: {
+          title: "vapor-mac-and-tui.sh",
+          lang: "bash",
+          code: `curl -fsSL https://github.com/vaportown/vapor-mac/releases/latest/download/install.sh | sh
+vapor daemon install && vapor pool import
+vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the difference between Claude and Claude Code?",
+        answer:
+          "Claude (claude.ai) is a cloud chat interface for writing, analysis, and isolated code snippets, whereas Claude Code is an agentic command-line harness that operates directly inside your local Git repository, runs build and test suites, delegates to subagents, and opens pull requests using your Claude Pro or Max subscription.",
+      },
+      {
+        question: "Do I need a third-party Claude Code UI to manage multiple parallel agents?",
+        answer:
+          "No. Vapor provides both a native Apple silicon macOS app (⌘⇧V quick dispatch, ⌘O session window, live quota meters, and 2x2 Rex pane tiling) and a cross-platform full-screen terminal dashboard (vapor tui) that manages Claude Code, Codex CLI, and Antigravity together.",
+      },
+      {
+        question: "How do I monitor or unblock local coding agents from my phone safely?",
+        answer:
+          "Instead of exposing a localhost Claude Code web UI port to the network, run Vapor Missions locally and connect over Vapor Pro's outbound-only Cloud Relay ($10/month) so you can inspect progress and answer Forum questions from a paired iPhone.",
+      },
+    ],
+    relatedToolSlug: "routing-toml-simulator",
+    relatedDocSlug: "mac-app",
+    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
 ];
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {

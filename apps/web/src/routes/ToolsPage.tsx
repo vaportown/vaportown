@@ -310,8 +310,33 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 title="After installing Vapor Trail, price your local JSONL transcripts (0 prompt bytes stored)"
                 lang="bash"
                 code={`trail sync
-trail fuel --month 2026-12 --fee 200`}
+trail fuel --month 2026-12 --fee 200
+trail badge --markdown --fee 200`}
               />
+
+              <div
+                style={{
+                  marginTop: 18,
+                  paddingTop: 16,
+                  borderTop: "1px solid var(--rule, rgba(0,0,0,0.1))",
+                }}
+              >
+                <div className="eyebrow-quiet" style={{ marginBottom: 8 }}>
+                  GitHub profile README SVG scorecard
+                </div>
+                <img
+                  src={`/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${estimate.recommendedSinglePlan.monthlyFeeUsd}&cache=${cacheHitPct.toFixed(1)}&window=30d`}
+                  alt="Vapor Trail coding agent token economics SVG scorecard"
+                  width={520}
+                  height={148}
+                  style={{ maxWidth: "100%", height: "auto", display: "block", marginBottom: 10 }}
+                />
+                <CodeBlock
+                  title="Paste into your GitHub profile README.md (or generate locally with trail badge --markdown)"
+                  lang="markdown"
+                  code={`[![Vapor Trail coding agent token scorecard](https://vapor.town/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${estimate.recommendedSinglePlan.monthlyFeeUsd}&cache=${cacheHitPct.toFixed(1)}&window=30d)](https://vapor.town/tools/agent-cost-calculator)`}
+                />
+              </div>
             </div>
           </div>
         </div>

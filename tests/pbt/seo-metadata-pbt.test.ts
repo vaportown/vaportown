@@ -7,8 +7,11 @@ import fc from "fast-check";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
+import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
+import { MUSIC_STUDIO_ROUTES } from "../../apps/web/src/music-route.ts";
+import { handleTrailBadgeRequest } from "../../apps/web/src/server/trail-badge.ts";
 import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
@@ -127,6 +130,39 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const cmpOg = path.join(PUBLIC_DIR, "og", `compare-${cmp.slug}.png`);
       assert.ok(existsSync(cmpOg), `Missing compare OG PNG: compare-${cmp.slug}.png`);
     }
+
+    for (const thread of FORUM_NAV_ITEMS) {
+      assert.ok(thread.title.length <= 68, `Forum ${thread.slug} title length ${thread.title.length} > 68`);
+      assert.ok(
+        thread.description.length >= 110 && thread.description.length <= 160,
+        `Forum ${thread.slug} description length ${thread.description.length} outside [110, 160]`,
+      );
+      assert.ok(!thread.title.includes("\u2014"), `Em dash in forum title: ${thread.slug}`);
+      assert.ok(!thread.description.includes("\u2014"), `Em dash in forum description: ${thread.slug}`);
+      assert.ok(!seenTitles.has(`${thread.title} · Vapor Forum`), `Duplicate forum title: ${thread.slug}`);
+      seenTitles.add(`${thread.title} · Vapor Forum`);
+      assert.ok(!seenDescriptions.has(thread.description), `Duplicate forum description: ${thread.slug}`);
+      seenDescriptions.add(thread.description);
+      const forumOg = path.join(PUBLIC_DIR, "og", `forum-${thread.slug}.png`);
+      assert.ok(existsSync(forumOg), `Missing forum OG PNG: forum-${thread.slug}.png`);
+    }
+
+    for (const studio of MUSIC_STUDIO_ROUTES) {
+      assert.ok(studio.title.length <= 68, `Music studio ${studio.slug} title length ${studio.title.length} > 68`);
+      assert.ok(
+        studio.description.length >= 110 && studio.description.length <= 160,
+        `Music studio ${studio.slug} description length ${studio.description.length} outside [110, 160]`,
+      );
+      assert.ok(studio.ogAlt.length <= 125, `Music studio ${studio.slug} ogAlt length ${studio.ogAlt.length} > 125`);
+      assert.ok(!studio.title.includes("\u2014"), `Em dash in music studio title: ${studio.slug}`);
+      assert.ok(!studio.description.includes("\u2014"), `Em dash in music studio description: ${studio.slug}`);
+      assert.ok(!seenTitles.has(studio.title), `Duplicate music studio title: ${studio.slug}`);
+      seenTitles.add(studio.title);
+      assert.ok(!seenDescriptions.has(studio.description), `Duplicate music studio description: ${studio.slug}`);
+      seenDescriptions.add(studio.description);
+      const musicOg = path.join(PUBLIC_DIR, studio.ogImage.replace(/^\/+/, ""));
+      assert.ok(existsSync(musicOg), `Missing music OG PNG: ${studio.ogImage}`);
+    }
   });
 
   it("verifies built static HTML routes carry single canonicals, OG/Twitter images, and valid JSON-LD", () => {
@@ -158,6 +194,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
+      ...FORUM_NAV_ITEMS.map((f) => f.path),
     ];
 
     for (const route of indexableRoutes) {
@@ -193,6 +230,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           JSON.stringify(parsed).includes('"FAQPage"'),
           `Expected FAQPage schema on ${route}`,
         );
+      }
+      if (route.startsWith("/forum/")) {
+        const rawLd = JSON.stringify(parsed);
+        assert.ok(rawLd.includes('"DiscussionForumPosting"'), `Expected DiscussionForumPosting schema on ${route}`);
+        assert.ok(rawLd.includes('"QAPage"'), `Expected QAPage schema on ${route}`);
       }
     }
 
@@ -241,6 +283,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/docs/getting-started",
           "/docs/git-worktrees-for-coding-agents",
           "/blog/formal-verification-and-testing",
+          "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
         ),
         fc.integer({ min: 0, max: 10 }),
         fc.integer({ min: 0, max: 10 }),
@@ -574,5 +617,30 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(!sampleScrub.markdown.includes("/Users/alex"));
     assert.ok(!sampleScrub.markdown.includes("demo_staging_token_9876543210abcdef"));
     assert.equal(sampleScrub.cacheReadTokens, 96400);
+  });
+
+  it("renders valid, injection-safe SVG scorecards across arbitrary query strings", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.string({ maxLength: 40 }),
+        fc.string({ maxLength: 40 }),
+        fc.string({ maxLength: 40 }),
+        fc.string({ maxLength: 40 }),
+        fc.string({ maxLength: 40 }),
+        async (spend, fee, cache, win, h) => {
+          const qs = new URLSearchParams({ spend, fee, cache, window: win, h });
+          const res = handleTrailBadgeRequest(
+            new Request(`https://vapor.town/api/trail/badge.svg?${qs.toString()}`),
+          );
+          assert.equal(res.status, 200);
+          assert.match(res.headers.get("content-type") ?? "", /image\/svg\+xml/);
+          const svg = await res.text();
+          assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+          assert.ok(!svg.toLowerCase().includes("<script"));
+          assert.ok(!svg.includes("NaN") && !svg.includes("Infinity"));
+        },
+      ),
+      { numRuns: 60 },
+    );
   });
 });

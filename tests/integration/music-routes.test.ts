@@ -29,6 +29,12 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     ["/music/legacy", "/music/legacy/"],
     ["/music/docs", "/music/docs/"],
     ["/music/docs/", "/music/docs/"],
+    ["/music/piano-roll", "/music/piano-roll/"],
+    ["/music/piano-roll/", "/music/piano-roll/"],
+    ["/music/piano-roll.md", "/music/piano-roll.md"],
+    ["/music/midi-editor", "/music/midi-editor/"],
+    ["/music/synth", "/music/synth/"],
+    ["/music/chord-generator", "/music/chord-generator/"],
     ["/music/skill.md", "/music/skill.md"],
     ["/music/transfer", "/music/transfer/"],
     ["/music/transfer/", "/music/transfer/"],
@@ -36,21 +42,43 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     const page = await worker.fetch(new Request(origin + route), env);
     assert.equal(page.status, 200);
     assert.equal(await page.text(), "document " + origin + asset);
-    assert.equal(page.headers.get("content-type"), route === "/music/skill.md" ? "text/markdown; charset=utf-8" : "text/html");
+    assert.equal(page.headers.get("content-type"), route.endsWith(".md") ? "text/markdown; charset=utf-8" : "text/html");
     if (asset === "/music/transfer/") {
       assert.equal(page.headers.get("cache-control"), "no-cache, no-transform");
       assert.equal(page.headers.get("content-security-policy"), "script-src 'self'; connect-src 'none'; form-action 'none'");
     } else {
       assert.equal(page.headers.get("cache-control"), "no-cache");
     }
-    // Only the front door and its guide are indexed.
-    const indexed = ["/music?seed=2", "/music/", "/music/docs", "/music/docs/", "/music/skill.md"].includes(route);
-    if (route === "/music/skill.md") {
-      // An agent on any site may fetch the skill.
+    // Only the front door, dedicated studio modes, and guides are indexed.
+    const indexed = [
+      "/music?seed=2",
+      "/music/",
+      "/music/docs",
+      "/music/docs/",
+      "/music/piano-roll",
+      "/music/piano-roll/",
+      "/music/piano-roll.md",
+      "/music/midi-editor",
+      "/music/synth",
+      "/music/chord-generator",
+      "/music/skill.md",
+    ].includes(route);
+    if (route.endsWith(".md")) {
+      // An agent on any site may fetch Markdown music guides and skills.
       assert.equal(page.headers.get("access-control-allow-origin"), "*");
     }
     assert.equal(page.headers.get("x-robots-tag"), indexed ? null : "noindex", route);
   }
+  const negotiatedStudio = await worker.fetch(
+    new Request(origin + "/music/midi-editor", {
+      headers: { accept: "text/markdown, text/html;q=0.5" },
+    }),
+    env,
+  );
+  assert.equal(negotiatedStudio.status, 200);
+  assert.equal(await negotiatedStudio.text(), "document " + origin + "/music/midi-editor.md");
+  assert.match(negotiatedStudio.headers.get("content-type") ?? "", /text\/markdown/);
+  assert.equal(negotiatedStudio.headers.get("vary"), "Accept");
   const head = await worker.fetch(new Request(origin + "/music", { method: "HEAD" }), env);
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
@@ -68,6 +96,12 @@ it("tells agents where the music skill is", async () => {
   const text = await page.text();
   assert.match(text, /\n## Music\n\n- \[Vapor Music skill\]\(https:\/\/vapor\.town\/music\/skill\.md\)/);
   assert.match(text, /https:\/\/vapor\.town\/music\/docs/);
+  assert.match(text, /https:\/\/vapor\.town\/music\/piano-roll\.md/);
+  assert.match(text, /https:\/\/vapor\.town\/music\/midi-editor\.md/);
   const map = await (await worker.fetch(new Request("https://vapor.town/sitemap.xml"), {})).text();
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/docs<\/loc>/);
+  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/piano-roll<\/loc>/);
+  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/midi-editor<\/loc>/);
+  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/synth<\/loc>/);
+  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/chord-generator<\/loc>/);
 });

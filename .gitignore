@@ -24,6 +24,7 @@ apps/web/public/blog/
 apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/compare/
+apps/web/public/forum/
 apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/robots.txt

@@ -120,6 +120,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(robotsText.includes("User-agent: GPTBot"));
       assert.ok(robotsText.includes("User-agent: ClaudeBot"));
       assert.ok(robotsText.includes("User-agent: PerplexityBot"));
+      assert.ok(robotsText.includes("Allow: /api/trail/badge.svg"));
       assert.ok(robotsText.includes("Disallow: /api/"));
       assert.ok(robotsText.includes("Sitemap: https://vapor.town/sitemap.xml"));
 
@@ -141,6 +142,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(llmsUrls.has("https://vapor.town/blog/formal-verification-and-testing.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/rex-and-the-layer-above-the-harness.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/agent-browsers-and-vapor-browser.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/always-on-agent-harnesses-market-map.md"));
+      assert.ok(llmsUrls.has("https://vapor.town/blog/atom.xml"));
+      assert.ok(llmsUrls.has("https://vapor.town/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md"));
 
       const llmsFullRes = await worker.fetch(new Request("https://vapor.town/llms-full.txt"), env);
       assert.equal(llmsFullRes.status, 200);
@@ -198,6 +202,16 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/formal-verification-and-testing</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/rex-and-the-layer-above-the-harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/agent-browsers-and-vapor-browser</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/always-on-agent-harnesses-market-map</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/atom.xml</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/feed.xml</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/openclaw-vs-hermes-agent-vs-vapor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/codex-vs-cursor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/aws-kiro-spec-driven-ide-vs-vapor</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/mac-mini-always-on-coding-agent-host</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/clean-uninstall-and-reset-claude-code-codex-antigravity</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/forum/claude-code-429-rate-limit-and-5-hour-window-recovery</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/music/piano-roll</loc>"));
 
       assert.ok(llmsText.includes("https://vapor.town/docs/missions.md"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/docs/missions</loc>"));
@@ -261,6 +275,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/install-and-update-claude-code-codex-and-antigravity", "[latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
+        ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
+        ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
+        ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
       ] as const) {
         const negotiated = await worker.fetch(
           new Request(`https://vapor.town${routePath}`, {
@@ -279,7 +296,29 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const blogRssRes = await worker.fetch(new Request("https://vapor.town/blog/rss.xml"), env);
       assert.equal(blogRssRes.status, 200);
       assert.match(blogRssRes.headers.get("content-type") ?? "", /application\/rss\+xml/);
-      assert.ok((await blogRssRes.text()).includes("<rss version=\"2.0\""));
+      const rssBody = await blogRssRes.text();
+      assert.ok(rssBody.includes('<rss version="2.0"'));
+      assert.ok(rssBody.includes("<content:encoded>"));
+
+      const blogFeedRes = await worker.fetch(new Request("https://vapor.town/blog/feed.xml"), env);
+      assert.equal(blogFeedRes.status, 200);
+      assert.match(blogFeedRes.headers.get("content-type") ?? "", /application\/rss\+xml/);
+
+      const blogAtomRes = await worker.fetch(new Request("https://vapor.town/blog/atom.xml"), env);
+      assert.equal(blogAtomRes.status, 200);
+      assert.match(blogAtomRes.headers.get("content-type") ?? "", /application\/atom\+xml/);
+      const atomBody = await blogAtomRes.text();
+      assert.ok(atomBody.includes('<feed xmlns="http://www.w3.org/2005/Atom">'));
+      assert.ok(atomBody.includes("always-on-agent-harnesses-market-map"));
+
+      const badgeRes = await worker.fetch(
+        new Request("https://vapor.town/api/trail/badge.svg?spend=2840&fee=200&cache=96.4&window=30d"),
+        env,
+      );
+      assert.equal(badgeRes.status, 200);
+      assert.match(badgeRes.headers.get("content-type") ?? "", /image\/svg\+xml/);
+      const badgeSvg = await badgeRes.text();
+      assert.ok(badgeSvg.includes("VAPOR TRAIL") && badgeSvg.includes("14.2x") && badgeSvg.includes("96.4%"));
 
       const missingBlogMdRes = await worker.fetch(new Request("https://vapor.town/blog/nope.md"), env);
       assert.equal(missingBlogMdRes.status, 404);
