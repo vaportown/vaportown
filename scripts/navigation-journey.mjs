@@ -542,16 +542,26 @@ async function assertWorldReachesFooter(showcase) {
     const footerEl = region.closest("footer");
     const footer = footerEl.getBoundingClientRect();
     const footerBar = footerEl.querySelector(".sl-footer-bar")?.getBoundingClientRect() ?? null;
+    const panels = document.querySelectorAll("main .panel");
+    const lastPanel = panels.length > 0 ? panels[panels.length - 1].getBoundingClientRect() : null;
     const bodyPaddingBottom = parseFloat(getComputedStyle(document.body).paddingBottom || "0");
     if (!canvas) throw new Error("The world canvas is missing.");
     return {
       gap: Math.max(Math.abs(scene.bottom - footer.bottom), Math.abs(canvas.bottom - footer.bottom)),
       barAboveScene: footerBar ? footerBar.bottom <= scene.top + 1 : true,
+      gapAboveBar: footerBar && lastPanel ? footerBar.top - lastPanel.bottom : null,
+      gapBelowBar: footerBar ? scene.top - footerBar.bottom : null,
       bodyPaddingBottom,
     };
   });
   assert.ok(layout.gap <= 1, `The world must cover the bottom of the footer (gap: ${layout.gap}px).`);
   assert.ok(layout.barAboveScene, "The footer bar must sit above the 3D scene so nothing overlays the bottom edge.");
+  if (layout.gapAboveBar !== null && layout.gapBelowBar !== null) {
+    assert.ok(
+      Math.abs(layout.gapAboveBar - layout.gapBelowBar) <= 1,
+      `Footer bar must have equal padding above (${layout.gapAboveBar}px) and below (${layout.gapBelowBar}px).`,
+    );
+  }
   assert.ok(layout.bodyPaddingBottom <= 0.5, `Body must have zero bottom padding beneath the 3D scene (got ${layout.bodyPaddingBottom}px).`);
 }
 
