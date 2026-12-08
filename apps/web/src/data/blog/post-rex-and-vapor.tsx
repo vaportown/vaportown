@@ -546,8 +546,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
             term="Inner vs. outer harness"
             number={2}
           >
-            An inner harness is the vendor&rsquo;s coding CLI loop (
-            claude, codex, or agy) that
+            An inner harness is the vendor&rsquo;s coding CLI loop (claude, codex, or agy) that
             reads files, runs tools, and edits code. An outer harness is any
             wrapper around that CLI managing panes, branches, alerts, or account
             pools.
@@ -586,8 +585,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
             number={3}
           >
             Shipped in Ghostty 1.4 and Rex, <code>OSC 7501</code> is a terminal
-            escape sequence reporting working, blocked
-            , or idle states without spinner scraping. Outside Rex,
+            escape sequence reporting working, blocked, or idle states without spinner scraping. Outside Rex,
             Vapor answers the startup capability query itself so every POSIX
             terminal receives status frames.
           </MarginNote>
@@ -601,8 +599,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
           </MarginTerm>{" "}
           (&ldquo;Program Status&rdquo;) in Ghostty 1.4 alongside
           Superlogical&rsquo;s <strong>Rex</strong> (announced July 29, 2026).
-          Any CLI inside a terminal could emit structured lifecycle frames (
-          idle, working, blocked,{" "}
+          Any CLI inside a terminal could emit structured lifecycle frames (idle, working, blocked,{" "}
           done, and error) through standard stdout
           escape sequences:
         </p>
@@ -625,8 +622,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
         Unix-socket JSON-RPC. Paseo pairs local inner CLIs with an
         open-source end-to-end encrypted (E2EE) relay to mobile, web, and{" "}
         @getpaseo/cli, yet every spawned agent process remains tied
-        to one signed-in account. Meanwhile, ToS-compliant API gateways (
-        LiteLLM, OpenRouter) bill per token instead of
+        to one signed-in account. Meanwhile, ToS-compliant API gateways (LiteLLM, OpenRouter) bill per token instead of
         pooling flat-rate CLI seats. Proxies like Auto that
         extracted consumer OAuth tokens into server stores ran into
         Anthropic&rsquo;s January 9 and spring 2026 enforcement waves, alongside
@@ -682,8 +678,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
             Happy, cmux):
           </strong>{" "}
           Adds Git-worktree diff UIs (Conductor,{" "}
-          T3 Code), scriptable macOS terminal chrome (
-          cmux), or E2EE mobile/web relays (Paseo)
+          T3 Code), scriptable macOS terminal chrome (cmux), or E2EE mobile/web relays (Paseo)
           around local inner CLIs. Each spawned agent process binds one login.
         </li>
         <li>
@@ -693,8 +688,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
           </strong>{" "}
           Moves execution into remote containers (giving up local macOS
           toolchains, Simulator.app, hardware keys, and local CLI
-          seats). Or it routes HTTP traffic through metered API gateways (
-          LiteLLM, OpenRouter) or consumer OAuth
+          seats). Or it routes HTTP traffic through metered API gateways (LiteLLM, OpenRouter) or consumer OAuth
           extractors (Auto).
         </li>
         <li>
@@ -714,8 +708,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
 
       <p>
         Figure 1 plots execution locus horizontally (0 local PTY to{" "}
-        10 cloud proxy) against continuity vertically (
-        0 quota-blind to 10 pooled live swap). Rex
+        10 cloud proxy) against continuity vertically (0 quota-blind to 10 pooled live swap). Rex
         sits at (0.90, 1.55) and first-party inner CLIs cluster
         between (1.25, 2.35) and (1.55, 4.05).{" "}
         <strong>Vapor</strong> occupies (0.90, 8.85): local PTY
@@ -983,8 +976,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
       </SectionHeading>
 
       <p>
-        Wrapping an interactive coding agent inside a pseudo-terminal (
-        PTY) connects your terminal window and the child CLI
+        Wrapping an interactive coding agent inside a pseudo-terminal (PTY) connects your terminal window and the child CLI
         through a virtual terminal pair. That single byte pipe mixes visible
         text, cursor movement, window resizes, and hidden capability handshakes. Every
         misread escape byte corrupts rendering, drops keystrokes, or misfires an

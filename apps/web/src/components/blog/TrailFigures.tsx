@@ -808,8 +808,7 @@ export function TokenToFuelPrismFigure() {
           </>
         ) : (
           <>
-            <strong>Benchmark denominator:</strong> SemiAnalysis (
-            2026-12-03, bundled with Vapor Trail) measured full-utilization
+            <strong>Benchmark denominator:</strong> SemiAnalysis (2026-12-03, bundled with Vapor Trail) measured full-utilization
             monthly API ceilings across $200/month individual plans at standard
             list rates. Your realized multiple depends on model mix, cache hit rate,
             and utilization before 5-hour and weekly resets.

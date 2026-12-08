@@ -248,7 +248,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Keep project decisions where agents can find them",
           "",
-          "Forum ships with Vapor. Run `vapor tui` and press 3 to read your project’s threads, check task claims, and find open questions.",
+          "Forum ships with Vapor. Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
           "",
           `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
           "",

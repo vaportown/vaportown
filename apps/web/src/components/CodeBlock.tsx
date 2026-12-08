@@ -23,7 +23,7 @@ export function CodeBlock({
   lineNumbers,
   className,
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const trimmed = code.replace(/\n$/, "");
   const fallbackHtml = useMemo(() => escapeFallbackHtml(trimmed), [trimmed]);
@@ -46,11 +46,13 @@ export function CodeBlock({
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(trimmed);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      setCopyState("copied");
     } catch {
-      setCopied(false);
+      // Clipboard access can be refused (permissions, insecure context); say
+      // so, and the reader can still select the text by hand.
+      setCopyState("failed");
     }
+    window.setTimeout(() => setCopyState("idle"), 1800);
   }
 
   const classes = ["code-frame", title ? "has-caption" : "", className ?? ""]
@@ -67,10 +69,11 @@ export function CodeBlock({
       <button
         type="button"
         className="code-copy"
-        data-copied={copied || undefined}
+        data-copied={copyState === "copied" || undefined}
+        data-failed={copyState === "failed" || undefined}
         onClick={handleCopy}
       >
-        {copied ? "Copied" : "Copy"}
+        {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
       </button>
     </figure>
   );

@@ -203,7 +203,7 @@ export const VAPOR_TRAIL_MARKDOWN_BODY = `Thursday afternoon arrives, and your a
 
 Both numbers mislead in opposite directions. Roughly 95% to 99% of input tokens in coding loops are cached prefix reads billed at 2.5% to 10% of fresh input. Those logs also repeat streaming snapshots and copy parent histories into subagent files. Meanwhile, flat-rate $200 plans hide dollar capacity behind a 0 to 100% bar that vendors re-meter without UI changes.
 
-Across 2026, an active open-source ecosystem grew around those local session folders. Tools such as **Atuin Threads**, **Letta's Trajectory**, **Entire**, **SpecStory**, **claude-code-transcripts**, **ccusage**, and **CodexBar** each serve a distinct job. They span cross-machine session resumption, memory formation, Git provenance, and daily cost tables.
+Across 2026, an active open-source ecosystem grew around those local session folders. Tools such as **Atuin Threads**, **Letta's \`@letta-ai/trajectory\`**, **Entire**, **SpecStory**, **claude-code-transcripts**, **ccusage**, and **CodexBar** each serve a distinct job. They span cross-machine session resumption, memory formation, Git provenance, and daily cost tables.
 
 We built [Vapor Trail](https://github.com/vaportown/vapor-trail) (MIT) for the missing operational slice: a zero-dependency Python 3.9+ ledger, driven by the \`trail\` command. By default, Trail indexes Claude Code, Codex, and Antigravity logs into local SQLite with **zero prompt bytes stored on disk**. It prices four cache classes in cents (1 fuel = $0.01) and calibrates quota bars into remaining hours inside [Vapor](https://github.com/vaportown/vapor) and [Vapor.app](https://github.com/vaportown/vapor-mac).
 
@@ -261,11 +261,11 @@ Atuin's strength is **continuity and recall**. You can start an investigation on
 
 ### 2. Cross-harness trajectory normalizers (Letta Trajectory)
 
-Every coding runtime invents its own log format: Claude Code nests message blocks, Codex logs rollout transitions, and IDE agents write SQLite or JSON arrays. Letta AI's [Letta Trajectory](https://github.com/letta-ai/trajectory) (published on PyPI as \`agent-trajectory\`, Apache-2.0) solves that Babel problem for downstream models.
+Every coding runtime invents its own log format: Claude Code nests message blocks, Codex logs rollout transitions, and IDE agents write SQLite or JSON arrays. Letta AI's [\`@letta-ai/trajectory\`](https://github.com/letta-ai/trajectory) (published on PyPI as \`agent-trajectory\`, Apache-2.0) solves that Babel problem for downstream models.
 
 The \`normalizeTranscript\` function parses logs from over a dozen harnesses (including Claude Code, Codex, Cursor, OpenHands, Gemini CLI, and Letta Code) into \`trajectory-v1\` JSON records. Each sequence orders meta, user, assistant, reasoning, tool, and observation entries while dropping UI streaming frames and truncating multi-megabyte outputs. That compression fits agent memory formation, background reflection, and offline fine-tuning datasets.
 
-Auditing Letta Trajectory while designing Vapor Trail clarified an irreversible boundary: **normalized trajectories cannot reconstruct API bills**. Once a normalizer strips instruction-file preambles, collapses retries, drops encrypted reasoning tokens, or truncates a 4 MB test log, tokenizing the remaining text undercounts billed usage by an order of magnitude.
+Auditing @letta-ai/trajectory while designing Vapor Trail clarified an irreversible boundary: **normalized trajectories cannot reconstruct API bills**. Once a normalizer strips instruction-file preambles, collapses retries, drops encrypted reasoning tokens, or truncates a 4 MB test log, tokenizing the remaining text undercounts billed usage by an order of magnitude.
 
 ### 3. Git-linked checkpoints and repository Markdown (Entire and SpecStory)
 
@@ -299,13 +299,13 @@ For individual builders on flat-rate plans, cloud tracing carries three trade-of
 
 ## Indexing local agent logs with zero prompt text on disk
 
-Comparing Letta Trajectory, Atuin Threads, and ccusage settled Vapor Trail's ingestion order. **Extract native per-call token receipts first, deduplicate harness replay rows second, and discard prompt and tool text before writing to disk.**
+Comparing @letta-ai/trajectory, Atuin Threads, and ccusage settled Vapor Trail's ingestion order. **Extract native per-call token receipts first, deduplicate harness replay rows second, and discard prompt and tool text before writing to disk.**
 
 Scanning the Claude Code, Codex, and Antigravity session folders, plus isolated multi-account profile folders, without following symlinks, \`trail sync\` resolves three structural traps in raw vendor JSONL files:
 
 1. **Streaming partial rows versus final receipts:** Harnesses write incremental JSONL snapshots while a response streams. Trail keys every model call by source and call ID and updates token counters monotonically in place, preferring per-response receipt records over cumulative session deltas whenever both appear.
 2. **Subagent fork-history inflation:** Multi-agent runs copy parent context into child logs. Codex child rollouts inherit pre-fork parent events with new timestamps, while Claude Code parent files log sidechain rows beside separate subagent logs. Trail skips copied pre-fork prefixes and attributes sidechain work once to its worker file, preventing 3x to 10x token inflation.
-3. **Wrapper stripping and zero-text default storage:** Harness-injected system preambles, compaction summaries, and synthetic status pings are excluded from human prompt counts. By default, the prompt and final-answer columns stay empty in Trail's local SQLite database (owner-only mode 0600), storing **zero bytes of prompt text, file diffs, or tool outputs**.
+3. **Wrapper stripping and zero-text default storage:** Harness-injected system preambles, compaction summaries, and synthetic status pings are excluded from human prompt counts. By default, the prompt and final-answer columns remain NULL in Trail's local SQLite database (owner-only mode 0600), storing **zero bytes of prompt text, file diffs, or tool outputs**.
 
 > **Note (Ephemeral text inspection):** \`trail show <exchange-id> --include-text\` locates the original JSONL transcript on disk and parses that single exchange into an in-memory SQLite database. It prints the prompt and final answer, then discards both on exit.
 
@@ -331,7 +331,7 @@ Trail expresses cost in **fuel**, where **1 fuel = $0.01 USD** (one cent), store
 
 > **Note (Why integer microfuel):** Binary IEEE-754 floating-point numbers cannot represent $0.01 or $0.10 exactly, accumulating rounding drift across hundreds of thousands of API calls. Integer microfuel keeps SQLite sum queries associative and exact to the millionth of a cent.
 
-In [the pricing module](https://github.com/vaportown/vapor-trail/blob/v0.1.3/trail/pricing.py), exact decimal arithmetic prices all four mutually exclusive token buckets and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
+In [the pricing module](https://github.com/vaportown/vapor-trail/blob/v0.1.3/trail/pricing.py), the pricing function prices all four mutually exclusive token buckets with exact decimal arithmetic and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
 
 \`\`\`python
 ${CODE_PRICING_PY}
@@ -357,7 +357,7 @@ When paired with the \`vapord\` daemon, Vapor writes verified 5-hour and weekly 
 
 > **Note (Walk-forward calibration):** Before \`trail forecast\` answers whether a planned fuel budget fits before reset, it replays prior spans in chronological order, testing each prediction strictly on spans observed earlier. Uncalibrated or noisy windows return \`fit: "unknown"\` instead of a false promise.
 
-Inside Vapor.app and the \`vapor tui\` pool table, calibrated forecasts map to three operational states:
+Inside Vapor.app and \`vapor tui\`, calibrated forecasts map to three operational states:
 
 1. **Hours range before reset:** When projected exhaustion arrives before reset, Vapor displays the P10 to P90 pace band, such as “Trail · Weekly quota had 1–4.5h left at the last observed pace.”
 2. **Reset arrives first:** When even the fast-burn P90 pace outlasts the countdown clock, Vapor reports “Trail · Primary quota should reset before it runs out.”
@@ -368,7 +368,7 @@ Inside Vapor.app and the \`vapor tui\` pool table, calibrated forecasts map to t
 Vapor Trail does one narrow job well, and several sibling open-source tools are the right choice when your goal differs:
 
 - **Cross-machine thread resumption and shell recall:** Choose [Atuin Threads](https://github.com/atuinsh/atuin) for end-to-end encrypted sync, \`atuin resume\` across hosts, or MCP search over shell and agent history.
-- **Agent memory, evaluations, and fine-tuning corpora:** Choose Letta's [Trajectory](https://github.com/letta-ai/trajectory) when you need normalized prompt, reasoning, and tool records across a dozen+ harnesses.
+- **Agent memory, evaluations, and fine-tuning corpora:** Choose Letta's [\`@letta-ai/trajectory\`](https://github.com/letta-ai/trajectory) when you need normalized prompt, reasoning, and tool records across a dozen+ harnesses.
 - **Git commit provenance and HTML sharing:** Choose [Entire](https://github.com/entireio/cli) or [SpecStory](https://github.com/specstoryai) to bind sessions to commits and PRs, or [claude-code-transcripts](https://github.com/simonw/claude-code-transcripts) to publish HTML sessions to GitHub Gists.
 - **Zero-index CLI tables and broad IDE meters:** Run [ccusage](https://github.com/ryoppippi/ccusage) for instant ad-hoc cost tables without a local SQLite database, or [CodexBar](https://github.com/steipete/CodexBar) for Cursor and Copilot menu bar timers.
 - **Trail's three measurement boundaries:** Fuel uses standard models.dev text list rates rather than enterprise discounts. Ambiguous cumulative deltas stay unpriced and show as the gap between calls and priced calls, and unlogged web or mobile chats surface as unattributed meter movement.
@@ -454,7 +454,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
         Across 2026, an active open-source ecosystem grew around those local
         session folders. Tools such as <strong>Atuin Threads</strong>,{" "}
         <strong>
-          Letta&apos;s Trajectory
+          Letta&apos;s <code>@letta-ai/trajectory</code>
         </strong>
         , <strong>Entire</strong>, <strong>SpecStory</strong>,{" "}
         <strong>claude-code-transcripts</strong>,{" "}
@@ -650,8 +650,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
 
       <p>
         Depending on model choice, one $200 subscription delivered{" "}
-        $2,460 (12.30x) to $11,726 (
-        58.63x) in API list value. On November 26, 2026, OpenAI cut{" "}
+        $2,460 (12.30x) to $11,726 (58.63x) in API list value. On November 26, 2026, OpenAI cut{" "}
         ChatGPT Pro 200 capacity on <code>gpt-6.2-sol</code> from{" "}
         $5,980 to $4,484. In December, it merged web,
         mobile, and Codex CLI limits behind the same 0 to{" "}
@@ -757,7 +756,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
           target="_blank"
           rel="noreferrer"
         >
-          Letta Trajectory
+          <code>@letta-ai/trajectory</code>
         </a>{" "}
         (published on PyPI as <code>agent-trajectory</code>, Apache-2.0) solves
         that Babel problem for downstream models.
@@ -774,7 +773,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       </p>
 
       <p>
-        Auditing Letta Trajectory while designing Vapor Trail
+        Auditing @letta-ai/trajectory while designing Vapor Trail
         clarified an irreversible boundary:{" "}
         <strong>normalized trajectories cannot reconstruct API bills</strong>.
         Once a normalizer strips instruction-file preambles, collapses
@@ -949,7 +948,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       </SectionHeading>
 
       <p>
-        Comparing Letta Trajectory, Atuin Threads, and{" "}
+        Comparing @letta-ai/trajectory, Atuin Threads, and{" "}
         ccusage settled Vapor Trail&apos;s ingestion order.{" "}
         <strong>
           Extract native per-call token receipts first, deduplicate harness
@@ -986,7 +985,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
           <strong>Wrapper stripping and zero-text default storage:</strong>{" "}
           Harness-injected system preambles, compaction summaries, and synthetic
           status pings are excluded from human prompt counts. By default,
-          the prompt and final-answer columns stay empty in Trail&apos;s local
+          the prompt and final-answer columns remain NULL in Trail&apos;s local
           SQLite database (owner-only mode 0600), storing{" "}
           <strong>
             zero bytes of prompt text, file diffs, or tool outputs
@@ -1092,9 +1091,8 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
         >
           the pricing module
         </a>
-        , exact decimal arithmetic prices all four mutually exclusive token
-        buckets and returns no price
-        whenever a log lacks sufficient evidence for an exact list-rate figure:
+        , the pricing function prices all four mutually exclusive token
+        buckets with exact decimal arithmetic and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
       </p>
 
       <CodeBlock
@@ -1212,7 +1210,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       <QuotaForecastStatesFigure />
 
       <p>
-        Inside Vapor.app and the <code>vapor tui</code> pool table, calibrated
+        Inside Vapor.app and <code>vapor tui</code>, calibrated
         forecasts map to three operational states:
       </p>
 
@@ -1271,7 +1269,7 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
             target="_blank"
             rel="noreferrer"
           >
-            Trajectory
+            <code>@letta-ai/trajectory</code>
           </a>{" "}
           when you need normalized prompt, reasoning,
           and tool records across a dozen+ harnesses.

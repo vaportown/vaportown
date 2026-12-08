@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { INSTALL } from "../data/product";
+import "../styles/download.css";
 
 const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
 
@@ -11,9 +12,9 @@ const OPTIONS = [
     cmd: INSTALL.mac,
     body: (
       <>
-        Vapor.app, Vapor Browser, <code>vapor</code> and <code>vapord</code>{" "}
-        for Apple silicon Macs on macOS 14 or later. Signed, notarized and
-        updated in place.{" "}
+        Vapor.app (with its ⌘O window and Vapor Browser), <code>vapor</code>{" "}
+        and <code>vapord</code> for Apple silicon Macs on macOS 14 or later.
+        Developer ID signed, Apple notarized and updated through Sparkle 2.{" "}
         <a href={RELEASES} target="_blank" rel="noreferrer" className="sl-link">
           Releases
         </a>
@@ -33,7 +34,13 @@ const OPTIONS = [
   {
     title: "Vapor Browser",
     cmd: INSTALL.browser,
-    body: <>The agent browser on its own. Vapor.app already includes it.</>,
+    body: (
+      <>
+        The agent browser on its own, for Apple silicon Macs on macOS 14 or
+        later. Vapor.app already includes it; install it separately to launch
+        it from Applications or connect to it over the CLI and MCP.
+      </>
+    ),
   },
   {
     title: "From source",
@@ -47,7 +54,12 @@ const OPTIONS = [
   },
 ] as const;
 
-const START = `vapor daemon install   # Linux: vapord --state ~/.config/vapor/pool.json
+const START = `# macOS
+vapor daemon install
+vapor pool import
+
+# Linux
+nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &
 vapor pool import`;
 
 export function DownloadPage() {

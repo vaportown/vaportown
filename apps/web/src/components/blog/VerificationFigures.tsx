@@ -214,8 +214,7 @@ export function VerificationFunnelExplorer() {
         <>
           <strong>Reading the funnel:</strong> Bar width shows approximate
           source-surface share across the 30 targets in Vapor's eight
-          repositories. Coverage tapers from universal static gates (
-          100%, 30/30 targets) to bounded formal
+          repositories. Coverage tapers from universal static gates (100%, 30/30 targets) to bounded formal
           proofs (~5% of lines across 5/30 kernels),
           keeping formal CI jobs between 2s and 4s.
         </>

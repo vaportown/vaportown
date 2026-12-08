@@ -511,20 +511,9 @@ a code:not(pre code) {
   color: var(--ink-light);
 }
 
-.wordmark-wrap {
-  margin: 18px calc(var(--pad-x) * -1) 0;
-  border-top: 1px solid var(--rule);
-  overflow: hidden;
-  line-height: 0;
-}
 
-.wordmark-svg {
-  width: 104%;
-  margin-left: -2%;
-  display: block;
-  transform: translateY(10%);
-  user-select: none;
-}
+
+
 
 /* ==========================================================================
    Hatch Divider Bar & Nerd Glyph Rings
@@ -662,80 +651,31 @@ a code:not(pre code) {
    Two-Column Showcase (Diagram + Code)
    ========================================================================== */
 
-.split-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
-  border-top: 1px solid var(--rule);
-  padding-top: 24px;
-  align-items: start;
-}
 
-.span-7 {
-  grid-column: span 7;
-  min-width: 0;
-}
 
-.span-5 {
-  grid-column: span 5;
-  min-width: 0;
-}
 
-.span-6 {
-  grid-column: span 6;
-  min-width: 0;
-}
+
+
+
+
 
 /* ==========================================================================
    Verification Pyramid Grid
    ========================================================================== */
 
-.pyramid-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
-  border-top: 1px solid var(--rule);
-  padding-top: 24px;
-}
 
-.pyramid-list {
-  grid-column: span 7;
-  display: flex;
-  flex-direction: column;
-}
 
-.pyramid-row {
-  display: grid;
-  grid-template-columns: 165px 1fr;
-  gap: 20px;
-  align-items: baseline;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule);
-}
 
-.pyramid-row:first-child {
-  padding-top: 0;
-}
 
-.pyramid-name {
-  font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: -0.01em;
-}
 
-.pyramid-desc {
-  font-size: 13.5px;
-  line-height: 1.68;
-  color: var(--muted);
-}
 
-.pyramid-aside {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
+
+
+
+
+
+
+
 
 /* ==========================================================================
    Terminal Frame & Shiki Code Frame
@@ -794,6 +734,10 @@ a code:not(pre code) {
 
 .code-copy[data-copied] {
   color: #8fd3ad;
+}
+
+.code-copy[data-failed] {
+  color: #f0a39a;
 }
 
 /* Without a caption, Copy takes its own column so long lines scroll beside
@@ -897,14 +841,7 @@ a code:not(pre code) {
   user-select: none;
 }
 
-.code-fallback {
-  margin: 0;
-  padding: 14px 16px;
-  overflow-x: auto;
-  color: #f2f2f0;
-  font-size: 12.5px;
-  line-height: 1.68;
-}
+
 
 /* ==========================================================================
    Vapor Diagrams (OpenMono Nerd Inline SVG)
@@ -1432,46 +1369,13 @@ a code:not(pre code) {
   align-items: start;
 }
 
-.lab-pane {
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-sub);
-  min-width: 0;
-}
 
-.lab-pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
-.lab-editor {
-  width: 100%;
-  min-height: 460px;
-  padding: 14px 16px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.65;
-  resize: vertical;
-  outline: none;
-}
 
-.lab-preview {
-  padding: 16px 18px;
-  min-height: 460px;
-}
+
+
+
+
 
 /* ==========================================================================
    Auth UI Panels
@@ -1730,10 +1634,7 @@ span.status-banner-icon {
     border-bottom: none;
   }
 
-  .pyramid-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
+  
 
   .docs-pager {
     grid-template-columns: 1fr;
@@ -2050,12 +1951,7 @@ span.status-banner-icon {
   gap: 8px;
 }
 
-.icon-control-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+
 
 .icon-control-label {
   font-size: 12px;
@@ -2103,39 +1999,13 @@ span.status-banner-icon {
   opacity: 0.72;
 }
 
-.icon-seed-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 
-.icon-seed-input {
-  width: 72px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--rule);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--ink-light);
-  font: inherit;
-  font-size: 13px;
-  text-align: center;
-}
 
-.icon-mini-btn {
-  appearance: none;
-  font: inherit;
-  font-size: 12px;
-  color: var(--ink-light);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
 
-.icon-mini-btn:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-}
+
+
+
+
 
 .icon-sliders {
   display: flex;
@@ -2264,11 +2134,7 @@ span.status-banner-icon {
   transform: rotate(6deg);
 }
 
-.eyebrow-plume {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
+
 
 .vapor-plume {
   display: inline-block;
@@ -2329,56 +2195,5 @@ span.status-banner-icon {
 
   .icon-batch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ==========================================================================
-   Install list (Download page): description left, command right
-   ========================================================================== */
-
-.install-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--rule);
-}
-
-.install-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
-  gap: 14px clamp(20px, 3vw, 40px);
-  align-items: start;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.install-copy h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.install-copy p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.install-cmd .code-body pre.shiki {
-  font-size: 12px;
-}
-
-.install-subhead {
-  margin: 36px 0 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-@media (max-width: 860px) {
-  .install-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

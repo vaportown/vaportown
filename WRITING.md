@@ -91,7 +91,7 @@ The whole site is set in one monospace face, so inline code is marked only by a 
 
 - Mark text the reader types, copies or searches for: commands (`vapor pool import`), flags (`--profile`), environment variables, config keys, short identifiers such as a function or protocol message the next sentence explains.
 - Never mark numbers, prices, percentages, durations, sizes, dates, versions in running text, product or plan names (Vapor Browser, ChatGPT Pro, Claude in Chrome), company or project names, model families, states (working, idle) or ordinary words for emphasis. Use **bold** for emphasis, sparingly.
-- Name a binary in code (`vapor`, `vapord`) the first time in a section; after that the plain word reads fine.
+- Binaries keep their backticks (`vapor`, `vapord`), as the canonical naming rule above requires.
 - Keep file paths and repository paths out of running prose. Say what the code does ("the pricing module", "the browser's session model"), and link the source once if the reader may want it. A path belongs in prose only when the reader must open, create or edit that file, and then once.
 - Do not stack more than two code spans in a sentence. If a sentence needs more, it is a list, a table or a code block.
 - Tables: leave figures, prices and multipliers as plain text; mark only cells the reader would copy, such as model IDs or commands.
