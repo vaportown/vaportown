@@ -795,6 +795,10 @@
           "image": "04b-forum-thread.png"
         },
         {
+          "action": "Open /models, /templates, /directory, and the llms.txt & AI crawler builder, plus recover from /models/no-such-model and /templates/no-such-template.",
+          "expect": "Four-bucket cache rate simulators, portable AGENTS.md blueprints with SVG badges, the complete site directory, and AI crawler robots.txt outputs render without overflow and recover cleanly from unknown slugs."
+        },
+        {
           "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
           "expect": "Controls, tables, and FAQ cards fit within 320px with zero horizontal overflow.",
           "image": "05-calculator-phone.png"
@@ -809,6 +813,9 @@
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/CompareDetailPage.tsx",
         "apps/web/src/routes/ForumPage.tsx",
+        "apps/web/src/routes/ModelsPage.tsx",
+        "apps/web/src/routes/TemplatesPage.tsx",
+        "apps/web/src/routes/DirectoryPage.tsx",
         "apps/web/src/styles/tools.css",
         "apps/web/src/data/tool-nav.ts",
         "apps/web/src/data/tools/catalog.ts",
@@ -816,10 +823,17 @@
         "apps/web/src/data/comparisons.ts",
         "apps/web/src/data/forum-nav.ts",
         "apps/web/src/data/forum-threads.ts",
+        "apps/web/src/data/model-nav.ts",
+        "apps/web/src/data/models.ts",
+        "apps/web/src/data/template-nav.ts",
+        "apps/web/src/data/templates.ts",
+        "apps/web/src/data/directory-markdown.ts",
         "apps/web/src/data/doc-nav.ts",
         "apps/web/src/data/docs.ts",
         "apps/web/src/music-route.ts",
+        "apps/web/src/music-studio-catalog.ts",
         "apps/web/src/server/trail-badge.ts",
+        "apps/web/src/server/agents-badge.ts",
         "apps/web/blog/build.mjs",
         "apps/web/src/worker.ts",
         "scripts/tools-and-compare-journey.mjs"

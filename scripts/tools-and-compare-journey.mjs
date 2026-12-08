@@ -39,7 +39,7 @@ try {
       if (url.pathname === "/api/analytics/config") {
         return route.fulfill({ json: { enabled: false } });
       }
-      if (url.pathname === "/api/trail/badge.svg") {
+      if (url.pathname === "/api/trail/badge.svg" || url.pathname === "/api/agents-md/badge.svg") {
         return route.continue();
       }
       return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
@@ -207,6 +207,20 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03h-transcript-scrubber.png");
 
+  await page.goto(`${origin}/tools/llms-txt-and-ai-crawler-validator`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "llms.txt, ClaudeBot, and AI crawler robots.txt builder",
+    })
+    .waitFor();
+  assert.match(
+    await page.locator('.vt-card[aria-live="polite"]').innerText(),
+    /Claude-SearchBot/,
+  );
+  await assertNoOverflow(page, "/tools/llms-txt-and-ai-crawler-validator desktop");
+  await assertReadableOverlay(page.locator("main"));
+
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await page.goto(`${origin}/tools/no-such-tool`);
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
@@ -268,6 +282,13 @@ try {
     ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor"],
     ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
     ["/music/midi-editor.md", "# Online MIDI Editor and Live Text Score Studio"],
+    ["/music/circle-of-fifths.md", "# Interactive Circle of Fifths and Camelot Wheel"],
+    ["/tools/llms-txt-and-ai-crawler-validator.md", "# llms.txt, ClaudeBot, and AI crawler robots.txt builder"],
+    ["/models.md", "# Coding Model & Subscription Token Economics Directory"],
+    ["/models/claude-code-pricing-and-token-rates.md", "# Claude Code pricing, subscription tiers, and API token rates"],
+    ["/templates.md", "# Portable AGENTS.md, CLAUDE.md, & SKILL.md Stack Blueprints"],
+    ["/templates/typescript-nextjs-and-react.md", "# TypeScript, React, and Next.js AGENTS.md and SKILL.md template"],
+    ["/directory.md", "# Vapor Site Directory & Complete Resource Index"],
   ]) {
     const res = await page.request.get(`${origin}${mdPath}`);
     assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
@@ -302,6 +323,62 @@ try {
   await page.getByRole("link", { name: "Back to Vapor Forum" }).click();
   await page.waitForURL("**/forum");
 
+  // 5c. Open /models, /templates, and /directory plus unknown-slug recovery paths.
+  await page.goto(`${origin}/models`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Coding model API rates and subscription break-even reference",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/models desktop");
+  await page.goto(`${origin}/models/claude-code-pricing-and-token-rates`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Claude Code pricing, subscription tiers, and API token rates",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/models/:slug desktop");
+  await page.goto(`${origin}/models/no-such-model`);
+  await page
+    .getByRole("heading", { level: 1, name: "Model pricing guide not found." })
+    .waitFor();
+  await page.getByRole("link", { name: "All model pricing guides" }).click();
+  await page.waitForURL("**/models");
+
+  await page.goto(`${origin}/templates`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/templates desktop");
+  await page.goto(`${origin}/templates/typescript-nextjs-and-react`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "TypeScript, React, and Next.js AGENTS.md and SKILL.md template",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/templates/:slug desktop");
+  await page.goto(`${origin}/templates/no-such-template`);
+  await page
+    .getByRole("heading", { level: 1, name: "Stack blueprint not found." })
+    .waitFor();
+  await page.getByRole("link", { name: "All stack blueprints" }).click();
+  await page.waitForURL("**/templates");
+
+  await page.goto(`${origin}/directory`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Complete Vapor directory and technical index",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/directory desktop");
+
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const route of [
@@ -331,6 +408,12 @@ try {
     "/compare/openclaw-vs-hermes-agent-vs-vapor",
     "/docs/mac-mini-always-on-coding-agent-host",
     "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+    "/tools/llms-txt-and-ai-crawler-validator",
+    "/models",
+    "/models/claude-code-pricing-and-token-rates",
+    "/templates",
+    "/templates/typescript-nextjs-and-react",
+    "/directory",
   ]) {
     await page.goto(`${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();

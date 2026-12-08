@@ -13,9 +13,11 @@ import sharp from "sharp";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
 import { FORUM_NAV_ITEMS } from "../apps/web/src/data/forum-nav.ts";
+import { MODEL_NAV_ITEMS } from "../apps/web/src/data/model-nav.ts";
 import { MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
+import { TEMPLATE_NAV_ITEMS } from "../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
-import { MUSIC_STUDIO_ROUTES } from "../apps/web/src/music-route.ts";
+import { MUSIC_STUDIO_CATALOG } from "../apps/web/src/music-studio-catalog.ts";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
@@ -159,6 +161,33 @@ const CARDS = [
     footerRight: "HTML calculators + Raw .md",
   },
   {
+    file: "vapor-models.png",
+    eyebrow: "Token economics directory",
+    title: "Coding model prompt-cache rates and plan break-even",
+    subtitle:
+      "Four-bucket input, cache-write, cache-read, and output pricing across Opus, GPT-6.2 Sol, and Gemini 3.1 Pro.",
+    pathLabel: "vapor.town/models",
+    footerRight: "Interactive simulators + Raw .md",
+  },
+  {
+    file: "vapor-templates.png",
+    eyebrow: "Portable instruction blueprints",
+    title: "AGENTS.md, CLAUDE.md, and SKILL.md stack templates",
+    subtitle:
+      "Copy-pasteable repository instructions under 800 tokens, hook guardrails, and on-demand CLI skills.",
+    pathLabel: "vapor.town/templates",
+    footerRight: "All <800 tokens + curl .md",
+  },
+  {
+    file: "vapor-directory.png",
+    eyebrow: "Complete site directory",
+    title: "Every Vapor app, calculator, blueprint, and guide",
+    subtitle:
+      "Flat HTML and Markdown index across product docs, token models, comparisons, Forum Q&A, and Vapor Music.",
+    pathLabel: "vapor.town/directory",
+    footerRight: "HTML hub + /directory.md",
+  },
+  {
     file: "vapor-studio.png",
     eyebrow: "Vapor Studio",
     title: "Every app, CLI, and instrument in Vapor",
@@ -226,7 +255,23 @@ const CARDS = [
     pathLabel: `vapor.town${thread.path}`,
     footerRight: "Verified Q&A · Raw .md",
   })),
-  ...MUSIC_STUDIO_ROUTES.map((studio) => ({
+  ...MODEL_NAV_ITEMS.map((model) => ({
+    file: `model-${model.slug}.png`,
+    eyebrow: `Token economics · ${model.category}`,
+    title: model.title,
+    subtitle: model.description,
+    pathLabel: `vapor.town${model.path}`,
+    footerRight: "4-bucket cache rates · Raw .md",
+  })),
+  ...TEMPLATE_NAV_ITEMS.map((tmpl) => ({
+    file: `template-${tmpl.slug}.png`,
+    eyebrow: `Blueprint · ${tmpl.category}`,
+    title: tmpl.title,
+    subtitle: tmpl.description,
+    pathLabel: `vapor.town${tmpl.path}`,
+    footerRight: "Portable <800 tokens · Raw .md",
+  })),
+  ...MUSIC_STUDIO_CATALOG.map((studio) => ({
     file: `music-${studio.slug}.png`,
     eyebrow: `Vapor Music · ${studio.navLabel}`,
     title: studio.title.replace(/ · Vapor Music$/, ""),

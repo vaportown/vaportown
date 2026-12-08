@@ -143,6 +143,7 @@ export function renderSitemapXml(
   pages: readonly Pick<DocPage, "path" | "mdPath">[],
   site: SiteMeta,
   extraPaths: readonly string[] = [],
+  lastmod?: string,
 ): string {
   const seen = new Set<string>();
   const urls: string[] = [];
@@ -163,7 +164,10 @@ export function renderSitemapXml(
     addPath(page.mdPath);
   }
 
-  const entries = urls.map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>\n  </url>`).join("\n");
+  const lastmodLine = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : "";
+  const entries = urls
+    .map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmodLine}\n  </url>`)
+    .join("\n");
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

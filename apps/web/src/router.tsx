@@ -102,6 +102,26 @@ const ToolDetailPage = lazyWithRetry(
   () => import("./routes/ToolsPage").then((m) => ({ default: m.ToolDetailPage })),
   "ToolDetailPage",
 );
+const ModelsIndexPage = lazyWithRetry(
+  () => import("./routes/ModelsPage").then((m) => ({ default: m.ModelsIndexPage })),
+  "ModelsIndexPage",
+);
+const ModelDetailPage = lazyWithRetry(
+  () => import("./routes/ModelsPage").then((m) => ({ default: m.ModelDetailPage })),
+  "ModelDetailPage",
+);
+const TemplatesIndexPage = lazyWithRetry(
+  () => import("./routes/TemplatesPage").then((m) => ({ default: m.TemplatesIndexPage })),
+  "TemplatesIndexPage",
+);
+const TemplateDetailPage = lazyWithRetry(
+  () => import("./routes/TemplatesPage").then((m) => ({ default: m.TemplateDetailPage })),
+  "TemplateDetailPage",
+);
+const DirectoryPage = lazyWithRetry(
+  () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
+  "DirectoryPage",
+);
 const AppPage = lazyWithRetry(
   () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
   "AppPage",
@@ -392,6 +412,42 @@ const toolsSlugRoute = createRoute({
   },
 });
 
+const modelsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/models",
+  component: ModelsIndexPage,
+});
+
+const modelsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/models/$slug",
+  component: function ModelsSlugView() {
+    const { slug } = modelsSlugRoute.useParams();
+    return <ModelDetailPage slug={slug} />;
+  },
+});
+
+const templatesIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/templates",
+  component: TemplatesIndexPage,
+});
+
+const templatesSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/templates/$slug",
+  component: function TemplatesSlugView() {
+    const { slug } = templatesSlugRoute.useParams();
+    return <TemplateDetailPage slug={slug} />;
+  },
+});
+
+const directoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/directory",
+  component: DirectoryPage,
+});
+
 const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
@@ -467,6 +523,11 @@ const routeTree = rootRoute.addChildren([
   compareSlugRoute,
   toolsIndexRoute,
   toolsSlugRoute,
+  modelsIndexRoute,
+  modelsSlugRoute,
+  templatesIndexRoute,
+  templatesSlugRoute,
+  directoryRoute,
   accountRoute,
   deviceRoute,
   authRoute,

@@ -90,6 +90,13 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Coding agent JSONL transcript scrubber and Markdown exporter",
     "Convert local Claude Code, Codex, and Antigravity JSONL session logs into clean Markdown in your browser with secrets and home paths redacted.",
   ),
+  toolItem(
+    "llms-txt-and-ai-crawler-validator",
+    "llms.txt & AI crawler builder",
+    "GEO & AI discovery",
+    "llms.txt, ClaudeBot, and AI crawler robots.txt builder",
+    "Generate and audit robots.txt rules for ClaudeBot, GPTBot, OAI-SearchBot, and PerplexityBot alongside llms.txt and HTTP Content-Signal headers.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

@@ -46,6 +46,16 @@ import {
   forumSitemapPaths,
 } from "./data/forum-nav";
 import {
+  MODEL_NAV_ITEMS,
+  modelsLlmsSection,
+  modelsSitemapPaths,
+} from "./data/model-nav";
+import {
+  TEMPLATE_NAV_ITEMS,
+  templatesLlmsSection,
+  templatesSitemapPaths,
+} from "./data/template-nav";
+import {
   TOOL_NAV_ITEMS,
   toolsLlmsSection,
   toolsSitemapPaths,
@@ -76,6 +86,7 @@ import {
   UserPoolDO,
   type DurableObjectNamespaceLike,
 } from "./server/user-pool-do";
+import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
 
@@ -122,6 +133,13 @@ const DEVICE_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
 const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
+const SITEMAP_LASTMOD = "2026-12-08";
+const MIRROR_HOSTS = new Set(["vaportown.co"]);
+
+export function isMirrorHost(hostname: string): boolean {
+  return MIRROR_HOSTS.has(hostname.toLowerCase());
+}
+
 const MARKETING_MD_ROUTES = new Set([
   "/harness",
   "/app",
@@ -129,6 +147,9 @@ const MARKETING_MD_ROUTES = new Set([
   "/ra",
   "/compare",
   "/tools",
+  "/models",
+  "/templates",
+  "/directory",
   "/studio",
   "/forum",
   "/pricing",
@@ -144,6 +165,9 @@ const ROOT_MD_FILES = new Set([
   "/ra.md",
   "/compare.md",
   "/tools.md",
+  "/models.md",
+  "/templates.md",
+  "/directory.md",
   "/studio.md",
   "/forum.md",
   "/pricing.md",
@@ -159,6 +183,8 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/lab",
   "/lab/icons",
   "/lab/ripple",
+  "/lab/nanite",
+  "/lab/town",
 ]);
 
 function prefersMarkdown(request: Request): boolean {
@@ -210,6 +236,14 @@ function resolveMarkdownTwin(pathname: string): string | null {
     const slug = clean.slice("/tools/".length);
     return TOOL_NAV_ITEMS.some((t) => t.slug === slug) ? `/tools/${slug}.md` : null;
   }
+  if (clean.startsWith("/models/")) {
+    const slug = clean.slice("/models/".length);
+    return MODEL_NAV_ITEMS.some((m) => m.slug === slug) ? `/models/${slug}.md` : null;
+  }
+  if (clean.startsWith("/templates/")) {
+    const slug = clean.slice("/templates/".length);
+    return TEMPLATE_NAV_ITEMS.some((t) => t.slug === slug) ? `/templates/${slug}.md` : null;
+  }
   if (clean.startsWith("/forum/")) {
     const slug = clean.slice("/forum/".length);
     return FORUM_NAV_ITEMS.some((f) => f.slug === slug) ? `/forum/${slug}.md` : null;
@@ -240,7 +274,7 @@ function renderRobotsTxt(origin: string): string {
     "",
     ...agents.map(
       (ua) =>
-        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nAllow: /api/trail/badge.svg\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nAllow: /api/trail/badge.svg\nAllow: /api/agents-md/badge.svg\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
     ),
     `Sitemap: ${base}/sitemap.xml`,
     "",
@@ -339,8 +373,11 @@ function buildClearSessionCookie(isHttps: boolean): string {
 function resolveRuntimeConfig(env: WorkerEnv, requestUrl: URL): RuntimeConfig {
   const authMode: "live" | "dev" =
     env.AUTH_MODE === "live" || env.AUTH_MODE === "production" ? "live" : "dev";
+  const appOrigin = isMirrorHost(requestUrl.hostname)
+    ? `https://${requestUrl.hostname.toLowerCase()}`
+    : env.APP_ORIGIN?.trim() || requestUrl.origin;
   return {
-    appOrigin: env.APP_ORIGIN?.trim() || requestUrl.origin,
+    appOrigin,
     emailFrom: env.EMAIL_FROM?.trim() || "auth@vapor.town",
     authMode,
   };
@@ -440,10 +477,20 @@ export default {
       canonical.hostname = "vapor.town";
       return Response.redirect(canonical.toString(), 301);
     }
+    if (url.hostname === "www.vaportown.co") {
+      const mirror = new URL(request.url);
+      mirror.protocol = "https:";
+      mirror.hostname = "vaportown.co";
+      return Response.redirect(mirror.toString(), 301);
+    }
+    const mirrorHost = isMirrorHost(url.hostname);
     const { pathname } = url;
     const method = request.method.toUpperCase();
     const isHttps = url.protocol === "https:";
-    const siteForOrigin = { ...SITE_META, url: env.APP_ORIGIN?.trim() || url.origin };
+    const siteForOrigin = {
+      ...SITE_META,
+      url: mirrorHost ? SITE_META.url : env.APP_ORIGIN?.trim() || url.origin,
+    };
 
     if (pathname === "/music" || pathname.startsWith("/music/")) {
       if (method !== "GET" && method !== "HEAD") {
@@ -462,8 +509,12 @@ export default {
         // A history file is verified and saved on this device, even on a CDN that injects analytics.
         headers.set("content-security-policy", "script-src 'self'; connect-src 'none'; form-action 'none'");
       }
-      if (!isIndexedMusicRoute(pathname, documentPath)) {
+      const indexedMusic = isIndexedMusicRoute(pathname, documentPath);
+      if (!indexedMusic) {
         headers.set("x-robots-tag", "noindex");
+      } else if (mirrorHost) {
+        const canonicalMusicPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+        headers.append("link", `<${SITE_META.url}${canonicalMusicPath}>; rel="canonical"`);
       }
       if (documentPath.endsWith(".md")) {
         headers.set("content-type", "text/markdown; charset=utf-8");
@@ -482,6 +533,9 @@ export default {
 
     if (pathname === "/api/trail/badge.svg") {
       return handleTrailBadgeRequest(request);
+    }
+    if (pathname === "/api/agents-md/badge.svg") {
+      return handleAgentsBadgeRequest(request);
     }
 
     // 1. Health Check & Production-Only Analytics Config
@@ -512,7 +566,8 @@ export default {
     if (pathname === "/api/analytics/config" && method === "GET") {
       const origin = env.APP_ORIGIN?.trim().replace(/\/+$/, "") ?? "";
       const token = env.POSTHOG_TOKEN?.trim() ?? "";
-      const isProductionHost = origin === "https://vapor.town" && url.hostname === "vapor.town";
+      const isProductionHost =
+        origin === "https://vapor.town" && (url.hostname === "vapor.town" || mirrorHost);
       const validToken = /^phc_[A-Za-z0-9_]+$/.test(token);
       const enabled = isProductionHost && validToken;
       return jsonResponse(
@@ -563,6 +618,10 @@ export default {
         "",
         toolsLlmsSection(siteForOrigin.url).trimEnd(),
         "",
+        modelsLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        templatesLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
         compareLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         forumLlmsSection(siteForOrigin.url).trimEnd(),
@@ -572,14 +631,15 @@ export default {
         musicLlmsSection(siteForOrigin.url).trimEnd(),
         "",
       ].join("\n");
-      return new Response(method === "HEAD" ? null : body, {
-        status: 200,
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "content-signal": CONTENT_SIGNAL,
-        },
+      const headers = new Headers({
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "content-signal": CONTENT_SIGNAL,
       });
+      if (mirrorHost) {
+        headers.append("link", `<${SITE_META.url}/llms.txt>; rel="canonical"`);
+      }
+      return new Response(method === "HEAD" ? null : body, { status: 200, headers });
     }
 
     if (pathname === "/llms-full.txt" && (method === "GET" || method === "HEAD")) {
@@ -590,51 +650,61 @@ export default {
       if (siteForOrigin.url !== SITE_META.url) {
         text = text.replaceAll(SITE_META.url, siteForOrigin.url);
       }
-      return new Response(method === "HEAD" ? null : text, {
-        status: 200,
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "content-signal": CONTENT_SIGNAL,
-          "access-control-allow-origin": "*",
-        },
+      const headers = new Headers({
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "content-signal": CONTENT_SIGNAL,
+        "access-control-allow-origin": "*",
       });
+      if (mirrorHost) {
+        headers.append("link", `<${SITE_META.url}/llms-full.txt>; rel="canonical"`);
+      }
+      return new Response(method === "HEAD" ? null : text, { status: 200, headers });
     }
 
     if (pathname === "/sitemap.xml" && method === "GET") {
       return new Response(
-        renderSitemapXml(DOC_NAV_ITEMS, siteForOrigin, [
-          "/",
-          "/index.md",
-          "/pricing",
-          "/pricing.md",
-          "/harness",
-          "/harness.md",
-          "/app",
-          "/app.md",
-          "/studio",
-          "/studio.md",
-          "/forum",
-          "/forum.md",
-          ...forumSitemapPaths(),
-          ...musicSitemapPaths(),
-          "/browser",
-          "/browser.md",
-          ...raSitemapPaths(),
-          "/compare",
-          "/compare.md",
-          ...compareSitemapPaths(),
-          ...toolsSitemapPaths(),
-          "/download",
-          "/download.md",
-          "/buildlog",
-          "/buildlog.md",
-          "/blog.md",
-          ...blogSitemapPaths(),
-          "/docs",
-          "/llms.txt",
-          "/llms-full.txt",
-        ]),
+        renderSitemapXml(
+          DOC_NAV_ITEMS,
+          siteForOrigin,
+          [
+            "/",
+            "/index.md",
+            "/pricing",
+            "/pricing.md",
+            "/harness",
+            "/harness.md",
+            "/app",
+            "/app.md",
+            "/studio",
+            "/studio.md",
+            "/forum",
+            "/forum.md",
+            ...forumSitemapPaths(),
+            ...musicSitemapPaths(),
+            "/browser",
+            "/browser.md",
+            ...raSitemapPaths(),
+            "/compare",
+            "/compare.md",
+            ...compareSitemapPaths(),
+            ...toolsSitemapPaths(),
+            ...modelsSitemapPaths(),
+            ...templatesSitemapPaths(),
+            "/directory",
+            "/directory.md",
+            "/download",
+            "/download.md",
+            "/buildlog",
+            "/buildlog.md",
+            "/blog.md",
+            ...blogSitemapPaths(),
+            "/docs",
+            "/llms.txt",
+            "/llms-full.txt",
+          ],
+          SITEMAP_LASTMOD,
+        ),
         {
           status: 200,
           headers: {
@@ -671,6 +741,9 @@ export default {
         "x-markdown-tokens": String(Math.max(1, Math.ceil(text.length / 4))),
       });
       if (negotiated) headers.set("vary", "Accept");
+      if (mirrorHost) {
+        headers.append("link", `<${SITE_META.url}${assetPath}>; rel="canonical"`);
+      }
       return new Response(method === "HEAD" ? null : text, { status: 200, headers });
     };
 
@@ -687,13 +760,17 @@ export default {
         pathname === "/blog/atom.xml"
           ? "application/atom+xml; charset=utf-8"
           : "application/rss+xml; charset=utf-8";
+      const feedHeaders = new Headers({
+        "content-type": contentType,
+        "cache-control": "public, max-age=300",
+        "access-control-allow-origin": "*",
+      });
+      if (mirrorHost) {
+        feedHeaders.append("link", `<${SITE_META.url}${pathname}>; rel="canonical"`);
+      }
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: 200,
-        headers: {
-          "content-type": contentType,
-          "cache-control": "public, max-age=300",
-          "access-control-allow-origin": "*",
-        },
+        headers: feedHeaders,
       });
     }
 
@@ -714,6 +791,12 @@ export default {
       } else if (!validMd && pathname.startsWith("/tools/")) {
         const slug = pathname.slice("/tools/".length, -".md".length);
         validMd = TOOL_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/models/")) {
+        const slug = pathname.slice("/models/".length, -".md".length);
+        validMd = MODEL_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/templates/")) {
+        const slug = pathname.slice("/templates/".length, -".md".length);
+        validMd = TEMPLATE_NAV_ITEMS.some((item) => item.slug === slug);
       } else if (!validMd && pathname.startsWith("/forum/")) {
         const slug = pathname.slice("/forum/".length, -".md".length);
         validMd = FORUM_NAV_ITEMS.some((item) => item.slug === slug);
@@ -1095,7 +1178,12 @@ export default {
         if (!env.USER_POOL_DO) return jsonResponse({ ok: false, error: { code: "RELAY_UNAVAILABLE" } }, 503);
         const stub = env.USER_POOL_DO.get(env.USER_POOL_DO.idFromName(user.id));
         return stub.fetch(new Request("https://relay.internal/internal/checkout", {
-          method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": user.id },
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-vapor-account-id": user.id,
+            "x-vapor-app-origin": config.appOrigin,
+          },
           body: JSON.stringify({ email: user.email }),
         }));
       }
@@ -1609,6 +1697,9 @@ export default {
       }
       if (isNoindexHtml) {
         headers.set("x-robots-tag", "noindex, nofollow");
+      } else if (mirrorHost && isHtml && (method === "GET" || method === "HEAD")) {
+        const canonicalPath = cleanPath === "/docs" ? "/docs/getting-started" : cleanPath;
+        headers.append("link", `<${SITE_META.url}${canonicalPath}>; rel="canonical"`);
       }
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: assetRes.status,

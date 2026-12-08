@@ -2357,6 +2357,133 @@ rm -rf ~/.config/vapor`,
     ],
   },
   {
+    slug: "openai-codex-cli-install-config-and-pooling",
+    path: "/docs/openai-codex-cli-install-config-and-pooling",
+    mdPath: "/docs/openai-codex-cli-install-config-and-pooling.md",
+    navLabel: "Codex CLI setup & pooling",
+    group: "Operations",
+    eyebrow: "Operations · OpenAI Codex CLI",
+    title: "OpenAI Codex CLI setup, config.toml, and subscription pooling",
+    description:
+      "Install OpenAI Codex CLI on macOS and Linux, configure .codex/config.toml sandboxes, isolate CODEX_HOME profiles, and claim earned resets in Vapor.",
+    sections: [
+      {
+        id: "install-codex-cli",
+        heading: "Installing and updating native OpenAI Codex CLI",
+        paragraphs: [
+          "OpenAI Codex CLI ships as a Rust binary distributed via Homebrew Cask on macOS and npm (@openai/codex) across macOS and Linux. Always install user-writable packages rather than invoking sudo npm.",
+          "Sign in with ChatGPT Plus ($20/month), ChatGPT Pro ($200/month), or ChatGPT Team/Business OAuth so interactive coding turns draw from your flat-rate plan before touching pay-as-you-go API credits.",
+        ],
+        codeBlocks: [
+          {
+            title: "install-codex.sh",
+            lang: "bash",
+            code: `# macOS (Homebrew Cask) or cross-platform user-prefix npm:
+brew install --cask codex
+# or: npm install -g @openai/codex
+
+codex --version
+codex login`,
+          },
+        ],
+      },
+      {
+        id: "config-toml-and-sandboxing",
+        heading: "Scoping .codex/config.toml sandboxes and MCP servers",
+        paragraphs: [
+          "Codex CLI reads global preferences from ~/.codex/config.toml and project overrides from .codex/config.toml. Use workspace-write sandboxing (macOS Seatbelt or Linux Landlock + seccomp) with on-request approval instead of disabling OS containment.",
+          "Keep MCP server declarations inside repository-local .codex/config.toml files so unused tool schemas do not inflate every prompt toward the 272K 2x long-context cliff.",
+        ],
+        codeBlocks: [
+          {
+            title: ".codex/config.toml",
+            lang: "toml",
+            code: `model = "gpt-6.2-sol"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false`,
+          },
+        ],
+      },
+      {
+        id: "codex-home-pooling-and-resets",
+        heading: "Pooling multiple CODEX_HOME profiles and claiming resets",
+        paragraphs: [
+          "Codex stores its OAuth state, config, and session JSONL transcripts under CODEX_HOME (default ~/.codex). Vapor isolates multiple ChatGPT Plus or Pro logins in separate CODEX_HOME directories, rotates stalled panes in place when a 5-hour or weekly limit triggers, and redeems banked Codex resets automatically over app-server JSON-RPC.",
+        ],
+        codeBlocks: [
+          {
+            title: "vapor-codex-pool.sh",
+            lang: "bash",
+            code: `vapor pool add codex --label pro-primary
+vapor pool add codex --label pro-backup
+vapor codex`,
+          },
+        ],
+        callout:
+          "Run trail sync && trail status from Vapor Trail (brew install vaportown/tap/vapor-trail) to audit your four-bucket ~/.codex/sessions/ cache hit rate and API-equivalent subsidy multiple.",
+      },
+    ],
+  },
+  {
+    slug: "opencode-and-oh-my-opencode-setup-with-vapor",
+    path: "/docs/opencode-and-oh-my-opencode-setup-with-vapor",
+    mdPath: "/docs/opencode-and-oh-my-opencode-setup-with-vapor.md",
+    navLabel: "OpenCode alongside Vapor",
+    group: "Operations",
+    eyebrow: "Operations · OpenCode & hybrid stacks",
+    title: "Running OpenCode and oh-my-opencode alongside Vapor pools",
+    description:
+      "Pair OpenCode and oh-my-opencode API workflows with pooled Claude Max, ChatGPT Pro, and AI Ultra subscriptions, portable AGENTS.md, and Vapor Trail.",
+    sections: [
+      {
+        id: "when-to-pair-opencode-with-native-clis",
+        heading: "Combining OpenCode provider flexibility with subsidized vendor CLIs",
+        paragraphs: [
+          "OpenCode and community presets like oh-my-opencode offer a fast terminal UI across OpenRouter, local Ollama/vLLM weights, DeepSeek, and direct Anthropic or OpenAI API keys.",
+          "Because per-token API keys bill every turn at list rates ($850 to $1,900/month for full-time frontier workloads), many engineers keep OpenCode for custom open-weight or air-gapped endpoints while running heavy repository implementation through pooled Claude Max, ChatGPT Pro, and Google AI Ultra subscriptions in Vapor.",
+        ],
+      },
+      {
+        id: "shared-agents-md-and-skills",
+        heading: "Sharing one AGENTS.md and SKILL.md tree across OpenCode and Vapor",
+        paragraphs: [
+          "OpenCode, OpenAI Codex CLI, and Google Antigravity all read AGENTS.md from your repository root natively, and Claude Code joins the same source of truth via a one-line @AGENTS.md reference in CLAUDE.md.",
+          "Keep root AGENTS.md under 800 tokens and store specialized browser, database, and release procedures in .agents/skills/*/SKILL.md so every TUI stays fast and portable.",
+        ],
+        codeBlocks: [
+          {
+            title: "portable-opencode-and-vapor.sh",
+            lang: "bash",
+            code: `# Bridge Claude Code to the same AGENTS.md read by OpenCode, Codex & Antigravity:
+printf '@AGENTS.md\\n' > CLAUDE.md
+
+# Tile native subscription sessions alongside OpenCode in Superlogical Rex or tmux:
+vapor claude
+vapor codex`,
+          },
+        ],
+      },
+      {
+        id: "shared-webkit-profiles",
+        heading: "Driving authenticated web sessions from OpenCode via Vapor Browser",
+        paragraphs: [
+          "Any CLI-capable harness, including OpenCode, Claude Code, Codex, and Antigravity, can drive persistent signed-in macOS WebKit profiles through the vapor-browser CLI without injecting a 5,800-token Playwright MCP schema into every prompt.",
+        ],
+        codeBlocks: [
+          {
+            title: "vapor-browser-from-any-cli.sh",
+            lang: "bash",
+            code: `vapor-browser open https://github.com --profile work
+vapor-browser snapshot tab-1`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     slug: "faq",
     path: "/docs/faq",
     mdPath: "/docs/faq.md",

@@ -134,6 +134,10 @@ function readDeployEnv() {
   const appOrigin = process.env.APP_ORIGIN?.trim().replace(/\/+$/, '') ?? '';
   const emailFrom = process.env.EMAIL_FROM?.trim() ?? '';
   const customDomain = process.env.CF_CUSTOM_DOMAIN?.trim() ?? '';
+  const mirrorDomains = (process.env.CF_MIRROR_DOMAINS ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
   const posthogToken = process.env.POSTHOG_TOKEN?.trim() ?? '';
   const stripePriceId = process.env.STRIPE_PRICE_ID?.trim() ?? '';
   const stripePortalConfigId = process.env.STRIPE_PORTAL_CONFIG_ID?.trim() ?? '';
@@ -170,6 +174,11 @@ function readDeployEnv() {
   if (customDomain && !HOSTNAME_RE.test(customDomain)) {
     errors.push('CF_CUSTOM_DOMAIN must be a valid hostname when set');
   }
+  for (const mirror of mirrorDomains) {
+    if (!HOSTNAME_RE.test(mirror)) {
+      errors.push(`CF_MIRROR_DOMAINS entry "${mirror}" must be a valid hostname`);
+    }
+  }
 
   if (errors.length > 0) {
     throw new Error(`Invalid deploy environment:\n  - ${errors.join('\n  - ')}`);
@@ -183,6 +192,7 @@ function readDeployEnv() {
     appOrigin,
     emailFrom,
     customDomain: customDomain || null,
+    mirrorDomains,
     posthogToken: posthogToken || null,
     stripePriceId: stripePriceId || null,
     stripePortalConfigId: stripePortalConfigId || null,

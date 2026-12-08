@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -5,6 +6,7 @@ import "../components/forum-thread.css";
 import { FORUM_NAV_ITEMS } from "../data/forum-nav";
 import { FORUM_THREADS, getForumThreadBySlug } from "../data/forum-threads";
 import { REPOS } from "../data/product";
+import { applyDocumentMeta } from "../lib/page-meta";
 import "../styles/tools.css";
 
 export function ForumPage() {
@@ -112,6 +114,21 @@ export function ForumPage() {
 
 export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
   const thread = getForumThreadBySlug(slug);
+  useEffect(() => {
+    if (!thread) {
+      document.title = "Forum thread not found · Vapor";
+      return;
+    }
+    applyDocumentMeta({
+      title: `${thread.title} · Vapor Forum`,
+      description: thread.description,
+      canonicalPath: thread.path,
+      ogImage: `/og/forum-${thread.slug}.png`,
+      ogAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+      ogType: "article",
+      markdownHref: thread.mdPath,
+    });
+  }, [thread]);
 
   if (!thread) {
     return (

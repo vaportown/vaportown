@@ -81,6 +81,33 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
     markdownHref: "/tools.md",
   },
+  "/models": {
+    path: "/models",
+    title: "Coding Model Pricing & Token Cache Directory · Vapor",
+    description:
+      "Compare four-bucket prompt-cache API rates, 200K context cliffs, and $20 to $250 subscription break-even thresholds across frontier coding models.",
+    ogImage: "/og/vapor-models.png",
+    ogAlt: "Vapor model token pricing and prompt-cache economics directory card",
+    markdownHref: "/models.md",
+  },
+  "/templates": {
+    path: "/templates",
+    title: "Portable AGENTS.md, CLAUDE.md & SKILL.md Templates · Vapor",
+    description:
+      "Copy-pasteable repository instruction templates under 800 tokens, hook recipes, and CLI skills for Claude Code, Codex CLI, Antigravity, and Cursor.",
+    ogImage: "/og/vapor-templates.png",
+    ogAlt: "Vapor portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints card",
+    markdownHref: "/templates.md",
+  },
+  "/directory": {
+    path: "/directory",
+    title: "Site Directory & Complete Technical Index · Vapor",
+    description:
+      "Browse every Vapor app page, token calculator, model pricing guide, AGENTS.md blueprint, comparison, Forum Q&A thread, and WebAudio music studio.",
+    ogImage: "/og/vapor-directory.png",
+    ogAlt: "Vapor complete technical directory and Markdown resource index card",
+    markdownHref: "/directory.md",
+  },
   "/pricing": {
     path: "/pricing",
     title: "Plans and pricing · Vapor",

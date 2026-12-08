@@ -195,6 +195,13 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Applitools, Percy, Chromatic & Argos CI vs. visual linting (ra)",
     "Compare Applitools Eyes, BrowserStack Percy, Chromatic, Argos CI, and Lost Pixel against open-source visual linting (ra) with zero baseline screenshots.",
   ),
+  compareItem(
+    "gemini-cli-vs-claude-code-and-codex",
+    "Gemini CLI vs. Claude Code & Codex",
+    "Coding harnesses",
+    "Google Gemini CLI and Antigravity vs. Claude Code and Codex",
+    "Compare open-source Gemini CLI, Google Antigravity, Claude Code, and Codex CLI across 1M context, free tiers, AI Ultra ceilings, and Vapor pools.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {
