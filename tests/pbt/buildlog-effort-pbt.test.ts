@@ -84,6 +84,29 @@ describe("prompt effort", () => {
   });
 });
 
+describe("known values", () => {
+  it("quantile interpolates and spearman averages tied ranks", () => {
+    assert.equal(quantile([4, 1, 3, 2], 0.5), 2.5);
+    assert.equal(quantile([10, 20, 30, 40, 50], 0.9), 46);
+    // x ranks [1, 2.5, 2.5, 4]; y ranks [1, 2, 3, 4]; rho = 4.5 / sqrt(4.5 * 5)
+    assert.ok(Math.abs(spearman([1, 2, 2, 3], [1, 2, 3, 4])! - 4.5 / Math.sqrt(22.5)) < 1e-12);
+    assert.equal(spearman([1, 1, 1], [1, 2, 3]), null);
+  });
+
+  it("converts microfuel to fuel and buckets days at the display offset", () => {
+    const at = Date.parse("2026-12-05T02:00:00Z");
+    const events: BuildlogPromptEvent[] = [{ id: "p", sessionKey: "s", timestamp: "", timestampMs: at, words: 1, chars: 3, turnDurationSec: 90 }];
+    const receipts: BuildlogTrailReceipt[] = [{ promptId: "p", calls: 2, workerCalls: 0, pricedCalls: 2, microfuel: 2_500_000, tokenRecords: 0, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, toolCalls: 3, timedTools: 0, toolMs: 0 }];
+    const [point] = promptEffortPoints(events, receipts);
+    assert.equal(point!.fuel, 2.5);
+    assert.equal(point!.turnMinutes, 1.5);
+    assert.equal(point!.provider, "antigravity");
+    assert.equal(buildlogDayProfiles([], [point!], -240)[0]!.date, "2026-12-04");
+    assert.equal(buildlogDayProfiles([], [point!], 0)[0]!.date, "2026-12-05");
+    assert.equal(summarizePromptEffort(events, receipts).bands[0]!.prompts, 1);
+  });
+});
+
 describe("day profiles", () => {
   it("conserve commits, prompts and fuel across local days", () => {
     const commits = fc.array(fc.record({

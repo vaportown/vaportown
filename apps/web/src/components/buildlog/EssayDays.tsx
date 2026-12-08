@@ -1,20 +1,17 @@
 import type { BuildlogDataset } from "@vaportown/contracts";
 import type { BuildlogDayProfile } from "@vaportown/domain";
-import { PROVIDERS, duration, localDate, number } from "./essay";
+import { PROVIDERS, dollars, duration, localDate, number, utcLabel } from "./essay";
 
 const PROVIDER_ORDER = ["antigravity", "codex", "claude"] as const;
-
-export function dollars(fuel: number): string {
-  return "$" + (fuel / 100).toLocaleString("en-US", { maximumFractionDigits: 0 });
-}
 
 export function dayLabel(date: string): string {
   return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 /** Four days side by side: what shipped, how the operator prompted, and how long agents ran. */
-export function EssayDays({ dataset, days, offset }: {
+export function EssayDays({ dataset, days, offset, pricing }: {
   dataset: BuildlogDataset; days: readonly BuildlogDayProfile[]; offset: number;
+  pricing: { readonly pricedCalls: number; readonly calls: number };
 }) {
   if (days.length < 2) return null;
   const max = {
@@ -40,22 +37,22 @@ export function EssayDays({ dataset, days, offset }: {
             <th scope="row"><strong>{dayLabel(day.date)}</strong><small>{day.repos} repos · {number(day.changedLines)} lines</small></th>
             <td className="be-days-themes">{shipped.length ? <ul>{shipped.map(title => <li key={title}>{title}</li>)}</ul> : <span className="be-days-quiet">Continues the previous day’s waves</span>}</td>
             <td><Bar value={day.commits} max={max.commits} label={number(day.commits)} /></td>
-            <td><Bar value={day.medianWords ?? 0} max={max.words} label={day.medianWords === null ? "—" : `${number(day.medianWords)} words`} sub={day.p90Words === null ? undefined : `p90 ${number(day.p90Words)}`} /></td>
-            <td><Bar value={day.medianTurnMinutes ?? 0} max={max.turn} label={duration(day.medianTurnMinutes)} tone="turn" /></td>
+            <td><Bar value={day.medianWords} max={max.words} label={day.medianWords === null ? "—" : `${number(day.medianWords)} words`} sub={day.p90Words === null ? undefined : `p90 ${number(day.p90Words)}`} /></td>
+            <td><Bar value={day.medianTurnMinutes} max={max.turn} label={duration(day.medianTurnMinutes)} tone="turn" /></td>
             <td><Bar value={day.fuel} max={max.fuel} label={dollars(day.fuel)} sub={`${number(day.fuel)} fuel`} tone="fuel" /></td>
             <td><Mix providers={day.providers} total={day.prompts} /></td>
           </tr>;
         })}</tbody>
       </table>
     </div>
-    <figcaption>Days are local calendar days (UTC−04:00); the capture ends partway through the last day. A turn runs from a human prompt to the agent’s last recorded event before the next prompt, including tool runs and waits. API value prices every recorded model call at standard API list prices (100 fuel = $1); it is what the same tokens would cost on metered APIs, not what the subscriptions cost.</figcaption>
+    <figcaption>Days are local calendar days ({utcLabel(offset)}); the capture ends partway through the last day. Waves are listed on the day they began. A turn runs from a human prompt to the agent’s last recorded event before the next prompt, including tool runs and waits. API value prices the {pricing.calls ? (100 * pricing.pricedCalls / pricing.calls).toFixed(1) : "0"}% of model calls with known list prices (100 fuel = $1): what those tokens would cost on metered APIs, not what the subscriptions cost.</figcaption>
   </figure>;
 }
 
-function Bar({ value, max, label, sub, tone }: { value: number; max: number; label: string; sub?: string | undefined; tone?: "turn" | "fuel" }) {
+function Bar({ value, max, label, sub, tone }: { value: number | null; max: number; label: string; sub?: string | undefined; tone?: "turn" | "fuel" }) {
   return <div className="be-days-bar" data-tone={tone}>
     <span className="be-days-value">{label}{sub && <small>{sub}</small>}</span>
-    <span className="be-days-track" aria-hidden="true"><span style={{ width: `${Math.max(2, 100 * value / max)}%` }} /></span>
+    <span className="be-days-track" aria-hidden="true">{value !== null && <span style={{ width: `${Math.max(2, 100 * value / max)}%` }} />}</span>
   </div>;
 }
 

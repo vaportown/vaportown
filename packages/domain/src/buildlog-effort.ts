@@ -47,7 +47,8 @@ export interface PromptEffortSummary {
 }
 
 export const PROMPT_LENGTH_BANDS: readonly { readonly label: string; readonly min: number; readonly max: number }[] = [
-  { label: "1–15 words", min: 0, max: 15 },
+  { label: "1 word", min: 0, max: 1 },
+  { label: "2–15 words", min: 2, max: 15 },
   { label: "16–40", min: 16, max: 40 },
   { label: "41–100", min: 41, max: 100 },
   { label: "101–250", min: 101, max: 250 },
@@ -119,6 +120,15 @@ function measuredPairs(points: readonly PromptEffortPoint[], pick: (p: PromptEff
     if (value !== null) { x.push(point.words); y.push(value); }
   }
   return spearman(x, y);
+}
+
+/** Median of a measure over prompts whose word count is within [min, max]. */
+export function medianEffort(
+  points: readonly PromptEffortPoint[], min: number, max: number,
+  pick: (point: PromptEffortPoint) => number | null,
+): { readonly prompts: number; readonly median: number | null } {
+  const inRange = points.filter(point => point.words >= min && point.words <= max);
+  return { prompts: inRange.length, median: quantile(inRange.flatMap(point => { const v = pick(point); return v === null ? [] : [v]; }), 0.5) };
 }
 
 export function summarizePromptEffort(

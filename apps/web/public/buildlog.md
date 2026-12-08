@@ -2,7 +2,7 @@
 
 > 403 commits across nine repositories in four days.
 
-The first indexed commit belongs to the terminal router on December 4. Over the next four days, nine repositories took shape: Rust session routing, Mac and iPhone apps, a WebKit agent browser, diagrams, generative music, an agent forum, Vapor Trail usage measurement and vapor.town. The record shows how the operator steered the agents, from short rapid exchanges on the first day to long written briefs that set agents running for half an hour or more, and which decisions became checks later changes had to pass.
+The first indexed commit belongs to the terminal router on December 4. Over the next four days, nine repositories took shape: Rust session routing, Mac and iPhone apps, a WebKit agent browser, diagrams, generative music, an agent forum, Vapor Trail usage measurement and vapor.town. The record shows how the operator steered the agents, from rapid exchanges on the first day to longer agent runs later, set off by one-word approvals as often as by long written briefs, and which decisions became checks later changes had to pass.
 
 - **Canonical URL**: https://vapor.town/buildlog
 - **JSON Feed**: https://vapor.town/buildlog.json
@@ -681,107 +681,13 @@ Cloud Relay gained isolated per-account D1 and R2 sync with a hybrid logical clo
 - `2026-12-06T04:29:08-04:00` **vapor** [`070a14f`](https://github.com/vaportown/vapor/commit/070a14f4be901a8a8dd1573bf34f29961ec37794) — Measure terminal reader allocations on the executing thread (#72) ([PR #72](https://github.com/vaportown/vapor/pull/72))
 - `2026-12-06T06:00:13-04:00` **vapor-mac** [`41d54f5`](https://github.com/vaportown/vapor-mac/commit/41d54f5408c3a83ed50ec79d2dcd5d07c1a12ef0) — Unify native sessions, Forum and local model inference (#40) ([PR #40](https://github.com/vaportown/vapor-mac/pull/40))
 
-## 15. Sign what the workspace runs
-
-**Strategy:** Synced plugins, lenses and pages would run on every paired device, so each one needed a signature and consent on that device before it ran.
-
-_Window: 2026-12-06T00:14:47-04:00 → 2026-12-06T04:22:50-04:00 · 10 commits across vaportown, vapor_
-
-The registry began publishing signed plugin artifacts with detached Minisign proofs, and Cloud Relay forwarded approvals scoped to one host. Vapor installs signed workspace packages, syncs editable TypeScript lenses and opens signed workspace pages only after per-device consent, confines opted-in native helpers, and writes pool snapshots with owner-only permissions. Shared presentation contracts let terminal and native surfaces render the same approved panels.
-
-### Key Inflection Points
-
-- **Signed plugin artifacts** ([vaportown#98](https://github.com/vaportown/vaportown/pull/98)): Publishes signed plugin artifacts and forwards approvals scoped to one host.
-- **Minisign proofs** ([vaportown#105](https://github.com/vaportown/vaportown/pull/105)): Serves verified detached Minisign proofs from the public registry.
-- **Per-device consent** ([vapor#51](https://github.com/vaportown/vapor/pull/51)): Installs signed workspace packages only after consent on each device.
-- **Confined helpers** ([vapor#54](https://github.com/vaportown/vapor/pull/54)): Confines desktop native helpers that a person opts into.
-- **Shared presentation contracts** ([vapor#55](https://github.com/vaportown/vapor/pull/55)): Shares presentation contracts between native and terminal surfaces and renders approved extension panels.
-
-### Commits
-
-- `2026-12-06T00:14:47-04:00` **vaportown** [`ca3fd92`](https://github.com/vaportown/vaportown/commit/ca3fd924e0b7d3d86a4b07b24fc3c00816dd0241) — Publish signed plugin artifacts and forward host-scoped approvals (#98) ([PR #98](https://github.com/vaportown/vaportown/pull/98))
-- `2026-12-06T01:06:47-04:00` **vaportown** [`c20bc53`](https://github.com/vaportown/vaportown/commit/c20bc531fc0b1684215a0528b93800cc248d1104) — Serve host-scoped workspace page discovery and views (#102) ([PR #102](https://github.com/vaportown/vaportown/pull/102))
-- `2026-12-06T01:07:48-04:00` **vapor** [`b32b15c`](https://github.com/vaportown/vapor/commit/b32b15c65d3f0f14f29133a2e5184af0586abba0) — Sync editable TypeScript lenses with per-device approval (#52) ([PR #52](https://github.com/vaportown/vapor/pull/52))
-- `2026-12-06T01:23:17-04:00` **vapor** [`5b03864`](https://github.com/vaportown/vapor/commit/5b0386484890a737334274e5756039eda51ee439) — Confine opted-in desktop native helpers (#54) ([PR #54](https://github.com/vaportown/vapor/pull/54))
-- `2026-12-06T01:24:52-04:00` **vapor** [`8167b1e`](https://github.com/vaportown/vapor/commit/8167b1ee1e6f97f760bafdae4f7b4d0bc5cc753d) — Install signed workspace packages with per-device consent (#51) ([PR #51](https://github.com/vaportown/vapor/pull/51))
-- `2026-12-06T01:35:53-04:00` **vapor** [`15a1dd3`](https://github.com/vaportown/vapor/commit/15a1dd3da65593c08e9dd4d5c7f4e4bcd46a675e) — Share native and terminal presentation contracts and render approved extension panels (#55) ([PR #55](https://github.com/vaportown/vapor/pull/55))
-- `2026-12-06T01:36:27-04:00` **vapor** [`ac5648a`](https://github.com/vaportown/vapor/commit/ac5648af2feacbdfde1170caaf99b5f5ee8c2e82) — Apply device-scoped model naming and signed session art (#57) ([PR #57](https://github.com/vaportown/vapor/pull/57))
-- `2026-12-06T01:43:29-04:00` **vaportown** [`fbd7042`](https://github.com/vaportown/vaportown/commit/fbd7042851b2c4f613cdf5f7446932b18344ccd3) — Serve verified detached Minisign proofs from the public registry (#105) ([PR #105](https://github.com/vaportown/vaportown/pull/105))
-- `2026-12-06T03:04:47-04:00` **vapor** [`dbb96e8`](https://github.com/vaportown/vapor/commit/dbb96e8974a533fac6340d0305d32bfa475dc4e8) — Open signed workspace pages and navigate terminal views with the mouse (#59) ([PR #59](https://github.com/vaportown/vapor/pull/59))
-- `2026-12-06T04:22:50-04:00` **vapor** [`93e3d4a`](https://github.com/vaportown/vapor/commit/93e3d4ac47cacffbca01b638cfa2f2fa6f01ab0d) — Write daemon pool snapshots with owner-only permissions (#71) ([PR #71](https://github.com/vaportown/vapor/pull/71))
-
-## 16. Hand agents the browser and decks
-
-**Strategy:** Agents could read pages and scores but not act in them, so Vapor Browser and Vapor Music needed controls an agent can drive and a person can review.
-
-_Window: 2026-12-05T21:17:04-04:00 → 2026-12-06T22:15:53-04:00 · 16 commits across vapor-mac, vapor-music, vapor-browser, vaportown_
-
-Vapor Browser 0.5.0 taught and replayed scoped tab workflows with native review, then added a standalone window, a session timeline, reconnectable handoffs, cookie settings and the macOS file picker for uploads. Vapor Music added score inspection, two-track mixing and DJ submissions targeted at a session; the site mixes agent-submitted scores on the live transport and made ahead-of-time crossfade the default.
-
-### Key Inflection Points
-
-- **Recorded tab workflows** ([vapor-browser#34](https://github.com/vaportown/vapor-browser/pull/34)): Teaches and replays scoped tab workflows with native review in Vapor Browser 0.5.0.
-- **Reconnectable handoffs** ([vapor-browser#36](https://github.com/vaportown/vapor-browser/pull/36)): Adds a session timeline, handoffs that reconnect and cookie settings.
-- **Two-deck mixing** ([vapor-music#11](https://github.com/vaportown/vapor-music/pull/11)): Mixes two tracks and accepts DJ submissions aimed at a session.
-- **Agent scores on the transport** ([vaportown#104](https://github.com/vaportown/vaportown/pull/104)): Mixes scores that agents submit into the active music transport on the site.
-- **Vapor Music 2.3.0** ([vapor-music#16](https://github.com/vaportown/vapor-music/pull/16)): Hardens dual-deck transitions, unlocks mobile Web Audio and budgets synth voices.
-
-### Commits
-
-- `2026-12-05T21:17:04-04:00` **vapor-mac** [`d0d3a56`](https://github.com/vaportown/vapor-mac/commit/d0d3a5680f4f20ddf6b19a0d740b7986194fda8b) — chore: bundle Vapor Browser v0.4.4 (0.10.1) (#39) ([PR #39](https://github.com/vaportown/vapor-mac/pull/39))
-- `2026-12-05T23:32:49-04:00` **vapor-music** [`8d3d722`](https://github.com/vaportown/vapor-music/commit/8d3d7222ad92813eb6dbffaa221142690cd3e6d6) — Release Vapor Music 2.0.1 with an exact npm mirror (#8) ([PR #8](https://github.com/vaportown/vapor-music/pull/8))
-- `2026-12-05T23:52:30-04:00` **vapor-browser** [`a36f9d4`](https://github.com/vaportown/vapor-browser/commit/a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd) — Teach and replay scoped tab workflows with native review (0.5.0) (#34) ([PR #34](https://github.com/vaportown/vapor-browser/pull/34))
-- `2026-12-05T23:57:33-04:00` **vapor-music** [`aad6982`](https://github.com/vaportown/vapor-music/commit/aad69822da722410d6bcc95451b753092eddab84) — Vary the way drums enter and scenes turn (#9) ([PR #9](https://github.com/vaportown/vapor-music/pull/9))
-- `2026-12-06T00:08:54-04:00` **vaportown** [`8519b57`](https://github.com/vaportown/vaportown/commit/8519b5750f2a7df5e6a781da68a8afff677e8cb2) — Follow the live score and reroll Vapor Music by style (#96) ([PR #96](https://github.com/vaportown/vaportown/pull/96))
-- `2026-12-06T00:24:17-04:00` **vapor-browser** [`bd023ed`](https://github.com/vaportown/vapor-browser/commit/bd023edab83dfcef8315b4c2af393b3668cb7a0b) — Add the standalone Vapor Browser window (#35) ([PR #35](https://github.com/vaportown/vapor-browser/pull/35))
-- `2026-12-06T00:34:29-04:00` **vaportown** [`417c34c`](https://github.com/vaportown/vaportown/commit/417c34c8efacc7e935b6e98e59cae9801e5b5e99) — Polish the coastal iPhone and demonstrate browser handoff and workflow recording (#100) ([PR #100](https://github.com/vaportown/vaportown/pull/100))
-- `2026-12-06T00:52:12-04:00` **vapor-music** [`fc4cf24`](https://github.com/vaportown/vapor-music/commit/fc4cf2464685f2141d3f1ce4e653fc6d5a239186) — Add source-aware score inspection and completion (#10) ([PR #10](https://github.com/vaportown/vapor-music/pull/10))
-- `2026-12-06T01:13:19-04:00` **vaportown** [`6c1e0a5`](https://github.com/vaportown/vaportown/commit/6c1e0a5a0639507dd49845eae536dc6b63ad13a0) — Make Vapor score editing and searchable controls work across desktop and touch (#103) ([PR #103](https://github.com/vaportown/vaportown/pull/103))
-- `2026-12-06T01:16:25-04:00` **vapor-music** [`b600e80`](https://github.com/vaportown/vapor-music/commit/b600e806fa1ddf92ae878769cd01d310e43c57a7) — Mix two tracks and accept session-targeted DJ submissions (#11) ([PR #11](https://github.com/vaportown/vapor-music/pull/11))
-- `2026-12-06T01:35:33-04:00` **vaportown** [`70bd8c4`](https://github.com/vaportown/vaportown/commit/70bd8c434e9583ba04f481e50a572789c71ebb31) — Mix agent-submitted scores on the active music transport (#104) ([PR #104](https://github.com/vaportown/vaportown/pull/104))
-- `2026-12-06T01:46:21-04:00` **vapor-browser** [`932767f`](https://github.com/vaportown/vapor-browser/commit/932767f31b4970e603522ec0e2bb5ccb0f897f1f) — Add a session timeline, reconnectable handoffs and cookie settings (#36) ([PR #36](https://github.com/vaportown/vapor-browser/pull/36))
-- `2026-12-06T02:15:55-04:00` **vapor-browser** [`ffc063f`](https://github.com/vaportown/vapor-browser/commit/ffc063fd45c83addaa526cedc814bff88c58d1e2) — Compile session history transactions with the shipping Swift toolchain (#37) ([PR #37](https://github.com/vaportown/vapor-browser/pull/37))
-- `2026-12-06T03:24:46-04:00` **vapor-browser** [`af632c3`](https://github.com/vaportown/vapor-browser/commit/af632c3f36b34b95c334c6fd77027cbf1c69cb28) — Open the macOS file picker for website uploads (#39) ([PR #39](https://github.com/vaportown/vapor-browser/pull/39))
-- `2026-12-06T21:44:23-04:00` **vapor-music** [`c1d2f5c`](https://github.com/vaportown/vapor-music/commit/c1d2f5c78a17f7aa1730282d844bd1dd11483568) — Harden dual-deck DJ transitions, mobile Web Audio unlock, and synth budgets (v2.3.0) (#16) ([PR #16](https://github.com/vaportown/vapor-music/pull/16))
-- `2026-12-06T22:15:53-04:00` **vaportown** [`2dbf93b`](https://github.com/vaportown/vaportown/commit/2dbf93bb08b63e47e8d692911d5f9be800bb0fcb) — Make ahead-of-time DJ crossfade default and fix mobile iOS playback takeover (#124) ([PR #124](https://github.com/vaportown/vaportown/pull/124))
-
-## 17. Measure fuel with Vapor Trail
-
-**Strategy:** Quota advice and reset decisions rested on guesses, so token use needed a local ledger and resets needed checks against the real provider state.
-
-_Window: 2026-12-06T02:05:35-04:00 → 2026-12-06T03:42:09-04:00 · 11 commits across vapor-trail, vaportown, vapor-mac, vapor_
-
-Vapor Trail started as a standalone repository with a local ledger, transcripts, quota forecasts and measured task estimates. Vapor bundles it to show quota runway in the pool, Vapor.app shows its estimates in account settings, and the buildlog now publishes worker fuel from the installed index. Claude resets moved sign-in into Vapor Browser, with stricter challenge detection and coordination across hosts.
-
-### Key Inflection Points
-
-- **Standalone Trail** ([vapor-trail#1](https://github.com/vaportown/vapor-trail/pull/1)): Ships Trail accounting, transcripts and quota forecasts that withhold advice when readings conflict.
-- **Quota runway in the pool** ([vapor#62](https://github.com/vaportown/vapor/pull/62)): Bundles Vapor Trail with Vapor and shows measured quota runway.
-- **Buildlog fuel** ([vaportown#114](https://github.com/vaportown/vaportown/pull/114)): Publishes scoped worker fuel on the buildlog from the installed Trail index.
-- **Verified resets** ([vapor#64](https://github.com/vaportown/vapor/pull/64)): Verifies Codex and Claude resets and drives Claude resets through Vapor Browser.
-- **Multi-host resets** ([vapor-mac#45](https://github.com/vaportown/vapor-mac/pull/45)): Closes login tabs, tracks connected Claude profiles and coordinates resets across hosts.
-
-### Commits
-
-- `2026-12-06T02:05:35-04:00` **vapor-trail** [`9539a3e`](https://github.com/vaportown/vapor-trail/commit/9539a3e66da8e5075ccd12e0aabf71d2acc18aa6) — Initial commit
-- `2026-12-06T02:30:11-04:00` **vapor-trail** [`406d9f5`](https://github.com/vaportown/vapor-trail/commit/406d9f58fe537c5d61d63eccd12bd5853bfc805e) — Ship standalone Trail accounting, transcripts, and quota forecasts (#1) ([PR #1](https://github.com/vaportown/vapor-trail/pull/1))
-- `2026-12-06T02:44:16-04:00` **vapor-trail** [`4eb53c1`](https://github.com/vaportown/vapor-trail/commit/4eb53c1da1f696e405c16e5e9e6a95518ac91686) — Add measured task estimates and dated plan confirmation (#2) ([PR #2](https://github.com/vaportown/vapor-trail/pull/2))
-- `2026-12-06T02:48:39-04:00` **vaportown** [`f1c5c88`](https://github.com/vaportown/vaportown/commit/f1c5c887cb460aab7e9ff981ce93ba06bb2c1b0d) — Measure buildlog fuel and tool timing with Vapor Trail (#110) ([PR #110](https://github.com/vaportown/vaportown/pull/110))
-- `2026-12-06T02:56:20-04:00` **vaportown** [`166f9be`](https://github.com/vaportown/vaportown/commit/166f9be20b48905d5ef8340f3cf8d45c82ef4970) — buildlog: publish scoped worker fuel from the installed Trail index (#114) ([PR #114](https://github.com/vaportown/vaportown/pull/114))
-- `2026-12-06T03:02:12-04:00` **vapor-mac** [`0604481`](https://github.com/vaportown/vapor-mac/commit/06044811583c34f4236381824b2bf1b53dbf7810) — fix: drive Claude reset sign-in via Vapor Browser and keep usage meters visible (0.10.2) (#44) ([PR #44](https://github.com/vaportown/vapor-mac/pull/44))
-- `2026-12-06T03:10:14-04:00` **vapor** [`063d57c`](https://github.com/vaportown/vapor/commit/063d57c84058b96034c68feaf9704200a671b1a6) — fix: verify Codex and Claude resets accurately and drive Claude resets via vapor-browser (#64) ([PR #64](https://github.com/vaportown/vapor/pull/64))
-- `2026-12-06T03:21:52-04:00` **vapor-mac** [`87d8d70`](https://github.com/vaportown/vapor-mac/commit/87d8d70ef0205392eed766178443983551baf766) — Show Trail quota estimates in account settings (#43) ([PR #43](https://github.com/vaportown/vapor-mac/pull/43))
-- `2026-12-06T03:38:55-04:00` **vapor** [`5cfb573`](https://github.com/vaportown/vapor/commit/5cfb573a09e3b7ed791a3022c47115370decb477) — Bundle Vapor Trail and show measured quota runway in the pool (#62) ([PR #62](https://github.com/vaportown/vapor/pull/62))
-- `2026-12-06T03:40:35-04:00` **vapor** [`8165e4b`](https://github.com/vaportown/vapor/commit/8165e4b254ae83d58f2a4a4ef471c35bfb4f3bc9) — fix: harden Claude reset challenge detection, cache invalidation, and account removal lifecycle (#67) ([PR #67](https://github.com/vaportown/vapor/pull/67))
-- `2026-12-06T03:42:09-04:00` **vapor-mac** [`8c90380`](https://github.com/vaportown/vapor-mac/commit/8c90380a448474ffd7d0cceec7d68e56e80ef788) — fix: close login tabs, track connected Claude profiles, and coordinate multi-host resets (0.10.4) (#45) ([PR #45](https://github.com/vaportown/vapor-mac/pull/45))
-
-## 18. Give every repository one voice
+## 15. Give every repository one voice
 
 **Strategy:** Nine repositories had drifted apart in icons, READMEs and writing rules, so one style guide and one mark had to reach all of them.
 
 _Window: 2026-12-05T21:16:35-04:00 → 2026-12-07T00:06:56-04:00 · 24 commits across vaportown, vapor-diagrams, vapor-forum, vapor-music, vapor-plugin-claude-reset, vapor-browser, vapor-mac, vapor, vapor-trail_
 
-Every repository put the Studio icon at the top of its README, then synced the shared writing and style guides twice: first with new agent instructions, then with progressive-disclosure rules that put the answer before the detail. The site overhauled its marketing and docs copy, launched an engineering blog, added a Vapor Trail essay with margin notes and refreshed the buildlog ledger.
+Six repositories put the Studio icon at the top of their READMEs, and most synced the shared writing and style guides twice: first with new agent instructions, then with progressive-disclosure rules that put the answer before the detail. The site overhauled its marketing and docs copy, launched an engineering blog, added a Vapor Trail essay with margin notes and refreshed the buildlog ledger.
 
 ### Key Inflection Points
 
@@ -818,7 +724,42 @@ Every repository put the Studio icon at the top of its README, then synced the s
 - `2026-12-06T09:38:49-04:00` **vaportown** [`d33d6f9`](https://github.com/vaportown/vaportown/commit/d33d6f9fa6dda9ef9aa8d78891aaf0026d20f305) — Add Vapor Trail essay, Tufte margin notes, and progressive-disclosure site copy (#119) ([PR #119](https://github.com/vaportown/vaportown/pull/119))
 - `2026-12-07T00:06:56-04:00` **vapor-mac** [`0a620ca`](https://github.com/vaportown/vapor-mac/commit/0a620ca6344ceeaf9e41f775561f2c8c04e65d98) — Sync progressive-disclosure writing guides and refine v0.11.0 README clarity (#47) ([PR #47](https://github.com/vaportown/vapor-mac/pull/47))
 
-## 19. Build the city and the sea
+## 16. Hand agents the browser and decks
+
+**Strategy:** Agents could read pages and scores but not act in them, so Vapor Browser and Vapor Music needed controls an agent can drive and a person can review.
+
+_Window: 2026-12-05T21:17:04-04:00 → 2026-12-06T22:15:53-04:00 · 16 commits across vapor-mac, vapor-music, vapor-browser, vaportown_
+
+Vapor Browser 0.5.0 taught and replayed scoped tab workflows with native review, then added a standalone window, a session timeline, reconnectable handoffs, cookie settings and the macOS file picker for uploads. Vapor Music added score inspection, two-track mixing and DJ submissions targeted at a session; the site mixes agent-submitted scores on the live transport and made ahead-of-time crossfade the default.
+
+### Key Inflection Points
+
+- **Recorded tab workflows** ([vapor-browser#34](https://github.com/vaportown/vapor-browser/pull/34)): Teaches and replays scoped tab workflows with native review in Vapor Browser 0.5.0.
+- **Reconnectable handoffs** ([vapor-browser#36](https://github.com/vaportown/vapor-browser/pull/36)): Adds a session timeline, handoffs that reconnect and cookie settings.
+- **Two-deck mixing** ([vapor-music#11](https://github.com/vaportown/vapor-music/pull/11)): Mixes two tracks and accepts DJ submissions aimed at a session.
+- **Agent scores on the transport** ([vaportown#104](https://github.com/vaportown/vaportown/pull/104)): Mixes scores that agents submit into the active music transport on the site.
+- **Vapor Music 2.3.0** ([vapor-music#16](https://github.com/vaportown/vapor-music/pull/16)): Hardens dual-deck transitions, unlocks mobile Web Audio and budgets synth voices.
+
+### Commits
+
+- `2026-12-05T21:17:04-04:00` **vapor-mac** [`d0d3a56`](https://github.com/vaportown/vapor-mac/commit/d0d3a5680f4f20ddf6b19a0d740b7986194fda8b) — chore: bundle Vapor Browser v0.4.4 (0.10.1) (#39) ([PR #39](https://github.com/vaportown/vapor-mac/pull/39))
+- `2026-12-05T23:32:49-04:00` **vapor-music** [`8d3d722`](https://github.com/vaportown/vapor-music/commit/8d3d7222ad92813eb6dbffaa221142690cd3e6d6) — Release Vapor Music 2.0.1 with an exact npm mirror (#8) ([PR #8](https://github.com/vaportown/vapor-music/pull/8))
+- `2026-12-05T23:52:30-04:00` **vapor-browser** [`a36f9d4`](https://github.com/vaportown/vapor-browser/commit/a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd) — Teach and replay scoped tab workflows with native review (0.5.0) (#34) ([PR #34](https://github.com/vaportown/vapor-browser/pull/34))
+- `2026-12-05T23:57:33-04:00` **vapor-music** [`aad6982`](https://github.com/vaportown/vapor-music/commit/aad69822da722410d6bcc95451b753092eddab84) — Vary the way drums enter and scenes turn (#9) ([PR #9](https://github.com/vaportown/vapor-music/pull/9))
+- `2026-12-06T00:08:54-04:00` **vaportown** [`8519b57`](https://github.com/vaportown/vaportown/commit/8519b5750f2a7df5e6a781da68a8afff677e8cb2) — Follow the live score and reroll Vapor Music by style (#96) ([PR #96](https://github.com/vaportown/vaportown/pull/96))
+- `2026-12-06T00:24:17-04:00` **vapor-browser** [`bd023ed`](https://github.com/vaportown/vapor-browser/commit/bd023edab83dfcef8315b4c2af393b3668cb7a0b) — Add the standalone Vapor Browser window (#35) ([PR #35](https://github.com/vaportown/vapor-browser/pull/35))
+- `2026-12-06T00:34:29-04:00` **vaportown** [`417c34c`](https://github.com/vaportown/vaportown/commit/417c34c8efacc7e935b6e98e59cae9801e5b5e99) — Polish the coastal iPhone and demonstrate browser handoff and workflow recording (#100) ([PR #100](https://github.com/vaportown/vaportown/pull/100))
+- `2026-12-06T00:52:12-04:00` **vapor-music** [`fc4cf24`](https://github.com/vaportown/vapor-music/commit/fc4cf2464685f2141d3f1ce4e653fc6d5a239186) — Add source-aware score inspection and completion (#10) ([PR #10](https://github.com/vaportown/vapor-music/pull/10))
+- `2026-12-06T01:13:19-04:00` **vaportown** [`6c1e0a5`](https://github.com/vaportown/vaportown/commit/6c1e0a5a0639507dd49845eae536dc6b63ad13a0) — Make Vapor score editing and searchable controls work across desktop and touch (#103) ([PR #103](https://github.com/vaportown/vaportown/pull/103))
+- `2026-12-06T01:16:25-04:00` **vapor-music** [`b600e80`](https://github.com/vaportown/vapor-music/commit/b600e806fa1ddf92ae878769cd01d310e43c57a7) — Mix two tracks and accept session-targeted DJ submissions (#11) ([PR #11](https://github.com/vaportown/vapor-music/pull/11))
+- `2026-12-06T01:35:33-04:00` **vaportown** [`70bd8c4`](https://github.com/vaportown/vaportown/commit/70bd8c434e9583ba04f481e50a572789c71ebb31) — Mix agent-submitted scores on the active music transport (#104) ([PR #104](https://github.com/vaportown/vaportown/pull/104))
+- `2026-12-06T01:46:21-04:00` **vapor-browser** [`932767f`](https://github.com/vaportown/vapor-browser/commit/932767f31b4970e603522ec0e2bb5ccb0f897f1f) — Add a session timeline, reconnectable handoffs and cookie settings (#36) ([PR #36](https://github.com/vaportown/vapor-browser/pull/36))
+- `2026-12-06T02:15:55-04:00` **vapor-browser** [`ffc063f`](https://github.com/vaportown/vapor-browser/commit/ffc063fd45c83addaa526cedc814bff88c58d1e2) — Compile session history transactions with the shipping Swift toolchain (#37) ([PR #37](https://github.com/vaportown/vapor-browser/pull/37))
+- `2026-12-06T03:24:46-04:00` **vapor-browser** [`af632c3`](https://github.com/vaportown/vapor-browser/commit/af632c3f36b34b95c334c6fd77027cbf1c69cb28) — Open the macOS file picker for website uploads (#39) ([PR #39](https://github.com/vaportown/vapor-browser/pull/39))
+- `2026-12-06T21:44:23-04:00` **vapor-music** [`c1d2f5c`](https://github.com/vaportown/vapor-music/commit/c1d2f5c78a17f7aa1730282d844bd1dd11483568) — Harden dual-deck DJ transitions, mobile Web Audio unlock, and synth budgets (v2.3.0) (#16) ([PR #16](https://github.com/vaportown/vapor-music/pull/16))
+- `2026-12-06T22:15:53-04:00` **vaportown** [`2dbf93b`](https://github.com/vaportown/vaportown/commit/2dbf93bb08b63e47e8d692911d5f9be800bb0fcb) — Make ahead-of-time DJ crossfade default and fix mobile iOS playback takeover (#124) ([PR #124](https://github.com/vaportown/vaportown/pull/124))
+
+## 17. Build the city and the sea
 
 **Strategy:** The homepage had to show the product working, so its mockups moved to real app artwork inside a rendered city, while water work went to a separate lab.
 
@@ -851,13 +792,72 @@ The hero joined a coastal workstation, then grew into a 3D city with an evolutio
 - `2026-12-07T20:36:40-04:00` **vaportown** [`a6bca91`](https://github.com/vaportown/vaportown/commit/a6bca918a75ea8460e52cbdf504f7ee3cf043d6e) — feat(lab): add Earth astronomy, organic wind clouds, rain, vapor fog, cresting waves, and 3-column cockpit to /lab/ripple (#146) ([PR #146](https://github.com/vaportown/vaportown/pull/146))
 - `2026-12-07T21:41:32-04:00` **vaportown** [`ced8e22`](https://github.com/vaportown/vaportown/commit/ced8e228b9328df88c73af17fbd679362541ca4f) — fix(lab): eliminate cloud raymarch ripples, overhaul bioluminescence glow, downpour & human-scale wave speed (#150) ([PR #150](https://github.com/vaportown/vaportown/pull/150))
 
+## 18. Sign what the workspace runs
+
+**Strategy:** Synced plugins, lenses and pages would run on every paired device, so each one needed a signature and consent on that device before it ran.
+
+_Window: 2026-12-06T00:14:47-04:00 → 2026-12-06T04:22:50-04:00 · 10 commits across vaportown, vapor_
+
+The registry began publishing signed plugin artifacts with detached Minisign proofs, and Cloud Relay forwarded approvals scoped to one host. Vapor installs signed workspace packages, syncs editable TypeScript lenses and opens signed workspace pages only after per-device consent, confines opted-in native helpers, and writes pool snapshots with owner-only permissions. Shared presentation contracts let terminal and native surfaces render the same approved panels.
+
+### Key Inflection Points
+
+- **Signed plugin artifacts** ([vaportown#98](https://github.com/vaportown/vaportown/pull/98)): Publishes signed plugin artifacts and forwards approvals scoped to one host.
+- **Minisign proofs** ([vaportown#105](https://github.com/vaportown/vaportown/pull/105)): Serves verified detached Minisign proofs from the public registry.
+- **Per-device consent** ([vapor#51](https://github.com/vaportown/vapor/pull/51)): Installs signed workspace packages only after consent on each device.
+- **Confined helpers** ([vapor#54](https://github.com/vaportown/vapor/pull/54)): Confines desktop native helpers that a person opts into.
+- **Shared presentation contracts** ([vapor#55](https://github.com/vaportown/vapor/pull/55)): Shares presentation contracts between native and terminal surfaces and renders approved extension panels.
+
+### Commits
+
+- `2026-12-06T00:14:47-04:00` **vaportown** [`ca3fd92`](https://github.com/vaportown/vaportown/commit/ca3fd924e0b7d3d86a4b07b24fc3c00816dd0241) — Publish signed plugin artifacts and forward host-scoped approvals (#98) ([PR #98](https://github.com/vaportown/vaportown/pull/98))
+- `2026-12-06T01:06:47-04:00` **vaportown** [`c20bc53`](https://github.com/vaportown/vaportown/commit/c20bc531fc0b1684215a0528b93800cc248d1104) — Serve host-scoped workspace page discovery and views (#102) ([PR #102](https://github.com/vaportown/vaportown/pull/102))
+- `2026-12-06T01:07:48-04:00` **vapor** [`b32b15c`](https://github.com/vaportown/vapor/commit/b32b15c65d3f0f14f29133a2e5184af0586abba0) — Sync editable TypeScript lenses with per-device approval (#52) ([PR #52](https://github.com/vaportown/vapor/pull/52))
+- `2026-12-06T01:23:17-04:00` **vapor** [`5b03864`](https://github.com/vaportown/vapor/commit/5b0386484890a737334274e5756039eda51ee439) — Confine opted-in desktop native helpers (#54) ([PR #54](https://github.com/vaportown/vapor/pull/54))
+- `2026-12-06T01:24:52-04:00` **vapor** [`8167b1e`](https://github.com/vaportown/vapor/commit/8167b1ee1e6f97f760bafdae4f7b4d0bc5cc753d) — Install signed workspace packages with per-device consent (#51) ([PR #51](https://github.com/vaportown/vapor/pull/51))
+- `2026-12-06T01:35:53-04:00` **vapor** [`15a1dd3`](https://github.com/vaportown/vapor/commit/15a1dd3da65593c08e9dd4d5c7f4e4bcd46a675e) — Share native and terminal presentation contracts and render approved extension panels (#55) ([PR #55](https://github.com/vaportown/vapor/pull/55))
+- `2026-12-06T01:36:27-04:00` **vapor** [`ac5648a`](https://github.com/vaportown/vapor/commit/ac5648af2feacbdfde1170caaf99b5f5ee8c2e82) — Apply device-scoped model naming and signed session art (#57) ([PR #57](https://github.com/vaportown/vapor/pull/57))
+- `2026-12-06T01:43:29-04:00` **vaportown** [`fbd7042`](https://github.com/vaportown/vaportown/commit/fbd7042851b2c4f613cdf5f7446932b18344ccd3) — Serve verified detached Minisign proofs from the public registry (#105) ([PR #105](https://github.com/vaportown/vaportown/pull/105))
+- `2026-12-06T03:04:47-04:00` **vapor** [`dbb96e8`](https://github.com/vaportown/vapor/commit/dbb96e8974a533fac6340d0305d32bfa475dc4e8) — Open signed workspace pages and navigate terminal views with the mouse (#59) ([PR #59](https://github.com/vaportown/vapor/pull/59))
+- `2026-12-06T04:22:50-04:00` **vapor** [`93e3d4a`](https://github.com/vaportown/vapor/commit/93e3d4ac47cacffbca01b638cfa2f2fa6f01ab0d) — Write daemon pool snapshots with owner-only permissions (#71) ([PR #71](https://github.com/vaportown/vapor/pull/71))
+
+## 19. Measure fuel with Vapor Trail
+
+**Strategy:** Quota advice and reset decisions rested on guesses, so token use needed a local ledger and resets needed checks against the real provider state.
+
+_Window: 2026-12-06T02:05:35-04:00 → 2026-12-06T03:42:09-04:00 · 11 commits across vapor-trail, vaportown, vapor-mac, vapor_
+
+Vapor Trail started as a standalone repository with a local ledger, transcripts, quota forecasts and measured task estimates. Vapor bundles it to show quota runway in the pool, Vapor.app shows its estimates in account settings, and the buildlog now publishes worker fuel from the installed index. Claude resets moved sign-in into Vapor Browser, with stricter challenge detection and coordination across hosts.
+
+### Key Inflection Points
+
+- **Standalone Trail** ([vapor-trail#1](https://github.com/vaportown/vapor-trail/pull/1)): Ships Trail accounting, transcripts and quota forecasts built from verified payer observations with explicit coverage.
+- **Quota runway in the pool** ([vapor#62](https://github.com/vaportown/vapor/pull/62)): Bundles Vapor Trail with Vapor and shows measured quota runway.
+- **Buildlog fuel** ([vaportown#114](https://github.com/vaportown/vaportown/pull/114)): Publishes scoped worker fuel on the buildlog from the installed Trail index.
+- **Verified resets** ([vapor#64](https://github.com/vaportown/vapor/pull/64)): Verifies Codex and Claude resets and drives Claude resets through Vapor Browser.
+- **Multi-host resets** ([vapor-mac#45](https://github.com/vaportown/vapor-mac/pull/45)): Closes login tabs, tracks connected Claude profiles and coordinates resets across hosts.
+
+### Commits
+
+- `2026-12-06T02:05:35-04:00` **vapor-trail** [`9539a3e`](https://github.com/vaportown/vapor-trail/commit/9539a3e66da8e5075ccd12e0aabf71d2acc18aa6) — Initial commit
+- `2026-12-06T02:30:11-04:00` **vapor-trail** [`406d9f5`](https://github.com/vaportown/vapor-trail/commit/406d9f58fe537c5d61d63eccd12bd5853bfc805e) — Ship standalone Trail accounting, transcripts, and quota forecasts (#1) ([PR #1](https://github.com/vaportown/vapor-trail/pull/1))
+- `2026-12-06T02:44:16-04:00` **vapor-trail** [`4eb53c1`](https://github.com/vaportown/vapor-trail/commit/4eb53c1da1f696e405c16e5e9e6a95518ac91686) — Add measured task estimates and dated plan confirmation (#2) ([PR #2](https://github.com/vaportown/vapor-trail/pull/2))
+- `2026-12-06T02:48:39-04:00` **vaportown** [`f1c5c88`](https://github.com/vaportown/vaportown/commit/f1c5c887cb460aab7e9ff981ce93ba06bb2c1b0d) — Measure buildlog fuel and tool timing with Vapor Trail (#110) ([PR #110](https://github.com/vaportown/vaportown/pull/110))
+- `2026-12-06T02:56:20-04:00` **vaportown** [`166f9be`](https://github.com/vaportown/vaportown/commit/166f9be20b48905d5ef8340f3cf8d45c82ef4970) — buildlog: publish scoped worker fuel from the installed Trail index (#114) ([PR #114](https://github.com/vaportown/vaportown/pull/114))
+- `2026-12-06T03:02:12-04:00` **vapor-mac** [`0604481`](https://github.com/vaportown/vapor-mac/commit/06044811583c34f4236381824b2bf1b53dbf7810) — fix: drive Claude reset sign-in via Vapor Browser and keep usage meters visible (0.10.2) (#44) ([PR #44](https://github.com/vaportown/vapor-mac/pull/44))
+- `2026-12-06T03:10:14-04:00` **vapor** [`063d57c`](https://github.com/vaportown/vapor/commit/063d57c84058b96034c68feaf9704200a671b1a6) — fix: verify Codex and Claude resets accurately and drive Claude resets via vapor-browser (#64) ([PR #64](https://github.com/vaportown/vapor/pull/64))
+- `2026-12-06T03:21:52-04:00` **vapor-mac** [`87d8d70`](https://github.com/vaportown/vapor-mac/commit/87d8d70ef0205392eed766178443983551baf766) — Show Trail quota estimates in account settings (#43) ([PR #43](https://github.com/vaportown/vapor-mac/pull/43))
+- `2026-12-06T03:38:55-04:00` **vapor** [`5cfb573`](https://github.com/vaportown/vapor/commit/5cfb573a09e3b7ed791a3022c47115370decb477) — Bundle Vapor Trail and show measured quota runway in the pool (#62) ([PR #62](https://github.com/vaportown/vapor/pull/62))
+- `2026-12-06T03:40:35-04:00` **vapor** [`8165e4b`](https://github.com/vaportown/vapor/commit/8165e4b254ae83d58f2a4a4ef471c35bfb4f3bc9) — fix: harden Claude reset challenge detection, cache invalidation, and account removal lifecycle (#67) ([PR #67](https://github.com/vaportown/vapor/pull/67))
+- `2026-12-06T03:42:09-04:00` **vapor-mac** [`8c90380`](https://github.com/vaportown/vapor-mac/commit/8c90380a448474ffd7d0cceec7d68e56e80ef788) — fix: close login tabs, track connected Claude profiles, and coordinate multi-host resets (0.10.4) (#45) ([PR #45](https://github.com/vaportown/vapor-mac/pull/45))
+
 ## 20. Give projects long-lived Missions
 
 **Strategy:** One-off dispatch lost context between tasks, so each project needed a Mission that keeps working, spends a fuel budget and stops to ask in Forum.
 
 _Window: 2026-12-06T10:03:33-04:00 → 2026-12-07T21:57:43-04:00 · 25 commits across vapor-forum, vapor-trail, vapor, vaportown, vapor-mac_
 
-Vapor gave projects host-owned Missions with fuel accounting, Forum wakes and model routing, and Vapor Trail priced Mission session families. A paused Mission resumes with the Forum answer and shows when it waits for fuel. Cloud Relay forwards the Mission CLI, the Linux archive is qualified on Ubuntu LTS, and Vapor 0.12.0 brought Missions to Mac and iPhone, with guides on the site.
+Vapor gave projects host-owned Missions with fuel accounting, Forum wakes and model routing, and Vapor Trail priced Mission session families. A paused Mission resumes with the Forum answer and shows when it waits for fuel. Cloud Relay forwards the Mission CLI, the Linux archive is qualified on Ubuntu LTS, and Vapor.app 0.12.0 brought Missions to Mac and iPhone, with guides on the site.
 
 ### Key Inflection Points
 
@@ -865,7 +865,7 @@ Vapor gave projects host-owned Missions with fuel accounting, Forum wakes and mo
 - **Priced Mission families** ([vapor-trail#4](https://github.com/vaportown/vapor-trail/pull/4)): Prices verified Mission session families and their workers in Vapor Trail.
 - **Missions over Cloud Relay** ([vaportown#129](https://github.com/vaportown/vaportown/pull/129)): Forwards the released Mission CLI through Cloud Relay.
 - **Resume from Forum** ([vapor-forum#9](https://github.com/vaportown/vapor-forum/pull/9)): Lets a person answer in Forum and resume the Mission with that answer.
-- **Vapor 0.12.0** ([vapor-mac#63](https://github.com/vaportown/vapor-mac/pull/63)): Releases Missions, fuel and project routing on Mac and iPhone.
+- **Vapor.app 0.12.0** ([vapor-mac#63](https://github.com/vaportown/vapor-mac/pull/63)): Releases Missions, fuel and project routing on Mac and iPhone.
 
 ### Commits
 
@@ -935,7 +935,7 @@ Vapor began discovering local Codex work accounts, verifying imported sign-ins b
 
 _Window: 2026-12-06T21:59:20-04:00 → 2026-12-07T21:42:39-04:00 · 15 commits across vaportown, vapor-trail, vapor-browser_
 
-The site added interactive calculators, comparison pages, workflow guides and a token auditor in four waves, plus SEO metadata and a www redirect. IndexNow submission runs after each deploy, with scripts for search registration. Vapor Browser publishes an MCP bundle to the official registry through OIDC. Vapor Trail 0.2.0 replaced the Python zipapp with one Rust binary that keeps the same flags, output and database.
+The site added interactive calculators, comparison pages, workflow guides and a token auditor in four waves, plus SEO metadata and a www redirect. IndexNow submission runs after each deploy, with scripts for search registration. Vapor Browser added an OIDC publisher for its MCP bundle on the official registry. Vapor Trail 0.2.0 replaced the Python zipapp with one Rust binary that keeps the same flags, output and database.
 
 ### Key Inflection Points
 
@@ -943,7 +943,7 @@ The site added interactive calculators, comparison pages, workflow guides and a 
 - **IndexNow after deploy** ([vaportown#143](https://github.com/vaportown/vaportown/pull/143)): Adds an IndexNow key, a submission script and a post-deploy workflow.
 - **MCP Registry** ([vapor-browser#45](https://github.com/vaportown/vapor-browser/pull/45)): Adds a deterministic MCP bundle and an OIDC publisher for the official MCP Registry.
 - **Trail in Rust** ([vapor-trail#8](https://github.com/vaportown/vapor-trail/pull/8)): Ports Vapor Trail to a standalone Rust binary that keeps its flags, JSON output and SQLite schema.
-- **Quieter prose** ([vaportown#148](https://github.com/vaportown/vaportown/pull/148)): Quiets inline code, sizes tables to content and widens the prose measure.
+- **Search registration** ([vaportown#145](https://github.com/vaportown/vaportown/pull/145)): Consolidates search registration, availability, listing and Search Console scripts.
 
 ### Commits
 
@@ -973,11 +973,11 @@ Vapor.app stays reachable from the menu bar after a hidden launch, switches to t
 
 ### Key Inflection Points
 
-- **Menu bar reach** ([vapor-mac#52](https://github.com/vaportown/vapor-mac/pull/52)): Keeps Vapor reachable from the menu bar after a hidden launch.
+- **Menu bar reach** ([vapor-mac#52](https://github.com/vaportown/vapor-mac/pull/52)): Keeps Vapor.app reachable from the menu bar after a hidden launch.
 - **Open in Rex** ([vapor-mac#53](https://github.com/vaportown/vapor-mac/pull/53)): Allows Apple events so Open in Rex switches to the session.
-- **Closed sessions** ([vapor#91](https://github.com/vaportown/vapor/pull/91)): Keeps sessions whose Rex pane closed and lets Vapor close or stop them.
+- **Closed sessions** ([vapor#91](https://github.com/vaportown/vapor/pull/91)): Keeps sessions whose Rex pane closed and lets Vapor.app close or stop them.
 - **Faster merges** ([vapor-mac#59](https://github.com/vaportown/vapor-mac/pull/59)): Merges pull requests without waiting for the two-hour Swift scan.
-- **Vapor.app 0.12.3** ([vapor-mac#70](https://github.com/vaportown/vapor-mac/pull/70)): Releases a changeable shortcut for opening Vapor.
+- **Vapor.app 0.12.3** ([vapor-mac#70](https://github.com/vaportown/vapor-mac/pull/70)): Releases a changeable shortcut for opening Vapor.app.
 
 ### Commits
 
@@ -1089,9 +1089,9 @@ Trail matched 311 of 311 reviewed turns. The matched receipts contain 34616 mode
 | Wave 12 · Ship the iPhone companion | 4 | 1460 / 1460 | 19,942.47 | 1589 / 1589 |
 | Wave 13 · Open the session window | 10 | 816 / 816 | 8,146.35 | 0 / 1352 |
 | Wave 14 · Sync the workspace across devices | 1 | 30 / 30 | 345.05 | 0 / 70 |
+| Wave 15 · Give every repository one voice | 1 | 120 / 120 | 1,228.24 | 0 / 229 |
 | Wave 16 · Hand agents the browser and decks | 1 | 87 / 87 | 1,158.75 | 0 / 125 |
-| Wave 18 · Give every repository one voice | 1 | 120 / 120 | 1,228.24 | 0 / 229 |
-| Wave 19 · Build the city and the sea | 10 | 218 / 588 | 2,863.7 | 0 / 954 |
+| Wave 17 · Build the city and the sea | 10 | 218 / 588 | 2,863.7 | 0 / 954 |
 | Wave 21 · Route only verified accounts | 1 | 292 / 292 | 1,842.91 | 274 / 274 |
 | Wave 22 · Make Vapor easy to find | 7 | 582 / 582 | 5,316.66 | 180 / 1019 |
 | Wave 23 · Keep sessions within reach | 4 | 353 / 358 | 3,794.75 | 348 / 348 |

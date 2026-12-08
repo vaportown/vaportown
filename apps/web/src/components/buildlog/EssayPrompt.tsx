@@ -2,7 +2,7 @@ import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { useMemo, useState } from "react";
 import type { BuildlogEssayAnalysis, BuildlogEssayProvider, BuildlogPromptOutcome, BuildlogTracePhase } from "@vaportown/domain";
 import { buildBuildlogDeliveryTrace, scrubBuildlogDeliveryTrace } from "@vaportown/domain";
-import { PROVIDERS, ProviderMark, clock, compact, duration, measured, number, usePlotWidth } from "./essay";
+import { PROVIDERS, ProviderMark, clock, compact, dayClock, duration, measured, number, usePlotWidth } from "./essay";
 
 export function isBuildlogContinuation(outcome: BuildlogPromptOutcome) {
   const refs = outcome.deliveries.map(d => `${d.pullRequest.repo}#${d.pullRequest.number}`);
@@ -96,7 +96,7 @@ export function EssayPrompt({ analysis, activeProvider, selectedPromptId, onSele
     </figure>
     <div className="be-prompt-inspector">
       {selected ? <><label>Inspect a linked prompt<SearchSelect aria-label="Prompt to inspect" value={selected.promptId} onChange={e => onSelectPrompt(e.target.value)}>
-        {visible.map(p => <option value={p.promptId} key={p.promptId}>{clock(p.timestampMs, offset)} · {PROVIDERS[p.provider].label} · {p.words} words · {number(p.changedLines!)} lines</option>)}</SearchSelect></label>
+        {visible.map(p => <option value={p.promptId} key={p.promptId}>{dayClock(p.timestampMs, offset)} · {PROVIDERS[p.provider].label} · {p.words} words · {number(p.changedLines!)} lines</option>)}</SearchSelect></label>
         <div className="be-inspector-facts"><div><span>Words</span><strong>{selected.words}</strong></div><div><span>Changed lines</span><strong>{measured(selected.changedLines)}</strong></div>
           <div><span>Linked PRs</span><strong>{selected.deliveries.length}</strong></div></div>
         <ObservedTrace key={selected.promptId} outcome={selected} offset={offset} />

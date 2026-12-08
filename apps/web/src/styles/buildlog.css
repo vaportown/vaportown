@@ -580,7 +580,7 @@
 .be-effort-bands :is(th, td):first-child, .be-effort-bands td:nth-child(3) { text-align: left; }
 .be-effort-bands td:nth-child(3) { width: 44%; }
 .be-effort-cell { display: flex; align-items: center; gap: 10px; }
-.be-effort-bands tr[data-top] :is(th, td) { font-weight: 600; }
+.be-effort-bands tr[data-peak] :is(th, td) { font-weight: 600; }
 .be-effort-bar { flex: 1; height: 8px; background: color-mix(in srgb, var(--rule) 55%, transparent); min-width: 60px; }
 .be-effort-bar > span { display: block; height: 100%; background: #2e6672; }
 .be-effort-num { min-width: 52px; text-align: right; }
