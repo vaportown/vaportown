@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "domains": [
+    "vapor.town"
+  ],
+  "brandRegex": "(?i)(vapor[ .-]?town|vaportown|vapor[ .-]?trail|vapor[ .-]?browser|vapor[ .-]?music)",
+  "availability": [
+    { "url": "https://vapor.town/" },
+    { "url": "https://vapor.town/tools" },
+    { "url": "https://vapor.town/compare" },
+    { "url": "https://vapor.town/docs" },
+    { "url": "https://vapor.town/blog/measuring-ai-subscription-subsidies" },
+    { "url": "https://vapor.town/music" },
+    { "url": "https://vapor.town/sitemap.xml" },
+    { "url": "https://vapor.town/llms.txt" },
+    { "url": "https://vapor.town/llms-full.txt" },
+    { "url": "https://vapor.town/c4b9e7a1f82d46e0b3519d7c2e6a804f.txt" },
+    { "url": "https://www.vapor.town/", "redirect": "https://vapor.town/" },
+    { "url": "https://oh.computer/", "redirect": "https://vapor.town/" },
+    { "url": "https://ohputer.com/", "redirect": "https://vapor.town/" },
+    { "url": "https://ohrouter.com/", "redirect": "https://vapor.town/harness" },
+    { "url": "https://oompa.app/", "redirect": "https://vapor.town/" },
+    { "url": "https://xcb.dev/", "redirect": "https://vapor.town/" },
+    { "url": "https://aicharts.io/gpt-subsidy", "redirect": "https://vapor.town/blog/measuring-ai-subscription-subsidies" },
+    { "url": "https://aicharts.io/usage", "redirect": "https://vapor.town/tools/agent-cost-calculator" }
+  ],
+  "listings": {
+    "skillsSh": [
+      "vaportown/vaportown/vapor",
+      "vaportown/vapor-browser/vapor-browser",
+      "vaportown/vapor-trail/vapor-trail",
+      "vaportown/ra/ra"
+    ],
+    "clawhub": [
+      { "owner": "hraness", "slug": "vapor" },
+      { "owner": "hraness", "slug": "vapor-browser" },
+      { "owner": "hraness", "slug": "vapor-trail" },
+      { "owner": "hraness", "slug": "ra-ui" }
+    ],
+    "mcpRegistry": [
+      {
+        "name": "io.github.vaportown/vapor-browser",
+        "websiteUrl": "https://vapor.town/browser",
+        "repositoryUrl": "https://github.com/vaportown/vapor-browser"
+      }
+    ]
+  }
+}
