@@ -204,6 +204,17 @@ select { padding: 0 8px; border-radius: 8px; }
 @media (max-width: 980px) { .ideas { display: none; } }
 .ideas button { min-height: 22px !important; padding: 0 8px; border-radius: 11px; font-size: 10.5px; color: var(--ink-light-muted); }
 .ideas button:hover { color: var(--ink-light); border-color: var(--accent); }
+.smart-chip { flex: none; display: inline-flex; align-items: baseline; gap: 6px; min-height: 22px !important; padding: 0 9px; border-radius: 11px; font-size: 10.5px; color: var(--ink-light-muted); }
+.smart-chip:hover { color: var(--ink-light); border-color: var(--accent); }
+.smart-chip[aria-pressed=true] { color: var(--ink-light); border-color: color-mix(in srgb, var(--accent) 60%, var(--rule-on-dark)); }
+.smart-chip :is(.smart-detail, .smart-short) { color: var(--ink-light-muted); }
+.smart-chip .smart-short { display: none; }
+.smart-chip[aria-pressed=true] :is(.smart-detail, .smart-short) { display: none !important; }
+#smart-progress { flex: none; width: 72px; height: 4px; accent-color: var(--accent); }
+@media (max-width: 1180px) and (min-width: 981px), (max-width: 720px) {
+  .smart-chip .smart-detail { display: none; }
+  .smart-chip .smart-short { display: inline; }
+}
 .by-hand { flex: none; position: relative; }
 .by-hand summary { cursor: pointer; color: var(--ink-light-muted); font-size: 11px; list-style: none; white-space: nowrap; }
 .by-hand summary::-webkit-details-marker { display: none; }

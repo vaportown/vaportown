@@ -117,8 +117,11 @@
             <label for="prompt" class="sr-only">Describe the next track</label>
             <input id="prompt" name="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track: rainy Tokyo night, Rhodes and brushes">
             <button id="newscore" class="primary" type="submit" title="Compose a track from the words (or a surprise when empty) and fade into it while playing (N)">Compose</button>
+            <button id="change" type="button" hidden title="Change the playing track as the words say, for example: make it darker">Change it</button>
           </div>
           <div class="prompt-under">
+            <button id="smart" type="button" class="smart-chip" aria-pressed="false" hidden title="A small language model plans each track from your words, and the engine writes the notes. It downloads about 1 GB once and runs on your GPU."><span class="smart-name">Smart composer</span><span class="smart-detail">downloads about 1 GB once, runs on your GPU</span><span class="smart-short">about 1 GB, your GPU</span></button>
+            <progress id="smart-progress" max="1" value="0" hidden aria-label="Smart composer download"></progress>
             <span id="ingredients" aria-live="polite"></span>
             <div id="ideas" class="ideas" role="group" aria-label="Ideas"></div>
             <details id="by-hand" class="by-hand">

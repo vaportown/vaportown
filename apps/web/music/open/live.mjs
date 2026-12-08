@@ -209,7 +209,7 @@ export function createLiveScore(root) {
       const source = step.text.split('/').find(line => line.startsWith(step.scene + '='));
       if (!source) return;
       const edits = asLines(source).split('\n').map(line => ({line, sign: '+', scope: step.scene}));
-      write((who === 'model' ? 'Browser model chose ' : 'Engine wrote ') + step.scene, step.about, edits, who === 'model' ? candidates : []);
+      write(({model: 'Browser model chose ', smart: 'Smart composer wrote '}[who] ?? 'Engine wrote ') + step.scene, step.about, edits, who === 'model' ? candidates : []);
     },
     edited(before, after) { write('Your edit', '', scoreEdits(before, after)); },
     clearWrite() { receipt.hidden = true; receipt.open = false; }
