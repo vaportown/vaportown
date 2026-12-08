@@ -97,9 +97,63 @@ uniform sampler2D uBloomTex;
 uniform int uToneMode; // 0 = AgX Cinema, 1 = PBR Neutral, 2 = Raw Inspect
 uniform float uExposure;
 uniform float uBloomIntensity;
+uniform float uRainAmount;
+uniform float uRainTilt;
+uniform float uRainSpeed;
+uniform vec3 uRainLight;
+uniform float uTime;
 
 float luma(vec3 c) {
   return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// 3-layer wind-slanted 3D parallax rain sheets (short crisp motion-blurred falling drops + misty rain curtain!)
+float evalRainLayer(vec2 uv, float cols, float rows, float speed, float tilt, float density, float t, float seed) {
+  // Tilt rain coordinates physically along camera-projected wind vector
+  vec2 p = vec2(uv.x + uv.y * tilt, uv.y);
+  p.x *= cols;
+  float colId = floor(p.x);
+  float colRnd = hash12(vec2(colId, seed));
+
+  // High vertical row count produces authentic short motion-blurred droplet streaks (NOT full-screen lines!)
+  float y = p.y * rows + t * speed * (0.85 + colRnd * 0.35) + colRnd * 37.3;
+  float rowId = floor(y);
+  float cellRnd = hash12(vec2(colId, rowId + seed * 31.7));
+  if (cellRnd > density) return 0.0;
+
+  float cellRnd2 = hash12(vec2(colId * 1.7 + 3.1, rowId * 2.3 + seed * 11.1));
+  float fx = fract(p.x) - (0.18 + 0.64 * cellRnd2);
+  float fy = fract(y);
+  float width = mix(0.055, 0.095, density);
+  float streakX = smoothstep(width, 0.0, abs(fx));
+
+  // Short varied-length droplet streak with bright leading raindrop head and fading motion-blur tail
+  float len = 0.22 + 0.36 * fract(cellRnd * 19.7);
+  float startY = (1.0 - len) * fract(cellRnd2 * 23.1);
+  float localY = (fy - startY) / max(len, 0.05);
+  float inStreak = step(0.0, localY) * step(localY, 1.0);
+  float streakY = inStreak * smoothstep(0.0, 0.22, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.35);
+  return streakX * streakY * (0.40 + 0.60 * fract(cellRnd * 13.7));
+}
+
+float sampleWindRain(vec2 uv, float amount, float tilt, float speed, float t) {
+  if (amount <= 0.01) return 0.0;
+  float dNear = clamp(amount * 0.36, 0.0, 0.48);
+  float dMid  = clamp(amount * 0.56, 0.0, 0.68);
+  float dFar  = clamp(amount * 0.74, 0.0, 0.82);
+  float r1 = evalRainLayer(uv, 58.0, 7.5, 9.5 * speed, tilt * 1.15, dNear, t, 1.1) * 0.68;
+  float r2 = evalRainLayer(uv + vec2(0.37, 0.19), 112.0, 13.0, 11.5 * speed, tilt * 0.95, dMid, t, 4.7) * 0.46;
+  float r3 = evalRainLayer(uv + vec2(0.71, 0.53), 186.0, 21.0, 14.0 * speed, tilt * 0.80, dFar, t, 9.3) * 0.28;
+  // Subtle wind-streaked misty rain curtain veil in heavy downpours
+  vec2 vp = vec2((uv.x + uv.y * tilt * 0.85) * 14.0, uv.y * 1.8 + t * speed * 1.6);
+  float veil = smoothstep(0.38, 0.95, hash12(floor(vp)) * 0.4 + 0.5 * sin(vp.x * 2.1 + sin(vp.y * 1.7)) * 0.5 + 0.25) * amount * amount * 0.09;
+  return clamp((r1 + r2 + r3 + veil) * smoothstep(0.01, 0.20, amount), 0.0, 1.25);
 }
 
 vec3 linearToSrgb(vec3 c) {
@@ -166,6 +220,17 @@ void main() {
 
   vec3 bloom = texture(uBloomTex, vUv).rgb;
   vec3 lin = hdr * uExposure + (uToneMode == 2 ? vec3(0.0) : bloom * uBloomIntensity * 0.58);
+
+  // Wind-slanted 3D parallax falling rain streaks lit by physical sun/sky/moonlight
+  if (uRainAmount > 0.01 && uToneMode != 2) {
+    float rain = sampleWindRain(vUv, uRainAmount, uRainTilt, uRainSpeed, uTime);
+    // Subtle light-catching sheen + contrast boost so heavy tropical downpour sheets read clearly over bright squall clouds
+    float rainGain = 0.36 + 0.88 * uRainAmount;
+    vec3 rainLit = max(uRainLight, vec3(0.24, 0.28, 0.34));
+    lin = mix(lin, lin * 0.86 + rainLit * 1.15, clamp(rain * uRainAmount * 0.28, 0.0, 0.42));
+    lin += rainLit * rain * rainGain;
+  }
+
   vec3 ldr = uToneMode == 1 ? tonemapPbrNeutral(lin) : tonemapAgX(lin);
 
   // Subtle filmic saturation punch & gentle natural lens vignette
@@ -372,6 +437,11 @@ export class LeonidaPostPipeline {
         uToneMode: { value: 0 },
         uExposure: { value: 1.0 },
         uBloomIntensity: { value: 0.34 },
+        uRainAmount: { value: 0.0 },
+        uRainTilt: { value: 0.0 },
+        uRainSpeed: { value: 1.0 },
+        uRainLight: { value: new THREE.Vector3(0.7, 0.78, 0.9) },
+        uTime: { value: 0.0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -407,7 +477,11 @@ export class LeonidaPostPipeline {
     this.fxaaMat.uniforms.uTexelSize!.value.set(1 / w, 1 / h);
   }
 
-  render(params: LeonidaOceanParams): void {
+  render(
+    params: LeonidaOceanParams,
+    timeSec = 0,
+    cameraYawDeg = 0,
+  ): void {
     const prevAutoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
 
@@ -415,6 +489,22 @@ export class LeonidaPostPipeline {
     const exposureLin = solar.autoExposureGain * Math.pow(2, params.exposureEv);
     const isInspect = params.displayMode.startsWith("inspect-");
     const toneMode = isInspect ? 2 : params.displayMode === "pbr-neutral" ? 1 : 0;
+
+    // Project 3D wind vector onto screen right axis for authentic wind-slanted falling rain!
+    const wRad = (params.windAngleDeg * Math.PI) / 180;
+    const yRad = (cameraYawDeg * Math.PI) / 180;
+    const windX = Math.cos(wRad) * params.windSpeedMps;
+    const windZ = Math.sin(wRad) * params.windSpeedMps;
+    // Camera right vector in XZ is (cos(yRad), -sin(yRad))
+    const crossWind = windX * Math.cos(yRad) - windZ * Math.sin(yRad);
+    const rainTilt = Math.max(-0.95, Math.min(0.95, crossWind / 11.5));
+    const rainSpeed = 0.85 + Math.min(params.windSpeedMps, 24) * 0.045;
+    const rainLum = solar.nightFactor > 0.5
+      ? 0.22 + 0.45 * solar.moonIllumination
+      : 0.55 + 0.45 * (1 - solar.twilightFactor * 0.3);
+    const rainTintR = solar.twilightFactor > 0.3 ? 0.95 : 0.76;
+    const rainTintG = solar.twilightFactor > 0.3 ? 0.82 : 0.84;
+    const rainTintB = solar.nightFactor > 0.5 ? 1.05 : 0.92;
 
     if (!isInspect && params.bloomIntensity > 0.005) {
       this.extractMat.uniforms.uSceneTex!.value = this.sceneRT.texture;
@@ -451,6 +541,15 @@ export class LeonidaPostPipeline {
     this.compositeMat.uniforms.uToneMode!.value = toneMode;
     this.compositeMat.uniforms.uExposure!.value = exposureLin;
     this.compositeMat.uniforms.uBloomIntensity!.value = params.bloomIntensity;
+    this.compositeMat.uniforms.uRainAmount!.value = params.rainAmount;
+    this.compositeMat.uniforms.uRainTilt!.value = rainTilt;
+    this.compositeMat.uniforms.uRainSpeed!.value = rainSpeed;
+    (this.compositeMat.uniforms.uRainLight!.value as THREE.Vector3).set(
+      rainTintR * rainLum,
+      rainTintG * rainLum,
+      rainTintB * rainLum,
+    );
+    this.compositeMat.uniforms.uTime!.value = timeSec;
 
     this.quadMesh.material = this.compositeMat;
     if (params.fxaaEnabled) {

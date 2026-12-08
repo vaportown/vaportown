@@ -249,9 +249,33 @@ function fbm2Tile(u: number, v: number, basePeriod: number, seed: number, octave
   return sum / norm;
 }
 
+function worley2Tile(u: number, v: number, period: number, seed: number): number {
+  const px = u * period;
+  const py = v * period;
+  const cx = Math.floor(px);
+  const cy = Math.floor(py);
+  let minD2 = 9.0;
+  for (let dy = -1; dy <= 1; dy++) {
+    const ny = cy + dy;
+    const wy = ((ny % period) + period) % period;
+    const offY = ny - wy;
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = cx + dx;
+      const wx = ((nx % period) + period) % period;
+      const offX = nx - wx;
+      const fx = wx + hash3Int(wx, wy, 1, seed) + offX - px;
+      const fy = wy + hash3Int(wx, wy, 2, seed + 17) + offY - py;
+      const d2 = fx * fx + fy * fy;
+      if (d2 < minD2) minD2 = d2;
+    }
+  }
+  return Math.max(0, Math.min(1, 1.0 - Math.sqrt(minD2)));
+}
+
 /**
- * Builds a tileable 256x256 RGBA8 meteorological Weather Map tailored to each
- * of the 7 real cloud formations:
+ * Builds an organic, non-regular tileable 256x256 RGBA8 meteorological Weather Map
+ * using 2-level curl/domain-warped Worley cells & fBm (Nubis 2022–2023 architecture —
+ * zero artificial periodic sine-grid stripes!):
  *   R = coverage distribution
  *   G = local precipitation / optical thickness modulation
  *   B = cloud-top buoyancy height type
@@ -264,17 +288,26 @@ function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 25
     for (let x = 0; x < size; x++) {
       const u = x / size;
 
-      const nLow = fbm2Tile(u, v, 3, 41, 4);
-      const nMid = fbm2Tile(u, v, 6, 89, 4);
-      const nFine = fbm2Tile(u, v, 12, 131, 3);
+      // Two-level organic domain warp breaks up ALL periodicity & creates curved airmass fronts
+      const w1x = fbm2Tile(u + 0.13, v + 0.41, 3, 19, 3) - 0.5;
+      const w1y = fbm2Tile(u + 0.67, v + 0.23, 3, 59, 3) - 0.5;
+      const du = ((u + w1x * 0.24) % 1 + 1) % 1;
+      const dv = ((v + w1y * 0.24) % 1 + 1) % 1;
 
-      // Swept high-altitude cirrus mares'-tail streaks (domain-warped along wind)
+      const nLow = fbm2Tile(du, dv, 3, 41, 4);
+      const nMid = fbm2Tile(du, dv, 6, 89, 4);
+      const nFine = fbm2Tile(du, dv, 12, 131, 3);
+      const cellMacro = worley2Tile(du, dv, 3, 193);
+      const cellMid = worley2Tile(du, dv, 6, 227);
+      const cellSmall = worley2Tile(du, dv, 11, 263);
+
+      // Swept high-altitude cirrus mares'-tail streaks (domain-warped along upper jetstream)
       const cWarp = fbm2Tile(u, v, 4, 211, 3) - 0.5;
       const cirrus = Math.max(
         0,
         Math.min(
           1,
-          (fbm2Tile(u + cWarp * 0.25, v * 2.0 + cWarp * 0.12, 4, 271, 4) - 0.36) * 2.1,
+          (fbm2Tile(((u + cWarp * 0.28) % 1 + 1) % 1, ((v * 1.5 + cWarp * 0.18) % 1 + 1) % 1, 4, 271, 4) - 0.34) * 2.1,
         ),
       );
 
@@ -283,45 +316,53 @@ function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 25
       let topType = 0.5;
 
       if (formation === "trade-cumulus") {
-        // Distinct buoyant tropical trade-wind puff clusters separated by clear azure lanes
-        cov = Math.max(0, Math.min(1, nMid * 0.72 + nLow * 0.28));
-        precip = 0.28 + nFine * 0.28;
-        topType = 0.38 + nLow * 0.55;
+        // Organic Voronoi-clustered tropical cumulus groups with clear azure lanes between
+        const raw = cellMid * 0.52 + nLow * 0.48;
+        const cluster = Math.max(0, Math.min(1, (raw - 0.30) / 0.48));
+        cov = cluster * cluster * (3 - 2 * cluster);
+        precip = 0.25 + cov * 0.38 + nFine * 0.14;
+        topType = 0.36 + cellMacro * 0.56;
       } else if (formation === "towering-cumulonimbus") {
-        // Massive isolated convective supercells towering to 8.6 km anvils
-        const cell = Math.pow(Math.max(0, nLow * 1.15 - 0.14), 1.35);
-        cov = Math.max(0, Math.min(1, cell * 0.85 + nMid * 0.30));
-        precip = Math.max(0.25, Math.min(1, cell * 1.1 + 0.2));
-        topType = Math.max(0.25, Math.min(1, 0.30 + cell * 0.95));
+        // Dramatic sculpted multi-cell convective supercell towers + flanking cumulus turrets!
+        const rawCell = cellMacro * 0.58 + nLow * 0.50;
+        const tCore = Math.max(0, Math.min(1, (rawCell - 0.38) / 0.38));
+        const supercell = tCore * tCore * (3 - 2 * tCore);
+        const tTurret = Math.max(0, Math.min(1, (cellMid * 0.62 + nMid * 0.45 - 0.44) / 0.36));
+        const turrets = tTurret * tTurret * (3 - 2 * tTurret) * 0.65;
+        cov = Math.max(0, Math.min(1, Math.max(supercell, turrets * (0.45 + 0.55 * nLow))));
+        precip = Math.max(0.28, Math.min(1, supercell * 0.85 + 0.22));
+        topType = Math.max(0.32, Math.min(1, 0.30 + supercell * 0.72 + turrets * 0.25));
       } else if (formation === "stratocumulus") {
-        // Broad rolling coastal undulatus waves with sunlit gaps
-        const rolls = 0.5 + 0.5 * Math.sin((u * 6.0 + nLow * 1.8) * Math.PI * 2);
-        cov = Math.max(0, Math.min(1, rolls * 0.38 + nMid * 0.62));
-        precip = 0.35 + nLow * 0.35;
-        topType = 0.35 + rolls * 0.28;
+        // Curved organic coastal airmass sheets with wind-torn sunlit gaps
+        const band = fbm2Tile(((du * 1.0 + dv * 0.35) % 1 + 1) % 1, ((dv * 2.0) % 1 + 1) % 1, 4, 307, 4);
+        const raw = band * 0.56 + cellMid * 0.24 + nMid * 0.28;
+        const tS = Math.max(0, Math.min(1, (raw - 0.28) / 0.48));
+        cov = tS * tS * (3 - 2 * tS);
+        precip = 0.35 + nLow * 0.38;
+        topType = 0.34 + band * 0.34;
       } else if (formation === "altocumulus-mackerel") {
-        // Crisp mid-altitude rippled mackerel cloud wavelets
-        const waveA = 0.5 + 0.5 * Math.sin((u * 14.0 + v * 4.0 + nLow * 2.2) * Math.PI * 2);
-        const waveB = 0.5 + 0.5 * Math.sin((v * 10.0 - u * 3.0 + nMid * 1.5) * Math.PI * 2);
-        const envelope = Math.max(0, Math.min(1, nLow * 1.3 - 0.1));
-        cov = Math.max(0, Math.min(1, (waveA * 0.58 + waveB * 0.42) * envelope * 1.15));
-        precip = 0.22 + nFine * 0.2;
-        topType = 0.45 + waveA * 0.25;
+        // Organic domain-warped gravity-wave packets (NO periodic checkerboard grid!)
+        const packetEnv = Math.max(0, Math.min(1, (fbm2Tile(du, dv, 3, 353, 3) - 0.22) / 0.52));
+        const puffCell = cellSmall * 0.60 + worley2Tile(((du + 0.31) % 1 + 1) % 1, ((dv + 0.17) % 1 + 1) % 1, 15, 389) * 0.40;
+        const rippleWarp = 0.5 + 0.5 * Math.sin((du * 6.0 + w1x * 5.4 + w1y * 4.2) * Math.PI * 2);
+        const rawM = packetEnv * (puffCell * 0.72 + rippleWarp * 0.28 * nFine) * 1.45;
+        const tM = Math.max(0, Math.min(1, (rawM - 0.24) / 0.52));
+        cov = tM * tM * (3 - 2 * tM);
+        precip = 0.22 + nFine * 0.24;
+        topType = 0.45 + puffCell * 0.32;
       } else if (formation === "cirrus-mares-tails") {
-        // High-altitude icy streaks with light scattered wisps
-        cov = Math.max(0, Math.min(1, cirrus * 0.72 + nLow * 0.28));
+        cov = Math.max(0, Math.min(1, cirrus * 0.75 + nLow * 0.25));
         precip = 0.14;
         topType = 0.65;
       } else if (formation === "tropical-squall") {
-        // Dense banded squall line with dark heavy rain cores
-        const band = 0.5 + 0.5 * Math.sin((v * 2.0 + nLow * 1.35) * Math.PI * 2);
-        cov = Math.max(0, Math.min(1, 0.35 + band * 0.42 + nMid * 0.35));
-        precip = Math.max(0.45, Math.min(1, 0.45 + band * 0.5 + nFine * 0.2));
-        topType = 0.55 + band * 0.45;
+        // Curved meso-scale squall arc with heavy dark rain cores
+        const front = fbm2Tile(du, ((dv * 1.6) % 1 + 1) % 1, 3, 419, 4);
+        cov = Math.max(0, Math.min(1, 0.42 + front * 0.48 + cellMid * 0.24));
+        precip = Math.max(0.55, Math.min(1, 0.52 + front * 0.44 + cellMacro * 0.18));
+        topType = 0.58 + front * 0.42;
       } else {
-        // Clear Halo: minimal trace clouds
-        cov = Math.max(0, Math.min(1, (nLow - 0.35) * 1.2));
-        precip = 0.15;
+        cov = Math.max(0, Math.min(1, (cellMacro * 0.5 + nLow * 0.5 - 0.42) * 1.35));
+        precip = 0.14;
         topType = 0.35;
       }
 
@@ -355,8 +396,9 @@ uniform sampler2D uTransmittanceTex;
 
 uniform vec3 uSunDir;
 uniform vec3 uMoonDir;
-uniform float uMoonPhase;
+uniform float uMoonIllum;
 uniform float uNightFactor;
+uniform float uRainAmount;
 uniform float uCloudBaseKm;
 uniform float uCloudTopKm;
 uniform float uWeatherScale;
@@ -370,6 +412,7 @@ uniform float uCloudDensity;
 uniform float uCloudErosion;
 uniform float uSilverLining;
 uniform vec2 uCloudWindOffset;
+uniform float uUpdraftOffset;
 uniform int uMaxSteps;
 uniform float uTime;
 
@@ -420,45 +463,45 @@ float sampleCloudDensity(vec3 p, bool withDetail, out float hFrac, out float pre
     return 0.0;
   }
 
-  vec2 wUv = p.xz * uWeatherScale + uCloudWindOffset * 0.015;
+  vec2 wUv = p.xz * uWeatherScale - uCloudWindOffset * 0.022;
   vec4 weather = texture(uWeatherTex, wUv);
-  precip = weather.g;
+  precip = clamp(weather.g + uRainAmount * 0.42, 0.0, 1.0);
 
-  // Coverage remap controlled smoothly by user's uCloudCoverage (0 clear .. 1 overcast)
+  // Coverage remap controlled smoothly by user's uCloudCoverage + rain overcast coupling
+  float effCov = clamp(uCloudCoverage + uRainAmount * 0.24, 0.0, 1.0);
   float covMap = weather.r;
-  float cov = clamp(remap(covMap, 1.0 - uCloudCoverage * 1.25, 1.0, 0.0, 1.0), 0.0, 1.0);
-  // Anvil spreading widens coverage near the top of cumulonimbus towers
-  float anvilBoost = smoothstep(0.64, 0.86, hFrac) * (1.0 - smoothstep(0.92, 1.0, hFrac)) * uAnvilSpread * 0.42 * weather.b;
+  float cov = clamp(remap(covMap, 1.0 - effCov * 1.18, 1.0, 0.0, 1.0), 0.0, 1.0);
+  // Anvil spreading widens coverage downwind near the top of cumulonimbus towers
+  float anvilBoost = smoothstep(0.60, 0.86, hFrac) * (1.0 - smoothstep(0.92, 1.0, hFrac)) * uAnvilSpread * 0.52 * weather.b;
   cov = clamp(cov + anvilBoost, 0.0, 1.0);
   if (cov <= 0.01) return 0.0;
 
   float hGrad = heightProfile(hFrac, weather.b);
   if (hGrad <= 0.005) return 0.0;
 
-  // 3D Perlin-Worley base shape volume lookup with subtle wind shear tilt with altitude
-  vec3 windShear = vec3(uCloudWindOffset.x, 0.0, uCloudWindOffset.y) * (0.28 + hFrac * 0.35);
-  vec3 shapeCoord = (p + windShear) * uShapeFreq;
-  shapeCoord.y *= mix(1.0, 1.85, uStratusFactor);
+  // Physical wind advection + upper-troposphere wind shear + vertical convective updraft boiling!
+  vec3 windAdvect = vec3(-uCloudWindOffset.x, 0.0, -uCloudWindOffset.y) * (0.48 + hFrac * 0.62);
+  vec3 shapeCoord = (p + windAdvect) * uShapeFreq;
+  shapeCoord.y = shapeCoord.y * mix(1.0, 1.85, uStratusFactor) - uUpdraftOffset;
   vec4 shapeN = texture(uShape3DTex, shapeCoord);
 
   float lowWorleyFbm = shapeN.g * 0.625 + shapeN.b * 0.25 + shapeN.a * 0.125;
-  // Positive-floor Schneider (2015) Perlin-Worley remap carves bold, crisp 3D cumulus puffs!
-  float baseShape = clamp(remap(shapeN.r, (1.0 - lowWorleyFbm) * 0.48, 1.0, 0.0, 1.0), 0.0, 1.0);
-  baseShape *= hGrad;
-
-  float d = clamp(remap(baseShape, (1.0 - cov) * 0.82, 1.0, 0.0, 1.0), 0.0, 1.0);
+  // Schneider (2015/2022) canonical Nubis billow density (preserves dense sculpted cauliflower cores!)
+  float baseShape = clamp(remap(shapeN.r, (1.0 - lowWorleyFbm) * 0.36, 1.0, 0.0, 1.0), 0.0, 1.0);
+  float d = clamp(remap(baseShape * hGrad, 1.0 - cov * 0.94, 1.0, 0.0, 1.0) * (0.42 + 0.58 * cov), 0.0, 1.0);
   if (d <= 0.001) return 0.0;
 
-  // High-frequency 3D Worley cauliflower erosion along cloud edges (Nubis recipe)
+  // High-frequency 3D Worley cauliflower erosion evolving with wind shear & updraft
   if (withDetail && uCloudErosion > 0.02) {
-    vec3 detCoord = (p + windShear * 1.18) * uDetailFreq;
+    vec3 detCoord = (p + windAdvect * 1.22) * uDetailFreq;
+    detCoord.y -= uUpdraftOffset * 1.65;
     vec3 detN = texture(uDetail3DTex, detCoord).rgb;
     float detFbm = detN.r * 0.625 + detN.g * 0.25 + detN.b * 0.125;
-    float detMod = mix(detFbm, 1.0 - detFbm, smoothstep(0.15, 0.75, hFrac));
-    d = clamp(remap(d, detMod * 0.36 * uCloudErosion, 1.0, 0.0, 1.0), 0.0, 1.0);
+    float detMod = mix(detFbm, 1.0 - detFbm, smoothstep(0.15, 0.78, hFrac));
+    d = clamp(remap(d, detMod * 0.28 * uCloudErosion, 1.0, 0.0, 1.0), 0.0, 1.0);
   }
 
-  return max(d, 0.0) * uCloudDensity;
+  return max(d, 0.0) * uCloudDensity * (1.28 + uRainAmount * 0.35);
 }
 
 // 5-step sun/moon light march + Wrenninge (2013) multi-octave scattering + powder sugar effect
@@ -500,14 +543,14 @@ vec3 marchCloudLighting(vec3 p, vec3 lightDir, vec3 lightCol, vec3 ambTop, vec3 
   }
 
   // Schneider powder-sugar effect: carves crisp luminous cauliflower creases
-  float powder = mix(1.0, 1.0 - exp(-localDensity * stepKm * 4.2), 0.48 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.45));
-  float silver = pow(max(cosTheta, 0.0), 8.0) * exp(-tau * 0.38) * 1.15 * uSilverLining;
+  float powder = mix(1.0, 1.0 - exp(-localDensity * stepKm * 3.8), 0.42 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.50));
+  float silver = pow(max(cosTheta, 0.0), 7.0) * exp(-tau * 0.36) * 1.45 * uSilverLining;
 
-  vec3 directLight = lightCol * (direct * (1.15 + 0.52 * uSilverLining) + silver) * powder;
+  vec3 directLight = lightCol * (direct * (1.55 + 0.58 * uSilverLining) + silver) * powder;
 
-  // Deep sculptural 3D ambient shading: bright cobalt-lit tops vs cool-violet / warm-sunset undersides
-  float ambOcc = mix(0.24, 1.0, smoothstep(0.0, 0.85, hFrac)) * exp(-tau * 0.22);
-  vec3 ambient = mix(ambBot * 0.72, ambTop * 0.92, smoothstep(0.08, 0.88, hFrac)) * ambOcc;
+  // Deep sculptural 3D ambient shading: bright sunlit tops vs cool-violet / slate underbellies
+  float ambOcc = mix(0.22, 1.0, smoothstep(0.0, 0.82, hFrac)) * exp(-tau * 0.24);
+  vec3 ambient = mix(ambBot * 0.68, ambTop * 1.08, smoothstep(0.08, 0.86, hFrac)) * ambOcc;
 
   return directLight + ambient;
 }
@@ -565,7 +608,8 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
   vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 2.0, max(sunDir.y, -0.05));
   float sunVis = smoothstep(-0.075, 0.025, sunDir.y);
   vec3 sunCol = sunTrans * 8.6 * sunVis;
-  vec3 moonCol = vec3(0.62, 0.76, 1.0) * (0.14 + 0.58 * uMoonPhase) * uNightFactor;
+  float moonVis = smoothstep(-0.04, 0.08, moonDir.y);
+  vec3 moonCol = vec3(0.62, 0.76, 1.0) * (0.04 + 0.68 * uMoonIllum) * moonVis * uNightFactor;
   vec3 lightCol = isNightLight ? moonCol : (sunCol + moonCol * 0.35);
 
   vec3 skyZenith = sampleHillaireSky(uSkyViewTex, vec3(0.0, 1.0, 0.0));
@@ -697,10 +741,11 @@ void main() {
   float sunCos = max(dot(rd, sunDir), 0.0);
   float moonCos = max(dot(rd, moonDir), 0.0);
 
-  // Soft solar & lunar reflection aureoles (sharp GGX handles pinpoint glint separately)
+  // Soft solar & orbiting lunar reflection aureoles (sharp GGX handles pinpoint glint separately)
   vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 0.05, max(sunDir.y, -0.05));
   sky += sunTrans * pow(sunCos, 90.0) * 2.2 * smoothstep(-0.06, 0.02, sunDir.y);
-  sky += vec3(0.72, 0.84, 1.0) * (pow(moonCos, 160.0) * 1.6 + pow(moonCos, 14.0) * 0.08) * (0.15 + 0.85 * uMoonPhase) * uNightFactor;
+  float moonVis = smoothstep(-0.03, 0.06, moonDir.y);
+  sky += vec3(0.72, 0.84, 1.0) * (pow(moonCos, 160.0) * 1.6 + pow(moonCos, 14.0) * 0.07) * (0.04 + 0.96 * uMoonIllum) * moonVis * uNightFactor;
 
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   vec4 cloud = traceVolumetricClouds(rd, jitter);
@@ -782,8 +827,8 @@ export class VolumetricCloudsGpuEngine {
     this.detail3DTex = createDetail3DTexture(32);
 
     this.weatherRgba = new Uint8Array(256 * 256 * 4);
-    writeWeatherMap("trade-cumulus", this.weatherRgba, 256);
-    this.lastFormation = "trade-cumulus";
+    writeWeatherMap("towering-cumulonimbus", this.weatherRgba, 256);
+    this.lastFormation = "towering-cumulonimbus";
     this.weatherTex = new THREE.DataTexture(this.weatherRgba, 256, 256, THREE.RGBAFormat);
     this.weatherTex.minFilter = THREE.LinearFilter;
     this.weatherTex.magFilter = THREE.LinearFilter;
@@ -832,22 +877,24 @@ export class VolumetricCloudsGpuEngine {
       uTransmittanceTex: { value: null as THREE.Texture | null },
       uSunDir: { value: new THREE.Vector3(0, 0.1, -1) },
       uMoonDir: { value: new THREE.Vector3(0, 0.4, -0.9) },
-      uMoonPhase: { value: 0.75 },
+      uMoonIllum: { value: 0.2 },
       uNightFactor: { value: 0 },
-      uCloudBaseKm: { value: 1.2 },
-      uCloudTopKm: { value: 3.4 },
-      uWeatherScale: { value: 0.042 },
-      uShapeFreq: { value: 0.24 },
-      uDetailFreq: { value: 1.35 },
-      uAnvilSpread: { value: 0.08 },
-      uStratusFactor: { value: 0.12 },
-      uCirrusWeight: { value: 0.22 },
-      uCloudCoverage: { value: 0.48 },
-      uCloudDensity: { value: 1.05 },
-      uCloudErosion: { value: 0.56 },
-      uSilverLining: { value: 1.25 },
+      uRainAmount: { value: 0 },
+      uCloudBaseKm: { value: 0.8 },
+      uCloudTopKm: { value: 7.8 },
+      uWeatherScale: { value: 0.036 },
+      uShapeFreq: { value: 0.19 },
+      uDetailFreq: { value: 1.25 },
+      uAnvilSpread: { value: 0.92 },
+      uStratusFactor: { value: 0.05 },
+      uCirrusWeight: { value: 0.48 },
+      uCloudCoverage: { value: 0.58 },
+      uCloudDensity: { value: 1.38 },
+      uCloudErosion: { value: 0.58 },
+      uSilverLining: { value: 1.55 },
       uCloudWindOffset: { value: new THREE.Vector2(0, 0) },
-      uMaxSteps: { value: 34 },
+      uUpdraftOffset: { value: 0 },
+      uMaxSteps: { value: 32 },
       uTime: { value: 0 },
     });
 
@@ -904,8 +951,9 @@ export class VolumetricCloudsGpuEngine {
   }
 
   getWindOffset(timeSec: number, params: LeonidaOceanParams): readonly [number, number] {
+    // Physical wind-coupled advection strictly aligned with ocean wind vector!
     const wRad = (params.windAngleDeg * Math.PI) / 180;
-    const spd = (0.045 + params.windSpeedMps * 0.008) * params.cloudWindSpeed;
+    const spd = (0.025 + params.windSpeedMps * 0.015) * params.cloudWindSpeed;
     return [Math.cos(wRad) * timeSec * spd, Math.sin(wRad) * timeSec * spd];
   }
 
@@ -937,9 +985,10 @@ export class VolumetricCloudsGpuEngine {
       mat.uniforms.uTransmittanceTex!.value = transmittanceTex;
       mat.uniforms.uSunDir!.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
       mat.uniforms.uMoonDir!.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
-      mat.uniforms.uMoonPhase!.value = params.moonPhase;
+      mat.uniforms.uMoonIllum!.value = solar.moonIllumination;
       mat.uniforms.uNightFactor!.value = solar.nightFactor;
-      mat.uniforms.uCloudBaseKm!.value = prof.baseKm;
+      mat.uniforms.uRainAmount!.value = params.rainAmount;
+      mat.uniforms.uCloudBaseKm!.value = Math.max(0.55, prof.baseKm - params.rainAmount * 0.25);
       mat.uniforms.uCloudTopKm!.value = topKm;
       mat.uniforms.uWeatherScale!.value = prof.weatherScale;
       mat.uniforms.uShapeFreq!.value = prof.shapeFreq;
@@ -952,6 +1001,7 @@ export class VolumetricCloudsGpuEngine {
       mat.uniforms.uCloudErosion!.value = params.cloudErosion;
       mat.uniforms.uSilverLining!.value = params.cloudSilverLining;
       mat.uniforms.uCloudWindOffset!.value.set(wx, wz);
+      mat.uniforms.uUpdraftOffset!.value = timeSec * (0.008 + prof.anvilSpread * 0.014) * params.cloudWindSpeed;
       mat.uniforms.uMaxSteps!.value = steps;
       mat.uniforms.uTime!.value = timeSec;
     };
