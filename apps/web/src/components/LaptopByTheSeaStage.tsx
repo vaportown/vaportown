@@ -68,37 +68,215 @@ declare global {
   }
 }
 
-/** Procedurally paints a rich matte coastal cedar/teak wood grain texture for the seaside desk ledge. */
-function buildSeasideWoodTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
-  const ctx = c.getContext("2d");
-  if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 0, c.height);
-    grad.addColorStop(0, "#4e392a");
-    grad.addColorStop(0.5, "#3f2e22");
-    grad.addColorStop(1, "#33241a");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, c.width, c.height);
+interface SeasideWoodTextures {
+  readonly colorCanvas: HTMLCanvasElement;
+  readonly bumpCanvas: HTMLCanvasElement;
+  readonly colorTex: THREE.CanvasTexture;
+  readonly bumpTex: THREE.CanvasTexture;
+  dispose(): void;
+}
 
-    // Subtle organic horizontal teak grain lines & soft plank seam
-    for (let y = 0; y < c.height; y += 2) {
-      const wave = Math.sin(y * 0.14) * 0.5 + Math.sin(y * 0.41 + 1.3) * 0.5;
-      const alpha = 0.035 + 0.045 * Math.abs(wave);
-      ctx.fillStyle = wave > 0 ? `rgba(196, 152, 108, ${alpha})` : `rgba(18, 11, 7, ${alpha * 1.4})`;
-      ctx.fillRect(0, y, c.width, 1.5);
+/**
+ * Synthesizes a photorealistic 1024×512 oiled walnut & coastal teak multi-plank
+ * albedo + bump height texture pair (organic cathedral growth rings, open wood
+ * pores, distinct plank tones, and micro-chamfered plank seams).
+ */
+function buildSeasideWoodTextures(): SeasideWoodTextures {
+  const W = 1024;
+  const H = 512;
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = W;
+  colorCanvas.height = H;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = W;
+  bumpCanvas.height = H;
+
+  const cCtx = colorCanvas.getContext("2d");
+  const bCtx = bumpCanvas.getContext("2d");
+
+  if (cCtx && bCtx) {
+    const cImg = cCtx.createImageData(W, H);
+    const bImg = bCtx.createImageData(W, H);
+    const cd = cImg.data;
+    const bd = bImg.data;
+
+    // Fast deterministic 2D value noise for organic cathedral wood rings & pores
+    const hash = (ix: number, iy: number): number => {
+      const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    };
+    const vnoise = (x: number, y: number): number => {
+      const ix = Math.floor(x);
+      const iy = Math.floor(y);
+      const fx = x - ix;
+      const fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = hash(ix, iy);
+      const b = hash(ix + 1, iy);
+      const c = hash(ix, iy + 1);
+      const d = hash(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    };
+    const fbm = (x: number, y: number): number =>
+      vnoise(x, y) * 0.58 +
+      vnoise(x * 2.03 + 13.7, y * 2.03 + 7.1) * 0.28 +
+      vnoise(x * 4.11 + 29.3, y * 4.11 + 19.4) * 0.14;
+
+    // 4 wide book-matched coastal walnut/teak planks running along X
+    const plankCount = 4;
+    const plankH = H / plankCount;
+    const plankTones: readonly (readonly [number, number, number])[] = [
+      [1.04, 1.01, 0.96],
+      [0.92, 0.90, 0.88],
+      [1.00, 0.96, 0.91],
+      [0.88, 0.85, 0.82],
+    ];
+    const plankSeeds = [0.0, 31.7, 74.2, 118.9];
+
+    for (let y = 0; y < H; y += 1) {
+      const plankIdx = Math.min(plankCount - 1, Math.floor(y / plankH));
+      const localY = (y - plankIdx * plankH) / plankH;
+      const seed = plankSeeds[plankIdx] ?? 0;
+      const tone = plankTones[plankIdx] ?? [1, 1, 1];
+
+      // Micro-chamfered plank join groove (crisp shadow line + bevel slope)
+      const edgeDist = Math.min(localY, 1 - localY) * plankH;
+      const seamDepth = edgeDist < 3.2 ? Math.max(0, 1 - edgeDist / 3.2) : 0;
+      const seamDarken = 1 - seamDepth * 0.72;
+
+      for (let x = 0; x < W; x += 1) {
+        const u = x / W;
+        const v = localY;
+
+        // Low-frequency warp along plank length creates authentic cathedral arches
+        const warp = fbm(u * 3.4 + seed, v * 2.6 + seed * 0.3) * 2.4;
+        const microWarp = vnoise(u * 14.0 + seed, v * 8.0) * 0.35;
+
+        // Cathedral growth rings (stretched strongly along X, arching gently in Y)
+        const archCenterY = 0.5 + (hash(plankIdx, 7) - 0.5) * 0.45;
+        const archCenterX = 0.35 + hash(plankIdx, 19) * 0.3;
+        const dx = (u - archCenterX) * 2.1;
+        const dy = (v - archCenterY) * 6.5;
+        const ringCoord = Math.hypot(dx * 0.65, dy) * 3.6 + warp + microWarp;
+        const ringFrac = ringCoord - Math.floor(ringCoord);
+        // Sharp dark latewood band transitioning into warm earlywood
+        const latewood = Math.pow(Math.sin(ringFrac * Math.PI), 0.55);
+        const fineRing = 0.5 + 0.5 * Math.sin(ringCoord * Math.PI * 6.0 + microWarp * 4.0);
+
+        // Ultra-fine open wood grain vessels/pores stretched horizontally
+        const fiber = vnoise(u * 36.0 + seed * 2.1, v * 165.0 + warp * 2.2);
+        const poreRaw = vnoise(u * 68.0 + seed, v * 260.0 + warp * 3.0);
+        const pore = poreRaw > 0.80 ? (poreRaw - 0.80) * 5.0 : 0;
+
+        // Subtle warm coastal walnut/teak color blend (earlywood honey vs latewood espresso)
+        const grainMix = latewood * 0.76 + fineRing * 0.14 + fiber * 0.10;
+        const earlyR = 114;
+        const earlyG = 78;
+        const earlyB = 51;
+        const lateR = 56;
+        const lateG = 35;
+        const lateB = 22;
+
+        const poreShade = 1 - pore * 0.45;
+        const r = (lateR + (earlyR - lateR) * grainMix) * tone[0] * poreShade * seamDarken;
+        const g = (lateG + (earlyG - lateG) * grainMix) * tone[1] * poreShade * seamDarken;
+        const b = (lateB + (earlyB - lateB) * grainMix) * tone[2] * poreShade * seamDarken;
+
+        const idx = (y * W + x) * 4;
+        cd[idx + 0] = Math.max(0, Math.min(255, Math.round(r)));
+        cd[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+        cd[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+        cd[idx + 3] = 255;
+
+        // Bump height: smooth earlywood ridges, slightly recessed pores & crisp plank bevel
+        const height01 = Math.max(
+          0,
+          Math.min(1, 0.58 + (grainMix - 0.5) * 0.24 - pore * 0.34 - seamDepth * 0.55),
+        );
+        const bh = Math.round(height01 * 255);
+        bd[idx + 0] = bh;
+        bd[idx + 1] = bh;
+        bd[idx + 2] = bh;
+        bd[idx + 3] = 255;
+      }
     }
-    ctx.fillStyle = "rgba(12, 8, 5, 0.34)";
-    ctx.fillRect(0, 128, c.width, 2);
+
+    cCtx.putImageData(cImg, 0, 0);
+    bCtx.putImageData(bImg, 0, 0);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
-  tex.needsUpdate = true;
-  return tex;
+
+  const colorTex = new THREE.CanvasTexture(colorCanvas);
+  colorTex.colorSpace = THREE.SRGBColorSpace;
+  colorTex.wrapS = THREE.RepeatWrapping;
+  colorTex.wrapT = THREE.RepeatWrapping;
+  colorTex.repeat.set(2, 1);
+  colorTex.anisotropy = 8;
+  colorTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(2, 1);
+  bumpTex.anisotropy = 8;
+  bumpTex.needsUpdate = true;
+
+  return {
+    colorCanvas,
+    bumpCanvas,
+    colorTex,
+    bumpTex,
+    dispose() {
+      colorTex.dispose();
+      bumpTex.dispose();
+    },
+  };
+}
+
+/**
+ * Creates a clean wide beveled solid-wood coastal tabletop slab (no protruding rails)
+ * with planar top UVs so plank grain runs naturally from left to right.
+ */
+function createBeveledTableGeometry(width: number, height: number, depth: number): THREE.BufferGeometry {
+  const r = 0.032;
+  const hw = width * 0.5;
+  const hh = height * 0.5;
+  const hd = depth * 0.5;
+
+  // Profile in the Y-Z plane (extruded cleanly along X from -hw to +hw)
+  const profile = new THREE.Shape();
+  profile.moveTo(-hd + r, -hh);
+  profile.lineTo(hd - r, -hh);
+  profile.quadraticCurveTo(hd, -hh, hd, -hh + r);
+  profile.lineTo(hd, hh - r);
+  profile.quadraticCurveTo(hd, hh, hd - r, hh);
+  profile.lineTo(-hd + r, hh);
+  profile.quadraticCurveTo(-hd, hh, -hd, hh - r);
+  profile.lineTo(-hd, -hh + r);
+  profile.quadraticCurveTo(-hd, -hh, -hd + r, -hh);
+
+  const geo = new THREE.ExtrudeGeometry(profile, {
+    depth: width,
+    bevelEnabled: false,
+    curveSegments: 6,
+  });
+  // Rotate so extrusion axis (Z) runs along X, centered at origin
+  geo.rotateY(Math.PI / 2);
+  geo.translate(-hw, 0, 0);
+  geo.computeVertexNormals();
+
+  // Assign crisp planar wood UVs: U along width (X), V along depth (Z)
+  const pos = geo.getAttribute("position");
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    uv[i * 2 + 0] = (x + hw) / width;
+    uv[i * 2 + 1] = (z + hd) / depth;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geo;
 }
 
 function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {
@@ -106,22 +284,40 @@ function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {
   return out.set(c.r, c.g, c.b);
 }
 
+interface ExtractedMetalScene {
+  readonly meshes: MetalMeshUploadSpec[];
+  readonly keyboardCanvases: {
+    readonly albedoCanvas?: HTMLCanvasElement | undefined;
+    readonly bumpCanvas?: HTMLCanvasElement | undefined;
+    readonly emissiveCanvas?: HTMLCanvasElement | undefined;
+  } | null;
+}
+
 /**
- * Bakes all opaque CAD MacBook Air & coastal teak ledge meshes into world-space
- * interleaved vertex/index specs for zero-WebGL native Apple Metal rendering.
+ * Bakes all opaque CAD MacBook Air & coastal walnut table meshes into world-space
+ * interleaved vertex/index specs — preserving authentic 2K keyboard color/bump/emissive
+ * canvases and 2K oiled wood grain canvases for zero-WebGL native Apple Metal rendering.
  */
 function extractMetalMeshesFromGroup(
   root: THREE.Object3D,
   screenMat: THREE.Material,
   tableMat: THREE.Material,
-): MetalMeshUploadSpec[] {
+): ExtractedMetalScene {
   root.updateMatrixWorld(true);
   const out: MetalMeshUploadSpec[] = [];
+  let keyboardCanvases: ExtractedMetalScene["keyboardCanvases"] = null;
   const tmpV = new THREE.Vector3();
   const tmpN = new THREE.Vector3();
   const normMat = new THREE.Matrix3();
   const instMat = new THREE.Matrix4();
   const combinedMat = new THREE.Matrix4();
+
+  const getCanvasFromTex = (tex: THREE.Texture | null | undefined): HTMLCanvasElement | undefined => {
+    const img = tex?.image;
+    return typeof HTMLCanvasElement !== "undefined" && img instanceof HTMLCanvasElement
+      ? img
+      : undefined;
+  };
 
   const bakeMatrix = (
     geo: THREE.BufferGeometry,
@@ -168,17 +364,24 @@ function extractMetalMeshesFromGroup(
 
     const std = mat as THREE.MeshStandardMaterial;
     const color = std.color ?? new THREE.Color(0x282c34);
-    const emissive = std.emissive ?? new THREE.Color(0x000000);
     const isScreen = mat === screenMat;
     const isWood = mat === tableMat;
-    const hasKeyboardMap = !isScreen && !isWood && Boolean(std.map);
-    const isBacklitKey = hasKeyboardMap || (!isScreen && !isWood && (emissive.r + emissive.g + emissive.b > 0.04));
+    const albedoCanvas = !isScreen ? getCanvasFromTex(std.map) : undefined;
+    const bumpCanvas = !isScreen ? getCanvasFromTex(std.bumpMap) : undefined;
+    const emissiveCanvas = !isScreen ? getCanvasFromTex(std.emissiveMap) : undefined;
+    const isKeyboard = !isScreen && !isWood && Boolean(albedoCanvas) && Boolean(emissiveCanvas);
 
-    const baseColor: readonly [number, number, number] = isWood
-      ? [0.065, 0.036, 0.020]
-      : isBacklitKey
-        ? [0.012, 0.014, 0.018]
-        : [color.r, color.g, color.b];
+    if (isKeyboard) {
+      keyboardCanvases = { albedoCanvas, bumpCanvas, emissiveCanvas };
+    }
+
+    const baseColor: readonly [number, number, number] =
+      albedoCanvas ? [1, 1, 1] : [color.r, color.g, color.b];
+    const uvRepeat: readonly [number, number] = isWood
+      ? [2.2, 1.0]
+      : std.map?.repeat
+        ? [std.map.repeat.x, std.map.repeat.y]
+        : [1, 1];
 
     out.push({
       positions,
@@ -187,12 +390,18 @@ function extractMetalMeshesFromGroup(
       indices,
       material: {
         baseColor,
-        metalness: isWood ? 0.02 : typeof std.metalness === "number" ? std.metalness : 0.1,
-        roughness: isWood ? 0.88 : typeof std.roughness === "number" ? std.roughness : 0.5,
+        metalness: isWood ? 0.03 : typeof std.metalness === "number" ? std.metalness : 0.1,
+        roughness: isWood ? 0.72 : typeof std.roughness === "number" ? std.roughness : 0.5,
         emissive: [0, 0, 0],
         isScreen,
-        isBacklitKey,
+        isBacklitKey: isKeyboard,
         isWood,
+        albedoCanvas,
+        bumpCanvas,
+        emissiveCanvas,
+        bumpScale: isKeyboard ? 2.4 : isWood ? 1.85 : 1.0,
+        uvRepeat,
+        tag: isKeyboard ? "keyboard" : isWood ? "wood" : undefined,
       },
     });
   };
@@ -214,7 +423,7 @@ function extractMetalMeshesFromGroup(
     bakeMatrix(obj.geometry, obj.matrixWorld, mat);
   });
 
-  return out;
+  return { meshes: out, keyboardCanvases };
 }
 
 export function LaptopByTheSeaStage() {
@@ -541,28 +750,18 @@ export function LaptopByTheSeaStage() {
     const deskGroup = new THREE.Group();
     const DESK_Y = 1.56;
 
-    const woodTex = buildSeasideWoodTexture();
-    const tableGeo = new THREE.BoxGeometry(8.6, 0.14, 3.1);
+    const woodTex = buildSeasideWoodTextures();
+    const tableGeo = createBeveledTableGeometry(12.2, 0.22, 3.55);
     const tableMat = new THREE.MeshStandardMaterial({
-      map: woodTex,
-      roughness: 0.76,
-      metalness: 0.04,
+      map: woodTex.colorTex,
+      bumpMap: woodTex.bumpTex,
+      bumpScale: 0.018,
+      roughness: 0.72,
+      metalness: 0.03,
     });
     const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-    tableMesh.position.set(0, DESK_Y - 0.07, 0.55);
+    tableMesh.position.set(0, DESK_Y - 0.11, 0.62);
     deskGroup.add(tableMesh);
-
-    // Subtle dark brushed coastal railing bar behind the table edge
-    const railGeo = new THREE.CylinderGeometry(0.032, 0.032, 9.0, 14);
-    railGeo.rotateZ(Math.PI / 2);
-    const railMat = new THREE.MeshStandardMaterial({
-      color: 0x262930,
-      roughness: 0.55,
-      metalness: 0.45,
-    });
-    const railMesh = new THREE.Mesh(railGeo, railMat);
-    railMesh.position.set(0, DESK_Y - 0.02, -1.04);
-    deskGroup.add(railMesh);
 
     const macbook = buildMacBookPro(screenTexture, "dark");
     macbook.group.position.set(0, DESK_Y, 0.35);
@@ -932,8 +1131,6 @@ export function LaptopByTheSeaStage() {
         woodTex.dispose();
         tableGeo.dispose();
         tableMat.dispose();
-        railGeo.dispose();
-        railMat.dispose();
         bathTex.dispose();
         skyGeo.dispose();
         skyMat.dispose();
@@ -992,30 +1189,25 @@ export function LaptopByTheSeaStage() {
 
       const dummyScreenTex = new THREE.CanvasTexture(screenCanvas);
       const deskGroup = new THREE.Group();
-      const tableGeo = new THREE.BoxGeometry(8.6, 0.14, 3.1);
-      const tableMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.76, metalness: 0.04 });
+      const woodTex = buildSeasideWoodTextures();
+      const tableGeo = createBeveledTableGeometry(12.2, 0.22, 3.55);
+      const tableMat = new THREE.MeshStandardMaterial({
+        map: woodTex.colorTex,
+        bumpMap: woodTex.bumpTex,
+        bumpScale: 0.018,
+        roughness: 0.72,
+        metalness: 0.03,
+      });
       const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-      tableMesh.position.set(0, DESK_Y - 0.07, 0.55);
+      tableMesh.position.set(0, DESK_Y - 0.11, 0.62);
       deskGroup.add(tableMesh);
-
-      const railGeo = new THREE.CylinderGeometry(0.032, 0.032, 9.0, 14);
-      railGeo.rotateZ(Math.PI / 2);
-      const railMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.55, metalness: 0.45 });
-      const railMesh = new THREE.Mesh(railGeo, railMat);
-      railMesh.position.set(0, DESK_Y - 0.02, -1.04);
-      deskGroup.add(railMesh);
 
       const macbook = buildMacBookPro(dummyScreenTex, "dark");
       macbook.group.position.set(0, DESK_Y, 0.35);
       deskGroup.add(macbook.group);
 
-      metalEngine.setMeshes(extractMetalMeshesFromGroup(deskGroup, macbook.screenMat, tableMat));
-      macbook.dispose();
-      dummyScreenTex.dispose();
-      tableGeo.dispose();
-      tableMat.dispose();
-      railGeo.dispose();
-      railMat.dispose();
+      const extracted = extractMetalMeshesFromGroup(deskGroup, macbook.screenMat, tableMat);
+      metalEngine.setMeshes(extracted.meshes);
 
       let mounted = true;
       let screenElapsedMs = 1800;
@@ -1027,10 +1219,23 @@ export function LaptopByTheSeaStage() {
         metalEngine.uploadScreenCanvas(screenCanvas);
         lastScreenRev = nextScene.revisionKey;
       };
+      const refreshKeyboardLegends = () => {
+        if (!mounted || !extracted.keyboardCanvases) return;
+        metalEngine.refreshTexturesByTag("keyboard", extracted.keyboardCanvases);
+      };
       void preloadMacArtwork("dark").then(repaintScreen);
       const fontSpec = `500 11px ${VAPOR_FONT_FAMILY}`;
-      if (typeof document !== "undefined" && document.fonts && !document.fonts.check(fontSpec)) {
-        void document.fonts.load(fontSpec).then(repaintScreen).catch(() => {});
+      if (typeof document !== "undefined" && document.fonts) {
+        if (!document.fonts.check(fontSpec)) {
+          void document.fonts.load(fontSpec).then(() => {
+            repaintScreen();
+            refreshKeyboardLegends();
+          }).catch(() => {});
+        }
+        // Re-upload the 2K Magic Keyboard textures right after macbook-geometry's async font repaint!
+        void document.fonts.ready.then(() => {
+          window.setTimeout(refreshKeyboardLegends, 120);
+        });
       }
 
       let liveSummary = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: weatherRef.current });
@@ -1226,6 +1431,11 @@ export function LaptopByTheSeaStage() {
         metalCanvas.removeEventListener("pointermove", onPointerMove);
         metalCanvas.removeEventListener("pointerup", onPointerUp);
         metalCanvas.removeEventListener("pointercancel", onPointerUp);
+        macbook.dispose();
+        dummyScreenTex.dispose();
+        woodTex.dispose();
+        tableGeo.dispose();
+        tableMat.dispose();
         metalEngine.dispose();
       };
     })();

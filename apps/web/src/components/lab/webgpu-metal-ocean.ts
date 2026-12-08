@@ -54,6 +54,12 @@ export interface MetalMeshMaterialSpec {
   readonly isScreen?: boolean;
   readonly isBacklitKey?: boolean;
   readonly isWood?: boolean;
+  readonly albedoCanvas?: HTMLCanvasElement | undefined;
+  readonly bumpCanvas?: HTMLCanvasElement | undefined;
+  readonly emissiveCanvas?: HTMLCanvasElement | undefined;
+  readonly bumpScale?: number | undefined;
+  readonly uvRepeat?: readonly [number, number] | undefined;
+  readonly tag?: string | undefined;
 }
 
 export interface MetalMeshUploadSpec {
@@ -754,10 +760,29 @@ fn traceNaniteCloudBrickmap(rd: vec3<f32>, pixelJitter: f32) -> vec4<f32> {
       continue;
     }
 
+    // Trilinearly sample smooth cloud brick density across neighbor bricks (eliminates any brick-boundary seam!)
+    let cPos = vec3<f32>(bxF - 0.5, byF - 0.5, bzF - 0.5);
+    let c0 = clamp(vec3<i32>(floor(cPos)), vec3<i32>(0), vec3<i32>(i32(CMX) - 1, i32(CMY) - 1, i32(CMZ) - 1));
+    let c1 = min(c0 + vec3<i32>(1), vec3<i32>(i32(CMX) - 1, i32(CMY) - 1, i32(CMZ) - 1));
+    let cf = clamp(fract(cPos), vec3<f32>(0.0), vec3<f32>(1.0));
+    let d000 = cloudBricks[u32(c0.x) + u32(c0.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
+    let d100 = cloudBricks[u32(c1.x) + u32(c0.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
+    let d010 = cloudBricks[u32(c0.x) + u32(c0.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
+    let d110 = cloudBricks[u32(c1.x) + u32(c0.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
+    let d001 = cloudBricks[u32(c0.x) + u32(c1.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
+    let d101 = cloudBricks[u32(c1.x) + u32(c1.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
+    let d011 = cloudBricks[u32(c0.x) + u32(c1.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
+    let d111 = cloudBricks[u32(c1.x) + u32(c1.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
+    let smoothBrickDensity = mix(
+      mix(mix(d000, d100, cf.x), mix(d010, d110, cf.x), cf.y),
+      mix(mix(d001, d101, cf.x), mix(d011, d111, cf.x), cf.y),
+      cf.z,
+    );
+
     // Smooth continuous volumetric density inside occupied Nanite sub-voxel (sculpted cumulus!)
     let hNorm = clamp((posKm.y - baseKm) / (topKm - baseKm), 0.0, 1.0);
     let detail = fbmCloudFine(vec3<f32>(posKm.x + u.cloudWind.x, posKm.y * 1.3, posKm.z + u.cloudWind.y) * 0.72);
-    let d = brick.avgDensity * smoothstep(0.28, 0.78, detail) * 1.65;
+    let d = smoothBrickDensity * smoothstep(0.28, 0.78, detail) * 1.65;
 
     if (d > 0.008) {
       // Fast 3-tap sun-direction optical depth through the 64-bit cloud brickmap for dark sculpted bases!
@@ -946,13 +971,16 @@ struct MeshCamera {
 struct MeshMat {
   baseColor : vec4<f32>, // rgb = albedo, w = metalness
   emissive  : vec4<f32>, // rgb = emissive, w = roughness
-  flags     : vec4<f32>, // x = isScreen, y = isBacklitKey, z = isWood, w = pad
+  flags     : vec4<f32>, // x = isScreen, y = hasAlbedoTex, z = hasBumpTex, w = hasEmissiveTex
+  extra     : vec4<f32>, // x = bumpScale, y = uvRepeatX, z = uvRepeatY, w = isWood
 };
 
 @group(0) @binding(0) var<uniform> mc : MeshCamera;
 @group(0) @binding(1) var<uniform> mat : MeshMat;
-@group(0) @binding(2) var screenTex : texture_2d<f32>;
-@group(0) @binding(3) var screenSamp : sampler;
+@group(0) @binding(2) var albedoTex : texture_2d<f32>;
+@group(0) @binding(3) var bumpTex : texture_2d<f32>;
+@group(0) @binding(4) var emissiveTex : texture_2d<f32>;
+@group(0) @binding(5) var texSamp : sampler;
 
 struct VsIn {
   @location(0) pos : vec3<f32>,
@@ -977,63 +1005,140 @@ fn vsMain(in: VsIn) -> VsOut {
   return out;
 }
 
+fn perturbNormalBump(
+  N: vec3<f32>,
+  worldPos: vec3<f32>,
+  uv: vec2<f32>,
+  bumpStrength: f32,
+) -> vec3<f32> {
+  let dims = vec2<f32>(textureDimensions(bumpTex));
+  let duv = 1.0 / max(dims, vec2<f32>(1.0));
+  let hC = textureSample(bumpTex, texSamp, uv).r;
+  let hU = textureSample(bumpTex, texSamp, uv + vec2<f32>(duv.x, 0.0)).r;
+  let hV = textureSample(bumpTex, texSamp, uv + vec2<f32>(0.0, duv.y)).r;
+  let dHdU = (hU - hC) * bumpStrength;
+  let dHdV = (hV - hC) * bumpStrength;
+
+  let dp1 = dpdx(worldPos);
+  let dp2 = dpdy(worldPos);
+  let duv1 = dpdx(uv);
+  let duv2 = dpdy(uv);
+
+  let dp2perp = cross(dp2, N);
+  let dp1perp = cross(N, dp1);
+  let T = dp2perp * duv1.x + dp1perp * duv2.x;
+  let B = dp2perp * duv1.y + dp1perp * duv2.y;
+  let invMax = inverseSqrt(max(dot(T, T), dot(B, B)) + 1e-8);
+  return normalize(N - (T * dHdU + B * dHdV) * invMax);
+}
+
 @fragment
 fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
+  let uvRaw = vec2<f32>(in.uv.x, 1.0 - in.uv.y) * vec2<f32>(mat.extra.y, mat.extra.z);
+  let uvSample = select(clamp(uvRaw, vec2<f32>(0.0005), vec2<f32>(0.9995)), fract(uvRaw), mat.extra.w > 0.5);
+
+  // Sample all 3 textures unconditionally in uniform control flow (WGSL requirement!)
+  let albedoSample = textureSample(albedoTex, texSamp, uvSample).rgb;
+  let emissiveSample = textureSample(emissiveTex, texSamp, uvSample).rgb;
+  let bumpNorm = perturbNormalBump(normalize(in.worldNrm), in.worldPos, uvSample, mat.extra.x);
+
   if (mat.flags.x > 0.5) {
     // Crisp 2K Vapor Menu Bar + Rex display texture (exposure-compensated for day & night!)
-    let srgb = textureSample(screenTex, screenSamp, vec2<f32>(in.uv.x, 1.0 - in.uv.y)).rgb;
-    let lin = pow(max(srgb, vec3<f32>(0.0)), vec3<f32>(2.2));
+    let lin = pow(max(albedoSample, vec3<f32>(0.0)), vec3<f32>(2.2));
     return vec4<f32>(lin * mc.hemiSky.w, 1.0);
   }
 
-  let N = normalize(in.worldNrm);
+  let N = select(normalize(in.worldNrm), bumpNorm, mat.flags.z > 0.5);
   let V = normalize(mc.camPos.xyz - in.worldPos);
   let L = normalize(mc.lightDir.xyz);
   let H = normalize(L + V);
 
-  var albedo = mat.baseColor.rgb;
-  if (mat.flags.z > 0.5) {
-    // Rich matte dark coastal teak plank grain
-    let grain = sin(in.worldPos.x * 7.5 + sin(in.worldPos.z * 3.2) * 1.8) * 0.5 + 0.5;
-    let fine = sin(in.worldPos.x * 28.0 + in.worldPos.z * 6.0) * 0.5 + 0.5;
-    albedo *= mix(0.76, 1.12, grain * 0.72 + fine * 0.28);
+  let texLin = pow(max(albedoSample, vec3<f32>(0.0)), vec3<f32>(2.2));
+  var albedo = select(mat.baseColor.rgb, mat.baseColor.rgb * texLin, mat.flags.y > 0.5);
+
+  let isWood = mat.extra.w > 0.5;
+  let metal = mat.baseColor.w;
+  var rough = clamp(mat.emissive.w, 0.08, 0.96);
+  if (isWood && mat.flags.z > 0.5) {
+    // Subtle hand-rubbed satin Danish oil sheen variation along wood pores & grain
+    let pore = textureSample(bumpTex, texSamp, uvSample).r;
+    rough = clamp(0.84 - pore * 0.28, 0.48, 0.92);
   }
 
-  let metal = mat.baseColor.w;
-  let rough = clamp(mat.emissive.w, 0.08, 0.96);
   let ndl = max(dot(N, L), 0.0);
   let ndh = max(dot(N, H), 0.0);
   let ndv = max(dot(N, V), 0.02);
 
-  let f0 = mix(vec3<f32>(0.03), albedo, metal);
+  let f0 = mix(vec3<f32>(0.035), albedo, metal);
   let fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
-  let specExp = mix(220.0, 12.0, rough);
-  let specStrength = select(0.12, 1.2 + metal * 1.6, mat.flags.z < 0.5);
+  let specExp = mix(240.0, 14.0, rough);
+  let specStrength = select(1.15 + metal * 1.65, 0.42, isWood);
   let spec = pow(ndh, specExp) * fres * specStrength * mc.lightColor.rgb;
 
   let hemi = mix(mc.hemiGround.rgb, mc.hemiSky.rgb, N.y * 0.5 + 0.5);
   let diff = albedo * (1.0 - metal * 0.82) * (hemi + mc.lightColor.rgb * ndl);
-  // Subtle metallic reflection on anodized aluminum chassis; matte teak stays warm wood!
-  let envWeight = select(0.03, 0.22 + metal * 0.45, mat.flags.z < 0.5);
+
+  // Anodized aluminum & satin wood sky reflection
+  let envWeight = select(0.24 + metal * 0.46, 0.09, isWood);
   let envCol = mix(mc.hemiGround.rgb, mc.hemiSky.rgb * 1.35, clamp(reflect(-V, N).y * 0.5 + 0.5, 0.0, 1.0));
   var col = diff + spec + envCol * fres * envWeight + mat.emissive.rgb;
 
-  // Sculpted MacBook QWERTY keycap grid + hairline Ambient Light Sensor perimeter backlight at dusk/night!
-  if (mat.flags.y > 0.5) {
-    let gx = fract(in.uv.x * 14.5);
-    let gy = fract(in.uv.y * 6.0);
-    let inKey = step(0.08, gx) * step(gx, 0.92) * step(0.11, gy) * step(gy, 0.89);
-    let keyCol = mix(vec3<f32>(0.004, 0.005, 0.008), vec3<f32>(0.018, 0.020, 0.026), inKey);
-    let haloGap = (1.0 - inKey) * mc.lightColor.w;
-    let legendGlow = inKey * exp(-length((vec2<f32>(gx, gy) - 0.5) * vec2<f32>(4.2, 5.2))) * mc.lightColor.w * 0.24;
-    col = keyCol * (hemi + mc.lightColor.rgb * ndl * 0.65)
-      + vec3<f32>(0.45, 0.62, 0.98) * (haloGap * 0.32 + legendGlow);
+  // Authentic Apple Magic Keyboard laser-etched legend + per-key under-skirt LED backlight!
+  if (mat.flags.w > 0.5) {
+    let emLin = pow(max(emissiveSample, vec3<f32>(0.0)), vec3<f32>(2.2));
+    // Crisp legible legends even in daylight (subtle 0.14), glowing smoothly at dusk/night!
+    let kbGlow = 0.12 + mc.lightColor.w * 1.35;
+    col += emLin * vec3<f32>(0.86, 0.92, 1.0) * kbGlow;
   }
-  // Subtle screen bounce illumination onto the keyboard deck
-  let screenFill = smoothstep(0.6, -0.4, in.worldPos.z) * max(N.y, 0.0) * (0.04 + mc.lightDir.w * 0.12);
-  col += vec3<f32>(0.16, 0.28, 0.55) * screenFill;
+
+  // Soft physical contact ambient-occlusion shadow directly beneath the MacBook Air chassis on wood!
+  if (isWood) {
+    let p = vec2<f32>(in.worldPos.x, in.worldPos.z - 0.35);
+    let boxHalf = vec2<f32>(1.52, 1.08);
+    let q = abs(p) - boxHalf;
+    let sdf = length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0);
+    let contactAo = mix(0.26, 1.0, smoothstep(-0.08, 0.42, sdf));
+    let softPenumbra = mix(0.68, 1.0, smoothstep(-0.15, 1.15, sdf));
+    col *= contactAo * softPenumbra;
+  }
+
+  // Subtle screen bounce illumination onto the keyboard deck & nearby wood
+  let screenFill = smoothstep(1.2, -0.45, in.worldPos.z)
+    * smoothstep(2.4, 0.2, abs(in.worldPos.x))
+    * max(N.y, 0.0)
+    * (0.04 + mc.lightDir.w * 0.15);
+  col += vec3<f32>(0.16, 0.28, 0.56) * screenFill;
 
   return vec4<f32>(col, 1.0);
+}
+`;
+
+const MIP_BLIT_WGSL = /* wgsl */ `
+@group(0) @binding(0) var srcTex : texture_2d<f32>;
+@group(0) @binding(1) var srcSamp : sampler;
+
+struct VsOut {
+  @builtin(position) pos : vec4<f32>,
+  @location(0) uv : vec2<f32>,
+};
+
+@vertex
+fn vsMain(@builtin(vertex_index) idx : u32) -> VsOut {
+  var pts = array<vec2<f32>, 3>(
+    vec2<f32>(-1.0, -1.0),
+    vec2<f32>( 3.0, -1.0),
+    vec2<f32>(-1.0,  3.0),
+  );
+  var out : VsOut;
+  let p = pts[idx];
+  out.pos = vec4<f32>(p, 0.0, 1.0);
+  out.uv = vec2<f32>(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+  return out;
+}
+
+@fragment
+fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
+  return textureSample(srcTex, srcSamp, in.uv);
 }
 `;
 
@@ -1154,6 +1259,14 @@ interface UploadedMetalMesh {
   readonly indexCount: number;
   readonly matBuf: GPUBufferLike;
   readonly bindGroup: unknown;
+  readonly ownedTextures: GPUTextureLike[];
+  readonly albedoTex?: GPUTextureLike | undefined;
+  readonly albedoMips?: number | undefined;
+  readonly bumpTex?: GPUTextureLike | undefined;
+  readonly bumpMips?: number | undefined;
+  readonly emissiveTex?: GPUTextureLike | undefined;
+  readonly emissiveMips?: number | undefined;
+  readonly tag?: string | undefined;
 }
 
 export class WebGpuMetalOceanEngine {
@@ -1177,6 +1290,7 @@ export class WebGpuMetalOceanEngine {
   private readonly cloudBrickPipeline: GPUComputePipelineLike;
   private readonly oceanScenePipeline: GPUComputePipelineLike;
   private readonly meshPipeline: GPURenderPipelineLike;
+  private readonly mipBlitPipeline: GPURenderPipelineLike;
   private readonly presentPipeline: GPURenderPipelineLike;
 
   private readonly fftHorizBindGroup: unknown;
@@ -1189,7 +1303,11 @@ export class WebGpuMetalOceanEngine {
   private presentBindGroup: unknown;
 
   private screenTex: GPUTextureLike;
+  private readonly whiteTex: GPUTextureLike;
+  private readonly flatBumpTex: GPUTextureLike;
+  private readonly blackTex: GPUTextureLike;
   private readonly screenSampler: unknown;
+  private readonly mipSampler: unknown;
   private meshes: UploadedMetalMesh[] = [];
 
   private readonly tsQuerySet: unknown | null = null;
@@ -1275,7 +1393,34 @@ export class WebGpuMetalOceanEngine {
       format: "rgba8unorm",
       usage: GPU_TEXTURE_USAGE.TEXTURE_BINDING | GPU_TEXTURE_USAGE.COPY_DST | GPU_TEXTURE_USAGE.RENDER_ATTACHMENT,
     });
+    const makeSolidTex = (label: string, rgba: readonly [number, number, number, number]): GPUTextureLike => {
+      const tex = device.createTexture({
+        label,
+        size: [1, 1],
+        format: "rgba8unorm",
+        usage: GPU_TEXTURE_USAGE.TEXTURE_BINDING | GPU_TEXTURE_USAGE.COPY_DST,
+      });
+      device.queue.writeTexture?.(
+        { texture: tex },
+        new Uint8Array(rgba),
+        { bytesPerRow: 4, rowsPerImage: 1 },
+        [1, 1],
+      );
+      return tex;
+    };
+    this.whiteTex = makeSolidTex("metal-fallback-white", [255, 255, 255, 255]);
+    this.flatBumpTex = makeSolidTex("metal-fallback-bump", [128, 128, 128, 255]);
+    this.blackTex = makeSolidTex("metal-fallback-black", [0, 0, 0, 255]);
+
     this.screenSampler = device.createSampler({
+      magFilter: "linear",
+      minFilter: "linear",
+      mipmapFilter: "linear",
+      maxAnisotropy: 8,
+      addressModeU: "repeat",
+      addressModeV: "repeat",
+    });
+    this.mipSampler = device.createSampler({
       magFilter: "linear",
       minFilter: "linear",
       addressModeU: "clamp-to-edge",
@@ -1364,6 +1509,19 @@ export class WebGpuMetalOceanEngine {
       },
     });
 
+    const mipMod = device.createShaderModule({ label: "metal-mip-blit", code: MIP_BLIT_WGSL });
+    this.mipBlitPipeline = device.createRenderPipeline({
+      label: "metal-mip-blit",
+      layout: "auto",
+      vertex: { module: mipMod, entryPoint: "vsMain" },
+      fragment: {
+        module: mipMod,
+        entryPoint: "fsMain",
+        targets: [{ format: "rgba8unorm" }],
+      },
+      primitive: { topology: "triangle-list" },
+    });
+
     const presentMod = device.createShaderModule({ label: "metal-present", code: OCEAN_PRESENT_WGSL });
     this.presentPipeline = device.createRenderPipeline({
       label: "metal-present",
@@ -1438,15 +1596,105 @@ export class WebGpuMetalOceanEngine {
     );
   }
 
+  private createMipmappedCanvasTexture(
+    label: string,
+    canvas: HTMLCanvasElement,
+  ): { readonly tex: GPUTextureLike; readonly mipCount: number } {
+    const w = Math.max(2, canvas.width);
+    const h = Math.max(2, canvas.height);
+    const mipCount = Math.min(10, Math.floor(Math.log2(Math.max(w, h))) + 1);
+    const tex = this.device.createTexture({
+      label,
+      size: [w, h],
+      mipLevelCount: mipCount,
+      format: "rgba8unorm",
+      usage:
+        GPU_TEXTURE_USAGE.TEXTURE_BINDING |
+        GPU_TEXTURE_USAGE.COPY_DST |
+        GPU_TEXTURE_USAGE.RENDER_ATTACHMENT,
+    });
+    this.uploadCanvasAndGenMips(tex, mipCount, canvas);
+    return { tex, mipCount };
+  }
+
+  private uploadCanvasAndGenMips(
+    tex: GPUTextureLike,
+    mipCount: number,
+    canvas: HTMLCanvasElement,
+  ): void {
+    this.device.queue.copyExternalImageToTexture(
+      { source: canvas, flipY: false },
+      { texture: tex, mipLevel: 0 },
+      [canvas.width, canvas.height],
+    );
+    if (mipCount <= 1) return;
+
+    const enc = this.device.createCommandEncoder({ label: "metal-gen-mips" });
+    for (let level = 1; level < mipCount; level += 1) {
+      const srcView = tex.createView({ baseMipLevel: level - 1, mipLevelCount: 1 });
+      const dstView = tex.createView({ baseMipLevel: level, mipLevelCount: 1 });
+      const bg = this.device.createBindGroup({
+        layout: this.mipBlitPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: srcView },
+          { binding: 1, resource: this.mipSampler },
+        ],
+      });
+      const pass = enc.beginRenderPass({
+        colorAttachments: [
+          {
+            view: dstView,
+            loadOp: "clear",
+            storeOp: "store",
+            clearValue: { r: 0, g: 0, b: 0, a: 1 },
+          },
+        ],
+      });
+      pass.setPipeline(this.mipBlitPipeline);
+      pass.setBindGroup(0, bg);
+      pass.draw(3);
+      pass.end();
+    }
+    this.device.queue.submit([enc.finish()]);
+  }
+
+  refreshTexturesByTag(
+    tag: string,
+    canvases: {
+      readonly albedoCanvas?: HTMLCanvasElement | undefined;
+      readonly bumpCanvas?: HTMLCanvasElement | undefined;
+      readonly emissiveCanvas?: HTMLCanvasElement | undefined;
+    },
+  ): void {
+    if (this.disposed) return;
+    for (const m of this.meshes) {
+      if (m.tag !== tag) continue;
+      if (canvases.albedoCanvas && m.albedoTex && m.albedoMips) {
+        this.uploadCanvasAndGenMips(m.albedoTex, m.albedoMips, canvases.albedoCanvas);
+      }
+      if (canvases.bumpCanvas && m.bumpTex && m.bumpMips) {
+        this.uploadCanvasAndGenMips(m.bumpTex, m.bumpMips, canvases.bumpCanvas);
+      }
+      if (canvases.emissiveCanvas && m.emissiveTex && m.emissiveMips) {
+        this.uploadCanvasAndGenMips(m.emissiveTex, m.emissiveMips, canvases.emissiveCanvas);
+      }
+    }
+  }
+
   setMeshes(specs: readonly MetalMeshUploadSpec[]): void {
     for (const m of this.meshes) {
       m.vBuf.destroy();
       m.iBuf.destroy();
       m.matBuf.destroy();
+      for (const tex of m.ownedTextures) tex.destroy();
     }
     this.meshes = [];
 
     const screenView = this.screenTex.createView();
+    const whiteView = this.whiteTex.createView();
+    const flatBumpView = this.flatBumpTex.createView();
+    const blackView = this.blackTex.createView();
+
     for (const spec of specs) {
       const vertCount = Math.floor(spec.positions.length / 3);
       if (vertCount === 0 || spec.indices.length === 0) continue;
@@ -1477,11 +1725,46 @@ export class WebGpuMetalOceanEngine {
       });
       this.device.queue.writeBuffer(iBuf, 0, spec.indices);
 
+      const ownedTextures: GPUTextureLike[] = [];
+      let albedoView: unknown = spec.material.isScreen ? screenView : whiteView;
+      let albedoTex: GPUTextureLike | undefined;
+      let albedoMips: number | undefined;
+      if (!spec.material.isScreen && spec.material.albedoCanvas) {
+        const created = this.createMipmappedCanvasTexture("metal-mesh-albedo", spec.material.albedoCanvas);
+        albedoTex = created.tex;
+        albedoMips = created.mipCount;
+        albedoView = created.tex.createView();
+        ownedTextures.push(created.tex);
+      }
+
+      let bumpView: unknown = flatBumpView;
+      let bumpTex: GPUTextureLike | undefined;
+      let bumpMips: number | undefined;
+      if (spec.material.bumpCanvas) {
+        const created = this.createMipmappedCanvasTexture("metal-mesh-bump", spec.material.bumpCanvas);
+        bumpTex = created.tex;
+        bumpMips = created.mipCount;
+        bumpView = created.tex.createView();
+        ownedTextures.push(created.tex);
+      }
+
+      let emissiveView: unknown = blackView;
+      let emissiveTex: GPUTextureLike | undefined;
+      let emissiveMips: number | undefined;
+      if (spec.material.emissiveCanvas) {
+        const created = this.createMipmappedCanvasTexture("metal-mesh-emissive", spec.material.emissiveCanvas);
+        emissiveTex = created.tex;
+        emissiveMips = created.mipCount;
+        emissiveView = created.tex.createView();
+        ownedTextures.push(created.tex);
+      }
+
       const matBuf = this.device.createBuffer({
         label: "metal-mesh-mat",
-        size: 48,
+        size: 64,
         usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
       });
+      const uvRep = spec.material.uvRepeat ?? [1, 1];
       const matData = new Float32Array([
         spec.material.baseColor[0],
         spec.material.baseColor[1],
@@ -1492,9 +1775,13 @@ export class WebGpuMetalOceanEngine {
         spec.material.emissive[2],
         spec.material.roughness,
         spec.material.isScreen ? 1 : 0,
-        spec.material.isBacklitKey ? 1 : 0,
+        spec.material.albedoCanvas ? 1 : 0,
+        spec.material.bumpCanvas ? 1 : 0,
+        spec.material.emissiveCanvas ? 1 : 0,
+        spec.material.bumpScale ?? 2.2,
+        uvRep[0],
+        uvRep[1],
         spec.material.isWood ? 1 : 0,
-        0,
       ]);
       this.device.queue.writeBuffer(matBuf, 0, matData);
 
@@ -1503,8 +1790,10 @@ export class WebGpuMetalOceanEngine {
         entries: [
           { binding: 0, resource: { buffer: this.meshCamUniformBuf } },
           { binding: 1, resource: { buffer: matBuf } },
-          { binding: 2, resource: screenView },
-          { binding: 3, resource: this.screenSampler },
+          { binding: 2, resource: albedoView },
+          { binding: 3, resource: bumpView },
+          { binding: 4, resource: emissiveView },
+          { binding: 5, resource: this.screenSampler },
         ],
       });
 
@@ -1514,6 +1803,14 @@ export class WebGpuMetalOceanEngine {
         indexCount: spec.indices.length,
         matBuf,
         bindGroup,
+        ownedTextures,
+        albedoTex,
+        albedoMips,
+        bumpTex,
+        bumpMips,
+        emissiveTex,
+        emissiveMips,
+        tag: spec.material.tag,
       });
     }
   }
@@ -1857,6 +2154,7 @@ export class WebGpuMetalOceanEngine {
       m.vBuf.destroy();
       m.iBuf.destroy();
       m.matBuf.destroy();
+      for (const tex of m.ownedTextures) tex.destroy();
     }
     this.meshes = [];
     this.fftUniformBuf.destroy();
@@ -1869,6 +2167,9 @@ export class WebGpuMetalOceanEngine {
     this.presentUniformBuf.destroy();
     this.meshCamUniformBuf.destroy();
     this.screenTex.destroy();
+    this.whiteTex.destroy();
+    this.flatBumpTex.destroy();
+    this.blackTex.destroy();
     this.hdrTex?.destroy();
     this.depthTex?.destroy();
     this.tsResolveBuf?.destroy();

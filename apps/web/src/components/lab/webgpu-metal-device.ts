@@ -70,11 +70,13 @@ export interface GPUDeviceLike {
     readonly format: string;
     readonly usage: number;
     readonly dimension?: "2d" | "3d";
+    readonly mipLevelCount?: number;
   }): GPUTextureLike;
   createSampler(desc?: {
     readonly magFilter?: "nearest" | "linear";
     readonly minFilter?: "nearest" | "linear";
     readonly mipmapFilter?: "nearest" | "linear";
+    readonly maxAnisotropy?: number;
     readonly addressModeU?: "clamp-to-edge" | "repeat";
     readonly addressModeV?: "clamp-to-edge" | "repeat";
     readonly addressModeW?: "clamp-to-edge" | "repeat";
@@ -113,8 +115,14 @@ export interface GPUQueueLike {
   ): void;
   copyExternalImageToTexture(
     source: { readonly source: HTMLCanvasElement | OffscreenCanvas; readonly flipY?: boolean },
-    destination: { readonly texture: GPUTextureLike },
+    destination: { readonly texture: GPUTextureLike; readonly mipLevel?: number },
     copySize: readonly [number, number],
+  ): void;
+  writeTexture?(
+    destination: { readonly texture: GPUTextureLike; readonly mipLevel?: number },
+    data: ArrayBufferView | ArrayBuffer,
+    dataLayout: { readonly bytesPerRow: number; readonly rowsPerImage?: number },
+    size: readonly [number, number],
   ): void;
   submit(commandBuffers: readonly unknown[]): void;
   onSubmittedWorkDone(): Promise<void>;
