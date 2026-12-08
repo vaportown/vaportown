@@ -235,7 +235,7 @@ async function inspectAtlas(page, feed, checkpoint = false) {
   await selectWave();
   if (checkpoint) await screenshot(page, '01e-selected-wave-atlas.png', '.be-atlas');
   const busiest = atlas.getByRole('button', { name: 'Busiest hour', exact: true });
-  const restore = atlas.getByRole('button', { name: 'Show whole day', exact: true });
+  const restore = atlas.getByRole('button', { name: 'Show all days', exact: true });
   await busiest.focus();
   await busiest.press('Enter');
   assert.equal(await restore.getAttribute('aria-pressed'), 'true');

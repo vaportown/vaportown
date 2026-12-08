@@ -1,11 +1,13 @@
 import { EssayTrail } from "../components/buildlog/EssayTrail";
 import { useEffect, useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
-import { createBuildlogEssayAnalysis, parseIsoTzOffsetMinutes, selectBuildlogEssayProvider } from "@vaportown/domain";
+import { buildlogDayProfiles, createBuildlogEssayAnalysis, parseIsoTzOffsetMinutes, selectBuildlogEssayProvider, summarizePromptEffort } from "@vaportown/domain";
 import type { BuildlogEssayProvider } from "@vaportown/domain";
 import { VaporPlume } from "../components/VaporMark";
 import { EssayTokenFlow, measuredTraffic, tokenNumber } from "../components/buildlog/EssayTokens";
 import { EssayAtlas } from "../components/buildlog/EssayAtlas";
+import { EssayDays, dayLabel, dollars } from "../components/buildlog/EssayDays";
+import { EssayEffort } from "../components/buildlog/EssayEffort";
 import { EssayCycle } from "../components/buildlog/EssayCycle";
 import { EssayChronicle } from "../components/buildlog/EssayChronicle";
 import { EssayPatterns, EssayRatchets } from "../components/buildlog/EssayMethod";
@@ -63,6 +65,11 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
   const analysis = useMemo(() => createBuildlogEssayAnalysis(DATA.operator?.events ?? [], DATA.operator?.attribution ?? EMPTY_ATTRIBUTION), [DATA]);
   const selection = useMemo(() => selectBuildlogEssayProvider(analysis, activeProvider), [analysis, activeProvider]);
   const offset = parseIsoTzOffsetMinutes(DATA.stats.spanStart);
+  const effort = useMemo(() => summarizePromptEffort(DATA.operator?.events ?? [], DATA.operator?.trail?.receipts ?? []), [DATA]);
+  const days = useMemo(() => buildlogDayProfiles(DATA.chapters.flatMap(chapter => chapter.commits), effort.points, offset), [DATA, effort, offset]);
+  const firstDay = days[0], busiestFuelDay = [...days].sort((a, b) => b.fuel - a.fuel)[0];
+  const longestTurnDay = [...days].sort((a, b) => (b.medianTurnMinutes ?? 0) - (a.medianTurnMinutes ?? 0))[0];
+  const totalFuel = effort.points.reduce((sum, point) => sum + (point.fuel ?? 0), 0);
   const summary = selection.summary;
   const typical = [...selection.linkedOutcomes].sort((a, b) => a.changedLines! - b.changedLines!)[Math.floor(selection.linkedOutcomes.length / 2)];
   const focusedPromptId = selection.linkedOutcomes.some(prompt => prompt.promptId === selectedPromptId) ? selectedPromptId : typical?.promptId ?? null;
@@ -96,7 +103,7 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
     <header className="be-cover be-shell">
       <div className="be-kicker be-masthead"><VaporPlume /> VAPOR / A BUILD IN PUBLIC <span>{localDate(DATA.stats.spanStartMs, offset) === localDate(DATA.stats.spanEndMs, offset) ? localDate(DATA.stats.spanStartMs, offset) : `${localDate(DATA.stats.spanStartMs, offset)} → ${localDate(DATA.stats.spanEndMs, offset)}`} · {timezone}</span></div>
       <div className="be-atlas-cover"><h1>{DATA.meta.title}</h1>
-        <p>One person directed the agents that built Vapor’s terminal router, browser, Mac and iOS apps, music engine, and web habitat. Their prompts and commits show how the suite took shape.</p></div>
+        <p>One person directed coding agents across {DATA.stats.totalRepos} repositories for {days.length} days: a terminal router, an agent browser, Mac and iPhone apps, a music engine, usage measurement and this site. Every commit, prompt and model call below comes from the record.</p></div>
       <EssayAtlas dataset={DATA} offset={offset} onInspect={inspectChapter} />
       <dl className="be-topline" aria-label="The scale of the captured build">
         <div data-metric="commit-span"><dt>Recorded commit span</dt><dd>{duration(DATA.stats.spanMinutes)}</dd><small>{clock(DATA.stats.spanStartMs, offset)}–{clock(DATA.stats.spanEndMs, offset)}</small></div>
@@ -107,11 +114,23 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
         <div data-metric="delivery"><dt>Prompt → merge · median</dt><dd>{duration(analysis.totals.latencyMinutes.median)}</dd><small>{coverage.deliveries.length} linked PRs</small></div>
       </dl>
       <p className="be-cover-note">Diffs include generated files and repeat edits. <a href="#sources">Coverage &amp; definitions ↓</a></p>
-      <nav className="be-contents" aria-label="Essay sections"><a href="#chronicle">Chronicle</a><a href="#patterns">Prompting patterns</a><a href="#cycle">Delivery cycle</a><a href="#ratchet">Foundations &amp; ratchets</a><a href="#rhythm">Hourly activity</a><a href="#sources">Tokens &amp; sources</a></nav>
+      <nav className="be-contents" aria-label="Essay sections"><a href="#days">Day by day</a><a href="#effort">Prompts and effort</a><a href="#chronicle">Chronicle</a><a href="#patterns">Prompting patterns</a><a href="#cycle">Delivery cycle</a><a href="#ratchet">Foundations &amp; ratchets</a><a href="#rhythm">Hourly activity</a><a href="#sources">Tokens &amp; sources</a></nav>
     </header>
 
+    <section className="be-shell be-section" id="days">
+      <div className="be-story-heading"><h2>How the work changed day to day</h2><span>{days.length} local days</span></div>
+      {firstDay && longestTurnDay && busiestFuelDay && <p className="be-lede">The first day was a fast loop: {number(firstDay.prompts)} prompts, each answered in a median {duration(firstDay.medianTurnMinutes)}, while most of the suite took shape. After that, each instruction carried more work. The median agent turn reached {duration(longestTurnDay.medianTurnMinutes)} on {dayLabel(longestTurnDay.date)}, and that day’s model calls came to {dollars(busiestFuelDay.fuel)} at API prices ({dollars(totalFuel)} across the whole capture).</p>}
+      <EssayDays dataset={DATA} days={days} offset={offset} />
+    </section>
+
+    <section className="be-shell be-section" id="effort">
+      <div className="be-story-heading"><h2>Do longer prompts buy longer runs?</h2><span>{effort.points.length} prompts · Trail receipts</span></div>
+      <p className="be-lede">Only at the top end. A detailed brief of a few hundred words, the operator’s habit on bigger tasks, sends agents off on much longer runs with far more tool calls. Below that, length says little: a one-word approval often starts as much work as a paragraph, because it accepts a plan the agent already wrote.</p>
+      <EssayEffort summary={effort} />
+    </section>
+
     <section className="be-shell be-section" id="chronicle">
-      <div className="be-story-heading"><h2>Decisions that shaped the day</h2><span>{DATA.chapters.length} waves · first commit to last</span></div>
+      <div className="be-story-heading"><h2>Decisions that shaped the build</h2><span>{DATA.chapters.length} waves · first commit to last</span></div>
       <EssayChronicle dataset={DATA} selectedId={selectedChapterId} onSelect={id => { setSelectedChapterId(id); setSelectedQuoteId(null); }} selectedPromptId={selectedQuoteId} onSelectPrompt={setSelectedQuoteId} query={chronicleQuery} setQuery={setChronicleQuery} offset={offset} />
     </section>
 

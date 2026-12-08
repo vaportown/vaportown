@@ -37,11 +37,11 @@ export function EssayChronicle({ dataset, selectedId, onSelect, selectedPromptId
     {current && chapter ? <div className="be-chronicle-layout">
       <div ref={picker} className="be-wave-picker" role="group" aria-label="Choose a strategic wave">
         {filtered.map(({ chapter: item }) => <button type="button" key={item.id} data-chapter-id={item.id} aria-pressed={item.id === chapter.id} aria-controls="chronicle-detail" onClick={() => onSelect(item.id)}>
-          <span className="be-wave-index">{item.index}</span><span className="be-wave-title"><strong>{item.title}</strong><small>{clock(item.windowStartMs, offset)} · {item.commitCount} commits · +{compact(item.insertions)} / −{compact(item.deletions)}</small></span>
+          <span className="be-wave-index">{item.index}</span><span className="be-wave-title"><strong>{item.title}</strong><small>{dayClock(item.windowStartMs, offset)} · {item.commitCount} commits · +{compact(item.insertions)} / −{compact(item.deletions)}</small></span>
         </button>)}
       </div>
       <div className="be-chapter" id="chronicle-detail" data-chapter-id={chapter.id} tabIndex={-1}>
-        <div className="be-chapter-meta"><span>WAVE {chapter.index} · {clock(chapter.windowStartMs, offset)}–{clock(chapter.windowEndMs, offset)}</span><div className="be-wave-stepper">
+        <div className="be-chapter-meta"><span>WAVE {chapter.index} · {dayClock(chapter.windowStartMs, offset)}–{clock(chapter.windowEndMs, offset)}</span><div className="be-wave-stepper">
           <button type="button" aria-label="Previous strategic wave" disabled={currentIndex <= 0} onClick={() => onSelect(filtered[currentIndex - 1]!.chapter.id)}>←</button>
           <button type="button" aria-label="Next strategic wave" disabled={currentIndex >= filtered.length - 1} onClick={() => onSelect(filtered[currentIndex + 1]!.chapter.id)}>→</button>
         </div></div>
@@ -64,4 +64,10 @@ export function EssayChronicle({ dataset, selectedId, onSelect, selectedPromptId
       </div>
     </div> : <div className="be-source-empty" role="status">No waves or commits match your current filter. <button type="button" onClick={() => setQuery("")}>Show all work</button></div>}
   </>;
+}
+
+/** "Dec 5 21:08": the capture spans several days, so wave times carry their date. */
+function dayClock(ms: number, offset: number): string {
+  const local = new Date(ms + offset * 60_000);
+  return `${local.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })} ${clock(ms, offset)}`;
 }

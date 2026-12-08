@@ -543,3 +543,52 @@
 .be-trail > p { max-width: 82ch; margin: 12px 0; }
 .be-trail-details summary { cursor: pointer; padding-block: 10px; }
 .be-trail-details .be-caption { overflow-wrap: anywhere; }
+
+/* Day-by-day profile and prompt-length effort figures. */
+.be-lede { font: 15px/1.7 var(--font-mono); max-width: 78ch; margin: 0 0 22px; }
+.be-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.be-days { margin: 0; }
+.be-days-scroll { overflow-x: auto; border-top: 1px solid var(--be-ink); }
+.be-days table { width: 100%; min-width: 980px; border-collapse: collapse; font: 12px/1.5 var(--font-mono); }
+.be-days thead th { text-align: left; font-weight: 400; font-size: 10.5px; color: var(--muted); padding: 10px 14px 8px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.be-days tbody :is(th, td) { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
+.be-days tbody th strong { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.be-days small { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.be-days-themes { width: 30%; min-width: 260px; }
+.be-days-themes ul { margin: 0; padding: 0; list-style: none; }
+.be-days-themes li { padding-left: 12px; text-indent: -12px; }
+.be-days-themes li::before { content: "· "; color: var(--muted); }
+.be-days-quiet { color: var(--muted); }
+.be-days-bar { display: grid; gap: 6px; min-width: 104px; }
+.be-days-value { white-space: nowrap; }
+.be-days-track { display: block; height: 6px; background: color-mix(in srgb, var(--rule) 55%, transparent); }
+.be-days-track > span { display: block; height: 100%; background: var(--be-ink); }
+.be-days-bar[data-tone="turn"] .be-days-track > span { background: #2e6672; }
+.be-days-bar[data-tone="fuel"] .be-days-track > span { background: #a54f2d; }
+.be-days-mix { display: grid; gap: 6px; min-width: 150px; }
+.be-days-stack { display: flex; height: 6px; gap: 1px; }
+.be-days-stack > span { display: block; flex-basis: 0; }
+.be-effort { margin: 0; border-top: 1px solid var(--be-ink); padding-top: 14px; }
+.be-effort-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.be-effort-head h3 { font: 400 17px/1.35 var(--font-mono); margin: 0; }
+.be-effort-toggle { display: flex; gap: 6px; }
+.be-effort-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.be-effort-table { overflow-x: auto; min-width: 0; }
+.be-effort-bands { width: 100%; border-collapse: collapse; font: 12px/1.5 var(--font-mono); }
+.be-effort-bands th, .be-effort-bands td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; white-space: nowrap; }
+.be-effort-bands thead th { font-size: 10.5px; color: var(--muted); }
+.be-effort-bands :is(th, td):first-child, .be-effort-bands td:nth-child(3) { text-align: left; }
+.be-effort-bands td:nth-child(3) { width: 44%; }
+.be-effort-cell { display: flex; align-items: center; gap: 10px; }
+.be-effort-bands tr[data-top] :is(th, td) { font-weight: 600; }
+.be-effort-bar { flex: 1; height: 8px; background: color-mix(in srgb, var(--rule) 55%, transparent); min-width: 60px; }
+.be-effort-bar > span { display: block; height: 100%; background: #2e6672; }
+.be-effort-num { min-width: 52px; text-align: right; }
+.be-effort-scatter svg { display: block; width: 100%; height: auto; }
+.be-effort-median { stroke: var(--be-ink); stroke-width: 2.5; }
+.be-effort-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 10.5px/1.6 var(--font-mono); color: var(--muted); margin: 8px 0 0; }
+.be-effort-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.be-effort-median-key { display: inline-block; width: 16px; height: 2.5px; background: var(--be-ink); }
+.be-days figcaption, .be-effort figcaption { font: 11px/1.8 var(--font-mono); color: var(--muted); margin: 14px 0 0; max-width: 110ch; }
+.be-effort figcaption strong { color: var(--be-ink); font-weight: 600; }
+@media (max-width: 900px) { .be-effort-grid { grid-template-columns: 1fr; } }
