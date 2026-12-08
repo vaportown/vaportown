@@ -3,7 +3,8 @@
 import {check, generate, surprise, evolve, styles, styleNames, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {createRoll, cssColour} from './roll.mjs';
+import {cssColour} from './roll.mjs';
+import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
 import {randomSource} from '../compose/generate.mjs';
@@ -549,7 +550,7 @@ function start() {
     onWarnings: diagnostics => $('edit').classList.toggle('warned', diagnostics.length > 0),
     onPlay: () => $('apply').click(), onClose: () => editor(false),
   });
-  roll = createRoll(canvas);
+  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds)});
   live = createLiveScore($('live-score'));
   library = createLibrary({
     onReplay: (score, label) => {
