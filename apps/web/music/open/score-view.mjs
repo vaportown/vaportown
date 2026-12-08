@@ -125,7 +125,7 @@ void main() {
     a = inside * vCol.a;
   } else if (kind == 4) {                                                // a grid line, shown when its spacing is wide enough
     float room = vP.x * uPps;
-    a = clamp(.5 - abs(p.x) * 2. + .5, 0., 1.) * smoothstep(vP.y, vP.y * 2., room) * step(0., vLocal.y) * step(vLocal.y, vSize.y);
+    a = clamp(.5 - abs(p.x) * 2. + .5, 0., 1.) * smoothstep(vP.y, vP.y * 2. + .001, room) * step(0., vLocal.y) * step(vLocal.y, vSize.y);
     a *= vCol.a;
   } else if (kind == 5) {                                                // a filled curve between two values
     float u = clamp(vLocal.x / max(vSize.x, .001), 0., 1.), v = mix(vP.x, vP.y, u) * vSize.y;
@@ -246,25 +246,32 @@ function compile(gl, vs, fs) {
 }
 
 /** Rows of instance data, grown as needed, each with a time key for culling. */
+// A row longer than this (a lane panel, an automation strip, a drone) is drawn every frame, so it cannot stretch every buffer's lookback to the whole piece.
+const LONG = 8;
+
 class Rows {
-  constructor(width) { this.width = width; this.data = new Float32Array(width * 256); this.keys = new Float64Array(256); this.n = 0; this.lookback = 0; }
+  constructor(width) { this.width = width; this.data = new Float32Array(width * 256); this.keys = new Float64Array(256); this.long = new Uint8Array(256); this.n = 0; this.lookback = 0; }
   push(key, span, ...values) {
     if (this.n === this.keys.length) {
       const data = new Float32Array(this.data.length * 2); data.set(this.data); this.data = data;
       const keys = new Float64Array(this.keys.length * 2); keys.set(this.keys); this.keys = keys;
+      const long = new Uint8Array(this.long.length * 2); long.set(this.long); this.long = long;
     }
     this.data.set(values, this.n * this.width); this.keys[this.n++] = key;
-    if (span > this.lookback) this.lookback = span;
+    this.long[this.n - 1] = span > LONG ? 1 : 0;
+    if (span <= LONG && span > this.lookback) this.lookback = span;
   }
   /** Sort rows by key so a time window is one contiguous run. */
   sorted() {
     const n = this.n, w = this.width, order = new Uint32Array(n);
     for (let i = 0; i < n; i++) order[i] = i;
-    const keys = this.keys;
-    order.sort((a, b) => keys[a] - keys[b] || a - b);
+    const keys = this.keys, long = this.long;
+    // Long rows first, in the order they were written; then the rest by time.
+    order.sort((a, b) => long[b] - long[a] || (long[a] ? a - b : keys[a] - keys[b] || a - b));
+    let longCount = 0; for (let i = 0; i < n; i++) longCount += long[i];
     const data = new Float32Array(n * w), sortedKeys = new Float64Array(n);
-    for (let i = 0; i < n; i++) { const j = order[i]; data.set(this.data.subarray(j * w, j * w + w), i * w); sortedKeys[i] = keys[j]; }
-    return {data, keys: sortedKeys, n, lookback: this.lookback};
+    for (let i = 0; i < n; i++) { const j = order[i]; data.set(this.data.subarray(j * w, j * w + w), i * w); sortedKeys[i] = long[j] ? -Infinity : keys[j]; }
+    return {data, keys: sortedKeys, n, longCount, lookback: this.lookback};
   }
 }
 
@@ -274,36 +281,52 @@ export function createScoreView(canvas, {onSeek} = {}) {
   const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false});
   if (!gl) throw Error('WebGL 2 is not available');
   const main = canvas.parentElement;
-  const shapes = compile(gl, shapeVS, shapeFS), segs = compile(gl, segVS, segFS), glyphs = compile(gl, glyphVS, glyphFS);
-  const quad = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  // Programs, buffers and the atlas texture are made here, and made again if the context is lost and comes back.
+  const shapes = {}, segs = {}, glyphs = {};
+  let quad = null, texture = null;
+  function createResources() {
+    Object.assign(shapes, compile(gl, shapeVS, shapeFS)); Object.assign(segs, compile(gl, segVS, segFS)); Object.assign(glyphs, compile(gl, glyphVS, glyphFS));
+    quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    texture = gl.createTexture();
+  }
+  createResources();
 
   function layer(program, vec4s, dynamic = 0) {
-    const vao = gl.createVertexArray(), buffer = gl.createBuffer(), stride = vec4s * 16;
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    for (let i = 0; i < vec4s; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribDivisor(1 + i, 1); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, stride, i * 16); }
-    gl.bindVertexArray(null);
-    const self = {program, vao, buffer, stride, vec4s, keys: new Float64Array(0), n: 0, lookback: 0, drawn: 0,
+    const stride = vec4s * 16;
+    let vao = null, buffer = null;
+    function init() {
+      vao = gl.createVertexArray(); buffer = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      for (let i = 0; i < vec4s; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribDivisor(1 + i, 1); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, stride, i * 16); }
+      gl.bindVertexArray(null);
+    }
+    init();
+    const run = (first, count) => {
+      if (count <= 0) return;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      for (let i = 0; i < vec4s; i++) gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, stride, first * stride + i * 16);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    };
+    const self = {program, stride, vec4s, keys: new Float64Array(0), n: 0, longCount: 0, lookback: 0, drawn: 0,
       data: dynamic ? new Float32Array(dynamic * vec4s * 4) : null,
-      set({data, keys, n, lookback}) {
+      init() { init(); self.n = 0; self.longCount = 0; self.drawn = 0; },
+      set({data, keys, n, longCount, lookback}) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-        self.keys = keys; self.n = n; self.lookback = lookback;
+        self.keys = keys; self.n = n; self.longCount = longCount; self.lookback = lookback;
       },
-      /** Draw the rows whose time falls in [from, to]; `cull` false draws all. */
+      /** Draw the long rows, then the rows whose time falls in [from, to]; `cull` false draws all. */
       draw(from, to, cull = true) {
-        let first = 0, last = self.n;
-        if (cull && self.n) { first = lowerBound(self.keys, self.n, from - self.lookback); last = lowerBound(self.keys, self.n, to); }
-        const count = last - first;
-        self.drawn = Math.max(0, count);
-        if (count <= 0) return;
-        gl.bindVertexArray(vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        for (let i = 0; i < vec4s; i++) gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, stride, first * stride + i * 16);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+        if (!cull) { self.drawn = self.n; run(0, self.n); return; }
+        const long = self.longCount, first = Math.max(long, lowerBound(self.keys, self.n, from - self.lookback)), last = lowerBound(self.keys, self.n, to);
+        self.drawn = long + Math.max(0, last - first);
+        run(0, long);
+        run(first, last - first);
       },
       /** Upload the first `count` rows of the dynamic array and draw them. */
       flush(count) {
@@ -328,7 +351,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
   const charset = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~♭♯°ø·–→↗↘′×♩−↑↓';
   const charIndex = new Map([...charset].map((c, i) => [c, i]));
   const sizes = [{px: 9, weight: 500}, {px: 10.5, weight: 600}, {px: 12, weight: 700}];
-  const texture = gl.createTexture();
   let atlas = null;
   const family = () => getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace';
   function buildAtlas(dpr) {
@@ -381,6 +403,26 @@ export function createScoreView(canvas, {onSeek} = {}) {
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  // A change of pixel density alone (dragging the window to another screen, browser zoom) does not resize the canvas box.
+  let densityQuery = null;
+  function watchDensity() {
+    densityQuery?.removeEventListener('change', onDensity);
+    densityQuery = window.matchMedia?.(`(resolution: ${window.devicePixelRatio || 1}dppx)`) ?? null;
+    densityQuery?.addEventListener('change', onDensity);
+  }
+  function onDensity() { resize(); watchDensity(); }
+  watchDensity();
+  // If the GPU drops the context, stop drawing; when it comes back, make everything again and rebuild.
+  let lost = false;
+  function onLost(event) { event.preventDefault(); lost = true; }
+  function onRestored() {
+    lost = false;
+    createResources();
+    for (const l of Object.values(L)) l.init();
+    atlas = null; dirty = true;
+  }
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
   document.fonts?.ready.then(() => { atlas = null; dirty = true; });
 
   // ---- layout: where each band sits, in CSS pixels
@@ -556,7 +598,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
           label(fixedText, short, box.plotL - 4, box.plotL - 4, drumY(lane, id) + cy(0), 0, rgba(muted, .9), {mode: 2, align: 2});
         });
       } else {
-        for (const ch of chords) shape(back, 0, ch.start, ch.end - ch.start, lane.y, lane.h, [.088, .089, .094, 1], K.laneBg, [ch.scaleMask, ch.triadMask, lane.low, lane.row], [0, 0, 0], -1, 0);
+        for (const ch of chords) shape(back, 0, ch.start, ch.end - ch.start, lane.y, lane.h, [.088, .089, .094, 1], K.laneBg, [ch.scaleMask, ch.triadMask, lane.low, lane.row], [0, 0, 0], ch.fn, 0);
         // The keyboard edge, and C at each octave.
         const kx = box.plotL - box.kbW - 1;
         shape(frame, 2, kx, box.kbW, lane.y, lane.h, [.52, .52, .5, 1], K.rect, [1.5, 0, 0, 0]);
@@ -716,7 +758,10 @@ export function createScoreView(canvas, {onSeek} = {}) {
     main.style.setProperty('--score-live-left', Math.round(box.plotL + 4) + 'px');
     main.style.setProperty('--score-live-width', Math.round(Math.max(box.plotW * box.playhead - 16, 200)) + 'px');
     main.style.setProperty('--score-live-bottom', Math.round(height - box.lanesBottom + 4) + 'px');
-    built = {box, lanes, keyY, keyH, hitY, maxD: events.reduce((m, e) => Math.max(m, Math.min(e.d, 12)), 0)};
+    // Notes are found by searching back from now over the longest note; the few longer than 12 s are kept apart and checked on their own.
+    const longNotes = [];
+    events.forEach((e, i) => { if (e.d > 12) longNotes.push(i); });
+    built = {box, lanes, keyY, keyH, hitY, maxD: events.reduce((m, e) => Math.max(m, Math.min(e.d, 12)), 0), longNotes: Int32Array.from(longNotes)};
     dirty = false;
     stats.build = globalThis.performance.now() - started;
   }
@@ -781,7 +826,9 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const from = t - built.maxD - .05;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (events[mid].t < from) lo = mid + 1; else hi = mid; }
     let best = -1, bestDistance = 6;
-    for (let i = lo; i < events.length && events[i].t <= t + 8 / view.pps; i++) {
+    const candidates = [...built.longNotes].filter(i => events[i].t < from);
+    for (let i = lo; i < events.length && events[i].t <= t + 8 / view.pps; i++) candidates.push(i);
+    for (const i of candidates) {
       if (built.hitY[i] < 0) continue;
       const e = events[i], dy = Math.abs(built.hitY[i] - y), x0 = view.x0 + (e.t - view.now) * view.pps, x1 = x0 + Math.max(e.d * view.pps, 6);
       const dx = x < x0 - 4 ? x0 - 4 - x : x > x1 ? x - x1 : 0;
@@ -928,25 +975,25 @@ export function createScoreView(canvas, {onSeek} = {}) {
     data[o + 8] = kind; data[o + 9] = 0; data[o + 10] = 0; data[o + 11] = flags; data[o + 12] = p0; data[o + 13] = 0; data[o + 14] = 0; data[o + 15] = p3;
     data[o + 16] = -1; data[o + 17] = 0; data[o + 18] = mode; data[o + 19] = t;
   }
+  function lightKey(i, now) {
+    const e = performance.events[i], keyY = built.keyY, keyH = built.keyH, box = built.box;
+    if (keyY[i] < 0 || e.t > now || e.t + e.d < now || (focus >= 0 && e.part !== focus)) return;
+    const c = colours[e.part], black = (0b10101001010 >> (e.pitch % 12)) & 1;
+    put(2, box.plotL - box.kbW - 1, box.kbW * (black ? .62 : 1), keyY[i] - keyH[i] / 2 + .25, keyH[i] - .5, Math.min(1, c[0] * 1.1 + .1), Math.min(1, c[1] * 1.1 + .1), Math.min(1, c[2] * 1.1 + .1), 1, K.rect, 1);
+  }
   function writeOverlay(now) {
     const box = built.box, data = L.overlay.data;
     overlayCount = 0;
     // The keys of the notes sounding now.
-    const {events, parts} = performance, keyY = built.keyY, keyH = built.keyH;
+    const events = performance.events;
     if (cursor > events.length) cursor = 0;
     while (cursor > 0 && events[cursor - 1].t > now) cursor--;
     while (cursor < events.length && events[cursor].t <= now) cursor++;
     const reach = now - built.maxD - .05;
-    for (let i = cursor - 1; i >= 0 && events[i].t >= reach && overlayCount < 600; i--) {
-      if (keyY[i] < 0) continue;
-      const e = events[i];
-      if (e.t + e.d < now) continue;
-      const c = colours[e.part];
-      if (focus >= 0 && e.part !== focus) continue;
-      const black = (0b10101001010 >> (e.pitch % 12)) & 1;
-      put(2, box.plotL - box.kbW - 1, box.kbW * (black ? .62 : 1), keyY[i] - keyH[i] / 2 + .25, keyH[i] - .5, Math.min(1, c[0] * 1.1 + .1), Math.min(1, c[1] * 1.1 + .1), Math.min(1, c[2] * 1.1 + .1), 1, K.rect, 1);
-    }
-    void parts;
+    for (let i = cursor - 1; i >= 0 && events[i].t >= reach && overlayCount < 600; i--) lightKey(i, now);
+    // Notes longer than the search window, kept apart.
+    const longNotes = built.longNotes;
+    for (let k = 0; k < longNotes.length; k++) if (events[longNotes[k]].t < reach) lightKey(longNotes[k], now);
     // The playhead: a soft band and a hairline.
     const top = box.ruler.y, h = box.lanesBottom - top;
     put(2, view.x0 - 14, 28, top, h, .95, .9, .8, .06, K.glow);
@@ -963,13 +1010,14 @@ export function createScoreView(canvas, {onSeek} = {}) {
   let cursor = 0;
 
   function paint(now, clock) {
-    if (!active) return;
+    if (!active || lost) return;
     const started = globalThis.performance.now();
     if (dirty) build();
     if (!built || !performance) { gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     // While scrubbing, and briefly after a seek while the audio catches up, the view follows the scrub.
     if (view.scrub != null) {
-      if (Math.abs(now - view.scrub) < .25 || clock > view.scrubUntil) view.scrub = null;
+      // Mid-drag the scrub holds wherever it is; after a seek it lets go once playback reaches it.
+      if ((view.scrubUntil !== Infinity && Math.abs(now - view.scrub) < .25) || clock > view.scrubUntil) view.scrub = null;
       else now = view.scrub;
     }
     view.now = now;
@@ -1016,7 +1064,8 @@ export function createScoreView(canvas, {onSeek} = {}) {
     get active() { return active; },
     stats: () => ({...stats, drawn: Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.drawn])), pps: view.pps, span: view.span, box: built?.box}),
     dispose() {
-      observer.disconnect();
+      observer.disconnect(); densityQuery?.removeEventListener('change', onDensity);
+    canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp); canvas.removeEventListener('wheel', onWheel); canvas.removeEventListener('keydown', onKey); canvas.removeEventListener('pointermove', hover); canvas.removeEventListener('pointerleave', unhover); tip.remove(); clearTimeout(swipeTimer);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
