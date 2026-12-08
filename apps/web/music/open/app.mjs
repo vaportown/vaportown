@@ -37,6 +37,7 @@ let focus = null, growing = null, grownAt = Infinity, disposed = false, silent =
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
 let wanted = {prompt: '', intent: null, label: ''};
+let promptRequest = 0, stuckText = null;
 const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
 const studioMode = document.querySelector('main')?.dataset.studioMode || '';
 let preserveLandingUrl = Boolean(studioMode);
@@ -84,7 +85,7 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
   const activeCtx = (related || camelot) && performance_?.sections.length
     ? djContext(text, performance_, Math.min(performance_.seconds, playback.time))
     : null;
-  if (wanted.intent && !initial) {
+  if (wanted.intent && (!initial || wanted.fromAddress)) {
     const seed = randomSeed();
     const score = activeCtx
       ? generateForContext(activeCtx, {intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
@@ -375,6 +376,7 @@ function maintainContinuity(now) {
 }
 /** While playing in Extend mode: write the next scene early enough that it follows without a gap. */
 async function grow(now) {
+  if (text === stuckText) return;
   if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing) return;
   if (text.length > budget) {
     const remaining = performance_.seconds - now;
@@ -401,7 +403,11 @@ async function grow(now) {
     playback.text = text; playback.extend(text);
   } catch (error) {
     // A score at the length limit cannot grow; the next track takes over instead.
-    if (/as long as a score can be/.test(error?.message ?? '')) queueAutoTrack(); else console.warn(error);
+    if (/as long as a score can be/.test(error?.message ?? '')) {
+      stuckText = from;
+      const {score, recipe} = composeCandidate({related: true, camelot: true});
+      dj.queue(score, recipe, 'Generator', false, {origin: 'auto', mode: 'outro', replace: true});
+    } else console.warn(error);
   } finally { if (growing === job) growing = null; }
 }
 /**
@@ -530,31 +536,58 @@ const readings = new Map();
 async function readPrompt(words) {
   const base = interpret(words);
   if (readings.has(words)) return readings.get(words);
-  let intent = base;
   const api = globalThis.LanguageModel;
-  try {
-    if (api?.availability && await api.availability() === 'available') {
-      const session = await api.create({initialPrompts: [{role: 'system', content: intentInstructions()}]});
-      try {
-        const answer = await Promise.race([session.prompt(words, {responseConstraint: intentSchema}), new Promise((_, reject) => setTimeout(reject, 4000, new Error('slow')))]);
-        intent = mergeIntent(base, JSON.parse(String(answer)));
-      } finally { session.destroy?.(); }
-    }
-  } catch { intent = base; }
-  readings.set(words, intent);
+  if (!api?.availability) { readings.set(words, base); return base; }
+  // One deadline over the whole exchange: availability, session and answer.
+  const stop = new AbortController();
+  let session = null, timedOut = false;
+  const ask = (async () => {
+    if (await api.availability() !== 'available') return base;
+    session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
+    const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
+    return mergeIntent(base, JSON.parse(String(answer)));
+  })();
+  const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
+  let intent;
+  try { intent = await Promise.race([ask, deadline]); } catch { intent = base; }
+  finally { session?.destroy?.(); ask.then(() => session?.destroy?.(), () => {}); }
+  // A slow model may answer next time; only a real answer (or a clear no) is remembered.
+  if (!timedOut) readings.set(words, intent);
   return intent;
+}
+function forgetPrompt() {
+  promptRequest++;
+  wanted = {prompt: '', intent: null, label: ''};
+  $('prompt').value = ''; delete $('prompt').dataset.composed;
+  relabel(); previewRecipe();
+}
+function takePromptFromAddress() {
+  const words = new URLSearchParams(location.search).get('prompt')?.trim().replace(/\s+/g, ' ').slice(0, 200);
+  if (!words) return false;
+  const intent = interpret(words);
+  wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', fromAddress: true};
+  $('prompt').value = words; $('prompt').dataset.composed = words;
+  // The browser's model may read it better; later takes use that reading.
+  readPrompt(words).then(read => { if (wanted.prompt === words) { wanted = {...wanted, intent: read, label: read.blend.length ? blendLabel(read) : wanted.label}; previewRecipe(); } });
+  return true;
 }
 /** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
 async function composeFromPrompt() {
+  if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
   const words = $('prompt').value.trim().replace(/\s+/g, ' ');
-  if (!words) { wanted = {prompt: '', intent: null, label: ''}; delete $('prompt').dataset.composed; previewRecipe(); newPiece(); return; }
+  if (!words) { forgetPrompt(); newPiece(); return; }
   if (words !== wanted.prompt || !wanted.intent) {
-    $('newscore').disabled = true;
-    try { wanted = {prompt: words, intent: await readPrompt(words), label: ''}; } finally { $('newscore').disabled = false; }
-    wanted.label = wanted.intent.blend.length ? blendLabel(wanted.intent) : '';
+    const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
+    for (const control of controls) control.disabled = true;
+    let intent;
+    try { intent = await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    // Newer words (or a hand-picked style) arrived while this was being read.
+    if (id !== promptRequest) return;
+    wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : ''};
     for (const select of [$('style'), $('cross')]) select.value = '';
     for (const picker of recipePickers) picker.sync();
   }
+  wanted.fromAddress = false;
   $('prompt').dataset.composed = words;
   previewRecipe();
   newPiece();
@@ -614,6 +647,7 @@ function start() {
   live = createLiveScore($('live-score'));
   library = createLibrary({
     onReplay: (score, label) => {
+      forgetPrompt();
       const recipe = mixFromLabel(label);
       if (!playback.playing) { open(score, {push: true, play: true, recipe}); return; }
       const result = dj.queue(score, recipe, 'History', true, {origin: 'explicit', mode: 'soon', replace: true});
@@ -689,7 +723,7 @@ function start() {
   });
   for (const select of [$('style'), $('cross')]) {
     select.onchange = () => {
-      wanted = {prompt: '', intent: null, label: ''}; $('prompt').value = ''; delete $('prompt').dataset.composed; relabel();
+      forgetPrompt();
       previewRecipe();
       if (dj.pendingOrigin === 'auto' && dj.phase !== 'mixing' && playback.playing && $('autoplay').checked && autoMode === 'fade') {
         queueAutoTrack({replace: true});
@@ -727,6 +761,7 @@ function start() {
   for (const element of [document.body, document.querySelector('.hud.top'), document.querySelector('.hud.bottom')]) resize.observe(element);
   const given = scoreFromAddress(location.pathname, location.hash);
   const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
+  takePromptFromAddress();
   if (!(given && open(given, {recipe: addressMix()}))) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
@@ -750,11 +785,6 @@ function start() {
     button.onclick = () => { $('prompt').value = idea; composeFromPrompt(); };
     $('ideas').append(button);
   }
-  const askedFor = new URLSearchParams(location.search).get('prompt');
-  if (askedFor) {
-    $('prompt').value = askedFor.slice(0, 200);
-    readPrompt(askedFor.slice(0, 200)).then(intent => { wanted = {prompt: askedFor.slice(0, 200), intent, label: intent.blend.length ? blendLabel(intent) : ''}; $('prompt').dataset.composed = wanted.prompt; relabel(); previewRecipe(); });
-  }
   $('autoplay').onchange = event => {
     setAuto(event.target.checked);
     say(event.target.checked
@@ -766,6 +796,7 @@ function start() {
   $('close').onclick = () => editor(false);
   $('apply').onclick = () => {
     releaseLandingUrl(false);
+    forgetPrompt();
     const before = text;
     if (open(asScore($('text').value), {push: true, play: true, recipe: mix, editing: true})) {
       live.edited(before, text);
@@ -795,7 +826,7 @@ function start() {
       if (playback.playing) maintainContinuity(playback.time);
     }
   });
-  addEventListener('popstate', () => { const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
+  addEventListener('popstate', () => { if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
   let drag = null;
   canvas.onpointerdown = event => { drag = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
   canvas.onpointermove = event => { if (!drag) return; roll.turn((event.clientX - drag[0]) * -.004, (event.clientY - drag[1]) * .006); drag = [event.clientX, event.clientY]; };
