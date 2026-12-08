@@ -277,22 +277,6 @@ export function HomePage() {
             </ul>
           </FeatureRow>
 
-          <FeatureRow
-            title="Review limits, handoffs, and resets"
-            figure={
-              <PanelShot
-                name="activity"
-                alt="The Activity tab: a limit hit on one Claude account, a switch to the next, an earned Codex reset becoming available, and sessions starting and ending."
-              />
-            }
-          >
-            <p>
-              The Activity tab logs every quota hit, account handoff, newly
-              eligible reset, and completed session. Enable macOS notifications
-              in Settings to get rate-limited alerts for switches and resets.
-            </p>
-          </FeatureRow>
-
           <div className="cta-row" style={{ marginTop: 8 }}>
             <Link to="/app" className="btn btn-primary">
               <span>See Mac &amp; iOS apps</span>
