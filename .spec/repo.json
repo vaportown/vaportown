@@ -57,6 +57,7 @@
     {"name": "account", "path": "scripts/deploy-config.mjs", "reason": "the Cloudflare account, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/deploy.yml", "reason": "the Cloudflare account, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/search-registration.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
+    {"name": "account", "path": ".github/workflows/search-lift.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
     {"name": "task", "path": "apps/web/music/**", "reason": "the music box's own title-naming job, unrelated to sessions"}
   ]
 }
