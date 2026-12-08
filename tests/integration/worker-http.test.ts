@@ -162,7 +162,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/town</loc>"));
+      assert.ok(!sitemapXml.includes("<loc>https://vapor.town/town</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/forum</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/router</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/dispatch</loc>"));
@@ -385,7 +385,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           },
         },
       };
-      for (const htmlPath of ["/", "/town"]) {
+      for (const htmlPath of ["/", "/lab/town", "/lab/nanite"]) {
         const htmlRes = await worker.fetch(new Request(`https://vapor.town${htmlPath}`), htmlEnv);
         assert.equal(htmlRes.status, 200);
         assert.equal(htmlRes.headers.get("cache-control"), "no-cache, must-revalidate");

@@ -21,6 +21,9 @@ import {
   type LeonidaEngineStats,
   type LeonidaOceanStageHandle,
 } from "../components/lab/LeonidaOceanStage";
+import { WebGpuMetalOceanStage } from "../components/lab/WebGpuMetalOceanStage";
+import { isWebGpuSupportedInBrowser } from "../components/lab/webgpu-metal-device";
+import type { MetalOceanTelemetry } from "../components/lab/webgpu-metal-ocean";
 import "../styles/lab.css";
 
 const TIME_STOPS: readonly { readonly label: string; readonly hours: number }[] = [
@@ -134,6 +137,12 @@ export function LabRipplePage() {
   const [clickToRipple, setClickToRipple] = useState<boolean>(false);
   const [recording, setRecording] = useState<boolean>(false);
   const [theater, setTheater] = useState<boolean>(false);
+  const [backend, setBackend] = useState<"webgpu" | "webgl2">(() =>
+    isWebGpuSupportedInBrowser() ? "webgpu" : "webgl2",
+  );
+  const [webgpuAvailable, setWebgpuAvailable] = useState<boolean>(() => isWebGpuSupportedInBrowser());
+  const [naniteCloudBricks, setNaniteCloudBricks] = useState<boolean>(false);
+  const [metalStats, setMetalStats] = useState<(MetalOceanTelemetry & { readonly fps: number }) | null>(null);
   const [scrubSec, setScrubSec] = useState<number>(4.2);
   const [stats, setStats] = useState<LeonidaEngineStats>({
     fps: 60,
@@ -373,6 +382,34 @@ export function LabRipplePage() {
               </h1>
             </div>
             <div className="ripple-chip-group">
+              {webgpuAvailable && (
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={backend === "webgpu" ? "true" : undefined}
+                  onClick={() => setBackend("webgpu")}
+                >
+                  Apple Metal · WebGPU
+                </button>
+              )}
+              <button
+                type="button"
+                className="sl-chip-btn"
+                data-active={backend === "webgl2" ? "true" : undefined}
+                onClick={() => setBackend("webgl2")}
+              >
+                WebGL 2
+              </button>
+              {backend === "webgpu" && (
+                <button
+                  type="button"
+                  className="sl-chip-btn"
+                  data-active={naniteCloudBricks ? "true" : undefined}
+                  onClick={() => setNaniteCloudBricks((v) => !v)}
+                >
+                  {naniteCloudBricks ? "Cloud Bricks: ON" : "Nanite Cloud Bricks"}
+                </button>
+              )}
               <button type="button" className="sl-chip-btn" onClick={copyShareLink}>
                 Copy link
               </button>
@@ -682,15 +719,31 @@ export function LabRipplePage() {
                 <div className="ripple-cinema-bar">
                   <div className="ripple-cinema-title">
                     <strong>
-                      {stats.fftSupported ? `Radix-4 FFT 3×${params.fftSize}²` : "Analytical"}
+                      {backend === "webgpu"
+                        ? metalStats?.backendLabel ?? "Apple Metal · WebGPU"
+                        : stats.fftSupported
+                          ? `Radix-4 FFT 3×${params.fftSize}²`
+                          : "Analytical"}
                     </strong>
                     <span className="ripple-stat-pill">
                       {telemetry.solar.clockLabel} · {telemetry.solar.moonPhaseLabel}
                     </span>
                     <span className="ripple-stat-pill">{telemetry.cloudProfile.label}</span>
-                    <span className="ripple-stat-pill">
-                      {stats.fps} fps ({stats.frameMs} ms)
-                    </span>
+                    {backend === "webgpu" && metalStats ? (
+                      <>
+                        <span className="ripple-stat-pill">{metalStats.fps} fps</span>
+                        {metalStats.gpuUs !== null && (
+                          <span className="ripple-stat-pill">GPU {metalStats.gpuUs} µs</span>
+                        )}
+                        <span className="ripple-stat-pill">
+                          {metalStats.occupiedCloudBricks.toLocaleString()} cloud bricks
+                        </span>
+                      </>
+                    ) : (
+                      <span className="ripple-stat-pill">
+                        {stats.fps} fps ({stats.frameMs} ms)
+                      </span>
+                    )}
                   </div>
 
                   <div className="ripple-chip-group">
@@ -748,26 +801,41 @@ export function LabRipplePage() {
                   </div>
                 </div>
 
-                <LeonidaOceanStage
-                  ref={stageRef}
-                  params={params}
-                  playing={playing}
-                  wireframe={wireframe}
-                  autoOrbit={autoOrbit}
-                  clickToRipple={clickToRipple}
-                  onCameraChange={(cam) =>
-                    setParams((prev) => ({
-                      ...prev,
-                      cameraPitchDeg: cam.cameraPitchDeg,
-                      cameraYawDeg: cam.cameraYawDeg,
-                      cameraDistM: cam.cameraDistM,
-                    }))
-                  }
-                  onStats={(s) => {
-                    setStats(s);
-                    if (playing) setScrubSec(s.simTimeSec);
-                  }}
-                />
+                {backend === "webgpu" ? (
+                  <div className="ripple-stage-shell" style={{ width: "100%", height: "clamp(460px, 64vh, 720px)" }}>
+                    <WebGpuMetalOceanStage
+                      params={params}
+                      paused={!playing}
+                      naniteCloudBrickDebug={naniteCloudBricks}
+                      onTelemetry={(t) => setMetalStats(t)}
+                      onUnavailable={() => {
+                        setWebgpuAvailable(false);
+                        setBackend("webgl2");
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <LeonidaOceanStage
+                    ref={stageRef}
+                    params={params}
+                    playing={playing}
+                    wireframe={wireframe}
+                    autoOrbit={autoOrbit}
+                    clickToRipple={clickToRipple}
+                    onCameraChange={(cam) =>
+                      setParams((prev) => ({
+                        ...prev,
+                        cameraPitchDeg: cam.cameraPitchDeg,
+                        cameraYawDeg: cam.cameraYawDeg,
+                        cameraDistM: cam.cameraDistM,
+                      }))
+                    }
+                    onStats={(s) => {
+                      setStats(s);
+                      if (playing) setScrubSec(s.simTimeSec);
+                    }}
+                  />
+                )}
 
                 {/* Compact Wave Transport + Render/Inspect Bar */}
                 <div className="ripple-transport-bar" aria-label="Simulation time controls">

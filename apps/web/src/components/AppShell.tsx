@@ -642,7 +642,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
                 ["Studio", "/studio"],
-                ["Town", "/town"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
                 ["Tools", "/tools"],

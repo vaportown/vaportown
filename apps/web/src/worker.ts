@@ -590,7 +590,6 @@ export default {
           ...musicSitemapPaths(),
           "/browser",
           "/browser.md",
-          "/town",
           "/compare",
           "/compare.md",
           ...compareSitemapPaths(),

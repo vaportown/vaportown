@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
 
-export type LabSectionId = "index" | "icons" | "ripple";
+export type LabSectionId = "index" | "icons" | "ripple" | "nanite" | "town";
 
 const LAB_ROUTES: readonly {
   readonly id: LabSectionId;
-  readonly to: "/lab" | "/lab/icons" | "/lab/ripple";
+  readonly to: "/lab" | "/lab/icons" | "/lab/ripple" | "/lab/nanite" | "/lab/town";
   readonly label: string;
 }[] = [
   { id: "index", to: "/lab", label: "Index" },
   { id: "icons", to: "/lab/icons", label: "Icons" },
   { id: "ripple", to: "/lab/ripple", label: "Ripple" },
+  { id: "nanite", to: "/lab/nanite", label: "Nanite" },
+  { id: "town", to: "/lab/town", label: "Town" },
 ];
 
 export function LabNav({ active }: { readonly active: LabSectionId }) {

@@ -5,6 +5,14 @@ import {
   buildLiveChillSeaParams,
   computeRealMoonPhase,
 } from "../../apps/web/src/components/lab/live-location-ocean.ts";
+import {
+  classifyNaniteBrickLod,
+  computeVoxelScreenSpaceErrorPx,
+  hasBrickBit,
+  popcountBrick,
+  setBrickBit,
+  voxelIndexInBrick,
+} from "../../apps/web/src/components/lab/webgpu-metal-device.ts";
 import type { LocalWeatherPayload } from "@vaportown/mockups/local-weather";
 
 describe("Bulletproof chunk-load diagnostics", () => {
@@ -111,5 +119,37 @@ describe("Live location chill seaside ocean model", () => {
       weatherPayload: makePayload({ cloud: 0.65, fog: 0.85, wind: 3 }),
     });
     assert.ok(foggy.params.fogDensity >= 0.45, "local fog should raise volumetric vapor fog density");
+  });
+});
+
+describe("Nanite 4×4×4 64-bit voxel brick bitmasks & SSE LOD math", () => {
+  it("packs all 64 micro-voxels uniquely across lo/hi 32-bit halves", () => {
+    const seen = new Set<number>();
+    let mask = { lo: 0, hi: 0 };
+    for (let z = 0; z < 4; z += 1) {
+      for (let y = 0; y < 4; y += 1) {
+        for (let x = 0; x < 4; x += 1) {
+          const idx = voxelIndexInBrick(x, y, z);
+          assert.ok(idx >= 0 && idx < 64);
+          assert.equal(seen.has(idx), false);
+          seen.add(idx);
+          assert.equal(hasBrickBit(mask, x, y, z), false);
+          mask = setBrickBit(mask, x, y, z);
+          assert.equal(hasBrickBit(mask, x, y, z), true);
+        }
+      }
+    }
+    assert.equal(seen.size, 64);
+    assert.equal(popcountBrick(mask), 64);
+    assert.equal(mask.lo, 0xffffffff);
+    assert.equal(mask.hi, 0xffffffff);
+  });
+
+  it("monotonically decreases projected SSE with distance and classifies fine vs coarse bricks", () => {
+    const nearPx = computeVoxelScreenSpaceErrorPx(1.0, 25, 800, 46);
+    const farPx = computeVoxelScreenSpaceErrorPx(1.0, 180, 800, 46);
+    assert.ok(nearPx > farPx && farPx > 0);
+    assert.equal(classifyNaniteBrickLod(1.0, 25, 800, 46, 6.0), "fine");
+    assert.equal(classifyNaniteBrickLod(1.0, 180, 800, 46, 6.0), "coarse");
   });
 });
