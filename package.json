@@ -40,7 +40,12 @@
     "buildlog:verify": "npm run buildlog:check && npm run verify:public && npm run build && npm run budgets",
     "deploy:preflight": "node scripts/deploy.mjs --preflight",
     "deploy": "node scripts/deploy.mjs",
-    "spec:relay": "node specs/protocols/relay-admission.mjs"
+    "spec:relay": "node specs/protocols/relay-admission.mjs",
+    "seo:indexnow": "node scripts/indexnow.mjs",
+    "seo:register": "node scripts/search-registration.mjs",
+    "seo:availability": "node scripts/availability.mjs --dry-run",
+    "seo:listings": "node scripts/verify-listings.mjs",
+    "seo:lift": "node scripts/search-lift.mjs"
   },
   "devDependencies": {
     "@hraness/ra": "https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz",
