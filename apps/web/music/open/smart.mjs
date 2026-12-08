@@ -12,33 +12,19 @@ export const MODEL = {
   stopTokens: [151643, 151645],
 };
 
+/**
+ * Whether the page offers the smart composer. It waits for the fine-tuned model: until then the stock model
+ * only answers a page opened with ?smart=1, for testing.
+ */
+export const TUNED = false;
+export function smartOffered(location = globalThis.location) {
+  return TUNED || new URLSearchParams(location?.search ?? '').get('smart') === '1';
+}
+
 export const TIMEOUT_MS = 30000, MAX_TOKENS = 1200;
 
-// The request format is the training format, word for word (vapor-music train/06-assemble.mjs).
-/** The student's system prompt. */
-export const studentSystem = 'You write plans for the vapor-music engine. Answer with one JSON object only.';
-/** A plan as the student writes it: canonical, no empty or null fields, numbers to two places. */
-export function compactPlan(plan) {
-  const clean = value => {
-    if (Array.isArray(value)) return value.map(clean);
-    if (value && typeof value === 'object') {
-      const out = {};
-      for (const [k, v] of Object.entries(value)) {
-        if (v === null || v === undefined || (Array.isArray(v) && !v.length) || (k === 'title' && v === '')) continue;
-        out[k] = clean(v);
-      }
-      return out;
-    }
-    return typeof value === 'number' ? Math.round(value * 100) / 100 : value;
-  };
-  return clean(plan);
-}
-/** What the student sees for each kind of request. */
-export const userFor = {
-  compose: prompt => prompt,
-  edit: (plan, request) => `PLAN ${JSON.stringify(compactPlan(plan))}\nEDIT ${request}`,
-  continue: plan => `PLAN ${JSON.stringify(compactPlan(plan))}\nCONTINUE`,
-};
+// The request format is the training format. The engine holds it (studentSystem, userFor), so the model is asked
+// exactly as it learned.
 
 /** WebLLM's app config for one model: a 4K context and the model's own stop tokens. */
 export function appConfigFor(model = MODEL) {
@@ -99,7 +85,8 @@ export function createSmartComposer({
     state = 'loading';
     try {
       const found = await music();
-      if (!['normalizePlan', 'planGrammar', 'continueGrammar', 'composeFromPlan'].every(name => typeof found?.[name] === 'function'))
+      if (!['normalizePlan', 'planGrammar', 'continueGrammar', 'composeFromPlan'].every(name => typeof found?.[name] === 'function')
+        || typeof found?.studentSystem !== 'string' || typeof found?.userFor?.compose !== 'function')
         throw new Error('This engine cannot compose from a plan');
       const loaded = await load({model, signal: stop.signal, onProgress: report => {
         if (!stop.signal.aborted) onProgress({progress: Math.max(0, Math.min(1, Number(report?.progress) || 0)), text: String(report?.text ?? '')});
@@ -114,8 +101,10 @@ export function createSmartComposer({
   }
 
   /** One generation at a time; a newer call aborts the one before it. Resolves to the parsed JSON. */
-  async function generate(user, grammarKind, {temperature = 0, signal} = {}) {
+  async function generate(ask, grammarKind, {temperature = 0, signal} = {}) {
     if (state !== 'ready') throw new Error('The smart composer is not loaded');
+    // The request is written from the loaded engine's format, so it is only built once the engine is here.
+    const user = ask(lib.userFor);
     const own = engine;
     current?.abort(failure('A newer request replaced this one', 'AbortError'));
     const control = current = new AbortController();
@@ -132,7 +121,7 @@ export function createSmartComposer({
       if (control.signal.aborted) return null;
       grammars[grammarKind] ??= grammarKind === 'plan' ? lib.planGrammar() : lib.continueGrammar();
       return own.chat.completions.create({
-        messages: [{role: 'system', content: studentSystem}, {role: 'user', content: user}],
+        messages: [{role: 'system', content: lib.studentSystem}, {role: 'user', content: user}],
         temperature, max_tokens: MAX_TOKENS, stream: false,
         response_format: {type: 'grammar', grammar: grammars[grammarKind]},
         extra_body: {enable_thinking: false},
@@ -168,17 +157,17 @@ export function createSmartComposer({
     async plan(prompt, options = {}) {
       const words = String(prompt ?? '').trim();
       if (!words) throw new Error('Nothing to compose from');
-      return planned(await generate(userFor.compose(words), 'plan', options));
+      return planned(await generate(format => format.compose(words), 'plan', options));
     },
     /** The plan, changed as asked: "make it darker". */
     async edit(plan, request, options = {}) {
       const words = String(request ?? '').trim();
       if (!words) throw new Error('Nothing to change');
-      return planned(await generate(userFor.edit(plan, words), 'plan', options));
+      return planned(await generate(format => format.edit(plan, words), 'plan', options));
     },
     /** Sections that carry the plan on, and why: {why, sections}. */
     async continueFrom(plan, options = {}) {
-      const raw = await generate(userFor.continue(plan), 'continue', options);
+      const raw = await generate(format => format.continue(plan), 'continue', options);
       const sections = lib.normalizePlan({...plan, sections: Array.isArray(raw?.sections) ? raw.sections : []}).sections;
       if (!sections.length) throw new Error('The continuation has no sections');
       return {why: typeof raw.why === 'string' ? raw.why.slice(0, 120) : '', sections};

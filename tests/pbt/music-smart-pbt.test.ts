@@ -3,8 +3,9 @@ import { test } from "node:test";
 import fc from "fast-check";
 // @ts-expect-error The engine is plain JavaScript.
 import * as music from "vapor-music";
+const { compactPlan, studentSystem } = music;
 import {
-  MODEL, MAX_TOKENS, appConfigFor, compactPlan, continuePlan, createSmartComposer, hasWebGPU, isAbort, readReply, scoreSeed, studentSystem,
+  MODEL, MAX_TOKENS, TUNED, appConfigFor, smartOffered, continuePlan, createSmartComposer, hasWebGPU, isAbort, readReply, scoreSeed,
 } from "../../apps/web/music/open/smart.mjs";
 
 const { normalizePlan, planGrammar, continueGrammar, composeFromPlan, check, planSchema } = music;
@@ -187,4 +188,10 @@ test("a continuation keeps every note before the plan's last section, so Extend 
     assert.deepEqual(notes(after), notes(before));
     assert.ok(after.sections.length > before.sections.length);
   }), { numRuns: 40 });
+});
+
+test("the smart composer is offered only once tuned, or on a page opened with ?smart=1", () => {
+  assert.equal(smartOffered({ search: "?smart=1" }), true);
+  assert.equal(smartOffered({ search: "" }), TUNED);
+  assert.equal(smartOffered({ search: "?smart=0&mix=lofi" }), TUNED);
 });

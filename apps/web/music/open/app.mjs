@@ -12,7 +12,7 @@ import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
 import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
-import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan} from './smart.mjs';
+import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
 const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
@@ -756,7 +756,7 @@ function stopSmart() {
   syncSmart(); previewRecipe();
 }
 async function offerSmart() {
-  if (disposed || !await hasWebGPU()) return;
+  if (disposed || !smartOffered() || !await hasWebGPU()) return;
   $('smart').hidden = false;
   $('smart').onclick = () => {
     if (smart) { stopSmart(); say('Smart composer off'); return; }
