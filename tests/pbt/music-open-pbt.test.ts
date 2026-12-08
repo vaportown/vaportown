@@ -37,7 +37,7 @@ test("editing lines and link text are the same score", () => {
       const lines = asLines(score);
       assert.equal(asScore(windows ? lines.replace(/\n/g, "\r\n") : lines), score);
       // A long section's lane holds a bar per comma, so a line can be long; each bar on it stays readable.
-      assert.ok(lines.split("\n").every(line => line.split(",").every(bar => bar.length < 200)), "no bar of a scene line is unreadably long");
+      assert.ok(lines.split("\n").every(line => line.split(",").every(bar => bar.length < 120)), "no bar of a scene line is unreadably long");
       // Blank lines and trailing spaces are the editor's business, not the score's.
       assert.equal(asScore(lines.replace(/\n(?! )/g, " \n\n")), score);
       assert.deepEqual(check(asScore(lines)).warnings, []);

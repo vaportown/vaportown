@@ -12,7 +12,7 @@ import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
 import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
-import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered} from './smart.mjs';
+import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
 const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
@@ -404,12 +404,14 @@ async function grow(now) {
     return;
   }
   // A plan-made piece grows after its last section, which changes that section's ending, so the new music starts there.
-  // The smart composer needs several seconds, so it starts well ahead; if it cannot, the engine writes in passing.
+  // The smart composer needs several seconds, so it asks once, well ahead of the seam. If that fails, is too late,
+  // or is interrupted, the engine writes in passing near the seam as it does for any piece.
   const made = planned();
   if (made && smartReady() && !made.failed && performance_.sections.length > 1) {
     const seam = performance_.sections.at(-1).start, lead = seam - now;
-    if (lead <= 45 && lead >= 1.5 && !asking) void growFromPlan(made, seam);
-    return;
+    if (lead > 45) return;
+    if (lead >= 6 && made.asked !== seam && !asking) { made.asked = seam; void growFromPlan(made, seam); return; }
+    if (lead >= 6) return;
   }
   const seam = seamOf(performance_), lead = seam - now;
   const maxLead = performance_.sections.length > 2 ? 10.5 : 15;
@@ -450,7 +452,13 @@ async function growFromPlan(made, seam) {
     // One draft from the seed the piece was written with: every note before the seam stays as it was.
     const score = smart.music.composeFromPlan(plan, {seed: made.seed, drafts: 1}).text;
     if (score.length > budget + 400) { queueAutoTrack(); return; }
-    const scene = check(score).performance.sections[performance_.sections.length]?.name;
+    const after = check(score).performance.sections, kept = performance_.sections.length - 1;
+    // Everything before the seam must stay where it was (a plan near the length cap is shortened as a whole).
+    for (let i = 0; i < kept; i++) {
+      if (!after[i] || after[i].name !== performance_.sections[i].name || Math.abs(after[i].start - performance_.sections[i].start) > 1e-6)
+        throw new Error('The continuation would move music already played');
+    }
+    const scene = after[performance_.sections.length]?.name;
     if (!scene) throw new Error('The continuation added no scene');
     plans.set(score, {...made, plan, score});
     take({text: score, scene, about: more.why || 'the plan continues'}, seam, 'smart');
@@ -764,7 +772,7 @@ async function offerSmart() {
     startSmart(true);
   };
   // A returning listener's weights are already cached, so the model loads quietly in the background.
-  if (store.smart) startSmart(false);
+  if (store.smart && await modelCached()) startSmart(false);
   syncSmart();
 }
 
@@ -832,7 +840,8 @@ function start() {
     onRename: (score, title) => {
       const oldHeader = asLines(text).split('\n', 1)[0];
       const made = plans.get(text);
-      if (made) { plans.delete(text); plans.set(score, {...made, score}); }
+      // The plan carries the new title too, or the next extension would write the old one back.
+      if (made) { plans.delete(text); plans.set(score, {...made, score, plan: {...made.plan, title}}); }
       text = score; track.title = title; growing = null;
       if (!silent) playback.text = score;
       if ($('text').value.split('\n', 1)[0] === oldHeader) {

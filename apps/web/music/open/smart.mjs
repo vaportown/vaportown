@@ -7,7 +7,8 @@
 export const MODEL = {
   id: 'Qwen3-1.7B-q4f16_1-MLC',
   weights: 'https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC',
-  lib: 'https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm',
+  // Pinned to a commit, so the library cannot change under the page.
+  lib: 'https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/146ed9cd4b4062e967b017fd2291f7106b50599f/web-llm-models/v0_2_87/base/Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm',
   // Qwen3's <|endoftext|> and <|im_end|>, from the model's mlc-chat-config.json (conv template qwen3).
   stopTokens: [151643, 151645],
 };
@@ -32,14 +33,24 @@ export function appConfigFor(model = MODEL) {
     model_list: [{
       model: model.weights, model_id: model.id, model_lib: model.lib,
       overrides: {context_window_size: 4096, conv_config: {stop_token_ids: model.stopTokens}},
+      // The q4f16 weights need half-precision shaders.
+      required_features: ['shader-f16'],
     }],
   };
 }
 
-/** Whether this browser can run the model: WebGPU and an adapter to run it on. */
+/** Whether this browser can run the model: WebGPU, an adapter, and half-precision shaders (checked before any download). */
 export async function hasWebGPU(nav = globalThis.navigator) {
   if (!nav?.gpu?.requestAdapter) return false;
-  try { return Boolean(await nav.gpu.requestAdapter()); } catch { return false; }
+  try { const adapter = await nav.gpu.requestAdapter(); return Boolean(adapter?.features?.has?.('shader-f16')); } catch { return false; }
+}
+
+/** Whether the model's weights are already in this browser's cache (so loading needs no download). */
+export async function modelCached(model = MODEL) {
+  try {
+    const webllm = await import(new URL('../runtime/webllm.mjs', import.meta.url).href);
+    return await webllm.hasModelInCache(model.id, appConfigFor(model));
+  } catch { return false; }
 }
 
 const failure = (message, name) => {
@@ -64,7 +75,8 @@ async function loadWebLLM({model, onProgress, signal}) {
   const stop = () => { engine.unload().catch(() => {}); };
   signal.addEventListener('abort', stop, {once: true});
   try { await engine.reload(model.id); } finally { signal.removeEventListener('abort', stop); }
-  if (signal.aborted) throw failure('Cancelled', 'AbortError');
+  // A cancel after the downloads (while shaders compile) lets the load finish; free the GPU memory it took.
+  if (signal.aborted) { await engine.unload().catch(() => {}); throw failure('Cancelled', 'AbortError'); }
   return engine;
 }
 

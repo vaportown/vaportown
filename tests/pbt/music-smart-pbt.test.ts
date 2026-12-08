@@ -131,15 +131,17 @@ test("loading fails cleanly, and disposing frees the engine", async () => {
   assert.equal(smart.state, "off");
 });
 
-test("WebGPU detection needs an adapter, and the app config carries the model's stop tokens", async () => {
+test("WebGPU detection needs an adapter with half-precision shaders, and the app config carries the model's stop tokens", async () => {
   assert.equal(await hasWebGPU(undefined), false);
   assert.equal(await hasWebGPU({ gpu: { requestAdapter: async () => null } }), false);
   assert.equal(await hasWebGPU({ gpu: { requestAdapter: async () => { throw new Error("blocked"); } } }), false);
-  assert.equal(await hasWebGPU({ gpu: { requestAdapter: async () => ({}) } }), true);
+  assert.equal(await hasWebGPU({ gpu: { requestAdapter: async () => ({ features: new Set()}) } }), false);
+  assert.equal(await hasWebGPU({ gpu: { requestAdapter: async () => ({ features: new Set(["shader-f16"]) }) } }), true);
   const [record] = appConfigFor(MODEL).model_list;
   assert.deepEqual(record, {
     model: MODEL.weights, model_id: MODEL.id, model_lib: MODEL.lib,
     overrides: { context_window_size: 4096, conv_config: { stop_token_ids: [151643, 151645] } },
+    required_features: ["shader-f16"],
   });
 });
 
@@ -181,9 +183,11 @@ test("a continuation keeps every note before the plan's last section, so Extend 
     const scenes = (performance: { sections: Scene[] }) => performance.sections.filter(s => s.end <= seam + 1e-6).map(s => [s.name, s.start.toFixed(4), s.end.toFixed(4)].join(":"));
     assert.deepEqual(scenes(after), scenes(before));
     // And every note before it is the same note on the same part (parts are matched by id: a longer piece may declare more).
-    type Note = { t: number; d: number; pitch: number; vel: number; part: number };
+    // Notes are picked by section, as the player keeps them: humanising may start a later section's note a hair early.
+    type Note = { t: number; d: number; pitch: number; vel: number; part: number; section: number };
     type Performance = { events: Note[]; parts: { id: string }[] };
-    const notes = (performance: Performance) => performance.events.filter(e => e.t < seam - 1e-6)
+    const last = before.sections.length - 1;
+    const notes = (performance: Performance) => performance.events.filter(e => e.section < last)
       .map(e => [performance.parts[e.part].id, e.t.toFixed(4), e.pitch, e.d.toFixed(4), e.vel].join(":")).sort();
     assert.deepEqual(notes(after), notes(before));
     assert.ok(after.sections.length > before.sections.length);
