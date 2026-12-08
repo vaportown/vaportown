@@ -12,6 +12,7 @@ import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
 import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
+import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
 const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
@@ -20,6 +21,8 @@ const store = {
   set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } },
   get mode() { try { return localStorage.getItem('vapor-music-autoplay-mode') === 'extend' ? 'extend' : 'fade'; } catch { return 'fade'; } },
   set mode(value) { try { localStorage.setItem('vapor-music-autoplay-mode', value === 'extend' ? 'extend' : 'fade'); } catch { /* private mode */ } },
+  get smart() { try { return localStorage.getItem('vapor-music-smart') === 'on'; } catch { return false; } },
+  set smart(on) { try { localStorage.setItem('vapor-music-smart', on ? 'on' : 'off'); } catch { /* private mode */ } },
 };
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 function say(message, onScore = false) {
@@ -38,6 +41,12 @@ let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
 let wanted = {prompt: '', intent: null, label: ''};
 let promptRequest = 0, stuckText = null;
+// The smart composer, once the listener opts in, and the plans behind the tracks it made, by score.
+let smart = null, asking = 0;                         // asking: listener requests in flight, which background growth never interrupts
+const plans = new Map();
+const planned = () => plans.get(text);
+const smartReady = () => smart?.state === 'ready';
+const pathName = {smart: 'Smart composer', nano: 'Browser model', words: 'Word list'};
 const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
 const studioMode = document.querySelector('main')?.dataset.studioMode || '';
 let preserveLandingUrl = Boolean(studioMode);
@@ -67,9 +76,17 @@ const mixLabel = value => value ? value.split('.').map(name => styles[name].name
 const mixFromLabel = label => readMix((label || '').split(' × ').map(part => styleNames.find(name => styles[name].name === part)).join('.'));
 const recipePickers = [];
 function previewRecipe() {
+  const made = planned();
+  if (made && wanted.by === 'smart') {
+    const {plan} = made, key = [plan.tonic, plan.mode].filter(Boolean).join(' ');
+    $('ingredients').textContent = [made.label, key, plan.tempo && plan.tempo + ' bpm', plan.sections.length + ' sections'].filter(Boolean).join(' · ');
+    $('ingredients').title = made.label + (made.change ? ' · changed: ' + made.change : '') + ' · planned by a language model on this device, written by the engine';
+    return;
+  }
   if (wanted.intent) {
     const read = wanted.intent.heard.length ? wanted.intent.heard.join(' · ') : 'no words I know yet; I will choose freely';
-    $('ingredients').textContent = (wanted.label ? wanted.label + '  ·  ' : '') + 'heard ' + read;
+    const by = pathName[wanted.by] ? pathName[wanted.by] + ': ' : '';
+    $('ingredients').textContent = by + (wanted.label ? wanted.label + '  ·  ' : '') + 'heard ' + read;
     $('ingredients').title = 'Heard: ' + read;
     return;
   }
@@ -177,21 +194,24 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   try { result = mixed ?? check(next); } catch (error) { say(error.message); return false; }
   // A clean score is kept in its plainest spelling. One with something wrong is kept as it was written, so nothing typed is lost.
   adopt(result, result.warnings.length ? next : formatTrack(result.track));
+  // A plan-made score keeps its plan under the spelling it is kept in.
+  const made = plans.get(next);
+  if (made && next !== text) { plans.delete(next); plans.set(text, {...made, score: text}); }
   clearTimeout(restartTimer);
   grownAt = Infinity; growing = null; focus = null; lastTime = 0; autoDismissedForPiece = false;
   live.clearWrite();
   delete canvas.dataset.chosen;
   delete canvas.dataset.grown;
   mix = readMix(recipe);
-  const label = library.select(text, track, performance_, mixLabel(mix));
+  const label = library.select(text, track, performance_, made?.label ?? mixLabel(mix));
   mix ||= mixFromLabel(label);
-  $('recipe').textContent = mixLabel(mix);
+  $('recipe').textContent = made?.label ?? mixLabel(mix);
   if (syncControls) {
     const [style = '', cross = ''] = mix.split('.');
     $('style').value = style; $('cross').value = cross;
     for (const picker of recipePickers) picker.sync();
   }
-  previewRecipe();
+  previewRecipe(); syncSmart();
   address(text, push);
   roll.show(performance_); roll.focus(null);
   live.load(performance_, roll.colours().map(cssColour));
@@ -356,7 +376,7 @@ function take(step, seam, chosenBy, candidates) {
   if (cleanEditor) sourceEditor.setSource(asLines(text));
   fit();
   canvas.dataset.score = text; canvas.dataset.scenes = String(performance_.sections.length); canvas.dataset.grown = step.scene; canvas.dataset.chosen = chosenBy;
-  say((chosenBy === 'model' ? 'This browser\u2019s model chose ' : 'Autoplay wrote ') + step.scene + ': ' + step.about, true);
+  say(({model: 'This browser\u2019s model chose ', smart: 'The smart composer wrote '}[chosenBy] ?? 'Autoplay wrote ') + step.scene + ': ' + step.about, true);
 }
 /** Maintain either ahead-of-time DJ track preparation ('fade') or scene growth ('extend'). */
 function maintainContinuity(now) {
@@ -383,6 +403,16 @@ async function grow(now) {
     if (remaining > .2 && remaining < 22) queueAutoTrack();
     return;
   }
+  // A plan-made piece grows after its last section, which changes that section's ending, so the new music starts there.
+  // The smart composer needs several seconds, so it asks once, well ahead of the seam. If that fails, is too late,
+  // or is interrupted, the engine writes in passing near the seam as it does for any piece.
+  const made = planned();
+  if (made && smartReady() && !made.failed && performance_.sections.length > 1) {
+    const seam = performance_.sections.at(-1).start, lead = seam - now;
+    if (lead > 45) return;
+    if (lead >= 6 && made.asked !== seam && !asking) { made.asked = seam; void growFromPlan(made, seam); return; }
+    if (lead >= 6) return;
+  }
   const seam = seamOf(performance_), lead = seam - now;
   const maxLead = performance_.sections.length > 2 ? 10.5 : 15;
   if (lead > maxLead || lead < 1.5) return;
@@ -408,6 +438,34 @@ async function grow(now) {
       const {score, recipe} = composeCandidate({related: true, camelot: true});
       dj.queue(score, recipe, 'Generator', false, {origin: 'auto', mode: 'outro', replace: true});
     } else console.warn(error);
+  } finally { if (growing === job) growing = null; }
+}
+/** Extend mode for a plan-made piece: the model continues the plan, and the engine recomposes it with the same seed. */
+async function growFromPlan(made, seam) {
+  const job = {}, from = text;
+  growing = job;
+  try {
+    const more = await smart.continueFrom(made.plan);
+    const plan = continuePlan(made.plan, more);
+    if (plan.sections.length <= made.plan.sections.length) throw new Error('The plan has no room for more sections');
+    if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing || playback.time > seam - .8) return;
+    // One draft from the seed the piece was written with: every note before the seam stays as it was.
+    const score = smart.music.composeFromPlan(plan, {seed: made.seed, drafts: 1}).text;
+    if (score.length > budget + 400) { queueAutoTrack(); return; }
+    const after = check(score).performance.sections, kept = performance_.sections.length - 1;
+    // Everything before the seam must stay where it was (a plan near the length cap is shortened as a whole).
+    for (let i = 0; i < kept; i++) {
+      if (!after[i] || after[i].name !== performance_.sections[i].name || Math.abs(after[i].start - performance_.sections[i].start) > 1e-6)
+        throw new Error('The continuation would move music already played');
+    }
+    const scene = after[performance_.sections.length]?.name;
+    if (!scene) throw new Error('The continuation added no scene');
+    plans.set(score, {...made, plan, score});
+    take({text: score, scene, about: more.why || 'the plan continues'}, seam, 'smart');
+    playback.text = text; playback.extend(text);
+  } catch (error) {
+    // The next pass writes in passing with the engine instead.
+    if (!isAbort(error)) { made.failed = true; console.warn(error); }
   } finally { if (growing === job) growing = null; }
 }
 /**
@@ -531,7 +589,7 @@ function newPiece(related = false) {
   if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : wanted.label ? ' · ' + wanted.label : ''), true);
 }
 const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
-const readings = new Map();
+const readings = new Map(), readBy = new WeakMap();
 /** Read the words: the vocabulary always, and this browser's own language model when it has one. */
 async function readPrompt(words) {
   const base = interpret(words);
@@ -545,7 +603,9 @@ async function readPrompt(words) {
     if (await api.availability() !== 'available') return base;
     session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
     const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
-    return mergeIntent(base, JSON.parse(String(answer)));
+    const merged = mergeIntent(base, JSON.parse(String(answer)));
+    readBy.set(merged, 'nano');
+    return merged;
   })();
   const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
   let intent;
@@ -557,6 +617,7 @@ async function readPrompt(words) {
 }
 function forgetPrompt() {
   promptRequest++;
+  smart?.cancel();
   wanted = {prompt: '', intent: null, label: ''};
   $('prompt').value = ''; delete $('prompt').dataset.composed;
   relabel(); previewRecipe();
@@ -565,10 +626,10 @@ function takePromptFromAddress() {
   const words = new URLSearchParams(location.search).get('prompt')?.trim().replace(/\s+/g, ' ').slice(0, 200);
   if (!words) return false;
   const intent = interpret(words);
-  wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', fromAddress: true};
+  wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', fromAddress: true, by: 'words'};
   $('prompt').value = words; $('prompt').dataset.composed = words;
   // The browser's model may read it better; later takes use that reading.
-  readPrompt(words).then(read => { if (wanted.prompt === words) { wanted = {...wanted, intent: read, label: read.blend.length ? blendLabel(read) : wanted.label}; previewRecipe(); } });
+  readPrompt(words).then(read => { if (wanted.prompt === words) { wanted = {...wanted, intent: read, label: read.blend.length ? blendLabel(read) : wanted.label, by: readBy.get(read) ?? 'words'}; previewRecipe(); } });
   return true;
 }
 /** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
@@ -576,14 +637,21 @@ async function composeFromPrompt() {
   if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
   const words = $('prompt').value.trim().replace(/\s+/g, ' ');
   if (!words) { forgetPrompt(); newPiece(); return; }
-  if (words !== wanted.prompt || !wanted.intent) {
+  // With the smart composer ready, the model plans the track. If it cannot, the word list reads the words at once.
+  let fallback = false;
+  if (smartReady()) {
+    const handled = await composeSmart(words);
+    if (handled) return;
+    fallback = true;
+  }
+  if (fallback || words !== wanted.prompt || !wanted.intent) {
     const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
     for (const control of controls) control.disabled = true;
     let intent;
-    try { intent = await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    try { intent = fallback ? interpret(words) : await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
     // Newer words (or a hand-picked style) arrived while this was being read.
     if (id !== promptRequest) return;
-    wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : ''};
+    wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', by: readBy.get(intent) ?? 'words'};
     for (const select of [$('style'), $('cross')]) select.value = '';
     for (const picker of recipePickers) picker.sync();
   }
@@ -593,6 +661,121 @@ async function composeFromPrompt() {
   newPiece();
   relabel();
 }
+/** Ask the smart composer for a plan. True when it is handled (made, or replaced by newer words); false to fall back. */
+async function composeSmart(words) {
+  const again = words === wanted.prompt && wanted.by === 'smart';
+  const id = ++promptRequest;
+  $('ingredients').textContent = 'Smart composer: planning \u201c' + words + '\u201d';
+  let plan;
+  asking++;
+  try { plan = await smart.plan(words, {temperature: again ? .8 : 0}); }
+  catch (error) {
+    if (id !== promptRequest || isAbort(error)) return true;
+    console.warn(error);
+    say(error?.name === 'TimeoutError' ? 'The smart composer took too long, so the word list wrote this one' : 'The smart composer could not plan that, so the word list wrote this one');
+    return false;
+  } finally { asking--; }
+  if (id !== promptRequest) return true;
+  if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); previewRecipe(); return true; }
+  playPlan(plan, {prompt: words, seed: randomSeed()});
+  return true;
+}
+/** Change the playing plan-made track as the words in the box say, and recompose it with its own seed. */
+async function changeSmart() {
+  const made = planned(), words = $('prompt').value.trim().replace(/\s+/g, ' ');
+  if (!made || !smartReady()) return;
+  if (!words || words === made.prompt) { say('Type what to change, for example: make it darker'); $('prompt').focus(); return; }
+  if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
+  const id = ++promptRequest;
+  $('ingredients').textContent = 'Smart composer: changing the plan to \u201c' + words + '\u201d';
+  let plan;
+  asking++;
+  try { plan = await smart.edit(made.plan, words); }
+  catch (error) {
+    if (id !== promptRequest || isAbort(error)) return;
+    console.warn(error);
+    say(error?.name === 'TimeoutError' ? 'The smart composer took too long to change it' : 'The smart composer could not make that change');
+    previewRecipe();
+    return;
+  } finally { asking--; }
+  if (id !== promptRequest) return;
+  playPlan(plan, {prompt: made.prompt, seed: made.seed, change: words});
+}
+/** Compose a plan into a score and play it, or fade into it while something plays. */
+function playPlan(plan, {prompt, seed, change = ''}) {
+  const piece = smart.music.composeFromPlan(plan, {seed, drafts: 3});
+  const blend = blendLabel({blend: plan.styles}), label = 'Smart composer: ' + blend;
+  plans.set(piece.text, {plan, score: piece.text, seed: scoreSeed(piece.text) ?? seed, prompt, label, change});
+  while (plans.size > 12) plans.delete(plans.keys().next().value);
+  // Autoplay keeps following the plan's styles and mood with the engine's own composer.
+  const heard = interpret(prompt);
+  wanted = {prompt, intent: {...heard, blend: plan.styles, mood: {...heard.mood, ...plan.mood}}, label: blend, by: 'smart'};
+  for (const select of [$('style'), $('cross')]) select.value = '';
+  for (const picker of recipePickers) picker.sync();
+  $('prompt').value = prompt; $('prompt').dataset.composed = prompt;
+  releaseLandingUrl(false);
+  autoDismissedForPiece = false;
+  if (playback.playing) {
+    const answer = dj.queue(piece.text, '', 'Generator', false, {origin: 'explicit', mode: 'soon', replace: true});
+    if (answer.status !== 'queued') say(answer.reason);
+    else say((change ? 'Changed: ' + change + '. Fading into ' : 'Fading into ') + answer.title + ' · ' + label, true);
+  } else if (open(piece.text, {play: true, push: true})) {
+    live.generated(track, performance_, label);
+    say((change ? 'Changed: ' + change + '. Playing ' : 'Playing ') + track.title + ' · ' + label, true);
+  }
+  relabel(); previewRecipe();
+}
+
+// ---- the smart composer: offered only with WebGPU, loaded only after the listener opts in
+function syncSmart(progress) {
+  const chip = $('smart'), state = smart?.state ?? 'off';
+  if (!chip) return;
+  chip.setAttribute('aria-pressed', String(state !== 'off'));
+  chip.dataset.state = state;
+  const percent = progress === undefined ? Math.round(100 * $('smart-progress').value) : Math.round(100 * progress);
+  chip.querySelector('.smart-name').textContent = state === 'ready' ? 'Smart composer on' : state === 'loading' ? 'Smart composer ' + percent + '%' : 'Smart composer';
+  chip.title = state === 'ready' ? 'Prompts are planned by a language model on your GPU. Press to turn it off and free the GPU.'
+    : state === 'loading' ? 'Loading the smart composer. Press to cancel.'
+    : 'A small language model plans each track from your words, and the engine writes the notes. It downloads about 1 GB once and runs on your GPU.';
+  $('smart-progress').hidden = state !== 'loading';
+  $('change').hidden = !(state === 'ready' && planned() && !silent);
+}
+function startSmart(announce) {
+  smart ??= createSmartComposer({onProgress: ({progress, text: detail}) => {
+    $('smart-progress').value = progress; $('smart-progress').title = detail;
+    syncSmart(progress);
+  }});
+  const own = smart, loading = own.load();
+  syncSmart();
+  loading.then(() => {
+    if (smart !== own) return;
+    syncSmart(); relabel();
+    if (announce) say('Smart composer ready: your words are planned on this device');
+  }, error => {
+    if (smart !== own) return;
+    smart = null; store.smart = false; syncSmart();
+    if (!isAbort(error)) { console.warn(error); say('The smart composer could not load, so the word list composes'); }
+  });
+}
+function stopSmart() {
+  const old = smart;
+  smart = null; store.smart = false;
+  void old?.dispose();
+  syncSmart(); previewRecipe();
+}
+async function offerSmart() {
+  if (disposed || !smartOffered() || !await hasWebGPU()) return;
+  $('smart').hidden = false;
+  $('smart').onclick = () => {
+    if (smart) { stopSmart(); say('Smart composer off'); return; }
+    store.smart = true;
+    startSmart(true);
+  };
+  // A returning listener's weights are already cached, so the model loads quietly in the background.
+  if (store.smart && await modelCached()) startSmart(false);
+  syncSmart();
+}
+
 function relabel() {
   const words = $('prompt').value.trim().replace(/\s+/g, ' ');
   $('newscore').textContent = words && words === $('prompt').dataset.composed ? 'New take' : playback?.playing ? 'Compose & fade' : 'Compose';
@@ -656,6 +839,9 @@ function start() {
     },
     onRename: (score, title) => {
       const oldHeader = asLines(text).split('\n', 1)[0];
+      const made = plans.get(text);
+      // The plan carries the new title too, or the next extension would write the old one back.
+      if (made) { plans.delete(text); plans.set(score, {...made, score, plan: {...made.plan, title}}); }
       text = score; track.title = title; growing = null;
       if (!silent) playback.text = score;
       if ($('text').value.split('\n', 1)[0] === oldHeader) {
@@ -718,7 +904,7 @@ function start() {
       library.heard();
       open(next.score, {push: true, recipe: next.recipe, mixed: next.result, syncControls: next.syncControls});
       library.heard();
-      if (next.author === 'Generator') live.generated(track, performance_, mixLabel(mix));
+      if (next.author === 'Generator') live.generated(track, performance_, planned()?.label ?? mixLabel(mix));
     },
   });
   for (const select of [$('style'), $('cross')]) {
@@ -779,6 +965,7 @@ function start() {
   $('play').onclick = toggle;
   $('reroll').onsubmit = event => { event.preventDefault(); composeFromPrompt(); };
   $('prompt').addEventListener('input', relabel);
+  $('change').onclick = () => { void changeSmart(); };
   for (const idea of ideas) {
     const button = Object.assign(document.createElement('button'), {type: 'button', textContent: idea.split(',')[0]});
     button.title = 'Compose “' + idea + '”';
@@ -832,8 +1019,10 @@ function start() {
   canvas.onpointermove = event => { if (!drag) return; roll.turn((event.clientX - drag[0]) * -.004, (event.clientY - drag[1]) * .006); drag = [event.clientX, event.clientY]; };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
   canvas.ondblclick = () => roll.home();
-  addEventListener('pagehide', event => { playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
+  addEventListener('pagehide', event => { playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; void smart?.dispose(); smart = null; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
   frame();
+  // The smart composer is never in the way of the first paint: it is offered once the page is idle.
+  (globalThis.requestIdleCallback ?? (fn => setTimeout(fn, 1200)))(() => { void offerSmart(); }, {timeout: 5000});
 }
 
 try { if (!receiveSubmission(location.href)) start(); } catch (error) {
