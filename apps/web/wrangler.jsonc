@@ -21,6 +21,8 @@
       "/harness",
       "/app",
       "/browser",
+      "/ra",
+      "/ra/*",
       "/compare",
       "/compare/*",
       "/tools",
