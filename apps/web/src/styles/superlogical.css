@@ -89,7 +89,7 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
   position: relative;
   z-index: 2;
   grid-area: 1 / 1;
-  padding: var(--gutter);
+  padding: 0 var(--gutter) var(--gutter);
 }
 .sl-footer-wrap[data-world] .sl-footer-bar {
   max-width: 1440px;
