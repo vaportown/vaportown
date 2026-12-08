@@ -27,6 +27,7 @@
       "/tools/*",
       "/studio",
       "/forum",
+      "/forum/*",
       "/pricing",
       "/download",
       "/buildlog",

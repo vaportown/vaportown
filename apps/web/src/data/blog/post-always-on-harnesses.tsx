@@ -36,10 +36,11 @@ curl -fsSL https://github.com/vaportown/vapor-mac/releases/latest/download/insta
 vapor daemon install
 vapor pool import
 
-# Install the self-contained Vapor Trail 0.2.0 binary to meter local session spend
-gh release download v0.2.0 --repo vaportown/vapor-trail --pattern trail-aarch64-apple-darwin.tar.gz
-gh release verify-asset v0.2.0 trail-aarch64-apple-darwin.tar.gz --repo vaportown/vapor-trail
-tar -xzf trail-aarch64-apple-darwin.tar.gz && ./trail install
+# Install Vapor Trail 0.2.1 standalone Rust binary to meter local session spend
+brew install vaportown/tap/vapor-trail
+# or download directly:
+# gh release download v0.2.1 --repo vaportown/vapor-trail --pattern trail-aarch64-apple-darwin
+# chmod +x trail-aarch64-apple-darwin && ./trail-aarch64-apple-darwin install
 trail sync && trail status`;
 
 interface HarnessCategoryRow {
