@@ -912,7 +912,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     L.fixedText.draw(0, 0, false);
     const spent = globalThis.performance.now() - started;
     stats.frames++; stats.cpu += (spent - stats.cpu) * .05; stats.worst = Math.max(stats.worst * .995, spent);
-    canvas.dataset.view = 'score';
   }
 
   return {

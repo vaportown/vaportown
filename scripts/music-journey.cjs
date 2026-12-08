@@ -194,8 +194,13 @@ async function run() {
     const colours = await drawn(page);
     // Every part that is sounding says so, and names the effects on it.
     assert.ok(await page.locator('#parts button:not(.resting)').count() >= 1);
-    assert.ok(await page.locator('.words .scene').count() >= 1, 'Scenes are named on the roll');
+    // The score view draws scenes and chords on the canvas; the 3D roll, one switch away, names them in words on its floor.
+    assert.equal(await field(page, 'view'), 'score', 'The score view is the default picture');
+    await page.locator('.view-switch [data-view=roll]').click();
+    await page.locator('.words .scene').first().waitFor();
     assert.ok(await page.locator('.words .pad').count() + await page.locator('.words .chord').count() >= 1);
+    await page.locator('.view-switch [data-view=score]').click();
+    await page.waitForSelector('main[data-view=score]');
     await image(page, '01-playing.png');
     // Selecting a part dims the others; selecting it again brings them back.
     await page.locator('#parts button').first().click();

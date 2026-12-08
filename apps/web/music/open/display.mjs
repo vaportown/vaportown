@@ -85,7 +85,7 @@ export function createDisplay(canvas, {onSeek} = {}) {
     }
     score.active = mode === 'score';
     if (rollCanvas) rollCanvas.hidden = mode !== 'roll';
-    main.dataset.view = mode;
+    main.dataset.view = mode; canvas.dataset.view = mode;
     canvas.setAttribute('aria-label', labels[mode]);
     for (const [id, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(id === mode));
     if (rollKey) rollKey.hidden = mode !== 'roll';
