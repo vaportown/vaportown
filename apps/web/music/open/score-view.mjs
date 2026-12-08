@@ -394,7 +394,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const minimap = {h: phone ? 14 : 18}; minimap.y = bottom - minimap.h;
     const lanesTop = chords.y + chords.h + (phone ? 6 : 8), lanesBottom = minimap.y - (phone ? 8 : 10);
     return {phone, left, right, top, bottom, gutter, plotL, plotR, plotW: plotR - plotL, ribbon, ruler, chords, minimap, lanesTop, lanesBottom,
-      kbW: phone ? 7 : 9, header: phone ? 0 : 13, strip: phone ? 9 : 14, playhead: phone ? .24 : .27};
+      kbW: phone ? 7 : 9, header: phone ? 0 : 13, strip: phone ? 11 : 22, playhead: phone ? .24 : .27};
   }
 
   /** Parts sorted into lanes, with the pitch range or drum rows each lane needs. */
@@ -432,7 +432,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const avail = box.lanesBottom - box.lanesTop;
     let fixed = 0, weight = 0, drumRows = 0;
     for (const lane of lanes) {
-      fixed += box.header + (lane.automation.length ? box.strip : 0) + (box.phone ? 5 : 7);
+      fixed += box.header + lane.automation.length * box.strip + (lane.automation.length ? 2 : 0) + (box.phone ? 5 : 7);
       if (lane.kind === 'texture') fixed += box.phone ? 8 : 12;
       else if (lane.kind === 'drums') drumRows += lane.rows.length;
       else weight += lane.high - lane.low + 1;
@@ -450,7 +450,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
       lane.row = lane.kind === 'drums' ? drumRow : unit;
       lane.h = lane.kind === 'drums' ? lane.rows.length * drumRow : lane.kind === 'texture' ? (box.phone ? 8 : 12) : (lane.high - lane.low + 1) * unit;
       lane.y = y; y += lane.h;
-      if (lane.automation.length) { lane.stripY = y + 2; y += box.strip; }
+      if (lane.automation.length) { lane.stripY = y + 3; y += lane.automation.length * box.strip + 2; }
       y += (box.phone ? 5 : 7) + gapExtra;
     }
     return lanes;
@@ -489,9 +489,9 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const names = [...new Set(sections.map(s => s.name))];
     const hueOf = name => sceneHue[names.indexOf(name) % sceneHue.length];
     const energy = analysis.energy;
-    for (let i = 0; i + 1 < energy.values.length; i++) {
+    for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
       const t = i * energy.step;
-      shape(back, 0, t, energy.step, box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .07], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .16, 0], [0, 0, 0], -1, born(t));
+      shape(back, 0, t, Math.min(energy.step, seconds - t), box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .07], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .16, 0], [0, 0, 0], -1, born(t));
     }
     sections.forEach((sec, i) => {
       const hue = hueOf(sec.name), prev = sections[i - 1], b = born(sec.start);
@@ -548,9 +548,9 @@ export function createScoreView(canvas, {onSeek} = {}) {
       const title = laneTitle[lane.kind];
       // Lane panels under the notes: for pitched lanes, one per chord, shaded by key and chord.
       if (lane.kind === 'drums' || lane.kind === 'texture') {
-        shape(back, 0, -1, seconds + 2, lane.y, lane.h, [.095, .096, .1, 1], K.rect, [2, 0, 0, 0]);
+        shape(back, 0, 0, seconds, lane.y, lane.h, [.095, .096, .1, 1], K.rect, [2, 0, 0, 0]);
         if (lane.kind === 'drums') lane.rows.forEach((id, r) => {
-          if (r % 2) shape(back, 0, -1, seconds + 2, lane.y + r * lane.row, lane.row, [1, 1, 1, .018], K.rect);
+          if (r % 2) shape(back, 0, 0, seconds, lane.y + r * lane.row, lane.row, [1, 1, 1, .018], K.rect);
           const short = box.phone ? (drumName[id] ?? id).slice(0, 3) : drumName[id] ?? id;
           label(fixedText, short, box.plotL - 4, box.plotL - 4, drumY(lane, id) + cy(0), 0, rgba(muted, .9), {mode: 2, align: 2});
         });
@@ -592,24 +592,25 @@ export function createScoreView(canvas, {onSeek} = {}) {
           }
         });
       }
-      // Automation: filter and level as thin curves where a part sweeps.
-      if (lane.automation.length) {
-        const y0 = lane.stripY, h = box.strip - 4;
-        shape(back, 0, -1, seconds + 2, y0, h, [1, 1, 1, .025], K.rect, [1.5, 0, 0, 0]);
-        label(fixedText, lane.automation.map(a => a.name === 'lp' ? 'filt' : 'lvl').filter((v, i, all) => all.indexOf(v) === i).join('/'), box.plotL - 4, 0, y0 + h / 2 + cy(0), 0, rgba(faint, 1), {mode: 2, align: 2});
-        for (const {part, name} of lane.automation) {
-          const value = v => name === 'lp' ? (v ? Math.min(1, Math.max(0, Math.log2(v / 150) / Math.log2(12000 / 150))) : 1) : Math.min(1, Math.max(0, (v + 30) / 36));
-          const c = colours[part], dash = name === 'vol' ? .55 : .95;
-          let last = null;
-          sections.forEach((sec, s) => {
-            const pair = sound[part]?.[s]?.[name], a = value(pair ? pair[0] : name === 'vol' ? 0 : 0), b2 = value(pair ? pair[1] : name === 'vol' ? 0 : 0);
-            const ya = y0 + h - a * h, yb = y0 + h - b2 * h;
-            if (last != null && Math.abs(last - ya) > .2) curves.push(sec.start, 0, sec.start, last, sec.start, ya, c[0], c[1], c[2], dash * .7, 1.25, part, born(sec.start), 0);
-            curves.push(sec.start, sec.end - sec.start, sec.start, ya, sec.end, yb, c[0], c[1], c[2], dash, 1.25, part, born(sec.start), 0);
-            last = yb;
-          });
-        }
-      }
+      // Automation: a row per swept setting, filled under its curve, with the sweep's range written where it moves.
+      lane.automation.forEach(({part, name}, k) => {
+        const y0 = lane.stripY + k * box.strip, h = box.strip - 3, c = colours[part];
+        shape(back, 0, 0, seconds, y0, h, [1, 1, 1, .022], K.rect, [1.5, 0, 0, 0]);
+        label(fixedText, name === 'lp' ? 'filt' : 'lvl', box.plotL - 4, 0, y0 + h / 2 + cy(0), 0, rgba(c.map(v => v * .5 + .25), 1), {mode: 2, align: 2, part});
+        const value = v => name === 'lp' ? (v ? Math.min(1, Math.max(0, Math.log2(v / 150) / Math.log2(12000 / 150))) : 1) : Math.min(1, Math.max(0, (v + 30) / 36));
+        const say = v => name === 'lp' ? (v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v))) : (v > 0 ? '+' : '') + Math.round(v);
+        let last = null;
+        sections.forEach((sec, s) => {
+          const pair = sound[part]?.[s]?.[name], a = value(pair ? pair[0] : 0), b2 = value(pair ? pair[1] : 0), d = sec.end - sec.start, b = born(sec.start);
+          const ya = y0 + h - a * h, yb = y0 + h - b2 * h;
+          shape(back, 0, sec.start, d, y0, h, rgba(c, .2), K.area, [a, b2, 0, 0], [0, 0, 0], part, b);
+          if (last != null && Math.abs(last - ya) > .2) curves.push(sec.start, 0, sec.start, last, sec.start, ya, c[0], c[1], c[2], .6, 1.25, part, b, 0);
+          curves.push(sec.start, d, sec.start, ya, sec.end, yb, c[0], c[1], c[2], .95, 1.5, part, b, 0);
+          last = yb;
+          if (pair && pair[0] !== pair[1] && box.strip >= 12)
+            label(text, say(pair[0]) + '→' + say(pair[1]) + (name === 'lp' ? ' Hz' : ' dB'), sec.start, sec.end, (b2 >= a ? y0 + 5.5 : y0 + h - 5) + cy(0), 0, rgba(c.map(v => v * .4 + .55), 1), {sticky: true, lead: 2, part, b});
+        });
+      });
       rowOfLane.push(lane);
     }
 
@@ -675,13 +676,17 @@ export function createScoreView(canvas, {onSeek} = {}) {
     }
 
     // Motifs: a bracket over each occurrence and its letter, A′ for a transposed return.
+    const lastEnd = new Map();
     analysis.motifs.forEach(m => {
       const lane = laneOfPart.get(m.part);
       if (!lane) return;
+      // An idea played again straight away is one bracket after another; only the first carries its letter.
+      const key = m.part + m.letter + (m.prime ? '′' : ''), again = m.start - (lastEnd.get(key) ?? -9) < .7;
+      lastEnd.set(key, m.end);
       const hue = motifHue[(m.letter.charCodeAt(0) - 65) % motifHue.length];
       const y = Math.max(lane.y + 9, pitchY(lane, m.high) - lane.row / 2 - 5), b = born(m.start);
       shape(back, 0, m.start, m.end - m.start, y, 4, rgba(hue, .8), K.bracket, [0, 0, 0, 0], [0, 0, 0], m.part, b);
-      label(text, m.letter + (m.prime ? '′' : ''), m.start, m.end, y - 10.5, 1, rgba(hue, .95), {lead: 1, part: m.part, b});
+      if (!again) label(text, m.letter + (m.prime ? '′' : ''), m.start, m.end, y - 10.5, 1, rgba(hue, .95), {lead: 1, part: m.part, b});
     });
 
     // Minimap: scenes, how busy each lane is in each bar, and (per frame) the window.
@@ -928,7 +933,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     /** Pause drawing while the other view is shown. */
     set active(on) { active = on; if (on) { dirty = true; resize(); } },
     get active() { return active; },
-    stats: () => ({...stats, drawn: Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.drawn])), pps: view.pps, span: view.span}),
+    stats: () => ({...stats, drawn: Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.drawn])), pps: view.pps, span: view.span, box: built?.box}),
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
