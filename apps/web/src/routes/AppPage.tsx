@@ -261,24 +261,6 @@ export function AppPage() {
           </FeatureRow>
 
           <FeatureRow
-            title="Audit limits, switches, and resets"
-            figure={
-              <PanelShot
-                name="activity"
-                alt="The Activity tab listing a limit hit, a switch from one account to the next, an available reset, and sessions starting and ending."
-              />
-            }
-          >
-            <p>
-              Activity logs quota hits, in-place handoffs, reset redemptions,
-              and session completions in chronological order. Optional macOS
-              notifications deduplicate bursts so rapid switches do not flood
-              your screen.
-            </p>
-          </FeatureRow>
-
-          <FeatureRow
-            flip
             title="Inspect and close Vapor Browser tabs"
             figure={
               <PanelShot
@@ -294,12 +276,13 @@ export function AppPage() {
               </Link>{" "}
               is running, the menu lists open agent tabs grouped by profile so
               you can focus or close any tab immediately. Vapor Browser ships
-              inside Vapor.app: choose <strong>Open VaporBrowser</strong> (
-              <code>⌘⇧B</code>) to launch it.
+              inside Vapor.app: press{" "}
+              <code>⌘⇧B</code> with Vapor open to launch it.
             </p>
           </FeatureRow>
 
           <FeatureRow
+            flip
             title="Settings and diagnostics"
             figure={
               <PanelShot

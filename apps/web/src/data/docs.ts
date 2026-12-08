@@ -408,10 +408,9 @@ vapor mission list` },
       },
       {
         id: "activity-and-settings",
-        heading: "Activity, notifications, and diagnostics",
+        heading: "Notifications and diagnostics",
         paragraphs: [
-          "The Activity tab logs quota hits, account handoffs, reset redemptions, and session exits in chronological order.",
-          "Enable macOS notifications in Settings for rate-limited alerts, or sign in to Vapor Pro to switch between paired Macs and Linux hosts.",
+          "Enable macOS notifications in Settings to hear about quota limits, account handoffs, available resets, and sessions waiting on you, or sign in to Vapor Pro to switch between paired Macs and Linux hosts.",
         ],
         bullets: [
           "Copy Diagnostics places a redacted health snapshot onto your clipboard for bug reports.",
@@ -764,7 +763,7 @@ vapor claude`,
         id: "watching",
         heading: "Inspecting handoffs",
         paragraphs: [
-          "Every limit event and handoff is logged in Vapor.app's Activity tab and emitted to subscribed hook plugins.",
+          "Every limit event and handoff is emitted to subscribed hook plugins. Vapor.app shows each account's limits on its row, and can notify you when a session switches accounts.",
         ],
         terminal: {
           title: "Inspect pool and plugin state",

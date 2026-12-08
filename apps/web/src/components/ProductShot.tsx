@@ -12,7 +12,6 @@ export type AppShotName =
   | "dispatch"
   | "accounts"
   | "tasks"
-  | "activity"
   | "account-menu"
   | "add-account"
   | "browser"
