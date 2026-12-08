@@ -27,8 +27,8 @@ export interface RaDocPage {
 }
 
 export const RA_INSTALL = {
-  npm: "npm install -D https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz playwright-core\nnpx playwright-core install chromium\nnpx ra look http://127.0.0.1:3000/ --at phone",
-  bun: "bun add -d https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz playwright-core\nbunx playwright-core install chromium\nbunx --no-install ra look http://127.0.0.1:3000/ --at phone",
+  npm: "npm install -D https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core\nnpx playwright-core install chromium\nnpx ra look http://127.0.0.1:3000/ --at phone",
+  bun: "bun add -d https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core\nbunx playwright-core install chromium\nbunx --no-install ra look http://127.0.0.1:3000/ --at phone",
   ci: "- run: npx playwright-core install chromium\n- run: npx ra check",
 } as const;
 
@@ -325,6 +325,7 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
         heading: "Replacing Playwright toHaveScreenshot, Percy, and Chromatic in CI",
         paragraphs: [
           "Baseline screenshot suites fail whenever Linux CI renders fonts slightly differently from macOS, whenever a copy edit shifts a block by 2px, or whenever a brand-new page ships without a prior approved image. ra check requires zero stored baselines and exits 0 on clean renders, while ra snap and ra diff give you structural diffs in plain English during risky CSS refactors.",
+          "See also our deep-dive comparisons on vapor.town: Playwright toHaveScreenshot vs. deterministic visual linting (/compare/playwright-tohavescreenshot-vs-visual-linting) and Applitools, Percy, Chromatic, and Argos CI alternatives (/compare/applitools-percy-chromatic-alternatives).",
         ],
       },
     ],

@@ -174,6 +174,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/codex-vs-claude-code</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/user-journey-verification-vs-visual-regression</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/playwright-tohavescreenshot-vs-visual-linting</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/applitools-percy-chromatic-alternatives</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agent-cost-calculator</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/agents-md-token-auditor</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/tools/subscription-pool-planner</loc>"));
@@ -285,6 +287,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/ra", "Visual linter for web UI"],
         ["/ra/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
+        ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. deterministic visual linting (ra)"],
+        ["/compare/applitools-percy-chromatic-alternatives", "# Applitools, Percy, Chromatic & Argos CI vs. visual linting (ra)"],
         ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
       ] as const) {
         const negotiated = await worker.fetch(

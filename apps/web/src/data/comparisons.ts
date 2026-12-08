@@ -961,7 +961,7 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
     relatedDocSlug: "vapor-browser",
-    relatedBlogSlug: "formal-verification-and-testing",
+    relatedBlogSlug: "visual-linting-without-screenshots",
   },
   {
     ...navMeta("claude-max-vs-chatgpt-pro-vs-google-ai-ultra"),
@@ -2134,6 +2134,219 @@ vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
     relatedToolSlug: "routing-toml-simulator",
     relatedDocSlug: "mac-app",
     relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+  },
+  {
+    ...navMeta("playwright-tohavescreenshot-vs-visual-linting"),
+    eyebrow: "UI verification · Playwright visual testing",
+    summary:
+      "Playwright's built-in toHaveScreenshot() compares rendered PNGs against committed golden baselines, while @axe-core/playwright audits static DOM accessibility roles. Deterministic visual linting with ra (MIT) inspects Chromium's real post-cascade boxes, scroll-stepped hit targets, vertical gutters, full-bleed edges, and two-picture painted WCAG contrast on the first run with zero stored baseline screenshots and zero macOS-versus-Linux font flake.",
+    matrixHeaders: [
+      "Dimension",
+      "Playwright toHaveScreenshot()",
+      "@axe-core/playwright",
+      "ra visual linter (MIT)",
+    ],
+    matrixRows: [
+      [
+        "Oracle & detection method",
+        "Pixel-by-pixel PNG diff against committed baseline images",
+        "DOM & computed CSS rules (ARIA, labels, solid-color contrast)",
+        "21 deterministic layout, gutter, sliver, hit-test, and painted pixel rules",
+      ],
+      [
+        "Catches first-run bugs on new UI",
+        "No (a brand-new broken screen becomes its own golden baseline)",
+        "ARIA & simple solid-color contrast only; misses overflow and clipping",
+        "Yes (flags overflow, clipping, overlap, uneven gutters, and low contrast immediately)",
+      ],
+      [
+        "Cross-OS font rendering flake",
+        "High between macOS CoreText and Linux FreeType CI containers",
+        "Zero (inspects DOM attributes and CSS values)",
+        "Zero (measures layout geometry and painted pixel luminance, not raw font hinting)",
+      ],
+      [
+        "Contrast over gradients, photos & WebGL",
+        "Not checked",
+        "Marks gradients, photos, and canvas backgrounds as incomplete",
+        "Two-picture painted WCAG AA check (4.5:1 normal, 3:1 large) over any surface",
+      ],
+      [
+        "Network isolation & state setup",
+        "Manual page.route() mocks; unmocked calls can hit live hosts",
+        "Requires separate test harness setup",
+        "Fail-closed closed-world sandbox per state; flags unmocked origins as outside",
+      ],
+      [
+        "Coding agent repair loop",
+        "Agent sees a red pixel diff PNG and guesses which CSS rule broke",
+        "Structured JSON for ARIA violations only",
+        "One plain-English sentence naming exact element, selector, and pixel delta",
+      ],
+    ],
+    sections: [
+      {
+        id: "why-tohavescreenshot-flakes",
+        heading: "Why Playwright toHaveScreenshot() breaks across local dev and Linux CI",
+        paragraphs: [
+          "Playwright's expect(page).toHaveScreenshot() is fast to drop into an existing test suite, but its golden PNGs encode OS-specific subpixel font hinting, scrollbar chrome, and GPU compositing. Snapshots generated on an Apple silicon Mac routinely fail inside Linux Docker CI with 1% to 3% pixel diffs, forcing teams to either run Docker locally just to update snapshots or raise maxDiffPixelRatio until real regressions slip through.",
+          "Even more importantly, pixel diffing only detects change from a prior approved image. When a coding agent builds a new pricing card, responsive drawer, or footer bar from scratch, there is no baseline to compare against, so clipped buttons, 20px non-collapsing doubled gutters, and faint text are written straight into the new golden file.",
+        ],
+      },
+      {
+        id: "why-axe-core-alone-misses-layout",
+        heading: "Where @axe-core/playwright stops and visual linting begins",
+        paragraphs: [
+          "axe-core excels at semantic accessibility: missing form labels, broken landmark hierarchy, invalid ARIA attributes, and contrast on flat solid background colors. It intentionally does not judge visual layout geometry, and it marks text sitting over CSS gradients, hero photographs, translucent scrims, or WebGL canvases as incomplete.",
+          "ra complements axe-core by inspecting what Chromium actually laid out and painted: horizontal page overflow (page-scroll), overflow: hidden clipping (cut-off), colliding text runs (overlap), sticky headers covering buttons halfway down a scrolled page (covered), uneven vertical gutters across grid/flex boundaries (uneven-gutter), stray bottom slivers on full-bleed sections (edge-sliver), and two-picture painted WCAG AA contrast.",
+        ],
+        bullets: [
+          "Keep @axe-core/playwright for full WCAG semantic ARIA, keyboard order, and form-role audits.",
+          "Keep toHaveScreenshot() only for frozen design-system primitives where any 1px aesthetic shift must be human-reviewed.",
+          "Run ra check on every app pull request to catch first-run CSS layout, responsive overflow, and painted contrast bugs without maintaining baseline PNGs.",
+        ],
+      },
+      {
+        id: "drop-in-playwright-workflow",
+        heading: "Running ra alongside an existing Playwright suite",
+        paragraphs: [
+          "Because ra builds on playwright-core and reuses Playwright's installed Chromium binary, teams already running Playwright tests can add zero-baseline visual linting in two minutes without adding a SaaS account or committing binary snapshot folders to Git.",
+        ],
+        codeBlock: {
+          title: "Lint any running Playwright dev or preview server with zero baselines",
+          lang: "bash",
+          code: `npm install -D https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
+npx ra look http://127.0.0.1:4173/ --at desktop,phone
+npx ra snap && npx ra diff   # plain-English structural diff during CSS refactors`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does ra replace Playwright end-to-end functional tests?",
+        answer:
+          "No. Keep Playwright for multi-step functional assertions and business logic. Pair it with ra look and ra check so every route and visual-risk state (empty, loading, overflowing, dark mode, 390px phone) is checked deterministically for CSS layout and painted contrast regressions with zero golden PNGs.",
+      },
+      {
+        question: "How does ra avoid false alarms on valid CSS patterns like text-overflow: ellipsis?",
+        answer:
+          "Every rule in ra is gated against a tricky.html fixture containing deliberate ellipses, multi-line clamps, horizontal scrollers, off-screen drawers, wide section breaks, and inset cards. Rules prefer silence over guessing so coding agents never receive noisy false positives.",
+      },
+      {
+        question: "Can I still see what changed visually during a big CSS refactor without golden PNGs?",
+        answer:
+          "Yes. Run ra snap before editing and ra diff afterward to print exact structural deltas (elements that moved, resized, appeared, disappeared, or triggered new findings) without committing PNG snapshots to Git.",
+      },
+    ],
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    relatedDocSlug: "vapor-browser",
+    relatedBlogSlug: "visual-linting-without-screenshots",
+  },
+  {
+    ...navMeta("applitools-percy-chromatic-alternatives"),
+    eyebrow: "UI verification · Visual regression testing tools",
+    summary:
+      "Hosted visual regression platforms (Applitools Eyes, BrowserStack Percy, Chromatic) and open-core screenshot-diff tools (Argos CI, Lost Pixel) bill per snapshot or require human baseline approval queues on every PR. Open-source visual linting with ra (MIT) runs locally in headless Chromium with zero per-snapshot billing and zero baseline images, catching 21 objective layout, gutter, hit-test, and painted WCAG contrast bugs automatically.",
+    matrixHeaders: [
+      "Dimension",
+      "Applitools Eyes / Percy / Chromatic",
+      "Argos CI / Lost Pixel",
+      "ra visual linter (MIT)",
+    ],
+    matrixRows: [
+      [
+        "Pricing & hosting model",
+        "Per-screenshot or per-seat SaaS subscription (hosted diff review)",
+        "Open-core OSS runner + hosted GitHub PR diff dashboard",
+        "100% open-source MIT CLI; runs locally and in your own GitHub Actions",
+      ],
+      [
+        "Baseline images required",
+        "Yes (every screen, theme, and viewport needs an approved baseline)",
+        "Yes (branch-based PNG baseline storage and approval)",
+        "None (measures rendered Chromium geometry & painted pixels directly)",
+      ],
+      [
+        "First-run bug detection",
+        "No (initial capture has no baseline to diff against)",
+        "No (flags changes against main branch baseline only)",
+        "Yes (catches overflow, clipping, uneven gutters, covered controls, WCAG contrast on commit 1)",
+      ],
+      [
+        "PR approval bottleneck",
+        "Requires human reviewer clicking Approve in external web dashboard",
+        "Requires human visual diff approval on intentional copy/layout edits",
+        "Fully automated exit 0/1 CI gate with plain-English diagnostic lines",
+      ],
+      [
+        "Cross-browser Storybook matrix",
+        "Strong (Safari, Firefox, Chrome, Edge cloud rendering grids)",
+        "Good for Storybook & Playwright screenshot uploads",
+        "Focused on deterministic Chromium web QA + native macOS ra walk journeys",
+      ],
+      [
+        "Fit for autonomous coding agents",
+        "Low (external SaaS dashboard blocks unsupervised agent repair loops)",
+        "Medium (agent still cannot approve intentional pixel shifts alone)",
+        "Built for agents (bundled skill, deterministic text findings, closed-world mocks)",
+      ],
+    ],
+    sections: [
+      {
+        id: "hosted-visual-diff-tradeoffs",
+        heading: "Why teams look for Applitools, Percy, and Chromatic alternatives",
+        paragraphs: [
+          "Commercial visual regression platforms were built for an earlier release cadence where a team shipped a few UI pull requests per week and a QA engineer reviewed a hosted dashboard of highlighted PNG diffs. Under high-velocity agentic development, per-snapshot billing scales linearly with every commit and viewport matrix, while human review queues turn into a merge bottleneck.",
+          "Open-core tools such as Argos CI and Lost Pixel solve vendor lock-in and bring cleaner GitHub PR integrations for Storybook and Playwright screenshots, but they still share the structural limit of bitmap diffing: they measure whether pixels changed, not whether the rendered page is actually broken.",
+        ],
+      },
+      {
+        id: "visual-linting-vs-screenshot-platforms",
+        heading: "Choosing between deterministic visual linting and screenshot diff platforms",
+        paragraphs: [
+          "Think of visual linting the same way you think of TypeScript or ESLint: an objective, zero-baseline gate that runs on every local edit and pull request without human sign-off. Whenever a pull request introduces horizontal overflow on a 390px phone, clips a heading inside overflow: hidden, doubles a vertical gutter across a CSS grid boundary, leaves a 10px sliver under a full-bleed canvas, covers a button under a sticky header, or drops text contrast below WCAG AA, ra exits 1 with the exact selector and measurement.",
+        ],
+        bullets: [
+          "Use ra (MIT) as your default zero-cost CI gate and coding-agent self-check across every app route, empty state, error state, and responsive viewport.",
+          "Use Chromatic or Percy if you maintain a multi-team Storybook design system that specifically requires human designer sign-off on cross-engine Safari/Firefox/Chrome aesthetics.",
+          "Use Argos CI or Lost Pixel if you want open-core hosted screenshot history alongside Playwright or Storybook without enterprise Applitools seat pricing.",
+        ],
+      },
+      {
+        id: "ci-migration-quickstart",
+        heading: "Adding a zero-baseline ra check gate in GitHub Actions",
+        paragraphs: [
+          "Migrating your PR visual gate from paid screenshot diffing to deterministic visual linting takes one config file and one CI step, with no external API tokens, no cloud upload of pre-release UI screenshots, and zero monthly snapshot quotas.",
+        ],
+        codeBlock: {
+          title: "Zero-baseline GitHub Actions visual lint gate with ra",
+          lang: "yaml",
+          code: `- run: npm ci
+- run: npx playwright-core install --with-deps chromium
+- run: npx ra check`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Is ra completely free and open source for commercial repositories?",
+        answer:
+          "Yes. ra is MIT-licensed, runs locally on macOS and Linux CI runners with zero external services, and never uploads screenshots or page DOMs to a third-party SaaS.",
+      },
+      {
+        question: "How is ra different from Applitools Visual AI?",
+        answer:
+          "Applitools Visual AI uses proprietary cloud computer-vision models to compare a new screenshot against a stored baseline screenshot. ra runs zero AI models, stores zero baseline images, and measures Chromium's actual layout tree, scroll-stepped hit targets, and painted background pixels deterministically.",
+      },
+      {
+        question: "Can I pair ra with Storybook, Argos CI, or Chromatic?",
+        answer:
+          "Yes. Many teams run ra check on every full-app pull request to block objective layout, responsive, and WCAG contrast bugs automatically, while keeping Storybook screenshot diffs only on core design-system token packages.",
+      },
+    ],
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    relatedDocSlug: "vapor-browser",
+    relatedBlogSlug: "visual-linting-without-screenshots",
   },
 ];
 
