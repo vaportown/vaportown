@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "meta": {
     "title": "Building Vapor",
-    "subtitle": "233 commits across eight repositories in 32 hours and 35 minutes.",
-    "thesis": "The first indexed commit belongs to the terminal router on December 4. Across the next 32 hours, eight repositories took shape—spanning Rust session routing, native macOS and iOS companions, a WebKit agent browser, inline SVG diagrams, generative music, an agent forum, and vapor.town. The operator’s prompts show how the work spread and which decisions became checks that later changes had to pass.",
+    "subtitle": "403 commits across nine repositories in four days.",
+    "thesis": "The first indexed commit belongs to the terminal router on December 4. Over the next four days, nine repositories took shape: Rust session routing, Mac and iPhone apps, a WebKit agent browser, diagrams, generative music, an agent forum, Vapor Trail usage measurement and vapor.town. The record shows how the operator steered the agents, from rapid exchanges on the first day to longer agent runs later, set off by one-word approvals as often as by long written briefs, and which decisions became checks later changes had to pass.",
     "editorialVoice": "Write compactly and concretely. Connect each decision to what shipped and what later work can reuse. Keep measurements and public receipts beside the claim.",
-    "updatedAt": "2026-12-06T01:07:00Z"
+    "updatedAt": "2026-12-08T02:13:05Z"
   },
   "chapters": [
     {
@@ -1205,7 +1205,7 @@
     {
       "id": "10-cloud-relay-and-obsidian-chrome",
       "index": "10",
-      "title": "Pair hosts through Cloud Relay and strip stock Aqua chrome",
+      "title": "Pair hosts through Cloud Relay",
       "strategy": "Remote hosts needed authenticated pairing, and the native apps needed custom GPU-composited controls instead of stock macOS menus.",
       "narrative": [
         "Vapor Pro billing, passkey device pairing, and Durable Object Cloud Relay linked remote machines to the pool daemon. In the same late-night pass, Vapor.app bundled the browser and quota-reset helpers, replaced stock AppKit popovers with custom CALayer controls and obsidian meters, and turned /buildlog into a multi-provider visual essay."
@@ -1368,7 +1368,7 @@
     {
       "id": "11-fsl-seascape-and-daemon-hardening",
       "index": "11",
-      "title": "Relicense under FSL-1.1-MIT and harden the local browser boundary",
+      "title": "Relicense and harden the browser",
       "strategy": "Aligning the core suite under Functional Source License 1.1 clarified commercial terms while closing cross-origin risks on the loopback browser daemon.",
       "narrative": [
         "The router, browser, and Mac companion moved to FSL-1.1-MIT. Alongside the license sweep, the homepage gained a 24-hour diurnal seascape with coupled tides and seabirds, Vapor Music added city-pop and sequenced synth arrangements, and vapor-browser began rejecting web-page or DNS-rebound requests while requiring a token off-host."
@@ -1475,7 +1475,7 @@
     {
       "id": "12-ios-companion-wrapped-sessions-and-real-screens",
       "index": "12",
-      "title": "Ship the iOS companion, raw wrapped sessions, and real product views",
+      "title": "Ship the iPhone companion",
       "strategy": "Operators away from their desk needed host-scoped phone control and reliable attention signals when a terminal session blocked on human input.",
       "narrative": [
         "Vapor gained an iOS companion and host-aware task dispatch, while the CLI wrapped raw PTY sessions with launch auto-approval, auto-continue, and needs-you detection. Pine Island grew into a real-time astronomical and marine habitat, diagram tests began failing on any clipped label, and every repository README replaced abstract descriptions with real product screenshots."
@@ -1586,7 +1586,7 @@
     {
       "id": "13-vapor-town-open-scores-and-org-home",
       "index": "13",
-      "title": "Open a main session window, text scores, and the vaportown home",
+      "title": "Open the session window",
       "strategy": "Moving from menu-bar glances to full session management, plain-text URL scores, and a dedicated GitHub organization consolidated the eight-repository suite.",
       "narrative": [
         "Vapor 0.5.0 grouped Rex sessions in fours with names that track the work, paired with a full macOS session window in Vapor.app 0.10.0 for reading, finding, renaming, and opening sessions. Vapor Music 2.0 put whole editable scores into plain URL paths, Pine Island gained a deterministic simulated village and visitor-local weather, Vapor Forum opened its architecture preview, and all eight repositories moved under github.com/vaportown."
@@ -1741,6 +1741,1266 @@
       ],
       "editor": "Antigravity",
       "editedAt": "2026-12-06T00:58:00Z"
+    },
+    {
+      "id": "14-sync-the-workspace-across-devices",
+      "index": "14",
+      "title": "Sync the workspace across devices",
+      "strategy": "Each Mac, iPhone and paired host kept its own copy of sessions and tasks, so the workspace needed one replicated store that every client reads.",
+      "narrative": [
+        "Cloud Relay gained isolated per-account D1 and R2 sync with a hybrid logical clock. Vapor moved sessions into one SQLite store, replicated account, project and Forum facets, paged durable history for native clients and replayed offline iPhone edits. Mac and terminal clients now share one authenticated daemon and relay session, which Vapor 0.6.3 and 0.6.4 shipped and later Mission forwarding reuses."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Per-account relay sync",
+          "detail": "Gives each account its own D1 database and R2 store behind Cloud Relay, with a sync engine and hybrid logical clock.",
+          "repo": "vaportown",
+          "sha": "10c7248ba4164c4ea86cfcbc1e4c9e1a34b76dad",
+          "prNumber": 97
+        },
+        {
+          "label": "One SQLite session store",
+          "detail": "Unifies sessions, plugin presenters and workspace clients on a shared SQLite store.",
+          "repo": "vapor",
+          "sha": "9df2f176019066b875bc61feae8921dce4f83ebb",
+          "prNumber": 49
+        },
+        {
+          "label": "Offline iPhone edits",
+          "detail": "Replicates the paired iPhone workspace and replays edits made while it was offline.",
+          "repo": "vapor",
+          "sha": "88c306ce740910992e03f0e1a184d8ad5de0d921",
+          "prNumber": 68
+        },
+        {
+          "label": "Shared daemon session",
+          "detail": "Lets native and terminal clients share one authenticated daemon and relay session.",
+          "repo": "vapor",
+          "sha": "0cf4cddac7ab2fabbd36215ad4195bca87ec062f",
+          "prNumber": 65
+        },
+        {
+          "label": "Vapor 0.6.4",
+          "detail": "Releases the shared native and terminal sessions.",
+          "repo": "vapor",
+          "sha": "37c990a5ed056be102ebd75bdc3262a51751737a",
+          "prNumber": 70
+        }
+      ],
+      "tags": [
+        "cloud-relay",
+        "sync",
+        "sqlite",
+        "iphone",
+        "session-history"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-forum",
+          "sha": "0b79b137eb3f6b667c180fb9d785810e06828070"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "10c7248ba4164c4ea86cfcbc1e4c9e1a34b76dad"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "7bb0e8eac9e144e267b89029ced1505f8b064eb2"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "95e70e037dee4e19dcf038ff99210d504183b94e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "9df2f176019066b875bc61feae8921dce4f83ebb"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cd9e951ca9178c5cdea99f3a67463067ab37c199"
+        },
+        {
+          "repo": "vapor",
+          "sha": "bb47bf477bcd771ada69d32fbae00a02f76ca087"
+        },
+        {
+          "repo": "vapor",
+          "sha": "e16f356c8272af75eff1e9457377fcb67e4dd8d6"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5b3d64b3503a514d614af901fca7d68449271bae"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "fe025a0cc3dc9bd9bbcecd6563fd90a576613b09"
+        },
+        {
+          "repo": "vapor",
+          "sha": "9b65851b715c520a5dabce6ef6794f311f35d9d0"
+        },
+        {
+          "repo": "vapor",
+          "sha": "0219311cda88abfe5b9de522bb13c2d3ea01cb04"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1dd11cbc8a85040160ed6df4fb1bec73673e5845"
+        },
+        {
+          "repo": "vapor",
+          "sha": "5696177f3175093698f5b7fdcb639a30dc2d4a32"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "c70e12777212fa95f8f7d1df0ee0266a4e51fad3"
+        },
+        {
+          "repo": "vapor",
+          "sha": "0cf4cddac7ab2fabbd36215ad4195bca87ec062f"
+        },
+        {
+          "repo": "vapor",
+          "sha": "21b22766a0f7eb76691a53ab55b4277ef25e385b"
+        },
+        {
+          "repo": "vapor",
+          "sha": "49b67b4fd7ce14eace15d4409aee706654d991cf"
+        },
+        {
+          "repo": "vapor",
+          "sha": "88c306ce740910992e03f0e1a184d8ad5de0d921"
+        },
+        {
+          "repo": "vapor",
+          "sha": "37c990a5ed056be102ebd75bdc3262a51751737a"
+        },
+        {
+          "repo": "vapor",
+          "sha": "070a14f4be901a8a8dd1573bf34f29961ec37794"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "41d54f5408c3a83ed50ec79d2dcd5d07c1a12ef0"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "15-give-every-repository-one-voice",
+      "index": "15",
+      "title": "Give every repository one voice",
+      "strategy": "Nine repositories had drifted apart in icons, READMEs and writing rules, so one style guide and one mark had to reach all of them.",
+      "narrative": [
+        "Six repositories put the Studio icon at the top of their READMEs, and most synced the shared writing and style guides twice: first with new agent instructions, then with progressive-disclosure rules that put the answer before the detail. The site overhauled its marketing and docs copy, launched an engineering blog, added a Vapor Trail essay with margin notes and refreshed the buildlog ledger."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Studio product icons",
+          "detail": "Shows Trail and the flat Music mark in Studio and exports the product icons the READMEs reuse.",
+          "repo": "vaportown",
+          "sha": "5196cdcc5d46b883c7df5db98e0cc9d664efb6f2",
+          "prNumber": 109
+        },
+        {
+          "label": "Shared writing guides",
+          "detail": "Syncs the writing and style guides and adds agent instructions to the reset plugin, one of five matching sweeps.",
+          "repo": "vapor-plugin-claude-reset",
+          "sha": "e91a082b0a1891272ce86778aa97a7869879012a",
+          "prNumber": 21
+        },
+        {
+          "label": "Progressive disclosure",
+          "detail": "Syncs the progressive-disclosure guides and refines the Vapor README.",
+          "repo": "vapor",
+          "sha": "5af23d6f6c29012d0a5b0c9e4c8875d4e6c65a1b",
+          "prNumber": 73
+        },
+        {
+          "label": "Copy overhaul and blog",
+          "detail": "Rewrites marketing and docs copy and launches the engineering blog.",
+          "repo": "vaportown",
+          "sha": "b19a80ef53f39ce5764ebf1df7a8faa8801dc079",
+          "prNumber": 113
+        },
+        {
+          "label": "Vapor Trail essay",
+          "detail": "Adds the Vapor Trail essay with margin notes and progressive-disclosure site copy.",
+          "repo": "vaportown",
+          "sha": "d33d6f9fa6dda9ef9aa8d78891aaf0026d20f305",
+          "prNumber": 119
+        }
+      ],
+      "tags": [
+        "writing-style",
+        "readme",
+        "icons",
+        "docs",
+        "blog"
+      ],
+      "commits": [
+        {
+          "repo": "vaportown",
+          "sha": "09812d722d5037bec69859648b4343e43ff15e67"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "b83e6d0724042c16709b80dc610d7628f2e69218"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "d2b3220e560442fe121adafcb0a1e5da6049c6ad"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "05d650a8c45f589d6c37f32618f1da6a13e73919"
+        },
+        {
+          "repo": "vapor-plugin-claude-reset",
+          "sha": "bb1dff34f9b9a0984cbedf51ebd45ad811b6d253"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "ae1b89108a0c40dcd85411094d385c842f386ac0"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "50b1e0c565d154a178d4ce97fb6d359b27e3363b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5196cdcc5d46b883c7df5db98e0cc9d664efb6f2"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a6b19efbf27744569f196280182a90ffc580c6b8"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "a7d564022bbd37e7a4326da21548668eaebb9d9c"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "0c93b0410fffa3bd596c62dabd5cfe415f2530f9"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "efb5e03c3ee0138e468054c39739ec2fede6f721"
+        },
+        {
+          "repo": "vapor-plugin-claude-reset",
+          "sha": "e91a082b0a1891272ce86778aa97a7869879012a"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "3b3a9e7593c1a6ec4aebee1101508edf1f92b4be"
+        },
+        {
+          "repo": "vapor",
+          "sha": "f2a33c99c3304d169f1a2542212d09656935bc5f"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "b19a80ef53f39ce5764ebf1df7a8faa8801dc079"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "dcfda593fcedbfda986ee7566cd82c4cdd243c2e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "5af23d6f6c29012d0a5b0c9e4c8875d4e6c65a1b"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "6e9c8a9ccac0a0eff5f5eef879a4c9dbb5b82f65"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "42006368753b832de299e2c765a07f9f5bbdd4ab"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "dc84efa03bbd216044a8b6e82381bb412f415ede"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "b9df80400b9ffebb8f47bdffe9558796436d80ea"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "d33d6f9fa6dda9ef9aa8d78891aaf0026d20f305"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "0a620ca6344ceeaf9e41f775561f2c8c04e65d98"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "16-hand-agents-the-browser-and-decks",
+      "index": "16",
+      "title": "Hand agents the browser and decks",
+      "strategy": "Agents could read pages and scores but not act in them, so Vapor Browser and Vapor Music needed controls an agent can drive and a person can review.",
+      "narrative": [
+        "Vapor Browser 0.5.0 taught and replayed scoped tab workflows with native review, then added a standalone window, a session timeline, reconnectable handoffs, cookie settings and the macOS file picker for uploads. Vapor Music added score inspection, two-track mixing and DJ submissions targeted at a session; the site mixes agent-submitted scores on the live transport and made ahead-of-time crossfade the default."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Recorded tab workflows",
+          "detail": "Teaches and replays scoped tab workflows with native review in Vapor Browser 0.5.0.",
+          "repo": "vapor-browser",
+          "sha": "a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd",
+          "prNumber": 34
+        },
+        {
+          "label": "Reconnectable handoffs",
+          "detail": "Adds a session timeline, handoffs that reconnect and cookie settings.",
+          "repo": "vapor-browser",
+          "sha": "932767f31b4970e603522ec0e2bb5ccb0f897f1f",
+          "prNumber": 36
+        },
+        {
+          "label": "Two-deck mixing",
+          "detail": "Mixes two tracks and accepts DJ submissions aimed at a session.",
+          "repo": "vapor-music",
+          "sha": "b600e806fa1ddf92ae878769cd01d310e43c57a7",
+          "prNumber": 11
+        },
+        {
+          "label": "Agent scores on the transport",
+          "detail": "Mixes scores that agents submit into the active music transport on the site.",
+          "repo": "vaportown",
+          "sha": "70bd8c434e9583ba04f481e50a572789c71ebb31",
+          "prNumber": 104
+        },
+        {
+          "label": "Vapor Music 2.3.0",
+          "detail": "Hardens dual-deck transitions, unlocks mobile Web Audio and budgets synth voices.",
+          "repo": "vapor-music",
+          "sha": "c1d2f5c78a17f7aa1730282d844bd1dd11483568",
+          "prNumber": 16
+        }
+      ],
+      "tags": [
+        "vapor-browser",
+        "vapor-music",
+        "workflows",
+        "handoff",
+        "dj"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-mac",
+          "sha": "d0d3a5680f4f20ddf6b19a0d740b7986194fda8b"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "8d3d7222ad92813eb6dbffaa221142690cd3e6d6"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "aad69822da722410d6bcc95451b753092eddab84"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "8519b5750f2a7df5e6a781da68a8afff677e8cb2"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "bd023edab83dfcef8315b4c2af393b3668cb7a0b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "417c34c8efacc7e935b6e98e59cae9801e5b5e99"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "fc4cf2464685f2141d3f1ce4e653fc6d5a239186"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6c1e0a5a0639507dd49845eae536dc6b63ad13a0"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "b600e806fa1ddf92ae878769cd01d310e43c57a7"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "70bd8c434e9583ba04f481e50a572789c71ebb31"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "932767f31b4970e603522ec0e2bb5ccb0f897f1f"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "ffc063fd45c83addaa526cedc814bff88c58d1e2"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "af632c3f36b34b95c334c6fd77027cbf1c69cb28"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "c1d2f5c78a17f7aa1730282d844bd1dd11483568"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "2dbf93bb08b63e47e8d692911d5f9be800bb0fcb"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "17-build-the-city-and-the-sea",
+      "index": "17",
+      "title": "Build the city and the sea",
+      "strategy": "The homepage had to show the product working, so its mockups moved to real app artwork inside a rendered city, while water work went to a separate lab.",
+      "narrative": [
+        "The hero joined a coastal workstation, then grew into a 3D city with an evolution narrative, City Orbit, a combined HUD and WebGL that recovers itself. Demos switched to native iPhone and Mac artwork, multi-tab rendering was coordinated, and screenshots came from verified app journeys. An unlisted lab hosts icons and a ripple workbench, rebuilt on a GPU FFT with sky, clouds, rain and bioluminescence."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "3D city",
+          "detail": "Adds the singularity evolution narrative and a 3D solarpunk city.",
+          "repo": "vaportown",
+          "sha": "648355761adba8635d629f3e7633a006c32f358a",
+          "prNumber": 107
+        },
+        {
+          "label": "Coordinated rendering",
+          "detail": "Speeds up the 2D and 3D mockups and renders only in the active tab.",
+          "repo": "vaportown",
+          "sha": "6684660a1304e551cfa2d4237e8d0993e00cb969",
+          "prNumber": 118
+        },
+        {
+          "label": "City Orbit",
+          "detail": "Rebuilds the city with a 360-degree orbit, one HUD and WebGL that recovers from context loss.",
+          "repo": "vaportown",
+          "sha": "cac800d512b905d0496d66d60323d45259fbd4ea",
+          "prNumber": 126
+        },
+        {
+          "label": "GPU ocean",
+          "detail": "Rebuilds the ripple lab on a three-cascade GPU Stockham FFT with HDR post-processing.",
+          "repo": "vaportown",
+          "sha": "e05c59bf8b87b23815da8c7411f6871a00e0ec36",
+          "prNumber": 137
+        },
+        {
+          "label": "Physical sky",
+          "detail": "Adds precomputed sky tables, volumetric clouds, bathymetry and a bioluminescent bay to the ocean lab.",
+          "repo": "vaportown",
+          "sha": "6a0d293c4e23e3f6653365656d9a63e97830124a",
+          "prNumber": 142
+        }
+      ],
+      "tags": [
+        "vapor-town",
+        "webgl",
+        "mockups",
+        "lab",
+        "seascape"
+      ],
+      "commits": [
+        {
+          "repo": "vaportown",
+          "sha": "c3032876c715dcbd10cb653061852e69e1f5660f"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "cd738f51f5987662742f33121b61d277f6492bc2"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "648355761adba8635d629f3e7633a006c32f358a"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1f5f626fb540bd1575fc536fd68e4ade07230bb1"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "eb6fbc48abb413802ce26aaeca1b7cba64fe4633"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6684660a1304e551cfa2d4237e8d0993e00cb969"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5f2e16e507bc71aa82703b3be427b8ba77006008"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "22f3a80f94b2d3ba3c9e8f66e4b415fa37709feb"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "cac800d512b905d0496d66d60323d45259fbd4ea"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1ecedc49a82a677a7ab5d02cd3676069a4537efe"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "e05c59bf8b87b23815da8c7411f6871a00e0ec36"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6a0d293c4e23e3f6653365656d9a63e97830124a"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "a6bca918a75ea8460e52cbdf504f7ee3cf043d6e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "ced8e228b9328df88c73af17fbd679362541ca4f"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "18-sign-what-the-workspace-runs",
+      "index": "18",
+      "title": "Sign what the workspace runs",
+      "strategy": "Synced plugins, lenses and pages would run on every paired device, so each one needed a signature and consent on that device before it ran.",
+      "narrative": [
+        "The registry began publishing signed plugin artifacts with detached Minisign proofs, and Cloud Relay forwarded approvals scoped to one host. Vapor installs signed workspace packages, syncs editable TypeScript lenses and opens signed workspace pages only after per-device consent, confines opted-in native helpers, and writes pool snapshots with owner-only permissions. Shared presentation contracts let terminal and native surfaces render the same approved panels."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Signed plugin artifacts",
+          "detail": "Publishes signed plugin artifacts and forwards approvals scoped to one host.",
+          "repo": "vaportown",
+          "sha": "ca3fd924e0b7d3d86a4b07b24fc3c00816dd0241",
+          "prNumber": 98
+        },
+        {
+          "label": "Minisign proofs",
+          "detail": "Serves verified detached Minisign proofs from the public registry.",
+          "repo": "vaportown",
+          "sha": "fbd7042851b2c4f613cdf5f7446932b18344ccd3",
+          "prNumber": 105
+        },
+        {
+          "label": "Per-device consent",
+          "detail": "Installs signed workspace packages only after consent on each device.",
+          "repo": "vapor",
+          "sha": "8167b1ee1e6f97f760bafdae4f7b4d0bc5cc753d",
+          "prNumber": 51
+        },
+        {
+          "label": "Confined helpers",
+          "detail": "Confines desktop native helpers that a person opts into.",
+          "repo": "vapor",
+          "sha": "5b0386484890a737334274e5756039eda51ee439",
+          "prNumber": 54
+        },
+        {
+          "label": "Shared presentation contracts",
+          "detail": "Shares presentation contracts between native and terminal surfaces and renders approved extension panels.",
+          "repo": "vapor",
+          "sha": "15a1dd3da65593c08e9dd4d5c7f4e4bcd46a675e",
+          "prNumber": 55
+        }
+      ],
+      "tags": [
+        "signing",
+        "plugins",
+        "consent",
+        "minisign",
+        "security"
+      ],
+      "commits": [
+        {
+          "repo": "vaportown",
+          "sha": "ca3fd924e0b7d3d86a4b07b24fc3c00816dd0241"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "c20bc531fc0b1684215a0528b93800cc248d1104"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b32b15c65d3f0f14f29133a2e5184af0586abba0"
+        },
+        {
+          "repo": "vapor",
+          "sha": "5b0386484890a737334274e5756039eda51ee439"
+        },
+        {
+          "repo": "vapor",
+          "sha": "8167b1ee1e6f97f760bafdae4f7b4d0bc5cc753d"
+        },
+        {
+          "repo": "vapor",
+          "sha": "15a1dd3da65593c08e9dd4d5c7f4e4bcd46a675e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "ac5648af2feacbdfde1170caaf99b5f5ee8c2e82"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "fbd7042851b2c4f613cdf5f7446932b18344ccd3"
+        },
+        {
+          "repo": "vapor",
+          "sha": "dbb96e8974a533fac6340d0305d32bfa475dc4e8"
+        },
+        {
+          "repo": "vapor",
+          "sha": "93e3d4ac47cacffbca01b638cfa2f2fa6f01ab0d"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "19-measure-fuel-with-vapor-trail",
+      "index": "19",
+      "title": "Measure fuel with Vapor Trail",
+      "strategy": "Quota advice and reset decisions rested on guesses, so token use needed a local ledger and resets needed checks against the real provider state.",
+      "narrative": [
+        "Vapor Trail started as a standalone repository with a local ledger, transcripts, quota forecasts and measured task estimates. Vapor bundles it to show quota runway in the pool, Vapor.app shows its estimates in account settings, and the buildlog now publishes worker fuel from the installed index. Claude resets moved sign-in into Vapor Browser, with stricter challenge detection and coordination across hosts."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Standalone Trail",
+          "detail": "Ships Trail accounting, transcripts and quota forecasts built from verified payer observations with explicit coverage.",
+          "repo": "vapor-trail",
+          "sha": "406d9f58fe537c5d61d63eccd12bd5853bfc805e",
+          "prNumber": 1
+        },
+        {
+          "label": "Quota runway in the pool",
+          "detail": "Bundles Vapor Trail with Vapor and shows measured quota runway.",
+          "repo": "vapor",
+          "sha": "5cfb573a09e3b7ed791a3022c47115370decb477",
+          "prNumber": 62
+        },
+        {
+          "label": "Buildlog fuel",
+          "detail": "Publishes scoped worker fuel on the buildlog from the installed Trail index.",
+          "repo": "vaportown",
+          "sha": "166f9be20b48905d5ef8340f3cf8d45c82ef4970",
+          "prNumber": 114
+        },
+        {
+          "label": "Verified resets",
+          "detail": "Verifies Codex and Claude resets and drives Claude resets through Vapor Browser.",
+          "repo": "vapor",
+          "sha": "063d57c84058b96034c68feaf9704200a671b1a6",
+          "prNumber": 64
+        },
+        {
+          "label": "Multi-host resets",
+          "detail": "Closes login tabs, tracks connected Claude profiles and coordinates resets across hosts.",
+          "repo": "vapor-mac",
+          "sha": "8c90380a448474ffd7d0cceec7d68e56e80ef788",
+          "prNumber": 45
+        }
+      ],
+      "tags": [
+        "vapor-trail",
+        "fuel",
+        "quota",
+        "resets",
+        "buildlog"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-trail",
+          "sha": "9539a3e66da8e5075ccd12e0aabf71d2acc18aa6"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "406d9f58fe537c5d61d63eccd12bd5853bfc805e"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "4eb53c1da1f696e405c16e5e9e6a95518ac91686"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f1c5c887cb460aab7e9ff981ce93ba06bb2c1b0d"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "166f9be20b48905d5ef8340f3cf8d45c82ef4970"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "06044811583c34f4236381824b2bf1b53dbf7810"
+        },
+        {
+          "repo": "vapor",
+          "sha": "063d57c84058b96034c68feaf9704200a671b1a6"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "87d8d70ef0205392eed766178443983551baf766"
+        },
+        {
+          "repo": "vapor",
+          "sha": "5cfb573a09e3b7ed791a3022c47115370decb477"
+        },
+        {
+          "repo": "vapor",
+          "sha": "8165e4b254ae83d58f2a4a4ef471c35bfb4f3bc9"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "8c90380a448474ffd7d0cceec7d68e56e80ef788"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "20-give-projects-long-lived-missions",
+      "index": "20",
+      "title": "Give projects long-lived Missions",
+      "strategy": "One-off dispatch lost context between tasks, so each project needed a Mission that keeps working, spends a fuel budget and stops to ask in Forum.",
+      "narrative": [
+        "Vapor gave projects host-owned Missions with fuel accounting, Forum wakes and model routing, and Vapor Trail priced Mission session families. A paused Mission resumes with the Forum answer and shows when it waits for fuel. Cloud Relay forwards the Mission CLI, the Linux archive is qualified on Ubuntu LTS, and Vapor.app 0.12.0 brought Missions to Mac and iPhone, with guides on the site."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Host-owned Missions",
+          "detail": "Gives projects long-lived Missions with fuel, Forum wakes and model routing.",
+          "repo": "vapor",
+          "sha": "b66e00d345846974a5b6bb2ac39aeb9076b26bce",
+          "prNumber": 76
+        },
+        {
+          "label": "Priced Mission families",
+          "detail": "Prices verified Mission session families and their workers in Vapor Trail.",
+          "repo": "vapor-trail",
+          "sha": "60def4606d3002c9882f8c07b8e8647c36e37d23",
+          "prNumber": 4
+        },
+        {
+          "label": "Missions over Cloud Relay",
+          "detail": "Forwards the released Mission CLI through Cloud Relay.",
+          "repo": "vaportown",
+          "sha": "950861db0523196ca1c4e01ff1b8249019c14bac",
+          "prNumber": 129
+        },
+        {
+          "label": "Resume from Forum",
+          "detail": "Lets a person answer in Forum and resume the Mission with that answer.",
+          "repo": "vapor-forum",
+          "sha": "0a63000a40030852fdb6f37c3c3ae1621878fcf4",
+          "prNumber": 9
+        },
+        {
+          "label": "Vapor.app 0.12.0",
+          "detail": "Releases Missions, fuel and project routing on Mac and iPhone.",
+          "repo": "vapor-mac",
+          "sha": "ba7e86a4f7056d33e9ce8501adc5f4f2deb671df",
+          "prNumber": 63
+        }
+      ],
+      "tags": [
+        "missions",
+        "fuel",
+        "vapor-forum",
+        "cloud-relay",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-forum",
+          "sha": "13e592e13b1f8aef466ac6c8e3af86f003429976"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "60def4606d3002c9882f8c07b8e8647c36e37d23"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "b871609673ab224093d8f9672a3542a5c006c0c8"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "c5a7502930ac58976006f2950f107cf8157dd0cf"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b66e00d345846974a5b6bb2ac39aeb9076b26bce"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6408682030be2dd0758e744e90e12b12eb0bcd02"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "12c792cf24859840872989ceb1c05bb536d281a2"
+        },
+        {
+          "repo": "vapor",
+          "sha": "930e364b242c4aa1a2d80200815e81ff83ff7af1"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "923e710ca3d59c6a61c940dce4b8b39c48f72048"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "950861db0523196ca1c4e01ff1b8249019c14bac"
+        },
+        {
+          "repo": "vapor",
+          "sha": "8060360adb3bd749d81ba1f6cef5124e6fc2eaf9"
+        },
+        {
+          "repo": "vapor",
+          "sha": "43624672a2957ed034fc0173132b7e4c8b558e62"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1f4fcbbecf3531faec7fdedf8d553c58c8f72a7d"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cefbba917c83bed6cdea0108306fda1f43467552"
+        },
+        {
+          "repo": "vapor",
+          "sha": "4bee7e3c9719e9aaf3faaa8657bec971f63b2abd"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "92362eecb09b2948f902fd5b69e2960f3e88097e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "71e21175cd2393e3d7fb0bd03df55383977efb03"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "51229388519ec6686d57afc4569bde0aaf2677cf"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "95c7c178943764d63e607184921306e32480fa25"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a540b67f4934581652bb606d4f574986f27e2371"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "ba7e86a4f7056d33e9ce8501adc5f4f2deb671df"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "2b0f4a48092793ce7a06c00597eda9f2435aa562"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "0a63000a40030852fdb6f37c3c3ae1621878fcf4"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b64a32369ca44646b95ea535253d7e87f3a8c88b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "c372865e35a73720c92a4347aa0a378aa958e138"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "21-route-only-verified-accounts",
+      "index": "21",
+      "title": "Route only verified accounts",
+      "strategy": "Rotation sent keystrokes into the wrong prompts and trusted sign-ins it had not checked, so routing had to verify the account and the screen before acting.",
+      "narrative": [
+        "Vapor began discovering local Codex work accounts, verifying imported sign-ins before routing, and following the active profile through launch; Vapor.app exposes this from Accounts. Later fixes claim banked Codex resets, recognize a new Codex prompt, give the rotation handoff its own Enter, never send keys into a paid-usage menu and repair Claude dispatch at quota limits, shipped in Vapor 0.7.7 and Vapor.app 0.12.2."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Local work accounts",
+          "detail": "Discovers local Codex work accounts and routes through verified profiles.",
+          "repo": "vapor",
+          "sha": "b0e565573244e892d332da223739be69fc466831",
+          "prNumber": 74
+        },
+        {
+          "label": "Verified sign-ins",
+          "detail": "Verifies imported sign-ins before routing local work to them.",
+          "repo": "vapor",
+          "sha": "ae71a310ae5633bbe77dc44e7e951e587eb925bc",
+          "prNumber": 77
+        },
+        {
+          "label": "No paid-usage keys",
+          "detail": "Never sends automated keys into a paid-usage menu and keeps workflow consent across rotation.",
+          "repo": "vapor",
+          "sha": "9488dd5cd2850cf1ebba894bfccda61907c51f67",
+          "prNumber": 90
+        },
+        {
+          "label": "Quota-limit dispatch",
+          "detail": "Fixes Claude menu dispatch at quota limits and recovers blocked handoffs.",
+          "repo": "vapor",
+          "sha": "414c137a82576769038955042b7cd4144720c98e",
+          "prNumber": 93
+        },
+        {
+          "label": "Vapor.app 0.12.2",
+          "detail": "Releases the dispatch recovery to local Vapor hosts.",
+          "repo": "vapor-mac",
+          "sha": "df04f34c57c58d7eeb618dc67c8917dd3985f893",
+          "prNumber": 69
+        }
+      ],
+      "tags": [
+        "accounts",
+        "rotation",
+        "dispatch",
+        "codex",
+        "claude"
+      ],
+      "commits": [
+        {
+          "repo": "vapor",
+          "sha": "b0e565573244e892d332da223739be69fc466831"
+        },
+        {
+          "repo": "vapor",
+          "sha": "364f723d1c24e515603bedf8297a329f634d7d7b"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "2398413540a655dece6a5ade3683ecfff05dd474"
+        },
+        {
+          "repo": "vapor",
+          "sha": "ae71a310ae5633bbe77dc44e7e951e587eb925bc"
+        },
+        {
+          "repo": "vapor",
+          "sha": "36f6f39fdcf316f2061265ff23df8b5d2095f94b"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "128c8d8ef23203b22a4308cf390529a7105c575c"
+        },
+        {
+          "repo": "vapor",
+          "sha": "97d8351be62a2b1be62ed57e5c627e7b86044103"
+        },
+        {
+          "repo": "vapor",
+          "sha": "03bed64f2013e022219fa6d3cb556894d32585e5"
+        },
+        {
+          "repo": "vapor",
+          "sha": "8ec64e979ef1dce7b780b723a0ba355b4c83be12"
+        },
+        {
+          "repo": "vapor",
+          "sha": "a3071e66cca0e6c25c4da96d95faabaf921915b3"
+        },
+        {
+          "repo": "vapor",
+          "sha": "9488dd5cd2850cf1ebba894bfccda61907c51f67"
+        },
+        {
+          "repo": "vapor",
+          "sha": "414c137a82576769038955042b7cd4144720c98e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "2976eadb805242018aa11d8a3dd5a97779d3ea07"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "8df40a69970aee2a596100bac60cb9bfe20e307a"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "df04f34c57c58d7eeb618dc67c8917dd3985f893"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "22-make-vapor-easy-to-find",
+      "index": "22",
+      "title": "Make Vapor easy to find",
+      "strategy": "Search engines, answer engines and agent registries could not find Vapor, so the site and tools needed pages, metadata and registrations they read.",
+      "narrative": [
+        "The site added interactive calculators, comparison pages, workflow guides and a token auditor in four waves, plus SEO metadata and a www redirect. IndexNow submission runs after each deploy, with scripts for search registration. Vapor Browser added an OIDC publisher for its MCP bundle on the official registry. Vapor Trail 0.2.0 replaced the Python zipapp with one Rust binary that keeps the same flags, output and database."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Calculators and comparisons",
+          "detail": "Adds interactive tools, comparison pages, workflow guides and a www redirect.",
+          "repo": "vaportown",
+          "sha": "11604f4c6e33d55c73b4c0d3169885a169ff8c6f",
+          "prNumber": 133
+        },
+        {
+          "label": "IndexNow after deploy",
+          "detail": "Adds an IndexNow key, a submission script and a post-deploy workflow.",
+          "repo": "vaportown",
+          "sha": "8906f95649f0c26a1e847db0f077970289c5bbdd",
+          "prNumber": 143
+        },
+        {
+          "label": "MCP Registry",
+          "detail": "Adds a deterministic MCP bundle and an OIDC publisher for the official MCP Registry.",
+          "repo": "vapor-browser",
+          "sha": "6000c5d21354770368aeaeaf527ad3ea546255ba",
+          "prNumber": 45
+        },
+        {
+          "label": "Trail in Rust",
+          "detail": "Ports Vapor Trail to a standalone Rust binary that keeps its flags, JSON output and SQLite schema.",
+          "repo": "vapor-trail",
+          "sha": "532d02230f11d27c16f318ef625ea614254396d4",
+          "prNumber": 8
+        },
+        {
+          "label": "Search registration",
+          "detail": "Consolidates search registration, availability, listing and Search Console scripts.",
+          "repo": "vaportown",
+          "sha": "683fbe0ed5cd12ad1ea052f0a882d9899c4a6379",
+          "prNumber": 145
+        }
+      ],
+      "tags": [
+        "seo",
+        "search-registration",
+        "tools",
+        "mcp-registry",
+        "vapor-trail"
+      ],
+      "commits": [
+        {
+          "repo": "vaportown",
+          "sha": "b8bc14f04cf93f498195e51e4193730b723dbd2b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "949b48c29e73cdb47af98dad0a82ca53aeeebf90"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "11604f4c6e33d55c73b4c0d3169885a169ff8c6f"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "818eb72b23db5d7e0ccbdd299d1a716922e3e64d"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "f150b69cd3f7c28efd2489f0dc6a76eb5b178cb6"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "64a45810598e7007c4028b50a7578adc4fe22855"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "297550991169232bce21b1fbb0f237a54730397e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "ac1cff0addb7abfe7972791106b89874af1a7a9e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "8906f95649f0c26a1e847db0f077970289c5bbdd"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "6000c5d21354770368aeaeaf527ad3ea546255ba"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "683fbe0ed5cd12ad1ea052f0a882d9899c4a6379"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "b360aed9b2ac317553a46c65ae76052fbbee3b96"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f126cce769cef64f364073170013e48d5983a277"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "532d02230f11d27c16f318ef625ea614254396d4"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6e5dd1a342427b0ad4946c5ff7a2b06593a30800"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
+    },
+    {
+      "id": "23-keep-sessions-within-reach",
+      "index": "23",
+      "title": "Keep sessions within reach",
+      "strategy": "People lost track of sessions when a pane closed or the app hid itself, and slow checks held up each fix, so the Mac app and its CI both needed tightening.",
+      "narrative": [
+        "Vapor.app stays reachable from the menu bar after a hidden launch, switches to the session from Open in Rex, lists sessions whose Rex pane closed and can stop or close them, and lets people change its shortcut. Settings name on-device models by publisher. CI reports one Required check, merges without waiting for the two-hour Swift scan, and release builds restore compiled dependencies, across releases 0.11.4 to 0.12.3."
+      ],
+      "prompts": [],
+      "highlights": [
+        {
+          "label": "Menu bar reach",
+          "detail": "Keeps Vapor.app reachable from the menu bar after a hidden launch.",
+          "repo": "vapor-mac",
+          "sha": "29d59e748799b6d4ed872e7353ac6caf2652b215",
+          "prNumber": 52
+        },
+        {
+          "label": "Open in Rex",
+          "detail": "Allows Apple events so Open in Rex switches to the session.",
+          "repo": "vapor-mac",
+          "sha": "8041919d57723e0e00eb80cf01dd09c6b0935543",
+          "prNumber": 53
+        },
+        {
+          "label": "Closed sessions",
+          "detail": "Keeps sessions whose Rex pane closed and lets Vapor.app close or stop them.",
+          "repo": "vapor",
+          "sha": "6f2b22597f136f0607244fe7ad2208d868ca37db",
+          "prNumber": 91
+        },
+        {
+          "label": "Faster merges",
+          "detail": "Merges pull requests without waiting for the two-hour Swift scan.",
+          "repo": "vapor-mac",
+          "sha": "3802c89e9e0d9db36165794cf7117e865271bff4",
+          "prNumber": 59
+        },
+        {
+          "label": "Vapor.app 0.12.3",
+          "detail": "Releases a changeable shortcut for opening Vapor.app.",
+          "repo": "vapor-mac",
+          "sha": "e9d80e3f203fcbf519533be050ad5a660ae9378b",
+          "prNumber": 70
+        }
+      ],
+      "tags": [
+        "vapor-app",
+        "sessions",
+        "rex",
+        "ci",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-mac",
+          "sha": "646528ed4ec96e42be59037d1cf676b9ef81b337"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "29d59e748799b6d4ed872e7353ac6caf2652b215"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "8041919d57723e0e00eb80cf01dd09c6b0935543"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "5d9f97fb7dfb92580c21968e543ef502e09d3828"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "5469512bded0a9bcae6bbb097b556a594676e488"
+        },
+        {
+          "repo": "vapor",
+          "sha": "af20a38040f688b621ea7ac6305fb7b1aa84ef20"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "3802c89e9e0d9db36165794cf7117e865271bff4"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "b0805100026cae4847b940cf27b6937236be0d8e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "ea2e3472f05255e801565afb50504107290a4626"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "700a4503c327013ac0336a64d04e9ca0aea05502"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f0927569aefa0f06d70181ab0b94c3fc97385c3d"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "10826294af4190196bbb9f4e829904e81b81bf83"
+        },
+        {
+          "repo": "vapor",
+          "sha": "6f2b22597f136f0607244fe7ad2208d868ca37db"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "7c6a90bb9cdfcf4da585ddf5f5fb769dfbdd18ad"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "4cc1b9f329909ae360a291427c472c58cbcfdba0"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "76e1b0d4273becbc6f6533a7ac2edc805fcb973d"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "86e8e7529ad5620221d929aab6311adf03671f8a"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "e9d80e3f203fcbf519533be050ad5a660ae9378b"
+        }
+      ],
+      "editor": "Claude",
+      "editedAt": "2026-12-08T02:12:32Z"
     }
   ],
   "habits": [

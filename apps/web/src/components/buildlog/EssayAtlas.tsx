@@ -1,13 +1,13 @@
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
-import { clock, number } from "./essay";
+import { clock, dayClock, number } from "./essay";
 
 const HOUR = 3_600_000;
 const shortNames: Readonly<Record<string, string>> = {
   vapor: "Router", vaportown: "Website", "vapor-plugin-claude-reset": "Reset plugin",
   "vapor-browser": "Browser", "vapor-diagrams": "Diagrams", "vapor-mac": "Mac app",
-  "vapor-music": "Music", "vapor-forum": "Forum",
+  "vapor-music": "Music", "vapor-forum": "Forum", "vapor-trail": "Trail",
 };
 
 export function EssayAtlas({ dataset, offset, onInspect }: {
@@ -45,7 +45,7 @@ export function EssayAtlas({ dataset, offset, onInspect }: {
   return <figure className="be-atlas" aria-labelledby="atlas-title">
     <div className="be-atlas-header"><div><h2 id="atlas-title">The commit timeline</h2>
       <span>One mark per commit · local time</span></div>
-      <button type="button" aria-pressed={focused} onClick={() => { setWaveId(""); setFocused(!focused); }}>{focused ? "Show whole day" : "Busiest hour"}</button></div>
+      <button type="button" aria-pressed={focused} onClick={() => { setWaveId(""); setFocused(!focused); }}>{focused ? "Show all days" : "Busiest hour"}</button></div>
     <div className="be-atlas-scale" aria-hidden="true"><span>Repository</span><div>
       <time style={{ left: 0 }}>{clock(from, offset)}</time>{ticks.map(t => <time className="mid" key={t} style={{ left: position(t) + "%" }}>{clock(t, offset)}</time>)}<time style={{ right: 0 }}>{clock(to, offset)}</time>
     </div><span>Count</span></div>
@@ -61,13 +61,13 @@ export function EssayAtlas({ dataset, offset, onInspect }: {
         </svg><strong>{count}</strong></div>;
     })}
     <figcaption aria-live="polite">{wave
-      ? <><strong>{clock(wave.windowStartMs, offset)}–{clock(wave.windowEndMs, offset)}</strong> · {wave.commitCount} commits · {number(wave.insertions + wave.deletions)} changed lines. {wave.strategy}</>
+      ? <><strong>{dayClock(wave.windowStartMs, offset)}–{dayClock(wave.windowEndMs, offset)}</strong> · {wave.commitCount} commits · {number(wave.insertions + wave.deletions)} changed lines. {wave.strategy}</>
       : focused
       ? <><strong>{clock(from, offset)}–{clock(to, offset)}</strong> · {peak.length} commits across {new Set(peak.map(c => c.repo)).size} repositories in the busiest rolling hour.</>
-      : <>By <strong>{clock(lastFirst.timestampMs, offset)}</strong> all {lanes.length} repositories appear in the log. The shaded hour contains <strong>{number(peak.length)} commits</strong>.</>}</figcaption>
+      : <>By <strong>{dayClock(lastFirst.timestampMs, offset)}</strong> all {lanes.length} repositories appear in the log. The shaded hour contains <strong>{number(peak.length)} commits</strong>.</>}</figcaption>
     <div className="be-atlas-pick"><label>Strategy<SearchSelect value={waveId} aria-label="Strategic wave on the timeline"
       onChange={e => { setFocused(false); setWaveId(e.target.value); }}><option value="">All waves</option>
-      {dataset.chapters.map(c => <option key={c.id} value={c.id}>{clock(c.windowStartMs, offset)} · {c.title}</option>)}</SearchSelect></label>
+      {dataset.chapters.map(c => <option key={c.id} value={c.id}>{dayClock(c.windowStartMs, offset)} · {c.title}</option>)}</SearchSelect></label>
       {wave && <a href="#chronicle-detail" data-chapter-id={wave.id} onClick={() => onInspect(wave.id)}>Read this wave ↗</a>}</div>
   </figure>;
 }

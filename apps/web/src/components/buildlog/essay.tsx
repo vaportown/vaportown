@@ -19,6 +19,20 @@ export function duration(minutes: number | null): string {
 export function clock(ms: number, offset: number): string {
   return new Date(ms + offset * 60_000).toISOString().slice(11, 16);
 }
+/** "Dec 5 21:08": the capture spans several days, so times carry their date. */
+export function dayClock(ms: number, offset: number): string {
+  const local = new Date(ms + offset * 60_000);
+  return `${local.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })} ${clock(ms, offset)}`;
+}
+/** Fuel in dollars (100 fuel = $1), with cents below $10. */
+export function dollars(fuel: number): string {
+  const usd = fuel / 100;
+  return "$" + usd.toLocaleString("en-US", { minimumFractionDigits: usd < 10 ? 2 : 0, maximumFractionDigits: usd < 10 ? 2 : 0 });
+}
+/** "UTC−04:00" for a display offset in minutes. */
+export function utcLabel(offset: number): string {
+  return `UTC${offset < 0 ? "−" : "+"}${String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0")}:${String(Math.abs(offset) % 60).padStart(2, "0")}`;
+}
 export function localDate(ms: number, offset: number): string {
   return new Date(ms + offset * 60_000).toISOString().slice(0, 10);
 }

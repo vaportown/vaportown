@@ -1,18 +1,20 @@
 import { EssayTrail } from "../components/buildlog/EssayTrail";
 import { useEffect, useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
-import { createBuildlogEssayAnalysis, parseIsoTzOffsetMinutes, selectBuildlogEssayProvider } from "@vaportown/domain";
+import { buildlogDayProfiles, createBuildlogEssayAnalysis, parseIsoTzOffsetMinutes, selectBuildlogEssayProvider, summarizePromptEffort } from "@vaportown/domain";
 import type { BuildlogEssayProvider } from "@vaportown/domain";
 import { VaporPlume } from "../components/VaporMark";
 import { EssayTokenFlow, measuredTraffic, tokenNumber } from "../components/buildlog/EssayTokens";
 import { EssayAtlas } from "../components/buildlog/EssayAtlas";
+import { EssayDays, dayLabel } from "../components/buildlog/EssayDays";
+import { EssayEffort } from "../components/buildlog/EssayEffort";
 import { EssayCycle } from "../components/buildlog/EssayCycle";
 import { EssayChronicle } from "../components/buildlog/EssayChronicle";
 import { EssayPatterns, EssayRatchets } from "../components/buildlog/EssayMethod";
 import { EssayVolume } from "../components/buildlog/EssayVolume";
 import { EssayDistributions } from "../components/buildlog/EssayDistributions";
 import { EssayPrompt, isBuildlogContinuation } from "../components/buildlog/EssayPrompt";
-import { PROVIDERS, ProviderMark, clock, compact, duration, localDate, measured, number } from "../components/buildlog/essay";
+import { PROVIDERS, ProviderMark, clock, compact, dayClock, dollars, duration, localDate, measured, number, utcLabel } from "../components/buildlog/essay";
 import captureUrl from "../data/buildlog.generated.json?url";
 import "../styles/buildlog.css";
 
@@ -63,13 +65,25 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
   const analysis = useMemo(() => createBuildlogEssayAnalysis(DATA.operator?.events ?? [], DATA.operator?.attribution ?? EMPTY_ATTRIBUTION), [DATA]);
   const selection = useMemo(() => selectBuildlogEssayProvider(analysis, activeProvider), [analysis, activeProvider]);
   const offset = parseIsoTzOffsetMinutes(DATA.stats.spanStart);
+  const effort = useMemo(() => summarizePromptEffort(DATA.operator?.events ?? [], DATA.operator?.trail?.receipts ?? []), [DATA]);
+  const days = useMemo(() => buildlogDayProfiles(DATA.chapters.flatMap(chapter => chapter.commits), effort.points, offset), [DATA, effort, offset]);
+  const firstDay = days[0];
+  const longestTurnDay = [...days].sort((a, b) => (b.medianTurnMinutes ?? 0) - (a.medianTurnMinutes ?? 0))[0];
+  const totalFuel = effort.points.reduce((sum, point) => sum + (point.fuel ?? 0), 0);
+  const receipts = DATA.operator?.trail?.receipts ?? [];
+  const pricing = { pricedCalls: receipts.reduce((sum, r) => sum + r.pricedCalls, 0), calls: receipts.reduce((sum, r) => sum + r.calls, 0) };
+  const firstCommitDay = new Map<string, string>();
+  for (const commit of [...DATA.chapters.flatMap(chapter => chapter.commits)].sort((a, b) => a.timestampMs - b.timestampMs))
+    if (!firstCommitDay.has(commit.repo)) firstCommitDay.set(commit.repo, localDate(commit.timestampMs, offset));
+  const reposStartedFirstDay = firstDay ? [...firstCommitDay.values()].filter(date => date === firstDay.date).length : 0;
+  const oneWord = effort.bands[0], longBrief = effort.bands.at(-1);
   const summary = selection.summary;
   const typical = [...selection.linkedOutcomes].sort((a, b) => a.changedLines! - b.changedLines!)[Math.floor(selection.linkedOutcomes.length / 2)];
   const focusedPromptId = selection.linkedOutcomes.some(prompt => prompt.promptId === selectedPromptId) ? selectedPromptId : typical?.promptId ?? null;
   const coverage = analysis.attribution;
   const continuation = analysis.linkedOutcomes.find(isBuildlogContinuation);
   const sourceTitle = activeProvider ? PROVIDERS[activeProvider].label : "All captured sources";
-  const timezone = `UTC${offset < 0 ? "−" : "+"}${String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0")}:${String(Math.abs(offset) % 60).padStart(2, "0")}`;
+  const timezone = utcLabel(offset);
   const tokenRows = DATA.operator?.tokenUsage ?? [];
   const workers = DATA.operator?.workerTokenUsage ?? [];
   const traffic = measuredTraffic([...tokenRows, ...workers]);
@@ -96,10 +110,10 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
     <header className="be-cover be-shell">
       <div className="be-kicker be-masthead"><VaporPlume /> VAPOR / A BUILD IN PUBLIC <span>{localDate(DATA.stats.spanStartMs, offset) === localDate(DATA.stats.spanEndMs, offset) ? localDate(DATA.stats.spanStartMs, offset) : `${localDate(DATA.stats.spanStartMs, offset)} → ${localDate(DATA.stats.spanEndMs, offset)}`} · {timezone}</span></div>
       <div className="be-atlas-cover"><h1>{DATA.meta.title}</h1>
-        <p>One person directed the agents that built Vapor’s terminal router, browser, Mac and iOS apps, music engine, and web habitat. Their prompts and commits show how the suite took shape.</p></div>
+        <p>One person directed coding agents across {DATA.stats.totalRepos} repositories for {days.length} days: a terminal router, an agent browser, Mac and iPhone apps, a music engine, usage measurement and this site. Every commit, prompt and model call below comes from the record.</p></div>
       <EssayAtlas dataset={DATA} offset={offset} onInspect={inspectChapter} />
       <dl className="be-topline" aria-label="The scale of the captured build">
-        <div data-metric="commit-span"><dt>Recorded commit span</dt><dd>{duration(DATA.stats.spanMinutes)}</dd><small>{clock(DATA.stats.spanStartMs, offset)}–{clock(DATA.stats.spanEndMs, offset)}</small></div>
+        <div data-metric="commit-span"><dt>Recorded commit span</dt><dd>{duration(DATA.stats.spanMinutes)}</dd><small>{dayClock(DATA.stats.spanStartMs, offset)} – {dayClock(DATA.stats.spanEndMs, offset)}</small></div>
         <div data-metric="commits"><dt>Commits</dt><dd>{number(DATA.stats.totalCommits)}</dd><small>{DATA.stats.totalRepos} repositories · {DATA.stats.commitsPerHour}/hour</small></div>
         <div data-metric="changed-lines"><dt>Changed lines</dt><dd>{compact(DATA.stats.totalInsertions + DATA.stats.totalDeletions)}</dd><small>+{compact(DATA.stats.totalInsertions)} / −{compact(DATA.stats.totalDeletions)}</small></div>
         <div data-metric="prompts"><dt>Human prompts</dt><dd>{number(analysis.totals.prompts)}</dd><small>{number(promptWords)} words</small></div>
@@ -107,11 +121,23 @@ function BuildlogEssay({ dataset: DATA }: { dataset: BuildlogDataset }) {
         <div data-metric="delivery"><dt>Prompt → merge · median</dt><dd>{duration(analysis.totals.latencyMinutes.median)}</dd><small>{coverage.deliveries.length} linked PRs</small></div>
       </dl>
       <p className="be-cover-note">Diffs include generated files and repeat edits. <a href="#sources">Coverage &amp; definitions ↓</a></p>
-      <nav className="be-contents" aria-label="Essay sections"><a href="#chronicle">Chronicle</a><a href="#patterns">Prompting patterns</a><a href="#cycle">Delivery cycle</a><a href="#ratchet">Foundations &amp; ratchets</a><a href="#rhythm">Hourly activity</a><a href="#sources">Tokens &amp; sources</a></nav>
+      <nav className="be-contents" aria-label="Essay sections"><a href="#days">Day by day</a><a href="#effort">Prompts and effort</a><a href="#chronicle">Chronicle</a><a href="#patterns">Prompting patterns</a><a href="#cycle">Delivery cycle</a><a href="#ratchet">Foundations &amp; ratchets</a><a href="#rhythm">Hourly activity</a><a href="#sources">Tokens &amp; sources</a></nav>
     </header>
 
+    <section className="be-shell be-section" id="days">
+      <div className="be-story-heading"><h2>How the work changed day to day</h2><span>{days.length} local days</span></div>
+      {firstDay && longestTurnDay && <p className="be-lede">The first day was a fast loop: {number(firstDay.prompts)} prompts, each followed by a median {duration(firstDay.medianTurnMinutes)} of agent work, and {reposStartedFirstDay} of the {firstCommitDay.size} repositories got their first commits. After that, the median instruction set off a longer run: {duration(longestTurnDay.medianTurnMinutes)} on {dayLabel(longestTurnDay.date)}, when the model calls came to {dollars(longestTurnDay.fuel)} at API prices ({dollars(totalFuel)} across the whole capture).</p>}
+      <EssayDays dataset={DATA} days={days} offset={offset} pricing={pricing} />
+    </section>
+
+    <section className="be-shell be-section" id="effort">
+      <div className="be-story-heading"><h2>Do longer prompts buy longer runs?</h2><span>{effort.points.length} prompts · Trail receipts</span></div>
+      {oneWord && longBrief && <p className="be-lede">Not in a simple way. The longest runs followed two opposite kinds of prompt: a single word ({duration(oneWord.medianTurnMinutes)} median, {oneWord.prompts} prompts) and a brief of more than 250 words ({duration(longBrief.medianTurnMinutes)}, {longBrief.prompts} prompts). A single word carries no new instructions, so the work that follows comes from the conversation before it, such as a plan the agent already proposed. Prompts in between were followed by much shorter turns.</p>}
+      <EssayEffort summary={effort} />
+    </section>
+
     <section className="be-shell be-section" id="chronicle">
-      <div className="be-story-heading"><h2>Decisions that shaped the day</h2><span>{DATA.chapters.length} waves · first commit to last</span></div>
+      <div className="be-story-heading"><h2>Decisions that shaped the build</h2><span>{DATA.chapters.length} waves · first commit to last</span></div>
       <EssayChronicle dataset={DATA} selectedId={selectedChapterId} onSelect={id => { setSelectedChapterId(id); setSelectedQuoteId(null); }} selectedPromptId={selectedQuoteId} onSelectPrompt={setSelectedQuoteId} query={chronicleQuery} setQuery={setChronicleQuery} offset={offset} />
     </section>
 
