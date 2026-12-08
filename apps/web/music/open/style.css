@@ -272,3 +272,6 @@ main[data-view=score] #keybox { position: absolute; left: calc(100% + 10px); top
 main[data-view=score] .score-key { grid-template-columns: 1fr 1fr; column-gap: 18px; }
 main[data-view=score] .score-key ul { align-content: start; }
 main[data-view=score] #keybox { background: #1b1b1b; box-shadow: 0 8px 24px #0009; }
+.score-tip { position: absolute; left: 0; top: 0; z-index: 3; max-width: 260px; padding: 6px 9px; border: 1px solid var(--rule-on-dark); border-radius: 6px;
+  background: #18181af2; color: var(--ink-light); font: 500 11px/1.45 var(--font-mono); white-space: pre-line; pointer-events: none; box-shadow: 0 6px 18px #0008; }
+.score-tip::first-line { font-weight: 650; }

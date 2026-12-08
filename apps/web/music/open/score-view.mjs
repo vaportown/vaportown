@@ -19,7 +19,7 @@
 // site's own font at the screen's pixel density, so labels move with the music at no cost.
 import {describeSound, theory} from '../index.mjs';
 import {partColours} from './roll.mjs';
-import {chordTimeline, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames} from './analysis.mjs';
+import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
 // ---- palette
 const bg = [.067, .068, .072];
@@ -616,7 +616,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
     // Notes and hits.
     const cls = analysis.classes, figures = analysis.drums;
-    const keyY = new Float32Array(events.length).fill(-1), keyH = new Float32Array(events.length);
+    const keyY = new Float32Array(events.length).fill(-1), keyH = new Float32Array(events.length), hitY = new Float32Array(events.length).fill(-1);
     let lastMelody = new Map();
     events.forEach((e, i) => {
       const part = parts[e.part], lane = laneOfPart.get(e.part);
@@ -633,6 +633,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
         }
         const grace = flag & 1, size = lane.row * (grace ? .42 : .38 + .5 * e.vel);
         const flags = (e.vel >= .86 && !grace ? 1 : 0) + (e.vel < .36 ? 4 : 0);
+        hitY[i] = y; keyH[i] = lane.row;
         shape(notes, 0, e.t, 0, y - size / 2, size, rgba(c, grace ? .65 : 1), K.hit, [drumShape(e.lane), 0, 0, 0], [e.vel, 0, flags], e.part, b);
       } else if (lane.kind === 'texture') {
         shape(notes, 0, e.t, e.d, lane.y + 1, lane.h - 2, rgba(c, .16 + .2 * e.vel), K.rect, [3, 0, 0, 2], [0, 0, 0], e.part, b);
@@ -643,7 +644,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
         const melodic = part.role === 'melody' || part.role === 'bass' || part.role === 'arp';
         const flags = e.vel >= .86 ? 1 : 0;
         notes.push(e.t, e.d + tail, e.t, e.d, y - h / 2, h, c[0], c[1], c[2], 1, K.note, e.vel, melodic ? cls[i] : tone.none, flags, tail, lp, e.t + e.d + tail * .5, 0, e.part, b, 0, e.t);
-        keyY[i] = y; keyH[i] = lane.row;
+        keyY[i] = y; keyH[i] = lane.row; hitY[i] = y;
         // A glide: the line bends from the pitch it left.
         if (e.glideFrom != null && e.glideFrom !== e.pitch) {
           const y0 = pitchY(lane, e.glideFrom), slide = Math.min(e.d * .7, .16), steps = 8;
@@ -711,7 +712,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     main.style.setProperty('--score-live-left', Math.round(box.plotL + 4) + 'px');
     main.style.setProperty('--score-live-width', Math.round(Math.max(box.plotW * box.playhead - 16, 200)) + 'px');
     main.style.setProperty('--score-live-bottom', Math.round(height - box.lanesBottom + 4) + 'px');
-    built = {box, lanes, keyY, keyH, maxD: events.reduce((m, e) => Math.max(m, Math.min(e.d, 12)), 0)};
+    built = {box, lanes, keyY, keyH, hitY, maxD: events.reduce((m, e) => Math.max(m, Math.min(e.d, 12)), 0)};
     dirty = false;
     stats.build = globalThis.performance.now() - started;
   }
@@ -746,6 +747,57 @@ export function createScoreView(canvas, {onSeek} = {}) {
     gesture = {kind: inMap ? 'map' : 'scrub', x, y, start: view.now, moved: false};
     if (inMap) { view.scrub = mapTime(x); view.scrubUntil = Infinity; }
   }
+  // Pointing at something says what it is: a note against its chord, a hit, a chord, a scene.
+  const tip = Object.assign(document.createElement('div'), {className: 'score-tip'});
+  tip.setAttribute('aria-hidden', 'true'); tip.hidden = true;
+  main.append(tip);
+  const degreeNames = ['root', '♭9', '9', '♭3', '3', '11', '♯11', '5', '♭13', '13', '♭7', '7'];
+  function describeAt(x, y) {
+    if (!built || !performance || x < built.box.plotL) return '';
+    const box = built.box, t = timeAt(x), {events, parts, sections} = performance;
+    if (y >= box.chords.y && y < box.chords.y + box.chords.h) {
+      const ch = analysis.chords[chordAt(analysis.chords, t)];
+      return ch && t >= ch.start && t < ch.end ? `${ch.name}  ${ch.roman}\n${fnNames[ch.fn]} in ${sections[ch.section]?.keyLabel ?? ''}` : '';
+    }
+    if (y >= box.ribbon.y && y < box.ribbon.y + box.ribbon.h) {
+      const sec = sections.find(s => t >= s.start && t < s.end);
+      return sec ? `${sec.name} · ${sec.bars} bars\n${sec.keyLabel} · ${Math.round(sec.tempo)} bpm` : '';
+    }
+    if (y < box.lanesTop || y > box.lanesBottom) return '';
+    // Notes near the pointer, by binary search on onset.
+    let lo = 0, hi = events.length;
+    const from = t - built.maxD - .05;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (events[mid].t < from) lo = mid + 1; else hi = mid; }
+    let best = -1, bestDistance = 6;
+    for (let i = lo; i < events.length && events[i].t <= t + 8 / view.pps; i++) {
+      if (built.hitY[i] < 0) continue;
+      const e = events[i], dy = Math.abs(built.hitY[i] - y), x0 = view.x0 + (e.t - view.now) * view.pps, x1 = x0 + Math.max(e.d * view.pps, 6);
+      const dx = x < x0 - 4 ? x0 - 4 - x : x > x1 ? x - x1 : 0;
+      const distance = dy - built.keyH[i] / 2 + dx;
+      if (distance < bestDistance) { bestDistance = distance; best = i; }
+    }
+    if (best < 0) return '';
+    const e = events[best], part = parts[e.part];
+    if (part.kind === 'kit') {
+      const f = analysis.drums.flags[best];
+      return `${drumName[e.lane] ?? e.lane} · ${part.id}\nvelocity ${e.vel.toFixed(2)}${e.vel >= .86 ? ' · accent' : e.vel < .36 ? ' · ghost' : ''}${f & 1 ? ' · flam' : ''}${f & 2 ? ' · roll' : ''}`;
+    }
+    const ch = analysis.chords[chordAt(analysis.chords, e.t)], cls = analysis.classes[best];
+    const degree = ch ? degreeNames[((e.pitch - ch.root) % 12 + 12) % 12] : '';
+    return `${theory.displayNote(e.pitch)} · ${part.id}\n${cls ? toneNames[cls] + ' · ' : ''}${degree} of ${ch?.name ?? ''}\nvelocity ${e.vel.toFixed(2)}${e.glideFrom != null ? ' · glide from ' + theory.displayNote(e.glideFrom) : ''}${e.ring ? ' · rings' : ''}`;
+  }
+  function hover(event) {
+    if (gesture || event.pointerType === 'touch' || !active) { tip.hidden = true; return; }
+    const [x, y] = local(event), text = describeAt(x, y);
+    if (!text) { tip.hidden = true; return; }
+    if (tip.textContent !== text) tip.textContent = text;
+    tip.hidden = false;
+    const r = canvas.getBoundingClientRect();
+    tip.style.transform = `translate(${Math.round(Math.min(x + 14, r.width - tip.offsetWidth - 8))}px, ${Math.round(y + 16 + tip.offsetHeight > r.height ? y - tip.offsetHeight - 10 : y + 16)}px)`;
+  }
+  const unhover = () => { tip.hidden = true; };
+  canvas.addEventListener('pointermove', hover);
+  canvas.addEventListener('pointerleave', unhover);
   function onMove(event) {
     if (!gesture || !pointers.has(event.pointerId)) return;
     const [x, y] = local(event);
@@ -782,12 +834,27 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const least = Math.min(1, bar * bars / (performance.seconds * 1.08));
     view.zoom = Math.max(least, Math.min(bars, zoom));
   }
+  // A wheel or pinch zooms; a sideways swipe on a trackpad scrubs, and the music follows when the swipe stops.
+  let swipeTimer = 0;
   function onWheel(event) {
-    if (!active || !built) return;
+    if (!active || !built || !performance) return;
     event.preventDefault();
     const scale = event.deltaMode === 1 ? 16 : 1;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.2 && !event.ctrlKey) {
+      view.scrub = Math.max(0, Math.min(performance.seconds - .05, (view.scrub ?? view.now) + event.deltaX * scale / view.pps));
+      view.scrubUntil = Infinity;
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => { if (view.scrub == null) return; view.scrubUntil = globalThis.performance.now() / 1000 + 1.5; onSeek?.(view.scrub); }, 260);
+      return;
+    }
     setZoom(view.zoom * Math.exp(-event.deltaY * scale * (event.ctrlKey ? .01 : .0018)));
   }
+  function onKey(event) {
+    if (!active || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === '+' || event.key === '=') { setZoom(view.zoom * 1.25); event.preventDefault(); }
+    else if (event.key === '-' || event.key === '_') { setZoom(view.zoom / 1.25); event.preventDefault(); }
+  }
+  canvas.addEventListener('keydown', onKey);
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
@@ -840,23 +907,25 @@ export function createScoreView(canvas, {onSeek} = {}) {
     view.x0 = box.plotL + (now - view.tLeft) * view.pps;
   }
 
+  // The overlay is rewritten every frame into one preallocated array, without making garbage.
+  let overlayCount = 0;
+  function put(mode, t, d, y, h, r, g, b, a, kind = K.rect, p0 = 0, flags = 0, p3 = 0) {
+    if (overlayCount >= 640) return;
+    const data = L.overlay.data, o = overlayCount++ * 20;
+    data[o] = t; data[o + 1] = d; data[o + 2] = y; data[o + 3] = h; data[o + 4] = r; data[o + 5] = g; data[o + 6] = b; data[o + 7] = a;
+    data[o + 8] = kind; data[o + 9] = 0; data[o + 10] = 0; data[o + 11] = flags; data[o + 12] = p0; data[o + 13] = 0; data[o + 14] = 0; data[o + 15] = p3;
+    data[o + 16] = -1; data[o + 17] = 0; data[o + 18] = mode; data[o + 19] = t;
+  }
   function writeOverlay(now) {
     const box = built.box, data = L.overlay.data;
-    let n = 0;
-    const put = (mode, t, d, y, h, r, g, b, a, kind = K.rect, p0 = 0, flags = 0, p3 = 0) => {
-      if (n >= 640) return;
-      const o = n++ * 20;
-      data[o] = t; data[o + 1] = d; data[o + 2] = y; data[o + 3] = h; data[o + 4] = r; data[o + 5] = g; data[o + 6] = b; data[o + 7] = a;
-      data[o + 8] = kind; data[o + 9] = 0; data[o + 10] = 0; data[o + 11] = flags; data[o + 12] = p0; data[o + 13] = 0; data[o + 14] = 0; data[o + 15] = p3;
-      data[o + 16] = -1; data[o + 17] = 0; data[o + 18] = mode; data[o + 19] = t;
-    };
+    overlayCount = 0;
     // The keys of the notes sounding now.
     const {events, parts} = performance, keyY = built.keyY, keyH = built.keyH;
     if (cursor > events.length) cursor = 0;
     while (cursor > 0 && events[cursor - 1].t > now) cursor--;
     while (cursor < events.length && events[cursor].t <= now) cursor++;
     const reach = now - built.maxD - .05;
-    for (let i = cursor - 1; i >= 0 && events[i].t >= reach && n < 600; i--) {
+    for (let i = cursor - 1; i >= 0 && events[i].t >= reach && overlayCount < 600; i--) {
       if (keyY[i] < 0) continue;
       const e = events[i];
       if (e.t + e.d < now) continue;
@@ -876,8 +945,8 @@ export function createScoreView(canvas, {onSeek} = {}) {
     put(1, Math.max(0, view.tLeft), Math.max(0, Math.min(performance.seconds, view.tLeft + view.span) - Math.max(0, view.tLeft)), mm.y - 1, mm.h + 2, 1, 1, 1, .14, K.rect, 2, 0, 1);
     put(1, Math.max(0, view.tLeft), Math.max(0, Math.min(performance.seconds, view.tLeft + view.span) - Math.max(0, view.tLeft)), mm.y - 1, mm.h + 2, 1, 1, 1, .75, K.rect, 2, 2, 1);
     put(1, now, 0, mm.y - 2, mm.h + 4, 1, .97, .92, .9, K.grid, 1e3);
-    data[(n - 1) * 20 + 12] = 1e3;
-    return n;
+    data[(overlayCount - 1) * 20 + 12] = 1e3;
+    return overlayCount;
   }
   let cursor = 0;
 
@@ -931,13 +1000,13 @@ export function createScoreView(canvas, {onSeek} = {}) {
     home() { view.zoom = 1; },
     resize,
     /** Pause drawing while the other view is shown. */
-    set active(on) { active = on; if (on) { dirty = true; resize(); } },
+    set active(on) { active = on; if (on) { dirty = true; resize(); } else tip.hidden = true; },
     get active() { return active; },
     stats: () => ({...stats, drawn: Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.drawn])), pps: view.pps, span: view.span, box: built?.box}),
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp); canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp); canvas.removeEventListener('wheel', onWheel); canvas.removeEventListener('keydown', onKey); canvas.removeEventListener('pointermove', hover); canvas.removeEventListener('pointerleave', unhover); tip.remove(); clearTimeout(swipeTimer);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
