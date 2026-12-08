@@ -8,6 +8,7 @@ import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
+import { RA_NAV_ITEMS } from "../../apps/web/src/data/ra-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { MUSIC_STUDIO_ROUTES } from "../../apps/web/src/music-route.ts";
@@ -85,6 +86,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(!doc.description.includes("\u2014"), `Em dash in doc description: ${doc.slug}`);
       assert.ok(!seenDescriptions.has(doc.description), `Duplicate doc description: ${doc.slug}`);
       seenDescriptions.add(doc.description);
+    }
+
+    for (const raDoc of RA_NAV_ITEMS) {
+      assert.ok(
+        raDoc.description.length >= 110 && raDoc.description.length <= 160,
+        `ra doc ${raDoc.slug} description length ${raDoc.description.length} outside [110, 160]`,
+      );
+      assert.ok(!raDoc.description.includes("\u2014"), `Em dash in ra doc description: ${raDoc.slug}`);
+      assert.ok(!seenDescriptions.has(raDoc.description), `Duplicate ra doc description: ${raDoc.slug}`);
+      seenDescriptions.add(raDoc.description);
     }
 
     for (const post of BLOG_NAV_ITEMS) {
@@ -173,6 +184,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/harness",
       "/app",
       "/browser",
+      "/ra",
       "/compare",
       "/studio",
       "/forum",
@@ -192,6 +204,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/docs/hooks-and-cross-agent-lifecycle",
       "/docs/quota-errors-and-limit-troubleshooting",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
+      ...RA_NAV_ITEMS.map((d) => d.path),
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
       ...FORUM_NAV_ITEMS.map((f) => f.path),
@@ -282,6 +295,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/harness",
           "/docs/getting-started",
           "/docs/git-worktrees-for-coding-agents",
+          "/ra",
+          "/ra/docs/findings",
+          "/blog/visual-linting-without-screenshots",
           "/blog/formal-verification-and-testing",
           "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
         ),

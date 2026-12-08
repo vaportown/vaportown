@@ -18,7 +18,7 @@ interface SuiteEntry {
   readonly status: string;
   readonly tone: "live" | "preview" | "planned";
   readonly summary: string;
-  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog";
+  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/ra";
   readonly externalPath?: string;
   readonly cta?: string;
   readonly repo?: string;
@@ -85,6 +85,19 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     to: "/forum",
     cta: "Explore Vapor Forum",
     repo: REPOS.forum,
+  },
+  {
+    id: "ra",
+    name: "ra Visual Linter",
+    surface: "Chromium CLI · zero baselines",
+    status: "Open source",
+    tone: "live",
+    summary:
+      "Deterministic visual linter for web UI and coding agents: catches CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast without baseline screenshots.",
+    to: "/ra",
+    cta: "Explore ra",
+    repo: REPOS.ra,
+    repoCta: "View on GitHub",
   },
   {
     id: "trail",

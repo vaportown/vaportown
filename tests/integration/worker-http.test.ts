@@ -162,6 +162,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/docs/findings</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/llms.txt</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/town</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/forum</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/router</loc>"));
@@ -204,6 +207,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/rex-and-the-layer-above-the-harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/agent-browsers-and-vapor-browser</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/always-on-agent-harnesses-market-map</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/visual-linting-without-screenshots</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/atom.xml</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/blog/feed.xml</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/compare/openclaw-vs-hermes-agent-vs-vapor</loc>"));
@@ -277,6 +281,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
+        ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshots: catching CSS bugs in Chromium"],
+        ["/ra", "Visual linter for web UI"],
+        ["/ra/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
         ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
       ] as const) {
@@ -293,6 +300,20 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.ok(Number(negotiated.headers.get("x-markdown-tokens")) > 20);
         assert.ok((await negotiated.text()).includes(expectedSnippet), `Missing snippet on ${routePath}`);
       }
+
+      const raLlmsRes = await worker.fetch(new Request("https://vapor.town/ra/llms.txt"), env);
+      assert.equal(raLlmsRes.status, 200);
+      assert.match(raLlmsRes.headers.get("content-type") ?? "", /text\/plain/);
+      const raLlmsBody = await raLlmsRes.text();
+      assert.ok(raLlmsBody.includes("# ra: Visual linter for coding agents"));
+      assert.ok(raLlmsBody.includes("https://vapor.town/ra/docs/findings.md"));
+
+      const raFindingsMdRes = await worker.fetch(new Request("https://vapor.town/ra/docs/findings.md"), env);
+      assert.equal(raFindingsMdRes.status, 200);
+      assert.match(raFindingsMdRes.headers.get("content-type") ?? "", /text\/markdown/);
+      const raFindingsBody = await raFindingsMdRes.text();
+      assert.ok(raFindingsBody.includes("uneven-gutter"));
+      assert.ok(raFindingsBody.includes("edge-sliver"));
 
       const blogRssRes = await worker.fetch(new Request("https://vapor.town/blog/rss.xml"), env);
       assert.equal(blogRssRes.status, 200);

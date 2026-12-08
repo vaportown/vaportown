@@ -7,6 +7,13 @@ import { DOC_NAV_ITEMS } from "../doc-nav";
 import { FORUM_NAV_ITEMS, forumLlmsSection } from "../forum-nav";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { buildMarketingMarkdownDocs } from "../marketing-markdown";
+import {
+  RA_DOC_PAGES,
+  RA_FAQ_ITEMS,
+  raLlmsSection,
+  renderRaDocMarkdown,
+  renderRaStandaloneLlmsTxt,
+} from "../ra-docs";
 import { ROUTE_PAGE_META } from "../route-meta";
 import { TOOL_NAV_ITEMS, toolsLlmsSection } from "../tool-nav";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
@@ -16,6 +23,7 @@ import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
 import { POST_VAPOR_TRAIL } from "./post-vapor-trail";
 import { POST_VERIFICATION } from "./post-verification";
+import { POST_VISUAL_LINTING } from "./post-visual-linting";
 
 export const BLOG_POSTS = [
   POST_VAPOR_TRAIL,
@@ -23,6 +31,7 @@ export const BLOG_POSTS = [
   POST_REX_AND_VAPOR,
   POST_AGENT_BROWSERS,
   POST_ALWAYS_ON_HARNESSES,
+  POST_VISUAL_LINTING,
 ];
 
 export {
@@ -33,6 +42,8 @@ export {
   DOC_PAGES,
   FORUM_NAV_ITEMS,
   FORUM_THREADS,
+  RA_DOC_PAGES,
+  RA_FAQ_ITEMS,
   ROUTE_PAGE_META,
   SITE_META,
   TOOL_NAV_ITEMS,
@@ -42,10 +53,13 @@ export {
   compareLlmsSection,
   forumLlmsSection,
   musicLlmsSection,
+  raLlmsSection,
   renderComparisonMarkdown,
   renderDocMarkdown,
   renderForumThreadMarkdown,
   renderLlmsTxt,
+  renderRaDocMarkdown,
+  renderRaStandaloneLlmsTxt,
   renderToolMarkdown,
   suiteLlmsSection,
   toolsLlmsSection,

@@ -132,6 +132,15 @@ const CARDS = [
     footerRight: "Apple silicon, macOS 14+",
   },
   {
+    file: "vapor-ra.png",
+    eyebrow: "Open-source visual linter · MIT",
+    title: "Visual linting for web UI without baseline screenshots",
+    subtitle:
+      "Measure rendered CSS layout, uneven gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast in Chromium.",
+    pathLabel: "vapor.town/ra",
+    footerRight: "Node 22.18+ · macOS & Linux",
+  },
+  {
     file: "vapor-compare.png",
     eyebrow: "Stack comparison",
     title: "Where Vapor fits in your coding agent stack",

@@ -15,6 +15,8 @@ const publicDocsDir = path.join(publicDir, "docs");
 const publicToolsDir = path.join(publicDir, "tools");
 const publicCompareDir = path.join(publicDir, "compare");
 const publicForumDir = path.join(publicDir, "forum");
+const publicRaDir = path.join(publicDir, "ra");
+const publicRaDocsDir = path.join(publicRaDir, "docs");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 const { marked } = require("marked");
@@ -300,6 +302,50 @@ function buildRouteJsonLd(routePath, meta) {
     { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
     { name: crumbName, url: fullUrl },
   ]);
+
+  if (routePath === "/ra") {
+    const faqs = cachedBundle?.RA_FAQ_ITEMS ?? [];
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "SoftwareApplication",
+          name: "ra",
+          applicationCategory: "DeveloperApplication",
+          applicationSubCategory: "Visual Linter",
+          operatingSystem: "macOS, Linux",
+          description: meta.description,
+          url: fullUrl,
+          codeRepository: "https://github.com/vaportown/ra",
+          license: "https://github.com/vaportown/ra/blob/main/LICENSE",
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "USD",
+            url: fullUrl,
+          },
+        },
+        ...(faqs.length > 0
+          ? [
+              {
+                "@type": "FAQPage",
+                mainEntity: faqs.map((item) => ({
+                  "@type": "Question",
+                  name: item.q,
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: item.a,
+                  },
+                })),
+              },
+            ]
+          : []),
+      ],
+    };
+  }
 
   if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
     const appSpec =
@@ -701,6 +747,7 @@ export async function prepareBlog() {
     DOC_NAV_ITEMS,
     DOC_PAGES,
     FORUM_THREADS,
+    RA_DOC_PAGES,
     SITE_META,
     TOOL_PAGES,
     blogLlmsSection,
@@ -708,10 +755,13 @@ export async function prepareBlog() {
     compareLlmsSection,
     forumLlmsSection,
     musicLlmsSection,
+    raLlmsSection,
     renderComparisonMarkdown,
     renderDocMarkdown,
     renderForumThreadMarkdown,
     renderLlmsTxt,
+    renderRaDocMarkdown,
+    renderRaStandaloneLlmsTxt,
     renderToolMarkdown,
     suiteLlmsSection,
     toolsLlmsSection,
@@ -804,6 +854,20 @@ export async function prepareBlog() {
     await writeFile(path.join(publicForumDir, `${thread.slug}.md`), md, "utf8");
   }
 
+  await rm(publicRaDir, { recursive: true, force: true });
+  await mkdir(publicRaDocsDir, { recursive: true });
+  const raDocMarkdownList = [];
+  for (const doc of RA_DOC_PAGES) {
+    const md = renderRaDocMarkdown(doc, SITE_META.url);
+    raDocMarkdownList.push({ doc, md });
+    await writeFile(path.join(publicRaDocsDir, `${doc.slug}.md`), md, "utf8");
+  }
+  await writeFile(
+    path.join(publicRaDir, "llms.txt"),
+    renderRaStandaloneLlmsTxt(SITE_META.url),
+    "utf8",
+  );
+
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -813,6 +877,8 @@ export async function prepareBlog() {
     renderLlmsTxt(DOC_NAV_ITEMS, SITE_META).trimEnd(),
     "",
     suiteLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    raLlmsSection(SITE_META.url).trimEnd(),
     "",
     toolsLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -837,6 +903,7 @@ export async function prepareBlog() {
     "---",
     "",
     ...marketingDocs.map((m) => m.content.trim()),
+    ...raDocMarkdownList.map((r) => r.md.trim()),
     ...toolMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
     ...forumMarkdownList.map((f) => f.md.trim()),
@@ -872,6 +939,7 @@ export function emitStaticBlogHtmlPlugin() {
         COMPARE_PAGES,
         DOC_PAGES,
         FORUM_THREADS,
+        RA_DOC_PAGES,
         ROUTE_PAGE_META,
         TOOL_PAGES,
       } = bundle;
@@ -1010,6 +1078,72 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
           noindex: false,
           jsonLd: buildForumThreadJsonLd(thread, forumImg),
+        });
+      }
+      // 7. ra Visual Linter documentation guides (/ra/docs and /ra/docs/<slug>)
+      const raOgImg = `${CANONICAL_ORIGIN}/og/vapor-ra.png`;
+      const defaultRaDoc = RA_DOC_PAGES[0];
+      if (defaultRaDoc) {
+        await writeRouteHtml("/ra/docs", {
+          title: `${defaultRaDoc.searchTitle} · Vapor`,
+          description: defaultRaDoc.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${defaultRaDoc.path}`,
+          markdownHref: defaultRaDoc.mdPath,
+          ogType: "article",
+          imageUrl: raOgImg,
+          imageAlt: `${defaultRaDoc.title} — ra visual linter documentation on Vapor`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "ra", url: `${CANONICAL_ORIGIN}/ra` },
+                { name: defaultRaDoc.title, url: `${CANONICAL_ORIGIN}${defaultRaDoc.path}` },
+              ]),
+              {
+                "@type": "TechArticle",
+                headline: defaultRaDoc.title,
+                description: defaultRaDoc.description,
+                url: `${CANONICAL_ORIGIN}${defaultRaDoc.path}`,
+                image: raOgImg,
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+              },
+            ],
+          },
+        });
+      }
+      for (const raDoc of RA_DOC_PAGES) {
+        const raDocUrl = `${CANONICAL_ORIGIN}${raDoc.path}`;
+        await writeRouteHtml(raDoc.path, {
+          title: `${raDoc.searchTitle} · Vapor`,
+          description: raDoc.description,
+          canonicalUrl: raDocUrl,
+          markdownHref: raDoc.mdPath,
+          ogType: "article",
+          imageUrl: raOgImg,
+          imageAlt: `${raDoc.title} — ra visual linter documentation on Vapor`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "ra", url: `${CANONICAL_ORIGIN}/ra` },
+                { name: raDoc.title, url: raDocUrl },
+              ]),
+              {
+                "@type": "TechArticle",
+                headline: raDoc.title,
+                description: raDoc.description,
+                url: raDocUrl,
+                image: raOgImg,
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+              },
+            ],
+          },
         });
       }
     },

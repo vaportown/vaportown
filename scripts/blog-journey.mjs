@@ -133,8 +133,8 @@ try {
   assert.equal(await page.title(), "Engineering Blog · Vapor");
   assert.equal(
     await page.locator(".vb-index-card").count(),
-    4,
-    "Expected four published essays on /blog.",
+    6,
+    "Expected six published essays on /blog.",
   );
   await assertNoOverflow(page, "/blog desktop");
   await checkpoint(page, "01-blog-index.png");
@@ -223,6 +223,17 @@ try {
   await assertNoOverflow(page, "Post #3 desktop");
   await checkpoint(page, "05-post-browsers.png");
 
+  // 5b. Open Post #6 (Visual linting without screenshots), verify margin rail and zero overflow.
+  await page.goto(`${origin}/blog/visual-linting-without-screenshots`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: /Visual linting without screenshots/,
+    })
+    .waitFor();
+  await assertDesktopMarginNotes(page, "Post #6 (Visual linting)");
+  await assertNoOverflow(page, "Post #6 desktop");
+
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
   for (const [slug, expectedHeading] of [
     [
@@ -240,6 +251,10 @@ try {
     [
       "agent-browsers-and-vapor-browser",
       "# Why Chrome breaks when three coding agents browse at once",
+    ],
+    [
+      "visual-linting-without-screenshots",
+      "# Visual linting without screenshots: catching CSS bugs in Chromium",
     ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);
@@ -282,6 +297,7 @@ try {
     "/blog/formal-verification-and-testing",
     "/blog/rex-and-the-layer-above-the-harness",
     "/blog/agent-browsers-and-vapor-browser",
+    "/blog/visual-linting-without-screenshots",
   ]) {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
