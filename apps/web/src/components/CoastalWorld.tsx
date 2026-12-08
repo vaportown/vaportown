@@ -31,16 +31,9 @@ export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivEle
   }, [shouldLoad]);
 
   useEffect(() => {
-    const overlay = footer.current;
     const scene = world.current;
-    if (!scene || !overlay) return;
-    const measure = () => {
-      scene.style.setProperty("--vt-stage-bleed-bottom", `${overlay.getBoundingClientRect().height}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(overlay);
-    return () => observer.disconnect();
+    if (!scene) return;
+    scene.style.setProperty("--vt-stage-bleed-bottom", "0px");
   }, [footer]);
 
   const fallback = <div className="home-showcase-preview" aria-hidden="true" />;
