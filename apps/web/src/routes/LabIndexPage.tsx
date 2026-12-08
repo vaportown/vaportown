@@ -142,8 +142,8 @@ export function LabIndexPage() {
                   &amp; sand-coupled water optics, and midnight bioluminescence.
                 </p>
                 <div className="lab-tag-row">
-                  <span className="lab-tag-chip">3D volumetric clouds</span>
-                  <span className="lab-tag-chip">2D bathymetry texture</span>
+                  <span className="lab-tag-chip">WebGPU Apple Metal</span>
+                  <span className="lab-tag-chip">3D cloud brickmap</span>
                   <span className="lab-tag-chip">Bioluminescent bay</span>
                 </div>
               </div>
@@ -151,6 +151,145 @@ export function LabIndexPage() {
               <div className="cta-row">
                 <Link to="/lab/ripple" className="btn btn-primary">
                   <span>Open Ripple Lab</span>
+                  <NerdGlyph name="arrowRight" size="sm" />
+                </Link>
+              </div>
+            </article>
+
+            {/* Experiment 3: /lab/nanite */}
+            <article className="lab-exp-card">
+              <div>
+                <div className="lab-exp-preview lab-exp-preview-chrome">
+                  <svg
+                    viewBox="0 0 560 172"
+                    preserveAspectRatio="xMidYMid slice"
+                    role="img"
+                    aria-label="Nanite 4x4x4 64-bit sparse voxel brickmap on WebGPU Apple Metal preview"
+                  >
+                    <defs>
+                      <linearGradient id="nanite-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#09101d" />
+                        <stop offset="55%" stopColor="#13253f" />
+                        <stop offset="100%" stopColor="#1d3d56" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="560" height="172" fill="url(#nanite-bg)" />
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                      <g key={i} opacity={0.85}>
+                        <rect
+                          x={44 + i * 62}
+                          y={58 + (i % 3) * 14}
+                          width={46}
+                          height={46}
+                          rx={4}
+                          fill={i % 2 === 0 ? "#2dd4bf24" : "#38bdf824"}
+                          stroke={i % 2 === 0 ? "#2dd4bf" : "#38bdf8"}
+                          strokeWidth="1.2"
+                        />
+                        <rect
+                          x={52 + i * 62}
+                          y={66 + (i % 3) * 14}
+                          width={14}
+                          height={14}
+                          fill={i % 2 === 0 ? "#2dd4bf" : "#fbbf24"}
+                          opacity="0.82"
+                        />
+                        <rect
+                          x={68 + i * 62}
+                          y={82 + (i % 3) * 14}
+                          width={14}
+                          height={14}
+                          fill="#60a5fa"
+                          opacity="0.72"
+                        />
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+
+                <div className="studio-meta" style={{ marginTop: 14 }}>
+                  <span>/lab/nanite</span>
+                  <span className="studio-tag" data-tone="live">
+                    WebGPU · Metal
+                  </span>
+                </div>
+                <h2>Nanite 4×4×4 Voxel Brickmap &amp; Visibility Buffer</h2>
+                <p>
+                  Raw WebGPU WGSL compiled straight to Apple Metal: 1M+ procedural
+                  coastal pine-cliff voxels packed into 64-bit 4×4×4 occupancy
+                  bitmasks, GPU-driven SSE LOD culling, hierarchical DDA traversal,
+                  and a decoupled compute visibility buffer.
+                </p>
+                <div className="lab-tag-row">
+                  <span className="lab-tag-chip">64-bit 4×4×4 bricks</span>
+                  <span className="lab-tag-chip">Compute VisBuffer</span>
+                  <span className="lab-tag-chip">Metal f16 + subgroups</span>
+                </div>
+              </div>
+
+              <div className="cta-row">
+                <Link to="/lab/nanite" className="btn btn-primary">
+                  <span>Open Nanite Lab</span>
+                  <NerdGlyph name="arrowRight" size="sm" />
+                </Link>
+              </div>
+            </article>
+
+            {/* Experiment 4: /lab/town */}
+            <article className="lab-exp-card">
+              <div>
+                <div className="lab-exp-preview lab-exp-preview-chrome">
+                  <svg
+                    viewBox="0 0 560 172"
+                    preserveAspectRatio="xMidYMid slice"
+                    role="img"
+                    aria-label="Vapor Town procedural 3D coastal settlement preview"
+                  >
+                    <defs>
+                      <linearGradient id="town-sky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#1e2948" />
+                        <stop offset="60%" stopColor="#c47d64" />
+                        <stop offset="100%" stopColor="#f3c58d" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="560" height="106" fill="url(#town-sky)" />
+                    <path d="M0 110 Q140 62 290 92 T560 98 L560 172 L0 172 Z" fill="#1e3c3c" />
+                    <rect y="114" width="560" height="58" fill="#184a5e" opacity="0.9" />
+                    {[120, 162, 206, 248, 294, 340, 392].map((x, idx) => (
+                      <g key={x}>
+                        <rect x={x} y={84 - (idx % 3) * 8} width={22} height={24 + (idx % 3) * 8} fill="#e8dcc8" />
+                        <polygon
+                          points={`${x - 3},${84 - (idx % 3) * 8} ${x + 11},${72 - (idx % 3) * 8} ${x + 25},${84 - (idx % 3) * 8}`}
+                          fill="#b4533c"
+                        />
+                        <rect x={x + 7} y={92 - (idx % 3) * 6} width={7} height={8} fill="#fde68a" />
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+
+                <div className="studio-meta" style={{ marginTop: 14 }}>
+                  <span>/lab/town</span>
+                  <span className="studio-tag" data-tone="preview">
+                    Experiment
+                  </span>
+                </div>
+                <h2>Vapor Town · 12-Era Procedural Settlement</h2>
+                <p>
+                  Full 360-degree procedural coastal settlement without the desk:
+                  watch villagers, sailboats, coastal pines, and twelve eras of
+                  town construction respond to live local weather and time.
+                </p>
+                <div className="lab-tag-row">
+                  <span className="lab-tag-chip">12 eras</span>
+                  <span className="lab-tag-chip">360° town orbit</span>
+                  <span className="lab-tag-chip">Live weather</span>
+                </div>
+              </div>
+
+              <div className="cta-row">
+                <Link to="/lab/town" className="btn btn-primary">
+                  <span>Open Town Lab</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </Link>
               </div>

@@ -60,6 +60,10 @@ const LabRipplePage = lazyWithRetry(
   () => import("./routes/LabRipplePage").then((m) => ({ default: m.LabRipplePage })),
   "LabRipplePage",
 );
+const LabNanitePage = lazyWithRetry(
+  () => import("./routes/LabNanitePage").then((m) => ({ default: m.LabNanitePage })),
+  "LabNanitePage",
+);
 const ForumPage = lazyWithRetry(
   () => import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
   "ForumPage",
@@ -239,6 +243,18 @@ const labRippleRoute = createRoute({
   component: LabRipplePage,
 });
 
+const labNaniteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/nanite",
+  component: LabNanitePage,
+});
+
+const labTownRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/town",
+  component: TownPage,
+});
+
 const forumRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/forum",
@@ -383,7 +399,9 @@ const deviceRoute = createRoute({
 const townRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/town",
-  component: TownPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/lab/town", replace: true });
+  },
 });
 
 const routeTree = rootRoute.addChildren([
@@ -397,6 +415,8 @@ const routeTree = rootRoute.addChildren([
   labRoute,
   labIconsRoute,
   labRippleRoute,
+  labNaniteRoute,
+  labTownRoute,
   forumRoute,
   forumSlugRoute,
   browserRoute,

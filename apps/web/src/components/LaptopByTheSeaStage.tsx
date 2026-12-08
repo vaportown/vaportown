@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import {
@@ -42,6 +41,10 @@ import {
   buildLiveChillSeaParams,
   type LiveSeasideWeatherSummary,
 } from "./lab/live-location-ocean";
+import {
+  WebGpuMetalOceanEngine,
+  type MetalMeshUploadSpec,
+} from "./lab/webgpu-metal-ocean";
 
 const FLEET_SCENARIO = getScenarioById("multi-agent-fleet");
 const MAC_THEME = getThemeById("tokyo-night");
@@ -50,6 +53,9 @@ declare global {
   interface Window {
     __VAPOR_SEASIDE_TELEMETRY__?: {
       readonly fps: number;
+      readonly backend?: "webgpu-metal" | "webgl2";
+      readonly gpuUs?: number | null;
+      readonly occupiedCloudBricks?: number;
       readonly weatherMatched: boolean;
       readonly weatherLabel: string;
       readonly locationLabel: string;
@@ -100,12 +106,124 @@ function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {
   return out.set(c.r, c.g, c.b);
 }
 
+/**
+ * Bakes all opaque CAD MacBook Air & coastal teak ledge meshes into world-space
+ * interleaved vertex/index specs for zero-WebGL native Apple Metal rendering.
+ */
+function extractMetalMeshesFromGroup(
+  root: THREE.Object3D,
+  screenMat: THREE.Material,
+  tableMat: THREE.Material,
+): MetalMeshUploadSpec[] {
+  root.updateMatrixWorld(true);
+  const out: MetalMeshUploadSpec[] = [];
+  const tmpV = new THREE.Vector3();
+  const tmpN = new THREE.Vector3();
+  const normMat = new THREE.Matrix3();
+  const instMat = new THREE.Matrix4();
+  const combinedMat = new THREE.Matrix4();
+
+  const bakeMatrix = (
+    geo: THREE.BufferGeometry,
+    worldMat: THREE.Matrix4,
+    mat: THREE.Material,
+  ) => {
+    const posAttr = geo.getAttribute("position");
+    if (!posAttr || posAttr.count === 0) return;
+
+    const nrmAttr = geo.getAttribute("normal");
+    const uvAttr = geo.getAttribute("uv");
+    const idxAttr = geo.getIndex();
+    const count = posAttr.count;
+
+    const positions = new Float32Array(count * 3);
+    const normals = new Float32Array(count * 3);
+    const uvs = new Float32Array(count * 2);
+
+    normMat.getNormalMatrix(worldMat);
+    for (let i = 0; i < count; i += 1) {
+      tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(worldMat);
+      positions[i * 3 + 0] = tmpV.x;
+      positions[i * 3 + 1] = tmpV.y;
+      positions[i * 3 + 2] = tmpV.z;
+
+      if (nrmAttr) {
+        tmpN.fromBufferAttribute(nrmAttr, i).applyMatrix3(normMat).normalize();
+        normals[i * 3 + 0] = tmpN.x;
+        normals[i * 3 + 1] = tmpN.y;
+        normals[i * 3 + 2] = tmpN.z;
+      } else {
+        normals[i * 3 + 1] = 1;
+      }
+
+      if (uvAttr) {
+        uvs[i * 2 + 0] = uvAttr.getX(i);
+        uvs[i * 2 + 1] = uvAttr.getY(i);
+      }
+    }
+
+    const indices = idxAttr
+      ? Uint32Array.from(idxAttr.array as ArrayLike<number>)
+      : Uint32Array.from({ length: count }, (_, i) => i);
+
+    const std = mat as THREE.MeshStandardMaterial;
+    const color = std.color ?? new THREE.Color(0x282c34);
+    const emissive = std.emissive ?? new THREE.Color(0x000000);
+    const isScreen = mat === screenMat;
+    const isWood = mat === tableMat;
+    const hasKeyboardMap = !isScreen && !isWood && Boolean(std.map);
+    const isBacklitKey = hasKeyboardMap || (!isScreen && !isWood && (emissive.r + emissive.g + emissive.b > 0.04));
+
+    const baseColor: readonly [number, number, number] = isWood
+      ? [0.065, 0.036, 0.020]
+      : isBacklitKey
+        ? [0.012, 0.014, 0.018]
+        : [color.r, color.g, color.b];
+
+    out.push({
+      positions,
+      normals,
+      uvs,
+      indices,
+      material: {
+        baseColor,
+        metalness: isWood ? 0.02 : typeof std.metalness === "number" ? std.metalness : 0.1,
+        roughness: isWood ? 0.88 : typeof std.roughness === "number" ? std.roughness : 0.5,
+        emissive: [0, 0, 0],
+        isScreen,
+        isBacklitKey,
+        isWood,
+      },
+    });
+  };
+
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh) || !obj.visible) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    if (!mat || mat.transparent || mat instanceof THREE.ShaderMaterial) return;
+
+    if (obj instanceof THREE.InstancedMesh) {
+      for (let idx = 0; idx < obj.count; idx += 1) {
+        obj.getMatrixAt(idx, instMat);
+        combinedMat.multiplyMatrices(obj.matrixWorld, instMat);
+        bakeMatrix(obj.geometry, combinedMat, mat);
+      }
+      return;
+    }
+
+    bakeMatrix(obj.geometry, obj.matrixWorld, mat);
+  });
+
+  return out;
+}
+
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const weatherRef = useRef<LocalWeatherPayload | null>(null);
   const [webglFallback, setWebglFallback] = useState(false);
   const [locBusy, setLocBusy] = useState(false);
   const [stageReady, setStageReady] = useState(false);
+  const [gpuBadge, setGpuBadge] = useState<string | null>(null);
   const [hud, setHud] = useState<{
     readonly locationLabel: string;
     readonly clockLabel: string;
@@ -187,20 +305,25 @@ export function LaptopByTheSeaStage() {
     const container = mountRef.current;
     if (!container) return;
 
+    let cancelled = false;
+    let activeCleanup: (() => void) | null = null;
     const bootStart = performance.now();
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: false,
-        alpha: false,
-        powerPreference: "high-performance",
-      });
-    } catch (err) {
-      captureException(err, { source: "LaptopByTheSeaStage:webgl-init", handled: true });
-      void trackEvent("landing_stage_error", { stage_type: "laptop-by-sea", reason: "webgl-unavailable" });
-      setWebglFallback(true);
-      return;
-    }
+
+    const startWebGl2 = () => {
+      if (cancelled) return;
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          alpha: false,
+          powerPreference: "high-performance",
+        });
+      } catch (err) {
+        captureException(err, { source: "LaptopByTheSeaStage:webgl-init", handled: true });
+        void trackEvent("landing_stage_error", { stage_type: "laptop-by-sea", reason: "webgl-unavailable" });
+        setWebglFallback(true);
+        return;
+      }
 
     const initW = Math.max(container.clientWidth || 1280, 64);
     const initH = Math.max(container.clientHeight || 640, 64);
@@ -723,6 +846,7 @@ export function LaptopByTheSeaStage() {
       const publishTelemetry = (fps: number, solarState: ReturnType<typeof evaluateSolarState>) => {
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
+          backend: "webgl2",
           weatherMatched: liveSummary.weatherMatched,
           weatherLabel: liveSummary.weatherLabel,
           locationLabel: liveSummary.locationLabel,
@@ -771,6 +895,7 @@ export function LaptopByTheSeaStage() {
         const solar = evaluateSolarState(liveSummary.params);
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
+          backend: "webgl2",
           weatherMatched: liveSummary.weatherMatched,
           weatherLabel: liveSummary.weatherLabel,
           locationLabel: liveSummary.locationLabel,
@@ -787,36 +912,327 @@ export function LaptopByTheSeaStage() {
 
     rafId = requestAnimationFrame(tick);
 
-    return () => {
-      mounted = false;
-      cancelAnimationFrame(rafId);
-      io?.disconnect();
-      resizeObserver.disconnect();
-      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
-      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
-      renderer.domElement.removeEventListener("pointerup", onPointerUp);
-      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
-      fftEngine.dispose();
-      pdeEngine.dispose();
-      atmosEngine.dispose();
-      cloudEngine.dispose();
-      postPipeline.dispose();
+      activeCleanup = () => {
+        mounted = false;
+        cancelAnimationFrame(rafId);
+        io?.disconnect();
+        resizeObserver.disconnect();
+        renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+        renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+        renderer.domElement.removeEventListener("pointermove", onPointerMove);
+        renderer.domElement.removeEventListener("pointerup", onPointerUp);
+        renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+        fftEngine.dispose();
+        pdeEngine.dispose();
+        atmosEngine.dispose();
+        cloudEngine.dispose();
+        postPipeline.dispose();
+        macbook.dispose();
+        screenTexture.dispose();
+        woodTex.dispose();
+        tableGeo.dispose();
+        tableMat.dispose();
+        railGeo.dispose();
+        railMat.dispose();
+        bathTex.dispose();
+        skyGeo.dispose();
+        skyMat.dispose();
+        starGeo.dispose();
+        starMat.dispose();
+        oceanGeo.dispose();
+        oceanMat.dispose();
+        renderer.dispose();
+      };
+    };
+
+    // Prefer native Apple Metal via WebGPU (workgroup FFT + Nanite 64-bit cloud brickmap + PBR MacBook)!
+    void (async () => {
+      const initW = Math.max(container.clientWidth || 1280, 64);
+      const initH = Math.max(container.clientHeight || 640, 64);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const metalCanvas = document.createElement("canvas");
+      metalCanvas.width = Math.round(initW * dpr);
+      metalCanvas.height = Math.round(initH * dpr);
+      metalCanvas.setAttribute("aria-label", "3D MacBook Air terminal mockup facing the sea");
+      metalCanvas.style.display = "block";
+      metalCanvas.style.width = "100%";
+      metalCanvas.style.height = "100%";
+      metalCanvas.style.cursor = "grab";
+      metalCanvas.style.touchAction = "none";
+
+      const metalEngine = await WebGpuMetalOceanEngine.create(
+        metalCanvas,
+        metalCanvas.width,
+        metalCanvas.height,
+        [CANVAS_WIDTH, CANVAS_HEIGHT],
+      );
+
+      if (cancelled) {
+        metalEngine?.dispose();
+        return;
+      }
+
+      if (!metalEngine) {
+        startWebGl2();
+        return;
+      }
+
+      container.innerHTML = "";
+      container.appendChild(metalCanvas);
+      setGpuBadge(metalEngine.caps.isAppleMetal ? "Apple Metal · WebGPU" : "WebGPU");
+
+      // Build CAD MacBook Air + teak ledge once, extract into native Metal GPUBuffers, then free CPU geometries
+      const DESK_Y = 1.56;
+      const screenCanvas = document.createElement("canvas");
+      screenCanvas.width = CANVAS_WIDTH;
+      screenCanvas.height = CANVAS_HEIGHT;
+      const initialScreen = FLEET_SCENARIO.evaluate(1800);
+      renderSceneToCanvas(screenCanvas, initialScreen, MAC_THEME);
+      metalEngine.uploadScreenCanvas(screenCanvas);
+
+      const dummyScreenTex = new THREE.CanvasTexture(screenCanvas);
+      const deskGroup = new THREE.Group();
+      const tableGeo = new THREE.BoxGeometry(8.6, 0.14, 3.1);
+      const tableMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.76, metalness: 0.04 });
+      const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+      tableMesh.position.set(0, DESK_Y - 0.07, 0.55);
+      deskGroup.add(tableMesh);
+
+      const railGeo = new THREE.CylinderGeometry(0.032, 0.032, 9.0, 14);
+      railGeo.rotateZ(Math.PI / 2);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.55, metalness: 0.45 });
+      const railMesh = new THREE.Mesh(railGeo, railMat);
+      railMesh.position.set(0, DESK_Y - 0.02, -1.04);
+      deskGroup.add(railMesh);
+
+      const macbook = buildMacBookPro(dummyScreenTex, "dark");
+      macbook.group.position.set(0, DESK_Y, 0.35);
+      deskGroup.add(macbook.group);
+
+      metalEngine.setMeshes(extractMetalMeshesFromGroup(deskGroup, macbook.screenMat, tableMat));
       macbook.dispose();
-      screenTexture.dispose();
-      woodTex.dispose();
+      dummyScreenTex.dispose();
       tableGeo.dispose();
       tableMat.dispose();
       railGeo.dispose();
       railMat.dispose();
-      bathTex.dispose();
-      skyGeo.dispose();
-      skyMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      oceanGeo.dispose();
-      oceanMat.dispose();
-      renderer.dispose();
+
+      let mounted = true;
+      let screenElapsedMs = 1800;
+      let lastScreenRev = initialScreen.revisionKey;
+      const repaintScreen = () => {
+        if (!mounted) return;
+        const nextScene = FLEET_SCENARIO.evaluate(screenElapsedMs % FLEET_SCENARIO.durationMs);
+        renderSceneToCanvas(screenCanvas, nextScene, MAC_THEME);
+        metalEngine.uploadScreenCanvas(screenCanvas);
+        lastScreenRev = nextScene.revisionKey;
+      };
+      void preloadMacArtwork("dark").then(repaintScreen);
+      const fontSpec = `500 11px ${VAPOR_FONT_FAMILY}`;
+      if (typeof document !== "undefined" && document.fonts && !document.fonts.check(fontSpec)) {
+        void document.fonts.load(fontSpec).then(repaintScreen).catch(() => {});
+      }
+
+      let liveSummary = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: weatherRef.current });
+      let lastLiveSyncMs = performance.now();
+      let yawDeg = 0;
+      let targetYawDeg = 0;
+      let pitchDeg = 10.5;
+      let targetPitchDeg = 10.5;
+      let dragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        metalCanvas.setPointerCapture(e.pointerId);
+        metalCanvas.style.cursor = "grabbing";
+      };
+      const onPointerMove = (e: PointerEvent) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        targetYawDeg = Math.max(-28, Math.min(28, targetYawDeg - dx * 0.14));
+        targetPitchDeg = Math.max(4, Math.min(24, targetPitchDeg + dy * 0.1));
+      };
+      const onPointerUp = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        try {
+          metalCanvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+        metalCanvas.style.cursor = "grab";
+      };
+      metalCanvas.addEventListener("pointerdown", onPointerDown);
+      metalCanvas.addEventListener("pointermove", onPointerMove);
+      metalCanvas.addEventListener("pointerup", onPointerUp);
+      metalCanvas.addEventListener("pointercancel", onPointerUp);
+
+      const resizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const w = Math.max(64, Math.round(entry.contentRect.width));
+        const h = Math.max(64, Math.round(entry.contentRect.height));
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (metalCanvas.width !== pw || metalCanvas.height !== ph) {
+          metalCanvas.width = pw;
+          metalCanvas.height = ph;
+        }
+        metalEngine.resize(pw, ph);
+      });
+      resizeObserver.observe(container);
+
+      let inViewport = true;
+      const io =
+        typeof IntersectionObserver !== "undefined"
+          ? new IntersectionObserver((entries) => {
+              inViewport = entries[0]?.isIntersecting ?? true;
+            }, { rootMargin: "160px" })
+          : null;
+      io?.observe(container);
+
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+
+      let simTimeSec = 4.2;
+      let lastNow = performance.now();
+      let frames = 0;
+      let statAccumMs = 0;
+      let rafId = 0;
+      let firstReported = false;
+
+      const publishMetalTelemetry = (fps: number) => {
+        const solar = evaluateSolarState(liveSummary.params);
+        const mt = metalEngine.getTelemetry();
+        window.__VAPOR_SEASIDE_TELEMETRY__ = {
+          fps,
+          backend: "webgpu-metal",
+          gpuUs: mt.gpuUs,
+          occupiedCloudBricks: mt.occupiedCloudBricks,
+          weatherMatched: liveSummary.weatherMatched,
+          weatherLabel: liveSummary.weatherLabel,
+          locationLabel: liveSummary.locationLabel,
+          clockLabel: solar.clockLabel,
+          cloudFormation: liveSummary.params.cloudFormation,
+          latitudeDeg: liveSummary.params.latitudeDeg,
+          longitudeDeg: liveSummary.params.longitudeDeg,
+          scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+        };
+      };
+
+      const renderMetalFrame = (dtMs: number) => {
+        const nowMs = Date.now();
+        let weatherChanged = false;
+        if (performance.now() - lastLiveSyncMs > 15_000 || weatherRef.current !== null) {
+          const next = buildLiveChillSeaParams({ nowMs, weatherPayload: weatherRef.current });
+          weatherChanged =
+            next.weatherMatched !== liveSummary.weatherMatched ||
+            next.precise !== liveSummary.precise ||
+            next.weatherLabel !== liveSummary.weatherLabel;
+          if (weatherChanged || performance.now() - lastLiveSyncMs > 15_000) {
+            liveSummary = next;
+            lastLiveSyncMs = performance.now();
+          }
+        }
+
+        const simDt = reducedMotion ? 0 : dtMs * 0.001 * 0.56;
+        simTimeSec += simDt;
+
+        if (!reducedMotion) {
+          screenElapsedMs = (screenElapsedMs + dtMs) % FLEET_SCENARIO.durationMs;
+        }
+        const screenScene = FLEET_SCENARIO.evaluate(screenElapsedMs);
+        if (screenScene.revisionKey !== lastScreenRev) {
+          renderSceneToCanvas(screenCanvas, screenScene, MAC_THEME);
+          metalEngine.uploadScreenCanvas(screenCanvas);
+          lastScreenRev = screenScene.revisionKey;
+        }
+
+        yawDeg += (targetYawDeg - yawDeg) * Math.min(1, dtMs * 0.012);
+        pitchDeg += (targetPitchDeg - pitchDeg) * Math.min(1, dtMs * 0.012);
+        const yRad = (yawDeg * Math.PI) / 180;
+        const pRad = (pitchDeg * Math.PI) / 180;
+        const orbitDist = 5.15;
+        const pivotZ = 0.05;
+        const pivotY = DESK_Y + 0.88;
+
+        metalEngine.render(
+          liveSummary.params,
+          {
+            position: [
+              Math.sin(yRad) * Math.cos(pRad) * orbitDist,
+              pivotY + Math.sin(pRad) * orbitDist * 0.56,
+              pivotZ + Math.cos(yRad) * Math.cos(pRad) * orbitDist,
+            ],
+            target: [-Math.sin(yRad) * 2.2, DESK_Y + 0.92, -2.4],
+            fovDeg: 40,
+          },
+          simTimeSec,
+        );
+
+        if (weatherChanged) {
+          publishMetalTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60);
+        }
+
+        if (!firstReported) {
+          firstReported = true;
+          if (mounted) setStageReady(true);
+          publishMetalTelemetry(60);
+          void trackEvent("landing_stage_loaded", {
+            stage_type: "laptop-by-sea-webgpu-metal",
+            load_ms: Math.round(performance.now() - bootStart),
+            webgl_renderer: metalEngine.caps.backendLabel.slice(0, 120),
+            weather_matched: liveSummary.weatherMatched,
+            cloud_formation: liveSummary.params.cloudFormation,
+            hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),
+          });
+        }
+      };
+
+      renderMetalFrame(16);
+
+      const tick = (now: number) => {
+        if (!mounted) return;
+        rafId = requestAnimationFrame(tick);
+        const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
+        lastNow = now;
+        if (!inViewport || document.hidden) return;
+        renderMetalFrame(dtMs);
+        frames += 1;
+        statAccumMs += dtMs;
+        if (statAccumMs >= 1000) {
+          publishMetalTelemetry(Math.round((frames * 1000) / statAccumMs));
+          frames = 0;
+          statAccumMs = 0;
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+
+      activeCleanup = () => {
+        mounted = false;
+        cancelAnimationFrame(rafId);
+        io?.disconnect();
+        resizeObserver.disconnect();
+        metalCanvas.removeEventListener("pointerdown", onPointerDown);
+        metalCanvas.removeEventListener("pointermove", onPointerMove);
+        metalCanvas.removeEventListener("pointerup", onPointerUp);
+        metalCanvas.removeEventListener("pointercancel", onPointerUp);
+        metalEngine.dispose();
+      };
+    })();
+
+    return () => {
+      cancelled = true;
+      activeCleanup?.();
     };
   }, []);
 
@@ -833,10 +1249,7 @@ export function LaptopByTheSeaStage() {
         }}
       >
         <div style={{ textAlign: "center", fontSize: 13 }}>
-          <p style={{ margin: "0 0 10px" }}>Calm coastal live stage requires WebGL 2.</p>
-          <Link to="/town" className="btn">
-            Explore Vapor Town ↗
-          </Link>
+          <p style={{ margin: 0 }}>Calm coastal live stage requires WebGL 2 or WebGPU.</p>
         </div>
       </div>
     );
@@ -862,7 +1275,7 @@ export function LaptopByTheSeaStage() {
     <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
 
-      {/* Minimal chill seaside telemetry & /town portal */}
+      {/* Minimal chill seaside telemetry */}
       <div
         role="group"
         aria-label="Live local seaside atmosphere"
@@ -904,11 +1317,12 @@ export function LaptopByTheSeaStage() {
               {locBusy ? "Locating…" : "Match my sky"}
             </button>
           )}
+          {gpuBadge && (
+            <span style={{ ...pillStyle, cursor: "default", color: "rgba(182, 238, 224, 0.92)" }}>
+              {gpuBadge}
+            </span>
+          )}
         </div>
-
-        <Link to="/town" style={{ ...pillStyle, pointerEvents: "auto" }}>
-          Visit Vapor Town ↗
-        </Link>
       </div>
     </div>
   );

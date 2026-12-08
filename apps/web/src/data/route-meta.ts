@@ -99,14 +99,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
     markdownHref: "/forum.md",
   },
-  "/town": {
-    path: "/town",
-    title: "Vapor Town · Procedural 3D coastal town simulation",
-    description:
-      "Explore Vapor Town in 360-degree 3D as the hillside coastal settlement constructs itself across twelve eras with live weather, villagers, and sailboats.",
-    ogImage: "/og/vapor-default.png",
-    ogAlt: DEFAULT_SHARE_CARD_ALT,
-  },
   "/download": {
     path: "/download",
     title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",
@@ -192,9 +184,27 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/lab/ripple",
     title: "Leonida Ocean & 3D Cloud Lab · Vapor Lab",
     description:
-      "Internal hyperreal ocean workbench combining Hillaire 2020 sky LUTs, 3D volumetric cloud formations, bathymetry depth textures, and bioluminescence.",
+      "Internal hyperreal ocean workbench combining WebGPU Metal compute FFT waves, Nanite 3D volumetric cloud bricks, bathymetry textures, and bioluminescence.",
     ogImage: "/og/vapor-studio.png",
     ogAlt: "Vapor Lab Leonida ocean, 3D clouds, and bathymetry workbench",
+    noindex: true,
+  },
+  "/lab/nanite": {
+    path: "/lab/nanite",
+    title: "Nanite Voxel & WebGPU Metal Lab · Vapor Lab",
+    description:
+      "Internal WebGPU Apple Metal workbench exploring Nanite-inspired 4x4x4 64-bit sparse voxel brickmaps, GPU-driven LOD culling, and compute visibility buffers.",
+    ogImage: "/og/vapor-studio.png",
+    ogAlt: "Vapor Lab WebGPU Metal Nanite sparse voxel brickmap workbench",
+    noindex: true,
+  },
+  "/lab/town": {
+    path: "/lab/town",
+    title: "Vapor Town Lab · Procedural 3D coastal settlement",
+    description:
+      "Internal unlisted 360-degree 3D coastal settlement experiment constructing Vapor Town across twelve eras with live local weather, villagers, and sailboats.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
     noindex: true,
   },
 };

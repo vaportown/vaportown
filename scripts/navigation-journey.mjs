@@ -403,7 +403,7 @@ async function recovery(page) {
   const recover = page.getByRole("link", { name: "Browse documentation", exact: true });
   await recover.click();
   await page.waitForURL("**/docs/getting-started");
-  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/vision", "/"]]) {
+  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/vision", "/"], ["/town", "/lab/town"]]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
   }
@@ -415,6 +415,9 @@ async function recovery(page) {
   await page.getByRole("link", { name: "Ripple", exact: true }).click();
   await page.waitForURL("**/lab/ripple");
   await page.getByRole("heading", { level: 1, name: "Leonida Hyperreal Ocean, Sky & Volumetric Cloud Engine" }).waitFor();
+  await page.getByRole("link", { name: "Nanite", exact: true }).click();
+  await page.waitForURL("**/lab/nanite");
+  await page.getByRole("heading", { level: 1, name: "Nanite 4×4×4 Sparse Voxel Brickmap & Compute Visibility Buffer" }).waitFor();
   await page.goto(`${origin}/no-such-coordinate`);
   await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
   await page.getByRole("link", { name: "Back to Index", exact: true }).click();
@@ -662,11 +665,18 @@ async function mockupOrbit(page) {
     return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
   }, undefined, graphicsWait);
 
-  // Follow the portal link from the homepage seaside stage to /town (laptop-free procedural settlement).
+  // Homepage seaside stage must stay clean with no Visit Vapor Town link.
+  assert.equal(
+    await showcase.getByRole("link", { name: /Vapor Town/i }).count(),
+    0,
+    "Homepage seaside stage must not render a Visit Vapor Town link.",
+  );
+
+  // Navigate to /lab/town (unlisted laptop-free procedural settlement experiment).
   activeState = "town-stage";
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await seasideBar.getByRole("link", { name: "Visit Vapor Town ↗", exact: true }).click(graphicsWait);
-  await page.waitForURL("**/town");
+  await page.goto(`${origin}/lab/town`);
+  await page.waitForURL("**/lab/town");
   const townSelector = 'canvas[aria-label="Vapor Town procedural 3D coastal town"]';
   const townSection = page.getByRole("region", { name: "Vapor Town 3D coastal settlement", exact: true });
   await townSection.waitFor(graphicsWait);

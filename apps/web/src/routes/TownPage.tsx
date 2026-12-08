@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { Link } from "@tanstack/react-router";
+import { LabNav } from "../components/lab/LabNav";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
+import "../styles/lab.css";
 
 const TownStage = lazyWithRetry(
   () => import("@vaportown/mockups").then(({ MockupStage }) => ({ default: MockupStage })),
@@ -9,41 +10,38 @@ const TownStage = lazyWithRetry(
 
 export function TownPage() {
   return (
-    <section
-      className="panel t-dark"
-      style={{ paddingTop: 10, paddingBottom: 14 }}
-      aria-label="Vapor Town 3D coastal settlement"
-    >
-      <div
-        className="panel-inner"
-        style={{
-          maxWidth: 1640,
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-        }}
+    <>
+      <LabNav active="town" />
+      <section
+        className="panel t-dark"
+        style={{ paddingTop: 10, paddingBottom: 14 }}
+        aria-label="Vapor Town 3D coastal settlement"
       >
         <div
+          className="panel-inner"
           style={{
+            maxWidth: 1640,
             display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: "column",
             gap: 12,
           }}
         >
-          <div>
-            <div className="eyebrow-quiet">Vapor Town · Live procedural coastal settlement</div>
-            <h1 className="hero-claim" style={{ fontSize: "clamp(22px, 2.5vw, 32px)", margin: "4px 0 0" }}>
-              Watch Vapor Town build itself across twelve eras
-            </h1>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <div>
+              <div className="eyebrow-quiet">/lab/town · Live procedural coastal settlement</div>
+              <h1 className="hero-claim" style={{ fontSize: "clamp(22px, 2.5vw, 32px)", margin: "4px 0 0" }}>
+                Watch Vapor Town build itself across twelve eras
+              </h1>
+            </div>
           </div>
-          <div className="cta-row" style={{ margin: 0 }}>
-            <Link to="/" className="btn">
-              ← Back to Vapor
-            </Link>
-          </div>
-        </div>
 
         <div
           style={{
@@ -89,7 +87,8 @@ export function TownPage() {
             </Suspense>
           </StageErrorBoundary>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }
