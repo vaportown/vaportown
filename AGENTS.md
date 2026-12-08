@@ -44,6 +44,13 @@ Keep verification high-signal and fast (<60s parallel CI wall-clock). Never add 
 - `npm run verify:public`: public-repo hygiene & secret/ID leak check
 - `npm run buildlog:sync` / `buildlog:build` / `buildlog:check`: incremental multi-repo buildlog cache, compiler, and integrity check (see `buildlog/EDITORIAL.md` for the editorial process)
 
+## Names and required behaviour (`vapor-spec`)
+
+- [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec) defines the name of each Vapor concept and the behaviour each product must show. `.spec/` pins one commit of it, and this repository implements its `web` component. Use the glossary's words in new site copy, docs, blog posts, and READMEs: a harness is one AI subscription set up on a machine, a session is one conversation with a harness, a trail is the portable record of a session, and fuel is the normalized cost.
+- The `Static, unit & build` check runs the spec check on every pull request. It fails when a change adds a use of a name the glossary retired (the counts in `.spec/ledger.json` may only fall), cites a statement that does not exist, or edits the pinned copy. Run it before pushing, with a clone of vapor-spec beside this repository: `VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main`.
+- Cite the statement a change implements or tests with a marker comment. The vapor-spec README shows the form, and `python3 ../vapor-spec/tool/vapor_spec show <id>` prints a statement or a term.
+- Never edit `.spec/index.json` or `.spec/lock.json` by hand, and never raise a count in `.spec/ledger.json`. After a change that removes retired names, run `python3 ../vapor-spec/tool/vapor_spec ledger --tighten`. An exception in `.spec/repo.json` needs a reason a reviewer would accept. Code under `apps/web/src/server/`, `packages/`, `scripts/`, and `tests/` is excepted until a later layer of the rename plan renames its identifiers and wire names; site copy and documents stay counted.
+
 ## Site design foundation
 
 Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet owns the paper and charcoal palette, ink, rules, accent, radius, gutter and the four self-hosted OpenMono Nerd faces. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning. Headings, prose, controls, code and charts inherit the font. End CSS `font` shorthands with `var(--font-mono)`. Set hierarchy with size, weight, spacing and line height.
