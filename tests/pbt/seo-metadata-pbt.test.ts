@@ -265,6 +265,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const html = readFileSync(htmlPath, "utf8");
       assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/);
     }
+
+    const wranglerRaw = readFileSync(path.join(ROOT, "apps/web/wrangler.jsonc"), "utf8");
+    assert.ok(wranglerRaw.includes('"/ra"'), "wrangler.jsonc run_worker_first must include /ra");
+    assert.ok(wranglerRaw.includes('"/ra/*"'), "wrangler.jsonc run_worker_first must include /ra/*");
   });
 
   it("negotiates Accept: text/markdown vs text/html deterministically across arbitrary q-weights", async () => {
