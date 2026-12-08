@@ -119,6 +119,42 @@ describe("Live location chill seaside ocean model", () => {
       weatherPayload: makePayload({ cloud: 0.65, fog: 0.85, wind: 3 }),
     });
     assert.ok(foggy.params.fogDensity >= 0.45, "local fog should raise volumetric vapor fog density");
+    assert.equal(foggy.isCustom, false);
+    assert.ok(foggy.params.bioluminescence >= 1.6, "night bioluminescence must stay vivid by default");
+  });
+
+  it("supports custom time-of-day and weather overrides and cleanly reports isCustom", () => {
+    const nowMs = new Date(2026, 6, 15, 13, 0, 0).getTime();
+    const night = buildLiveChillSeaParams({
+      nowMs,
+      weatherPayload: null,
+      overrideTimeHours: 23.15,
+    });
+    assert.equal(night.isCustom, true);
+    assert.ok(Math.abs(night.params.timeOfDayHours - 23.15) < 0.001);
+
+    const wrapped = buildLiveChillSeaParams({
+      nowMs,
+      weatherPayload: null,
+      overrideTimeHours: -1.5,
+    });
+    assert.ok(Math.abs(wrapped.params.timeOfDayHours - 22.5) < 0.001);
+
+    const presets = ["clear", "cumulus", "fog", "drizzle", "rain"] as const;
+    for (const preset of presets) {
+      const res = buildLiveChillSeaParams({
+        nowMs,
+        weatherPayload: null,
+        overrideWeather: preset,
+      });
+      assert.equal(res.isCustom, true);
+      assert.equal(res.temperatureC, null);
+      if (preset === "rain") assert.ok(res.params.rainAmount >= 0.6);
+      if (preset === "drizzle") assert.ok(res.params.rainAmount > 0.1 && res.params.rainAmount < 0.4);
+      if (preset === "fog") assert.ok(res.params.fogDensity >= 0.45);
+      if (preset === "clear") assert.equal(res.params.cloudFormation, "clear-halo");
+      if (preset === "cumulus") assert.equal(res.params.cloudFormation, "towering-cumulonimbus");
+    }
   });
 });
 

@@ -632,7 +632,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       <main>{children}</main>
 
       <footer className="sl-footer-wrap" data-world={showCoastalWorld || undefined}>
-        {showCoastalWorld && <CoastalWorld footer={footerContent} />}
         <div className="sl-footer-content" ref={footerContent}>
           <div className="sl-footer-bar">
             <span className="sl-footer-brand">
@@ -667,6 +666,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             </nav>
           </div>
         </div>
+        {showCoastalWorld && <CoastalWorld footer={footerContent} />}
       </footer>
 
       {cmdOpen && (

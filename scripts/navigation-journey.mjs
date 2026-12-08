@@ -536,14 +536,23 @@ async function coastalDemo(page) {
 }
 
 async function assertWorldReachesFooter(showcase) {
-  const gap = await showcase.evaluate(region => {
+  const layout = await showcase.evaluate(region => {
     const scene = region.getBoundingClientRect();
     const canvas = region.querySelector("canvas")?.getBoundingClientRect();
-    const footer = region.closest("footer").getBoundingClientRect();
+    const footerEl = region.closest("footer");
+    const footer = footerEl.getBoundingClientRect();
+    const footerBar = footerEl.querySelector(".sl-footer-bar")?.getBoundingClientRect() ?? null;
+    const bodyPaddingBottom = parseFloat(getComputedStyle(document.body).paddingBottom || "0");
     if (!canvas) throw new Error("The world canvas is missing.");
-    return Math.max(Math.abs(scene.bottom - footer.bottom), Math.abs(canvas.bottom - footer.bottom));
+    return {
+      gap: Math.max(Math.abs(scene.bottom - footer.bottom), Math.abs(canvas.bottom - footer.bottom)),
+      barAboveScene: footerBar ? footerBar.bottom <= scene.top + 1 : true,
+      bodyPaddingBottom,
+    };
   });
-  assert.ok(gap <= 1, `The world must cover the bottom of the footer (gap: ${gap}px).`);
+  assert.ok(layout.gap <= 1, `The world must cover the bottom of the footer (gap: ${layout.gap}px).`);
+  assert.ok(layout.barAboveScene, "The footer bar must sit above the 3D scene so nothing overlays the bottom edge.");
+  assert.ok(layout.bodyPaddingBottom <= 0.5, `Body must have zero bottom padding beneath the 3D scene (got ${layout.bodyPaddingBottom}px).`);
 }
 
 async function revealShowcase(showcase, graphicsWait) {
@@ -603,8 +612,37 @@ async function mockupOrbit(page) {
   // Live local seaside atmosphere HUD + optional 0.25°-snapped location matching.
   const seasideBar = showcase.getByRole("group", { name: "Live local seaside atmosphere", exact: true });
   await seasideBar.waitFor(graphicsWait);
+  assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
+    "Homepage seaside stage must not display an Apple Metal technical badge.");
   await inspect(page, seasideBar, "desktop-seaside-atmosphere-hud");
   await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel), undefined, graphicsWait);
+
+  // Compact sky & weather controls popover: switch to Night + Rain, then reset back to live.
+  const skyToggle = seasideBar.locator('button[aria-controls="seaside-sky-controls"]');
+  await skyToggle.click(graphicsWait);
+  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside time and weather controls", exact: true });
+  await seasideSkyPanel.waitFor(graphicsWait);
+  await inspect(page, seasideSkyPanel, "desktop-seaside-sky-controls");
+  await seasideSkyPanel.getByRole("button", { name: "Night", exact: true }).click();
+  await page.waitForFunction(
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel === "23:00" && window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === true,
+    undefined,
+    graphicsWait,
+  );
+  await seasideSkyPanel.getByRole("button", { name: "Rain", exact: true }).click();
+  await page.waitForFunction(
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherLabel === "Rain",
+    undefined,
+    graphicsWait,
+  );
+  await seasideBar.getByRole("button", { name: "Back to live", exact: true }).click();
+  await page.waitForFunction(
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === false,
+    undefined,
+    graphicsWait,
+  );
+  await page.keyboard.press("Escape");
+  await seasideSkyPanel.waitFor({ state: "hidden" });
 
   // Clicking "Match my sky" with granted geolocation must snap to the 0.25° grid cell.
   weatherForecast = () => ({
@@ -676,7 +714,7 @@ async function mockupOrbit(page) {
   activeState = "town-stage";
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/lab/town`);
-  await page.waitForURL("**/lab/town");
+  await page.waitForURL(/\/lab\/town\/?$/);
   const townSelector = 'canvas[aria-label="Vapor Town procedural 3D coastal town"]';
   const townSection = page.getByRole("region", { name: "Vapor Town 3D coastal settlement", exact: true });
   await townSection.waitFor(graphicsWait);

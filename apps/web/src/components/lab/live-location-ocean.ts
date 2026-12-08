@@ -43,6 +43,8 @@ export function fallbackLongitudeFromTzOffset(tzOffsetMinutes: number): number {
   return Math.max(-180, Math.min(180, -tzOffsetMinutes / 4));
 }
 
+export type SeasideWeatherOverride = "clear" | "cumulus" | "fog" | "drizzle" | "rain";
+
 export interface LiveSeasideWeatherSummary {
   readonly params: LeonidaOceanParams;
   readonly weatherLabel: string;
@@ -50,6 +52,7 @@ export interface LiveSeasideWeatherSummary {
   readonly temperatureC: number | null;
   readonly weatherMatched: boolean;
   readonly precise: boolean;
+  readonly isCustom: boolean;
 }
 
 function chooseCloudFormation(cloud: number, rainAmt: number, tempC: number): CloudFormationId {
@@ -73,18 +76,85 @@ function describeWeather(cloud: number, fog: number, rainAmt: number): string {
   return "Clear Sky";
 }
 
+const WEATHER_PRESETS: Record<
+  SeasideWeatherOverride,
+  {
+    readonly cloudFormation: CloudFormationId;
+    readonly cloudCoverage: number;
+    readonly cloudDensity: number;
+    readonly fogDensity: number;
+    readonly rainAmount: number;
+    readonly windSpeedMps: number;
+    readonly label: string;
+  }
+> = {
+  clear: {
+    cloudFormation: "clear-halo",
+    cloudCoverage: 0.14,
+    cloudDensity: 1.05,
+    fogDensity: 0.02,
+    rainAmount: 0,
+    windSpeedMps: 3.4,
+    label: "Clear Sky",
+  },
+  cumulus: {
+    cloudFormation: "towering-cumulonimbus",
+    cloudCoverage: 0.56,
+    cloudDensity: 1.44,
+    fogDensity: 0.04,
+    rainAmount: 0,
+    windSpeedMps: 4.6,
+    label: "Cumulus",
+  },
+  fog: {
+    cloudFormation: "stratocumulus",
+    cloudCoverage: 0.72,
+    cloudDensity: 1.48,
+    fogDensity: 0.52,
+    rainAmount: 0,
+    windSpeedMps: 3.1,
+    label: "Coastal Fog",
+  },
+  drizzle: {
+    cloudFormation: "stratocumulus",
+    cloudCoverage: 0.80,
+    cloudDensity: 1.62,
+    fogDensity: 0.22,
+    rainAmount: 0.24,
+    windSpeedMps: 5.0,
+    label: "Drizzle",
+  },
+  rain: {
+    cloudFormation: "tropical-squall",
+    cloudCoverage: 0.90,
+    cloudDensity: 1.85,
+    fogDensity: 0.34,
+    rainAmount: 0.68,
+    windSpeedMps: 6.2,
+    label: "Rain",
+  },
+};
+
 /**
  * Builds calm, chill "Laptop by the Sea" parameters matched to the visitor's
- * real local time, lunar phase, Earth coordinates, and live weather forecast.
+ * real local time, lunar phase, Earth coordinates, and live weather forecast,
+ * with optional user overrides for time of day or weather.
  */
 export function buildLiveChillSeaParams(opts: {
   readonly nowMs: number;
   readonly localDate?: Date;
   readonly weatherPayload: LocalWeatherPayload | null;
+  readonly overrideTimeHours?: number | null | undefined;
+  readonly overrideWeather?: SeasideWeatherOverride | null | undefined;
 }): LiveSeasideWeatherSummary {
   const date = opts.localDate ?? new Date(opts.nowMs);
-  const timeOfDayHours =
+  const liveHours =
     date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+  const hasTimeOverride =
+    typeof opts.overrideTimeHours === "number" && Number.isFinite(opts.overrideTimeHours);
+  const timeOfDayHours = hasTimeOverride
+    ? ((opts.overrideTimeHours! % 24) + 24) % 24
+    : liveHours;
   const dayOfYear = computeLocalDayOfYear(date);
   const moonPhase = computeRealMoonPhase(opts.nowMs);
 
@@ -125,6 +195,19 @@ export function buildLiveChillSeaParams(opts: {
     }
   }
 
+  const weatherOverride = opts.overrideWeather ?? null;
+  if (weatherOverride) {
+    const preset = WEATHER_PRESETS[weatherOverride];
+    cloudFormation = preset.cloudFormation;
+    cloudCoverage = preset.cloudCoverage;
+    cloudDensity = preset.cloudDensity;
+    fogDensity = preset.fogDensity;
+    rainAmount = preset.rainAmount;
+    windSpeedMps = preset.windSpeedMps;
+    weatherLabel = preset.label;
+  }
+
+  const isCustom = hasTimeOverride || weatherOverride !== null;
   const latStr = `${Math.abs(latitudeDeg).toFixed(1)}°${latitudeDeg >= 0 ? "N" : "S"}`;
   const lonStr = `${Math.abs(longitudeDeg).toFixed(1)}°${longitudeDeg >= 0 ? "E" : "W"}`;
 
@@ -159,8 +242,9 @@ export function buildLiveChillSeaParams(opts: {
     foamThreshold: 0.26,
     kelvinWake: 0,
     pdeStrength: 0.35,
-    bioluminescence: 1.38,
-    bioAmbientPlankton: 0.72,
+    bioluminescence: 1.72,
+    bioAmbientPlankton: 0.92,
+    bioColorHex: "#18f0e8",
     bloomIntensity: 0.48,
     exposureEv: rainAmount > 0.4 ? -0.18 : 0.0,
     dprCap: 1.5,
@@ -170,8 +254,9 @@ export function buildLiveChillSeaParams(opts: {
     params,
     weatherLabel,
     locationLabel: weatherMatched ? `${latStr}, ${lonStr}` : "Local Sky",
-    temperatureC,
+    temperatureC: weatherOverride ? null : temperatureC,
     weatherMatched,
     precise,
+    isCustom,
   };
 }

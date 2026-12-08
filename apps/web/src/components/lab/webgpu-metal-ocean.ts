@@ -918,13 +918,26 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let foamCol = mix(vec3<f32>(0.88, 0.93, 0.97), vec3<f32>(0.08, 0.12, 0.18), night);
   waterCol = mix(waterCol, foamCol, surf.w * 0.75);
 
-  // Midnight bioluminescent dinoflagellate glow along wave shear & foam!
-  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * night;
+  // Midnight bioluminescent dinoflagellate glow — organic luminous electric-cyan crests & pockets on deep dark water
+  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.10, 0.78, night);
   if (bioIntensity > 0.02) {
-    let bioWave = smoothstep(0.14, 0.55, length(vec2<f32>(surf.y, surf.z)) + surf.w * 0.85);
-    let bioPatch = smoothstep(0.42, 0.78, noise3(vec3<f32>(hitXZ.x * 0.085, u.camPos.w * 0.18, hitXZ.y * 0.085)));
-    let bioGlow = bioWave * (0.35 + 0.65 * bioPatch) * bioIntensity * exp(-dist * 0.006);
-    waterCol += u.bioColor.rgb * (bioGlow * 1.85);
+    let slopeMag = length(vec2<f32>(surf.y, surf.z));
+    // Crisp shear streaks along active wave ridges & micro-crests (leaving calm troughs deep midnight navy)
+    let crestShear = pow(smoothstep(0.085, 0.36, slopeMag + surf.w * 0.95), 1.35);
+    let flowT = u.camPos.w * 0.12;
+    let driftA = noise3(vec3<f32>(hitXZ.x * 0.045 + flowT * 0.3, flowT * 0.18, hitXZ.y * 0.045 - flowT * 0.18));
+    let driftB = noise3(vec3<f32>(hitXZ.x * 0.14 - flowT * 0.22, flowT * 0.32, hitXZ.y * 0.14 + flowT * 0.24));
+    let driftFine = noise3(vec3<f32>(hitXZ.x * 0.42 + flowT * 0.4, flowT * 0.45, hitXZ.y * 0.42));
+    let bioPocket = pow(smoothstep(0.42, 0.82, driftA * 0.62 + driftB * 0.38), 1.6);
+    let filament = crestShear * (0.28 + 0.95 * bioPocket) * (0.65 + 0.55 * driftFine);
+    let subtleSwirl = bioPocket * smoothstep(0.035, 0.18, slopeMag) * (0.35 + 0.65 * driftFine) * 0.26;
+    let nearFade = exp(-dist * 0.0085) * smoothstep(0.8, 4.5, dist);
+    // Compensate for night auto-exposure so glow stays luminous & magical without flooding the whole sea
+    let nightExpComp = 1.0 / max(u.camForward.w, 1.0);
+    let bioGlow = (filament * 3.1 + subtleSwirl * 2.2) * bioIntensity * nearFade * nightExpComp;
+    // Rich deep sapphire-blue halo fading into electric turquoise-cyan at peak wave shear
+    let bioHue = mix(vec3<f32>(0.02, 0.56, 1.0), vec3<f32>(0.10, 1.0, 0.94), clamp(crestShear * 1.25, 0.0, 1.0));
+    waterCol += bioHue * bioGlow;
   }
 
   // Horizon aerial fog & vapor mist
@@ -1937,7 +1950,7 @@ export class WebGpuMetalOceanEngine {
       fx, fy, fz, exposureLin,
       solar.sunDir[0], solar.sunDir[1], solar.sunDir[2], solar.sunElevationDeg,
       solar.moonDir[0], solar.moonDir[1], solar.moonDir[2], solar.moonIllumination,
-      solar.nightFactor, params.bioluminescence, solar.biolumMoonContrast, params.rainAmount,
+      solar.nightFactor, params.bioluminescence, Math.max(0.95, solar.biolumMoonContrast), params.rainAmount,
       params.cloudCoverage, params.cloudDensity, Math.max(0.55, prof.baseKm - params.rainAmount * 0.25), prof.topKm * params.cloudHeightScale,
       cloudOffX, cloudOffZ, FORMATION_INDEX[params.cloudFormation], opts?.naniteCloudBrickDebug ? 1 : 0,
       params.windSpeedMps, windRad, params.swell, params.choppiness,

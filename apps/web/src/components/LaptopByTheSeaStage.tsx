@@ -40,6 +40,7 @@ import {
 import {
   buildLiveChillSeaParams,
   type LiveSeasideWeatherSummary,
+  type SeasideWeatherOverride,
 } from "./lab/live-location-ocean";
 import {
   WebGpuMetalOceanEngine,
@@ -64,6 +65,7 @@ declare global {
       readonly latitudeDeg: number;
       readonly longitudeDeg: number;
       readonly scenarioPhase: string;
+      readonly isCustom?: boolean;
     };
   }
 }
@@ -426,46 +428,126 @@ function extractMetalMeshesFromGroup(
   return { meshes: out, keyboardCanvases };
 }
 
+const TIME_PRESETS: readonly { readonly id: string; readonly label: string; readonly hours: number }[] = [
+  { id: "dawn", label: "Dawn", hours: 6.25 },
+  { id: "noon", label: "Noon", hours: 12.5 },
+  { id: "golden", label: "Golden", hours: 18.25 },
+  { id: "night", label: "Night", hours: 23.0 },
+];
+
+const WEATHER_OPTIONS: readonly { readonly id: SeasideWeatherOverride; readonly label: string }[] = [
+  { id: "clear", label: "Clear" },
+  { id: "cumulus", label: "Cumulus" },
+  { id: "fog", label: "Fog" },
+  { id: "drizzle", label: "Drizzle" },
+  { id: "rain", label: "Rain" },
+];
+
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const controlsGroupRef = useRef<HTMLDivElement | null>(null);
   const weatherRef = useRef<LocalWeatherPayload | null>(null);
+  const overrideTimeRef = useRef<number | null>(null);
+  const overrideWeatherRef = useRef<SeasideWeatherOverride | null>(null);
+  const overrideRevisionRef = useRef(0);
   const [webglFallback, setWebglFallback] = useState(false);
   const [locBusy, setLocBusy] = useState(false);
   const [stageReady, setStageReady] = useState(false);
-  const [gpuBadge, setGpuBadge] = useState<string | null>(null);
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [overrideTimeHours, setOverrideTimeHours] = useState<number | null>(null);
+  const [overrideWeather, setOverrideWeather] = useState<SeasideWeatherOverride | null>(null);
   const [hud, setHud] = useState<{
     readonly locationLabel: string;
     readonly clockLabel: string;
+    readonly timeHours: number;
     readonly weatherLabel: string;
     readonly temperatureC: number | null;
     readonly precise: boolean;
     readonly weatherMatched: boolean;
+    readonly isCustom: boolean;
   }>(() => {
     const initial = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: null });
     const solar = evaluateSolarState(initial.params);
     return {
       locationLabel: initial.locationLabel,
       clockLabel: solar.clockLabel,
+      timeHours: initial.params.timeOfDayHours,
       weatherLabel: initial.weatherLabel,
       temperatureC: null,
       precise: false,
       weatherMatched: false,
+      isCustom: false,
     };
   });
 
-  const applyWeatherPayload = (payload: LocalWeatherPayload | null) => {
-    weatherRef.current = payload;
-    const summary = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: payload });
+  const syncHudFromCurrent = () => {
+    const summary = buildLiveChillSeaParams({
+      nowMs: Date.now(),
+      weatherPayload: weatherRef.current,
+      overrideTimeHours: overrideTimeRef.current,
+      overrideWeather: overrideWeatherRef.current,
+    });
     const solar = evaluateSolarState(summary.params);
     setHud({
       locationLabel: summary.locationLabel,
       clockLabel: solar.clockLabel,
+      timeHours: summary.params.timeOfDayHours,
       weatherLabel: summary.weatherLabel,
       temperatureC: summary.temperatureC,
       precise: summary.precise,
       weatherMatched: summary.weatherMatched,
+      isCustom: summary.isCustom,
     });
   };
+
+  const applyWeatherPayload = (payload: LocalWeatherPayload | null) => {
+    weatherRef.current = payload;
+    overrideRevisionRef.current += 1;
+    syncHudFromCurrent();
+  };
+
+  const handleSetTimeOverride = (hours: number | null) => {
+    overrideTimeRef.current = hours;
+    overrideRevisionRef.current += 1;
+    setOverrideTimeHours(hours);
+    syncHudFromCurrent();
+  };
+
+  const handleSetWeatherOverride = (weather: SeasideWeatherOverride | null) => {
+    overrideWeatherRef.current = weather;
+    overrideRevisionRef.current += 1;
+    setOverrideWeather(weather);
+    syncHudFromCurrent();
+  };
+
+  const handleResetToLive = () => {
+    overrideTimeRef.current = null;
+    overrideWeatherRef.current = null;
+    overrideRevisionRef.current += 1;
+    setOverrideTimeHours(null);
+    setOverrideWeather(null);
+    syncHudFromCurrent();
+  };
+
+  // Dismiss sky & weather popover on Escape or outside pointer click
+  useEffect(() => {
+    if (!controlsOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setControlsOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const node = controlsGroupRef.current;
+      if (node && e.target instanceof Node && !node.contains(e.target)) {
+        setControlsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [controlsOpen]);
 
   // Automatic coarse local weather & Earth location lookup (zero permission prompts)
   useEffect(() => {
@@ -568,9 +650,12 @@ export function LaptopByTheSeaStage() {
     const initialSummary: LiveSeasideWeatherSummary = buildLiveChillSeaParams({
       nowMs: Date.now(),
       weatherPayload: weatherRef.current,
+      overrideTimeHours: overrideTimeRef.current,
+      overrideWeather: overrideWeatherRef.current,
     });
     let liveSummary = initialSummary;
     let lastLiveSyncMs = performance.now();
+    let syncedOverrideRev = overrideRevisionRef.current;
 
     const fftEngine = new OceanFftGpuEngine(renderer, toFftEngineParams(liveSummary.params));
     const pdeEngine = new OceanPdeGpuEngine(renderer, 128);
@@ -877,17 +962,25 @@ export function LaptopByTheSeaStage() {
     const renderFrame = (dtMs: number) => {
       const nowMs = Date.now();
       let weatherChanged = false;
-      // Refresh real local clock & weather every 15s (or immediately when weatherRef changes)
-      if (performance.now() - lastLiveSyncMs > 15_000 || weatherRef.current !== null) {
-        const next = buildLiveChillSeaParams({ nowMs, weatherPayload: weatherRef.current });
+      // Refresh immediately when user overrides or weather payload changes, otherwise every 15s
+      if (
+        syncedOverrideRev !== overrideRevisionRef.current ||
+        performance.now() - lastLiveSyncMs > 15_000
+      ) {
+        const next = buildLiveChillSeaParams({
+          nowMs,
+          weatherPayload: weatherRef.current,
+          overrideTimeHours: overrideTimeRef.current,
+          overrideWeather: overrideWeatherRef.current,
+        });
         weatherChanged =
+          syncedOverrideRev !== overrideRevisionRef.current ||
           next.weatherMatched !== liveSummary.weatherMatched ||
           next.precise !== liveSummary.precise ||
           next.weatherLabel !== liveSummary.weatherLabel;
-        if (weatherChanged || performance.now() - lastLiveSyncMs > 15_000) {
-          liveSummary = next;
-          lastLiveSyncMs = performance.now();
-        }
+        liveSummary = next;
+        syncedOverrideRev = overrideRevisionRef.current;
+        lastLiveSyncMs = performance.now();
       }
 
       const p = isSoftwareGl
@@ -978,7 +1071,7 @@ export function LaptopByTheSeaStage() {
       oceanUniforms.uMoonDir.value.copy(skyUniforms.uMoonDir.value);
       oceanUniforms.uMoonIllum.value = solar.moonIllumination;
       oceanUniforms.uNightFactor.value = solar.nightFactor;
-      oceanUniforms.uBiolumMoonContrast.value = solar.biolumMoonContrast;
+      oceanUniforms.uBiolumMoonContrast.value = Math.max(0.95, solar.biolumMoonContrast);
       oceanUniforms.uCloudBaseKm.value = Math.max(0.55, cloudProf.baseKm - p.rainAmount * 0.25);
       oceanUniforms.uWeatherScale.value = cloudProf.weatherScale;
       oceanUniforms.uCloudCoverage.value = p.cloudCoverage;
@@ -1054,6 +1147,7 @@ export function LaptopByTheSeaStage() {
           latitudeDeg: liveSummary.params.latitudeDeg,
           longitudeDeg: liveSummary.params.longitudeDeg,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+          isCustom: liveSummary.isCustom,
         };
       };
 
@@ -1103,6 +1197,7 @@ export function LaptopByTheSeaStage() {
           latitudeDeg: liveSummary.params.latitudeDeg,
           longitudeDeg: liveSummary.params.longitudeDeg,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+          isCustom: liveSummary.isCustom,
         };
         frames = 0;
         statAccumMs = 0;
@@ -1176,7 +1271,6 @@ export function LaptopByTheSeaStage() {
 
       container.innerHTML = "";
       container.appendChild(metalCanvas);
-      setGpuBadge(metalEngine.caps.isAppleMetal ? "Apple Metal · WebGPU" : "WebGPU");
 
       // Build CAD MacBook Air + teak ledge once, extract into native Metal GPUBuffers, then free CPU geometries
       const DESK_Y = 1.56;
@@ -1238,8 +1332,14 @@ export function LaptopByTheSeaStage() {
         });
       }
 
-      let liveSummary = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: weatherRef.current });
+      let liveSummary = buildLiveChillSeaParams({
+        nowMs: Date.now(),
+        weatherPayload: weatherRef.current,
+        overrideTimeHours: overrideTimeRef.current,
+        overrideWeather: overrideWeatherRef.current,
+      });
       let lastLiveSyncMs = performance.now();
+      let syncedOverrideRev = overrideRevisionRef.current;
       let yawDeg = 0;
       let targetYawDeg = 0;
       let pitchDeg = 10.5;
@@ -1331,22 +1431,31 @@ export function LaptopByTheSeaStage() {
           latitudeDeg: liveSummary.params.latitudeDeg,
           longitudeDeg: liveSummary.params.longitudeDeg,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
+          isCustom: liveSummary.isCustom,
         };
       };
 
       const renderMetalFrame = (dtMs: number) => {
         const nowMs = Date.now();
         let weatherChanged = false;
-        if (performance.now() - lastLiveSyncMs > 15_000 || weatherRef.current !== null) {
-          const next = buildLiveChillSeaParams({ nowMs, weatherPayload: weatherRef.current });
+        if (
+          syncedOverrideRev !== overrideRevisionRef.current ||
+          performance.now() - lastLiveSyncMs > 15_000
+        ) {
+          const next = buildLiveChillSeaParams({
+            nowMs,
+            weatherPayload: weatherRef.current,
+            overrideTimeHours: overrideTimeRef.current,
+            overrideWeather: overrideWeatherRef.current,
+          });
           weatherChanged =
+            syncedOverrideRev !== overrideRevisionRef.current ||
             next.weatherMatched !== liveSummary.weatherMatched ||
             next.precise !== liveSummary.precise ||
             next.weatherLabel !== liveSummary.weatherLabel;
-          if (weatherChanged || performance.now() - lastLiveSyncMs > 15_000) {
-            liveSummary = next;
-            lastLiveSyncMs = performance.now();
-          }
+          liveSummary = next;
+          syncedOverrideRev = overrideRevisionRef.current;
+          lastLiveSyncMs = performance.now();
         }
 
         const simDt = reducedMotion ? 0 : dtMs * 0.001 * 0.56;
@@ -1471,22 +1580,39 @@ export function LaptopByTheSeaStage() {
     gap: 6,
     padding: "4px 10px",
     borderRadius: 9999,
-    border: "1px solid rgba(255, 255, 255, 0.18)",
-    background: "rgba(12, 16, 24, 0.72)",
+    border: "1px solid rgba(255, 255, 255, 0.20)",
+    background: "rgba(11, 15, 24, 0.78)",
     backdropFilter: "blur(10px)",
-    color: "rgba(236, 242, 252, 0.92)",
+    color: "#f1f5f9",
     fontSize: 11,
     lineHeight: 1.3,
     textDecoration: "none",
     cursor: "pointer",
   };
 
+  const chipStyle = (active: boolean): React.CSSProperties => ({
+    padding: "4px 9px",
+    borderRadius: 9999,
+    border: active ? "1px solid #38bdf8" : "1px solid rgba(255, 255, 255, 0.16)",
+    background: active ? "rgba(14, 116, 144, 0.58)" : "rgba(255, 255, 255, 0.06)",
+    color: active ? "#e0f2fe" : "#e2e8f0",
+    fontSize: 11,
+    lineHeight: 1.25,
+    cursor: "pointer",
+  });
+
+  const activeTimePreset =
+    overrideTimeHours === null
+      ? "live"
+      : (TIME_PRESETS.find((p) => Math.abs(p.hours - overrideTimeHours) < 0.06)?.id ?? "custom");
+
   return (
     <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
 
-      {/* Minimal chill seaside telemetry */}
+      {/* Minimal chill seaside atmosphere pill & compact sky/weather controls */}
       <div
+        ref={controlsGroupRef}
         role="group"
         aria-label="Live local seaside atmosphere"
         style={{
@@ -1495,44 +1621,170 @@ export function LaptopByTheSeaStage() {
           left: 16,
           right: 16,
           display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
+          flexDirection: "column",
+          alignItems: "flex-start",
           gap: 8,
           pointerEvents: "none",
           zIndex: 3,
         }}
       >
         <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6, pointerEvents: "auto" }}>
-          <span style={{ ...pillStyle, cursor: "default", fontVariantNumeric: "tabular-nums" }}>
+          <button
+            type="button"
+            aria-expanded={controlsOpen}
+            aria-controls="seaside-sky-controls"
+            onClick={() => setControlsOpen((v) => !v)}
+            style={{ ...pillStyle, fontVariantNumeric: "tabular-nums" }}
+            title="Adjust time of day or weather"
+          >
             <span
               style={{
                 width: 6,
                 height: 6,
                 borderRadius: 999,
-                background: hud.weatherMatched ? "#38bdf8" : "#f59e0b",
+                background: hud.isCustom ? "#22d3ee" : hud.weatherMatched ? "#38bdf8" : "#f59e0b",
               }}
             />
             {hud.locationLabel} · {hud.clockLabel} · {hud.weatherLabel}
             {hud.temperatureC !== null ? ` · ${hud.temperatureC}°C` : ""}
-          </span>
+            <span aria-hidden="true" style={{ opacity: 0.72, marginLeft: 2 }}>
+              {controlsOpen ? "▴" : "▾"}
+            </span>
+          </button>
+          {hud.isCustom && (
+            <button
+              type="button"
+              onClick={handleResetToLive}
+              style={{ ...pillStyle, borderColor: "rgba(56, 189, 248, 0.45)", color: "#e0f2fe" }}
+              title="Return to your current local time and weather"
+            >
+              Back to live
+            </button>
+          )}
           {!hud.precise && (
             <button
               type="button"
               onClick={handleRequestExactLocation}
               disabled={locBusy}
-              style={{ ...pillStyle, color: "rgba(216, 228, 245, 0.85)" }}
+              style={{ ...pillStyle, color: "#e2e8f0" }}
               title="Snap your coordinates to a 0.25° grid to match exact local sky, stars, and weather"
             >
               {locBusy ? "Locating…" : "Match my sky"}
             </button>
           )}
-          {gpuBadge && (
-            <span style={{ ...pillStyle, cursor: "default", color: "rgba(182, 238, 224, 0.92)" }}>
-              {gpuBadge}
-            </span>
-          )}
         </div>
+
+        {controlsOpen && (
+          <div
+            id="seaside-sky-controls"
+            role="region"
+            aria-label="Seaside time and weather controls"
+            style={{
+              pointerEvents: "auto",
+              width: "min(404px, calc(100vw - 32px))",
+              padding: "12px 14px",
+              borderRadius: 12,
+              border: "1px solid rgba(255, 255, 255, 0.18)",
+              background: "rgba(11, 15, 24, 0.90)",
+              backdropFilter: "blur(14px)",
+              color: "#f1f5f9",
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+              fontSize: 11,
+              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.42)",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
+                  Time of day
+                </span>
+                <span style={{ color: "#e2e8f0", fontVariantNumeric: "tabular-nums" }}>
+                  {hud.clockLabel}
+                  {overrideTimeHours === null ? " · live" : ""}
+                </span>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                <button
+                  type="button"
+                  aria-pressed={activeTimePreset === "live"}
+                  onClick={() => handleSetTimeOverride(null)}
+                  style={chipStyle(activeTimePreset === "live")}
+                >
+                  Live
+                </button>
+                {TIME_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={activeTimePreset === preset.id}
+                    onClick={() => handleSetTimeOverride(preset.hours)}
+                    style={chipStyle(activeTimePreset === preset.id)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="range"
+                aria-label="Time of day hours"
+                min={0}
+                max={23.95}
+                step={0.1}
+                value={Number(hud.timeHours.toFixed(2))}
+                onChange={(e) => handleSetTimeOverride(Number(e.target.value))}
+                style={{ width: "100%", accentColor: "#38bdf8", cursor: "pointer", margin: "2px 0 0" }}
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
+                Weather
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                <button
+                  type="button"
+                  aria-pressed={overrideWeather === null}
+                  onClick={() => handleSetWeatherOverride(null)}
+                  style={chipStyle(overrideWeather === null)}
+                >
+                  Live
+                </button>
+                {WEATHER_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={overrideWeather === opt.id}
+                    onClick={() => handleSetWeatherOverride(opt.id)}
+                    style={chipStyle(overrideWeather === opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {hud.isCustom && (
+              <button
+                type="button"
+                onClick={handleResetToLive}
+                style={{
+                  alignSelf: "flex-start",
+                  padding: "4px 10px",
+                  borderRadius: 9999,
+                  border: "1px solid rgba(56, 189, 248, 0.45)",
+                  background: "rgba(14, 116, 144, 0.32)",
+                  color: "#e0f2fe",
+                  fontSize: 11,
+                  cursor: "pointer",
+                }}
+              >
+                Reset to current sky &amp; weather
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
