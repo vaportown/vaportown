@@ -66,12 +66,15 @@ trail meter --account work-codex --provider openai --bucket weekly --used 74 --a
 trail plan --account work-codex --provider openai --sku 'ChatGPT Pro 200' --at 1796560000
 trail forecast --account work-codex --model gpt-6.2-sol --fuel 100 --as-of 1796560060`;
 
-const CODE_QUICKSTART = `gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz
-gh release verify-asset v0.1.3 vapor-trail.pyz --repo vaportown/vapor-trail
-python3 -I vapor-trail.pyz sync
-python3 -I vapor-trail.pyz status
-python3 -I vapor-trail.pyz sync --claude ~/.claude/projects --account work-claude
-python3 -I vapor-trail.pyz fuel --account work-claude --month 2026-12 --fee 200`;
+const CODE_QUICKSTART = `target=aarch64-apple-darwin  # or x86_64-unknown-linux-gnu, aarch64-unknown-linux-musl
+gh release download v0.2.0 --repo vaportown/vapor-trail --pattern "trail-$target" --pattern SHA256SUMS
+gh release verify-asset v0.2.0 "trail-$target" --repo vaportown/vapor-trail
+chmod 755 "trail-$target"
+"./trail-$target" install --sha256 "$(awk -v f="trail-$target" '$2 == f {print $1}' SHA256SUMS)" --background
+trail sync
+trail status
+trail sync --claude ~/.claude/projects --account work-claude
+trail fuel --account work-claude --month 2026-12 --fee 200`;
 
 interface MarketMapRow {
   readonly category: string;
@@ -132,7 +135,7 @@ const MARKET_MAP_ROWS: readonly MarketMapRow[] = [
   },
   {
     category: "Target architecture",
-    tools: "Vapor Trail v0.1.3 (MIT)",
+    tools: "Vapor Trail v0.2.0 (MIT)",
     storage: "Owner-only local SQLite (0 B prompt text)",
     economics: "4-tier cents (fuel) + P10 to P90 runway",
     beatsTrail: "Baseline",
@@ -205,7 +208,7 @@ Both numbers mislead in opposite directions. Roughly 95% to 99% of input tokens 
 
 Across 2026, an active open-source ecosystem grew around those local session folders. Tools such as **Atuin Threads**, **Letta's \`@letta-ai/trajectory\`**, **Entire**, **SpecStory**, **claude-code-transcripts**, **ccusage**, and **CodexBar** each serve a distinct job. They span cross-machine session resumption, memory formation, Git provenance, and daily cost tables.
 
-We built [Vapor Trail](https://github.com/vaportown/vapor-trail) (MIT) for the missing operational slice: a zero-dependency Python 3.9+ ledger, driven by the \`trail\` command. By default, Trail indexes Claude Code, Codex, and Antigravity logs into local SQLite with **zero prompt bytes stored on disk**. It prices four cache classes in cents (1 fuel = $0.01) and calibrates quota bars into remaining hours inside [Vapor](https://github.com/vaportown/vapor) and [Vapor.app](https://github.com/vaportown/vapor-mac).
+We built [Vapor Trail](https://github.com/vaportown/vapor-trail) (MIT) for the missing operational slice: a ledger shipped as one self-contained \`trail\` binary for macOS and Linux. By default, Trail indexes Claude Code, Codex, and Antigravity logs into local SQLite with **zero prompt bytes stored on disk**. It prices four cache classes in cents (1 fuel = $0.01) and calibrates quota bars into remaining hours inside [Vapor](https://github.com/vaportown/vapor) and [Vapor.app](https://github.com/vaportown/vapor-mac).
 
 > **Why this matters if you ship with AI:** Raw token totals and percentage bars hide agent spend and remaining capacity.
 > - **Six categories:** Know when to pick Atuin Threads, Letta Trajectory, Entire, ccusage, or Vapor Trail.
@@ -249,7 +252,7 @@ Local agent logs mix **conversational context** (prompts, reasoning, diffs, and 
 | 4. HTML publishers | claude-code-transcripts | Static multi-page HTML & GitHub Gists | Human reading view; no multi-CLI ledger | Publishing readable, linkable HTML session transcripts or GitHub Gists in one command |
 | 5. Cost CLIs & menu bars | ccusage, CodexBar | On-demand local JSONL / meter reads | USD tables (ccusage) or live % bars (CodexBar) | Zero-sync npx cost tables across 6+ CLIs (ccusage) and Cursor/Copilot menu meters (CodexBar) |
 | 6. OTLP & cloud tracing | Langfuse, Helicone, OpenLIT | OTel collector or cloud trace database | Live OTLP cost counters & gateway invoices | Centralized org-wide dashboards, API gateway routing, and security trace alerts |
-| Target architecture | Vapor Trail v0.1.3 (MIT) | Owner-only local SQLite (0 B prompt text) | 4-tier cents (fuel) + P10 to P90 runway | Baseline |
+| Target architecture | Vapor Trail v0.2.0 (MIT) | Owner-only local SQLite (0 B prompt text) | 4-tier cents (fuel) + P10 to P90 runway | Baseline |
 
 ### 1. Portable shell and session sync (Atuin Threads)
 
@@ -331,7 +334,7 @@ Trail expresses cost in **fuel**, where **1 fuel = $0.01 USD** (one cent), store
 
 > **Note (Why integer microfuel):** Binary IEEE-754 floating-point numbers cannot represent $0.01 or $0.10 exactly, accumulating rounding drift across hundreds of thousands of API calls. Integer microfuel keeps SQLite sum queries associative and exact to the millionth of a cent.
 
-In [the pricing module](https://github.com/vaportown/vapor-trail/blob/v0.1.3/trail/pricing.py), the pricing function prices all four mutually exclusive token buckets with exact decimal arithmetic and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
+In [the 0.1.3 pricing module](https://github.com/vaportown/vapor-trail/blob/v0.1.3/trail/pricing.py), the Python release that Trail 0.2.0 ports to Rust, the pricing function prices all four mutually exclusive token buckets with exact decimal arithmetic and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
 
 \`\`\`python
 ${CODE_PRICING_PY}
@@ -373,7 +376,7 @@ Vapor Trail does one narrow job well, and several sibling open-source tools are 
 - **Zero-index CLI tables and broad IDE meters:** Run [ccusage](https://github.com/ryoppippi/ccusage) for instant ad-hoc cost tables without a local SQLite database, or [CodexBar](https://github.com/steipete/CodexBar) for Cursor and Copilot menu bar timers.
 - **Trail's three measurement boundaries:** Fuel uses standard models.dev text list rates rather than enterprise discounts. Ambiguous cumulative deltas stay unpriced and show as the gap between calls and priced calls, and unlogged web or mobile chats surface as unattributed meter movement.
 
-Download and verify the single-file \`vapor-trail.pyz\` release (Python 3.9+, zero third-party packages, MIT) to index and price your own local transcripts with zero prompt bytes written to disk:
+Download and verify the \`trail\` binary for your platform (no runtime dependencies, MIT), then install it to index and price your own local transcripts with zero prompt bytes written to disk:
 
 \`\`\`sh
 ${CODE_QUICKSTART}
@@ -473,8 +476,8 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
           Vapor Trail
         </a>{" "}
         (MIT) for the missing operational
-        slice: a zero-dependency Python 3.9+ ledger, driven by the{" "}
-        <code>trail</code> command. By
+        slice: a ledger shipped as one self-contained{" "}
+        <code>trail</code> binary for macOS and Linux. By
         default, Trail indexes Claude Code, Codex, and Antigravity logs into
         local SQLite with <strong>zero prompt bytes stored on disk</strong>. It
         prices four cache classes in cents (1 fuel = $0.01) and
@@ -1089,9 +1092,9 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
           target="_blank"
           rel="noreferrer"
         >
-          the pricing module
+          the 0.1.3 pricing module
         </a>
-        , the pricing function prices all four mutually exclusive token
+        , the Python release that Trail 0.2.0 ports to Rust, the pricing function prices all four mutually exclusive token
         buckets with exact decimal arithmetic and returns no price whenever a log lacks sufficient evidence for an exact list-rate figure:
       </p>
 
@@ -1330,15 +1333,15 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       </ul>
 
       <p>
-        Download and verify the single-file <code>vapor-trail.pyz</code> release
-        (Python 3.9+, zero third-party packages, MIT) to index and price your
+        Download and verify the <code>trail</code> binary for your platform (no
+        runtime dependencies, MIT), then install it to index and price your
         own local transcripts with zero prompt bytes written to disk:
       </p>
 
       <CodeBlock
         code={CODE_QUICKSTART}
         lang="bash"
-        title="Verify vapor-trail.pyz and measure your local archive"
+        title="Verify and install trail, then measure your local archive"
       />
     </>
   ),

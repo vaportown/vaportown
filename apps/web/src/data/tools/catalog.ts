@@ -42,7 +42,7 @@ export interface CostPreset {
 }
 
 /**
- * Reference model rates aligned with Vapor Trail v0.1.3
+ * Reference model rates aligned with Vapor Trail v0.2.0
  * (`models.dev/2026-12-06/standard-text-v1`).
  */
 export const AGENT_RATE_MODELS: readonly AgentRateModel[] = [
@@ -1258,6 +1258,11 @@ export function buildWorkstationBootstrap(
   const seats = Math.max(1, Math.min(4, Math.round(input.seatsPerHarness)));
   const isMac = input.platform === "macos-arm64";
   const browserIncluded = isMac && input.includeVaporBrowser;
+  const trailTarget = isMac
+    ? "aarch64-apple-darwin"
+    : input.platform === "linux-arm64"
+      ? "aarch64-unknown-linux-musl"
+      : "x86_64-unknown-linux-gnu";
 
   const lines: string[] = [
     `# Target: ${input.platform} · ${seats} seat(s) per harness`,
@@ -1323,10 +1328,13 @@ export function buildWorkstationBootstrap(
   if (input.includeVaporTrail) {
     lines.push(
       "",
-      "# 6. Vapor Trail zero-prompt usage ledger (v0.1.3)",
-      "gh release download v0.1.3 --repo vaportown/vapor-trail \\",
-      "  --pattern vapor-trail.pyz",
-      "python3 -I vapor-trail.pyz sync",
+      "# 6. Vapor Trail zero-prompt usage ledger (v0.2.0)",
+      `target=${trailTarget}`,
+      'gh release download v0.2.0 --repo vaportown/vapor-trail --pattern "trail-$target" --pattern SHA256SUMS',
+      'gh release verify-asset v0.2.0 "trail-$target" --repo vaportown/vapor-trail',
+      'chmod 755 "trail-$target"',
+      `"./trail-$target" install --sha256 "$(awk -v f="trail-$target" '$2 == f {print $1}' SHA256SUMS)" --background`,
+      "trail sync",
     );
   }
 
@@ -1698,7 +1706,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How can I measure my actual local Claude Code, Codex, and Antigravity token spend?",
         answer:
-          "Install Vapor Trail (vaportown/vapor-trail, MIT, Python 3.9+ standard library only) and run trail sync && trail status. Trail deduplicates subagent forks, prices all four cache buckets in cents against models.dev, and stores zero bytes of prompt text on disk by default.",
+          "Install Vapor Trail (vaportown/vapor-trail, MIT, one self-contained binary for macOS and Linux) and run trail sync && trail status. Trail deduplicates subagent forks, prices all four cache buckets in cents against models.dev, and stores zero bytes of prompt text on disk by default.",
       },
     ],
   },
@@ -1931,7 +1939,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Reference model cache-tier pricing (USD per 1M tokens)",
       "",
-      "Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.1.3](https://github.com/vaportown/vapor-trail).",
+      "Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.2.0](https://github.com/vaportown/vapor-trail).",
       "",
       "| Model | Harness | Fresh input | Cache read | 5m cache write | Output | Long-context cliff |",
       "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
@@ -1958,11 +1966,12 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "## Measure your own machine locally with Vapor Trail",
       "",
+      "After a one-time install from the [Vapor Trail v0.2.0 release](https://github.com/vaportown/vapor-trail#install):",
+      "",
       "```sh",
-      "gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz",
-      "python3 -I vapor-trail.pyz sync",
-      "python3 -I vapor-trail.pyz status",
-      "python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200",
+      "trail sync",
+      "trail status",
+      "trail fuel --month 2026-12 --fee 200",
       "```",
       "",
     );

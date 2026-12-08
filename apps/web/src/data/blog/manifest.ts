@@ -65,7 +65,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
-    `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Zero-dependency Python 3.9+ SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
+    `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
     `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
     `- [Building Vapor (Buildlog)](${base}/buildlog.md): 32-hour multi-repository commit chronicle, CI verification ratchets, and measured Vapor Trail token receipts.`,
     `- [Plans and Pricing](${base}/pricing.md): Free local Missions and subscription switching on macOS and Linux. Vapor Pro ($10/mo) connects hosts and paired devices over Cloud Relay.`,

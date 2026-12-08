@@ -47,8 +47,8 @@ interface TranscriptArchitectureNode {
 const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
   {
     id: "vapor-trail",
-    chipLabel: "Vapor Trail (v0.1.3)",
-    shortTitle: "Vapor Trail v0.1.3",
+    chipLabel: "Vapor Trail (v0.2.0)",
+    shortTitle: "Vapor Trail v0.2.0",
     toolsLabel: "0 B text · cents · runway",
     categoryBadge: "Target architecture",
     x: 662,

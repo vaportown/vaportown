@@ -89,7 +89,7 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
   {
     id: "trail",
     name: "Vapor Trail",
-    surface: "Python 3.9+ CLI · local SQLite",
+    surface: "Rust CLI · local SQLite",
     status: "Open source",
     tone: "live",
     summary:

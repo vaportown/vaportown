@@ -1038,9 +1038,9 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and
           code: `vapor login import --all
 vapor pool status
 
-# Price your local month against a $200 subscription fee:
-python3 -I vapor-trail.pyz sync
-python3 -I vapor-trail.pyz fuel --month 2026-12 --fee 200`,
+# After installing Vapor Trail, price your local month against a $200 fee:
+trail sync
+trail fuel --month 2026-12 --fee 200`,
         },
       },
     ],

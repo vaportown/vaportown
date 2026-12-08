@@ -201,7 +201,7 @@ vapor pool status`,
             ["Google Antigravity", "agy update (or IDE/CLI auto-updater)", "agy --version"],
             ["Vapor CLI", "Install the tag shown on the latest stable release", "vapor --version"],
             ["Vapor for Mac", "Choose Check for Updates… in the Vapor menu", "About Vapor"],
-            ["Vapor Trail", "gh release download v0.1.3 --repo vaportown/vapor-trail --pattern vapor-trail.pyz", "trail --version"],
+            ["Vapor Trail", "gh release download v0.2.0 --repo vaportown/vapor-trail --pattern \"trail-$target\" --pattern SHA256SUMS, then ./trail-$target install --sha256 DIGEST", "trail --version"],
           ],
         },
         markdown: "For a CLI upgrade, open the [latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest). Use that release’s tag in both the install script URL and VAPOR_VERSION. The example above installs its named version each time.",
@@ -677,7 +677,7 @@ vapor-browser run tab_1 check-staging`,
         heading: "Auditing local spend and pooling multiple subscriptions",
         paragraphs: [
           "When one $200 subscription hits a 5-hour quota stop mid-refactor, enrolling a second $100 or $200 subscription in Vapor is typically 10x cheaper than falling back to unsubsidized API overage billing.",
-          "Pair Vapor with Vapor Trail (MIT, Python 3.9+ standard library) to price your local JSONL transcripts in cents (1 fuel = $0.01) and calibrate 0 to 100% percentage bars into remaining hours of work.",
+          "Pair Vapor with Vapor Trail (MIT, one self-contained binary for macOS and Linux) to price your local JSONL transcripts in cents (1 fuel = $0.01) and calibrate 0 to 100% percentage bars into remaining hours of work.",
         ],
         codeBlocks: [
           {
