@@ -25,6 +25,10 @@ import {
   type RippleStudioParams,
   DEFAULT_RIPPLE_STUDIO_PARAMS,
 } from "./ocean-spectrum.js";
+import {
+  evaluateEarthSkyEphemeris,
+  type EarthSkyEphemeris,
+} from "./celestial-sky.js";
 
 export type CloudFormationId =
   | "trade-cumulus"
@@ -60,14 +64,18 @@ export type LeonidaDisplayMode =
   | "inspect-biolum";
 
 export interface LeonidaOceanParams {
-  // --- Diurnal Time of Day & Astronomy ---
-  /** Local solar clock time in hours (0.00 .. 24.00; 6.2 dawn, 12.5 noon, 18.2 golden hour, 23.0 midnight). */
+  // --- Diurnal Time of Day & All-Earth Astronomy ---
+  /** Local solar clock time in hours (0.00 .. 24.00; scrubbing orbits BOTH sun and moon!). */
   readonly timeOfDayHours: number;
   /** Coastal horizon azimuth rotation relative to solar arc in degrees (-180 .. 180). */
   readonly sunAzimuthOffsetDeg: number;
-  /** Subtropical latitude in degrees (10 .. 45; 25.8 = Miami / Florida Keys / Leonida). */
+  /** Observer latitude on Earth in degrees (-89 .. +89; 25.8 = Leonida Keys, -23.6 = Atacama). */
   readonly latitudeDeg: number;
-  /** Lunar phase illumination at night (0 = new moon, 1 = full moon). */
+  /** Observer longitude on Earth in degrees (-180 .. +180; -80.2 = Leonida Keys). */
+  readonly longitudeDeg: number;
+  /** Day of year (1 .. 365; 195 = mid-July Sagittarius Milky Way season). */
+  readonly dayOfYear: number;
+  /** Lunar orbital cycle phase (0.0 = New, 0.15 = Waxing Crescent, 0.5 = Full, 0.85 = Waning Crescent). */
   readonly moonPhase: number;
 
   // --- Hillaire (2020) Physical Atmosphere & Sunset/Sunrise Scattering ---
@@ -99,6 +107,10 @@ export interface LeonidaOceanParams {
   /** 3D cloud shadow strength cast onto ocean & seabed (0 .. 1.0). */
   readonly cloudShadows: number;
   readonly cloudQuality: CloudQualityTier;
+  /** True 3D wind-advected marine vapor fog density (0 = crystal clear, 0.3 = sea mist, 1.0 = heavy bank). */
+  readonly fogDensity: number;
+  /** Marine vapor fog exponential scale height above water in meters (4 .. 48). */
+  readonly fogHeightM: number;
 
   // --- Spatially-Varying Bathymetry Depth Texture & Seabed Modeling ---
   readonly bathymetryMap: BathymetryMapId;
@@ -149,6 +161,8 @@ export interface LeonidaOceanParams {
   readonly swellOffsetDeg: number;
   /** Horizontal Tessendorf choppiness lambda (0 .. 1.6). */
   readonly choppiness: number;
+  /** Asymmetric forward-pitching cresting/breaking wave lip & spindrift spray (0 .. 1.5). */
+  readonly crestBreaking: number;
   /** Wave amplitude / turbulence gain (0.15 .. 2.0). */
   readonly turbulence: number;
   /** High-frequency capillary wave spectrum boost (0 .. 2.5). */
@@ -261,16 +275,16 @@ export const CLOUD_FORMATION_PROFILES: Record<CloudFormationId, CloudFormationPr
   "towering-cumulonimbus": {
     id: "towering-cumulonimbus",
     label: "Towering Cumulonimbus",
-    meteorology: "Cumulonimbus Incus · 0.8–7.8 km",
-    baseKm: 0.8,
-    topKm: 7.8,
-    weatherScale: 0.036,
-    shapeFreq: 0.19,
-    detailFreq: 1.25,
-    anvilSpread: 0.92,
-    stratusFactor: 0.05,
-    cirrusWeight: 0.48,
-    densityBias: 1.85,
+    meteorology: "Cumulonimbus Incus · 0.9–6.6 km",
+    baseKm: 0.95,
+    topKm: 6.6,
+    weatherScale: 0.032,
+    shapeFreq: 0.21,
+    detailFreq: 1.35,
+    anvilSpread: 0.88,
+    stratusFactor: 0.04,
+    cirrusWeight: 0.42,
+    densityBias: 2.15,
   },
   "stratocumulus": {
     id: "stratocumulus",
@@ -345,29 +359,33 @@ export const CLOUD_FORMATION_PROFILES: Record<CloudFormationId, CloudFormationPr
 };
 
 export const DEFAULT_LEONIDA_PARAMS: LeonidaOceanParams = {
-  // Leonida Golden Hour flagship default (sun ~3.3 deg right over horizon!)
-  timeOfDayHours: 18.04,
-  sunAzimuthOffsetDeg: 6,
+  // Leonida Golden Hour flagship default (Towering Cumulonimbus + Crescent Moon + Cresting Swells!)
+  timeOfDayHours: 18.62,
+  sunAzimuthOffsetDeg: 8,
   latitudeDeg: 25.8,
-  moonPhase: 0.78,
+  longitudeDeg: -80.2,
+  dayOfYear: 195,
+  moonPhase: 0.15, // Waxing Crescent (~20% illuminated)
 
   // Hillaire 2020 physical sunset optics
-  aerosolTurbidity: 1.48,
-  ozoneConcentration: 1.72,
+  aerosolTurbidity: 1.32,
+  ozoneConcentration: 1.82,
   mieAnisotropy: 0.82,
   rayleighScale: 1.08,
   groundAlbedo: 0.22,
 
-  // True 3D Trade-Wind Cumulus
-  cloudFormation: "trade-cumulus",
+  // Default: Towering Cumulonimbus Incus moving with physical wind + shear
+  cloudFormation: "towering-cumulonimbus",
   cloudCoverage: 0.62,
-  cloudDensity: 1.28,
-  cloudHeightScale: 1.24,
+  cloudDensity: 1.55,
+  cloudHeightScale: 1.25,
   cloudErosion: 0.56,
-  cloudWindSpeed: 0.75,
-  cloudSilverLining: 1.48,
-  cloudShadows: 0.78,
+  cloudWindSpeed: 1.0,
+  cloudSilverLining: 1.65,
+  cloudShadows: 0.82,
   cloudQuality: "balanced",
+  fogDensity: 0.04,
+  fogHeightM: 16,
 
   // Spatially-varying Leonida sandbar bathymetry
   bathymetryMap: "leonida-sandbars",
@@ -381,27 +399,28 @@ export const DEFAULT_LEONIDA_PARAMS: LeonidaOceanParams = {
   chlorophyllMgM3: 0.24,
   causticIntensity: 1.15,
   chromaticCaustics: 0.75,
-  sssIntensity: 1.15,
+  sssIntensity: 1.25,
 
-  // Nighttime bioluminescence (auto-emerges as sun drops below horizon)
-  bioluminescence: 1.15,
-  bioShearThreshold: 0.22,
-  bioColorHex: "#14b8ff",
-  bioAmbientPlankton: 0.42,
+  // Nighttime bioluminescence (richer + finer realistic plankton, boosted under dark Crescent/New Moon!)
+  bioluminescence: 1.48,
+  bioShearThreshold: 0.14,
+  bioColorHex: "#12bfff",
+  bioAmbientPlankton: 0.82,
 
-  // 3-Cascade Radix-4 FFT + GPU PDE ocean surface
+  // 3-Cascade Radix-4 FFT + GPU PDE + Cresting Breaking Waves
   fftSize: 128,
   spectrum: "horvath-tma",
-  windSpeedMps: 6.4,
+  windSpeedMps: 7.4,
   windAngleDeg: 22,
-  fetchKm: 135,
-  swell: 0.52,
+  fetchKm: 145,
+  swell: 0.56,
   swellOffsetDeg: -20,
-  choppiness: 1.02,
-  turbulence: 0.88,
+  choppiness: 1.08,
+  crestBreaking: 0.88,
+  turbulence: 0.94,
   capillaryBoost: 1.35,
   microDetail: 0.95,
-  foamIntensity: 0.58,
+  foamIntensity: 0.68,
   foamThreshold: 0.14,
   selfReflection: 0.76,
   selfShadow: 0.62,
@@ -434,8 +453,8 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
   {
     id: "leonida-golden-hour",
     name: "Leonida Golden Hour",
-    badge: "18:02 · Cumulus",
-    subtitle: "Low golden sun over braided turquoise sandbars & 3D trade-wind cumulus",
+    badge: "18:37 · Cumulonimbus",
+    subtitle: "Towering 3D cumulonimbus anvils, golden sunset & cresting turquoise swells",
     patch: { ...DEFAULT_LEONIDA_PARAMS },
   },
   {
@@ -449,9 +468,10 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       aerosolTurbidity: 0.38,
       ozoneConcentration: 1.15,
       cloudFormation: "trade-cumulus",
-      cloudCoverage: 0.56,
+      cloudCoverage: 0.52,
       cloudDensity: 1.32,
       cloudHeightScale: 1.22,
+      fogDensity: 0.0,
       bathymetryMap: "bahamian-lagoon",
       shelfDepthScale: 0.76,
       sandbarRelief: 1.25,
@@ -466,6 +486,7 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       windSpeedMps: 4.2,
       turbulence: 0.64,
       choppiness: 0.76,
+      crestBreaking: 0.45,
       foamIntensity: 0.22,
       cameraPitchDeg: 18,
       cameraDistM: 25,
@@ -474,17 +495,21 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
   {
     id: "bioluminescent-midnight-bay",
     name: "Bioluminescent Midnight Bay",
-    badge: "23:15 · Biolum Bay",
-    subtitle: "Starry midnight cove with electric-blue 480nm dinoflagellate crests & live boat wake",
+    badge: "23:15 · Crescent Moon",
+    subtitle: "Dark crescent moon, real Milky Way & stars, abundant fine 480nm dinoflagellates & wake",
     patch: {
       timeOfDayHours: 23.25,
       sunAzimuthOffsetDeg: 18,
-      moonPhase: 0.56,
-      aerosolTurbidity: 0.58,
+      latitudeDeg: 18.1,
+      longitudeDeg: -65.4,
+      dayOfYear: 195,
+      moonPhase: 0.13, // Thin Waxing Crescent -> maximum bioluminescence visibility!
+      aerosolTurbidity: 0.48,
       ozoneConcentration: 1.35,
       cloudFormation: "cirrus-mares-tails",
-      cloudCoverage: 0.34,
-      cloudDensity: 0.65,
+      cloudCoverage: 0.24,
+      cloudDensity: 0.58,
+      fogDensity: 0.08,
       bathymetryMap: "bioluminescent-cove",
       shelfDepthScale: 0.92,
       sandbarRelief: 1.1,
@@ -493,69 +518,80 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       seagrassCoverage: 0.42,
       waterClarity: 1.0,
       chlorophyllMgM3: 0.38,
-      bioluminescence: 1.35,
-      bioShearThreshold: 0.20,
-      bioColorHex: "#10b4ff",
-      bioAmbientPlankton: 0.55,
-      windSpeedMps: 4.8,
-      turbulence: 0.74,
-      choppiness: 0.94,
-      foamIntensity: 0.24,
-      pdeStrength: 1.05,
-      kelvinWake: 0.82,
-      bloomIntensity: 0.42,
-      exposureEv: 0.0,
-      cameraPitchDeg: 20,
-      cameraDistM: 23,
+      bioluminescence: 1.72,
+      bioShearThreshold: 0.11,
+      bioColorHex: "#12c4ff",
+      bioAmbientPlankton: 0.92,
+      windSpeedMps: 5.2,
+      turbulence: 0.78,
+      choppiness: 0.96,
+      crestBreaking: 0.72,
+      foamIntensity: 0.28,
+      pdeStrength: 1.15,
+      kelvinWake: 0.85,
+      bloomIntensity: 0.44,
+      exposureEv: 0.05,
+      cameraPitchDeg: 14,
+      cameraDistM: 22,
     },
   },
   {
-    id: "crimson-anvil-sunset",
-    name: "Crimson Sunset · Towering Anvil",
-    badge: "18:08 · Cumulonimbus",
-    subtitle: "Saharan-dust amber sunset under towering 3D cumulonimbus anvils & glowing silver linings",
+    id: "tropical-downpour-squall",
+    name: "Tropical Downpour · Breaking Surf",
+    badge: "16:25 · Heavy Rain",
+    subtitle: "Wind-lashed torrential rain, cresting Beaufort 8 rollers, virga squall & marine mist",
     patch: {
-      timeOfDayHours: 18.14,
-      sunAzimuthOffsetDeg: -2,
-      aerosolTurbidity: 2.15,
-      ozoneConcentration: 1.95,
-      mieAnisotropy: 0.85,
-      cloudFormation: "towering-cumulonimbus",
-      cloudCoverage: 0.68,
-      cloudDensity: 1.55,
-      cloudHeightScale: 1.35,
-      cloudSilverLining: 1.72,
-      bathymetryMap: "leonida-sandbars",
-      shelfDepthScale: 1.15,
+      timeOfDayHours: 16.42,
+      sunAzimuthOffsetDeg: -26,
+      aerosolTurbidity: 1.95,
+      ozoneConcentration: 1.25,
+      cloudFormation: "tropical-squall",
+      cloudCoverage: 0.88,
+      cloudDensity: 2.05,
+      cloudHeightScale: 1.38,
+      cloudShadows: 0.94,
+      fogDensity: 0.30,
+      fogHeightM: 22,
+      bathymetryMap: "open-shelf-slope",
+      shelfDepthScale: 1.25,
       sandPreset: "leonida-gold",
       sandColorHex: SAND_PRESET_COLORS["leonida-gold"].hex,
-      waterClarity: 0.95,
-      chlorophyllMgM3: 0.28,
-      windSpeedMps: 8.4,
-      swell: 0.62,
-      turbulence: 1.05,
-      choppiness: 1.12,
-      foamIntensity: 0.72,
-      bloomIntensity: 0.42,
-      cameraPitchDeg: 13,
-      cameraDistM: 21,
+      waterClarity: 0.58,
+      chlorophyllMgM3: 0.72,
+      spectrum: "jonswap",
+      windSpeedMps: 18.8,
+      fetchKm: 340,
+      swell: 0.72,
+      turbulence: 1.56,
+      choppiness: 1.34,
+      crestBreaking: 1.35,
+      capillaryBoost: 1.65,
+      foamIntensity: 1.62,
+      foamThreshold: 0.24,
+      rainAmount: 0.92,
+      selfReflection: 0.86,
+      selfShadow: 0.74,
+      cameraPitchDeg: 14,
+      cameraDistM: 22,
     },
   },
   {
-    id: "flamingo-dawn-mackerel",
-    name: "Flamingo Dawn · Mackerel Sky",
-    badge: "05:56 · Altocumulus",
-    subtitle: "Chappuis-band rose & lavender sunrise lighting 3D altocumulus wavelets over pink coral",
+    id: "marine-fog-dawn",
+    name: "Misty Dawn · Marine Vapor Fog",
+    badge: "05:24 · Heavy Mist",
+    subtitle: "Swirling 3D wind-advected sea fog lit rose-gold by dawn over organic altocumulus",
     patch: {
-      timeOfDayHours: 5.93,
-      sunAzimuthOffsetDeg: -172,
-      aerosolTurbidity: 1.25,
-      ozoneConcentration: 2.25,
+      timeOfDayHours: 5.40,
+      sunAzimuthOffsetDeg: 176,
+      aerosolTurbidity: 1.22,
+      ozoneConcentration: 2.15,
       mieAnisotropy: 0.80,
       cloudFormation: "altocumulus-mackerel",
       cloudCoverage: 0.64,
-      cloudDensity: 1.12,
-      cloudSilverLining: 1.55,
+      cloudDensity: 1.35,
+      cloudSilverLining: 1.65,
+      fogDensity: 0.56,
+      fogHeightM: 18,
       bathymetryMap: "bahamian-lagoon",
       shelfDepthScale: 0.88,
       sandPreset: "pink-coral",
@@ -563,12 +599,13 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       seagrassCoverage: 0.24,
       waterClarity: 1.24,
       chlorophyllMgM3: 0.14,
-      causticIntensity: 0.9,
-      windSpeedMps: 3.2,
+      causticIntensity: 0.85,
+      windSpeedMps: 4.5,
       swell: 0.68,
-      turbulence: 0.54,
-      choppiness: 0.65,
-      foamIntensity: 0.12,
+      turbulence: 0.64,
+      choppiness: 0.72,
+      crestBreaking: 0.45,
+      foamIntensity: 0.16,
       cameraPitchDeg: 14,
       cameraDistM: 21,
     },
@@ -586,6 +623,7 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       cloudFormation: "stratocumulus",
       cloudCoverage: 0.52,
       cloudDensity: 1.18,
+      fogDensity: 0.02,
       bathymetryMap: "coral-atoll-dropoff",
       shelfDepthScale: 1.05,
       sandbarRelief: 1.30,
@@ -596,65 +634,65 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       chlorophyllMgM3: 0.09,
       causticIntensity: 1.55,
       chromaticCaustics: 0.88,
-      windSpeedMps: 5.4,
-      turbulence: 0.78,
-      choppiness: 0.88,
-      foamIntensity: 0.36,
-      cameraPitchDeg: 25,
+      windSpeedMps: 6.4,
+      turbulence: 0.84,
+      choppiness: 0.94,
+      crestBreaking: 0.95,
+      foamIntensity: 0.46,
+      cameraPitchDeg: 24,
       cameraDistM: 27,
     },
   },
   {
-    id: "tropical-squall-front",
-    name: "Tropical Squall · Storm Front",
-    badge: "16:25 · Bft 8 Gale",
-    subtitle: "Churning Beaufort 8 swells, looming 3D tropical squall clouds, rain & sweeping cloud shadows",
+    id: "southern-milky-way-reef",
+    name: "Atacama · Southern Milky Way",
+    badge: "02:15 · 23.6°S Sky",
+    subtitle: "Southern Cross & blazing Sagittarius Galactic Core over cresting Pacific rollers",
     patch: {
-      timeOfDayHours: 16.42,
-      sunAzimuthOffsetDeg: -26,
-      aerosolTurbidity: 1.95,
+      timeOfDayHours: 2.25,
+      sunAzimuthOffsetDeg: 10,
+      latitudeDeg: -23.6,
+      longitudeDeg: -70.4,
+      dayOfYear: 196,
+      moonPhase: 0.06, // Ultra-thin New Crescent for crystal dark-sky Milky Way
+      aerosolTurbidity: 0.35,
       ozoneConcentration: 1.25,
-      cloudFormation: "tropical-squall",
-      cloudCoverage: 0.86,
-      cloudDensity: 1.95,
-      cloudHeightScale: 1.35,
-      cloudShadows: 0.94,
-      bathymetryMap: "open-shelf-slope",
-      shelfDepthScale: 1.35,
-      sandPreset: "leonida-gold",
-      sandColorHex: SAND_PRESET_COLORS["leonida-gold"].hex,
-      waterClarity: 0.58,
-      chlorophyllMgM3: 0.72,
-      spectrum: "jonswap",
-      windSpeedMps: 18.4,
-      fetchKm: 340,
-      swell: 0.72,
-      turbulence: 1.52,
-      choppiness: 1.32,
-      capillaryBoost: 1.65,
-      foamIntensity: 1.58,
-      foamThreshold: 0.24,
-      rainAmount: 0.72,
-      selfReflection: 0.86,
-      selfShadow: 0.74,
-      cameraPitchDeg: 14,
-      cameraDistM: 22,
+      cloudFormation: "clear-halo",
+      cloudCoverage: 0.14,
+      cloudDensity: 0.45,
+      fogDensity: 0.04,
+      bathymetryMap: "bioluminescent-cove",
+      shelfDepthScale: 1.2,
+      sandPreset: "volcanic-black",
+      sandColorHex: SAND_PRESET_COLORS["volcanic-black"].hex,
+      bioluminescence: 1.48,
+      bioShearThreshold: 0.14,
+      bioAmbientPlankton: 0.85,
+      windSpeedMps: 6.2,
+      turbulence: 0.88,
+      choppiness: 1.02,
+      crestBreaking: 0.85,
+      foamIntensity: 0.35,
+      bloomIntensity: 0.44,
+      cameraPitchDeg: 10,
+      cameraDistM: 20,
     },
   },
   {
     id: "volcanic-blue-hour",
-    name: "Volcanic Reef · Glassy Twilight",
-    badge: "18:36 · Blue Hour",
-    subtitle: "Glassy calm ripples over dark basalt sand reflecting deep ozone twilight & early bioluminescence",
+    name: "Volcanic Reef · Crescent Blue Hour",
+    badge: "19:52 · Crescent",
+    subtitle: "Light drizzle ripples & orbiting crescent moon over dark basalt & glowing twilight mist",
     patch: {
-      timeOfDayHours: 18.60,
-      sunAzimuthOffsetDeg: 0,
-      moonPhase: 0.85,
-      aerosolTurbidity: 0.85,
+      timeOfDayHours: 19.86,
+      sunAzimuthOffsetDeg: -10,
+      moonPhase: 0.14, // Waxing Crescent hanging right above the western horizon!
+      aerosolTurbidity: 0.82,
       ozoneConcentration: 2.25,
-      cloudFormation: "stratocumulus",
-      cloudCoverage: 0.44,
-      cloudDensity: 1.05,
+      cloudFormation: "towering-cumulonimbus",
+      cloudCoverage: 0.36,
+      cloudDensity: 1.12,
+      fogDensity: 0.14,
       bathymetryMap: "bioluminescent-cove",
       shelfDepthScale: 0.95,
       sandPreset: "volcanic-black",
@@ -662,109 +700,38 @@ export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [
       seagrassCoverage: 0.18,
       waterClarity: 1.1,
       chlorophyllMgM3: 0.22,
-      bioluminescence: 1.15,
-      bioShearThreshold: 0.24,
-      bioAmbientPlankton: 0.42,
-      windSpeedMps: 2.2,
+      bioluminescence: 1.45,
+      bioShearThreshold: 0.16,
+      bioAmbientPlankton: 0.72,
+      windSpeedMps: 3.4,
       swell: 0.74,
-      turbulence: 0.38,
-      choppiness: 0.48,
-      foamIntensity: 0.08,
-      bloomIntensity: 0.36,
-      cameraPitchDeg: 15,
+      turbulence: 0.48,
+      choppiness: 0.58,
+      crestBreaking: 0.35,
+      rainAmount: 0.28,
+      foamIntensity: 0.12,
+      bloomIntensity: 0.38,
+      cameraPitchDeg: 10,
       cameraDistM: 20,
     },
   },
 ];
 
-export interface SolarEphemerisState {
-  readonly sunDir: readonly [number, number, number];
-  readonly moonDir: readonly [number, number, number];
-  readonly sunElevationDeg: number;
-  readonly sunAzimuthDeg: number;
-  /** 0 = bright daytime, 1 = deep astronomical night (drives stars, moon & bioluminescence). */
-  readonly nightFactor: number;
-  /** 0..1 golden/twilight warm drama factor peaking near solar horizon crossing. */
-  readonly twilightFactor: number;
-  /** Automatic exposure compensation multiplier so 24h transitions stay balanced. */
-  readonly autoExposureGain: number;
-  readonly clockLabel: string;
-  readonly phaseLabel: string;
-}
+export type SolarEphemerisState = EarthSkyEphemeris;
 
 /**
- * Computes exact physical 24-hour solar & lunar unit vectors for subtropical Leonida.
- * 06:00 -> East sunrise (+X / -Z), 12:00 -> overhead noon, 18:00 -> West sunset (-X / -Z).
+ * Computes exact All-Earth 24-hour solar, orbiting lunar, and J2000 celestial
+ * sphere ephemeris for any observer latitude, longitude, day of year, and lunar phase.
  */
 export function evaluateSolarState(params: LeonidaOceanParams): SolarEphemerisState {
-  const h = ((params.timeOfDayHours % 24) + 24) % 24;
-  const hourAngle = ((h - 12) / 12) * Math.PI; // -pi midnight, 0 noon, +pi/2 sunset
-  const latRad = (Math.max(5, Math.min(60, params.latitudeDeg)) * Math.PI) / 180;
-  // Subtropical summer declination (~+10 deg) for authentic Leonida long golden hours
-  const declRad = (9.5 * Math.PI) / 180;
-
-  const sinEl = Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(hourAngle);
-  const elRad = Math.asin(Math.max(-0.999, Math.min(0.999, sinEl)));
-  const cosEl = Math.max(Math.cos(elRad), 1e-4);
-
-  // Compute local solar azimuth (0 = straight ahead -Z at sunset/sunrise depending on offset)
-  const sinAz = (-Math.cos(declRad) * Math.sin(hourAngle)) / cosEl;
-  const cosAz = (Math.sin(declRad) - Math.sin(latRad) * sinEl) / (Math.cos(latRad) * cosEl);
-  const baseAzRad = Math.atan2(sinAz, cosAz);
-  // Rotate so default Leonida golden hour (~18:10) sits squarely over the ocean horizon (-Z)
-  const offsetRad = ((params.sunAzimuthOffsetDeg + 90) * Math.PI) / 180;
-  const azRad = baseAzRad + offsetRad;
-
-  const sx = Math.sin(azRad) * Math.cos(elRad);
-  const sy = Math.sin(elRad);
-  const sz = -Math.cos(azRad) * Math.cos(elRad);
-  const sLen = Math.hypot(sx, sy, sz) || 1;
-  const sunDir: readonly [number, number, number] = [sx / sLen, sy / sLen, sz / sLen];
-
-  // Moon rises cleanly above the ocean horizon when the sun sets
-  const moonElRad = Math.max(0.28, Math.min(1.05, 0.42 - sy * 0.62));
-  const moonAzRad = ((params.sunAzimuthOffsetDeg - 16) * Math.PI) / 180;
-  const mx = Math.sin(moonAzRad) * Math.cos(moonElRad);
-  const my = Math.sin(moonElRad);
-  const mz = -Math.cos(moonAzRad) * Math.cos(moonElRad);
-  const mLen = Math.hypot(mx, my, mz) || 1;
-  const moonDir: readonly [number, number, number] = [mx / mLen, my / mLen, mz / mLen];
-
-  const sunElevationDeg = (elRad * 180) / Math.PI;
-  const sunAzimuthDeg = (((azRad * 180) / Math.PI + 540) % 360) - 180;
-
-  // Smooth night activation across civil -> nautical twilight (-1 deg .. -10 deg)
-  const nightFactor = Math.max(0, Math.min(1, (-1.0 - sunElevationDeg) / 9.5));
-  const twilightFactor = Math.exp(-Math.pow((sunElevationDeg - 0.5) / 7.5, 2));
-
-  // Calibrated Sunny-16 diurnal auto-exposure: deep cobalt Caribbean noon (0.20) -> radiant golden hour (0.58) -> twilight (1.02) -> starry night (1.58)
-  const highSunT = Math.max(0, Math.min(1, (sunElevationDeg - 1.5) / 28.0));
-  const dayGain = 0.58 - 0.38 * Math.pow(highSunT, 0.68);
-  const autoExposureGain = dayGain + 0.44 * twilightFactor * (1 - highSunT) + 1.05 * nightFactor;
-
-  const hh = Math.floor(h);
-  const mm = Math.floor((h - hh) * 60);
-  const clockLabel = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-
-  let phaseLabel = "Daylight";
-  if (sunElevationDeg < -12) phaseLabel = "Astronomical Night";
-  else if (sunElevationDeg < -6) phaseLabel = "Nautical Twilight";
-  else if (sunElevationDeg < 0) phaseLabel = h < 12 ? "Dawn Blue Hour" : "Dusk Blue Hour";
-  else if (sunElevationDeg < 9) phaseLabel = h < 12 ? "Golden Sunrise" : "Golden Hour";
-  else if (sunElevationDeg < 24) phaseLabel = h < 12 ? "Morning Sun" : "Late Afternoon";
-  else phaseLabel = "Tropical High Sun";
-
-  return {
-    sunDir,
-    moonDir,
-    sunElevationDeg,
-    sunAzimuthDeg,
-    nightFactor,
-    twilightFactor,
-    autoExposureGain,
-    clockLabel,
-    phaseLabel,
-  };
+  return evaluateEarthSkyEphemeris({
+    timeOfDayHours: params.timeOfDayHours,
+    latitudeDeg: params.latitudeDeg,
+    longitudeDeg: params.longitudeDeg,
+    dayOfYear: params.dayOfYear,
+    sunAzimuthOffsetDeg: params.sunAzimuthOffsetDeg,
+    moonPhase: params.moonPhase,
+  });
 }
 
 /** Adapts LeonidaOceanParams into the RippleStudioParams subset needed by OceanFftGpuEngine. */

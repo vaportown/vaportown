@@ -21,6 +21,7 @@
     "./water-physics": "./src/webgl/water-physics.ts",
     "./ocean-spectrum": "./src/webgl/ocean-spectrum.ts",
     "./leonida-ocean": "./src/webgl/leonida-ocean.ts",
+    "./celestial-sky": "./src/webgl/celestial-sky.ts",
     "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
     "./sky-shaders": "./src/webgl/sky-shaders.ts",
     "./seascape-sim": "./src/webgl/seascape-sim.ts",

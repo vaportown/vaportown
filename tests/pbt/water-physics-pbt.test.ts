@@ -44,6 +44,13 @@ import {
   generateBathymetryTextureData,
   type BathymetryMapId,
 } from "../../packages/mockups/src/webgl/leonida-ocean.ts";
+import {
+  EARTH_LOCATIONS,
+  GALACTIC_CENTER_EQ,
+  GALACTIC_NORTH_EQ,
+  evaluateEarthSkyEphemeris,
+  getAllSkyStarCatalog,
+} from "../../packages/mockups/src/webgl/celestial-sky.ts";
 
 describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", () => {
   it("satisfies finite-depth gravity-capillary dispersion and positive group/phase velocities", () => {
@@ -412,5 +419,104 @@ describe("Water physical oceanography & 2D SVG distillation invariants (PBT)", (
       assert.ok(tel.attenuationDepthRgbM[0] < tel.attenuationDepthRgbM[1]);
       assert.ok(tel.attenuationDepthRgbM[2] > tel.attenuationDepthRgbM[0]);
     }
+
+    // 4. Default cloud formation is Towering Cumulonimbus and default Moon is Waxing Crescent
+    assert.equal(DEFAULT_LEONIDA_PARAMS.cloudFormation, "towering-cumulonimbus");
+    assert.ok(DEFAULT_LEONIDA_PARAMS.moonPhase > 0.05 && DEFAULT_LEONIDA_PARAMS.moonPhase < 0.25);
+  });
+
+  it("verifies all-Earth J2000 star catalog isotropy, orthonormal sky rotation, orbiting moon, and scotopic bioluminescence contrast", () => {
+    const stars = getAllSkyStarCatalog();
+    assert.ok(stars.length >= 2500, `Expected >= 2500 stars, got ${stars.length}`);
+
+    let northHigh = 0;
+    let southHigh = 0;
+    for (const s of stars) {
+      const len = Math.hypot(s.x, s.y, s.z);
+      assert.ok(Math.abs(len - 1) < 1e-5, `Star vector not unit length: ${len}`);
+      assert.ok(s.r >= 0 && s.r <= 1.01 && s.g >= 0 && s.g <= 1.01 && s.b >= 0 && s.b <= 1.01);
+      if (s.z > 0.5) northHigh++;
+      if (s.z < -0.5) southHigh++;
+    }
+    assert.ok(northHigh > 200 && southHigh > 200, `Both hemispheres must be populated: N=${northHigh}, S=${southHigh}`);
+
+    // Galactic pole & galactic center are unit-length and nearly orthogonal (dot ~ 0)
+    const gpLen = Math.hypot(...GALACTIC_NORTH_EQ);
+    const gcLen = Math.hypot(...GALACTIC_CENTER_EQ);
+    const gDot =
+      GALACTIC_NORTH_EQ[0] * GALACTIC_CENTER_EQ[0] +
+      GALACTIC_NORTH_EQ[1] * GALACTIC_CENTER_EQ[1] +
+      GALACTIC_NORTH_EQ[2] * GALACTIC_CENTER_EQ[2];
+    assert.ok(Math.abs(gpLen - 1) < 1e-5 && Math.abs(gcLen - 1) < 1e-5);
+    assert.ok(Math.abs(gDot) < 0.02, `Galactic north and center should be orthogonal, dot=${gDot}`);
+
+    // Orthonormality of eqToLocalMat3 (det == +1) across any point on Earth & time of year
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0, max: 24, noNaN: true }),
+        fc.double({ min: -85, max: 85, noNaN: true }),
+        fc.double({ min: -180, max: 180, noNaN: true }),
+        fc.integer({ min: 1, max: 365 }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (timeOfDayHours, latitudeDeg, longitudeDeg, dayOfYear, moonPhase) => {
+          const ep = evaluateEarthSkyEphemeris({
+            timeOfDayHours,
+            latitudeDeg,
+            longitudeDeg,
+            dayOfYear,
+            sunAzimuthOffsetDeg: 18,
+            moonPhase,
+          });
+          const m = ep.eqToLocalMat3;
+          // Columns (c0, c1, c2) must be unit vectors and mutually orthogonal with det = +1
+          const det =
+            m[0] * (m[4] * m[8] - m[5] * m[7]) -
+            m[3] * (m[1] * m[8] - m[2] * m[7]) +
+            m[6] * (m[1] * m[5] - m[2] * m[4]);
+          assert.ok(Math.abs(det - 1) < 1e-5, `Expected right-handed det=+1, got ${det}`);
+          assert.ok(ep.moonIllumination >= 0 && ep.moonIllumination <= 1);
+          assert.ok(ep.biolumMoonContrast > 0.4 && ep.biolumMoonContrast <= 1.35);
+        },
+      ),
+      { numRuns: 80 },
+    );
+
+    // Scrubbing time physically orbits the moon across elevations
+    const moonElevs = [0, 4, 8, 12, 16, 20].map(
+      (h) =>
+        evaluateEarthSkyEphemeris({
+          timeOfDayHours: h,
+          latitudeDeg: 25.8,
+          longitudeDeg: -80.2,
+          dayOfYear: 182,
+          sunAzimuthOffsetDeg: 18,
+          moonPhase: 0.32,
+        }).moonElevationDeg,
+    );
+    const moonRange = Math.max(...moonElevs) - Math.min(...moonElevs);
+    assert.ok(moonRange > 50, `Expected Moon to orbit across sky, got elevation range ${moonRange}`);
+
+    // Lower moon illumination (Crescent vs Full Moon when both are above horizon) boosts biolumMoonContrast
+    const crescent = evaluateEarthSkyEphemeris({
+      timeOfDayHours: 23.0,
+      latitudeDeg: 18.1,
+      longitudeDeg: -65.4,
+      dayOfYear: 205,
+      sunAzimuthOffsetDeg: 18,
+      moonPhase: 0.14,
+    });
+    const fullMoon = evaluateEarthSkyEphemeris({
+      timeOfDayHours: 23.0,
+      latitudeDeg: 18.1,
+      longitudeDeg: -65.4,
+      dayOfYear: 205,
+      sunAzimuthOffsetDeg: 18,
+      moonPhase: 0.5,
+    });
+    assert.ok(
+      crescent.biolumMoonContrast > fullMoon.biolumMoonContrast + 0.3,
+      `Expected Crescent (${crescent.biolumMoonContrast}) > Full (${fullMoon.biolumMoonContrast}) biolum contrast`,
+    );
+    assert.ok(EARTH_LOCATIONS.some((l) => l.hemisphere === "N") && EARTH_LOCATIONS.some((l) => l.hemisphere === "S"));
   });
 });

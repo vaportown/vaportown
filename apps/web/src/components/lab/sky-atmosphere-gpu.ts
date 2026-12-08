@@ -403,7 +403,7 @@ export class SkyAtmosphereGpuEngine {
   update(params: LeonidaOceanParams): boolean {
     const mediumKey = `${params.rayleighScale.toFixed(3)}|${params.aerosolTurbidity.toFixed(3)}|${params.ozoneConcentration.toFixed(3)}|${params.mieAnisotropy.toFixed(3)}|${params.groundAlbedo.toFixed(3)}`;
     const solar = evaluateSolarState(params);
-    const skyKey = `${mediumKey}|${params.timeOfDayHours.toFixed(3)}|${params.sunAzimuthOffsetDeg}|${params.latitudeDeg.toFixed(1)}`;
+    const skyKey = `${mediumKey}|${params.timeOfDayHours.toFixed(3)}|${params.sunAzimuthOffsetDeg}|${params.latitudeDeg.toFixed(1)}|${params.longitudeDeg.toFixed(1)}|${params.dayOfYear}`;
 
     if (skyKey === this.lastSkyKey) return false;
 
