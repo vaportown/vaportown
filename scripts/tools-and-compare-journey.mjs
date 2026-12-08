@@ -39,6 +39,9 @@ try {
       if (url.pathname === "/api/analytics/config") {
         return route.fulfill({ json: { enabled: false } });
       }
+      if (url.pathname === "/api/trail/badge.svg") {
+        return route.continue();
+      }
       return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
     }
     return route.continue();
@@ -260,12 +263,44 @@ try {
     ["/docs/portable-agents-md-and-claude-md.md", "# Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity"],
     ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshooting Claude Code, Codex, and Antigravity quota and session limits"],
     ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
+    ["/compare/openclaw-vs-hermes-agent-vs-vapor.md", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
+    ["/compare/codex-vs-cursor.md", "# OpenAI Codex CLI vs. Cursor for repository engineering"],
+    ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor"],
+    ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
+    ["/music/midi-editor.md", "# Online MIDI Editor and Live Text Score Studio"],
   ]) {
     const res = await page.request.get(`${origin}${mdPath}`);
     assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
     const body = await res.text();
     assert.ok(body.includes(marker), `Missing heading marker in ${mdPath}`);
   }
+
+  // 5b. Open /forum troubleshooting thread and recover from unknown thread slug.
+  await page.goto(`${origin}/forum`);
+  await page
+    .getByRole("link", {
+      name: "Recovering active diffs after Claude Code 429 or 5-hour limits",
+    })
+    .click();
+  await page.waitForURL(
+    "**/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+  );
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "Recovering active diffs after Claude Code 429 or 5-hour limits",
+    })
+    .waitFor();
+  await assertNoOverflow(page, "/forum/:slug desktop");
+  await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "04b-forum-thread.png");
+
+  await page.goto(`${origin}/forum/no-such-thread`);
+  await page
+    .getByRole("heading", { level: 1, name: "Forum thread not found." })
+    .waitFor();
+  await page.getByRole("link", { name: "Back to Vapor Forum" }).click();
+  await page.waitForURL("**/forum");
 
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
@@ -293,6 +328,9 @@ try {
     "/docs/git-worktrees-for-coding-agents",
     "/docs/portable-agents-md-and-claude-md",
     "/docs/quota-errors-and-limit-troubleshooting",
+    "/compare/openclaw-vs-hermes-agent-vs-vapor",
+    "/docs/mac-mini-always-on-coding-agent-host",
+    "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
   ]) {
     await page.goto(`${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();

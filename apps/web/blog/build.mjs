@@ -14,8 +14,18 @@ const publicBlogDir = path.join(publicDir, "blog");
 const publicDocsDir = path.join(publicDir, "docs");
 const publicToolsDir = path.join(publicDir, "tools");
 const publicCompareDir = path.join(publicDir, "compare");
+const publicForumDir = path.join(publicDir, "forum");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
+const { marked } = require("marked");
+
+function renderMarkdownAsFeedHtml(markdownBody) {
+  return String(marked.parse(String(markdownBody ?? ""), { async: false })).trim();
+}
+
+function escapeCdata(value) {
+  return String(value).replaceAll("]]>", "]]]]><![CDATA[>");
+}
 
 function escapeXml(value) {
   return String(value)
@@ -81,12 +91,13 @@ function formatPostMarkdown(post) {
   return `${header}${post.markdownBody.trim()}\n`;
 }
 
-function formatRssXml(posts) {
+function formatRssXml(posts, selfPath = "/blog/rss.xml") {
   const indexable = posts.filter((p) => p.indexable);
   const items = indexable
     .map((post) => {
       const pubDate = new Date(`${post.publishedAt}T12:00:00Z`).toUTCString();
       const url = `${CANONICAL_ORIGIN}/blog/${post.slug}`;
+      const htmlContent = renderMarkdownAsFeedHtml(post.markdownBody);
       return [
         "    <item>",
         `      <title>${escapeXml(post.title)}</title>`,
@@ -95,6 +106,7 @@ function formatRssXml(posts) {
         `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
         `      <category>${escapeXml(post.category)}</category>`,
         `      <description>${escapeXml(post.dek)}</description>`,
+        `      <content:encoded><![CDATA[${escapeCdata(htmlContent)}]]></content:encoded>`,
         "    </item>",
       ].join("\n");
     })
@@ -102,16 +114,64 @@ function formatRssXml(posts) {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
     "  <channel>",
     "    <title>Vapor Engineering Blog</title>",
     `    <link>${CANONICAL_ORIGIN}/blog</link>`,
-    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.</description>",
+    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics, backed by shipped Rust, Swift, and TypeScript.</description>",
     "    <language>en-us</language>",
-    `    <atom:link href="${CANONICAL_ORIGIN}/blog/rss.xml" rel="self" type="application/rss+xml" />`,
+    `    <atom:link href="${CANONICAL_ORIGIN}${selfPath}" rel="self" type="application/rss+xml" />`,
     items,
     "  </channel>",
     "</rss>",
+    "",
+  ].join("\n");
+}
+
+function formatAtomXml(posts) {
+  const indexable = posts.filter((p) => p.indexable);
+  const latestDate = indexable
+    .map((p) => p.updatedAt ?? p.publishedAt)
+    .sort()
+    .at(-1) ?? "2026-12-07";
+  const feedUpdated = `${latestDate}T12:00:00Z`;
+  const entries = indexable
+    .map((post) => {
+      const url = `${CANONICAL_ORIGIN}/blog/${post.slug}`;
+      const published = `${post.publishedAt}T12:00:00Z`;
+      const updated = `${post.updatedAt ?? post.publishedAt}T12:00:00Z`;
+      const htmlContent = renderMarkdownAsFeedHtml(post.markdownBody);
+      return [
+        "  <entry>",
+        `    <title>${escapeXml(post.title)}</title>`,
+        `    <link href="${escapeXml(url)}" rel="alternate" type="text/html" />`,
+        `    <link href="${escapeXml(url)}.md" rel="alternate" type="text/markdown" />`,
+        `    <id>${escapeXml(url)}</id>`,
+        `    <published>${escapeXml(published)}</published>`,
+        `    <updated>${escapeXml(updated)}</updated>`,
+        `    <category term="${escapeXml(post.category)}" />`,
+        "    <author>",
+        `      <name>${escapeXml(post.review?.author ?? "Vapor Engineering")}</name>`,
+        `      <uri>${CANONICAL_ORIGIN}</uri>`,
+        "    </author>",
+        `    <summary>${escapeXml(post.dek)}</summary>`,
+        `    <content type="html"><![CDATA[${escapeCdata(htmlContent)}]]></content>`,
+        "  </entry>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<feed xmlns="http://www.w3.org/2005/Atom">',
+    "  <title>Vapor Engineering Blog</title>",
+    "  <subtitle>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics.</subtitle>",
+    `  <link href="${CANONICAL_ORIGIN}/blog/atom.xml" rel="self" type="application/atom+xml" />`,
+    `  <link href="${CANONICAL_ORIGIN}/blog" rel="alternate" type="text/html" />`,
+    `  <id>${CANONICAL_ORIGIN}/blog</id>`,
+    `  <updated>${escapeXml(feedUpdated)}</updated>`,
+    entries,
+    "</feed>",
     "",
   ].join("\n");
 }
@@ -140,6 +200,7 @@ function formatRobotsTxt(origin) {
         ? ["Content-Signal: search=yes, ai-input=yes, ai-train=yes"]
         : []),
       "Allow: /",
+      "Allow: /api/trail/badge.svg",
       "Disallow: /api/",
       "Disallow: /auth",
       "Disallow: /account",
@@ -499,6 +560,75 @@ function buildComparisonJsonLd(cmp, imageUrl) {
   };
 }
 
+function buildForumThreadJsonLd(thread, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${thread.path}`;
+  const answerText = thread.acceptedAnswer.body.join(" ");
+  const questionText = `${thread.errorSignature}. ${thread.questionBody.join(" ")}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrgPublisher(),
+      buildBreadcrumbs([
+        { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+        { name: "Vapor Forum", url: `${CANONICAL_ORIGIN}/forum` },
+        { name: thread.title, url: fullUrl },
+      ]),
+      {
+        "@type": "DiscussionForumPosting",
+        headline: thread.title,
+        description: thread.description,
+        articleSection: thread.category,
+        datePublished: thread.publishedAt,
+        url: fullUrl,
+        image: imageUrl,
+        author: {
+          "@type": "Organization",
+          name: "Vapor Engineering",
+          url: CANONICAL_ORIGIN,
+        },
+        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        text: questionText,
+        commentCount: 1,
+        comment: [
+          {
+            "@type": "Comment",
+            author: {
+              "@type": "Organization",
+              name: thread.acceptedAnswer.authorRole,
+            },
+            datePublished: thread.publishedAt,
+            text: answerText,
+          },
+        ],
+      },
+      {
+        "@type": "QAPage",
+        mainEntity: {
+          "@type": "Question",
+          name: thread.questionHeading,
+          text: questionText,
+          answerCount: 1,
+          dateCreated: thread.publishedAt,
+          author: {
+            "@type": "Organization",
+            name: thread.askedBy,
+          },
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: answerText,
+            dateCreated: thread.publishedAt,
+            url: `${fullUrl}#accepted-answer`,
+            author: {
+              "@type": "Organization",
+              name: thread.acceptedAnswer.authorRole,
+            },
+          },
+        },
+      },
+    ],
+  };
+}
+
 const SEO_START_MARKER = "<!-- vapor-seo:start -->";
 const SEO_END_MARKER = "<!-- vapor-seo:end -->";
 
@@ -521,7 +651,8 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <title>${escapeXml(meta.title)}</title>`,
     `    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
-    `    <link rel="alternate" type="application/rss+xml" title="Vapor Engineering Blog" href="/blog/rss.xml" />`,
+    `    <link rel="alternate" type="application/rss+xml" title="Vapor Engineering Blog (RSS)" href="/blog/rss.xml" />`,
+    `    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
     ...(meta.markdownHref
       ? [
           `    <link rel="alternate" type="text/markdown" title="${escapeHtmlAttr(meta.title)} (Markdown)" href="${escapeHtmlAttr(meta.markdownHref)}" />`,
@@ -569,14 +700,17 @@ export async function prepareBlog() {
     COMPARE_PAGES,
     DOC_NAV_ITEMS,
     DOC_PAGES,
+    FORUM_THREADS,
     SITE_META,
     TOOL_PAGES,
     blogLlmsSection,
     buildMarketingMarkdownDocs,
     compareLlmsSection,
+    forumLlmsSection,
     musicLlmsSection,
     renderComparisonMarkdown,
     renderDocMarkdown,
+    renderForumThreadMarkdown,
     renderLlmsTxt,
     renderToolMarkdown,
     suiteLlmsSection,
@@ -620,7 +754,17 @@ export async function prepareBlog() {
   }
   await writeFile(
     path.join(publicBlogDir, "rss.xml"),
-    formatRssXml(BLOG_POSTS),
+    formatRssXml(BLOG_POSTS, "/blog/rss.xml"),
+    "utf8",
+  );
+  await writeFile(
+    path.join(publicBlogDir, "feed.xml"),
+    formatRssXml(BLOG_POSTS, "/blog/feed.xml"),
+    "utf8",
+  );
+  await writeFile(
+    path.join(publicBlogDir, "atom.xml"),
+    formatAtomXml(BLOG_POSTS),
     "utf8",
   );
 
@@ -651,6 +795,15 @@ export async function prepareBlog() {
     await writeFile(path.join(publicCompareDir, `${cmp.slug}.md`), md, "utf8");
   }
 
+  await rm(publicForumDir, { recursive: true, force: true });
+  await mkdir(publicForumDir, { recursive: true });
+  const forumMarkdownList = [];
+  for (const thread of FORUM_THREADS) {
+    const md = renderForumThreadMarkdown(thread, SITE_META.url);
+    forumMarkdownList.push({ thread, md });
+    await writeFile(path.join(publicForumDir, `${thread.slug}.md`), md, "utf8");
+  }
+
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -664,6 +817,8 @@ export async function prepareBlog() {
     toolsLlmsSection(SITE_META.url).trimEnd(),
     "",
     compareLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    forumLlmsSection(SITE_META.url).trimEnd(),
     "",
     blogLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -684,6 +839,7 @@ export async function prepareBlog() {
     ...marketingDocs.map((m) => m.content.trim()),
     ...toolMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
+    ...forumMarkdownList.map((f) => f.md.trim()),
     ...docMarkdownList.map((d) => d.md.trim()),
     ...postMarkdownList
       .filter((p) => p.post.indexable)
@@ -715,6 +871,7 @@ export function emitStaticBlogHtmlPlugin() {
         BLOG_POSTS,
         COMPARE_PAGES,
         DOC_PAGES,
+        FORUM_THREADS,
         ROUTE_PAGE_META,
         TOOL_PAGES,
       } = bundle;
@@ -836,6 +993,23 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${cmp.title} comparison card on Vapor`,
           noindex: false,
           jsonLd: buildComparisonJsonLd(cmp, cmpImg),
+        });
+      }
+
+      // 6. Published Forum Troubleshooting & Architecture Q&A Threads (/forum/<slug>)
+      for (const thread of FORUM_THREADS) {
+        const forumImg = `${CANONICAL_ORIGIN}/og/forum-${thread.slug}.png`;
+        await writeRouteHtml(thread.path, {
+          title: `${thread.title} · Vapor Forum`,
+          description: thread.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${thread.path}`,
+          markdownHref: thread.mdPath,
+          ogType: "article",
+          publishedAt: thread.publishedAt,
+          imageUrl: forumImg,
+          imageAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+          noindex: false,
+          jsonLd: buildForumThreadJsonLd(thread, forumImg),
         });
       }
     },

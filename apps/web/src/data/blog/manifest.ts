@@ -45,6 +45,15 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     readingMinutes: 16,
     indexable: true,
   },
+  {
+    slug: "always-on-agent-harnesses-market-map",
+    title: "Always-on agent harnesses, from OpenClaw and Hermes to Vapor",
+    dek: "Compare OpenClaw, Nous Hermes Agent, Claude Code Channels, and Vapor Missions across daemon security, ClawHub skills, Mac mini hosts, and subscription pools.",
+    category: "Agent architecture",
+    publishedAt: "2026-12-07",
+    readingMinutes: 15,
+    indexable: true,
+  },
 ];
 
 function trimTrailingSlashes(value: string): string {
@@ -82,12 +91,13 @@ export function blogLlmsSection(origin: string): string {
     if (!post.indexable) continue;
     lines.push(`- [${post.title}](${base}/blog/${post.slug}.md): ${post.dek}`);
   }
-  lines.push(`- [RSS feed](${base}/blog/rss.xml): Machine-readable feed of published Vapor engineering essays.`);
+  lines.push(`- [Atom feed](${base}/blog/atom.xml): Full-text RFC 4287 Atom 1.0 feed of published Vapor engineering essays.`);
+  lines.push(`- [RSS feed](${base}/blog/rss.xml): Full-text RSS 2.0 feed of published Vapor engineering essays (also at ${base}/blog/feed.xml).`);
   return lines.join("\n") + "\n";
 }
 
 export function blogSitemapPaths(): readonly string[] {
-  const paths: string[] = ["/blog", "/blog/rss.xml"];
+  const paths: string[] = ["/blog", "/blog/rss.xml", "/blog/feed.xml", "/blog/atom.xml"];
   for (const post of BLOG_NAV_ITEMS) {
     if (!post.indexable) continue;
     paths.push(`/blog/${post.slug}`, `/blog/${post.slug}.md`);

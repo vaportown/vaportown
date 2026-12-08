@@ -34,11 +34,22 @@ import {
 } from "./data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
 import {
+  FORUM_NAV_ITEMS,
+  forumLlmsSection,
+  forumSitemapPaths,
+} from "./data/forum-nav";
+import {
   TOOL_NAV_ITEMS,
   toolsLlmsSection,
   toolsSitemapPaths,
 } from "./data/tool-nav";
-import { musicDocument, musicLlmsSection } from "./music-route";
+import {
+  getMusicStudioRoute,
+  isIndexedMusicRoute,
+  musicDocument,
+  musicLlmsSection,
+  musicSitemapPaths,
+} from "./music-route";
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
@@ -58,6 +69,7 @@ import {
   UserPoolDO,
   type DurableObjectNamespaceLike,
 } from "./server/user-pool-do";
+import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
 
 export { UserPoolDO };
@@ -183,6 +195,10 @@ function resolveMarkdownTwin(pathname: string): string | null {
     const slug = clean.slice("/tools/".length);
     return TOOL_NAV_ITEMS.some((t) => t.slug === slug) ? `/tools/${slug}.md` : null;
   }
+  if (clean.startsWith("/forum/")) {
+    const slug = clean.slice("/forum/".length);
+    return FORUM_NAV_ITEMS.some((f) => f.slug === slug) ? `/forum/${slug}.md` : null;
+  }
   return null;
 }
 
@@ -209,7 +225,7 @@ function renderRobotsTxt(origin: string): string {
     "",
     ...agents.map(
       (ua) =>
-        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nAllow: /api/trail/badge.svg\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
     ),
     `Sitemap: ${base}/sitemap.xml`,
     "",
@@ -418,7 +434,9 @@ export default {
       if (method !== "GET" && method !== "HEAD") {
         return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
       }
-      const documentPath = musicDocument(pathname);
+      const studioRoute = getMusicStudioRoute(pathname);
+      const negotiatedMusicMd = Boolean(studioRoute && !pathname.endsWith(".md") && prefersMarkdown(request));
+      const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname);
       if (!documentPath) return new Response("Not found", { status: 404 });
       if (!env.ASSETS) return new Response("Music assets unavailable", { status: 503 });
       const transfer = documentPath === "/music/transfer/";
@@ -429,14 +447,26 @@ export default {
         // A history file is verified and saved on this device, even on a CDN that injects analytics.
         headers.set("content-security-policy", "script-src 'self'; connect-src 'none'; form-action 'none'");
       }
-      // The front door, its guide and the skill are indexed; a score is somebody's link, not a page of the site.
-      const route = pathname.replace(/\/$/, "");
-      if (route !== "/music" && route !== "/music/docs" && documentPath !== "/music/skill.md") headers.set("x-robots-tag", "noindex");
-      if (documentPath === "/music/skill.md") {
+      if (!isIndexedMusicRoute(pathname, documentPath)) {
+        headers.set("x-robots-tag", "noindex");
+      }
+      if (documentPath.endsWith(".md")) {
         headers.set("content-type", "text/markdown; charset=utf-8");
         headers.set("access-control-allow-origin", "*");
+        if (documentPath !== "/music/skill.md") {
+          headers.set("content-signal", CONTENT_SIGNAL);
+        }
+        if (negotiatedMusicMd) headers.set("vary", "Accept");
+      } else if (studioRoute) {
+        headers.set("vary", "Accept");
+        headers.set("content-signal", CONTENT_SIGNAL);
+        headers.append("link", `<${studioRoute.mdPath}>; rel="alternate"; type="text/markdown"`);
       }
       return new Response(method === "HEAD" ? null : page.body, { status: page.status, headers });
+    }
+
+    if (pathname === "/api/trail/badge.svg") {
+      return handleTrailBadgeRequest(request);
     }
 
     // 1. Health Check & Production-Only Analytics Config
@@ -504,6 +534,8 @@ export default {
         "",
         compareLlmsSection(siteForOrigin.url).trimEnd(),
         "",
+        forumLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
         blogLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         musicLlmsSection(siteForOrigin.url).trimEnd(),
@@ -553,9 +585,8 @@ export default {
           "/studio.md",
           "/forum",
           "/forum.md",
-          "/music",
-          "/music/docs",
-          "/music/skill.md",
+          ...forumSitemapPaths(),
+          ...musicSitemapPaths(),
           "/browser",
           "/browser.md",
           "/compare",
@@ -611,14 +642,23 @@ export default {
       return new Response(method === "HEAD" ? null : text, { status: 200, headers });
     };
 
-    if (pathname === "/blog/rss.xml" && (method === "GET" || method === "HEAD")) {
+    if (
+      (pathname === "/blog/rss.xml" ||
+        pathname === "/blog/feed.xml" ||
+        pathname === "/blog/atom.xml") &&
+      (method === "GET" || method === "HEAD")
+    ) {
       if (!env.ASSETS) return new Response("Blog assets unavailable\n", { status: 503 });
       const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
       if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
+      const contentType =
+        pathname === "/blog/atom.xml"
+          ? "application/atom+xml; charset=utf-8"
+          : "application/rss+xml; charset=utf-8";
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: 200,
         headers: {
-          "content-type": "application/rss+xml; charset=utf-8",
+          "content-type": contentType,
           "cache-control": "public, max-age=300",
           "access-control-allow-origin": "*",
         },
@@ -639,6 +679,9 @@ export default {
       } else if (!validMd && pathname.startsWith("/tools/")) {
         const slug = pathname.slice("/tools/".length, -".md".length);
         validMd = TOOL_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/forum/")) {
+        const slug = pathname.slice("/forum/".length, -".md".length);
+        validMd = FORUM_NAV_ITEMS.some((item) => item.slug === slug);
       }
       if (!validMd) {
         return new Response("Not Found\n", {

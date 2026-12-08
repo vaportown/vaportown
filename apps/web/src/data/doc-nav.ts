@@ -133,6 +133,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Keep coding sessions below the 200K and 272K 2x pricing cliffs using lean AGENTS.md preambles, subagent search forks, and /compact checkpoints.",
   ),
   item(
+    "claude-code-auto-mode-and-permission-guardrails",
+    "Claude Code Auto Mode",
+    "Architecture",
+    "Claude Code Auto Mode, safety classifiers, and Vapor guardrails",
+    "Configure Claude Code Auto Mode alongside scoped settings.json rules, Git worktrees, and Vapor Mission fuel caps without running skip-permissions.",
+  ),
+  item(
     "reset-claiming",
     "Reset claiming",
     "Operations",
@@ -208,6 +215,34 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Operations",
     "Surviving Claude Code and Codex outages with cross-vendor failover",
     "Separate upstream 529 brownouts from local OAuth or 5-hour quota stops, and resume an in-flight Git worktree on a healthy vendor in Vapor.",
+  ),
+  item(
+    "mac-mini-always-on-coding-agent-host",
+    "Mac mini agent host",
+    "Operations",
+    "Running an always-on Mac mini coding agent host with Vapor",
+    "Configure an Apple silicon Mac mini as a headless 24/7 host for Vapor Missions, OpenClaw, Claude Code, and Codex with LaunchAgents, WebKit, and Cloud Relay.",
+  ),
+  item(
+    "clawhub-and-agent-skills-browser-automation",
+    "ClawHub & SKILL.md browsing",
+    "Operations",
+    "Browser automation for ClawHub and SKILL.md agents with Vapor Browser",
+    "Install the Vapor Browser skill from ClawHub or skills.sh to share signed-in macOS WebKit profiles across OpenClaw, Claude Code, Codex, and Antigravity.",
+  ),
+  item(
+    "claude-code-channels-and-webhook-triggers",
+    "Channels & webhook triggers",
+    "Operations",
+    "Event-driven coding agents with Claude Code Channels and Vapor Missions",
+    "Compare inbound Telegram, Discord, and CI webhook triggers in Claude Code Channels against fuel-budgeted Vapor Missions and paired iPhone Forum answers.",
+  ),
+  item(
+    "clean-uninstall-and-reset-claude-code-codex-antigravity",
+    "Uninstall & reset harnesses",
+    "Operations",
+    "Cleanly uninstalling or resetting Claude Code, Codex CLI, and Antigravity",
+    "Remove stale npm or Homebrew binaries, scrub orphaned OAuth and Keychain entries, and reset Claude Code, Codex CLI, Antigravity, or Vapor profiles cleanly.",
   ),
   item(
     "faq",

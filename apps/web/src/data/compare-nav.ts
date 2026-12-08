@@ -139,6 +139,48 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Agentic repository engineering vs. vibe-coding app builders",
     "Compare hosted vibe-coding sandboxes like Lovable, Bolt, Replit, and v0 against verified multi-agent Git workflows with Claude, Codex, and Vapor.",
   ),
+  compareItem(
+    "openclaw-vs-hermes-agent-vs-vapor",
+    "OpenClaw vs. Hermes Agent vs. Vapor",
+    "Always-on agents",
+    "OpenClaw vs. Nous Hermes Agent vs. Vapor Missions",
+    "Compare OpenClaw, Nous Hermes Agent, and Vapor Missions across messaging gateways, skill synthesis, ClawHub browser skills, and pooled coding subscriptions.",
+  ),
+  compareItem(
+    "openclaw-vs-claude-code",
+    "OpenClaw vs. Claude Code",
+    "Always-on agents",
+    "OpenClaw vs. Claude Code and pooled Vapor sessions",
+    "Compare OpenClaw's 24/7 messaging daemon and API billing against Claude Code's subsidized Max plans, Channels, Cowork, and live rotation inside Vapor.",
+  ),
+  compareItem(
+    "codex-vs-cursor",
+    "Codex CLI vs. Cursor",
+    "IDE vs. terminal",
+    "OpenAI Codex CLI vs. Cursor for repository engineering",
+    "Compare OpenAI Codex CLI and Cursor Composer across Seatbelt and Landlock sandboxing, $200 plan token value, Git worktrees, and multi-account Vapor pools.",
+  ),
+  compareItem(
+    "antigravity-vs-cursor",
+    "Antigravity vs. Cursor",
+    "IDE vs. terminal",
+    "Google Antigravity vs. Cursor for multi-agent coding",
+    "Compare Google Antigravity IDE and agy CLI against Cursor across subagent artifacts, Gemini and Claude model pools, AI Ultra quotas, and terminal workflows.",
+  ),
+  compareItem(
+    "aws-kiro-spec-driven-ide-vs-vapor",
+    "AWS Kiro vs. Vapor verification",
+    "Verification & review",
+    "AWS Kiro spec-driven IDE vs. Vapor formal verification",
+    "Compare Amazon AWS Kiro's EARS Markdown specs and IDE hooks against terminal coding agents verified by TypeScript, property tests, Lean 4, and TLA+ in CI.",
+  ),
+  compareItem(
+    "claude-code-ui-wrappers-vs-vapor",
+    "Claude Code UI vs. Vapor",
+    "IDE vs. terminal",
+    "Claude Code UI wrappers and Claude Desktop vs. Vapor",
+    "Compare web and desktop Claude Code UI wrappers and standard Claude chat against Vapor for Mac, 2x2 Rex GPU terminal panes, and live subscription rotation.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {

@@ -1168,6 +1168,87 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
     ],
   },
   {
+    slug: "claude-code-auto-mode-and-permission-guardrails",
+    path: "/docs/claude-code-auto-mode-and-permission-guardrails",
+    mdPath: "/docs/claude-code-auto-mode-and-permission-guardrails.md",
+    navLabel: "Claude Code Auto Mode",
+    group: "Architecture",
+    eyebrow: "Autonomy & permission guardrails",
+    title: "Claude Code Auto Mode, safety classifiers, and Vapor guardrails",
+    description:
+      "Configure Claude Code Auto Mode alongside scoped settings.json rules, Git worktrees, and Vapor Mission fuel caps without running skip-permissions.",
+    sections: [
+      {
+        id: "what-auto-mode-changes",
+        heading: "How Claude Code Auto Mode differs from skip-permissions",
+        paragraphs: [
+          "Before Auto Mode, developers tired of approving routine test and lint prompts frequently launched claude --dangerously-skip-permissions, granting unrestricted shell and network access on their primary checkout.",
+          "Claude Code Auto Mode sits between manual per-command prompts and unrestricted execution: routine repository reads, edits, and local test runs proceed automatically, while a model-backed safety classifier and hard deny rules pause or block destructive mutations, credential exfiltration paths, and unapproved external pushes.",
+        ],
+        table: {
+          headers: ["Execution mode", "Routine tests & edits", "Destructive / external ops", "Token & latency impact"],
+          rows: [
+            [
+              "Default interactive prompts",
+              "Prompts unless matched by settings.json allowlist",
+              "Prompts user in terminal",
+              "Zero classifier overhead; stalls when unattended",
+            ],
+            [
+              "Claude Code Auto Mode",
+              "Auto-approved after classifier & rule check",
+              "Blocked or escalated to human prompt",
+              "Small classifier token overhead per sensitive tool call",
+            ],
+            [
+              "--dangerously-skip-permissions",
+              "Unrestricted execution",
+              "Unrestricted unless wrapped in OS container/VM",
+              "Zero prompt friction; unsafe outside disposable VMs",
+            ],
+          ],
+        },
+      },
+      {
+        id: "layered-guardrails-in-vapor",
+        heading: "Layering deterministic OS and budget boundaries around Auto Mode",
+        paragraphs: [
+          "A probabilistic classifier reduces accidental rm -rf or force-push mistakes, yet should not be your sole security boundary on an engineering workstation. Combine Auto Mode with deterministic filesystem, browser, and budget isolation:",
+        ],
+        bullets: [
+          "Explicit settings.json deny rules: keep secrets (.env*, ~/.ssh, ~/.aws, cloud credentials) in deterministic deny globs that execute before any classifier.",
+          "Isolated Git worktrees: run each autonomous branch inside its own git worktree so parallel edits and git reset commands never touch your primary checkout.",
+          "Isolated WebKit profiles: route browser verification through Vapor Browser (--profile staging) so web pages cannot touch personal Chrome cookies.",
+          "Cent-denominated Mission fuel caps: run unattended passes under vapor mission setup so Vapor Trail 0.2.0 halts runaway loops when a pass reaches its fuel allowance.",
+        ],
+        codeBlocks: [
+          {
+            title: ".claude/settings.json",
+            lang: "json",
+            code: `{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(cargo test:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)"
+    ],
+    "deny": [
+      "Read(./.env*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Bash(git push --force:*)"
+    ]
+  }
+}`,
+          },
+        ],
+        callout:
+          "Generate matched Claude Code settings.json, Codex Seatbelt/Landlock config.toml, and Antigravity sandbox rules side by side at vapor.town/tools/agent-sandbox-policy-builder.",
+      },
+    ],
+  },
+  {
     slug: "reset-claiming",
     path: "/docs/reset-claiming",
     mdPath: "/docs/reset-claiming.md",
@@ -2067,6 +2148,211 @@ vapor codex "Inspect git diff and git log -n 3, run npm test, and finish the cur
 vapor agy`,
           },
         ],
+      },
+    ],
+  },
+  {
+    slug: "mac-mini-always-on-coding-agent-host",
+    path: "/docs/mac-mini-always-on-coding-agent-host",
+    mdPath: "/docs/mac-mini-always-on-coding-agent-host.md",
+    navLabel: "Mac mini agent host",
+    group: "Operations",
+    eyebrow: "24/7 Apple silicon host guide",
+    title: "Running an always-on Mac mini coding agent host with Vapor",
+    description:
+      "Configure an Apple silicon Mac mini as a headless 24/7 host for Vapor Missions, OpenClaw, Claude Code, and Codex with LaunchAgents, WebKit, and Cloud Relay.",
+    sections: [
+      {
+        id: "why-mac-mini",
+        heading: "Why engineers use an Apple silicon Mac mini for 24/7 agents",
+        paragraphs: [
+          "An M-series Mac mini draws under 7 watts at idle, compiles Rust, Swift, and Xcode targets locally, runs native macOS WKWebView browsers with hardware GPU compositing, and stays awake while your laptop travels.",
+          "Unlike ephemeral Linux cloud sandboxes, a dedicated Mac mini can hold isolated per-account Keychain sign-ins for Claude Code, OpenAI Codex CLI, and Google Antigravity alongside dedicated bot web profiles in Vapor Browser.",
+        ],
+      },
+      {
+        id: "power-and-daemon-setup",
+        heading: "Prevent sleep and register vapord as a user LaunchAgent",
+        paragraphs: [
+          "Create a dedicated macOS user account on the Mac mini (never reuse an iCloud account synced with personal Safari passwords or Messages), disable idle system sleep while keeping display sleep enabled, and install Vapor, Vapor Browser, and Vapor Trail 0.2.0:",
+        ],
+        codeBlocks: [
+          {
+            title: "mac-mini-bootstrap.sh",
+            lang: "bash",
+            code: `# 1. Keep compute & network awake on AC power while allowing display sleep
+sudo pmset -c sleep 0 disksleep 0 displaysleep 10 womp 1 autorestart 1
+
+# 2. Install Vapor.app, Vapor Browser, vapor CLI, and vapord LaunchAgent
+curl -fsSL https://github.com/vaportown/vapor-mac/releases/latest/download/install.sh | sh
+vapor daemon install
+vapor pool import
+
+# 3. Install Vapor Trail 0.2.0 standalone binary for cent-level fuel accounting
+gh release download v0.2.0 --repo vaportown/vapor-trail --pattern trail-aarch64-apple-darwin.tar.gz
+gh release verify-asset v0.2.0 trail-aarch64-apple-darwin.tar.gz --repo vaportown/vapor-trail
+tar -xzf trail-aarch64-apple-darwin.tar.gz && ./trail install
+trail sync && trail status`,
+          },
+        ],
+        bullets: [
+          "Store extra subscriptions in isolated folders (~/.config/vapor/profiles/claude/pool-2) and register them with vapor pool add.",
+          "If you also run OpenClaw or Nous Hermes Agent on the same Mac mini, install the vapor-browser ClawHub skill so chat agents use isolated WebKit profiles rather than Chrome.",
+          "Pair the host with Vapor Pro ($10/month) to check Mission fuel balances and answer Vapor Forum questions from your laptop or iPhone over outbound-only Cloud Relay without opening inbound router ports.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "clawhub-and-agent-skills-browser-automation",
+    path: "/docs/clawhub-and-agent-skills-browser-automation",
+    mdPath: "/docs/clawhub-and-agent-skills-browser-automation.md",
+    navLabel: "ClawHub & SKILL.md browsing",
+    group: "Operations",
+    eyebrow: "ClawHub & skills.sh integration",
+    title: "Browser automation for ClawHub and SKILL.md agents with Vapor Browser",
+    description:
+      "Install the Vapor Browser skill from ClawHub or skills.sh to share signed-in macOS WebKit profiles across OpenClaw, Claude Code, Codex, and Antigravity.",
+    sections: [
+      {
+        id: "why-clawhub-browser-isolation-matters",
+        heading: "Why always-on skill agents need isolated WebKit profiles",
+        paragraphs: [
+          "OpenClaw skills and portable SKILL.md workflows routinely inspect dashboards, documentation portals, staging previews, and issue trackers. Driving personal Chrome via remote debugging exposes personal cookies to prompt injection and hits SingletonLock errors as soon as two agents browse concurrently.",
+          "Vapor Browser runs a 7.3 MB macOS WKWebView daemon on 127.0.0.1:7846 where each named profile (--profile staging, --profile bot-github) maps to its own UUIDv5 website data store. Multiple agents across OpenClaw, Claude Code, Codex CLI, and Antigravity can open tabs in the same signed-in profile simultaneously.",
+        ],
+      },
+      {
+        id: "install-from-clawhub-or-skills-sh",
+        heading: "Install Vapor skills from ClawHub, skills.sh, or MCP Registry",
+        paragraphs: [
+          "All four Vapor portable skills are published on both ClawHub and skills.sh, and Vapor Browser's MCP bundle is listed in the Official MCP Registry (io.github.vaportown/vapor-browser):",
+        ],
+        codeBlocks: [
+          {
+            title: "install-vapor-skills.sh",
+            lang: "bash",
+            code: `# Install via ClawHub (OpenClaw & compatible SKILL.md harnesses)
+npx clawhub@latest install vapor-browser
+npx clawhub@latest install vapor
+npx clawhub@latest install vapor-trail
+npx clawhub@latest install ra-ui
+
+# Or install via skills.sh (Claude Code, Codex CLI, Antigravity, Cursor)
+npx skills add vaportown/vapor-browser
+npx skills add vaportown/vaportown
+npx skills add vaportown/vapor-trail
+npx skills add vaportown/ra`,
+          },
+        ],
+        table: {
+          headers: ["Skill package", "ClawHub slug", "skills.sh repository", "Primary capability"],
+          rows: [
+            ["Vapor Browser", "vapor-browser", "vaportown/vapor-browser", "UUIDv5 macOS WebKit profiles, --epoch snapshots, 120 Hz 2FA handoff"],
+            ["Vapor CLI & Missions", "vapor", "vaportown/vaportown", "Subscription pooling, live pane rotation, Missions, and Forum"],
+            ["Vapor Trail", "vapor-trail", "vaportown/vapor-trail", "4-bucket cache pricing in cents and P10-P90 quota runway"],
+            ["ra UI journeys", "ra-ui", "vaportown/ra", "Deterministic user-journey replay and WCAG contrast verification"],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: "claude-code-channels-and-webhook-triggers",
+    path: "/docs/claude-code-channels-and-webhook-triggers",
+    mdPath: "/docs/claude-code-channels-and-webhook-triggers.md",
+    navLabel: "Channels & webhook triggers",
+    group: "Operations",
+    eyebrow: "Event-driven agent workflows",
+    title: "Event-driven coding agents with Claude Code Channels and Vapor Missions",
+    description:
+      "Compare inbound Telegram, Discord, and CI webhook triggers in Claude Code Channels against fuel-budgeted Vapor Missions and paired iPhone Forum answers.",
+    sections: [
+      {
+        id: "how-channels-work",
+        heading: "What Claude Code Channels solves",
+        paragraphs: [
+          "Claude Code Channels uses MCP server plugins to push external events (Telegram or Discord DMs, CI build failures, or webhook payloads) directly into an open local Claude Code session, allowing two-way replies while you are away from your keyboard.",
+          "Channels works well for nudging a single open terminal session, provided the host stays awake, Anthropic's API is healthy, and that single Claude account still has headroom in its 5-hour quota window.",
+        ],
+      },
+      {
+        id: "channels-vs-vapor-missions",
+        heading: "When to pair or replace inbound chat triggers with Vapor Missions",
+        paragraphs: [
+          "Unbounded webhook or chat triggers pushed into an unattended shell carry two operational risks: untrusted payload text enters a privileged coding session directly, and a burst of CI webhooks can drain a 5-hour quota bar mid-afternoon with no fallback.",
+          "Vapor Missions invert the control model for multi-repository engineering: you define a trusted local standing brief and a cent-denominated fuel allowance via vapor mission setup, let vapord schedule passes across pooled Claude, Codex, and Antigravity logins, and answer structured Forum questions from Vapor for Mac or a paired iPhone.",
+        ],
+        table: {
+          headers: ["Capability", "Claude Code Channels", "Vapor Missions + Forum"],
+          rows: [
+            ["Trigger source", "Telegram, Discord, or custom MCP webhook", "Standing brief + timer, spare quota headroom, or Forum reply"],
+            ["Vendor resilience", "Single Claude session & single login", "Rotates across pooled Claude, Codex CLI, and Antigravity logins"],
+            ["Spend guardrail", "Runs until 5-hour or weekly bar hits 100%", "Per-pass fuel budget in cents enforced by Vapor Trail 0.2.0"],
+            ["Parallel task safety", "Manual session separation", "SQLite Forum task claims warn on overlapping file paths"],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    slug: "clean-uninstall-and-reset-claude-code-codex-antigravity",
+    path: "/docs/clean-uninstall-and-reset-claude-code-codex-antigravity",
+    mdPath: "/docs/clean-uninstall-and-reset-claude-code-codex-antigravity.md",
+    navLabel: "Uninstall & reset harnesses",
+    group: "Operations",
+    eyebrow: "Workstation lifecycle & cleanup",
+    title: "Cleanly uninstalling or resetting Claude Code, Codex CLI, and Antigravity",
+    description:
+      "Remove stale npm or Homebrew binaries, scrub orphaned OAuth and Keychain entries, and reset Claude Code, Codex CLI, Antigravity, or Vapor profiles cleanly.",
+    sections: [
+      {
+        id: "diagnose-shadowed-installs",
+        heading: "1. Remove shadowed global npm binaries before switching installers",
+        paragraphs: [
+          "The most common cause of stale harness versions or broken OAuth callbacks is a legacy npm global binary (/usr/local/bin/claude or ~/.nvm/.../bin/claude) shadowing the native auto-updating binary in ~/.local/bin. Inspect every binary on PATH before deleting state folders:",
+        ],
+        codeBlocks: [
+          {
+            title: "audit-and-remove-binaries.sh",
+            lang: "bash",
+            code: `# List every installed binary on PATH
+which -a claude codex agy vapor trail
+
+# Remove legacy npm global installs cleanly
+npm uninstall -g @anthropic-ai/claude-code @openai/codex 2>/dev/null || true
+
+# Remove native binaries only if doing a full teardown
+rm -f ~/.local/bin/claude ~/.local/bin/trail
+brew uninstall --cask codex antigravity 2>/dev/null || true`,
+          },
+        ],
+      },
+      {
+        id: "preserve-or-scrub-state-and-keychain",
+        heading: "2. Archive transcripts first, then scrub OAuth state and Keychain items",
+        paragraphs: [
+          "Deleting ~/.claude, ~/.codex, or ~/.gemini/antigravity-cli wipes your local JSONL usage history alongside cached auth tokens. Run trail sync first if you want Vapor Trail's SQLite ledger (~/.local/share/vapor-trail/trail.sqlite) to retain your historical token-cost receipts with zero prompt bytes stored.",
+        ],
+        codeBlocks: [
+          {
+            title: "clean-reset-harness-state.sh",
+            lang: "bash",
+            code: `# Optional: preserve token cost receipts in Vapor Trail before wiping raw logs
+trail sync
+
+# Reset default vendor state directories (signs out default profiles)
+rm -rf ~/.claude ~/.claude.json
+rm -rf ~/.codex
+rm -rf ~/.gemini/antigravity-cli
+
+# Optional: stop vapord and remove pooled profile directories
+vapor daemon uninstall 2>/dev/null || true
+rm -rf ~/.config/vapor`,
+          },
+        ],
+        callout:
+          "On macOS, log out inside each CLI (claude /logout or codex logout) before deleting config folders so the vendor CLI clears its matching macOS Keychain item cleanly.",
       },
     ],
   },
