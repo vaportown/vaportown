@@ -6,7 +6,7 @@ import { assertReadableOverlay, assertViewport } from "./navigation-assertions.m
 import { verifySiteTypography } from "./navigation-typography.mjs";
 
 const base = process.env.VAPOR_URL;
-assert.ok(base, "Set VAPOR_URL to a fresh build served outside the browser lease.");
+assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
 const origin = new URL(base).origin;
 const output = process.env.RA_WALK_DIR;
 const contrastOnly = process.argv.includes("--contrast-only");

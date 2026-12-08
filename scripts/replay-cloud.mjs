@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const { openBrowser, inspectPage } = await import(pathToFileURL(join(dirname(require.resolve('@hraness/ra/package.json')), 'dist/index.js')));
 const goal = process.argv[2];
 const base = process.env.VAPOR_JOURNEY_URL;
-assert.ok(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Start scripts/serve-cloud-journeys.mjs and pass its VAPOR_JOURNEY_URL; keep the server outside the browser lane.');
+assert.ok(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Start scripts/serve-cloud-journeys.mjs and pass its VAPOR_JOURNEY_URL.');
 const output = resolve(process.env.RA_WALK_DIR ?? `artifacts/cloud-journeys/${goal}`);
 await mkdir(output, { recursive: true });
 const owned = await openBrowser({ from: process.cwd(), timeout: 15000 });

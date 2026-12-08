@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { openBrowser } from "@hraness/ra";
 
 const base = process.env.VAPOR_URL;
-assert.ok(base, "Set VAPOR_URL to a fresh build served outside the browser lease.");
+assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
 const origin = new URL(base).origin;
 const output = process.env.RA_WALK_DIR;
 const owned = await openBrowser();

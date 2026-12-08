@@ -1,10 +1,10 @@
 /**
  * ra visual & user-journey configuration for https://vapor.town.
  *
- * Build, then start the fixture server outside the browser lease:
+ * Build, then start the fixture server:
  *   npm run build
  *   node scripts/serve-cloud-journeys.mjs
- * Check its printed loopback address under the browser lease:
+ * Check its printed loopback address:
  *   ra check --url http://127.0.0.1:PORT
  * VAPOR_URL may also point to that externally owned server.
  *

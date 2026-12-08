@@ -5,7 +5,7 @@
 //   VAPOR_URL=... OUT_DIR=review node scripts/product-shots.mjs --review [/path ...]
 //     Viewport-sized slices of each page at desktop and phone widths, lazy content loaded.
 //
-// Serve a fresh build outside the browser lease and run this under host-run --lane=browser.
+// Serve a fresh build on a loopback origin and point this script at it.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
