@@ -568,7 +568,9 @@ export function LaptopByTheSeaStage() {
         }
       }
 
-      const p = liveSummary.params;
+      const p = isSoftwareGl
+        ? { ...liveSummary.params, cloudQuality: "fast" as const }
+        : liveSummary.params;
       const simDt = reducedMotion ? 0 : (dtMs * 0.001) * 0.56;
       simTimeSec += simDt;
 

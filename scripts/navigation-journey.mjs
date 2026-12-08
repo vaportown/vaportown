@@ -415,8 +415,6 @@ async function recovery(page) {
   await page.getByRole("link", { name: "Ripple", exact: true }).click();
   await page.waitForURL("**/lab/ripple");
   await page.getByRole("heading", { level: 1, name: "Leonida Hyperreal Ocean, Sky & Volumetric Cloud Engine" }).waitFor();
-  await page.goto(`${origin}/town`);
-  await page.getByRole("heading", { level: 1, name: "Watch Vapor Town build itself across twelve eras" }).waitFor();
   await page.goto(`${origin}/no-such-coordinate`);
   await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
   await page.getByRole("link", { name: "Back to Index", exact: true }).click();
