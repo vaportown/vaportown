@@ -21,7 +21,7 @@ function escapeXml(value) {
 }
 
 async function loadMusicRoutesModule() {
-  const entry = path.resolve(source, '../src/music-route.ts');
+  const entry = path.resolve(source, '../src/music-studio-catalog.ts');
   const bundled = await build({
     entryPoints: [entry],
     bundle: true,
@@ -59,6 +59,18 @@ function buildStudioPageHtml(playerTemplate, studio) {
         description: studio.description,
         offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
       },
+      ...(studio.theoryFormula
+        ? [
+            {
+              '@type': 'LearningResource',
+              name: studio.h1,
+              description: studio.summary,
+              learningResourceType: 'Interactive music theory studio',
+              educationalUse: 'Composition and ear training',
+              url: canonicalUrl,
+            },
+          ]
+        : []),
       {
         '@type': 'FAQPage',
         mainEntity: studio.faqs.map(faq => ({
@@ -115,9 +127,10 @@ function buildStudioPageHtml(playerTemplate, studio) {
     '<span aria-current="page">Music</span>',
     `<a href="/music">Music</a><span aria-current="page">${escapeXml(studio.navLabel)}</span>`,
   );
+  const promptAttr = studio.initialPrompt ? ` data-studio-prompt="${escapeXml(studio.initialPrompt)}"` : '';
   html = html.replace(
     '<main aria-label="Vapor Music">',
-    `<main aria-label="${escapeXml(studio.navLabel)}" data-studio-mode="${escapeXml(studio.slug)}">`,
+    `<main aria-label="${escapeXml(studio.navLabel)}" data-studio-mode="${escapeXml(studio.slug)}"${promptAttr}>`,
   );
   html = html.replace(
     '<h1 id="title">Vapor Music</h1>',
@@ -127,6 +140,7 @@ function buildStudioPageHtml(playerTemplate, studio) {
     `<noscript><section aria-label="${escapeXml(studio.h1)} overview">`,
     `<h2>${escapeXml(studio.h1)}</h2>`,
     `<p>${escapeXml(studio.summary)}</p>`,
+    ...(studio.theoryFormula ? [`<p><strong>Formula:</strong> ${escapeXml(studio.theoryFormula)}</p>`] : []),
     `<ul>${studio.highlights.map(h => `<li>${escapeXml(h)}</li>`).join('')}</ul>`,
     '<p>Enable JavaScript and WebGL 2 to play the synthesizer, edit scores, and export MIDI or WAV.</p>',
     '</section></noscript>',
@@ -235,9 +249,9 @@ export async function prepareMusic() {
   }
 
   // Mode-specific zero-login studio landing routes (/music/piano-roll, /music/midi-editor, /music/synth, /music/chord-generator).
-  const {MUSIC_STUDIO_ROUTES, renderMusicStudioMarkdown} = await loadMusicRoutesModule();
+  const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = await loadMusicRoutesModule();
   const playerTemplate = replaceTokens(await readFile(path.join(source, 'player.html'), 'utf8'));
-  for (const studio of MUSIC_STUDIO_ROUTES) {
+  for (const studio of MUSIC_STUDIO_CATALOG) {
     const directory = path.join(publicRoot, 'music', studio.slug);
     await mkdir(directory, {recursive: true});
     await writeFile(path.join(directory, 'index.html'), buildStudioPageHtml(playerTemplate, studio), 'utf8');

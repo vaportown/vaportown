@@ -245,6 +245,20 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Remove stale npm or Homebrew binaries, scrub orphaned OAuth and Keychain entries, and reset Claude Code, Codex CLI, Antigravity, or Vapor profiles cleanly.",
   ),
   item(
+    "openai-codex-cli-install-config-and-pooling",
+    "Codex CLI setup & pooling",
+    "Operations",
+    "OpenAI Codex CLI setup, config.toml, and subscription pooling",
+    "Install OpenAI Codex CLI on macOS and Linux, configure .codex/config.toml sandboxes, isolate CODEX_HOME profiles, and claim earned resets in Vapor.",
+  ),
+  item(
+    "opencode-and-oh-my-opencode-setup-with-vapor",
+    "OpenCode alongside Vapor",
+    "Operations",
+    "Running OpenCode and oh-my-opencode alongside Vapor pools",
+    "Pair OpenCode and oh-my-opencode API workflows with pooled Claude Max, ChatGPT Pro, and AI Ultra subscriptions, portable AGENTS.md, and Vapor Trail.",
+  ),
+  item(
     "faq",
     "Common questions",
     "Operations",

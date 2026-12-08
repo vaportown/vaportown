@@ -7,6 +7,8 @@ import { DOC_NAV_ITEMS } from "../doc-nav";
 import { FORUM_NAV_ITEMS, forumLlmsSection } from "../forum-nav";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { buildMarketingMarkdownDocs } from "../marketing-markdown";
+import { MODEL_NAV_ITEMS, modelsLlmsSection } from "../model-nav";
+import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import {
   RA_DOC_PAGES,
   RA_FAQ_ITEMS,
@@ -15,6 +17,8 @@ import {
   renderRaStandaloneLlmsTxt,
 } from "../ra-docs";
 import { ROUTE_PAGE_META } from "../route-meta";
+import { TEMPLATE_NAV_ITEMS, templatesLlmsSection } from "../template-nav";
+import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
 import { TOOL_NAV_ITEMS, toolsLlmsSection } from "../tool-nav";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { BLOG_NAV_ITEMS, blogLlmsSection, suiteLlmsSection } from "./manifest";
@@ -42,16 +46,23 @@ export {
   DOC_PAGES,
   FORUM_NAV_ITEMS,
   FORUM_THREADS,
+  MODEL_NAV_ITEMS,
+  MODEL_PAGES,
   RA_DOC_PAGES,
   RA_FAQ_ITEMS,
   ROUTE_PAGE_META,
   SITE_META,
+  TEMPLATE_NAV_ITEMS,
+  TEMPLATE_PAGES,
   TOOL_NAV_ITEMS,
   TOOL_PAGES,
   blogLlmsSection,
   buildMarketingMarkdownDocs,
   compareLlmsSection,
+  formatModelPageMarkdown,
+  formatTemplatePageMarkdown,
   forumLlmsSection,
+  modelsLlmsSection,
   musicLlmsSection,
   raLlmsSection,
   renderComparisonMarkdown,
@@ -62,5 +73,6 @@ export {
   renderRaStandaloneLlmsTxt,
   renderToolMarkdown,
   suiteLlmsSection,
+  templatesLlmsSection,
   toolsLlmsSection,
 };

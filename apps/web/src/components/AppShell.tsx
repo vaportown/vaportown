@@ -15,6 +15,7 @@ import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
+import { applyDocumentMeta } from "../lib/page-meta";
 import { lazyWithRetry } from "../lib/resilient-lazy";
 
 const CommandMenu = lazyWithRetry(
@@ -37,11 +38,6 @@ import { VaporIconMark } from "./VaporMark";
 
 const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh";
-
-function setMetaAttr(selector: string, attr: string, value: string): void {
-  const el = document.querySelector(selector);
-  if (el) el.setAttribute(attr, value);
-}
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
   const { pathname, hash } = useRouterState({
@@ -157,24 +153,15 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     }
 
     if (title && description) {
-      const canonicalUrl = `${SITE_META.url}${canonicalPath}`;
-      const imageUrl = `${SITE_META.url}${ogImage}`;
-      document.title = title;
-      setMetaAttr('meta[name="description"]', "content", description);
-      setMetaAttr('link[rel="canonical"]', "href", canonicalUrl);
-      setMetaAttr('meta[property="og:type"]', "content", ogType);
-      setMetaAttr('meta[property="og:title"]', "content", title);
-      setMetaAttr('meta[property="og:description"]', "content", description);
-      setMetaAttr('meta[property="og:url"]', "content", canonicalUrl);
-      setMetaAttr('meta[property="og:image"]', "content", imageUrl);
-      setMetaAttr('meta[property="og:image:alt"]', "content", ogAlt);
-      setMetaAttr('meta[name="twitter:title"]', "content", title);
-      setMetaAttr('meta[name="twitter:description"]', "content", description);
-      setMetaAttr('meta[name="twitter:image"]', "content", imageUrl);
-      setMetaAttr('meta[name="twitter:image:alt"]', "content", ogAlt);
-      if (markdownHref) {
-        setMetaAttr('link[rel="alternate"][type="text/markdown"]', "href", markdownHref);
-      }
+      applyDocumentMeta({
+        title,
+        description,
+        canonicalPath,
+        ogImage,
+        ogAlt,
+        ogType,
+        ...(markdownHref ? { markdownHref } : {}),
+      });
     }
   }, [pathname]);
 
@@ -228,6 +215,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   function go(href: string) {
     if (
       href === "/music" ||
+      href.startsWith("/music/") ||
       href.startsWith("http://") ||
       href.startsWith("https://") ||
       href.endsWith(".md") ||
@@ -467,6 +455,30 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         keywords: ["tools", "calculator", "pricing", "claude code pricing", "cost", "mcp", "tokens", "fuel"],
         onSelect: () => go("/tools"),
       },
+      {
+        id: "cmd-models",
+        label: "Model Token Pricing (/models)",
+        description: "Four-bucket prompt-cache rates, 200K context cliffs, and subscription break-even tables",
+        group: "Pages",
+        keywords: ["models", "token pricing", "opus", "sonnet", "codex", "gemini", "cache"],
+        onSelect: () => go("/models"),
+      },
+      {
+        id: "cmd-templates",
+        label: "AGENTS.md & SKILL.md Blueprints (/templates)",
+        description: "Copy-pasteable repository instructions under 800 tokens and hook recipes",
+        group: "Pages",
+        keywords: ["templates", "agents.md", "claude.md", "skill.md", "hooks", "blueprints"],
+        onSelect: () => go("/templates"),
+      },
+      {
+        id: "cmd-directory",
+        label: "Site Directory (/directory)",
+        description: "Complete flat HTML and Markdown index of every Vapor resource",
+        group: "Pages",
+        keywords: ["directory", "sitemap", "index", "all pages"],
+        onSelect: () => go("/directory"),
+      },
       ...TOOL_NAV_ITEMS.map((tool) => ({
         id: `cmd-tool-${tool.slug}`,
         label: tool.title,
@@ -662,6 +674,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Docs", "/docs/getting-started"],
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
+                ["Directory", "/directory"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],
                 ["Account", "/account"],

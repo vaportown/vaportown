@@ -69,6 +69,7 @@ jobs:
           APP_ORIGIN: ${{ vars.APP_ORIGIN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
+          CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
         run: node scripts/deploy.mjs --preflight
       - name: Prepare recovery receipt
         env:
@@ -79,6 +80,7 @@ jobs:
           APP_ORIGIN: ${{ vars.APP_ORIGIN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
+          CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/deploy.mjs --prepare --sha "$SOURCE_SHA" --receipt "$RUNNER_TEMP/recovery.json"
       - name: Upload recovery receipt before mutation
@@ -97,6 +99,7 @@ jobs:
           APP_ORIGIN: ${{ vars.APP_ORIGIN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
+          CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
           POSTHOG_TOKEN: ${{ vars.POSTHOG_TOKEN }}
           STRIPE_PRICE_ID: ${{ vars.STRIPE_PRICE_ID }}
           STRIPE_PORTAL_CONFIG_ID: ${{ vars.STRIPE_PORTAL_CONFIG_ID }}

@@ -2348,6 +2348,99 @@ npx ra snap && npx ra diff   # plain-English structural diff during CSS refactor
     relatedDocSlug: "vapor-browser",
     relatedBlogSlug: "visual-linting-without-screenshots",
   },
+  {
+    ...navMeta("gemini-cli-vs-claude-code-and-codex"),
+    eyebrow: "Coding harnesses · Gemini CLI vs. Antigravity vs. Claude & Codex",
+    summary:
+      "Google ships two terminal-capable agent harnesses: open-source Gemini CLI (Apache-2.0, npm @google/gemini-cli) and Google Antigravity (agy CLI + desktop IDE backed by Google AI Pro and AI Ultra subscriptions). Teams frequently run Gemini CLI or Antigravity for 1M-context repo reconnaissance alongside Claude Code and Codex CLI inside a shared Vapor subscription pool.",
+    matrixHeaders: [
+      "Dimension",
+      "Gemini CLI (@google/gemini-cli)",
+      "Google Antigravity (agy)",
+      "Claude Code + Codex in Vapor",
+    ],
+    matrixRows: [
+      [
+        "License & binary",
+        "Apache-2.0 open-source Node CLI",
+        "Official Google agentic CLI & IDE",
+        "Native vendor CLIs orchestrated by Vapor",
+      ],
+      [
+        "Primary models",
+        "Gemini 3.1 Pro & Flash (1M window)",
+        "Gemini 3.1 Pro + Claude pool models",
+        "Claude Opus 5.5, GPT-6.2 Sol, Gemini 3.1 Pro",
+      ],
+      [
+        "Subscription & free tier",
+        "Generous Google sign-in free tier + API key",
+        "Google AI Pro ($20) & AI Ultra ($250)",
+        "Pool $20 to $250 plans across all 3 vendors",
+      ],
+      [
+        "Instruction files",
+        "GEMINI.md or configured AGENTS.md",
+        "AGENTS.md + .gemini/skills/*/SKILL.md",
+        "One root AGENTS.md + @AGENTS.md bridge",
+      ],
+      [
+        "Quota limit recovery",
+        "Falls back to Flash or paid Vertex/AI Studio key",
+        "Per-login AI Pro / AI Ultra rolling quota",
+        "Live in-place rotation in the same terminal pane",
+      ],
+    ],
+    sections: [
+      {
+        id: "gemini-cli-vs-antigravity",
+        heading: "How Gemini CLI differs from Google Antigravity",
+        paragraphs: [
+          "Gemini CLI (@google/gemini-cli) is Google's open-source terminal agent focused on Gemini 3.1 Pro and Gemini 3.1 Flash with a 1,000,000-token context window, built-in Google Search grounding, and a generous free personal Google login tier.",
+          "Google Antigravity (invoked via agy in the terminal or the Antigravity desktop environment) adds structured subagent execution, verification artifacts, isolated sandboxes, and access to Google AI Ultra 20x model quotas ($3,477 to $10,436/month in published API-equivalent throughput).",
+        ],
+      },
+      {
+        id: "1m-context-reconnaissance-and-pooling",
+        heading: "Combining 1M-token Gemini sweeps with Claude and Codex edits",
+        paragraphs: [
+          "Because Gemini 3.1 Pro holds up to 1,000,000 tokens in a single window while charging $0.20/1M on cache reads below the 200K cliff, it excels at whole-monorepo dependency mapping, large log triage, and multimodal UI verification.",
+          "Rather than choosing one vendor CLI, Vapor lets you run Gemini/Antigravity alongside Claude Code and OpenAI Codex CLI in 2x2 Superlogical Rex panes, sharing one portable AGENTS.md and rotating stalled sessions in place when a 5-hour or weekly quota bar fills.",
+        ],
+        codeBlock: {
+          title: "bridge-gemini-claude-codex.sh",
+          lang: "bash",
+          code: `# Keep one canonical AGENTS.md for Codex CLI & Antigravity, bridged to Claude & Gemini CLI:
+printf '@AGENTS.md\\n' > CLAUDE.md
+ln -s AGENTS.md GEMINI.md
+
+# Pool Claude, Codex, and Antigravity logins locally:
+vapor pool import
+vapor agy`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Is Google Gemini CLI free to use in the terminal?",
+        answer:
+          "Yes. Signing into @google/gemini-cli with a personal Google login grants a daily free-tier request allowance against Gemini models, while production workloads can attach a Gemini API key, Vertex AI project, or switch to Google Antigravity on an AI Pro ($20/month) or AI Ultra ($250/month) plan.",
+      },
+      {
+        question: "Can Gemini CLI, Claude Code, and Codex CLI share one instruction file?",
+        answer:
+          "Yes. Author your build, test, and repository rules once in AGENTS.md (read natively by Codex CLI and Antigravity), write @AGENTS.md inside CLAUDE.md for Claude Code, and either symlink GEMINI.md -> AGENTS.md or set contextFileName to AGENTS.md in .gemini/settings.json.",
+      },
+      {
+        question: "Which terminal coding harness has the lowest cache-read cost?",
+        answer:
+          "At published models.dev rates, Gemini 3.1 Flash ($0.05/1M cache reads), GPT-6.2 Sol ($0.175/1M cache reads), and Gemini 3.1 Pro ($0.20/1M cache reads below 200K) undercut Claude Opus 5.5 ($0.50/1M cache reads), though flat-rate $100 to $250 subscriptions subsidize all four heavily.",
+      },
+    ],
+    relatedToolSlug: "agent-cost-calculator",
+    relatedDocSlug: "portable-agents-md-and-claude-md",
+    relatedBlogSlug: "measuring-ai-subscription-subsidies",
+  },
 ];
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {

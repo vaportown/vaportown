@@ -13,6 +13,8 @@ const publicDir = path.join(webRoot, "public");
 const publicBlogDir = path.join(publicDir, "blog");
 const publicDocsDir = path.join(publicDir, "docs");
 const publicToolsDir = path.join(publicDir, "tools");
+const publicModelsDir = path.join(publicDir, "models");
+const publicTemplatesDir = path.join(publicDir, "templates");
 const publicCompareDir = path.join(publicDir, "compare");
 const publicForumDir = path.join(publicDir, "forum");
 const publicRaDir = path.join(publicDir, "ra");
@@ -203,6 +205,7 @@ function formatRobotsTxt(origin) {
         : []),
       "Allow: /",
       "Allow: /api/trail/badge.svg",
+      "Allow: /api/agents-md/badge.svg",
       "Disallow: /api/",
       "Disallow: /auth",
       "Disallow: /account",
@@ -416,6 +419,23 @@ function buildRouteJsonLd(routePath, meta) {
         {
           "@type": "Blog",
           name: "Vapor Engineering Blog",
+          description: meta.description,
+          url: fullUrl,
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        },
+      ],
+    };
+  }
+
+  if (routePath === "/directory" || routePath === "/models" || routePath === "/templates") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "CollectionPage",
+          name: crumbName,
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
@@ -675,6 +695,106 @@ function buildForumThreadJsonLd(thread, imageUrl) {
   };
 }
 
+function buildModelPageJsonLd(model, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${model.path}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "Model Pricing", url: `${CANONICAL_ORIGIN}/models` },
+      { name: model.title, url: fullUrl },
+    ]),
+    {
+      "@type": "Dataset",
+      name: model.title,
+      description: model.description,
+      url: fullUrl,
+      dateModified: model.verifiedAt,
+      license: "https://opensource.org/licenses/MIT",
+      creator: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+    },
+    {
+      "@type": "TechArticle",
+      headline: model.title,
+      description: model.description,
+      articleSection: model.category,
+      dateModified: model.verifiedAt,
+      url: fullUrl,
+      image: imageUrl,
+      author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      mainEntityOfPage: fullUrl,
+    },
+  ];
+  if (Array.isArray(model.faqs) && model.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: model.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    });
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
+function buildTemplatePageJsonLd(tmpl, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${tmpl.path}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "AGENTS.md Blueprints", url: `${CANONICAL_ORIGIN}/templates` },
+      { name: tmpl.title, url: fullUrl },
+    ]),
+    {
+      "@type": "SoftwareSourceCode",
+      name: tmpl.title,
+      description: tmpl.description,
+      programmingLanguage: tmpl.category,
+      url: fullUrl,
+      codeSampleType: "full solution",
+      author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+    },
+    {
+      "@type": "TechArticle",
+      headline: tmpl.title,
+      description: tmpl.description,
+      articleSection: tmpl.category,
+      dateModified: tmpl.verifiedAt,
+      url: fullUrl,
+      image: imageUrl,
+      author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      mainEntityOfPage: fullUrl,
+    },
+  ];
+  if (Array.isArray(tmpl.faqs) && tmpl.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: tmpl.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    });
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
 const SEO_START_MARKER = "<!-- vapor-seo:start -->";
 const SEO_END_MARKER = "<!-- vapor-seo:end -->";
 
@@ -747,13 +867,18 @@ export async function prepareBlog() {
     DOC_NAV_ITEMS,
     DOC_PAGES,
     FORUM_THREADS,
+    MODEL_PAGES,
     RA_DOC_PAGES,
     SITE_META,
+    TEMPLATE_PAGES,
     TOOL_PAGES,
     blogLlmsSection,
     buildMarketingMarkdownDocs,
     compareLlmsSection,
+    formatModelPageMarkdown,
+    formatTemplatePageMarkdown,
     forumLlmsSection,
+    modelsLlmsSection,
     musicLlmsSection,
     raLlmsSection,
     renderComparisonMarkdown,
@@ -764,6 +889,7 @@ export async function prepareBlog() {
     renderRaStandaloneLlmsTxt,
     renderToolMarkdown,
     suiteLlmsSection,
+    templatesLlmsSection,
     toolsLlmsSection,
   } = bundle;
 
@@ -868,6 +994,24 @@ export async function prepareBlog() {
     "utf8",
   );
 
+  await rm(publicModelsDir, { recursive: true, force: true });
+  await mkdir(publicModelsDir, { recursive: true });
+  const modelMarkdownList = [];
+  for (const model of MODEL_PAGES) {
+    const md = formatModelPageMarkdown(model, SITE_META.url);
+    modelMarkdownList.push({ model, md });
+    await writeFile(path.join(publicModelsDir, `${model.slug}.md`), md, "utf8");
+  }
+
+  await rm(publicTemplatesDir, { recursive: true, force: true });
+  await mkdir(publicTemplatesDir, { recursive: true });
+  const templateMarkdownList = [];
+  for (const tmpl of TEMPLATE_PAGES) {
+    const md = formatTemplatePageMarkdown(tmpl, SITE_META.url);
+    templateMarkdownList.push({ tmpl, md });
+    await writeFile(path.join(publicTemplatesDir, `${tmpl.slug}.md`), md, "utf8");
+  }
+
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -881,6 +1025,10 @@ export async function prepareBlog() {
     raLlmsSection(SITE_META.url).trimEnd(),
     "",
     toolsLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    modelsLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    templatesLlmsSection(SITE_META.url).trimEnd(),
     "",
     compareLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -905,6 +1053,8 @@ export async function prepareBlog() {
     ...marketingDocs.map((m) => m.content.trim()),
     ...raDocMarkdownList.map((r) => r.md.trim()),
     ...toolMarkdownList.map((t) => t.md.trim()),
+    ...modelMarkdownList.map((m) => m.md.trim()),
+    ...templateMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
     ...forumMarkdownList.map((f) => f.md.trim()),
     ...docMarkdownList.map((d) => d.md.trim()),
@@ -939,8 +1089,10 @@ export function emitStaticBlogHtmlPlugin() {
         COMPARE_PAGES,
         DOC_PAGES,
         FORUM_THREADS,
+        MODEL_PAGES,
         RA_DOC_PAGES,
         ROUTE_PAGE_META,
+        TEMPLATE_PAGES,
         TOOL_PAGES,
       } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
@@ -1144,6 +1296,38 @@ export function emitStaticBlogHtmlPlugin() {
               },
             ],
           },
+        });
+      }
+
+      // 8. Model & Subscription Token Economics Directory (/models/<slug>)
+      for (const model of MODEL_PAGES) {
+        const modelImg = `${CANONICAL_ORIGIN}/og/model-${model.slug}.png`;
+        await writeRouteHtml(model.path, {
+          title: `${model.title} · Vapor`,
+          description: model.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${model.path}`,
+          markdownHref: model.mdPath,
+          ogType: "article",
+          imageUrl: modelImg,
+          imageAlt: `${model.title} token pricing card on Vapor`,
+          noindex: false,
+          jsonLd: buildModelPageJsonLd(model, modelImg),
+        });
+      }
+
+      // 9. Portable AGENTS.md, CLAUDE.md & SKILL.md Stack Blueprints (/templates/<slug>)
+      for (const tmpl of TEMPLATE_PAGES) {
+        const tmplImg = `${CANONICAL_ORIGIN}/og/template-${tmpl.slug}.png`;
+        await writeRouteHtml(tmpl.path, {
+          title: `${tmpl.title} · Vapor`,
+          description: tmpl.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${tmpl.path}`,
+          markdownHref: tmpl.mdPath,
+          ogType: "article",
+          imageUrl: tmplImg,
+          imageAlt: `${tmpl.title} blueprint card on Vapor`,
+          noindex: false,
+          jsonLd: buildTemplatePageJsonLd(tmpl, tmplImg),
         });
       }
     },

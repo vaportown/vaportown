@@ -1,6 +1,8 @@
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
+import { formatDirectoryMarkdown } from "./directory-markdown";
 import { DOC_NAV_ITEMS } from "./doc-nav";
+import { formatModelsIndexMarkdown } from "./models";
 import { INSTALL, REPOS } from "./product";
 import {
   RA_COMPARISON_ROWS,
@@ -10,6 +12,7 @@ import {
   RA_INSTALL,
 } from "./ra-docs";
 import { ROUTE_PAGE_META } from "./route-meta";
+import { formatTemplatesIndexMarkdown } from "./templates";
 import { renderToolsIndexMarkdown } from "./tools/catalog";
 
 export interface MarketingMarkdownDoc {
@@ -230,6 +233,21 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       fileName: "tools.md",
       routePath: "/tools",
       content: renderToolsIndexMarkdown(base),
+    },
+    {
+      fileName: "models.md",
+      routePath: "/models",
+      content: formatModelsIndexMarkdown(base),
+    },
+    {
+      fileName: "templates.md",
+      routePath: "/templates",
+      content: formatTemplatesIndexMarkdown(base),
+    },
+    {
+      fileName: "directory.md",
+      routePath: "/directory",
+      content: formatDirectoryMarkdown(base),
     },
     {
       fileName: "studio.md",

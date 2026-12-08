@@ -70,6 +70,12 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
       { pattern: env.customDomain, custom_domain: true },
       { pattern: `www.${env.customDomain}`, custom_domain: true },
     ];
+    for (const mirror of env.mirrorDomains ?? []) {
+      config.routes.push(
+        { pattern: mirror, custom_domain: true },
+        { pattern: `www.${mirror}`, custom_domain: true },
+      );
+    }
   }
 
   return config;

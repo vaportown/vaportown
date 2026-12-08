@@ -8,20 +8,26 @@ import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
+import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
 import { RA_NAV_ITEMS } from "../../apps/web/src/data/ra-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
+import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
-import { MUSIC_STUDIO_ROUTES } from "../../apps/web/src/music-route.ts";
+import { MUSIC_STUDIO_CATALOG } from "../../apps/web/src/music-studio-catalog.ts";
+import { handleAgentsBadgeRequest } from "../../apps/web/src/server/agents-badge.ts";
 import { handleTrailBadgeRequest } from "../../apps/web/src/server/trail-badge.ts";
 import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
+  AI_CRAWLER_AGENTS,
   MCP_SERVER_PROFILES,
   SANDBOX_CAPABILITIES,
   SUBSCRIPTION_POOL_PORTFOLIOS,
   TRANSCRIPT_SAMPLE_JSONL,
   auditAgentsMarkdown,
+  auditRobotsTxtForAiSearch,
   buildAgentSandboxPolicy,
+  buildAiCrawlerPolicy,
   buildWorkstationBootstrap,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
@@ -158,7 +164,39 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(existsSync(forumOg), `Missing forum OG PNG: forum-${thread.slug}.png`);
     }
 
-    for (const studio of MUSIC_STUDIO_ROUTES) {
+    for (const model of MODEL_NAV_ITEMS) {
+      assert.ok(model.title.length <= 68, `Model ${model.slug} title length ${model.title.length} > 68`);
+      assert.ok(
+        model.description.length >= 110 && model.description.length <= 160,
+        `Model ${model.slug} description length ${model.description.length} outside [110, 160]`,
+      );
+      assert.ok(!model.title.includes("\u2014"), `Em dash in model title: ${model.slug}`);
+      assert.ok(!model.description.includes("\u2014"), `Em dash in model description: ${model.slug}`);
+      assert.ok(!seenTitles.has(`${model.title} · Vapor`), `Duplicate model title: ${model.slug}`);
+      seenTitles.add(`${model.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(model.description), `Duplicate model description: ${model.slug}`);
+      seenDescriptions.add(model.description);
+      const modelOg = path.join(PUBLIC_DIR, "og", `model-${model.slug}.png`);
+      assert.ok(existsSync(modelOg), `Missing model OG PNG: model-${model.slug}.png`);
+    }
+
+    for (const tmpl of TEMPLATE_NAV_ITEMS) {
+      assert.ok(tmpl.title.length <= 68, `Template ${tmpl.slug} title length ${tmpl.title.length} > 68`);
+      assert.ok(
+        tmpl.description.length >= 110 && tmpl.description.length <= 160,
+        `Template ${tmpl.slug} description length ${tmpl.description.length} outside [110, 160]`,
+      );
+      assert.ok(!tmpl.title.includes("\u2014"), `Em dash in template title: ${tmpl.slug}`);
+      assert.ok(!tmpl.description.includes("\u2014"), `Em dash in template description: ${tmpl.slug}`);
+      assert.ok(!seenTitles.has(`${tmpl.title} · Vapor`), `Duplicate template title: ${tmpl.slug}`);
+      seenTitles.add(`${tmpl.title} · Vapor`);
+      assert.ok(!seenDescriptions.has(tmpl.description), `Duplicate template description: ${tmpl.slug}`);
+      seenDescriptions.add(tmpl.description);
+      const tmplOg = path.join(PUBLIC_DIR, "og", `template-${tmpl.slug}.png`);
+      assert.ok(existsSync(tmplOg), `Missing template OG PNG: template-${tmpl.slug}.png`);
+    }
+
+    for (const studio of MUSIC_STUDIO_CATALOG) {
       assert.ok(studio.title.length <= 68, `Music studio ${studio.slug} title length ${studio.title.length} > 68`);
       assert.ok(
         studio.description.length >= 110 && studio.description.length <= 160,
@@ -193,6 +231,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/buildlog",
       "/blog",
       "/tools",
+      "/models",
+      "/templates",
+      "/directory",
       "/docs/getting-started",
       "/docs/mac-app",
       "/docs/faq",
@@ -208,6 +249,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
       ...FORUM_NAV_ITEMS.map((f) => f.path),
+      ...MODEL_NAV_ITEMS.map((m) => m.path),
+      ...TEMPLATE_NAV_ITEMS.map((t) => t.path),
     ];
 
     for (const route of indexableRoutes) {
@@ -248,6 +291,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         const rawLd = JSON.stringify(parsed);
         assert.ok(rawLd.includes('"DiscussionForumPosting"'), `Expected DiscussionForumPosting schema on ${route}`);
         assert.ok(rawLd.includes('"QAPage"'), `Expected QAPage schema on ${route}`);
+      }
+      if (route.startsWith("/models/")) {
+        const rawLd = JSON.stringify(parsed);
+        assert.ok(rawLd.includes('"Dataset"'), `Expected Dataset schema on ${route}`);
+        assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
+      }
+      if (route.startsWith("/templates/")) {
+        const rawLd = JSON.stringify(parsed);
+        assert.ok(rawLd.includes('"SoftwareSourceCode"'), `Expected SoftwareSourceCode schema on ${route}`);
+        assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
       }
     }
 
@@ -300,6 +353,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/blog/visual-linting-without-screenshots",
           "/blog/formal-verification-and-testing",
           "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+          "/models",
+          "/models/claude-code-pricing-and-token-rates",
+          "/templates",
+          "/templates/typescript-nextjs-and-react",
+          "/directory",
         ),
         fc.integer({ min: 0, max: 10 }),
         fc.integer({ min: 0, max: 10 }),
@@ -360,6 +418,72 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.equal(
       wwwRedirect.headers.get("location"),
       "https://vapor.town/tools/agent-cost-calculator?utm=test",
+    );
+
+    const wwwMirrorRedirect = await worker.fetch(
+      new Request("https://www.vaportown.co/models?utm=corp"),
+      env,
+    );
+    assert.equal(wwwMirrorRedirect.status, 301);
+    assert.equal(
+      wwwMirrorRedirect.headers.get("location"),
+      "https://vaportown.co/models?utm=corp",
+    );
+
+    const mirrorHtml = await worker.fetch(
+      new Request("https://vaportown.co/compare", {
+        headers: { accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
+      }),
+      env,
+    );
+    assert.equal(mirrorHtml.status, 200);
+    assert.match(mirrorHtml.headers.get("content-type") ?? "", /text\/html/);
+    assert.match(
+      mirrorHtml.headers.get("link") ?? "",
+      /<https:\/\/vapor\.town\/compare>; rel="canonical"/,
+    );
+
+    const mirrorMd = await worker.fetch(
+      new Request("https://vaportown.co/compare.md"),
+      env,
+    );
+    assert.equal(mirrorMd.status, 200);
+    assert.match(
+      mirrorMd.headers.get("link") ?? "",
+      /<https:\/\/vapor\.town\/compare\.md>; rel="canonical"/,
+    );
+
+    const mirrorSitemap = await worker.fetch(
+      new Request("https://vaportown.co/sitemap.xml"),
+      env,
+    );
+    assert.equal(mirrorSitemap.status, 200);
+    const sitemapText = await mirrorSitemap.text();
+    const locMatches = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)];
+    assert.ok(locMatches.length > 100);
+    for (const loc of locMatches) {
+      assert.equal(new URL(loc[1]!).hostname, "vapor.town");
+    }
+    assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
+    assert.ok(sitemapText.includes("<lastmod>2026-12-08</lastmod>"));
+
+    const mirrorMagicLink = await worker.fetch(
+      new Request("https://vaportown.co/api/auth/magic-link", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "enterprise@cerebras.test" }),
+      }),
+      { ...env, APP_ORIGIN: "https://vapor.town", AUTH_MODE: "dev" },
+    );
+    assert.equal(mirrorMagicLink.status, 200);
+    const magicPayload = (await mirrorMagicLink.json()) as {
+      ok: boolean;
+      devPreview?: { verifyUrl?: string };
+    };
+    assert.equal(magicPayload.ok, true);
+    assert.match(
+      magicPayload.devPreview?.verifyUrl ?? "",
+      /^https:\/\/vaportown\.co\/auth\/verify\?token=/,
     );
   });
 
@@ -633,6 +757,28 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(!sampleScrub.markdown.includes("/Users/alex"));
     assert.ok(!sampleScrub.markdown.includes("demo_staging_token_9876543210abcdef"));
     assert.equal(sampleScrub.cacheReadTokens, 96400);
+
+    fc.assert(
+      fc.property(fc.boolean(), fc.boolean(), fc.boolean(), (train, search, user) => {
+        const policy = buildAiCrawlerPolicy({
+          siteOrigin: "https://vapor.town",
+          siteName: "VAPOR",
+          siteSummary: "Docs index",
+          allowTrainingBots: train,
+          allowSearchBots: search,
+          allowUserFetchBots: user,
+          privateDisallowPaths: ["/api/"],
+          docsPaths: ["/docs/getting-started.md"],
+        });
+        assert.equal(policy.allowedBotCount + policy.blockedBotCount, AI_CRAWLER_AGENTS.length);
+        const audited = auditRobotsTxtForAiSearch(policy.robotsTxt);
+        assert.equal(audited.hasSitemap, true);
+        if (search && user) {
+          assert.equal(audited.blockedSearchBots.length, 0);
+        }
+      }),
+      { numRuns: 30 },
+    );
   });
 
   it("renders valid, injection-safe SVG scorecards across arbitrary query strings", async () => {
@@ -654,6 +800,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
           assert.ok(!svg.toLowerCase().includes("<script"));
           assert.ok(!svg.includes("NaN") && !svg.includes("Infinity"));
+
+          const agentsQs = new URLSearchParams({ tokens: spend, stack: win, theme: h });
+          const agentsRes = handleAgentsBadgeRequest(
+            new Request(`https://vapor.town/api/agents-md/badge.svg?${agentsQs.toString()}`),
+          );
+          assert.equal(agentsRes.status, 200);
+          assert.match(agentsRes.headers.get("content-type") ?? "", /image\/svg\+xml/);
+          const agentsSvg = await agentsRes.text();
+          assert.ok(agentsSvg.startsWith("<svg ") && agentsSvg.trimEnd().endsWith("</svg>"));
+          assert.ok(!agentsSvg.toLowerCase().includes("<script"));
+          assert.ok(!agentsSvg.includes("NaN") && !agentsSvg.includes("Infinity"));
         },
       ),
       { numRuns: 60 },

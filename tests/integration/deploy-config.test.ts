@@ -21,6 +21,18 @@ it("production config binds live email to its configured sender", () => {
   assert.deepEqual(deployed.send_email, [{ name: "SEND_EMAIL", allowed_sender_addresses: [env.emailFrom] }]);
   assert.deepEqual(base, before);
   assert.equal(base.send_email, undefined, "local development must not gain a remote email capability");
+
+  const withMirror = buildDeployWranglerConfig(
+    base,
+    { ...env, customDomain: "vapor.town", mirrorDomains: ["vaportown.co"] },
+    sha,
+  );
+  assert.deepEqual(withMirror.routes, [
+    { pattern: "vapor.town", custom_domain: true },
+    { pattern: "www.vapor.town", custom_domain: true },
+    { pattern: "vaportown.co", custom_domain: true },
+    { pattern: "www.vaportown.co", custom_domain: true },
+  ]);
 });
 
 it("production email binding is accepted by the pinned Wrangler parser", () => {

@@ -1671,6 +1671,223 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
   };
 }
 
+export type AiCrawlerRole = "training" | "search" | "user-agent";
+
+export interface AiCrawlerAgentSpec {
+  readonly userAgent: string;
+  readonly vendor: string;
+  readonly role: AiCrawlerRole;
+  readonly summary: string;
+}
+
+export const AI_CRAWLER_AGENTS: readonly AiCrawlerAgentSpec[] = [
+  {
+    userAgent: "ClaudeBot",
+    vendor: "Anthropic",
+    role: "training",
+    summary: "Anthropic background web crawler for foundation model training corpora.",
+  },
+  {
+    userAgent: "Claude-SearchBot",
+    vendor: "Anthropic",
+    role: "search",
+    summary: "Anthropic search indexer powering citations inside Claude web search.",
+  },
+  {
+    userAgent: "Claude-User",
+    vendor: "Anthropic",
+    role: "user-agent",
+    summary: "Live on-demand page fetcher triggered when a Claude user pastes or opens a URL.",
+  },
+  {
+    userAgent: "GPTBot",
+    vendor: "OpenAI",
+    role: "training",
+    summary: "OpenAI background crawler for pretraining datasets (separate from ChatGPT search).",
+  },
+  {
+    userAgent: "OAI-SearchBot",
+    vendor: "OpenAI",
+    role: "search",
+    summary: "OpenAI search crawler indexing pages for cited answers in ChatGPT Search.",
+  },
+  {
+    userAgent: "ChatGPT-User",
+    vendor: "OpenAI",
+    role: "user-agent",
+    summary: "On-demand fetcher used when ChatGPT or Codex browses a live URL for a user.",
+  },
+  {
+    userAgent: "PerplexityBot",
+    vendor: "Perplexity",
+    role: "search",
+    summary: "Perplexity search indexer for real-time answer citations.",
+  },
+  {
+    userAgent: "Google-Extended",
+    vendor: "Google",
+    role: "training",
+    summary: "Google opt-out token controlling Gemini pretraining without dropping Google Search rankings.",
+  },
+];
+
+export interface AiCrawlerPolicyInput {
+  readonly siteOrigin: string;
+  readonly siteName: string;
+  readonly siteSummary: string;
+  readonly allowTrainingBots: boolean;
+  readonly allowSearchBots: boolean;
+  readonly allowUserFetchBots: boolean;
+  readonly privateDisallowPaths: readonly string[];
+  readonly docsPaths: readonly string[];
+}
+
+export interface AiCrawlerPolicyOutput {
+  readonly robotsTxt: string;
+  readonly contentSignalHeader: string;
+  readonly llmsTxt: string;
+  readonly allowedBotCount: number;
+  readonly blockedBotCount: number;
+}
+
+export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPolicyOutput {
+  const origin = (input.siteOrigin.trim() || "https://example.com").replace(/\/+$/, "");
+  const privates = input.privateDisallowPaths.filter((p) => p.trim().startsWith("/"));
+  const lines: string[] = [
+    "User-agent: *",
+    "Allow: /",
+    ...privates.map((p) => `Disallow: ${p.trim()}`),
+    "",
+  ];
+
+  let allowedBotCount = 0;
+  let blockedBotCount = 0;
+
+  for (const bot of AI_CRAWLER_AGENTS) {
+    const allowed =
+      (bot.role === "training" && input.allowTrainingBots) ||
+      (bot.role === "search" && input.allowSearchBots) ||
+      (bot.role === "user-agent" && input.allowUserFetchBots);
+    lines.push(`User-agent: ${bot.userAgent}`);
+    if (allowed) {
+      allowedBotCount += 1;
+      lines.push("Allow: /");
+      for (const p of privates) {
+        lines.push(`Disallow: ${p.trim()}`);
+      }
+    } else {
+      blockedBotCount += 1;
+      lines.push("Disallow: /");
+    }
+    lines.push("");
+  }
+
+  lines.push(`Sitemap: ${origin}/sitemap.xml`);
+
+  const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? "yes" : "no"}, ai-input=${input.allowUserFetchBots ? "yes" : "no"}, ai-train=${input.allowTrainingBots ? "yes" : "no"}`;
+
+  const docs = input.docsPaths.length > 0 ? input.docsPaths : ["/docs/getting-started.md", "/pricing.md"];
+  const llmsLines: string[] = [
+    `# ${input.siteName.trim() || "Developer Documentation"}`,
+    "",
+    `> ${input.siteSummary.trim() || "Machine-readable documentation and canonical Markdown twins for coding agents and AI search crawlers."}`,
+    "",
+    "## Canonical Documentation",
+    "",
+    ...docs.map((p) => {
+      const clean = p.trim().startsWith("/") ? p.trim() : `/${p.trim()}`;
+      return `- [${clean}](${origin}${clean})`;
+    }),
+    "",
+    "## Full Corpus",
+    "",
+    `- [Complete Markdown corpus](${origin}/llms-full.txt): Single-file export for local coding harnesses.`,
+  ];
+
+  return {
+    robotsTxt: lines.join("\n"),
+    contentSignalHeader,
+    llmsTxt: llmsLines.join("\n"),
+    allowedBotCount,
+    blockedBotCount,
+  };
+}
+
+export interface RobotsAuditResult {
+  readonly blockedSearchBots: readonly string[];
+  readonly blockedTrainingBots: readonly string[];
+  readonly hasSitemap: boolean;
+  readonly warnings: readonly string[];
+}
+
+export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {
+  const lines = rawRobotsTxt.split(/\r?\n/).map((l) => l.split("#")[0]?.trim() ?? "");
+  let currentAgents: string[] = [];
+  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean }>();
+  let hasSitemap = false;
+  let lastWasUa = false;
+
+  for (const line of lines) {
+    if (!line) {
+      currentAgents = [];
+      lastWasUa = false;
+      continue;
+    }
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+    if (key === "sitemap" && val.startsWith("http")) {
+      hasSitemap = true;
+      continue;
+    }
+    if (key === "user-agent") {
+      if (!lastWasUa) currentAgents = [];
+      currentAgents.push(val.toLowerCase());
+      lastWasUa = true;
+      continue;
+    }
+    lastWasUa = false;
+    for (const ua of currentAgents) {
+      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false };
+      if (key === "disallow" && val === "/") rec.disallowRoot = true;
+      if (key === "allow" && val === "/") rec.allowRoot = true;
+      rulesByAgent.set(ua, rec);
+    }
+  }
+
+  const wildcard = rulesByAgent.get("*");
+  const blockedSearchBots: string[] = [];
+  const blockedTrainingBots: string[] = [];
+
+  for (const bot of AI_CRAWLER_AGENTS) {
+    const specific = rulesByAgent.get(bot.userAgent.toLowerCase());
+    const effective = specific ?? wildcard;
+    const isBlocked = Boolean(effective && effective.disallowRoot && !effective.allowRoot);
+    if (isBlocked) {
+      if (bot.role === "training") blockedTrainingBots.push(bot.userAgent);
+      else blockedSearchBots.push(bot.userAgent);
+    }
+  }
+
+  const warnings: string[] = [];
+  if (blockedSearchBots.length > 0) {
+    warnings.push(
+      `Search/citation crawlers blocked (${blockedSearchBots.join(", ")}). Blocking Claude-SearchBot or OAI-SearchBot removes your docs from live AI search citations.`,
+    );
+  }
+  if (!hasSitemap) {
+    warnings.push("Missing Sitemap: directive in robots.txt.");
+  }
+
+  return {
+    blockedSearchBots,
+    blockedTrainingBots,
+    hasSitemap,
+    warnings,
+  };
+}
+
 export interface ToolFaqItem {
   readonly question: string;
   readonly answer: string;
@@ -1883,6 +2100,28 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
         question: "Why do raw JSONL files contain sensitive paths and tokens even when .env is gitignored?",
         answer:
           "Tool outputs, stack traces, curl commands, and environment dumps printed to stdout during debugging are recorded verbatim inside local session JSONL files. Always scrub credentials and workstation paths before attaching session excerpts to public issues or PRs.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[9]!,
+    eyebrow: "GEO & AI discovery · robots.txt + llms.txt builder",
+    lead: "Separate pretraining crawlers (ClaudeBot, GPTBot, Google-Extended) from live citation and retrieval bots (Claude-SearchBot, OAI-SearchBot, PerplexityBot, Claude-User, ChatGPT-User), emit matching HTTP Content-Signal headers and llms.txt indexes, or paste an existing robots.txt to spot accidental AI search blocks.",
+    faqs: [
+      {
+        question: "What is ClaudeBot and should I block it in robots.txt?",
+        answer:
+          "ClaudeBot is Anthropic's background web crawler used to gather public text for foundation model training, separate from Claude-SearchBot (live search citations) and Claude-User (on-demand link fetching when a user pastes a URL). If you want developer docs cited in Claude answers while opting out of pretraining, disallow ClaudeBot while explicitly allowing Claude-SearchBot and Claude-User.",
+      },
+      {
+        question: "What is the difference between GPTBot, OAI-SearchBot, and ChatGPT-User?",
+        answer:
+          "OpenAI splits crawling across three distinct user-agents: GPTBot collects pretraining data, OAI-SearchBot indexes public pages for cited links in ChatGPT Search, and ChatGPT-User fetches live URLs during interactive user or Codex sessions. Blocking all three hides your product documentation from developer answers in ChatGPT.",
+      },
+      {
+        question: "How do llms.txt and .md twins reduce token waste for coding agents?",
+        answer:
+          "Serving a root /llms.txt index alongside clean /docs/<slug>.md twins lets Claude Code, Codex CLI, Antigravity, and AI search fetchers read structured Markdown directly instead of parsing bloated DOM hydration scripts, cutting retrieval payload size by 5x to 10x.",
       },
     ],
   },
@@ -2126,6 +2365,35 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "```markdown",
       sampleScrub.markdown,
+      "```",
+      "",
+    );
+  } else if (tool.slug === "llms-txt-and-ai-crawler-validator") {
+    const samplePolicy = buildAiCrawlerPolicy({
+      siteOrigin: "https://vapor.town",
+      siteName: "VAPOR.TOWN",
+      siteSummary:
+        "Pool AI subscriptions, rotate stalled coding agents in place, and share isolated WebKit sign-ins.",
+      allowTrainingBots: true,
+      allowSearchBots: true,
+      allowUserFetchBots: true,
+      privateDisallowPaths: ["/api/", "/auth/"],
+      docsPaths: ["/docs/getting-started.md", "/models.md", "/templates.md"],
+    });
+    header.push(
+      "## AI crawler user-agent reference matrix",
+      "",
+      "| User-Agent | Vendor | Role | Purpose |",
+      "| --- | --- | --- | --- |",
+      ...AI_CRAWLER_AGENTS.map(
+        (b) => `| \`${b.userAgent}\` | ${b.vendor} | ${b.role} | ${b.summary} |`,
+      ),
+      "",
+      "## Sample search-ready `robots.txt` & `Content-Signal` header",
+      "",
+      "```txt",
+      `# HTTP Header: ${samplePolicy.contentSignalHeader}`,
+      samplePolicy.robotsTxt,
       "```",
       "",
     );

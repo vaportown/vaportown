@@ -1200,12 +1200,14 @@ export class UserPoolDO {
     if (!syncRoute) await this.revalidateConnections();
     if (pathname === "/internal/revalidate" && method === "POST") return jsonResponse({ ok: true });
     if (pathname === "/internal/checkout" && method === "POST") {
+      const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");
       const body = await request.json() as { email: string };
       const operation = this.reconciliationQueue.then(async () => {
         const store = this.resolveStore();
         if (!store || !this.accountId || !this.env.STRIPE_SECRET_KEY || !this.env.STRIPE_PRICE_ID || !this.env.APP_ORIGIN) throw new Error("Checkout unavailable.");
+        const appOrigin = requestedOrigin === "https://vaportown.co" ? requestedOrigin : this.env.APP_ORIGIN.replace(/\/+$/, "");
         return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceId: this.env.STRIPE_PRICE_ID, accountId: this.accountId, email: body.email,
-          store, appOrigin: this.env.APP_ORIGIN.replace(/\/+$/, ""), nowMs: this.nowMs(),
+          store, appOrigin, nowMs: this.nowMs(),
           ...(this.env.__fetchImpl ? { fetchImpl: this.env.__fetchImpl } : {}),
         });
       });
