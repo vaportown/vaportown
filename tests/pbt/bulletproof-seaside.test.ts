@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { extractAssetUrl, isChunkLoadErrorMessage } from "../../apps/web/src/lib/analytics.ts";
+import {
+  buildLiveChillSeaParams,
+  computeRealMoonPhase,
+} from "../../apps/web/src/components/lab/live-location-ocean.ts";
+import type { LocalWeatherPayload } from "@vaportown/mockups/local-weather";
+
+describe("Bulletproof chunk-load diagnostics", () => {
+  it("detects cross-browser dynamic import and chunk-load failures", () => {
+    assert.equal(
+      isChunkLoadErrorMessage(
+        "Failed to fetch dynamically imported module: https://vapor.town/assets/src-F0-vJBK4.js",
+      ),
+      true,
+    );
+    assert.equal(isChunkLoadErrorMessage("Importing a module script failed."), true);
+    assert.equal(
+      isChunkLoadErrorMessage("error loading dynamically imported module: https://vapor.town/assets/chunk.js"),
+      true,
+    );
+    assert.equal(isChunkLoadErrorMessage("ChunkLoadError: Loading chunk 42 failed"), true);
+    assert.equal(isChunkLoadErrorMessage("Unable to preload CSS for /assets/app-123.css"), true);
+    assert.equal(isChunkLoadErrorMessage("TypeError: Cannot read properties of undefined"), false);
+  });
+
+  it("extracts asset URLs from dynamic import errors", () => {
+    assert.equal(
+      extractAssetUrl(
+        "Failed to fetch dynamically imported module: https://vapor.town/assets/src-F0-vJBK4.js",
+      ),
+      "https://vapor.town/assets/src-F0-vJBK4.js",
+    );
+    assert.equal(extractAssetUrl("Unexpected token '<' in /assets/StageWebGL-abc123.js"), "/assets/StageWebGL-abc123.js");
+    assert.equal(extractAssetUrl("Regular runtime exception"), undefined);
+  });
+});
+
+describe("Live location chill seaside ocean model", () => {
+  it("computes real astronomical lunar phase in [0, 1)", () => {
+    const newMoonRef = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const phaseAtNew = computeRealMoonPhase(newMoonRef);
+    assert.ok(phaseAtNew >= 0 && phaseAtNew < 0.01, `expected near-0 new moon phase, got ${phaseAtNew}`);
+
+    const fullMoonApprox = newMoonRef + 14.765 * 86_400_000;
+    const phaseAtFull = computeRealMoonPhase(fullMoonApprox);
+    assert.ok(Math.abs(phaseAtFull - 0.5) < 0.02, `expected near-0.5 full moon phase, got ${phaseAtFull}`);
+
+    for (let day = 0; day < 400; day += 17) {
+      const p = computeRealMoonPhase(Date.UTC(2026, 0, 1) + day * 86_400_000);
+      assert.ok(p >= 0 && p < 1, `phase out of range: ${p}`);
+    }
+  });
+
+  it("defaults to calm chill sea with towering cumulonimbus when weather is unavailable", () => {
+    const nowMs = new Date(2026, 6, 15, 18, 30, 0).getTime();
+    const res = buildLiveChillSeaParams({ nowMs, weatherPayload: null });
+    assert.equal(res.weatherMatched, false);
+    assert.equal(res.params.cloudFormation, "towering-cumulonimbus");
+    assert.ok(res.params.windSpeedMps <= 4.5, "default seaside breeze must stay calm");
+    assert.ok(res.params.swell <= 0.65, "default sea swell must stay chill");
+    assert.ok(res.params.crestBreaking <= 0.3, "default sea crests must stay gentle");
+    assert.equal(res.params.rainAmount, 0);
+    assert.ok(Math.abs(res.params.timeOfDayHours - 18.5) < 0.02);
+  });
+
+  it("maps live local weather (clear, fog, rain, high wind) while keeping sea gently damped", () => {
+    const baseHour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+    const makePayload = (
+      sample: Partial<LocalWeatherPayload["hours"][number]>,
+      precise = true,
+    ): LocalWeatherPayload => ({
+      v: 1,
+      source: "test",
+      attribution: "test",
+      licenseUrl: "https://example.com",
+      cell: { lat: 37.75, lon: -122.5 },
+      precise,
+      hours: Array.from({ length: 12 }, (_, idx) => ({
+        t: baseHour + (idx - 2) * 3_600_000,
+        cloud: sample.cloud ?? 0.2,
+        fog: sample.fog ?? 0,
+        rain: sample.rain ?? 0,
+        snow: sample.snow ?? 0,
+        wind: sample.wind ?? 3,
+        windFrom: sample.windFrom ?? 250,
+        thunder: sample.thunder ?? 0,
+        temp: sample.temp ?? 19,
+      })),
+    });
+
+    const clear = buildLiveChillSeaParams({ nowMs: baseHour + 600_000, weatherPayload: makePayload({ cloud: 0.1, wind: 2 }) });
+    assert.equal(clear.weatherMatched, true);
+    assert.equal(clear.precise, true);
+    assert.equal(clear.params.latitudeDeg, 37.75);
+    assert.equal(clear.params.longitudeDeg, -122.5);
+    assert.equal(clear.params.cloudFormation, "cirrus-mares-tails");
+    assert.equal(clear.temperatureC, 19);
+
+    const rainy = buildLiveChillSeaParams({
+      nowMs: baseHour + 600_000,
+      weatherPayload: makePayload({ cloud: 0.95, rain: 7, wind: 22 }),
+    });
+    assert.equal(rainy.params.cloudFormation, "tropical-squall");
+    assert.ok(rainy.params.rainAmount > 0.4, "rainy weather should activate rain");
+    assert.ok(rainy.params.windSpeedMps <= 6.5, "even windy local weather stays damped to a chill coastal sea");
+
+    const foggy = buildLiveChillSeaParams({
+      nowMs: baseHour + 600_000,
+      weatherPayload: makePayload({ cloud: 0.65, fog: 0.85, wind: 3 }),
+    });
+    assert.ok(foggy.params.fogDensity >= 0.45, "local fog should raise volumetric vapor fog density");
+  });
+});

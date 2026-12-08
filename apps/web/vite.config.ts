@@ -37,6 +37,9 @@ export default defineConfig(async () => {
   await Promise.all([prepareMusic(), prepareBlog()]);
   return {
     plugins: [compactGlslShaders(), react(), cloudflare(), emitStaticBlogHtmlPlugin()],
+    resolve: {
+      dedupe: ["three", "react", "react-dom"],
+    },
     // The Worker is a deployed ES module. Vite otherwise leaves SSR output uncompressed.
     environments: { vaportown: { build: { minify: true } } },
     // The standalone music templates have their own hashed module graph.

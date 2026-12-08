@@ -37,6 +37,7 @@ export interface MockupStageProps {
   readonly initialMode?: RenderMode | undefined;
   readonly autoPlay?: boolean | undefined;
   readonly variant?: "studio" | "hero" | undefined;
+  readonly townOnly?: boolean | undefined;
 }
 
 type PlaybackSpeed = 0.5 | 1 | 2;
@@ -82,6 +83,7 @@ export function MockupStage({
   initialMode = "3d",
   autoPlay = true,
   variant = "studio",
+  townOnly = false,
 }: MockupStageProps) {
   const [scenarioId, setScenarioId] = useState<string>(
     () => initialScenarioId ?? DEFAULT_SCENARIO_ID,
@@ -350,6 +352,7 @@ export function MockupStage({
             cameraPreset={cameraPreset}
             onCameraPresetChange={setCameraPreset}
             hideCallout
+            townOnly={townOnly}
           />
         </Suspense>
       </div>

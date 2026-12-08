@@ -38,6 +38,7 @@
       "/auth/*",
       "/account",
       "/device",
+      "/town",
       "/lab",
       "/lab/*"
     ]

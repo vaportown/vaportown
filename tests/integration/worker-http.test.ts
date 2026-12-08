@@ -162,6 +162,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/town</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/forum</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/router</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/dispatch</loc>"));
@@ -333,6 +334,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         enabled: false,
         token: null,
         host: "https://us.i.posthog.com",
+        commitSha: "test-sha",
       });
 
       // Enabled only on production vapor.town host with a valid phc_ token
@@ -344,6 +346,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         enabled: true,
         token: "phc_TestPublicToken123",
         host: "https://us.i.posthog.com",
+        commitSha: "test-sha",
       });
 
       // Disabled on non-production hostnames even if token is present
@@ -355,7 +358,38 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         enabled: false,
         token: null,
         host: "https://us.i.posthog.com",
+        commitSha: "test-sha",
       });
+
+      // Missing hashed JS chunks must return an uncached 404 (never fall back to HTML)
+      const missingChunk = await worker.fetch(
+        new Request("https://vapor.town/assets/src-F0-vJBK4.js"),
+        env,
+      );
+      assert.equal(missingChunk.status, 404);
+      assert.equal(missingChunk.headers.get("cache-control"), "no-store");
+
+      // Served SPA HTML documents must forbid stale caching across deploys
+      const htmlEnv: WorkerEnv = {
+        ...env,
+        ASSETS: {
+          async fetch(input: RequestInfo | URL): Promise<Response> {
+            const reqUrl = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+            if (reqUrl.pathname.startsWith("/assets/")) {
+              return new Response("Not Found", { status: 404 });
+            }
+            return new Response("<!doctype html><html><head><title>Vapor</title></head><body></body></html>", {
+              status: 200,
+              headers: { "content-type": "text/html; charset=utf-8" },
+            });
+          },
+        },
+      };
+      for (const htmlPath of ["/", "/town"]) {
+        const htmlRes = await worker.fetch(new Request(`https://vapor.town${htmlPath}`), htmlEnv);
+        assert.equal(htmlRes.status, 200);
+        assert.equal(htmlRes.headers.get("cache-control"), "no-cache, must-revalidate");
+      }
     } finally {
       db.close();
     }

@@ -1,0 +1,177 @@
+/**
+ * Maps the visitor's real local clock, astronomical moon phase, coarse/precise
+ * Earth coordinates, and live `/api/weather` forecast into calm, chill
+ * Leonida Ocean + Sky + 3D Volumetric Cloud parameters for the homepage
+ * "Laptop by the Sea" showcase.
+ *
+ * Pure deterministic TypeScript — testable in Node & PBT.
+ */
+
+import {
+  DEFAULT_LEONIDA_PARAMS,
+  type CloudFormationId,
+  type LeonidaOceanParams,
+} from "@vaportown/mockups/leonida-ocean";
+import {
+  localTemperatureAt,
+  localWeatherAt,
+  type LocalWeatherPayload,
+} from "@vaportown/mockups/local-weather";
+
+const SYNODIC_MONTH_DAYS = 29.53058867;
+// Known astronomical New Moon epoch: 2000-01-06 18:14:00 UTC
+const NEW_MOON_EPOCH_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
+const MS_PER_DAY = 86_400_000;
+
+/** Computes the exact real lunar orbital phase in [0, 1) for any UTC timestamp (0 = New, 0.5 = Full). */
+export function computeRealMoonPhase(nowMs: number): number {
+  const days = (nowMs - NEW_MOON_EPOCH_MS) / MS_PER_DAY;
+  const cycles = days / SYNODIC_MONTH_DAYS;
+  return ((cycles % 1) + 1) % 1;
+}
+
+/** Computes day of year [1..366] in the local timezone of the given Date. */
+export function computeLocalDayOfYear(date: Date): number {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date.getTime() - start.getTime();
+  return Math.max(1, Math.min(366, Math.floor(diff / MS_PER_DAY)));
+}
+
+/** Infers approximate longitude from timezone offset when /api/weather hasn't resolved yet. */
+export function fallbackLongitudeFromTzOffset(tzOffsetMinutes: number): number {
+  // getTimezoneOffset() is positive west of UTC (e.g. +240 for UTC-4 -> -60 deg lon)
+  return Math.max(-180, Math.min(180, -tzOffsetMinutes / 4));
+}
+
+export interface LiveSeasideWeatherSummary {
+  readonly params: LeonidaOceanParams;
+  readonly weatherLabel: string;
+  readonly locationLabel: string;
+  readonly temperatureC: number | null;
+  readonly weatherMatched: boolean;
+  readonly precise: boolean;
+}
+
+function chooseCloudFormation(cloud: number, rainAmt: number, tempC: number): CloudFormationId {
+  if (rainAmt >= 0.48) return "tropical-squall";
+  if (rainAmt > 0.04) return "stratocumulus";
+  if (cloud >= 0.78) return "stratocumulus";
+  if (cloud >= 0.42) return tempC >= 16 ? "towering-cumulonimbus" : "trade-cumulus";
+  if (cloud >= 0.20) return "trade-cumulus";
+  if (cloud >= 0.08) return "cirrus-mares-tails";
+  return "clear-halo";
+}
+
+function describeWeather(cloud: number, fog: number, rainAmt: number): string {
+  if (rainAmt >= 0.55) return "Rain";
+  if (rainAmt >= 0.14) return "Light Rain";
+  if (rainAmt > 0.03) return "Drizzle";
+  if (fog >= 0.35) return "Coastal Mist";
+  if (cloud >= 0.80) return "Overcast";
+  if (cloud >= 0.45) return "Partly Cloudy";
+  if (cloud >= 0.16) return "Light Clouds";
+  return "Clear Sky";
+}
+
+/**
+ * Builds calm, chill "Laptop by the Sea" parameters matched to the visitor's
+ * real local time, lunar phase, Earth coordinates, and live weather forecast.
+ */
+export function buildLiveChillSeaParams(opts: {
+  readonly nowMs: number;
+  readonly localDate?: Date;
+  readonly weatherPayload: LocalWeatherPayload | null;
+}): LiveSeasideWeatherSummary {
+  const date = opts.localDate ?? new Date(opts.nowMs);
+  const timeOfDayHours =
+    date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+  const dayOfYear = computeLocalDayOfYear(date);
+  const moonPhase = computeRealMoonPhase(opts.nowMs);
+
+  // Chill seaside baseline (calmer swells than the full /lab/ripple playground)
+  let latitudeDeg = 25.8;
+  let longitudeDeg = fallbackLongitudeFromTzOffset(date.getTimezoneOffset());
+  let cloudFormation: CloudFormationId = "towering-cumulonimbus";
+  let cloudCoverage = 0.48;
+  let cloudDensity = 1.32;
+  let fogDensity = 0.04;
+  let rainAmount = 0;
+  let windSpeedMps = 4.2;
+  let windAngleDeg = 18;
+  let weatherLabel = "Calm Sea";
+  let temperatureC: number | null = null;
+  let weatherMatched = false;
+  let precise = false;
+
+  if (opts.weatherPayload) {
+    latitudeDeg = opts.weatherPayload.cell.lat;
+    longitudeDeg = opts.weatherPayload.cell.lon;
+    precise = opts.weatherPayload.precise;
+    const sampled = localWeatherAt(opts.weatherPayload, opts.nowMs);
+    if (sampled && sampled.weight > 0.05) {
+      weatherMatched = true;
+      const tempC = localTemperatureAt(opts.weatherPayload, opts.nowMs);
+      temperatureC = tempC !== null ? Math.round(tempC) : null;
+      const rainAmt = Math.min(0.82, sampled.rainAmount * 0.85);
+      cloudFormation = chooseCloudFormation(sampled.cloudCover, rainAmt, tempC ?? 20);
+      cloudCoverage = Math.max(0.08, Math.min(0.92, 0.08 + sampled.cloudCover * 0.82));
+      cloudDensity = 1.15 + sampled.cloudCover * 0.45 + rainAmt * 0.25;
+      fogDensity = Math.max(0.02, Math.min(0.68, sampled.fogAmount * 0.72 + rainAmt * 0.14));
+      rainAmount = rainAmt;
+      // Keep the sea chill & relaxed even on breezy days while matching real wind direction
+      windSpeedMps = Math.max(2.6, Math.min(6.4, 2.6 + sampled.windSpeedMps * 0.26));
+      windAngleDeg = Math.round((((sampled.windFromDeg - 180) % 360) + 540) % 360 - 180);
+      weatherLabel = sampled.label || describeWeather(sampled.cloudCover, sampled.fogAmount, rainAmt);
+    }
+  }
+
+  const latStr = `${Math.abs(latitudeDeg).toFixed(1)}°${latitudeDeg >= 0 ? "N" : "S"}`;
+  const lonStr = `${Math.abs(longitudeDeg).toFixed(1)}°${longitudeDeg >= 0 ? "E" : "W"}`;
+
+  const params: LeonidaOceanParams = {
+    ...DEFAULT_LEONIDA_PARAMS,
+    timeOfDayHours,
+    latitudeDeg,
+    longitudeDeg,
+    dayOfYear,
+    moonPhase,
+    // Keep sun/moon framed naturally over the ocean horizon
+    sunAzimuthOffsetDeg: 6,
+    cloudFormation,
+    cloudCoverage,
+    cloudDensity,
+    cloudHeightScale: 1.18,
+    cloudWindSpeed: 0.78,
+    cloudQuality: "balanced",
+    fogDensity,
+    fogHeightM: 18,
+    rainAmount,
+    // Calmer, chill seaside waves
+    windSpeedMps,
+    windAngleDeg,
+    swell: 0.56,
+    choppiness: 0.68,
+    crestBreaking: 0.22,
+    turbulence: 0.54,
+    capillaryBoost: 0.92,
+    microDetail: 0.78,
+    foamIntensity: 0.20,
+    foamThreshold: 0.26,
+    kelvinWake: 0,
+    pdeStrength: 0.35,
+    bioluminescence: 1.38,
+    bioAmbientPlankton: 0.72,
+    bloomIntensity: 0.48,
+    exposureEv: rainAmount > 0.4 ? -0.18 : 0.0,
+    dprCap: 1.5,
+  };
+
+  return {
+    params,
+    weatherLabel,
+    locationLabel: weatherMatched ? `${latStr}, ${lonStr}` : "Local Sky",
+    temperatureC,
+    weatherMatched,
+    precise,
+  };
+}
