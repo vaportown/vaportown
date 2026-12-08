@@ -22,6 +22,20 @@ const familyHue = {drums: [.86, .86, .88], bass: [.36, .55, 1], keys: [1, .71, .
 
 /** A colour for each part: by family, shifted when a family appears twice so no two parts share one. */
 export function partColours(parts) {
+  const chosen = familyColours(parts);
+  // Neighbouring families can land close together (keys and plucked are both amber): turn the later one round the wheel.
+  chosen.forEach((colour, i) => {
+    for (let turn = 0; turn < 6 && chosen.slice(0, i).some((other, j) => !parts[j].hidden && Math.hypot(...colour.map((v, k) => v - other[k])) < .28); turn++) colour = chosen[i] = rotateHue(colour, 47);
+  });
+  return chosen;
+}
+function rotateHue([r, g, b], degrees) {
+  // Rodrigues rotation about the grey axis keeps lightness roughly where it was.
+  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sqrt(1 / 3) * Math.sin(a), k = (1 - c) / 3;
+  const clamp = v => Math.min(1, Math.max(0, v));
+  return [clamp(r * (c + k) + g * (k - s) + b * (k + s)), clamp(r * (k + s) + g * (c + k) + b * (k - s)), clamp(r * (k - s) + g * (k + s) + b * (c + k))];
+}
+function familyColours(parts) {
   const seen = new Map();
   return parts.map(part => {
     const base = familyHue[part.family] ?? [.8, .8, .8], n = seen.get(part.family) ?? 0;

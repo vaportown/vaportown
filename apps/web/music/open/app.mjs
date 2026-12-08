@@ -1,9 +1,10 @@
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {createRoll, cssColour} from './roll.mjs';
+import {cssColour} from './roll.mjs';
+import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
 import {randomSource} from '../compose/generate.mjs';
@@ -34,6 +35,10 @@ let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
 let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
+// The words the listener asked for, and how they were read. Autoplay keeps following them.
+let wanted = {prompt: '', intent: null, label: ''};
+let promptRequest = 0, stuckText = null;
+const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
 const studioMode = document.querySelector('main')?.dataset.studioMode || '';
 let preserveLandingUrl = Boolean(studioMode);
 function releaseLandingUrl(push = false) {
@@ -62,6 +67,12 @@ const mixLabel = value => value ? value.split('.').map(name => styles[name].name
 const mixFromLabel = label => readMix((label || '').split(' × ').map(part => styleNames.find(name => styles[name].name === part)).join('.'));
 const recipePickers = [];
 function previewRecipe() {
+  if (wanted.intent) {
+    const read = wanted.intent.heard.length ? wanted.intent.heard.join(' · ') : 'no words I know yet; I will choose freely';
+    $('ingredients').textContent = (wanted.label ? wanted.label + '  ·  ' : '') + 'heard ' + read;
+    $('ingredients').title = 'Heard: ' + read;
+    return;
+  }
   const rhythm = styles[$('style').value], colour = styles[$('cross').value] || rhythm;
   const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm & tempo';
   const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : 'Harmony follows the rhythm style';
@@ -74,6 +85,13 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
   const activeCtx = (related || camelot) && performance_?.sections.length
     ? djContext(text, performance_, Math.min(performance_.seconds, playback.time))
     : null;
+  if (wanted.intent && (!initial || wanted.fromAddress)) {
+    const seed = randomSeed();
+    const score = activeCtx
+      ? generateForContext(activeCtx, {intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
+      : generate({intent: wanted.intent, seed, drafts: 3});
+    return {score, recipe: ''};
+  }
   for (let attempt = 0; attempt < 3; attempt++) {
     const seed = randomSeed(), r = randomSource((seed ^ 0x5bd1e995) >>> 0), picked = surprise(seed);
     let style = chosenStyle;
@@ -119,11 +137,11 @@ function fresh({initial = false, play = false, push = false, related = false} = 
     autoDismissedForPiece = false;
     const answer = dj.queue(score, recipe, 'Generator', initial, {origin: 'explicit', mode: 'soon', replace: true});
     if (answer.status !== 'queued') say(answer.reason);
-    else say('Fading into ' + answer.title + (recipe ? ' · ' + mixLabel(recipe) : ''), true);
+    else say('Fading into ' + answer.title + (recipe ? ' · ' + mixLabel(recipe) : wanted.label ? ' · ' + wanted.label : ''), true);
     return false;
   }
   const opened = open(score, {recipe, play, push, syncControls: initial});
-  if (opened) live.generated(track, performance_, mixLabel(recipe));
+  if (opened) live.generated(track, performance_, mixLabel(recipe) || wanted.label);
   return opened;
 }
 
@@ -138,6 +156,7 @@ function queueAutoTrack({replace = false} = {}) {
 function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
   if (mix) url.searchParams.set('mix', mix);
+  if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
 }
 function address(next, push = false) {
@@ -357,6 +376,7 @@ function maintainContinuity(now) {
 }
 /** While playing in Extend mode: write the next scene early enough that it follows without a gap. */
 async function grow(now) {
+  if (text === stuckText) return;
   if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing) return;
   if (text.length > budget) {
     const remaining = performance_.seconds - now;
@@ -381,7 +401,14 @@ async function grow(now) {
     if (step.text.length > budget + 400) { queueAutoTrack(); return; }
     take(step, seam, chosenBy, candidates);
     playback.text = text; playback.extend(text);
-  } catch (error) { console.warn(error); } finally { if (growing === job) growing = null; }
+  } catch (error) {
+    // A score at the length limit cannot grow; the next track takes over instead.
+    if (/as long as a score can be/.test(error?.message ?? '')) {
+      stuckText = from;
+      const {score, recipe} = composeCandidate({related: true, camelot: true});
+      dj.queue(score, recipe, 'Generator', false, {origin: 'auto', mode: 'outro', replace: true});
+    } else console.warn(error);
+  } finally { if (growing === job) growing = null; }
 }
 /**
  * Starting or jumping in Extend mode with too little written music left to extend in passing.
@@ -501,7 +528,74 @@ async function toggle() {
 function newPiece(related = false) {
   if (dj.phase === 'mixing') return;
   releaseLandingUrl(false);
-  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : ''), true);
+  if (fresh({push: true, play: true, related})) say('Playing ' + track.title + (mix ? ' · ' + mixLabel(mix) : wanted.label ? ' · ' + wanted.label : ''), true);
+}
+const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
+const readings = new Map();
+/** Read the words: the vocabulary always, and this browser's own language model when it has one. */
+async function readPrompt(words) {
+  const base = interpret(words);
+  if (readings.has(words)) return readings.get(words);
+  const api = globalThis.LanguageModel;
+  if (!api?.availability) { readings.set(words, base); return base; }
+  // One deadline over the whole exchange: availability, session and answer.
+  const stop = new AbortController();
+  let session = null, timedOut = false;
+  const ask = (async () => {
+    if (await api.availability() !== 'available') return base;
+    session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
+    const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
+    return mergeIntent(base, JSON.parse(String(answer)));
+  })();
+  const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
+  let intent;
+  try { intent = await Promise.race([ask, deadline]); } catch { intent = base; }
+  finally { session?.destroy?.(); ask.then(() => session?.destroy?.(), () => {}); }
+  // A slow model may answer next time; only a real answer (or a clear no) is remembered.
+  if (!timedOut) readings.set(words, intent);
+  return intent;
+}
+function forgetPrompt() {
+  promptRequest++;
+  wanted = {prompt: '', intent: null, label: ''};
+  $('prompt').value = ''; delete $('prompt').dataset.composed;
+  relabel(); previewRecipe();
+}
+function takePromptFromAddress() {
+  const words = new URLSearchParams(location.search).get('prompt')?.trim().replace(/\s+/g, ' ').slice(0, 200);
+  if (!words) return false;
+  const intent = interpret(words);
+  wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', fromAddress: true};
+  $('prompt').value = words; $('prompt').dataset.composed = words;
+  // The browser's model may read it better; later takes use that reading.
+  readPrompt(words).then(read => { if (wanted.prompt === words) { wanted = {...wanted, intent: read, label: read.blend.length ? blendLabel(read) : wanted.label}; previewRecipe(); } });
+  return true;
+}
+/** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
+async function composeFromPrompt() {
+  if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
+  const words = $('prompt').value.trim().replace(/\s+/g, ' ');
+  if (!words) { forgetPrompt(); newPiece(); return; }
+  if (words !== wanted.prompt || !wanted.intent) {
+    const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
+    for (const control of controls) control.disabled = true;
+    let intent;
+    try { intent = await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    // Newer words (or a hand-picked style) arrived while this was being read.
+    if (id !== promptRequest) return;
+    wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : ''};
+    for (const select of [$('style'), $('cross')]) select.value = '';
+    for (const picker of recipePickers) picker.sync();
+  }
+  wanted.fromAddress = false;
+  $('prompt').dataset.composed = words;
+  previewRecipe();
+  newPiece();
+  relabel();
+}
+function relabel() {
+  const words = $('prompt').value.trim().replace(/\s+/g, ' ');
+  $('newscore').textContent = words && words === $('prompt').dataset.composed ? 'New take' : playback?.playing ? 'Compose & fade' : 'Compose';
 }
 async function copy() {
   const target = text ? scoreUrl(text).href : location.href;
@@ -549,10 +643,11 @@ function start() {
     onWarnings: diagnostics => $('edit').classList.toggle('warned', diagnostics.length > 0),
     onPlay: () => $('apply').click(), onClose: () => editor(false),
   });
-  roll = createRoll(canvas);
+  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds)});
   live = createLiveScore($('live-score'));
   library = createLibrary({
     onReplay: (score, label) => {
+      forgetPrompt();
       const recipe = mixFromLabel(label);
       if (!playback.playing) { open(score, {push: true, play: true, recipe}); return; }
       const result = dj.queue(score, recipe, 'History', true, {origin: 'explicit', mode: 'soon', replace: true});
@@ -628,6 +723,7 @@ function start() {
   });
   for (const select of [$('style'), $('cross')]) {
     select.onchange = () => {
+      forgetPrompt();
       previewRecipe();
       if (dj.pendingOrigin === 'auto' && dj.phase !== 'mixing' && playback.playing && $('autoplay').checked && autoMode === 'fade') {
         queueAutoTrack({replace: true});
@@ -665,6 +761,7 @@ function start() {
   for (const element of [document.body, document.querySelector('.hud.top'), document.querySelector('.hud.bottom')]) resize.observe(element);
   const given = scoreFromAddress(location.pathname, location.hash);
   const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
+  takePromptFromAddress();
   if (!(given && open(given, {recipe: addressMix()}))) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
@@ -672,7 +769,7 @@ function start() {
     $('keybox').hidden = false;
     $('key').setAttribute('aria-expanded', 'true');
   } else if (studioMode === 'chord-generator') {
-    say('Choose Harmony & voices below and press Reroll & play (N) to generate a new chord progression');
+    say('Describe a mood or style below, or open Styles by hand, and press Compose (N) for a new chord progression');
   } else if (studioMode === 'synth') {
     say('Press Play (Space) to hear the WebAudio synthesizer, or click any voice on the left to focus its effects');
   }
@@ -680,7 +777,14 @@ function start() {
   canvas.dataset.graphics = 'ready';
 
   $('play').onclick = toggle;
-  $('reroll').onsubmit = event => { event.preventDefault(); newPiece(); };
+  $('reroll').onsubmit = event => { event.preventDefault(); composeFromPrompt(); };
+  $('prompt').addEventListener('input', relabel);
+  for (const idea of ideas) {
+    const button = Object.assign(document.createElement('button'), {type: 'button', textContent: idea.split(',')[0]});
+    button.title = 'Compose “' + idea + '”';
+    button.onclick = () => { $('prompt').value = idea; composeFromPrompt(); };
+    $('ideas').append(button);
+  }
   $('autoplay').onchange = event => {
     setAuto(event.target.checked);
     say(event.target.checked
@@ -692,6 +796,7 @@ function start() {
   $('close').onclick = () => editor(false);
   $('apply').onclick = () => {
     releaseLandingUrl(false);
+    forgetPrompt();
     const before = text;
     if (open(asScore($('text').value), {push: true, play: true, recipe: mix, editing: true})) {
       live.edited(before, text);
@@ -721,7 +826,7 @@ function start() {
       if (playback.playing) maintainContinuity(playback.time);
     }
   });
-  addEventListener('popstate', () => { const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
+  addEventListener('popstate', () => { if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
   let drag = null;
   canvas.onpointerdown = event => { drag = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
   canvas.onpointermove = event => { if (!drag) return; roll.turn((event.clientX - drag[0]) * -.004, (event.clientY - drag[1]) * .006); drag = [event.clientX, event.clientY]; };

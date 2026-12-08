@@ -63,7 +63,12 @@ async function tap(page, id) {
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
 }
+async function handPickers(page, touch = false) {
+  const hand = page.locator('#by-hand');
+  if (!await hand.evaluate(el => el.open)) { const summary = hand.locator('summary'); if (touch) await summary.tap(); else await summary.click(); }
+}
 async function pick(page, id, query, label, touch = false) {
+  await handPickers(page, touch);
   const trigger = page.locator('[data-select-for="' + id + '"]');
   if (touch) await trigger.tap(); else await trigger.click();
   const input = page.getByRole('combobox');
@@ -194,8 +199,13 @@ async function run() {
     const colours = await drawn(page);
     // Every part that is sounding says so, and names the effects on it.
     assert.ok(await page.locator('#parts button:not(.resting)').count() >= 1);
-    assert.ok(await page.locator('.words .scene').count() >= 1, 'Scenes are named on the roll');
+    // The score view draws scenes and chords on the canvas; the 3D roll, one switch away, names them in words on its floor.
+    assert.equal(await field(page, 'view'), 'score', 'The score view is the default picture');
+    await page.locator('.view-switch [data-view=roll]').click();
+    await page.locator('.words .scene').first().waitFor();
     assert.ok(await page.locator('.words .pad').count() + await page.locator('.words .chord').count() >= 1);
+    await page.locator('.view-switch [data-view=score]').click();
+    await page.waitForSelector('main[data-view=score]');
     await image(page, '01-playing.png');
     // Selecting a part dims the others; selecting it again brings them back.
     await page.locator('#parts button').first().click();
@@ -210,6 +220,7 @@ async function run() {
     assert.equal(await page.locator('.live-meter').innerText(), pausedMeter, 'The notation holds with the music');
 
     // Change the recipe on the desk, audition a generation and keep it under a new name.
+    await handPickers(page);
     const rhythm = page.locator('[data-select-for="style"]');
     await rhythm.focus();
     await rhythm.press('Enter');
@@ -252,6 +263,15 @@ async function run() {
     await page.locator('#heard-tracks li button').last().click();
     await page.waitForURL(url => decodeURI(url.pathname).endsWith(first));
     await page.waitForSelector('#field[data-playing="true"]');
+    // Words compose a track that follows them, say how they were heard, and travel in the link.
+    await page.locator('#prompt').fill('rainy night, rhodes and brushes');
+    assert.equal(await page.locator('#newscore').textContent(), 'Compose & fade');
+    await tap(page, 'newscore');
+    await page.waitForURL(url => url.searchParams.get('prompt') === 'rainy night, rhodes and brushes', {timeout: 25000});
+    await page.waitForFunction(() => /drums:brushes/.test(decodeURI(location.pathname)) && /epiano/.test(decodeURI(location.pathname)), null, {timeout: 25000});
+    assert.match(await page.locator('#ingredients').textContent(), /heard rainy → lofi/);
+    assert.equal(await page.locator('#newscore').textContent(), 'New take');
+    assert.equal(await page.locator('#style').inputValue(), '', 'Words clear the hand-picked styles');
     // Random rhythm still honors an explicit harmony source.
     await pick(page, 'style', 'rnd', 'Random');
     await pick(page, 'cross', 'ctyp', 'City pop');
