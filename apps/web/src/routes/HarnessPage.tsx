@@ -102,9 +102,8 @@ export function HarnessPage() {
                 Rotate rate-limited agents live in the same pane
               </h1>
               <p className="hero-sub">
-                Wrap <code>claude</code>, <code>codex</code>, or{" "}
-                <code>agy</code> in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor
-                picks your least-used login and swaps stalled sessions in place.
+                Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex,
+                iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.
               </p>
               <div className="cta-row">
                 <Link
@@ -376,7 +375,7 @@ export function HarnessPage() {
               Route in TOML and hot-reload plugins in any language
             </h2>
             <p className="section-lead">
-              <code>vapord</code> watches <code>~/.config/vapor/plugins/</code>{" "}
+              The daemon watches <code>~/.config/vapor/plugins/</code>{" "}
               and reloads manifests within 1 to 2 seconds (or on{" "}
               <code>vapor plugin reload</code>). Plugins read JSON on stdin and
               write JSON on stdout.
@@ -386,19 +385,19 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Lifecycle and quota hooks</h3>
               <p>
-                Subscribe to <code>session_started</code>,{" "}
-                <code>session_ended</code>, <code>limit_hit</code>,{" "}
-                <code>handoff_committed</code>, <code>reset_eligible</code>, and{" "}
-                <code>task_lifecycle</code>. Scaffold with{" "}
-                <code>vapor plugin new &lt;name&gt;</code>.
+                Subscribe to session start and end, limit, handoff, reset
+                eligibility, and task lifecycle events, such as{" "}
+                <code>limit_hit</code> or <code>handoff_committed</code>.
+                Scaffold with <code>vapor plugin new &lt;name&gt;</code>.
               </p>
             </article>
             <article className="col-card">
               <h3>Account and session naming</h3>
               <p>
                 Use <code>select_account</code> to prefer specific subscriptions
-                per repo, or <code>name_task</code> to title sessions (eject
-                defaults via <code>vapor plugin eject session-namer</code>).
+                per repo, or <code>name_task</code> to title sessions. Eject
+                the defaults with{" "}
+                <code>vapor plugin eject session-namer</code>.
               </p>
             </article>
             <article className="col-card">

@@ -402,7 +402,8 @@ function buildDocJsonLd(doc, imageUrl) {
         name: section.heading,
         acceptedAnswer: {
           "@type": "Answer",
-          text: section.paragraphs.join(" "),
+          // Docs strings mark code with backticks; structured data wants plain text.
+          text: section.paragraphs.join(" ").replaceAll("`", ""),
         },
       })),
     });

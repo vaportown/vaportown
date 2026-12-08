@@ -3,6 +3,7 @@ import { marked, type Token, type Tokens } from "marked";
 import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
 import { NerdGlyph } from "./NerdGlyph";
+import { classifyProseColumns } from "../lib/table-columns";
 
 export interface MarkdownViewProps {
   readonly markdown: string;
@@ -163,6 +164,8 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
 
       case "table": {
         const t = token as Tokens.Table;
+        const prose = classifyProseColumns(t.rows.map((row) => row.map((cell) => cell.text)));
+        const cellClass = (cIdx: number) => (prose[cIdx] ? "is-prose" : undefined);
         return (
           <div key={key} className="md-table-wrap">
             <table>
@@ -171,6 +174,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
                   {t.header.map((cell, cIdx) => (
                     <th
                       key={`${key}-th-${cIdx}`}
+                      className={cellClass(cIdx)}
                       style={{ textAlign: t.align[cIdx] ?? "left" }}
                     >
                       {renderInline(cell.tokens, `${key}-th-${cIdx}`)}
@@ -184,6 +188,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
                     {row.map((cell, cIdx) => (
                       <td
                         key={`${key}-td-${rIdx}-${cIdx}`}
+                        className={cellClass(cIdx)}
                         style={{ textAlign: t.align[cIdx] ?? "left" }}
                       >
                         {renderInline(cell.tokens, `${key}-td-${rIdx}-${cIdx}`)}

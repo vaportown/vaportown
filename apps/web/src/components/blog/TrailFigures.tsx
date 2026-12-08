@@ -799,20 +799,17 @@ export function TokenToFuelPrismFigure() {
       caption={
         mode === "turn" ? (
           <>
-            <strong>Basis and denominator:</strong> Reference prices come from{" "}
-            <code>models.dev/2026-12-06/standard-text-v1</code> in{" "}
-            <code>trail/rates.json</code>. Each bar prices one{" "}
-            <code>100,000</code>-input, <code>10,000</code>-output call below the{" "}
-            <code>200K</code> long-context threshold (<code>n = 1</code> request per bar). On{" "}
+            <strong>Basis and denominator:</strong> Reference prices come from the
+            models.dev 2026-12-06 standard-text catalog, bundled with Vapor
+            Trail. Each bar prices one 100,000-input, 10,000-output call below
+            the 200K long-context threshold (one request per bar). On{" "}
             <code>claude-fable-5-2</code>, a 1-hour cache TTL raises the write step
-            to <code>$2.00</code> (<code>200 fuel</code>).
+            to $2.00 (200 fuel).
           </>
         ) : (
           <>
-            <strong>Benchmark denominator:</strong> SemiAnalysis (
-            <code>2026-12-03</code>, bundled in{" "}
-            <code>trail/benchmarks.json</code>) measured full-utilization monthly
-            API ceilings across <code>$200/month</code> individual plans at standard
+            <strong>Benchmark denominator:</strong> SemiAnalysis (2026-12-03, bundled with Vapor Trail) measured full-utilization
+            monthly API ceilings across $200/month individual plans at standard
             list rates. Your realized multiple depends on model mix, cache hit rate,
             and utilization before 5-hour and weekly resets.
           </>
@@ -1332,8 +1329,8 @@ export function QuotaForecastStatesFigure() {
           <strong>Calibration rules:</strong> <code>trail forecast</code> groups
           28-day meter readings into spans of at least 2 percentage points and
           requires at least three spans before projecting a P10 to P90 runway
-          band. Stale readings (older than 15 minutes in <code>Vapor.app</code>{" "}
-          or 1 hour in <code>trail</code>) report an unknown runway rather than
+          band. Stale readings (older than 15 minutes in Vapor.app{" "}
+          or 1 hour in Vapor Trail) report an unknown runway rather than
           extrapolating.
         </>
       }

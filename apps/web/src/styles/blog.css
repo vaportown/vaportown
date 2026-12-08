@@ -17,10 +17,10 @@
 }
 
 .vb-shell {
-  --vb-main-col: 66ch;
-  --vb-rail-col: 250px;
-  --vb-rail-gap: 38px;
-  max-width: 1040px;
+  --vb-main-col: 80ch;
+  --vb-rail-col: 240px;
+  --vb-rail-gap: 40px;
+  max-width: 1160px;
   margin-inline: auto;
   min-width: 0;
 }
@@ -52,7 +52,7 @@
 
 .vb-dek {
   margin: 0;
-  max-width: 66ch;
+  max-width: 72ch;
   font: 400 clamp(15px, 1.5vw, 18px)/1.58 var(--font-mono);
   color: var(--vb-muted);
 }
@@ -206,7 +206,7 @@
 
 .vb-index-card-dek {
   margin: 0 0 16px;
-  max-width: 68ch;
+  max-width: 76ch;
   font: 400 14px/1.65 var(--font-mono);
   color: var(--vb-muted);
 }
@@ -257,7 +257,7 @@
   color: var(--vb-rust-ink);
 }
 
-/* Editorial prose container: single column below 1120px, Tufte 2-column rail at >= 1120px */
+/* Editorial prose container: single column below 1240px, Tufte 2-column rail at >= 1240px */
 .vb-prose {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -277,7 +277,7 @@
 
 .vb-prose > :is(.vb-scroll, table) {
   grid-column: 1 / -1;
-  max-width: 82ch;
+  max-width: 100%;
   width: 100%;
   margin: 18px 0 24px;
   min-width: 0;
@@ -285,7 +285,7 @@
 
 .vb-prose > .code-frame {
   grid-column: 1 / -1;
-  max-width: 82ch;
+  max-width: calc(var(--vb-main-col) + 12ch);
   width: 100%;
   margin: 22px 0 26px;
   min-width: 0;
@@ -294,7 +294,7 @@
 .vb-prose > .vb-figure {
   grid-column: 1 / -1;
   width: 100%;
-  max-width: 1040px;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -331,7 +331,7 @@
   color: var(--vb-rust-ink);
 }
 
-/* MarginNote: mobile/tablet default (< 1120px) renders as tucked note right below paragraph */
+/* MarginNote: mobile/tablet default (< 1240px) renders as tucked note right below paragraph */
 .vb-margin-note {
   max-width: var(--vb-main-col);
   min-width: 0;
@@ -377,7 +377,7 @@
 /* TakeawayCard ("Why this matters if you ship with AI") */
 .vb-takeaway {
   grid-column: 1 / -1;
-  max-width: 76ch;
+  max-width: var(--vb-main-col);
   min-width: 0;
   margin: 10px 0 30px;
   padding: 16px 18px;
@@ -416,7 +416,7 @@
   margin-bottom: 0;
 }
 
-@media (min-width: 1120px) {
+@media (min-width: 1240px) {
   .vb-prose {
     grid-template-columns: minmax(0, var(--vb-main-col)) var(--vb-rail-col);
     column-gap: var(--vb-rail-gap);
@@ -521,15 +521,7 @@
   margin-bottom: 0;
 }
 
-.vb-prose :not(pre) > code {
-  padding: 1.5px 5px;
-  border-radius: 4px;
-  background: rgba(20, 20, 20, 0.075);
-  border: 1px solid rgba(20, 20, 20, 0.11);
-  font: 400 0.91em/1.4 var(--font-mono);
-  color: var(--ink-dark);
-  overflow-wrap: anywhere;
-}
+/* Inline code inherits the site-wide quiet wine tint from vapor.css. */
 
 .vb-prose a:not(.anchor-link):not(.vb-pill-link) {
   color: var(--ink-dark);
@@ -586,7 +578,7 @@
   border-bottom: 1px solid var(--rule-on-light);
   background: var(--vb-surface-elevated);
   border-radius: 0 0 8px 8px;
-  max-width: 1040px;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -697,6 +689,51 @@
   max-width: 100%;
   min-width: 0;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Data tables in essays: short cells never wrap, so labels, identifiers and
+   figures stay on one line. Columns of running text (marked .is-prose by
+   classifyTableColumns) wrap at a readable measure. A table wider than the
+   page scrolls sideways instead of crushing its columns. */
+.vb-data-table > table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 12.5px/1.55 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dark);
+}
+
+.vb-data-table > table :is(th, td) {
+  padding: 9px 18px 9px 0;
+  border-bottom: 1px solid var(--rule-on-light);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.vb-data-table > table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.vb-data-table > table thead th {
+  font-weight: 700;
+  color: var(--vb-muted);
+  border-bottom-color: var(--vb-border-strong);
+  vertical-align: bottom;
+}
+
+.vb-data-table > table :is(th, td).is-prose {
+  white-space: normal;
+  min-width: 28ch;
+}
+
+.vb-data-table > table thead th.is-prose {
+  white-space: nowrap;
+}
+
+.vb-data-table > table td strong {
+  font-weight: 700;
 }
 
 .vb-table {

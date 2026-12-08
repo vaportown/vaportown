@@ -128,10 +128,9 @@ export function AppPage() {
             <article className="col-card">
               <h3>Keyboard-first triage</h3>
               <p>
-                Navigate sessions with <code>↑</code>/<code>↓</code> or{" "}
-                <code>J</code>/<code>K</code>, filter with <code>⌘K</code>,
-                rename inline with <code>⌘R</code>, and compose with{" "}
-                <code>⌘N</code>.
+                Navigate sessions with the arrow keys or J/K and filter with{" "}
+                <code>⌘K</code>. Rename inline with <code>⌘R</code> and
+                compose with <code>⌘N</code>.
               </p>
             </article>
             <article className="col-card">
@@ -160,9 +159,8 @@ export function AppPage() {
             </p>
             <ul>
               <li>
-                Groups related tasks automatically into Rex tabs by topic (
-                <code>ci</code>, <code>ui</code>, <code>auth</code>, or{" "}
-                <code>main</code>), tiling up to four panes per tab in a 2×2
+                Groups related tasks automatically into Rex tabs by topic (ci,
+                ui, auth, or main), tiling up to four panes per tab in a 2×2
                 grid.
               </li>
               <li>
@@ -313,7 +311,7 @@ export function AppPage() {
             <p>
               Configure launch at login, notifications, and Sparkle updates, or
               copy a redacted diagnostics bundle in one click. Sign in to{" "}
-              <code>vapor.town</code> here with Vapor Pro to switch between
+              vapor.town here with Vapor Pro to switch between
               paired Macs and Linux hosts, or point the daemon URL at an SSH
               tunnel.
             </p>

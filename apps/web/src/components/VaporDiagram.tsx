@@ -114,11 +114,11 @@ export function VaporDiagram({
   return (
     <figure className="diagram-frame">
       <div className="diagram-head">
-        <span className="code-title">
+        <span className="diagram-title">
           <VaporPlume size={15} className="vapor-plume-accent" />
           <span>{displayTitle}</span>
         </span>
-        <div className="code-actions">
+        <div className="diagram-actions">
           <button
             type="button"
             className="frame-btn"

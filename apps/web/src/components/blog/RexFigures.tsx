@@ -1531,7 +1531,7 @@ const SWAP_PHASES: readonly SwapPhase[] = [
     detail:
       "Child A hits a 5-hour cap at t = 0.00s. Vapor ranks a backup account, spawns Child B off-screen at matching dimensions, servos its two-step folder prompt across 900ms (respecting 250ms + 550ms settle gates), checks Child A's watermark, and commits at t = 1.65s.",
     invariant:
-      "specs/InPlaceRotation.tla: NoStaleOriginalStop ∧ KeepTypedReplacement ∧ NoLostQueuedPrompts ∧ MonotonicSwapEpoch",
+      "TLA+ specification: NoStaleOriginalStop ∧ KeepTypedReplacement ∧ NoLostQueuedPrompts ∧ MonotonicSwapEpoch",
   },
   {
     id: "detect",
@@ -1591,7 +1591,7 @@ const SWAP_PHASES: readonly SwapPhase[] = [
     detail:
       "At t = 1.65s, Child A is reaped, pending_pty moves into *active, InputRouter swaps its SharedPtyWriter mutex target, host_out prints the continuation banner (1.65s..1.78s), and deliver_prompts streams into Child B.",
     invariant:
-      "NoLostQueuedPrompts ∧ MonotonicSwapEpoch (vapor@c5f2c86 · crates/vapor/src/swap.rs)",
+      "NoLostQueuedPrompts ∧ MonotonicSwapEpoch (vapor@c5f2c86)",
   },
 ];
 

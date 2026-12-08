@@ -5,6 +5,7 @@
    ========================================================================== */
 
 :root {
+  --code-ink: var(--code-ink-on-light);
   --anchor-offset: 92px;
   --pad-x: clamp(22px, 4.2vw, 56px);
   --pad-y: clamp(34px, 4.6vw, 62px);
@@ -173,6 +174,7 @@ a {
   --code-bg: #141414;
   --code-fg: #f2f2f0;
   --code-border: rgba(242, 242, 240, 0.14);
+  --code-ink: var(--code-ink-on-dark);
 }
 
 .t-black {
@@ -186,6 +188,7 @@ a {
   --code-bg: #0c0c0c;
   --code-fg: #f2f2f0;
   --code-border: rgba(242, 242, 240, 0.14);
+  --code-ink: var(--code-ink-on-dark);
 }
 
 .t-paper {
@@ -199,6 +202,7 @@ a {
   --code-bg: #171717;
   --code-fg: #f2f2f0;
   --code-border: rgba(20, 20, 20, 0.18);
+  --code-ink: var(--code-ink-on-light);
 }
 
 .t-light {
@@ -212,6 +216,7 @@ a {
   --code-bg: #171717;
   --code-fg: #f2f2f0;
   --code-border: rgba(20, 20, 20, 0.18);
+  --code-ink: var(--code-ink-on-light);
 }
 
 /* ==========================================================================
@@ -430,12 +435,20 @@ a {
   color: var(--muted);
 }
 
-.hero-sub code {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--surface-hover);
+/* Inline code: everything is already monospace, so a quiet wine tint marks
+   literal text without the visual noise of a bordered chip. */
+code:not(pre code) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--code-ink);
+  overflow-wrap: break-word;
+}
+
+a code:not(pre code) {
   color: inherit;
-  font-size: 0.94em;
 }
 
 .cta-row {
@@ -498,20 +511,9 @@ a {
   color: var(--ink-light);
 }
 
-.wordmark-wrap {
-  margin: 18px calc(var(--pad-x) * -1) 0;
-  border-top: 1px solid var(--rule);
-  overflow: hidden;
-  line-height: 0;
-}
 
-.wordmark-svg {
-  width: 104%;
-  margin-left: -2%;
-  display: block;
-  transform: translateY(10%);
-  user-select: none;
-}
+
+
 
 /* ==========================================================================
    Hatch Divider Bar & Nerd Glyph Rings
@@ -649,80 +651,31 @@ a {
    Two-Column Showcase (Diagram + Code)
    ========================================================================== */
 
-.split-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
-  border-top: 1px solid var(--rule);
-  padding-top: 24px;
-  align-items: start;
-}
 
-.span-7 {
-  grid-column: span 7;
-  min-width: 0;
-}
 
-.span-5 {
-  grid-column: span 5;
-  min-width: 0;
-}
 
-.span-6 {
-  grid-column: span 6;
-  min-width: 0;
-}
+
+
+
+
 
 /* ==========================================================================
    Verification Pyramid Grid
    ========================================================================== */
 
-.pyramid-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
-  border-top: 1px solid var(--rule);
-  padding-top: 24px;
-}
 
-.pyramid-list {
-  grid-column: span 7;
-  display: flex;
-  flex-direction: column;
-}
 
-.pyramid-row {
-  display: grid;
-  grid-template-columns: 165px 1fr;
-  gap: 20px;
-  align-items: baseline;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule);
-}
 
-.pyramid-row:first-child {
-  padding-top: 0;
-}
 
-.pyramid-name {
-  font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: -0.01em;
-}
 
-.pyramid-desc {
-  font-size: 13.5px;
-  line-height: 1.68;
-  color: var(--muted);
-}
 
-.pyramid-aside {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
+
+
+
+
+
+
+
 
 /* ==========================================================================
    Terminal Frame & Shiki Code Frame
@@ -730,12 +683,14 @@ a {
 
 .term-frame,
 .code-frame {
+  position: relative;
   border: 1px solid var(--code-border, var(--rule));
   border-radius: 10px;
   overflow: hidden;
   background: var(--code-bg, #141414);
   color: var(--code-fg, #f2f2f0);
   margin: 0;
+  min-width: 0;
 }
 
 .md-prose .code-frame,
@@ -744,45 +699,62 @@ a {
   margin: 16px 0;
 }
 
-.term-head,
-.code-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  border-bottom: 1px solid rgba(242, 242, 240, 0.12);
-  background: rgba(255, 255, 255, 0.035);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(242, 242, 240, 0.68);
-}
-
-.term-title,
-.code-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+/* Optional caption: a file name or task, in quiet sentence case. */
+.code-caption {
+  padding: 9px 76px 0 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(242, 242, 240, 0.6);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.term-title > .nf-glyph,
-.code-title > .nf-glyph,
-.term-title > svg,
-.code-title > svg {
-  flex-shrink: 0;
+/* Copy sits over the snippet's top-right corner. */
+.code-copy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 1;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--code-bg, #141414);
+  color: rgba(242, 242, 240, 0.62);
+  font: 400 11px/1.4 var(--font-mono);
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
-.term-title > span:not(.nf-glyph),
-.code-title > span:not(.nf-glyph) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.code-copy:hover,
+.code-copy:focus-visible {
+  color: #f2f2f0;
+  border-color: rgba(242, 242, 240, 0.28);
+}
+
+.code-copy[data-copied] {
+  color: #8fd3ad;
+}
+
+.code-copy[data-failed] {
+  color: #f0a39a;
+}
+
+/* Without a caption, Copy takes its own column so long lines scroll beside
+   it instead of underneath it. */
+.code-frame:not(.has-caption) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.code-frame:not(.has-caption) .code-copy {
+  position: static;
+  margin: 11px 8px 0 0;
+}
+
+.code-frame:not(.has-caption) .code-body pre.shiki {
+  padding-right: 8px;
 }
 
 /* Ensure Shiki vesper comments meet WCAG AA 4.5:1 on #171717 dark code surfaces */
@@ -792,28 +764,6 @@ a {
   color: #9e9e98 !important;
 }
 
-.code-lang-badge {
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--rule);
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.code-head .code-lang-badge {
-  border-color: rgba(242, 242, 240, 0.22);
-  color: rgba(242, 242, 240, 0.78);
-}
-
-.term-actions,
-.code-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.term-copy,
 .frame-btn {
   display: inline-flex;
   align-items: center;
@@ -831,7 +781,6 @@ a {
   transition: background 120ms ease, border-color 120ms ease;
 }
 
-.term-copy:hover,
 .frame-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(242, 242, 240, 0.5);
@@ -839,7 +788,7 @@ a {
 
 .term-body {
   margin: 0;
-  padding: 14px 16px;
+  padding: 10px 16px 14px;
   overflow-x: auto;
   font-size: 12.5px;
   line-height: 1.68;
@@ -864,12 +813,16 @@ a {
 
 .code-body pre.shiki {
   margin: 0;
-  padding: 14px 16px;
+  padding: 13px 16px;
   background: transparent !important;
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.68;
+}
+
+.code-frame.has-caption .code-body pre.shiki {
+  padding-top: 8px;
 }
 
 .code-body pre.shiki code {
@@ -888,14 +841,7 @@ a {
   user-select: none;
 }
 
-.code-fallback {
-  margin: 0;
-  padding: 14px 16px;
-  overflow-x: auto;
-  color: #f2f2f0;
-  font-size: 12.5px;
-  line-height: 1.68;
-}
+
 
 /* ==========================================================================
    Vapor Diagrams (OpenMono Nerd Inline SVG)
@@ -921,6 +867,23 @@ a {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.diagram-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diagram-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .diagram-head .frame-btn {
@@ -1022,7 +985,7 @@ a {
 
 .md-prose p {
   margin: 0 0 14px;
-  max-width: 78ch;
+  max-width: 80ch;
 }
 
 .md-prose strong {
@@ -1043,14 +1006,6 @@ a {
   color: var(--accent);
 }
 
-.md-prose :not(pre) > code {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--surface-hover);
-  border: 1px solid var(--rule);
-  font-size: 0.92em;
-}
-
 .md-prose ul,
 .md-prose ol {
   margin: 10px 0 16px;
@@ -1058,7 +1013,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-width: 78ch;
+  max-width: 80ch;
 }
 
 .md-prose li::marker {
@@ -1085,36 +1040,45 @@ a {
 }
 
 .md-prose .md-table-wrap {
-  margin: 16px 0;
+  margin: 18px 0 22px;
   overflow-x: auto;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
+/* Short cells stay on one line and the table scrolls sideways when it runs
+   out of room; only columns of running text (.is-prose) wrap. */
 .md-prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
 }
 
 .md-prose th,
 .md-prose td {
   text-align: left;
-  padding: 9px 13px;
+  padding: 9px 18px 9px 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
+  white-space: nowrap;
 }
 
-.md-prose tr:last-child td {
-  border-bottom: none;
+.md-prose :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.md-prose td.is-prose {
+  white-space: normal;
+  min-width: 28ch;
 }
 
 .md-prose th {
-  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--surface-sub);
+  color: var(--muted);
+  vertical-align: bottom;
+  border-bottom-color: currentColor;
 }
 
 .md-task-item {
@@ -1241,7 +1205,7 @@ a {
   font-size: 14.5px;
   line-height: 1.72;
   color: var(--muted);
-  max-width: 66ch;
+  max-width: 72ch;
 }
 
 .docs-actions {
@@ -1272,7 +1236,7 @@ a {
   margin: 0 0 14px;
   font-size: 14.5px;
   line-height: 1.75;
-  max-width: 68ch;
+  max-width: 80ch;
 }
 
 .doc-bullets {
@@ -1283,7 +1247,7 @@ a {
   gap: 7px;
   font-size: 13.5px;
   line-height: 1.65;
-  max-width: 78ch;
+  max-width: 80ch;
 }
 
 .doc-bullets li::marker {
@@ -1309,6 +1273,10 @@ a {
   padding: 10px 13px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
+}
+
+.doc-section .doc-table :is(th, td):first-child {
+  white-space: nowrap;
 }
 
 .doc-table tr:last-child td {
@@ -1401,46 +1369,13 @@ a {
   align-items: start;
 }
 
-.lab-pane {
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-sub);
-  min-width: 0;
-}
 
-.lab-pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
-.lab-editor {
-  width: 100%;
-  min-height: 460px;
-  padding: 14px 16px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.65;
-  resize: vertical;
-  outline: none;
-}
 
-.lab-preview {
-  padding: 16px 18px;
-  min-height: 460px;
-}
+
+
+
+
 
 /* ==========================================================================
    Auth UI Panels
@@ -1699,10 +1634,7 @@ span.status-banner-icon {
     border-bottom: none;
   }
 
-  .pyramid-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
+  
 
   .docs-pager {
     grid-template-columns: 1fr;
@@ -2019,12 +1951,7 @@ span.status-banner-icon {
   gap: 8px;
 }
 
-.icon-control-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+
 
 .icon-control-label {
   font-size: 12px;
@@ -2072,39 +1999,13 @@ span.status-banner-icon {
   opacity: 0.72;
 }
 
-.icon-seed-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 
-.icon-seed-input {
-  width: 72px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--rule);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--ink-light);
-  font: inherit;
-  font-size: 13px;
-  text-align: center;
-}
 
-.icon-mini-btn {
-  appearance: none;
-  font: inherit;
-  font-size: 12px;
-  color: var(--ink-light);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
 
-.icon-mini-btn:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-}
+
+
+
+
 
 .icon-sliders {
   display: flex;
@@ -2233,11 +2134,7 @@ span.status-banner-icon {
   transform: rotate(6deg);
 }
 
-.eyebrow-plume {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
+
 
 .vapor-plume {
   display: inline-block;

@@ -233,9 +233,9 @@ export function HomePage() {
               </li>
               <li>
                 Press <code>⌘O</code> (or Option-click the menu bar icon) for
-                the full Vapor window with <code>J</code>/<code>K</code> list
-                navigation, <code>⌘K</code> filtering, <code>⌘R</code> inline
-                renaming, and <code>⌘N</code> task creation.
+                the full Vapor window with J/K list navigation, <code>⌘K</code>{" "}
+                filtering, <code>⌘R</code> inline renaming, and ⌘N task
+                creation.
               </li>
               <li>
                 Paste or drop files and images to attach their paths, or click
@@ -449,7 +449,7 @@ export function HomePage() {
           >
             <p>
               Cookies and storage belong to a named profile such as{" "}
-              <code>work</code>, isolated from Safari and Chrome. When a task
+              work, isolated from Safari and Chrome. When a task
               rotates from one Claude subscription to another, or moves from
               Claude Code to Codex, the profile stays signed in.
             </p>

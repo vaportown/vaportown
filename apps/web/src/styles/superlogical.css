@@ -60,7 +60,7 @@ button.pill { background: transparent; color: inherit; cursor: pointer; }
 .sl-code-flag { color: #8f9fff; }
 .sl-code-out { color: rgba(236, 236, 234, 0.66); }
 
-.sl-article { max-width: 68ch; }
+.sl-article { max-width: 80ch; }
 .sl-article h1 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 12px; }
 .sl-article h2 { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.25; letter-spacing: -0.015em; margin: 2em 0 0.65em; }
 .sl-article p, .sl-article li { font-size: 14px; line-height: 1.72; color: var(--muted); }
@@ -138,7 +138,6 @@ button.pill { background: transparent; color: inherit; cursor: pointer; }
 .ps-copy h3 { margin: 0 0 10px; font-size: clamp(18px, 2vw, 24px); line-height: 1.2; letter-spacing: -0.02em; }
 .ps-copy p, .ps-copy li { margin: 0 0 10px; font-size: 14px; line-height: 1.72; color: var(--muted); }
 .ps-copy ul { margin: 0; padding-left: 18px; }
-.ps-copy code, .ps-note code { padding: 1px 5px; border-radius: 4px; background: var(--surface-hover); font-size: 0.94em; }
 .ps-note { margin: 18px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 86ch; }
 .studio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 24px); margin-top: 24px; }
 .studio-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: clamp(18px, 2.4vw, 26px); border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface-sub); min-width: 0; }
