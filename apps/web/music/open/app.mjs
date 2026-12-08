@@ -399,7 +399,10 @@ async function grow(now) {
     if (step.text.length > budget + 400) { queueAutoTrack(); return; }
     take(step, seam, chosenBy, candidates);
     playback.text = text; playback.extend(text);
-  } catch (error) { console.warn(error); } finally { if (growing === job) growing = null; }
+  } catch (error) {
+    // A score at the length limit cannot grow; the next track takes over instead.
+    if (/as long as a score can be/.test(error?.message ?? '')) queueAutoTrack(); else console.warn(error);
+  } finally { if (growing === job) growing = null; }
 }
 /**
  * Starting or jumping in Extend mode with too little written music left to extend in passing.
