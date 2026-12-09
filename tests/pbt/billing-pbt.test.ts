@@ -14,6 +14,7 @@ import {
   PAST_DUE_EVENT_MAX_AGE_MS,
   isDeletedAccountCustomer,
   pastDueStartMs,
+  startedAfterDeletionMark,
   stripePriceToPlan,
 } from "../../apps/web/src/server/stripe.ts";
 import { buildServerEventBatch } from "../../apps/web/src/server/posthog-capture.ts";
@@ -105,6 +106,19 @@ it("only a deletion mark for the same account counts as evidence", () => {
       const customer = { deleted, metadata: { account_id: metaAccount, ...(mark === null ? {} : { [DELETED_ACCOUNT_METADATA_KEY]: mark }) } };
       const evidence = isDeletedAccountCustomer(customer, accountId);
       assert.equal(evidence, !deleted && metaAccount === accountId && mark !== null && /^\d+$/.test(mark));
+    }),
+    { numRuns: 500 },
+  );
+});
+
+it("refunds only subscriptions created at or after the deletion mark", () => {
+  fc.assert(
+    fc.property(fc.integer({ min: 1_600_000_000_000, max: 2_000_000_000_000 }), fc.integer({ min: -86_400, max: 86_400 }), (markMs, offsetSecs) => {
+      const created = Math.floor(markMs / 1000) + offsetSecs;
+      const customer = { metadata: { [DELETED_ACCOUNT_METADATA_KEY]: String(markMs) } };
+      assert.equal(startedAfterDeletionMark({ created }, customer), offsetSecs >= 0);
+      assert.equal(startedAfterDeletionMark({ created }, { metadata: {} }), false);
+      assert.equal(startedAfterDeletionMark({}, customer), false);
     }),
     { numRuns: 500 },
   );

@@ -38,6 +38,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   /** Paid invoices by id, and the refunds issued against them. */
   const invoices = new Map<string, Record<string, unknown>>();
   const refunds: Array<Record<string, string>> = [];
+  let failRefunds = 0;
   const fetchImpl: typeof fetch = async (input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
@@ -66,14 +67,26 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
       if (!customer) return json({ error: { message: "No such customer" } }, 404);
       if (method === "POST") {
         const metadata = { ...(customer["metadata"] as Record<string, string>) };
-        for (const [k, v] of new URLSearchParams(body)) { const m = k.match(/^metadata\[(\w+)\]$/); if (m) metadata[m[1]!] = v; }
+        for (const [k, v] of new URLSearchParams(body)) {
+          const m = k.match(/^metadata\[(\w+)\]$/);
+          if (m && v === "") delete metadata[m[1]!]; // Stripe removes a key set to ""
+          else if (m) metadata[m[1]!] = v;
+        }
         customer = { ...customer, metadata };
       }
       return json(customer);
     }
     const invoice = url.match(/\/v1\/invoices\/(in_\w+)$/);
     if (invoice) return invoices.has(invoice[1]!) ? json(invoices.get(invoice[1]!)) : json({ error: { message: "No such invoice" } }, 404);
+    const invoicePayments = url.match(/\/v1\/invoice_payments\?invoice=(in_\w+)/);
+    if (invoicePayments) {
+      // Basil-shaped invoices carry their payment here; legacy ones have none.
+      const inv = invoices.get(invoicePayments[1]!);
+      const payment = inv?.["basilPayment"];
+      return json({ data: payment ? [{ id: `inpay_${invoicePayments[1]}`, status: "paid", payment }] : [] });
+    }
     if (url.endsWith("/v1/refunds") && method === "POST") {
+      if (failRefunds > 0) { failRefunds--; return json({ error: { message: "Stripe unavailable" } }, 500); }
       refunds.push(Object.fromEntries(new URLSearchParams(body)));
       return json({ id: `re_${refunds.length}`, status: "succeeded" });
     }
@@ -172,6 +185,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     get customer() { return customer; },
     invoices,
     refunds,
+    failNextRefunds(n: number) { failRefunds = n; },
     sessions,
     completeOnExpire,
     objects,
@@ -283,6 +297,7 @@ describe("annual plans, trials, server events and account deletion", () => {
       const failedBody = (await failed.json()) as { error: { step: string; message: string } };
       assert.equal(failedBody.error.step, "billing");
       assert.match(failedBody.error.message, /stopped before anything else was removed/);
+      assert.equal((t.customer!["metadata"] as Record<string, string>)["vapor_deleted_at"], undefined, "a stopped deletion leaves no mark");
       assert.ok(t.db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId), "nothing is deleted while billing can still charge");
       assert.equal(socket.closed, false);
 
@@ -361,12 +376,20 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(t.stripeSubs.get("sub_late")!["status"], "canceled", "the subscription the checkout started is canceled");
 
       // A Vapor subscription Stripe reports later for the deleted account is canceled too.
-      t.stripeSubs.set("sub_ghost", { id: "sub_ghost", customer: "cus_life", status: "active", latest_invoice: "in_ghost", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
-      t.invoices.set("in_ghost", { id: "in_ghost", status: "paid", amount_paid: 1000, payment_intent: "pi_ghost" });
+      t.advance(60_000);
+      t.stripeSubs.set("sub_ghost", { id: "sub_ghost", customer: "cus_life", status: "active", created: Math.floor(t.now / 1000), latest_invoice: "in_ghost", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
+      // API 2025-03-31.basil: the invoice has no payment_intent or charge field.
+      t.invoices.set("in_ghost", { id: "in_ghost", status: "paid", amount_paid: 1000, basilPayment: { type: "payment_intent", payment_intent: "pi_ghost" } });
       assert.equal((await t.webhook("customer.subscription.created", { id: "sub_ghost", customer: "cus_life", metadata: { account_id: userId } })).status, 200);
       assert.equal(t.stripeSubs.get("sub_ghost")!["status"], "canceled");
       assert.ok(t.calls.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_ghost")));
       assert.deepEqual(t.refunds.map((r) => r["payment_intent"]), ["pi_ghost"], "what it collected is refunded");
+      const refundAt = t.calls.findIndex((c) => c.url.endsWith("/v1/refunds"));
+      const ghostCancelAt = t.calls.findIndex((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_ghost"));
+      assert.ok(refundAt >= 0 && refundAt < ghostCancelAt, "refund before cancel");
+      // The subscription the deletion itself canceled ran before the mark: its charges stand.
+      await t.webhook("customer.subscription.deleted", { id: "sub_late", customer: "cus_life", metadata: { account_id: userId } });
+      assert.equal(t.refunds.length, 1);
       // Other products on the same Stripe account are never touched.
       t.stripeSubs.set("sub_other", { id: "sub_other", customer: "cus_life", status: "active", items: { data: [{ price: { id: "price_other_product" } }] }, metadata: { account_id: userId } });
       await t.webhook("customer.subscription.created", { id: "sub_other", customer: "cus_life", metadata: { account_id: userId } });
@@ -518,5 +541,28 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(t.db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId), undefined);
       assert.ok(warnings.some((w) => w.includes("account_delete_db_lookup_failed")));
     } finally { console.warn = warn; t.db.close(); }
+  });
+
+  it("retries a failed refund on redelivery, also after the subscription ended, and reads legacy invoices", async () => {
+    const t = harness();
+    try {
+      const { cookie, userId } = await t.signIn("redeliver@example.test");
+      await t.request("/api/billing/checkout", { method: "POST", headers: { cookie } });
+      assert.equal((await t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: "redeliver@example.test" }) })).status, 200);
+      t.advance(1000);
+      // Pre-basil shape: the payment sits on the invoice itself.
+      t.stripeSubs.set("sub_after", { id: "sub_after", customer: "cus_life", status: "active", created: Math.floor(t.now / 1000), latest_invoice: "in_after", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
+      t.invoices.set("in_after", { id: "in_after", status: "paid", amount_paid: 1000, charge: "ch_after" });
+      t.failNextRefunds(1);
+      // The runtime turns the thrown error into a 5xx, so Stripe redelivers.
+      const first = await t.webhook("customer.subscription.created", { id: "sub_after", customer: "cus_life", metadata: { account_id: userId } }).then((r) => r.status, () => 500);
+      assert.notEqual(first, 200, "a failed refund fails the delivery so Stripe retries it");
+      assert.equal(t.stripeSubs.get("sub_after")!["status"], "active", "nothing canceled before the refund");
+      // Meanwhile the subscription ends some other way; the redelivery still refunds.
+      t.stripeSubs.set("sub_after", { ...t.stripeSubs.get("sub_after")!, status: "canceled" });
+      assert.equal((await t.webhook("customer.subscription.created", { id: "sub_after", customer: "cus_life", metadata: { account_id: userId } })).status, 200);
+      assert.deepEqual(t.refunds.map((r) => r["charge"]), ["ch_after"]);
+      assert.ok(!t.calls.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_after")), "an ended subscription is not canceled again");
+    } finally { t.db.close(); }
   });
 });

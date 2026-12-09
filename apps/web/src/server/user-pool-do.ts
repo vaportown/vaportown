@@ -3,6 +3,7 @@ import {
   cancelAllStripeSubscriptions,
   expireCheckoutSession,
   markStripeCustomerDeleted,
+  clearStripeCustomerDeletedMark,
   getOrCreateCheckout,
   handleStripeWebhookEvent,
   type BillingPlanId,
@@ -1397,6 +1398,17 @@ export class UserPoolDO {
           deleteAccountRows: () => createD1AuthStore(db).deleteUserCascade(accountId, email),
         });
         if (!result.ok) {
+          // The account still exists, so the deletion mark is not needed until a
+          // retry sets it again. Clearing it is best effort: a stale mark only
+          // matters once the row is gone, and a retry overwrites it.
+          if (await store.accountExists(accountId)) {
+            const customerId = (await store.getSubscriptionByAccountId(accountId))?.stripeCustomerId;
+            const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
+            if (customerId && secretKey) {
+              const cleared = await clearStripeCustomerDeletedMark({ secretKey, customerId, fetchImpl: this.env.__fetchImpl }).catch(() => null);
+              if (!cleared?.ok) console.warn(JSON.stringify({ event: "account_delete_mark_not_cleared", step: result.failedStep }));
+            }
+          }
           return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETION_INCOMPLETE", step: result.failedStep, message: accountDeletionFailureMessage(result.failedStep) } }, 503);
         }
         return jsonResponse({ ok: true, accountRowDeleted: result.accountRowDeleted });

@@ -428,7 +428,7 @@ export async function handleStripeWebhookEvent(
     const vaporItem = (Array.isArray(liveItems?.["data"]) ? liveItems["data"] : [])
       .map(asRecord).some((item) => planForPriceId(opts.priceIds, extractStripeId(item?.["price"])) !== null);
     const ended = ["canceled", "incomplete_expired"].includes(asString(subscription["status"]) ?? "");
-    if (!vaporItem || ended) return unhandled;
+    if (!vaporItem) return unhandled;
     const customer = await stripeRequest<Record<string, unknown>>(
       opts.secretKey, "GET", `/customers/${encodeURIComponent(customerId)}`, undefined, opts.fetchImpl,
     );
@@ -437,17 +437,25 @@ export async function handleStripeWebhookEvent(
       console.warn(JSON.stringify({ event: "stripe_webhook_account_missing", subscriptionId, reason: "no_deletion_mark" }));
       return unhandled;
     }
-    const canceled = await stripeRequest<Record<string, unknown>>(
-      opts.secretKey, "DELETE", `/subscriptions/${encodeURIComponent(subscriptionId)}`,
-      { prorate: "false" }, opts.fetchImpl, `vapor-account-delete-${subscriptionId}`,
-    );
-    if (!canceled.ok && !(canceled.error.status === 404 || canceled.error.code === "resource_missing")) {
-      throw new Error(`Stripe cancellation for a deleted account failed (${canceled.error.status}).`);
+    // Refund first, then cancel; both are idempotent, so a redelivered webhook
+    // retries a failed refund even after the cancellation went through. Only a
+    // subscription started after the mark is refunded: one that ran before the
+    // deletion was canceled by it, and its past charges stand.
+    if (startedAfterDeletionMark(subscription, customer.data)) {
+      const refunded = await refundLatestPaidInvoice({
+        secretKey: opts.secretKey, invoiceId: extractStripeId(subscription["latest_invoice"]), fetchImpl: opts.fetchImpl,
+      });
+      if (!refunded.ok) throw new Error(`Stripe refund for a deleted account failed (${refunded.error.status}).`);
     }
-    const refunded = await refundLatestPaidInvoice({
-      secretKey: opts.secretKey, invoiceId: extractStripeId(subscription["latest_invoice"]), fetchImpl: opts.fetchImpl,
-    });
-    if (!refunded.ok) throw new Error(`Stripe refund for a deleted account failed (${refunded.error.status}).`);
+    if (!ended) {
+      const canceled = await stripeRequest<Record<string, unknown>>(
+        opts.secretKey, "DELETE", `/subscriptions/${encodeURIComponent(subscriptionId)}`,
+        { prorate: "false" }, opts.fetchImpl, `vapor-account-delete-${subscriptionId}`,
+      );
+      if (!canceled.ok && !(canceled.error.status === 404 || canceled.error.code === "resource_missing")) {
+        throw new Error(`Stripe cancellation for a deleted account failed (${canceled.error.status}).`);
+      }
+    }
     return { handled: true, subscription: null, previous: null };
   }
   const existing = await store.getSubscriptionByAccountId(accountId);
@@ -522,6 +530,33 @@ export function isDeletedAccountCustomer(customer: Record<string, unknown>, acco
   return Boolean(mark && /^\d+$/.test(mark) && asString(metadata?.["account_id"]) === accountId);
 }
 
+/** True when the subscription was created at or after the customer's deletion mark. */
+export function startedAfterDeletionMark(subscription: Record<string, unknown>, customer: Record<string, unknown>): boolean {
+  const raw = asString(asRecord(customer["metadata"])?.[DELETED_ACCOUNT_METADATA_KEY]);
+  const mark = raw && /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+  const created = subscription["created"];
+  if (!Number.isSafeInteger(mark) || typeof created !== "number" || !Number.isFinite(created)) return false;
+  // Stripe times are whole seconds; compare at that precision.
+  return created >= Math.floor(mark / 1000);
+}
+
+/**
+ * Remove the deletion mark again. Called when a deletion stops while the
+ * account still exists, so a stale mark never outlives an abandoned attempt.
+ */
+export async function clearStripeCustomerDeletedMark(opts: {
+  readonly secretKey: string;
+  readonly customerId: string;
+  readonly fetchImpl?: typeof fetch | undefined;
+}): Promise<{ readonly ok: true } | { readonly ok: false; readonly error: StripeApiError }> {
+  const res = await stripeRequest<Record<string, unknown>>(
+    opts.secretKey, "POST", `/customers/${encodeURIComponent(opts.customerId)}`,
+    { [`metadata[${DELETED_ACCOUNT_METADATA_KEY}]`]: "" }, opts.fetchImpl,
+  );
+  if (res.ok || res.error.status === 404 || res.error.code === "resource_missing") return { ok: true };
+  return res;
+}
+
 /**
  * Mark a Stripe customer as belonging to a deleted account. Runs first in the
  * deletion billing step; it is the evidence the webhook needs before it
@@ -544,8 +579,10 @@ export async function markStripeCustomerDeleted(opts: {
 }
 
 /**
- * Refund what a subscription's latest invoice collected. Used only when a
- * subscription started after its account was deleted. Idempotent per invoice.
+ * Refund what a subscription's latest invoice collected. Used only for a
+ * subscription that started after its account was deleted. Idempotent per
+ * invoice. Reads the payment from Invoice Payments (API 2025-03-31.basil and
+ * later) and falls back to the older `payment_intent` / `charge` fields.
  */
 export async function refundLatestPaidInvoice(opts: {
   readonly secretKey: string;
@@ -558,9 +595,31 @@ export async function refundLatestPaidInvoice(opts: {
   );
   if (!invoice.ok) return invoice;
   const paid = invoice.data["status"] === "paid" && typeof invoice.data["amount_paid"] === "number" && invoice.data["amount_paid"] > 0;
-  const paymentIntent = extractStripeId(invoice.data["payment_intent"]);
-  const charge = extractStripeId(invoice.data["charge"]);
-  if (!paid || (!paymentIntent && !charge)) return { ok: true, refunded: false };
+  if (!paid) return { ok: true, refunded: false };
+  let paymentIntent: string | null = null;
+  let charge: string | null = null;
+  const payments = await stripeRequest<{ data?: unknown[] }>(
+    opts.secretKey, "GET", `/invoice_payments?invoice=${encodeURIComponent(opts.invoiceId)}&limit=10`, undefined, opts.fetchImpl,
+  );
+  if (payments.ok) {
+    for (const row of Array.isArray(payments.data.data) ? payments.data.data : []) {
+      const record = asRecord(row);
+      if (record?.["status"] !== "paid") continue;
+      const payment = asRecord(record["payment"]);
+      paymentIntent = extractStripeId(payment?.["payment_intent"]);
+      charge = extractStripeId(payment?.["charge"]);
+      if (paymentIntent || charge) break;
+    }
+  } else if (!(payments.error.status === 404 || payments.error.code === "resource_missing")) {
+    return payments;
+  }
+  // Accounts pinned to an API version before basil still return these fields.
+  paymentIntent ??= charge ? null : extractStripeId(invoice.data["payment_intent"]);
+  charge ??= paymentIntent ? null : extractStripeId(invoice.data["charge"]);
+  if (!paymentIntent && !charge) {
+    console.warn(JSON.stringify({ event: "stripe_refund_payment_not_found", invoiceId: opts.invoiceId }));
+    return { ok: true, refunded: false };
+  }
   const refund = await stripeRequest<Record<string, unknown>>(
     opts.secretKey, "POST", "/refunds",
     { ...(paymentIntent ? { payment_intent: paymentIntent } : { charge: charge! }), reason: "requested_by_customer", "metadata[reason]": "account_deleted" },
