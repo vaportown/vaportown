@@ -55,6 +55,8 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     ...(env.apnsBundleId ? { APNS_BUNDLE_ID: env.apnsBundleId } : {}),
     ...(env.accountId ? { CF_ACCOUNT_ID: env.accountId } : {}),
     ...(env.telemetryEnabled ? { TELEMETRY_ENABLED: env.telemetryEnabled } : {}),
+    // App Review sign-in stays off unless this and the APP_REVIEW_CODE_SHA256 secret are both set.
+    ...(env.appReviewEmail ? { APP_REVIEW_EMAIL: env.appReviewEmail } : {}),
   };
 
   // Daily distribution counts (apps/web/src/server/telemetry-routes.ts DIST_STATS_CRON).

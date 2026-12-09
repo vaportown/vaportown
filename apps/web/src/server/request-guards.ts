@@ -157,3 +157,30 @@ export async function allowPasskeyRequest(
   }
   return isolateLimiter.allow(key, nowMs);
 }
+
+/** Review-code sign-in: a handful of attempts per client address each 15 minutes. */
+export const REVIEW_CODE_RATE_LIMIT = 5;
+export const REVIEW_CODE_RATE_WINDOW_MS = 15 * 60_000;
+const reviewCodeLimiter = createFixedWindowLimiter(REVIEW_CODE_RATE_LIMIT, REVIEW_CODE_RATE_WINDOW_MS);
+
+/**
+ * Per-IP limit for `/api/auth/review-code`, applied before the feature is
+ * checked so the limit itself reveals nothing. The per-isolate counter always
+ * applies; the PASSKEY_RATE_LIMITER binding, when configured, adds a shared
+ * per-minute ceiling. Requests without `cf-connecting-ip` share one counter.
+ */
+export async function allowReviewCodeRequest(
+  request: Request,
+  nowMs: number,
+  binding?: RateLimitBinding,
+): Promise<boolean> {
+  const ip = request.headers.get("cf-connecting-ip")?.trim();
+  const key = `review-code:${ip ? clientRateKey(ip) : "unknown"}`;
+  if (!reviewCodeLimiter.allow(key, nowMs)) return false;
+  if (!binding) return true;
+  try {
+    return (await binding.limit({ key })).success;
+  } catch {
+    return true;
+  }
+}

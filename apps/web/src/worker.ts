@@ -1,6 +1,7 @@
 import {
   PASSKEY_ROUTES,
   allowPasskeyRequest,
+  allowReviewCodeRequest,
   checkSameOriginJson,
   requiresSameOriginJson,
   type RateLimitBinding,
@@ -106,6 +107,13 @@ import {
   UserPoolDO,
   type DurableObjectNamespaceLike,
 } from "./server/user-pool-do";
+import {
+  isAppReviewEmail,
+  normalizeReviewEmail,
+  resolveAppReviewConfig,
+  verifyAppReviewCode,
+  type AppReviewEnv,
+} from "./server/app-review";
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
@@ -122,7 +130,7 @@ export interface AssetsBinding {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export interface WorkerEnv extends TelemetryRoutesEnv {
+export interface WorkerEnv extends TelemetryRoutesEnv, AppReviewEnv {
   /** Optional Workers rate limiting binding for the passkey routes (per client IP). */
   readonly PASSKEY_RATE_LIMITER?: RateLimitBinding;
   readonly ASSETS?: AssetsBinding;
@@ -164,6 +172,8 @@ export interface WorkerEnv extends TelemetryRoutesEnv {
 }
 
 const SESSION_COOKIE_NAME = "vt_session";
+/** The single-use link minted after a review code matches lives only for the same request. */
+const REVIEW_CODE_LINK_TTL_MS = 60_000;
 const DEVICE_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
@@ -1036,6 +1046,29 @@ export default {
       env.RELAY_REQUIRE_SUBSCRIPTION !== "true" &&
       !env.STRIPE_SECRET_KEY?.trim();
 
+    // The App Review account is entitled from configuration (see server/app-review.ts).
+    const appReview = resolveAppReviewConfig(env);
+    const isReviewAccount = async (
+      accountId: string,
+      authStore: AuthStorePort,
+      email?: string | null,
+    ): Promise<boolean> => {
+      if (!appReview) return false;
+      const known = email ?? (await authStore.getUserById(accountId))?.email;
+      return isAppReviewEmail(appReview, known);
+    };
+    const reviewAccountBilling = (): Response =>
+      jsonResponse(
+        {
+          ok: false,
+          error: {
+            code: "BILLING_NOT_AVAILABLE",
+            message: "This account already includes Vapor Pro, so there is no subscription to manage.",
+          },
+        },
+        409,
+      );
+
     const subscriptionRequired = (origin: string, message: string): Response =>
       jsonResponse(
         {
@@ -1073,13 +1106,60 @@ export default {
 
     // 3. Auth API Routes
     if (pathname.startsWith("/api/auth/")) {
-      const { config, authStore: store, authService, clock } = await createApiContext();
+      const { config, authStore: store, authService, clock, rng, cryptoAdapter } = await createApiContext();
 
       if (PASSKEY_ROUTES.has(pathname) && !(await allowPasskeyRequest(request, clock.nowMs(), env.PASSKEY_RATE_LIMITER))) {
         return jsonResponse(
           { ok: false, error: { code: "RATE_LIMITED", message: "Too many passkey attempts. Wait a minute and try again." } },
           429,
           { "retry-after": "60" },
+        );
+      }
+
+      // App Review sign-in: the configured email plus the review code, instead of
+      // an emailed link. Every failure, including the feature being off, gives the
+      // same answer. A match mints a single-use sign-in link and verifies it at
+      // once, so the account and session come from the magic-link path.
+      if (pathname === "/api/auth/review-code" && method === "POST") {
+        const rejected = () =>
+          jsonResponse(
+            { ok: false, error: { code: "REVIEW_CODE_REJECTED", message: "That email and review code do not match." } },
+            401,
+          );
+        if (!(await allowReviewCodeRequest(request, clock.nowMs(), env.PASSKEY_RATE_LIMITER))) {
+          return jsonResponse(
+            { ok: false, error: { code: "RATE_LIMITED", message: "Too many attempts. Wait 15 minutes and try again." } },
+            429,
+            { "retry-after": "900" },
+          );
+        }
+        const body = await parseJsonObject(request);
+        const email = typeof body?.["email"] === "string" ? body["email"].slice(0, 320) : "";
+        const code = typeof body?.["code"] === "string" ? body["code"].slice(0, 256) : "";
+        if (!(await verifyAppReviewCode(appReview, email, code))) return rejected();
+
+        const token = rng.randomTokenHex(32);
+        const nowMs = clock.nowMs();
+        await store.insertMagicLink({
+          tokenHash: await cryptoAdapter.sha256Hex(token),
+          email: normalizeReviewEmail(email),
+          createdAtMs: nowMs,
+          expiresAtMs: nowMs + REVIEW_CODE_LINK_TTL_MS,
+          consumedAtMs: null,
+        });
+        const result = await authService.verifyMagicLink(token);
+        if (!result.ok) return rejected();
+
+        const maxAgeSeconds = Math.max(
+          60,
+          Math.floor((result.value.session.expiresAtMs - Date.now()) / 1000),
+        );
+        const headers = new Headers();
+        headers.set("set-cookie", buildSessionCookie(result.value.session.id, maxAgeSeconds, isHttps));
+        return jsonResponse(
+          { ok: true, user: result.value.user, session: result.value.session, createdUser: result.value.createdUser },
+          200,
+          headers,
         );
       }
 
@@ -1315,7 +1395,7 @@ export default {
 
     // 4. Stripe Billing API Routes
     if (pathname.startsWith("/api/billing/")) {
-      const { config, billingStore, clock, getSessionUser, authenticateAny, unauthorized } =
+      const { config, authStore, billingStore, clock, getSessionUser, authenticateAny, unauthorized } =
         await createApiContext();
       const monthlyPriceId = env.STRIPE_PRICE_ID?.trim();
       const priceIds = monthlyPriceId
@@ -1335,8 +1415,10 @@ export default {
 
         const nowMs = clock.nowMs();
         const sub = await billingStore.getSubscriptionByAccountId(actor.accountId);
-        const status = sub?.status ?? "inactive";
-        const entitled = isEntitled(sub, nowMs);
+        const reviewAccount = !isEntitled(sub, nowMs) &&
+          (await isReviewAccount(actor.accountId, authStore, actor.user?.email));
+        const status = reviewAccount ? "active" : (sub?.status ?? "inactive");
+        const entitled = reviewAccount || isEntitled(sub, nowMs);
         // "pro" only while entitled, so no client can read a lapsed plan as access.
         const plan = entitled ? "pro" : "free";
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
@@ -1349,7 +1431,7 @@ export default {
         // (for example under a deleted account). Unknown in time means no trial.
         const [plans, hadSubscription] = await Promise.all([
           listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil }),
-          configured && secretKey && email && isTrialEligible(sub)
+          configured && secretKey && email && !reviewAccount && isTrialEligible(sub)
             ? cachedEmailTrialHistory({ secretKey, email, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil })
             : Promise.resolve(true),
         ]);
@@ -1381,6 +1463,8 @@ export default {
             401,
           );
         }
+
+        if (isAppReviewEmail(appReview, user.email)) return reviewAccountBilling();
 
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
         if (!secretKey || !priceIds) {
@@ -1425,6 +1509,7 @@ export default {
             401,
           );
         }
+        if (isAppReviewEmail(appReview, user.email)) return reviewAccountBilling();
 
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
         if (!secretKey) {
@@ -1728,8 +1813,9 @@ export default {
           authStore.getUserById(accountId),
           billingStore.getSubscriptionByAccountId(accountId),
         ]);
-        const subStatus = sub?.status ?? "inactive";
-        const subPlan = isEntitled(sub, nowMs) ? "pro" : "free";
+        const subActive = isEntitled(sub, nowMs) || isAppReviewEmail(appReview, user?.email);
+        const subStatus = isEntitled(sub, nowMs) || !subActive ? (sub?.status ?? "inactive") : "active";
+        const subPlan = subActive ? "pro" : "free";
         emit("device_paired", accountId, { kind: telemetryDeviceKind(deviceRecord.kind) });
 
         return jsonResponse({
@@ -1747,7 +1833,7 @@ export default {
             email: user?.email ?? "",
           },
           subscription: {
-            active: isEntitled(sub, nowMs),
+            active: subActive,
             plan: subPlan,
             status: subStatus,
           },
@@ -1772,7 +1858,8 @@ export default {
 
         // Push alerts are a Vapor Pro feature.
         const pushSub = await billingStore.getSubscriptionByAccountId(device.accountId);
-        if (!isEntitled(pushSub, clock.nowMs()) && !relayDevBypass(config.authMode)) {
+        if (!isEntitled(pushSub, clock.nowMs()) && !relayDevBypass(config.authMode) &&
+            !(await isReviewAccount(device.accountId, authStore))) {
           return subscriptionRequired(config.appOrigin, "Vapor Pro is required for push alerts.");
         }
 
@@ -1857,7 +1944,7 @@ export default {
 
     // 6. Cloud Relay API & WebSocket Routes (Durable Object: UserPoolDO)
     if (pathname.startsWith("/api/relay/")) {
-      const { config, billingStore, clock, getBearerDevice, unauthorized } = await createApiContext();
+      const { config, authStore, billingStore, clock, getBearerDevice, unauthorized } = await createApiContext();
       const syncRoute = pathname.startsWith("/api/relay/v1/sync/") || pathname.startsWith("/api/relay/v1/blobs/");
       const device = await getBearerDevice();
       if (!device) return unauthorized("Valid device Bearer token required.");
@@ -1871,7 +1958,8 @@ export default {
 
       if (!syncRoute) {
         const sub = await billingStore.getSubscriptionByAccountId(device.accountId);
-        if (!isEntitled(sub, clock.nowMs()) && !relayDevBypass(config.authMode)) {
+        if (!isEntitled(sub, clock.nowMs()) && !relayDevBypass(config.authMode) &&
+            !(await isReviewAccount(device.accountId, authStore))) {
           return subscriptionRequired(config.appOrigin, "Vapor Pro is required for Cloud Relay.");
         }
       }
