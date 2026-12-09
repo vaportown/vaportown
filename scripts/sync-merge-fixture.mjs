@@ -42,9 +42,9 @@ function op(fields) {
   return { localSeq: 1, namespace: 'core', pk: 'row-1', table: 'tasks', changedCols: {}, envelope: {}, ...fields };
 }
 
-/** Input as written to the fixture: only what `mergeEntityEnvelope` reads. */
+/** Input as written to the fixture: what `mergeEntityEnvelope` reads, plus the namespace. */
 function changeOf(o) {
-  const out = { table: o.table, op: o.op, hlc: o.hlc };
+  const out = { namespace: o.namespace, table: o.table, op: o.op, hlc: o.hlc };
   if (o.fence !== undefined) out.fence = o.fence;
   out.changedCols = o.changedCols;
   out.envelope = o.envelope;
@@ -135,6 +135,12 @@ const RELEASED = {
     'Released client: an upsert on a deleted row whose row stamp is later than the delete replaces the whole record with the incoming one, including fields whose own stamps are at or below the delete.',
   untracked:
     'Released client: it keeps no untracked (~u:) clocks; a field without its own clock takes the row stamp and wins only when strictly later.',
+  underscore:
+    'Released client: fields whose names start with _ are skipped (core_tasks); the table merges them like any other field.',
+  forumFence:
+    'Released client (Forum tasks): only fence, assignee, and status follow the fence; the change is not refused, title b with its later stamp is applied and status open is kept.',
+  forumTie:
+    'Released client (Forum rows): on equal stamps the incoming value wins unless the local serde_json text is larger in UTF-8 byte order, so status becomes the U+1F600 text.',
   nullValue:
     'Released client: a field the change lists with a null value is removed from the record instead of being stored as null.',
   utf16:
@@ -152,8 +158,8 @@ function namedCases(merge) {
   const at = (title, ms, extra = {}) =>
     merge(null, op({ op: 'upsert', hlc: h(ms), fence: 1, changedCols: { title }, envelope: { title }, ...extra })).state;
   const cases = [];
-  const add = (name, stored, change, releasedClient) =>
-    cases.push({ name, stored, change: op(change), ...(releasedClient ? { releasedClient } : {}) });
+  const add = (name, stored, change, releasedClient, extra = {}) =>
+    cases.push({ name, stored, change: op(change), ...(releasedClient ? { releasedClient } : {}), ...extra });
 
   // Fences.
   add('fence-advance/upsert-older-stamp-wins', live, { op: 'upsert', hlc: h(5), fence: 2, changedCols: { title: 't05' }, envelope: { title: 't05' } }, RELEASED.fenceAdvance);
@@ -208,6 +214,10 @@ function namedCases(merge) {
     [-1e-7, -1.5],
     [100, 1e2],
     [1.7976931348623157e308, 1e308],
+    [1.2345678901234567e-300, 1.2345678901234568e-300],
+    [7.038531e-26, 7.03853e-26],
+    [2.4703282292062328e-324, 1e-323],
+    [123456789012345680000, 123456789012345670000],
   ];
   for (const [stored, incoming] of numbers) {
     add(`numbers/${String(incoming)}-against-${String(stored)}`, at(stored, 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: incoming }, envelope: { title: incoming } });
@@ -247,11 +257,122 @@ function namedCases(merge) {
   add('append-only/stale-fence-before-append-check', merge(null, op({ table: 'posts', op: 'upsert', hlc: h(10), fence: 2, changedCols: { body: 'x' }, envelope: { body: 'x' } })).state, { table: 'posts', op: 'upsert', hlc: h(30), fence: 1, changedCols: { body: 'y' }, envelope: { body: 'y' } });
   add('append-only/write-after-tombstone-merges', merge(null, op({ table: 'posts', op: 'delete', hlc: h(10) })).state, { table: 'posts', op: 'upsert', hlc: h(30), changedCols: { body: 'z' }, envelope: { body: 'z' } });
   void deletedPost;
+  add('append-only/namespace-is-ignored', merge(null, op({ namespace: 'plugin:notes', table: 'posts', op: 'upsert', hlc: h(10), changedCols: { body: 'x' }, envelope: { body: 'x' } })).state, { namespace: 'plugin:notes', table: 'posts', op: 'upsert', hlc: h(30), changedCols: { body: 'y' }, envelope: { body: 'y' } });
+
+  // Forum rows: the namespace does not change the merge.
+  const forumTask = merge(null, op({ namespace: 'plugin:forum', op: 'upsert', hlc: h(20), fence: 2, changedCols: { title: 'a', status: 'open' }, envelope: { title: 'a', status: 'open' } })).state;
+  add('forum/tasks-stale-fence-refused-whole', forumTask, { namespace: 'plugin:forum', op: 'upsert', hlc: h(30), fence: 1, changedCols: { title: 'b', status: 'done' }, envelope: { title: 'b', status: 'done' } }, RELEASED.forumFence);
+  const forumTie = merge(null, op({ namespace: 'plugin:forum', op: 'upsert', hlc: h(10), fence: 1, changedCols: { status: '\uFF61' }, envelope: { status: '\uFF61' } })).state;
+  add('forum/equal-stamp-utf16-order', forumTie, { namespace: 'plugin:forum', op: 'upsert', hlc: h(10), fence: 1, changedCols: { status: '\uD83D\uDE00' }, envelope: { status: '\uD83D\uDE00' } }, RELEASED.forumTie);
+
+  // Cases that tell apart one-line changes to the function (mutants), each named in
+  // MUTANTS below.
+  add('mutant/field-clock-equal-to-delete-clock-stays-deleted', shapes.tombstone, { op: 'upsert', hlc: h(30), fence: 2, changedCols: { title: 't20' }, envelope: { title: 't20', _col_hlcs: { title: h(20) } } });
+  add('mutant/changed-value-wins-over-envelope-value', live, { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: 'a' }, envelope: { title: 'z', _col_hlcs: { title: h(10) } } });
+  const untrackedThenTracked = merge(merge(null, op({ op: 'upsert', hlc: h(10), fence: 1, changedCols: {}, envelope: { note: 'n10' } })).state, op({ op: 'upsert', hlc: h(30), fence: 1, changedCols: { title: 't30' }, envelope: { title: 't30' } })).state;
+  add('mutant/delete-clears-untracked-field-row-stays-live', untrackedThenTracked, { op: 'delete', hlc: h(20), fence: 1 });
+  add('mutant/nested-keys-compare-escaped', at({ 'a"b': 1 }, 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: { 'a#': 1 } }, envelope: { title: { 'a#': 1 } } });
+
+  // Boundaries.
+  const PACKED_MAX = '99999999999999999-ffffffffffffffff';
+  const ZERO = '00000000000000000-0000000000000000';
+  add('boundary/packed-maximum-stamp-wins', live, { op: 'upsert', hlc: PACKED_MAX, fence: 1, changedCols: { title: 'max' }, envelope: { title: 'max' } });
+  add('boundary/zero-stamp-on-empty-row', null, { op: 'upsert', hlc: ZERO, fence: 0, changedCols: { title: 'zero' }, envelope: { title: 'zero' } });
+  add('boundary/zero-stamp-loses', live, { op: 'upsert', hlc: ZERO, fence: 1, changedCols: { title: 'zero' }, envelope: { title: 'zero' } });
+  add('boundary/maximum-fence', live, { op: 'upsert', hlc: h(5), fence: Number.MAX_SAFE_INTEGER, changedCols: { title: 'f' }, envelope: { title: 'f' } });
+  add('boundary/counter-9999-before-next-ms', at('t10', 10, { hlc: h(10, 9999) }), { op: 'upsert', hlc: h(11, 0), fence: 1, changedCols: { title: 'next' }, envelope: { title: 'next' } });
+  add('boundary/next-ms-after-counter-9999', at('t11', 11, { hlc: h(11, 0) }), { op: 'upsert', hlc: h(10, 9999), fence: 1, changedCols: { title: 'prev' }, envelope: { title: 'prev' } });
+  add('names/underscore-and-empty-field-names-merge', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: { _private: 1, '': 'empty' }, envelope: { _private: 1, '': 'empty', _note: 'n' } }, RELEASED.underscore);
+  add('values/nested-reserved-keys-are-plain-data', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: { title: { '~u:x': 1, __deleted: true, _col_hlcs: { a: h(1) } } }, envelope: { title: { '~u:x': 1, __deleted: true, _col_hlcs: { a: h(1) } } } });
+  add('equal-stamp/u2028-against-u007f', at('\u007f', 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: '\u2028' }, envelope: { title: '\u2028' } });
+  add('equal-stamp/u007f-against-u2028', at('\u2028', 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: '\u007f' }, envelope: { title: '\u007f' } });
+  add('equal-stamp/lone-surrogates', at('\uD800', 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: '\uDC00' }, envelope: { title: '\uDC00' } });
+  add('equal-stamp/lone-high-surrogate-against-pair', at('\uD83D\uDE00', 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: '\uD83D' }, envelope: { title: '\uD83D' } });
+  add('equal-stamp/lone-surrogate-key', at({ '\uDBFF': 1 }, 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: { '\uE000': 1 } }, envelope: { title: { '\uE000': 1 } } });
+
+  // A row through more than two steps: each case's stored row is the previous case's result.
+  const steps = [
+    { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: 't10', status: 'open' }, envelope: { title: 't10', status: 'open' } },
+    { op: 'delete', hlc: h(20), fence: 1 },
+    { op: 'upsert', hlc: h(25), fence: 1, changedCols: { title: 't25' }, envelope: { title: 't25', status: 's15', _col_hlcs: { status: h(15) } } },
+    { op: 'delete', hlc: h(26), fence: 1 },
+    { op: 'upsert', hlc: h(40), fence: 2, changedCols: {}, envelope: { status: 's30', note: 'n40', _col_hlcs: { status: h(30) } } },
+    { op: 'upsert', hlc: h(35), fence: 2, changedCols: { title: 't35' }, envelope: { title: 't35' } },
+  ];
+  let row = null;
+  steps.forEach((step, i) => {
+    add(`sequence/step-${i + 1}`, row, step);
+    row = merge(plain(row), op(JSON.parse(JSON.stringify(step)))).state;
+  });
+
+  // Field names that are members of the JavaScript Object prototype. constructor, __proto__,
+  // and prototype are refused earlier by validation (SECRET_DETECTED); the others reach the
+  // function, which reads the inherited member as a field clock.
+  const PROTO_NOTE = 'constructor, __proto__, and prototype are refused earlier by validateSyncOpSafety (SECRET_DETECTED); toString, valueOf, hasOwnProperty and the other Object.prototype members reach the merge, which reads the inherited member as the field clock.';
+  add('prototype/changed-tostring-throws', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: { toString: 'x' }, envelope: { toString: 'x' } }, null, { note: PROTO_NOTE });
+  add('prototype/changed-hasownproperty-on-empty-row-throws', null, { op: 'upsert', hlc: h(30), fence: 0, changedCols: { hasOwnProperty: 'x' }, envelope: { hasOwnProperty: 'x' } }, null, { note: PROTO_NOTE });
+  add('prototype/embedded-valueof-throws', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: {}, envelope: { valueOf: 'x', _col_hlcs: { valueOf: h(30) } } }, null, { note: PROTO_NOTE });
+  add('prototype/envelope-only-tostring-is-skipped', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: {}, envelope: { toString: 'x' } }, null, { note: PROTO_NOTE });
+  add('prototype/higher-fence-valueof-is-stored', live, { op: 'upsert', hlc: h(30), fence: 2, changedCols: { valueOf: 'v' }, envelope: { valueOf: 'v' } }, null, { note: PROTO_NOTE });
+  add('prototype/constructor-refused-by-validation', live, { op: 'upsert', hlc: h(30), fence: 1, changedCols: { constructor: 'x' }, envelope: { constructor: 'x' } }, null, { note: PROTO_NOTE });
   return cases;
 }
 
-/** Builds the fixture object by running `merge` over every case. */
-export function buildFixture(merge) {
+/** Mutants of `mergeEntityEnvelope` and `stableJson`: each must change some case's result. */
+export const MUTANTS = [
+  ['deleted when the delete clock equals the last field clock', 'compareHlc(finalDeleteHlc, maxLiveColHlc) >= 0', 'compareHlc(finalDeleteHlc, maxLiveColHlc) > 0'],
+  ['envelope loop skips fields the change lists', 'if (changedSet.has(col)) continue;', ''],
+  ['delete strips ~u: before removing the value', 'const envKey = key.startsWith(UNTRACKED_PREFIX)', 'const envKey = false'],
+  ['nested keys are escaped in canonical text', '`${JSON.stringify(k)}:${stableJson(rec[k])}`', '`"${k}":${stableJson(rec[k])}`'],
+  ['a lower fence is refused', 'if (current && incomingFence < currentFence)', 'if (current && incomingFence <= currentFence)'],
+  ['a higher fence wins without comparing stamps', 'if (fenceAdvanced || winsLww(stamp, val, prevHlc, envelope[col]))', 'if (winsLww(stamp, val, prevHlc, envelope[col]))'],
+  ['a delete clears fields at its own stamp', 'if (fenceAdvanced || compareHlc(stamp, deleteHlc) <= 0)', 'if (fenceAdvanced || compareHlc(stamp, deleteHlc) < 0)'],
+  ['an unstamped field is skipped once tracked', 'if (col in colHlcs) continue;', ''],
+  ['an identical append-only replay is not refused', 'return stableJson(candidate) === stableJson(current.envelope)', 'return stableJson(candidate) !== stableJson(current.envelope)'],
+  ['equal stamps compare canonical text', 'return stableJson(incomingVal) >= stableJson(existingVal);', 'return true;'],
+];
+
+const DEFECT_TEXT = {
+  'untracked-clock-ignored': 'A stamped write compares only against a tracked field clock, so it replaces a value whose untracked (~u:) clock is later.',
+  'delete-clock-clears-later-field': 'After a higher fence writes a field at or below the delete clock and the row stays live, a delete at that fence clears the field whatever its own stamp.',
+  'prototype-field-name': 'A field named like an Object.prototype member reads the inherited member as its clock: the merge throws TypeError or skips the field.',
+};
+
+/** The defect a case shows, from the case and its result alone; null when it shows none. */
+export function defectOf(stored, change, expect) {
+  const inherited = (k) => k in Object.prototype;
+  const fields = [...Object.keys(change.changedCols ?? {}), ...Object.keys(change.envelope ?? {})];
+  if (fields.some(inherited) && (expect.throws || (!expect.state.deleted && expect.reason === undefined && fields.filter(inherited).some((k) => !Object.hasOwn(expect.state.envelope, k))))) {
+    return 'prototype-field-name';
+  }
+  if (expect.throws || !stored || expect.reason !== undefined) return null;
+  const fence = change.fence ?? 0;
+  if (change.op === 'upsert') {
+    for (const [k, clock] of Object.entries(stored.colHlcs)) {
+      if (!k.startsWith('~u:')) continue;
+      const f = k.slice(3);
+      const now = expect.state.colHlcs[f];
+      if (!(f in stored.colHlcs) && now !== undefined && now < clock && fence <= stored.fence) return 'untracked-clock-ignored';
+    }
+  } else if (fence === stored.fence && !stored.deleted) {
+    for (const [k, clock] of Object.entries(stored.colHlcs)) {
+      if (k === '__deleted' || clock <= change.hlc) continue;
+      const f = k.startsWith('~u:') ? k.slice(3) : k;
+      if (Object.hasOwn(stored.envelope, f) && !Object.hasOwn(expect.state.envelope, f)) return 'delete-clock-clears-later-field';
+    }
+  }
+  return null;
+}
+
+/** Canonical JSON: keys sorted in UTF-16 order, so the bytes do not follow insertion order. */
+export function canonical(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;
+}
+
+/** Builds the fixture object by running `merge` (and the relay's `validate`) over every case. */
+export function buildFixture(merge, validate) {
   const seen = new Set();
   const cases = [];
   for (const c of [...namedCases(merge), ...gridCases(merge)]) {
@@ -259,25 +380,37 @@ export function buildFixture(merge) {
     seen.add(c.name);
     const stored = plain(c.stored);
     const change = changeOf(c.change);
-    const result = merge(plain(c.stored), JSON.parse(JSON.stringify(c.change)));
-    const expect = { applied: result.applied };
-    if (result.reason !== undefined) expect.reason = result.reason;
-    expect.state = plain(result.state);
-    cases.push({ name: c.name, stored, change: plain(change), expect, ...(c.releasedClient ? { releasedClient: c.releasedClient } : {}) });
+    let expect;
+    try {
+      const result = merge(plain(c.stored), JSON.parse(JSON.stringify(c.change)));
+      expect = { applied: result.applied };
+      if (result.reason !== undefined) expect.reason = result.reason;
+      expect.state = plain(result.state);
+    } catch (error) {
+      expect = { throws: error.name };
+    }
+    const out = { name: c.name, stored, change: plain(change), expect };
+    const verdict = validate(JSON.parse(JSON.stringify(c.change)));
+    if (!verdict.ok) out.relayRefuses = verdict.code;
+    const defect = defectOf(stored, change, expect);
+    if (defect) out.knownDefect = defect;
+    if (c.releasedClient) out.releasedClient = c.releasedClient;
+    if (c.note) out.note = c.note;
+    cases.push(out);
   }
   return {
     format: 'sync-merge-v1',
     description:
-      'Generated from mergeEntityEnvelope by scripts/sync-merge-fixture.mjs in vaportown/vaportown. Each case gives a stored row (null when absent), an incoming change, and the result: whether it applied, the refusal reason if any, and the stored row after the merge. Field clocks live in state.colHlcs; the key __deleted holds the row delete clock, and a key with the prefix ~u: holds the row-stamp clock of a field the writer did not track. Values compare as canonical JSON (keys sorted, JavaScript number text) in UTF-16 code units. A case with releasedClient is one where the released Rust client merges differently; the text names what it does. Field names that are members of the JavaScript Object prototype (constructor, toString, and the like) are outside this fixture: today the cloud function throws or skips them.',
+      'Generated from mergeEntityEnvelope by scripts/sync-merge-fixture.mjs in vaportown/vaportown. Each case gives a stored row (null when absent), an incoming change, and the result: whether it applied, the refusal reason if any, and the stored row after the merge. Field clocks live in state.colHlcs; the key __deleted holds the row delete clock, and a key with the prefix ~u: holds the row-stamp clock of a field the writer did not track. Values compare as canonical JSON (keys sorted, JavaScript number text) in UTF-16 code units. A case with releasedClient is one where the released Rust client merges differently; the text names what it does. expect.throws names the error the function throws. state.colHlcs keeps untracked clocks under ~u:<field>; the relay sends them on the wire under the bare field name (wireFieldClocks). relayRefuses gives the code validateSyncOpSafety refuses the change with before any merge: the relay never merges such a change. knownDefect names a defect of today\'s function that the case shows; the ids are listed in knownDefects. Every object in this file is written with its keys sorted.',
+    knownDefects: DEFECT_TEXT,
     cases,
   };
 }
 
 /** One case per line, so a change to the function shows as a readable diff. */
 export function renderFixture(fixture) {
-  const head = { format: fixture.format, description: fixture.description };
-  const lines = fixture.cases.map((c) => JSON.stringify(c));
-  return `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "cases": [\n    ${lines.join(',\n    ')}\n  ]\n}\n`;
+  const lines = fixture.cases.map((c) => canonical(c));
+  return `{\n  "cases": [\n    ${lines.join(',\n    ')}\n  ],\n  "description": ${JSON.stringify(fixture.description)},\n  "format": ${JSON.stringify(fixture.format)},\n  "knownDefects": ${canonical(fixture.knownDefects)}\n}\n`;
 }
 
 /**
@@ -291,7 +424,7 @@ export async function generateWithCoverage() {
   await session.post('Profiler.enable');
   await session.post('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
   const engine = await import(pathToFileURL(ENGINE_PATH).href);
-  const text = renderFixture(buildFixture(engine.mergeEntityEnvelope));
+  const text = renderFixture(buildFixture(engine.mergeEntityEnvelope, engine.validateSyncOpSafety));
   const { result } = await session.post('Profiler.takePreciseCoverage');
   await session.post('Profiler.stopPreciseCoverage');
   session.disconnect();
