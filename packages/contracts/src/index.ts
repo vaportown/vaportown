@@ -4,3 +4,4 @@ export * from "./docs.js";
 export * from "./env.js";
 export * from "./sync.js";
 export * from "./task-history.js";
+export * from "./storage-report.js";

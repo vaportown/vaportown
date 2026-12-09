@@ -30,6 +30,8 @@
     {"name": "task", "path": "buildlog/chapters.json", "reason": "build log chapters summarize past work; a historical record"},
     {"name": "task", "path": "buildlog/repos.json", "reason": "build log manifest of past repositories; a historical record"},
     {"name": "account", "path": "packages/db/migrations/**", "reason": "applied D1 migrations are immutable; the column is the vapor.town account"},
+    {"name": "account", "path": "docs/storage-report.md", "reason": "the vapor.town account and the Cloudflare account, senses the glossary keeps"},
+    {"name": "task", "path": "docs/storage-report.md", "reason": "names of synced tables (core_tasks, the Forum tasks table) as the relay stores them; renamed with the wire names in a later layer of the rename plan"},
     {"name": "account", "path": "packages/adapters/**", "reason": "the vapor.town account or the Cloudflare account, senses the glossary keeps"},
     {"name": "account", "path": "packages/contracts/src/auth.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "packages/db/src/schema/**", "reason": "the vapor.town account, a sense the glossary keeps"},
