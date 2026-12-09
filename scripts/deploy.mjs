@@ -149,6 +149,7 @@ function readDeployEnv() {
   const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? '';
   const apnsKeyP8 = process.env.APNS_KEY_P8?.trim() ?? '';
   const cfD1ApiToken = process.env.CF_D1_API_TOKEN?.trim() ?? '';
+  const cloudServicesDisabled = process.env.CLOUD_SERVICES_DISABLED?.trim().toLowerCase() === 'true';
 
   const errors = [];
   if (!token) errors.push('CLOUDFLARE_API_TOKEN is required');
@@ -199,12 +200,15 @@ function readDeployEnv() {
     apnsKeyId: apnsKeyId || null,
     apnsTeamId: apnsTeamId || null,
     apnsBundleId: apnsBundleId || null,
-    secrets: {
-      ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
-      ...(stripeWebhookSecret ? { STRIPE_WEBHOOK_SECRET: stripeWebhookSecret } : {}),
-      ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
-      ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
-    },
+    cloudServicesDisabled,
+    secrets: cloudServicesDisabled
+      ? {}
+      : {
+          ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
+          ...(stripeWebhookSecret ? { STRIPE_WEBHOOK_SECRET: stripeWebhookSecret } : {}),
+          ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
+          ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
+        },
   };
 }
 
@@ -367,15 +371,19 @@ async function runDeploy(args) {
 
   try {
     receipt.relayBuild = await relayBuild(ROOT, deployConfig);
-    receipt.relayUpdateDelaySeconds = relayUpdateDelay({
-      candidate: receipt.relayBuild,
-      live: await liveRelayBuild(env.appOrigin),
-      manual: process.env.GITHUB_EVENT_NAME !== 'workflow_run',
-    });
+    receipt.relayUpdateDelaySeconds = env.cloudServicesDisabled
+      ? 0
+      : relayUpdateDelay({
+          candidate: receipt.relayBuild,
+          live: await liveRelayBuild(env.appOrigin),
+          manual: process.env.GITHUB_EVENT_NAME !== 'workflow_run',
+        });
     deployConfig.vars.RELAY_BUILD = receipt.relayBuild;
-    deployConfig.durable_objects.code_update_strategy = {
-      mode: 'deferred', max_delay: receipt.relayUpdateDelaySeconds,
-    };
+    if (!env.cloudServicesDisabled) {
+      deployConfig.durable_objects.code_update_strategy = {
+        mode: 'deferred', max_delay: receipt.relayUpdateDelaySeconds,
+      };
+    }
     await writeFile(
       DEPLOY_WRANGLER_PATH,
       JSON.stringify(deployConfig, null, 2) + '\n',
@@ -413,6 +421,28 @@ async function runDeploy(args) {
     }
     console.log(`Deploying Worker with ${secretNames.length} secret(s); active relays reset within ${receipt.relayUpdateDelaySeconds}s...`);
     await runCmd('npx', deployArgs, { cwd: WEB_DIR });
+
+    if (env.cloudServicesDisabled) {
+      const secretsToPurge = [
+        'STRIPE_SECRET_KEY',
+        'STRIPE_WEBHOOK_SECRET',
+        'APNS_KEY_P8',
+        'CF_D1_API_TOKEN',
+      ];
+      for (const secretName of secretsToPurge) {
+        try {
+          await runCmd(
+            'npx',
+            ['--no-install', 'wrangler', 'secret', 'delete', secretName, '--force', '--config', DEPLOY_WRANGLER_PATH],
+            { cwd: WEB_DIR },
+          );
+          console.log(`Purged Worker secret ${secretName} from Cloudflare.`);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          console.log(`Skipping purge of ${secretName} (likely already absent): ${msg.split('\n')[0]}`);
+        }
+      }
+    }
 
     console.log(`Verifying health at ${env.appOrigin}/api/health...`);
     receipt.health = await verifyHealth(env.appOrigin, targetSha);

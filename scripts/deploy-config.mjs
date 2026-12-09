@@ -28,7 +28,9 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
   if (env.r2BucketName === 'vaportown-public-plugin-registry') {
     throw new Error('The public plugin registry cannot be used for private device blobs');
   }
-  if (env.r2BucketName) config.r2_buckets.push({ binding: 'USER_BLOBS', bucket_name: env.r2BucketName });
+  if (env.r2BucketName && !env.cloudServicesDisabled) {
+    config.r2_buckets.push({ binding: 'USER_BLOBS', bucket_name: env.r2BucketName });
+  }
 
   if (typeof env.emailFrom !== 'string' || !env.emailFrom.trim()) {
     throw new Error('EMAIL_FROM is required for the production email binding');
@@ -48,12 +50,16 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     AUTH_MODE: 'live',
     COMMIT_SHA: sourceSha,
     ...(env.posthogToken ? { POSTHOG_TOKEN: env.posthogToken } : {}),
-    ...(env.stripePriceId ? { STRIPE_PRICE_ID: env.stripePriceId } : {}),
-    ...(env.stripePortalConfigId ? { STRIPE_PORTAL_CONFIG_ID: env.stripePortalConfigId } : {}),
-    ...(env.apnsKeyId ? { APNS_KEY_ID: env.apnsKeyId } : {}),
-    ...(env.apnsTeamId ? { APNS_TEAM_ID: env.apnsTeamId } : {}),
-    ...(env.apnsBundleId ? { APNS_BUNDLE_ID: env.apnsBundleId } : {}),
-    ...(env.accountId ? { CF_ACCOUNT_ID: env.accountId } : {}),
+    ...(env.cloudServicesDisabled
+      ? { CLOUD_SERVICES_DISABLED: 'true' }
+      : {
+          ...(env.stripePriceId ? { STRIPE_PRICE_ID: env.stripePriceId } : {}),
+          ...(env.stripePortalConfigId ? { STRIPE_PORTAL_CONFIG_ID: env.stripePortalConfigId } : {}),
+          ...(env.apnsKeyId ? { APNS_KEY_ID: env.apnsKeyId } : {}),
+          ...(env.apnsTeamId ? { APNS_TEAM_ID: env.apnsTeamId } : {}),
+          ...(env.apnsBundleId ? { APNS_BUNDLE_ID: env.apnsBundleId } : {}),
+          ...(env.accountId ? { CF_ACCOUNT_ID: env.accountId } : {}),
+        }),
   };
 
   if (!config.durable_objects) {

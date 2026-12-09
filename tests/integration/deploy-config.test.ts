@@ -99,3 +99,59 @@ it("deployment verification retries a stale revision until the exact candidate i
   const verified = await verifyHealth(env.appOrigin, sha, { maxAttempts: 2, delay: async () => { delays++; }, fetchImpl: async () => Response.json({ status: "ok", service: "vaportown", commitSha: ++requests === 1 ? "b".repeat(40) : sha, auth: { mode: "live", emailBindingReady: true } }) });
   assert.equal(verified.attempt, 2); assert.equal(requests, 2); assert.equal(delays, 1);
 });
+
+it("cloudServicesDisabled blocks auth, billing, device, and relay routes while keeping health and public routes online", async () => {
+  const disabledConfig = buildDeployWranglerConfig(
+    base,
+    {
+      ...env,
+      r2BucketName: "vaportown-user-blobs-prod",
+      stripePriceId: "price_test",
+      apnsKeyId: "KEY123",
+      cloudServicesDisabled: true,
+    },
+    sha,
+  );
+  assert.equal(disabledConfig.vars.CLOUD_SERVICES_DISABLED, "true");
+  assert.equal(disabledConfig.vars.STRIPE_PRICE_ID, undefined);
+  assert.equal(disabledConfig.vars.APNS_KEY_ID, undefined);
+  assert.equal(disabledConfig.vars.CF_ACCOUNT_ID, undefined);
+  assert.equal(disabledConfig.r2_buckets.some((b: { binding: string }) => b.binding === "USER_BLOBS"), false);
+
+  const disabledEnv = {
+    AUTH_MODE: "live",
+    COMMIT_SHA: sha,
+    CLOUD_SERVICES_DISABLED: "true",
+    SEND_EMAIL: { async send() { throw new Error("must not send mail while cloud services are disabled"); } },
+  };
+
+  const health = await worker.fetch(new Request("https://example.test/api/health"), disabledEnv);
+  assert.equal(health.status, 200);
+  const healthJson = await health.json() as { status: string; cloudServicesDisabled?: boolean; auth: { mode: string; emailBindingReady: boolean } };
+  assert.equal(healthJson.status, "ok");
+  assert.equal(healthJson.cloudServicesDisabled, true);
+  assert.deepEqual(healthJson.auth, { mode: "live", emailBindingReady: true });
+
+  const blockedPaths = [
+    ["POST", "/api/auth/magic-link"],
+    ["GET", "/api/auth/session"],
+    ["GET", "/api/billing/status"],
+    ["POST", "/api/billing/checkout"],
+    ["POST", "/api/billing/webhook"],
+    ["POST", "/api/device/start"],
+    ["GET", "/api/devices"],
+    ["GET", "/api/relay/v1/sync/pull"],
+    ["GET", "/api/relay/agent/ws"],
+  ] as const;
+
+  for (const [method, path] of blockedPaths) {
+    const res = await worker.fetch(new Request(`https://example.test${path}`, { method }), disabledEnv);
+    assert.equal(res.status, 503, `${method} ${path} must return 503 when cloud services are disabled`);
+    const body = await res.json() as { ok: boolean; error: { code: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "SERVICE_UNAVAILABLE");
+  }
+
+  const llms = await worker.fetch(new Request("https://example.test/llms.txt"), disabledEnv);
+  assert.equal(llms.status, 200);
+});

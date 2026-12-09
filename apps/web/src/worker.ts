@@ -119,6 +119,7 @@ export interface WorkerEnv {
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
   readonly RELAY_REQUIRE_SUBSCRIPTION?: string;
+  readonly CLOUD_SERVICES_DISABLED?: string;
   /** Optional test-only fetch and cache overrides for the forecast route. */
   readonly __weatherFetch?: (input: string, init?: RequestInit) => Promise<Response>;
   readonly __weatherCache?: WeatherCacheLike;
@@ -542,13 +543,15 @@ export default {
     if (pathname === "/api/health" && method === "GET") {
       const authMode = resolveRuntimeConfig(env, url).authMode;
       const emailBindingReady = typeof env.SEND_EMAIL?.send === "function";
-      const healthy = authMode === "dev" || emailBindingReady;
+      const cloudServicesDisabled = env.CLOUD_SERVICES_DISABLED?.trim().toLowerCase() === "true";
+      const healthy = authMode === "dev" || emailBindingReady || cloudServicesDisabled;
       return jsonResponse({
         status: healthy ? "ok" : "degraded",
         service: "vaportown",
         timestamp: new Date().toISOString(),
         commitSha: env.COMMIT_SHA ?? "dev",
         ...(env.RELAY_BUILD ? { relayBuild: env.RELAY_BUILD } : {}),
+        ...(cloudServicesDisabled ? { cloudServicesDisabled: true } : {}),
         auth: { mode: authMode, emailBindingReady },
       }, healthy ? 200 : 503);
     }
@@ -895,6 +898,29 @@ export default {
         method: "POST", headers: { "x-vapor-account-id": accountId },
       }));
     };
+
+    if (
+      env.CLOUD_SERVICES_DISABLED?.trim().toLowerCase() === "true" &&
+      (pathname.startsWith("/api/auth/") ||
+        pathname.startsWith("/api/billing/") ||
+        pathname.startsWith("/api/device/") ||
+        pathname === "/api/devices" ||
+        pathname.startsWith("/api/devices/") ||
+        pathname.startsWith("/api/relay/"))
+    ) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: {
+            code: "SERVICE_UNAVAILABLE",
+            message:
+              "Vapor sign-in, subscriptions, device pairing, and cloud relay are temporarily offline during infrastructure migration.",
+          },
+        },
+        503,
+        { "retry-after": "3600" },
+      );
+    }
 
     // 3. Auth API Routes
     if (pathname.startsWith("/api/auth/")) {
