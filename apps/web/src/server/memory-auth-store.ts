@@ -191,10 +191,11 @@ export function createInMemoryAuthStore(): AuthStorePort {
     async consumeWebAuthnChallengeAtomic(
       challenge: string,
       purpose: WebAuthnChallengePurpose,
+      accountId: AccountId | null,
       nowMs: number,
     ): Promise<WebAuthnChallengeRecord | null> {
       const existing = challenges.get(challenge);
-      if (!existing || existing.purpose !== purpose || existing.consumedAtMs !== null || existing.expiresAtMs < nowMs) {
+      if (!existing || existing.purpose !== purpose || existing.accountId !== accountId || existing.consumedAtMs !== null || existing.expiresAtMs < nowMs) {
         return null;
       }
       const consumed = { ...existing, consumedAtMs: nowMs };

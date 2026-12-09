@@ -19,6 +19,8 @@ it("production config binds live email to its configured sender", () => {
   assert.equal(deployed.vars.AUTH_MODE, "live");
   assert.equal(deployed.vars.COMMIT_SHA, sha);
   assert.deepEqual(deployed.send_email, [{ name: "SEND_EMAIL", allowed_sender_addresses: [env.emailFrom] }]);
+  assert.deepEqual(deployed.ratelimits, [{ name: "PASSKEY_RATE_LIMITER", namespace_id: "2001", simple: { limit: 30, period: 60 } }]);
+  assert.deepEqual((base as { ratelimits?: unknown[] }).ratelimits?.length, 1, "the dev-safe base declares the binding too");
   assert.deepEqual(base, before);
   assert.equal(base.send_email, undefined, "local development must not gain a remote email capability");
 
@@ -66,7 +68,7 @@ it("live auth uses the native structured payload and configured sender without e
   try {
     const sent: unknown[] = [];
     const response = await worker.fetch(new Request("https://example.test/api/auth/magic-link", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "customer@example.test" }),
+      method: "POST", headers: { "content-type": "application/json", origin: env.appOrigin }, body: JSON.stringify({ email: "customer@example.test" }),
     }), { DB: d1, AUTH_MODE: "live", APP_ORIGIN: env.appOrigin, EMAIL_FROM: env.emailFrom,
       SEND_EMAIL: { async send(message) { sent.push(message); } },
     });

@@ -559,10 +559,6 @@ export async function verifyAuthenticationCredential(
   const signature = base64UrlToBytes(credential.response.signature);
   if (!clientDataBytes || !authDataBytes || !signature || signature.length === 0) return fail("MALFORMED");
 
-  if (credential.response.userHandle) {
-    if (credential.response.userHandle !== stored.userHandle) return fail("USER_HANDLE_MISMATCH");
-  }
-
   const clientFailure = checkClientData(clientDataBytes, "webauthn.get", expect);
   if (clientFailure) return fail(clientFailure);
 
@@ -583,6 +579,11 @@ export async function verifyAuthenticationCredential(
   const clientDataHash = await crypto.sha256(clientDataBytes);
   const valid = await crypto.verifySignature(key, concatBytes(authDataBytes, clientDataHash), signature);
   if (!valid) return fail("BAD_SIGNATURE");
+
+  // Checked only after the signature, so unsigned input never decides the outcome.
+  if (credential.response.userHandle && credential.response.userHandle !== stored.userHandle) {
+    return fail("USER_HANDLE_MISMATCH");
+  }
 
   if (!isAcceptableSignCount(stored.counter, authData.signCount)) return fail("COUNTER_REGRESSION");
   return { ok: true, value: { credentialId: stored.credentialId, newCounter: authData.signCount } };

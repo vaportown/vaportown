@@ -241,11 +241,12 @@ class FaultInjectingStore implements AuthStorePort {
   async consumeWebAuthnChallengeAtomic(
     challenge: string,
     purpose: WebAuthnChallengePurpose,
+    accountId: string | null,
     nowMs: number,
   ): Promise<WebAuthnChallengeRecord | null> {
     await this.maybeYield();
     const rec = this.challenges.get(challenge);
-    if (!rec || rec.purpose !== purpose || rec.consumedAtMs !== null || rec.expiresAtMs < nowMs) return null;
+    if (!rec || rec.purpose !== purpose || rec.accountId !== accountId || rec.consumedAtMs !== null || rec.expiresAtMs < nowMs) return null;
     const consumed = { ...rec, consumedAtMs: nowMs };
     this.challenges.set(challenge, consumed);
     return consumed;

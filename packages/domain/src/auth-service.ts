@@ -321,7 +321,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       if (!challenge) return verificationFailed("Malformed passkey client data.");
 
       const nowMs = clock.nowMs();
-      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "register", nowMs);
+      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "register", accountId, nowMs);
       if (consumed === null || consumed.accountId !== accountId) {
         return challengeInvalid();
       }
@@ -385,7 +385,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       // Burn the challenge first: a replayed or forged assertion can never reuse it.
       const nowMs = clock.nowMs();
-      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "authenticate", nowMs);
+      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "authenticate", null, nowMs);
       if (consumed === null) return challengeInvalid();
 
       const rawId = base64UrlToBytes(credential.rawId);

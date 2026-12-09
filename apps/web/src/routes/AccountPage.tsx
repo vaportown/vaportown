@@ -169,6 +169,8 @@ export function AccountPage() {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
         credentials: "same-origin",
       });
       const data = (await res.json()) as {
@@ -195,6 +197,8 @@ export function AccountPage() {
     try {
       const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}`, {
         method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: "{}",
         credentials: "same-origin",
       });
       if (!res.ok) {
@@ -216,6 +220,8 @@ export function AccountPage() {
     try {
       await fetch("/api/auth/logout", {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
         credentials: "same-origin",
       });
       setStatusMsg("Signed out.");

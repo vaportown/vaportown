@@ -530,13 +530,24 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
       await store.upsertUser({ id: "usr_c", email: "c@example.com", createdAtMs: 1, updatedAtMs: 1 });
       await store.insertWebAuthnChallenge({ challenge: "reg", purpose: "register", accountId: "usr_c", createdAtMs: 100, expiresAtMs: 200, consumedAtMs: null });
       await store.insertWebAuthnChallenge({ challenge: "auth", purpose: "authenticate", accountId: null, createdAtMs: 100, expiresAtMs: 200, consumedAtMs: null });
-      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "authenticate", 150), null);
-      assert.equal(await store.consumeWebAuthnChallengeAtomic("auth", "authenticate", 201), null);
-      const consumed = await store.consumeWebAuthnChallengeAtomic("reg", "register", 150);
+      await store.upsertUser({ id: "usr_other", email: "o@example.com", createdAtMs: 1, updatedAtMs: 1 });
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "authenticate", null, 150), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("auth", "authenticate", null, 201), null);
+      // Bound to usr_c: another account cannot consume (or burn) it.
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "register", "usr_other", 150), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "register", null, 150), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("auth", "authenticate", "usr_c", 150), null);
+      const consumed = await store.consumeWebAuthnChallengeAtomic("reg", "register", "usr_c", 150);
       assert.equal(consumed?.accountId, "usr_c");
       assert.equal(consumed?.consumedAtMs, 150);
-      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "register", 151), null);
-      assert.equal(await store.consumeWebAuthnChallengeAtomic("missing", "register", 150), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "register", "usr_c", 151), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("missing", "register", "usr_c", 150), null);
+      assert.ok(await store.consumeWebAuthnChallengeAtomic("auth", "authenticate", null, 150));
+
+      // Issuing a challenge removes every expired one, consumed or not.
+      await store.insertWebAuthnChallenge({ challenge: "late", purpose: "authenticate", accountId: null, createdAtMs: 500, expiresAtMs: 800, consumedAtMs: null });
+      const left = sqlite.prepare("SELECT challenge FROM webauthn_challenges ORDER BY challenge").all() as { challenge: string }[];
+      assert.deepEqual(left.map((r) => r.challenge), ["late"]);
     } finally {
       sqlite.close();
     }
@@ -556,7 +567,7 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
       assert.equal(await store.getUserById("usr_d"), null);
       assert.equal(await store.getSession("s1"), null);
       assert.equal(await store.getPasskey("p1"), null);
-      assert.equal(await store.consumeWebAuthnChallengeAtomic("c1", "register", 2), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("c1", "register", "usr_d", 2), null);
       const links = sqlite.prepare("SELECT token_hash FROM magic_links ORDER BY token_hash").all() as { token_hash: string }[];
       assert.deepEqual(links.map((r) => r.token_hash), ["h2"]);
       assert.ok(await store.getUserById("usr_keep"));

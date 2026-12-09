@@ -433,7 +433,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const reqRes = await worker.fetch(
         new Request("https://vapor.town/api/auth/magic-link", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", origin: "https://vapor.town" },
           body: JSON.stringify({ email: "alice@vapor.town" }),
         }),
         env,
@@ -451,7 +451,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const verifyRes = await worker.fetch(
         new Request("https://vapor.town/api/auth/verify", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", origin: "https://vapor.town" },
           body: JSON.stringify({ token }),
         }),
         env,
@@ -465,7 +465,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const replayRes = await worker.fetch(
         new Request("https://vapor.town/api/auth/verify", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", origin: "https://vapor.town" },
           body: JSON.stringify({ token }),
         }),
         env,
@@ -492,7 +492,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const post = (path: string, body: unknown, cookie?: string) => worker.fetch(
         new Request(`https://vapor.town${path}`, {
           method: "POST",
-          headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+          headers: { "content-type": "application/json", origin: "https://vapor.town", ...(cookie ? { cookie } : {}) },
           body: JSON.stringify(body),
         }),
         env,
@@ -516,7 +516,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       const pkReplay = await post("/api/auth/passkey/verify", { credential: assertion });
       assert.equal(pkReplay.status, 401);
-      assert.equal(((await pkReplay.json()) as { error: { code: string } }).error.code, "PASSKEY_CHALLENGE_INVALID");
+      assert.equal(((await pkReplay.json()) as { error: { code: string } }).error.code, "PASSKEY_SIGN_IN_FAILED");
 
       // The pre-WebAuthn request shape no longer signs anyone in.
       const legacyShape = await post("/api/auth/passkey/verify", { credentialId: authenticator.credentialId, nextCounter: 99 });
@@ -526,7 +526,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const logoutRes = await worker.fetch(
         new Request("https://vapor.town/api/auth/logout", {
           method: "POST",
-          headers: { cookie: cookieHeader },
+          headers: { cookie: cookieHeader, "content-type": "application/json", origin: "https://vapor.town" },
+          body: "{}",
         }),
         env,
       );

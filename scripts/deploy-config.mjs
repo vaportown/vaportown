@@ -69,6 +69,13 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     ];
   }
 
+  // Passkey route limit per client IP. Production has its own namespace so dev
+  // traffic never shares its counters.
+  config.ratelimits = [
+    ...(Array.isArray(config.ratelimits) ? config.ratelimits.filter((binding) => binding.name !== 'PASSKEY_RATE_LIMITER') : []),
+    { name: 'PASSKEY_RATE_LIMITER', namespace_id: '2001', simple: { limit: 30, period: 60 } },
+  ];
+
   if (!config.durable_objects) {
     config.durable_objects = {
       bindings: [{ name: 'USER_POOL_DO', class_name: 'UserPoolDO' }],
