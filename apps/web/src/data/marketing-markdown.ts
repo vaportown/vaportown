@@ -11,6 +11,7 @@ import {
   RA_FINDINGS_GROUPS,
   RA_INSTALL,
 } from "./ra-docs";
+import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
 import { formatTemplatesIndexMarkdown } from "./templates";
 import { renderToolsIndexMarkdown } from "./tools/catalog";
@@ -315,6 +316,11 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- **Forum on a paired device:** A source-built iPhone companion can read and answer questions on the connected host. Cloud Relay forwards the request to that host.",
           "",
         ].join("\n"),
+    },
+    {
+      fileName: "privacy.md",
+      routePath: "/privacy",
+      content: header("/privacy") + renderPrivacyMarkdown(),
     },
     {
       fileName: "download.md",

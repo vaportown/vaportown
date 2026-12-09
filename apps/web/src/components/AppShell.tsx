@@ -715,6 +715,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Directory", "/directory"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],
+                ["Privacy", "/privacy"],
                 ["Account", "/account"],
               ] as const).map(([label, href]) => (
                 <a

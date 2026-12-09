@@ -156,6 +156,22 @@ const WEB_CLIENT: TelemetryClient = {
     viewport_w: { kind: "int", min: 0, max: 10_000 },
     viewport_h: { kind: "int", min: 0, max: 10_000 },
     online: BOOL,
+    // Visit attribution (apps/web/src/lib/attribution.ts): the referring page as
+    // origin and path only, the landing page's utm_* tags, and the browser.
+    $session_id: { kind: "text", max: 64 },
+    $referrer: { kind: "text", max: 512 },
+    $referring_domain: { kind: "text", max: 255 },
+    utm_source: { kind: "text", max: 200 },
+    utm_medium: { kind: "text", max: 200 },
+    utm_campaign: { kind: "text", max: 200 },
+    utm_content: { kind: "text", max: 200 },
+    utm_term: { kind: "text", max: 200 },
+    $raw_user_agent: { kind: "text", max: 512 },
+    $browser: { kind: "text", max: 64 },
+    $browser_version: { kind: "text", max: 32 },
+    $os: { kind: "text", max: 64 },
+    $os_version: { kind: "text", max: 32 },
+    $device_type: enumOf("Desktop", "Mobile", "Tablet"),
   },
   events: {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },

@@ -1,14 +1,17 @@
 /**
- * Lightweight, cookieless, privacy-first PostHog analytics & production error
- * observability client for vapor.town.
+ * Cookieless PostHog analytics and production error reporting for vapor.town.
  *
- * - Zero third-party runtime dependencies (uses native sendBeacon/fetch to PostHog Capture API).
- * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`
- *   (production origin + valid `phc_` token).
- * - Respects Do Not Track (`navigator.doNotTrack === "1"`).
- * - Uses an ephemeral per-session random `distinct_id` (no cookies, no email/PII).
- * - Captures native PostHog `$exception` events, dynamic-import chunk load errors,
- *   WebGL/landing-stage health telemetry, and Navigation Timing page-load vitals.
+ * - No third-party runtime dependencies: events go by sendBeacon/fetch to the
+ *   site's own telemetry proxy (`/t/batch`), which keeps only allowlisted
+ *   events and properties (see ../data/telemetry-events.ts), drops the IP
+ *   address, and adds the project key. The browser never talks to PostHog.
+ * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`.
+ * - Sends nothing when Do Not Track or Global Privacy Control is on.
+ * - Anonymous visitors get a per-tab random id (sessionStorage, no cookies) and
+ *   no person profile. When you are signed in, events use your opaque Vapor
+ *   user id only (never an email) and build a person profile.
+ * - Captures `$exception` events, chunk load errors, landing-stage health, and
+ *   Navigation Timing page-load vitals.
  * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer` and
  *   `$referring_domain` (origin and path only), the landing page's `utm_*` tags,
  *   browser, OS, device type and `$raw_user_agent`, plus a per-tab `$session_id`,
@@ -42,33 +45,11 @@ export type AnalyticsEventName =
 type PropValue = string | number | boolean | null | undefined;
 
 const SESSION_KEY = "vt_anon_session_id";
+const IDENTITY_KEY = "vt_analytics_identity";
+const IDENTITY_TTL_MS = 5 * 60 * 1000;
+const TELEMETRY_ENDPOINT = "/t/batch";
 const SESSION_ID_KEY = "vt_session_id";
 const MAX_ERRORS_PER_SESSION = 20;
-
-let configPromise: Promise<AnalyticsConfig> | null = null;
-let lastTrackedPath: string | null = null;
-let observabilityInstalled = false;
-let reportedErrors = 0;
-const seenErrorKeys = new Set<string>();
-
-function isDoNotTrackEnabled(): boolean {
-  if (typeof navigator === "undefined") return true;
-  return navigator.doNotTrack === "1";
-}
-
-function getAnonymousSessionId(): string {
-  try {
-    const existing = window.sessionStorage.getItem(SESSION_KEY);
-    if (existing) return existing;
-    const bytes = new Uint8Array(12);
-    crypto.getRandomValues(bytes);
-    const id = `anon_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
-    window.sessionStorage.setItem(SESSION_KEY, id);
-    return id;
-  } catch {
-    return "anon_ephemeral";
-  }
-}
 
 /** A UUIDv7, the `$session_id` format PostHog's web analytics reads. */
 function uuidv7(): string {
@@ -111,6 +92,90 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof n
   getPageContext();
 }
 
+let configPromise: Promise<AnalyticsConfig> | null = null;
+let identityPromise: Promise<string | null> | null = null;
+let lastTrackedPath: string | null = null;
+let observabilityInstalled = false;
+let reportedErrors = 0;
+const seenErrorKeys = new Set<string>();
+
+/** Do Not Track or Global Privacy Control: either one turns analytics off. */
+export function isOptedOut(nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | undefined): boolean {
+  if (!nav) return true;
+  return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
+}
+
+function isDoNotTrackEnabled(): boolean {
+  return isOptedOut(typeof navigator === "undefined" ? undefined : (navigator as Navigator & { globalPrivacyControl?: boolean }));
+}
+
+/** Pages whose path is user content (a music score is the path itself) are reported by section only. */
+export function reportablePath(pathname: string): string {
+  if (pathname.startsWith("/music/") && !/^\/music\/(docs|transfer|legacy)(\/|$)/.test(pathname)) return "/music/score";
+  return pathname;
+}
+
+/**
+ * The signed-in Vapor user id, if any, read from the site's own session
+ * endpoint at most every 5 minutes. Only the opaque id is kept.
+ */
+async function signedInUserId(): Promise<string | null> {
+  try {
+    const cached = window.sessionStorage.getItem(IDENTITY_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached) as { id: string | null; at: number };
+      if (Date.now() - parsed.at < IDENTITY_TTL_MS) return parsed.id;
+    }
+  } catch {
+    // Fall through to a fresh read.
+  }
+  if (!identityPromise) {
+    identityPromise = fetch("/api/auth/session", { credentials: "same-origin" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data = (await res.json()) as { authenticated?: boolean; user?: { id?: unknown } | null };
+        const id = data.authenticated && typeof data.user?.id === "string" ? data.user.id : null;
+        return id && /^[A-Za-z0-9_.:-]{1,128}$/.test(id) ? id : null;
+      })
+      .catch(() => null)
+      .then((id) => {
+        try {
+          window.sessionStorage.setItem(IDENTITY_KEY, JSON.stringify({ id, at: Date.now() }));
+        } catch {
+          // Private mode: re-read next time.
+        }
+        identityPromise = null;
+        return id;
+      });
+  }
+  return identityPromise;
+}
+
+/** Call after signing in or out so the next event uses the right identity. */
+export function refreshAnalyticsIdentity(): void {
+  try {
+    window.sessionStorage.removeItem(IDENTITY_KEY);
+  } catch {
+    // Nothing cached.
+  }
+}
+
+const identifiedThisTab = new Set<string>();
+
+function getAnonymousSessionId(): string {
+  try {
+    const existing = window.sessionStorage.getItem(SESSION_KEY);
+    if (existing) return existing;
+    const bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    const id = `anon_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+    window.sessionStorage.setItem(SESSION_KEY, id);
+    return id;
+  } catch {
+    return "anon_ephemeral";
+  }
+}
+
 async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
   if (typeof window === "undefined" || isDoNotTrackEnabled()) {
     return { enabled: false, token: null, host: "https://us.i.posthog.com", commitSha: "dev" };
@@ -147,23 +212,68 @@ function cleanProperties(raw: Record<string, PropValue>): Record<string, string 
   return out;
 }
 
+function newUuid(): string | undefined {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return undefined;
+  }
+}
+
+async function send(batch: readonly Record<string, unknown>[]): Promise<void> {
+  const payload = JSON.stringify({ batch });
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon(TELEMETRY_ENDPOINT, blob)) return;
+    }
+    await fetch(TELEMETRY_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: payload,
+      keepalive: true,
+      credentials: "omit",
+    });
+  } catch {
+    // Analytics must never interrupt user flows.
+  }
+}
+
 export async function trackEvent(
   event: AnalyticsEventName,
   properties: Record<string, PropValue> = {},
 ): Promise<void> {
   const cfg = await loadAnalyticsConfig();
-  if (!cfg.enabled || !cfg.token) return;
+  if (!cfg.enabled) return;
 
-  const payload = JSON.stringify({
-    api_key: cfg.token,
+  const anonymousId = getAnonymousSessionId();
+  const userId = await signedInUserId();
+  const path = reportablePath(window.location.pathname);
+  const batch: Record<string, unknown>[] = [];
+  const common = {
+    app: "vaportown-web",
+    $current_url: `${window.location.origin}${path}`,
+    $pathname: path,
+    $host: window.location.hostname,
+    $lib: "vaportown-web",
+    $process_person_profile: userId !== null,
+  };
+  if (userId && !identifiedThisTab.has(userId)) {
+    identifiedThisTab.add(userId);
+    batch.push({
+      event: "$identify",
+      distinct_id: userId,
+      uuid: newUuid(),
+      timestamp: new Date().toISOString(),
+      properties: { ...common, $anon_distinct_id: anonymousId },
+    });
+  }
+  batch.push({
     event,
-    distinct_id: getAnonymousSessionId(),
+    distinct_id: userId ?? anonymousId,
+    uuid: newUuid(),
     properties: {
-      $current_url: `${window.location.origin}${window.location.pathname}`,
-      $pathname: window.location.pathname,
-      $host: window.location.host,
-      $lib: "vaportown-web",
-      $process_person_profile: false,
+      ...common,
       $session_id: getSessionId(),
       ...getPageContext(),
       site_id: "vaportown",
@@ -175,28 +285,13 @@ export async function trackEvent(
     },
     timestamp: new Date().toISOString(),
   });
-
-  const endpoint = `${cfg.host.replace(/\/+$/, "")}/capture/`;
-  try {
-    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      const blob = new Blob([payload], { type: "application/json" });
-      if (navigator.sendBeacon(endpoint, blob)) return;
-    }
-    await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: payload,
-      keepalive: true,
-    });
-  } catch {
-    // Analytics must never interrupt user flows.
-  }
+  await send(batch);
 }
 
 export function trackPageView(pathname: string): void {
   if (pathname === lastTrackedPath) return;
   lastTrackedPath = pathname;
-  void trackEvent("$pageview", { $pathname: pathname });
+  void trackEvent("$pageview", { $pathname: reportablePath(pathname) });
 }
 
 export function isChunkLoadErrorMessage(message: string): boolean {

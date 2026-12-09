@@ -135,6 +135,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
   },
+  "/privacy": {
+    path: "/privacy",
+    title: "Privacy and telemetry · Vapor",
+    description:
+      "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: DEFAULT_SHARE_CARD_ALT,
+    markdownHref: "/privacy.md",
+  },
   "/studio": {
     path: "/studio",
     title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",

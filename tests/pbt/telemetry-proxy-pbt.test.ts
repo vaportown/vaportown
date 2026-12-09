@@ -192,3 +192,66 @@ describe("update check versions", () => {
     assert.ok(compareSemver("0.10.0", "0.9.9") > 0);
   });
 });
+
+describe("site analytics client", () => {
+  it("opts out under Do Not Track or Global Privacy Control", async () => {
+    const { isOptedOut } = await import("../../apps/web/src/lib/analytics.ts");
+    fc.assert(
+      fc.property(fc.option(fc.constantFrom("1", "0", "unspecified"), { nil: undefined }), fc.option(fc.boolean(), { nil: undefined }), (dnt, gpc) => {
+        const nav: { doNotTrack?: string; globalPrivacyControl?: boolean } = {};
+        if (dnt !== undefined) nav.doNotTrack = dnt;
+        if (gpc !== undefined) nav.globalPrivacyControl = gpc;
+        assert.equal(isOptedOut(nav), dnt === "1" || gpc === true);
+      }),
+    );
+    assert.equal(isOptedOut(undefined), true);
+  });
+
+  it("reports a music score page by section, not by its score text", async () => {
+    const { reportablePath } = await import("../../apps/web/src/lib/analytics.ts");
+    assert.equal(reportablePath("/music/v19.abc.def"), "/music/score");
+    assert.equal(reportablePath("/music/docs"), "/music/docs");
+    assert.equal(reportablePath("/docs/faq"), "/docs/faq");
+  });
+
+  it("passes the site's own event shapes through the proxy intact", () => {
+    const common = {
+      app: "vaportown-web",
+      $current_url: "https://vapor.town/docs/faq",
+      $pathname: "/docs/faq",
+      $host: "vapor.town",
+      $lib: "vaportown-web",
+      $process_person_profile: true,
+      site_id: "vaportown",
+      commit_sha: "a".repeat(40),
+      viewport_w: 1440,
+      viewport_h: 900,
+      online: true,
+    };
+    const identify = sanitizeEvent({ event: "$identify", distinct_id: "acct_9f8e7d", properties: { ...common, $anon_distinct_id: "anon_0011aabb" } });
+    assert.deepEqual(identify?.properties, { ...common, $anon_distinct_id: "anon_0011aabb", $geoip_disable: true });
+    const vitals = sanitizeEvent({
+      event: "page_load_vitals",
+      distinct_id: "anon_0011aabb",
+      properties: { ...common, $process_person_profile: false, ttfb_ms: 80, load_ms: 900, nav_type: "navigate" },
+    });
+    assert.equal(vitals?.properties.ttfb_ms, 80);
+    assert.equal(vitals?.properties.nav_type, "navigate");
+  });
+});
+
+describe("privacy page", () => {
+  it("lists every forwarded event, every server event, and the opt-outs", async () => {
+    const { buildMarketingMarkdownDocs } = await import("../../apps/web/src/data/marketing-markdown.ts");
+    const { SERVER_TELEMETRY_EVENTS } = await import("../../apps/web/src/data/telemetry-events.ts");
+    const doc = buildMarketingMarkdownDocs("https://vapor.town").find((d) => d.fileName === "privacy.md");
+    assert.ok(doc);
+    for (const event of [...ALL_EVENTS, ...SERVER_TELEMETRY_EVENTS.map((e) => e.event)]) {
+      assert.ok(doc.content.includes(`\`${event}\``), `privacy.md omits ${event}`);
+    }
+    for (const needle of ["vapor telemetry disable", "VAPOR_TELEMETRY_DISABLED", "DO_NOT_TRACK", "VAPOR_DISABLE_UPDATES", "Stripe", "GitHub"]) {
+      assert.ok(doc.content.includes(needle), needle);
+    }
+    assert.ok(!doc.content.includes("—"), "no em dashes");
+  });
+});

@@ -1,6 +1,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { INSTALL } from "./product";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
+import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
 export const DOC_PAGES: readonly DocPage[] = [
   {
@@ -1596,6 +1597,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           "Cloud Relay carries the workspace information you open or send, including task prompts, session states, repository names, directory labels, account nicknames, usage readings, Forum posts, and answers.",
           "Full terminal transcripts and model API credentials never leave the host.",
           "For session records synced after this change, Cloud Relay does not store these fields: the prompt, the folder, the automatic title, the project, the headline, the terminal session names, and the question a session is waiting on. It stores them blank, whatever a device sends, and keeps a title you typed yourself. Other computers show such a session as \"Session on another computer\".",
+          "Usage telemetry is separate from Cloud Relay and never carries workspace content. The telemetry guide lists what it sends.",
         ],
         terminal: {
           title: "Unpair this machine",
@@ -2499,6 +2501,132 @@ vapor-browser snapshot tab-1`,
     ],
   },
   {
+    slug: "telemetry",
+    path: "/docs/telemetry",
+    mdPath: "/docs/telemetry.md",
+    navLabel: "Telemetry",
+    group: "Operations",
+    eyebrow: "Usage events and crash reports",
+    title: "Telemetry: what Vapor sends and how to turn it off",
+    description:
+      "The usage events and crash reports the Vapor CLI, vapord, and the Vapor apps send to vapor.town, the first-run notice, and every way to turn telemetry off.",
+    sections: [
+      {
+        id: "what",
+        heading: "What telemetry sends",
+        paragraphs: [
+          "Vapor sends usage events and crash reports to vapor.town, which keeps only listed events and properties, drops your IP address, and forwards the rest to PostHog. Values are fixed names such as a subcommand, an exit class, or a duration range. Prompts, terminal contents, file paths, repository names, command arguments, and email addresses are never sent.",
+          "Telemetry is on by default. The first interactive run shows a one-time notice, and nothing is sent before it. A run without a terminal (a script or a service) sends nothing until an interactive run has shown the notice.",
+          commonPropsLine("native"),
+        ],
+        table: telemetryEventTable("native"),
+      },
+      {
+        id: "turn-off",
+        heading: "Turn telemetry off",
+        paragraphs: [
+          "Run `vapor telemetry disable` once per machine. The CLI, `vapord`, and the apps share the setting in `~/.config/vapor/telemetry.json`. `vapor telemetry enable` turns it back on with a new install id, and `vapor telemetry reset` replaces the install id.",
+        ],
+        bullets: [
+          "`VAPOR_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` turns it off for any process that sees the variable.",
+          "CI environments, debug builds, and builds not produced by the official release workflow never send events.",
+          "On a managed Mac, `DisableTelemetry` set to true in the `town.vapor` preference domain turns it off for every user.",
+          "`VAPOR_TELEMETRY_DEBUG=1` prints each event to standard error and sends nothing.",
+        ],
+        codeBlocks: [{ title: "Turn telemetry off", lang: "bash", code: TELEMETRY_OPT_OUT_COMMANDS }],
+      },
+      {
+        id: "identity",
+        heading: "Install id and signed-in id",
+        paragraphs: [
+          "Each installation sends a random install id and creates no person profile. After you sign in to vapor.town, events use your opaque user id, never your email. Signing out replaces the install id.",
+        ],
+      },
+      {
+        id: "crashes",
+        heading: "Crash reports",
+        paragraphs: [
+          "A crash sends an `$exception` event with the error type, a scrubbed message of at most 1 KB, and module and function names for each stack frame. Home directories become `~`, and emails, tokens, keys, and URL credentials are removed on your machine and again on vapor.town.",
+        ],
+      },
+      {
+        id: "privacy",
+        heading: "Full list and retention",
+        paragraphs: [
+          "vapor.town/privacy lists every event from the CLI, the apps, and the website, the events vapor.town records on its own servers, the update check, and what deleting your Vapor sign-in removes.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "updates",
+    path: "/docs/updates",
+    mdPath: "/docs/updates.md",
+    navLabel: "Updates",
+    group: "Operations",
+    eyebrow: "Self-update and release channels",
+    title: "Updating Vapor: self-update, release channels, and opt-outs",
+    description:
+      "How the Vapor CLI and vapord install signed releases, how the stable and beta channels work, why vapord restarts only when idle, and how to turn updates off.",
+    sections: [
+      {
+        id: "update",
+        heading: "Update the CLI and daemon",
+        paragraphs: [
+          "`vapor update` checks for a newer release, verifies the release manifest's signature and each archive's SHA-256 digest, installs the new version beside the current one, and switches to it in one step. `vapor update --check` only reports what is available, and `vapor update --rollback` returns to the previous version kept on disk.",
+          "Installs from Homebrew, npm, or pip never replace their own files. Vapor tells you a release is available and prints your package manager's update command.",
+        ],
+        codeBlocks: [
+          {
+            title: "Check, update, or roll back",
+            lang: "bash",
+            code: `vapor update --check
+vapor update
+vapor update --rollback`,
+          },
+        ],
+      },
+      {
+        id: "channels",
+        heading: "Release channels",
+        paragraphs: [
+          "The stable channel follows full releases. The beta channel also offers prereleases from GitHub. Choose one for a single run with `vapor update --channel beta`.",
+          "A release can reach a percentage of installs first. Each install keeps a random rollout seed on disk, separate from telemetry, and takes the release when its bucket falls inside the rollout. A version marked blocked is never installed, and an install running a blocked version rolls back to the newest older version it kept.",
+        ],
+      },
+      {
+        id: "daemon",
+        heading: "When vapord restarts",
+        paragraphs: [
+          "An update never restarts `vapord` while a session is live. The daemon switches to the new version after it has had no live session for 60 seconds. Run `vapor daemon restart` to switch sooner.",
+        ],
+      },
+      {
+        id: "turn-off",
+        heading: "Turn updates off",
+        paragraphs: [],
+        table: {
+          headers: ["Setting", "Effect"],
+          rows: [
+            ["`VAPOR_DISABLE_AUTOUPDATE=1`", "No background checks; `vapor update` still works."],
+            ["`VAPOR_DISABLE_UPDATES=1`", "No update checks or installs at all."],
+            ["`CI` set", "No background checks."],
+            ["`[update] mode` in `~/.config/vapor/config.toml`", "`auto` installs, `notify` only tells you, `off` does nothing. Script installs default to `auto`, package-manager installs to `notify`."],
+            ["`VAPOR_UPDATE_URL`", "Sends update checks to another base URL."],
+          ],
+        },
+      },
+      {
+        id: "check",
+        heading: "What an update check sends",
+        paragraphs: [
+          "The check asks vapor.town/api/update/check for the newest release, sending the product, its version, the release channel, the operating system, the architecture, and the install method. It carries no install id, user id, or cookie, and it runs even when telemetry is off. vapor.town keeps only daily counts of those values. If vapor.town does not answer, Vapor reads the latest release from GitHub instead.",
+          "Vapor for Mac and Vapor Browser update through Sparkle. Vapor for iOS updates through the App Store.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "faq",
     path: "/docs/faq",
     mdPath: "/docs/faq.md",
@@ -2513,7 +2641,7 @@ vapor-browser snapshot tab-1`,
         id: "cost",
         heading: "What is free vs. paid in Vapor Pro?",
         paragraphs: [
-          "Single-machine Vapor is free with zero telemetry and no Vapor account.",
+          "Single-machine Vapor is free and needs no Vapor account. It sends usage telemetry that you can turn off with `vapor telemetry disable`; vapor.town/privacy lists every event.",
           "Local installs include Vapor.app (⌘⇧V menu bar and ⌘O window), the macOS/Linux CLI, Vapor Browser, hot-reloaded plugins, in-place rotation, and reset helpers.",
           "Vapor Pro ($10/month) connects your hosts through Cloud Relay and syncs supported workspace records. A source-built iPhone companion can check a paired host and answer its Forum questions. Source is FSL-1.1-MIT (MIT after two years).",
         ],
