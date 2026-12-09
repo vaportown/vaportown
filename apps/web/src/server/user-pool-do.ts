@@ -40,6 +40,7 @@ import {
 } from "@vaportown/contracts";
 import type { D1DatabaseLike } from "@vaportown/db";
 import {
+  blankSessionEnvelope,
   computeWatermarkSeq,
   containsBlobSecret,
   evaluateBlobPutQuota,
@@ -48,6 +49,8 @@ import {
   mergeEntityEnvelope,
   referencedBlobHashes,
   rollQuotaPeriod,
+  sameStoredSyncState,
+  isSessionRecord,
   stepNamespaceTokenBucket,
   toUserSyncQuota,
   validatePluginTableSpec,
@@ -680,9 +683,18 @@ export class UserPoolDO {
           }
           continue;
         }
-        const envLen = new TextEncoder().encode(JSON.stringify(merged.state.envelope)).length;
-        if (envLen > 8192) return { status: 413, body: { ok: false, error: { code: "USE_BLOB_STORAGE" } } };
-        const hlcsLen = JSON.stringify(merged.state.colHlcs).length;
+        if (new TextEncoder().encode(JSON.stringify(merged.state.envelope)).length > 8192) {
+          return { status: 413, body: { ok: false, error: { code: "USE_BLOB_STORAGE" } } };
+        }
+        // A live session record is stored with its readable fields blank, whatever the client
+        // sent. Stamps, fence, deleted flag and sequence stay as the merge made them.
+        let state: EntitySyncState = merged.state;
+        if (isSessionRecord(op) && !state.deleted) {
+          state = { ...state, envelope: blankSessionEnvelope(state.envelope) };
+          if (current && sameStoredSyncState(current, state)) continue;
+        }
+        const envLen = new TextEncoder().encode(JSON.stringify(state.envelope)).length;
+        const hlcsLen = JSON.stringify(state.colHlcs).length;
         const nextBytes = envLen + hlcsLen + op.pk.length + 64;
         deltaEntityBytes += nextBytes - (current?.bytes ?? 0);
         changelogBytes += envLen + 64;
@@ -690,15 +702,15 @@ export class UserPoolDO {
           namespace: op.namespace,
           table: op.table,
           pk: op.pk,
-          hlc: merged.state.hlc,
-          fence: merged.state.fence,
-          deleted: merged.state.deleted,
-          colHlcs: merged.state.colHlcs,
-          envelope: merged.state.envelope,
+          hlc: state.hlc,
+          fence: state.fence,
+          deleted: state.deleted,
+          colHlcs: state.colHlcs,
+          envelope: state.envelope,
           bytes: nextBytes,
           updatedSeq: quotaRow.headSeq,
         });
-        stagedChanges.push({ op, state: merged.state, bytes: nextBytes });
+        stagedChanges.push({ op, state, bytes: nextBytes });
       }
 
       if (!stagedChanges.length && !schemaMigrations.length) {
