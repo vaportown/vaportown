@@ -40,6 +40,7 @@
     "buildlog:verify": "npm run buildlog:check && npm run verify:public && npm run build && npm run budgets",
     "deploy:preflight": "node scripts/deploy.mjs --preflight",
     "deploy": "node scripts/deploy.mjs",
+    "fixture:sync-merge": "node --import tsx scripts/sync-merge-fixture.mjs --write",
     "spec:relay": "node specs/protocols/relay-admission.mjs",
     "seo:indexnow": "node scripts/indexnow.mjs",
     "seo:register": "node scripts/search-registration.mjs",
