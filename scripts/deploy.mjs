@@ -149,6 +149,9 @@ function readDeployEnv() {
   const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? '';
   const apnsKeyP8 = process.env.APNS_KEY_P8?.trim() ?? '';
   const cfD1ApiToken = process.env.CF_D1_API_TOKEN?.trim() ?? '';
+  const githubReleasesToken = process.env.GITHUB_RELEASES_TOKEN?.trim() ?? '';
+  const telemetryEnabled = process.env.TELEMETRY_ENABLED?.trim() ?? '';
+  const updateAnalyticsDataset = process.env.CF_UPDATE_ANALYTICS_DATASET?.trim() ?? '';
 
   const errors = [];
   if (!token) errors.push('CLOUDFLARE_API_TOKEN is required');
@@ -180,6 +183,10 @@ function readDeployEnv() {
     }
   }
 
+  if (updateAnalyticsDataset && !/^[A-Za-z0-9_]{1,64}$/.test(updateAnalyticsDataset)) {
+    errors.push('CF_UPDATE_ANALYTICS_DATASET must be letters, digits, or underscores when set');
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid deploy environment:\n  - ${errors.join('\n  - ')}`);
   }
@@ -199,11 +206,14 @@ function readDeployEnv() {
     apnsKeyId: apnsKeyId || null,
     apnsTeamId: apnsTeamId || null,
     apnsBundleId: apnsBundleId || null,
+    telemetryEnabled: telemetryEnabled || null,
+    updateAnalyticsDataset: updateAnalyticsDataset || null,
     secrets: {
       ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
       ...(stripeWebhookSecret ? { STRIPE_WEBHOOK_SECRET: stripeWebhookSecret } : {}),
       ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
       ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
+      ...(githubReleasesToken ? { GITHUB_RELEASES_TOKEN: githubReleasesToken } : {}),
     },
   };
 }

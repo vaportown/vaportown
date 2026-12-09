@@ -1,0 +1,251 @@
+/**
+ * The telemetry allowlist: every event the vapor.town proxy (`/t/batch`)
+ * forwards, and every property it keeps on each event. Anything not listed
+ * here is dropped at the edge, before PostHog sees it.
+ *
+ * This table is also the source for the event list on /privacy and in the
+ * telemetry docs, so the published list and the enforced list cannot drift.
+ * Add a client by adding an entry to TELEMETRY_CLIENTS; add an event by adding
+ * it to that client's `events`. Pure data: no I/O, safe in the browser bundle.
+ */
+
+/** How one property value is checked. A value that fails its rule is dropped. */
+export type TelemetryPropRule =
+  | { readonly kind: "enum"; readonly values: readonly string[] }
+  /** A short lowercase identifier such as a subcommand or feature name. Never free text. */
+  | { readonly kind: "token" }
+  /** A version such as 0.8.0 or 0.8.0-beta.1. */
+  | { readonly kind: "version" }
+  /** A major.minor OS version. */
+  | { readonly kind: "os_version" }
+  | { readonly kind: "bool" }
+  | { readonly kind: "int"; readonly min: number; readonly max: number }
+  | { readonly kind: "number"; readonly min: number; readonly max: number }
+  /** An install id or a Vapor user id. */
+  | { readonly kind: "id" }
+  /** sha256 hex, for grouping keys hashed with the install salt. */
+  | { readonly kind: "hash" }
+  /** Error text: secrets, emails, and home paths are scrubbed, then capped. */
+  | { readonly kind: "text"; readonly max: number }
+  /** A vapor.town URL or path: kept as origin and path only, never a query or fragment. */
+  | { readonly kind: "site_url" }
+  /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
+  | { readonly kind: "exception_list" };
+
+export interface TelemetryEventSpec {
+  /** What the event means, in one sentence, for /privacy and the docs. */
+  readonly summary: string;
+  readonly props: Readonly<Record<string, TelemetryPropRule>>;
+}
+
+export interface TelemetryClient {
+  readonly id: string;
+  readonly label: string;
+  /** Values of the `app` property that identify this client. */
+  readonly apps: readonly string[];
+  /** Properties allowed on every event from this client. */
+  readonly common: Readonly<Record<string, TelemetryPropRule>>;
+  readonly events: Readonly<Record<string, TelemetryEventSpec>>;
+}
+
+const TOKEN: TelemetryPropRule = { kind: "token" };
+const VERSION: TelemetryPropRule = { kind: "version" };
+const BOOL: TelemetryPropRule = { kind: "bool" };
+const enumOf = (...values: string[]): TelemetryPropRule => ({ kind: "enum", values });
+
+export const NATIVE_APPS = ["vapor-cli", "vapord", "vapor-mac", "vapor-browser", "vapor-ios"] as const;
+export const INSTALL_METHODS = [
+  "script",
+  "brew",
+  "npm",
+  "pip",
+  "dmg",
+  "sparkle",
+  "appstore",
+  "testflight",
+  "source",
+  "unknown",
+] as const;
+const HARNESS = enumOf("claude", "codex", "agy");
+
+/** C2: the CLI, daemon, Mac app, Vapor Browser, and iOS app. */
+const NATIVE_CLIENT: TelemetryClient = {
+  id: "native",
+  label: "Vapor CLI, daemon, and apps",
+  apps: NATIVE_APPS,
+  common: {
+    app: enumOf(...NATIVE_APPS),
+    app_version: VERSION,
+    build: TOKEN,
+    channel: enumOf("stable", "beta", "dev"),
+    os: enumOf("macos", "linux", "ios"),
+    os_version: { kind: "os_version" },
+    arch: enumOf("x86_64", "aarch64", "arm64"),
+    install_method: enumOf(...INSTALL_METHODS),
+    schema_v: { kind: "int", min: 1, max: 1 },
+    $process_person_profile: BOOL,
+    // The PostHog Swift SDK stamps these on every event; they name the SDK, not the user.
+    $lib: TOKEN,
+    $lib_version: VERSION,
+  },
+  events: {
+    install_first_run: { summary: "The first run of a new installation, after the notice is shown.", props: {} },
+    app_daily_active: { summary: "At most once per UTC day per app per installation.", props: {} },
+    command_run: {
+      summary: "A CLI subcommand finished: its name, how it ended, and a coarse duration.",
+      props: {
+        command: TOKEN,
+        exit_class: enumOf("ok", "user_error", "error", "panic"),
+        duration_bucket: enumOf("<1s", "1-10s", "10-60s", ">60s"),
+      },
+    },
+    feature_used: { summary: "A named feature was used.", props: { feature: TOKEN } },
+    update_checked: {
+      summary: "An update check finished.",
+      props: { result: enumOf("current", "available", "blocked", "error") },
+    },
+    update_applied: {
+      summary: "An update was installed.",
+      props: { from_version: VERSION, to_version: VERSION, method: TOKEN },
+    },
+    session_started: { summary: "Vapor started a session with a harness.", props: { harness: HARNESS } },
+    rotation_performed: { summary: "Vapor moved a session to another harness at a limit.", props: { harness: HARNESS } },
+    account_signed_in: { summary: "This installation signed in to a Vapor account.", props: {} },
+    account_signed_out: { summary: "This installation signed out of its Vapor account.", props: {} },
+    $identify: {
+      summary: "Links this installation's anonymous id to the Vapor user id once, at sign-in.",
+      props: { $anon_distinct_id: { kind: "id" } },
+    },
+    $exception: {
+      summary: "A crash or error: exception types, scrubbed messages, and module and function names.",
+      props: {
+        $exception_list: { kind: "exception_list" },
+        $exception_fingerprint: { kind: "hash" },
+        crash_app_version: VERSION,
+        handled: BOOL,
+      },
+    },
+    // posthog-ios emits this whenever a flag is read; Vapor serves no remote flags, so it carries no user data.
+    $feature_flag_called: {
+      summary: "Sent by the iOS analytics library when it reads a feature flag; Vapor serves none.",
+      props: { $feature_flag: TOKEN, $feature_flag_response: BOOL },
+    },
+  },
+};
+
+const WEB_URL: TelemetryPropRule = { kind: "site_url" };
+const MS: TelemetryPropRule = { kind: "int", min: 0, max: 600_000 };
+
+/** The vapor.town site itself (apps/web/src/lib/analytics.ts). */
+const WEB_CLIENT: TelemetryClient = {
+  id: "web",
+  label: "vapor.town website",
+  apps: ["vaportown-web"],
+  common: {
+    app: enumOf("vaportown-web"),
+    $current_url: WEB_URL,
+    $pathname: WEB_URL,
+    $host: enumOf("vapor.town", "vaportown.co"),
+    $lib: enumOf("vaportown-web"),
+    $process_person_profile: BOOL,
+    site_id: enumOf("vaportown"),
+    commit_sha: TOKEN,
+    viewport_w: { kind: "int", min: 0, max: 10_000 },
+    viewport_h: { kind: "int", min: 0, max: 10_000 },
+    online: BOOL,
+  },
+  events: {
+    $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
+    $identify: {
+      summary: "Links a browser session to the Vapor user id once, when you are signed in.",
+      props: { $anon_distinct_id: { kind: "id" } },
+    },
+    $exception: {
+      summary: "A script error on the site: type, scrubbed message, and stack.",
+      props: {
+        $exception_type: { kind: "text", max: 128 },
+        $exception_message: { kind: "text", max: 1024 },
+        $exception_stack_trace_raw: { kind: "text", max: 2400 },
+        $exception_handled: BOOL,
+        $exception_source: { kind: "text", max: 128 },
+        is_chunk_error: BOOL,
+        asset_url: WEB_URL,
+        chunk_name: { kind: "text", max: 128 },
+        resource_tag: enumOf("script", "link"),
+        filename: WEB_URL,
+        lineno: { kind: "int", min: 0, max: 10_000_000 },
+        colno: { kind: "int", min: 0, max: 10_000_000 },
+        component_stack: { kind: "text", max: 800 },
+      },
+    },
+    chunk_load_error: {
+      summary: "A script chunk failed to load after a deployment.",
+      props: {
+        source: { kind: "text", max: 128 },
+        chunk_name: { kind: "text", max: 128 },
+        asset_url: WEB_URL,
+        message: { kind: "text", max: 1024 },
+      },
+    },
+    chunk_load_recovery_reload: {
+      summary: "The page reloaded once to recover from a stale chunk.",
+      props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
+    },
+    landing_stage_loaded: {
+      summary: "The home page's 3D scene finished loading: renderer and load time.",
+      props: {
+        stage_type: TOKEN,
+        load_ms: MS,
+        webgl_renderer: { kind: "text", max: 120 },
+        weather_matched: BOOL,
+        cloud_formation: TOKEN,
+        hour_local: { kind: "number", min: 0, max: 24 },
+      },
+    },
+    landing_stage_error: {
+      summary: "The home page's 3D scene could not start.",
+      props: { stage_type: TOKEN, reason: TOKEN },
+    },
+    webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: TOKEN } },
+    page_load_vitals: {
+      summary: "Page load timings from the browser's Navigation Timing API.",
+      props: {
+        ttfb_ms: MS,
+        dom_content_loaded_ms: MS,
+        load_ms: MS,
+        fcp_ms: MS,
+        transfer_kb: { kind: "int", min: 0, max: 1_000_000 },
+        nav_type: enumOf("navigate", "reload", "back_forward", "prerender"),
+      },
+    },
+  },
+};
+
+export const TELEMETRY_CLIENTS: readonly TelemetryClient[] = [NATIVE_CLIENT, WEB_CLIENT];
+
+/** Events vapor.town records itself, about your account, keyed by the Vapor user id. */
+export const SERVER_TELEMETRY_EVENTS: readonly { readonly event: string; readonly summary: string }[] = [
+  { event: "account_created", summary: "A Vapor account was created." },
+  { event: "auth_signed_in", summary: "A sign-in completed, and whether it used a magic link or a passkey." },
+  { event: "trial_started", summary: "A Vapor Pro trial started." },
+  { event: "subscription_activated", summary: "A Vapor Pro subscription started, monthly or yearly." },
+  { event: "subscription_past_due", summary: "A Vapor Pro payment failed." },
+  { event: "subscription_canceled", summary: "A Vapor Pro subscription ended." },
+  { event: "account_deleted", summary: "A Vapor account was deleted." },
+  { event: "device_paired", summary: "A device was paired, and its kind (Mac, Linux host, or iPhone)." },
+];
+
+/** Properties the proxy adds itself. */
+export const PROXY_ADDED_PROPS = ["$geoip_disable"] as const;
+
+export function telemetryClientForApp(app: unknown): TelemetryClient | undefined {
+  if (typeof app !== "string") return undefined;
+  return TELEMETRY_CLIENTS.find((client) => client.apps.includes(app));
+}
+
+/** The complete set of property names an event may keep for a client. */
+export function allowedProps(client: TelemetryClient, event: string): ReadonlySet<string> | undefined {
+  if (!Object.hasOwn(client.events, event)) return undefined;
+  const spec = client.events[event]!;
+  return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);
+}
