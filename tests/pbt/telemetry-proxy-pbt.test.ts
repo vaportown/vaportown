@@ -212,6 +212,7 @@ describe("site analytics client", () => {
     assert.equal(reportablePath("/music/v19.abc.def"), "/music/score");
     assert.equal(reportablePath("/music/docs"), "/music/docs");
     assert.equal(reportablePath("/docs/faq"), "/docs/faq");
+    assert.equal(reportablePath("/auth/verify/secret"), "/other");
   });
 
   it("passes the site's own event shapes through the proxy intact", () => {
@@ -228,11 +229,11 @@ describe("site analytics client", () => {
       viewport_h: 900,
       online: true,
     };
-    const identify = sanitizeEvent({ event: "$identify", distinct_id: "acct_9f8e7d", properties: { ...common, $anon_distinct_id: "anon_0011aabb" } });
-    assert.deepEqual(identify?.properties, { ...common, $anon_distinct_id: "anon_0011aabb", $geoip_disable: true });
+    const identify = sanitizeEvent({ event: "$identify", distinct_id: `acct_${"9f".repeat(16)}`, properties: { ...common, $anon_distinct_id: "anon_0011aabb2233445566778899" } });
+    assert.deepEqual(identify?.properties, { ...common, $anon_distinct_id: "anon_0011aabb2233445566778899", $geoip_disable: true });
     const vitals = sanitizeEvent({
       event: "page_load_vitals",
-      distinct_id: "anon_0011aabb",
+      distinct_id: "anon_0011aabb2233445566778899",
       properties: { ...common, $process_person_profile: false, ttfb_ms: 80, load_ms: 900, nav_type: "navigate" },
     });
     assert.equal(vitals?.properties.ttfb_ms, 80);

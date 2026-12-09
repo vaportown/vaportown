@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
+import { refreshAnalyticsIdentity } from "../lib/analytics";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -103,6 +104,7 @@ export function DevicePage() {
       } else {
         setDevPreview(undefined);
         consumeAuthReturn();
+        refreshAnalyticsIdentity("signed-in");
         setStatusMsg("Signed in. Click Approve device below.");
         await refreshSession();
       }

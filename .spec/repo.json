@@ -40,7 +40,6 @@
     {"name": "account", "path": "packages/domain/test/auth-*.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/data/telemetry-events.ts", "reason": "telemetry event names (account_signed_in, account_created, and the rest) are wire names fixed by the cross-repository telemetry contract, and the vapor.town account is a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/data/privacy.ts", "reason": "the privacy page describes the vapor.town account and quotes telemetry wire names such as account_signed_out; the vapor.town account is a sense the glossary keeps"},
-    {"name": "account", "path": "apps/web/public/privacy.md", "reason": "generated at build time from apps/web/src/data/privacy.ts, which carries the same exception"},
     {"name": "account", "path": "apps/web/src/server/billing-store.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/server/stripe.ts", "reason": "the vapor.town account and the Stripe account, senses the glossary keeps"},
     {"name": "account", "path": "apps/web/src/server/memory-auth-store.ts", "reason": "the vapor.town account, a sense the glossary keeps"},

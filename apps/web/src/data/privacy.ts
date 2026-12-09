@@ -73,21 +73,24 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "Anonymous id and signed-in id",
     paragraphs: [
       "Each installation picks a random install id. Events use that id and create no person profile. A random salt stays on your machine; values that must be grouped without being revealed are sent only as a salted SHA-256 hash.",
-      "When you sign in to a Vapor account, the app sends one `$identify` event linking the install id to your opaque Vapor user id, then uses the user id while you stay signed in. Signing out sends `account_signed_out`, replaces the install id, and returns to anonymous events.",
+      "When you sign in to a Vapor account, the app sends one `$identify` event linking the install id to your opaque Vapor user id, then uses the user id while you stay signed in. That link also attaches the anonymous events this install id sent before you signed in to your user id. Signing out sends `account_signed_out`, replaces the install id, and returns to anonymous events that are not linked to you.",
     ],
   },
   {
     id: "crashes",
     heading: "Crash and error reports",
     paragraphs: [
-      "A crash or caught error sends an `$exception` event: the exception type, the message, and the module and function names of each stack frame. Before sending, Vapor replaces home directories with `~` and removes emails, bearer tokens, API keys, JWTs, `token=` and `password=` values, AWS keys, and credentials in URLs, then caps the message at 1 KB. vapor.town applies the same scrubbing again before forwarding.",
+      "A crash or caught error sends an `$exception` event: the exception type, a fixed message (the message template, never a message composed from your data), a fingerprint, and the module and function names of each stack frame. A module keeps only its file name, never a directory.",
+      "Before sending, Vapor replaces every URL with `[url]` and every absolute or `~` path with `[path]`, removes emails, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys, and caps the message at 1 KB. vapor.town applies the same scrubbing again before forwarding. On the website, script errors keep vapor.town URLs as origin and path so a failed script file can be named.",
     ],
   },
   {
     id: "website",
     heading: "Events from vapor.town",
     paragraphs: [
-      "The site counts page views, page load timings, and script errors, without cookies. Anonymous visitors get a random id that lasts for one browser tab. When you are signed in, the site uses your Vapor user id. The site sends nothing when your browser has Do Not Track or Global Privacy Control turned on.",
+      "The site counts page views, page load timings, and script errors. It sets no analytics cookie. Anonymous visitors get a random id that lasts for one browser tab. Pages are reported by their published route only: a music score, whose address is the score itself, is reported as `/music/score`, and any other unknown address as `/other`.",
+      "When you are signed in, the site reads your session cookie through its own session endpoint to learn your opaque user id, sends one `$identify` event that links the tab's earlier anonymous events to it, and then uses the user id. Signing out starts a new anonymous id. The site sends nothing when your browser has Do Not Track or Global Privacy Control turned on.",
+      "The home page's 3D scene reports its renderer, load time, the visitor's local hour (to one decimal), and whether live local weather matched, so we can find slow or broken graphics. It never reports a position.",
       commonPropsLine("web"),
     ],
     table: telemetryEventTable("web"),
@@ -105,7 +108,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "Update checks",
     paragraphs: [
       "Vapor checks vapor.town for a newer release. The check is separate from usage telemetry and still runs when telemetry is off; turn it off with `VAPOR_DISABLE_AUTOUPDATE=1` (no background checks) or `VAPOR_DISABLE_UPDATES=1` (no updates at all).",
-      "The request names the product, its version, the release channel, the operating system, the processor architecture, and the install method. It carries no install id, user id, or cookie. vapor.town keeps only a daily count per combination of those values. When vapor.town cannot be reached, Vapor reads the latest release from GitHub instead, and GitHub sees that request.",
+      "The request names the product, its version, the release channel, the operating system, the processor architecture, and the install method. It carries no install id, user id, or cookie. When counting is configured, vapor.town writes one row per request to Cloudflare Workers Analytics Engine holding only those six values (a version with an unusual suffix is stored as unknown), and reads daily counts from those rows. The rows hold no IP address or id. When vapor.town cannot be reached, Vapor reads the latest release from GitHub instead, and GitHub sees that request.",
     ],
   },
   {
@@ -123,7 +126,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
     bullets: [
       "Run `vapor telemetry disable`. `vapor telemetry enable` turns it back on with a new install id.",
-      "Set `VAPOR_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` in the environment.",
+      "Set `VAPOR_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` in the environment. These apply only to processes that see the variable; a running `vapord` or an app started elsewhere does not, so use `vapor telemetry disable` to turn telemetry off for everything on the machine.",
       "In Vapor for Mac or Vapor for iOS, turn off usage data in Settings.",
       "On a managed Mac, set `DisableTelemetry` to true in the `town.vapor` preference domain.",
       "CI environments, debug builds, and builds not produced by the official release workflow send nothing.",
@@ -136,7 +139,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "Retention and deletion",
     paragraphs: [
       "PostHog keeps events for the default retention period of our PostHog plan. Anonymous events are not linked to a person.",
-      "Deleting your Vapor account on vapor.town/account cancels any subscription, revokes your devices, and deletes your account and synced data from vapor.town. When the deletion service is configured, vapor.town also asks PostHog to delete the person and events for your user id. Stripe keeps billing records for as long as tax and accounting law requires.",
+      "Delete your Vapor account from account settings on vapor.town or in the Vapor iOS app; both call `DELETE /api/account`. Deletion cancels any Vapor Pro subscription immediately, revokes every paired device, closes its relay connections, and deletes your account, its records, and your synced data from vapor.town. vapor.town records an `account_deleted` event.",
+      "When PostHog deletion is configured, vapor.town also asks PostHog to delete the person for your user id. Anonymous events that were never linked to you stay in PostHog until its retention period ends. Stripe keeps its billing records, such as invoices and payments, for as long as tax and accounting law requires.",
     ],
   },
   {

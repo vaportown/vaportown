@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { type BillingPlan, formatPlanPrice } from "../lib/billing-plans";
+import { refreshAnalyticsIdentity } from "../lib/analytics";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -164,6 +165,7 @@ export function AccountPage() {
       } else {
         setDevPreview(undefined);
         consumeAuthReturn();
+        refreshAnalyticsIdentity("signed-in");
         setStatusMsg("Signed in.");
         await refreshAll();
       }
@@ -269,6 +271,7 @@ export function AccountPage() {
         body: "{}",
         credentials: "same-origin",
       });
+      refreshAnalyticsIdentity("signed-out");
       setStatusMsg("Signed out.");
       await refreshAll();
     } finally {

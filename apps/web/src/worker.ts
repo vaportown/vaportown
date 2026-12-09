@@ -629,12 +629,12 @@ export default {
       const isProductionHost =
         origin === "https://vapor.town" && (url.hostname === "vapor.town" || mirrorHost);
       const validToken = /^phc_[A-Za-z0-9_]+$/.test(token);
-      const enabled = isProductionHost && validToken;
+      const killed = env.TELEMETRY_ENABLED?.trim().toLowerCase() === "false";
+      const enabled = isProductionHost && validToken && !killed;
+      // The browser sends to /t/batch, which adds the project key; it never needs the key itself.
       return jsonResponse(
         {
           enabled,
-          token: enabled ? token : null,
-          host: "https://us.i.posthog.com",
           commitSha: env.COMMIT_SHA ?? "dev",
         },
         200,

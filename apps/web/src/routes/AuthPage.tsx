@@ -14,6 +14,7 @@ interface PasskeyView {
   readonly lastUsedAtMs: number | null;
   readonly verified: boolean;
 }
+import { refreshAnalyticsIdentity } from "../lib/analytics";
 
 interface SessionPayload {
   readonly authenticated: boolean;
@@ -126,6 +127,7 @@ export function AuthPage() {
           data.error ? `${data.error.code}: ${data.error.message}` : "Verification failed.",
         );
       } else {
+        refreshAnalyticsIdentity("signed-in");
         setMagicLinkStatus("Sign-in link verified. Your session is active.");
         setDevPreview(undefined);
         await refreshSession();
@@ -148,6 +150,7 @@ export function AuthPage() {
         body: "{}",
         credentials: "same-origin",
       });
+      refreshAnalyticsIdentity("signed-out");
       setMagicLinkStatus("Signed out.");
       setPasskeyStatus(null);
       setPasskeyError(null);
@@ -187,6 +190,7 @@ export function AuthPage() {
         setPasskeyError(result.message);
       } else {
         setPasskeyStatus("Signed in with your passkey.");
+        refreshAnalyticsIdentity("signed-in");
         await refreshSession();
         const returnTo = consumeAuthReturn();
         if (returnTo) window.location.assign(returnTo);

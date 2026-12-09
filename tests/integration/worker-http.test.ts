@@ -383,8 +383,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(analyticsOff.status, 200);
       assert.deepEqual(await analyticsOff.json(), {
         enabled: false,
-        token: null,
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
 
@@ -395,8 +393,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.deepEqual(await analyticsOn.json(), {
         enabled: true,
-        token: "phc_TestPublicToken123",
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
 
@@ -407,8 +403,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.deepEqual(await analyticsPreview.json(), {
         enabled: false,
-        token: null,
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
 
