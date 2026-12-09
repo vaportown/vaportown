@@ -85,6 +85,11 @@ export default defineConfig({
     "docs-getting-started": "/docs/getting-started",
     "docs-rex-dispatch": "/docs/rex-task-dispatch",
     "docs-rotation": "/docs/in-place-rotation",
+    vocab: "/vocab",
+    "vocab-term": "/vocab/segmented-control",
+    "vocab-compare": "/vocab/compare/popover-vs-tooltip",
+    "vocab-defect": "/vocab/defects/horizontal-overflow",
+    "vocab-skill": "/vocab/skill",
     auth: "/auth",
     "not-found": { url: "/no-such-coordinate", status: 200 },
     "docs-menu": {

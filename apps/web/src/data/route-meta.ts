@@ -63,6 +63,24 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "ra visual linter card showing Chromium CSS layout, uneven-gutter, edge-sliver, and painted WCAG contrast checks",
     markdownHref: "/ra.md",
   },
+  "/vocab": {
+    path: "/vocab",
+    title: "Design Engineering Vocabulary for Humans and Coding Agents · Vapor",
+    description:
+      "Canonical vocabulary of 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.",
+    ogImage: "/og/vapor-ra.png",
+    ogAlt: "Vapor Engineering Vocabulary index with live UI specimens, agent prompts, and ra visual lint rules",
+    markdownHref: "/vocab.md",
+  },
+  "/vocab/skill": {
+    path: "/vocab/skill",
+    title: "Installable Design Engineering Vocabulary Skill (SKILL.md) · Vapor",
+    description:
+      "Drop-in SKILL.md teaching Claude Code, Codex CLI, Antigravity, and Cursor exact UI vocabulary, @vaportown/ui primitives, and ra visual verification commands.",
+    ogImage: "/og/vapor-ra.png",
+    ogAlt: "Vapor Design Engineering Vocabulary installable coding agent skill card",
+    markdownHref: "/vocab/skill.md",
+  },
   "/compare": {
     path: "/compare",
     title: "Compare Vapor · Agent routers, browsers, and usage tools",

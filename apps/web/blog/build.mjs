@@ -19,6 +19,10 @@ const publicCompareDir = path.join(publicDir, "compare");
 const publicForumDir = path.join(publicDir, "forum");
 const publicRaDir = path.join(publicDir, "ra");
 const publicRaDocsDir = path.join(publicRaDir, "docs");
+const publicVocabDir = path.join(publicDir, "vocab");
+const publicVocabCompareDir = path.join(publicVocabDir, "compare");
+const publicVocabDefectsDir = path.join(publicVocabDir, "defects");
+const publicVocabOgDir = path.join(publicVocabDir, "og");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 const { marked } = require("marked");
@@ -422,6 +426,32 @@ function buildRouteJsonLd(routePath, meta) {
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        },
+      ],
+    };
+  }
+
+  if (routePath === "/vocab") {
+    const terms = cachedBundle?.VOCAB_TERMS ?? [];
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        org,
+        breadcrumbs,
+        {
+          "@type": "DefinedTermSet",
+          "@id": `${CANONICAL_ORIGIN}/vocab#definedtermset`,
+          name: "Vapor Engineering Vocabulary",
+          description: meta.description,
+          url: fullUrl,
+          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          hasDefinedTerm: terms.map((t) => ({
+            "@type": "DefinedTerm",
+            name: t.term,
+            termCode: t.slug,
+            description: t.summary,
+            url: `${CANONICAL_ORIGIN}${t.pillar === "defects" ? `/vocab/defects/${t.slug}` : `/vocab/${t.slug}`}`,
+          })),
         },
       ],
     };
@@ -872,25 +902,46 @@ export async function prepareBlog() {
     SITE_META,
     TEMPLATE_PAGES,
     TOOL_PAGES,
+    VOCAB_COMPARISONS,
+    VOCAB_TERMS,
+    VOCAB_TERM_MAP,
     blogLlmsSection,
+    blogSitemapPaths,
     buildMarketingMarkdownDocs,
     compareLlmsSection,
+    compareSitemapPaths,
     formatModelPageMarkdown,
     formatTemplatePageMarkdown,
     forumLlmsSection,
+    forumSitemapPaths,
     modelsLlmsSection,
+    modelsSitemapPaths,
     musicLlmsSection,
+    musicSitemapPaths,
     raLlmsSection,
+    raSitemapPaths,
     renderComparisonMarkdown,
     renderDocMarkdown,
     renderForumThreadMarkdown,
     renderLlmsTxt,
     renderRaDocMarkdown,
     renderRaStandaloneLlmsTxt,
+    renderSitemapXml,
     renderToolMarkdown,
+    renderVocabComparisonDiagramSvg,
+    renderVocabComparisonMarkdown,
+    renderVocabDiagramSvg,
+    renderVocabIndexMarkdown,
+    renderVocabLlmsTxt,
+    renderVocabSkillMarkdown,
+    renderVocabTermMarkdown,
     suiteLlmsSection,
     templatesLlmsSection,
+    templatesSitemapPaths,
     toolsLlmsSection,
+    toolsSitemapPaths,
+    vocabLlmsSection,
+    vocabSitemapPaths,
   } = bundle;
 
   if (BLOG_NAV_ITEMS.length !== BLOG_POSTS.length) {
@@ -1012,6 +1063,85 @@ export async function prepareBlog() {
     await writeFile(path.join(publicTemplatesDir, `${tmpl.slug}.md`), md, "utf8");
   }
 
+  await rm(publicVocabDir, { recursive: true, force: true });
+  await mkdir(publicVocabCompareDir, { recursive: true });
+  await mkdir(publicVocabDefectsDir, { recursive: true });
+  await mkdir(publicVocabOgDir, { recursive: true });
+
+  const vocabIndexMd = renderVocabIndexMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
+  const vocabSkillMd = renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
+  const vocabLlmsTxt = renderVocabLlmsTxt(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
+  await writeFile(path.join(publicDir, "vocab.md"), vocabIndexMd, "utf8");
+  await writeFile(path.join(publicVocabDir, "skill.md"), vocabSkillMd, "utf8");
+  await writeFile(path.join(publicVocabDir, "llms.txt"), vocabLlmsTxt, "utf8");
+
+  for (const term of VOCAB_TERMS) {
+    const md = renderVocabTermMarkdown(term, SITE_META.url, VOCAB_TERM_MAP);
+    const mdTarget =
+      term.pillar === "defects"
+        ? path.join(publicVocabDefectsDir, `${term.slug}.md`)
+        : path.join(publicVocabDir, `${term.slug}.md`);
+    await writeFile(mdTarget, md, "utf8");
+    await writeFile(
+      path.join(publicVocabOgDir, `${term.slug}.svg`),
+      renderVocabDiagramSvg(term),
+      "utf8",
+    );
+  }
+  for (const cmp of VOCAB_COMPARISONS) {
+    const md = renderVocabComparisonMarkdown(cmp, SITE_META.url, VOCAB_TERM_MAP);
+    await writeFile(path.join(publicVocabCompareDir, `${cmp.slug}.md`), md, "utf8");
+    await writeFile(
+      path.join(publicVocabOgDir, `compare-${cmp.slug}.svg`),
+      renderVocabComparisonDiagramSvg(cmp),
+      "utf8",
+    );
+  }
+
+  const sitemapXml = renderSitemapXml(
+    DOC_NAV_ITEMS,
+    SITE_META,
+    [
+      "/",
+      "/index.md",
+      "/pricing",
+      "/pricing.md",
+      "/harness",
+      "/harness.md",
+      "/app",
+      "/app.md",
+      "/studio",
+      "/studio.md",
+      "/forum",
+      "/forum.md",
+      ...forumSitemapPaths(),
+      ...musicSitemapPaths(),
+      "/browser",
+      "/browser.md",
+      ...raSitemapPaths(),
+      ...vocabSitemapPaths(),
+      "/compare",
+      "/compare.md",
+      ...compareSitemapPaths(),
+      ...toolsSitemapPaths(),
+      ...modelsSitemapPaths(),
+      ...templatesSitemapPaths(),
+      "/directory",
+      "/directory.md",
+      "/download",
+      "/download.md",
+      "/buildlog",
+      "/buildlog.md",
+      "/blog.md",
+      ...blogSitemapPaths(),
+      "/docs",
+      "/llms.txt",
+      "/llms-full.txt",
+    ],
+    "2026-12-08",
+  );
+  await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
+
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -1023,6 +1153,8 @@ export async function prepareBlog() {
     suiteLlmsSection(SITE_META.url).trimEnd(),
     "",
     raLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    vocabLlmsSection(SITE_META.url).trimEnd(),
     "",
     toolsLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -1051,6 +1183,8 @@ export async function prepareBlog() {
     "---",
     "",
     ...marketingDocs.map((m) => m.content.trim()),
+    vocabIndexMd.trim(),
+    vocabSkillMd.trim(),
     ...raDocMarkdownList.map((r) => r.md.trim()),
     ...toolMarkdownList.map((t) => t.md.trim()),
     ...modelMarkdownList.map((m) => m.md.trim()),
@@ -1094,6 +1228,8 @@ export function emitStaticBlogHtmlPlugin() {
         ROUTE_PAGE_META,
         TEMPLATE_PAGES,
         TOOL_PAGES,
+        VOCAB_COMPARISONS,
+        VOCAB_TERMS,
       } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
 
@@ -1328,6 +1464,115 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${tmpl.title} blueprint card on Vapor`,
           noindex: false,
           jsonLd: buildTemplatePageJsonLd(tmpl, tmplImg),
+        });
+      }
+
+      // 10. Vapor Engineering Vocabulary (/vocab/<slug>, /vocab/defects/<slug>, /vocab/compare/<slug>)
+      for (const term of VOCAB_TERMS) {
+        const routePath =
+          term.pillar === "defects" ? `/vocab/defects/${term.slug}` : `/vocab/${term.slug}`;
+        const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/${term.slug}.svg`;
+        await writeRouteHtml(routePath, {
+          title: `${term.term} · Design Engineering Vocabulary · Vapor`,
+          description: term.summary,
+          canonicalUrl: fullUrl,
+          markdownHref: `${routePath}.md`,
+          ogType: "article",
+          imageUrl: imgUrl,
+          imageAlt: `${term.term} anatomy, coding-agent prompt, and ra visual lint reference`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "Vocabulary", url: `${CANONICAL_ORIGIN}/vocab` },
+                { name: term.term, url: fullUrl },
+              ]),
+              {
+                "@type": "DefinedTerm",
+                name: term.term,
+                alternateName: term.aka,
+                termCode: term.slug,
+                description: term.summary,
+                url: fullUrl,
+                inDefinedTermSet: `${CANONICAL_ORIGIN}/vocab#definedtermset`,
+              },
+              {
+                "@type": "TechArticle",
+                headline: `${term.term}: definition, live component, and coding-agent prompt`,
+                description: term.summary,
+                url: fullUrl,
+                image: imgUrl,
+                author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                mainEntityOfPage: fullUrl,
+              },
+              ...(term.faq.length > 0
+                ? [
+                    {
+                      "@type": "FAQPage",
+                      mainEntity: term.faq.map((f) => ({
+                        "@type": "Question",
+                        name: f.q,
+                        acceptedAnswer: { "@type": "Answer", text: f.a },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          },
+        });
+      }
+
+      for (const cmp of VOCAB_COMPARISONS) {
+        const routePath = `/vocab/compare/${cmp.slug}`;
+        const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/compare-${cmp.slug}.svg`;
+        await writeRouteHtml(routePath, {
+          title: `${cmp.title} · Design Engineering Vocabulary · Vapor`,
+          description: cmp.summary,
+          canonicalUrl: fullUrl,
+          markdownHref: `${routePath}.md`,
+          ogType: "article",
+          imageUrl: imgUrl,
+          imageAlt: `${cmp.title} side-by-side design engineering comparison`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "Vocabulary", url: `${CANONICAL_ORIGIN}/vocab` },
+                { name: cmp.title, url: fullUrl },
+              ]),
+              {
+                "@type": "TechArticle",
+                headline: cmp.title,
+                description: cmp.summary,
+                url: fullUrl,
+                image: imgUrl,
+                author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                mainEntityOfPage: fullUrl,
+              },
+              ...(cmp.faq.length > 0
+                ? [
+                    {
+                      "@type": "FAQPage",
+                      mainEntity: cmp.faq.map((f) => ({
+                        "@type": "Question",
+                        name: f.q,
+                        acceptedAnswer: { "@type": "Answer", text: f.a },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          },
         });
       }
     },

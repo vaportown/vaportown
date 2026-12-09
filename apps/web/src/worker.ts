@@ -283,6 +283,11 @@ function resolveMarkdownTwin(pathname: string): string | null {
     const slug = clean.slice("/forum/".length);
     return FORUM_NAV_ITEMS.some((f) => f.slug === slug) ? `/forum/${slug}.md` : null;
   }
+  if (clean === "/vocab") return "/vocab.md";
+  if (clean === "/vocab/skill") return "/vocab/skill.md";
+  if (/^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+$/.test(clean)) {
+    return `${clean}.md`;
+  }
   return null;
 }
 
@@ -651,13 +656,41 @@ export default {
       });
     }
 
+    if (pathname === "/vocab/llms.txt" && (method === "GET" || method === "HEAD")) {
+      if (!env.ASSETS) return new Response("Assets unavailable\n", { status: 503 });
+      const assetRes = await env.ASSETS.fetch(new URL("/vocab/llms.txt", url.origin));
+      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
+      let text = await assetRes.text();
+      if (siteForOrigin.url !== SITE_META.url) {
+        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
+      }
+      return new Response(method === "HEAD" ? null : text, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=300",
+          "content-signal": CONTENT_SIGNAL,
+          "access-control-allow-origin": "*",
+        },
+      });
+    }
+
     if (pathname === "/llms.txt" && (method === "GET" || method === "HEAD")) {
+      const vocabSection = [
+        "## Engineering Vocabulary",
+        "",
+        `- [Vapor Engineering Vocabulary](${siteForOrigin.url}/vocab.md): 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.`,
+        `- [Vocabulary dedicated llms.txt](${siteForOrigin.url}/vocab/llms.txt): Complete Markdown index of all vocabulary entries.`,
+        `- [Installable Vocabulary Skill (SKILL.md)](${siteForOrigin.url}/vocab/skill.md): Coding-agent skill for Claude Code, Codex, and Antigravity.`,
+      ].join("\n");
       const body = [
         renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin).trimEnd(),
         "",
         suiteLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         raLlmsSection(siteForOrigin.url).trimEnd(),
+        "",
+        vocabSection,
         "",
         toolsLlmsSection(siteForOrigin.url).trimEnd(),
         "",
@@ -706,6 +739,24 @@ export default {
     }
 
     if (pathname === "/sitemap.xml" && method === "GET") {
+      if (env.ASSETS) {
+        const assetRes = await env.ASSETS.fetch(new URL("/sitemap.xml", url.origin));
+        if (assetRes.ok) {
+          let xml = await assetRes.text();
+          if (xml.includes("<urlset")) {
+            if (siteForOrigin.url !== SITE_META.url) {
+              xml = xml.replaceAll(SITE_META.url, siteForOrigin.url);
+            }
+            return new Response(xml, {
+              status: 200,
+              headers: {
+                "content-type": "application/xml; charset=utf-8",
+                "cache-control": "public, max-age=300",
+              },
+            });
+          }
+        }
+      }
       return new Response(
         renderSitemapXml(
           DOC_NAV_ITEMS,
@@ -728,6 +779,11 @@ export default {
             "/browser",
             "/browser.md",
             ...raSitemapPaths(),
+            "/vocab",
+            "/vocab.md",
+            "/vocab/skill",
+            "/vocab/skill.md",
+            "/vocab/llms.txt",
             "/compare",
             "/compare.md",
             ...compareSitemapPaths(),
@@ -843,6 +899,12 @@ export default {
       } else if (!validMd && pathname.startsWith("/forum/")) {
         const slug = pathname.slice("/forum/".length, -".md".length);
         validMd = FORUM_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (
+        !validMd &&
+        (pathname === "/vocab.md" ||
+          /^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+\.md$/.test(pathname))
+      ) {
+        validMd = true;
       }
       if (!validMd) {
         return new Response("Not Found\n", {

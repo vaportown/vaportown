@@ -9,13 +9,33 @@ export {
   type CalloutTone,
   type StatusBadgeProps,
 } from "./Banner.js";
+export {
+  BottomSheet,
+  type BottomSheetDetent,
+  type BottomSheetProps,
+} from "./BottomSheet.js";
+export {
+  Breadcrumb,
+  collapseBreadcrumbItems,
+  type BreadcrumbEntry,
+  type BreadcrumbItem,
+  type BreadcrumbProps,
+} from "./Breadcrumb.js";
+export { Chip, type ChipProps, type ChipTone } from "./Chip.js";
 export { CommandMenu, type CommandItem, type CommandMenuProps } from "./CommandMenu.js";
+export { Drawer, type DrawerProps, type DrawerSide } from "./Drawer.js";
 export {
   DropdownMenu,
   type DropdownGroup,
   type DropdownItem,
   type DropdownMenuProps,
 } from "./DropdownMenu.js";
+export {
+  EmptyState,
+  type EmptyStateAction,
+  type EmptyStateActionSlot,
+  type EmptyStateProps,
+} from "./EmptyState.js";
 export { ModalSheet } from "./primitives.js";
 export { Kbd, type KbdProps } from "./Kbd.js";
 export {
@@ -25,6 +45,24 @@ export {
   type NerdGlyphProps,
   type NerdGlyphSize,
 } from "./NerdGlyph.js";
+export {
+  Popover,
+  type PopoverPlacement,
+  type PopoverProps,
+} from "./Popover.js";
+export {
+  ProgressBar,
+  computeProgressMetrics,
+  type ProgressBarProps,
+  type ProgressMetrics,
+} from "./ProgressBar.js";
+export {
+  SegmentedControl,
+  nextSegmentedIndex,
+  type SegmentedControlProps,
+  type SegmentedOption,
+  type SegmentedSize,
+} from "./SegmentedControl.js";
 export {
   ShortcutCheatsheet,
   type ShortcutCheatsheetProps,
@@ -52,6 +90,29 @@ export {
   type HeaderNavLink,
   type SiteHeaderProps,
 } from "./SiteHeader.js";
+export {
+  Skeleton,
+  clampSkeletonLines,
+  formatSkeletonSize,
+  type SkeletonProps,
+  type SkeletonVariant,
+} from "./Skeleton.js";
+export {
+  SplitView,
+  clampSplitRatio,
+  normalizeSplitBounds,
+  stepSplitRatio,
+  type SplitViewProps,
+} from "./SplitView.js";
+export {
+  Stepper,
+  getStepperStepState,
+  type StepperOrientation,
+  type StepperProps,
+  type StepperStep,
+  type StepperStepState,
+} from "./Stepper.js";
+export { Switch, type SwitchProps } from "./Switch.js";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs.js";
 export {
   ToastProvider,

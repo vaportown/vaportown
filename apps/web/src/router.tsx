@@ -122,6 +122,22 @@ const DirectoryPage = lazyWithRetry(
   () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
   "DirectoryPage",
 );
+const VocabIndexPage = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabIndexPage })),
+  "VocabIndexPage",
+);
+const VocabTermPage = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabTermPage })),
+  "VocabTermPage",
+);
+const VocabComparePage = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabComparePage })),
+  "VocabComparePage",
+);
+const VocabSkillPage = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabSkillPage })),
+  "VocabSkillPage",
+);
 const AppPage = lazyWithRetry(
   () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
   "AppPage",
@@ -489,6 +505,45 @@ const raDocsSlugRoute = createRoute({
   },
 });
 
+const vocabIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab",
+  component: VocabIndexPage,
+});
+
+const vocabSkillRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab/skill",
+  component: VocabSkillPage,
+});
+
+const vocabCompareSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab/compare/$slug",
+  component: function VocabCompareSlugView() {
+    const { slug } = vocabCompareSlugRoute.useParams();
+    return <VocabComparePage slug={slug} />;
+  },
+});
+
+const vocabDefectSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab/defects/$slug",
+  component: function VocabDefectSlugView() {
+    const { slug } = vocabDefectSlugRoute.useParams();
+    return <VocabTermPage slug={slug} isDefectRoute />;
+  },
+});
+
+const vocabTermSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab/$slug",
+  component: function VocabTermSlugView() {
+    const { slug } = vocabTermSlugRoute.useParams();
+    return <VocabTermPage slug={slug} />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   harnessRoute,
@@ -509,6 +564,11 @@ const routeTree = rootRoute.addChildren([
   raRoute,
   raDocsIndexRoute,
   raDocsSlugRoute,
+  vocabIndexRoute,
+  vocabSkillRoute,
+  vocabCompareSlugRoute,
+  vocabDefectSlugRoute,
+  vocabTermSlugRoute,
   docsIndexRoute,
   docsSlugRoute,
   blogIndexRoute,
