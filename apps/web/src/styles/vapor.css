@@ -467,6 +467,12 @@ a code:not(pre code) {
   gap: 10px;
 }
 
+.cta-row .sl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1926,7 +1932,7 @@ span.status-banner-icon {
   padding: 12px 14px;
   border-radius: 8px;
   border: 1px solid var(--rule);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--surface-sub);
 }
 
 .icon-lockup-item {
@@ -2093,7 +2099,7 @@ span.status-banner-icon {
   appearance: none;
   font: inherit;
   color: var(--ink-light);
-  background: #0d0d0d;
+  background: var(--surface-sub);
   border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 12px 8px 10px;
@@ -2106,8 +2112,8 @@ span.status-banner-icon {
 }
 
 .icon-batch-tile:hover {
-  border-color: rgba(255, 255, 255, 0.42);
-  background: #161616;
+  border-color: currentColor;
+  background: var(--surface-hover);
 }
 
 .icon-batch-tile code {

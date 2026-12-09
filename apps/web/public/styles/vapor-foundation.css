@@ -87,8 +87,8 @@
   --guide-on-light: color-mix(in srgb, var(--ink-dark) 4.5%, transparent);
   --accent: light-dark(#aa3910, #f2784b);
   --accent-ink: light-dark(#ffffff, #131312);
-  --ok: light-dark(#196d43, #4cc38a);
-  --warn: light-dark(#875600, #e6b34b);
+  --ok: light-dark(#16643d, #4cc38a);
+  --warn: light-dark(#7e4f00, #e6b34b);
   --err: light-dark(#b52d22, #f47e73);
   --code-ink-on-light: light-dark(#7c2636, #e3a8b3);
   --code-ink-on-dark: var(--code-ink-on-light);

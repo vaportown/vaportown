@@ -708,7 +708,7 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
             <p className="vv-hero-sub">{cmp.summary}</p>
           </div>
           <div className="vv-box" style={{ background: "var(--black)", borderColor: "rgba(47,163,107,0.45)", color: "var(--ink-light)", marginTop: 14 }}>
-            <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
+            <div className="vv-prompt-label" style={{ color: "var(--ok)" }}>
               Decision rule
             </div>
             <p className="vv-prompt-quote" style={{ marginTop: 6 }}>

@@ -192,21 +192,21 @@
 }
 
 .vv-tag-ok {
-  border-color: rgba(47, 163, 107, 0.45);
-  color: #165e3b;
-  background: rgba(47, 163, 107, 0.12);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 7%, transparent);
 }
 
 .vv-tag-warn {
-  border-color: rgba(212, 155, 39, 0.55);
-  color: #6b4c08;
-  background: rgba(212, 155, 39, 0.14);
+  border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
 }
 
 .vv-tag-err {
-  border-color: rgba(217, 75, 61, 0.5);
-  color: #8c1e14;
-  background: rgba(217, 75, 61, 0.12);
+  border-color: color-mix(in srgb, var(--err) 50%, transparent);
+  color: var(--err);
+  background: color-mix(in srgb, var(--err) 7%, transparent);
 }
 
 .vv-tag-dark {
@@ -322,11 +322,11 @@
 }
 
 .vv-ra-status-pass {
-  color: #5ce09e;
+  color: var(--ok);
 }
 
 .vv-ra-status-fail {
-  color: #ff8a7e;
+  color: var(--err);
 }
 
 /* Prompt Grammar (Say This, Not That) */
@@ -482,7 +482,7 @@
 .vv-anatomy-idx {
   font-size: 11px;
   font-weight: 700;
-  color: #9b350f;
+  color: var(--accent);
 }
 
 .vv-anatomy-name {
