@@ -102,7 +102,7 @@ Run `npm run buildlog:sync` in the private account environment for the normal in
 
 ## Cloud billing and device journeys
 
-- `@hraness/ra` is pinned to the immutable v0.5.0 GitHub Release artifact (SHA-256 `f771f956c5480deb057341a1192eafc8adbe71078785abf4c6f93be6854fd97c`); Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
+- `@hraness/ra` is pinned to the immutable v0.7.0 GitHub Release artifact (SHA-256 `cf436179ff78a01ae68515b5129dda1d88d8441c517155e68c4049954d86b970`); Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
 - Read the goals with `npx --no-install ra map`. Build with `npm run build`, then start `node scripts/serve-cloud-journeys.mjs` and retain its printed local URL.
 - Replay with `VAPOR_JOURNEY_URL=http://127.0.0.1:PORT npx --no-install ra walk billing-signin`; also replay `billing-recovery` and `device-recovery`. Stop the server afterwards.
 - Replays use the actual built React views with synthetic API responses, save every mapped checkpoint into `RA_WALK_DIR`, verify the resolved pinned Chromium executable/version, and gracefully close their owned contexts/browser. Inspect those images alongside the replay log before delivery.

@@ -108,9 +108,7 @@ export function ClaudeCodeTui({ state }: ClaudeCodeTuiProps) {
             <span>╭─── </span>
             <span className="mk-cc-box-title">Claude Code v2.1</span>
             <span> </span>
-            <span className="mk-cc-box-fill">
-              {"─".repeat(80)}
-            </span>
+            <span className="mk-cc-box-fill" />
             <span>╮</span>
           </div>
           <div className="mk-cc-box-body">
@@ -140,7 +138,7 @@ export function ClaudeCodeTui({ state }: ClaudeCodeTuiProps) {
           </div>
           <div className="mk-cc-box-bot" aria-hidden="true">
             <span>╰</span>
-            <span className="mk-cc-box-fill">{"─".repeat(96)}</span>
+            <span className="mk-cc-box-fill" />
             <span>╯</span>
           </div>
         </div>

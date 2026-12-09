@@ -18,10 +18,10 @@ export function TemplatesIndexPage() {
             / <span>AGENTS.md &amp; SKILL.md Templates</span>
           </nav>
           <div className="section-head">
-            <h1 className="hero-claim">
+            <h1 className="section-title">
               Portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints
             </h1>
-            <p className="hero-sub">
+            <p className="section-lead">
               Production-tested repository instruction files under 800 tokens, .claude/settings.json
               hook recipes, and progressive-disclosure CLI skills for Claude Code, Codex CLI,
               Antigravity, and Cursor.

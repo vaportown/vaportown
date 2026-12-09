@@ -269,7 +269,7 @@ export function PricingPage() {
           </div>
         )}
 
-        <div className="auth-grid" style={{ alignItems: "start" }}>
+        <div className="auth-grid">
           {/* Free Tier Card */}
           <div
             className="auth-col-6"
@@ -320,13 +320,13 @@ export function PricingPage() {
                   key={feature}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "22px 1fr",
+                    gridTemplateColumns: "22px minmax(0, 1fr)",
                     gap: 10,
                     alignItems: "start",
                   }}
                 >
                   <NerdGlyph name="check" className="glyph-accent" />
-                  <div style={{ fontSize: "0.9rem" }}>{feature}</div>
+                  <div style={{ fontSize: "0.9rem", minWidth: 0, overflowWrap: "anywhere" }}>{feature}</div>
                 </div>
               ))}
             </div>
@@ -513,13 +513,13 @@ export function PricingPage() {
                   key={item.title}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "22px 1fr",
+                    gridTemplateColumns: "22px minmax(0, 1fr)",
                     gap: 10,
                     alignItems: "start",
                   }}
                 >
                   <NerdGlyph name="check" className="glyph-accent" />
-                  <div>
+                  <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
                     <div style={{ fontWeight: 700, marginBottom: 2 }}>
                       {item.title}
                     </div>
