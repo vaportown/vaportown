@@ -293,7 +293,7 @@ const TECHNIQUE_CHEAT_SHEET: readonly TechniqueCheatRow[] = [
 
 const VERIFICATION_MARKDOWN_BODY = `When a coding agent writes both a feature and its three example unit tests, both share the model's blind spots. The pull request turns green, and the bug ships anyway. A double-clicked button charges twice, a mobile tab drops offline edits on wake, or a batch insert crashes on row 101.
 
-That risk multiplies when parallel agents merge code all day. During the 32-hour build in /buildlog, agents landed 233 commits across eight Vapor repositories (323,155 insertions and 54,448 deletions, or 7.2 merges per hour). Across Rust, Swift, TypeScript, and SQLite, manual diff review misses rare account-handoff races and multi-byte characters split across kernel reads.
+That risk multiplies when parallel agents merge code all day. During the 32-hour build in /buildlog, agents landed 233 commits across eight Vapor repositories (323,155 insertions and 54,448 deletions, or 7.2 merges per hour). Across Rust, Swift, TypeScript, and SQLite, manual diff review misses rare harness-handoff races and multi-byte characters split across kernel reads.
 
 Most engineering teams skip formal verification for sound practical reasons. Heavy theorem provers stall everyday refactors, stretch CI from two minutes to forty, and leave behind academic specifications that drift away from production code within months.
 
@@ -308,12 +308,12 @@ Vapor treats verification as a strict wall-clock budget where every check pays f
 
 ## Why agent velocity breaks example-based testing
 
-A traditional unit test checks one scenario its author pictured while writing the function. You pass \`"alice@example.com"\` into an email parser, assert it returns Ok, pass an empty string to check the error branch, and move on. When the same engineer or agent writes both the code and the examples, both share the same blind spots: neither tests an unescaped control byte or an expired account lock (lease token).
+A traditional unit test checks one scenario its author pictured while writing the function. You pass \`"alice@example.com"\` into an email parser, assert it returns Ok, pass an empty string to check the error branch, and move on. When the same engineer or agent writes both the code and the examples, both share the same blind spots: neither tests an unescaped control byte or an expired harness lock (lease token).
 
 Across Vapor's 30 build targets (8 Rust crates, 12 TypeScript packages and apps, and 10 Swift/C targets across eight repositories), those blind spots compound across process and machine boundaries:
 
 - **Terminal byte streams (vapor-vt):** Inside a pseudo-terminal (\`PTY\`), kernel \`read()\` syscalls slice escape sequences and four-byte UTF-8 glyphs at arbitrary byte offsets. Meanwhile, \`vapord\` classifies whether Claude Code, Codex, or Antigravity hit a quota limit.
-- **In-place session rotation (vapor-core):** When an account hits a rate limit inside Superlogical's Rex app or any macOS or Linux terminal, vapord boots a backup account in a hidden shadow PTY. Your original session stays open while quota windows reset, transcripts advance, or you type keystrokes mid-handoff.
+- **In-place session rotation (vapor-core):** When a harness hits a rate limit inside Superlogical's Rex app or any macOS or Linux terminal, vapord boots a backup harness in a hidden shadow PTY. Your original session stays open while quota windows reset, transcripts advance, or you type keystrokes mid-handoff.
 - **Multi-device sync and leases (vaportown and vapor-mac):** Laptops sleep with active lease tokens, and plugins emit bursts of edits under skewed clocks. Phones stay offline for weeks past the server's garbage-collection watermark (the oldest sync sequence number kept before history compaction).
 
 > **Note (PTY (pseudo-terminal)):** An operating-system byte pipe pairing a terminal app (Ghostty, iTerm2, or Superlogical's Rex) with a CLI process (\`claude\` or \`codex\`). Keystrokes flow in; text and escape codes flow out.
@@ -354,8 +354,8 @@ Layer 1 enforces a hard architectural boundary across all eight repositories. Co
 
 Within those pure cores, we push bugs from runtime into the compiler using ordinary Rust and TypeScript types:
 
-- **Domain newtypes:** Identifiers and units use distinct single-field structs over integers, including \`LeaseToken\`, \`SwapEpoch\` (the handoff counter), \`AccountId\`, and \`BasisPoints\`. Swapping two \`u64\` arguments fails at compile time instead of corrupting a lease table at runtime.
-- **Closed state enums:** Lifecycle states like \`AccountReadiness\` (\`Ready | Limited { resets_at_secs, reason } | Held { reason } | SignedOut\`) and \`RotationPhase\` attach state-specific fields directly to the variant that owns them and force exhaustive \`match\` handling. Adding a new phase lights up every call site immediately.
+- **Domain newtypes:** Identifiers and units use distinct single-field structs over integers and strings, including \`LeaseToken\`, \`SwapEpoch\` (the handoff counter), \`HostId\`, \`SessionId\`, and \`BasisPoints\`. Swapping two \`u64\` arguments fails at compile time instead of corrupting a lease table at runtime.
+- **Closed state enums:** Lifecycle states like \`RotationPhase\` (\`Running | StagingReplacement | AwaitingAdmission | ConfirmingOriginal | SwappingInPlace | Withdrawing\`) and \`OscStatus\` (\`Idle | Working | Blocked | Done | Error\`) attach state-specific transitions directly to closed variants and force exhaustive \`match\` handling. Adding a new phase lights up every call site immediately.
 - **Fixed-point integer scoring:** Account pool ranking uses \`u128\` and \`i128\` fixed-point arithmetic scaled by 10^12 instead of IEEE-754 floating-point numbers, guaranteeing deterministic sort order across architectures.
 
 > **Note (Make invalid states unrepresentable):** Parse untrusted bytes, JSON, or flags at the edge into narrow domain types ("parse, don't validate"). If a type cannot hold a negative quota or a half-initialized lease, neither a human nor an agent can construct one downstream.
@@ -388,7 +388,7 @@ In the vapor-vt property tests, proptest generates composite streams mixing raw 
 ${CODE_PROPTEST_VT}
 \`\`\`
 
-A second suite for the screen readers prevents false account swaps. When a coding agent debugs a test or reads logs, it frequently prints quoted text containing \`Usage limit reached\`. Grepping the screen buffer for rate-limit text would rotate your account whenever an agent quoted an error log. The property suite proves two paired rules. First, every rate-limit banner fixture **is** detected when drawn at the active bottom of the terminal, confirming the generator produces real limit screens. Second, placing up to 40 rate-limit and folder-trust lines **above** a live prompt composer (❯) never classifies the session as rate-limited.
+A second suite for the screen readers prevents false harness swaps. When a coding agent debugs a test or reads logs, it frequently prints quoted text containing \`Usage limit reached\`. Grepping the screen buffer for rate-limit text would rotate your harness whenever an agent quoted an error log. The property suite proves two paired rules. First, every rate-limit banner fixture **is** detected when drawn at the active bottom of the terminal, confirming the generator produces real limit screens. Second, placing up to 40 rate-limit and folder-trust lines **above** a live prompt composer (❯) never classifies the session as rate-limited.
 
 Property generators also catch injection bugs that code reviewers overlook. In [vapor commit 45ae6cc8](https://github.com/vaportown/vapor/commit/45ae6cc8607d0825bb4bf8fbfcf3c0be127d4f17), proptest generated non-printing C0 and C1 control bytes (ESC, BEL, and U+009C) inside OSC 8 terminal hyperlink labels. Those bytes broke out of the hyperlink escape sequence in vapor-tui, prompting \`sanitize_osc8_field\`.
 
@@ -412,7 +412,7 @@ Companion suites for sync and quota limits check multi-device sync envelopes acr
 
 ## Collapsing multi-machine chaos into one integer seed
 
-Property tests typically exercise single-process parsers and reducers in isolation, while distributed bugs hide in **long-lived, stateful message interleavings** across machines and simulated time. Picture three workstations sharing eight accounts while packets drop and a laptop wakes from sleep with an expired 120-second lease. At the same moment, a backup account hits a quota wall during boot while you type mid-swap.
+Property tests typically exercise single-process parsers and reducers in isolation, while distributed bugs hide in **long-lived, stateful message interleavings** across machines and simulated time. Picture three workstations sharing eight harnesses while packets drop and a laptop wakes from sleep with an expired 120-second lease. At the same moment, a backup harness hits a quota wall during boot while you type mid-swap.
 
 Testing those races with containers and 500ms sleep timers yields ten-minute test suites that fail non-deterministically once a week—and coding agents cannot debug flaky tests. Deterministic Simulation Testing (DST), popularized by FoundationDB and TigerBeetle, replaces wall-clock sleeps, OS sockets, and system entropy with virtual clocks and seeded pseudo-random number generators (PRNGs).
 
@@ -426,7 +426,7 @@ Driving every scheduling choice, packet drop, clock jump, and byte read from one
 2. **Omniscient invariant checks:** All simulated hosts step inside one single-threaded process, so the runner checks global invariants across every node, lease table, and terminal buffer after every tick.
 3. **Single-seed replay & regression-first fixes:** When CI shard 3 fails on seed 171, running \`DST_SEED=171 npm run test:dst\` locally replays the exact failure step for step in milliseconds. Every bug fix across Vapor pins the failing seed or shrunk test *before* touching production code, preventing an agent from papering over a race by weakening an assertion.
 
-In the vapor-sim crate, \`FaultConfig::aggressive()\` models a three-host session mesh (mac-laptop, mac-mini, and linux-dev) competing over eight accounts ([vapor commit 55df16db](https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131)). Simultaneous faults inject 18% RPC drops, 15% 1..180s clock jumps, 22% replacement boot limits, 25% mid-swap typing, and 85% 1..7 byte fragmentation. Running 100 seeds × 200 ticks (20,000 mesh ticks) finishes in under two seconds in release builds—and a companion DST chaos suite drives live \`SimWorld\` rotations straight into \`vapor-tui\` while firing seeded keystrokes and resizing down to 8×4 terminal frames. On vapor-mac, VaporMacCore runs a 500 seeds × 50 steps = 25,000 reducer simulation directly on Linux CI.
+In the vapor-sim crate, \`FaultConfig::aggressive()\` models a three-host session mesh (mac-laptop, mac-mini, and linux-dev) competing over eight harnesses ([vapor commit 55df16db](https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131)). Simultaneous faults inject 18% RPC drops, 15% 1..180s clock jumps, 22% replacement boot limits, 25% mid-swap typing, and 85% 1..7 byte fragmentation. Running 100 seeds × 200 ticks (20,000 mesh ticks) finishes in under two seconds in release builds—and a companion DST chaos suite drives live \`SimWorld\` rotations straight into \`vapor-tui\` while firing seeded keystrokes and resizing down to 8×4 terminal frames. On vapor-mac, VaporMacCore runs a 500 seeds × 50 steps = 25,000 reducer simulation directly on Linux CI.
 
 In the multi-device sync simulation, Mac (0ms), Linux (-1200ms skew), and iPhone (+950ms skew) clients sync through SQLite and \`UserPoolDO\` (each account's single-threaded Cloudflare Durable Object coordinator). Mid-run, the Linux client floods 520 \`plugin:runaway\` operations, tripping the 500-op per-namespace quota while proving the Mac's core workspace edit commits unimpeded. The iPhone then disconnects for +31 days past the garbage-collection watermark, reconnects via snapshot fallback, and satisfies \`assert.deepEqual(iphoneState, macState)\`. Across vaportown, 250 multi-fault seeds run across four parallel Linux CI shards in 17 to 21 seconds.
 
@@ -461,7 +461,7 @@ Across the Vapor suite, six TLA+ specifications pair with the 63-state relay DFS
 
 ### Anatomy of NoStaleOriginalStop and KeepTypedReplacement
 
-Consider the race window during an in-place terminal swap. Child A hits a provider usage limit, so vapord leases Account B and boots Shadow Child B in a hidden PTY. Booting Child B and waiting for its prompt composer takes roughly two seconds. At 1.9 seconds, Child A's quota window can reset or emit delayed output, or you can type into Shadow Child B before the swap aborts.
+Consider the race window during an in-place terminal swap. Child A hits a provider usage limit, so vapord leases Harness B and boots Shadow Child B in a hidden PTY. Booting Child B and waiting for its prompt composer takes roughly two seconds. At 1.9 seconds, Child A's quota window can reset or emit delayed output, or you can type into Shadow Child B before the swap aborts.
 
 The in-place rotation spec interposes a mandatory \`confirming_original\` re-check phase immediately before stopping Child A ([vapor commit 65a41845](https://github.com/vaportown/vapor/commit/65a41845e04e227029c91999a4b7b5d0b4922e31)), enforcing three safety invariants across every reachable state.
 
@@ -635,7 +635,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
         32-hour build in <a href="/buildlog">/buildlog</a>, agents landed{" "}
         233 commits across eight Vapor repositories (323,155 insertions and
         54,448 deletions, or 7.2 merges per hour). Across Rust, Swift,
-        TypeScript, and SQLite, manual diff review misses rare account-handoff
+        TypeScript, and SQLite, manual diff review misses rare harness-handoff
         races and multi-byte characters split across kernel reads.
       </p>
       <p>
@@ -715,7 +715,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
         email parser, assert it returns Ok, pass an empty string to check the
         error branch, and move on. When the same engineer or agent writes both
         the code and the examples, both share the same blind spots: neither
-        tests an unescaped control byte or an expired account lock (lease
+        tests an unescaped control byte or an expired harness lock (lease
         token).
       </p>
       <p>
@@ -746,9 +746,9 @@ export const POST_VERIFICATION: BlogPostDocument = {
             Antigravity hit a quota limit.
           </li>
           <li>
-            <strong>In-place session rotation (vapor-core):</strong> When an
-            account hits a rate limit inside Superlogical's Rex app or any macOS
-            or Linux terminal, vapord boots a backup account in a hidden shadow
+            <strong>In-place session rotation (vapor-core):</strong> When a
+            harness hits a rate limit inside Superlogical's Rex app or any macOS
+            or Linux terminal, vapord boots a backup harness in a hidden shadow
             PTY. Your original session stays open while quota windows reset,
             transcripts advance, or you type keystrokes mid-handoff.
           </li>
@@ -885,9 +885,9 @@ export const POST_VERIFICATION: BlogPostDocument = {
         <ul>
           <li>
             <strong>Domain newtypes:</strong> Identifiers and units use distinct
-            single-field structs over integers, including{" "}
+            single-field structs over integers and strings, including{" "}
             <code>LeaseToken</code>, <code>SwapEpoch</code> (the handoff
-            counter), <code>AccountId</code>, and{" "}
+            counter), <code>HostId</code>, <code>SessionId</code>, and{" "}
             <MarginTerm noteId="mn-bps" number={3}>
               BasisPoints
             </MarginTerm>
@@ -896,15 +896,16 @@ export const POST_VERIFICATION: BlogPostDocument = {
           </li>
           <li>
             <strong>Closed state enums:</strong> Lifecycle states like{" "}
-            <code>AccountReadiness</code> (
+            <code>RotationPhase</code> (
             <code>
-              Ready | Limited &#123; resets_at_secs, reason &#125; | Held &#123;
-              reason &#125; | SignedOut
+              Running | StagingReplacement | AwaitingAdmission |
+              ConfirmingOriginal | SwappingInPlace | Withdrawing
             </code>
-            ) and <code>RotationPhase</code> attach state-specific fields
-            directly to the variant that owns them and force exhaustive{" "}
-            <code>match</code> handling. Adding a new phase lights up every call
-            site immediately.
+            ) and <code>OscStatus</code> (
+            <code>Idle | Working | Blocked | Done | Error</code>) attach
+            state-specific transitions directly to closed variants and force
+            exhaustive <code>match</code> handling. Adding a new phase lights up
+            every call site immediately.
           </li>
           <li>
             <strong>Fixed-point integer scoring:</strong> Account pool ranking
@@ -1023,10 +1024,10 @@ export const POST_VERIFICATION: BlogPostDocument = {
       />
 
       <p>
-        A second suite for the screen readers prevents false account swaps. When
+        A second suite for the screen readers prevents false harness swaps. When
         a coding agent debugs a test or reads logs, it frequently prints quoted
         text containing <code>Usage limit reached</code>. Grepping the screen
-        buffer for rate-limit text would rotate your account whenever an agent
+        buffer for rate-limit text would rotate your harness whenever an agent
         quoted an error log. The property suite proves two paired rules. First,
         every rate-limit banner fixture <strong>is</strong> detected when drawn
         at the active bottom of the terminal, confirming the generator produces
@@ -1134,8 +1135,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
         isolation, while distributed bugs hide in{" "}
         <strong>long-lived, stateful message interleavings</strong> across
         machines and simulated time. Picture three workstations sharing eight
-        accounts while packets drop and a laptop wakes from sleep with an
-        expired 120-second lease. At the same moment, a backup account hits a
+        harnesses while packets drop and a laptop wakes from sleep with an
+        expired 120-second lease. At the same moment, a backup harness hits a
         quota wall during boot while you type mid-swap.
       </p>
       <p>
@@ -1201,7 +1202,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
       <p>
         In the vapor-sim crate, <code>FaultConfig::aggressive()</code> models a
         three-host session mesh (mac-laptop, mac-mini, and linux-dev) competing
-        over eight accounts (
+        over eight harnesses (
         <a
           href="https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131"
           target="_blank"
@@ -1340,7 +1341,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
       <h3>Anatomy of NoStaleOriginalStop and KeepTypedReplacement</h3>
       <p>
         Consider the race window during an in-place terminal swap. Child A hits
-        a provider usage limit, so vapord leases Account B and boots Shadow
+        a provider usage limit, so vapord leases Harness B and boots Shadow
         Child B in a hidden PTY. Booting Child B and waiting for its prompt
         composer takes roughly two seconds. At 1.9 seconds, Child A's quota
         window can reset or emit delayed output, or you can type into Shadow
