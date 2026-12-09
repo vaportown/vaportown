@@ -87,7 +87,10 @@ export function vocabSitemapPaths(): readonly string[] {
 }
 
 export function vocabLlmsSection(origin: string): string {
-  const base = origin.replace(/\/+$/, "");
+  let base = origin;
+  while (base.endsWith("/")) {
+    base = base.slice(0, -1);
+  }
   const designCount = getVocabTermsByDiscipline("design").length;
   return [
     "## Engineering Vocabulary",

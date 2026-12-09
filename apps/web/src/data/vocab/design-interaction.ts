@@ -428,7 +428,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         finding: "expect",
         status: "journey-expect",
         defectLabel: "Keyboard walkthrough step failed to focus or activate target control",
-        expectedSignal: "Every task in ra.journeys.json completes via keyboard steps without pointer fallback.",
+        expectedSignal: "Every workflow in ra.journeys.json completes via keyboard steps without pointer fallback.",
       },
     ],
     specimenKind: "keyboard-roving",

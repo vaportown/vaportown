@@ -918,7 +918,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
       {
         slug: "progress-bar",
-        difference: "Progress bars report determinate completion percentage or staged tasks; skeleton shimmer masks initial content fetch in place.",
+        difference: "Progress bars report determinate completion percentage or staged workflows; skeleton shimmer masks initial content fetch in place.",
       },
       {
         slug: "cumulative-layout-shift",
@@ -1099,7 +1099,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
     faq: [
       {
         q: "Why should exit animations be shorter than entrance animations?",
-        a: "Users have already finished interacting with a departing element. Short exits (100ms to 150ms) confirm the dismissal without delaying the next task underneath.",
+        a: "Users have already finished interacting with a departing element. Short exits (100ms to 150ms) confirm the dismissal without delaying the next workflow underneath.",
       },
       {
         q: "How do pure CSS exit animations work on native popover and dialog elements?",

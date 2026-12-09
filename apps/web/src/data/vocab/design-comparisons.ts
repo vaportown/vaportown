@@ -79,7 +79,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       },
       {
         criterion: "Content depth",
-        left: "Short form, confirmation, or single-step task",
+        left: "Short form, confirmation, or single-step workflow",
         right: "Tall scrollable lists, filters, or record inspectors",
       },
       {
@@ -1010,12 +1010,12 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     summary:
       "A skeleton loader renders muted wireframe blocks matching the exact dimensions of incoming cards, rows, or text so initial page loads hold layout geometry and prevent cumulative layout shift. A progress bar reports measurable completion or active duration for explicit operations like file uploads, builds, or multi-step exports.",
     decisionRule:
-      "Show a dimension-matched skeleton loader while hydrating page structure; show a progress bar with numeric status whenever the user waits on a discrete task with trackable progress.",
+      "Show a dimension-matched skeleton loader while hydrating page structure; show a progress bar with numeric status whenever the user waits on a discrete workflow with trackable progress.",
     matrix: [
       {
         criterion: "Signal shown",
         left: "Incoming page layout geometry; unknown exact duration",
-        right: "Measurable completion percent or active task phase",
+        right: "Measurable completion percent or active workflow phase",
       },
       {
         criterion: "Best fit",

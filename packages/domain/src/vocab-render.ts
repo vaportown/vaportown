@@ -15,7 +15,10 @@ import {
 } from "@vaportown/contracts";
 
 function joinUrl(origin: string, path: string): string {
-  const base = origin.replace(/\/+$/, "");
+  let base = origin;
+  while (base.endsWith("/")) {
+    base = base.slice(0, -1);
+  }
   const clean = path.startsWith("/") ? path : `/${path}`;
   return `${base}${clean}`;
 }

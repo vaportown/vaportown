@@ -67,7 +67,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
     faq: [
       {
         q: "When should I use a popover instead of a modal dialog?",
-        a: "Use a popover when the task is scoped to one control and the user benefits from seeing the surrounding page. Switch to a modal dialog when the interaction interrupts the workflow, requires an explicit decision, or holds a complex form.",
+        a: "Use a popover when the workflow is scoped to one control and the user benefits from seeing the surrounding page. Switch to a modal dialog when the interaction interrupts the workflow, requires an explicit decision, or holds a complex form.",
       },
       {
         q: "How do I stop a popover from being clipped inside a scrollable card?",
@@ -584,7 +584,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
     discipline: "design",
     pillar: "components",
     summary:
-      "An accordion is a vertically stacked list of interactive headings that expand or collapse associated content panels in place. It applies progressive disclosure to dense reference pages, FAQs, and settings groups so users scan section headers first and open only the details relevant to their task.",
+      "An accordion is a vertically stacked list of interactive headings that expand or collapse associated content panels in place. It applies progressive disclosure to dense reference pages, FAQs, and settings groups so users scan section headers first and open only the details relevant to their workflow.",
     whenToUse: [
       "Organize frequently asked questions, release notes, or grouped settings where readers inspect one or two sections at a time.",
       "Reduce vertical page length on mobile viewports while preserving full in-page text scannability.",
@@ -1028,7 +1028,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       { id: "current", label: "Current Page Item", role: "Terminal text node carrying aria-current='page' and truncation protection." },
     ],
     confusedWith: [
-      { slug: "stepper", difference: "Steppers track sequential progress across ordered tasks, whereas breadcrumbs reflect static structural location inside a hierarchy." },
+      { slug: "stepper", difference: "Steppers track sequential progress across ordered workflows, whereas breadcrumbs reflect static structural location inside a hierarchy." },
       { slug: "pagination", difference: "Pagination steps across sibling pages of one flat collection; breadcrumbs traverse upward across parent levels." },
     ],
     agentPrompts: {
@@ -1096,7 +1096,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       { id: "list", label: "Ordered Step List", role: "Semantic <ol> listing each stage in sequence with tabular numerals." },
       { id: "marker", label: "Step Badge", role: "Numbered or checkmark indicator distinguishing completed, active (aria-current='step'), and upcoming states." },
       { id: "connector", label: "Connecting Rail", role: "Line linking adjacent markers to visualize progression." },
-      { id: "label", label: "Step Title", role: "Concise 1-to-3 word label describing the stage's task." },
+      { id: "label", label: "Step Title", role: "Concise 1-to-3 word label describing the stage's workflow." },
     ],
     confusedWith: [
       { slug: "tabs", difference: "Tabs allow non-linear switching across independent views; steppers model ordered sequential stages with completion states." },
@@ -1377,7 +1377,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       { id: "secondary-pane", label: "Detail Pane", role: "Flexible remaining-space container using minmax(0, 1fr) to prevent flex blowout." },
     ],
     confusedWith: [
-      { slug: "drawer", difference: "Drawers slide temporarily over the viewport and dismiss after one task; split views allocate persistent grid space to both panes." },
+      { slug: "drawer", difference: "Drawers slide temporarily over the viewport and dismiss after one workflow; split views allocate persistent grid space to both panes." },
       { slug: "holy-grail-layout", difference: "Holy grail layout is a page-level header, footer, and three-column shell; split view is an interactive multi-pane workspace component." },
       { slug: "tabs", difference: "Tabs show one panel at a time to save width, whereas split views expose two panes concurrently for comparison." },
     ],
@@ -1923,20 +1923,20 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       "A progress bar communicates the completion status of an active, time-bounded operation such as a file upload, build job, or quota migration. Determinate bars report exact percentages with tabular numerals and aria-valuenow, while indeterminate bars signal ongoing work when total duration is unknown.",
     whenToUse: [
       "Report live determinate completion for file uploads, downloads, database migrations, or batch exports lasting more than two seconds.",
-      "Signal indeterminate activity inside a button or bar when a task duration cannot yet be estimated.",
-      "Show quota consumption or storage usage (using native <meter> when measuring a static gauge rather than an active task).",
+      "Signal indeterminate activity inside a button or bar when a workflow duration cannot yet be estimated.",
+      "Show quota consumption or storage usage (using native <meter> when measuring a static gauge rather than an active workflow).",
     ],
     whenNotToUse: [
       "Do not use a progress bar to reserve page layout geometry during initial page data fetching; use a skeleton loader.",
       "Do not fake linear progress that stalls at 99% for thirty seconds; switch to indeterminate state when progress cannot be measured.",
     ],
     anatomy: [
-      { id: "label-row", label: "Label and Percentage", role: "Visible task description paired with right-aligned tabular-nums percentage or byte counter." },
+      { id: "label-row", label: "Label and Percentage", role: "Visible workflow description paired with right-aligned tabular-nums percentage or byte counter." },
       { id: "track", label: "Progress Track", role: "Full-width container carrying role='progressbar', aria-valuemin, aria-valuemax, and aria-valuenow." },
       { id: "fill", label: "Active Fill", role: "Compositor-scaled fill bar (scaleX or width) meeting >= 3:1 non-text contrast against the track." },
     ],
     confusedWith: [
-      { slug: "skeleton-loader", difference: "Skeleton loaders preview incoming page geometry before paint; progress bars measure active task completion." },
+      { slug: "skeleton-loader", difference: "Skeleton loaders preview incoming page geometry before paint; progress bars measure active workflow completion." },
       { slug: "stepper", difference: "Steppers show discrete multi-stage user workflows, whereas progress bars show continuous numeric or automated progress." },
     ],
     agentPrompts: {
@@ -1972,7 +1972,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
     faq: [
       {
         q: "When should I use HTML <meter> instead of <progress>?",
-        a: "Use <progress> (or role='progressbar') for an active task moving toward completion, like uploading a file. Use <meter> for a static scalar gauge within a known range, like disk usage, password strength, or quota consumed.",
+        a: "Use <progress> (or role='progressbar') for an active workflow moving toward completion, like uploading a file. Use <meter> for a static scalar gauge within a known range, like disk usage, password strength, or quota consumed.",
       },
       {
         q: "How do I avoid noisy screen-reader updates on fast-changing progress bars?",
