@@ -151,6 +151,8 @@ function readDeployEnv() {
   const cfD1ApiToken = process.env.CF_D1_API_TOKEN?.trim() ?? '';
   const githubReleasesToken = process.env.GITHUB_RELEASES_TOKEN?.trim() ?? '';
   const telemetryEnabled = process.env.TELEMETRY_ENABLED?.trim() ?? '';
+  const appReviewEmail = process.env.APP_REVIEW_EMAIL?.trim().toLowerCase() ?? '';
+  const appReviewCodeSha256 = process.env.APP_REVIEW_CODE_SHA256?.trim().toLowerCase() ?? '';
   const updateAnalyticsDataset = process.env.CF_UPDATE_ANALYTICS_DATASET?.trim() ?? '';
 
   const errors = [];
@@ -183,6 +185,13 @@ function readDeployEnv() {
     }
   }
 
+  if (appReviewEmail && !EMAIL_RE.test(appReviewEmail)) {
+    errors.push('APP_REVIEW_EMAIL must be a valid email address when set');
+  }
+  if (appReviewCodeSha256 && !/^[0-9a-f]{64}$/.test(appReviewCodeSha256)) {
+    errors.push('APP_REVIEW_CODE_SHA256 must be 64 lowercase hex characters when set');
+  }
+
   if (updateAnalyticsDataset && !/^[A-Za-z0-9_]{1,64}$/.test(updateAnalyticsDataset)) {
     errors.push('CF_UPDATE_ANALYTICS_DATASET must be letters, digits, or underscores when set');
   }
@@ -207,6 +216,7 @@ function readDeployEnv() {
     apnsTeamId: apnsTeamId || null,
     apnsBundleId: apnsBundleId || null,
     telemetryEnabled: telemetryEnabled || null,
+    appReviewEmail: appReviewEmail || null,
     updateAnalyticsDataset: updateAnalyticsDataset || null,
     secrets: {
       ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
@@ -214,6 +224,7 @@ function readDeployEnv() {
       ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
       ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
       ...(githubReleasesToken ? { GITHUB_RELEASES_TOKEN: githubReleasesToken } : {}),
+      ...(appReviewCodeSha256 ? { APP_REVIEW_CODE_SHA256: appReviewCodeSha256 } : {}),
     },
   };
 }

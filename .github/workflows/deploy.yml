@@ -113,6 +113,8 @@ jobs:
           APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
           GITHUB_RELEASES_TOKEN: ${{ secrets.GITHUB_RELEASES_TOKEN }}
           TELEMETRY_ENABLED: ${{ vars.TELEMETRY_ENABLED }}
+          APP_REVIEW_EMAIL: ${{ vars.APP_REVIEW_EMAIL }}
+          APP_REVIEW_CODE_SHA256: ${{ secrets.APP_REVIEW_CODE_SHA256 }}
           CF_UPDATE_ANALYTICS_DATASET: ${{ vars.CF_UPDATE_ANALYTICS_DATASET }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/deploy.mjs --sha "$SOURCE_SHA" --receipt "$RUNNER_TEMP/deploy.json"
