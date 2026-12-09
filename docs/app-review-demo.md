@@ -9,6 +9,10 @@ Apple's App Review signs in to Vapor for iOS without an inbox or a Mac. With two
 
 The code is checked against its digest in constant time, five attempts per client address each 15 minutes. Every failure gets the same answer, so a wrong code, a wrong address, and a disabled feature look alike. Use a long random code: the digest is the only stored copy, and the rate limit is per Worker isolate.
 
+Choose `APP_REVIEW_EMAIL` with care. Whoever signs in as that address gets Vapor Pro and the demo Mac, so use a new address on a domain we control, such as `app-review@vapor.town`, that has never had a vapor.town account. Never use a customer's or a team member's address: their existing account would gain Pro and a demo Mac, and anyone with the code could sign in to it.
+
+Reviewers who share one network address share the limit. If App Review reports being locked out, raise `REVIEW_CODE_RATE_LIMIT` in `apps/web/src/server/request-guards.ts` in a reviewed change and deploy, or wait 15 minutes for the window to reset.
+
 ## Turn it on in production
 
 1. Generate a code and its digest on your own machine:
@@ -20,7 +24,7 @@ The code is checked against its digest in constant time, five attempts per clien
    ```
 
 2. In the repository's `production` GitHub Environment, add the secret `APP_REVIEW_CODE_SHA256` with the digest from step 1.
-3. In the same environment, add the variable `APP_REVIEW_EMAIL` with the review address.
+3. In the same environment, add the variable `APP_REVIEW_EMAIL` with the review address chosen as described above.
 4. Run the deploy workflow manually. `scripts/deploy.mjs` passes the variable and the secret in its single `wrangler deploy`, and a manual deployment applies them within 5 minutes.
 5. In App Store Connect, under App Review information, enter the review address as the user name and the code as the password. Add a note: "On the Vapor sign-in sheet, open Have a review code? and enter this email and code."
 
@@ -47,6 +51,6 @@ For that address only, the relay lists a host named **Demo Mac** (`demo-mac`) th
 - **Pool:** four harnesses, two Claude and two Codex, each with 5-hour and 7-day usage. One Codex harness is at its 5-hour limit and has an earned reset to claim.
 - **Forum:** two threads with replies, a kept decision, and one unanswered question for the owner.
 
-Dispatching a prompt adds a working session. Hold and unhold change a harness's state, claiming the earned reset clears its 5-hour usage, dismissing removes a session, and Forum answers and replies are kept. These changes last until the Durable Object restarts, which resets the demo. Timestamps move forward after 10 quiet minutes, so the demo never looks stale.
+Dispatching a prompt adds a working session. Past 50 sessions the oldest is removed, and each Forum thread keeps its newest 50 replies. Hold and unhold change a harness's state, claiming the earned reset clears its 5-hour usage, dismissing removes a session, and Forum answers and replies are kept. These changes last until the Durable Object restarts, which resets the demo. Timestamps move forward after 10 quiet minutes, so the demo never looks stale.
 
-A real Mac paired to the review address connects and appears beside the demo Mac. The tests are in `tests/integration/app-review.test.ts` and `tests/pbt/app-review-pbt.test.ts`.
+A real Mac paired to the review address connects and appears beside the demo Mac, and requests that name no host go to the real Mac first. A real host that connects with the ID `demo-mac` replaces the demo Mac until it disconnects. Sign-ins with the code are recorded as `auth_signed_in` with `method: "review_code"`. The tests are in `tests/integration/app-review.test.ts` and `tests/pbt/app-review-pbt.test.ts`.

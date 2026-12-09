@@ -80,6 +80,10 @@ export const APP_REVIEW_DEMO_HOST_NAME = "Demo Mac";
 export const APP_REVIEW_DEMO_VERSION = "0.7.4";
 /** Timestamps move forward once they are this old, so the demo always looks current. */
 export const APP_REVIEW_DEMO_REBASE_SECS = 10 * 60;
+/** Dispatch drops the oldest sessions beyond this many, so memory stays bounded. */
+export const APP_REVIEW_DEMO_MAX_TASKS = 50;
+/** Replies drop the oldest posts in a thread beyond this many. */
+export const APP_REVIEW_DEMO_MAX_POSTS_PER_THREAD = 50;
 
 type Row = Record<string, unknown>;
 
@@ -359,7 +363,15 @@ export class AppReviewDemoMac {
         tier: "frontier",
         origin: "dispatch",
       };
-      return { status: 200, body: { task: row }, events: [{ type: "task_updated", task: row }] };
+      // Keep at most APP_REVIEW_DEMO_MAX_TASKS sessions: remove the oldest first.
+      const overflow = state.tasks.length + 1 - APP_REVIEW_DEMO_MAX_TASKS;
+      const removed = overflow > 0
+        ? [...state.tasks]
+          .sort((a, b) => Number(a["created_at_secs"]) - Number(b["created_at_secs"]))
+          .slice(0, overflow)
+          .map((t) => ({ type: "task_removed", task_id: t["id"] }))
+        : [];
+      return { status: 200, body: { task: row }, events: [...removed, { type: "task_updated", task: row }] };
     }
 
     const taskMatch = /^\/v1\/tasks\/([^/]+)(\/focus)?$/.exec(path);
@@ -464,6 +476,11 @@ export class AppReviewDemoMac {
         author: text(input?.["author_label"]) ?? "owner", body: markdown.slice(0, 8000), created_at_secs: now,
       };
       this.forum.posts.push(post);
+      const inThread = this.forum.posts.filter((p) => p["thread_id"] === thread["id"]);
+      if (inThread.length > APP_REVIEW_DEMO_MAX_POSTS_PER_THREAD) {
+        const dropped = new Set(inThread.slice(0, inThread.length - APP_REVIEW_DEMO_MAX_POSTS_PER_THREAD));
+        this.forum.posts = this.forum.posts.filter((p) => !dropped.has(p));
+      }
       thread["updated_at_secs"] = now;
       return { status: 200, body: post, events: [] };
     }

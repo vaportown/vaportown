@@ -460,6 +460,8 @@ export class UserPoolDO {
     };
     this.demoHost = host;
     this.hosts.set(APP_REVIEW_DEMO_HOST_ID, host);
+    // Clients already on the event stream see the demo Mac without refetching.
+    this.broadcastMergedSnapshot();
   }
 
   private priceIds(): VaporPriceIds | null {
@@ -1225,9 +1227,9 @@ export class UserPoolDO {
 
     if (opts.taskId || opts.projectIdOrPath || opts.accountId) return null;
 
-    // Fallback only for untargeted requests.
-    const first = this.hosts.values().next();
-    return first.done ? null : first.value;
+    // Fallback only for untargeted requests. A real host comes before the demo Mac.
+    const hosts = Array.from(this.hosts.values());
+    return hosts.find((host) => !this.isDemoHost(host)) ?? hosts[0] ?? null;
   }
 
   private async dispatchToAuthorizedHost(

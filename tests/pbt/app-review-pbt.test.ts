@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import {
+  APP_REVIEW_DEMO_MAX_POSTS_PER_THREAD,
   APP_REVIEW_DEMO_REBASE_SECS,
   AppReviewDemoMac,
   resolveAppReviewConfig,
@@ -57,5 +58,25 @@ describe("App Review demo account kernels", () => {
         }
       },
     ));
+  });
+});
+
+describe("App Review demo Forum", () => {
+  it("keeps only the newest replies in each thread", () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 120 }), (replies) => {
+      const now = 1_800_000_000;
+      const demo = new AppReviewDemoMac(now);
+      const state = seedDemoHostState(now);
+      const before = demo.forum.posts.filter((p) => p["thread_id"] === "thread-1").length;
+      for (let i = 0; i < replies; i++) {
+        const res = demo.handle(state, "POST", "/v1/forum/posts", { thread_id: "thread-1", body_md: `reply ${i}` }, now + i);
+        assert.equal(res.status, 200);
+      }
+      const thread = demo.forum.posts.filter((p) => p["thread_id"] === "thread-1");
+      assert.equal(thread.length, Math.min(APP_REVIEW_DEMO_MAX_POSTS_PER_THREAD, before + replies));
+      assert.equal(thread.at(-1)!["body"], `reply ${replies - 1}`);
+      // Other threads keep their posts.
+      assert.equal(demo.forum.posts.filter((p) => p["thread_id"] === "thread-2").length, 1);
+    }), { numRuns: 30 });
   });
 });

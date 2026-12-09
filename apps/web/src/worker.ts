@@ -1149,6 +1149,8 @@ export default {
         });
         const result = await authService.verifyMagicLink(token);
         if (!result.ok) return rejected();
+        if (result.value.createdUser) emit("account_created", result.value.user.id);
+        emit("auth_signed_in", result.value.user.id, { method: "review_code" });
 
         const maxAgeSeconds = Math.max(
           60,
