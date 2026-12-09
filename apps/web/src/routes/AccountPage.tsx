@@ -251,6 +251,7 @@ export function AccountPage() {
         setErrorMsg(data.error?.message ?? "Deleting your account did not finish. Some of it, such as canceling your subscription, may already be done. Try again to finish.");
         return;
       }
+      refreshAnalyticsIdentity("signed-out");
       setDeleted(true);
       setDeleteOpen(false);
       setDeleteConfirm("");

@@ -19,9 +19,13 @@ export function telemetryEventTable(clientId: "native" | "web"): DocTable {
   };
 }
 
+/** Properties the proxy accepts but no current client of that kind sends. */
+const NOT_SENT: Readonly<Record<"native" | "web", readonly string[]>> = { native: ["$lib", "$lib_version"], web: [] };
+
 export function commonPropsLine(clientId: "native" | "web"): string {
   const client = TELEMETRY_CLIENTS.find((c) => c.id === clientId) as TelemetryClient;
-  return `Every event also carries: ${propList(Object.keys(client.common))}.`;
+  const names = Object.keys(client.common).filter((name) => !NOT_SENT[clientId].includes(name));
+  return `Every event also carries: ${propList(names)}.`;
 }
 
 export const SERVER_EVENT_TABLE: DocTable = {
@@ -50,14 +54,42 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
   },
   {
     id: "never",
-    heading: "What Vapor never collects",
-    paragraphs: [],
+    heading: "What usage telemetry never contains",
+    paragraphs: [
+      "This list covers usage events and crash reports. Your vapor.town account and Cloud Relay hold more; the next section lists it.",
+    ],
     bullets: [
       "Prompts, model responses, terminal contents, or transcripts.",
       "File paths, repository names, branch names, host names, or command arguments.",
       "Model API keys, OAuth tokens, passwords, or the contents of your harness configuration.",
-      "Email addresses or names in usage events. When you are signed in, events carry your opaque Vapor user id instead.",
-      "Your IP address or location: the proxy drops the address and turns off PostHog's location lookup.",
+      "Email addresses or names. When you are signed in, events carry your opaque account id instead.",
+      "Your IP address, or a location derived from it: the proxy drops the address and turns off PostHog's location lookup.",
+    ],
+  },
+  {
+    id: "account",
+    heading: "Your vapor.town account",
+    paragraphs: [
+      "Using Vapor on one machine needs no account. If you create a vapor.town account, vapor.town keeps what the service needs to run:",
+    ],
+    bullets: [
+      "Your email address, used to sign you in with emailed links and to identify your subscription.",
+      "Your passkeys' public keys, if you add passkeys.",
+      "Your paired devices and their names. `vapor login` uses the machine's host name, Vapor for Mac uses the computer's name, and Vapor for iOS uses the iPhone's name. Each device also keeps its last-seen time, and an iPhone keeps its push notification token.",
+      "Your Vapor Pro subscription. Stripe holds your card and billing details; vapor.town keeps the Stripe customer and subscription ids, the plan, its status, and its dates.",
+      "Cloud Relay traffic. With Vapor Pro, Cloud Relay carries the workspace information you open or send between your devices, including prompts, session states, repository names, directory labels, and Forum answers. The Cloud Relay guide lists what it carries and what it stores.",
+    ],
+  },
+  {
+    id: "processors",
+    heading: "Services that process your data",
+    paragraphs: [],
+    bullets: [
+      "Cloudflare runs vapor.town: the site, its database and file storage, Cloud Relay, and sign-in email.",
+      "Stripe handles Vapor Pro checkout, payments, and billing.",
+      "PostHog stores usage events and crash reports, after vapor.town has filtered them.",
+      "Apple delivers push alerts to Vapor for iOS.",
+      "MET Norway receives a coarse grid cell, never your address, for the home page's weather (described under Events from vapor.town).",
     ],
   },
   {
@@ -82,8 +114,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "crashes",
     heading: "Crash and error reports",
     paragraphs: [
-      "A crash sends an `$exception` event. From the `vapor` CLI and `vapord`, a panic reports its type and a fingerprint, plus its message only when that message is a constant written in Vapor's source; a message composed at run time is replaced by `panic (message withheld)`. Each stack frame names the module and function and, where known, the source file inside Vapor's own code (such as `crates/vapor/src/main.rs`) and line, never a path on your machine.",
-      "From Vapor Browser, a crash reports the crash type, the signal, the exception's constant format string, and each frame's module name and offset. It never includes the composed exception message or the termination reason.",
+      "A crash sends an `$exception` event. From the `vapor` CLI and `vapord`, it carries the type `panic`, a fingerprint, and the panic message only when that message is a constant written in Vapor's source; a message composed at run time becomes `panic (message withheld)`. Each stack frame carries its module, function, and line number, never a file name or path.",
+      "From Vapor Browser, it carries the crash type (an Objective-C exception name, a Mach exception, or a signal), a message made of the signal name, the Mach exception code, and the Objective-C exception's constant format string, each frame's module and offset, a fingerprint, and the version that crashed (`crash_app_version`). It never includes a composed exception message or the termination reason.",
       "Before sending, Vapor replaces every URL with `[url]` and every absolute or `~` path with `[path]`, removes emails, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys, and caps the text at 1 KB. vapor.town scrubs secrets, emails, and home paths again before forwarding. On the website, script errors keep vapor.town URLs as origin and path so a failed script file can be named.",
     ],
   },
@@ -94,7 +126,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
       "The site counts page views, page load timings, and script errors. It sets no analytics cookie. Signed-out visitors get a random id that lasts for one browser tab. Pages are reported by their published route only: a music score, whose address is the score itself, is reported as `/music/score`, and any other unknown address as `/other`.",
       "To tell where visits come from and to filter bots, each event also carries the page that linked to the site (origin and path only, never its query), the landing page's `utm_*` tags, the browser and operating system with their versions, the device type, the browser's user agent string, and a random id for the tab's visit.",
       "When you are signed in, the site reads your session cookie through its own session endpoint to learn your opaque account id, sends one `$identify` event that links the tab's earlier events to it, and then uses the account id. Signing out starts a new random id. The site sends nothing when your browser has Do Not Track or Global Privacy Control turned on.",
-      "The home page's 3D scene reports its renderer, load time, the visitor's local hour (to one decimal), and whether live local weather matched, so we can find slow or broken graphics. It never reports a position.",
+      "The home page's 3D scene shows the local weather. To get it, the page asks vapor.town, which uses the approximate location Cloudflare derives from your IP address, or a position you chose to share in the browser. vapor.town snaps either to a 0.25° grid cell (about 25 km) and sends only that cell to MET Norway for the forecast. The cell is cached per cell, and nothing is logged or stored per visitor.",
+      "The scene also reports its renderer, load time, the visitor's local hour (to one decimal), and whether live local weather matched, so we can find slow or broken graphics. It never reports a position.",
       commonPropsLine("web"),
     ],
     table: telemetryEventTable("web"),
@@ -111,7 +144,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "updates",
     heading: "Update checks",
     paragraphs: [
-      "The `vapor` CLI and `vapord` check vapor.town for a newer release and install only releases whose signed manifest verifies. The check is separate from usage telemetry and still runs when telemetry is off; turn it off with `VAPOR_DISABLE_AUTOUPDATE=1` (no background checks) or `VAPOR_DISABLE_UPDATES=1` (no update checks or installs at all). Vapor for Mac updates through Sparkle. The updates guide has the details.",
+      "The `vapor` CLI and `vapord` check vapor.town for a newer release and install only releases whose signed manifest verifies. The check is separate from usage telemetry and still runs when telemetry is off; turn it off with `VAPOR_DISABLE_AUTOUPDATE=1` (no background checks) or `VAPOR_DISABLE_UPDATES=1` (no update checks or installs at all). Vapor for Mac and Vapor Browser update through Sparkle. Vapor for iOS asks the same endpoint, with the same kind of values and no token or id, for the oldest version that still works with vapor.town. The updates guide has the details.",
       "The request names the product, its version, the release channel, the operating system, the processor architecture, and the install method. It carries no install id, user id, or cookie. When counting is configured, vapor.town writes one row per request to Cloudflare Workers Analytics Engine holding only those six values (a version with an unusual suffix is stored as unknown), and reads daily counts from those rows. The rows hold no IP address or id. When vapor.town cannot be reached, Vapor reads the latest release from GitHub instead, and GitHub sees that request.",
     ],
   },

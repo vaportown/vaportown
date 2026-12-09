@@ -17,8 +17,11 @@
 import {
   PROXY_ADDED_PROPS,
   allowedProps,
+  SITE_HOSTS,
+  UTM_VALUE_RE,
   normalizeSitePath,
   telemetryClientForApp,
+  telemetryReferrer,
   type TelemetryPropRule,
 } from "../data/telemetry-events";
 
@@ -54,7 +57,8 @@ const NAME_RE = /^[a-z0-9_-]{1,32}$/;
 const BUILD_RE = /^[0-9A-Za-z.+-]{1,40}$/;
 const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[0-9A-Za-z.-]{1,32})?(?:\+[0-9A-Za-z.-]{1,32})?$/;
 const OS_VERSION_RE = /^\d{1,4}\.\d{1,4}$/;
-const HASH_RE = /^[0-9a-f]{64}$/;
+/** sha256 hex, or the 128-bit prefix the CLI sends as its crash fingerprint. */
+const HASH_RE = /^[0-9a-f]{32,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A site tab id (apps/web/src/lib/analytics.ts). */
 const ANON_RE = /^anon_[0-9a-f]{16,64}$/;
@@ -67,11 +71,20 @@ function isAnonId(value: unknown): value is string {
   return typeof value === "string" && (UUID_RE.test(value) || ANON_RE.test(value));
 }
 
+/** The site makes `anon_` tab ids; the native apps make UUID install ids. */
+function anonIdFitsClient(clientId: string, value: unknown): boolean {
+  return typeof value === "string" && (clientId === "web" ? ANON_RE.test(value) : UUID_RE.test(value));
+}
+
+/** A client's distinct id: its own kind of anonymous id, or a vapor.town user id. */
+function distinctIdFitsClient(clientId: string, value: string): boolean {
+  return USER_ID_RE.test(value) || anonIdFitsClient(clientId, value);
+}
+
 /** The only distinct ids a client may send: an anonymous id or a vapor.town user id. */
 export function isClientDistinctId(value: unknown): value is string {
   return isAnonId(value) || (typeof value === "string" && USER_ID_RE.test(value));
 }
-const SITE_HOSTS = new Set(["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"]);
 
 /**
  * C2 scrubbing: URLs become `[url]` (vapor.town URLs keep origin and path
@@ -179,26 +192,13 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
 }
 
 const HOST_RE = /^[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/;
-const MAX_REFERRER_BYTES = 512;
+const SHORT_VERSION_RE = /^\d{1,4}(?:\.\d{1,4}){0,2}$/;
 
-/**
- * A referring page as origin and path: never its query, fragment, or user info.
- * A path that looks like it holds an email or a secret is cut back to the origin.
- */
-function sanitizeReferrer(value: string): string | undefined {
-  if (value === "$direct") return value;
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return undefined;
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
-  const path = url.pathname;
-  // Scrubbed without its leading slash, which the scrubber would read as a file path.
-  const rest = path.slice(1);
-  const kept = scrubText(rest, MAX_REFERRER_BYTES) === rest ? `${url.origin}${path}` : url.origin;
-  return kept.length <= MAX_REFERRER_BYTES ? kept : url.origin;
+const BOT_UA_RE = /(?:bot|crawler|spider|crawling)\b|headless|slurp|facebookexternalhit|Lighthouse/i;
+
+/** Site events from crawlers and headless browsers are dropped at the edge. */
+export function isBotUserAgent(userAgent: string | null): boolean {
+  return userAgent !== null && BOT_UA_RE.test(userAgent);
 }
 
 /** Applies one rule; undefined means the property is dropped. */
@@ -233,9 +233,15 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
     case "site_url":
       return typeof value === "string" ? sanitizeSiteUrl(value) : undefined;
     case "referrer":
-      return typeof value === "string" ? sanitizeReferrer(value) : undefined;
+      return typeof value === "string" && value.length <= 2048 ? telemetryReferrer(value) : undefined;
     case "host":
       return typeof value === "string" && (value === "$direct" || HOST_RE.test(value)) ? value.toLowerCase() : undefined;
+    case "uuid":
+      return typeof value === "string" && UUID_RE.test(value) ? value.toLowerCase() : undefined;
+    case "short_version":
+      return typeof value === "string" && SHORT_VERSION_RE.test(value) ? value : undefined;
+    case "utm":
+      return typeof value === "string" && UTM_VALUE_RE.test(value) ? value : undefined;
     case "exception_list":
       return sanitizeExceptionList(value);
   }
@@ -255,7 +261,7 @@ export function sanitizeEvent(raw: unknown, nowMs: number = Date.now()): Sanitiz
 
   // PostHog SDKs may put distinct_id at the top level or inside properties.
   const distinctRaw = raw.distinct_id ?? rawProps.distinct_id;
-  if (!isClientDistinctId(distinctRaw)) return null;
+  if (!isClientDistinctId(distinctRaw) || !distinctIdFitsClient(client.id, distinctRaw)) return null;
   const distinctId = distinctRaw;
   const identified = USER_ID_RE.test(distinctId);
 
@@ -267,6 +273,11 @@ export function sanitizeEvent(raw: unknown, nowMs: number = Date.now()): Sanitiz
     const value = sanitizeValue(rule, rawProps[name]);
     if (value !== undefined) properties[name] = value;
   }
+  // The anonymous id being linked must be the kind this client makes.
+  if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {
+    delete properties.$anon_distinct_id;
+  }
+  if (event === "$identify" && properties.$anon_distinct_id === undefined) return null;
   delete properties.$ip;
   // Person profiles only for a signed-in user id; anonymous ids never create one.
   if (!identified) {
@@ -521,7 +532,10 @@ export async function handleTelemetryRequest(
   if (body === null) return ACCEPTED();
   if (!telemetryEnabled(env)) return ACCEPTED();
 
-  const { events } = sanitizeBatch(body, deps.now());
+  const sanitized = sanitizeBatch(body, deps.now());
+  // Bots are recognized here from the request's own user agent, which is never forwarded.
+  const fromBot = isBotUserAgent(request.headers.get("user-agent"));
+  const events = fromBot ? sanitized.events.filter((e) => e.properties.app !== "vaportown-web") : sanitized.events;
   if (events.length === 0) return ACCEPTED();
 
   const token = env.POSTHOG_TOKEN!.trim();

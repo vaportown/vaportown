@@ -31,10 +31,16 @@ export type TelemetryPropRule =
   | { readonly kind: "text"; readonly max: number }
   /** A vapor.town URL or path: kept as origin and path only, never a query or fragment. */
   | { readonly kind: "site_url" }
-  /** The page that linked to the site: `$direct`, or an http(s) URL kept as origin and path only. */
+  /** The page that linked to the site, reduced by `telemetryReferrer`. */
   | { readonly kind: "referrer" }
   /** A referring host name such as news.ycombinator.com, or `$direct`. */
   | { readonly kind: "host" }
+  /** A UUID. */
+  | { readonly kind: "uuid" }
+  /** A short dotted version such as 17 or 10.15.7. */
+  | { readonly kind: "short_version" }
+  /** A campaign tag: [A-Za-z0-9._ +-]{1,64}. */
+  | { readonly kind: "utm" }
   /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
   | { readonly kind: "exception_list" };
 
@@ -91,7 +97,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     install_method: enumOf(...INSTALL_METHODS),
     schema_v: { kind: "int", min: 1, max: 1 },
     $process_person_profile: BOOL,
-    // The PostHog Swift SDK stamps these on every event; they name the SDK, not the user.
+    // Accepted for a client built on a PostHog SDK; they name the SDK, not the user. No current client sends them.
     $lib: NAME,
     $lib_version: VERSION,
   },
@@ -141,6 +147,16 @@ const NATIVE_CLIENT: TelemetryClient = {
 };
 
 const WEB_URL: TelemetryPropRule = { kind: "site_url" };
+
+/** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
+export const BROWSER_NAMES = [
+  "Bot", "Microsoft Edge", "Opera", "Samsung Internet", "Chrome iOS", "Firefox iOS", "Firefox", "Chrome", "Safari", "Mobile Safari", "Unknown",
+] as const;
+export const OS_NAMES = ["iOS", "Android", "Windows", "Chrome OS", "Mac OS X", "Linux", "Unknown"] as const;
+export const DEVICE_TYPES = ["Desktop", "Mobile", "Tablet"] as const;
+/** The campaign tags the site keeps from a landing page. */
+export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
+export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
 const MS: TelemetryPropRule = { kind: "int", min: 0, max: 600_000 };
 
 /** The vapor.town site itself (apps/web/src/lib/analytics.ts). */
@@ -162,20 +178,17 @@ const WEB_CLIENT: TelemetryClient = {
     online: BOOL,
     // Visit attribution (apps/web/src/lib/attribution.ts): the referring page as
     // origin and path only, the landing page's utm_* tags, and the browser.
-    $session_id: { kind: "text", max: 64 },
+    $session_id: { kind: "uuid" },
     $referrer: { kind: "referrer" },
     $referring_domain: { kind: "host" },
-    utm_source: { kind: "text", max: 200 },
-    utm_medium: { kind: "text", max: 200 },
-    utm_campaign: { kind: "text", max: 200 },
-    utm_content: { kind: "text", max: 200 },
-    utm_term: { kind: "text", max: 200 },
-    $raw_user_agent: { kind: "text", max: 512 },
-    $browser: { kind: "text", max: 64 },
+    utm_source: { kind: "utm" },
+    utm_medium: { kind: "utm" },
+    utm_campaign: { kind: "utm" },
+    $browser: enumOf(...BROWSER_NAMES),
     $browser_version: { kind: "number", min: 0, max: 100_000 },
-    $os: { kind: "text", max: 64 },
-    $os_version: { kind: "text", max: 32 },
-    $device_type: enumOf("Desktop", "Mobile", "Tablet"),
+    $os: enumOf(...OS_NAMES),
+    $os_version: { kind: "short_version" },
+    $device_type: enumOf(...DEVICE_TYPES),
   },
   events: {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
@@ -297,4 +310,35 @@ export function normalizeSitePath(pathname: string): string {
     if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
   }
   return "/other";
+}
+
+/** The site's own hosts (vapor.town and its mirror). */
+export const SITE_HOSTS: ReadonlySet<string> = new Set(["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"]);
+
+/** Referring sites whose page path is public and worth keeping (a story, a thread, a post). */
+const REFERRER_PATH_HOSTS: ReadonlySet<string> = new Set([
+  "news.ycombinator.com", "reddit.com", "www.reddit.com", "old.reddit.com", "x.com", "twitter.com",
+]);
+
+/**
+ * The referrer the site reports: `$direct` when there is none; a vapor.town
+ * page as origin and published route; one of a few public link sites as
+ * origin and path; any other site as its origin only. Never a query,
+ * fragment, or login. Used by the site before sending and by the proxy again.
+ */
+export function telemetryReferrer(value: string): string | undefined {
+  if (value === "" || value === "$direct") return "$direct";
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+  const host = url.hostname.toLowerCase();
+  if (SITE_HOSTS.has(host)) return `${url.origin}${normalizeSitePath(url.pathname)}`;
+  if (REFERRER_PATH_HOSTS.has(host) && /^[A-Za-z0-9/._~-]{0,200}$/.test(url.pathname)) {
+    return `${url.origin}${url.pathname.replace(/\/+$/, "") || "/"}`;
+  }
+  return url.origin;
 }

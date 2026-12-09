@@ -288,7 +288,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       for (const [routePath, expectedSnippet] of [
         ["/", "Keep coding agents running across every subscription"],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
-        ["/docs/faq", "A source-built iPhone companion can check a paired host and answer its Forum questions."],
+        ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
         ["/app", "Build the companion from source"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
@@ -395,6 +395,15 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         enabled: true,
         commitSha: "test-sha",
       });
+
+      // The kill switch matches the /t/* proxy: false, 0, or off.
+      for (const flag of ["false", "0", "off", "OFF"]) {
+        const killed = await worker.fetch(
+          new Request("https://vapor.town/api/analytics/config"),
+          { ...env, POSTHOG_TOKEN: "phc_TestPublicToken123", TELEMETRY_ENABLED: flag },
+        );
+        assert.equal(((await killed.json()) as { enabled: boolean }).enabled, false, flag);
+      }
 
       // Disabled on non-production hostnames even if token is present
       const analyticsPreview = await worker.fetch(

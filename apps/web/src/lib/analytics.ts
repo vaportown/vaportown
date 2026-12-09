@@ -195,7 +195,10 @@ export function refreshAnalyticsIdentity(change: "signed-in" | "signed-out"): vo
   knownUserIdAt = 0;
   try {
     window.sessionStorage.removeItem(IDENTITY_KEY);
-    if (change === "signed-out") window.sessionStorage.removeItem(SESSION_KEY);
+    if (change === "signed-out") {
+      window.sessionStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(SESSION_ID_KEY);
+    }
   } catch {
     // Nothing cached.
   }
