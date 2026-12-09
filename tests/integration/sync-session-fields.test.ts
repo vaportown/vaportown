@@ -1,0 +1,575 @@
+// Session records (core/core_tasks) are stored with their readable fields blank, whatever a
+// client sends: through the real push and pull handlers, the per-account Durable Object and a
+// SQLite tenant database. "Today's relay" below is the unmodified merge replayed on its own
+// state, the way the push handler assigns sequence numbers.
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { describe, it } from "node:test";
+import {
+  createCloudflareD1ProvisionerAdapter,
+  createInMemoryUserBlobStore,
+  createTenantDirectory,
+} from "../../packages/adapters/src/index.ts";
+import type {
+  SyncOp,
+  SyncPullResponse,
+  SyncPushResponse,
+  UserD1DatabasePort,
+  UserD1PreparedStatementPort,
+  UserD1ResultPort,
+} from "../../packages/contracts/src/index.ts";
+import {
+  blankSessionEnvelope,
+  formatHlc,
+  mergeEntityEnvelope,
+  type EntitySyncState,
+} from "../../packages/domain/src/index.ts";
+import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
+import { UserPoolDO, type DurableObjectNamespaceLike } from "../../apps/web/src/server/user-pool-do.ts";
+import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
+import { createMockWebSocketPair, createSqliteD1Shim, type MockWebSocket } from "../support/relay-runtime.ts";
+
+const sha256Hex = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
+const T0 = 1_765_100_000_000;
+const stamp = (ms: number, device: string) => formatHlc({ ms, counter: 0, device });
+const MAC = "000000000000a11c";
+const PHONE = "00000000000001f0";
+
+function createSqliteUserPort(): { raw: DatabaseSync; port: UserD1DatabasePort } {
+  const raw = new DatabaseSync(":memory:");
+  const makeStmt = (sql: string, bound: unknown[] = []): UserD1PreparedStatementPort => ({
+    bind: (...values: unknown[]) => makeStmt(sql, values),
+    async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
+      const row = raw.prepare(sql).get(...(bound as never[])) as Record<string, unknown> | undefined;
+      if (!row) return null;
+      return (colName !== undefined ? (row[colName] ?? null) : row) as T | null;
+    },
+    async all<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
+      const rows = raw.prepare(sql).all(...(bound as never[])) as T[];
+      return { results: rows, success: true, meta: { changes: 0, size_after: Number(raw.prepare("PRAGMA page_count").get()!.page_count) * 4096 } };
+    },
+    async run<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
+      const res = raw.prepare(sql).run(...(bound as never[]));
+      return { results: [], success: true, meta: { changes: Number(res.changes), last_row_id: Number(res.lastInsertRowid) } };
+    },
+  });
+  return {
+    raw,
+    port: {
+      prepare: (q) => makeStmt(q),
+      async batch<T = unknown>(stmts: readonly UserD1PreparedStatementPort[]) {
+        raw.exec("BEGIN IMMEDIATE");
+        try {
+          const out: UserD1ResultPort<T>[] = [];
+          for (const s of stmts) out.push(await s.run<T>());
+          raw.exec("COMMIT");
+          return out;
+        } catch (err) {
+          raw.exec("ROLLBACK");
+          throw err;
+        }
+      },
+    },
+  };
+}
+
+type EntityRow = { namespace: string; table_name: string; pk: string; hlc: string; fence: number; deleted: number;
+  col_hlcs_json: string; envelope_json: string; updated_seq: number };
+type ChangeRow = { server_seq: number; namespace: string; table_name: string; pk: string; op: string; hlc: string;
+  fence: number; col_hlcs_json: string; envelope_json: string };
+
+async function relay() {
+  const { db, d1 } = createSqliteD1Shim();
+  const tenants = new Map<string, DatabaseSync>();
+  let nowMs = T0;
+  const provisioner = createCloudflareD1ProvisionerAdapter({
+    cfAccountId: "0".repeat(32),
+    cfApiToken: "test-cf-d1-provision-token",
+    fetchImpl: async (_input, init) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { name: string };
+      return Response.json({ success: true, result: { uuid: `11111111-2222-3333-4444-${sha256Hex(body.name).slice(0, 12)}`, name: body.name } });
+    },
+    localDatabaseFactory: (databaseId) => {
+      const created = createSqliteUserPort();
+      tenants.set(databaseId, created.raw);
+      return created.port;
+    },
+  });
+  const blobStore = createInMemoryUserBlobStore();
+  const sockets: MockWebSocket[] = [];
+  const pending: Promise<unknown>[] = [];
+  const instances = new Map<string, UserPoolDO>();
+  const namespace: DurableObjectNamespaceLike = {
+    idFromName: (name: string) => name,
+    get(id: unknown) {
+      const key = String(id);
+      let inst = instances.get(key);
+      if (!inst) {
+        inst = new UserPoolDO({ waitUntil(p) { pending.push(p); } }, {
+          DB: d1,
+          __d1Provisioner: provisioner,
+          __blobStore: blobStore,
+          __nowMs: () => nowMs,
+          __createWebSocketPair() { const pair = createMockWebSocketPair(); sockets.push(pair[0]); return pair; },
+          __createUpgradeResponse: () => new Response(null, { status: 200 }),
+        });
+        instances.set(key, inst);
+      }
+      return inst;
+    },
+  };
+  const env: WorkerEnv = {
+    DB: d1, USER_POOL_DO: namespace, APP_ORIGIN: "https://vapor.town", AUTH_MODE: "dev",
+    RELAY_REQUIRE_SUBSCRIPTION: "true", __clock: { nowMs: () => nowMs },
+  };
+  const billing = createD1BillingStore(d1);
+  db.exec("INSERT INTO users VALUES ('owner', 'owner@example.test', 1, 1)");
+  for (const [id, kind, hostId] of [["mac-1", "mac", "host-a"], ["mac-2", "mac", "host-b"], ["phone-1", "ios", null]] as const) {
+    await billing.insertDevice({ id, accountId: "owner", name: id, kind, hostId, tokenHash: sha256Hex(`tok-${id}`),
+      apnsToken: null, apnsEnvironment: null, lastSeenAtMs: nowMs, createdAtMs: nowMs, revokedAtMs: null });
+  }
+  await billing.upsertSubscription({ accountId: "owner", plan: "pro", status: "active", updatedAtMs: nowMs });
+  const req = (path: string, device: string, init?: RequestInit) => worker.fetch(new Request(`https://vapor.town${path}`, {
+    ...init, headers: { authorization: `Bearer tok-${device}`, ...(init?.headers ?? {}) },
+  }), env);
+  const settle = async () => { while (pending.length) await Promise.all(pending.splice(0)); };
+
+  const api = {
+    blobStore,
+    advance(ms: number) { nowMs += ms; },
+    async push(device: string, ops: readonly SyncOp[], extra: Record<string, unknown> = {}) {
+      const res = await req("/api/relay/v1/sync/push", device, { method: "POST", body: JSON.stringify({ deviceId: device, ops, ...extra }) });
+      const text = await res.text();
+      await settle();
+      return { status: res.status, text, body: JSON.parse(text) as SyncPushResponse & { ok?: boolean; error?: { code: string } } };
+    },
+    async pull(device: string, sinceSeq = 0) {
+      const res = await req(`/api/relay/v1/sync/pull?sinceSeq=${sinceSeq}&limit=500`, device);
+      const text = await res.text();
+      return { status: res.status, text, body: JSON.parse(text) as SyncPullResponse };
+    },
+    async putBlob(device: string, bytes: Uint8Array) {
+      const sha = sha256Hex(bytes);
+      const res = await req(`/api/relay/v1/blobs/${sha}`, device, { method: "PUT", headers: { "content-type": "application/json" }, body: bytes });
+      assert.equal(res.status, 200, await res.clone().text());
+      return sha;
+    },
+    async getBlob(device: string, sha: string) {
+      return (await req(`/api/relay/v1/blobs/${sha}`, device)).status;
+    },
+    /** A connected host that announced its name, and a phone listening for sync deltas. */
+    async connect() {
+      assert.equal((await req("/api/relay/agent/ws?hostId=host-a", "mac-1", { headers: { upgrade: "websocket" } })).status, 200);
+      const host = sockets.at(-1)!;
+      host.send(JSON.stringify({ type: "host_hello", hostId: "host-a", hostName: "Studio Mac" }));
+      await settle();
+      assert.equal((await req("/api/relay/v1/events", "phone-1", { headers: { upgrade: "websocket" } })).status, 200);
+      const phone = sockets.at(-1)!;
+      return { phoneEvents: () => phone.peer!.sent.map((s) => JSON.parse(s) as Record<string, unknown>) };
+    },
+    tenant(): DatabaseSync {
+      assert.equal(tenants.size, 1);
+      return [...tenants.values()][0]!;
+    },
+    entities(): EntityRow[] {
+      return api.tenant().prepare("SELECT * FROM _vapor_entities ORDER BY namespace, table_name, pk").all() as EntityRow[];
+    },
+    entity(table: string, pk: string): EntityRow {
+      return api.tenant().prepare("SELECT * FROM _vapor_entities WHERE table_name=? AND pk=?").get(table, pk) as EntityRow;
+    },
+    changelog(): ChangeRow[] {
+      return api.tenant().prepare("SELECT * FROM _vapor_changelog ORDER BY server_seq").all() as ChangeRow[];
+    },
+    /** Every text value in every table of the tenant database. */
+    dump(): string {
+      const tenant = api.tenant();
+      const tables = tenant.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[];
+      return tables.map(({ name }) => JSON.stringify(tenant.prepare(`SELECT * FROM "${name}"`).all())).join("\n");
+    },
+  };
+  return api;
+}
+
+/** Today's relay: the unmodified merge on its own state, with the push handler's sequence rule. */
+class TodaysRelay {
+  readonly rows = new Map<string, EntitySyncState & { updatedSeq: number }>();
+  readonly changes: Array<{ serverSeq: number; table: string; pk: string; op: string; state: EntitySyncState }> = [];
+  head = 0;
+  push(ops: readonly SyncOp[]): { accepted: number; serverSeq: number } {
+    const staged: Array<{ op: SyncOp; state: EntitySyncState }> = [];
+    const working = new Map(this.rows);
+    for (const op of ops) {
+      const key = `${op.namespace}\0${op.table}\0${op.pk}`;
+      const merged = mergeEntityEnvelope(working.get(key) ?? null, op);
+      if (!merged.applied) continue;
+      working.set(key, { ...merged.state, updatedSeq: this.head });
+      staged.push({ op, state: merged.state });
+    }
+    for (const { op, state } of staged) {
+      const serverSeq = ++this.head;
+      this.rows.set(`${op.namespace}\0${op.table}\0${op.pk}`, { ...state, updatedSeq: serverSeq });
+      this.changes.push({ serverSeq, table: op.table, pk: op.pk, op: state.deleted ? "delete" : "upsert", state });
+    }
+    return { accepted: staged.length, serverSeq: this.head };
+  }
+  row(table: string, pk: string, namespace = "core") {
+    return this.rows.get(`${namespace}\0${table}\0${pk}`)!;
+  }
+}
+
+// What a released host's write_task sends: the whole record, `pid` removed, `_col_hlcs` with
+// the stamp of each field, and changedCols holding the fields that changed.
+type Session = Record<string, unknown>;
+const READABLE = {
+  prompt: "Refactor the invoice exporter so totals round once. ".repeat(110),
+  title: "Refactor the invoice exporter",
+  cwd: "~/src/ledger-app",
+  project: "ledger-app",
+  headline: "Asked which rounding mode the tests expect",
+  rex_session: "vapor-ledger-app",
+  rex_window: "@4",
+  rex_block: "%17",
+  attentionMessage: "Which rounding mode should the totals use?",
+  pinnedTitle: "Invoice rounding (pinned)",
+};
+const MARKERS = [READABLE.prompt.slice(0, 40), READABLE.title, READABLE.cwd, READABLE.project, READABLE.headline,
+  READABLE.rex_session, READABLE.attentionMessage];
+
+function releasedSession(id: string, hostId: string, overrides: Session = {}): Session {
+  return {
+    id, prompt: READABLE.prompt, title: READABLE.title, provider: "claude", cwd: READABLE.cwd, project: READABLE.project,
+    rex_session: READABLE.rex_session, rex_window: READABLE.rex_window, rex_block: READABLE.rex_block,
+    account_id: "work", session_id: `${id}-conv`, state: "needs_you", headline: READABLE.headline,
+    created_at_secs: 1_765_100_000, updated_at_secs: 1_765_100_000, host_id: hostId, model: "opus",
+    attention: { kind: "question", message: READABLE.attentionMessage, since_secs: 1_765_100_030 },
+    facets: { lane: "billing" },
+    ...overrides,
+  };
+}
+
+class ReleasedHost {
+  readonly records = new Map<string, { record: Session; stamps: Record<string, string> }>();
+  private seq = 0;
+  constructor(readonly device: string, readonly deviceHex: string, private ms = T0) {}
+  /** write_task: stamps only the fields whose value differs from the local copy. */
+  write(record: Session, fence = 1): SyncOp {
+    this.ms += 1000;
+    const hlc = stamp(this.ms, this.deviceHex);
+    const previous = this.records.get(String(record["id"]));
+    const stamps = { ...(previous?.stamps ?? {}) };
+    const changed: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(record)) {
+      if (JSON.stringify(previous?.record[key]) !== JSON.stringify(value)) {
+        stamps[key] = hlc;
+        changed[key] = value;
+      }
+    }
+    if (!Object.keys(changed).length) { stamps["updated_at_secs"] = hlc; changed["updated_at_secs"] = record["updated_at_secs"]; }
+    this.records.set(String(record["id"]), { record: structuredClone(record), stamps });
+    return { localSeq: ++this.seq, namespace: "core", table: "core_tasks", pk: String(record["id"]), op: "upsert", hlc, fence,
+      changedCols: changed, envelope: { ...record, _col_hlcs: { ...stamps } } };
+  }
+  /** The released apply rule: a field takes the remote value only when its stamp is strictly later. */
+  apply(pk: string, envelope: Record<string, unknown>, colHlcs: Record<string, string>) {
+    const local = this.records.get(pk);
+    if (!local) return;
+    for (const [key, value] of Object.entries(envelope)) {
+      const remote = colHlcs[key];
+      if (remote !== undefined && (local.stamps[key] === undefined || remote > local.stamps[key]!)) {
+        local.record[key] = value;
+        local.stamps[key] = remote;
+      }
+    }
+  }
+}
+
+function assertStampsAndSequences(actual: EntityRow, expected: EntitySyncState & { updatedSeq: number }, label: string) {
+  assert.equal(actual.hlc, expected.hlc, `${label}: hlc`);
+  assert.deepEqual(JSON.parse(actual.col_hlcs_json), expected.colHlcs, `${label}: field stamps`);
+  assert.equal(actual.fence, expected.fence, `${label}: fence`);
+  assert.equal(Boolean(actual.deleted), expected.deleted, `${label}: deleted`);
+  assert.equal(actual.updated_seq, expected.updatedSeq, `${label}: sequence`);
+}
+
+function assertNoReadable(text: string, label: string) {
+  for (const marker of MARKERS) assert.equal(text.includes(marker), false, `${label} holds "${marker.slice(0, 30)}"`);
+}
+
+describe("session records are stored with their readable fields blank", () => {
+  it("an old build's push with readable fields is stored blank, in the changelog and the broadcast too, and its answer is today's", async () => {
+    const r = await relay();
+    const { phoneEvents } = await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    const today = new TodaysRelay();
+    const ops = [
+      host.write(releasedSession("s-unpinned", "host-a")),
+      host.write(releasedSession("s-pinned", "host-a", { title: READABLE.pinnedTitle, title_pinned: true })),
+      host.write(releasedSession("s-gone-host", "host-z")),
+    ];
+    assert.ok(JSON.stringify(ops[0]!.envelope).length < 8192 && JSON.stringify(ops[0]!.envelope).length > 6000);
+
+    const res = await r.push("mac-1", ops);
+    const expected = today.push(ops);
+    assert.equal(res.status, 200, res.text);
+    assert.equal(res.body.accepted, expected.accepted);
+    assert.equal(res.body.serverSeq, expected.serverSeq);
+    assert.equal(res.body.rejectedQuota, false);
+
+    const unpinned = JSON.parse(r.entity("core_tasks", "s-unpinned").envelope_json) as Session;
+    assert.deepEqual(unpinned, {
+      ...releasedSession("s-unpinned", "host-a"),
+      prompt: "", title: "Session on Studio Mac", cwd: "", project: "", headline: "", rex_session: "",
+      rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
+    });
+    const pinned = JSON.parse(r.entity("core_tasks", "s-pinned").envelope_json) as Session;
+    assert.equal(pinned["title"], READABLE.pinnedTitle, "a title the person pinned is kept");
+    assert.equal(pinned["prompt"], "");
+    assert.equal((JSON.parse(r.entity("core_tasks", "s-gone-host").envelope_json) as Session)["title"], "Session on another computer");
+
+    for (const pk of ["s-unpinned", "s-pinned", "s-gone-host"]) {
+      assertStampsAndSequences(r.entity("core_tasks", pk), today.row("core_tasks", pk), pk);
+    }
+    const changelog = r.changelog();
+    assert.equal(changelog.length, 3);
+    for (const change of changelog) {
+      assert.equal(change.envelope_json, r.entity("core_tasks", change.pk).envelope_json, "the changelog carries the stored blanks");
+    }
+    const delta = phoneEvents().find((event) => event["type"] === "sync_delta");
+    assert.ok(delta);
+    const deltaText = JSON.stringify(delta);
+    assertNoReadable(deltaText.replaceAll(READABLE.pinnedTitle, ""), "the sync_delta broadcast");
+    assertNoReadable(r.dump().replaceAll(READABLE.pinnedTitle, ""), "the tenant database");
+  });
+
+  it("what a second device pulls after an old build's push is blank, and so is catch-up from the stored rows", async () => {
+    const r = await relay();
+    await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    await r.push("mac-1", [host.write(releasedSession("s-1", "host-a"))]);
+    const pulled = await r.pull("phone-1");
+    assert.equal(pulled.status, 200);
+    assert.equal(pulled.body.changes.length, 1);
+    const env = pulled.body.changes[0]!.envelope;
+    for (const key of ["prompt", "cwd", "project", "headline", "rex_session"]) assert.equal(env[key], "", key);
+    assert.equal(env["rex_window"], null);
+    assert.equal(env["title"], "Session on Studio Mac");
+    assertNoReadable(pulled.text, "the pull");
+    // Every key a released decoder requires is present with its type.
+    for (const key of ["id", "prompt", "title", "provider", "cwd", "project", "rex_session", "rex_window", "rex_block",
+      "account_id", "session_id", "state", "headline", "created_at_secs", "updated_at_secs"]) assert.ok(key in env, key);
+    assertNoReadable(r.dump(), "the tenant database");
+  });
+
+  it("a new build's push, already blank, is stored exactly as today's relay stores it", async () => {
+    const r = await relay();
+    await r.connect();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const blank = releasedSession("s-new", "host-a", {
+      prompt: "", title: "Session on Studio Mac", cwd: "", project: "", headline: "", rex_session: "",
+      rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
+    });
+    const pinned = { ...blank, id: "s-new-pinned", title: "Typed by the person", title_pinned: true };
+    const ops = [host.write(blank), host.write(pinned)];
+    const res = await r.push("mac-1", ops);
+    const expected = today.push(ops);
+    assert.equal(res.body.accepted, expected.accepted);
+    assert.equal(res.body.serverSeq, expected.serverSeq);
+    for (const pk of ["s-new", "s-new-pinned"]) {
+      const row = r.entity("core_tasks", pk);
+      assert.equal(row.envelope_json, JSON.stringify(today.row("core_tasks", pk).envelope), `${pk} byte-identical`);
+      assertStampsAndSequences(row, today.row("core_tasks", pk), pk);
+    }
+    for (const [i, change] of r.changelog().entries()) {
+      assert.equal(change.envelope_json, JSON.stringify(today.changes[i]!.state.envelope));
+    }
+  });
+
+  it("other tables, plugin rows and session deletes are stored byte-identical to today", async () => {
+    const r = await relay();
+    await r.connect();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const h = (n: number) => stamp(T0 + n * 1000, MAC);
+    const plain = (localSeq: number, namespace: SyncOp["namespace"], table: string, pk: string, env: Record<string, unknown>, at: number): SyncOp =>
+      ({ localSeq, namespace, table, pk, op: "upsert", hlc: h(at), fence: 1, changedCols: env, envelope: env });
+    const readable = { prompt: READABLE.prompt.slice(0, 300), title: READABLE.title, cwd: READABLE.cwd, headline: READABLE.headline };
+    const created = host.write(releasedSession("s-del", "host-a"));
+    const first = [
+      plain(1, "core", "core_record_facets", "f-1", { record_id: "s-del", namespace: "notes", value: readable }, 1),
+      plain(2, "core", "core_plugins", "p-1", { id: "p-1", ...readable }, 1),
+      plain(3, "plugin:forum", "posts", "post-1", { id: "post-1", body: READABLE.prompt.slice(0, 200), ...readable }, 1),
+      plain(4, "plugin:forum", "threads", "thread-1", { id: "thread-1", ...readable }, 1),
+      plain(5, "plugin:notes", "items", "n-1", { prompt: READABLE.prompt.slice(0, 100), title: READABLE.title }, 1),
+      plain(6, "core", "tasks", "legacy-1", { id: "legacy-1", ...readable }, 1),
+      created,
+    ];
+    const schemaMigrations = [{ namespace: "plugin:notes", table: "items", columns: [{ name: "prompt", type: "TEXT", nullable: true }, { name: "title", type: "TEXT", nullable: true }] }];
+    const res = await r.push("mac-1", first, { schemaMigrations });
+    assert.equal(res.status, 200, res.text);
+    assert.deepEqual([res.body.accepted, res.body.serverSeq], Object.values(today.push(first)));
+    const remove: SyncOp = { localSeq: 8, namespace: "core", table: "core_tasks", pk: "s-del", op: "delete", hlc: stamp(T0 + 60_000, MAC), fence: 1, changedCols: {}, envelope: {} };
+    const del = await r.push("mac-1", [remove]);
+    assert.deepEqual([del.body.accepted, del.body.serverSeq], Object.values(today.push([remove])));
+
+    for (const row of r.entities()) {
+      const ref = today.row(row.table_name, row.pk, row.namespace);
+      assertStampsAndSequences(row, ref, `${row.namespace}/${row.table_name}/${row.pk}`);
+      if (row.table_name !== "core_tasks") assert.equal(row.envelope_json, JSON.stringify(ref.envelope), `${row.table_name} byte-identical`);
+    }
+    const tombstone = r.entity("core_tasks", "s-del");
+    assert.equal(tombstone.deleted, 1);
+    assert.equal(tombstone.envelope_json, JSON.stringify(today.row("core_tasks", "s-del").envelope));
+    assert.equal(r.changelog().at(-1)!.envelope_json, "{}");
+    assert.equal(r.tenant().prepare('SELECT prompt FROM "p:plugin:notes:items" WHERE _pk=?').get("n-1")?.prompt, READABLE.prompt.slice(0, 100));
+  });
+
+  it("blanking never creates or raises a stamp and never adds a sequence: a released host's whole history against today's relay", async () => {
+    const r = await relay();
+    await r.connect();
+    const today = new TodaysRelay();
+    const mac = new ReleasedHost("mac-1", MAC);
+    const phone = new ReleasedHost("phone-1", PHONE, T0 + 100_000);
+    const steps: Array<[string, SyncOp[]]> = [];
+    let record = releasedSession("s-1", "host-a");
+    steps.push(["mac-1", [mac.write(record), mac.write(releasedSession("s-2", "host-a", { title: READABLE.pinnedTitle, title_pinned: true }))]]);
+    record = { ...record, state: "working", attention: null, updated_at_secs: 1_765_100_100 };
+    const second = mac.write(record);
+    steps.push(["mac-1", [second]]);
+    steps.push(["mac-1", [second]]); // the acknowledgement was lost: the same push again
+    record = { ...record, title: "Refactor the invoice exporter and its tests", headline: "Running the suite" };
+    steps.push(["mac-1", [mac.write(record)]]);
+    record = { ...record, prompt: `${READABLE.prompt} Also update the changelog.`, rex_window: "@5" };
+    steps.push(["mac-1", [mac.write(record, 2)]]);
+    for (const [device, ops] of steps) {
+      const res = await r.push(device, ops);
+      const expected = today.push(ops);
+      assert.equal(res.status, 200, res.text);
+      assert.equal(res.body.accepted, expected.accepted, `accepted after ${ops.map((o) => o.localSeq)}`);
+      assert.equal(res.body.serverSeq, expected.serverSeq);
+    }
+    // A phone that pulled the blank record archives it with a whole-record write of its copy.
+    const pulled = await r.pull("phone-1");
+    const latest = pulled.body.changes.filter((c) => c.pk === "s-1").at(-1)!;
+    const { _col_hlcs: _ignored, ...copy } = latest.envelope as Session;
+    phone.records.set("s-1", { record: copy, stamps: { ...latest.colHlcs } });
+    const archive = phone.write({ ...copy, state: "archived" }, 2);
+    const archived = await r.push("phone-1", [archive]);
+    assert.deepEqual([archived.body.accepted, archived.body.serverSeq], Object.values(today.push([archive])));
+
+    for (const row of r.entities()) assertStampsAndSequences(row, today.row(row.table_name, row.pk), row.pk);
+    const changelog = r.changelog();
+    assert.equal(changelog.length, today.changes.length);
+    for (const [i, change] of changelog.entries()) {
+      const ref = today.changes[i]!;
+      assert.deepEqual([change.server_seq, change.pk, change.op, change.hlc, change.fence, JSON.parse(change.col_hlcs_json)],
+        [ref.serverSeq, ref.pk, ref.op, ref.state.hlc, ref.state.fence, ref.state.colHlcs]);
+    }
+    const stored = JSON.parse(r.entity("core_tasks", "s-1").envelope_json) as Session;
+    assert.equal(stored["state"], "archived");
+    assert.equal(stored["prompt"], "");
+    assertNoReadable(r.dump().replaceAll(READABLE.pinnedTitle, ""), "the tenant database");
+  });
+
+  it("an envelope over 8 KiB is refused with USE_BLOB_STORAGE exactly as before", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const big = host.write(releasedSession("s-big", "host-a", { prompt: "p".repeat(9000) }));
+    const res = await r.push("mac-1", [big]);
+    assert.equal(res.status, 413);
+    assert.deepEqual(res.body, { ok: false, error: { code: "USE_BLOB_STORAGE" } });
+    // The refusal is decided on what the client sent, before any field is blanked.
+    const edge = host.write(releasedSession("s-edge", "host-a", { prompt: "p".repeat(7900) }));
+    const len = new TextEncoder().encode(JSON.stringify(mergeEntityEnvelope(null, edge).state.envelope)).length;
+    assert.ok(len > 8192 && JSON.stringify(blankSessionEnvelope(mergeEntityEnvelope(null, edge).state.envelope, null)).length < 8192);
+    const edgeRes = await r.push("mac-1", [edge]);
+    assert.equal(edgeRes.status, 413);
+  });
+
+  it("a released host keeps its own prompt after pulling back its blanked change and after catch-up", async () => {
+    const r = await relay();
+    await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    const original = releasedSession("s-own", "host-a");
+    await r.push("mac-1", [host.write(original)]);
+    const before = JSON.stringify(host.records.get("s-own")!.record);
+    // Pull back its own change.
+    for (const change of (await r.pull("mac-1")).body.changes) host.apply(change.pk, change.envelope, change.colHlcs);
+    assert.equal(JSON.stringify(host.records.get("s-own")!.record), before);
+    // Catch-up from the stored rows.
+    const row = r.entity("core_tasks", "s-own");
+    host.apply("s-own", JSON.parse(row.envelope_json), JSON.parse(row.col_hlcs_json));
+    assert.equal(JSON.stringify(host.records.get("s-own")!.record), before);
+    // Every blanked field carries exactly the host's own stamp, never a later one.
+    const stamps = JSON.parse(row.col_hlcs_json) as Record<string, string>;
+    for (const key of ["prompt", "title", "cwd", "project", "headline", "rex_session", "rex_window", "rex_block", "attention"]) {
+      assert.equal(stamps[key], host.records.get("s-own")!.stamps[key], key);
+    }
+  });
+
+  it("on an equal stamp a readable value does not replace the stored blank, and the answer is today's", async () => {
+    const r = await relay();
+    const { phoneEvents } = await r.connect();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const first = host.write(releasedSession("s-eq", "host-a"));
+    await r.push("mac-1", [first]);
+    today.push([first]);
+    const storedBefore = r.entity("core_tasks", "s-eq");
+    const deltasBefore = phoneEvents().filter((e) => e["type"] === "sync_delta").length;
+    // The same record again, every field at its stored stamp with its readable value.
+    const again = await r.push("mac-1", [{ ...first, localSeq: 2 }]);
+    assert.deepEqual([again.body.accepted, again.body.serverSeq], Object.values(today.push([{ ...first, localSeq: 2 }])));
+    assert.equal(again.body.accepted, 0);
+    assert.deepEqual(r.entity("core_tasks", "s-eq"), storedBefore);
+    assert.equal(r.changelog().length, 1);
+    assert.equal(phoneEvents().filter((e) => e["type"] === "sync_delta").length, deltasBefore);
+    // A readable value under a changedCols entry at the stored stamp: still blank, still not applied.
+    const tie = await r.push("mac-1", [{ ...first, localSeq: 3, changedCols: { prompt: "zzz readable at the same stamp" },
+      envelope: { ...first.envelope, prompt: "zzz readable at the same stamp" } }]);
+    assert.equal(tie.body.accepted, 0);
+    assert.equal(r.entity("core_tasks", "s-eq").envelope_json, storedBefore.envelope_json);
+  });
+
+  it("a blob that held a readable field is never referenced and is collected at the next acknowledged pull", async () => {
+    const r = await relay();
+    await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    const longPrompt = JSON.stringify(`Long prompt ${"with many words ".repeat(700)}`);
+    const bytes = new TextEncoder().encode(longPrompt);
+    const sha = await r.putBlob("mac-1", bytes);
+    const ref = { _vapor_blob: { sha256: sha, bytes: bytes.byteLength, mime: "application/json" } };
+    // A plugin row that references a different blob keeps it.
+    const kept = new TextEncoder().encode(JSON.stringify(`Kept ${"plugin text ".repeat(800)}`));
+    const keptSha = await r.putBlob("mac-1", kept);
+    const op = host.write(releasedSession("s-blob", "host-a", { prompt: ref }));
+    const note: SyncOp = { localSeq: 99, namespace: "core", table: "core_plugins", pk: "p-blob", op: "upsert", hlc: op.hlc, fence: 1,
+      changedCols: { body: { _vapor_blob: { sha256: keptSha, bytes: kept.byteLength, mime: "application/json" } } },
+      envelope: { body: { _vapor_blob: { sha256: keptSha, bytes: kept.byteLength, mime: "application/json" } } } };
+    const res = await r.push("mac-1", [op, note]);
+    assert.equal(res.status, 200, res.text);
+    assert.equal(JSON.parse(r.entity("core_tasks", "s-blob").envelope_json)["prompt"], "");
+    const refs = () => r.tenant().prepare("SELECT sha256, refs, changed_ms, changed_seq FROM _vapor_blob_refs ORDER BY sha256").all().map((row) => ({ ...row })) as Array<Record<string, unknown>>;
+    assert.deepEqual(refs().find((row) => row["sha256"] === sha), { sha256: sha, refs: 0, changed_ms: 0, changed_seq: 0 });
+    assert.equal(refs().find((row) => row["sha256"] === keptSha)?.["refs"], 1);
+    const r2Before = (JSON.parse((r.tenant().prepare("SELECT state FROM _vapor_ledger").get() as { state: string }).state) as { r2Bytes: number }).r2Bytes;
+
+    assert.equal((await r.pull("phone-1")).status, 200);
+    assert.equal(await r.getBlob("phone-1", sha), 404, "the readable bytes are deleted");
+    assert.equal(r.tenant().prepare("SELECT COUNT(*) AS n FROM _vapor_blobs_meta WHERE sha256=?").get(sha)!["n"], 0);
+    assert.equal(await r.getBlob("phone-1", keptSha), 200, "a referenced blob stays");
+    const r2After = (JSON.parse((r.tenant().prepare("SELECT state FROM _vapor_ledger").get() as { state: string }).state) as { r2Bytes: number }).r2Bytes;
+    assert.equal(r2Before - r2After, bytes.byteLength);
+
+    // The old build resends after a lost acknowledgement: it uploads again, nothing is applied, and
+    // the new copy is collected the same way.
+    await r.putBlob("mac-1", bytes);
+    const again = await r.push("mac-1", [{ ...op, localSeq: 100 }]);
+    assert.equal(again.body.accepted, 0);
+    assert.equal(await r.getBlob("phone-1", sha), 200);
+    assert.equal((await r.pull("phone-1", again.body.serverSeq)).status, 200);
+    assert.equal(await r.getBlob("phone-1", sha), 404);
+    assertNoReadable(r.dump(), "the tenant database");
+  });
+});

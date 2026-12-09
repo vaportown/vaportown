@@ -1595,6 +1595,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         paragraphs: [
           "Cloud Relay carries the workspace information you open or send, including task prompts, session states, repository names, directory labels, account nicknames, usage readings, Forum posts, and answers.",
           "Full terminal transcripts and model API credentials never leave the host.",
+          "Cloud Relay does not store these fields of synced session records: the prompt, the folder, the automatic title, the project, the headline, the terminal session names, and the question a session is waiting on. It stores them blank, whatever a device sends, and keeps a title you typed yourself. Other computers show such a session as \"Session on\" followed by the computer's name.",
         ],
         terminal: {
           title: "Unpair this machine",
