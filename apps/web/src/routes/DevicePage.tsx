@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 
 interface SessionResponse {
@@ -239,6 +240,15 @@ export function DevicePage() {
                     </div>
                   </div>
                 )}
+
+                <ReviewCodeSignIn
+                  email={email}
+                  idPrefix="device"
+                  onSignedIn={async () => {
+                    setStatusMsg("Signed in. Click Approve device below.");
+                    await refreshSession();
+                  }}
+                />
               </div>
             ) : (
               <form

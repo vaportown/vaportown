@@ -229,7 +229,7 @@ export const TELEMETRY_CLIENTS: readonly TelemetryClient[] = [NATIVE_CLIENT, WEB
 /** Events vapor.town records itself, about your account, keyed by the Vapor user id. */
 export const SERVER_TELEMETRY_EVENTS: readonly { readonly event: string; readonly summary: string }[] = [
   { event: "account_created", summary: "A Vapor account was created." },
-  { event: "auth_signed_in", summary: "A sign-in completed, and whether it used a magic link or a passkey." },
+  { event: "auth_signed_in", summary: "A sign-in completed, and whether it used a magic link, a passkey, or an app review code." },
   { event: "trial_started", summary: "A Vapor Pro trial started." },
   { event: "subscription_activated", summary: "A Vapor Pro subscription started, monthly or yearly." },
   { event: "subscription_past_due", summary: "A Vapor Pro payment failed." },

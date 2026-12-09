@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import postcss from "postcss";
+import {
+  APPEARANCE_MODES,
+  APPEARANCE_PALETTES,
+  APPEARANCE_STORAGE_KEY,
+  DEFAULT_APPEARANCE,
+  formatAppearanceLabel,
+  parseStoredAppearance,
+  resolveAppearanceMode,
+} from "../src/appearance.js";
+
+const root = new URL("../../../", import.meta.url);
+const foundationCss = readFileSync(
+  new URL("apps/web/public/styles/vapor-foundation.css", root),
+  "utf8",
+);
+const themeScript = readFileSync(new URL("apps/web/public/theme.js", root), "utf8");
+
+function parseHex(hex: string): [number, number, number] {
+  const clean = hex.trim().replace(/^#/, "");
+  assert.equal(clean.length, 6, `Expected 6-digit hex color, got ${hex}`);
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb.map((v) => {
+    const unit = v / 255;
+    return unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const a = relativeLuminance(parseHex(fg));
+  const b = relativeLuminance(parseHex(bg));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function parseLightDark(value: string): { light: string; dark: string } | null {
+  const match = /^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(value.trim());
+  if (!match) return null;
+  return { light: match[1]!, dark: match[2]! };
+}
+
+test("appearance storage parsing accepts valid preferences and rejects malformed inputs", () => {
+  assert.deepEqual(parseStoredAppearance(null), DEFAULT_APPEARANCE);
+  assert.deepEqual(parseStoredAppearance(""), DEFAULT_APPEARANCE);
+  assert.deepEqual(parseStoredAppearance("not json"), DEFAULT_APPEARANCE);
+  assert.deepEqual(
+    parseStoredAppearance(JSON.stringify({ palette: "unknown", mode: "dark" })),
+    DEFAULT_APPEARANCE,
+  );
+  assert.deepEqual(
+    parseStoredAppearance(JSON.stringify({ palette: "gruvbox", mode: "bogus" })),
+    DEFAULT_APPEARANCE,
+  );
+  assert.deepEqual(
+    parseStoredAppearance("x".repeat(300)),
+    DEFAULT_APPEARANCE,
+  );
+
+  for (const palette of APPEARANCE_PALETTES) {
+    for (const mode of APPEARANCE_MODES) {
+      const parsed = parseStoredAppearance(
+        JSON.stringify({ palette: palette.id, mode: mode.id }),
+      );
+      assert.deepEqual(parsed, { palette: palette.id, mode: mode.id });
+    }
+  }
+});
+
+test("appearance resolution and labels stay consistent", () => {
+  assert.equal(resolveAppearanceMode("light", true), "light");
+  assert.equal(resolveAppearanceMode("dark", false), "dark");
+  assert.equal(resolveAppearanceMode("system", true), "dark");
+  assert.equal(resolveAppearanceMode("system", false), "light");
+
+  assert.equal(
+    formatAppearanceLabel({ palette: "paper", mode: "system" }),
+    "Appearance: Paper, System",
+  );
+  assert.equal(
+    formatAppearanceLabel({ palette: "rose-pine", mode: "dark" }),
+    "Appearance: Rosé Pine, Dark",
+  );
+  assert.equal(
+    formatAppearanceLabel({ palette: "tokyo-night", mode: "light" }),
+    "Appearance: Tokyo Night, Light",
+  );
+});
+
+test("pre-paint theme.js matches shared storage key and palette theme-color pairs", () => {
+  assert.ok(themeScript.includes(`"${APPEARANCE_STORAGE_KEY}"`));
+  for (const palette of APPEARANCE_PALETTES) {
+    assert.ok(
+      themeScript.includes(palette.lightThemeColor) &&
+        themeScript.includes(palette.darkThemeColor),
+      `theme.js must declare theme-color pair for ${palette.id}`,
+    );
+  }
+});
+
+test("all five palettes meet WCAG AA contrast in both light and dark modes", () => {
+  const sheet = postcss.parse(foundationCss);
+  const rulesBySelector = new Map<string, Map<string, string>>();
+  sheet.walkRules((rule) => {
+    const map = rulesBySelector.get(rule.selector) ?? new Map<string, string>();
+    rule.walkDecls((decl) => {
+      map.set(decl.prop, decl.value);
+    });
+    rulesBySelector.set(rule.selector, map);
+  });
+
+  const selectors: ReadonlyArray<[string, string]> = [
+    ["paper", ":root[data-theme]"],
+    ["catppuccin", ':root[data-theme][data-palette="catppuccin"]'],
+    ["gruvbox", ':root[data-theme][data-palette="gruvbox"]'],
+    ["rose-pine", ':root[data-theme][data-palette="rose-pine"]'],
+    ["tokyo-night", ':root[data-theme][data-palette="tokyo-night"]'],
+  ];
+
+  for (const [name, selector] of selectors) {
+    const decls = rulesBySelector.get(selector);
+    assert.ok(decls, `Missing CSS rule for ${selector}`);
+
+    const get = (prop: string, mode: "light" | "dark"): string => {
+      const raw = decls.get(prop);
+      assert.ok(raw, `Missing ${prop} in ${selector}`);
+      const pair = parseLightDark(raw);
+      assert.ok(pair, `Expected light-dark() for ${prop} in ${selector}, got ${raw}`);
+      return pair[mode];
+    };
+
+    for (const mode of ["light", "dark"] as const) {
+      const paper = get("--paper", mode);
+      const light = get("--light", mode);
+      const dark = get("--dark", mode);
+      const black = get("--black", mode);
+      const overlay = get("--surface-overlay", mode);
+      const inkDark = get("--ink-dark", mode);
+      const inkDarkMuted = get("--ink-dark-muted", mode);
+      const inkLight = get("--ink-light", mode);
+      const inkLightMuted = get("--ink-light-muted", mode);
+      const accent = get("--accent", mode);
+      const accentInk = get("--accent-ink", mode);
+      const ok = get("--ok", mode);
+      const warn = get("--warn", mode);
+      const err = get("--err", mode);
+      const codeInk = get("--code-ink-on-light", mode);
+
+      const checks: ReadonlyArray<[string, string, string, number]> = [
+        ["ink-dark on paper", inkDark, paper, 7.0],
+        ["ink-dark on light", inkDark, light, 7.0],
+        ["ink-dark-muted on paper", inkDarkMuted, paper, 4.5],
+        ["ink-dark-muted on light", inkDarkMuted, light, 4.5],
+        ["ink-light on dark", inkLight, dark, 7.0],
+        ["ink-light on black", inkLight, black, 7.0],
+        ["ink-light on overlay", inkLight, overlay, 7.0],
+        ["ink-light-muted on dark", inkLightMuted, dark, 4.5],
+        ["ink-light-muted on black", inkLightMuted, black, 4.5],
+        ["ink-light-muted on overlay", inkLightMuted, overlay, 4.5],
+        ["accent on paper", accent, paper, 4.5],
+        ["accent on light", accent, light, 4.5],
+        ["accent on dark", accent, dark, 4.5],
+        ["accent on black", accent, black, 4.5],
+        ["accent-ink on accent", accentInk, accent, 4.5],
+        ["ok on paper", ok, paper, 4.5],
+        ["ok on dark", ok, dark, 4.5],
+        ["warn on paper", warn, paper, 4.5],
+        ["warn on dark", warn, dark, 4.5],
+        ["err on paper", err, paper, 4.5],
+        ["err on dark", err, dark, 4.5],
+        ["err on overlay", err, overlay, 4.5],
+        ["code-ink on paper", codeInk, paper, 4.5],
+        ["code-ink on dark", codeInk, dark, 4.5],
+      ];
+
+      for (const [label, fg, bg, min] of checks) {
+        const ratio = contrastRatio(fg, bg);
+        assert.ok(
+          ratio >= min,
+          `${name} (${mode}) ${label}: contrast ${ratio.toFixed(2)} < ${min} (${fg} on ${bg})`,
+        );
+      }
+    }
+  }
+});

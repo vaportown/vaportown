@@ -12,6 +12,7 @@ export * from "./email-templates.js";
 export * from "./docs-render.js";
 export * from "./hlc.js";
 export * from "./sync-engine.js";
+export * from "./session-fields.js";
 export * from "./buildlog-trail.js";
 export * from "./buildlog-effort.js";
 export * from "./storage-report.js";

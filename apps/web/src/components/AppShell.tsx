@@ -2,8 +2,12 @@ import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  APPEARANCE_MODES,
+  APPEARANCE_PALETTES,
   SiteHeader,
   ToastProvider,
+  readStoredAppearance,
+  setAppearancePreference,
   useGlobalShortcuts,
   useToast,
   type CommandItem,
@@ -591,6 +595,30 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         keywords: ["keys", "hotkeys", "help"],
         onSelect: () => setShortcutsOpen(true),
       },
+      ...APPEARANCE_PALETTES.map((item) => ({
+        id: `cmd-theme-${item.id}`,
+        label: `Theme: ${item.label}`,
+        description: `Switch site color theme to ${item.label}`,
+        group: "Appearance",
+        keywords: ["theme", "palette", "color", "syntax", item.id, item.label.toLowerCase()],
+        searchOnly: true,
+        onSelect: () => {
+          const current = readStoredAppearance();
+          setAppearancePreference({ palette: item.id, mode: current.mode });
+        },
+      })),
+      ...APPEARANCE_MODES.map((item) => ({
+        id: `cmd-mode-${item.id}`,
+        label: `Appearance: ${item.label}`,
+        description: `Switch site appearance to ${item.label} mode`,
+        group: "Appearance",
+        keywords: ["appearance", "mode", "light", "dark", "system", item.id],
+        searchOnly: true,
+        onSelect: () => {
+          const current = readStoredAppearance();
+          setAppearancePreference({ palette: current.palette, mode: item.id });
+        },
+      })),
       {
         id: "cmd-github",
         label: "Open github.com/vaportown/vapor",

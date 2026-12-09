@@ -36,6 +36,8 @@
   --black: #121212;
   --paper: #ededeb;
   --light: #e2e2df;
+  --surface-overlay: #141414;
+  --code-surface: #141414;
 
   --ink-light: #f2f2f0;
   --ink-light-muted: rgba(242, 242, 240, 0.72);
@@ -62,6 +64,125 @@
 
   --font-mono: "OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   font-family: var(--font-mono);
+}
+
+/* Adaptive appearance & syntax-highlighting palettes for vapor.town (Paper default).
+   Standalone dark WebGL documents (e.g. /music) omit data-theme and keep the base tokens. */
+:root[data-theme] {
+  color-scheme: light dark;
+  --page: light-dark(#d6d4cd, #0d0d0c);
+  --black: light-dark(#e3e1da, #131312);
+  --dark: light-dark(#e6e4de, #1b1a18);
+  --paper: light-dark(#f3f2ee, #23221f);
+  --light: light-dark(#ebe9e3, #2a2925);
+  --surface-overlay: light-dark(#f7f6f2, #181715);
+  --code-surface: #141413;
+  --ink-light: light-dark(#171614, #f2f0ec);
+  --ink-light-muted: light-dark(#4e4b45, #b2aea5);
+  --ink-dark: light-dark(#171614, #efede8);
+  --ink-dark-muted: light-dark(#524f49, #b6b2a8);
+  --rule-on-dark: color-mix(in srgb, var(--ink-light) 15%, transparent);
+  --rule-on-light: color-mix(in srgb, var(--ink-dark) 14%, transparent);
+  --guide-on-dark: color-mix(in srgb, var(--ink-light) 4.5%, transparent);
+  --guide-on-light: color-mix(in srgb, var(--ink-dark) 4.5%, transparent);
+  --accent: light-dark(#aa3910, #f2784b);
+  --accent-ink: light-dark(#ffffff, #131312);
+  --ok: light-dark(#16643d, #4cc38a);
+  --warn: light-dark(#7e4f00, #e6b34b);
+  --err: light-dark(#b52d22, #f47e73);
+  --code-ink-on-light: light-dark(#7c2636, #e3a8b3);
+  --code-ink-on-dark: var(--code-ink-on-light);
+}
+
+:root[data-theme][data-palette="catppuccin"] {
+  --page: light-dark(#dce0e8, #11111b);
+  --black: light-dark(#e2e6ee, #181825);
+  --dark: light-dark(#e6e9ef, #1e1e2e);
+  --paper: light-dark(#eff1f5, #242538);
+  --light: light-dark(#e8ebf1, #2b2d42);
+  --surface-overlay: light-dark(#f5f7fa, #1b1b2a);
+  --code-surface: #181825;
+  --ink-light: light-dark(#3a3c50, #dbe1f7);
+  --ink-light-muted: light-dark(#4c4f63, #b2b8cf);
+  --ink-dark: light-dark(#3a3c50, #dbe1f7);
+  --ink-dark-muted: light-dark(#505366, #b2b8cf);
+  --accent: light-dark(#1750bf, #92bafa);
+  --accent-ink: light-dark(#ffffff, #11111b);
+  --ok: light-dark(#267217, #a6e3a1);
+  --warn: light-dark(#875200, #f9e2af);
+  --err: light-dark(#bc0e34, #f38ba8);
+  --code-ink-on-light: light-dark(#742bd6, #f5c2e7);
+}
+
+:root[data-theme][data-palette="gruvbox"] {
+  --page: light-dark(#e3d4aa, #17191a);
+  --black: light-dark(#ede0b7, #1d2021);
+  --dark: light-dark(#f2e5bc, #282828);
+  --paper: light-dark(#fbf1c7, #32302f);
+  --light: light-dark(#f5e9bf, #3a3634);
+  --surface-overlay: light-dark(#fdf6d8, #222425);
+  --code-surface: #1d2021;
+  --ink-light: light-dark(#393533, #f0e5c7);
+  --ink-light-muted: light-dark(#524942, #c7baa3);
+  --ink-dark: light-dark(#393533, #f0e5c7);
+  --ink-dark-muted: light-dark(#554c45, #cabda6);
+  --accent: light-dark(#065968, #a9c1b8);
+  --accent-ink: light-dark(#fbf1c7, #1d2021);
+  --ok: light-dark(#575b07, #b8bb26);
+  --warn: light-dark(#855200, #fabd2f);
+  --err: light-dark(#9d0006, #fc7b6b);
+  --code-ink-on-light: light-dark(#833666, #e5a6b8);
+}
+
+:root[data-theme][data-palette="rose-pine"] {
+  --page: light-dark(#ebe2da, #13111c);
+  --black: light-dark(#efe6de, #191724);
+  --dark: light-dark(#f4ede8, #1f1d2e);
+  --paper: light-dark(#faf4ed, #252236);
+  --light: light-dark(#fffaf3, #2b2840);
+  --surface-overlay: light-dark(#fffaf3, #1e1b2c);
+  --code-surface: #191724;
+  --ink-light: light-dark(#44405e, #e0def4);
+  --ink-light-muted: light-dark(#58546d, #b2afc6);
+  --ink-dark: light-dark(#44405e, #e0def4);
+  --ink-dark-muted: light-dark(#5d5972, #b6b3ca);
+  --accent: light-dark(#68587a, #c4a7e7);
+  --accent-ink: light-dark(#fffaf3, #191724);
+  --ok: light-dark(#266680, #9ccfd8);
+  --warn: light-dark(#8c5709, #f6c177);
+  --err: light-dark(#9c435d, #f085a3);
+  --code-ink-on-light: light-dark(#99425b, #ebbcba);
+}
+
+:root[data-theme][data-palette="tokyo-night"] {
+  --page: light-dark(#c8cddf, #11121a);
+  --black: light-dark(#cfd4e3, #16161e);
+  --dark: light-dark(#d5d9e6, #1a1b26);
+  --paper: light-dark(#e1e2e7, #202334);
+  --light: light-dark(#d8dce9, #272b40);
+  --surface-overlay: light-dark(#e8eaef, #191b27);
+  --code-surface: #16161e;
+  --ink-light: light-dark(#1c3161, #c0caf5);
+  --ink-light-muted: light-dark(#3a456c, #a9b1d6);
+  --ink-dark: light-dark(#1c3161, #c0caf5);
+  --ink-dark-muted: light-dark(#3d4870, #aeb6dc);
+  --accent: light-dark(#1d4e90, #7aa2f7);
+  --accent-ink: light-dark(#ffffff, #16161e);
+  --ok: light-dark(#33541f, #9ece6a);
+  --warn: light-dark(#6c4f22, #e0af68);
+  --err: light-dark(#ad1a46, #f7768e);
+  --code-ink-on-light: light-dark(#662eb0, #c4a7f9);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-contrast: more) {
+  :root[data-theme],
+  :root[data-theme][data-palette] {
+    --ink-light-muted: var(--ink-light);
+    --ink-dark-muted: var(--ink-dark);
+  }
 }
 
 button, input, select, option, optgroup, textarea, input::file-selector-button,

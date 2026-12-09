@@ -159,6 +159,19 @@ export default defineConfig({
         await assertReadableOverlay(overlay);
       },
     },
+    "appearance-menu": {
+      url: "/harness",
+      live: true,
+      steps: async (page) => {
+        await page.getByRole("button", { name: /^Appearance:/ }).click();
+        await page.mouse.move(0, 0);
+      },
+      expect: async (page) => {
+        const overlay = page.locator(".ui-appearance-popover");
+        await assertViewport(page, overlay);
+        await assertReadableOverlay(overlay);
+      },
+    },
     "mobile-navigation": {
       url: "/harness",
       views: ["phone", "phone.dark", "narrow"],

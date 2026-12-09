@@ -186,11 +186,11 @@ a {
   --rule: var(--rule-on-dark);
   --guide: var(--guide-on-dark);
   --muted: var(--ink-light-muted);
-  --surface-sub: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.085);
-  --code-bg: #141414;
+  --surface-sub: color-mix(in srgb, currentColor 4.5%, transparent);
+  --surface-hover: color-mix(in srgb, currentColor 9%, transparent);
+  --code-bg: var(--code-surface);
   --code-fg: #f2f2f0;
-  --code-border: rgba(242, 242, 240, 0.14);
+  --code-border: var(--rule-on-dark);
   --code-ink: var(--code-ink-on-dark);
 }
 
@@ -200,11 +200,11 @@ a {
   --rule: var(--rule-on-dark);
   --guide: var(--guide-on-dark);
   --muted: var(--ink-light-muted);
-  --surface-sub: rgba(255, 255, 255, 0.045);
-  --surface-hover: rgba(255, 255, 255, 0.09);
-  --code-bg: #0c0c0c;
+  --surface-sub: color-mix(in srgb, currentColor 5%, transparent);
+  --surface-hover: color-mix(in srgb, currentColor 9.5%, transparent);
+  --code-bg: var(--code-surface);
   --code-fg: #f2f2f0;
-  --code-border: rgba(242, 242, 240, 0.14);
+  --code-border: var(--rule-on-dark);
   --code-ink: var(--code-ink-on-dark);
 }
 
@@ -214,11 +214,11 @@ a {
   --rule: var(--rule-on-light);
   --guide: var(--guide-on-light);
   --muted: var(--ink-dark-muted);
-  --surface-sub: rgba(20, 20, 20, 0.038);
-  --surface-hover: rgba(20, 20, 20, 0.075);
-  --code-bg: #171717;
+  --surface-sub: color-mix(in srgb, currentColor 4%, transparent);
+  --surface-hover: color-mix(in srgb, currentColor 8.5%, transparent);
+  --code-bg: var(--code-surface);
   --code-fg: #f2f2f0;
-  --code-border: rgba(20, 20, 20, 0.18);
+  --code-border: var(--rule-on-light);
   --code-ink: var(--code-ink-on-light);
 }
 
@@ -228,11 +228,11 @@ a {
   --rule: var(--rule-on-light);
   --guide: var(--guide-on-light);
   --muted: var(--ink-dark-muted);
-  --surface-sub: rgba(20, 20, 20, 0.045);
-  --surface-hover: rgba(20, 20, 20, 0.085);
-  --code-bg: #171717;
+  --surface-sub: color-mix(in srgb, currentColor 4.5%, transparent);
+  --surface-hover: color-mix(in srgb, currentColor 9%, transparent);
+  --code-bg: var(--code-surface);
   --code-fg: #f2f2f0;
-  --code-border: rgba(20, 20, 20, 0.18);
+  --code-border: var(--rule-on-light);
   --code-ink: var(--code-ink-on-light);
 }
 
@@ -467,6 +467,12 @@ a code:not(pre code) {
   gap: 10px;
 }
 
+.cta-row .sl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -502,22 +508,22 @@ a code:not(pre code) {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #ffffff;
+  background: color-mix(in srgb, var(--ink-light) 86%, var(--black));
   color: var(--black);
-  border-color: #ffffff;
+  border-color: var(--ink-light);
 }
 
 .t-paper .btn-primary,
 .t-light .btn-primary {
-  background: var(--black);
-  color: var(--ink-light);
-  border-color: var(--black);
+  background: var(--ink-dark);
+  color: var(--paper);
+  border-color: var(--ink-dark);
 }
 
 .t-paper .btn-primary:hover:not(:disabled),
 .t-light .btn-primary:hover:not(:disabled) {
-  background: #2b2b2b;
-  color: var(--ink-light);
+  background: color-mix(in srgb, var(--ink-dark) 86%, var(--paper));
+  color: var(--paper);
 }
 
 
@@ -1185,8 +1191,8 @@ a code:not(pre code) {
 }
 
 .docs-nav-link[data-active="true"] {
-  background: var(--black);
-  color: var(--ink-light);
+  background: var(--ink-dark);
+  color: var(--paper);
 }
 
 .docs-machine-box {
@@ -1926,7 +1932,7 @@ span.status-banner-icon {
   padding: 12px 14px;
   border-radius: 8px;
   border: 1px solid var(--rule);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--surface-sub);
 }
 
 .icon-lockup-item {
@@ -2093,7 +2099,7 @@ span.status-banner-icon {
   appearance: none;
   font: inherit;
   color: var(--ink-light);
-  background: #0d0d0d;
+  background: var(--surface-sub);
   border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 12px 8px 10px;
@@ -2106,8 +2112,8 @@ span.status-banner-icon {
 }
 
 .icon-batch-tile:hover {
-  border-color: rgba(255, 255, 255, 0.42);
-  background: #161616;
+  border-color: currentColor;
+  background: var(--surface-hover);
 }
 
 .icon-batch-tile code {
@@ -2222,5 +2228,16 @@ span.status-banner-icon {
 
   .icon-batch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .pill,
+  .btn,
+  .anchor-link,
+  .docs-nav-link,
+  .pager-card {
+    transition: none;
   }
 }
