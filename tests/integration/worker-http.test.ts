@@ -9,6 +9,7 @@ import type {
   D1ResultLike,
 } from "@vaportown/db";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
+import { createSoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
 import worker, { type AssetsBinding, type WorkerEnv } from "../../apps/web/src/worker.ts";
 
 function createPublicAssetsShim(): AssetsBinding {
@@ -28,11 +29,9 @@ function createPublicAssetsShim(): AssetsBinding {
 
 function createSqliteD1Shim(): { db: DatabaseSync; d1: D1DatabaseLike } {
   const db = new DatabaseSync(":memory:");
-  const migrationSql = readFileSync(
-    resolve(process.cwd(), "packages/db/migrations/0001_init_auth.sql"),
-    "utf8",
-  );
-  db.exec(migrationSql);
+  for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql"]) {
+    db.exec(readFileSync(resolve(process.cwd(), "packages/db/migrations", file), "utf8"));
+  }
 
   const makeStmt = (sql: string, bound: unknown[] = []): D1PreparedStatementLike => ({
     bind(...values: unknown[]) {
@@ -488,40 +487,40 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(sessBody.authenticated, true);
       assert.equal(sessBody.user?.email, "alice@vapor.town");
 
-      // 5. Register passkey + verify counter advance + reject counter replay
-      const regRes = await worker.fetch(
-        new Request("https://vapor.town/api/auth/passkey/register", {
+      // 5. Register a WebAuthn passkey, sign in with it, and reject a replayed assertion
+      const authenticator = await createSoftwareAuthenticator();
+      const post = (path: string, body: unknown, cookie?: string) => worker.fetch(
+        new Request(`https://vapor.town${path}`, {
           method: "POST",
-          headers: { "content-type": "application/json", cookie: cookieHeader },
-          body: JSON.stringify({
-            credentialId: "cred-http-1",
-            publicKeyBase64Url: "pub-key-1",
-            label: "MacBook Touch ID",
-          }),
+          headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+          body: JSON.stringify(body),
         }),
         env,
       );
+      const regOptions = (await (await post("/api/auth/passkey/register/options", {}, cookieHeader)).json()) as {
+        options: { challenge: string; rp: { id: string }; user: { id: string } };
+      };
+      const regRes = await post("/api/auth/passkey/register", {
+        label: "MacBook Touch ID",
+        credential: await authenticator.register(regOptions.options, "https://vapor.town"),
+      }, cookieHeader);
       assert.equal(regRes.status, 201);
 
-      const pkOk = await worker.fetch(
-        new Request("https://vapor.town/api/auth/passkey/verify", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ credentialId: "cred-http-1", nextCounter: 1 }),
-        }),
-        env,
-      );
+      const signInOptions = (await (await post("/api/auth/passkey/authenticate/options", {})).json()) as {
+        options: { challenge: string; rpId: string };
+      };
+      const assertion = await authenticator.authenticate(signInOptions.options, "https://vapor.town");
+      const pkOk = await post("/api/auth/passkey/verify", { credential: assertion });
       assert.equal(pkOk.status, 200);
+      assert.ok(pkOk.headers.get("set-cookie")?.includes("vt_session="));
 
-      const pkReplay = await worker.fetch(
-        new Request("https://vapor.town/api/auth/passkey/verify", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ credentialId: "cred-http-1", nextCounter: 1 }),
-        }),
-        env,
-      );
-      assert.equal(pkReplay.status, 409);
+      const pkReplay = await post("/api/auth/passkey/verify", { credential: assertion });
+      assert.equal(pkReplay.status, 401);
+      assert.equal(((await pkReplay.json()) as { error: { code: string } }).error.code, "PASSKEY_CHALLENGE_INVALID");
+
+      // The pre-WebAuthn request shape no longer signs anyone in.
+      const legacyShape = await post("/api/auth/passkey/verify", { credentialId: authenticator.credentialId, nextCounter: 99 });
+      assert.equal(legacyShape.status, 401);
 
       // 6. Logout revokes session
       const logoutRes = await worker.fetch(

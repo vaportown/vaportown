@@ -14,6 +14,9 @@ const MIGRATION_PATH = fileURLToPath(
   new URL("../../packages/db/migrations/0001_init_auth.sql", import.meta.url),
 );
 const MIGRATION_SQL = readFileSync(MIGRATION_PATH, "utf8");
+const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql"]
+  .map((file) => readFileSync(fileURLToPath(new URL(`../../packages/db/migrations/${file}`, import.meta.url)), "utf8"))
+  .join("\n");
 
 function toSqlInputValue(value: unknown): SQLInputValue {
   if (value === undefined || value === null) {
@@ -153,6 +156,7 @@ function createTestEnv() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON;");
   sqlite.exec(MIGRATION_SQL);
+  sqlite.exec(LATER_MIGRATIONS_SQL);
   const d1 = createSqliteD1Shim(sqlite);
   const store = createD1AuthStore(d1);
   return { sqlite, d1, store };
@@ -173,9 +177,12 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
       assert.deepEqual(
         indexes.map((row) => row.name),
         [
+          "idx_device_auth_codes_user_code",
+          "idx_devices_account",
           "idx_magic_links_email_created",
           "idx_passkeys_account",
           "idx_sessions_account",
+          "idx_webauthn_challenges_expires",
         ],
       );
 
@@ -455,6 +462,8 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
         label: "Touch ID",
         createdAtMs: 1_000,
         lastUsedAtMs: 2_000,
+        verifiedAtMs: null,
+        algorithm: null,
       });
 
       // Equal counter replay rejected
@@ -491,6 +500,67 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
       const listed = await store.listPasskeysByAccount("usr_pk");
       assert.equal(listed.length, 1);
       assert.equal(listed[0]?.credentialId, "cred_1");
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it("accepts a 0 -> 0 counter only for verified passkeys whose stored counter is still 0", async () => {
+    const { sqlite, store } = createTestEnv();
+    try {
+      await store.upsertUser({ id: "usr_z", email: "z@example.com", createdAtMs: 1, updatedAtMs: 1 });
+      const base = { accountId: "usr_z", publicKeyBase64Url: "a", counter: 0, label: "k", createdAtMs: 1, lastUsedAtMs: null };
+      await store.insertPasskey({ ...base, credentialId: "verified", verifiedAtMs: 1, algorithm: -7 });
+      await store.insertPasskey({ ...base, credentialId: "legacy" });
+      assert.equal(await store.updatePasskeyCounterAtomic("verified", 0, 0, 10), true);
+      assert.equal(await store.updatePasskeyCounterAtomic("verified", 0, 0, 11), true);
+      assert.equal((await store.getPasskey("verified"))?.lastUsedAtMs, 11);
+      assert.equal(await store.updatePasskeyCounterAtomic("legacy", 0, 0, 12), false);
+      assert.equal(await store.updatePasskeyCounterAtomic("verified", 0, 3, 13), true);
+      // Once a counter appeared, reporting 0 again is a regression.
+      assert.equal(await store.updatePasskeyCounterAtomic("verified", 3, 0, 14), false);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it("consumes WebAuthn challenges once, only for their purpose, and only before expiry", async () => {
+    const { sqlite, store } = createTestEnv();
+    try {
+      await store.upsertUser({ id: "usr_c", email: "c@example.com", createdAtMs: 1, updatedAtMs: 1 });
+      await store.insertWebAuthnChallenge({ challenge: "reg", purpose: "register", accountId: "usr_c", createdAtMs: 100, expiresAtMs: 200, consumedAtMs: null });
+      await store.insertWebAuthnChallenge({ challenge: "auth", purpose: "authenticate", accountId: null, createdAtMs: 100, expiresAtMs: 200, consumedAtMs: null });
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "authenticate", 150), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("auth", "authenticate", 201), null);
+      const consumed = await store.consumeWebAuthnChallengeAtomic("reg", "register", 150);
+      assert.equal(consumed?.accountId, "usr_c");
+      assert.equal(consumed?.consumedAtMs, 150);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("reg", "register", 151), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("missing", "register", 150), null);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it("deletes an account with its sessions, passkeys, challenges and sign-in links, idempotently", async () => {
+    const { sqlite, store } = createTestEnv();
+    try {
+      await store.upsertUser({ id: "usr_d", email: "d@example.com", createdAtMs: 1, updatedAtMs: 1 });
+      await store.upsertUser({ id: "usr_keep", email: "keep@example.com", createdAtMs: 1, updatedAtMs: 1 });
+      await store.insertMagicLink({ tokenHash: "h1", email: "d@example.com", createdAtMs: 1, expiresAtMs: 2, consumedAtMs: null });
+      await store.insertMagicLink({ tokenHash: "h2", email: "keep@example.com", createdAtMs: 1, expiresAtMs: 2, consumedAtMs: null });
+      await store.insertSession({ id: "s1", accountId: "usr_d", version: 1, createdAtMs: 1, expiresAtMs: 99, revokedAtMs: null });
+      await store.insertPasskey({ credentialId: "p1", accountId: "usr_d", publicKeyBase64Url: "a", counter: 0, label: "k", createdAtMs: 1, lastUsedAtMs: null });
+      await store.insertWebAuthnChallenge({ challenge: "c1", purpose: "register", accountId: "usr_d", createdAtMs: 1, expiresAtMs: 99, consumedAtMs: null });
+      assert.equal(await store.deleteUserCascade("usr_d", "d@example.com"), true);
+      assert.equal(await store.getUserById("usr_d"), null);
+      assert.equal(await store.getSession("s1"), null);
+      assert.equal(await store.getPasskey("p1"), null);
+      assert.equal(await store.consumeWebAuthnChallengeAtomic("c1", "register", 2), null);
+      const links = sqlite.prepare("SELECT token_hash FROM magic_links ORDER BY token_hash").all() as { token_hash: string }[];
+      assert.deepEqual(links.map((r) => r.token_hash), ["h2"]);
+      assert.ok(await store.getUserById("usr_keep"));
+      assert.equal(await store.deleteUserCascade("usr_d", "d@example.com"), false);
     } finally {
       sqlite.close();
     }

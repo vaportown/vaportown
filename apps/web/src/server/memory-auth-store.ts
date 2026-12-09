@@ -12,6 +12,8 @@ import {
   type SessionRecord,
   type TokenHash,
   type UserRecord,
+  type WebAuthnChallengePurpose,
+  type WebAuthnChallengeRecord,
 } from "@vaportown/contracts";
 
 /**
@@ -24,6 +26,7 @@ export function createInMemoryAuthStore(): AuthStorePort {
   const magicLinks = new Map<TokenHash, MagicLinkRecord>();
   const sessions = new Map<SessionId, SessionRecord>();
   const passkeys = new Map<CredentialId, PasskeyRecord>();
+  const challenges = new Map<string, WebAuthnChallengeRecord>();
 
   return {
     async getUserByEmail(email: string): Promise<UserRecord | null> {
@@ -164,6 +167,11 @@ export function createInMemoryAuthStore(): AuthStorePort {
       if (!existing) {
         return false;
       }
+      if (nextCounter === 0 && expectedMinCounter === 0) {
+        if (existing.counter !== 0 || typeof existing.verifiedAtMs !== "number") return false;
+        passkeys.set(credentialId, { ...existing, lastUsedAtMs: nowMs });
+        return true;
+      }
       if (nextCounter <= expectedMinCounter || nextCounter <= existing.counter) {
         return false;
       }
@@ -172,6 +180,37 @@ export function createInMemoryAuthStore(): AuthStorePort {
         counter: nextCounter,
         lastUsedAtMs: nowMs,
       });
+      return true;
+    },
+
+    async insertWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {
+      if (challenges.has(record.challenge)) throw new Error("Duplicate WebAuthn challenge.");
+      challenges.set(record.challenge, record);
+    },
+
+    async consumeWebAuthnChallengeAtomic(
+      challenge: string,
+      purpose: WebAuthnChallengePurpose,
+      nowMs: number,
+    ): Promise<WebAuthnChallengeRecord | null> {
+      const existing = challenges.get(challenge);
+      if (!existing || existing.purpose !== purpose || existing.consumedAtMs !== null || existing.expiresAtMs < nowMs) {
+        return null;
+      }
+      const consumed = { ...existing, consumedAtMs: nowMs };
+      challenges.set(challenge, consumed);
+      return consumed;
+    },
+
+    async deleteUserCascade(accountId: AccountId, email: string): Promise<boolean> {
+      for (const [hash, link] of magicLinks) if (link.email === email) magicLinks.delete(hash);
+      for (const [id, session] of sessions) if (session.accountId === accountId) sessions.delete(id);
+      for (const [id, pk] of passkeys) if (pk.accountId === accountId) passkeys.delete(id);
+      for (const [id, c] of challenges) if (c.accountId === accountId) challenges.delete(id);
+      const user = usersById.get(accountId);
+      if (!user) return false;
+      usersById.delete(accountId);
+      usersByEmail.delete(user.email);
       return true;
     },
   };

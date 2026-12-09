@@ -2,15 +2,24 @@ import { consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import type { PasskeyRecord, SessionRecord, UserRecord } from "@vaportown/contracts";
+import type { SessionRecord, UserRecord } from "@vaportown/contracts";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { passkeysSupported, registerPasskey, signInWithPasskey } from "../lib/passkey-client";
+
+interface PasskeyView {
+  readonly credentialId: string;
+  readonly label: string;
+  readonly createdAtMs: number;
+  readonly lastUsedAtMs: number | null;
+  readonly verified: boolean;
+}
 
 interface SessionPayload {
   readonly authenticated: boolean;
   readonly authMode: "live" | "dev";
   readonly user: UserRecord | null;
   readonly session: SessionRecord | null;
-  readonly passkeys: readonly PasskeyRecord[];
+  readonly passkeys: readonly PasskeyView[];
 }
 
 interface MagicLinkResponse {
@@ -27,7 +36,6 @@ interface MagicLinkResponse {
 interface GenericAuthResponse {
   readonly ok: boolean;
   readonly error?: { readonly code: string; readonly message: string };
-  readonly passkey?: PasskeyRecord;
   readonly session?: SessionRecord;
   readonly user?: UserRecord;
 }
@@ -41,9 +49,8 @@ export function AuthPage() {
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [busy, setBusy] = useState(false);
 
-  const [passkeyLabel, setPasskeyLabel] = useState("MacBook Touch ID");
-  const [verifyCredentialId, setVerifyCredentialId] = useState("");
-  const [verifyCounter, setVerifyCounter] = useState("1");
+  const [passkeyLabel, setPasskeyLabel] = useState("This device");
+  const [canUsePasskeys, setCanUsePasskeys] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState<string | null>(null);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
 
@@ -53,11 +60,6 @@ export function AuthPage() {
       if (res.ok) {
         const data = (await res.json()) as SessionPayload;
         setSessionState(data);
-        const firstPasskey = data.passkeys[0];
-        if (firstPasskey && !verifyCredentialId) {
-          setVerifyCredentialId(firstPasskey.credentialId);
-          setVerifyCounter(String(firstPasskey.counter + 1));
-        }
       }
     } catch {
       // Leave state unchanged if offline
@@ -65,6 +67,7 @@ export function AuthPage() {
   }
 
   useEffect(() => {
+    setCanUsePasskeys(passkeysSupported());
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
     if (token) {
@@ -157,74 +160,36 @@ export function AuthPage() {
     setPasskeyStatus(null);
     setPasskeyError(null);
     try {
-      const bytes = new Uint8Array(16);
-      crypto.getRandomValues(bytes);
-      const credentialId = `cred_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
-      const publicKeyBase64Url = btoa(credentialId)
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/g, "");
-
-      const res = await fetch("/api/auth/passkey/register", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          credentialId,
-          publicKeyBase64Url,
-          label: passkeyLabel.trim() || "Primary passkey",
-        }),
-      });
-      const data = (await res.json()) as GenericAuthResponse;
-      if (!res.ok || !data.ok) {
-        setPasskeyError(
-          data.error ? `${data.error.code}: ${data.error.message}` : "Passkey registration failed.",
-        );
+      const result = await registerPasskey(passkeyLabel.trim() || "Passkey");
+      if (!result.ok) {
+        setPasskeyError(result.message);
       } else {
-        setPasskeyStatus(
-          `Registered passkey ${data.passkey?.credentialId ?? credentialId}.`,
-        );
-        setVerifyCredentialId(data.passkey?.credentialId ?? credentialId);
-        setVerifyCounter("1");
+        setPasskeyStatus("Passkey added. You can use it to sign in next time.");
         await refreshSession();
       }
     } catch {
-      setPasskeyError("Network error while registering passkey.");
+      setPasskeyError("Network error while adding the passkey.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleVerifyPasskey(event: FormEvent) {
-    event.preventDefault();
+  async function handlePasskeySignIn() {
     setBusy(true);
     setPasskeyStatus(null);
     setPasskeyError(null);
     try {
-      const nextCounter = Number(verifyCounter);
-      const res = await fetch("/api/auth/passkey/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          credentialId: verifyCredentialId.trim(),
-          nextCounter,
-        }),
-      });
-      const data = (await res.json()) as GenericAuthResponse;
-      if (!res.ok || !data.ok) {
-        setPasskeyError(
-          data.error ? `${data.error.code}: ${data.error.message}` : "Passkey verification failed.",
-        );
+      const result = await signInWithPasskey();
+      if (!result.ok) {
+        setPasskeyError(result.message);
       } else {
-        setPasskeyStatus(
-          `Passkey verified at counter ${nextCounter}. Session active.`,
-        );
-        setVerifyCounter(String(nextCounter + 1));
+        setPasskeyStatus("Signed in with your passkey.");
         await refreshSession();
+        const returnTo = consumeAuthReturn();
+        if (returnTo) window.location.assign(returnTo);
       }
     } catch {
-      setPasskeyError("Network error while verifying passkey.");
+      setPasskeyError("Network error during passkey sign-in.");
     } finally {
       setBusy(false);
     }
@@ -238,7 +203,7 @@ export function AuthPage() {
         <div className="section-head" style={{ marginBottom: 18 }}>
           <h1 className="section-title">Sign in to Vapor</h1>
           <p className="section-lead">
-            Sign in with a single-use email link to manage your Vapor Pro
+            Sign in with a passkey or a single-use email link to manage your Vapor Pro
             subscription, Cloud Relay hosts, and paired iOS devices.
           </p>
         </div>
@@ -367,99 +332,81 @@ export function AuthPage() {
             )}
           </div>
 
-          {sessionState?.authMode === "dev" && (
-            <div className="auth-col-6">
-              <div className="meta" style={{ marginBottom: 12 }}>
-                <span>
-                  <NerdGlyph name="octKey" /> <strong>Dev mode · counter harness</strong>
-                </span>
-              </div>
+          <div className="auth-col-6">
+            <div className="meta" style={{ marginBottom: 12 }}>
+              <span>
+                <NerdGlyph name="octKey" /> <strong>Passkey</strong>
+              </span>
+            </div>
 
+            {!canUsePasskeys ? (
+              <div className="status-banner status-banner-icon">
+                <NerdGlyph name="info" className="glyph-accent" />
+                <span>This browser does not support passkeys. Use an email sign-in link instead.</span>
+              </div>
+            ) : sessionState?.authenticated ? (
               <form onSubmit={handleRegisterPasskey} className="field" style={{ gap: 10 }}>
                 <div className="field">
-                  <label htmlFor="passkey-label">Passkey label (requires active session)</label>
+                  <label htmlFor="passkey-label">Passkey name</label>
                   <input
                     id="passkey-label"
                     type="text"
                     className="input"
+                    maxLength={80}
                     value={passkeyLabel}
                     onChange={(e) => setPasskeyLabel(e.target.value)}
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="btn"
-                  disabled={busy || !sessionState?.authenticated}
-                >
+                <button type="submit" className="btn" disabled={busy}>
                   <NerdGlyph name="octKey" />
-                  <span>Register passkey</span>
+                  <span>Add a passkey</span>
                 </button>
               </form>
-
-              <form
-                onSubmit={handleVerifyPasskey}
-                className="field top-rule"
-                style={{ gap: 10 }}
-              >
-                <div className="field">
-                  <label htmlFor="passkey-id">Credential ID</label>
-                  <input
-                    id="passkey-id"
-                    type="text"
-                    className="input"
-                    placeholder="cred_…"
-                    value={verifyCredentialId}
-                    onChange={(e) => setVerifyCredentialId(e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="passkey-counter">Next signature counter</label>
-                  <input
-                    id="passkey-counter"
-                    type="number"
-                    min={0}
-                    className="input"
-                    value={verifyCounter}
-                    onChange={(e) => setVerifyCounter(e.target.value)}
-                  />
-                </div>
+            ) : (
+              <div className="field" style={{ gap: 10 }}>
+                <p className="kv-key">
+                  Sign in with Touch ID, Face ID, or a security key you have
+                  already added to your Vapor account.
+                </p>
                 <button
-                  type="submit"
+                  type="button"
                   className="btn btn-primary"
-                  disabled={busy || !verifyCredentialId.trim()}
+                  disabled={busy}
+                  onClick={() => void handlePasskeySignIn()}
                 >
                   <NerdGlyph name="verified" />
-                  <span>Verify passkey</span>
+                  <span>Sign in with a passkey</span>
                 </button>
-              </form>
+              </div>
+            )}
 
-              {passkeyStatus && (
-                <div className="status-banner status-ok">{passkeyStatus}</div>
-              )}
-              {passkeyError && (
-                <div className="status-banner status-err">{passkeyError}</div>
-              )}
+            {passkeyStatus && (
+              <div className="status-banner status-ok">{passkeyStatus}</div>
+            )}
+            {passkeyError && (
+              <div className="status-banner status-err">{passkeyError}</div>
+            )}
 
-              {sessionState.passkeys.length > 0 && (
-                <div className="top-rule">
-                  <div className="kv-key" style={{ marginBottom: 8 }}>
-                    Registered passkeys ({sessionState.passkeys.length})
-                  </div>
-                  <div className="kv-grid">
-                    {sessionState.passkeys.map((pk) => (
-                      <div className="kv-item" key={pk.credentialId}>
-                        <div className="kv-key">{pk.label}</div>
-                        <div className="kv-val">{pk.credentialId}</div>
-                        <div className="kv-key" style={{ marginTop: 4 }}>
-                          Counter: {pk.counter}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+            {sessionState?.authenticated && sessionState.passkeys.length > 0 && (
+              <div className="top-rule">
+                <div className="kv-key" style={{ marginBottom: 8 }}>
+                  Your passkeys ({sessionState.passkeys.length})
                 </div>
-              )}
-            </div>
-          )}
+                <div className="kv-grid">
+                  {sessionState.passkeys.map((pk) => (
+                    <div className="kv-item" key={pk.credentialId}>
+                      <div className="kv-val">{pk.label}</div>
+                      <div className="kv-key" style={{ marginTop: 4 }}>
+                        {pk.verified
+                          ? `Added ${new Date(pk.createdAtMs).toLocaleDateString()}`
+                          : "Added before passkey checks. Add it again to keep using it."}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

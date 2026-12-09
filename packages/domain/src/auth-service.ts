@@ -18,9 +18,26 @@ import {
   type SessionId,
   type SessionRecord,
   type UserRecord,
+  type WebAuthnCryptoPort,
 } from "@vaportown/contracts";
 import { isValidEmail, normalizeEmail } from "./auth-machine.js";
 import { renderMagicLinkEmail } from "./email-templates.js";
+import {
+  WEBAUTHN_SUPPORTED_ALGORITHMS,
+  base64UrlToBytes,
+  bytesToBase64Url,
+  challengeFromClientData,
+  parseAuthenticationCredentialJSON,
+  parseRegistrationCredentialJSON,
+  utf8Bytes,
+  verifyAuthenticationCredential,
+  verifyRegistrationCredential,
+  type WebAuthnExpectations,
+} from "./webauthn.js";
+
+/** Server-issued WebAuthn challenges are single use and short lived. */
+export const PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+const PASSKEY_RP_NAME = "Vapor";
 
 export interface AuthServiceDeps {
   readonly store: AuthStorePort;
@@ -30,6 +47,42 @@ export interface AuthServiceDeps {
   readonly crypto: CryptoPort;
   readonly config: RuntimeConfig;
   readonly policy?: AuthPolicy;
+  /** Required for passkeys; without it every passkey ceremony is refused. */
+  readonly webauthn?: WebAuthnCryptoPort;
+}
+
+/** JSON-safe `PublicKeyCredentialCreationOptions` for `navigator.credentials.create`. */
+export interface PasskeyRegistrationOptions {
+  readonly challenge: string;
+  readonly rp: { readonly id: string; readonly name: string };
+  readonly user: { readonly id: string; readonly name: string; readonly displayName: string };
+  readonly pubKeyCredParams: readonly { readonly type: "public-key"; readonly alg: number }[];
+  readonly timeout: number;
+  readonly attestation: "none";
+  readonly authenticatorSelection: {
+    readonly residentKey: "required";
+    readonly requireResidentKey: true;
+    readonly userVerification: "required";
+  };
+  readonly excludeCredentials: readonly { readonly type: "public-key"; readonly id: string }[];
+}
+
+/** JSON-safe `PublicKeyCredentialRequestOptions` for `navigator.credentials.get`. */
+export interface PasskeyAuthenticationOptions {
+  readonly challenge: string;
+  readonly rpId: string;
+  readonly timeout: number;
+  readonly userVerification: "required";
+  readonly allowCredentials: readonly never[];
+}
+
+/** The WebAuthn user handle is the opaque account id, never the email. */
+export function passkeyUserHandle(accountId: AccountId): string {
+  return bytesToBase64Url(utf8Bytes(accountId));
+}
+
+export function isPasskeyUsable(passkey: PasskeyRecord): boolean {
+  return typeof passkey.verifiedAtMs === "number" && typeof passkey.algorithm === "number";
 }
 
 export interface RequestMagicLinkOutput {
@@ -61,16 +114,16 @@ export interface RevokeSessionOutput {
 export interface AuthService {
   requestMagicLink(email: string): Promise<Result<RequestMagicLinkOutput, AuthError>>;
   verifyMagicLink(rawToken: string): Promise<Result<VerifyMagicLinkOutput, AuthError>>;
-  registerPasskey(
+  beginPasskeyRegistration(
     accountId: AccountId,
-    credId: CredentialId,
-    pubKey: string,
+  ): Promise<Result<PasskeyRegistrationOptions, AuthError>>;
+  finishPasskeyRegistration(
+    accountId: AccountId,
+    credential: unknown,
     label: string,
   ): Promise<Result<PasskeyRecord, AuthError>>;
-  verifyPasskeyAssertion(
-    credId: CredentialId,
-    nextCounter: number,
-  ): Promise<Result<VerifyPasskeyOutput, AuthError>>;
+  beginPasskeySignIn(): Promise<Result<PasskeyAuthenticationOptions, AuthError>>;
+  finishPasskeySignIn(credential: unknown): Promise<Result<VerifyPasskeyOutput, AuthError>>;
   rotateSession(sessionId: SessionId): Promise<Result<SessionRecord, AuthError>>;
   revokeSession(sessionId: SessionId): Promise<Result<RevokeSessionOutput, AuthError>>;
   getSessionUser(sessionId: SessionId): Promise<Result<AuthenticatedSessionOutput, AuthError>>;
@@ -79,6 +132,41 @@ export interface AuthService {
 export function createAuthService(deps: AuthServiceDeps): AuthService {
   const { store, email, clock, rng, crypto, config } = deps;
   const policy = deps.policy ?? DEFAULT_AUTH_POLICY;
+
+  const rpId = (): string => new URL(config.appOrigin).hostname;
+  const expectations = (challenge: string): WebAuthnExpectations => ({
+    challenge,
+    origin: new URL(config.appOrigin).origin,
+    rpId: rpId(),
+    requireUserVerification: true,
+  });
+  const issueChallenge = async (
+    purpose: "register" | "authenticate",
+    accountId: AccountId | null,
+  ): Promise<string> => {
+    // Hashing keeps the RNG's full entropy whatever its string format.
+    const digest = await crypto.sha256Hex(rng.randomTokenHex(32));
+    const challenge = bytesToBase64Url(Uint8Array.from(digest.match(/../g) ?? [], (h) => Number.parseInt(h, 16)));
+    const nowMs = clock.nowMs();
+    await store.insertWebAuthnChallenge({
+      challenge,
+      purpose,
+      accountId,
+      createdAtMs: nowMs,
+      expiresAtMs: nowMs + PASSKEY_CHALLENGE_TTL_MS,
+      consumedAtMs: null,
+    });
+    return challenge;
+  };
+  const passkeysUnavailable = (): Result<never, AuthError> =>
+    err({ code: "PASSKEY_VERIFICATION_FAILED", message: "Passkeys are not available on this server." });
+  const verificationFailed = (message: string): Result<never, AuthError> =>
+    err({ code: "PASSKEY_VERIFICATION_FAILED", message });
+  const challengeInvalid = (): Result<never, AuthError> =>
+    err({
+      code: "PASSKEY_CHALLENGE_INVALID",
+      message: "The passkey challenge expired or was already used. Try again.",
+    });
 
   return {
     async requestMagicLink(rawEmail: string): Promise<Result<RequestMagicLinkOutput, AuthError>> {
@@ -193,66 +281,146 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       return ok({ user, session, createdUser });
     },
 
-    async registerPasskey(
+    async beginPasskeyRegistration(
       accountId: AccountId,
-      credId: CredentialId,
-      pubKey: string,
-      label: string,
-    ): Promise<Result<PasskeyRecord, AuthError>> {
+    ): Promise<Result<PasskeyRegistrationOptions, AuthError>> {
+      if (!deps.webauthn) return passkeysUnavailable();
       const user = await store.getUserById(accountId);
       if (user === null) {
-        return err({
-          code: "SESSION_NOT_FOUND",
-          message: "Account not found.",
-        });
+        return err({ code: "SESSION_NOT_FOUND", message: "Account not found." });
       }
+      const challenge = await issueChallenge("register", accountId);
+      const existing = await store.listPasskeysByAccount(accountId);
+      return ok({
+        challenge,
+        rp: { id: rpId(), name: PASSKEY_RP_NAME },
+        user: { id: passkeyUserHandle(accountId), name: user.email, displayName: user.email },
+        pubKeyCredParams: WEBAUTHN_SUPPORTED_ALGORITHMS.map((alg) => ({ type: "public-key" as const, alg })),
+        timeout: PASSKEY_CHALLENGE_TTL_MS,
+        attestation: "none",
+        authenticatorSelection: {
+          residentKey: "required",
+          requireResidentKey: true,
+          userVerification: "required",
+        },
+        excludeCredentials: existing
+          .filter(isPasskeyUsable)
+          .map((pk) => ({ type: "public-key" as const, id: pk.credentialId })),
+      });
+    },
 
-      const existing = await store.getPasskey(credId);
-      if (existing !== null) {
-        return err({
-          code: "PASSKEY_COUNTER_REPLAY",
-          message: "Passkey credential is already registered.",
-        });
-      }
+    async finishPasskeyRegistration(
+      accountId: AccountId,
+      rawCredential: unknown,
+      label: string,
+    ): Promise<Result<PasskeyRecord, AuthError>> {
+      if (!deps.webauthn) return passkeysUnavailable();
+      const credential = parseRegistrationCredentialJSON(rawCredential);
+      if (!credential) return verificationFailed("Malformed passkey registration response.");
+      const challenge = challengeFromClientData(credential.response.clientDataJSON);
+      if (!challenge) return verificationFailed("Malformed passkey client data.");
 
       const nowMs = clock.nowMs();
+      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "register", nowMs);
+      if (consumed === null || consumed.accountId !== accountId) {
+        return challengeInvalid();
+      }
+
+      const verified = await verifyRegistrationCredential(
+        credential,
+        expectations(challenge),
+        deps.webauthn,
+      );
+      if (!verified.ok) return verificationFailed(`Passkey registration rejected (${verified.reason}).`);
+
+      const existing = await store.getPasskey(verified.value.credentialId);
+      if (existing !== null) {
+        return err({
+          code: "PASSKEY_ALREADY_REGISTERED",
+          message: "This passkey is already registered. Remove the old entry from your password manager and create a new passkey.",
+        });
+      }
+
       const passkey: PasskeyRecord = {
-        credentialId: credId,
+        credentialId: verified.value.credentialId,
         accountId,
-        publicKeyBase64Url: pubKey,
-        counter: 0,
-        label: label.trim() || "Passkey",
+        publicKeyBase64Url: verified.value.publicKeyCoseBase64Url,
+        counter: verified.value.signCount,
+        label: label.trim().slice(0, 64) || "Passkey",
         createdAtMs: nowMs,
         lastUsedAtMs: null,
+        verifiedAtMs: nowMs,
+        algorithm: verified.value.algorithm,
       };
-      await store.insertPasskey(passkey);
+      try {
+        await store.insertPasskey(passkey);
+      } catch (error) {
+        // A concurrent registration of the same credential won the primary key.
+        if ((await store.getPasskey(passkey.credentialId)) !== null) {
+          return err({ code: "PASSKEY_ALREADY_REGISTERED", message: "This passkey is already registered." });
+        }
+        throw error;
+      }
       return ok(passkey);
     },
 
-    async verifyPasskeyAssertion(
-      credId: CredentialId,
-      nextCounter: number,
-    ): Promise<Result<VerifyPasskeyOutput, AuthError>> {
-      const passkey = await store.getPasskey(credId);
-      if (passkey === null) {
-        return err({
-          code: "PASSKEY_NOT_FOUND",
-          message: "Passkey credential not found.",
-        });
-      }
+    async beginPasskeySignIn(): Promise<Result<PasskeyAuthenticationOptions, AuthError>> {
+      if (!deps.webauthn) return passkeysUnavailable();
+      const challenge = await issueChallenge("authenticate", null);
+      return ok({
+        challenge,
+        rpId: rpId(),
+        timeout: PASSKEY_CHALLENGE_TTL_MS,
+        userVerification: "required",
+        allowCredentials: [],
+      });
+    },
 
-      if (!Number.isInteger(nextCounter) || nextCounter <= passkey.counter) {
-        return err({
-          code: "PASSKEY_COUNTER_REPLAY",
-          message: "Passkey signature counter did not strictly increase.",
-        });
-      }
+    async finishPasskeySignIn(rawCredential: unknown): Promise<Result<VerifyPasskeyOutput, AuthError>> {
+      if (!deps.webauthn) return passkeysUnavailable();
+      const credential = parseAuthenticationCredentialJSON(rawCredential);
+      if (!credential) return verificationFailed("Malformed passkey sign-in response.");
+      const challenge = challengeFromClientData(credential.response.clientDataJSON);
+      if (!challenge) return verificationFailed("Malformed passkey client data.");
 
+      // Burn the challenge first: a replayed or forged assertion can never reuse it.
       const nowMs = clock.nowMs();
+      const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, "authenticate", nowMs);
+      if (consumed === null) return challengeInvalid();
+
+      const rawId = base64UrlToBytes(credential.rawId);
+      const credentialId: CredentialId | null = rawId ? bytesToBase64Url(rawId) : null;
+      const passkey = credentialId ? await store.getPasskey(credentialId) : null;
+      if (passkey === null || !isPasskeyUsable(passkey)) {
+        // Unverified legacy rows look exactly like unknown credentials.
+        return err({ code: "PASSKEY_NOT_FOUND", message: "Passkey credential not found." });
+      }
+
+      const verified = await verifyAuthenticationCredential(
+        credential,
+        {
+          credentialId: passkey.credentialId,
+          publicKeyCoseBase64Url: passkey.publicKeyBase64Url,
+          counter: passkey.counter,
+          userHandle: passkeyUserHandle(passkey.accountId),
+        },
+        expectations(challenge),
+        deps.webauthn,
+      );
+      if (!verified.ok) {
+        if (verified.reason === "COUNTER_REGRESSION") {
+          return err({
+            code: "PASSKEY_COUNTER_REPLAY",
+            message: "Passkey signature counter did not increase; the authenticator may be cloned.",
+          });
+        }
+        return verificationFailed(`Passkey sign-in rejected (${verified.reason}).`);
+      }
+
       const updated = await store.updatePasskeyCounterAtomic(
-        credId,
+        passkey.credentialId,
         passkey.counter,
-        nextCounter,
+        verified.value.newCounter,
         nowMs,
       );
       if (!updated) {
@@ -264,10 +432,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       const user = await store.getUserById(passkey.accountId);
       if (user === null) {
-        return err({
-          code: "SESSION_NOT_FOUND",
-          message: "Account not found.",
-        });
+        return err({ code: "SESSION_NOT_FOUND", message: "Account not found." });
       }
 
       const session: SessionRecord = {
@@ -280,13 +445,11 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       };
       await store.insertSession(session);
 
-      const updatedPasskey: PasskeyRecord = {
-        ...passkey,
-        counter: nextCounter,
-        lastUsedAtMs: nowMs,
-      };
-
-      return ok({ user, session, passkey: updatedPasskey });
+      return ok({
+        user,
+        session,
+        passkey: { ...passkey, counter: verified.value.newCounter, lastUsedAtMs: nowMs },
+      });
     },
 
     async rotateSession(sessionId: SessionId): Promise<Result<SessionRecord, AuthError>> {

@@ -22,7 +22,11 @@ import {
   type SessionId,
   type SessionRecord,
   type UserRecord,
+  type WebAuthnChallengePurpose,
+  type WebAuthnChallengeRecord,
 } from "@vaportown/contracts";
+import { createWebAuthnCryptoAdapter } from "@vaportown/adapters";
+import { createSoftwareAuthenticator, type SoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
 import {
   checkAuthInvariants,
   createAuthService,
@@ -62,6 +66,7 @@ class FaultInjectingStore implements AuthStorePort {
   private readonly sessionsById = new Map<SessionId, SessionRecord>();
   private readonly passkeysById = new Map<CredentialId, PasskeyRecord>();
   private readonly requestTimestampsByEmail = new Map<string, number[]>();
+  private readonly challenges = new Map<string, WebAuthnChallengeRecord>();
 
   constructor(private readonly rand: () => number) {}
 
@@ -216,15 +221,38 @@ class FaultInjectingStore implements AuthStorePort {
   ): Promise<boolean> {
     await this.maybeYield();
     const existing = this.passkeysById.get(credentialId);
-    if (!existing || existing.counter !== expectedMinCounter || nextCounter <= existing.counter) {
-      return false;
-    }
+    if (!existing || existing.counter !== expectedMinCounter) return false;
+    const zero = nextCounter === 0 && expectedMinCounter === 0 && typeof existing.verifiedAtMs === "number";
+    if (!zero && nextCounter <= existing.counter) return false;
     this.passkeysById.set(credentialId, {
       ...existing,
       counter: nextCounter,
       lastUsedAtMs: nowMs,
     });
     return true;
+  }
+
+  async insertWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {
+    await this.maybeYield();
+    if (this.challenges.has(record.challenge)) throw new Error("duplicate challenge");
+    this.challenges.set(record.challenge, record);
+  }
+
+  async consumeWebAuthnChallengeAtomic(
+    challenge: string,
+    purpose: WebAuthnChallengePurpose,
+    nowMs: number,
+  ): Promise<WebAuthnChallengeRecord | null> {
+    await this.maybeYield();
+    const rec = this.challenges.get(challenge);
+    if (!rec || rec.purpose !== purpose || rec.consumedAtMs !== null || rec.expiresAtMs < nowMs) return null;
+    const consumed = { ...rec, consumedAtMs: nowMs };
+    this.challenges.set(challenge, consumed);
+    return consumed;
+  }
+
+  async deleteUserCascade(): Promise<boolean> {
+    throw new Error("not exercised by the auth DST");
   }
 }
 
@@ -249,6 +277,8 @@ class FaultInjectingEmailPort implements EmailPort {
     return ok({ messageId: `dst_msg_${this.sentCount}` });
   }
 }
+
+let passkeySignIns = 0;
 
 async function runDstSeed(seed: number): Promise<void> {
   const rand = createMulberry32(seed);
@@ -289,7 +319,10 @@ async function runDstSeed(seed: number): Promise<void> {
       authMode: "dev",
     },
     policy,
+    webauthn: createWebAuthnCryptoAdapter(),
   });
+  const ORIGIN = "https://vaportown.dev";
+  const authenticators = new Map<CredentialId, SoftwareAuthenticator>();
 
   const emails = ["alice@vaportown.dev", "bob@vaportown.dev", "carol@vaportown.dev"];
   const knownTokens: string[] = [];
@@ -363,46 +396,58 @@ async function runDstSeed(seed: number): Promise<void> {
       }
 
       case 4: {
-        // Register passkey for an existing account
+        // Register a passkey for an existing account; sometimes forge the origin.
         if (knownAccounts.size === 0) break;
         const accountId = pick([...knownAccounts]);
-        const credId = `cred_${seed}_${tick}`;
-        const reg = await service.registerPasskey(accountId, credId, `pk_${tick}`, "Device");
+        const options = await service.beginPasskeyRegistration(accountId);
+        if (!options.ok) break;
+        const auth = await createSoftwareAuthenticator({ counter: rand() < 0.3 ? "zero" : "increment" });
+        const forged = rand() < 0.25;
+        const credential = await auth.register(options.value, ORIGIN, forged ? { origin: "https://evil.example" } : {});
+        if (rand() < 0.3) clock.advance(rand() < 0.5 ? 400_000 : 1_000); // sometimes past the challenge TTL
+        const reg = await service.finishPasskeyRegistration(accountId, credential, "Device");
+        if (forged) {
+          assert.equal(reg.ok, false, `DST_SEED=${seed} tick=${tick}: forged-origin registration accepted!`);
+        }
         if (reg.ok) {
-          knownPasskeys.set(credId, 0);
+          assert.equal(reg.value.credentialId, auth.credentialId);
+          knownPasskeys.set(reg.value.credentialId, 0);
+          authenticators.set(reg.value.credentialId, auth);
         }
         break;
       }
 
       case 5: {
-        // Passkey verification: advance or replay, sometimes racing two assertions with same counter
+        // Passkey sign-in: genuine, replayed (raced), forged signature, or stale counter.
         if (knownPasskeys.size === 0) break;
         const credId = pick([...knownPasskeys.keys()]);
-        const current = knownPasskeys.get(credId) ?? 0;
-        const isReplay = rand() < 0.4;
-        const nextCounter = isReplay ? current : current + 1 + Math.floor(rand() * 3);
-
+        const auth = authenticators.get(credId)!;
+        const options = await service.beginPasskeySignIn();
+        if (!options.ok) break;
+        const mode = Math.floor(rand() * 4);
+        const forger = mode === 2 ? await createSoftwareAuthenticator() : undefined;
+        const credential = await auth.authenticate(options.value, ORIGIN,
+          mode === 2 ? { signWith: forger! } : mode === 3 ? { signCount: knownPasskeys.get(credId) ?? 0 } : {});
         const [a, b] = await Promise.all([
-          service.verifyPasskeyAssertion(credId, nextCounter),
-          service.verifyPasskeyAssertion(credId, nextCounter),
+          service.finishPasskeySignIn(credential),
+          service.finishPasskeySignIn(credential),
         ]);
         const successes = [a, b].filter((r) => r.ok);
-        if (isReplay) {
-          assert.equal(
-            successes.length,
-            0,
-            `DST_SEED=${seed} tick=${tick}: passkey counter replay accepted!`,
-          );
-        } else {
-          assert.ok(
-            successes.length <= 1,
-            `DST_SEED=${seed} tick=${tick}: concurrent passkey assertions with same counter both succeeded!`,
-          );
+        assert.ok(successes.length <= 1, `DST_SEED=${seed} tick=${tick}: one challenge signed in twice!`);
+        if (mode === 2) {
+          assert.equal(successes.length, 0, `DST_SEED=${seed} tick=${tick}: forged passkey signature accepted!`);
+        }
+        const stored = knownPasskeys.get(credId) ?? 0;
+        if (mode === 3 && stored > 0) {
+          assert.equal(successes.length, 0, `DST_SEED=${seed} tick=${tick}: passkey counter replay accepted!`);
         }
         for (const r of [a, b]) {
           if (r.ok) {
+            assert.ok(r.value.passkey.counter > stored || (stored === 0 && r.value.passkey.counter === 0),
+              `DST_SEED=${seed} tick=${tick}: counter did not advance`);
             knownPasskeys.set(credId, r.value.passkey.counter);
             knownSessions.push(r.value.session.id);
+            passkeySignIns++;
           }
         }
         break;
@@ -475,5 +520,6 @@ describe("auth deterministic simulation testing (DST)", () => {
     for (const seed of seeds) {
       await runDstSeed(seed);
     }
+    if (seeds.length > 5) assert.ok(passkeySignIns > 0, "the simulation never completed a genuine passkey sign-in");
   });
 });

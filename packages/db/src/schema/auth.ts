@@ -48,8 +48,23 @@ export const passkeys = sqliteTable(
     label: text("label").notNull(),
     createdAtMs: integer("created_at_ms").notNull(),
     lastUsedAtMs: integer("last_used_at_ms"),
+    verifiedAtMs: integer("verified_at_ms"),
+    algorithm: integer("algorithm"),
   },
   (table) => [index("idx_passkeys_account").on(table.accountId)],
+);
+
+export const webauthnChallenges = sqliteTable(
+  "webauthn_challenges",
+  {
+    challenge: text("challenge").primaryKey(),
+    purpose: text("purpose").notNull(),
+    accountId: text("account_id").references(() => users.id, { onDelete: "cascade" }),
+    createdAtMs: integer("created_at_ms").notNull(),
+    expiresAtMs: integer("expires_at_ms").notNull(),
+    consumedAtMs: integer("consumed_at_ms"),
+  },
+  (table) => [index("idx_webauthn_challenges_expires").on(table.expiresAtMs)],
 );
 
 export const authSchema = {
@@ -57,4 +72,5 @@ export const authSchema = {
   magicLinks,
   sessions,
   passkeys,
+  webauthnChallenges,
 } as const;

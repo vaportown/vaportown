@@ -1,5 +1,6 @@
 export * from "./auth-machine.js";
 export * from "./auth-service.js";
+export * from "./webauthn.js";
 export * from "./buildlog.js";
 export * from "./buildlog-essay.js";
 export * from "./buildlog-cycle.js";

@@ -14,6 +14,8 @@ import {
   type SessionRecord,
   type TokenHash,
   type UserRecord,
+  type WebAuthnChallengePurpose,
+  type WebAuthnChallengeRecord,
 } from "@vaportown/contracts";
 import {
   authSchema,
@@ -21,6 +23,7 @@ import {
   passkeys,
   sessions,
   users,
+  webauthnChallenges,
   type D1DatabaseLike,
 } from "@vaportown/db";
 
@@ -285,22 +288,96 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
       nextCounter: number,
       nowMs: number,
     ): Promise<boolean> {
-      if (nextCounter <= expectedMinCounter) {
+      const zeroCounter = nextCounter === 0 && expectedMinCounter === 0;
+      if (!zeroCounter && nextCounter <= expectedMinCounter) {
         return false;
       }
 
-      const result = await d1
-        .prepare(
-          `UPDATE passkeys
-           SET counter = ?, last_used_at_ms = ?
-           WHERE credential_id = ?
-             AND counter >= ?
-             AND counter < ?`,
-        )
-        .bind(nextCounter, nowMs, credentialId, expectedMinCounter, nextCounter)
-        .run();
+      const result = zeroCounter
+        ? await d1
+            .prepare(
+              `UPDATE passkeys
+               SET last_used_at_ms = ?
+               WHERE credential_id = ?
+                 AND counter = 0
+                 AND verified_at_ms IS NOT NULL`,
+            )
+            .bind(nowMs, credentialId)
+            .run()
+        : await d1
+            .prepare(
+              `UPDATE passkeys
+               SET counter = ?, last_used_at_ms = ?
+               WHERE credential_id = ?
+                 AND counter >= ?
+                 AND counter < ?`,
+            )
+            .bind(nextCounter, nowMs, credentialId, expectedMinCounter, nextCounter)
+            .run();
 
       return (result.meta.changes ?? 0) > 0;
+    },
+
+    async insertWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {
+      await db.insert(webauthnChallenges).values(record);
+      // Opportunistic, bounded cleanup of challenges that expired over a day ago.
+      await d1
+        .prepare(
+          `DELETE FROM webauthn_challenges WHERE challenge IN (
+             SELECT challenge FROM webauthn_challenges WHERE expires_at_ms < ? LIMIT 50)`,
+        )
+        .bind(record.createdAtMs - 24 * 60 * 60 * 1000)
+        .run();
+    },
+
+    async consumeWebAuthnChallengeAtomic(
+      challenge: string,
+      purpose: WebAuthnChallengePurpose,
+      nowMs: number,
+    ): Promise<WebAuthnChallengeRecord | null> {
+      const row = await d1
+        .prepare(
+          `UPDATE webauthn_challenges
+           SET consumed_at_ms = ?
+           WHERE challenge = ?
+             AND purpose = ?
+             AND consumed_at_ms IS NULL
+             AND expires_at_ms >= ?
+           RETURNING challenge, purpose, account_id, created_at_ms, expires_at_ms, consumed_at_ms`,
+        )
+        .bind(nowMs, challenge, purpose, nowMs)
+        .first<{
+          challenge: string;
+          purpose: string;
+          account_id: string | null;
+          created_at_ms: number;
+          expires_at_ms: number;
+          consumed_at_ms: number | null;
+        }>();
+      if (!row || (row.purpose !== "register" && row.purpose !== "authenticate")) return null;
+      return {
+        challenge: row.challenge,
+        purpose: row.purpose,
+        accountId: row.account_id ?? null,
+        createdAtMs: Number(row.created_at_ms),
+        expiresAtMs: Number(row.expires_at_ms),
+        consumedAtMs: row.consumed_at_ms === null ? null : Number(row.consumed_at_ms),
+      };
+    },
+
+    async deleteUserCascade(accountId: AccountId, email: string): Promise<boolean> {
+      // Child rows are also removed by ON DELETE CASCADE; deleting them
+      // explicitly in the same transaction does not depend on that pragma.
+      const children = [
+        "sessions", "passkeys", "webauthn_challenges", "subscriptions", "checkout_attempts",
+        "device_auth_codes", "devices", "user_sync_databases",
+      ];
+      const results = await d1.batch([
+        d1.prepare("DELETE FROM magic_links WHERE email = ?").bind(email),
+        ...children.map((table) => d1.prepare(`DELETE FROM ${table} WHERE account_id = ?`).bind(accountId)),
+        d1.prepare("DELETE FROM users WHERE id = ?").bind(accountId),
+      ]);
+      return (results[results.length - 1]?.meta.changes ?? 0) > 0;
     },
   };
 }
