@@ -9,6 +9,7 @@ export interface GlassWithCaustics {
     elapsedSec: number,
     sunTransmission?: number,
     seascape?: SeascapeState,
+    exposureLin?: number,
   ) => void;
   readonly dispose: () => void;
 }
@@ -543,8 +544,12 @@ void main() {
   float alpha = clamp(umbra + contactAO * 0.72, 0.0, 0.48) * edge.x * edge.y;
   if (alpha < 0.003) discard;
 
-  // Warm oiled-oak shadow tint
+  // Warm oiled-oak shadow tint (linear dark floor when composited into linear HDR sceneRT)
+#ifdef GLASS_LINEAR_HDR
+  fragColor = vec4(0.010, 0.005, 0.002, alpha * 0.85);
+#else
   fragColor = vec4(0.12, 0.072, 0.038, alpha);
+#endif
 }
 `;
 
@@ -559,6 +564,7 @@ uniform vec3 uSunCol;
 uniform float uSinEl;
 uniform float uDappleFactor;
 uniform float uTime;
+uniform float uHdrGain;
 
 out vec4 fragColor;
 
@@ -577,9 +583,13 @@ void main() {
   vec3 walnutReflect = vec3(0.46, 0.28, 0.16);
   vec3 col = caustic * uSunCol * walnutReflect * (0.48 + 0.55 * uSinEl) * modFactor * mask;
 
+#ifdef GLASS_LINEAR_HDR
+  col *= uHdrGain;
+#else
   // Soft shoulder compression so bright caustic cusps glow warmly without clipping flat white
   col = col / (1.0 + col * 0.28);
   col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+#endif
 
   float lum = max(col.r, max(col.g, col.b));
   if (lum < 0.003) discard;
@@ -616,6 +626,7 @@ uniform vec3 uSunCol;
 uniform float uSunI;
 uniform float uSinEl;
 uniform float uDappleFactor;
+uniform float uHdrGain;
 
 out vec4 fragColor;
 
@@ -851,6 +862,10 @@ void main() {
   vec3 c = min(traceCam(lo, rd), vec3(60.0));
 #endif
 
+#ifdef GLASS_LINEAR_HDR
+  // Linear HDR output for stages with downstream exposure + ACES + sRGB post-processing
+  fragColor = vec4(max(c * uHdrGain * vec3(1.02, 0.99, 0.95), vec3(0.0)), 1.0);
+#else
   // Exposure & ACES filmic tone mapping harmonized with Three.js ACESFilmicToneMapping + sRGB
   float expo = 0.86;
   c *= expo * vec3(1.03, 0.99, 0.93);
@@ -859,6 +874,7 @@ void main() {
   t = mix(t, t * t * (3.0 - 2.0 * t), 0.12);
 
   fragColor = vec4(t, 1.0);
+#endif
 }
 `;
 
@@ -920,6 +936,7 @@ function createCausticRenderTarget(
 export function buildGlassWithCaustics(
   sunDirection: THREE.Vector3,
   qualityTier: "low" | "high" = "high",
+  linearHdr = false,
 ): GlassWithCaustics {
   const isLow = qualityTier === "low";
   const PHOTON_N = isLow ? 56 : 80;
@@ -1057,6 +1074,7 @@ export function buildGlassWithCaustics(
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
+    defines: linearHdr ? { GLASS_LINEAR_HDR: 1 } : {},
   });
 
   const deskShadowMesh = new THREE.Mesh(deskPlaneGeo, deskShadowMat);
@@ -1070,6 +1088,7 @@ export function buildGlassWithCaustics(
 
   const deskCausticsMat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
+    defines: linearHdr ? { GLASS_LINEAR_HDR: 1 } : {},
     vertexShader: VS_DESK_PLANE,
     fragmentShader: FS_DESK_CAUSTICS,
     uniforms: {
@@ -1079,6 +1098,7 @@ export function buildGlassWithCaustics(
       uSinEl: { value: sinEl },
       uDappleFactor: { value: 1.0 },
       uTime: { value: 0.0 },
+      uHdrGain: { value: 1.0 },
     },
     transparent: true,
     depthWrite: false,
@@ -1112,7 +1132,10 @@ export function buildGlassWithCaustics(
 
   const glassRayMat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    defines: isLow ? {} : { GLASS_SUPERSAMPLE: 1 },
+    defines: {
+      ...(isLow ? {} : { GLASS_SUPERSAMPLE: 1 }),
+      ...(linearHdr ? { GLASS_LINEAR_HDR: 1 } : {}),
+    },
     vertexShader: VS_GLASS,
     fragmentShader: FS_GLASS,
     uniforms: {
@@ -1131,6 +1154,7 @@ export function buildGlassWithCaustics(
       uSunI: { value: 2.25 },
       uSinEl: { value: sinEl },
       uDappleFactor: { value: 1.0 },
+      uHdrGain: { value: 1.0 },
     },
     side: THREE.FrontSide,
     transparent: true,
@@ -1314,8 +1338,17 @@ export function buildGlassWithCaustics(
     elapsedSec: number,
     sunTransmission = 1.0,
     seascape?: SeascapeState,
+    exposureLin = 1.0,
   ): void => {
     ensureRenderTargetSupport(renderer);
+
+    if (linearHdr) {
+      const hdrGain = 0.72 / Math.max(exposureLin, 0.18);
+      const cGainU = deskCausticsMat.uniforms["uHdrGain"];
+      if (cGainU) cGainU.value = hdrGain * 1.15;
+      const gGainU = glassRayMat.uniforms["uHdrGain"];
+      if (gGainU) gGainU.value = hdrGain;
+    }
 
     const lightMoved = seascape ? updateLightDirection(seascape) : false;
     const gustBoost = seascape ? 0.75 + 0.65 * seascape.gustStrength : 1.0;

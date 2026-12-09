@@ -1134,8 +1134,8 @@ export function buildMacBookPro(
         void main() {
           vec2 d = (vUv - 0.5) * 2.0;
           float r2 = dot(d, d);
-          float softAura = exp(-r2 * 2.6) * (1.0 - smoothstep(0.68, 1.0, max(abs(d.x), abs(d.y))));
-          float alpha = softAura * uOpacity;
+          float softAura = exp(-r2 * 3.1) * (1.0 - smoothstep(0.45, 1.0, sqrt(r2)));
+          float alpha = softAura * uOpacity * 0.65;
           if (alpha < 0.002) discard;
           gl_FragColor = vec4(uGlowColor * alpha, 1.0);
         }
