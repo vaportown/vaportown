@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export const ACTIVE_TAB_CHANNEL = "vaportown:active-tab";
 export const POINTER_MOVE_THROTTLE_MS = 1000;
 

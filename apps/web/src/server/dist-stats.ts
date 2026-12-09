@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Daily distribution counts (cron): download counts from GitHub release
  * assets, npm, and PyPI, sent to PostHog as personless `dist_downloads`

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { BlogIndexView, BlogPostView } from "../../routes/BlogPage";
 import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";

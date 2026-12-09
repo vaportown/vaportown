@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Frozen contracts for @vaportown/mockups — deterministic 2D + WebGL 3D
  * Rex terminal & AI coding agent TUI mockups.

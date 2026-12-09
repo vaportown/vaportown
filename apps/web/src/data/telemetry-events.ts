@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * The telemetry allowlist: every event the vapor.town proxy (`/t/batch`)
  * forwards, and every property it keeps on each event. Anything not listed

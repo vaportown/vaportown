@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * What is going on in Vapor Town at a moment, and how to say it in a line.
  * No rendering in here, so the page can use it before the town has loaded.

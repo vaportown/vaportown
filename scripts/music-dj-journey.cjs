@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The unmuted signal is measured before the pinned browser mutes its physical output.
 const assert = require('node:assert/strict');
 const {mkdtemp, writeFile, rm} = require('node:fs/promises');

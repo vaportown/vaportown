@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion.js";
 export {
   APPEARANCE_MODES,
@@ -58,7 +61,17 @@ export {
   type EmptyStateProps,
 } from "./EmptyState.js";
 export { ModalSheet } from "./primitives.js";
-export { Kbd, type KbdProps } from "./Kbd.js";
+export {
+  Kbd,
+  ShortcutText,
+  detectIsMac,
+  matchWholeShortcut,
+  parseShortcutText,
+  type KbdPlatform,
+  type KbdProps,
+  type ShortcutTextProps,
+  type ShortcutTextSegment,
+} from "./Kbd.js";
 export {
   NERD_GLYPHS,
   NerdGlyph,

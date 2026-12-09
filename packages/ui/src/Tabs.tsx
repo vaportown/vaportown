@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Operator storage report: bytes and row counts per account in the synced
  * tenant databases, and bytes and object counts of their blobs.

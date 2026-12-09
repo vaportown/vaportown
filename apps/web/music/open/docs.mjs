@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The documentation page. Its text is the package's own Markdown, and its tables
 // come from the same files the player runs, so the page cannot describe a
 // language the player does not speak.

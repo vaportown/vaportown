@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Horvath (2015) Empirical Directional Wave Spectra, Elfouhaily (1997) Unified
  * Gravity-Capillary Spectrum, 3-Cascade GPU FFT H0(k) Initializer, and full

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { ICON_CELL, ICON_COLUMNS, ICON_PIXELS } from "./artwork-index.js";
 
 let sheet: HTMLImageElement | undefined;

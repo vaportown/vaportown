@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Standard PostHog web properties for the site's own capture client
  * (./analytics.ts): referrer, UTM tags, browser, OS, device type and the raw

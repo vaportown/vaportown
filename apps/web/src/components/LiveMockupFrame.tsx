@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import "@vaportown/mockups/styles.css";
 import { MacMenuBar } from "@vaportown/mockups/mac-window";
 import { useEffect, useMemo, useRef, useState } from "react";

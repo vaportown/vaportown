@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { DocPage, SiteMeta } from "@vaportown/contracts";
 
 export const SITE_META: SiteMeta = {

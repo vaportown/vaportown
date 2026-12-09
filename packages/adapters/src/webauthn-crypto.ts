@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { WebAuthnCryptoPort, WebAuthnPublicKey } from "@vaportown/contracts";
 
 function toBase64Url(bytes: Uint8Array): string {

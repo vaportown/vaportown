@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Contours of the published template artwork, optically centered on a 24 × 24 grid.
 // Sources and extraction details are in assets/mac/README.md.
 export const MAC_MENU_GLYPHS = {

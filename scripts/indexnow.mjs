@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Notifies IndexNow (Bing, Yandex, Naver, Seznam) when vapor.town pages change.
 //
 //   node scripts/indexnow.mjs                      submit every page in the live sitemap

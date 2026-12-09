@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Export native app icons so GitHub and product surfaces share one vector source.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

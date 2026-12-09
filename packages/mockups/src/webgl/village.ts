@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Vapor Town, drawn: the built town, its lit windows and street lamps, chimney
  * smoke, the fishing boats, the mill, the flock, and every villager going about

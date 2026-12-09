@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Things that pass through: a whale that surfaces, blows and sometimes
  * breaches out in the open water, dolphins that cross in a leaping pod, and a

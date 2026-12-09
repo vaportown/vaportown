@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";
 import { fernhillDeployments } from "../fernhill.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";

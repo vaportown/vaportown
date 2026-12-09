@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * GET /api/update/check: the newest release of a Vapor product, plus the
  * rollout policy committed in ../data/update-policy.json (changed only by

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { memo, useState, type CSSProperties } from "react";
 import type {
   EvaluatedScene,

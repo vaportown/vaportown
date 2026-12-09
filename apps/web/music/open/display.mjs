@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The picture of the music: the score view by default, with the 3D roll a switch away.
 // Both take the same calls from the player (show, paint, focus, inset, colours, turn, home),
 // so the player does not need to know which one is on screen.

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // What the score view says about the music, worked out once per score: the function and
 // numeral of each chord, how each melody note sits against its chord, the ideas a melody
 // repeats, how busy the music is, and which drum hits are flams or rolls.

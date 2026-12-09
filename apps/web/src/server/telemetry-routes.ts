@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Entry points the Worker delegates to for the telemetry proxy (`/t/*`), the
  * update check (`/api/update/check`), and the daily distribution counts

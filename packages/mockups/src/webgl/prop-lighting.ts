@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Lighting shared by the small things that live in the seascape (the boat, the
  * islander, sea life): the same sun or moon, sky fill, haze and fog as the

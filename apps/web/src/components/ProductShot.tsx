@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { ReactNode } from "react";
 import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import "@vaportown/phonemock/frame.css";
@@ -154,7 +157,7 @@ export function FeatureRow({
   flip = false,
   wide = false,
 }: {
-  readonly title: string;
+  readonly title: ReactNode;
   readonly children: ReactNode;
   readonly figure: ReactNode;
   readonly flip?: boolean;

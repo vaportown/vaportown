@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";

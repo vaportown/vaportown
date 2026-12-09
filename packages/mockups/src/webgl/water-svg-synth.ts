@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Pure deterministic 2D animated SVG water synthesizer distilled directly from
  * the 3D physical oceanography kernel (`water-physics.ts`).

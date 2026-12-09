@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * GET /api/weather: the hourly forecast for a coarse grid cell, for the home
  * page's seascape (see packages/mockups/src/webgl/local-weather.ts, which

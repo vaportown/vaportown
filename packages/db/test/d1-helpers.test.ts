@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { D1_MAX_BOUND_PARAMS, chunkRowsForD1 } from "../src/helpers/d1.js";

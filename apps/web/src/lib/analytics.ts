@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Lightweight, cookieless, privacy-first PostHog analytics & production error
  * observability client for vapor.town.

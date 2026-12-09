@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {environmentHeight} from './environment-lane.mjs';
 import {editsFor} from './score-edits.mjs';
 import {editLifetime, glyphLift, recentRollEdits, trackInk} from './roll-edits.mjs';

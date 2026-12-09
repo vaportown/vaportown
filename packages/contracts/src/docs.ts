@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export interface DocTerminalBlock {
   readonly title: string;
   readonly commands: readonly string[];

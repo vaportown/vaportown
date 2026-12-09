@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Derives the shared merge fixture `tests/fixtures/sync-merge-v1.json` from today's
  * `mergeEntityEnvelope` (packages/domain/src/sync-engine.ts).

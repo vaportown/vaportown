@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Session records (core/core_tasks) are stored with their readable fields blank, whatever a
 // client sends: through the real push and pull handlers, the per-account Durable Object and a
 // SQLite tenant database. "Today's relay" below is the unmodified merge replayed on its own

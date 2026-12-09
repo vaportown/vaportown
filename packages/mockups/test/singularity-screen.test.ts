@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { preloadMacArtwork } from "../src/webgl/mac-desktop-artwork.ts";

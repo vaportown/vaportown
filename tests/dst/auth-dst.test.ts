@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { parseSeeds } from "../support/dst-seeds.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

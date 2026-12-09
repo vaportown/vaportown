@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AnchoredPopover } from "./primitives.js";
 

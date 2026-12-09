@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Maps the visitor's real local clock, astronomical moon phase, coarse/precise
  * Earth coordinates, and live `/api/weather` forecast into calm, chill

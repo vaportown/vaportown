@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { VaporPlume } from "../components/VaporMark";

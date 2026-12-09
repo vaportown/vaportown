@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Shared Vapor Music instrument family palette (mirrored from apps/web/music/open/roll.mjs).
  * Keeping these RGB triplets in one module lets both the live WebGL piano roll and the

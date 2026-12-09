@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Each heard piece gets its own localStorage entry. A tab can update one piece
 // without writing an older copy of another tab's listening history.
 const prefix = 'vapor-music.heard.v1.';

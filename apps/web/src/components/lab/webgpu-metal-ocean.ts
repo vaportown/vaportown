@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Shared WebGPU (Apple Metal-native) Compute Ocean + Nanite 4×4×4 64-Bit
  * Volumetric Cloud Brickmap + PBR Mesh Composite Engine.

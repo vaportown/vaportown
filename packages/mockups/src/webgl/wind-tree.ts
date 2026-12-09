@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import * as THREE from "three";
 import type { SeascapeState } from "./seascape-sim.js";
 

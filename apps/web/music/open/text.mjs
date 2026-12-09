@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The score as an address and as editable lines. Pure text in, pure text out.
 
 const root = '/music/';

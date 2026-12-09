@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Pure deterministic physical oceanography, wave-spectrum synthesis, optical
  * Fresnel/Cox-Munk modeling, and 2D shallow-water wave PDE kernel.

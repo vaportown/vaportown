@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Builds what Vapor Town is made of from its plan: the streets and their
  * retaining walls, the stairs, the square, the quay and jetties, every

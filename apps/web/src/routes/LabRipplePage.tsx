@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NerdGlyph, useToast } from "@vaportown/ui";
 import { EARTH_LOCATIONS } from "@vaportown/mockups/celestial-sky";

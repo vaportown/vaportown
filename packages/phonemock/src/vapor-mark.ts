@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { type Ctx, fill, line } from "./icon-drawing.js";
 
 // The three interlocking ribbons follow the Vapor Town Euler spiral mark.

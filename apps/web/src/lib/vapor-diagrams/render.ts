@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Source: https://github.com/vaportown/vapor-diagrams (src/render.ts)
 import { renderIcon } from "./icons";
 import {

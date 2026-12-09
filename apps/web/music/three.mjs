@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The piano roll and its signed-distance-field controls use only these Three primitives.
 export {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, CanvasTexture, Color, DataTexture, DoubleSide,

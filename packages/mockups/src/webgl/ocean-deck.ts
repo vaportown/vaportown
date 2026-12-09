@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import * as THREE from "three";
 import { seaLifeAt } from "./habitat.js";
 import { sailboatPose, type SailboatPose } from "./sailboat-course.js";

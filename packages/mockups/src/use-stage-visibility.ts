@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import {
   ACTIVE_TAB_CHANNEL,

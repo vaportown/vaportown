@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
 import { computeRatchetTrackGeometry, resolveBuildlogFoundations } from "@vaportown/domain";

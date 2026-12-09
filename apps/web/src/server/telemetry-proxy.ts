@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * vapor.town telemetry proxy (`/t/*`). Every Vapor client and the site itself
  * send product events here, never to PostHog directly.

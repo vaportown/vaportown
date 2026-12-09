@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Icon geometry is authored on the same 64-point grid at every display density.
 export type Ink = string | CanvasGradient;
 export type Ctx = CanvasRenderingContext2D;

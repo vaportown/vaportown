@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * A software WebAuthn authenticator for tests. It produces real ES256 / RS256
  * signatures and CBOR attestation objects, so the server verifier is exercised

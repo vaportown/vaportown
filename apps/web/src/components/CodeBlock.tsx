@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useMemo, useState } from "react";
 import { escapeFallbackHtml, highlightToHtmlAsync, normalizeLang } from "../lib/highlighter";
 

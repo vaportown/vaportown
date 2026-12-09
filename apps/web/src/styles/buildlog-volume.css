@@ -1,3 +1,6 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
 .be-volume {
   --volume-added: color-mix(in srgb, var(--ok) 54%, var(--ink-dark));
   --volume-removed: color-mix(in srgb, var(--accent) 60%, var(--ink-dark));

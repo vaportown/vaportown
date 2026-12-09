@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // CI completion order can differ from Git order. The production concurrency group can also
 // replace pending runs. A late trigger can carry forward current main only with its own CI result.
 import { appendFile } from "node:fs/promises";

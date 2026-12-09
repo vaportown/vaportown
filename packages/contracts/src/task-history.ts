@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /** A paired device pages one host's retained SQLite history without mutating its live pool. */
 const maxHistoryIdBytes = 2048;
 const maxClock = "9223372036854775807";

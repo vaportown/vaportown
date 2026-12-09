@@ -1,6 +1,9 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Suspense } from "react";
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph, Tabs } from "@vaportown/ui";
+import { Kbd, NerdGlyph, Tabs } from "@vaportown/ui";
 import {
   BrowserShot,
   FeatureRow,
@@ -228,14 +231,18 @@ export function HomePage() {
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Press <code>⌘⇧V</code> anywhere to dispatch from the menu bar, or{" "}
-              <code>⌘O</code> to open the full session browser. Developer ID
+              Press <Kbd keys="cmd+shift+v" platform="mac" /> anywhere to dispatch from the menu bar, or{" "}
+              <Kbd keys="cmd+o" platform="mac" /> to open the full session browser. Developer ID
               signed, Apple notarized, and updated via Sparkle 2.
             </p>
           </div>
 
           <FeatureRow
-            title="Type a task and press ⌘↩"
+            title={
+              <>
+                Type a task and press <Kbd keys="cmd+return" platform="mac" />
+              </>
+            }
             figure={
               <PanelShot
                 name="tasks"
@@ -264,10 +271,11 @@ export function HomePage() {
                 bar and Dock badge counts.
               </li>
               <li>
-                Press <code>⌘O</code> (or Option-click the menu bar icon) for
-                the full Vapor window with J/K list navigation, <code>⌘K</code>{" "}
-                filtering, <code>⌘R</code> inline renaming, and ⌘N task
-                creation.
+                Press <Kbd keys="cmd+o" platform="mac" /> (or Option-click the menu bar icon) for
+                the full Vapor window with <Kbd>J</Kbd>/<Kbd>K</Kbd> list navigation,{" "}
+                <Kbd keys="cmd+k" platform="mac" /> filtering,{" "}
+                <Kbd keys="cmd+r" platform="mac" /> inline renaming, and{" "}
+                <Kbd keys="cmd+n" platform="mac" /> task creation.
               </li>
               <li>
                 Paste or drop files and images to attach their paths, or click

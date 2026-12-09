@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * True 3D Raymarched Volumetric Cloud Engine (Guerrilla Games Nubis / Horizon
  * Forbidden West + Frostbite / UE5 Architecture) & Real-Time Mipmapped Hemisphere

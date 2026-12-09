@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { MAC_WINDOW_BUTTON_COLORS } from "../macos-chrome.js";
 
 const actions = ["close", "minimize", "zoom"] as const;

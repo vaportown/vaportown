@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import { IPHONE, drawAppIcon, drawHomeWallpaper } from "@vaportown/phonemock";
 import { COASTAL_TIME } from "../coastal-story.js";

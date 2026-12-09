@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
 
 export interface ModelRateRow {

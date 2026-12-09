@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -701,7 +704,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           <div className="sl-footer-bar">
             <span className="sl-footer-brand">
               <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={20} />
-              <span>Vapor · vaportown © 2026</span>
+              <span>Vapor · © 2026 XTE Industries LLC</span>
             </span>
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([

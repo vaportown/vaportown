@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { APP_ICONS, type AppIconId, drawAppIcon } from "./app-icons.js";
 import { getPhoneArtwork, getPhoneWallpaper } from "./phone-artwork.js";
 import { type Ctx, fill, gradient, lettering, oval, rect } from "./icon-drawing.js";

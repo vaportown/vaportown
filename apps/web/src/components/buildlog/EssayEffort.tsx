@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useMemo, useState } from "react";
 import { medianEffort, type PromptEffortPoint, type PromptEffortSummary } from "@vaportown/domain";
 import { PROVIDERS, ProviderMark, dollars, duration, number, usePlotWidth } from "./essay";

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Storage report: the shapes an operator sees. Every field is a number, null
 // (a suppressed figure), a class name or category from the fixed lists below,
 // or an opaque account label. Nothing here can carry a stored value, a key, a

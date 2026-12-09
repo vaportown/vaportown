@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Photorealistic Cinema HDR Post-Processing & FXAA 3.11 Pipeline for the Leonida Ocean Engine.
  *

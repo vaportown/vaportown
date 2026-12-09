@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { FORUM_NAV_ITEMS, type ForumNavItem } from "./forum-nav";
 
 export interface ForumReply {

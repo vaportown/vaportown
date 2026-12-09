@@ -1,3 +1,6 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
 .sl-desktop[data-wallpaper] {
   --mac-wallpaper: url("../assets/mac/tahoe-light.webp");
   background-image: var(--desktop-tint, linear-gradient(transparent, transparent)), var(--mac-wallpaper);

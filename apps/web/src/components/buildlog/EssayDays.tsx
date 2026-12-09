@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { BuildlogDataset } from "@vaportown/contracts";
 import type { BuildlogDayProfile } from "@vaportown/domain";
 import { PROVIDERS, dollars, duration, localDate, number, utcLabel } from "./essay";

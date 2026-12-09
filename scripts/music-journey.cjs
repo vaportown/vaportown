@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // The Vapor Music journey: a link is a piece of music. Open one, hear it, watch it
 // grow, edit it, and recover from a link with nothing in it.
 //

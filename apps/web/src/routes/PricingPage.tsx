@@ -1,7 +1,11 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { ShortcutText } from "@vaportown/ui";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
 
@@ -326,7 +330,9 @@ export function PricingPage() {
                   }}
                 >
                   <NerdGlyph name="check" className="glyph-accent" />
-                  <div style={{ fontSize: "0.9rem", minWidth: 0, overflowWrap: "anywhere" }}>{feature}</div>
+                  <div style={{ fontSize: "0.9rem", minWidth: 0, overflowWrap: "anywhere" }}>
+                    <ShortcutText text={feature} />
+                  </div>
                 </div>
               ))}
             </div>

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Source: https://github.com/vaportown/vapor-diagrams (src/tokens.ts)
 /**
  * Exact Vapor Town design system tokens (https://vapor.town).

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /** Recheck the five published workflow attempts against their native GitHub records. */
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";

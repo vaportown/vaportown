@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Leonida Coast Hyperrealistic Ocean, Atmosphere, 3D Cloud & Bathymetry Model.
  *

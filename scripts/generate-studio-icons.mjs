@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Generate or refresh Vapor Studio app-icon material candidates (`a`, `b`, `c`)
  * via Vercel AI Gateway (`AI_GATEWAY_API_KEY` -> https://ai-gateway.vercel.sh/v1).

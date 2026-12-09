@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { TerminalTheme } from "./types.js";
 
 // Muted copy remains readable on terminal, chrome, surface, and selected-row
