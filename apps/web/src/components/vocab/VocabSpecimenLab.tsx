@@ -79,22 +79,22 @@ function getPalette(surface: SurfaceMode): Palette {
     };
   }
   return {
-    cardBg: "#ededeb",
-    altBg: "#e2e2df",
-    subtleBg: "#d6d6d2",
-    ink: "#141414",
-    muted: "#4a4a47",
-    rule: "rgba(20, 20, 20, 0.15)",
-    ruleStrong: "rgba(20, 20, 20, 0.32)",
-    accentInk: "#a83810",
-    okInk: "#145736",
-    okBg: "rgba(47, 163, 107, 0.13)",
-    okBorder: "rgba(20, 87, 54, 0.35)",
-    errInk: "#941e14",
-    errBg: "rgba(217, 75, 61, 0.13)",
-    errBorder: "rgba(148, 30, 20, 0.45)",
-    inverseBg: "#141414",
-    inverseInk: "#f2f2f0",
+    cardBg: "var(--paper)",
+    altBg: "var(--light)",
+    subtleBg: "var(--black)",
+    ink: "var(--ink-dark)",
+    muted: "var(--ink-dark-muted)",
+    rule: "var(--rule-on-light)",
+    ruleStrong: "color-mix(in srgb, var(--ink-dark) 32%, transparent)",
+    accentInk: "var(--accent)",
+    okInk: "var(--ok)",
+    okBg: "color-mix(in srgb, var(--ok) 12%, transparent)",
+    okBorder: "color-mix(in srgb, var(--ok) 38%, transparent)",
+    errInk: "var(--err)",
+    errBg: "color-mix(in srgb, var(--err) 12%, transparent)",
+    errBorder: "color-mix(in srgb, var(--err) 45%, transparent)",
+    inverseBg: "var(--ink-dark)",
+    inverseInk: "var(--paper)",
   };
 }
 
@@ -5298,7 +5298,7 @@ export function VocabSpecimenLab({
               <span key={part.id} className="vv-anatomy-chip" title={part.role}>
                 <span
                   style={{
-                    color: surface === "dark" ? "#ff8a5c" : "#9b350f",
+                    color: surface === "dark" ? "#ff8a5c" : "var(--accent)",
                     fontWeight: 700,
                     fontVariantNumeric: "tabular-nums",
                   }}
@@ -5313,13 +5313,7 @@ export function VocabSpecimenLab({
       </div>
 
       {!compact && primaryRa ? (
-        <div
-          className="vv-ra-diagnostic"
-          style={{
-            background: "#121212",
-            color: "#f2f2f0",
-          }}
-        >
+        <div className="vv-ra-diagnostic">
           <div className="vv-ra-diagnostic-head">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <span

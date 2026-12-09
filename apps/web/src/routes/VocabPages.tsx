@@ -559,13 +559,13 @@ export function VocabTermPage({
           </div>
           <div className="vv-prompt-grid">
             <div className="vv-prompt-box">
-              <div className="vv-prompt-label" style={{ color: "#8c1e14" }}>
+              <div className="vv-prompt-label" style={{ color: "var(--err)" }}>
                 Avoid vague prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{term.agentPrompts.vague}&rdquo;</p>
             </div>
             <div className="vv-prompt-box vv-prompt-box-precise">
-              <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
+              <div className="vv-prompt-label" style={{ color: "var(--ok)" }}>
                 Use exact design engineering prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{term.agentPrompts.precise}&rdquo;</p>
@@ -772,12 +772,12 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
             className="vv-box"
             style={{
               background: "var(--black)",
-              borderColor: "rgba(47, 163, 107, 0.45)",
+              borderColor: "color-mix(in srgb, var(--ok) 45%, transparent)",
               color: "var(--ink-light)",
               maxWidth: "72ch",
             }}
           >
-            <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
+            <div className="vv-prompt-label" style={{ color: "var(--ok)" }}>
               Decision rule
             </div>
             <p className="vv-prompt-quote" style={{ marginTop: 6 }}>
@@ -883,13 +883,13 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           </div>
           <div className="vv-prompt-grid">
             <div className="vv-prompt-box">
-              <div className="vv-prompt-label" style={{ color: "#8c1e14" }}>
+              <div className="vv-prompt-label" style={{ color: "var(--err)" }}>
                 Avoid vague prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{cmp.agentPrompt.vague}&rdquo;</p>
             </div>
             <div className="vv-prompt-box vv-prompt-box-precise">
-              <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
+              <div className="vv-prompt-label" style={{ color: "var(--ok)" }}>
                 Use exact prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{cmp.agentPrompt.precise}&rdquo;</p>

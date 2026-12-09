@@ -19,7 +19,7 @@
   gap: 4px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--rule-on-dark);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--surface-sub);
 }
 
 .vv-hero-demo-tab {
@@ -62,8 +62,8 @@
   border-radius: 8px;
   border: 1px solid var(--rule-on-dark);
   background:
-    radial-gradient(rgba(242, 242, 240, 0.07) 1px, transparent 1px) 0 0 / 12px 12px,
-    #181818;
+    radial-gradient(color-mix(in srgb, currentColor 11%, transparent) 1px, transparent 1px) 0 0 / 12px 12px,
+    var(--dark);
   color: var(--ink-light);
 }
 
@@ -78,7 +78,7 @@
 .vv-hero-diff-bad {
   color: var(--ink-light-muted);
   text-decoration: line-through;
-  text-decoration-color: rgba(217, 75, 61, 0.7);
+  text-decoration-color: color-mix(in srgb, var(--err) 70%, transparent);
 }
 
 .vv-hero-diff-good {
@@ -128,8 +128,8 @@
 }
 
 .vv-discipline-btn[aria-pressed="true"] {
-  background: var(--dark);
-  color: var(--ink-light);
+  background: var(--ink-dark);
+  color: var(--paper);
 }
 
 .vv-discipline-btn:focus-visible {
@@ -252,9 +252,9 @@
 }
 
 .vv-filter-btn[aria-pressed="true"] {
-  background: var(--dark);
-  color: var(--ink-light);
-  border-color: var(--dark);
+  background: var(--ink-dark);
+  color: var(--paper);
+  border-color: var(--ink-dark);
 }
 
 .vv-filter-btn:focus-visible {
@@ -318,7 +318,7 @@
   padding: 14px 16px;
   border-bottom: 1px solid var(--rule-on-light);
   background:
-    radial-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 1px) 0 0 / 12px 12px,
+    radial-gradient(color-mix(in srgb, currentColor 11%, transparent) 1px, transparent 1px) 0 0 / 12px 12px,
     var(--light);
   color: var(--ink-dark);
 }
@@ -530,7 +530,7 @@
 .vv-stage-wrap {
   padding: 24px;
   background:
-    radial-gradient(rgba(20, 20, 20, 0.085) 1px, transparent 1px) 0 0 / 14px 14px,
+    radial-gradient(color-mix(in srgb, currentColor 11%, transparent) 1px, transparent 1px) 0 0 / 14px 14px,
     var(--paper);
   display: flex;
   flex-direction: column;
@@ -540,9 +540,9 @@
 
 .vv-stage-wrap[data-surface="dark"] {
   background:
-    radial-gradient(rgba(242, 242, 240, 0.075) 1px, transparent 1px) 0 0 / 14px 14px,
-    var(--dark);
-  color: var(--ink-light);
+    radial-gradient(rgba(242, 242, 240, 0.08) 1px, transparent 1px) 0 0 / 14px 14px,
+    #121211;
+  color: #f2f2f0;
 }
 
 .vv-stage {
@@ -561,9 +561,9 @@
 }
 
 .vv-stage[data-surface="dark"] {
-  border-color: var(--rule-on-dark);
-  background: #181818;
-  color: var(--ink-light);
+  border-color: rgba(242, 242, 240, 0.16);
+  background: #1a1a18;
+  color: #f2f2f0;
 }
 
 .vv-stage[data-viewport="phone"] {
@@ -589,9 +589,9 @@
 }
 
 .vv-stage[data-surface="dark"] .vv-mini-app {
-  border-color: var(--rule-on-dark);
-  background: var(--dark);
-  color: var(--ink-light);
+  border-color: rgba(242, 242, 240, 0.16);
+  background: #141413;
+  color: #f2f2f0;
 }
 
 .vv-mini-app[data-broken-overflow="true"] {
@@ -611,9 +611,9 @@
 }
 
 .vv-stage[data-surface="dark"] .vv-mini-chrome {
-  border-color: var(--rule-on-dark);
-  background: var(--black);
-  color: var(--ink-light-muted);
+  border-color: rgba(242, 242, 240, 0.14);
+  background: #1c1c1a;
+  color: #b6b2a8;
 }
 
 .vv-mini-dots {
@@ -669,9 +669,9 @@
 }
 
 .vv-stage[data-surface="dark"] .vv-mini-drawer {
-  background: var(--black);
-  color: var(--ink-light);
-  border-color: var(--rule-on-dark);
+  background: #1c1c1a;
+  color: #f2f2f0;
+  border-color: rgba(242, 242, 240, 0.16);
 }
 
 .vv-mini-drawer[data-side="right"] {
@@ -703,9 +703,9 @@
 }
 
 .vv-stage[data-surface="dark"] .vv-mini-sheet {
-  background: var(--black);
-  color: var(--ink-light);
-  border-color: var(--rule-on-dark);
+  background: #1c1c1a;
+  color: #f2f2f0;
+  border-color: rgba(242, 242, 240, 0.16);
 }
 
 .vv-mini-modal {
@@ -727,9 +727,9 @@
 }
 
 .vv-stage[data-surface="dark"] .vv-mini-modal {
-  background: var(--black);
-  color: var(--ink-light);
-  border-color: var(--rule-on-dark);
+  background: #1c1c1a;
+  color: #f2f2f0;
+  border-color: rgba(242, 242, 240, 0.16);
 }
 
 .vv-anatomy-strip {
@@ -753,21 +753,24 @@
 }
 
 .vv-stage-wrap[data-surface="dark"] .vv-anatomy-chip {
-  border-color: var(--rule-on-dark);
-  background: var(--black);
-  color: var(--ink-light);
+  border-color: rgba(242, 242, 240, 0.16);
+  background: #1c1c1a;
+  color: #f2f2f0;
 }
 
 .vv-ra-diagnostic {
   padding: 12px 16px;
   border-top: 1px solid var(--rule-on-light);
-  background: var(--black);
-  color: var(--ink-light);
+  background: var(--code-surface);
+  color: #f2f2f0;
   font-size: 12px;
   line-height: 1.55;
 }
 
-.vv-ra-diagnostic code,
+.vv-ra-diagnostic code {
+  color: #f2f2f0;
+}
+
 .vv-prompt-box-precise code {
   color: var(--ink-light);
 }
@@ -783,11 +786,11 @@
 }
 
 .vv-ra-status-pass {
-  color: var(--ok);
+  color: #5ce09e;
 }
 
 .vv-ra-status-fail {
-  color: var(--err);
+  color: #ff8a7e;
 }
 
 /* Prompt Grammar (Swiss diff layout) */
@@ -811,7 +814,7 @@
 .vv-prompt-box-precise {
   background: var(--black);
   color: var(--ink-light);
-  border-color: rgba(232, 93, 42, 0.5);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .vv-prompt-label {
@@ -894,7 +897,7 @@
 .vv-anatomy-idx {
   font-size: 11px;
   font-weight: 700;
-  color: #9b350f;
+  color: var(--accent);
 }
 
 .vv-anatomy-name {
