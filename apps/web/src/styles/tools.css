@@ -43,9 +43,9 @@
 }
 
 .vt-chip[aria-pressed="true"] {
-  background: var(--dark);
-  color: var(--ink-light);
-  border-color: var(--dark);
+  background: var(--ink-dark);
+  color: var(--paper);
+  border-color: var(--ink-dark);
 }
 
 .vt-field {
@@ -234,8 +234,8 @@
   padding: 2px 7px;
   border-radius: 999px;
   margin-right: 8px;
-  background: var(--dark);
-  color: var(--ink-light);
+  background: var(--ink-dark);
+  color: var(--paper);
 }
 
 .vt-cmp-cards {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useAppearance } from "@vaportown/ui";
 import {
   DIAGRAM_CATALOG,
   renderDiagram,
@@ -83,8 +84,10 @@ function resolveDiagram(
 export function VaporDiagram({
   diagram,
   title,
-  theme = "dark",
+  theme,
 }: VaporDiagramProps) {
+  const { resolvedMode } = useAppearance();
+  const effectiveTheme = theme ?? resolvedMode;
   const [showSource, setShowSource] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -93,10 +96,10 @@ export function VaporDiagram({
   const svgHtml = useMemo(() => {
     if (!resolved.ok) return null;
     return renderDiagram(resolved.spec, {
-      theme,
+      theme: effectiveTheme,
       iconMode: "nerd-font",
     });
-  }, [resolved, theme]);
+  }, [resolved, effectiveTheme]);
 
   async function handleCopy() {
     try {

@@ -12,8 +12,8 @@ const output = process.env.RA_WALK_DIR;
 const contrastOnly = process.argv.includes("--contrast-only");
 const legacy = process.argv.includes("--legacy-menu-buttons");
 const section = process.argv.find(value => value.startsWith("--section="))?.split("=")[1];
-assert.ok(section === undefined || ["docs", "search", "mobile", "recovery", "orbit", "typography", "coastal"].includes(section),
-  "Use --section=docs|search|mobile|recovery|orbit|typography|coastal for a focused rerun.");
+assert.ok(section === undefined || ["docs", "appearance", "search", "mobile", "recovery", "orbit", "typography", "coastal"].includes(section),
+  "Use --section=docs|appearance|search|mobile|recovery|orbit|typography|coastal for a focused rerun.");
 const runs = name => !section || section === name;
 const softwareWebGL = process.platform === "linux" || process.argv.includes("--software-webgl");
 const browserOptions = { args: softwareWebGL ? [
@@ -179,8 +179,9 @@ async function desktopDocs(page, size) {
   await menu.waitFor();
   await page.mouse.move(0, 0);
   if (legacy) {
-    // #45 changed non-native menu rows into buttons but left these UA defaults.
-    // This diagnostic recreates that omission without changing the built app.
+    // #45 changed non-native menu rows into buttons on a dark overlay but left light UA defaults.
+    // This diagnostic recreates that omission in dark mode without changing the built app.
+    await page.emulateMedia({ colorScheme: "dark" });
     await menu.locator("a.ui-menu-item").evaluateAll(links => {
       for (const link of links) {
         const button = document.createElement("button");
@@ -190,7 +191,7 @@ async function desktopDocs(page, size) {
         link.replaceWith(button);
       }
     });
-    await page.addStyleTag({ content: ".ui-menu-item { background: revert !important; border: revert; appearance: auto; transition: none !important; }" });
+    await page.addStyleTag({ content: ".ui-menu-item { background: revert !important; border: revert; appearance: auto; color: #f2f2f0 !important; color-scheme: light; transition: none !important; }" });
     await page.waitForFunction(() => {
       const item = document.querySelectorAll(".ui-menu-item")[1];
       return item && getComputedStyle(item).backgroundColor === "rgb(239, 239, 239)";
@@ -202,11 +203,11 @@ async function desktopDocs(page, size) {
   await checkpoint(popover, size.width === 1440 ? "01-docs-open.png" : "02-docs-compact.png");
   if (!legacy && size.width === 1440) {
     const sentinel = await page.addStyleTag({ content:
-      ".ui-menu-item { background: rgb(239,239,239) !important; transition: none !important; }",
+      ".ui-menu-item { background: currentColor !important; transition: none !important; }",
     });
     try {
       await assert.rejects(() => assertReadableOverlay(popover), { name: "AssertionError" },
-        "Contrast checks must reject the original near-white native button background.");
+        "Contrast checks must reject unreadable menu item backgrounds.");
       receipts.push({ state: "native-button-negative-control", rejected: true });
     } finally {
       await sentinel.evaluate(element => element.remove());
@@ -924,10 +925,62 @@ async function mockupOrbit(page) {
   assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
 }
 
+async function appearanceMenu(page) {
+  activeState = "appearance-desktop";
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${origin}/harness`);
+  const trigger = page.getByRole("button", { name: /^Appearance:/ });
+  await trigger.click();
+  const popover = page.locator(".ui-appearance-popover");
+  await popover.waitFor();
+  await inspect(page, popover, "appearance-paper-system");
+  await checkpoint(popover, "01c-appearance-open.png");
+
+  for (const [paletteLabel, paletteId, modeLabel, modeId] of [
+    ["Catppuccin", "catppuccin", "Dark", "dark"],
+    ["Gruvbox", "gruvbox", "Light", "light"],
+    ["Rosé Pine", "rose-pine", "Dark", "dark"],
+    ["Tokyo Night", "tokyo-night", "Light", "light"],
+  ]) {
+    await popover.getByRole("radio", { name: paletteLabel, exact: true }).click();
+    await popover.getByRole("radio", { name: modeLabel, exact: true }).click();
+    const attrs = await page.evaluate(() => ({
+      palette: document.documentElement.dataset.palette,
+      theme: document.documentElement.dataset.theme,
+    }));
+    assert.deepEqual(attrs, { palette: paletteId, theme: modeId });
+    await inspect(page, popover, `appearance-${paletteId}-${modeId}`);
+  }
+
+  await page.reload();
+  const persisted = await page.evaluate(() => ({
+    palette: document.documentElement.dataset.palette,
+    theme: document.documentElement.dataset.theme,
+  }));
+  assert.deepEqual(persisted, { palette: "tokyo-night", theme: "light" },
+    "Selected palette and appearance must persist across reload before first paint.");
+
+  await trigger.click();
+  await popover.waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await popover.count(), 0, "Escape must dismiss the appearance menu.");
+  await focusIs(trigger, "Escape must restore focus to the appearance trigger.");
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await trigger.click();
+  await popover.waitFor();
+  await inspect(page, popover, "appearance-narrow-320");
+  await popover.getByRole("radio", { name: "Paper", exact: true }).click();
+  await popover.getByRole("radio", { name: "System", exact: true }).click();
+  await page.keyboard.press("Escape");
+  assert.equal(await popover.count(), 0);
+}
+
 try {
   let page = await freshPage();
   if (contrastOnly || runs("docs")) await desktopDocs(page, { width: 1440, height: 900 });
   if (!contrastOnly) {
+    if (runs("appearance")) await appearanceMenu(page);
     if (runs("typography")) {
       activeState = "site-typography";
       receipts.push({ state: activeState, routes: await verifySiteTypography(page, origin) });
