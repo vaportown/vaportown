@@ -2,6 +2,7 @@ import { SyncAdmission, type SyncBudgetSql } from "./sync-admission";
 import {
   cancelAllStripeSubscriptions,
   expireCheckoutSession,
+  markStripeCustomerDeleted,
   getOrCreateCheckout,
   handleStripeWebhookEvent,
   type BillingPlanId,
@@ -1294,6 +1295,10 @@ export class UserPoolDO {
         const store = this.resolveStore();
         const priceIds = this.priceIds();
         if (!store || !this.accountId || !this.env.STRIPE_SECRET_KEY || !priceIds || !this.env.APP_ORIGIN) throw new Error("Checkout unavailable.");
+        // Deletion may have finished while this request waited in the queue.
+        if (this.accountDeleted || !(await store.accountExists(this.accountId))) {
+          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED", message: "This account was deleted." } }, 410);
+        }
         const appOrigin = requestedOrigin === "https://vaportown.co" ? requestedOrigin : this.env.APP_ORIGIN.replace(/\/+$/, "");
         return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceIds, plan, accountId: this.accountId, email: body.email,
           store, appOrigin, nowMs: this.nowMs(),
@@ -1338,9 +1343,17 @@ export class UserPoolDO {
           cancelBilling: async () => {
             const sub = await store.getSubscriptionByAccountId(accountId);
             const attempt = await store.getCheckoutAttempt(accountId);
+            const priceIds = this.priceIds();
             if (sub?.stripeCustomerId || attempt?.sessionId) {
               const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
-              if (!secretKey) throw new Error("Billing is not configured, so the subscription cannot be canceled.");
+              if (!secretKey || !priceIds) throw new Error("Billing is not configured, so the subscription cannot be canceled.");
+              // Mark the customer first: a subscription that still starts after this
+              // (a checkout completing right now) is canceled by the webhook only
+              // because this mark proves the account was deleted.
+              if (sub?.stripeCustomerId) {
+                const marked = await markStripeCustomerDeleted({ secretKey, customerId: sub.stripeCustomerId, nowMs: this.nowMs(), fetchImpl: this.env.__fetchImpl });
+                if (!marked.ok) throw new Error(`Stripe customer could not be marked (${marked.error.status}).`);
+              }
               // Close an open Checkout first, so it cannot start a subscription after
               // the cancellation below. A completed one is canceled with the rest.
               if (attempt?.sessionId) {
@@ -1350,7 +1363,7 @@ export class UserPoolDO {
             }
             if (sub?.stripeCustomerId) {
               const secretKey = this.env.STRIPE_SECRET_KEY!.trim();
-              const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId, fetchImpl: this.env.__fetchImpl });
+              const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId, priceIds: priceIds!, fetchImpl: this.env.__fetchImpl });
               if (!canceled.ok) throw new Error(`Stripe cancellation failed (${canceled.error.status}).`);
             }
             if (sub) await store.upsertSubscription({ accountId, plan: "free", status: sub.stripeSubscriptionId ? "canceled" : sub.status, cancelAtPeriodEnd: false, updatedAtMs: this.nowMs() });
@@ -1361,9 +1374,17 @@ export class UserPoolDO {
             // From here on, no queued or new sync operation may write or provision.
             this.accountDeleted = true;
             const provisioner = this.resolveProvisioner();
-            // A database that was created but never reached the directory is found by name.
-            const databaseId = await createTenantDirectory(db).lookup(accountId) ??
-              (provisioner.findDatabaseId ? await provisioner.findDatabaseId(accountId) : null);
+            // A database that was created but never reached the directory is found by
+            // name. That lookup is best effort: most accounts never provisioned one, so
+            // a Cloudflare listing error is logged instead of blocking their deletion.
+            let databaseId = await createTenantDirectory(db).lookup(accountId);
+            if (!databaseId && provisioner.findDatabaseId) {
+              try {
+                databaseId = await provisioner.findDatabaseId(accountId);
+              } catch (error) {
+                console.warn(JSON.stringify({ event: "account_delete_db_lookup_failed", reason: error instanceof Error ? error.message : "failed" }));
+              }
+            }
             const blobs = this.env.__blobStore ?? (this.env.USER_BLOBS ? createR2UserBlobAdapter(this.env.USER_BLOBS) : null);
             if (blobs?.deleteAllForAccount) await blobs.deleteAllForAccount(accountId);
             else if (databaseId) throw new Error("Blob storage is unavailable, so synced files cannot be deleted.");

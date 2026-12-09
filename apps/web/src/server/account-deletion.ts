@@ -64,7 +64,7 @@ export async function runAccountDeletion(ports: AccountDeletionPorts): Promise<A
 export function accountDeletionFailureMessage(step: AccountDeletionStep): string {
   switch (step) {
     case "billing":
-      return "Your subscription could not be canceled, so nothing was deleted. Try again in a moment.";
+      return "Canceling your subscription did not finish, so deletion stopped before anything else was removed. Try again in a moment.";
     case "devices":
       return "Your subscription is canceled. Signing out your devices did not finish. Try again to finish deleting your account.";
     case "sockets":

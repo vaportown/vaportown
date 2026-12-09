@@ -98,6 +98,7 @@ import {
   getStripeEventAccountId,
   BILLING_STATUS_PRICE_TIMEOUT_MS,
   listBillingPlans,
+  cachedEmailTrialHistory,
   verifyStripeWebhookSignature,
   type StripeWebhookEvent,
 } from "./server/stripe";
@@ -1278,13 +1279,20 @@ export default {
         const plan = entitled ? "pro" : "free";
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
         const configured = Boolean(secretKey && priceIds);
-        // Never block account status on Stripe: answer from the price cache after a short wait.
-        const plans = await listBillingPlans({
-          secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl,
-          timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS,
-          waitUntil: ctx ? (p) => ctx.waitUntil(p) : undefined,
-        });
+        // Never block account status on Stripe: both lookups answer from their
+        // caches after one short wait, in parallel.
+        const waitUntil = ctx ? (p: Promise<unknown>) => ctx.waitUntil(p) : undefined;
+        const email = actor.user?.email;
+        // Same rule as checkout: no trial for an email that already subscribed
+        // (for example under a deleted account). Unknown in time means no trial.
+        const [plans, hadSubscription] = await Promise.all([
+          listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil }),
+          configured && secretKey && email && isTrialEligible(sub)
+            ? cachedEmailTrialHistory({ secretKey, email, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil })
+            : Promise.resolve(true),
+        ]);
         const monthly = plans.find((p) => p.id === "monthly");
+        const trialEligible = hadSubscription === false;
 
         return jsonResponse({
           plan,
@@ -1295,7 +1303,7 @@ export default {
           // Kept for older clients; derived from the Stripe monthly price.
           priceMonthlyUsd: monthly && monthly.currency === "usd" ? monthly.amountCents / 100 : null,
           configured,
-          trialEligible: isTrialEligible(sub),
+          trialEligible,
           trialEndsAtMs: status === "trialing" ? (sub?.trialEndsAtMs ?? null) : null,
           interval: sub?.billingInterval ?? null,
           graceEndsAtMs: graceEndsAtMs(sub),

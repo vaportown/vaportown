@@ -187,10 +187,18 @@ export function AccountPage() {
       const data = (await res.json()) as {
         ok?: boolean;
         url?: string;
+        trial?: boolean;
         error?: { message?: string };
       };
       if (!res.ok || !data.ok || !data.url) {
         setErrorMsg(data.error?.message ?? "Billing redirect failed.");
+        return;
+      }
+      // The page promised a free month but checkout will not include one:
+      // say so and let the person choose again instead of redirecting.
+      if (data.trial === false && endpoint === "/api/billing/checkout" && billing?.trialEligible) {
+        setBilling((prev) => (prev ? { ...prev, trialEligible: false } : prev));
+        setStatusMsg("This email has already had a free month, so checkout starts a paid plan. Choose the plan again to continue.");
         return;
       }
       window.location.assign(data.url);

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { createInMemoryUserBlobStore } from "@vaportown/adapters";
 import type { D1ProvisionerPort } from "@vaportown/contracts";
 import worker, { UserPoolDO, type WorkerEnv } from "../../apps/web/src/worker.ts";
-import { computeStripeSignatureHmac, resetStripePriceCache } from "../../apps/web/src/server/stripe.ts";
+import { computeStripeSignatureHmac, resetStripePriceCache, resetTrialHistoryCache } from "../../apps/web/src/server/stripe.ts";
 import { createMockWebSocketPair, createSqliteD1Shim, type MockWebSocket } from "../support/relay-runtime.ts";
 
 const ORIGIN = "https://vapor.town";
@@ -15,6 +15,7 @@ interface Call { readonly url: string; readonly method: string; readonly body: s
 
 function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   resetStripePriceCache();
+  resetTrialHistoryCache();
   const { db, d1 } = createSqliteD1Shim();
   let now = 1_800_000_000_000;
   const calls: Call[] = [];
@@ -27,9 +28,16 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   /** Session ids that complete (start a subscription) when someone tries to expire them. */
   const completeOnExpire = new Set<string>();
   let slowPricesMs = 0;
+  let slowLookupsMs = 0;
   let nameLookup: string | null = null;
+  let nameLookupFails = false;
   /** Stripe customers left from earlier, deleted accounts: id -> email. */
   const priorCustomers = new Map<string, string>();
+  /** The account's own Stripe customer, as Stripe holds it. */
+  let customer: Record<string, unknown> | null = null;
+  /** Paid invoices by id, and the refunds issued against them. */
+  const invoices = new Map<string, Record<string, unknown>>();
+  const refunds: Array<Record<string, string>> = [];
   const fetchImpl: typeof fetch = async (input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
@@ -42,13 +50,33 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     if (url.includes("/v1/prices/") && slowPricesMs > 0) await new Promise((r) => setTimeout(r, slowPricesMs));
     if (url.endsWith(`/v1/prices/${MONTHLY}`)) return json({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } });
     if (url.endsWith(`/v1/prices/${ANNUAL}`)) return json({ active: true, currency: "usd", unit_amount: 9600, recurring: { interval: "year", interval_count: 1 } });
+    if (url.includes("/v1/customers?email=") && slowLookupsMs > 0) await new Promise((r) => setTimeout(r, slowLookupsMs));
     if (url.includes("/v1/customers?email=")) {
       const email = decodeURIComponent(url.split("email=")[1]!.split("&")[0]!);
-      return json({ data: [...priorCustomers.entries()].filter(([, e]) => e === email).map(([id]) => ({ id })) });
+      return json({ data: [...priorCustomers.entries()].filter(([, e]) => e === email).map(([id, e]) => ({ id, email: e })) });
     }
     const priorSubs = url.match(/\/v1\/subscriptions\?customer=(cus_prior\w*)/);
     if (priorSubs) return json({ data: [{ id: `sub_of_${priorSubs[1]}`, status: "canceled" }] });
-    if (url.endsWith("/v1/customers")) return json({ id: "cus_life" });
+    if (url.endsWith("/v1/customers") && method === "POST") {
+      const params = new URLSearchParams(body);
+      customer = { id: "cus_life", email: params.get("email"), metadata: { account_id: params.get("metadata[account_id]") } };
+      return json(customer);
+    }
+    if (url.endsWith("/v1/customers/cus_life")) {
+      if (!customer) return json({ error: { message: "No such customer" } }, 404);
+      if (method === "POST") {
+        const metadata = { ...(customer["metadata"] as Record<string, string>) };
+        for (const [k, v] of new URLSearchParams(body)) { const m = k.match(/^metadata\[(\w+)\]$/); if (m) metadata[m[1]!] = v; }
+        customer = { ...customer, metadata };
+      }
+      return json(customer);
+    }
+    const invoice = url.match(/\/v1\/invoices\/(in_\w+)$/);
+    if (invoice) return invoices.has(invoice[1]!) ? json(invoices.get(invoice[1]!)) : json({ error: { message: "No such invoice" } }, 404);
+    if (url.endsWith("/v1/refunds") && method === "POST") {
+      refunds.push(Object.fromEntries(new URLSearchParams(body)));
+      return json({ id: `re_${refunds.length}`, status: "succeeded" });
+    }
     if (url.endsWith("/v1/checkout/sessions") && method === "POST") {
       const id = `cs_${sessions.size + 1}`;
       const params = new URLSearchParams(body);
@@ -62,7 +90,8 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
         // Stripe completed the session first: the expire call fails and a subscription exists.
         const done = { ...sessions.get(expire[1]!)!, status: "complete", subscription: "sub_late" };
         sessions.set(expire[1]!, done);
-        stripeSubs.set("sub_late", { id: "sub_late", customer: "cus_life", status: "active", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: String(done["accountId"] ?? "") } });
+        stripeSubs.set("sub_late", { id: "sub_late", customer: "cus_life", status: "active", latest_invoice: "in_late", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: String(done["accountId"] ?? "") } });
+        invoices.set("in_late", { id: "in_late", status: "paid", amount_paid: 1000, payment_intent: "pi_late" });
         return json({ error: { message: "This Checkout Session is already complete." } }, 400);
       }
       const s = { ...sessions.get(expire[1]!)!, status: "expired" }; sessions.set(expire[1]!, s); return json(s);
@@ -85,7 +114,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   const provisioner: D1ProvisionerPort = {
     async provision() { throw new Error("not used"); },
     async deprovision(_accountId, databaseId) { deprovisioned.push(databaseId); },
-    async findDatabaseId() { return nameLookup; },
+    async findDatabaseId() { if (nameLookupFails) throw new Error("Failed to look up tenant database (500)."); return nameLookup; },
   };
   const pending: Promise<unknown>[] = [];
   const ctx = { waitUntil(p: Promise<unknown>) { pending.push(p); } };
@@ -132,12 +161,17 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     advance(ms: number) { now += ms; }, get now() { return now; },
     failNextCancels(n: number) { failCancels = n; },
     priorCustomers,
+    get customer() { return customer; },
+    invoices,
+    refunds,
     sessions,
     completeOnExpire,
     objects,
     holdCancels() { let release!: () => void; cancelGate = new Promise<void>((r) => { release = r; }); return () => { cancelGate = null; release(); }; },
     slowPrices(ms: number) { slowPricesMs = ms; },
+    slowLookups(ms: number) { slowLookupsMs = ms; },
     setNameLookup(id: string | null) { nameLookup = id; },
+    failNameLookup() { nameLookupFails = true; },
   };
 }
 
@@ -215,6 +249,8 @@ describe("annual plans, trials, server events and account deletion", () => {
       await t.request("/api/billing/checkout", { method: "POST", headers: { cookie } });
       t.stripeSubs.set("sub_live", { id: "sub_live", customer: "cus_life", status: "active", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
       await t.webhook("customer.subscription.created", { id: "sub_live", customer: "cus_life" });
+      // Another product sold from the same Stripe account.
+      t.stripeSubs.set("sub_side", { id: "sub_side", customer: "cus_life", status: "active", items: { data: [{ price: { id: "price_other_product" } }] } });
 
       // Pair a device and open a relay socket with it.
       const start = await (await t.request("/api/device/start", { method: "POST", body: JSON.stringify({ deviceName: "Phone", kind: "ios" }) })).json() as { userCode: string; deviceCode: string };
@@ -238,7 +274,7 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(failed.status, 503);
       const failedBody = (await failed.json()) as { error: { step: string; message: string } };
       assert.equal(failedBody.error.step, "billing");
-      assert.match(failedBody.error.message, /nothing was deleted/);
+      assert.match(failedBody.error.message, /stopped before anything else was removed/);
       assert.ok(t.db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId), "nothing is deleted while billing can still charge");
       assert.equal(socket.closed, false);
 
@@ -251,6 +287,11 @@ describe("annual plans, trials, server events and account deletion", () => {
       const expireAt = t.calls.findIndex((c) => c.url.endsWith("/v1/checkout/sessions/cs_1/expire"));
       const cancelAt = t.calls.findIndex((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_live"));
       assert.ok(expireAt >= 0 && expireAt < cancelAt, "checkout expired before cancellation");
+      // The customer carries the deletion mark before anything is canceled.
+      const markAt = t.calls.findIndex((c) => c.method === "POST" && c.url.endsWith("/v1/customers/cus_life") && c.body.includes("vapor_deleted_at"));
+      assert.ok(markAt >= 0 && markAt < expireAt, "customer marked first");
+      assert.match(String((t.customer!["metadata"] as Record<string, string>)["vapor_deleted_at"]), /^\d+$/);
+      assert.equal(t.stripeSubs.get("sub_side")!["status"], "active", "other products are not canceled");
       assert.equal(t.sessions.get("cs_1")!["status"], "expired");
       assert.equal(socket.closed, true);
       assert.deepEqual(t.deprovisioned, ["tenant-db-1"]);
@@ -312,10 +353,12 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(t.stripeSubs.get("sub_late")!["status"], "canceled", "the subscription the checkout started is canceled");
 
       // A Vapor subscription Stripe reports later for the deleted account is canceled too.
-      t.stripeSubs.set("sub_ghost", { id: "sub_ghost", customer: "cus_life", status: "active", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
+      t.stripeSubs.set("sub_ghost", { id: "sub_ghost", customer: "cus_life", status: "active", latest_invoice: "in_ghost", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
+      t.invoices.set("in_ghost", { id: "in_ghost", status: "paid", amount_paid: 1000, payment_intent: "pi_ghost" });
       assert.equal((await t.webhook("customer.subscription.created", { id: "sub_ghost", customer: "cus_life", metadata: { account_id: userId } })).status, 200);
       assert.equal(t.stripeSubs.get("sub_ghost")!["status"], "canceled");
       assert.ok(t.calls.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_ghost")));
+      assert.deepEqual(t.refunds.map((r) => r["payment_intent"]), ["pi_ghost"], "what it collected is refunded");
       // Other products on the same Stripe account are never touched.
       t.stripeSubs.set("sub_other", { id: "sub_other", customer: "cus_life", status: "active", items: { data: [{ price: { id: "price_other_product" } }] }, metadata: { account_id: userId } });
       await t.webhook("customer.subscription.created", { id: "sub_other", customer: "cus_life", metadata: { account_id: userId } });
@@ -386,5 +429,86 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(((await pushed.json()) as { error: { code: string } }).error.code, "ACCOUNT_DELETED");
       assert.deepEqual(t.deprovisioned, ["tenant-by-name"]);
     } finally { t.db.close(); }
+  });
+
+  it("leaves a subscription alone when its account row is missing without a deletion mark", async () => {
+    const t = harness();
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (line: unknown) => { warnings.push(String(line)); };
+    try {
+      const { cookie, userId } = await t.signIn("unmarked@example.test");
+      await t.request("/api/billing/checkout", { method: "POST", headers: { cookie } });
+      // The row vanished some other way (restore, manual repair): no evidence of a deletion.
+      t.db.prepare("DELETE FROM users WHERE id = ?").run(userId);
+      t.stripeSubs.set("sub_keep", { id: "sub_keep", customer: "cus_life", status: "active", latest_invoice: "in_keep", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } });
+      t.invoices.set("in_keep", { id: "in_keep", status: "paid", amount_paid: 1000, payment_intent: "pi_keep" });
+      const res = await t.webhook("customer.subscription.created", { id: "sub_keep", customer: "cus_life", metadata: { account_id: userId } });
+      assert.equal(res.status, 200);
+      assert.equal(t.stripeSubs.get("sub_keep")!["status"], "active");
+      assert.equal(t.refunds.length, 0);
+      assert.ok(warnings.some((w) => w.includes("stripe_webhook_account_missing")));
+      assert.ok(!warnings.some((w) => w.includes("unmarked@")), "no email in logs");
+    } finally { console.warn = warn; t.db.close(); }
+  });
+
+  it("refuses a checkout that was queued behind the account's deletion", async () => {
+    const t = harness();
+    try {
+      const { cookie, userId } = await t.signIn("queued-checkout@example.test");
+      await t.request("/api/billing/checkout", { method: "POST", headers: { cookie } });
+      assert.equal((await t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: "queued-checkout@example.test" }) })).status, 200);
+      const sessionsBefore = t.sessions.size;
+      const late = await t.objects.get(userId)!.fetch(new Request("https://relay.internal/internal/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-vapor-account-id": userId },
+        body: JSON.stringify({ email: "queued-checkout@example.test", plan: "monthly" }),
+      }));
+      assert.equal(late.status, 410);
+      assert.equal(t.sessions.size, sessionsBefore, "no new Checkout Session");
+    } finally { t.db.close(); }
+  });
+
+  it("offers a trial in status only when Stripe history confirms it in time", async () => {
+    const t = harness();
+    try {
+      t.priorCustomers.set("cus_prior9", "returning@example.test");
+      const returning = await t.signIn("returning@example.test");
+      const status = await (await t.request("/api/billing/status", { headers: { cookie: returning.cookie } })).json() as { trialEligible: boolean };
+      assert.equal(status.trialEligible, false, "status agrees with checkout");
+
+      const fresh = await t.signIn("brand-new@example.test");
+      const fresh1 = await (await t.request("/api/billing/status", { headers: { cookie: fresh.cookie } })).json() as { trialEligible: boolean };
+      assert.equal(fresh1.trialEligible, true);
+      // Cached: a second status read makes no Stripe customer lookup.
+      const lookups = t.calls.filter((c) => c.url.includes("/v1/customers?email=")).length;
+      await t.request("/api/billing/status", { headers: { cookie: fresh.cookie } });
+      assert.equal(t.calls.filter((c) => c.url.includes("/v1/customers?email=")).length, lookups);
+
+      // Stripe too slow: no trial copy, and the answer still comes quickly.
+      t.slowLookups(5000);
+      const slow = await t.signIn("slow@example.test");
+      const started = Date.now();
+      const slowStatus = await (await t.request("/api/billing/status", { headers: { cookie: slow.cookie } })).json() as { trialEligible: boolean };
+      assert.ok(Date.now() - started < 3000);
+      assert.equal(slowStatus.trialEligible, false);
+      t.slowLookups(0);
+      await t.flush();
+    } finally { t.db.close(); }
+  });
+
+  it("still deletes an account that never synced when the database listing fails", async () => {
+    const t = harness();
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (line: unknown) => { warnings.push(String(line)); };
+    try {
+      const { cookie, userId } = await t.signIn("never-synced@example.test");
+      t.failNameLookup();
+      const res = await t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: "never-synced@example.test" }) });
+      assert.equal(res.status, 200);
+      assert.equal(t.db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId), undefined);
+      assert.ok(warnings.some((w) => w.includes("account_delete_db_lookup_failed")));
+    } finally { console.warn = warn; t.db.close(); }
   });
 });

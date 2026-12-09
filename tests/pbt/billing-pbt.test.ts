@@ -9,7 +9,13 @@ import {
   isEntitled,
   isTrialEligible,
 } from "../../apps/web/src/server/billing-store.ts";
-import { stripePriceToPlan } from "../../apps/web/src/server/stripe.ts";
+import {
+  DELETED_ACCOUNT_METADATA_KEY,
+  PAST_DUE_EVENT_MAX_AGE_MS,
+  isDeletedAccountCustomer,
+  pastDueStartMs,
+  stripePriceToPlan,
+} from "../../apps/web/src/server/stripe.ts";
 import { buildServerEventBatch } from "../../apps/web/src/server/posthog-capture.ts";
 
 const subscription = fc.record({
@@ -77,4 +83,29 @@ it("server analytics events carry only enumerated properties and never an email"
       }
       assert.equal(sent["$geoip_disable"], true);
     }), { numRuns: 300 });
+});
+
+it("past_due grace starts at the event time, never more than an hour back or in the future", () => {
+  fc.assert(
+    fc.property(fc.integer({ min: 1_600_000_000_000, max: 2_000_000_000_000 }), fc.integer({ min: -10 * 86_400, max: 10 * 86_400 }), (nowMs, offsetSecs) => {
+      const created = Math.floor(nowMs / 1000) + offsetSecs;
+      const start = pastDueStartMs(created, nowMs);
+      assert.ok(start <= nowMs);
+      assert.ok(start >= nowMs - PAST_DUE_EVENT_MAX_AGE_MS);
+      if (created * 1000 <= nowMs && created * 1000 >= nowMs - PAST_DUE_EVENT_MAX_AGE_MS) assert.equal(start, created * 1000);
+    }),
+    { numRuns: 500 },
+  );
+  assert.equal(pastDueStartMs(Number.NaN, 5_000_000), 5_000_000);
+});
+
+it("only a deletion mark for the same account counts as evidence", () => {
+  fc.assert(
+    fc.property(fc.string(), fc.string(), fc.option(fc.string()), fc.boolean(), (accountId, metaAccount, mark, deleted) => {
+      const customer = { deleted, metadata: { account_id: metaAccount, ...(mark === null ? {} : { [DELETED_ACCOUNT_METADATA_KEY]: mark }) } };
+      const evidence = isDeletedAccountCustomer(customer, accountId);
+      assert.equal(evidence, !deleted && metaAccount === accountId && mark !== null && /^\d+$/.test(mark));
+    }),
+    { numRuns: 500 },
+  );
 });

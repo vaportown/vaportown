@@ -88,6 +88,9 @@ export function formatUserD1DatabaseName(accountId: string): string {
   return `vapor-u-${accountId}`;
 }
 
+/** Upper bound on listing pages walked by findDatabaseId (100 rows each). */
+const FIND_DATABASE_MAX_PAGES = 50;
+
 export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
   private readonly cfAccountId: string | null;
   private readonly cfApiToken: string | null;
@@ -181,13 +184,25 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
     if (!this.cfAccountId || !this.cfApiToken) {
       return this.dbCache.has(dbName) ? dbName : null;
     }
-    const res = await this.fetchImpl(
-      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database?name=${encodeURIComponent(dbName)}`,
-      { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
-    );
-    const body = (await res.json().catch(() => ({}))) as { success?: boolean; result?: Array<{ uuid?: string; name?: string }> };
-    if (!res.ok || !body.success) throw new Error(`Failed to look up tenant database (${res.status}).`);
-    return body.result?.find((d) => d.name === dbName && d.uuid)?.uuid ?? null;
+    // The name filter matches by substring, so walk every page for the exact name.
+    for (let page = 1; page <= FIND_DATABASE_MAX_PAGES; page++) {
+      const res = await this.fetchImpl(
+        `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database?name=${encodeURIComponent(dbName)}&page=${page}&per_page=100`,
+        { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+      );
+      const body = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        result?: Array<{ uuid?: string; name?: string }>;
+        result_info?: { total_pages?: number };
+      };
+      if (!res.ok || !body.success) throw new Error(`Failed to look up tenant database (${res.status}).`);
+      const found = body.result?.find((d) => d.name === dbName && d.uuid)?.uuid;
+      if (found) return found;
+      const totalPages = body.result_info?.total_pages;
+      const rows = body.result?.length ?? 0;
+      if (rows === 0 || (typeof totalPages === "number" ? page >= totalPages : rows < 100)) return null;
+    }
+    throw new Error("Tenant database lookup did not finish.");
   }
 
   async deprovision(accountId: string, databaseId: string): Promise<void> {

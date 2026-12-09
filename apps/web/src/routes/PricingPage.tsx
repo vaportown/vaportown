@@ -80,7 +80,9 @@ export function PricingPage() {
   const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
   const selected = plans.find((p) => p.id === planId) ?? plans[0];
   // Visitors who are not signed in have not used a trial yet.
-  const trialOffered = billing ? billing.trialEligible : true;
+  // Set when checkout answers without a trial, even if status never loaded.
+  const [trialDeclined, setTrialDeclined] = useState(false);
+  const trialOffered = !trialDeclined && (billing ? billing.trialEligible : true);
 
   async function loadState(): Promise<{
     authenticated: boolean;
@@ -148,12 +150,20 @@ export function PricingPage() {
       const data = (await res.json()) as {
         ok?: boolean;
         url?: string;
+        trial?: boolean;
         error?: { message?: string };
       };
       if (!res.ok || !data.ok || !data.url) {
         setErrorMsg(
           data.error?.message ?? "Unable to start Stripe Checkout right now.",
         );
+        return;
+      }
+      // The page promised a free month but checkout will not include one:
+      // say so and let the person choose again instead of redirecting.
+      if (data.trial === false && trialOffered) {
+        setTrialDeclined(true);
+        setStatusMsg("This email has already had a free month, so checkout starts a paid plan. Choose the plan again to continue.");
         return;
       }
       window.location.assign(data.url);

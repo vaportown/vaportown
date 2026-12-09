@@ -356,9 +356,9 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(status3.currentPeriodEndMs, periodEndSecs * 1000);
       assert.equal(status3.cancelAtPeriodEnd, true);
 
-      // invoice.payment_failed -> past_due. Stripe sent it 3 hours before we processed it
+      // invoice.payment_failed -> past_due. Stripe sent it 30 minutes before we processed it
       // (retries); the grace period counts from Stripe's event time.
-      const failedAtSecs = Math.floor(clockMs / 1000) - 3 * 60 * 60;
+      const failedAtSecs = Math.floor(clockMs / 1000) - 30 * 60;
       await sendWebhook({
         created: failedAtSecs,
         type: "invoice.payment_failed",

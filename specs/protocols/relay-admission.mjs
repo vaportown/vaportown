@@ -66,6 +66,7 @@ const STEPS = ['billing', 'devices', 'sockets', 'sync', 'account'];
 const deletion = explore({
   done: 0, attempt: false, webhookRows: false, sub: 'live', checkout: 'none', webhookPending: false,
   liveTokens: true, sockets: true, syncData: true, account: true, deletedFlag: false, queuedWrite: false,
+  marked: false,
 }, (s) => {
   const next = [];
   if (!s.attempt && s.account) next.push({ ...s, attempt: true });
@@ -73,7 +74,9 @@ const deletion = explore({
     next.push({ ...s, attempt: false, done: 0 }); // step fails: the retry restarts from the top
     const step = STEPS[s.done], after = { ...s, done: s.done + 1 };
     if (step === 'billing') {
-      // Expire an open Checkout first, then cancel every live subscription.
+      // Mark the Stripe customer, expire an open Checkout, then cancel every
+      // live subscription. The mark is the webhook's evidence of a deletion.
+      after.marked = true;
       if (after.checkout === 'open') after.checkout = 'expired';
       if (after.sub === 'live') after.sub = 'canceled';
     }
@@ -90,7 +93,9 @@ const deletion = explore({
   // Webhooks are processed serialized with deletion attempts.
   if (s.webhookPending && !s.attempt) {
     if (s.account) next.push({ ...s, webhookPending: false, webhookRows: true });
-    else next.push({ ...s, webhookPending: false, sub: s.sub === 'live' ? 'canceled' : s.sub });
+    // A missing row alone cancels nothing: only a marked customer is canceled.
+    else if (s.marked) next.push({ ...s, webhookPending: false, sub: s.sub === 'live' ? 'canceled' : s.sub });
+    else next.push({ ...s, webhookPending: false });
   }
   // Other late webhooks may re-create billing rows only while the account row exists.
   if (s.account && !s.webhookRows) next.push({ ...s, webhookRows: true });
@@ -111,6 +116,7 @@ const deletion = explore({
     assert.ok(!s.liveTokens && !s.sockets, 'a deleted account has no live device or socket');
     assert.ok(!s.syncData, 'a deleted account keeps no sync data');
     assert.ok(!s.webhookRows, 'late webhooks never resurrect billing rows');
+    assert.ok(s.marked, 'a deleted account always carries the deletion mark');
   }
 });
 console.log(`Relay admission: ${billing + pairing + sync + deletion} states checked.`);

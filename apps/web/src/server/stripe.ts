@@ -420,13 +420,23 @@ export async function handleStripeWebhookEvent(
   if (opts.expectedAccountId && accountId !== opts.expectedAccountId) throw new Error("Stripe account routing mismatch.");
   // A deleted account never gets billing rows back from a late webhook. If a
   // Vapor subscription still runs for it (a checkout that completed after the
-  // deletion), cancel it in Stripe so nobody is charged for a deleted account.
+  // deletion), cancel and refund it so nobody pays for a deleted account. A
+  // missing row alone is not enough: deletion marks the Stripe customer first,
+  // and only that mark lets this branch cancel anything.
   if (!(await store.accountExists(accountId))) {
     const liveItems = asRecord(subscription["items"]);
     const vaporItem = (Array.isArray(liveItems?.["data"]) ? liveItems["data"] : [])
       .map(asRecord).some((item) => planForPriceId(opts.priceIds, extractStripeId(item?.["price"])) !== null);
     const ended = ["canceled", "incomplete_expired"].includes(asString(subscription["status"]) ?? "");
     if (!vaporItem || ended) return unhandled;
+    const customer = await stripeRequest<Record<string, unknown>>(
+      opts.secretKey, "GET", `/customers/${encodeURIComponent(customerId)}`, undefined, opts.fetchImpl,
+    );
+    if (!customer.ok) throw new Error(`Stripe customer lookup failed (${customer.error.status}).`);
+    if (!isDeletedAccountCustomer(customer.data, accountId)) {
+      console.warn(JSON.stringify({ event: "stripe_webhook_account_missing", subscriptionId, reason: "no_deletion_mark" }));
+      return unhandled;
+    }
     const canceled = await stripeRequest<Record<string, unknown>>(
       opts.secretKey, "DELETE", `/subscriptions/${encodeURIComponent(subscriptionId)}`,
       { prorate: "false" }, opts.fetchImpl, `vapor-account-delete-${subscriptionId}`,
@@ -434,6 +444,10 @@ export async function handleStripeWebhookEvent(
     if (!canceled.ok && !(canceled.error.status === 404 || canceled.error.code === "resource_missing")) {
       throw new Error(`Stripe cancellation for a deleted account failed (${canceled.error.status}).`);
     }
+    const refunded = await refundLatestPaidInvoice({
+      secretKey: opts.secretKey, invoiceId: extractStripeId(subscription["latest_invoice"]), fetchImpl: opts.fetchImpl,
+    });
+    if (!refunded.ok) throw new Error(`Stripe refund for a deleted account failed (${refunded.error.status}).`);
     return { handled: true, subscription: null, previous: null };
   }
   const existing = await store.getSubscriptionByAccountId(accountId);
@@ -476,25 +490,97 @@ export async function handleStripeWebhookEvent(
     trialEndsAtMs: typeof trialEnd === "number" && Number.isFinite(trialEnd) ? trialEnd * 1000 : null,
     ...(hadTrial ? { trialUsedAtMs: nowMs } : {}),
     // Grace starts the first time we observe past_due and ends when it clears.
-    // The grace clock starts at Stripe's event time, not when we processed it.
+    // It starts at Stripe's event time, but never more than an hour back, so a
+    // replayed or long-delayed event cannot cut the grace short.
     pastDueSinceMs: status === "past_due"
       ? (existing?.status === "past_due" && existing.pastDueSinceMs !== null
         ? existing.pastDueSinceMs
-        : Math.min(nowMs, Number.isSafeInteger(event.created) && event.created > 0 ? event.created * 1000 : nowMs))
+        : pastDueStartMs(event.created, nowMs))
       : null,
     updatedAtMs: nowMs,
   });
   return { handled: true, subscription: record, previous: existing };
 }
 
+/** How far back a past_due event may start the grace clock. */
+export const PAST_DUE_EVENT_MAX_AGE_MS = 60 * 60 * 1000;
+
+/** Grace start for a newly past_due subscription: the event time, clamped to the last hour. */
+export function pastDueStartMs(eventCreatedSecs: number, nowMs: number): number {
+  const eventMs = Number.isSafeInteger(eventCreatedSecs) && eventCreatedSecs > 0 ? eventCreatedSecs * 1000 : nowMs;
+  return Math.min(nowMs, Math.max(eventMs, nowMs - PAST_DUE_EVENT_MAX_AGE_MS));
+}
+
+/** Customer metadata key that account deletion sets before canceling anything. */
+export const DELETED_ACCOUNT_METADATA_KEY = "vapor_deleted_at";
+
+/** True only for a Stripe customer that account deletion marked for this account. */
+export function isDeletedAccountCustomer(customer: Record<string, unknown>, accountId: string): boolean {
+  if (customer["deleted"] === true) return false;
+  const metadata = asRecord(customer["metadata"]);
+  const mark = asString(metadata?.[DELETED_ACCOUNT_METADATA_KEY]);
+  return Boolean(mark && /^\d+$/.test(mark) && asString(metadata?.["account_id"]) === accountId);
+}
+
 /**
- * Cancel every live subscription of a Stripe customer immediately (account
- * deletion). Idempotent: already-ended subscriptions are skipped, and each
- * cancellation carries a stable idempotency key.
+ * Mark a Stripe customer as belonging to a deleted account. Runs first in the
+ * deletion billing step; it is the evidence the webhook needs before it
+ * cancels a subscription that started after the account was gone.
+ */
+export async function markStripeCustomerDeleted(opts: {
+  readonly secretKey: string;
+  readonly customerId: string;
+  readonly nowMs: number;
+  readonly fetchImpl?: typeof fetch | undefined;
+}): Promise<{ readonly ok: true } | { readonly ok: false; readonly error: StripeApiError }> {
+  const res = await stripeRequest<Record<string, unknown>>(
+    opts.secretKey, "POST", `/customers/${encodeURIComponent(opts.customerId)}`,
+    { [`metadata[${DELETED_ACCOUNT_METADATA_KEY}]`]: String(Math.floor(opts.nowMs)) }, opts.fetchImpl,
+  );
+  if (res.ok) return { ok: true };
+  // A customer removed in Stripe has no subscriptions left to charge.
+  if (res.error.status === 404 || res.error.code === "resource_missing") return { ok: true };
+  return res;
+}
+
+/**
+ * Refund what a subscription's latest invoice collected. Used only when a
+ * subscription started after its account was deleted. Idempotent per invoice.
+ */
+export async function refundLatestPaidInvoice(opts: {
+  readonly secretKey: string;
+  readonly invoiceId: string | null;
+  readonly fetchImpl?: typeof fetch | undefined;
+}): Promise<{ readonly ok: true; readonly refunded: boolean } | { readonly ok: false; readonly error: StripeApiError }> {
+  if (!opts.invoiceId) return { ok: true, refunded: false };
+  const invoice = await stripeRequest<Record<string, unknown>>(
+    opts.secretKey, "GET", `/invoices/${encodeURIComponent(opts.invoiceId)}`, undefined, opts.fetchImpl,
+  );
+  if (!invoice.ok) return invoice;
+  const paid = invoice.data["status"] === "paid" && typeof invoice.data["amount_paid"] === "number" && invoice.data["amount_paid"] > 0;
+  const paymentIntent = extractStripeId(invoice.data["payment_intent"]);
+  const charge = extractStripeId(invoice.data["charge"]);
+  if (!paid || (!paymentIntent && !charge)) return { ok: true, refunded: false };
+  const refund = await stripeRequest<Record<string, unknown>>(
+    opts.secretKey, "POST", "/refunds",
+    { ...(paymentIntent ? { payment_intent: paymentIntent } : { charge: charge! }), reason: "requested_by_customer", "metadata[reason]": "account_deleted" },
+    opts.fetchImpl, `vapor-account-delete-refund-${opts.invoiceId}`,
+  );
+  if (refund.ok) return { ok: true, refunded: true };
+  if (refund.error.code === "charge_already_refunded") return { ok: true, refunded: false };
+  return refund;
+}
+
+/**
+ * Cancel every live Vapor subscription of a Stripe customer immediately
+ * (account deletion). Subscriptions to other products on the same Stripe
+ * account are left alone. Idempotent: already-ended subscriptions are skipped,
+ * and each cancellation carries a stable idempotency key.
  */
 export async function cancelAllStripeSubscriptions(opts: {
   readonly secretKey: string;
   readonly customerId: string;
+  readonly priceIds: VaporPriceIds;
   readonly fetchImpl?: typeof fetch | undefined;
 }): Promise<{ readonly ok: true; readonly canceled: number } | { readonly ok: false; readonly error: StripeApiError }> {
   const listed = await stripeRequest<{ data?: unknown[] }>(
@@ -509,6 +595,10 @@ export async function cancelAllStripeSubscriptions(opts: {
     const id = asString(sub?.["id"]);
     const status = asString(sub?.["status"]);
     if (!id || status === "canceled" || status === "incomplete_expired") continue;
+    const items = asRecord(sub?.["items"]);
+    const vapor = (Array.isArray(items?.["data"]) ? items["data"] : [])
+      .some((item) => planForPriceId(opts.priceIds, extractStripeId(asRecord(item)?.["price"])) !== null);
+    if (!vapor) continue;
     const res = await stripeRequest<Record<string, unknown>>(
       opts.secretKey, "DELETE", `/subscriptions/${encodeURIComponent(id)}`,
       { prorate: "false" }, opts.fetchImpl, `vapor-account-delete-${id}`,
@@ -558,14 +648,22 @@ export async function emailHadStripeSubscription(opts: {
   readonly email: string;
   readonly fetchImpl?: typeof fetch | undefined;
 }): Promise<{ readonly ok: true; readonly hadSubscription: boolean } | { readonly ok: false; readonly error: StripeApiError }> {
-  const email = opts.email.trim().toLowerCase();
-  const customers = await stripeRequest<{ data?: unknown[] }>(
-    opts.secretKey, "GET", `/customers?email=${encodeURIComponent(email)}&limit=100`, undefined, opts.fetchImpl,
-  );
-  if (!customers.ok) return customers;
-  for (const row of Array.isArray(customers.data.data) ? customers.data.data : []) {
-    const id = asString(asRecord(row)?.["id"]);
-    if (!id) continue;
+  // Stripe matches `email` case-sensitively, so ask for each spelling we know.
+  const trimmed = opts.email.trim();
+  const email = trimmed.toLowerCase();
+  const ids = new Set<string>();
+  for (const spelling of new Set([email, trimmed])) {
+    const customers = await stripeRequest<{ data?: unknown[] }>(
+      opts.secretKey, "GET", `/customers?email=${encodeURIComponent(spelling)}&limit=100`, undefined, opts.fetchImpl,
+    );
+    if (!customers.ok) return customers;
+    for (const row of Array.isArray(customers.data.data) ? customers.data.data : []) {
+      const customer = asRecord(row);
+      const id = asString(customer?.["id"]);
+      if (id && asString(customer?.["email"])?.trim().toLowerCase() === email) ids.add(id);
+    }
+  }
+  for (const id of ids) {
     const subs = await stripeRequest<{ data?: unknown[] }>(
       opts.secretKey, "GET", `/subscriptions?customer=${encodeURIComponent(id)}&status=all&limit=1`, undefined, opts.fetchImpl,
     );
@@ -573,6 +671,54 @@ export async function emailHadStripeSubscription(opts: {
     if (Array.isArray(subs.data.data) && subs.data.data.length > 0) return { ok: true, hadSubscription: true };
   }
   return { ok: true, hadSubscription: false };
+}
+
+const TRIAL_HISTORY_TTL_MS = 10 * 60 * 1000;
+const TRIAL_HISTORY_MAX_ENTRIES = 1000;
+/** Keyed by a SHA-256 of the lowercased email, so no address sits in memory. */
+const trialHistoryCache = new Map<string, { readonly hadSubscription: boolean; readonly expiresAtMs: number }>();
+
+/** Tests only. */
+export function resetTrialHistoryCache(): void {
+  trialHistoryCache.clear();
+}
+
+async function emailKey(email: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function rememberTrialHistory(key: string, hadSubscription: boolean, nowMs: number): void {
+  trialHistoryCache.delete(key);
+  if (trialHistoryCache.size >= TRIAL_HISTORY_MAX_ENTRIES) trialHistoryCache.delete(trialHistoryCache.keys().next().value!);
+  trialHistoryCache.set(key, { hadSubscription, expiresAtMs: nowMs + TRIAL_HISTORY_TTL_MS });
+}
+
+/**
+ * Stripe subscription history for an email, as used by account status: cached
+ * per isolate and bounded by `timeoutMs`. Answers null when Stripe is slow or
+ * failing, which callers must read as "no trial".
+ */
+export async function cachedEmailTrialHistory(opts: {
+  readonly secretKey: string;
+  readonly email: string;
+  readonly nowMs: number;
+  readonly timeoutMs: number;
+  readonly fetchImpl?: typeof fetch | undefined;
+  readonly waitUntil?: ((promise: Promise<unknown>) => void) | undefined;
+}): Promise<boolean | null> {
+  const key = await emailKey(opts.email);
+  const cached = trialHistoryCache.get(key);
+  if (cached && cached.expiresAtMs > opts.nowMs) return cached.hadSubscription;
+  const pending = emailHadStripeSubscription(opts).then((res) => {
+    if (!res.ok) return null;
+    rememberTrialHistory(key, res.hadSubscription, opts.nowMs);
+    return res.hadSubscription;
+  }, () => null);
+  opts.waitUntil?.(pending);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolveTimeout) => { timer = setTimeout(() => resolveTimeout(null), opts.timeoutMs); });
+  return Promise.race([pending, timeout]).finally(() => clearTimeout(timer));
 }
 
 /** Called only inside the account DO's serialized operation queue. */
@@ -622,6 +768,7 @@ export async function getOrCreateCheckout(opts: {
     const history = await emailHadStripeSubscription({ secretKey: opts.secretKey, email: opts.email, fetchImpl: opts.fetchImpl });
     if (!history.ok) return json({ ok: false, error: { code: "CHECKOUT_UNAVAILABLE", message: "Checkout is temporarily unavailable. Please try again." } }, 503);
     trial = !history.hadSubscription;
+    rememberTrialHistory(await emailKey(opts.email), history.hadSubscription, opts.nowMs);
   }
   // Commit the intent before contacting Stripe. An uncertain create retries this key.
   await opts.store.saveCheckoutAttempt(attempt);

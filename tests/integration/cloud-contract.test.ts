@@ -17,10 +17,12 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
       __createUpgradeResponse() { return new Response(null, { status: 200 }); },
     });
     const env: WorkerEnv = { DB: d1, AUTH_MODE: "dev", APP_ORIGIN: "https://vapor.town", STRIPE_SECRET_KEY: "test-fixture", STRIPE_PRICE_ID: "price-fixture",
-      // Stripe Prices answer locally; the contract test never reaches the network.
+      // Stripe answers locally; the contract test never reaches the network.
       __fetchImpl: async (input) => String(input).endsWith("/v1/prices/price-fixture")
         ? new Response(JSON.stringify({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } }))
-        : new Response("unexpected", { status: 500 }),
+        : String(input).includes("/v1/customers?email=")
+          ? new Response(JSON.stringify({ data: [] }))
+          : new Response("unexpected", { status: 500 }),
       __clock: { nowMs: () => now }, __rng: { randomId: (prefix) => `${prefix}_fixture`, randomTokenHex: (bytes = 32) => "ab".repeat(bytes) },
       USER_POOL_DO: { idFromName(name) { return name; }, get() { return relay; } },
     };

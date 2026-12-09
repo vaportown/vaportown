@@ -25,6 +25,8 @@ async function replay(seed: number): Promise<string> {
   let stripeChargeable = true, accountRow = true, syncData = true, sockets = 2;
   let checkout: "none" | "open" | "complete" | "expired" = "none";
   let webhookPending = false;
+  /** The Stripe customer's deletion mark, set first in the billing step. */
+  let marked = false;
   // Stripe's side: the customer may pay an open Checkout at any time.
   const maybeCompleteCheckout = () => {
     if (checkout === "open" && random() % 3 === 0) { checkout = "complete"; stripeChargeable = true; webhookPending = true; }
@@ -35,8 +37,8 @@ async function replay(seed: number): Promise<string> {
     if (accountRow && (await store.accountExists(account))) {
       // Reconciliation re-reads Stripe, so it records Stripe's current state.
       await store.upsertSubscription({ accountId: account, plan: stripeChargeable ? "pro" : "free", status: stripeChargeable ? "active" : "canceled", updatedAtMs: now });
-    } else {
-      stripeChargeable = false; // a Vapor subscription for a deleted account is canceled
+    } else if (marked) {
+      stripeChargeable = false; // only a marked customer's subscription is canceled
     }
   };
   for (let i = 0; i < 3; i++) {
@@ -69,7 +71,8 @@ async function replay(seed: number): Promise<string> {
     } else {
       const result = await runAccountDeletion({
         cancelBilling: () => faulty(async () => {
-          // Expire an open Checkout first; a completed one is canceled with the rest.
+          // Mark the customer, expire an open Checkout; a completed one is canceled with the rest.
+          marked = true;
           if (checkout === "open") checkout = "expired";
           stripeChargeable = false;
           // Mirrors the DO: local billing state is only updated while a row exists.
@@ -111,7 +114,7 @@ async function replay(seed: number): Promise<string> {
   // Deletion always converges when retried without faults.
   if (accountRow) {
     const result = await runAccountDeletion({
-      cancelBilling: async () => { if (checkout === "open") checkout = "expired"; stripeChargeable = false; },
+      cancelBilling: async () => { marked = true; if (checkout === "open") checkout = "expired"; stripeChargeable = false; },
       revokeDevices: async () => { await store.revokeAllDevices(account, now); },
       closeSockets: async () => { sockets = 0; },
       deleteSyncData: async () => { syncData = false; },
