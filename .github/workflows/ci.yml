@@ -136,7 +136,7 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 100));
             }
           '
-          npx --no-install ra check --url "$VAPOR_URL"
+          npx --no-install ra check --jobs 2 --url "$VAPOR_URL"
 
   earlier-mission-hosts:
     name: Earlier Mission hosts on Ubuntu 26.04

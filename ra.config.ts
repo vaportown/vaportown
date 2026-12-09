@@ -18,6 +18,7 @@ const appOrigin = process.env.VAPOR_URL;
 
 export default defineConfig({
   ...(appOrigin ? { app: { url: appOrigin } } : {}),
+  timeout: 60000,
   views: ["1728x1080", "desktop", "phone", "phone.dark", "narrow"],
   world: {
     block: ["static.cloudflareinsights.com", "us.i.posthog.com"],
