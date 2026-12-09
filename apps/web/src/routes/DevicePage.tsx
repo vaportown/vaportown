@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -32,6 +33,7 @@ export function DevicePage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [devPreview, setDevPreview] =
     useState<MagicLinkResponse["devPreview"]>(undefined);
+  const [fromIos, setFromIos] = useState(false);
 
   async function refreshSession() {
     try {
@@ -46,6 +48,7 @@ export function DevicePage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    setFromIos(isStorefrontSafeLocation(window.location.pathname, window.location.search));
     const initialCode = params.get("code");
     if (initialCode) {
       setCode(initialCode.trim().toUpperCase());
@@ -70,7 +73,7 @@ export function DevicePage() {
         setErrorMsg(data.error?.message ?? "Could not send sign-in link.");
       } else {
         setStatusMsg(data.message ?? "Sign-in link sent.");
-        rememberAuthReturn(`/device?code=${code}`);
+        rememberAuthReturn(`/device?code=${encodeURIComponent(code)}${fromIos ? "&client=ios" : ""}`);
         setDevPreview(data.devPreview);
       }
     } catch {
@@ -166,12 +169,14 @@ export function DevicePage() {
                     host, or iPhone now.
                   </span>
                 </div>
-                <div className="cta-row">
-                  <Link to="/account" className="btn btn-primary">
-                    <span>View connected devices</span>
-                    <NerdGlyph name="arrowRight" />
-                  </Link>
-                </div>
+                {!fromIos && (
+                  <div className="cta-row">
+                    <Link to="/account" className="btn btn-primary">
+                      <span>View connected devices</span>
+                      <NerdGlyph name="arrowRight" />
+                    </Link>
+                  </div>
+                )}
               </div>
             ) : !session?.authenticated ? (
               <div style={{ display: "grid", gap: 16 }}>

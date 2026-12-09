@@ -88,6 +88,9 @@ export function formatUserD1DatabaseName(accountId: string): string {
   return `vapor-u-${accountId}`;
 }
 
+/** Upper bound on listing pages walked by findDatabaseId (100 rows each). */
+const FIND_DATABASE_MAX_PAGES = 50;
+
 export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
   private readonly cfAccountId: string | null;
   private readonly cfApiToken: string | null;
@@ -174,6 +177,50 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
       this.dbCache.set(localId, db);
     }
     return { databaseId: localId, db };
+  }
+
+  async findDatabaseId(accountId: string): Promise<string | null> {
+    const dbName = formatUserD1DatabaseName(accountId);
+    if (!this.cfAccountId || !this.cfApiToken) {
+      return this.dbCache.has(dbName) ? dbName : null;
+    }
+    // The name filter matches by substring, so walk every page for the exact name.
+    for (let page = 1; page <= FIND_DATABASE_MAX_PAGES; page++) {
+      const res = await this.fetchImpl(
+        `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database?name=${encodeURIComponent(dbName)}&page=${page}&per_page=100`,
+        { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+      );
+      const body = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        result?: Array<{ uuid?: string; name?: string }>;
+        result_info?: { total_pages?: number };
+      };
+      if (!res.ok || !body.success) throw new Error(`Failed to look up tenant database (${res.status}).`);
+      const found = body.result?.find((d) => d.name === dbName && d.uuid)?.uuid;
+      if (found) return found;
+      const totalPages = body.result_info?.total_pages;
+      const rows = body.result?.length ?? 0;
+      if (rows === 0 || (typeof totalPages === "number" ? page >= totalPages : rows < 100)) return null;
+    }
+    throw new Error("Tenant database lookup did not finish.");
+  }
+
+  async deprovision(accountId: string, databaseId: string): Promise<void> {
+    formatUserD1DatabaseName(accountId);
+    this.dbCache.delete(databaseId);
+    if (!this.cfAccountId || !this.cfApiToken) {
+      if (this.localFactory) return; // local test databases are dropped with the cache
+      throw new Error("No Cloudflare D1 credentials configured to delete the tenant database.");
+    }
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(databaseId)) throw new Error("Invalid tenant database id.");
+    const res = await this.fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
+      { method: "DELETE", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+    );
+    // 404 means an earlier attempt already deleted it.
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`Failed to delete tenant database (${res.status}).`);
+    }
   }
 }
 

@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { it } from "node:test";
+import { resetStripePriceCache } from "../../apps/web/src/server/stripe.ts";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
 import { UserPoolDO } from "../../apps/web/src/server/user-pool-do.ts";
 import { createSqliteD1Shim, createMockWebSocketPair, type MockWebSocket } from "../support/relay-runtime.ts";
 
 it("serves the cross-runtime cloud contract through actual HTTP handlers and Rust host events", async () => {
+  resetStripePriceCache();
   const { db, d1 } = createSqliteD1Shim();
   try {
     const now = 1765000120000, pending: Promise<unknown>[] = [], sockets: MockWebSocket[] = [];
@@ -15,6 +17,12 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
       __createUpgradeResponse() { return new Response(null, { status: 200 }); },
     });
     const env: WorkerEnv = { DB: d1, AUTH_MODE: "dev", APP_ORIGIN: "https://vapor.town", STRIPE_SECRET_KEY: "test-fixture", STRIPE_PRICE_ID: "price-fixture",
+      // Stripe answers locally; the contract test never reaches the network.
+      __fetchImpl: async (input) => String(input).endsWith("/v1/prices/price-fixture")
+        ? new Response(JSON.stringify({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } }))
+        : String(input).includes("/v1/customers?email=")
+          ? new Response(JSON.stringify({ data: [] }))
+          : new Response("unexpected", { status: 500 }),
       __clock: { nowMs: () => now }, __rng: { randomId: (prefix) => `${prefix}_fixture`, randomTokenHex: (bytes = 32) => "ab".repeat(bytes) },
       USER_POOL_DO: { idFromName(name) { return name; }, get() { return relay; } },
     };

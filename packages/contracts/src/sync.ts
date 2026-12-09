@@ -187,6 +187,13 @@ export interface D1ProvisionerPort {
     accountId: string,
     existingDatabaseId?: string | null,
   ): Promise<ProvisionedUserD1>;
+  /** Permanently delete an account's tenant database (account deletion). Idempotent. */
+  deprovision?(accountId: string, databaseId: string): Promise<void>;
+  /**
+   * Find the account's tenant database by its deterministic name, for a
+   * database that exists but never reached the tenant directory. Read-only.
+   */
+  findDatabaseId?(accountId: string): Promise<string | null>;
 }
 
 export interface StoredBlobObject {
@@ -208,4 +215,6 @@ export interface UserBlobStorePort {
     contentType: string,
   ): Promise<void>;
   delete(accountId: string, sha256: string): Promise<void>;
+  /** Delete every object stored for the account (account deletion). Idempotent. */
+  deleteAllForAccount?(accountId: string): Promise<number>;
 }

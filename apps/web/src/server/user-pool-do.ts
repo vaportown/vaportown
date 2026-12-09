@@ -1,5 +1,18 @@
 import { SyncAdmission, type SyncBudgetSql } from "./sync-admission";
-import { getOrCreateCheckout, handleStripeWebhookEvent, type StripeWebhookEvent } from "./stripe";
+import {
+  cancelAllStripeSubscriptions,
+  expireCheckoutSession,
+  markStripeCustomerDeleted,
+  clearStripeCustomerDeletedMark,
+  getOrCreateCheckout,
+  handleStripeWebhookEvent,
+  type BillingPlanId,
+  type StripeWebhookEvent,
+  type VaporPriceIds,
+} from "./stripe";
+import { createD1AuthStore } from "@vaportown/adapters";
+import { accountDeletionFailureMessage, runAccountDeletion } from "./account-deletion";
+import { captureServerEvent } from "./posthog-capture";
 import {
   createCloudflareD1ProvisionerAdapter,
   createTenantDirectory,
@@ -47,7 +60,14 @@ import {
   type ApnsConfig,
   type ApnsJwtCacheEntry,
 } from "./apns";
-import { createD1BillingStore, isSubscriptionActive, type BillingDeviceStore } from "./billing-store";
+import {
+  createD1BillingStore,
+  isDeviceTokenLive,
+  isEntitled,
+  shouldRefreshLastSeen,
+  type BillingDeviceStore,
+  type SubscriptionRecord,
+} from "./billing-store";
 
 export interface WebSocketLike {
   serializeAttachment?(value: unknown): void;
@@ -88,7 +108,10 @@ export interface UserPoolEnv {
   readonly CF_D1_API_TOKEN?: string;
   readonly STRIPE_SECRET_KEY?: string;
   readonly STRIPE_PRICE_ID?: string;
+  readonly STRIPE_PRICE_ID_ANNUAL?: string;
   readonly APP_ORIGIN?: string;
+  readonly POSTHOG_TOKEN?: string;
+  readonly TELEMETRY_ENABLED?: string;
   readonly APNS_KEY_P8?: string;
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
@@ -330,13 +353,69 @@ export class UserPoolDO {
     return Boolean(this.env.__d1Provisioner || (this.env.CF_ACCOUNT_ID && this.env.CF_D1_API_TOKEN && this.env.USER_BLOBS));
   }
 
+  /** Set once account deletion starts removing sync data; never cleared in this instance. */
+  private accountDeleted = false;
+
+  /**
+   * Re-checked inside every serialized sync operation: a queued write must not
+   * run after deletion began or the subscription lapsed while it waited.
+   */
+  private async syncBlocked(accountId: string): Promise<{ readonly status: 402 | 410; readonly code: string } | null> {
+    if (this.accountDeleted) return { status: 410, code: "ACCOUNT_DELETED" };
+    if (!await this.syncAuthorized(accountId)) return { status: 402, code: "SUBSCRIPTION_REQUIRED" };
+    return null;
+  }
+
   private async syncAuthorized(accountId: string): Promise<boolean> {
     const sub = await this.resolveStore()?.getSubscriptionByAccountId(accountId);
-    return sub?.plan === "pro" && isSubscriptionActive(sub.status);
+    return isEntitled(sub, this.nowMs());
+  }
+
+  private priceIds(): VaporPriceIds | null {
+    const monthly = this.env.STRIPE_PRICE_ID?.trim();
+    if (!monthly) return null;
+    return { monthly, annual: this.env.STRIPE_PRICE_ID_ANNUAL?.trim() || null };
+  }
+
+  /** Emit server events for billing transitions observed during reconciliation. */
+  private emitBillingTransitions(previous: SubscriptionRecord | null, next: SubscriptionRecord | null): void {
+    if (!next || !this.accountId) return;
+    const ctx = this.ctx.waitUntil ? { waitUntil: (p: Promise<unknown>) => this.ctx.waitUntil!(p) } : null;
+    const opts = { nowMs: this.nowMs(), fetchImpl: this.env.__fetchImpl };
+    const interval = next.billingInterval ?? "month";
+    const was = previous?.status ?? "inactive";
+    if (next.status === was) return;
+    if (next.plan === "pro" && next.status === "trialing") {
+      captureServerEvent(this.env, ctx, "trial_started", this.accountId, { interval }, opts);
+    } else if (next.plan === "pro" && next.status === "active") {
+      captureServerEvent(this.env, ctx, "subscription_activated", this.accountId, { interval }, opts);
+    } else if (next.status === "past_due") {
+      captureServerEvent(this.env, ctx, "subscription_past_due", this.accountId, {}, opts);
+    } else if (["canceled", "unpaid", "incomplete_expired"].includes(next.status) && previous) {
+      captureServerEvent(this.env, ctx, "subscription_canceled", this.accountId, {}, opts);
+    }
+  }
+
+  private closeAllSockets(reason: string): void {
+    for (const ws of this.ctx.getWebSockets?.("sync") ?? []) {
+      try { ws.close(1008, reason); } catch { /* already closed */ }
+    }
+    for (const host of [...this.hosts.values()]) {
+      try { host.ws.close(1008, reason); } catch { /* already closed */ }
+      this.removeHost(host.hostId, host.ws);
+    }
+    for (const client of [...this.clients]) {
+      this.clients.delete(client); this.clientDeviceIds.delete(client);
+      try { client.close(1008, reason); } catch { /* already closed */ }
+    }
   }
 
   private async openTenant(accountId: string, row: UserSyncQuotaRow) {
     if (!this.tenantStore || this.tenantStore.id !== row.d1DatabaseId) {
+      // Never provision a database for an account that is gone or being deleted.
+      if (!row.d1DatabaseId && (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId)))) {
+        throw new Error("Account no longer exists.");
+      }
       const { databaseId, db } = await this.resolveProvisioner().provision(accountId, row.d1DatabaseId);
       if (!row.d1DatabaseId) await this.directory().register(accountId, databaseId);
       this.tenantStore = { id: databaseId, store: createUserD1Store(db) };
@@ -442,6 +521,8 @@ export class UserPoolDO {
     }
 
     return this.enqueueSync(async () => {
+      const blocked = await this.syncBlocked(accountId);
+      if (blocked) return { status: blocked.status, body: { ok: false, error: { code: blocked.code } } };
       const nowMs = this.nowMs();
       if (!this.take("readRows", 32 + ops.length * 8 + schemaMigrations.length * 500_001)) {
         return { status: 429, body: { ok: false, error: { code: "QUOTA_EXCEEDED" } } };
@@ -692,7 +773,7 @@ export class UserPoolDO {
     await this.revalidateConnections();
     if (!this.ctx.getWebSockets?.("sync").includes(ws)) return;
     const device = await this.resolveStore()?.getDeviceById(deviceId);
-    if (device?.accountId !== accountId || device.revokedAtMs !== null || !await this.syncAuthorized(accountId)) {
+    if (device?.accountId !== accountId || !isDeviceTokenLive(device, this.nowMs()) || !await this.syncAuthorized(accountId)) {
       ws.close(1008, "Device no longer authorized");
       return;
     }
@@ -854,6 +935,10 @@ export class UserPoolDO {
     if (!built) {
       return;
     }
+    // Push alerts are a Vapor Pro feature.
+    if (!(await this.syncAuthorized(this.accountId))) {
+      return;
+    }
 
     const nowMs = this.nowMs();
     const cooldownMs = this.env.__pushCooldownMs ?? DEFAULT_PUSH_COOLDOWN_MS;
@@ -863,7 +948,7 @@ export class UserPoolDO {
     }
     this.pushCooldowns.set(built.dedupeKey, nowMs);
 
-    const devices = await store.listPushDevicesByAccount(this.accountId);
+    const devices = (await store.listPushDevicesByAccount(this.accountId)).filter((device) => isDeviceTokenLive(device, nowMs));
     if (devices.length === 0) {
       return;
     }
@@ -1063,7 +1148,7 @@ export class UserPoolDO {
       this.resolveStore()?.getDeviceById(host.deviceId), this.syncAuthorized(accountId),
     ]);
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
-    if (!device || device.accountId !== accountId || device.hostId !== hostId || device.revokedAtMs !== null ||
+    if (!device || device.accountId !== accountId || device.hostId !== hostId || !isDeviceTokenLive(device, this.nowMs()) ||
         this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
     if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
       return jsonResponse({ error: {
@@ -1157,9 +1242,13 @@ export class UserPoolDO {
     for (const host of this.hosts.values()) attached.add(host.deviceId);
     for (const ws of syncSockets) attached.add(asStr(asObj(ws.deserializeAttachment?.())?.["deviceId"]) ?? "");
     const subscription = await store.getSubscriptionByAccountId(this.accountId);
-    const active = subscription?.plan === "pro" && isSubscriptionActive(subscription.status);
+    const nowMs = this.nowMs();
+    const active = isEntitled(subscription, nowMs);
     const devices = active ? await Promise.all([...attached].map(id => store.getDeviceById(id))) : [];
-    const deviceIds = new Set(devices.flatMap(device => device?.accountId === this.accountId && device?.revokedAtMs === null ? [device.id] : []));
+    const live = devices.flatMap(device => device && device.accountId === this.accountId && isDeviceTokenLive(device, nowMs) ? [device] : []);
+    const deviceIds = new Set(live.map(device => device.id));
+    // An open socket is authenticated use: keep its token's idle clock fresh (at most hourly).
+    await Promise.all(live.filter(device => shouldRefreshLastSeen(device, nowMs)).map(device => store.touchDeviceLastSeen(device.id, nowMs)));
     for (const ws of this.ctx.getWebSockets?.("sync") ?? []) {
       const attachment = asObj(ws.deserializeAttachment?.());
       if (!active || attachment?.["accountId"] !== this.accountId || !deviceIds.has(String(attachment["deviceId"]))) {
@@ -1201,12 +1290,18 @@ export class UserPoolDO {
     if (pathname === "/internal/revalidate" && method === "POST") return jsonResponse({ ok: true });
     if (pathname === "/internal/checkout" && method === "POST") {
       const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");
-      const body = await request.json() as { email: string };
+      const body = await request.json() as { email: string; plan?: BillingPlanId };
+      const plan: BillingPlanId = body.plan === "annual" ? "annual" : "monthly";
       const operation = this.reconciliationQueue.then(async () => {
         const store = this.resolveStore();
-        if (!store || !this.accountId || !this.env.STRIPE_SECRET_KEY || !this.env.STRIPE_PRICE_ID || !this.env.APP_ORIGIN) throw new Error("Checkout unavailable.");
+        const priceIds = this.priceIds();
+        if (!store || !this.accountId || !this.env.STRIPE_SECRET_KEY || !priceIds || !this.env.APP_ORIGIN) throw new Error("Checkout unavailable.");
+        // Deletion may have finished while this request waited in the queue.
+        if (this.accountDeleted || !(await store.accountExists(this.accountId))) {
+          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED", message: "This account was deleted." } }, 410);
+        }
         const appOrigin = requestedOrigin === "https://vaportown.co" ? requestedOrigin : this.env.APP_ORIGIN.replace(/\/+$/, "");
-        return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceId: this.env.STRIPE_PRICE_ID, accountId: this.accountId, email: body.email,
+        return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceIds, plan, accountId: this.accountId, email: body.email,
           store, appOrigin, nowMs: this.nowMs(),
           ...(this.env.__fetchImpl ? { fetchImpl: this.env.__fetchImpl } : {}),
         });
@@ -1218,13 +1313,15 @@ export class UserPoolDO {
       const event = await request.json() as StripeWebhookEvent;
       const operation = this.reconciliationQueue.then(async () => {
         const store = this.resolveStore();
-        if (!store || !this.env.STRIPE_SECRET_KEY || !this.env.STRIPE_PRICE_ID) throw new Error("Billing reconciliation unavailable.");
+        const priceIds = this.priceIds();
+        if (!store || !this.env.STRIPE_SECRET_KEY || !priceIds) throw new Error("Billing reconciliation unavailable.");
         const result = await handleStripeWebhookEvent(event, store, this.nowMs(), {
-          secretKey: this.env.STRIPE_SECRET_KEY, priceId: this.env.STRIPE_PRICE_ID,
+          secretKey: this.env.STRIPE_SECRET_KEY, priceIds,
           ...(this.accountId ? { expectedAccountId: this.accountId } : {}),
           ...(this.env.__fetchImpl ? { fetchImpl: this.env.__fetchImpl } : {}),
         });
         if (result.subscription && result.subscription.accountId !== this.accountId) throw new Error("Reconciliation account mismatch.");
+        this.emitBillingTransitions(result.previous, result.subscription);
         await this.revalidateConnections();
         return jsonResponse({ ok: true, received: true, handled: result.handled });
       });
@@ -1232,6 +1329,93 @@ export class UserPoolDO {
       return operation;
     }
 
+
+    if (pathname === "/internal/delete-account" && method === "POST") {
+      const body = await request.json() as { email?: string };
+      const accountId = this.accountId;
+      const email = typeof body.email === "string" ? body.email : "";
+      if (!accountId || !email) return jsonResponse({ ok: false, error: { code: "INVALID_REQUEST" } }, 400);
+      // Serialized behind billing work and sync writes, so nothing re-creates data mid-deletion.
+      const operation = this.reconciliationQueue.then(() => this.enqueueSync(async () => {
+        const store = this.resolveStore();
+        if (!store || !this.env.DB) throw new Error("Account deletion unavailable.");
+        const db = this.env.DB;
+        const result = await runAccountDeletion({
+          cancelBilling: async () => {
+            const sub = await store.getSubscriptionByAccountId(accountId);
+            const attempt = await store.getCheckoutAttempt(accountId);
+            const priceIds = this.priceIds();
+            if (sub?.stripeCustomerId || attempt?.sessionId) {
+              const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
+              if (!secretKey || !priceIds) throw new Error("Billing is not configured, so the subscription cannot be canceled.");
+              // Mark the customer first: a subscription that still starts after this
+              // (a checkout completing right now) is canceled by the webhook only
+              // because this mark proves the account was deleted.
+              if (sub?.stripeCustomerId) {
+                const marked = await markStripeCustomerDeleted({ secretKey, customerId: sub.stripeCustomerId, nowMs: this.nowMs(), fetchImpl: this.env.__fetchImpl });
+                if (!marked.ok) throw new Error(`Stripe customer could not be marked (${marked.error.status}).`);
+              }
+              // Close an open Checkout first, so it cannot start a subscription after
+              // the cancellation below. A completed one is canceled with the rest.
+              if (attempt?.sessionId) {
+                const closed = await expireCheckoutSession({ secretKey, sessionId: attempt.sessionId, fetchImpl: this.env.__fetchImpl });
+                if (!closed.ok) throw new Error(`Stripe checkout could not be closed (${closed.error.status}).`);
+              }
+            }
+            if (sub?.stripeCustomerId) {
+              const secretKey = this.env.STRIPE_SECRET_KEY!.trim();
+              const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId, priceIds: priceIds!, fetchImpl: this.env.__fetchImpl });
+              if (!canceled.ok) throw new Error(`Stripe cancellation failed (${canceled.error.status}).`);
+            }
+            if (sub) await store.upsertSubscription({ accountId, plan: "free", status: sub.stripeSubscriptionId ? "canceled" : sub.status, cancelAtPeriodEnd: false, updatedAtMs: this.nowMs() });
+          },
+          revokeDevices: async () => { await store.revokeAllDevices(accountId, this.nowMs()); },
+          closeSockets: async () => { this.closeAllSockets("Account deleted"); },
+          deleteSyncData: async () => {
+            // From here on, no queued or new sync operation may write or provision.
+            this.accountDeleted = true;
+            const provisioner = this.resolveProvisioner();
+            // A database that was created but never reached the directory is found by
+            // name. That lookup is best effort: most accounts never provisioned one, so
+            // a Cloudflare listing error is logged instead of blocking their deletion.
+            let databaseId = await createTenantDirectory(db).lookup(accountId);
+            if (!databaseId && provisioner.findDatabaseId) {
+              try {
+                databaseId = await provisioner.findDatabaseId(accountId);
+              } catch (error) {
+                console.warn(JSON.stringify({ event: "account_delete_db_lookup_failed", reason: error instanceof Error ? error.message : "failed" }));
+              }
+            }
+            const blobs = this.env.__blobStore ?? (this.env.USER_BLOBS ? createR2UserBlobAdapter(this.env.USER_BLOBS) : null);
+            if (blobs?.deleteAllForAccount) await blobs.deleteAllForAccount(accountId);
+            else if (databaseId) throw new Error("Blob storage is unavailable, so synced files cannot be deleted.");
+            if (databaseId) {
+              if (!provisioner.deprovision) throw new Error("Tenant database deletion is unavailable.");
+              await provisioner.deprovision(accountId, databaseId);
+              this.tenantStore = null;
+            }
+          },
+          deleteAccountRows: () => createD1AuthStore(db).deleteUserCascade(accountId, email),
+        });
+        if (!result.ok) {
+          // The account still exists, so the deletion mark is not needed until a
+          // retry sets it again. Clearing it is best effort: a stale mark only
+          // matters once the row is gone, and a retry overwrites it.
+          if (await store.accountExists(accountId)) {
+            const customerId = (await store.getSubscriptionByAccountId(accountId))?.stripeCustomerId;
+            const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
+            if (customerId && secretKey) {
+              const cleared = await clearStripeCustomerDeletedMark({ secretKey, customerId, fetchImpl: this.env.__fetchImpl }).catch(() => null);
+              if (!cleared?.ok) console.warn(JSON.stringify({ event: "account_delete_mark_not_cleared", step: result.failedStep }));
+            }
+          }
+          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETION_INCOMPLETE", step: result.failedStep, message: accountDeletionFailureMessage(result.failedStep) } }, 503);
+        }
+        return jsonResponse({ ok: true, accountRowDeleted: result.accountRowDeleted });
+      }));
+      this.reconciliationQueue = operation.catch(() => undefined);
+      return operation;
+    }
 
     const deviceId = request.headers.get("x-vapor-device-id") ?? "";
     const createPair = this.env.__createWebSocketPair ?? defaultCreateWebSocketPair;
@@ -1496,6 +1680,8 @@ export class UserPoolDO {
         }
 
         return this.enqueueSync(async () => {
+          const blocked = await this.syncBlocked(accountId);
+          if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
           const nowMs = this.nowMs();
           const quotaRow = await this.loadQuotaRow(accountId, nowMs);
           if (!quotaRow.d1DatabaseId) {
@@ -1539,6 +1725,8 @@ export class UserPoolDO {
 
       if (pathname === "/api/relay/v1/sync/quota" && method === "GET") {
         return this.enqueueSync(async () => {
+          const blocked = await this.syncBlocked(accountId);
+          if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
           const nowMs = this.nowMs();
           const quotaRow = await this.loadQuotaRow(accountId, nowMs);
           const rolled = rollQuotaPeriod(quotaRow, nowMs);
@@ -1587,6 +1775,8 @@ export class UserPoolDO {
           }
 
           return this.enqueueSync(async () => {
+            const blocked = await this.syncBlocked(accountId);
+            if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
             const nowMs = this.nowMs();
             const quotaRow = await this.loadQuotaRow(accountId, nowMs);
             const { id: databaseId, store: userStore } = await this.openTenant(accountId, quotaRow);
@@ -1636,6 +1826,7 @@ export class UserPoolDO {
 
         if (method === "GET") {
           const blob = await this.enqueueSync(async () => {
+            if (await this.syncBlocked(accountId)) return null;
             const row = await this.loadQuotaRow(accountId, this.nowMs());
             if (!row.d1DatabaseId) return null;
             const { store } = await this.openTenant(accountId, row);

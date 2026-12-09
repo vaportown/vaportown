@@ -636,6 +636,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
         "0002_billing_relay_push.sql",
         "0003_checkout_attempts.sql",
         "0004_user_d1_and_sync_quotas.sql",
+        "0005_passkey_verification.sql", "0006_billing_trial_grace.sql",
       ]) {
         const stmts = readFileSync(`packages/db/migrations/${file}`, "utf8")
           .replace(/^\s*--.*$/gm, "")
@@ -649,8 +650,8 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
       await db.prepare("INSERT INTO subscriptions (account_id, plan, status, updated_at_ms) VALUES ('wk_user', 'pro', 'active', 1)").run();
       const tokHash = sha256Hex("wk-device-token");
       await db
-        .prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES ('wk_dev', 'wk_user', 'Mac', 'mac', 'mac1', ?, 1, 1)")
-        .bind(tokHash)
+        .prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES ('wk_dev', 'wk_user', 'Mac', 'mac', 'mac1', ?, ?, 1)")
+        .bind(tokHash, Date.now())
         .run();
 
       const events = await mf.dispatchFetch("https://vapor.town/api/relay/v1/sync/events", {
@@ -728,3 +729,40 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
     }
   });
 });
+
+describe("tenant database lookup by name", () => {
+  it("walks every listing page for the exact name and stops at the last page", async () => {
+    const accountId = "acct_lookup";
+    const pages: string[] = [];
+    const { formatUserD1DatabaseName } = await import("../../packages/adapters/src/cf-d1-provisioner.ts");
+    const name = formatUserD1DatabaseName(accountId);
+    const listing = (page: number) => {
+      // The name filter matches by substring: page 1 holds only look-alikes.
+      if (page === 1) return { success: true, result: Array.from({ length: 100 }, (_, i) => ({ uuid: `u${i}`, name: `${name}-old${i}` })), result_info: { total_pages: 2 } };
+      return { success: true, result: [{ uuid: "the-one", name }], result_info: { total_pages: 2 } };
+    };
+    const found = createCloudflareD1ProvisionerAdapter({
+      cfAccountId: "a".repeat(32), cfApiToken: "t",
+      fetchImpl: async (input) => {
+        const url = new URL(String(input));
+        pages.push(url.searchParams.get("page")!);
+        return new Response(JSON.stringify(listing(Number(url.searchParams.get("page")))));
+      },
+    });
+    assert.equal(await found.findDatabaseId!(accountId), "the-one");
+    assert.deepEqual(pages, ["1", "2"]);
+
+    const missing = createCloudflareD1ProvisionerAdapter({
+      cfAccountId: "a".repeat(32), cfApiToken: "t",
+      fetchImpl: async () => new Response(JSON.stringify({ success: true, result: [], result_info: { total_pages: 0 } })),
+    });
+    assert.equal(await missing.findDatabaseId!(accountId), null);
+
+    const failing = createCloudflareD1ProvisionerAdapter({
+      cfAccountId: "a".repeat(32), cfApiToken: "t",
+      fetchImpl: async () => new Response(JSON.stringify({ success: false }), { status: 500 }),
+    });
+    await assert.rejects(() => failing.findDatabaseId!(accountId), /look up tenant database/);
+  });
+});
+

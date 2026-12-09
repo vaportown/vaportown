@@ -1527,7 +1527,7 @@ command = ["/usr/local/bin/notify-slack"]`,
         id: "what-it-is",
         heading: "What Vapor Pro adds",
         paragraphs: [
-          "Single-machine Vapor is free. Vapor Pro ($10/month) links Macs, Linux servers, and Vapor for iOS through vapor.town.",
+          "Single-machine Vapor is free. Vapor Pro links Macs, Linux servers, and Vapor for iOS through vapor.town. See vapor.town/pricing for the current monthly and yearly prices.",
           "Inspect every machine's subscription pools, unblock waiting sessions, and dispatch tasks remotely without opening firewall ports.",
         ],
         bullets: [
@@ -1573,6 +1573,20 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         ],
         bullets: [
           "Revoke any paired Mac, Linux host, or iPhone immediately from vapor.town/account.",
+        ],
+      },
+      {
+        id: "billing",
+        heading: "Free trial, billing, and cancellation",
+        paragraphs: [
+          "Your first Vapor Pro subscription starts with a 30-day free trial. Stripe Checkout asks for a card up front and charges it when the trial ends. You can use the free trial once.",
+          "Pay monthly or yearly. Manage your card or cancel with Manage billing on vapor.town. If you cancel during the trial, you are not charged.",
+          "If a renewal payment fails, Vapor Pro stays on for 7 more days while Stripe retries. Update your card in that time to keep Cloud Relay connected.",
+        ],
+        bullets: [
+          "A paired device that has not connected for 90 days is signed out. Run `vapor login` again to pair it.",
+          "Push alerts on iPhone need an active Vapor Pro subscription.",
+          "Deleting your vapor.town login cancels the subscription at once, signs out every paired device, and deletes your synced data. Local Vapor keeps working.",
         ],
       },
       {

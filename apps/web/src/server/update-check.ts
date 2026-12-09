@@ -14,6 +14,9 @@
  * Analytics Engine, and only when that binding exists.
  */
 
+// Policy rule for ../data/update-policy.json: never raise vapor-ios
+// minSupported above the version live on the App Store. App Review can hold a
+// build for days, and a minimum the store cannot deliver locks iPhone users out.
 import policyFile from "../data/update-policy.json" with { type: "json" };
 
 export const UPDATE_USER_AGENT = "vapor.town github.com/vaportown/vaportown";
@@ -33,6 +36,7 @@ export interface ProductPolicy {
   readonly repo: string;
   readonly rolloutPercent: number;
   readonly blocked: readonly string[];
+  /** For vapor-ios, never above the version live on the App Store. */
   readonly minSupported: string | null;
   readonly critical: readonly string[];
   readonly pinnedLatest: string | null;

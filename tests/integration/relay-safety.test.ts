@@ -192,7 +192,7 @@ it("serializes same-second Stripe reconciliation and retries old events against 
     assert.equal(calls, 3);
     // Unrelated products and mismatched customer metadata do not admit entitlement.
     const unrelated: typeof fetch = async (input) => new Response(JSON.stringify(String(input).endsWith("/sub") ? { id: "sub", customer: "cus", status: "canceled", items: { data: [{ price: { id: "price_pro" } }] } } : { id: "other-sub", customer: "cus", status: "active", items: { data: [{ price: { id: "other-price" } }] } }));
-    await handleStripeWebhookEvent({ id: "evt", created: 1000, type: "customer.subscription.updated", data: { object: { id: "other-sub", customer: "cus" } } }, store, 1000, { secretKey: "test", priceId: "price_pro", fetchImpl: unrelated });
+    await handleStripeWebhookEvent({ id: "evt", created: 1000, type: "customer.subscription.updated", data: { object: { id: "other-sub", customer: "cus" } } }, store, 1000, { secretKey: "test", priceIds: { monthly: "price_pro", annual: null }, fetchImpl: unrelated });
     assert.equal((await store.getSubscriptionByAccountId("user"))!.plan, "free");
   } finally { db.close(); }
 });
@@ -212,7 +212,7 @@ it("keeps a replacement paid subscription active after delayed cancellation of i
   const store = createInMemoryBillingStore();
   await store.upsertSubscription({ accountId: "user", stripeCustomerId: "cus", stripeSubscriptionId: "sub-new", status: "active", plan: "pro", updatedAtMs: 1 });
   const fetchImpl: typeof fetch = async (input) => new Response(JSON.stringify({ id: String(input).endsWith("sub-old") ? "sub-old" : "sub-new", customer: "cus", status: String(input).endsWith("sub-old") ? "canceled" : "active", items: { data: [{ price: { id: "price" } }] } }));
-  await handleStripeWebhookEvent({ id: "evt-old", created: 100, type: "customer.subscription.deleted", data: { object: { id: "sub-old", customer: "cus" } } }, store, 100, { secretKey: "test", priceId: "price", fetchImpl });
+  await handleStripeWebhookEvent({ id: "evt-old", created: 100, type: "customer.subscription.deleted", data: { object: { id: "sub-old", customer: "cus" } } }, store, 100, { secretKey: "test", priceIds: { monthly: "price", annual: null }, fetchImpl });
   assert.equal((await store.getSubscriptionByAccountId("user"))?.stripeSubscriptionId, "sub-new");
   assert.equal((await store.getSubscriptionByAccountId("user"))?.plan, "pro");
 });
@@ -229,7 +229,7 @@ it("persists checkout intent across uncertain responses, reuses open sessions, a
     }
     return new Response(JSON.stringify({ customer: "cus", status: mode, url: "https://checkout.stripe.com/reused" }));
   };
-  const opts = { secretKey: "test", priceId: "price", accountId: "user", email: "one@example.test", appOrigin: "https://vapor.town", store, nowMs: 1000, fetchImpl };
+  const opts = { secretKey: "test", priceIds: { monthly: "price", annual: null }, plan: "monthly" as const, accountId: "user", email: "one@example.test", appOrigin: "https://vapor.town", store, nowMs: 1000, fetchImpl };
   await assert.rejects(getOrCreateCheckout(opts));
   assert.equal((await store.getCheckoutAttempt("user"))?.sessionId, null);
   assert.equal((await getOrCreateCheckout(opts)).status, 200);
