@@ -51,9 +51,9 @@ import {
 } from '../packages/domain/src/index.ts';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -309,27 +309,34 @@ export function storageReportPlan(opts) {
 }
 
 export function renderPlan(calls) {
-  return calls.map(c => [
+  return [`# every call runs with the operator's environment plus WRANGLER_SEND_METRICS=false, a 120-second timeout, and cwd ${ROOT}`, ...calls.map(c => [
     `# ${c.call}`,
     `argv: ${JSON.stringify(c.argv)}`,
     'sql:',
     ...c.argv.at(-1).split(';\n').map(sql => `  ${sql};`),
-  ].join('\n')).join('\n\n');
+  ].join('\n'))].join('\n\n');
 }
 
 // --- Saved pages --------------------------------------------------------------
 
+/** The first directory at or above `dir` that holds `.git` (a folder, or a worktree's file), or null. */
+export async function enclosingWorkTree(dir) {
+  for (let d = dir; ; d = dirname(d)) {
+    try { await lstat(join(d, '.git')); return d; } catch { /* keep walking */ }
+    if (dirname(d) === d) return null;
+  }
+}
+
 /**
- * Save a working page: mode 0600, never over an existing file, never inside
- * this checkout (a public repository).
+ * Save a working page: mode 0600, never over an existing file, and never
+ * inside any git work tree (this checkout, another clone, or a linked
+ * worktree), checked after resolving symlinks.
  */
-export async function savePage(path, data, root = ROOT) {
+export async function savePage(path, data) {
   const target = resolve(path);
   const parent = await realpath(dirname(target));
-  const checkout = await realpath(root);
-  const rel = relative(checkout, parent);
-  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
-    throw new Error('Refusing to write a storage report inside the repository checkout. Write it under your home directory.');
+  if (await enclosingWorkTree(parent)) {
+    throw new Error('Refusing to write a storage report inside a git work tree. Write it under a private folder in your home directory.');
   }
   await writeFile(target, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
 }
@@ -390,6 +397,8 @@ export function createLocalStorageFixture(accounts) {
     tenants.set(databaseId, db);
   }
   return {
+    /** The fixture's tenant databases, for tests that change one between calls. */
+    databases: tenants,
     control: sqliteRunner(control),
     tenant: ({ databaseId }) => {
       const db = tenants.get(databaseId);
@@ -436,32 +445,46 @@ export function dryRunAccounts(nowMs = Date.now()) {
 // --- Output -------------------------------------------------------------------
 
 const MiB = 1024 * 1024;
-const fmtBytes = (n) => n === null ? 'suppressed' : n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GiB`
-  : n >= MiB ? `${(n / MiB).toFixed(2)} MiB` : `${(n / 1024).toFixed(1)} KiB`;
+const units = [['GiB', 1024 ** 3], ['MiB', MiB], ['KiB', 1024], ['B', 1]];
+/** Bytes with two significant digits, the precision the aggregate has. */
+const fmtBytes2 = (n) => {
+  if (n === 0) return '0 B';
+  const [name, size] = units.find(([, u]) => n >= u) ?? units.at(-1);
+  return `${Number((n / size).toPrecision(2))} ${name}`;
+};
+const fmtTotal = (v, fmt) => v === null ? 'suppressed' : typeof v === 'object' ? `at least ${fmt(v.atLeast)}` : fmt(v);
+const fmtShared = (n) => n === null ? 'suppressed' : fmtBytes2(n);
 const fmtCount = (n) => n === null ? 'suppressed' : String(n);
+const fmtBytes = (n) => n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GiB`
+  : n >= MiB ? `${(n / MiB).toFixed(2)} MiB` : `${(n / 1024).toFixed(1)} KiB`;
 const fmtShare = (s) => `${(s * 100).toFixed(1)}%`;
 
-/** The shareable aggregate as text. */
-export function renderAggregateText(agg, page) {
-  const dist = (d) => `median ${fmtBytes(d.median)}, p90 ${fmtBytes(d.p90)}, p99 ${fmtBytes(d.p99)}`;
+/** The shareable aggregate as text. Nothing per run or per page is printed here. */
+export function renderAggregateText(agg) {
+  const dist = (d) => `median ${fmtShared(d.median)}, p90 ${fmtShared(d.p90)}, p99 ${fmtShared(d.p99)}`;
   const caps = (c) => `>50% ${fmtCount(c.over50)}, >80% ${fmtCount(c.over80)}, at or over 100% ${fmtCount(c.over100)}`;
+  const t = agg.totals;
   const lines = [
-    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Figures rounded to two significant digits; groups under ${agg.minGroup} accounts suppressed; a percentile only when ${agg.minGroup} accounts lie at or above it; no maximum.`,
-    `Totals: D1 ${fmtBytes(agg.totals.d1Bytes)} (rows ${fmtBytes(agg.totals.d1PayloadBytes)}, indexes, projections, and free pages ${fmtBytes(agg.totals.d1GapBytes)}, estimated projections ${fmtBytes(agg.totals.projectedBytes)}); blobs ${fmtBytes(agg.totals.r2Bytes)} in ${fmtCount(agg.totals.r2Objects)} objects; ${fmtCount(agg.totals.writesThisMonth)} writes this month`,
+    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Two significant digits. A figure needs ${agg.minGroup} accounts and no account over half of it; a percentile needs ${agg.minGroup} accounts at or above it; no maximum.`,
+    `Totals: D1 ${fmtTotal(t.d1Bytes, fmtBytes2)} (rows ${fmtTotal(t.d1PayloadBytes, fmtBytes2)}, indexes, projections, and free pages ${fmtTotal(t.d1GapBytes, fmtBytes2)}, estimated projections ${fmtTotal(t.projectedBytes, fmtBytes2)}); blobs ${fmtTotal(t.r2Bytes, fmtBytes2)} in ${fmtTotal(t.r2Objects, String)} objects; ${fmtTotal(t.writesThisMonth, String)} writes this month`,
     `D1 per account: ${dist(agg.d1Bytes)}`,
     `D1 not in rows per account: ${dist(agg.d1GapBytes)}`,
     `Blobs per account: ${dist(agg.r2Bytes)}`,
     `Over the D1 cap: ${caps(agg.d1Cap)}`,
     `Over the blob cap: ${caps(agg.r2Cap)}`,
     '',
-    'Classes held by enough accounts:',
-    ...agg.classes.map(c => `  ${c.class.padEnd(32)} ${String(c.accounts).padStart(5)} accounts ${String(c.count).padStart(9)} items ${fmtBytes(c.bytes).padStart(12)}`),
+    `Classes held by at least ${agg.minGroup} accounts:`,
+    ...agg.classes.map(c => `  ${c.class.padEnd(32)} ${String(c.accounts).padStart(5)} accounts ${fmtCount(c.count).padStart(10)} items ${fmtShared(c.bytes).padStart(10)}`),
   ];
-  if (page) {
-    lines.push('', `Stopped by: ${page.stoppedBy}${page.failure ? ` (${page.failure})` : ''}; next cursor: ${page.nextCursor ?? 'none'}${page.skipCursor !== null ? `; cursor that skips the failed account: ${page.skipCursor}` : ''}`);
-    lines.push(`Cost: ${page.cost.calls} calls, ${page.cost.tenantStatements} tenant statements, ${page.cost.tenantRowsRead} tenant rows read, ${page.cost.controlRowsRead} control rows read`);
-  }
   return lines.join('\n');
+}
+
+/** Per-page facts for the operator (stderr): exact, so never part of the shared text. */
+export function renderOperatorFooter(page) {
+  return [
+    `Stopped by: ${page.stoppedBy}${page.failure ? ` (${page.failure})` : ''}; next cursor: ${page.nextCursor ?? 'none'}${page.skipCursor !== null ? `; cursor that skips the failed account: ${page.skipCursor}` : ''}`,
+    `Cost: ${page.cost.calls} calls, ${page.cost.tenantStatements} tenant statements, ${page.cost.tenantRowsRead} tenant rows read, ${page.cost.controlRowsRead} control rows read`,
+  ].join('\n');
 }
 
 /** One account's figures, for --account. */
@@ -532,8 +555,9 @@ async function main() {
     process.stdout.write(opts.json ? `${JSON.stringify(page, null, 2)}\n` : `${renderAccountText(page)}\n`);
   } else {
     const aggregate = shareablePage(page);
-    process.stdout.write(opts.json ? `${JSON.stringify(aggregate, null, 2)}\n` : `${renderAggregateText(aggregate, page)}\n`);
+    process.stdout.write(opts.json ? `${JSON.stringify(aggregate, null, 2)}\n` : `${renderAggregateText(aggregate)}\n`);
   }
+  if (!opts.merge.length) process.stderr.write(`${renderOperatorFooter(page)}\n`);
   if (page.stoppedBy === 'failure') process.exitCode = 2;
 }
 

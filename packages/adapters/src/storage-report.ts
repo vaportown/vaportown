@@ -98,64 +98,60 @@ const windowKeys = (table: WindowedTable, w: KeyWindow) =>
 const inWindow = (table: WindowedTable, w: KeyWindow, alias = "") =>
   `${alias}rowid > ${w.after} AND ${alias}rowid <= (SELECT COALESCE(MAX(k), 0) FROM (${windowKeys(table, w)}))`;
 
-/** How many keys the window holds and its last key; the key never leaves the report. */
-export function windowEndStatement(table: WindowedTable, w: KeyWindow): string {
+/**
+ * One window of one table as a single statement: the aggregate rows of its
+ * classes, then one row (class NULL) with how many keys the window holds and
+ * its last key. One statement reads one snapshot, so every part sees the same
+ * window even while the account syncs. The last key never leaves the report.
+ */
+export function windowStatement(table: WindowedTable, w: KeyWindow): string {
   checkWindow(w);
-  return `SELECT COUNT(*) AS taken, COALESCE(MAX(k), 0) AS last_key FROM (${windowKeys(table, w)})`;
-}
-
-/** The aggregate statements of one window of one table. */
-export function windowStatements(table: WindowedTable, w: KeyWindow): string[] {
-  checkWindow(w);
+  const part = (cls: string, count: string, bytes: string, tombstones: string, from: string, where: string, group = "") =>
+    `SELECT ${cls} AS class, ${count} AS count, ${bytes} AS bytes, ${tombstones} AS tombstones, 0 AS taken, 0 AS last_key ` +
+    `FROM ${from} WHERE ${where}${group}`;
+  const end = `SELECT NULL AS class, 0 AS count, 0 AS bytes, 0 AS tombstones, COUNT(*) AS taken, COALESCE(MAX(k), 0) AS last_key ` +
+    `FROM (${windowKeys(table, w)})`;
+  let parts: string[];
   switch (table) {
     case "_vapor_entities":
-      return [
-        `SELECT ${rowClassCase("entities")} AS class, COUNT(*) AS count, ` +
-          `${sizeSum(["namespace", "table_name", "pk", "hlc", "col_hlcs_json", "envelope_json"], 4)} AS bytes, ` +
-          `COALESCE(SUM(deleted), 0) AS tombstones FROM _vapor_entities WHERE ${inWindow(table, w)} GROUP BY 1`,
-        `SELECT ${rowClassCase("projected", "e.")} AS class, COUNT(*) AS count, ` +
-          `COALESCE(SUM(${len("e.envelope_json")}), 0) AS bytes FROM _vapor_entities e ` +
-          `JOIN _vapor_plugin_schemas s ON s.namespace = e.namespace AND s.table_name = e.table_name ` +
-          `WHERE e.deleted = 0 AND ${inWindow(table, w, "e.")} GROUP BY 1`,
+      parts = [
+        part(rowClassCase("entities"), "COUNT(*)",
+          sizeSum(["namespace", "table_name", "pk", "hlc", "col_hlcs_json", "envelope_json"], 4),
+          "COALESCE(SUM(deleted), 0)", "_vapor_entities", inWindow(table, w), " GROUP BY 1"),
+        part(rowClassCase("projected", "e."), "COUNT(*)", `COALESCE(SUM(${len("e.envelope_json")}), 0)`, "0",
+          "_vapor_entities e JOIN _vapor_plugin_schemas s ON s.namespace = e.namespace AND s.table_name = e.table_name",
+          `e.deleted = 0 AND ${inWindow(table, w, "e.")}`, " GROUP BY 1"),
       ];
+      break;
     case "_vapor_changelog":
-      return [`SELECT ${rowClassCase("changelog")} AS class, COUNT(*) AS count, ` +
-        `${sizeSum(["namespace", "table_name", "pk", "op", "hlc", "col_hlcs_json", "envelope_json"], 2)} AS bytes ` +
-        `FROM _vapor_changelog WHERE ${inWindow(table, w)} GROUP BY 1`];
+      parts = [part(rowClassCase("changelog"), "COUNT(*)",
+        sizeSum(["namespace", "table_name", "pk", "op", "hlc", "col_hlcs_json", "envelope_json"], 2), "0",
+        "_vapor_changelog", inWindow(table, w), " GROUP BY 1")];
+      break;
     case "_vapor_blobs_meta":
-      return [
-        `SELECT CASE WHEN r.refs > 0 THEN 'blobs.referenced' ELSE 'blobs.unreferenced' END AS class, ` +
-          `COUNT(*) AS count, COALESCE(SUM(m.bytes), 0) AS bytes FROM _vapor_blobs_meta m ` +
-          `LEFT JOIN _vapor_blob_refs r ON r.sha256 = m.sha256 WHERE ${inWindow(table, w, "m.")} GROUP BY 1`,
-        `SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ` +
-          `${sizeSum(["sha256", "mime", "generation"], 2)} AS bytes FROM _vapor_blobs_meta WHERE ${inWindow(table, w)}`,
+      parts = [
+        part("CASE WHEN r.refs > 0 THEN 'blobs.referenced' ELSE 'blobs.unreferenced' END", "COUNT(*)", "COALESCE(SUM(m.bytes), 0)", "0",
+          "_vapor_blobs_meta m LEFT JOIN _vapor_blob_refs r ON r.sha256 = m.sha256", inWindow(table, w, "m."), " GROUP BY 1"),
+        part("'relay.blob_index'", "COUNT(*)", sizeSum(["sha256", "mime", "generation"], 2), "0", "_vapor_blobs_meta", inWindow(table, w)),
       ];
+      break;
     case "_vapor_blob_refs":
-      return [`SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ${sizeSum(["sha256"], 3)} AS bytes ` +
-        `FROM _vapor_blob_refs WHERE ${inWindow(table, w)}`];
+      parts = [part("'relay.blob_index'", "COUNT(*)", sizeSum(["sha256"], 3), "0", "_vapor_blob_refs", inWindow(table, w))];
+      break;
     case "_vapor_blob_cleanup":
-      return [
-        `SELECT 'blobs.cleanup_queued' AS class, COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes ` +
-          `FROM _vapor_blob_cleanup WHERE ${inWindow(table, w)}`,
-        `SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ${sizeSum(["object_key"], 1)} AS bytes ` +
-          `FROM _vapor_blob_cleanup WHERE ${inWindow(table, w)}`,
+      parts = [
+        part("'blobs.cleanup_queued'", "COUNT(*)", "COALESCE(SUM(bytes), 0)", "0", "_vapor_blob_cleanup", inWindow(table, w)),
+        part("'relay.blob_index'", "COUNT(*)", sizeSum(["object_key"], 1), "0", "_vapor_blob_cleanup", inWindow(table, w)),
       ];
+      break;
   }
+  return [...parts, end].join(" UNION ALL ");
 }
 
-/** One call's statements: each table still open contributes its aggregates and its window end. */
-export function windowCall(open: ReadonlyMap<WindowedTable, number>, size: number): { statements: string[]; ends: Map<WindowedTable, number> } {
-  const statements: string[] = [];
-  const ends = new Map<WindowedTable, number>();
-  for (const table of WINDOWED_TABLES) {
-    const after = open.get(table);
-    if (after === undefined) continue;
-    const w = { after, size };
-    statements.push(...windowStatements(table, w));
-    ends.set(table, statements.length);
-    statements.push(windowEndStatement(table, w));
-  }
-  return { statements, ends };
+/** One call: one statement per table that still has rows, in table order. */
+export function windowCall(open: ReadonlyMap<WindowedTable, number>, size: number): { statements: string[]; tables: WindowedTable[] } {
+  const tables = WINDOWED_TABLES.filter(t => open.has(t));
+  return { statements: tables.map(t => windowStatement(t, { after: open.get(t)!, size })), tables };
 }
 
 const PERIOD_RE = /^[0-9]{4}-[0-9]{2}$/;
@@ -216,7 +212,7 @@ export function storageCount(value: unknown): number {
 export function checkTenantRow(row: Record<string, unknown>): void {
   for (const [key, value] of Object.entries(row)) {
     if (key === "class") {
-      if (typeof value !== "string" || !CLASS_SET.has(value)) throw new TypeError("Storage report refused a class name.");
+      if (value !== null && (typeof value !== "string" || !CLASS_SET.has(value))) throw new TypeError("Storage report refused a class name.");
     } else if (NUMERIC_KEYS.has(key)) {
       storageCount(value);
     } else {
@@ -310,16 +306,18 @@ export async function measureTenant(
   // Every table starts below its smallest key and moves to the last key read.
   const open = new Map<WindowedTable, number>(WINDOWED_TABLES.map(t => [t, 0]));
   while (open.size) {
-    const { statements, ends } = windowCall(open, opts.window);
+    const { statements, tables } = windowCall(open, opts.window);
     const results = await exec(statements);
-    results.forEach((r, i) => { if (![...ends.values()].includes(i)) take(r.rows); });
-    for (const [table, i] of ends) {
-      const end = results[i]!.rows[0] ?? {};
+    tables.forEach((table, i) => {
+      const rows = results[i]!.rows;
+      take(rows);
+      const end = rows.find(r => r["class"] === null);
+      if (!end) throw new StorageAccountFailure("shape");
       const taken = storageCount(end["taken"]);
       const last = storageCount(end["last_key"]);
       if (taken < opts.window || last <= open.get(table)!) open.delete(table);
       else open.set(table, last);
-    }
+    });
   }
 
   const ledgerD1Bytes = storageCount(ledger["ledger_d1_bytes"]);

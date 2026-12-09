@@ -10,6 +10,7 @@ import {
   type StorageReportSummary,
   type StorageShared,
   type StorageSharedClass,
+  type StorageSharedTotal,
   type StorageSharedDistribution,
 } from "@vaportown/contracts";
 
@@ -157,12 +158,39 @@ export function sharedPercentile(values: readonly number[], p: number, minGroup 
   return roundShared(nearestRank(values, p));
 }
 
+/** Round down to two significant digits, for "at least" totals. */
+export function roundDownShared(n: number): number {
+  if (n <= 0) return 0;
+  const step = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return Math.floor(n / step) * step;
+}
+
 /**
- * The shareable form of a set of account reports. Figures are rounded to two
- * significant digits; a figure that fewer than `minGroup` accounts contribute
- * to is null; a class that fewer than `minGroup` accounts hold is left out;
- * no maximum is given, and a percentile only when `minGroup` accounts lie at
- * or above it. Totals are kept, though one account can dominate a total.
+ * Whether a figure made of these per-account contributions may be shared: at
+ * least `minGroup` accounts contribute, and none contributes more than half.
+ */
+export function shareableFigure(contributions: readonly number[], minGroup = STORAGE_MIN_GROUP): boolean {
+  const parts = contributions.filter(c => c > 0);
+  const total = parts.reduce((s, c) => s + c, 0);
+  return parts.length >= minGroup && Math.max(...parts) * 2 <= total;
+}
+
+const BYTE_GROUPS = {
+  payload: (name: StorageClassName) => name.startsWith("entities:") || name.startsWith("changelog:") || name.startsWith("relay."),
+  projected: (name: StorageClassName) => name.startsWith("projected:"),
+  blobs: (name: StorageClassName) => name.startsWith("blobs."),
+} as const;
+
+/**
+ * The shareable form of a set of account reports.
+ *
+ * - Every figure is rounded to two significant digits.
+ * - A figure (a total, a class line, a count) is printed only when at least
+ *   `minGroup` accounts contribute and none contributes more than half of it.
+ * - A class that fewer than `minGroup` accounts hold is left out.
+ * - When any class of a group is not printed in full, the group's total is
+ *   `{ atLeast }` of the printed classes, so nothing is recovered by subtraction.
+ * - No maximum; a percentile only when `minGroup` accounts lie at or above it.
  */
 export function aggregateStorage(
   accounts: readonly StorageAccountReport[],
@@ -170,8 +198,12 @@ export function aggregateStorage(
   minGroup = STORAGE_MIN_GROUP,
 ): StorageAggregate {
   const enough = accounts.length >= minGroup;
-  const shared = (n: number): StorageShared => (enough ? roundShared(n) : null);
-  const sum = (pick: (a: StorageAccountReport) => number) => shared(accounts.reduce((s, a) => s + pick(a), 0));
+  const figure = (contributions: number[]): StorageShared => {
+    if (!enough) return null;
+    const total = contributions.reduce((s, c) => s + c, 0);
+    if (total === 0) return 0;
+    return shareableFigure(contributions, minGroup) ? roundShared(total) : null;
+  };
   const dist = (values: number[]): StorageSharedDistribution => ({
     median: sharedPercentile(values, 50, minGroup),
     p90: sharedPercentile(values, 90, minGroup),
@@ -182,35 +214,65 @@ export function aggregateStorage(
     const c = capCounts(shares);
     return { over50: bucket(c.over50), over80: bucket(c.over80), over100: bucket(c.over100) };
   };
+  const perAccount = (name: StorageClassName, pick: (c: StorageClassFigure) => number) =>
+    accounts.map(a => { const c = a.classes.find(x => x.class === name); return c ? pick(c) : 0; });
+
   const classes: StorageSharedClass[] = [];
-  if (enough) {
-    for (const name of STORAGE_CLASS_NAMES) {
-      const holders = accounts.map(a => a.classes.find(c => c.class === name)).filter((c): c is StorageClassFigure => !!c && c.count > 0);
-      if (holders.length < minGroup) continue;
-      classes.push({
-        class: name,
-        accounts: roundShared(holders.length),
-        count: roundShared(holders.reduce((s, c) => s + c.count, 0)),
-        bytes: roundShared(holders.reduce((s, c) => s + c.bytes, 0)),
-      });
+  // Per group: whether every class held by anyone is printed in full, and the exact sum of what is printed.
+  const groups = new Map<string, { complete: boolean; printed: number }>();
+  const note = (group: string, full: boolean, value: number) => {
+    const g = groups.get(group) ?? { complete: true, printed: 0 };
+    g.complete &&= full;
+    g.printed += full ? value : 0;
+    groups.set(group, g);
+  };
+  for (const name of STORAGE_CLASS_NAMES) {
+    const bytes = perAccount(name, c => c.bytes);
+    const counts = perAccount(name, c => c.count);
+    const holders = counts.filter(c => c > 0).length;
+    if (holders === 0) continue;
+    const listed = enough && holders >= minGroup;
+    const sharedBytes = listed ? figure(bytes) : null;
+    const sharedCount = listed ? figure(counts) : null;
+    if (listed) classes.push({ class: name, accounts: roundShared(holders), count: sharedCount, bytes: sharedBytes });
+    for (const [group, inGroup] of Object.entries(BYTE_GROUPS)) {
+      if (inGroup(name)) note(group, sharedBytes !== null, bytes.reduce((s, b) => s + b, 0));
     }
+    if (BYTE_GROUPS.blobs(name)) note("blobObjects", sharedCount !== null, counts.reduce((s, b) => s + b, 0));
   }
+  const groupTotal = (group: string, exact: number[]): StorageSharedTotal => {
+    if (!enough) return null;
+    const g = groups.get(group);
+    if (!g || g.complete) return figure(exact);
+    return { atLeast: roundDownShared(g.printed) };
+  };
+
+  const payload = groupTotal("payload", accounts.map(a => a.d1PayloadBytes));
+  const gap = figure(accounts.map(a => a.d1GapBytes));
+  // The file size is rows plus the rest; it stays exact only when both parts are.
+  const d1Exact = accounts.map(a => a.d1Bytes);
+  let d1: StorageSharedTotal = figure(d1Exact);
+  if (enough && (typeof payload !== "number" || gap === null)) {
+    const lower = (typeof payload === "number" ? payload : payload?.atLeast ?? 0) + (gap ?? 0);
+    d1 = { atLeast: roundDownShared(lower) };
+  }
+
   return {
     format: "vapor-storage-aggregate/1",
     minGroup,
     accounts: roundShared(accounts.length),
     failedAccounts: roundShared(failedAccounts),
     totals: {
-      d1Bytes: sum(a => a.d1Bytes),
-      d1PayloadBytes: sum(a => a.d1PayloadBytes),
-      d1GapBytes: sum(a => a.d1GapBytes),
-      projectedBytes: sum(a => a.projectedBytes),
-      r2Bytes: sum(a => a.r2Bytes),
-      r2Objects: sum(a => a.r2Objects),
-      writesThisMonth: sum(a => a.writesThisMonth),
+      d1Bytes: d1,
+      d1PayloadBytes: payload,
+      d1GapBytes: gap,
+      projectedBytes: groupTotal("projected", accounts.map(a => a.projectedBytes)),
+      r2Bytes: groupTotal("blobs", accounts.map(a => a.r2Bytes)),
+      r2Objects: groupTotal("blobObjects", accounts.map(a => a.r2Objects)),
+      writesThisMonth: figure(accounts.map(a => a.writesThisMonth)),
     },
     classes,
-    d1Bytes: dist(accounts.map(a => a.d1Bytes)),
+    d1Bytes: dist(d1Exact),
     d1GapBytes: dist(accounts.map(a => a.d1GapBytes)),
     r2Bytes: dist(accounts.map(a => a.r2Bytes)),
     d1Cap: caps(accounts.map(a => a.d1CapShare)),

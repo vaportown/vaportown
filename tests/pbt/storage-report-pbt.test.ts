@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { assertStorageAggregate, assertStorageReportPage, STORAGE_CLASS_NAMES } from "../../packages/contracts/src/index.ts";
+import {
+  assertStorageAggregate,
+  assertStorageReportPage,
+  STORAGE_CLASS_NAMES,
+  type StorageAggregate,
+  type StorageClassName,
+  type StorageSharedTotal,
+} from "../../packages/contracts/src/index.ts";
 import {
   accountsAtOrAbove,
+  roundDownShared,
+  shareableFigure,
   aggregateStorage,
   buildAccountReport,
   capCounts,
@@ -127,5 +136,70 @@ describe("storage report summary", () => {
     assert.deepEqual(shown(399), [true, true, false]);
     assert.deepEqual(shown(400), [true, true, true]);
     assert.equal(aggregateStorage([]).d1Bytes.median, null);
+  });
+
+  it("no suppressed figure can be derived from the printed ones by addition or subtraction", () => {
+    // Accounts that often share classes, with an occasional dominant one.
+    const skewed = fc.record({
+      label: fc.constant("acct-0123456789abcdef"),
+      d1Bytes: size, ledgerD1Bytes: fc.constant(0), ledgerR2Bytes: fc.constant(0),
+      writesThisMonth: fc.nat({ max: 1000 }), blobPutsThisMonth: fc.constant(0), tombstones: fc.constant(0),
+      classes: fc.uniqueArray(fc.record({
+        class: fc.constantFrom<StorageClassName>("entities:core.tasks", "entities:forum.posts", "changelog:core.tasks", "relay.devices",
+          "projected:forum.posts", "blobs.referenced", "blobs.unreferenced"),
+        count: fc.integer({ min: 1, max: 1000 }),
+        bytes: fc.oneof(fc.integer({ min: 1, max: 10_000 }), fc.integer({ min: 1, max: 2 ** 36 })),
+      }), { selector: c => c.class, maxLength: 7 }),
+    });
+    const groups: Record<string, { total: (a: StorageAggregate) => StorageSharedTotal; member: (c: StorageClassName) => boolean; pick: "bytes" | "count" }> = {
+      payload: { total: a => a.totals.d1PayloadBytes, member: c => /^(entities|changelog):|^relay\./.test(c), pick: "bytes" },
+      projected: { total: a => a.totals.projectedBytes, member: c => c.startsWith("projected:"), pick: "bytes" },
+      blobBytes: { total: a => a.totals.r2Bytes, member: c => c.startsWith("blobs."), pick: "bytes" },
+      blobObjects: { total: a => a.totals.r2Objects, member: c => c.startsWith("blobs."), pick: "count" },
+    };
+    fc.assert(fc.property(fc.array(skewed, { minLength: 0, maxLength: 14 }), measures => {
+      const accounts = measures.map(m => buildAccountReport(m, caps));
+      const agg = aggregateStorage(accounts);
+      for (const g of Object.values(groups)) {
+        const held = new Set(accounts.flatMap(a => a.classes.filter(c => g.member(c.class) && c[g.pick] > 0).map(c => c.class)));
+        const printed = agg.classes.filter(c => g.member(c.class) && c[g.pick] !== null);
+        const hidden = [...held].filter(c => !printed.some(p => p.class === c));
+        const total = g.total(agg);
+        // An exact total next to a hidden part would give the part away; a lower bound gives nothing.
+        if (typeof total === "number") {
+          for (const c of hidden) {
+            const truth = accounts.reduce((s, a) => s + (a.classes.find(x => x.class === c)?.[g.pick] ?? 0), 0);
+            const derived = total - printed.reduce((s, p) => s + (p[g.pick] as number), 0);
+            assert.ok(Math.abs(derived - truth) > 0.1 * truth, `${c} derivable from the total`);
+          }
+          assert.deepEqual(hidden, [], "an exact total only when every part is printed");
+        }
+        if (total !== null && typeof total === "object") {
+          assert.ok(total.atLeast <= printed.reduce((s, p) => s + (p[g.pick] as number), 0) * 1.06 + 1);
+        }
+      }
+      // File size = rows + the rest: exact only when both parts are.
+      if (typeof agg.totals.d1Bytes === "number") {
+        assert.equal(typeof agg.totals.d1PayloadBytes, "number");
+        assert.equal(typeof agg.totals.d1GapBytes, "number");
+      }
+      // Every printed class figure has five contributors and none over half.
+      for (const c of agg.classes) {
+        for (const pick of ["bytes", "count"] as const) {
+          if (c[pick] === null || c[pick] === 0) continue;
+          const parts = accounts.map(a => a.classes.find(x => x.class === c.class)?.[pick] ?? 0).filter(v => v > 0);
+          assert.ok(parts.length >= 5 && Math.max(...parts) * 2 <= parts.reduce((s, v) => s + v, 0), `${c.class} ${pick}`);
+        }
+      }
+    }), { numRuns: 300 });
+  });
+
+  it("applies the dominance rule at its edges", () => {
+    assert.equal(shareableFigure([1, 1, 1, 1, 4]), true, "exactly half is allowed");
+    assert.equal(shareableFigure([1, 1, 1, 1, 5]), false, "more than half is not");
+    assert.equal(shareableFigure([10, 10, 10, 10]), false, "four contributors are too few");
+    assert.equal(shareableFigure([0, 0, 0, 0, 0, 1, 1, 1, 1, 1]), true, "only contributors count");
+    assert.equal(roundDownShared(5_368_709_120), 5_300_000_000);
+    assert.equal(roundDownShared(0), 0);
   });
 });

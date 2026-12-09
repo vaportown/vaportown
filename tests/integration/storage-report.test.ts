@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -17,6 +18,7 @@ import {
 import { assertStorageReportPage, STORAGE_CLASS_NAMES, STORAGE_ROW_STORES } from "../../packages/contracts/src/index.ts";
 import {
   createLocalStorageFixture,
+  enclosingWorkTree,
   mergeStorageReportPages,
   parseWranglerJson,
   renderPlan,
@@ -127,7 +129,7 @@ describe("storage report statements", () => {
 
   it("group, filter, order, and compare on no value column, and sum every length", () => {
     const statements = allTenantStatements(PERIOD, 20_000);
-    assert.ok(statements.length >= 15);
+    assert.equal(statements.length, 10, "five fixed statements and one statement per table per window");
     for (const sql of statements) assert.deepEqual(structuralProblems(sql), [], sql);
   });
 
@@ -348,6 +350,35 @@ describe("storage report on local fixture accounts", () => {
     assert.equal(page2.cost.calls, 1 + 1 + 6);
   });
 
+  it("bounds each window once, so rows removed between statements are neither skipped nor read twice", async () => {
+    const changes = Array.from({ length: 30 }, (_, i) => ({ seq: i + 1, namespace: "core", table: "core_tasks", pk: `c${i}`, hlc: hlc(i), colHlcs: "{}", envelope: "{}" }));
+    const fixture = createLocalStorageFixture([{ accountId: "moving", databaseId: "11111111-2222-4333-8444-555555555555", changelogOnly: changes }]);
+    const db = fixture.databases.get("11111111-2222-4333-8444-555555555555")!;
+    let call = 0;
+    const page = await runStorageReport({
+      ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), window: 10,
+      tenant: (ref: { accountId: string; databaseId: string }) => {
+        const run = fixture.tenant(ref);
+        return async (statements: readonly string[]) => {
+          call += 1;
+          const out = [];
+          for (const [i, sql] of statements.entries()) {
+            out.push(...await run([sql]));
+            // In the first window call, prune keys 1 to 5 right after the changelog's window was read.
+            if (call === 2 && sql.includes("FROM _vapor_changelog WHERE")) {
+              void i;
+              db.exec("PRAGMA query_only = OFF; DELETE FROM _vapor_changelog WHERE server_seq <= 5; PRAGMA query_only = ON");
+            }
+          }
+          return out;
+        };
+      },
+    });
+    const changelog = page.accounts[0]!.classes.find(c => c.class === "changelog:core.tasks")!;
+    // The first window (keys 1 to 10) was read before the prune; keys 11 to 30 after. Nothing skipped, nothing twice.
+    assert.equal(changelog.count, 30);
+  });
+
   it("reads a tenant in key windows with the same result", async () => {
     const many = { ...sized, entities: Array.from({ length: 23 }, (_, n) => row("plugin:forum", "threads", n, "t".repeat(n))) };
     const wide = await report([many]);
@@ -472,16 +503,38 @@ describe("storage report on local fixture accounts", () => {
     assert.ok(!("max" in few.d1Bytes));
     assert.deepEqual(few.classes, []);
 
-    const specs = Array.from({ length: 6 }, (_, i) => ({ accountId: `g-${i}`, entities: [row("core", "core_tasks", i, "x".repeat(100 + i))] }));
+    const specs: Spec[] = Array.from({ length: 6 }, (_, i) => ({ accountId: `g-${i}`, entities: [row("core", "core_tasks", i, "x".repeat(100 + i))] }));
     specs.push({ accountId: "rare", entities: [row("plugin:forum", "posts", 9, "only one")] });
     const agg = shareablePage(await report(specs));
     assert.equal(agg.accounts, 7);
     assert.ok(agg.classes.some(c => c.class === "entities:core.tasks" && c.accounts === 6));
     assert.ok(!agg.classes.some(c => c.class.includes("forum")), "a class held by one account is left out");
-    for (const v of [agg.totals.d1Bytes!, agg.totals.r2Objects!]) assert.equal(Number(v!.toPrecision(2)), v);
+    // The hidden Forum class makes the row total a lower bound, so it cannot be recovered by subtraction.
+    assert.equal(typeof agg.totals.d1PayloadBytes, "object");
+    assert.equal(typeof agg.totals.d1Bytes, "object");
     assert.equal(agg.d1Bytes.median, null, "only four of seven accounts lie at or above the median");
     assert.equal(agg.r2Cap.over100, 0);
     assert.ok(!JSON.stringify(agg).includes('"label"'));
+  });
+
+  it("suppresses a figure one account dominates, and makes its group total a lower bound", async () => {
+    const small = (i: number): Spec => ({
+      accountId: `d-${i}`, entities: [row("core", "core_tasks", i, "x".repeat(50))],
+      blobs: [{ sha256: i.toString(16).padStart(64, "a"), bytes: 1000, mime: "image/png", generation: "g", refs: 1 }],
+    });
+    const specs: Spec[] = Array.from({ length: 6 }, (_, i) => small(i));
+    specs.push({ ...small(9), accountId: "whale", blobs: [{ sha256: "f".repeat(64), bytes: 10 * 1024 ** 3, mime: "audio/ogg", generation: "g", refs: 1 }] });
+    const agg = shareablePage(await report(specs));
+    const blobs = agg.classes.find(c => c.class === "blobs.referenced")!;
+    assert.equal(blobs.bytes, null, "one account holds more than half the bytes");
+    assert.equal(blobs.count, 7, "the object count is not dominated");
+    assert.deepEqual(agg.totals.r2Bytes, { atLeast: 0 });
+    assert.equal(agg.totals.r2Objects, 7);
+    assert.ok(!JSON.stringify(agg).includes(String(10 * 1024 ** 3)));
+    // The same accounts without the whale: every figure is printed and exact.
+    const even = shareablePage(await report(specs.slice(0, 6)));
+    assert.equal(even.classes.find(c => c.class === "blobs.referenced")!.bytes, 6000);
+    assert.equal(even.totals.r2Bytes, 6000);
   });
 });
 
@@ -494,21 +547,39 @@ describe("storage report dry run", () => {
     if (process.env["UPDATE_STORAGE_STATEMENTS"] === "1") await writeFile(pinned, text);
     assert.equal(text, await readFile(pinned, "utf8"));
     assert.doesNotMatch(text, /, max /);
-    assert.match(text, /Blobs per account: median 19\.5 KiB, p90 suppressed, p99 suppressed/);
+    assert.match(text, /Blobs per account: median 20 KiB, p90 suppressed, p99 suppressed/);
+    assert.doesNotMatch(text, /Cost|rows read|cursor|calls/, "per-run figures go to stderr");
+    assert.doesNotMatch(text, /\d\.\d\d/, "no more digits than the figures have");
+    const { renderOperatorFooter } = await import("../../scripts/storage-report.mjs");
+    assert.match(renderOperatorFooter(page), /^Stopped by: end; next cursor: none\nCost: \d+ calls/);
   });
 });
 
 describe("storage report working files", () => {
-  it("are written 0600, never over a file, and never inside the checkout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "storage-report-"));
+  it("are written 0600, never over a file, and never inside any git work tree", async () => {
+    const dir = await realpath(await mkdtemp(join(tmpdir(), "storage-report-")));
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, stdio: "ignore", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" } });
     try {
       const page = await report([{ accountId: "w" }]);
       const target = join(dir, "page.json");
       await savePage(target, page);
       assert.equal((await stat(target)).mode & 0o777, 0o600);
       await assert.rejects(savePage(target, page), /EEXIST/);
-      await assert.rejects(savePage(resolve("page-inside.json"), page), /inside the repository checkout/);
-      await assert.rejects(savePage(resolve("tests/fixtures/page-inside.json"), page), /inside the repository checkout/);
+      await assert.rejects(savePage(resolve("page-inside.json"), page), /git work tree/);
+      await assert.rejects(savePage(resolve("tests/fixtures/page-inside.json"), page), /git work tree/);
+
+      // Another repository, a folder deep inside it, and a linked worktree of it (whose .git is a file).
+      await mkdir(join(dir, "repo", "deep", "er"), { recursive: true });
+      execFileSync("git", ["init", "-q", join(dir, "repo")], { stdio: "ignore" });
+      git("-C", "repo", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "t");
+      git("-C", "repo", "worktree", "add", "-q", join(dir, "linked"));
+      await assert.rejects(savePage(join(dir, "repo", "page.json"), page), /git work tree/);
+      await assert.rejects(savePage(join(dir, "repo", "deep", "er", "page.json"), page), /git work tree/);
+      await assert.rejects(savePage(join(dir, "linked", "page.json"), page), /git work tree/);
+      // A symlink that leads into a work tree is resolved first.
+      await symlink(join(dir, "linked"), join(dir, "alias"));
+      await assert.rejects(savePage(join(dir, "alias", "page.json"), page), /git work tree/);
+      assert.equal(await enclosingWorkTree(dir), null);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

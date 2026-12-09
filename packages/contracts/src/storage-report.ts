@@ -186,8 +186,15 @@ export interface StorageReportPage {
   readonly summary: StorageReportSummary;
 }
 
-/** A figure, or null where fewer accounts than the group minimum contributed to it. */
+/** A figure, or null where it is suppressed. */
 export type StorageShared = number | null;
+
+/**
+ * A total: exact, or `{ atLeast }` (the sum of the printed parts, rounded down)
+ * when a part is suppressed, so no part can be recovered by subtraction; null
+ * when the total itself is suppressed.
+ */
+export type StorageSharedTotal = number | { readonly atLeast: number } | null;
 
 /**
  * Shared percentiles. There is no maximum, and a percentile is null unless at
@@ -208,8 +215,9 @@ export interface StorageSharedClass {
 
 /**
  * The shareable form: totals, class totals, and distributions, every figure
- * rounded to two significant digits, and every group of fewer than
- * `minGroup` accounts suppressed (null).
+ * rounded to two significant digits. A figure is printed only when at least
+ * `minGroup` accounts contribute to it and no one account contributes more
+ * than half of it; otherwise it is null.
  */
 export interface StorageAggregate {
   readonly format: "vapor-storage-aggregate/1";
@@ -217,13 +225,13 @@ export interface StorageAggregate {
   readonly accounts: StorageShared;
   readonly failedAccounts: StorageShared;
   readonly totals: {
-    readonly d1Bytes: StorageShared;
-    readonly d1PayloadBytes: StorageShared;
-    readonly d1GapBytes: StorageShared;
-    readonly projectedBytes: StorageShared;
-    readonly r2Bytes: StorageShared;
-    readonly r2Objects: StorageShared;
-    readonly writesThisMonth: StorageShared;
+    readonly d1Bytes: StorageSharedTotal;
+    readonly d1PayloadBytes: StorageSharedTotal;
+    readonly d1GapBytes: StorageSharedTotal;
+    readonly projectedBytes: StorageSharedTotal;
+    readonly r2Bytes: StorageSharedTotal;
+    readonly r2Objects: StorageSharedTotal;
+    readonly writesThisMonth: StorageSharedTotal;
   };
   readonly classes: readonly StorageSharedClass[];
   readonly d1Bytes: StorageSharedDistribution;
