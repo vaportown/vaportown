@@ -923,7 +923,8 @@ export default {
 
     // State-changing browser requests must come from the vapor.town page itself.
     if (requiresSameOriginJson(request, pathname, SESSION_COOKIE_NAME)) {
-      const failure = checkSameOriginJson(request, resolveRuntimeConfig(env, url).appOrigin);
+      const runtime = resolveRuntimeConfig(env, url);
+      const failure = checkSameOriginJson(request, runtime.appOrigin, { allowLoopback: runtime.authMode === "dev" });
       if (failure) {
         return jsonResponse(
           { ok: false, error: { code: "CROSS_SITE_REQUEST_REJECTED", message: "Send this request from the vapor.town page as JSON." } },
@@ -973,14 +974,19 @@ export default {
         return jsonResponse(payload, 200);
       }
 
-      if (pathname === "/api/auth/verify" && (method === "GET" || method === "POST")) {
-        let token = "";
-        if (method === "GET") {
-          token = url.searchParams.get("token") ?? "";
-        } else {
-          const body = await parseJsonObject(request);
-          token = typeof body?.["token"] === "string" ? body["token"] : "";
-        }
+      // A GET never signs anyone in (a link or image on another site could
+      // otherwise log a browser into someone else's account). Old links land
+      // on the sign-in page, which verifies the token with a same-origin POST.
+      if (pathname === "/api/auth/verify" && (method === "GET" || method === "HEAD")) {
+        const token = url.searchParams.get("token") ?? "";
+        const target = new URL("/auth/verify", url.origin);
+        if (token) target.searchParams.set("token", token);
+        return new Response(null, { status: 303, headers: { location: target.pathname + target.search, "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+      }
+
+      if (pathname === "/api/auth/verify" && method === "POST") {
+        const body = await parseJsonObject(request);
+        const token = typeof body?.["token"] === "string" ? body["token"] : "";
 
         const result = await authService.verifyMagicLink(token);
         if (!result.ok) {

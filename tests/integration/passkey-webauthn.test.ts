@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
 import { createSoftwareAuthenticator, type SoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
+import { clientRateKey, createFixedWindowLimiter } from "../../apps/web/src/server/request-guards.ts";
 
 const ORIGIN = "https://vapor.town";
 
@@ -280,6 +281,15 @@ describe("passkeys use verified WebAuthn ceremonies", () => {
         assert.equal(res.status, 403, `${method} ${path} ${JSON.stringify(headers)}`);
         assert.equal(((await res.json()) as { error: { code: string } }).error.code, "CROSS_SITE_REQUEST_REJECTED");
       }
+      // A GET never mints a session: it sends the browser to the sign-in page.
+      const magic = await (await t.post("/api/auth/magic-link", { email: "victim@example.test" })).json() as { devPreview: { token: string } };
+      const getVerify = await worker.fetch(new Request(`${ORIGIN}/api/auth/verify?token=${magic.devPreview.token}`), t.env);
+      assert.equal(getVerify.status, 303, "GET /api/auth/verify is refused");
+      assert.equal(getVerify.headers.get("set-cookie"), null);
+      assert.equal(getVerify.headers.get("location"), `/auth/verify?token=${magic.devPreview.token}`);
+      // The token was not consumed: the same-origin POST from the page still works.
+      assert.equal((await t.post("/api/auth/verify", { token: magic.devPreview.token })).status, 200);
+
       // The session survived the forged logout.
       const session = await (await worker.fetch(new Request(`${ORIGIN}/api/auth/session`, { headers: { cookie } }), t.env)).json() as { authenticated: boolean };
       assert.equal(session.authenticated, true);
@@ -289,5 +299,45 @@ describe("passkeys use verified WebAuthn ceremonies", () => {
       assert.notEqual((await send("/api/billing/webhook", "POST", { "stripe-signature": "t=1,v1=00" }, "{}")).status, 403);
       assert.equal((await send("/api/auth/logout", "POST", { cookie, origin: ORIGIN, "content-type": "application/json" }, "{}")).status, 200);
     } finally { t.db.close(); }
+  });
+
+  it("accepts loopback origins only in dev mode", async () => {
+    const t = await setup();
+    try {
+      const fromLocal = (env: typeof t.env, origin: string) => worker.fetch(new Request(`${ORIGIN}/api/auth/magic-link`, {
+        method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ email: "dev@example.test" }),
+      }), env);
+      for (const origin of ["http://localhost:5174", "http://127.0.0.1:8787", "http://[::1]:3000"]) {
+        assert.equal((await fromLocal(t.env, origin)).status, 200, origin);
+      }
+      assert.equal((await fromLocal(t.env, "http://localhost.evil.example")).status, 403);
+      const live = { ...t.env, AUTH_MODE: "live" };
+      assert.equal((await fromLocal(live, "http://localhost:5174")).status, 403, "never in live mode");
+    } finally { t.db.close(); }
+  });
+});
+
+describe("passkey rate-limit keys", () => {
+  it("groups IPv6 clients by /64 and keeps IPv4 addresses whole", () => {
+    assert.equal(clientRateKey("203.0.113.9"), "203.0.113.9");
+    assert.equal(clientRateKey("2001:db8:abcd:12:1::5"), "2001:db8:abcd:12::/64");
+    assert.equal(clientRateKey("2001:DB8:ABCD:0012:ffff:ffff:ffff:ffff"), "2001:db8:abcd:12::/64");
+    assert.equal(clientRateKey("2001:db8::1"), "2001:db8:0:0::/64");
+    assert.equal(clientRateKey("::1"), "0:0:0:0::/64");
+  });
+
+  it("evicts in constant time from the front and never grows past its bound", () => {
+    const limiter = createFixedWindowLimiter(2, 1000, 3);
+    assert.equal(limiter.allow("a", 0), true);
+    assert.equal(limiter.allow("a", 1), true);
+    assert.equal(limiter.allow("a", 2), false);
+    for (const [i, key] of ["b", "c", "d", "e"].entries()) limiter.allow(key, 10 + i);
+    assert.equal(limiter.size(), 3);
+    // "a" was evicted, so it starts a fresh window.
+    assert.equal(limiter.allow("a", 20), true);
+    assert.equal(limiter.size(), 3);
+    // After the window, expired entries are dropped as new keys arrive.
+    limiter.allow("z", 5000);
+    assert.equal(limiter.size(), 1);
   });
 });

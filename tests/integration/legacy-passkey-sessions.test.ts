@@ -31,6 +31,8 @@ it("lists accounts with used legacy passkeys read-only, and revokes their sessio
     await assert.rejects(run({ runner, nowMs: now, revoke: true, confirm: 2 }), /Refusing to write/);
     assert.equal(revokedCount(), 0);
 
+    // A session created after the confirmed read is outside the snapshot.
+    db.prepare("INSERT INTO sessions (id, account_id, version, created_at_ms, expires_at_ms) VALUES ('s_after', 'acct_used', 1, ?, ?)").run(now + 1, now + 5000);
     const done = await run({ runner, nowMs: now, revoke: true, confirm: 1 });
     assert.equal(done.revokedSessions, 1);
     assert.equal(done.remainingActiveSessions, 0);

@@ -71,6 +71,13 @@
       "bucket_name": "vaportown-user-blobs-dev"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "PASSKEY_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {

@@ -46,7 +46,8 @@ export function readStatements(nowMs) {
             MIN(p.last_used_at_ms) AS first_used_at_ms,
             MAX(p.last_used_at_ms) AS last_used_at_ms,
             (SELECT COUNT(*) FROM sessions s WHERE s.account_id = p.account_id
-               AND s.revoked_at_ms IS NULL AND s.expires_at_ms > ${now}) AS active_sessions,
+               AND s.revoked_at_ms IS NULL AND s.expires_at_ms > ${now}
+               AND s.created_at_ms <= ${now}) AS active_sessions,
             (SELECT COUNT(*) FROM devices d WHERE d.account_id = p.account_id
                AND d.revoked_at_ms IS NULL) AS active_devices
      FROM passkeys p
@@ -56,11 +57,17 @@ export function readStatements(nowMs) {
   ];
 }
 
-/** The single write: revoke active sessions of affected accounts. */
-export function revokeStatement(nowMs) {
+/**
+ * The single, atomic write. It uses the same predicate as the count the
+ * operator confirmed, bounded to sessions created at or before that read
+ * (`snapshotMs`), so sessions created afterwards are never touched.
+ */
+export function revokeStatement(nowMs, snapshotMs) {
   const now = assertMs(nowMs);
+  const snapshot = assertMs(snapshotMs);
   return `UPDATE sessions SET revoked_at_ms = ${now}
     WHERE revoked_at_ms IS NULL AND expires_at_ms > ${now}
+      AND created_at_ms <= ${snapshot}
       AND account_id IN (${AFFECTED})`;
 }
 
@@ -121,7 +128,11 @@ export async function run({ runner, nowMs, revoke = false, confirm }) {
   if (confirm !== before.activeSessions) {
     throw new Error(`Refusing to write: --confirm ${confirm} does not match ${before.activeSessions} active sessions from a fresh read.`);
   }
-  const { changes } = await runner(revokeStatement(nowMs));
+  // One UPDATE with the confirmed predicate: nothing can slip in between steps.
+  const { changes } = await runner(revokeStatement(nowMs, nowMs));
+  if (changes !== null && changes > before.activeSessions) {
+    throw new Error(`Revoked ${changes} sessions, more than the ${before.activeSessions} confirmed. Investigate before rerunning.`);
+  }
   const after = summarize((await runner(readStatements(nowMs)[0])).rows);
   return { ...report, revokedSessions: changes, remainingActiveSessions: after.activeSessions };
 }
@@ -148,7 +159,7 @@ async function main() {
     const db = opts.db ?? '<control database>';
     console.log(JSON.stringify({
       read: wranglerArgv(opts.db ?? 'control-db', readStatements(nowMs)[0]).map((a) => (a === 'control-db' ? db : a)),
-      revoke: wranglerArgv(opts.db ?? 'control-db', revokeStatement(nowMs)).map((a) => (a === 'control-db' ? db : a)),
+      revoke: wranglerArgv(opts.db ?? 'control-db', revokeStatement(nowMs, nowMs)).map((a) => (a === 'control-db' ? db : a)),
     }, null, 2));
     return;
   }

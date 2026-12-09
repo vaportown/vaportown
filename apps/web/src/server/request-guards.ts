@@ -42,13 +42,32 @@ function normalizeOrigin(value: string): string | null {
 
 export type SameOriginFailure = "ORIGIN_MISMATCH" | "CONTENT_TYPE_NOT_JSON";
 
-/** Origin must equal the app origin exactly and the body must be declared JSON. */
-export function checkSameOriginJson(request: Request, appOrigin: string): SameOriginFailure | null {
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    return (url.protocol === "http:" || url.protocol === "https:") && LOOPBACK_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Origin must equal the app origin exactly and the body must be declared JSON.
+ * `allowLoopback` (AUTH_MODE=dev only) also accepts any localhost origin, so
+ * local dev servers on other ports work.
+ */
+export function checkSameOriginJson(
+  request: Request,
+  appOrigin: string,
+  options: { readonly allowLoopback?: boolean } = {},
+): SameOriginFailure | null {
   const origin = request.headers.get("origin");
   const expected = normalizeOrigin(appOrigin);
-  if (!origin || origin === "null" || expected === null || normalizeOrigin(origin) !== expected) {
-    return "ORIGIN_MISMATCH";
-  }
+  const sameOrigin = Boolean(origin) && origin !== "null" && expected !== null && normalizeOrigin(origin!) === expected;
+  const loopback = options.allowLoopback === true && Boolean(origin) && isLoopbackOrigin(origin!);
+  if (!sameOrigin && !loopback) return "ORIGIN_MISMATCH";
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   if (contentType !== "application/json") return "CONTENT_TYPE_NOT_JSON";
   return null;
@@ -63,25 +82,47 @@ export const PASSKEY_RATE_LIMIT = 30;
 export const PASSKEY_RATE_WINDOW_MS = 60_000;
 const MAX_TRACKED_KEYS = 10_000;
 
-/** Fixed-window counter used when no rate limiting binding is configured. */
+/**
+ * Fixed-window counter used when no rate limiting binding is configured.
+ * Entries stay in window-start order (a reset moves the key to the end), so
+ * eviction only ever looks at the front of the map: O(1) per request.
+ */
 export function createFixedWindowLimiter(limit: number, windowMs: number, maxKeys = MAX_TRACKED_KEYS) {
   const windows = new Map<string, { start: number; count: number }>();
+  const evict = (nowMs: number) => {
+    // Expired windows sit at the front; when full, the oldest live one goes too.
+    for (const [k, w] of windows) {
+      if (nowMs - w.start < windowMs && windows.size < maxKeys) break;
+      windows.delete(k);
+    }
+  };
   return {
     allow(key: string, nowMs: number): boolean {
       const current = windows.get(key);
       if (!current || nowMs - current.start >= windowMs) {
-        if (!current && windows.size >= maxKeys) {
-          // Drop expired windows first; if none, drop the oldest entry.
-          for (const [k, w] of windows) if (nowMs - w.start >= windowMs) windows.delete(k);
-          if (windows.size >= maxKeys) windows.delete(windows.keys().next().value!);
-        }
+        windows.delete(key);
+        evict(nowMs);
         windows.set(key, { start: nowMs, count: 1 });
         return true;
       }
       current.count += 1;
       return current.count <= limit;
     },
+    size: () => windows.size,
   };
+}
+
+/** The rate-limit identity of a client address: IPv4 as is, IPv6 by its /64. */
+export function clientRateKey(ip: string): string {
+  const address = ip.trim().toLowerCase();
+  if (!address.includes(":")) return address;
+  // Expand "::" so the first four hextets are the /64 prefix.
+  const [head = "", tail] = address.split("::");
+  const headParts = head ? head.split(":") : [];
+  const tailParts = tail !== undefined && tail !== "" ? tail.split(":") : [];
+  const missing = tail === undefined ? 0 : Math.max(0, 8 - headParts.length - tailParts.length);
+  const parts = [...headParts, ...Array<string>(missing).fill("0"), ...tailParts];
+  return `${parts.slice(0, 4).map((p) => (Number.parseInt(p || "0", 16) || 0).toString(16)).join(":")}::/64`;
 }
 
 const isolateLimiter = createFixedWindowLimiter(PASSKEY_RATE_LIMIT, PASSKEY_RATE_WINDOW_MS);
@@ -106,7 +147,7 @@ export async function allowPasskeyRequest(
 ): Promise<boolean> {
   const ip = request.headers.get("cf-connecting-ip")?.trim();
   if (!ip) return true;
-  const key = `passkey:${ip}`;
+  const key = `passkey:${clientRateKey(ip)}`;
   if (binding) {
     try {
       return (await binding.limit({ key })).success;
