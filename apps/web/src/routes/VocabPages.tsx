@@ -9,14 +9,14 @@ import {
   vocabTermPath,
   type VocabDisciplineId,
   type VocabPillarId,
-  type VocabTerm,
 } from "@vaportown/contracts";
 import {
   computeRaCoverageMatrix,
   renderVocabSkillMarkdown,
 } from "@vaportown/domain";
-import { useToast } from "@vaportown/ui";
+import { NerdGlyph, useToast } from "@vaportown/ui";
 import "@vaportown/ui/primitives.css";
+import { VocabCardGlyph } from "../components/vocab/VocabCardGlyph";
 import { VocabSpecimenLab } from "../components/vocab/VocabSpecimenLab";
 import {
   VOCAB_COMPARISONS,
@@ -37,6 +37,52 @@ function statusBadgeClass(status: string): string {
   return "vv-tag";
 }
 
+const HERO_SPOTLIGHTS = ["drawer", "flex-truncation", "optical-alignment"] as const;
+
+function VocabHeroDemo() {
+  const [activeSlug, setActiveSlug] = useState<(typeof HERO_SPOTLIGHTS)[number]>("drawer");
+  const term = getVocabTermBySlug(activeSlug) ?? VOCAB_TERMS[0]!;
+  const primaryRa = term.raRules[0];
+
+  return (
+    <div className="vv-hero-demo">
+      <div className="vv-hero-demo-tabs" role="group" aria-label="Sample vocabulary entries">
+        {HERO_SPOTLIGHTS.map((slug) => {
+          const item = getVocabTermBySlug(slug);
+          return (
+            <button
+              key={slug}
+              type="button"
+              className="vv-hero-demo-tab"
+              aria-pressed={activeSlug === slug}
+              onClick={() => setActiveSlug(slug)}
+            >
+              {item?.term ?? slug}
+            </button>
+          );
+        })}
+      </div>
+      <div className="vv-hero-demo-stage">
+        <div className="vv-hero-demo-glyph">
+          <VocabCardGlyph kind={term.specimenKind} />
+        </div>
+        <div className="vv-hero-demo-diff">
+          <div className="vv-hero-diff-bad">&ldquo;{term.agentPrompts.vague}&rdquo;</div>
+          <div className="vv-hero-diff-good">&ldquo;{term.agentPrompts.precise}&rdquo;</div>
+        </div>
+      </div>
+      <div className="vv-hero-demo-foot">
+        <span>
+          ra: <code>{primaryRa?.finding ?? "expect"}</code>
+        </span>
+        <Link to={vocabTermPath(term)} className="sl-link">
+          Inspect specimen →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function VocabNotFound({ slug }: { readonly slug: string }) {
   return (
     <section className="panel t-paper">
@@ -46,7 +92,8 @@ function VocabNotFound({ slug }: { readonly slug: string }) {
           No vocabulary entry matches &ldquo;{slug}&rdquo;
         </h1>
         <p className="docs-desc">
-          Browse the full design engineering vocabulary index, side-by-side disambiguations, or visual defects.
+          Browse the design engineering vocabulary index, side-by-side disambiguations, or visual
+          defects.
         </p>
         <div className="cta-row">
           <Link to="/vocab" className="btn btn-primary">
@@ -98,85 +145,57 @@ export function VocabIndexPage() {
 
   const coverage = useMemo(() => computeRaCoverageMatrix(VOCAB_TERMS), []);
   const enforcedCount = coverage.filter((c) => c.status === "enforced").length;
-  const uiBackedCount = useMemo(
-    () => VOCAB_TERMS.filter((t) => Boolean(t.uiComponent)).length,
-    [],
-  );
 
   return (
     <>
-      <section className="panel t-dark hero-panel">
+      <section className="panel t-dark">
         <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-            <Link to="/" className="sl-link">
-              Vapor
-            </Link>{" "}
-            / <span>Vocabulary</span>
-          </nav>
-          <div>
-            <h1 className="vv-hero-title">
-              Design engineering vocabulary for humans and coding agents
-            </h1>
-            <p className="vv-hero-sub">
-              Exact names for UI components, layout geometry, motion physics, surface craft, and
-              visual defects. Every entry renders a live @vaportown/ui specimen, a copy-paste prompt
-              for Claude Code, Codex, and Antigravity, and deterministic ra visual lint rules.
-            </p>
-          </div>
+          <div className="hero-grid" style={{ marginTop: 4, marginBottom: 4 }}>
+            <div className="hero-claim-col">
+              <nav aria-label="Breadcrumb" className="eyebrow-quiet">
+                <Link to="/" className="sl-link">
+                  Vapor
+                </Link>{" "}
+                / <span>Vocabulary</span>
+              </nav>
+              <h1 className="hero-claim">
+                Design engineering vocabulary for coding agents
+              </h1>
+              <p className="hero-sub">
+                Exact names for UI primitives, layout geometry, motion physics, surface craft, and
+                visual defects. Each entry pairs a live @vaportown/ui specimen with copyable agent
+                prompts and deterministic ra visual lint rules.
+              </p>
 
-          <div className="vv-discipline-bar" role="group" aria-label="Vocabulary disciplines">
-            {VOCAB_DISCIPLINES.map((d) => {
-              const count = VOCAB_TERMS.filter((t) => t.discipline === d.id).length;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  className="vv-discipline-btn"
-                  aria-pressed={discipline === d.id}
-                  onClick={() => {
-                    setDiscipline(d.id);
-                    setPillar("all");
-                  }}
+              <div className="cta-row">
+                <Link
+                  to="/vocab/$"
+                  params={{ _splat: "skill" }}
+                  className="btn btn-primary"
                 >
-                  <span>{d.label}</span>
-                  <span>({count})</span>
-                </button>
-              );
-            })}
-          </div>
+                  <span>Install SKILL.md</span>
+                  <NerdGlyph name="arrowRight" size="sm" />
+                </Link>
+                <Link to="/ra" className="btn">
+                  <span>Explore ra linter</span>
+                </Link>
+              </div>
+              <p className="ps-note" style={{ marginTop: 12 }}>
+                {VOCAB_TERMS.length} terms · {VOCAB_COMPARISONS.length} comparisons ·{" "}
+                {enforcedCount} enforced ra rules ·{" "}
+                <a href="/vocab.md" className="sl-link">
+                  Markdown
+                </a>{" "}
+                ·{" "}
+                <a href="/vocab/llms.txt" className="sl-link">
+                  llms.txt
+                </a>
+              </p>
+            </div>
 
-          <div className="vv-stat-row">
-            <div className="vv-stat">
-              <div className="vv-stat-val">{VOCAB_TERMS.length}</div>
-              <div className="vv-stat-label">Canonical terms</div>
+            <div className="hero-term-col">
+              <VocabHeroDemo />
             </div>
-            <div className="vv-stat">
-              <div className="vv-stat-val">{VOCAB_COMPARISONS.length}</div>
-              <div className="vv-stat-label">X vs. Y disambiguations</div>
-            </div>
-            <div className="vv-stat">
-              <div className="vv-stat-val">{uiBackedCount}</div>
-              <div className="vv-stat-label">Live @vaportown/ui primitives</div>
-            </div>
-            <div className="vv-stat">
-              <div className="vv-stat-val">{enforcedCount}</div>
-              <div className="vv-stat-label">Enforced ra lint findings</div>
-            </div>
-          </div>
-
-          <div className="cta-row" style={{ marginTop: 18 }}>
-            <Link to="/vocab/$" params={{ _splat: "skill" }} className="btn btn-primary">
-              Install Agent Skill (SKILL.md)
-            </Link>
-            <a href="/vocab.md" className="btn">
-              Raw /vocab.md
-            </a>
-            <a href="/vocab/llms.txt" className="btn">
-              /vocab/llms.txt
-            </a>
-            <Link to="/ra" className="btn">
-              ra Visual Linter
-            </Link>
           </div>
         </div>
       </section>
@@ -184,24 +203,50 @@ export function VocabIndexPage() {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {discipline === "design" ? "Design Engineering Reference" : "Software Engineering Track"}
+            {discipline === "design" ? "Visual Specimen Catalog" : "Software Engineering Track"}
           </div>
           <div className="section-head">
             <h2 className="section-title">
               {discipline === "design"
-                ? "Browse terms by pillar, alias, or ra finding"
-                : "Software engineering vocabulary (extensible track)"}
+                ? "Browse by pillar, alias, or ra finding"
+                : "Software engineering vocabulary track"}
             </h2>
+            <p className="section-lead">
+              {discipline === "design"
+                ? "Every card opens an interactive Fixed-vs-Broken workbench, exact coding-agent prompt grammar, and mapped ra findings."
+                : "The /vocab schema, DefinedTermSet JSON-LD, Markdown compiler, and llms.txt index support multiple disciplines without changing routes."}
+            </p>
+          </div>
+
+          <div style={{ marginBottom: 18 }}>
+            <div className="vv-discipline-bar" role="group" aria-label="Vocabulary disciplines">
+              {VOCAB_DISCIPLINES.map((d) => {
+                const count = VOCAB_TERMS.filter((t) => t.discipline === d.id).length;
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className="vv-discipline-btn"
+                    aria-pressed={discipline === d.id}
+                    onClick={() => {
+                      setDiscipline(d.id);
+                      setPillar("all");
+                    }}
+                  >
+                    <span>{d.label}</span>
+                    <span className="vv-discipline-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {discipline === "software" ? (
-            <div className="vv-box" style={{ marginTop: 16 }}>
+            <div className="vv-box">
               <h3 style={{ margin: "0 0 8px" }}>Ready for software engineering modules</h3>
-              <p className="vv-card-summary">
-                The /vocab schema, DefinedTermSet JSON-LD generator, Markdown twin compiler, and
-                llms.txt pipeline support multiple disciplines natively. Software Engineering
-                pillars (Concurrency, Distributed Systems, Verification, Architecture, and
-                Performance) plug directly into this index without changing routes or tooling.
+              <p className="vv-compare-rule">
+                Concurrency, distributed systems, verification, architecture, and performance terms
+                plug directly into this vocabulary index alongside Design Engineering.
               </p>
               <div className="vv-pill-row">
                 {disciplinePillars.map((p) => (
@@ -210,7 +255,7 @@ export function VocabIndexPage() {
                   </span>
                 ))}
               </div>
-              <div className="cta-row" style={{ marginTop: 14 }}>
+              <div className="cta-row" style={{ marginTop: 16 }}>
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -222,17 +267,19 @@ export function VocabIndexPage() {
             </div>
           ) : (
             <>
-              <div className="vv-controls">
-                <input
-                  type="search"
-                  className="vv-search"
-                  aria-label="Filter vocabulary terms"
-                  placeholder="Search terms, aliases (e.g. pill tabs, min-width: 0), or ra findings (e.g. cut-off, contrast)..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <span className="vv-tag">
-                  Showing {filteredTerms.length} of {disciplineTerms.length}
+              <div className="vv-toolbar">
+                <div className="vv-search-wrap">
+                  <input
+                    type="search"
+                    className="vv-search"
+                    aria-label="Filter vocabulary terms"
+                    placeholder="Filter by term, alias (pill tabs, min-width: 0), or ra rule..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
+                <span className="vv-count-readout">
+                  {filteredTerms.length} of {disciplineTerms.length} entries
                 </span>
               </div>
 
@@ -263,8 +310,8 @@ export function VocabIndexPage() {
 
               {filteredTerms.length === 0 ? (
                 <div className="vv-box" style={{ marginTop: 18 }}>
-                  <p style={{ margin: "0 0 10px" }}>
-                    No vocabulary terms match &ldquo;{query}&rdquo;.
+                  <p style={{ margin: "0 0 12px" }}>
+                    No vocabulary entries match &ldquo;{query}&rdquo;.
                   </p>
                   <button
                     type="button"
@@ -283,20 +330,26 @@ export function VocabIndexPage() {
                     const primaryRa = term.raRules[0];
                     return (
                       <Link key={term.slug} to={vocabTermPath(term)} className="vv-card">
-                        <div className="vv-card-head">
-                          <h3 className="vv-card-title">{term.term}</h3>
-                          <span className="vv-tag">{pillarLabel(term.pillar)}</span>
+                        <div className="vv-card-thumb">
+                          <VocabCardGlyph kind={term.specimenKind} />
                         </div>
-                        <p className="vv-card-summary">{term.summary}</p>
-                        <div className="vv-card-meta">
-                          {term.uiComponent ? (
-                            <span className="vv-tag">@vaportown/ui · {term.uiComponent}</span>
-                          ) : null}
-                          {primaryRa ? (
-                            <span className={statusBadgeClass(primaryRa.status)}>
-                              ra:{primaryRa.finding}
+                        <div className="vv-card-body">
+                          <div className="vv-card-head">
+                            <h3 className="vv-card-title">{term.term}</h3>
+                            <span className="vv-card-pillar">{pillarLabel(term.pillar)}</span>
+                          </div>
+                          <p className="vv-card-summary">{term.summary}</p>
+                          <div className="vv-card-foot">
+                            <span>
+                              {term.uiComponent ? `@vaportown/ui · ${term.uiComponent}` : term.slug}
                             </span>
-                          ) : null}
+                            {primaryRa ? (
+                              <span className="vv-ra-pill">
+                                <span className="vv-dot" data-status={primaryRa.status} />
+                                <span>ra:{primaryRa.finding}</span>
+                              </span>
+                            ) : null}
+                          </div>
                         </div>
                       </Link>
                     );
@@ -312,19 +365,22 @@ export function VocabIndexPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Disambiguation Matrix</div>
           <div className="section-head">
-            <h2 className="section-title">Side-by-side comparisons ({VOCAB_COMPARISONS.length})</h2>
-            <p className="vv-section-sub">
-              Resolve the component and layout pairs people and coding agents confuse most often.
+            <h2 className="section-title">
+              Side-by-side comparisons ({VOCAB_COMPARISONS.length})
+            </h2>
+            <p className="section-lead">
+              Resolve the component, positioning, and interaction pairs people and coding agents
+              confuse most often.
             </p>
           </div>
-          <div className="vv-grid">
+          <div className="vv-compare-grid">
             {VOCAB_COMPARISONS.map((cmp) => (
-              <Link key={cmp.slug} to={vocabComparisonPath(cmp.slug)} className="vv-card">
-                <div className="vv-card-head">
-                  <h3 className="vv-card-title">{cmp.title}</h3>
-                  <span className="vv-tag">X vs. Y</span>
+              <Link key={cmp.slug} to={vocabComparisonPath(cmp.slug)} className="vv-compare-row">
+                <div className="vv-compare-row-head">
+                  <span>{cmp.title}</span>
+                  <span aria-hidden="true">→</span>
                 </div>
-                <p className="vv-card-summary">{cmp.decisionRule}</p>
+                <p className="vv-compare-rule">{cmp.decisionRule}</p>
               </Link>
             ))}
           </div>
@@ -336,7 +392,7 @@ export function VocabIndexPage() {
           <div className="eyebrow-quiet">Executable Visual QA</div>
           <div className="section-head">
             <h2 className="section-title">ra visual lint coverage matrix</h2>
-            <p className="vv-section-sub">
+            <p className="section-lead">
               Every vocabulary entry maps to real ra v0.5.0 findings or tracked roadmap checks so
               documentation, components, and visual linting stay aligned.
             </p>
@@ -417,13 +473,12 @@ export function VocabTermPage({
   }
 
   const mdHref = vocabTermMdPath(term);
-  const diagramSrc = `/vocab/og/${term.slug}.svg`;
 
   return (
     <>
-      <section className="panel t-dark hero-panel">
-        <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
+      <section className="panel t-dark">
+        <div className="panel-inner vv-detail-hero">
+          <nav aria-label="Breadcrumb" className="eyebrow-quiet">
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
@@ -434,22 +489,27 @@ export function VocabTermPage({
             / <span>{isDefectRoute ? "Defects" : pillarLabel(term.pillar)}</span> /{" "}
             <span>{term.term}</span>
           </nav>
-          <div>
-            <h1 className="vv-hero-title">{term.term}</h1>
-            <p className="vv-hero-sub">{term.summary}</p>
-          </div>
-          <div className="vv-pill-row">
-            <span className="vv-tag vv-tag-dark">{pillarLabel(term.pillar)}</span>
+
+          <h1 className="vv-term-title">{term.term}</h1>
+          <p className="vv-term-summary">{term.summary}</p>
+
+          <div className="vv-detail-meta">
+            <span>
+              <strong>Pillar:</strong> {pillarLabel(term.pillar)}
+            </span>
             {term.uiComponent ? (
-              <span className="vv-tag vv-tag-dark">@vaportown/ui · {term.uiComponent}</span>
-            ) : null}
-            {term.aka.map((alias) => (
-              <span key={alias} className="vv-tag vv-tag-dark">
-                aka: {alias}
+              <span>
+                <strong>Primitive:</strong> @vaportown/ui · {term.uiComponent}
               </span>
-            ))}
+            ) : null}
+            {term.aka.length > 0 ? (
+              <span>
+                <strong>Also called:</strong> {term.aka.join(", ")}
+              </span>
+            ) : null}
           </div>
-          <div className="cta-row" style={{ marginTop: 16 }}>
+
+          <div className="cta-row">
             <button
               type="button"
               className="btn btn-primary"
@@ -477,10 +537,10 @@ export function VocabTermPage({
         <div className="panel-inner">
           <div className="eyebrow-quiet">Interactive Specimen and ra Visual Linter</div>
           <div className="section-head">
-            <h2 className="section-title">Live component specimen: Fixed vs. Broken</h2>
-            <p className="vv-section-sub">
-              Toggle between the passing @vaportown/ui implementation and the broken state to
-              inspect the exact geometry defect and ra finding.
+            <h2 className="section-title">Live specimen: Fixed vs. Broken</h2>
+            <p className="section-lead">
+              Compare the passing @vaportown/ui implementation against the broken state, resize the
+              viewport, and inspect the exact ra finding.
             </p>
           </div>
           <VocabSpecimenLab term={term} initialBroken={initialBroken} />
@@ -491,22 +551,26 @@ export function VocabTermPage({
         <div className="panel-inner">
           <div className="eyebrow-quiet">Agent Prompt Grammar</div>
           <div className="section-head">
-            <h2 className="section-title">How to communicate {term.term} to a coding agent</h2>
+            <h2 className="section-title">How to ask a coding agent for {term.term}</h2>
+            <p className="section-lead">
+              Replace vague visual descriptions with exact structural, accessibility, and geometry
+              constraints plus a deterministic verification command.
+            </p>
           </div>
           <div className="vv-prompt-grid">
             <div className="vv-prompt-box">
-              <div className="vv-prompt-label">Avoid vague prompt</div>
+              <div className="vv-prompt-label" style={{ color: "#8c1e14" }}>
+                Avoid vague prompt
+              </div>
               <p className="vv-prompt-quote">&ldquo;{term.agentPrompts.vague}&rdquo;</p>
             </div>
             <div className="vv-prompt-box vv-prompt-box-precise">
-              <div className="vv-prompt-label" style={{ color: "var(--accent)" }}>
+              <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
                 Use exact design engineering prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{term.agentPrompts.precise}&rdquo;</p>
               <div className="vv-prompt-actions">
-                <code style={{ fontSize: 12, color: "var(--ink-light-muted)" }}>
-                  {term.agentPrompts.verifyCmd}
-                </code>
+                <code style={{ fontSize: 12 }}>{term.agentPrompts.verifyCmd}</code>
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -519,16 +583,16 @@ export function VocabTermPage({
           </div>
 
           <div className="vv-two-col">
-            <div className="vv-box">
-              <h3 style={{ margin: 0 }}>When to use</h3>
+            <div className="vv-editorial-col">
+              <h3>When to use</h3>
               <ul className="vv-list">
                 {term.whenToUse.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
-            <div className="vv-box">
-              <h3 style={{ margin: 0 }}>When not to use</h3>
+            <div className="vv-editorial-col">
+              <h3>When not to use</h3>
               <ul className="vv-list">
                 {term.whenNotToUse.map((item) => (
                   <li key={item}>{item}</li>
@@ -544,6 +608,10 @@ export function VocabTermPage({
           <div className="eyebrow-quiet">Structural Specification</div>
           <div className="section-head">
             <h2 className="section-title">Anatomy and ra visual lint rules</h2>
+            <p className="section-lead">
+              Named structural parts, foundation tokens, and the deterministic checks ra runs to
+              verify rendered geometry and contrast.
+            </p>
           </div>
           <div className="vv-anatomy-grid">
             {term.anatomy.map((part, idx) => (
@@ -557,7 +625,7 @@ export function VocabTermPage({
             ))}
           </div>
 
-          <div className="vv-table-wrap" style={{ marginTop: 18 }}>
+          <div className="vv-table-wrap">
             <table className="vv-table">
               <thead>
                 <tr>
@@ -584,9 +652,9 @@ export function VocabTermPage({
             </table>
           </div>
 
-          <div className="vv-two-col" style={{ marginTop: 18 }}>
-            <div className="vv-box">
-              <h3 style={{ margin: "0 0 8px" }}>Foundation tokens and CSS</h3>
+          <div className="vv-two-col">
+            <div className="vv-editorial-col">
+              <h3>Foundation tokens and CSS</h3>
               <div className="vv-pill-row" style={{ marginTop: 0 }}>
                 {term.tokensUsed.map((tok) => (
                   <code key={tok} className="vv-tag">
@@ -600,9 +668,9 @@ export function VocabTermPage({
                 ))}
               </div>
             </div>
-            <div className="vv-box">
-              <h3 style={{ margin: "0 0 8px" }}>Often confused with</h3>
-              <ul className="vv-list" style={{ marginTop: 0 }}>
+            <div className="vv-editorial-col">
+              <h3>Often confused with</h3>
+              <ul className="vv-list">
                 {term.confusedWith.map((rel) => {
                   const target = getVocabTermBySlug(rel.slug);
                   return (
@@ -611,7 +679,7 @@ export function VocabTermPage({
                         to={target ? vocabTermPath(target) : `/vocab/${rel.slug}`}
                         className="sl-link"
                       >
-                        {target?.term ?? rel.slug}
+                        <strong>{target?.term ?? rel.slug}</strong>
                       </Link>
                       : {rel.difference}
                     </li>
@@ -619,31 +687,20 @@ export function VocabTermPage({
                 })}
               </ul>
               {relatedComparisons.length > 0 ? (
-                <div className="vv-pill-row" style={{ marginTop: 10 }}>
+                <div className="vv-compare-links">
                   {relatedComparisons.map((cmp) => (
                     <Link
                       key={cmp.slug}
                       to={vocabComparisonPath(cmp.slug)}
-                      className="vv-filter-btn"
-                      style={{ textDecoration: "none" }}
+                      className="sl-link vv-compare-link-item"
                     >
-                      Compare: {cmp.title}
+                      <span>Compare: {cmp.title} →</span>
                     </Link>
                   ))}
                 </div>
               ) : null}
             </div>
           </div>
-
-          <figure className="vv-diagram-figure">
-            <img
-              src={diagramSrc}
-              alt={`${term.term} anatomy and prompt reference card`}
-              width={1200}
-              height={630}
-              loading="lazy"
-            />
-          </figure>
         </div>
       </section>
 
@@ -652,12 +709,16 @@ export function VocabTermPage({
           <div className="eyebrow-quiet">Questions and Answers</div>
           <div className="section-head">
             <h2 className="section-title">Common questions about {term.term}</h2>
+            <p className="section-lead">
+              Direct operational answers for layout reviews, accessibility audits, and agent
+              prompts.
+            </p>
           </div>
-          <div className="vv-two-col">
+          <div className="vv-two-col" style={{ marginTop: 0 }}>
             {term.faq.map((item) => (
-              <div key={item.q} className="vv-box">
-                <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>{item.q}</h3>
-                <p className="vv-card-summary" style={{ color: "var(--ink-dark)" }}>
+              <div key={item.q} className="vv-editorial-col">
+                <h3>{item.q}</h3>
+                <p className="vv-compare-rule" style={{ color: "var(--ink-dark)" }}>
                   {item.a}
                 </p>
               </div>
@@ -691,9 +752,9 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
 
   return (
     <>
-      <section className="panel t-dark hero-panel">
-        <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
+      <section className="panel t-dark">
+        <div className="panel-inner vv-detail-hero">
+          <nav aria-label="Breadcrumb" className="eyebrow-quiet">
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
@@ -703,11 +764,19 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
             </Link>{" "}
             / <span>Compare</span> / <span>{cmp.title}</span>
           </nav>
-          <div>
-            <h1 className="vv-hero-title">{cmp.title}</h1>
-            <p className="vv-hero-sub">{cmp.summary}</p>
-          </div>
-          <div className="vv-box" style={{ background: "var(--black)", borderColor: "rgba(47,163,107,0.45)", color: "var(--ink-light)", marginTop: 14 }}>
+
+          <h1 className="vv-term-title">{cmp.title}</h1>
+          <p className="vv-term-summary">{cmp.summary}</p>
+
+          <div
+            className="vv-box"
+            style={{
+              background: "var(--black)",
+              borderColor: "rgba(47, 163, 107, 0.45)",
+              color: "var(--ink-light)",
+              maxWidth: "72ch",
+            }}
+          >
             <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
               Decision rule
             </div>
@@ -715,7 +784,8 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
               {cmp.decisionRule}
             </p>
           </div>
-          <div className="cta-row" style={{ marginTop: 16 }}>
+
+          <div className="cta-row">
             <button
               type="button"
               className="btn btn-primary"
@@ -735,8 +805,12 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           <div className="eyebrow-quiet">Comparison Matrix</div>
           <div className="section-head">
             <h2 className="section-title">Side-by-side differences</h2>
+            <p className="section-lead">
+              Compare trigger semantics, keyboard behavior, viewport risks, and ra checks before
+              choosing a primitive.
+            </p>
           </div>
-          <div className="vv-table-wrap">
+          <div className="vv-table-wrap" style={{ marginTop: 0 }}>
             <table className="vv-table">
               <thead>
                 <tr>
@@ -776,16 +850,20 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           </div>
 
           {leftTerm && rightTerm ? (
-            <div className="vv-two-col" style={{ marginTop: 22 }}>
+            <div className="vv-two-col">
               <div>
-                <h3 style={{ margin: "0 0 8px" }}>
-                  Live specimen: <Link to={vocabTermPath(leftTerm)} className="sl-link">{leftTerm.term}</Link>
+                <h3 style={{ margin: "0 0 10px", fontSize: 15 }}>
+                  <Link to={vocabTermPath(leftTerm)} className="sl-link">
+                    {leftTerm.term}
+                  </Link>
                 </h3>
                 <VocabSpecimenLab term={leftTerm} compact />
               </div>
               <div>
-                <h3 style={{ margin: "0 0 8px" }}>
-                  Live specimen: <Link to={vocabTermPath(rightTerm)} className="sl-link">{rightTerm.term}</Link>
+                <h3 style={{ margin: "0 0 10px", fontSize: 15 }}>
+                  <Link to={vocabTermPath(rightTerm)} className="sl-link">
+                    {rightTerm.term}
+                  </Link>
                 </h3>
                 <VocabSpecimenLab term={rightTerm} compact />
               </div>
@@ -798,22 +876,25 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Agent Prompt Grammar</div>
           <div className="section-head">
-            <h2 className="section-title">How to specify the right choice to a coding agent</h2>
+            <h2 className="section-title">Specify the exact choice to a coding agent</h2>
+            <p className="section-lead">
+              Anchor the agent on one named primitive and verify the rendered result with ra.
+            </p>
           </div>
           <div className="vv-prompt-grid">
             <div className="vv-prompt-box">
-              <div className="vv-prompt-label">Avoid vague prompt</div>
+              <div className="vv-prompt-label" style={{ color: "#8c1e14" }}>
+                Avoid vague prompt
+              </div>
               <p className="vv-prompt-quote">&ldquo;{cmp.agentPrompt.vague}&rdquo;</p>
             </div>
             <div className="vv-prompt-box vv-prompt-box-precise">
-              <div className="vv-prompt-label" style={{ color: "var(--accent)" }}>
+              <div className="vv-prompt-label" style={{ color: "#5ce09e" }}>
                 Use exact prompt
               </div>
               <p className="vv-prompt-quote">&ldquo;{cmp.agentPrompt.precise}&rdquo;</p>
               <div className="vv-prompt-actions">
-                <code style={{ fontSize: 12, color: "var(--ink-light-muted)" }}>
-                  {cmp.agentPrompt.verifyCmd}
-                </code>
+                <code style={{ fontSize: 12 }}>{cmp.agentPrompt.verifyCmd}</code>
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -825,11 +906,11 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
             </div>
           </div>
 
-          <div className="vv-two-col" style={{ marginTop: 18 }}>
+          <div className="vv-two-col">
             {cmp.faq.map((item) => (
-              <div key={item.q} className="vv-box">
-                <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>{item.q}</h3>
-                <p className="vv-card-summary" style={{ color: "var(--ink-dark)" }}>
+              <div key={item.q} className="vv-editorial-col">
+                <h3>{item.q}</h3>
+                <p className="vv-compare-rule" style={{ color: "var(--ink-dark)" }}>
                   {item.a}
                 </p>
               </div>
@@ -862,9 +943,9 @@ export function VocabSkillPage() {
 
   return (
     <>
-      <section className="panel t-dark hero-panel">
-        <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
+      <section className="panel t-dark">
+        <div className="panel-inner vv-detail-hero">
+          <nav aria-label="Breadcrumb" className="eyebrow-quiet">
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
@@ -874,13 +955,13 @@ export function VocabSkillPage() {
             </Link>{" "}
             / <span>Agent Skill</span>
           </nav>
-          <div>
-            <h1 className="vv-hero-title">Installable Design Engineering Vocabulary Skill</h1>
-            <p className="vv-hero-sub">
-              Drop SKILL.md into Claude Code, Codex CLI, Antigravity, or Cursor so your agent uses
-              exact UI terminology, @vaportown/ui primitives, and ra visual lint verification.
-            </p>
-          </div>
+
+          <h1 className="vv-term-title">Installable Design Engineering Vocabulary Skill</h1>
+          <p className="vv-term-summary">
+            Drop SKILL.md into Claude Code, Codex CLI, Antigravity, or Cursor so your agent uses
+            exact UI terminology, @vaportown/ui primitives, and ra visual lint verification.
+          </p>
+
           <div className="cta-row">
             <button
               type="button"
