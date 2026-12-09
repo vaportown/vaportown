@@ -304,7 +304,7 @@ Vapor treats verification as a strict wall-clock budget where every check pays f
 > **Why this matters if you ship with AI:** Catch agent bugs before merge without a 40-minute CI pipeline.
 > - Strong types and zero-I/O cores catch illegal states in under a second and let parallel agents work without stepping on each other.
 > - Property tests and seeded simulations turn flaky edge cases into shrunk reproducers and single-seed replays agents can fix in one turn.
-> - Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5% critical core keeps formal CI jobs under four seconds—and bridges every spec back to real code.
+> - Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5% critical core keeps formal CI jobs under four seconds and bridges every spec back to real code.
 
 ## Why agent velocity breaks example-based testing
 
@@ -372,7 +372,7 @@ Keeping runtime crates on stable Rust lets coding agents refactor structs at ful
 
 Property-Based Testing (PBT) replaces hand-picked input examples with universal laws paired with an automated adversary.
 
-Example tests couple *what must be true* to *which inputs the author remembered to test*. PBT decouples the two: instead of asserting \`parse("hello") == "hello"\`, you write a rule that holds for **every** valid input. For a terminal parser, chopping a byte stream into arbitrary slices must yield the same screen as feeding the whole buffer. Across 14 proptest blocks in 10 Rust modules and 26 fast-check suites in TypeScript, generators synthesize empty slices, emoji, control codes, \`u16::MAX\` coordinates, and 400-row SQL batches. When a generated input breaks an assertion, a **shrinker** deletes bytes and lowers integers until it isolates the smallest counterexample—giving an agent a minimal reproducer it can fix in a single turn.
+Example tests couple *what must be true* to *which inputs the author remembered to test*. PBT decouples the two: instead of asserting \`parse("hello") == "hello"\`, you write a rule that holds for **every** valid input. For a terminal parser, chopping a byte stream into arbitrary slices must yield the same screen as feeding the whole buffer. Across 14 proptest blocks in 10 Rust modules and 26 fast-check suites in TypeScript, generators synthesize empty slices, emoji, control codes, \`u16::MAX\` coordinates, and 400-row SQL batches. When a generated input breaks an assertion, a **shrinker** deletes bytes and lowers integers until it isolates the smallest counterexample, giving an agent a minimal reproducer it can fix in a single turn.
 
 Where a simple reference model or compiled formal specification exists, PBT also powers **differential testing**: feeding the exact same randomized inputs to both the production code and the independent oracle, and asserting identical outputs on every step (shown with \`vaportown-oracle\` below).
 
@@ -414,7 +414,7 @@ Companion suites for sync and quota limits check multi-device sync envelopes acr
 
 Property tests typically exercise single-process parsers and reducers in isolation, while distributed bugs hide in **long-lived, stateful message interleavings** across machines and simulated time. Picture three workstations sharing eight harnesses while packets drop and a laptop wakes from sleep with an expired 120-second lease. At the same moment, a backup harness hits a quota wall during boot while you type mid-swap.
 
-Testing those races with containers and 500ms sleep timers yields ten-minute test suites that fail non-deterministically once a week—and coding agents cannot debug flaky tests. Deterministic Simulation Testing (DST), popularized by FoundationDB and TigerBeetle, replaces wall-clock sleeps, OS sockets, and system entropy with virtual clocks and seeded pseudo-random number generators (PRNGs).
+Testing those races with containers and 500ms sleep timers yields ten-minute test suites that fail non-deterministically once a week, and coding agents cannot debug flaky tests. Deterministic Simulation Testing (DST), popularized by FoundationDB and TigerBeetle, replaces wall-clock sleeps, OS sockets, and system entropy with virtual clocks and seeded pseudo-random number generators (PRNGs).
 
 Each runtime in Vapor pairs a virtual clock with an explicit deterministic PRNG. Rust's simulator uses \`ChaCha8Rng\` and a simulated clock backed by an atomic 64-bit counter, while Swift's suites (vapor-mac, vapor-browser, and the Claude reset plugin) use \`SplitMix64\`. TypeScript's suites use a seeded 32-bit linear congruential generator for multi-device sync and Mulberry32 for auth.
 
@@ -426,7 +426,7 @@ Driving every scheduling choice, packet drop, clock jump, and byte read from one
 2. **Omniscient invariant checks:** All simulated hosts step inside one single-threaded process, so the runner checks global invariants across every node, lease table, and terminal buffer after every tick.
 3. **Single-seed replay & regression-first fixes:** When CI shard 3 fails on seed 171, running \`DST_SEED=171 npm run test:dst\` locally replays the exact failure step for step in milliseconds. Every bug fix across Vapor pins the failing seed or shrunk test *before* touching production code, preventing an agent from papering over a race by weakening an assertion.
 
-In the vapor-sim crate, \`FaultConfig::aggressive()\` models a three-host session mesh (mac-laptop, mac-mini, and linux-dev) competing over eight harnesses ([vapor commit 55df16db](https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131)). Simultaneous faults inject 18% RPC drops, 15% 1..180s clock jumps, 22% replacement boot limits, 25% mid-swap typing, and 85% 1..7 byte fragmentation. Running 100 seeds × 200 ticks (20,000 mesh ticks) finishes in under two seconds in release builds—and a companion DST chaos suite drives live \`SimWorld\` rotations straight into \`vapor-tui\` while firing seeded keystrokes and resizing down to 8×4 terminal frames. On vapor-mac, VaporMacCore runs a 500 seeds × 50 steps = 25,000 reducer simulation directly on Linux CI.
+In the vapor-sim crate, \`FaultConfig::aggressive()\` models a three-host session mesh (mac-laptop, mac-mini, and linux-dev) competing over eight harnesses ([vapor commit 55df16db](https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131)). Simultaneous faults inject 18% RPC drops, 15% 1..180s clock jumps, 22% replacement boot limits, 25% mid-swap typing, and 85% 1..7 byte fragmentation. Running 100 seeds × 200 ticks (20,000 mesh ticks) finishes in under two seconds in release builds, and a companion DST chaos suite drives live \`SimWorld\` rotations straight into \`vapor-tui\` while firing seeded keystrokes and resizing down to 8×4 terminal frames. On vapor-mac, VaporMacCore runs a 500 seeds × 50 steps = 25,000 reducer simulation directly on Linux CI.
 
 In the multi-device sync simulation, Mac (0ms), Linux (-1200ms skew), and iPhone (+950ms skew) clients sync through SQLite and \`UserPoolDO\` (each account's single-threaded Cloudflare Durable Object coordinator). Mid-run, the Linux client floods 520 \`plugin:runaway\` operations, tripping the 500-op per-namespace quota while proving the Mac's core workspace edit commits unimpeded. The iPhone then disconnects for +31 days past the garbage-collection watermark, reconnects via snapshot fallback, and satisfies \`assert.deepEqual(iphoneState, macState)\`. Across vaportown, 250 multi-fault seeds run across four parallel Linux CI shards in 17 to 21 seconds.
 
@@ -438,9 +438,9 @@ Exhaustive model checking closes that gap by visiting **every reachable state** 
 
 ### Starting small: a 10-line explicit-state DFS explorer
 
-For small bounded protocols with tens or hundreds of states, a ten-line depth-first search (DFS) written in your repository's own language checks every reachable state in milliseconds—with zero Java runtime or new syntax to learn. In \`vaportown/specs/protocols/relay-admission.mjs\`, a 59-line Node script pops states from a stack, deduplicates visited states in a \`Set\`, and asserts invariants across all 63 Durable Object relay states in under 50ms: 38 out-of-order Stripe billing states (\`captured >= stored\`), 4 pairing states, and 21 R2/D1 sync states:
+For small bounded protocols with tens or hundreds of states, a ten-line depth-first search (DFS) written in your repository's own language checks every reachable state in milliseconds, with zero Java runtime or new syntax to learn. In \`vaportown/specs/protocols/relay-admission.mjs\`, a 59-line Node script pops states from a stack, deduplicates visited states in a \`Set\`, and asserts invariants across all 63 Durable Object relay states in under 50ms: 38 out-of-order Stripe billing states (\`captured >= stored\`), 4 pairing states, and 21 R2/D1 sync states:
 
-> **Note (Explicit-state DFS):** Depth-First Search over a protocol's finite state graph. Starting from an initial state, a tiny loop explores every legal transition while recording visited states in a set—giving TLA+-style exhaustive checking in <50ms when a protocol is small.
+> **Note (Explicit-state DFS):** Depth-First Search over a protocol's finite state graph. Starting from an initial state, a tiny loop explores every legal transition while recording visited states in a set, giving TLA+-style exhaustive checking in <50ms when a protocol is small.
 
 \`\`\`js
 ${CODE_DFS_RELAY}
@@ -511,7 +511,7 @@ Lean 4 CI jobs that take ten minutes almost always spend that time fetching or c
 
 Specifications and differential oracles guard state transitions, while low-level Rust parsers face memory and arithmetic hazards inside the implementation itself: \`usize\` underflows, out-of-bounds slice indexing, and integer overflows.
 
-**Kani** fills the exact gap between property tests and separate formal specs. Unlike PBT (which samples hundreds of random inputs), Kani checks Rust code **symbolically** across every possible bit pattern within a loop bound. Unlike TLA+ or Lean (which verify a separate specification), Kani runs directly on your **actual production Rust code**—leaving zero spec-to-code gap. Writing \`let p0: u16 = kani::any();\` introduces an unconstrained 16-bit variable representing all 65,536 values simultaneously. In the harness below, \`#[kani::unwind(5)]\` bounds loop unrolling depth and \`kani::assume(final_idx < 13)\` restricts symbolic indices to the 13 valid CSI final bytes.
+**Kani** fills the exact gap between property tests and separate formal specs. Unlike PBT (which samples hundreds of random inputs), Kani checks Rust code **symbolically** across every possible bit pattern within a loop bound. Unlike TLA+ or Lean (which verify a separate specification), Kani runs directly on your **actual production Rust code**, leaving zero spec-to-code gap. Writing \`let p0: u16 = kani::any();\` introduces an unconstrained 16-bit variable representing all 65,536 values simultaneously. In the harness below, \`#[kani::unwind(5)]\` bounds loop unrolling depth and \`kani::assume(final_idx < 13)\` restricts symbolic indices to the 13 valid CSI final bytes.
 
 > **Note (Kani, CBMC, & SAT bit-blasting):** Kani lowers compiled Rust MIR (typed control-flow blocks) into CBMC, which bit-blasts integer math and slice bounds into Boolean logic circuits. A SAT solver then searches mathematically for any bit pattern that triggers a panic.
 
@@ -700,7 +700,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
           </>,
           <>
             Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5%
-            critical core keeps formal CI jobs under four seconds—and bridges
+            critical core keeps formal CI jobs under four seconds and bridges
             every spec back to real code.
           </>,
         ]}
@@ -972,7 +972,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
         synthesize empty slices, emoji, control codes, <code>u16::MAX</code>{" "}
         coordinates, and 400-row SQL batches. When a generated input breaks an
         assertion, a <strong>shrinker</strong> deletes bytes and lowers integers
-        until it isolates the smallest counterexample—giving an agent a minimal
+        until it isolates the smallest counterexample, giving an agent a minimal
         reproducer it can fix in a single turn.
       </p>
       <p>
@@ -1141,7 +1141,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
       </p>
       <p>
         Testing those races with containers and 500ms sleep timers yields
-        ten-minute test suites that fail non-deterministically once a week—and
+        ten-minute test suites that fail non-deterministically once a week, and
         coding agents cannot debug flaky tests. Deterministic Simulation Testing
         (DST), popularized by FoundationDB and TigerBeetle, replaces wall-clock
         sleeps, OS sockets, and system entropy with virtual clocks and seeded
@@ -1213,7 +1213,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
         ). Simultaneous faults inject 18% RPC drops, 15% 1..180s clock jumps,
         22% replacement boot limits, 25% mid-swap typing, and 85% 1..7 byte
         fragmentation. Running 100 seeds × 200 ticks (20,000 mesh ticks)
-        finishes in under two seconds in release builds—and a companion DST
+        finishes in under two seconds in release builds, and a companion DST
         chaos suite drives live <code>SimWorld</code> rotations straight into{" "}
         <code>vapor-tui</code> while firing seeded keystrokes and resizing down
         to 8×4 terminal frames. On vapor-mac, VaporMacCore runs a 500 seeds × 50
@@ -1254,7 +1254,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
           <MarginNote id="mn-dfs" term="Explicit-state DFS" number={9}>
             Depth-First Search over a protocol's finite state graph. Starting
             from an initial state, a tiny loop explores every legal transition
-            while recording visited states in a set—giving TLA+-style exhaustive
+            while recording visited states in a set, giving TLA+-style exhaustive
             checking in &lt;50ms when a protocol is small.
           </MarginNote>
         }
@@ -1266,7 +1266,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
             depth-first search (DFS)
           </MarginTerm>{" "}
           written in your repository's own language checks every reachable state
-          in milliseconds—with zero Java runtime or new syntax to learn. In{" "}
+          in milliseconds, with zero Java runtime or new syntax to learn. In{" "}
           <code>vaportown/specs/protocols/relay-admission.mjs</code>, a 59-line
           Node script pops states from a stack, deduplicates visited states in a{" "}
           <code>Set</code>, and asserts invariants across all 63 Durable Object
@@ -1563,7 +1563,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
           code <strong>symbolically</strong> across every possible bit pattern
           within a loop bound. Unlike TLA+ or Lean (which verify a separate
           specification), Kani runs directly on your{" "}
-          <strong>actual production Rust code</strong>—leaving zero spec-to-code
+          <strong>actual production Rust code</strong>, leaving zero spec-to-code
           gap. Writing <code>let p0: u16 = kani::any();</code> introduces an
           unconstrained 16-bit variable representing all 65,536 values
           simultaneously. In the harness below, <code>#[kani::unwind(5)]</code>{" "}
