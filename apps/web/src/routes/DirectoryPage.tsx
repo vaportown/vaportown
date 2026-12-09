@@ -65,19 +65,39 @@ export function DirectoryPage() {
                     </a>
                   </li>
                 ))}
-                <li>
+                <li style={{ marginTop: 6 }}>
                   <Link to="/vocab" className="sl-link">
-                    Design Engineering Vocabulary (120 terms + 22 comparisons)
+                    Vocabulary
                   </Link>{" "}
-                  <a href="/vocab.md" style={{ fontSize: 12, opacity: 0.72 }}>
+                  <a
+                    href="/vocab.md"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      minHeight: 24,
+                      padding: "0 4px",
+                      fontSize: 12,
+                      opacity: 0.72,
+                    }}
+                  >
                     [.md]
                   </a>
                 </li>
-                <li>
+                <li style={{ marginTop: 6 }}>
                   <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">
-                    Vocabulary Agent Skill (SKILL.md)
+                    Vocab Skill
                   </Link>{" "}
-                  <a href="/vocab/skill.md" style={{ fontSize: 12, opacity: 0.72 }}>
+                  <a
+                    href="/vocab/skill.md"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      minHeight: 24,
+                      padding: "0 4px",
+                      fontSize: 12,
+                      opacity: 0.72,
+                    }}
+                  >
                     [.md]
                   </a>
                 </li>
