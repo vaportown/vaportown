@@ -387,6 +387,32 @@ export function AccountPage() {
                 </div>
               )}
             </div>
+
+            <div className="auth-col-6">
+              <div className="meta">
+                <span>
+                  <NerdGlyph name="shield" /> <strong>Account scope</strong>
+                </span>
+              </div>
+              <div style={{ display: "grid", gap: 12, fontSize: "0.9rem", color: "var(--muted)" }}>
+                <p style={{ margin: 0, lineHeight: 1.65 }}>
+                  Local Vapor CLI, Vapor for Mac, and Vapor Browser require no account and run
+                  free on one machine.
+                </p>
+                <p style={{ margin: 0, lineHeight: 1.65 }}>
+                  Sign in here only to manage a Vapor Pro subscription, inspect Cloud Relay
+                  hosts, or revoke paired Macs, Linux boxes, and iOS devices.
+                </p>
+                <div className="cta-row" style={{ marginTop: 4 }}>
+                  <Link to="/pricing" className="btn">
+                    <span>Compare Local and Pro</span>
+                  </Link>
+                  <Link to="/auth" className="btn">
+                    <span>Passkey sign-in</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="auth-grid">

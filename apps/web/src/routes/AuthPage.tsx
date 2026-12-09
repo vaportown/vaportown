@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import type { SessionRecord, UserRecord } from "@vaportown/contracts";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { passkeysSupported, registerPasskey, signInWithPasskey } from "../lib/passkey-client";
 
 interface PasskeyView {
@@ -309,6 +310,19 @@ export function AuthPage() {
             )}
             {magicLinkError && (
               <div className="status-banner status-err">{magicLinkError}</div>
+            )}
+
+            {!sessionState?.authenticated && (
+              <ReviewCodeSignIn
+                email={email}
+                idPrefix="auth"
+                onSignedIn={async () => {
+                  setMagicLinkStatus("Signed in. Your session is active.");
+                  await refreshSession();
+                  const returnTo = consumeAuthReturn();
+                  if (returnTo) window.location.assign(returnTo);
+                }}
+              />
             )}
 
             {devPreview && (

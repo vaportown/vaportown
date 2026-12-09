@@ -71,6 +71,15 @@ import {
   type BillingDeviceStore,
   type SubscriptionRecord,
 } from "./billing-store";
+import {
+  APP_REVIEW_DEMO_HOST_ID,
+  APP_REVIEW_DEMO_HOST_NAME,
+  APP_REVIEW_DEMO_VERSION,
+  AppReviewDemoMac,
+  isAppReviewEmail,
+  resolveAppReviewConfig,
+  seedDemoHostState,
+} from "./app-review";
 
 export interface WebSocketLike {
   serializeAttachment?(value: unknown): void;
@@ -119,6 +128,8 @@ export interface UserPoolEnv {
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
+  readonly APP_REVIEW_EMAIL?: string;
+  readonly APP_REVIEW_CODE_SHA256?: string;
   /** Test-only overrides (not set in Cloudflare runtime). */
   readonly __billingStore?: BillingDeviceStore;
   readonly __d1Provisioner?: D1ProvisionerPort;
@@ -285,6 +296,10 @@ export class UserPoolDO {
   private syncQueue: Promise<unknown> = Promise.resolve();
   private tenantStore: { id: string; store: ReturnType<typeof createUserD1Store> } | null = null;
   private defaultProvisioner: D1ProvisionerPort | null = null;
+  /** Whether this object's account is the configured App Review account. */
+  private appReviewAccount: { readonly accountId: string; readonly value: boolean } | null = null;
+  private demoHost: HostConnection | null = null;
+  private demoMac: AppReviewDemoMac | null = null;
 
 
   constructor(ctx: DurableObjectStateLike, env: UserPoolEnv) {
@@ -371,7 +386,85 @@ export class UserPoolDO {
 
   private async syncAuthorized(accountId: string): Promise<boolean> {
     const sub = await this.resolveStore()?.getSubscriptionByAccountId(accountId);
-    return isEntitled(sub, this.nowMs());
+    return isEntitled(sub, this.nowMs()) || await this.isAppReviewAccount(accountId);
+  }
+
+  /**
+   * The App Review account is entitled from configuration, never from a
+   * subscription row. One account lookup per object, and none while the
+   * feature is off.
+   */
+  private async isAppReviewAccount(accountId: string | null): Promise<boolean> {
+    const config = resolveAppReviewConfig(this.env);
+    if (!config || !accountId || !this.env.DB) return false;
+    if (this.appReviewAccount?.accountId === accountId) return this.appReviewAccount.value;
+    const user = await createD1AuthStore(this.env.DB).getUserById(accountId);
+    const value = isAppReviewEmail(config, user?.email);
+    this.appReviewAccount = { accountId, value };
+    return value;
+  }
+
+  private isDemoHost(host: HostConnection): boolean {
+    return host === this.demoHost;
+  }
+
+  /**
+   * Keeps the always-online demo Mac attached for the App Review account. It is
+   * an in-memory host: its socket answers RPCs inside this object and nothing
+   * leaves it. A real host that connects with the same ID takes precedence.
+   */
+  private async ensureDemoHost(): Promise<void> {
+    if (this.accountDeleted || !(await this.isAppReviewAccount(this.accountId))) return;
+    const now = this.nowSecs();
+    const current = this.hosts.get(APP_REVIEW_DEMO_HOST_ID);
+    if (current && current !== this.demoHost) return;
+    if (current && this.demoMac) {
+      current.lastSeenSecs = now;
+      this.demoMac.rebase(current, now);
+      return;
+    }
+    const demo = this.demoMac ?? new AppReviewDemoMac(now);
+    this.demoMac = demo;
+    const state = seedDemoHostState(now);
+    let host: HostConnection;
+    const ws: WebSocketLike = {
+      send: (data: string) => {
+        let message: Record<string, unknown> | null;
+        try { message = asObj(JSON.parse(data)); } catch { return; }
+        if (asStr(message?.["type"]) !== "rpc_request") return;
+        const requestId = asStr(message?.["request_id"]);
+        const method = asStr(message?.["method"]) ?? "GET";
+        const path = asStr(message?.["path"]);
+        if (!requestId || !path) return;
+        const result = demo.handle(host, method, path, message?.["body"] ?? null, this.nowSecs());
+        host.pendingMessages = host.pendingMessages.then(async () => {
+          for (const event of result.events) {
+            await this.handleAgentMessage(host, JSON.stringify({ type: "pool_event", event }));
+          }
+          await this.handleAgentMessage(host, JSON.stringify({
+            type: "rpc_response", request_id: requestId, status: result.status, body: result.body,
+          }));
+        }).catch(() => undefined);
+        this.ctx.waitUntil?.(host.pendingMessages);
+      },
+      close: () => undefined,
+      addEventListener: () => undefined,
+    };
+    host = {
+      deviceId: "",
+      pendingMessages: Promise.resolve(),
+      hostId: APP_REVIEW_DEMO_HOST_ID,
+      hostName: APP_REVIEW_DEMO_HOST_NAME,
+      ws,
+      ...state,
+      version: APP_REVIEW_DEMO_VERSION,
+      lastSeenSecs: now,
+      connectedAtSecs: now,
+    };
+    this.demoHost = host;
+    this.hosts.set(APP_REVIEW_DEMO_HOST_ID, host);
+    // Clients already on the event stream see the demo Mac without refetching.
+    this.broadcastMergedSnapshot();
   }
 
   private priceIds(): VaporPriceIds | null {
@@ -1146,9 +1239,9 @@ export class UserPoolDO {
 
     if (opts.taskId || opts.projectIdOrPath || opts.accountId) return null;
 
-    // Fallback only for untargeted requests.
-    const first = this.hosts.values().next();
-    return first.done ? null : first.value;
+    // Fallback only for untargeted requests. A real host comes before the demo Mac.
+    const hosts = Array.from(this.hosts.values());
+    return hosts.find((host) => !this.isDemoHost(host)) ?? hosts[0] ?? null;
   }
 
   private async dispatchToAuthorizedHost(
@@ -1160,6 +1253,7 @@ export class UserPoolDO {
       this.resolveStore()?.getDeviceById(host.deviceId), this.syncAuthorized(accountId),
     ]);
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
+    if (this.isDemoHost(host)) return this.dispatchRpcToHost(host, method, path, body);
     if (!device || device.accountId !== accountId || device.hostId !== hostId || !isDeviceTokenLive(device, this.nowMs()) ||
         this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
     if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
@@ -1251,11 +1345,11 @@ export class UserPoolDO {
     if (!this.clients.size && !this.hosts.size && !syncSockets.length) return;
     const attached = new Set<string>();
     for (const client of this.clients) attached.add(this.clientDeviceIds.get(client) ?? "");
-    for (const host of this.hosts.values()) attached.add(host.deviceId);
+    for (const host of this.hosts.values()) if (!this.isDemoHost(host)) attached.add(host.deviceId);
     for (const ws of syncSockets) attached.add(asStr(asObj(ws.deserializeAttachment?.())?.["deviceId"]) ?? "");
     const subscription = await store.getSubscriptionByAccountId(this.accountId);
     const nowMs = this.nowMs();
-    const active = isEntitled(subscription, nowMs);
+    const active = isEntitled(subscription, nowMs) || await this.isAppReviewAccount(this.accountId);
     const devices = active ? await Promise.all([...attached].map(id => store.getDeviceById(id))) : [];
     const live = devices.flatMap(device => device && device.accountId === this.accountId && isDeviceTokenLive(device, nowMs) ? [device] : []);
     const deviceIds = new Set(live.map(device => device.id));
@@ -1268,6 +1362,7 @@ export class UserPoolDO {
       }
     }
     for (const host of this.hosts.values()) {
+      if (this.isDemoHost(host)) continue;
       if (!active || !deviceIds.has(host.deviceId)) {
         host.ws.close(1008, "Device or subscription no longer authorized");
         this.removeHost(host.hostId, host.ws);
@@ -1299,6 +1394,7 @@ export class UserPoolDO {
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
     if (!syncRoute) await this.revalidateConnections();
+    if (pathname.startsWith("/api/relay/") && !syncRoute) await this.ensureDemoHost();
     if (pathname === "/internal/revalidate" && method === "POST") return jsonResponse({ ok: true });
     if (pathname === "/internal/checkout" && method === "POST") {
       const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");

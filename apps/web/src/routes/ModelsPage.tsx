@@ -152,10 +152,10 @@ export function ModelsIndexPage() {
             / <span>Model &amp; Plan Pricing</span>
           </nav>
           <div className="section-head">
-            <h1 className="hero-claim">
+            <h1 className="section-title">
               Coding model API rates and subscription break-even reference
             </h1>
-            <p className="hero-sub">
+            <p className="section-lead">
               Four-bucket prompt-cache pricing (uncached input, cache write, cache read, and output),
               200K context-cliff thresholds, and $20 to $250 subscription multiples synced with Vapor Trail.
             </p>

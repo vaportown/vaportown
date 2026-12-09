@@ -75,7 +75,10 @@ export function SiteHeader({
     const root = document.documentElement;
     function updateOffset() {
       if (!header) return;
-      const inset = parseFloat(getComputedStyle(header).top) || 0;
+      const railInset = header.parentElement
+        ? parseFloat(getComputedStyle(header.parentElement).paddingTop) || 0
+        : 0;
+      const inset = (parseFloat(getComputedStyle(header).top) || 0) + railInset;
       root.style.setProperty("--anchor-offset", `${Math.ceil(header.offsetHeight + inset + 12)}px`);
     }
     updateOffset();
@@ -113,11 +116,12 @@ export function SiteHeader({
   }
 
   return (
-    <header
-      ref={headerRef}
-      className="panel t-black nav-panel ui-sticky-header"
-      data-scrolled={scrolled}
-    >
+    <div className="ui-sticky-header-rail">
+      <header
+        ref={headerRef}
+        className="panel t-black nav-panel ui-sticky-header"
+        data-scrolled={scrolled}
+      >
       {guides}
       <div className="panel-inner nav-bar">
         <div className="ui-brand-wrap">
@@ -267,6 +271,7 @@ export function SiteHeader({
             ]} />
         </div>
       </ModalSheet>
-    </header>
+      </header>
+    </div>
   );
 }

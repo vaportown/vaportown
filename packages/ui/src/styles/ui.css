@@ -82,7 +82,6 @@
 }
 
 .ui-banner-cta:hover,
-.ui-banner-cta:hover,
 .ui-banner-cta[data-hovered="true"] {
   background: rgba(255, 255, 255, 0.1);
   border-color: var(--ink-light);
@@ -103,7 +102,6 @@
 }
 
 .ui-banner-close:hover,
-.ui-banner-close:hover,
 .ui-banner-close[data-hovered="true"] {
   color: var(--ink-light);
   border-color: rgba(242, 242, 240, 0.2);
@@ -113,10 +111,22 @@
    Sticky Site Header
    ========================================================================== */
 
-.ui-sticky-header {
+.ui-sticky-header-rail {
   position: sticky;
-  top: var(--gutter);
+  top: 0;
   z-index: 40;
+  padding: var(--gutter) 0 0;
+  background: linear-gradient(
+    to bottom,
+    var(--page) 0,
+    var(--page) calc(var(--gutter) + var(--radius, 12px)),
+    transparent calc(var(--gutter) + var(--radius, 12px))
+  );
+}
+
+.ui-sticky-header {
+  position: relative;
+  z-index: 1;
   transition: box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
   border: 1px solid rgba(242, 242, 240, 0.12);
 }

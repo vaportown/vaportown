@@ -23,7 +23,7 @@ export type ServerEventName =
 /** Allowed property values per event. Anything else is dropped before sending. */
 const EVENT_PROPERTIES: Readonly<Record<ServerEventName, Readonly<Record<string, readonly string[]>>>> = {
   account_created: {},
-  auth_signed_in: { method: ["magic_link", "passkey"] },
+  auth_signed_in: { method: ["magic_link", "passkey", "review_code"] },
   trial_started: { interval: ["month", "year"] },
   subscription_activated: { interval: ["month", "year"] },
   subscription_past_due: {},

@@ -8,6 +8,10 @@ const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     if (pathname.startsWith('/api/')) {
+      if (pathname.endsWith('.svg')) {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="24" role="img" aria-label="Vapor badge"><rect width="220" height="24" rx="4" fill="#141414"/><text x="12" y="16" fill="#f2f2f0" font-family="monospace" font-size="11">vapor.town · badge</text></svg>';
+        response.writeHead(200, { 'content-type': 'image/svg+xml; charset=utf-8' }).end(svg); return;
+      }
       const body = pathname === '/api/auth/session' ? { authenticated: false, authMode: 'live', user: null, session: null, passkeys: [] } : { status: 'ok', service: 'vaportown' };
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body)); return;
     }

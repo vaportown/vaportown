@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 
 interface SessionResponse {
@@ -239,6 +240,15 @@ export function DevicePage() {
                     </div>
                   </div>
                 )}
+
+                <ReviewCodeSignIn
+                  email={email}
+                  idPrefix="device"
+                  onSignedIn={async () => {
+                    setStatusMsg("Signed in. Click Approve device below.");
+                    await refreshSession();
+                  }}
+                />
               </div>
             ) : (
               <form
@@ -284,6 +294,34 @@ export function DevicePage() {
                 {errorMsg}
               </div>
             )}
+          </div>
+
+          <div className="auth-col-6">
+            <div className="meta">
+              <span>
+                <NerdGlyph name="shield" /> <strong>What pairing grants</strong>
+              </span>
+            </div>
+            <div style={{ display: "grid", gap: 12, fontSize: "0.9rem", color: "var(--muted)" }}>
+              <p style={{ margin: 0, lineHeight: 1.65 }}>
+                Approving this code issues a host-scoped Cloud Relay device token so{" "}
+                <code>vapor login</code>, Vapor for Mac, or Vapor for iOS can sync session
+                status, Missions, and Forum threads over outbound HTTPS.
+              </p>
+              <p style={{ margin: 0, lineHeight: 1.65 }}>
+                Your Claude Code, Codex, and Antigravity credentials stay inside their native
+                local directories and Keychain entries; they are never uploaded to Vapor.
+              </p>
+              {!fromIos && (
+                <p style={{ margin: 0, lineHeight: 1.65 }}>
+                  You can inspect or revoke any paired device at any time from{" "}
+                  <Link to="/account" className="sl-link">
+                    Account and devices
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

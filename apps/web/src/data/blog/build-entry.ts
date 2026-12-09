@@ -1,4 +1,30 @@
-import { renderDocMarkdown, renderLlmsTxt } from "@vaportown/domain";
+import {
+  renderDocMarkdown,
+  renderLlmsTxt,
+  renderSitemapXml,
+  renderVocabComparisonDiagramSvg,
+  renderVocabComparisonMarkdown,
+  renderVocabDiagramSvg,
+  renderVocabIndexMarkdown,
+  renderVocabLlmsTxt,
+  renderVocabSkillMarkdown,
+  renderVocabTermMarkdown,
+} from "@vaportown/domain";
+import {
+  VOCAB_COMPARISONS,
+  VOCAB_TERMS,
+  VOCAB_TERM_MAP,
+  vocabLlmsSection,
+  vocabSitemapPaths,
+} from "../vocab";
+import { compareSitemapPaths } from "../compare-nav";
+import { forumSitemapPaths } from "../forum-nav";
+import { modelsSitemapPaths } from "../model-nav";
+import { raSitemapPaths } from "../ra-nav";
+import { templatesSitemapPaths } from "../template-nav";
+import { toolsSitemapPaths } from "../tool-nav";
+import { musicSitemapPaths } from "../../music-route";
+import { blogSitemapPaths } from "./manifest";
 import { musicLlmsSection } from "../../music-route";
 import { COMPARE_NAV_ITEMS, compareLlmsSection } from "../compare-nav";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
@@ -56,23 +82,44 @@ export {
   TEMPLATE_PAGES,
   TOOL_NAV_ITEMS,
   TOOL_PAGES,
+  VOCAB_COMPARISONS,
+  VOCAB_TERMS,
+  VOCAB_TERM_MAP,
   blogLlmsSection,
+  blogSitemapPaths,
   buildMarketingMarkdownDocs,
   compareLlmsSection,
+  compareSitemapPaths,
   formatModelPageMarkdown,
   formatTemplatePageMarkdown,
   forumLlmsSection,
+  forumSitemapPaths,
   modelsLlmsSection,
+  modelsSitemapPaths,
   musicLlmsSection,
+  musicSitemapPaths,
   raLlmsSection,
+  raSitemapPaths,
   renderComparisonMarkdown,
   renderDocMarkdown,
   renderForumThreadMarkdown,
   renderLlmsTxt,
   renderRaDocMarkdown,
   renderRaStandaloneLlmsTxt,
+  renderSitemapXml,
   renderToolMarkdown,
+  renderVocabComparisonDiagramSvg,
+  renderVocabComparisonMarkdown,
+  renderVocabDiagramSvg,
+  renderVocabIndexMarkdown,
+  renderVocabLlmsTxt,
+  renderVocabSkillMarkdown,
+  renderVocabTermMarkdown,
   suiteLlmsSection,
   templatesLlmsSection,
+  templatesSitemapPaths,
   toolsLlmsSection,
+  toolsSitemapPaths,
+  vocabLlmsSection,
+  vocabSitemapPaths,
 };

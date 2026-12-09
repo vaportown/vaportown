@@ -78,18 +78,17 @@ export function AppPage() {
                 >
                   See iOS companion ↓
                 </a>
+              </div>
+              <p className="ps-note" style={{ marginTop: 10 }}>
+                macOS 14+, Apple silicon · Free locally under FSL-1.1-MIT ·{" "}
                 <a
                   href={REPOS.mac}
                   target="_blank"
                   rel="noreferrer"
                   className="sl-link"
-                  style={{ alignSelf: "center", marginLeft: 6 }}
                 >
                   GitHub ↗
                 </a>
-              </div>
-              <p className="ps-note" style={{ marginTop: 10 }}>
-                macOS 14+, Apple silicon · Free locally under FSL-1.1-MIT
               </p>
             </div>
 

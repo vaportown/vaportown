@@ -16,3 +16,4 @@ export * from "./session-fields.js";
 export * from "./buildlog-trail.js";
 export * from "./buildlog-effort.js";
 export * from "./storage-report.js";
+export * from "./vocab-render.js";

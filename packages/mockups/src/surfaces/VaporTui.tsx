@@ -64,7 +64,7 @@ export function VaporTui({ state }: VaporTuiProps) {
           <span>┌─ </span>
           <span className="mk-vp-title">vapor pool</span>
           <span> </span>
-          <span className="mk-vp-fill">{"─".repeat(88)}</span>
+          <span className="mk-vp-fill" />
           <span>┐</span>
         </div>
         <div className="mk-vp-row">
@@ -106,7 +106,7 @@ export function VaporTui({ state }: VaporTuiProps) {
         </div>
         <div className="mk-vp-edge" aria-hidden="true">
           <span>└</span>
-          <span className="mk-vp-fill">{"─".repeat(96)}</span>
+          <span className="mk-vp-fill" />
           <span>┘</span>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function VaporTui({ state }: VaporTuiProps) {
           <span>┌─ </span>
           <span className="mk-vp-title">accounts</span>
           <span> </span>
-          <span className="mk-vp-fill">{"─".repeat(88)}</span>
+          <span className="mk-vp-fill" />
           <span>┐</span>
         </div>
 
@@ -202,7 +202,7 @@ export function VaporTui({ state }: VaporTuiProps) {
 
         <div className="mk-vp-edge" aria-hidden="true">
           <span>└</span>
-          <span className="mk-vp-fill">{"─".repeat(96)}</span>
+          <span className="mk-vp-fill" />
           <span>┘</span>
         </div>
       </div>

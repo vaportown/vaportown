@@ -29,6 +29,7 @@
       "default": "./src/search-select.ts"
     },
     "./search-select.css": "./src/styles/search-select.css",
+    "./primitives.css": "./src/styles/primitives.css",
     "./styles.css": "./src/styles/ui.css"
   },
   "peerDependencies": {
