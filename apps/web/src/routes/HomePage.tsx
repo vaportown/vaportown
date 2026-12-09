@@ -46,13 +46,13 @@ const PIECES = [
   {
     name: "Vapor for Mac",
     what: "Send a task from the menu bar. Open the session window to see what finished and what needs your answer.",
-    needs: "Apple silicon Mac, macOS 14+ · Optional iOS companion",
+    needs: "Apple silicon Mac, macOS 14+ · iPhone app built from source",
     to: "/app" as const,
-    cta: "See Mac & iOS apps",
+    cta: "See the Mac app",
   },
   {
     name: "Vapor CLI",
-    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor picks an available account and keeps the session in its pane.",
+    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor picks the harness with the most headroom and keeps the session in its pane.",
     needs: "macOS (Apple silicon) and Linux (x86_64, ARM64)",
     to: "/harness" as const,
     cta: "Inspect CLI commands",
@@ -66,7 +66,7 @@ const PIECES = [
   },
   {
     name: "Vapor Studio",
-    what: "Trace usage with Trail, play a score in Vapor Music, or find your team’s decisions in Forum.",
+    what: "Trace usage with Trail, play a score in Vapor Music, or find the decisions you kept in Forum.",
     needs: "Tools for music, usage, and shared project work",
     to: "/studio" as const,
     cta: "Open Vapor Studio",
@@ -88,8 +88,8 @@ export function HomePage() {
               <p className="hero-sub">
                 Vapor pools Claude Code, Codex, and Antigravity on Mac and
                 Linux. When one harness reaches its limit, the next can pick up
-                the session in the same terminal pane, and each session stays on
-                record for you and your agents.
+                the session in the same terminal pane, and each session Vapor
+                dispatches stays on record for you and your agents.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -100,7 +100,7 @@ export function HomePage() {
                   <span>Explore the CLI</span>
                 </Link>
                 <Link to="/app" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
-                  See Mac &amp; iOS apps →
+                  See the Mac app →
                 </Link>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
@@ -191,14 +191,15 @@ export function HomePage() {
             <h2 className="section-title">One body of work for you and your agents</h2>
             <p className="section-lead">
               We think the computer of the future is the union of human and
-              machine intelligence, and we call that union vapor. You and the
+              machine intelligence, and we call that union &ldquo;vapor&rdquo;. You and the
               agents that work for you share what you know and what you do, and
               both of you should be able to browse all of it. That body of
-              knowledge and work is your Field. Today Vapor keeps each session,
-              each Mission, and each Forum thread with its questions and kept
-              decisions. You read them in Vapor for Mac and{" "}
-              <code>vapor tui</code>, and your agents list and search them with
-              the <code>vapor</code> command.
+              knowledge and work is your Field. Today Vapor keeps each session
+              it dispatches, each Mission, and each Forum thread with its
+              questions and kept decisions. You read them in Vapor for Mac and{" "}
+              <code>vapor tui</code>. Your agents list sessions and Missions with
+              the <code>vapor</code> command and search sessions and Forum
+              threads with <code>vapor search</code>.
             </p>
           </div>
         </div>
@@ -244,7 +245,7 @@ export function HomePage() {
           >
             <p>
               Pick a repository, or leave it on Auto so Vapor infers it from
-              your prompt, and choose Claude Code or Codex. Vapor selects your
+              your prompt, and choose Claude Code, Codex, or Antigravity. Vapor selects your
               highest-remaining 5h/7d window, tiles up to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
@@ -310,7 +311,7 @@ export function HomePage() {
 
           <div className="cta-row" style={{ marginTop: 8 }}>
             <Link to="/app" className="btn btn-primary">
-              <span>See Mac &amp; iOS apps</span>
+              <span>See the Mac app</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
           </div>
