@@ -104,6 +104,40 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  visual-lint:
+    name: Visual lint (ra check)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Build web app
+        run: npm run build
+      - name: Provision pinned browser
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Run ra visual linter across all routes and viewports
+        env:
+          VAPOR_URL: http://127.0.0.1:4173
+        run: |
+          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/ra-server.log" 2>&1 &
+          ra_server_pid=$!
+          trap 'kill "$ra_server_pid"; wait "$ra_server_pid" || true' EXIT
+          node --input-type=module -e '
+            for (let attempt = 0; ; attempt += 1) {
+              try { const response = await fetch(process.env.VAPOR_URL); if (response.ok) break; } catch {}
+              if (attempt >= 50) throw new Error("ra fixture server did not start.");
+              await new Promise(resolve => setTimeout(resolve, 100));
+            }
+          '
+          npx --no-install ra check --url "$VAPOR_URL"
+
   earlier-mission-hosts:
     name: Earlier Mission hosts on Ubuntu 26.04
     # The immutable 0.7.0 and 0.7.2 x86-64 archives need glibc 2.43.

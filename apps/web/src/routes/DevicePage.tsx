@@ -302,13 +302,15 @@ export function DevicePage() {
                 Your Claude Code, Codex, and Antigravity credentials stay inside their native
                 local directories and Keychain entries; they are never uploaded to Vapor.
               </p>
-              <p style={{ margin: 0, lineHeight: 1.65 }}>
-                You can inspect or revoke any paired device at any time from{" "}
-                <Link to="/account" className="sl-link">
-                  Account and devices
-                </Link>
-                .
-              </p>
+              {!fromIos && (
+                <p style={{ margin: 0, lineHeight: 1.65 }}>
+                  You can inspect or revoke any paired device at any time from{" "}
+                  <Link to="/account" className="sl-link">
+                    Account and devices
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
           </div>
         </div>
