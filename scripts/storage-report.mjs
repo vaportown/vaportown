@@ -5,64 +5,73 @@
  *
  * It reads sizes and counts only. Every tenant statement returns COUNT(*),
  * SUM of byte lengths, or SUM of stored size columns, grouped by a fixed list
- * of class names. Accounts appear under a keyed digest that changes every run.
+ * of class names. docs/storage-report.md describes what it reads, what it
+ * never reads, and what a run costs.
  *
  * Modes:
- *   --dry-run
- *     Builds fixture accounts in memory (node:sqlite) and reports on them.
- *     Needs no credentials and reaches no network.
+ *   --dry-run                  Fixture accounts in memory (node:sqlite); no credentials, no network.
+ *   --print-plan               Prints the exact SQL and wrangler arguments of each call; runs nothing.
+ *   --control-db <name or id>  One page of accounts through `wrangler d1 execute --remote`.
+ *   --account <id>             With --control-db: one account, labelled by its id. Use only for an
+ *                              account whose owner asked, or a test account.
+ *   --merge <page.json> ...    Combines saved working pages into the shareable aggregate.
  *
- *   --control-db <name or id> [--cursor N] [--limit N]
- *     Reads one page of tenant registrations from the control database, then
- *     each tenant database in turn through `wrangler d1 execute --remote`,
- *     with the operator's own wrangler login. Prints the next cursor.
- *
- *   --control-db <name or id> --account <id>
- *     Reports one account, labelled by its id.
- *
- *   --merge <page.json> [<page.json> ...]
- *     Combines saved pages into one summary.
- *
- * Budgets: --max-rows (rows read, default 5,000,000), --max-seconds (default
- * 600), --window (rows per statement per table, default 20,000).
- * Output: a text summary, or the page as JSON with --json; --out <file> also
- * saves the JSON page.
+ * Output: the shareable aggregate on stdout (text, or JSON with --json). The
+ * per-account page is a local working file, written only with --out, mode
+ * 0600, never over an existing file, and never inside this checkout.
  */
 
 import {
+  STORAGE_MAX_WINDOW,
+  STORAGE_TENANT_ID_RE,
   USER_D1_SCHEMA_STATEMENTS,
-  createRunLabeller,
+  StorageAccountFailure,
+  StorageBudgetExceeded,
+  classifyStorageFailure,
   controlAccountStatement,
   controlPageStatement,
+  createRunLabeller,
+  fixedStatements,
   measureTenant,
   storageCount,
-  StorageBudgetExceeded,
+  windowCall,
+  WINDOWED_TABLES,
 } from '../packages/adapters/src/index.ts';
 import {
   SYNC_D1_MAX_BYTES,
   SYNC_R2_MAX_BYTES,
+  assertStorageAggregate,
   assertStorageReportPage,
 } from '../packages/contracts/src/index.ts';
-import { buildAccountReport, formatQuotaPeriodYm, summarizeStorage } from '../packages/domain/src/index.ts';
+import {
+  aggregateStorage,
+  buildAccountReport,
+  formatQuotaPeriodYm,
+  summarizeStorage,
+} from '../packages/domain/src/index.ts';
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { dirname } from 'node:path';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const WRANGLER_ENTRY = resolve(ROOT, 'node_modules/wrangler/bin/wrangler.js');
 
 export const STORAGE_REPORT_DEFAULTS = Object.freeze({
   limit: 25,
   maxLimit: 200,
   window: 20_000,
+  maxWindow: STORAGE_MAX_WINDOW,
   maxRows: 5_000_000,
   maxMs: 600_000,
 });
 
 const SELECT_ONLY_RE = /^\s*SELECT\b[^;]*$/i;
+const CONTROL_DB_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
 function assertReadStatements(statements) {
   for (const sql of statements) {
@@ -73,23 +82,31 @@ function assertReadStatements(statements) {
 /**
  * Run one bounded page of the report. Accounts are read one at a time, never in
  * parallel, and no Durable Object is involved: the report talks to D1 only.
+ * A failed account stops the page before it; `skipCursor` passes over it.
  */
 export async function runStorageReport(opts) {
   const limit = Math.min(opts.limit ?? STORAGE_REPORT_DEFAULTS.limit, STORAGE_REPORT_DEFAULTS.maxLimit);
   const window = opts.window ?? STORAGE_REPORT_DEFAULTS.window;
+  if (!Number.isSafeInteger(window) || window < 1 || window > STORAGE_MAX_WINDOW) throw new Error('Invalid window.');
   const caps = { d1CapBytes: opts.d1CapBytes ?? SYNC_D1_MAX_BYTES, r2CapBytes: opts.r2CapBytes ?? SYNC_R2_MAX_BYTES };
   const budget = {
     rowsLeft: opts.maxRows ?? STORAGE_REPORT_DEFAULTS.maxRows,
     deadlineMs: opts.nowMs() + (opts.maxMs ?? STORAGE_REPORT_DEFAULTS.maxMs),
     nowMs: opts.nowMs,
   };
-  const cost = { tenantStatements: 0, tenantRowsRead: 0, controlRowsRead: 0 };
+  const cost = { calls: 0, tenantStatements: 0, tenantRowsRead: 0, controlRowsRead: 0 };
   const single = opts.accountId !== undefined;
   const label = single ? async (id) => id : (opts.label ?? await createRunLabeller());
   const periodYm = opts.periodYm ?? formatQuotaPeriodYm(opts.nowMs());
 
   const statement = single ? controlAccountStatement(opts.accountId) : controlPageStatement(opts.cursor ?? 0, limit);
-  const [page] = await opts.control([statement]);
+  cost.calls += 1;
+  let page;
+  try {
+    [page] = await opts.control([statement]);
+  } catch (err) {
+    throw new Error(`The control database could not be read (${classifyStorageFailure(err)}).`);
+  }
   const registrations = (page?.rows ?? []).map(row => ({
     seq: storageCount(row.seq),
     accountId: String(row.account_id),
@@ -101,37 +118,46 @@ export async function runStorageReport(opts) {
   const more = !single && registrations.length > limit;
   const batch = registrations.slice(0, single ? 1 : limit);
   const accounts = [];
-  let failed = 0;
   let lastSeq = null;
+  let failure = null;
+  let skipCursor = null;
   let stoppedBy = single ? 'single-account' : more ? 'account-limit' : 'end';
 
   for (const reg of batch) {
     try {
+      if (!STORAGE_TENANT_ID_RE.test(reg.databaseId)) throw new StorageAccountFailure('shape');
       const measure = await measureTenant(opts.tenant({ accountId: reg.accountId, databaseId: reg.databaseId }), {
         label: await label(reg.accountId), window, periodYm, budget, cost,
       });
       accounts.push(buildAccountReport(measure, caps));
     } catch (err) {
       if (err instanceof StorageBudgetExceeded) {
-        if (accounts.length === 0 && failed === 0) {
+        if (accounts.length === 0) {
           throw new Error(`The next account needs more than the ${err.budget}. Raise it and run again from the same cursor.`);
         }
         stoppedBy = err.budget;
         break;
       }
-      // A failed account is counted, never described, so the output stays numbers only.
-      failed += 1;
-      opts.onAccountError?.(err);
+      failure = classifyStorageFailure(err);
+      if (accounts.length === 0 && (failure === 'auth' || failure === 'rate-limit')) {
+        throw new Error(`The first account of the page failed (${failure}); nothing was reported.`);
+      }
+      stoppedBy = 'failure';
+      skipCursor = reg.seq;
+      break;
     }
     lastSeq = reg.seq;
   }
 
   const finished = stoppedBy === 'end' || stoppedBy === 'single-account';
+  const failed = failure ? 1 : 0;
   const result = {
-    format: 'vapor-storage-report/1',
+    format: 'vapor-storage-report/2',
     accounts,
     failedAccounts: failed,
+    failure,
     nextCursor: finished ? null : lastSeq ?? opts.cursor ?? 0,
+    skipCursor,
     stoppedBy,
     cost,
     summary: summarizeStorage(accounts, failed),
@@ -140,19 +166,30 @@ export async function runStorageReport(opts) {
   return result;
 }
 
-/** Combine saved pages. Labels from different runs never match, so accounts are not joined. */
+/**
+ * Combine saved working pages. Refuses single-account pages and any page whose
+ * labels are not per-run digests. Labels from different runs never match.
+ */
 export function mergeStorageReportPages(pages) {
-  for (const p of pages) assertStorageReportPage(p);
+  for (const p of pages) {
+    assertStorageReportPage(p);
+    if (p.stoppedBy === 'single-account' || p.accounts.some(a => !/^acct-[0-9a-f]{16}$/.test(a.label))) {
+      throw new Error('A page made with --account cannot be merged.');
+    }
+  }
   const accounts = pages.flatMap(p => p.accounts);
   const failed = pages.reduce((s, p) => s + p.failedAccounts, 0);
   const last = pages.at(-1);
   const merged = {
-    format: 'vapor-storage-report/1',
+    format: 'vapor-storage-report/2',
     accounts,
     failedAccounts: failed,
+    failure: last?.failure ?? null,
     nextCursor: last?.nextCursor ?? null,
+    skipCursor: last?.skipCursor ?? null,
     stoppedBy: last?.stoppedBy ?? 'end',
     cost: {
+      calls: pages.reduce((s, p) => s + p.cost.calls, 0),
       tenantStatements: pages.reduce((s, p) => s + p.cost.tenantStatements, 0),
       tenantRowsRead: pages.reduce((s, p) => s + p.cost.tenantRowsRead, 0),
       controlRowsRead: pages.reduce((s, p) => s + p.cost.controlRowsRead, 0),
@@ -163,23 +200,37 @@ export function mergeStorageReportPages(pages) {
   return merged;
 }
 
+/** The shareable form of a working page. */
+export function shareablePage(page) {
+  const aggregate = aggregateStorage(page.accounts, page.failedAccounts);
+  assertStorageAggregate(aggregate);
+  return aggregate;
+}
+
 // --- Transports ---------------------------------------------------------------
 
-const DATABASE_REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
+/** The wrangler argument list for one call, without validation; see wranglerArgs. */
+function wranglerArgv(database, statements) {
+  return [WRANGLER_ENTRY, 'd1', 'execute', database, '--remote', '--json', '--command', statements.join(';\n')];
+}
 
-/** Arguments for one read through wrangler; exported so tests can check them without running it. */
-export function wranglerArgs(database, statements) {
-  if (!DATABASE_REF_RE.test(database)) throw new Error('Invalid database name or id.');
+/**
+ * Arguments for one read through wrangler's own entry script (run by this Node).
+ * `kind` is 'tenant' (a strict UUID) or 'control' (a name or id).
+ */
+export function wranglerArgs(kind, database, statements) {
+  const ok = kind === 'tenant' ? STORAGE_TENANT_ID_RE.test(database) : CONTROL_DB_RE.test(database);
+  if (!ok) throw new Error(`Invalid ${kind} database reference.`);
   assertReadStatements(statements);
-  return ['--no-install', 'wrangler', 'd1', 'execute', database, '--remote', '--json', '--command', statements.join(';\n')];
+  return wranglerArgv(database, statements);
 }
 
 /** Parse `wrangler d1 execute --json` output: one D1 result per statement. */
 export function parseWranglerJson(stdout, expected) {
   let parsed;
-  try { parsed = JSON.parse(stdout); } catch { throw new Error('wrangler printed no JSON.'); }
+  try { parsed = JSON.parse(stdout); } catch { throw new StorageAccountFailure('shape'); }
   if (!Array.isArray(parsed) || parsed.length !== expected || parsed.some(r => !r || r.success !== true || !Array.isArray(r.results))) {
-    throw new Error('wrangler returned an unexpected result.');
+    throw new StorageAccountFailure('shape');
   }
   return parsed.map(r => ({
     rows: r.results,
@@ -188,17 +239,36 @@ export function parseWranglerJson(stdout, expected) {
   }));
 }
 
-/** A read runner over `wrangler d1 execute --remote`, with the operator's wrangler login. */
-export function wranglerRunner(database, run = execFileAsync) {
+/**
+ * The fixed category of a failed wrangler call. Its output is matched here only
+ * to pick the category and is then dropped; none of it is printed or saved.
+ */
+export function wranglerFailureCategory(err) {
+  if (err?.killed || err?.signal) return 'timeout';
+  const text = `${err?.stderr ?? ''}\n${err?.stdout ?? ''}`;
+  if (/\b(429|10429|971)\b|rate.?limit|too many requests/i.test(text)) return 'rate-limit';
+  if (/\b(401|403|10000|9106|9109)\b|authenticat|not authorized|unauthorized|forbidden|login/i.test(text)) return 'auth';
+  if (/no such table/i.test(text)) return 'no-schema';
+  if (/\b(404|7404|7403)\b|not found|could(?:n't| not) find/i.test(text)) return 'not-found';
+  return 'other';
+}
+
+/** The child environment: the operator's own, with wrangler's telemetry off. */
+export function wranglerEnv(base = process.env) {
+  return { ...base, WRANGLER_SEND_METRICS: 'false' };
+}
+
+/** A read runner over `wrangler d1 execute --remote`, with the operator's wrangler credentials. */
+export function wranglerRunner(kind, database, run = execFileAsync) {
   return async (statements) => {
+    const args = wranglerArgs(kind, database, statements);
     let stdout;
     try {
-      ({ stdout } = await run('npx', wranglerArgs(database, statements), {
-        cwd: ROOT, maxBuffer: 16 * 1024 * 1024, timeout: 120_000,
+      ({ stdout } = await run(process.execPath, args, {
+        cwd: ROOT, env: wranglerEnv(), maxBuffer: 16 * 1024 * 1024, timeout: 120_000,
       }));
     } catch (err) {
-      // wrangler's own output is not repeated here: the report prints numbers only.
-      throw new Error(`wrangler d1 execute failed (exit ${err?.code ?? 'unknown'}). Check \`npx wrangler whoami\`.`);
+      throw new StorageAccountFailure(wranglerFailureCategory(err));
     }
     return parseWranglerJson(String(stdout), statements.length);
   };
@@ -217,23 +287,69 @@ export function sqliteRunner(db) {
   };
 }
 
+/** Every call a run makes, as the exact argument list wrangler would get. Runs nothing. */
+export function storageReportPlan(opts) {
+  const control = opts.controlDb ?? '<control database name or id>';
+  const tenant = '<database_id of the registration>';
+  const window = opts.window ?? STORAGE_REPORT_DEFAULTS.window;
+  const limit = Math.min(opts.limit ?? STORAGE_REPORT_DEFAULTS.limit, STORAGE_REPORT_DEFAULTS.maxLimit);
+  const periodYm = opts.periodYm ?? formatQuotaPeriodYm(Date.now());
+  const controlSql = opts.accountId !== undefined ? controlAccountStatement(opts.accountId) : controlPageStatement(opts.cursor ?? 0, limit);
+  const first = windowCall(new Map(WINDOWED_TABLES.map(t => [t, 0])), window).statements;
+  const calls = [
+    { call: 'control: once per page', argv: [process.execPath, ...wranglerArgv(control, [controlSql])] },
+    { call: 'tenant: fixed statements, once per account', argv: [process.execPath, ...wranglerArgv(tenant, fixedStatements(periodYm))] },
+    {
+      call: `tenant: first window, then again with each "rowid > 0" set to the last key of the previous window, for each table that returned ${window} keys`,
+      argv: [process.execPath, ...wranglerArgv(tenant, first)],
+    },
+  ];
+  for (const c of calls) assertReadStatements(c.argv.at(-1).split(';\n'));
+  return calls;
+}
+
+export function renderPlan(calls) {
+  return calls.map(c => [
+    `# ${c.call}`,
+    `argv: ${JSON.stringify(c.argv)}`,
+    'sql:',
+    ...c.argv.at(-1).split(';\n').map(sql => `  ${sql};`),
+  ].join('\n')).join('\n\n');
+}
+
+// --- Saved pages --------------------------------------------------------------
+
+/**
+ * Save a working page: mode 0600, never over an existing file, never inside
+ * this checkout (a public repository).
+ */
+export async function savePage(path, data, root = ROOT) {
+  const target = resolve(path);
+  const parent = await realpath(dirname(target));
+  const checkout = await realpath(root);
+  const rel = relative(checkout, parent);
+  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
+    throw new Error('Refusing to write a storage report inside the repository checkout. Write it under your home directory.');
+  }
+  await writeFile(target, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
+}
+
 // --- Local fixtures -----------------------------------------------------------
 
 /**
  * Build a control database and tenant databases in memory, with the relay's
- * own tenant schema. Each account spec lists rows by namespace and table;
- * values are made up and the report never reads them.
+ * own tenant schema. Values are made up and the report never reads them.
  */
 export function createLocalStorageFixture(accounts) {
   const control = new DatabaseSync(':memory:');
   control.exec('CREATE TABLE user_sync_databases (account_id TEXT PRIMARY KEY NOT NULL, database_id TEXT UNIQUE NOT NULL)');
   const tenants = new Map();
   for (const spec of accounts) {
-    const databaseId = `local-${spec.accountId}`;
+    const databaseId = spec.databaseId ?? randomUUID();
     control.prepare('INSERT INTO user_sync_databases (account_id, database_id) VALUES (?, ?)').run(spec.accountId, databaseId);
     const db = new DatabaseSync(':memory:');
-    for (const sql of USER_D1_SCHEMA_STATEMENTS) db.exec(sql);
-    let seq = 0;
+    if (spec.schema !== false) for (const sql of USER_D1_SCHEMA_STATEMENTS) db.exec(sql);
+    let seq = spec.firstSeq ?? 0;
     for (const row of spec.entities ?? []) {
       seq += 1;
       db.prepare(`INSERT INTO _vapor_entities (namespace, table_name, pk, hlc, fence, deleted, col_hlcs_json, envelope_json, bytes, updated_seq)
@@ -244,6 +360,18 @@ export function createLocalStorageFixture(accounts) {
           VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`).run(seq, row.namespace, row.table, row.pk, row.deleted ? 'delete' : 'upsert',
           row.hlc, row.colHlcs, row.envelope);
       }
+    }
+    for (const change of spec.changelogOnly ?? []) {
+      db.prepare(`INSERT INTO _vapor_changelog (server_seq, namespace, table_name, pk, op, hlc, fence, col_hlcs_json, envelope_json)
+        VALUES (?, ?, ?, ?, 'upsert', ?, 0, ?, ?)`).run(change.seq, change.namespace, change.table, change.pk, change.hlc, change.colHlcs, change.envelope);
+    }
+    for (const proj of spec.projections ?? []) {
+      db.prepare('INSERT INTO _vapor_plugin_schemas (namespace, table_name, spec_json, updated_at_ms) VALUES (?, ?, ?, 0)')
+        .run(proj.namespace, proj.table, JSON.stringify({ namespace: proj.namespace, table: proj.table, columns: [{ name: 'body', type: 'TEXT' }] }));
+      const physical = `"p:${proj.namespace}:${proj.table}"`;
+      db.exec(`CREATE TABLE IF NOT EXISTS ${physical} (_pk TEXT PRIMARY KEY, "body" TEXT)`);
+      db.exec(`INSERT INTO ${physical} (_pk, body) SELECT pk, json_extract(envelope_json, '$.body') FROM _vapor_entities
+        WHERE namespace = '${proj.namespace}' AND table_name = '${proj.table}' AND deleted = 0`);
     }
     for (const blob of spec.blobs ?? []) {
       db.prepare('INSERT INTO _vapor_blobs_meta (sha256, bytes, mime, generation, created_at_ms) VALUES (?, ?, ?, ?, 0)')
@@ -265,81 +393,93 @@ export function createLocalStorageFixture(accounts) {
     control: sqliteRunner(control),
     tenant: ({ databaseId }) => {
       const db = tenants.get(databaseId);
-      if (!db) throw new Error('No such fixture tenant.');
+      if (!db) throw new StorageAccountFailure('not-found');
       return sqliteRunner(db);
     },
   };
 }
 
-/** The dry-run's fixture accounts: an empty one, a small one, one with blobs over the blob cap. */
-export function dryRunAccounts() {
+/** The dry run's fixture accounts: twelve of varied size, one empty, one over the blob cap. */
+export function dryRunAccounts(nowMs = Date.now()) {
   const hlc = (n) => `${String(1_765_000_000_000 + n).padStart(13, '0')}0000-${'0'.repeat(15)}1`;
   const row = (namespace, table, n, size) => ({
     namespace, table, pk: `fixture-${n}`, hlc: hlc(n), colHlcs: JSON.stringify({ body: hlc(n) }),
     envelope: JSON.stringify({ body: 'x'.repeat(size) }),
   });
-  const period = formatQuotaPeriodYm(Date.now());
-  return [
-    { accountId: 'fixture-empty' },
-    {
-      accountId: 'fixture-small',
+  const period = formatQuotaPeriodYm(nowMs);
+  const accounts = [{ accountId: 'fixture-empty' }];
+  for (let i = 1; i <= 10; i++) {
+    accounts.push({
+      accountId: `fixture-${i}`,
       entities: [
-        ...Array.from({ length: 40 }, (_, n) => row('core', 'core_tasks', n, 300)),
-        ...Array.from({ length: 25 }, (_, n) => row('plugin:forum', 'posts', 100 + n, 1200)),
+        ...Array.from({ length: 20 * i }, (_, n) => row('core', 'core_tasks', n, 200 + 30 * i)),
+        ...Array.from({ length: 8 * i }, (_, n) => row('plugin:forum', 'posts', 10_000 + n, 900)),
       ],
+      projections: [{ namespace: 'plugin:forum', table: 'posts' }],
       devices: ['fixture-device-a', 'fixture-device-b'],
-      ledger: { d1Bytes: 0, r2Bytes: 4096, monthlyWriteOps: 65, monthlyBlobPuts: 1, quotaPeriodYm: period },
-      blobs: [{ sha256: 'a'.repeat(64), bytes: 4096, mime: 'image/png', generation: 'g1', refs: 1 }],
-    },
-    {
-      accountId: 'fixture-over-cap',
-      entities: Array.from({ length: 10 }, (_, n) => row('plugin:forum', 'threads', 200 + n, 800)),
-      ledger: { d1Bytes: 0, r2Bytes: 11 * 1024 ** 3, monthlyWriteOps: 10, monthlyBlobPuts: 2, quotaPeriodYm: period },
-      blobs: [
-        { sha256: 'b'.repeat(64), bytes: 6 * 1024 ** 3, mime: 'audio/ogg', generation: 'g1', refs: 2 },
-        { sha256: 'c'.repeat(64), bytes: 5 * 1024 ** 3, mime: 'audio/ogg', generation: 'g1', refs: 0 },
-      ],
-    },
-  ];
+      ledger: { d1Bytes: 0, r2Bytes: 4096 * i, monthlyWriteOps: 30 * i, monthlyBlobPuts: i, quotaPeriodYm: period },
+      blobs: Array.from({ length: i }, (_, n) => ({ sha256: n.toString(16).padStart(64, 'a'), bytes: 4096, mime: 'image/png', generation: 'g1', refs: 1 })),
+    });
+  }
+  accounts.push({
+    accountId: 'fixture-over-cap',
+    entities: Array.from({ length: 10 }, (_, n) => row('plugin:forum', 'threads', 200 + n, 800)),
+    ledger: { d1Bytes: 0, r2Bytes: 11 * 1024 ** 3, monthlyWriteOps: 10, monthlyBlobPuts: 2, quotaPeriodYm: period },
+    blobs: [
+      { sha256: 'b'.repeat(64), bytes: 6 * 1024 ** 3, mime: 'audio/ogg', generation: 'g1', refs: 2 },
+      { sha256: 'c'.repeat(64), bytes: 5 * 1024 ** 3, mime: 'audio/ogg', generation: 'g1', refs: 0 },
+    ],
+  });
+  return accounts;
 }
 
 // --- Output -------------------------------------------------------------------
 
 const MiB = 1024 * 1024;
-const fmtBytes = (n) => n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GiB`
+const fmtBytes = (n) => n === null ? 'suppressed' : n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GiB`
   : n >= MiB ? `${(n / MiB).toFixed(2)} MiB` : `${(n / 1024).toFixed(1)} KiB`;
+const fmtCount = (n) => n === null ? 'suppressed' : String(n);
 const fmtShare = (s) => `${(s * 100).toFixed(1)}%`;
 
-export function renderStorageReportText(page) {
-  const s = page.summary;
+/** The shareable aggregate as text. */
+export function renderAggregateText(agg, page) {
+  const dist = (d) => `median ${fmtBytes(d.median)}, p90 ${fmtBytes(d.p90)}, p99 ${fmtBytes(d.p99)}, max ${fmtBytes(d.max)}`;
+  const caps = (c) => `>50% ${fmtCount(c.over50)}, >80% ${fmtCount(c.over80)}, at or over 100% ${fmtCount(c.over100)}`;
   const lines = [
-    `Accounts reported: ${s.accounts}; failed: ${s.failedAccounts}; stopped by: ${page.stoppedBy}; next cursor: ${page.nextCursor ?? 'none'}`,
-    `Cost: ${page.cost.tenantStatements} tenant statements, ${page.cost.tenantRowsRead} tenant rows read, ${page.cost.controlRowsRead} control rows read`,
+    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Figures rounded to two significant digits; groups under ${agg.minGroup} accounts suppressed.`,
+    `Totals: D1 ${fmtBytes(agg.totals.d1Bytes)} (rows ${fmtBytes(agg.totals.d1PayloadBytes)}, indexes, projections, and free pages ${fmtBytes(agg.totals.d1GapBytes)}, estimated projections ${fmtBytes(agg.totals.projectedBytes)}); blobs ${fmtBytes(agg.totals.r2Bytes)} in ${fmtCount(agg.totals.r2Objects)} objects; ${fmtCount(agg.totals.writesThisMonth)} writes this month`,
+    `D1 per account: ${dist(agg.d1Bytes)}`,
+    `D1 not in rows per account: ${dist(agg.d1GapBytes)}`,
+    `Blobs per account: ${dist(agg.r2Bytes)}`,
+    `Over the D1 cap: ${caps(agg.d1Cap)}`,
+    `Over the blob cap: ${caps(agg.r2Cap)}`,
     '',
-    `Totals: D1 ${fmtBytes(s.totals.d1Bytes)} (payload ${fmtBytes(s.totals.d1PayloadBytes)}), blobs ${fmtBytes(s.totals.r2Bytes)} in ${s.totals.r2Objects} objects, ${s.totals.writesThisMonth} writes this month`,
-    `D1 per account: median ${fmtBytes(s.d1Bytes.median)}, p90 ${fmtBytes(s.d1Bytes.p90)}, p99 ${fmtBytes(s.d1Bytes.p99)}, max ${fmtBytes(s.d1Bytes.max)}`,
-    `Blobs per account: median ${fmtBytes(s.r2Bytes.median)}, p90 ${fmtBytes(s.r2Bytes.p90)}, p99 ${fmtBytes(s.r2Bytes.p99)}, max ${fmtBytes(s.r2Bytes.max)}`,
-    `Over the D1 cap: >50% ${s.d1Cap.over50}, >80% ${s.d1Cap.over80}, at or over 100% ${s.d1Cap.over100}`,
-    `Over the blob cap: >50% ${s.r2Cap.over50}, >80% ${s.r2Cap.over80}, at or over 100% ${s.r2Cap.over100}`,
-    `Largest classes: ${s.largestClasses.join(', ') || 'none'}`,
-    '',
-    'Class totals:',
-    ...s.totals.classes.map(c => `  ${c.class.padEnd(32)} ${String(c.count).padStart(10)}  ${fmtBytes(c.bytes).padStart(12)}`),
-    '',
-    'Accounts:',
-    ...page.accounts.map(a =>
-      `  ${a.label}  D1 ${fmtBytes(a.d1Bytes)} (${fmtShare(a.d1CapShare)})  blobs ${fmtBytes(a.r2Bytes)} in ${a.r2Objects} (${fmtShare(a.r2CapShare)})  largest: ${a.largestClasses.join(', ') || 'none'}`),
+    'Classes held by enough accounts:',
+    ...agg.classes.map(c => `  ${c.class.padEnd(32)} ${String(c.accounts).padStart(5)} accounts ${String(c.count).padStart(9)} items ${fmtBytes(c.bytes).padStart(12)}`),
   ];
+  if (page) {
+    lines.push('', `Stopped by: ${page.stoppedBy}${page.failure ? ` (${page.failure})` : ''}; next cursor: ${page.nextCursor ?? 'none'}${page.skipCursor !== null ? `; cursor that skips the failed account: ${page.skipCursor}` : ''}`);
+    lines.push(`Cost: ${page.cost.calls} calls, ${page.cost.tenantStatements} tenant statements, ${page.cost.tenantRowsRead} tenant rows read, ${page.cost.controlRowsRead} control rows read`);
+  }
   return lines.join('\n');
+}
+
+/** One account's figures, for --account. */
+export function renderAccountText(page) {
+  return page.accounts.map(a => [
+    `${a.label}: D1 ${fmtBytes(a.d1Bytes)} (${fmtShare(a.d1CapShare)} of the cap), rows ${fmtBytes(a.d1PayloadBytes)}, indexes, projections, and free pages ${fmtBytes(a.d1GapBytes)}, estimated projections ${fmtBytes(a.projectedBytes)}`,
+    `blobs ${fmtBytes(a.r2Bytes)} in ${a.r2Objects} objects (${fmtShare(a.r2CapShare)} of the cap); ledger D1 ${fmtBytes(a.ledgerD1Bytes)}, ledger blobs ${fmtBytes(a.ledgerR2Bytes)}; ${a.writesThisMonth} writes and ${a.blobPutsThisMonth} blob puts this month; ${a.tombstones} tombstones`,
+    ...a.classes.map(c => `  ${c.class.padEnd(32)} ${String(c.count).padStart(9)} ${fmtBytes(c.bytes).padStart(12)}`),
+  ].join('\n')).join('\n\n');
 }
 
 // --- Command line -------------------------------------------------------------
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = { merge: [] };
-  const intArg = (name, value, min) => {
+  const intArg = (name, value, min, max = Number.MAX_SAFE_INTEGER) => {
     const n = Number(value);
-    if (!Number.isSafeInteger(n) || n < min) throw new Error(`${name} must be an integer of at least ${min}.`);
+    if (!Number.isSafeInteger(n) || n < min || n > max) throw new Error(`${name} must be an integer from ${min} to ${max}.`);
     return n;
   };
   for (let i = 0; i < argv.length; i++) {
@@ -347,12 +487,13 @@ function parseArgs(argv) {
     const next = () => { const v = argv[++i]; if (v === undefined) throw new Error(`${arg} needs a value.`); return v; };
     switch (arg) {
       case '--dry-run': opts.dryRun = true; break;
+      case '--print-plan': opts.printPlan = true; break;
       case '--json': opts.json = true; break;
       case '--control-db': opts.controlDb = next(); break;
       case '--account': opts.accountId = next(); break;
       case '--cursor': opts.cursor = intArg(arg, next(), 0); break;
-      case '--limit': opts.limit = intArg(arg, next(), 1); break;
-      case '--window': opts.window = intArg(arg, next(), 1); break;
+      case '--limit': opts.limit = intArg(arg, next(), 1, STORAGE_REPORT_DEFAULTS.maxLimit); break;
+      case '--window': opts.window = intArg(arg, next(), 1, STORAGE_MAX_WINDOW); break;
       case '--max-rows': opts.maxRows = intArg(arg, next(), 1); break;
       case '--max-seconds': opts.maxMs = intArg(arg, next(), 1) * 1000; break;
       case '--out': opts.out = next(); break;
@@ -360,11 +501,16 @@ function parseArgs(argv) {
       default: throw new Error(`Unknown argument ${arg}.`);
     }
   }
+  if (opts.controlDb !== undefined && !CONTROL_DB_RE.test(opts.controlDb)) throw new Error('Invalid --control-db.');
   return opts;
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.printPlan) {
+    process.stdout.write(`${renderPlan(storageReportPlan(opts))}\n`);
+    return;
+  }
   let page;
   if (opts.merge.length) {
     page = mergeStorageReportPages(await Promise.all(opts.merge.map(async f => JSON.parse(await readFile(f, 'utf8')))));
@@ -374,16 +520,21 @@ async function main() {
   } else if (opts.controlDb) {
     page = await runStorageReport({
       ...opts,
-      control: wranglerRunner(opts.controlDb),
-      tenant: ({ databaseId }) => wranglerRunner(databaseId),
+      control: wranglerRunner('control', opts.controlDb),
+      tenant: ({ databaseId }) => wranglerRunner('tenant', databaseId),
       nowMs: () => Date.now(),
-      onAccountError: () => process.stderr.write('One account could not be read; it is counted under failed.\n'),
     });
   } else {
-    throw new Error('Pass --dry-run, --control-db <name or id>, or --merge <page.json> ...');
+    throw new Error('Pass --dry-run, --print-plan, --control-db <name or id>, or --merge <page.json> ...');
   }
-  if (opts.out) await writeFile(opts.out, `${JSON.stringify(page, null, 2)}\n`);
-  process.stdout.write(opts.json ? `${JSON.stringify(page, null, 2)}\n` : `${renderStorageReportText(page)}\n`);
+  if (opts.out) await savePage(opts.out, page);
+  if (page.stoppedBy === 'single-account') {
+    process.stdout.write(opts.json ? `${JSON.stringify(page, null, 2)}\n` : `${renderAccountText(page)}\n`);
+  } else {
+    const aggregate = shareablePage(page);
+    process.stdout.write(opts.json ? `${JSON.stringify(aggregate, null, 2)}\n` : `${renderAggregateText(aggregate, page)}\n`);
+  }
+  if (page.stoppedBy === 'failure') process.exitCode = 2;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { assertStorageReportPage, STORAGE_CLASS_NAMES } from "../../packages/contracts/src/index.ts";
+import { assertStorageAggregate, assertStorageReportPage, STORAGE_CLASS_NAMES } from "../../packages/contracts/src/index.ts";
 import {
+  aggregateStorage,
   buildAccountReport,
   capCounts,
   distribution,
@@ -64,13 +65,35 @@ describe("storage report summary", () => {
         assert.equal(a.r2Bytes, a.classes.filter(c => c.class.startsWith("blobs.")).reduce((s, c) => s + c.bytes, 0));
       }
       const page = {
-        format: "vapor-storage-report/1", accounts, failedAccounts: 0, nextCursor: null, stoppedBy: "end",
-        cost: { tenantStatements: 0, tenantRowsRead: 0, controlRowsRead: 0 }, summary: summarizeStorage(accounts),
+        format: "vapor-storage-report/2", accounts, failedAccounts: 0, failure: null, nextCursor: null, skipCursor: null, stoppedBy: "end",
+        cost: { calls: 0, tenantStatements: 0, tenantRowsRead: 0, controlRowsRead: 0 }, summary: summarizeStorage(accounts),
       };
       assertStorageReportPage(page);
       fc.pre(!(STORAGE_CLASS_NAMES as readonly string[]).includes(text));
       assert.throws(() => assertStorageReportPage({ ...page, summary: { ...page.summary, largestClasses: [text] } }));
       assert.throws(() => assertStorageReportPage({ ...page, cost: { ...page.cost, note: text } }));
     }), { numRuns: 60 });
+  });
+
+  it("shares nothing from fewer than five accounts and rounds the rest to two digits", () => {
+    fc.assert(fc.property(fc.array(measure, { maxLength: 12 }), measures => {
+      const accounts = measures.map(m => buildAccountReport(m, caps));
+      const agg = aggregateStorage(accounts);
+      assertStorageAggregate(agg);
+      const figures: number[] = [];
+      const collect = (node: unknown): void => {
+        if (typeof node === "number") figures.push(node);
+        else if (node && typeof node === "object") Object.values(node).forEach(collect);
+      };
+      collect({ ...agg, minGroup: undefined });
+      for (const f of figures) assert.equal(Number(f.toPrecision(2)), f);
+      if (accounts.length < 5) {
+        assert.deepEqual(agg.classes, []);
+        assert.equal(agg.totals.d1Bytes, null);
+        assert.equal(agg.d1Bytes.max, null);
+      }
+      for (const c of agg.classes) assert.ok(c.accounts! >= 5);
+      for (const v of [...Object.values(agg.d1Cap), ...Object.values(agg.r2Cap)]) assert.ok(v === null || v === 0 || v >= 5);
+    }), { numRuns: 80 });
   });
 });

@@ -2,19 +2,37 @@
 
 `scripts/storage-report.mjs` shows how many bytes each account holds in its tenant D1 database and in blob storage, and how close each is to the caps in `packages/contracts/src/sync.ts` (500 MiB of D1, 10 GiB of blobs). It reads sizes and counts, never stored values.
 
-It is an operator script, not a route. The relay has no operator authorization, so the script runs on the operator's machine with the operator's own `wrangler login` and talks to D1 only. It adds no secret, no route, and no Durable Object request, and it changes nobody's access to data.
+It is an operator script, not a route. The relay has no operator authorization, so the script runs on the operator's machine with the operator's own Cloudflare credentials and talks to D1 only. It adds no secret, no route, and no Durable Object request, and it changes nobody's access to data.
+
+## What it prints, and what may be shared
+
+The script prints an **aggregate**, and that aggregate is the only form to share: totals, totals per class, and the median, 90th and 99th percentile (nearest rank), and maximum of D1 bytes, bytes outside rows, and blob bytes, plus how many accounts are over 50% and 80% of each cap and at or over 100%. Every figure is rounded to two significant digits. A figure that fewer than 5 accounts contribute to is suppressed (`null`, printed as `suppressed`); a class held by fewer than 5 accounts is left out; with fewer than 5 accounts in all, only the account count is printed. `--json` prints the aggregate as JSON.
+
+The **working page** holds each account's exact figures under a per-run label. It is written only with `--out`, is for the operator's own machine, and is never shared. `--merge` turns saved working pages into the aggregate.
+
+Each run labels accounts `acct-` and 16 hex digits of an HMAC-SHA-256 of the account id, under a key made for that run and never saved, so a label means nothing outside its run. An account's exact figures stay much the same from one run to the next, though, which is why working pages stay private.
+
+`--account <id>` reports one account under its id. Use it only for an account whose owner asked about their own storage, or for a test account made for the purpose. Its page names a person: it cannot be merged, and it is never shared.
 
 ## Run it
 
-1. Run `node --import tsx scripts/storage-report.mjs --dry-run`. It builds fixture accounts in memory with the relay's tenant schema and reports on them, with no credentials and no network.
-2. Check the login with `npx --no-install wrangler whoami`. Set `CLOUDFLARE_ACCOUNT_ID` so wrangler does not look the Cloudflare account up on every call.
-3. Run `node --import tsx scripts/storage-report.mjs --control-db <control database name or id> --out page-1.json`. It reads up to 25 registrations (`--limit`, at most 200) from `user_sync_databases`, then each tenant database in turn, and prints a summary and the next cursor.
-4. Repeat with `--cursor <next cursor> --out page-2.json` until the next cursor is `none`.
-5. Combine the pages with `--merge page-1.json page-2.json`. Add `--json` to print the page itself rather than the summary.
+1. Run `node --import tsx scripts/storage-report.mjs --dry-run`. It builds twelve fixture accounts in memory with the relay's tenant schema and prints their aggregate, with no credentials and no network.
+2. Run `node --import tsx scripts/storage-report.mjs --print-plan --control-db <control database name or id>`. It prints the exact SQL and the exact argument list of each call a run makes, runs nothing, and needs no credentials.
+3. Give wrangler credentials for the deployment's Cloudflare account. An API token limited to D1 (`CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID`) is preferable to a full `wrangler login`; see the next section. Wrangler also reads `CLOUDFLARE_*` from the shell and from a `.env` file in this checkout.
+4. Make a private folder for working pages outside this checkout: `mkdir -m 700 ~/storage-report`.
+5. Run `node --import tsx scripts/storage-report.mjs --control-db <control database name or id> --out ~/storage-report/page-1.json`. It reads up to 25 registrations (`--limit`, at most 200) from `user_sync_databases`, then each tenant database in turn, prints the aggregate of the page, and prints the next cursor.
+6. Repeat with `--cursor <next cursor> --out ~/storage-report/page-2.json` until the next cursor is `none`.
+7. Run `--merge ~/storage-report/page-1.json ~/storage-report/page-2.json` to print the aggregate of all pages.
 
-`--account <id>` reports one account under its id. Every other run labels accounts `acct-` and 16 hex digits of an HMAC-SHA-256 of the account id, under a key made for that run and never saved, so a label means nothing outside its run.
+`--out` writes with mode 0600, refuses to replace an existing file, and refuses any path inside this checkout (a public repository). `.gitignore` also ignores `storage-report*.json` as a second guard.
 
-Each page gives, per account: D1 file size and its share of the cap, row and byte counts per class, blob bytes and object counts and their share of the cap, the three largest classes, tombstones, and this month's writes and blob puts from the quota ledger. Across the accounts of the page (or of merged pages) it gives totals per class, the median, 90th and 99th percentile (nearest rank), and maximum of D1 and blob bytes, and how many accounts are over 50% and 80% of each cap and at or over 100%.
+## Credentials
+
+On D1, the promise that the report only reads rests on the script's statement check alone: every statement must be a single `SELECT` with no `;`, built from constants. D1's query endpoint runs whatever SQL it is sent. `PRAGMA query_only` applies to the local runner of the dry run and the tests, not to D1.
+
+What Cloudflare's API reference states (checked 2026-12-08, [D1 query](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/)): the query endpoint accepts a token with any one of `D1 Read`, `D1 Write`, or `AI Search Index Engine`. So a token with only `D1 Read` on the one Cloudflare account can call it.
+
+Not verified: whether D1 refuses a write statement sent with a `D1 Read` token (the reference does not say), and whether wrangler's database lookup and account check work with that token alone. Check both on the first production run (step 2 below). If a `D1 Read` token refuses writes, read-only is enforced by Cloudflare as well as by the script.
 
 ## What it reads
 
@@ -24,35 +42,51 @@ Per tenant database, `COUNT(*)`, `SUM(length(CAST(column AS BLOB)))`, and `SUM` 
 | --- | --- |
 | `entities:<row class>` | `_vapor_entities`, the latest state of each synced row |
 | `changelog:<row class>` | `_vapor_changelog`, changes kept until devices acknowledge them |
+| `projected:<row class>` | An estimate of the copy in plugin projection tables: envelope bytes of live rows whose table has a row in `_vapor_plugin_schemas` (an upper bound, since only named columns are projected) |
 | `relay.blob_index`, `relay.devices`, `relay.plugin_schemas`, `relay.ledger` | The relay's own tables in the tenant database |
 | `blobs.referenced`, `blobs.unreferenced`, `blobs.cleanup_queued` | Blob objects by reference count, from the blob index |
 
-A row class comes from a fixed mapping of namespace and table to a literal: `core.tasks`, `core.record_facets`, `core.plugins`, the five Forum tables (`forum.threads`, `forum.posts`, `forum.tasks`, `forum.questions`, `forum.decisions`), and `core.other`, `forum.other`, or `plugin.other` for any other table. The mapping runs inside the statement, so a table name never leaves the database.
+A row class comes from a fixed mapping of namespace and table to a literal: `core.tasks`, `core.record_facets`, `core.plugins`, the five Forum tables (`forum.threads`, `forum.posts`, `forum.tasks`, `forum.questions`, `forum.decisions`), and `core.other`, `forum.other`, or `plugin.other` for any other table. The mapping runs inside the statement, so a table name never leaves the database. Reporting fixed classes rather than each plugin's namespace is deliberate: namespace and table names are chosen by plugins and clients, and the output holds no free text.
 
-From the quota ledger it reads four numbers (`d1Bytes`, `r2Bytes`, `monthlyWriteOps`, `monthlyBlobPuts`) and whether the ledger's month is the current one. The file size is D1's `meta.size_after`. From the control database it reads the row number, account id, and database id of each registration, to address the tenant database and make the label; the output holds neither id.
+Per account, `d1GapBytes` is the file size minus the bytes of the row and relay classes: indexes, plugin projection tables, and free pages. `projectedBytes` estimates how much of that is projection tables.
+
+From the quota ledger it reads four numbers (`d1Bytes`, `r2Bytes`, `monthlyWriteOps`, `monthlyBlobPuts`) and whether the ledger's month is the current one. The file size is D1's `meta.size_after`. From the control database it reads the row number, account id, and database id of each registration, to address the tenant database and make the label; the output holds neither id. A database id must be a UUID.
 
 ## What it never reads
 
-Row values, primary keys, clocks, device ids, blob digests, MIME types, plugin schemas, and times stay in the database: a statement names them only inside `length()`. The script sends no request to R2 or to a Durable Object, so it never reads a blob body.
+Row values, primary keys, clocks, device ids, blob digests, MIME types, plugin schemas, and times stay in the database. A statement names them only inside `SUM(length(...))`, inside the class mapping, or in an equality join between two of the relay's own tables. No statement groups by, filters on, orders by, or compares a value column. It reads no row ages; that is deliberate, since an age is read from a clock value.
 
-Every result row is checked before use, and every page before it is printed or saved: a field must be a number, a class from the fixed list, or a label. `tests/integration/storage-report.test.ts` parses every statement and fails if one selects a value column, and checks that the output does not change when stored values change but keep their lengths.
+The script sends no request to R2 or to a Durable Object, so it never reads a blob body. Every result row is checked before use, and every page and aggregate before it is printed or saved: a field must be a number, a class from the fixed list, a failure category, or a label.
+
+`tests/fixtures/storage-report-statements.sql` holds the exact text of every tenant statement, and `tests/integration/storage-report.test.ts` fails if a statement changes without a reviewed update of that file (`UPDATE_STORAGE_STATEMENTS=1`). The same test checks each statement's structure, and a property test checks that the output does not change when stored values change but keep their lengths.
+
+## Failures
+
+A failed account stops the page before it. The page's `failure` field names one fixed category, chosen from fixed signals and never copied from wrangler, Cloudflare, or SQLite text: `auth`, `rate-limit`, `not-found`, `no-schema` (registered, but never synced), `timeout`, `shape` (an unexpected answer, or a database id that is not a UUID), or `other`. `nextCursor` stays before the failed account. To pass over it, run again with the printed `skipCursor`. If the first account of a page fails with `auth` or `rate-limit`, the script stops at once, prints the category, and writes nothing. The script exits with status 2 when a failure stopped the page.
 
 ## Limits of the figures
 
-- Row bytes are UTF-8 lengths of text columns plus 8 bytes per integer column. The rest of the file size is indexes, plugin projection tables, and free pages.
+- The figures are not one moment's snapshot. An account is read in several calls while it may be syncing, and rows written after a window was read are missed.
+- Row bytes are UTF-8 lengths of text columns plus 8 bytes per integer column. SQLite stores integers in 1 to 8 bytes, so this overstates integer columns.
 - Blob bytes come from the blob index in D1, not from listing the bucket, so an object without an index row is not counted.
 - The admission counters in each account's Durable Object are not read.
-- A failed account is counted under `failedAccounts` and not described.
 
 ## Bounds and cost
 
-Accounts are read one at a time. Each tenant table is read in rowid windows of 20,000 rows (`--window`), so no statement scans more than one window of one table. The script checks the time before each call and the rows read after it. An account that crosses `--max-rows` (default 5,000,000) or `--max-seconds` (default 600) is dropped from the page, which ends with the cursor before that account; the next run reads it again. A page whose first account alone crosses a budget stops with an error that names the budget to raise. Every statement is a single `SELECT`, and the local runner also switches SQLite to `query_only`.
+Accounts are read one at a time. Each tenant table is read in windows of its next 20,000 keys (`--window`, at most 100,000), starting below the smallest key. A pruned table, such as the changelog after devices acknowledge, costs one window per 20,000 rows that exist, whatever its key values. The script checks the time before each call and the rows read after it; rows read by a failed account count too. An account that crosses `--max-rows` (default 5,000,000) or `--max-seconds` (default 600) is dropped from the page, which ends with the cursor before that account; the next run reads it again. A page whose first account alone crosses a budget stops with an error that names the budget to raise.
 
-A full run reads each stored row once:
+Each call sends several statements in one `--command`, joined by `;\n`, and each statement is a single `SELECT`. Per account there is one call for the fixed statements and one per window round, in which every table that still has rows takes its next window. Each call starts wrangler's own entry script with this Node (no `npx`), with wrangler's telemetry off (`WRANGLER_SEND_METRICS=false`), a 120-second timeout, and about two Cloudflare API requests: a database lookup and the query.
 
-- every row of `_vapor_entities`, `_vapor_changelog`, `_vapor_blob_refs`, and `_vapor_blob_cleanup`;
-- each `_vapor_blobs_meta` row twice, once with its reference count;
-- the device and plugin schema rows, and the ledger row three times;
-- `limit + 1` control rows per page.
+A full run reads each stored row about once: every row of `_vapor_entities` (twice where a plugin schema exists, for the projection estimate), `_vapor_changelog`, `_vapor_blob_refs`, and `_vapor_blob_cleanup`; each `_vapor_blobs_meta` row about three times; the keys of each window once more to find its end; the device and plugin schema rows; the ledger row three times; and `limit + 1` control rows per page. It writes no rows.
 
-It writes no rows. It makes one wrangler call per account for the fixed statements and one per window, and each call is a D1 query request plus a database lookup. At Cloudflare's D1 price of $0.001 per million rows read beyond the 25 billion included each month, a run over 100 million stored rows costs at most $0.10. The `Cost` line of each page counts the statements and rows read for that page.
+At Cloudflare's D1 price of $0.001 per million rows read beyond the 25 billion included each month, a run over 100 million stored rows costs about $0.20. The Cloudflare API allows 1,200 requests per five minutes per user ([limits](https://developers.cloudflare.com/fundamentals/api/reference/limits/)), about 600 calls; past that the API answers 429 for five minutes and the page stops with `rate-limit`. Each page's `Cost` line counts its calls, statements, and rows read.
+
+## The first production run
+
+Do these in order, and do not go on past a step whose result differs from what it says.
+
+1. Run `--print-plan` and read the SQL and arguments that will be sent.
+2. Create a test account on the production relay for this purpose alone, and sync a known set of synthetic rows to it: a few core tasks, a few Forum posts (so a projection table exists), two devices, one blob, and one deleted row. Run `--account <test account id> --json` against it only. Check: exit status 0; stdout is one JSON page; `size_after` and `rows_read` are present; the figures match the synthetic rows; `d1Bytes` is close to `ledgerD1Bytes`; the lookup accepts the UUID; nothing in the output but numbers, classes, and the label. With a `D1 Read` token, also check whether D1 refuses a write (send one by hand to the test account's database only).
+3. Force one failure on purpose, for example a wrong `CLOUDFLARE_ACCOUNT_ID`, and check that the script prints only the category and stops.
+4. Run one page with `--limit 1`, then one with `--limit 5`, and compare the calls per account with the rows, and the `Cost` line with the rows read in the D1 dashboard.
+5. Only then run the full paged report, with working pages outside this checkout, and share only the aggregate.

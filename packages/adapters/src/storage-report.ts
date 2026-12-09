@@ -1,10 +1,11 @@
 // Operator storage report over the per-account tenant databases.
 //
-// Every tenant statement here returns counts and byte lengths only. A value
-// column may appear in a select list only as `length(CAST(col AS BLOB))`, and
-// namespace and table names only inside the fixed class mapping, which yields
-// string literals. tests/integration/storage-report.test.ts parses every
-// statement and fails if one selects a value column.
+// Every tenant statement here returns counts and summed byte lengths only. A
+// value column appears only as `length(CAST(col AS BLOB))` inside SUM, in the
+// fixed class mapping (which yields literals), or in an equality join between
+// two of the relay's own tables. tests/fixtures/storage-report-statements.sql
+// holds the exact text, and tests/integration/storage-report.test.ts checks
+// each statement's structure.
 
 import {
   STORAGE_CLASS_NAMES,
@@ -12,6 +13,7 @@ import {
   type StorageAccountMeasure,
   type StorageClassFigure,
   type StorageClassName,
+  type StorageFailureCategory,
   type StorageRowClass,
   type StorageRowStore,
 } from "@vaportown/contracts";
@@ -48,12 +50,14 @@ const ROW_CLASS_TABLES: Readonly<Record<StorageRowClass, readonly [string, strin
 };
 
 /** The fixed (namespace, table) to class mapping as SQL; every branch yields a literal. */
-export function rowClassCase(store: StorageRowStore): string {
+export function rowClassCase(store: StorageRowStore, alias = ""): string {
   const branches = STORAGE_ROW_CLASSES.flatMap(cls => {
     const match = ROW_CLASS_TABLES[cls];
     if (!match) return [];
     const [ns, table] = match;
-    const cond = table === null ? `namespace = '${ns}'` : `namespace = '${ns}' AND table_name = '${table}'`;
+    const cond = table === null
+      ? `${alias}namespace = '${ns}'`
+      : `${alias}namespace = '${ns}' AND ${alias}table_name = '${table}'`;
     return [`WHEN ${cond} THEN '${store}:${cls}'`];
   });
   return `CASE ${branches.join(" ")} ELSE '${store}:plugin.other' END`;
@@ -63,10 +67,7 @@ const len = (col: string) => `length(CAST(${col} AS BLOB))`;
 const sizeSum = (cols: readonly string[], intColumns: number) =>
   `COALESCE(SUM(${cols.map(len).join(" + ")} + ${intColumns * 8}), 0)`;
 
-type Window = { readonly lo: number; readonly hi: number };
-const inWindow = (w: Window, alias = "") => `${alias}rowid > ${w.lo} AND ${alias}rowid <= ${w.hi}`;
-
-/** Tables read in rowid windows, so no single statement scans more than one window. */
+/** Tables read in windows of keys, so no single statement scans more than one window. */
 export const WINDOWED_TABLES = [
   "_vapor_entities",
   "_vapor_changelog",
@@ -74,41 +75,87 @@ export const WINDOWED_TABLES = [
   "_vapor_blob_refs",
   "_vapor_blob_cleanup",
 ] as const;
-type WindowedTable = (typeof WINDOWED_TABLES)[number];
+export type WindowedTable = (typeof WINDOWED_TABLES)[number];
 
-export function maxRowidStatement(): string {
-  return `SELECT ${WINDOWED_TABLES.map(t => `(SELECT COALESCE(MAX(rowid), 0) FROM ${t}) AS ${t.slice(1)}_max`).join(", ")}`;
+/** The largest window one statement may scan. */
+export const STORAGE_MAX_WINDOW = 100_000;
+
+/**
+ * The next window of a table: the `size` smallest keys above `after`. Keys are
+ * rowids, so a pruned table (the changelog) costs one window per `size` rows
+ * that exist, not per `size` key values.
+ */
+export interface KeyWindow { readonly after: number; readonly size: number }
+
+function checkWindow(w: KeyWindow): void {
+  if (!Number.isSafeInteger(w.after) || w.after < 0) throw new Error("Invalid window start.");
+  if (!Number.isSafeInteger(w.size) || w.size < 1 || w.size > STORAGE_MAX_WINDOW) throw new Error("Invalid window size.");
 }
 
-export function windowStatements(table: WindowedTable, w: Window): string[] {
+const windowKeys = (table: WindowedTable, w: KeyWindow) =>
+  `SELECT rowid AS k FROM ${table} WHERE rowid > ${w.after} ORDER BY rowid LIMIT ${w.size}`;
+
+const inWindow = (table: WindowedTable, w: KeyWindow, alias = "") =>
+  `${alias}rowid > ${w.after} AND ${alias}rowid <= (SELECT COALESCE(MAX(k), 0) FROM (${windowKeys(table, w)}))`;
+
+/** How many keys the window holds and its last key; the key never leaves the report. */
+export function windowEndStatement(table: WindowedTable, w: KeyWindow): string {
+  checkWindow(w);
+  return `SELECT COUNT(*) AS taken, COALESCE(MAX(k), 0) AS last_key FROM (${windowKeys(table, w)})`;
+}
+
+/** The aggregate statements of one window of one table. */
+export function windowStatements(table: WindowedTable, w: KeyWindow): string[] {
+  checkWindow(w);
   switch (table) {
     case "_vapor_entities":
-      return [`SELECT ${rowClassCase("entities")} AS class, COUNT(*) AS count, ` +
-        `${sizeSum(["namespace", "table_name", "pk", "hlc", "col_hlcs_json", "envelope_json"], 4)} AS bytes, ` +
-        `COALESCE(SUM(deleted), 0) AS tombstones FROM _vapor_entities WHERE ${inWindow(w)} GROUP BY 1`];
+      return [
+        `SELECT ${rowClassCase("entities")} AS class, COUNT(*) AS count, ` +
+          `${sizeSum(["namespace", "table_name", "pk", "hlc", "col_hlcs_json", "envelope_json"], 4)} AS bytes, ` +
+          `COALESCE(SUM(deleted), 0) AS tombstones FROM _vapor_entities WHERE ${inWindow(table, w)} GROUP BY 1`,
+        `SELECT ${rowClassCase("projected", "e.")} AS class, COUNT(*) AS count, ` +
+          `COALESCE(SUM(${len("e.envelope_json")}), 0) AS bytes FROM _vapor_entities e ` +
+          `JOIN _vapor_plugin_schemas s ON s.namespace = e.namespace AND s.table_name = e.table_name ` +
+          `WHERE e.deleted = 0 AND ${inWindow(table, w, "e.")} GROUP BY 1`,
+      ];
     case "_vapor_changelog":
       return [`SELECT ${rowClassCase("changelog")} AS class, COUNT(*) AS count, ` +
         `${sizeSum(["namespace", "table_name", "pk", "op", "hlc", "col_hlcs_json", "envelope_json"], 2)} AS bytes ` +
-        `FROM _vapor_changelog WHERE ${inWindow(w)} GROUP BY 1`];
+        `FROM _vapor_changelog WHERE ${inWindow(table, w)} GROUP BY 1`];
     case "_vapor_blobs_meta":
       return [
         `SELECT CASE WHEN r.refs > 0 THEN 'blobs.referenced' ELSE 'blobs.unreferenced' END AS class, ` +
           `COUNT(*) AS count, COALESCE(SUM(m.bytes), 0) AS bytes FROM _vapor_blobs_meta m ` +
-          `LEFT JOIN _vapor_blob_refs r ON r.sha256 = m.sha256 WHERE ${inWindow(w, "m.")} GROUP BY 1`,
+          `LEFT JOIN _vapor_blob_refs r ON r.sha256 = m.sha256 WHERE ${inWindow(table, w, "m.")} GROUP BY 1`,
         `SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ` +
-          `${sizeSum(["sha256", "mime", "generation"], 2)} AS bytes FROM _vapor_blobs_meta WHERE ${inWindow(w)}`,
+          `${sizeSum(["sha256", "mime", "generation"], 2)} AS bytes FROM _vapor_blobs_meta WHERE ${inWindow(table, w)}`,
       ];
     case "_vapor_blob_refs":
       return [`SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ${sizeSum(["sha256"], 3)} AS bytes ` +
-        `FROM _vapor_blob_refs WHERE ${inWindow(w)}`];
+        `FROM _vapor_blob_refs WHERE ${inWindow(table, w)}`];
     case "_vapor_blob_cleanup":
       return [
         `SELECT 'blobs.cleanup_queued' AS class, COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes ` +
-          `FROM _vapor_blob_cleanup WHERE ${inWindow(w)}`,
+          `FROM _vapor_blob_cleanup WHERE ${inWindow(table, w)}`,
         `SELECT 'relay.blob_index' AS class, COUNT(*) AS count, ${sizeSum(["object_key"], 1)} AS bytes ` +
-          `FROM _vapor_blob_cleanup WHERE ${inWindow(w)}`,
+          `FROM _vapor_blob_cleanup WHERE ${inWindow(table, w)}`,
       ];
   }
+}
+
+/** One call's statements: each table still open contributes its aggregates and its window end. */
+export function windowCall(open: ReadonlyMap<WindowedTable, number>, size: number): { statements: string[]; ends: Map<WindowedTable, number> } {
+  const statements: string[] = [];
+  const ends = new Map<WindowedTable, number>();
+  for (const table of WINDOWED_TABLES) {
+    const after = open.get(table);
+    if (after === undefined) continue;
+    const w = { after, size };
+    statements.push(...windowStatements(table, w));
+    ends.set(table, statements.length);
+    statements.push(windowEndStatement(table, w));
+  }
+  return { statements, ends };
 }
 
 const PERIOD_RE = /^[0-9]{4}-[0-9]{2}$/;
@@ -130,10 +177,12 @@ export function fixedStatements(periodYm: string): string[] {
   ];
 }
 
-/** Every statement shape the report can send to a tenant database, for the column test. */
-export function allTenantStatements(): string[] {
-  const w = { lo: 0, hi: 1000 };
-  return [maxRowidStatement(), ...fixedStatements("2026-01"), ...WINDOWED_TABLES.flatMap(t => windowStatements(t, w))];
+/** Every statement the report sends to a tenant database, with the window shown as the first one. */
+export function allTenantStatements(periodYm = "2026-01", size = 20_000): string[] {
+  return [
+    ...fixedStatements(periodYm),
+    ...windowCall(new Map(WINDOWED_TABLES.map(t => [t, 0] as const)), size).statements,
+  ];
 }
 
 /** The control database query: one page of tenant registrations after an opaque row number. */
@@ -153,7 +202,7 @@ export function controlAccountStatement(accountId: string): string {
 const CLASS_SET = new Set<string>(STORAGE_CLASS_NAMES);
 const NUMERIC_KEYS = new Set([
   "count", "bytes", "tombstones", "ledger_d1_bytes", "ledger_r2_bytes", "monthly_write_ops",
-  "monthly_blob_puts", "current_period", ...WINDOWED_TABLES.map(t => `${t.slice(1)}_max`),
+  "monthly_blob_puts", "current_period", "taken", "last_key",
 ]);
 
 export function storageCount(value: unknown): number {
@@ -182,48 +231,67 @@ export class StorageBudgetExceeded extends Error {
   }
 }
 
+/** An account that could not be read, with a fixed category and no other text. */
+export class StorageAccountFailure extends Error {
+  constructor(readonly category: StorageFailureCategory) {
+    super(`Storage report could not read an account (${category}).`);
+  }
+}
+
+/**
+ * The fixed category of an error from a runner or from the report's own checks.
+ * A message is matched only to choose the category; no part of it is kept.
+ */
+export function classifyStorageFailure(err: unknown): StorageFailureCategory {
+  if (err instanceof StorageAccountFailure) return err.category;
+  if (err instanceof TypeError) return "shape";
+  const text = err instanceof Error ? err.message : "";
+  if (/no such table/i.test(text)) return "no-schema";
+  return "other";
+}
+
 export interface StorageBudget {
-  /** Rows still allowed this invocation; decremented as tenants are read. */
+  /** Rows still allowed this invocation; reduced by every call, failed accounts included. */
   rowsLeft: number;
   readonly deadlineMs: number;
   readonly nowMs: () => number;
 }
 
 export interface StorageCost {
+  calls: number;
   tenantStatements: number;
   tenantRowsRead: number;
   controlRowsRead: number;
 }
 
-/** Measure one tenant database through `run`, in rowid windows, within `budget`. */
+/** Measure one tenant database through `run`, a window of keys at a time, within `budget`. */
 export async function measureTenant(
   run: StorageSqlRunner,
   opts: { readonly label: string; readonly window: number; readonly periodYm: string; readonly budget: StorageBudget; readonly cost: StorageCost },
 ): Promise<StorageAccountMeasure> {
   const { budget, cost } = opts;
-  if (!Number.isSafeInteger(opts.window) || opts.window < 1) throw new Error("Invalid window.");
+  if (!Number.isSafeInteger(opts.window) || opts.window < 1 || opts.window > STORAGE_MAX_WINDOW) throw new Error("Invalid window.");
   let sizeAfter: number | null = null;
-  let rowsSpent = 0;
 
   const exec = async (statements: readonly string[]) => {
     if (budget.nowMs() > budget.deadlineMs) throw new StorageBudgetExceeded("time-budget");
+    cost.calls += 1;
     const results = await run(statements);
-    if (results.length !== statements.length) throw new Error("Storage report result count mismatch.");
+    if (results.length !== statements.length) throw new StorageAccountFailure("shape");
     cost.tenantStatements += statements.length;
+    let read = 0;
     for (const r of results) {
       for (const row of r.rows) checkTenantRow(row);
       if (typeof r.sizeAfter === "number" && Number.isFinite(r.sizeAfter)) sizeAfter = Math.max(sizeAfter ?? 0, r.sizeAfter);
-      const counted = r.rows.reduce((s, row) => s + storageCount(row["count"]), 0);
-      const read = Math.max(counted, r.rowsRead ?? 0);
-      rowsSpent += read;
-      cost.tenantRowsRead += read;
+      const counted = r.rows.reduce((s, row) => s + storageCount(row["count"]) + storageCount(row["taken"]), 0);
+      read += Math.max(counted, r.rowsRead ?? 0);
     }
-    if (rowsSpent > budget.rowsLeft) throw new StorageBudgetExceeded("row-budget");
+    cost.tenantRowsRead += read;
+    budget.rowsLeft -= read;
+    if (budget.rowsLeft < 0) throw new StorageBudgetExceeded("row-budget");
     return results;
   };
 
-  const [maxes, ...fixed] = await exec([maxRowidStatement(), ...fixedStatements(opts.periodYm)]);
-  const maxRow = maxes!.rows[0] ?? {};
   const figures: StorageClassFigure[] = [];
   let tombstones = 0;
   const take = (rows: readonly Record<string, unknown>[]) => {
@@ -233,18 +301,27 @@ export async function measureTenant(
       tombstones += storageCount(row["tombstones"]);
     }
   };
+
+  const fixed = await exec(fixedStatements(opts.periodYm));
   for (const r of fixed.slice(0, 3)) take(r.rows);
   const ledger = fixed[3]!.rows[0] ?? {};
   const current = storageCount(fixed[4]!.rows[0]?.["current_period"]) > 0;
 
-  const limits = WINDOWED_TABLES.map(t => [t, storageCount(maxRow[`${t.slice(1)}_max`])] as const);
-  for (let lo = 0; limits.some(([, max]) => lo < max); lo += opts.window) {
-    const w = { lo, hi: lo + opts.window };
-    const statements = limits.filter(([, max]) => lo < max).flatMap(([t]) => windowStatements(t, w));
-    for (const r of await exec(statements)) take(r.rows);
+  // Every table starts below its smallest key and moves to the last key read.
+  const open = new Map<WindowedTable, number>(WINDOWED_TABLES.map(t => [t, 0]));
+  while (open.size) {
+    const { statements, ends } = windowCall(open, opts.window);
+    const results = await exec(statements);
+    results.forEach((r, i) => { if (![...ends.values()].includes(i)) take(r.rows); });
+    for (const [table, i] of ends) {
+      const end = results[i]!.rows[0] ?? {};
+      const taken = storageCount(end["taken"]);
+      const last = storageCount(end["last_key"]);
+      if (taken < opts.window || last <= open.get(table)!) open.delete(table);
+      else open.set(table, last);
+    }
   }
 
-  budget.rowsLeft -= rowsSpent;
   const ledgerD1Bytes = storageCount(ledger["ledger_d1_bytes"]);
   return {
     label: opts.label,
@@ -267,3 +344,6 @@ export async function createRunLabeller(key?: Uint8Array<ArrayBuffer>): Promise<
     return `acct-${Array.from(mac.slice(0, 8), b => b.toString(16).padStart(2, "0")).join("")}`;
   };
 }
+
+/** Tenant database ids are Cloudflare UUIDs written by the provisioner. */
+export const STORAGE_TENANT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

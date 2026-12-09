@@ -131,7 +131,7 @@ Run `node --import tsx scripts/test-released-mission-relay.mjs 0.7.0 /path/to/ex
 
 ### Storage report
 
-`scripts/storage-report.mjs` measures the bytes and rows each tenant holds in its D1 database and in blob storage, against the sync caps, and reads sizes and counts only. It runs from the operator's machine with the operator's own `wrangler login`; start with `node --import tsx scripts/storage-report.mjs --dry-run`. [`docs/storage-report.md`](docs/storage-report.md) gives the steps, what it reads and never reads, and what a run costs. The test that fails if a statement selects a stored value is `node --import tsx --test tests/integration/storage-report.test.ts`.
+`scripts/storage-report.mjs` measures the bytes and rows each tenant holds in its D1 database and in blob storage, against the sync caps, and reads sizes and counts only. It runs from the operator's machine with the operator's own Cloudflare credentials and prints only a rounded aggregate; per-tenant working pages stay outside this checkout. Start with `node --import tsx scripts/storage-report.mjs --dry-run` or `--print-plan`. [`docs/storage-report.md`](docs/storage-report.md) gives the steps, what it reads and never reads, what a run costs, and the first production run. `tests/fixtures/storage-report-statements.sql` holds every statement it sends; change it only with a review (`UPDATE_STORAGE_STATEMENTS=1 node --import tsx --test tests/integration/storage-report.test.ts`).
 
 ### Official plugin registry
 

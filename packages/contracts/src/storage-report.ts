@@ -1,6 +1,7 @@
-// Storage report: the shape an operator sees. Every field is a number, a class
-// name from the fixed lists below, or an opaque account label. Nothing here can
-// carry a stored value, a key, a name, or an address.
+// Storage report: the shapes an operator sees. Every field is a number, null
+// (a suppressed figure), a class name or category from the fixed lists below,
+// or an opaque account label. Nothing here can carry a stored value, a key, a
+// name, or an address.
 
 /** Classes of synced rows, derived from (namespace, table) by a fixed mapping. */
 export const STORAGE_ROW_CLASSES = [
@@ -18,8 +19,12 @@ export const STORAGE_ROW_CLASSES = [
 ] as const;
 export type StorageRowClass = (typeof STORAGE_ROW_CLASSES)[number];
 
-/** Where a row class is stored in the tenant database. */
-export const STORAGE_ROW_STORES = ["entities", "changelog"] as const;
+/**
+ * Where a row class is stored in the tenant database. `projected` is an
+ * estimate: the envelope bytes of live rows whose table has a registered plugin
+ * schema, an upper bound on the copy the relay keeps in projection tables.
+ */
+export const STORAGE_ROW_STORES = ["entities", "changelog", "projected"] as const;
 export type StorageRowStore = (typeof STORAGE_ROW_STORES)[number];
 
 /** The relay's own bookkeeping tables in the tenant database. */
@@ -50,6 +55,21 @@ export const STORAGE_CLASS_NAMES: readonly StorageClassName[] = [
   ...STORAGE_BLOB_CLASSES,
 ];
 
+/**
+ * Why an account could not be read. Chosen by the report from fixed signals;
+ * no text from wrangler, Cloudflare, or SQLite is ever kept.
+ */
+export const STORAGE_FAILURE_CATEGORIES = [
+  "auth",
+  "rate-limit",
+  "not-found",
+  "no-schema",
+  "timeout",
+  "shape",
+  "other",
+] as const;
+export type StorageFailureCategory = (typeof STORAGE_FAILURE_CATEGORIES)[number];
+
 /** `acct-` and 16 hex digits of a per-run keyed digest, or the id the operator asked for. */
 export type StorageAccountLabel = string;
 
@@ -79,8 +99,12 @@ export interface StorageAccountReport {
   readonly d1Bytes: number;
   readonly d1CapBytes: number;
   readonly d1CapShare: number;
-  /** Bytes of all row, relay, and changelog classes; the rest of d1Bytes is indexes and page overhead. */
+  /** Bytes of the entity, changelog, and relay classes. */
   readonly d1PayloadBytes: number;
+  /** d1Bytes minus d1PayloadBytes: indexes, plugin projection tables, and free pages. */
+  readonly d1GapBytes: number;
+  /** Estimated bytes of the plugin projection copy (sum of the `projected:` classes). */
+  readonly projectedBytes: number;
   readonly r2Bytes: number;
   readonly r2Objects: number;
   readonly r2CapBytes: number;
@@ -116,6 +140,8 @@ export interface StorageReportSummary {
   readonly totals: {
     readonly d1Bytes: number;
     readonly d1PayloadBytes: number;
+    readonly d1GapBytes: number;
+    readonly projectedBytes: number;
     readonly r2Bytes: number;
     readonly r2Objects: number;
     readonly writesThisMonth: number;
@@ -128,14 +154,31 @@ export interface StorageReportSummary {
   readonly largestClasses: readonly StorageClassName[];
 }
 
+export type StorageStopReason =
+  | "end"
+  | "account-limit"
+  | "row-budget"
+  | "time-budget"
+  | "failure"
+  | "single-account";
+
+/**
+ * One invocation's working file. It holds per-account figures and stays on the
+ * operator's machine; only a StorageAggregate is shared.
+ */
 export interface StorageReportPage {
-  readonly format: "vapor-storage-report/1";
+  readonly format: "vapor-storage-report/2";
   readonly accounts: readonly StorageAccountReport[];
   readonly failedAccounts: number;
+  /** The failure that stopped the page, if one did. */
+  readonly failure: StorageFailureCategory | null;
   /** Opaque resume point (a control-database row number), or null when the run reached the end. */
   readonly nextCursor: number | null;
-  readonly stoppedBy: "end" | "account-limit" | "row-budget" | "time-budget" | "single-account";
+  /** When a failure stopped the page: the cursor that skips the failed account. */
+  readonly skipCursor: number | null;
+  readonly stoppedBy: StorageStopReason;
   readonly cost: {
+    readonly calls: number;
     readonly tenantStatements: number;
     readonly tenantRowsRead: number;
     readonly controlRowsRead: number;
@@ -143,27 +186,67 @@ export interface StorageReportPage {
   readonly summary: StorageReportSummary;
 }
 
-const LABEL_RE = /^(acct-[0-9a-f]{16}|[a-z0-9_-]{1,54})$/;
+/** A figure, or null where fewer accounts than the group minimum contributed to it. */
+export type StorageShared = number | null;
+
+export interface StorageSharedDistribution {
+  readonly median: StorageShared;
+  readonly p90: StorageShared;
+  readonly p99: StorageShared;
+  readonly max: StorageShared;
+}
+
+export interface StorageSharedClass {
+  readonly class: StorageClassName;
+  readonly accounts: StorageShared;
+  readonly count: StorageShared;
+  readonly bytes: StorageShared;
+}
+
+/**
+ * The shareable form: totals, class totals, and distributions, every figure
+ * rounded to two significant digits, and every group of fewer than
+ * `minGroup` accounts suppressed (null).
+ */
+export interface StorageAggregate {
+  readonly format: "vapor-storage-aggregate/1";
+  readonly minGroup: number;
+  readonly accounts: StorageShared;
+  readonly failedAccounts: StorageShared;
+  readonly totals: {
+    readonly d1Bytes: StorageShared;
+    readonly d1PayloadBytes: StorageShared;
+    readonly d1GapBytes: StorageShared;
+    readonly projectedBytes: StorageShared;
+    readonly r2Bytes: StorageShared;
+    readonly r2Objects: StorageShared;
+    readonly writesThisMonth: StorageShared;
+  };
+  readonly classes: readonly StorageSharedClass[];
+  readonly d1Bytes: StorageSharedDistribution;
+  readonly d1GapBytes: StorageSharedDistribution;
+  readonly r2Bytes: StorageSharedDistribution;
+  readonly d1Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
+  readonly r2Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
+}
+
+const DIGEST_LABEL_RE = /^acct-[0-9a-f]{16}$/;
+const ID_LABEL_RE = /^[a-z0-9_-]{1,54}$/;
 const CLASS_SET = new Set<string>(STORAGE_CLASS_NAMES);
+const FAILURE_SET = new Set<string>(STORAGE_FAILURE_CATEGORIES);
+const STOP_SET = new Set(["end", "account-limit", "row-budget", "time-budget", "failure", "single-account"]);
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-/**
- * Refuse any page that holds something other than numbers, fixed class names, and
- * labels. The report writer runs this before it prints or saves a page.
- */
-export function assertStorageReportPage(value: unknown): asserts value is StorageReportPage {
+function walkShape(value: unknown, allowString: (key: string, text: string) => boolean): void {
   const fail = (where: string): never => { throw new TypeError(`Storage report shape refused at ${where}.`); };
   const walk = (node: unknown, path: string): void => {
     if (node === null || isCount(node)) return;
     if (typeof node === "string") {
-      const key = path.slice(path.lastIndexOf(".") + 1);
-      if (key === "label" && LABEL_RE.test(node)) return;
-      if (key === "format" && node === "vapor-storage-report/1") return;
-      if (key === "stoppedBy" && ["end", "account-limit", "row-budget", "time-budget", "single-account"].includes(node)) return;
-      if ((key === "class" || /^largestClasses\[\d+\]$/.test(key)) && CLASS_SET.has(node)) return;
+      const key = path.slice(path.lastIndexOf(".") + 1).replace(/\[\d+\]$/, "");
+      if (allowString(key, node)) return;
       fail(path);
     }
     if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${path}[${i}]`)); return; }
@@ -173,5 +256,27 @@ export function assertStorageReportPage(value: unknown): asserts value is Storag
     }
     fail(path);
   };
-  walk(value, "page");
+  walk(value, "root");
+}
+
+/**
+ * Refuse any page that holds something other than numbers, fixed class names,
+ * fixed categories, and labels. The report runs this before it prints or saves.
+ */
+export function assertStorageReportPage(value: unknown): asserts value is StorageReportPage {
+  const single = (value as { stoppedBy?: unknown } | null)?.stoppedBy === "single-account";
+  walkShape(value, (key, text) => {
+    if (key === "label") return DIGEST_LABEL_RE.test(text) || (single && ID_LABEL_RE.test(text));
+    if (key === "format") return text === "vapor-storage-report/2";
+    if (key === "stoppedBy") return STOP_SET.has(text);
+    if (key === "failure") return FAILURE_SET.has(text);
+    if (key === "class" || key === "largestClasses") return CLASS_SET.has(text);
+    return false;
+  });
+}
+
+/** Refuse any aggregate that holds something other than numbers, nulls, and fixed class names. */
+export function assertStorageAggregate(value: unknown): asserts value is StorageAggregate {
+  walkShape(value, (key, text) =>
+    (key === "format" && text === "vapor-storage-aggregate/1") || (key === "class" && CLASS_SET.has(text)));
 }

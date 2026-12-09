@@ -2,11 +2,15 @@ import {
   STORAGE_CLASS_NAMES,
   type StorageAccountMeasure,
   type StorageAccountReport,
+  type StorageAggregate,
   type StorageCapCounts,
   type StorageClassFigure,
   type StorageClassName,
   type StorageDistribution,
   type StorageReportSummary,
+  type StorageShared,
+  type StorageSharedClass,
+  type StorageSharedDistribution,
 } from "@vaportown/contracts";
 
 const CLASS_ORDER = new Map(STORAGE_CLASS_NAMES.map((name, i) => [name, i]));
@@ -39,6 +43,7 @@ export function largestClasses(classes: readonly StorageClassFigure[], n = 3): S
 }
 
 const isBlobClass = (name: StorageClassName) => name.startsWith("blobs.");
+const isProjectedClass = (name: StorageClassName) => name.startsWith("projected:");
 
 function share(bytes: number, cap: number): number {
   return cap > 0 ? Math.round((bytes / cap) * 1e6) / 1e6 : 0;
@@ -49,15 +54,18 @@ export function buildAccountReport(
   caps: { readonly d1CapBytes: number; readonly r2CapBytes: number },
 ): StorageAccountReport {
   const classes = mergeClassFigures([m.classes]);
-  const d1Classes = classes.filter(c => !isBlobClass(c.class));
+  const d1Classes = classes.filter(c => !isBlobClass(c.class) && !isProjectedClass(c.class));
   const blobClasses = classes.filter(c => isBlobClass(c.class));
   const r2Bytes = blobClasses.reduce((s, c) => s + c.bytes, 0);
+  const d1PayloadBytes = d1Classes.reduce((s, c) => s + c.bytes, 0);
   return {
     label: m.label,
     d1Bytes: m.d1Bytes,
     d1CapBytes: caps.d1CapBytes,
     d1CapShare: share(m.d1Bytes, caps.d1CapBytes),
-    d1PayloadBytes: d1Classes.reduce((s, c) => s + c.bytes, 0),
+    d1PayloadBytes,
+    d1GapBytes: Math.max(0, m.d1Bytes - d1PayloadBytes),
+    projectedBytes: classes.filter(c => isProjectedClass(c.class)).reduce((s, c) => s + c.bytes, 0),
     r2Bytes,
     r2Objects: blobClasses.reduce((s, c) => s + c.count, 0),
     r2CapBytes: caps.r2CapBytes,
@@ -68,7 +76,7 @@ export function buildAccountReport(
     blobPutsThisMonth: m.blobPutsThisMonth,
     tombstones: m.tombstones,
     classes,
-    largestClasses: largestClasses(classes),
+    largestClasses: largestClasses(classes.filter(c => !isProjectedClass(c.class))),
   };
 }
 
@@ -111,6 +119,8 @@ export function summarizeStorage(
     totals: {
       d1Bytes: sum(a => a.d1Bytes),
       d1PayloadBytes: sum(a => a.d1PayloadBytes),
+      d1GapBytes: sum(a => a.d1GapBytes),
+      projectedBytes: sum(a => a.projectedBytes),
       r2Bytes: sum(a => a.r2Bytes),
       r2Objects: sum(a => a.r2Objects),
       writesThisMonth: sum(a => a.writesThisMonth),
@@ -120,6 +130,73 @@ export function summarizeStorage(
     r2Bytes: distribution(accounts.map(a => a.r2Bytes)),
     d1Cap: capCounts(accounts.map(a => a.d1CapShare)),
     r2Cap: capCounts(accounts.map(a => a.r2CapShare)),
-    largestClasses: largestClasses(classes),
+    largestClasses: largestClasses(classes.filter(c => !isProjectedClass(c.class))),
+  };
+}
+
+/** Smallest number of accounts behind any figure in a shared aggregate. */
+export const STORAGE_MIN_GROUP = 5;
+
+/** Round to two significant digits. */
+export function roundShared(n: number): number {
+  return n === 0 ? 0 : Number(n.toPrecision(2));
+}
+
+/**
+ * The shareable form of a set of account reports. Figures are rounded to two
+ * significant digits; a figure that fewer than `minGroup` accounts contribute
+ * to is null; a class that fewer than `minGroup` accounts hold is left out.
+ */
+export function aggregateStorage(
+  accounts: readonly StorageAccountReport[],
+  failedAccounts = 0,
+  minGroup = STORAGE_MIN_GROUP,
+): StorageAggregate {
+  const enough = accounts.length >= minGroup;
+  const shared = (n: number): StorageShared => (enough ? roundShared(n) : null);
+  const sum = (pick: (a: StorageAccountReport) => number) => shared(accounts.reduce((s, a) => s + pick(a), 0));
+  const dist = (values: number[]): StorageSharedDistribution => {
+    if (!enough) return { median: null, p90: null, p99: null, max: null };
+    const d = distribution(values);
+    return { median: roundShared(d.median), p90: roundShared(d.p90), p99: roundShared(d.p99), max: roundShared(d.max) };
+  };
+  const bucket = (n: number): StorageShared => (!enough ? null : n === 0 ? 0 : n < minGroup ? null : roundShared(n));
+  const caps = (shares: number[]) => {
+    const c = capCounts(shares);
+    return { over50: bucket(c.over50), over80: bucket(c.over80), over100: bucket(c.over100) };
+  };
+  const classes: StorageSharedClass[] = [];
+  if (enough) {
+    for (const name of STORAGE_CLASS_NAMES) {
+      const holders = accounts.map(a => a.classes.find(c => c.class === name)).filter((c): c is StorageClassFigure => !!c && c.count > 0);
+      if (holders.length < minGroup) continue;
+      classes.push({
+        class: name,
+        accounts: roundShared(holders.length),
+        count: roundShared(holders.reduce((s, c) => s + c.count, 0)),
+        bytes: roundShared(holders.reduce((s, c) => s + c.bytes, 0)),
+      });
+    }
+  }
+  return {
+    format: "vapor-storage-aggregate/1",
+    minGroup,
+    accounts: roundShared(accounts.length),
+    failedAccounts: roundShared(failedAccounts),
+    totals: {
+      d1Bytes: sum(a => a.d1Bytes),
+      d1PayloadBytes: sum(a => a.d1PayloadBytes),
+      d1GapBytes: sum(a => a.d1GapBytes),
+      projectedBytes: sum(a => a.projectedBytes),
+      r2Bytes: sum(a => a.r2Bytes),
+      r2Objects: sum(a => a.r2Objects),
+      writesThisMonth: sum(a => a.writesThisMonth),
+    },
+    classes,
+    d1Bytes: dist(accounts.map(a => a.d1Bytes)),
+    d1GapBytes: dist(accounts.map(a => a.d1GapBytes)),
+    r2Bytes: dist(accounts.map(a => a.r2Bytes)),
+    d1Cap: caps(accounts.map(a => a.d1CapShare)),
+    r2Cap: caps(accounts.map(a => a.r2CapShare)),
   };
 }

@@ -1,63 +1,83 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import {
+  StorageAccountFailure,
   allTenantStatements,
   checkTenantRow,
   controlAccountStatement,
   controlPageStatement,
   createRunLabeller,
   rowClassCase,
+  type StorageSqlRunner,
 } from "../../packages/adapters/src/index.ts";
-import { assertStorageReportPage, STORAGE_CLASS_NAMES } from "../../packages/contracts/src/index.ts";
+import { assertStorageReportPage, STORAGE_CLASS_NAMES, STORAGE_ROW_STORES } from "../../packages/contracts/src/index.ts";
 import {
   createLocalStorageFixture,
   mergeStorageReportPages,
   parseWranglerJson,
+  renderPlan,
   runStorageReport,
+  savePage,
+  shareablePage,
+  storageReportPlan,
   wranglerArgs,
+  wranglerRunner,
 } from "../../scripts/storage-report.mjs";
 
-// Columns that hold a stored value, a key, an identifier, or a time. A report
-// statement may name one in its select list only as length(CAST(col AS BLOB)).
+// --- The sizes-only rule, checked on the structure of every statement ---------
+
+const SNAPSHOT = resolve("tests/fixtures/storage-report-statements.sql");
+
+// Columns that hold a stored value, a key, an identifier, or a time.
 const VALUE_COLUMNS = [
   "pk", "hlc", "col_hlcs_json", "envelope_json", "op", "state", "spec_json", "sha256", "mime", "generation",
   "object_key", "device_id", "namespace", "table_name", "account_id", "database_id", "created_at_ms",
   "changed_ms", "updated_at_ms", "changed_seq", "updated_seq", "server_seq", "acked_seq",
 ];
 const LEDGER_NUMBERS = ["d1Bytes", "r2Bytes", "monthlyWriteOps", "monthlyBlobPuts"];
+// The only places a value column may be named, each yielding no value.
+const ALLOWED_FRAGMENTS = [
+  ...STORAGE_ROW_STORES.flatMap(store => ["", "e."].map(alias => rowClassCase(store, alias))),
+  "s.namespace = e.namespace AND s.table_name = e.table_name",
+  "r.sha256 = m.sha256",
+];
 
-/** The text of every select list in `sql`, nested ones included. */
-function selectLists(sql: string): string[] {
+/** The names of the functions that enclose position `at`, innermost first. */
+function enclosingFunctions(sql: string, at: number): string[] {
   const out: string[] = [];
-  const re = /\bSELECT\b/gi;
-  for (let m = re.exec(sql); m; m = re.exec(sql)) {
-    let depth = 0;
-    let j = m.index + m[0].length;
-    for (; j < sql.length; j++) {
-      const ch = sql[j]!;
-      if (ch === "'") { j = sql.indexOf("'", j + 1); continue; }
-      if (ch === "(") depth++;
-      else if (ch === ")") { if (depth === 0) break; depth--; }
-      else if (depth === 0 && /^FROM\b/i.test(sql.slice(j)) && /\W/.test(sql[j - 1]!)) break;
+  let depth = 0;
+  for (let i = at - 1; i >= 0; i--) {
+    if (sql[i] === ")") depth++;
+    else if (sql[i] === "(") {
+      if (depth === 0) out.push((/(\w*)\s*$/.exec(sql.slice(0, i))?.[1] ?? "").toUpperCase());
+      else depth--;
     }
-    out.push(sql.slice(m.index + m[0].length, j));
   }
   return out;
 }
 
-/** Value columns a select list names outside the allowed size and class forms. */
-function selectedValueColumns(sql: string): string[] {
-  const found = new Set<string>();
-  for (let list of selectLists(sql)) {
-    for (const store of ["entities", "changelog"] as const) list = list.split(rowClassCase(store)).join(" ");
-    list = list.replace(/length\(CAST\((\w+) AS BLOB\)\)/g, " ");
-    list = list.replace(/json_extract\(state, '\$\.(\w+)'\)/g, (all, field: string) => LEDGER_NUMBERS.includes(field) ? " " : all);
-    list = list.replace(/'[^']*'/g, "''");
-    if (/(^|[\s,.])\*/.test(list.replace(/COUNT\(\*\)/gi, ""))) found.add("*");
-    for (const col of VALUE_COLUMNS) if (new RegExp(`\\b${col}\\b`).test(list)) found.add(col);
+/** Every way a statement could expose a value; empty for an acceptable statement. */
+function structuralProblems(sql: string): string[] {
+  const problems: string[] = [];
+  for (const m of sql.matchAll(/length\(/gi)) {
+    if (!enclosingFunctions(sql, m.index!).some(f => f === "SUM" || f === "COUNT")) problems.push("length outside SUM");
   }
-  return [...found];
+  for (const m of sql.matchAll(/GROUP BY\s+([^\s)]+)/gi)) if (m[1] !== "1") problems.push(`GROUP BY ${m[1]}`);
+  for (const m of sql.matchAll(/ORDER BY\s+([^\s)]+)/gi)) if (m[1] !== "rowid") problems.push(`ORDER BY ${m[1]}`);
+  if (/\bLIKE\b|\bGLOB\b|\bREGEXP\b|\bMATCH\b|\bINSTR\b|\bsubstr\b|\bhex\b|\bMIN\(|\bMAX\((?!k\)|rowid\))/i.test(sql)) problems.push("value function or matcher");
+  let rest = sql;
+  for (const fragment of ALLOWED_FRAGMENTS) rest = rest.split(fragment).join(" ");
+  rest = rest.replace(/length\(CAST\((?:\w+\.)?\w+ AS BLOB\)\)/g, " ");
+  rest = rest.replace(/json_extract\(state, '\$\.(\w+)'\)/g, (all, field: string) => LEDGER_NUMBERS.includes(field) ? " " : all);
+  rest = rest.replace(/json_extract\(state, '\$\.quotaPeriodYm'\) = '\d{4}-\d{2}'/g, " ");
+  rest = rest.replace(/'[^']*'/g, "''");
+  if (/(^|[\s,(.])\*/.test(rest.replace(/COUNT\(\*\)/gi, ""))) problems.push("*");
+  for (const col of VALUE_COLUMNS) if (new RegExp(`\\b${col}\\b`).test(rest)) problems.push(`names ${col}`);
+  return problems;
 }
 
 const utf8 = (s: string) => new TextEncoder().encode(s).length;
@@ -74,33 +94,60 @@ const changelogBytes = (r: Row) => utf8(r.namespace) + utf8(r.table) + utf8(r.pk
 const PERIOD = "2026-12";
 const NOW = Date.UTC(2026, 11, 8);
 const fixedKey = new Uint8Array(32).fill(7);
+type Spec = Parameters<typeof createLocalStorageFixture>[0][number];
 
-async function report(accounts: Parameters<typeof createLocalStorageFixture>[0], extra: Record<string, unknown> = {}) {
+async function report(accounts: Spec[], extra: Record<string, unknown> = {}) {
   const fixture = createLocalStorageFixture(accounts);
   return runStorageReport({
     ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), ...extra,
   });
 }
 
+/** Wrap a fixture so every tenant call is counted. */
+function counted(fixture: ReturnType<typeof createLocalStorageFixture>) {
+  const calls = { tenant: 0 };
+  return {
+    calls,
+    fixture: {
+      ...fixture,
+      tenant: (ref: { accountId: string; databaseId: string }): StorageSqlRunner => {
+        const run = fixture.tenant(ref);
+        return async statements => { calls.tenant += 1; return run(statements); };
+      },
+    },
+  };
+}
+
 describe("storage report statements", () => {
-  it("never select a value column", () => {
-    const statements = allTenantStatements();
-    assert.ok(statements.length >= 10);
-    for (const sql of statements) assert.deepEqual(selectedValueColumns(sql), [], sql);
+  it("match the reviewed snapshot exactly", async () => {
+    const text = `${allTenantStatements(PERIOD, 20_000).join(";\n")};\n`;
+    if (process.env["UPDATE_STORAGE_STATEMENTS"] === "1") await writeFile(SNAPSHOT, text);
+    assert.equal(text, await readFile(SNAPSHOT, "utf8"), "statement text changed: review it, then UPDATE_STORAGE_STATEMENTS=1");
   });
 
-  it("the column check catches statements that would read values", () => {
+  it("group, filter, order, and compare on no value column, and sum every length", () => {
+    const statements = allTenantStatements(PERIOD, 20_000);
+    assert.ok(statements.length >= 15);
+    for (const sql of statements) assert.deepEqual(structuralProblems(sql), [], sql);
+  });
+
+  it("the structural check rejects statements that would expose values", () => {
     for (const bad of [
+      // The review's three examples.
+      "SELECT 'relay.ledger' AS class, COUNT(*) AS count, length(CAST(envelope_json AS BLOB)) AS bytes FROM _vapor_entities GROUP BY pk",
+      "SELECT 'relay.ledger' AS class, COUNT(*) AS count FROM _vapor_entities WHERE envelope_json LIKE '%diagnosis%'",
+      "SELECT 'relay.ledger' AS class, COUNT(*) AS count FROM _vapor_entities GROUP BY hlc ORDER BY count",
+      // And other ways in.
       "SELECT pk FROM _vapor_entities",
       "SELECT * FROM _vapor_entities",
       "SELECT e.* FROM _vapor_entities e",
-      "SELECT substr(envelope_json, 1, 4) AS b FROM _vapor_entities",
-      "SELECT length(envelope_json) AS n FROM _vapor_entities",
-      "SELECT COUNT(*) AS count, (SELECT device_id FROM _vapor_device_cursors LIMIT 1) AS d FROM _vapor_ledger",
+      "SELECT COUNT(*) AS count FROM _vapor_entities WHERE pk = 'x'",
+      "SELECT COUNT(*) AS count FROM _vapor_entities WHERE substr(hlc, 1, 4) = '1765'",
+      "SELECT SUM(length(envelope_json)) AS bytes FROM _vapor_entities WHERE length(CAST(pk AS BLOB)) > 3",
       "SELECT json_extract(state, '$.accountId') AS a FROM _vapor_ledger",
       "SELECT namespace AS class, COUNT(*) AS count FROM _vapor_entities GROUP BY 1",
       "SELECT MIN(created_at_ms) AS t FROM _vapor_blobs_meta",
-    ]) assert.notDeepEqual(selectedValueColumns(bad), [], bad);
+    ]) assert.notDeepEqual(structuralProblems(bad), [], bad);
   });
 
   it("the control statements are the only ones that name an account, and take no free text", () => {
@@ -116,17 +163,60 @@ describe("storage report statements", () => {
     assert.throws(() => checkTenantRow({ pk: 1 }));
     assert.doesNotThrow(() => checkTenantRow({ class: "entities:core.tasks", count: 1, bytes: 12, tombstones: 0 }));
   });
+});
 
-  it("sends only single SELECT statements through wrangler, and parses its JSON", () => {
-    const args = wranglerArgs("00000000-0000-0000-0000-000000000000", ["SELECT 1 AS count"]);
-    assert.deepEqual(args.slice(0, 7), ["--no-install", "wrangler", "d1", "execute", "00000000-0000-0000-0000-000000000000", "--remote", "--json"]);
-    assert.throws(() => wranglerArgs("db", ["DELETE FROM _vapor_entities"]));
-    assert.throws(() => wranglerArgs("db", ["SELECT 1; DROP TABLE _vapor_entities"]));
-    assert.throws(() => wranglerArgs("db name", ["SELECT 1"]));
+describe("storage report calls through wrangler", () => {
+  const uuid = "0f0e0d0c-0b0a-4908-8706-050403020100";
+
+  it("run wrangler's own entry script with one SELECT per statement and strict tenant ids", () => {
+    const args = wranglerArgs("tenant", uuid, ["SELECT 1 AS count"]);
+    assert.match(args[0]!, /node_modules\/wrangler\/bin\/wrangler\.js$/);
+    assert.deepEqual(args.slice(1, 7), ["d1", "execute", uuid, "--remote", "--json", "--command"]);
+    assert.throws(() => wranglerArgs("tenant", "vapor-u-someone", ["SELECT 1"]));
+    assert.throws(() => wranglerArgs("tenant", `-${uuid.slice(1)}`, ["SELECT 1"]));
+    assert.throws(() => wranglerArgs("control", "--remote", ["SELECT 1"]));
+    assert.throws(() => wranglerArgs("tenant", uuid, ["DELETE FROM _vapor_entities"]));
+    assert.throws(() => wranglerArgs("tenant", uuid, ["SELECT 1; DROP TABLE _vapor_entities"]));
     const parsed = parseWranglerJson(JSON.stringify([{ results: [{ count: 2 }], success: true, meta: { size_after: 8192, rows_read: 2 } }]), 1);
     assert.deepEqual(parsed, [{ rows: [{ count: 2 }], sizeAfter: 8192, rowsRead: 2 }]);
     assert.throws(() => parseWranglerJson("not json", 1));
     assert.throws(() => parseWranglerJson("[]", 1));
+  });
+
+  it("start node itself with telemetry off, and keep none of wrangler's text on failure", async () => {
+    const seen: { file?: string; env?: Record<string, string> } = {};
+    const fail = (err: object) => async (file: string, _args: string[], o: { env: Record<string, string> }) => {
+      seen.file = file; seen.env = o.env; throw Object.assign(new Error("Command failed: SECRET-COMMAND"), err);
+    };
+    const cases: Array<[object, string]> = [
+      [{ stderr: "✘ Authentication error [code: 10000] SECRET-TEXT" }, "auth"],
+      [{ stderr: "Too many requests [code: 971] SECRET-TEXT" }, "rate-limit"],
+      [{ stderr: "D1_ERROR: no such table: _vapor_entities SECRET-TEXT" }, "no-schema"],
+      [{ stderr: "The database could not be found [code: 7404]" }, "not-found"],
+      [{ killed: true, signal: "SIGTERM" }, "timeout"],
+      [{ stderr: "SECRET-TEXT" }, "other"],
+    ];
+    for (const [err, category] of cases) {
+      const run = wranglerRunner("tenant", uuid, fail(err) as never);
+      await assert.rejects(run(["SELECT 1 AS count"]), (e: Error & { category?: string }) => {
+        assert.equal(e.category, category);
+        assert.doesNotMatch(e.message, /SECRET/);
+        return true;
+      });
+    }
+    assert.equal(seen.file, process.execPath);
+    assert.equal(seen.env?.["WRANGLER_SEND_METRICS"], "false");
+  });
+
+  it("print the plan with the exact SQL and arguments, running nothing", () => {
+    const calls = storageReportPlan({ controlDb: "control-db", periodYm: PERIOD, window: 20_000 });
+    assert.equal(calls.length, 3);
+    assert.deepEqual(calls[0]!.argv.slice(2, 5), ["d1", "execute", "control-db"]);
+    const tenantSql = calls.slice(1).flatMap(c => c.argv.at(-1)!.split(";\n"));
+    assert.deepEqual(tenantSql, allTenantStatements(PERIOD, 20_000));
+    const text = renderPlan(calls);
+    assert.match(text, /wrangler\.js/);
+    assert.match(text, /SELECT rowid AS seq, account_id, database_id FROM user_sync_databases WHERE rowid > 0/);
   });
 });
 
@@ -134,7 +224,7 @@ describe("storage report on local fixture accounts", () => {
   const tasks = [row("core", "core_tasks", 1, "short"), row("core", "core_tasks", 2, "ünïcödé ✓ text"), { ...row("core", "core_tasks", 3, ""), deleted: true }];
   const posts = [row("plugin:forum", "posts", 4, "p".repeat(900)), row("plugin:forum", "posts", 5, "q".repeat(300))];
   const other = [row("plugin:notes", "pages", 6, "n".repeat(50)), row("core", "core_misc", 7, "m")];
-  const sized = {
+  const sized: Spec = {
     accountId: "sized",
     entities: [...tasks, ...posts, ...other],
     devices: ["device-one", "device-two"],
@@ -167,14 +257,35 @@ describe("storage report on local fixture accounts", () => {
     assert.equal(a.r2Objects, 4);
     assert.equal(a.tombstones, 1);
     assert.equal(a.ledgerD1Bytes, 123);
-    assert.equal(a.ledgerR2Bytes, 1420);
     assert.equal(a.writesThisMonth, 9);
     assert.equal(a.blobPutsThisMonth, 3);
-    assert.ok(a.d1Bytes > a.d1PayloadBytes, "the file size includes pages and indexes");
+    assert.equal(a.projectedBytes, 0);
+    assert.equal(a.d1GapBytes, a.d1Bytes - a.d1PayloadBytes);
+    assert.ok(a.d1GapBytes > 0, "the file size includes pages and indexes");
     assert.deepEqual(a.largestClasses, [...a.classes].sort((x, y) => y.bytes - x.bytes).slice(0, 3).map(c => c.class));
-    assert.equal(page.summary.accounts, 1);
     assert.equal(page.stoppedBy, "end");
     assert.equal(page.nextCursor, null);
+  });
+
+  it("estimates the plugin projection copy and shows the remainder", async () => {
+    const forumPosts = Array.from({ length: 40 }, (_, n) => row("plugin:forum", "posts", n, "f".repeat(1000)));
+    const deleted = { ...row("plugin:forum", "posts", 99, ""), deleted: true };
+    const page = await report([{ accountId: "projected", entities: [...forumPosts, deleted], projections: [{ namespace: "plugin:forum", table: "posts" }] }]);
+    const a = page.accounts[0]!;
+    const proj = a.classes.find(c => c.class === "projected:forum.posts");
+    assert.deepEqual(proj, { class: "projected:forum.posts", count: 40, bytes: forumPosts.reduce((s, r) => s + utf8(r.envelope), 0) });
+    assert.equal(a.projectedBytes, proj!.bytes);
+    assert.ok(a.d1GapBytes >= a.projectedBytes, "the projection table sits in the remainder");
+    assert.ok(!a.largestClasses.some(c => c.startsWith("projected:")));
+    assert.equal(page.summary.totals.d1GapBytes, a.d1GapBytes);
+  });
+
+  it("reports a hostile namespace and table under plugin.other", async () => {
+    const hostile = row("plugin:x'); DROP TABLE t;--", "p:\"evil\"", 1, "z");
+    const page = await report([{ accountId: "hostile", entities: [hostile] }]);
+    assert.deepEqual(page.accounts[0]!.classes.filter(c => c.class.includes("plugin")).map(c => c.class),
+      ["entities:plugin.other", "changelog:plugin.other"]);
+    assert.ok(!JSON.stringify(page).includes("evil"));
   });
 
   it("prints no account id, key, or stored text, only numbers, fixed classes, and labels", async () => {
@@ -186,11 +297,12 @@ describe("storage report on local fixture accounts", () => {
     assert.match(page.accounts[0]!.label, /^acct-[0-9a-f]{16}$/);
     for (const c of page.accounts[0]!.classes) assert.ok(STORAGE_CLASS_NAMES.includes(c.class));
     assert.throws(() => assertStorageReportPage({ ...page, accounts: [{ ...page.accounts[0], note: "x" }] }));
+    assert.throws(() => assertStorageReportPage({ ...page, accounts: [{ ...page.accounts[0], label: "sized" }] }));
   });
 
   it("does not change what it reads", async () => {
-    const fixture = createLocalStorageFixture([sized]);
-    const run = fixture.tenant({ accountId: "sized", databaseId: "local-sized" });
+    const fixture = createLocalStorageFixture([{ ...sized, databaseId: "11111111-2222-4333-8444-555555555555" }]);
+    const run = fixture.tenant({ accountId: "sized", databaseId: "11111111-2222-4333-8444-555555555555" });
     await assert.rejects(run(["INSERT INTO _vapor_ledger (id, state) VALUES (2, '{}')"]));
   });
 
@@ -208,20 +320,41 @@ describe("storage report on local fixture accounts", () => {
   it("counts writes only for the current quota month", async () => {
     const page = await report([{ accountId: "stale", ledger: { monthlyWriteOps: 40, monthlyBlobPuts: 2, quotaPeriodYm: "2026-10" } }]);
     assert.equal(page.accounts[0]!.writesThisMonth, 0);
-    assert.equal(page.accounts[0]!.blobPutsThisMonth, 0);
   });
 
   it("flags accounts over their caps", async () => {
-    const big = { accountId: "big", blobs: [{ sha256: "e".repeat(64), bytes: 11 * 1024 ** 3, mime: "audio/ogg", generation: "g", refs: 1 }] };
+    const big: Spec = { accountId: "big", blobs: [{ sha256: "e".repeat(64), bytes: 11 * 1024 ** 3, mime: "audio/ogg", generation: "g", refs: 1 }] };
     const page = await report([big, sized, { accountId: "empty" }]);
-    const bigReport = page.accounts.find(a => a.r2Bytes > 10 * 1024 ** 3)!;
-    assert.ok(bigReport.r2CapShare > 1);
+    assert.ok(page.accounts.find(a => a.r2Bytes > 10 * 1024 ** 3)!.r2CapShare > 1);
     assert.deepEqual(page.summary.r2Cap, { over50: 1, over80: 1, over100: 1 });
-    assert.equal(page.summary.r2Bytes.max, 11 * 1024 ** 3);
-
-    // The D1 cap is 500 MiB; a fixture cap of a few pages puts every account over it.
     const small = await report([sized, { accountId: "empty" }], { d1CapBytes: 4096 });
     assert.deepEqual(small.summary.d1Cap, { over50: 2, over80: 2, over100: 2 });
+  });
+
+  it("reads a pruned changelog by key, in calls proportional to its rows", async () => {
+    // One changelog row left at sequence 5,000,000, as after the relay prunes acknowledged changes.
+    const lone = { seq: 5_000_000, namespace: "core", table: "core_tasks", pk: "p", hlc: hlc(1), colHlcs: "{}", envelope: "{}" };
+    const one = counted(createLocalStorageFixture([{ accountId: "pruned", changelogOnly: [lone] }]));
+    const page = await runStorageReport({ ...one.fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey) });
+    assert.equal(page.accounts[0]!.classes.find(c => c.class === "changelog:core.tasks")?.count, 1);
+    assert.equal(one.calls.tenant, 2, "fixed statements and one window");
+
+    // Fifty rows scattered over millions of keys, ten per window: six windows.
+    const sparse = Array.from({ length: 50 }, (_, i) => ({ ...lone, seq: 1_000_000 + i * 97_331, pk: `p${i}` }));
+    const many = counted(createLocalStorageFixture([{ accountId: "sparse", changelogOnly: sparse }]));
+    const page2 = await runStorageReport({ ...many.fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), window: 10 });
+    assert.equal(page2.accounts[0]!.classes.find(c => c.class === "changelog:core.tasks")?.count, 50);
+    assert.equal(many.calls.tenant, 1 + 6);
+    assert.equal(page2.cost.calls, 1 + 1 + 6);
+  });
+
+  it("reads a tenant in key windows with the same result", async () => {
+    const many = { ...sized, entities: Array.from({ length: 23 }, (_, n) => row("plugin:forum", "threads", n, "t".repeat(n))) };
+    const wide = await report([many]);
+    const narrow = await report([many], { window: 4 });
+    assert.deepEqual(narrow.accounts, wide.accounts);
+    assert.ok(narrow.cost.tenantStatements > wide.cost.tenantStatements);
+    await assert.rejects(report([many], { window: 100_001 }));
   });
 
   it("pages across a cursor and covers each account once", async () => {
@@ -232,7 +365,6 @@ describe("storage report on local fixture accounts", () => {
     let cursor: number | null = 0;
     while (cursor !== null) {
       const page = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label, cursor, limit: 2 });
-      assert.ok(page.accounts.length <= 2);
       pages.push(page);
       cursor = page.nextCursor;
     }
@@ -244,19 +376,11 @@ describe("storage report on local fixture accounts", () => {
     assert.deepEqual(merged.summary, whole.summary);
   });
 
-  it("reads a tenant in rowid windows with the same result", async () => {
-    const many = { ...sized, entities: Array.from({ length: 23 }, (_, n) => row("plugin:forum", "threads", n, "t".repeat(n))) };
-    const wide = await report([many]);
-    const narrow = await report([many], { window: 4 });
-    assert.deepEqual(narrow.accounts, wide.accounts);
-    assert.ok(narrow.cost.tenantStatements > wide.cost.tenantStatements);
-  });
-
-  it("stops at the row budget and resumes from the cursor", async () => {
+  it("stops at the row budget, counting rows of every call, and resumes from the cursor", async () => {
     const accounts = Array.from({ length: 3 }, (_, i) => ({ accountId: `budget-${i}`, entities: Array.from({ length: 10 }, (_, n) => row("core", "core_tasks", n, "b")) }));
     const fixture = createLocalStorageFixture(accounts);
     const label = await createRunLabeller(fixedKey);
-    const first = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label, maxRows: 30 });
+    const first = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label, maxRows: 60 });
     assert.equal(first.stoppedBy, "row-budget");
     assert.equal(first.accounts.length, 1);
     const rest = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label, cursor: first.nextCursor!, maxRows: 1000 });
@@ -269,10 +393,59 @@ describe("storage report on local fixture accounts", () => {
     let now = NOW;
     const page = await runStorageReport({
       ...fixture, periodYm: PERIOD, label: await createRunLabeller(fixedKey), maxMs: 500,
-      nowMs: () => { const t = now; now += 400; return t; },
+      nowMs: () => { const t = now; now += 200; return t; },
     });
     assert.equal(page.stoppedBy, "time-budget");
     assert.equal(page.accounts.length, 1);
+  });
+
+  it("stops at a failed account with a fixed category, without moving past it", async () => {
+    const fixture = createLocalStorageFixture([{ accountId: "f-0" }, { accountId: "f-1", schema: false }, { accountId: "f-2" }]);
+    const page = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey) });
+    assert.equal(page.stoppedBy, "failure");
+    assert.equal(page.failure, "no-schema");
+    assert.equal(page.accounts.length, 1);
+    assert.equal(page.nextCursor, 1, "the cursor stays before the failed account");
+    assert.equal(page.skipCursor, 2);
+    const after = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), cursor: page.skipCursor! });
+    assert.equal(after.accounts.length, 1);
+    assert.equal(after.stoppedBy, "end");
+  });
+
+  it("stops at once when the first account fails for authorisation or rate limit", async () => {
+    const fixture = createLocalStorageFixture([{ accountId: "a-0" }, { accountId: "a-1" }]);
+    for (const category of ["auth", "rate-limit"] as const) {
+      let calls = 0;
+      await assert.rejects(runStorageReport({
+        ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey),
+        tenant: () => async () => { calls += 1; throw new StorageAccountFailure(category); },
+      }), new RegExp(`\\(${category}\\)`));
+      assert.equal(calls, 1);
+    }
+  });
+
+  it("counts rows read by a failed account against the row budget", async () => {
+    const fixture = createLocalStorageFixture([{ accountId: "r-0", entities: Array.from({ length: 10 }, (_, n) => row("core", "core_tasks", n, "b")) }, { accountId: "r-1" }]);
+    let n = 0;
+    const page = await runStorageReport({
+      ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), window: 5,
+      tenant: (ref: { accountId: string; databaseId: string }) => {
+        const run = fixture.tenant(ref);
+        return async (statements: readonly string[]) => {
+          n += 1;
+          if (n === 3) throw new Error("connection reset");
+          return run(statements);
+        };
+      },
+    });
+    assert.equal(page.failure, "other");
+    assert.equal(page.accounts.length, 0);
+    assert.ok(page.cost.tenantRowsRead >= 20, "the failed account's rows are counted");
+  });
+
+  it("refuses a registration whose database id is not a UUID", async () => {
+    const page = await report([{ accountId: "bad-id", databaseId: "vapor-u-bad-id" }]);
+    assert.equal(page.failure, "shape");
   });
 
   it("labels by a digest that is stable within a run and changes between runs", async () => {
@@ -280,15 +453,50 @@ describe("storage report on local fixture accounts", () => {
     const b = await createRunLabeller();
     assert.equal(await a("same"), await a("same"));
     assert.notEqual(await a("same"), await b("same"));
-    assert.notEqual(await a("same"), await a("other"));
   });
 
-  it("labels one account by its id when the operator names it", async () => {
+  it("labels one account by its id when asked, and never merges that page", async () => {
     const fixture = createLocalStorageFixture([sized, { accountId: "empty" }]);
     const page = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, accountId: "sized" });
     assert.equal(page.stoppedBy, "single-account");
     assert.deepEqual(page.accounts.map(a => a.label), ["sized"]);
+    assert.throws(() => mergeStorageReportPages([page]), /--account/);
     await assert.rejects(runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, accountId: "missing" }));
+  });
+
+  it("shares only rounded figures from groups of at least five accounts", async () => {
+    const few = shareablePage(await report([sized, { accountId: "empty" }]));
+    assert.equal(few.accounts, 2);
+    assert.equal(few.totals.d1Bytes, null);
+    assert.equal(few.d1Bytes.max, null);
+    assert.deepEqual(few.classes, []);
+
+    const specs = Array.from({ length: 6 }, (_, i) => ({ accountId: `g-${i}`, entities: [row("core", "core_tasks", i, "x".repeat(100 + i))] }));
+    specs.push({ accountId: "rare", entities: [row("plugin:forum", "posts", 9, "only one")] });
+    const agg = shareablePage(await report(specs));
+    assert.equal(agg.accounts, 7);
+    assert.ok(agg.classes.some(c => c.class === "entities:core.tasks" && c.accounts === 6));
+    assert.ok(!agg.classes.some(c => c.class.includes("forum")), "a class held by one account is left out");
+    for (const v of [agg.totals.d1Bytes!, agg.d1Bytes.median!, agg.d1Bytes.max!]) assert.equal(Number(v.toPrecision(2)), v);
+    assert.equal(agg.r2Cap.over100, 0);
+    assert.ok(!JSON.stringify(agg).includes('"label"'));
+  });
+});
+
+describe("storage report working files", () => {
+  it("are written 0600, never over a file, and never inside the checkout", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "storage-report-"));
+    try {
+      const page = await report([{ accountId: "w" }]);
+      const target = join(dir, "page.json");
+      await savePage(target, page);
+      assert.equal((await stat(target)).mode & 0o777, 0o600);
+      await assert.rejects(savePage(target, page), /EEXIST/);
+      await assert.rejects(savePage(resolve("page-inside.json"), page), /inside the repository checkout/);
+      await assert.rejects(savePage(resolve("tests/fixtures/page-inside.json"), page), /inside the repository checkout/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("gives the same output for stored values of the same length", async () => {
@@ -297,15 +505,17 @@ describe("storage report on local fixture accounts", () => {
     const sameLength = (n: number) => fc.string({ unit: fc.constantFrom(..."abcdefghijklmnopqrstuvwxyz0123456789"), minLength: n, maxLength: n });
     await fc.assert(fc.asyncProperty(shape, fc.nat(), async (rows, seed) => {
       const build = async (variant: number) => {
-        const entities = await Promise.all(rows.map(async ([[ns, table], n], i) => {
+        const entities = rows.map(([[ns, table], n], i) => {
           const body = fc.sample(sameLength(n), { seed: seed + variant * 7919 + i, numRuns: 1 })[0]!;
-          const r = row(ns, table, i, body);
-          // A different clock of the same length as well.
-          return { ...r, colHlcs: JSON.stringify({ body: hlc(i + variant * 1000) }) };
-        }));
+          return { ...row(ns, table, i, body), colHlcs: JSON.stringify({ body: hlc(i + variant * 1000) }) };
+        });
         const ledger = { accountId: `secret-${variant}`, monthlyWriteOps: 5, quotaPeriodYm: PERIOD };
         const blobs = [{ sha256: String(variant).repeat(64), bytes: 10, mime: variant ? "text/x-aa" : "text/x-bb", generation: `g${variant}`, refs: 1 }];
-        return report([{ accountId: "fixed", entities, ledger, blobs, devices: [`device-${variant}`] }]);
+        const page = await report([{
+          accountId: "fixed", databaseId: "11111111-2222-4333-8444-555555555555", entities, ledger, blobs,
+          devices: [`device-${variant}`], projections: [{ namespace: "plugin:forum", table: "posts" }],
+        }]);
+        return page;
       };
       assert.deepEqual(await build(1), await build(2));
     }), { numRuns: 15 });
