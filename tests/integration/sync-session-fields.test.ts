@@ -319,7 +319,7 @@ describe("session records are stored with their readable fields blank", () => {
     const unpinned = JSON.parse(r.entity("core_tasks", "s-unpinned").envelope_json) as Session;
     assert.deepEqual(unpinned, {
       ...releasedSession("s-unpinned", "host-a"),
-      prompt: "", title: "Session on Studio Mac", cwd: "", project: "", headline: "", rex_session: "",
+      prompt: "", title: "Session on another computer", cwd: "", project: "", headline: "", rex_session: "",
       rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
     });
     const pinned = JSON.parse(r.entity("core_tasks", "s-pinned").envelope_json) as Session;
@@ -340,6 +340,7 @@ describe("session records are stored with their readable fields blank", () => {
     const deltaText = JSON.stringify(delta);
     assertNoReadable(deltaText.replaceAll(READABLE.pinnedTitle, ""), "the sync_delta broadcast");
     assertNoReadable(r.dump().replaceAll(READABLE.pinnedTitle, ""), "the tenant database");
+    assert.equal(r.dump().includes("Studio Mac"), false, "no host name is written to the database");
   });
 
   it("what a second device pulls after an old build's push is blank, and so is catch-up from the stored rows", async () => {
@@ -353,7 +354,7 @@ describe("session records are stored with their readable fields blank", () => {
     const env = pulled.body.changes[0]!.envelope;
     for (const key of ["prompt", "cwd", "project", "headline", "rex_session"]) assert.equal(env[key], "", key);
     assert.equal(env["rex_window"], null);
-    assert.equal(env["title"], "Session on Studio Mac");
+    assert.equal(env["title"], "Session on another computer");
     assertNoReadable(pulled.text, "the pull");
     // Every key a released decoder requires is present with its type.
     for (const key of ["id", "prompt", "title", "provider", "cwd", "project", "rex_session", "rex_window", "rex_block",
@@ -367,7 +368,7 @@ describe("session records are stored with their readable fields blank", () => {
     const today = new TodaysRelay();
     const host = new ReleasedHost("mac-1", MAC);
     const blank = releasedSession("s-new", "host-a", {
-      prompt: "", title: "Session on Studio Mac", cwd: "", project: "", headline: "", rex_session: "",
+      prompt: "", title: "Session on another computer", cwd: "", project: "", headline: "", rex_session: "",
       rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
     });
     const pinned = { ...blank, id: "s-new-pinned", title: "Typed by the person", title_pinned: true };
@@ -482,7 +483,7 @@ describe("session records are stored with their readable fields blank", () => {
     // The refusal is decided on what the client sent, before any field is blanked.
     const edge = host.write(releasedSession("s-edge", "host-a", { prompt: "p".repeat(7900) }));
     const len = new TextEncoder().encode(JSON.stringify(mergeEntityEnvelope(null, edge).state.envelope)).length;
-    assert.ok(len > 8192 && JSON.stringify(blankSessionEnvelope(mergeEntityEnvelope(null, edge).state.envelope, null)).length < 8192);
+    assert.ok(len > 8192 && JSON.stringify(blankSessionEnvelope(mergeEntityEnvelope(null, edge).state.envelope)).length < 8192);
     const edgeRes = await r.push("mac-1", [edge]);
     assert.equal(edgeRes.status, 413);
   });
@@ -532,44 +533,127 @@ describe("session records are stored with their readable fields blank", () => {
     assert.equal(r.entity("core_tasks", "s-eq").envelope_json, storedBefore.envelope_json);
   });
 
-  it("a blob that held a readable field is never referenced and is collected at the next acknowledged pull", async () => {
+
+  it("an automatic title that starts with \"Session on \" is stored as the constant too", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    await r.push("mac-1", [host.write(releasedSession("s-prefix", "host-a", { title: "Session on payroll export for a client" }))]);
+    assert.equal((JSON.parse(r.entity("core_tasks", "s-prefix").envelope_json) as Session)["title"], "Session on another computer");
+    assert.equal(r.dump().includes("payroll export"), false);
+  });
+
+  it("a lost-acknowledgement resend is answered as today's relay answers it, whether or not the host connected in between", async () => {
+    const r = await relay();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const first = host.write(releasedSession("s-resend", "host-a", { title: "Zed: tidy the exporter" }));
+    const a = await r.push("mac-1", [first]);
+    assert.deepEqual([a.body.accepted, a.body.serverSeq], Object.values(today.push([first])));
+    await r.connect();
+    const again = await r.push("mac-1", [{ ...first, localSeq: 2 }]);
+    assert.deepEqual([again.body.accepted, again.body.serverSeq], Object.values(today.push([{ ...first, localSeq: 2 }])));
+    assert.equal(r.changelog().length, 1);
+  });
+
+  it("when the pushed pin and the stored pin disagree, the merged row's flag decides", async () => {
+    const r = await relay();
+    const h = (n: number) => stamp(T0 + n * 1000, MAC);
+    const base = { id: "s-pin", prompt: "", cwd: "", project: "", headline: "", rex_session: "", rex_window: null, rex_block: null,
+      state: "working", host_id: "host-a" };
+    const op = (localSeq: number, env: Session, stamps: Record<string, string>, hlc: string): SyncOp => ({
+      localSeq, namespace: "core", table: "core_tasks", pk: String(env["id"]), op: "upsert", hlc, fence: 1,
+      changedCols: Object.fromEntries(Object.keys(stamps).map((k) => [k, env[k]])), envelope: { ...env, _col_hlcs: stamps } });
+    // Stored pinned at h2; a push says unpinned at an older stamp, with a newer title: the title is the person's.
+    const pinnedEnv = { ...base, title: "Typed by the person", title_pinned: true };
+    await r.push("mac-1", [op(1, pinnedEnv, Object.fromEntries(Object.keys(pinnedEnv).map((k) => [k, h(2)])), h(2))]);
+    await r.push("mac-1", [op(2, { ...base, title: "Renamed by the person", title_pinned: false }, { title_pinned: h(1), title: h(3) }, h(3))]);
+    const kept = JSON.parse(r.entity("core_tasks", "s-pin").envelope_json) as Session;
+    assert.deepEqual([kept["title_pinned"], kept["title"]], [true, "Renamed by the person"]);
+    // Stored unpinned at h2; a push says pinned at an older stamp, with a newer title: the title is neutral.
+    const freeEnv = { ...base, id: "s-free", title: "Session on another computer", title_pinned: false };
+    await r.push("mac-1", [op(3, freeEnv, Object.fromEntries(Object.keys(freeEnv).map((k) => [k, h(2)])), h(2))]);
+    await r.push("mac-1", [op(4, { ...freeEnv, title: "Readable automatic title", title_pinned: true }, { title_pinned: h(1), title: h(3) }, h(3))]);
+    const neutral = JSON.parse(r.entity("core_tasks", "s-free").envelope_json) as Session;
+    assert.deepEqual([neutral["title_pinned"], neutral["title"]], [false, "Session on another computer"]);
+  });
+
+  it("a delete that leaves the row live stores its fields blank", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    await r.push("mac-1", [host.write(releasedSession("s-live", "host-a"))]);
+    // A row stored readable before this change.
+    r.tenant().prepare("UPDATE _vapor_entities SET envelope_json=? WHERE pk=?").run(
+      JSON.stringify(Object.fromEntries(Object.entries(releasedSession("s-live", "host-a")))), "s-live");
+    const before = r.entity("core_tasks", "s-live");
+    const stale: SyncOp = { localSeq: 2, namespace: "core", table: "core_tasks", pk: "s-live", op: "delete",
+      hlc: stamp(T0 + 500, PHONE), fence: 1, changedCols: {}, envelope: {} };
+    const expected = mergeEntityEnvelope({ hlc: before.hlc, fence: before.fence, deleted: false,
+      colHlcs: JSON.parse(before.col_hlcs_json), envelope: JSON.parse(before.envelope_json) }, stale).state;
+    assert.equal(expected.deleted, false);
+    const res = await r.push("phone-1", [stale]);
+    assert.equal(res.body.accepted, 1);
+    const live = r.entity("core_tasks", "s-live");
+    assert.deepEqual(JSON.parse(live.envelope_json), blankSessionEnvelope(expected.envelope));
+    assert.deepEqual([live.hlc, JSON.parse(live.col_hlcs_json), live.deleted], [expected.hlc, expected.colHlcs, 0]);
+    assertNoReadable(live.envelope_json + r.changelog().at(-1)!.envelope_json, "the live row after a delete");
+  });
+
+  it("a push whose prompt is a blob reference is stored blank and changes nothing in the blob queue or object storage", async () => {
     const r = await relay();
     await r.connect();
     const host = new ReleasedHost("mac-1", MAC);
-    const longPrompt = JSON.stringify(`Long prompt ${"with many words ".repeat(700)}`);
-    const bytes = new TextEncoder().encode(longPrompt);
+    const bytes = new TextEncoder().encode(JSON.stringify(`Long prompt ${"with many words ".repeat(700)}`));
     const sha = await r.putBlob("mac-1", bytes);
+    const blobTables = () => ["_vapor_blob_refs", "_vapor_blob_cleanup", "_vapor_blobs_meta"]
+      .map((t) => JSON.stringify(r.tenant().prepare(`SELECT * FROM ${t} ORDER BY 1`).all()));
+    const ledgerR2 = () => (JSON.parse((r.tenant().prepare("SELECT state FROM _vapor_ledger").get() as { state: string }).state) as { r2Bytes: number }).r2Bytes;
+    const tablesBefore = blobTables();
+    const r2Before = ledgerR2();
     const ref = { _vapor_blob: { sha256: sha, bytes: bytes.byteLength, mime: "application/json" } };
-    // A plugin row that references a different blob keeps it.
-    const kept = new TextEncoder().encode(JSON.stringify(`Kept ${"plugin text ".repeat(800)}`));
-    const keptSha = await r.putBlob("mac-1", kept);
-    const op = host.write(releasedSession("s-blob", "host-a", { prompt: ref }));
-    const note: SyncOp = { localSeq: 99, namespace: "core", table: "core_plugins", pk: "p-blob", op: "upsert", hlc: op.hlc, fence: 1,
-      changedCols: { body: { _vapor_blob: { sha256: keptSha, bytes: kept.byteLength, mime: "application/json" } } },
-      envelope: { body: { _vapor_blob: { sha256: keptSha, bytes: kept.byteLength, mime: "application/json" } } } };
-    const res = await r.push("mac-1", [op, note]);
+    const res = await r.push("mac-1", [host.write(releasedSession("s-blob", "host-a", { prompt: ref }))]);
     assert.equal(res.status, 200, res.text);
     assert.equal(JSON.parse(r.entity("core_tasks", "s-blob").envelope_json)["prompt"], "");
-    const refs = () => r.tenant().prepare("SELECT sha256, refs, changed_ms, changed_seq FROM _vapor_blob_refs ORDER BY sha256").all().map((row) => ({ ...row })) as Array<Record<string, unknown>>;
-    assert.deepEqual(refs().find((row) => row["sha256"] === sha), { sha256: sha, refs: 0, changed_ms: 0, changed_seq: 0 });
-    assert.equal(refs().find((row) => row["sha256"] === keptSha)?.["refs"], 1);
-    const r2Before = (JSON.parse((r.tenant().prepare("SELECT state FROM _vapor_ledger").get() as { state: string }).state) as { r2Bytes: number }).r2Bytes;
+    assert.deepEqual(blobTables(), tablesBefore, "no reference, queue or cleanup row is written");
+    for (const device of ["phone-1", "mac-2", "mac-1"]) assert.equal((await r.pull(device, res.body.serverSeq)).status, 200);
+    assert.deepEqual(blobTables(), tablesBefore, "acknowledged pulls queue and delete nothing");
+    assert.equal(await r.getBlob("phone-1", sha), 200, "the uploaded object is not deleted");
+    assert.equal(ledgerR2(), r2Before);
+  });
 
+  it("a blob another device uploaded for a non-session row survives a session push with the same digest, and its row can be pulled with its blob", async () => {
+    const r = await relay();
+    await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    const shared = new TextEncoder().encode(JSON.stringify(`Shared text ${"copied into a note ".repeat(600)}`));
+    const sha = await r.putBlob("mac-2", shared); // device B uploads; its push has not arrived
+    const ref = { _vapor_blob: { sha256: sha, bytes: shared.byteLength, mime: "application/json" } };
+    await r.putBlob("mac-1", shared);
+    const session = host.write(releasedSession("s-race", "host-a", { prompt: ref }));
+    assert.equal((await r.push("mac-1", [session])).status, 200);
     assert.equal((await r.pull("phone-1")).status, 200);
-    assert.equal(await r.getBlob("phone-1", sha), 404, "the readable bytes are deleted");
-    assert.equal(r.tenant().prepare("SELECT COUNT(*) AS n FROM _vapor_blobs_meta WHERE sha256=?").get(sha)!["n"], 0);
-    assert.equal(await r.getBlob("phone-1", keptSha), 200, "a referenced blob stays");
-    const r2After = (JSON.parse((r.tenant().prepare("SELECT state FROM _vapor_ledger").get() as { state: string }).state) as { r2Bytes: number }).r2Bytes;
-    assert.equal(r2Before - r2After, bytes.byteLength);
+    const note: SyncOp = { localSeq: 1, namespace: "core", table: "core_plugins", pk: "p-note", op: "upsert",
+      hlc: stamp(T0 + 5000, "00000000000000b2"), fence: 1, changedCols: { body: ref }, envelope: { body: ref } };
+    const res = await r.push("mac-2", [note]);
+    assert.equal(res.body.accepted, 1);
+    const pulled = await r.pull("phone-1", 1);
+    assert.deepEqual(pulled.body.changes.find((c) => c.pk === "p-note")?.envelope["body"], ref);
+    assert.equal(await r.getBlob("phone-1", sha), 200, "the blob the stored row references is there");
+  });
 
-    // The old build resends after a lost acknowledgement: it uploads again, nothing is applied, and
-    // the new copy is collected the same way.
-    await r.putBlob("mac-1", bytes);
-    const again = await r.push("mac-1", [{ ...op, localSeq: 100 }]);
-    assert.equal(again.body.accepted, 0);
+  it("a digest a stored plugin row references survives a later session push that blanks it", async () => {
+    const r = await relay();
+    await r.connect();
+    const host = new ReleasedHost("mac-1", MAC);
+    const shared = new TextEncoder().encode(JSON.stringify(`Shared text ${"copied into a note ".repeat(600)}`));
+    const sha = await r.putBlob("mac-1", shared);
+    const ref = { _vapor_blob: { sha256: sha, bytes: shared.byteLength, mime: "application/json" } };
+    const note: SyncOp = { localSeq: 1, namespace: "core", table: "core_plugins", pk: "p-note", op: "upsert",
+      hlc: stamp(T0 + 500, MAC), fence: 1, changedCols: { body: ref }, envelope: { body: ref } };
+    assert.equal((await r.push("mac-1", [note])).body.accepted, 1);
+    const session = host.write(releasedSession("s-shared", "host-a", { prompt: ref }));
+    assert.equal((await r.push("mac-1", [session])).status, 200);
+    await r.pull("phone-1");
+    await r.pull("mac-2");
     assert.equal(await r.getBlob("phone-1", sha), 200);
-    assert.equal((await r.pull("phone-1", again.body.serverSeq)).status, 200);
-    assert.equal(await r.getBlob("phone-1", sha), 404);
-    assertNoReadable(r.dump(), "the tenant database");
   });
 });

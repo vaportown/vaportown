@@ -50,8 +50,7 @@ import {
   referencedBlobHashes,
   rollQuotaPeriod,
   sameStoredSyncState,
-  sessionFieldBlobHashes,
-  isSessionRecordUpsert,
+  isSessionRecord,
   stepNamespaceTokenBucket,
   toUserSyncQuota,
   validatePluginTableSpec,
@@ -578,9 +577,6 @@ export class UserPoolDO {
 
       let deltaEntityBytes = 0;
       let changelogBytes = 0;
-      // Blobs that held a readable field of a session record. No stored row will reference them.
-      const sessionBlobs = new Set<string>();
-      for (const op of ops) for (const hash of sessionFieldBlobHashes(op)) sessionBlobs.add(hash);
       for (const op of ops) {
         const key = entityKey(op.namespace, op.table, op.pk);
         const current = working.get(key) ?? null;
@@ -597,13 +593,11 @@ export class UserPoolDO {
         if (new TextEncoder().encode(JSON.stringify(merged.state.envelope)).length > 8192) {
           return { status: 413, body: { ok: false, error: { code: "USE_BLOB_STORAGE" } } };
         }
-        // Session records are stored with their readable fields blank, whatever the client sent.
-        // Stamps, fence, deleted flag and sequence stay as the merge made them.
+        // A live session record is stored with its readable fields blank, whatever the client
+        // sent. Stamps, fence, deleted flag and sequence stay as the merge made them.
         let state: EntitySyncState = merged.state;
-        if (isSessionRecordUpsert(op) && !state.deleted) {
-          const hostId = state.envelope["host_id"];
-          const hostName = typeof hostId === "string" ? this.hosts.get(hostId)?.hostName ?? null : null;
-          state = { ...state, envelope: blankSessionEnvelope(state.envelope, hostName) };
+        if (isSessionRecord(op) && !state.deleted) {
+          state = { ...state, envelope: blankSessionEnvelope(state.envelope) };
           if (current && sameStoredSyncState(current, state)) continue;
         }
         const envLen = new TextEncoder().encode(JSON.stringify(state.envelope)).length;
@@ -627,9 +621,6 @@ export class UserPoolDO {
       }
 
       if (!stagedChanges.length && !schemaMigrations.length) {
-        if (sessionBlobs.size && this.take("writeRows", sessionBlobs.size * 3)) {
-          await userStore.releaseUnreferencedBlobs([...sessionBlobs]);
-        }
         return { status: 200, body: { accepted: 0, rejectedQuota: false, serverSeq: quotaRow.headSeq,
           quota: toUserSyncQuota(rollQuotaPeriod(quotaRow, nowMs), false) } };
       }
@@ -645,7 +636,7 @@ export class UserPoolDO {
         for (const hash of before) if (!after.has(hash)) blobRefChanges[hash] = (blobRefChanges[hash] ?? 0) - 1;
         for (const hash of after) if (!before.has(hash)) blobRefChanges[hash] = (blobRefChanges[hash] ?? 0) + 1;
       }
-      const referenceWrites = Object.keys(blobRefChanges).length + sessionBlobs.size;
+      const referenceWrites = Object.keys(blobRefChanges).length;
       const totalWriteOps = ops.length + schemaMigrations.length + migrationWork + referenceWrites;
       const d1Bytes = await userStore.physicalSize();
       // A batch can split SQLite b-tree pages even for a small envelope. Reserve space
@@ -711,7 +702,6 @@ export class UserPoolDO {
       try {
         await userStore.commitSyncBatch({
         ledger, blobRefChanges,
-        unreferencedBlobs: [...sessionBlobs],
         entities: Array.from(touchedEntities.values()),
         changes,
         schemaMigrations,

@@ -132,15 +132,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
     "INSERT INTO _vapor_ledger (id,state) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state"
   ).bind(JSON.stringify(row));
 
-  // An uploaded blob that no stored row references gets a released reference row dated at the
-  // epoch, so the next acknowledged pull collects it. A blob that any row references, or that a
-  // row released earlier, keeps its row and the usual retention.
-  const releaseUnreferenced = (hashes: readonly string[]) => db.prepare(
-    `INSERT INTO _vapor_blob_refs(sha256,refs,changed_ms,changed_seq)
-     SELECT m.sha256, 0, 0, 0 FROM _vapor_blobs_meta m WHERE m.sha256 IN (SELECT value FROM json_each(?))
-     ON CONFLICT(sha256) DO NOTHING`,
-  ).bind(JSON.stringify(hashes));
-
   return {
     ensureSchema,
     saveLedger,
@@ -239,7 +230,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
     async commitSyncBatch(opts: {
       readonly ledger: UserSyncQuotaRow;
       readonly blobRefChanges?: Record<string, number>;
-      readonly unreferencedBlobs?: readonly string[];
       readonly entities: readonly StoredEntityRow[];
       readonly changes: readonly SyncChange[];
       readonly schemaMigrations?: readonly PluginTableSpec[];
@@ -421,7 +411,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
           ON CONFLICT(sha256) DO UPDATE SET refs=excluded.refs, changed_ms=excluded.changed_ms, changed_seq=excluded.changed_seq`)
           .bind(opts.nowMs, opts.ledger.headSeq, JSON.stringify(opts.blobRefChanges)));
       }
-      if (opts.unreferencedBlobs?.length) stmts.push(releaseUnreferenced(opts.unreferencedBlobs));
       stmts.push(saveLedger(opts.ledger));
       if (stmts.length > 0) {
         await db.batch(stmts);
@@ -588,11 +577,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
             createdAtMs: Number(row.created_at_ms),
           }
         : null;
-    },
-
-    async releaseUnreferencedBlobs(hashes: readonly string[]): Promise<void> {
-      await ensureSchema();
-      if (hashes.length) await releaseUnreferenced(hashes).run();
     },
 
     // Queue a single released object after both retention and device acknowledgement.
