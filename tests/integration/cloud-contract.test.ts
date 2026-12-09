@@ -18,7 +18,15 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
       __clock: { nowMs: () => now }, __rng: { randomId: (prefix) => `${prefix}_fixture`, randomTokenHex: (bytes = 32) => "ab".repeat(bytes) },
       USER_POOL_DO: { idFromName(name) { return name; }, get() { return relay; } },
     };
-    const request = async (path: string, init?: RequestInit) => worker.fetch(new Request(`https://vapor.town${path}`, init), env);
+    // Browser-originated calls carry the page origin and a JSON body type, as the site does.
+    const request = async (path: string, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      if (init?.method && init.method !== "GET") {
+        headers.set("origin", "https://vapor.town");
+        headers.set("content-type", "application/json");
+      }
+      return worker.fetch(new Request(`https://vapor.town${path}`, { ...init, headers }), env);
+    };
     const magic = await (await request("/api/auth/magic-link", { method: "POST", body: JSON.stringify({ email: "fixture@example.test" }) })).json() as { devPreview: { token: string } };
     const signed = await request("/api/auth/verify", { method: "POST", body: JSON.stringify({ token: magic.devPreview.token }) });
     const cookie = signed.headers.get("set-cookie")!.split(";")[0]!;

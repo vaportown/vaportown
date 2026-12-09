@@ -320,19 +320,20 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
 
     async insertWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {
       await db.insert(webauthnChallenges).values(record);
-      // Opportunistic, bounded cleanup of challenges that expired over a day ago.
+      // Opportunistic, bounded cleanup of every expired challenge, consumed or not.
       await d1
         .prepare(
           `DELETE FROM webauthn_challenges WHERE challenge IN (
-             SELECT challenge FROM webauthn_challenges WHERE expires_at_ms < ? LIMIT 50)`,
+             SELECT challenge FROM webauthn_challenges WHERE expires_at_ms < ? LIMIT 100)`,
         )
-        .bind(record.createdAtMs - 24 * 60 * 60 * 1000)
+        .bind(record.createdAtMs)
         .run();
     },
 
     async consumeWebAuthnChallengeAtomic(
       challenge: string,
       purpose: WebAuthnChallengePurpose,
+      accountId: AccountId | null,
       nowMs: number,
     ): Promise<WebAuthnChallengeRecord | null> {
       const row = await d1
@@ -341,11 +342,12 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
            SET consumed_at_ms = ?
            WHERE challenge = ?
              AND purpose = ?
+             AND account_id IS ?
              AND consumed_at_ms IS NULL
              AND expires_at_ms >= ?
            RETURNING challenge, purpose, account_id, created_at_ms, expires_at_ms, consumed_at_ms`,
         )
-        .bind(nowMs, challenge, purpose, nowMs)
+        .bind(nowMs, challenge, purpose, accountId, nowMs)
         .first<{
           challenge: string;
           purpose: string;

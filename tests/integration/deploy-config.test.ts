@@ -66,7 +66,7 @@ it("live auth uses the native structured payload and configured sender without e
   try {
     const sent: unknown[] = [];
     const response = await worker.fetch(new Request("https://example.test/api/auth/magic-link", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "customer@example.test" }),
+      method: "POST", headers: { "content-type": "application/json", origin: env.appOrigin }, body: JSON.stringify({ email: "customer@example.test" }),
     }), { DB: d1, AUTH_MODE: "live", APP_ORIGIN: env.appOrigin, EMAIL_FROM: env.emailFrom,
       SEND_EMAIL: { async send(message) { sent.push(message); } },
     });

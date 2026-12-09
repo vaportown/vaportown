@@ -128,6 +128,8 @@ export function PricingPage() {
     try {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
         credentials: "same-origin",
       });
       const data = (await res.json()) as {

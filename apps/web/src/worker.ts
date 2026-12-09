@@ -1,4 +1,11 @@
 import {
+  PASSKEY_ROUTES,
+  allowPasskeyRequest,
+  checkSameOriginJson,
+  requiresSameOriginJson,
+  type RateLimitBinding,
+} from "./server/request-guards";
+import {
   createCloudflareEmailAdapter,
   createD1AuthStore,
   createSystemClock,
@@ -104,6 +111,8 @@ export interface AssetsBinding {
 }
 
 export interface WorkerEnv extends TelemetryRoutesEnv {
+  /** Optional Workers rate limiting binding for the passkey routes (per client IP). */
+  readonly PASSKEY_RATE_LIMITER?: RateLimitBinding;
   readonly ASSETS?: AssetsBinding;
   readonly DB?: D1DatabaseLike;
   readonly USER_BLOBS?: R2BucketLike;
@@ -912,9 +921,28 @@ export default {
       }));
     };
 
+    // State-changing browser requests must come from the vapor.town page itself.
+    if (requiresSameOriginJson(request, pathname, SESSION_COOKIE_NAME)) {
+      const failure = checkSameOriginJson(request, resolveRuntimeConfig(env, url).appOrigin);
+      if (failure) {
+        return jsonResponse(
+          { ok: false, error: { code: "CROSS_SITE_REQUEST_REJECTED", message: "Send this request from the vapor.town page as JSON." } },
+          403,
+        );
+      }
+    }
+
     // 3. Auth API Routes
     if (pathname.startsWith("/api/auth/")) {
-      const { config, authStore: store, authService } = await createApiContext();
+      const { config, authStore: store, authService, clock } = await createApiContext();
+
+      if (PASSKEY_ROUTES.has(pathname) && !(await allowPasskeyRequest(request, clock.nowMs(), env.PASSKEY_RATE_LIMITER))) {
+        return jsonResponse(
+          { ok: false, error: { code: "RATE_LIMITED", message: "Too many passkey attempts. Wait a minute and try again." } },
+          429,
+          { "retry-after": "60" },
+        );
+      }
 
       if (pathname === "/api/auth/magic-link" && method === "POST") {
         const body = await parseJsonObject(request);
@@ -1041,6 +1069,19 @@ export default {
         const sessionResult = await authService.getSessionUser(sessionId);
         return sessionResult.ok ? sessionResult.value.user : null;
       };
+      // Passkey failures share one answer; the specific reason is logged, never returned.
+      const passkeyFailure = (
+        ceremony: "registration" | "sign_in",
+        error: { readonly code: string; readonly message: string },
+      ): Response => {
+        console.warn(JSON.stringify({ event: `passkey_${ceremony}_failed`, code: error.code, reason: error.message }));
+        if (ceremony === "registration" && error.code === "PASSKEY_ALREADY_REGISTERED") {
+          return jsonResponse({ ok: false, error }, 409);
+        }
+        return ceremony === "sign_in"
+          ? jsonResponse({ ok: false, error: { code: "PASSKEY_SIGN_IN_FAILED", message: "Passkey sign-in failed. Try again, or use an email sign-in link." } }, 401)
+          : jsonResponse({ ok: false, error: { code: "PASSKEY_REGISTRATION_FAILED", message: "The passkey could not be added. Try again." } }, 400);
+      };
       const passkeySignInRequired = () =>
         jsonResponse(
           { ok: false, error: { code: "SESSION_NOT_FOUND", message: "Sign in before registering a passkey." } },
@@ -1063,9 +1104,7 @@ export default {
         const body = await parseJsonObject(request);
         const label = typeof body?.["label"] === "string" ? body["label"] : "Passkey";
         const registered = await authService.finishPasskeyRegistration(user.id, body?.["credential"], label);
-        if (!registered.ok) {
-          return jsonResponse({ ok: false, error: registered.error }, mapErrorStatus(registered.error.code));
-        }
+        if (!registered.ok) return passkeyFailure("registration", registered.error);
         return jsonResponse(
           {
             ok: true,
@@ -1091,11 +1130,12 @@ export default {
       if (pathname === "/api/auth/passkey/verify" && method === "POST") {
         const body = await parseJsonObject(request);
         const verified = await authService.finishPasskeySignIn(body?.["credential"]);
-        if (!verified.ok) {
-          return jsonResponse(
-            { ok: false, error: verified.error },
-            mapErrorStatus(verified.error.code),
-          );
+        if (!verified.ok) return passkeyFailure("sign_in", verified.error);
+
+        // The new session replaces any session this browser already had.
+        const replacedSessionId = readCookie(request, SESSION_COOKIE_NAME);
+        if (replacedSessionId && replacedSessionId !== verified.value.session.id) {
+          await authService.revokeSession(replacedSessionId);
         }
 
         const maxAgeSeconds = Math.max(

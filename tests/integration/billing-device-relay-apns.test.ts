@@ -24,7 +24,7 @@ async function signInTestUser(
   const reqRes = await worker.fetch(
     new Request("https://vapor.town/api/auth/magic-link", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", origin: "https://vapor.town" },
       body: JSON.stringify({ email }),
     }),
     env,
@@ -38,7 +38,7 @@ async function signInTestUser(
   const verifyRes = await worker.fetch(
     new Request("https://vapor.town/api/auth/verify", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", origin: "https://vapor.town" },
       body: JSON.stringify({ token: reqBody.devPreview.token }),
     }),
     env,
@@ -189,7 +189,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const checkout1 = await worker.fetch(
         new Request("https://vapor.town/api/billing/checkout", {
           method: "POST",
-          headers: { cookie },
+          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
+          body: "{}",
         }),
         env,
       );
@@ -206,7 +207,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const checkout2 = await worker.fetch(
         new Request("https://vapor.town/api/billing/checkout", {
           method: "POST",
-          headers: { cookie },
+          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
+          body: "{}",
         }),
         env,
       );
@@ -217,7 +219,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const portalRes = await worker.fetch(
         new Request("https://vapor.town/api/billing/portal", {
           method: "POST",
-          headers: { cookie },
+          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
+          body: "{}",
         }),
         env,
       );
@@ -454,7 +457,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const approveOk = await worker.fetch(
         new Request("https://vapor.town/api/device/approve", {
           method: "POST",
-          headers: { "content-type": "application/json", cookie },
+          headers: { "content-type": "application/json", origin: "https://vapor.town", cookie },
           body: JSON.stringify({ userCode: started.userCode }),
         }),
         env,
@@ -575,7 +578,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const revokeRes = await worker.fetch(
         new Request(`https://vapor.town/api/devices/${approvedBody.device.id}`, {
           method: "DELETE",
-          headers: { cookie },
+          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
+          body: "{}",
         }),
         env,
       );

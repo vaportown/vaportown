@@ -231,10 +231,15 @@ export interface AuthStorePort {
     nowMs: number,
   ): Promise<boolean>;
   insertWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void>;
-  /** Atomically consume an unexpired, unconsumed challenge of the given purpose. */
+  /**
+   * Atomically consume an unexpired, unconsumed challenge of the given purpose
+   * that is bound to `accountId` (null for sign-in challenges). A challenge
+   * presented by another account is left untouched.
+   */
   consumeWebAuthnChallengeAtomic(
     challenge: string,
     purpose: WebAuthnChallengePurpose,
+    accountId: AccountId | null,
     nowMs: number,
   ): Promise<WebAuthnChallengeRecord | null>;
   /**

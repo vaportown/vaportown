@@ -551,9 +551,9 @@ describe("createAuthService", () => {
       insertWebAuthnChallenge: async (c) => {
         challenges.set(c.challenge, c);
       },
-      consumeWebAuthnChallengeAtomic: async (challenge, purpose, nowMs) => {
+      consumeWebAuthnChallengeAtomic: async (challenge, purpose, accountId, nowMs) => {
         const c = challenges.get(challenge);
-        if (!c || c.purpose !== purpose || c.consumedAtMs !== null || c.expiresAtMs < nowMs) return null;
+        if (!c || c.purpose !== purpose || c.accountId !== accountId || c.consumedAtMs !== null || c.expiresAtMs < nowMs) return null;
         const consumed = { ...c, consumedAtMs: nowMs };
         challenges.set(challenge, consumed);
         return consumed;

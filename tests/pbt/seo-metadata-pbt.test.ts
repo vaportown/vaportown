@@ -474,7 +474,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     const mirrorMagicLink = await worker.fetch(
       new Request("https://vaportown.co/api/auth/magic-link", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: "https://vaportown.co" },
         body: JSON.stringify({ email: "enterprise@cerebras.test" }),
       }),
       { ...env, APP_ORIGIN: "https://vapor.town", AUTH_MODE: "dev" },

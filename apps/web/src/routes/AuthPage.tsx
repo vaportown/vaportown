@@ -143,6 +143,8 @@ export function AuthPage() {
     try {
       await fetch("/api/auth/logout", {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
         credentials: "same-origin",
       });
       setMagicLinkStatus("Signed out.");
