@@ -271,6 +271,8 @@ function namedCases(merge) {
   add('mutant/changed-value-wins-over-envelope-value', live, { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: 'a' }, envelope: { title: 'z', _col_hlcs: { title: h(10) } } });
   const untrackedThenTracked = merge(merge(null, op({ op: 'upsert', hlc: h(10), fence: 1, changedCols: {}, envelope: { note: 'n10' } })).state, op({ op: 'upsert', hlc: h(30), fence: 1, changedCols: { title: 't30' }, envelope: { title: 't30' } })).state;
   add('mutant/delete-clears-untracked-field-row-stays-live', untrackedThenTracked, { op: 'delete', hlc: h(20), fence: 1 });
+  add('mutant/missing-value-ties-as-null', shapes['tombstone-residual'], { op: 'upsert', hlc: h(18), fence: 3, changedCols: {}, envelope: { title: null, _col_hlcs: { title: h(15) } } });
+  add('mutant/keys-sort-ascending-in-ties', at({ a: 1, b: 2 }, 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: { b: 1, a: 2 } }, envelope: { title: { b: 1, a: 2 } } });
   add('mutant/nested-keys-compare-escaped', at({ 'a"b': 1 }, 10), { op: 'upsert', hlc: h(10), fence: 1, changedCols: { title: { 'a#': 1 } }, envelope: { title: { 'a#': 1 } } });
 
   // Boundaries.
@@ -329,6 +331,8 @@ export const MUTANTS = [
   ['a delete clears fields at its own stamp', 'if (fenceAdvanced || compareHlc(stamp, deleteHlc) <= 0)', 'if (fenceAdvanced || compareHlc(stamp, deleteHlc) < 0)'],
   ['an unstamped field is skipped once tracked', 'if (col in colHlcs) continue;', ''],
   ['an identical append-only replay is not refused', 'return stableJson(candidate) === stableJson(current.envelope)', 'return stableJson(candidate) !== stableJson(current.envelope)'],
+  ['a missing value is written as null in canonical text', 'return JSON.stringify(value) ?? "null";', 'return JSON.stringify(value) ?? "undefined";'],
+  ['canonical text sorts keys ascending', 'const keys = Object.keys(rec).sort();', 'const keys = Object.keys(rec).sort().reverse();'],
   ['equal stamps compare canonical text', 'return stableJson(incomingVal) >= stableJson(existingVal);', 'return true;'],
 ];
 

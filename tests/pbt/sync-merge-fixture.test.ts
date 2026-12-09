@@ -18,7 +18,7 @@ import {
 } from "../../scripts/sync-merge-fixture.mjs";
 
 // Pinned in both repositories; change it only together with a regenerated fixture.
-const SYNC_MERGE_V1_SHA256 = "083e1008a000b3dd3d62c6494d12c380ae8b0b9f752eb59ba19cbb0ebeedfc76";
+const SYNC_MERGE_V1_SHA256 = "1e334cd36d72eaccce62f906468c91522c2611a9b9629fb29ed4e84a8908f5b4";
 
 // Coverage needs the engine module to load after the profiler starts, so nothing in this
 // file imports it statically.
