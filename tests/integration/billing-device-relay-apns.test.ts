@@ -217,7 +217,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(allStripeCalls.length, priceReads);
 
       const badPlan = await worker.fetch(new Request("https://vapor.town/api/billing/checkout", {
-        method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ plan: "weekly" }),
+        method: "POST", headers: { cookie, origin: "https://vapor.town", "content-type": "application/json" }, body: JSON.stringify({ plan: "weekly" }),
       }), env);
       assert.equal(badPlan.status, 400);
 

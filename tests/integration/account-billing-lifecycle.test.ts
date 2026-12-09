@@ -143,7 +143,15 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
       },
     },
   };
-  const request = (path: string, init: RequestInit = {}) => worker.fetch(new Request(`${ORIGIN}${path}`, init), env, ctx);
+  // Browser-like requests: same-origin JSON, as the pages send them.
+  const request = (path: string, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    if ((init.method ?? "GET") !== "GET") {
+      if (!headers.has("origin")) headers.set("origin", ORIGIN);
+      if (!headers.has("content-type")) headers.set("content-type", "application/json");
+    }
+    return worker.fetch(new Request(`${ORIGIN}${path}`, { ...init, headers }), env, ctx);
+  };
   const signIn = async (email: string) => {
     const magic = await (await request("/api/auth/magic-link", { method: "POST", body: JSON.stringify({ email }) })).json() as { devPreview: { token: string } };
     const res = await request("/api/auth/verify", { method: "POST", body: JSON.stringify({ token: magic.devPreview.token }) });
@@ -328,14 +336,14 @@ describe("annual plans, trials, server events and account deletion", () => {
     try {
       const envNoToken = { ...t.env, POSTHOG_TOKEN: "" };
       const ctxPending: Promise<unknown>[] = [];
-      const res = await worker.fetch(new Request(`${ORIGIN}/api/auth/magic-link`, { method: "POST", body: JSON.stringify({ email: "quiet@example.test" }) }), envNoToken, { waitUntil: (p) => ctxPending.push(p) });
+      const res = await worker.fetch(new Request(`${ORIGIN}/api/auth/magic-link`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ email: "quiet@example.test" }) }), envNoToken, { waitUntil: (p) => ctxPending.push(p) });
       const magic = await res.json() as { devPreview: { token: string } };
-      await worker.fetch(new Request(`${ORIGIN}/api/auth/verify`, { method: "POST", body: JSON.stringify({ token: magic.devPreview.token }) }), envNoToken, { waitUntil: (p) => ctxPending.push(p) });
+      await worker.fetch(new Request(`${ORIGIN}/api/auth/verify`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ token: magic.devPreview.token }) }), envNoToken, { waitUntil: (p) => ctxPending.push(p) });
       await Promise.all(ctxPending);
       assert.equal(t.calls.filter((c) => c.url.includes("posthog")).length, 0);
       const killSwitch = { ...t.env, TELEMETRY_ENABLED: "false" };
-      const magic2 = await (await worker.fetch(new Request(`${ORIGIN}/api/auth/magic-link`, { method: "POST", body: JSON.stringify({ email: "quiet2@example.test" }) }), killSwitch)).json() as { devPreview: { token: string } };
-      await worker.fetch(new Request(`${ORIGIN}/api/auth/verify`, { method: "POST", body: JSON.stringify({ token: magic2.devPreview.token }) }), killSwitch, { waitUntil: (p) => ctxPending.push(p) });
+      const magic2 = await (await worker.fetch(new Request(`${ORIGIN}/api/auth/magic-link`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ email: "quiet2@example.test" }) }), killSwitch)).json() as { devPreview: { token: string } };
+      await worker.fetch(new Request(`${ORIGIN}/api/auth/verify`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ token: magic2.devPreview.token }) }), killSwitch, { waitUntil: (p) => ctxPending.push(p) });
       await Promise.all(ctxPending);
       assert.equal(t.calls.filter((c) => c.url.includes("posthog")).length, 0);
     } finally { t.db.close(); }
