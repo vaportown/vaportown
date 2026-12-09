@@ -55,7 +55,7 @@
 .be-figure figcaption, .be-caption { font: 10.5px/1.85 var(--font-mono); color: var(--muted); margin: 17px 0 0; }
 .be-figure figcaption strong { color: var(--be-ink); font-weight: 500; }
 .be-margin-note { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; border-left: 2px solid #b8bfb5; padding: 4px 0 4px 18px; margin: 28px 0 0 auto; max-width: 820px; }
-.be-margin-note > span { color: #596b60; font-size: 9px; letter-spacing: .04em; }
+.be-margin-note > span { color: var(--ok); font-size: 9px; letter-spacing: .04em; }
 .be-margin-note p { margin: 0; font: 11px/1.8 var(--font-mono); color: var(--muted); }
 .be-source-switch { display: flex; flex-wrap: wrap; border-block: 1px solid var(--rule); padding: 16px 0; gap: 7px; }
 .be-source-switch button { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 44px; }
@@ -210,7 +210,7 @@
 .be-ratchet-table :is(th, td), .be-token-table :is(th, td) { text-align: right; padding: 12px 9px; border-bottom: 1px solid var(--rule); font-weight: 400; }
 .be-ratchet-table :is(th, td):first-child, .be-token-table :is(th, td):first-child { text-align: left; padding-left: 0; }
 .be-ratchet-table thead th, .be-token-table thead th { color: var(--muted); font-size: 9px; }
-.be-ratchet-table strong { font-weight: 500; color: #42604b; }
+.be-ratchet-table strong { font-weight: 500; color: var(--ok); }
 .be-ratchet-table a { font-size: 9px; margin-left: 7px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .be-analysis { margin-top: 22px; }
 .be-analysis-intro, .be-token-ledger > p { max-width: 90ch; font: 14px/1.7 var(--font-mono); margin: 18px 0; }
@@ -330,7 +330,7 @@
 .be-pattern h3 { font-size: 19px; }
 .be-pattern > p, .be-pattern blockquote { line-height: 1.45; }
 .be-pattern a { white-space: nowrap; }
-.be-limit-track { width: min(120px, 100%); height: 6px; display: block; position: relative; background: #d8d9d1; margin: 5px 0 0 auto; }
+.be-limit-track { width: min(120px, 100%); height: 6px; display: block; position: relative; background: var(--rule); margin: 5px 0 0 auto; }
 .be-limit-track i { position: absolute; top: 0; bottom: 0; background: #749486; display: block; }
 .be-limit-track b { position: absolute; top: -2px; height: 10px; width: 2px; background: var(--be-ink); }
 .be-token-flow { border-top: 2px solid #245e58; margin: 20px 0; padding-top: 16px; }
@@ -453,7 +453,7 @@
 .be-ci-job a { text-decoration: none; }
 .be-ci-job a:hover { text-decoration: underline; }
 .be-ci-job strong { text-align: right; font-weight: 400; }
-.be-ci-track { position: relative; height: 10px; background: #e0dfd6; }
+.be-ci-track { position: relative; height: 10px; background: var(--rule); }
 .be-ci-track :is(b,i) { position: absolute; height: 100%; background: #beccb9; }
 .be-ci-track b { background: #47756b; }
 .be-ci-track em { position: absolute; top: -2px; height: 14px; border-left: 2px solid #963e24; }

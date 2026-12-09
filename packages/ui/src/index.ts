@@ -1,5 +1,26 @@
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion.js";
 export {
+  APPEARANCE_MODES,
+  APPEARANCE_PALETTES,
+  APPEARANCE_STORAGE_KEY,
+  DEFAULT_APPEARANCE,
+  applyAppearanceToDocument,
+  formatAppearanceLabel,
+  isAppearanceMode,
+  isAppearancePalette,
+  parseStoredAppearance,
+  readStoredAppearance,
+  readSystemPrefersDark,
+  resolveAppearanceMode,
+  setAppearancePreference,
+  useAppearance,
+  type AppearanceMode,
+  type AppearancePalette,
+  type AppearancePreference,
+  type ResolvedAppearanceMode,
+} from "./appearance.js";
+export { AppearanceMenu } from "./AppearanceMenu.js";
+export {
   AnnouncementBanner,
   Callout,
   StatusBadge,

@@ -285,7 +285,7 @@ export function PricingPage() {
                 <strong>Local</strong>
               </span>
               <span style={{ fontSize: "1.25rem", fontWeight: 700 }}>
-                $0<span style={{ fontWeight: 400, opacity: 0.72 }}> · local</span>
+                $0<span style={{ fontWeight: 400 }}> · local</span>
               </span>
             </div>
 

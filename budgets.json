@@ -3,10 +3,10 @@
   "ratchetHeadroomRatio": 0.2,
   "budgets": {
     "client_index_gzip_kb": {
-      "max": 132,
+      "max": 136,
       "unit": "kB",
       "goal": 100,
-      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB after replacing react-aria-components with zero-dep WAI-ARIA primitives; raised 130 -> 132 kB for lazy /vocab splat route registration and command/footer entry (measured 128.82 kB macOS arm64, ~130.2 kB Linux CI)."
+      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB; raised 130 -> 132 kB for lazy /vocab splat route registration; raised 132 -> 136 kB for the top-nav AppearanceMenu, appearance preference store, and theme/mode command palette actions."
     },
     "webgl_chunk_gzip_kb": {
       "max": 240,
@@ -33,10 +33,10 @@
       "note": "Cloudflare Worker bundle (uncompressed; raised 260 -> 340 kB after adding Stripe billing, Device Auth, UserPoolDO Cloud Relay, and APNs ES256 push sender — measured 311.87 kB; raised 340 -> 365 kB when the guides served as /docs/*.md grew from five to ten, +20 kB of prose — measured 352.77 kB; raised 365 -> 367 kB for the /api/weather MET Norway proxy with 0.25-degree grid snapping, edge caching, and per-cell upstream coalescing — measured 364.6 kB; raised 367 -> 448 kB for per-account sync, HLC merge and quota validation, the tenant D1/R2 adapters, hibernating sync sockets Forum relay routes, durable request budgets and retained blob reclamation — measured 443.59 kB; 448 -> 451 kB for authenticated host-scoped registry, private signed package transfers and session-slot projections, measured 449.64 KiB)."
     },
     "css_gzip_kb": {
-      "max": 11.5,
+      "max": 13.5,
       "unit": "kB",
       "goal": 9.5,
-      "note": "Global stylesheet (gzip; ratcheted 15 -> 14 -> 11.5 kB, measured 9.43 kB)."
+      "note": "Global stylesheet (gzip; ratcheted 15 -> 14 -> 11.5 kB; raised 11.5 -> 13.5 kB for five adaptive light/dark syntax-highlighting palettes in vapor-foundation.css and AppearanceMenu styles, measured 13.00 kB)."
     },
     "vapor_icon_p99_us": {
       "max": 750,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AppearanceMenu } from "./AppearanceMenu.js";
 import { DropdownMenu, type DropdownGroup, type DropdownItem } from "./DropdownMenu.js";
 import { FilteredMenu } from "./FilteredMenu.js";
 import { Kbd } from "./Kbd.js";
@@ -41,6 +42,7 @@ export interface SiteHeaderProps {
   readonly onNavigate: (href: string) => void;
   readonly onOpenCommandPalette: () => void;
   readonly onOpenShortcuts?: (() => void) | undefined;
+  readonly showAppearance?: boolean | undefined;
   readonly mobileActions?: readonly DropdownItem[] | undefined;
   readonly auxContent?: ReactNode | undefined;
   readonly guides?: ReactNode | undefined;
@@ -58,6 +60,7 @@ export function SiteHeader({
   onNavigate,
   onOpenCommandPalette,
   onOpenShortcuts,
+  showAppearance = true,
   auxContent,
   mobileActions,
   guides,
@@ -202,6 +205,8 @@ export function SiteHeader({
               <Kbd keys="mod+k" />
             </button>
           </Tooltip>
+
+          {showAppearance && <AppearanceMenu />}
 
           {onOpenShortcuts && (
             <Tooltip label="Keyboard shortcuts" shortcut="?">

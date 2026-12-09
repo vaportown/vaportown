@@ -161,6 +161,7 @@ export interface AnchoredPopoverProps {
   readonly onOpenChange: (open: boolean) => void;
   readonly triggerRef: RefObject<HTMLElement | null>;
   readonly offset?: number | undefined;
+  readonly align?: "start" | "end" | undefined;
   readonly className: string;
   readonly children: ReactNode;
 }
@@ -170,6 +171,7 @@ export function AnchoredPopover({
   onOpenChange,
   triggerRef,
   offset = 8,
+  align = "start",
   className,
   children,
 }: AnchoredPopoverProps) {
@@ -196,11 +198,12 @@ export function AnchoredPopover({
       const opensAbove = popHeight > below && above > below;
       const maxHeight = opensAbove ? above : below;
       const maxLeft = Math.max(8, window.innerWidth - popWidth - 8);
+      const rawLeft = align === "end" ? rect.right - popWidth : rect.left;
       setCoords({
         top: opensAbove
           ? Math.max(8, rect.top - offset - Math.min(popHeight, maxHeight))
           : Math.max(8, rect.bottom + offset),
-        left: Math.min(Math.max(8, rect.left), maxLeft),
+        left: Math.min(Math.max(8, rawLeft), maxLeft),
         maxHeight,
       });
     }
@@ -211,7 +214,7 @@ export function AnchoredPopover({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition);
     };
-  }, [isOpen, triggerRef, offset]);
+  }, [isOpen, triggerRef, offset, align]);
 
   useEffect(() => {
     if (!isOpen) return;
