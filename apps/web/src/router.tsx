@@ -122,21 +122,9 @@ const DirectoryPage = lazyWithRetry(
   () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
   "DirectoryPage",
 );
-const VocabIndexPage = lazyWithRetry(
-  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabIndexPage })),
-  "VocabIndexPage",
-);
-const VocabTermPage = lazyWithRetry(
-  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabTermPage })),
-  "VocabTermPage",
-);
-const VocabComparePage = lazyWithRetry(
-  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabComparePage })),
-  "VocabComparePage",
-);
-const VocabSkillPage = lazyWithRetry(
-  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabSkillPage })),
-  "VocabSkillPage",
+const VocabRouterView = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabRouterView })),
+  "VocabRouterView",
 );
 const AppPage = lazyWithRetry(
   () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
@@ -508,39 +496,15 @@ const raDocsSlugRoute = createRoute({
 const vocabIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vocab",
-  component: VocabIndexPage,
+  component: () => <VocabRouterView />,
 });
 
-const vocabSkillRoute = createRoute({
+const vocabSplatRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/vocab/skill",
-  component: VocabSkillPage,
-});
-
-const vocabCompareSlugRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/vocab/compare/$slug",
-  component: function VocabCompareSlugView() {
-    const { slug } = vocabCompareSlugRoute.useParams();
-    return <VocabComparePage slug={slug} />;
-  },
-});
-
-const vocabDefectSlugRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/vocab/defects/$slug",
-  component: function VocabDefectSlugView() {
-    const { slug } = vocabDefectSlugRoute.useParams();
-    return <VocabTermPage slug={slug} isDefectRoute />;
-  },
-});
-
-const vocabTermSlugRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/vocab/$slug",
-  component: function VocabTermSlugView() {
-    const { slug } = vocabTermSlugRoute.useParams();
-    return <VocabTermPage slug={slug} />;
+  path: "/vocab/$",
+  component: function VocabSplatView() {
+    const { _splat } = vocabSplatRoute.useParams();
+    return <VocabRouterView splat={_splat ?? ""} />;
   },
 });
 
@@ -565,10 +529,7 @@ const routeTree = rootRoute.addChildren([
   raDocsIndexRoute,
   raDocsSlugRoute,
   vocabIndexRoute,
-  vocabSkillRoute,
-  vocabCompareSlugRoute,
-  vocabDefectSlugRoute,
-  vocabTermSlugRoute,
+  vocabSplatRoute,
   docsIndexRoute,
   docsSlugRoute,
   blogIndexRoute,

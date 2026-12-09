@@ -165,7 +165,7 @@ export function VocabIndexPage() {
           </div>
 
           <div className="cta-row" style={{ marginTop: 18 }}>
-            <Link to="/vocab/skill" className="btn btn-primary">
+            <Link to="/vocab/$" params={{ _splat: "skill" }} className="btn btn-primary">
               Install Agent Skill (SKILL.md)
             </Link>
             <a href="/vocab.md" className="btn">
@@ -460,7 +460,7 @@ export function VocabTermPage({
             <a href={mdHref} className="btn">
               Raw Markdown (.md)
             </a>
-            <Link to="/vocab/skill" className="btn">
+            <Link to="/vocab/$" params={{ _splat: "skill" }} className="btn">
               Get SKILL.md
             </Link>
           </div>
@@ -941,4 +941,17 @@ export function VocabSkillPage() {
       </section>
     </>
   );
+}
+
+export function VocabRouterView({ splat = "" }: { readonly splat?: string }) {
+  const clean = splat.split("/").filter(Boolean).join("/");
+  if (!clean) return <VocabIndexPage />;
+  if (clean === "skill") return <VocabSkillPage />;
+  if (clean.startsWith("compare/")) {
+    return <VocabComparePage slug={clean.slice("compare/".length)} />;
+  }
+  if (clean.startsWith("defects/")) {
+    return <VocabTermPage slug={clean.slice("defects/".length)} isDefectRoute />;
+  }
+  return <VocabTermPage slug={clean} />;
 }

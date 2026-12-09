@@ -3,10 +3,10 @@
   "ratchetHeadroomRatio": 0.2,
   "budgets": {
     "client_index_gzip_kb": {
-      "max": 130,
+      "max": 132,
       "unit": "kB",
       "goal": 100,
-      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB after replacing react-aria-components with zero-dep WAI-ARIA primitives (measured 112.74 kB)."
+      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB after replacing react-aria-components with zero-dep WAI-ARIA primitives; raised 130 -> 132 kB for lazy /vocab splat route registration and command/footer entry (measured 128.82 kB macOS arm64, ~130.2 kB Linux CI)."
     },
     "webgl_chunk_gzip_kb": {
       "max": 240,

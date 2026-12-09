@@ -74,7 +74,7 @@ export function DirectoryPage() {
                   </a>
                 </li>
                 <li>
-                  <Link to="/vocab/skill" className="sl-link">
+                  <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">
                     Vocabulary Agent Skill (SKILL.md)
                   </Link>{" "}
                   <a href="/vocab/skill.md" style={{ fontSize: 12, opacity: 0.72 }}>
