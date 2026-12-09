@@ -87,8 +87,9 @@ export function HomePage() {
               </h1>
               <p className="hero-sub">
                 Vapor pools Claude Code, Codex, and Antigravity on Mac and
-                Linux. When one account reaches its limit, the next can pick up
-                the work in the same terminal pane.
+                Linux. When one harness reaches its limit, the next can pick up
+                the session in the same terminal pane, and each session stays on
+                record for you and your agents.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -179,6 +180,26 @@ export function HomePage() {
                 <CoastalDemo />
               </Suspense>
             </StageErrorBoundary>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="field">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">The Field</div>
+          <div className="section-head">
+            <h2 className="section-title">One body of work for you and your agents</h2>
+            <p className="section-lead">
+              We think the computer of the future is the union of human and
+              machine intelligence, and we call that union vapor. You and the
+              agents that work for you share what you know and what you do, and
+              both of you should be able to browse all of it. That body of
+              knowledge and work is your Field. Today Vapor keeps each session,
+              each Mission, and each Forum thread with its questions and kept
+              decisions. You read them in Vapor for Mac and{" "}
+              <code>vapor tui</code>, and your agents list and search them with
+              the <code>vapor</code> command.
+            </p>
           </div>
         </div>
       </section>
