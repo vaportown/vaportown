@@ -18,7 +18,7 @@ const appOrigin = process.env.VAPOR_URL;
 
 export default defineConfig({
   ...(appOrigin ? { app: { url: appOrigin } } : {}),
-  views: ["desktop", "phone", "phone.dark", "narrow"],
+  views: ["1728x1080", "desktop", "phone", "phone.dark", "narrow"],
   world: {
     block: ["static.cloudflareinsights.com", "us.i.posthog.com"],
     replies: {
@@ -35,6 +35,14 @@ export default defineConfig({
       },
       "GET /api/analytics/config": { json: { enabled: false } },
       "GET /api/weather": { json: { status: "unavailable", reason: "closed-world" } },
+      "GET /api/trail/badge.svg": {
+        type: "image/svg+xml; charset=utf-8",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="24"><rect width="220" height="24" rx="4" fill="#141414"/><text x="12" y="16" fill="#f2f2f0" font-family="monospace" font-size="11">vapor trail</text></svg>',
+      },
+      "GET /api/agents-md/badge.svg": {
+        type: "image/svg+xml; charset=utf-8",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="24"><rect width="220" height="24" rx="4" fill="#141414"/><text x="12" y="16" fill="#f2f2f0" font-family="monospace" font-size="11">AGENTS.md</text></svg>',
+      },
     },
   },
   states: {
@@ -74,14 +82,57 @@ export default defineConfig({
       },
     },
     device: "/device?code=ABCD-EFGH",
+    "device-approved": {
+      url: "/device?code=BKH8-4E7S",
+      ready: "#device-code",
+      world: {
+        replies: {
+          "GET /api/auth/session": {
+            json: {
+              authenticated: true,
+              authMode: "live",
+              user: { id: "u1", email: "pro@vapor.town" },
+              session: null,
+              passkeys: [],
+            },
+          },
+          "POST /api/device/approve": {
+            json: {
+              ok: true,
+              device: { name: "Vapor Drive", kind: "ios" },
+            },
+          },
+        },
+      },
+      steps: async (page) => {
+        await page.getByRole("button", { name: "Approve device" }).click();
+        await page.getByText("View connected devices").waitFor({ state: "visible" });
+      },
+    },
     download: "/download",
     browser: "/browser",
     harness: "/harness",
     app: "/app",
     studio: "/studio",
     forum: "/forum",
+    "forum-detail": "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+    blog: "/blog",
+    "blog-post": "/blog/visual-linting-without-screenshots",
+    compare: "/compare",
+    "compare-detail": "/compare/codex-vs-claude-code",
+    tools: "/tools",
+    "tool-detail": "/tools/agent-cost-calculator",
+    models: "/models",
+    "model-detail": "/models/claude-code-pricing-and-token-rates",
+    templates: "/templates",
+    "template-detail": "/templates/karpathy-minimal-claude-md-and-agents-md",
+    directory: "/directory",
+    ra: "/ra",
+    "ra-doc": "/ra/docs/findings",
     buildlog: "/buildlog",
     music: "/music",
+    lab: "/lab",
+    "lab-icons": "/lab/icons",
     "docs-getting-started": "/docs/getting-started",
     "docs-rex-dispatch": "/docs/rex-task-dispatch",
     "docs-rotation": "/docs/in-place-rotation",

@@ -100,7 +100,7 @@ export function CodexTui({ state }: CodexTuiProps) {
         <div className="mk-cx-box" aria-label="OpenAI Codex header">
           <div className="mk-cx-box-edge" aria-hidden="true">
             <span>╭</span>
-            <span className="mk-cx-box-fill">{"─".repeat(96)}</span>
+            <span className="mk-cx-box-fill" />
             <span>╮</span>
           </div>
           <div className="mk-cx-box-row">
@@ -144,7 +144,7 @@ export function CodexTui({ state }: CodexTuiProps) {
           </div>
           <div className="mk-cx-box-edge" aria-hidden="true">
             <span>╰</span>
-            <span className="mk-cx-box-fill">{"─".repeat(96)}</span>
+            <span className="mk-cx-box-fill" />
             <span>╯</span>
           </div>
         </div>

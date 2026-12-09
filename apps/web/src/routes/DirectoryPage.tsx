@@ -24,8 +24,8 @@ export function DirectoryPage() {
             / <span>Site Directory</span>
           </nav>
           <div className="section-head">
-            <h1 className="hero-claim">Complete Vapor directory and technical index</h1>
-            <p className="hero-sub">
+            <h1 className="section-title">Complete Vapor directory and technical index</h1>
+            <p className="section-lead">
               Every Vapor app page, interactive calculator, model cache-pricing breakdown, portable
               AGENTS.md blueprint, documentation guide, comparison, Forum Q&amp;A thread, and
               WebAudio music instrument in one flat HTML index with paired raw Markdown twins.
@@ -54,13 +54,13 @@ export function DirectoryPage() {
           <div className="cols-2">
             <div className="col-card">
               <h3>Vapor Suite</h3>
-              <ul style={{ lineHeight: 1.75, paddingLeft: 18 }}>
+              <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
                 {DIRECTORY_CORE_ROUTES.map((item) => (
-                  <li key={item.path}>
-                    <Link to={item.path} className="sl-link">
+                  <li key={item.path} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px" }}>
+                    <Link to={item.path} className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       {item.label}
-                    </Link>{" "}
-                    <a href={item.mdPath} style={{ fontSize: 12, opacity: 0.72 }}>
+                    </Link>
+                    <a href={item.mdPath} style={{ fontSize: 12, opacity: 0.72, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       [.md]
                     </a>
                   </li>
@@ -73,13 +73,13 @@ export function DirectoryPage() {
                   Engineering Blog ({indexablePosts.length})
                 </Link>
               </h3>
-              <ul style={{ lineHeight: 1.75, paddingLeft: 18 }}>
+              <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
                 {indexablePosts.map((post) => (
-                  <li key={post.slug}>
-                    <Link to="/blog/$slug" params={{ slug: post.slug }} className="sl-link">
+                  <li key={post.slug} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px" }}>
+                    <Link to="/blog/$slug" params={{ slug: post.slug }} className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       {post.title}
-                    </Link>{" "}
-                    <a href={`/blog/${post.slug}.md`} style={{ fontSize: 12, opacity: 0.72 }}>
+                    </Link>
+                    <a href={`/blog/${post.slug}.md`} style={{ fontSize: 12, opacity: 0.72, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       [.md]
                     </a>
                   </li>
