@@ -100,7 +100,7 @@ Integration suites hit real workerd/SQLite migrations, loopback sockets, and a b
 
 **Principle:** Prove the small state core and keep formal ceremony off UI glue.
 
-Heavy tools are reserved for tiny, load-bearing protocols and untrusted byte parsers, and explicitly banned from UI chrome and CRUD. TLA+ (TLC) and finite state explorers check rotation, lease fencing, browser handoffs, and relay convergence; zero-Mathlib Lean 4 proves auth and lease conservation laws; Kani checks bounded panic freedom in vapor-vt.
+Heavy tools are reserved for tiny, load-bearing protocols and untrusted byte parsers, and explicitly banned from UI chrome and CRUD. TLA+ (TLC) and finite state explorers check rotation, lease fencing, browser handoffs, and relay convergence; zero-Mathlib Lean 4 proves auth and lease conservation laws; Kani checks bounded panic freedom in vapor-vt. Google's Anneal, which proves Rust code against Lean specifications, was evaluated in December 2026 and not adopted: its alpha refuses the structs and strings the ranking and lease code is built from, so the Lean models stay hand-written until it can check that code directly.
 
 - **Tools**: TLA+ (TLC) · finite state explorer · Lean 4 (zero Mathlib) · Kani
 - **Boundary**: Opt-in ~5% protocol/security kernels (<15s in CI); path-gated so unrelated PRs skip toolchains in 4–5s
