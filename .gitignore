@@ -47,3 +47,7 @@ apps/web/public/pricing.md
 apps/web/public/download.md
 apps/web/public/blog.md
 apps/web/public/buildlog.md
+
+# Storage report working pages hold per-tenant figures; keep them out of this public repository.
+storage-report*.json
+*.storage-report.json
