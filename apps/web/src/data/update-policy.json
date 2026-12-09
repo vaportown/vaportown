@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "products": {
+    "vapor": {
+      "repo": "vaportown/vapor",
+      "rolloutPercent": 100,
+      "blocked": [],
+      "minSupported": null,
+      "critical": [],
+      "pinnedLatest": null
+    },
+    "vapor-mac": {
+      "repo": "vaportown/vapor-mac",
+      "rolloutPercent": 100,
+      "blocked": [],
+      "minSupported": null,
+      "critical": [],
+      "pinnedLatest": null
+    },
+    "vapor-ios": {
+      "repo": "vaportown/vapor-mac",
+      "rolloutPercent": 100,
+      "blocked": [],
+      "minSupported": null,
+      "critical": [],
+      "pinnedLatest": null,
+      "iosPurchaseLinkEnabled": true
+    },
+    "vapor-browser": {
+      "repo": "vaportown/vapor-browser",
+      "rolloutPercent": 100,
+      "blocked": [],
+      "minSupported": null,
+      "critical": [],
+      "pinnedLatest": null
+    }
+  }
+}

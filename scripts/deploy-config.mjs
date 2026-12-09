@@ -54,7 +54,20 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     ...(env.apnsTeamId ? { APNS_TEAM_ID: env.apnsTeamId } : {}),
     ...(env.apnsBundleId ? { APNS_BUNDLE_ID: env.apnsBundleId } : {}),
     ...(env.accountId ? { CF_ACCOUNT_ID: env.accountId } : {}),
+    ...(env.telemetryEnabled ? { TELEMETRY_ENABLED: env.telemetryEnabled } : {}),
   };
+
+  // Daily distribution counts (apps/web/src/server/telemetry-routes.ts DIST_STATS_CRON).
+  // Production only: the dev-safe base has no cron trigger.
+  const crons = new Set([...(config.triggers?.crons ?? []), '17 4 * * *']);
+  config.triggers = { ...(config.triggers ?? {}), crons: [...crons] };
+  // Anonymous update-check counts, only when a dataset is configured.
+  if (env.updateAnalyticsDataset) {
+    config.analytics_engine_datasets = [
+      ...(config.analytics_engine_datasets ?? []).filter((binding) => binding.binding !== 'UPDATE_CHECKS'),
+      { binding: 'UPDATE_CHECKS', dataset: env.updateAnalyticsDataset },
+    ];
+  }
 
   if (!config.durable_objects) {
     config.durable_objects = {

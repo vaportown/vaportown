@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import fc from "fast-check";
+import { TELEMETRY_CLIENTS } from "../../apps/web/src/data/telemetry-events.ts";
+import {
+  MAX_EVENTS,
+  forwardablePropsFor,
+  rateLimitKey,
+  sanitizeBatch,
+  sanitizeEvent,
+  sanitizeValue,
+  scrubText,
+} from "../../apps/web/src/server/telemetry-proxy.ts";
+import { compareSemver } from "../../apps/web/src/server/update-check.ts";
+
+const ALL_APPS = TELEMETRY_CLIENTS.flatMap((client) => client.apps);
+const ALL_EVENTS = [...new Set(TELEMETRY_CLIENTS.flatMap((client) => Object.keys(client.events)))];
+const ALL_PROPS = [
+  ...new Set(TELEMETRY_CLIENTS.flatMap((client) => [
+    ...Object.keys(client.common),
+    ...Object.values(client.events).flatMap((spec) => Object.keys(spec.props)),
+  ])),
+];
+const HOSTILE_PROPS = ["$ip", "$set", "$set_once", "email", "path", "cwd", "prompt", "argv", "$geoip_city_name", "token", "__proto__", "constructor"];
+
+const anyValue = fc.oneof(
+  fc.string(),
+  fc.constantFrom("ok", "macos", "vapor-cli", "0.8.0", "14.2", "a".repeat(64), "/Users/ana/src/repo", "ana@example.com", "https://vapor.town/docs?q=secret#x"),
+  fc.integer(),
+  fc.double(),
+  fc.boolean(),
+  fc.constant(null),
+  fc.array(fc.string(), { maxLength: 3 }),
+  fc.dictionary(fc.string({ maxLength: 8 }), fc.string(), { maxKeys: 3 }),
+);
+
+const rawEvent = fc.record({
+  event: fc.oneof(fc.constantFrom(...ALL_EVENTS, "toString", "__proto__", "constructor", "hasOwnProperty"), fc.string({ maxLength: 20 })),
+  distinct_id: fc.oneof(
+    fc.uuid(),
+    fc.string({ maxLength: 40 }),
+    fc.constant("ana@example.com"),
+    fc.constant("dist:github:vapor"),
+    fc.constant(`acct_${"ab".repeat(16)}`),
+    fc.constant("anon_00112233445566778899aabb"),
+  ),
+  uuid: fc.oneof(fc.uuid(), fc.string({ maxLength: 10 })),
+  timestamp: fc.oneof(fc.date({ noInvalidDate: true }).map((d) => d.toISOString()), fc.string({ maxLength: 10 })),
+  properties: fc.dictionary(
+    fc.oneof(fc.constantFrom(...ALL_PROPS, ...HOSTILE_PROPS), fc.string({ maxLength: 12 })),
+    anyValue,
+    { maxKeys: 20 },
+  ).chain((props) => fc.constantFrom(...ALL_APPS, "unknown-app").map((app) => ({ ...props, app }))),
+});
+
+// Built at runtime so the public-repo secret scanner does not mistake the fixture for a key.
+const FAKE_AWS_KEY = ["AK", "IA", "ABCDEFGHIJKLMNOP"].join("");
+
+describe("telemetry proxy sanitizer", () => {
+  it("never forwards a property outside the event's allowlist, and never $ip", () => {
+    fc.assert(
+      fc.property(fc.array(rawEvent, { maxLength: 30 }), (batch) => {
+        const { events } = sanitizeBatch({ batch });
+        for (const event of events) {
+          const app = event.properties.app;
+          assert.equal(typeof app, "string");
+          const allowed = forwardablePropsFor(app as string, event.event);
+          assert.ok(allowed, `event ${event.event} for ${String(app)} must be allowlisted`);
+          for (const key of Object.keys(event.properties)) {
+            assert.ok(allowed.has(key), `property ${key} leaked on ${event.event}`);
+          }
+          assert.equal(Object.hasOwn(event.properties, "$ip"), false);
+          assert.equal(event.properties.$geoip_disable, true);
+          assert.ok(/^(?:[0-9a-f-]{36}|anon_[0-9a-f]+|acct_[0-9a-f]{32})$/i.test(event.distinct_id), event.distinct_id);
+          // Only a signed-in user id may create a person profile.
+          if (!event.distinct_id.startsWith("acct_")) assert.equal(event.properties.$process_person_profile, false);
+        }
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("keeps only values that satisfy each property's rule, and is idempotent", () => {
+    fc.assert(
+      fc.property(rawEvent, (raw) => {
+        const once = sanitizeEvent(raw);
+        if (!once) return;
+        const client = TELEMETRY_CLIENTS.find((c) => c.apps.includes(once.properties.app as string))!;
+        for (const [key, value] of Object.entries(once.properties)) {
+          const rule = client.events[once.event]?.props[key] ?? client.common[key];
+          if (!rule) continue;
+          assert.deepEqual(sanitizeValue(rule, value), value, `${key} is not a fixed point`);
+        }
+        assert.deepEqual(sanitizeEvent(once), once);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("caps a batch at the event limit", () => {
+    const event = { event: "app_daily_active", distinct_id: "3f1c0e3c-5b6a-4f0e-9a51-6f5b6a0c9d21", properties: { app: "vapor-cli" } };
+    const { events, dropped } = sanitizeBatch({ batch: Array.from({ length: MAX_EVENTS + 25 }, () => event) });
+    assert.equal(events.length, MAX_EVENTS);
+    assert.equal(dropped, 25);
+  });
+
+  it("scrubs home paths, emails, and secrets from any text", () => {
+    const secret = fc.constantFrom(
+      "/Users/ana/work",
+      "/home/bob/.ssh/id_ed25519",
+      "ana.lee@example.com",
+      "Bearer abc.def.ghi",
+      "sk-ant-api03-abcdefghijkl",
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
+      "token=hunter2",
+      "password=hunter2",
+      FAKE_AWS_KEY,
+      "https://user:pass@example.com/x",
+    );
+    fc.assert(
+      fc.property(fc.string({ maxLength: 40 }), secret, fc.string({ maxLength: 40 }), (pre, s, post) => {
+        const out = scrubText(`${pre} ${s} ${post}`);
+        assert.ok(!/\/Users\/ana|\/home\/bob|example\.com/.test(out), out);
+        assert.ok(!/ana\.lee@example\.com/.test(out), out);
+        assert.ok(!/hunter2|abcdefghijkl|user:pass|c2ln/.test(out) && !out.includes(FAKE_AWS_KEY), out);
+        assert.ok(out.length <= 1024);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("keeps site URLs to origin and a published route", () => {
+    assert.equal(sanitizeValue({ kind: "site_url" }, "https://vapor.town/docs/faq?q=private#top"), "https://vapor.town/docs/faq");
+    assert.equal(sanitizeValue({ kind: "site_url" }, "https://evil.example/x"), undefined);
+    assert.equal(sanitizeValue({ kind: "site_url" }, "/docs?x=1"), "/docs");
+    assert.equal(sanitizeValue({ kind: "site_url" }, "https://vapor.town/music/v19.c4e4g4.private"), "https://vapor.town/music/score");
+    assert.equal(sanitizeValue({ kind: "site_url" }, "/auth/verify/abc123"), "/other");
+    assert.equal(sanitizeValue({ kind: "site_url" }, "https://vapor.town/assets/index-AbC123.js"), "https://vapor.town/assets/index-AbC123.js");
+  });
+
+  it("redacts URLs as [url] and paths as [path], keeping vapor.town routes", () => {
+    assert.equal(scrubText("open https://example.com/a?token=1 failed"), "open [url] failed");
+    assert.equal(scrubText("read ~/notes.md and /etc/hosts and C:\\Users\\x"), "read [path] and [path] and [path]");
+    assert.equal(scrubText("at f (https://vapor.town/assets/a.js:1:5)"), "at f (https://vapor.town/assets/a.js:1:5)");
+    assert.equal(scrubText("at f (https://vapor.town/docs?q=secret)"), "at f (https://vapor.town/docs)");
+    assert.equal(scrubText("ratio 1/2 ok"), "ratio 1/2 ok");
+  });
+
+  it("drops directories from stack frame modules", () => {
+    const list = sanitizeValue({ kind: "exception_list" }, [
+      { type: "E", value: "x", stacktrace: { frames: [{ module: "/Users/ana/src/app/main.rs", function: "run" }, { module: "~\\lib\\x.dll" }] } },
+    ]) as { stacktrace: { frames: { module?: string }[] } }[];
+    assert.deepEqual(list[0]!.stacktrace.frames.map((f) => f.module), ["main.rs", "x.dll"]);
+  });
+
+  it("rejects names with dots, colons, or capitals", () => {
+    for (const bad of ["pool.import", "a:b", "Pool", "x".repeat(33), ""]) assert.equal(sanitizeValue({ kind: "name" }, bad), undefined, bad);
+    assert.equal(sanitizeValue({ kind: "name" }, "pool_import-2"), "pool_import-2");
+    assert.equal(sanitizeValue({ kind: "build" }, "0.8.0+abc.1"), "0.8.0+abc.1");
+  });
+
+  it("drops timestamps outside the last week or more than an hour ahead", () => {
+    const now = Date.parse("2026-12-09T12:00:00Z");
+    const base = { event: "app_daily_active", distinct_id: "3f1c0e3c-5b6a-4f0e-9a51-6f5b6a0c9d21", properties: { app: "vapor-cli" } };
+    assert.equal(sanitizeEvent({ ...base, timestamp: "2026-12-09T11:00:00Z" }, now)?.timestamp, "2026-12-09T11:00:00.000Z");
+    assert.equal(sanitizeEvent({ ...base, timestamp: "2026-11-01T00:00:00Z" }, now)?.timestamp, undefined);
+    assert.equal(sanitizeEvent({ ...base, timestamp: "2027-01-01T00:00:00Z" }, now)?.timestamp, undefined);
+  });
+
+  it("keys IPv6 rate limits by /64", () => {
+    assert.equal(rateLimitKey("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2::/64");
+    assert.equal(rateLimitKey("2001:db8:1:2::9"), "2001:db8:1:2::/64");
+    assert.equal(rateLimitKey("2001:db8::1"), "2001:db8:0:0::/64");
+    assert.equal(rateLimitKey("203.0.113.9"), "203.0.113.9");
+  });
+});
+
+describe("update check versions", () => {
+  const semver = fc
+    .tuple(fc.nat(30), fc.nat(30), fc.nat(30), fc.option(fc.constantFrom("alpha", "beta.1", "beta.2", "rc.1", "1"), { nil: undefined }))
+    .map(([a, b, c, pre]) => `${a}.${b}.${c}${pre ? `-${pre}` : ""}`);
+
+  it("orders versions as a total order consistent with semver", () => {
+    fc.assert(
+      fc.property(semver, semver, semver, (a, b, c) => {
+        assert.equal(Math.sign(compareSemver(a, b)), -Math.sign(compareSemver(b, a)));
+        if (compareSemver(a, b) <= 0 && compareSemver(b, c) <= 0) assert.ok(compareSemver(a, c) <= 0);
+      }),
+    );
+    assert.ok(compareSemver("0.8.0-beta.1", "0.8.0") < 0);
+    assert.ok(compareSemver("0.8.0-beta.2", "0.8.0-beta.10") < 0);
+    assert.ok(compareSemver("0.10.0", "0.9.9") > 0);
+  });
+});

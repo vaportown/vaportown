@@ -89,6 +89,12 @@ import {
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
+import {
+  routeTelemetryAndUpdates,
+  runScheduled,
+  type TelemetryRoutesEnv,
+  type WaitUntilContext,
+} from "./server/telemetry-routes";
 
 export { UserPoolDO };
 
@@ -96,7 +102,7 @@ export interface AssetsBinding {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export interface WorkerEnv {
+export interface WorkerEnv extends TelemetryRoutesEnv {
   readonly ASSETS?: AssetsBinding;
   readonly DB?: D1DatabaseLike;
   readonly USER_BLOBS?: R2BucketLike;
@@ -469,7 +475,7 @@ interface AuthenticatedActor {
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.hostname === "www.vapor.town") {
       const canonical = new URL(request.url);
@@ -530,6 +536,10 @@ export default {
       }
       return new Response(method === "HEAD" ? null : page.body, { status: page.status, headers });
     }
+
+    // Telemetry proxy (/t/*) and update check (/api/update/check).
+    const telemetryOrUpdate = await routeTelemetryAndUpdates(request, env, ctx);
+    if (telemetryOrUpdate) return telemetryOrUpdate;
 
     if (pathname === "/api/trail/badge.svg") {
       return handleTrailBadgeRequest(request);
@@ -1708,5 +1718,9 @@ export default {
     }
 
     return new Response("Not Found", { status: 404 });
+  },
+
+  async scheduled(controller: { readonly cron: string; readonly scheduledTime: number }, env: WorkerEnv): Promise<void> {
+    await runScheduled(controller, env);
   },
 };
