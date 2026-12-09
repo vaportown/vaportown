@@ -110,7 +110,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const allStripeCalls: Array<{ url: string; body: string; method: string }> = [];
       // Price reads are cached lookups; the assertions below count state-changing calls.
       const stripeCalls = new Proxy(allStripeCalls, { get(target, prop) {
-        const filtered = target.filter((c) => !c.url.includes("/v1/prices/"));
+        // Price reads and the read-only trial history lookup are excluded too.
+        const filtered = target.filter((c) => !c.url.includes("/v1/prices/") && !c.url.includes("/v1/customers?email=") && !c.url.includes("/v1/subscriptions?customer="));
         const value = Reflect.get(filtered, prop);
         return typeof value === "function" ? value.bind(filtered) : value;
       } });
@@ -130,6 +131,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
         if (url.endsWith("/v1/subscriptions/sub_test_123")) {
           return new Response(JSON.stringify(stripeCurrent));
         }
+        if (url.includes("/v1/customers?email=")) return new Response(JSON.stringify({ data: [] }));
         if (url.endsWith("/v1/customers")) {
           return new Response(JSON.stringify({ id: "cus_test_123" }), { status: 200 });
         }
@@ -354,8 +356,11 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(status3.currentPeriodEndMs, periodEndSecs * 1000);
       assert.equal(status3.cancelAtPeriodEnd, true);
 
-      // invoice.payment_failed -> past_due (inactive)
+      // invoice.payment_failed -> past_due. Stripe sent it 3 hours before we processed it
+      // (retries); the grace period counts from Stripe's event time.
+      const failedAtSecs = Math.floor(clockMs / 1000) - 3 * 60 * 60;
       await sendWebhook({
+        created: failedAtSecs,
         type: "invoice.payment_failed",
         data: {
           object: { customer: "cus_test_123", subscription: "sub_test_123" },
@@ -370,7 +375,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       // A failed renewal keeps Vapor Pro for a 7-day grace period.
       assert.equal(status4.active, true);
       assert.equal(status4.status, "past_due");
-      assert.equal(status4.graceEndsAtMs, clockMs + 7 * 24 * 60 * 60 * 1000);
+      assert.equal(status4.graceEndsAtMs, failedAtSecs * 1000 + 7 * 24 * 60 * 60 * 1000);
       // A repeated past_due webhook does not restart the grace period.
       clockMs += 24 * 60 * 60 * 1000;
       await sendWebhook({ type: "invoice.payment_failed", data: { object: { customer: "cus_test_123", subscription: "sub_test_123" } } });

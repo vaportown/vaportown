@@ -60,27 +60,54 @@ const sync = explore({ delivered: 0, head: 0, charged: 0, ack: false, reserved: 
 // fail and be retried: cancel billing, revoke devices, close sockets, delete
 // sync data, delete the account row. A webhook may land between any two steps.
 const STEPS = ['billing', 'devices', 'sockets', 'sync', 'account'];
-const deletion = explore({ done: 0, attempt: false, webhookRows: false, chargeable: true, liveTokens: true, sockets: true, syncData: true, account: true }, (s) => {
+// Stripe is modelled too: a Checkout opened before deletion can complete at
+// any moment (Stripe's side), and its webhook arrives later. Sync writes can
+// be queued behind the running deletion and run after it.
+const deletion = explore({
+  done: 0, attempt: false, webhookRows: false, sub: 'live', checkout: 'none', webhookPending: false,
+  liveTokens: true, sockets: true, syncData: true, account: true, deletedFlag: false, queuedWrite: false,
+}, (s) => {
   const next = [];
   if (!s.attempt && s.account) next.push({ ...s, attempt: true });
   if (s.attempt && s.done < STEPS.length) {
     next.push({ ...s, attempt: false, done: 0 }); // step fails: the retry restarts from the top
     const step = STEPS[s.done], after = { ...s, done: s.done + 1 };
-    if (step === 'billing') after.chargeable = false;
+    if (step === 'billing') {
+      // Expire an open Checkout first, then cancel every live subscription.
+      if (after.checkout === 'open') after.checkout = 'expired';
+      if (after.sub === 'live') after.sub = 'canceled';
+    }
     if (step === 'devices') after.liveTokens = false;
     if (step === 'sockets') after.sockets = false;
-    if (step === 'sync') after.syncData = false;
+    if (step === 'sync') { after.deletedFlag = true; after.syncData = false; }
     if (step === 'account') { after.account = false; after.attempt = false; after.webhookRows = false; }
     next.push(after);
   }
-  // Late Stripe webhooks may re-create billing rows only while the account row exists.
+  // The person opens a Checkout (serialized with deletion attempts).
+  if (s.account && !s.attempt && (s.checkout === 'none' || s.checkout === 'expired')) next.push({ ...s, checkout: 'open' });
+  // Stripe completes an open Checkout whenever the customer pays.
+  if (s.checkout === 'open') next.push({ ...s, checkout: 'complete', sub: 'live', webhookPending: true });
+  // Webhooks are processed serialized with deletion attempts.
+  if (s.webhookPending && !s.attempt) {
+    if (s.account) next.push({ ...s, webhookPending: false, webhookRows: true });
+    else next.push({ ...s, webhookPending: false, sub: s.sub === 'live' ? 'canceled' : s.sub });
+  }
+  // Other late webhooks may re-create billing rows only while the account row exists.
   if (s.account && !s.webhookRows) next.push({ ...s, webhookRows: true });
   // Sockets can be reopened only with a live device token.
   if (s.liveTokens && !s.sockets && s.account) next.push({ ...s, sockets: true });
+  // A sync write admitted with a live token may wait behind a running deletion.
+  if (s.account && s.liveTokens && !s.queuedWrite) next.push({ ...s, queuedWrite: true });
+  if (s.queuedWrite && !s.attempt) {
+    // Re-checked when it runs: never after deletion began or the subscription ended.
+    const allowed = s.account && !s.deletedFlag && s.sub === 'live';
+    next.push({ ...s, queuedWrite: false, syncData: s.syncData || allowed });
+  }
   return next;
 }, (s) => {
   if (!s.account) {
-    assert.ok(!s.chargeable, 'a deleted account can never still be charged');
+    assert.ok(s.sub !== 'live' || s.webhookPending, 'a deleted account is never charged without a pending cancellation');
+    assert.ok(s.checkout !== 'open', 'a deleted account has no open checkout');
     assert.ok(!s.liveTokens && !s.sockets, 'a deleted account has no live device or socket');
     assert.ok(!s.syncData, 'a deleted account keeps no sync data');
     assert.ok(!s.webhookRows, 'late webhooks never resurrect billing rows');

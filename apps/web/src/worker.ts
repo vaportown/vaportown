@@ -91,12 +91,12 @@ import {
   captureServerEvent,
   deletePostHogPerson,
   telemetryDeviceKind,
-  type WaitUntilLike,
 } from "./server/posthog-capture";
 import { createInMemoryAuthStore } from "./server/memory-auth-store";
 import {
   createStripePortalSession,
   getStripeEventAccountId,
+  BILLING_STATUS_PRICE_TIMEOUT_MS,
   listBillingPlans,
   verifyStripeWebhookSignature,
   type StripeWebhookEvent,
@@ -1273,16 +1273,23 @@ export default {
         const nowMs = clock.nowMs();
         const sub = await billingStore.getSubscriptionByAccountId(actor.accountId);
         const status = sub?.status ?? "inactive";
-        const plan = sub?.plan ?? "free";
+        const entitled = isEntitled(sub, nowMs);
+        // "pro" only while entitled, so no client can read a lapsed plan as access.
+        const plan = entitled ? "pro" : "free";
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
         const configured = Boolean(secretKey && priceIds);
-        const plans = await listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl });
+        // Never block account status on Stripe: answer from the price cache after a short wait.
+        const plans = await listBillingPlans({
+          secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl,
+          timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS,
+          waitUntil: ctx ? (p) => ctx.waitUntil(p) : undefined,
+        });
         const monthly = plans.find((p) => p.id === "monthly");
 
         return jsonResponse({
           plan,
           status,
-          active: isEntitled(sub, nowMs),
+          active: entitled,
           currentPeriodEndMs: sub?.currentPeriodEndMs ?? null,
           cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
           // Kept for older clients; derived from the Stripe monthly price.
@@ -1652,7 +1659,7 @@ export default {
           billingStore.getSubscriptionByAccountId(accountId),
         ]);
         const subStatus = sub?.status ?? "inactive";
-        const subPlan = sub?.plan ?? "free";
+        const subPlan = isEntitled(sub, nowMs) ? "pro" : "free";
         emit("device_paired", accountId, { kind: telemetryDeviceKind(deviceRecord.kind) });
 
         return jsonResponse({

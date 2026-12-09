@@ -240,7 +240,7 @@ export function AccountPage() {
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: { message?: string } };
       if (!res.ok || !data.ok) {
-        setErrorMsg(data.error?.message ?? "The account could not be deleted. Nothing was removed; try again.");
+        setErrorMsg(data.error?.message ?? "Deleting your account did not finish. Some of it, such as canceling your subscription, may already be done. Try again to finish.");
         return;
       }
       setDeleted(true);

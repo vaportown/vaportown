@@ -189,6 +189,11 @@ export interface D1ProvisionerPort {
   ): Promise<ProvisionedUserD1>;
   /** Permanently delete an account's tenant database (account deletion). Idempotent. */
   deprovision?(accountId: string, databaseId: string): Promise<void>;
+  /**
+   * Find the account's tenant database by its deterministic name, for a
+   * database that exists but never reached the tenant directory. Read-only.
+   */
+  findDatabaseId?(accountId: string): Promise<string | null>;
 }
 
 export interface StoredBlobObject {

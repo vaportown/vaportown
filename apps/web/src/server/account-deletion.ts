@@ -56,3 +56,22 @@ export async function runAccountDeletion(ports: AccountDeletionPorts): Promise<A
     return { ok: false, failedStep: "account", message: error instanceof Error ? error.message : "failed" };
   }
 }
+
+/**
+ * What the person sees when deletion stops at `step`: what already happened,
+ * what did not, and that trying again finishes it.
+ */
+export function accountDeletionFailureMessage(step: AccountDeletionStep): string {
+  switch (step) {
+    case "billing":
+      return "Your subscription could not be canceled, so nothing was deleted. Try again in a moment.";
+    case "devices":
+      return "Your subscription is canceled. Signing out your devices did not finish. Try again to finish deleting your account.";
+    case "sockets":
+      return "Your subscription is canceled and your devices are signed out. Try again to finish deleting your account.";
+    case "sync":
+      return "Your subscription is canceled and your devices are signed out. Deleting your synced data did not finish. Try again to finish deleting your account.";
+    case "account":
+      return "Your subscription is canceled, your devices are signed out, and your synced data is deleted. Removing your sign-in did not finish. Try again to finish deleting your account.";
+  }
+}

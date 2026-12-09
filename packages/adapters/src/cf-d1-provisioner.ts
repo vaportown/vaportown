@@ -176,6 +176,20 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
     return { databaseId: localId, db };
   }
 
+  async findDatabaseId(accountId: string): Promise<string | null> {
+    const dbName = formatUserD1DatabaseName(accountId);
+    if (!this.cfAccountId || !this.cfApiToken) {
+      return this.dbCache.has(dbName) ? dbName : null;
+    }
+    const res = await this.fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database?name=${encodeURIComponent(dbName)}`,
+      { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+    );
+    const body = (await res.json().catch(() => ({}))) as { success?: boolean; result?: Array<{ uuid?: string; name?: string }> };
+    if (!res.ok || !body.success) throw new Error(`Failed to look up tenant database (${res.status}).`);
+    return body.result?.find((d) => d.name === dbName && d.uuid)?.uuid ?? null;
+  }
+
   async deprovision(accountId: string, databaseId: string): Promise<void> {
     formatUserD1DatabaseName(accountId);
     this.dbCache.delete(databaseId);

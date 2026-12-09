@@ -1,6 +1,7 @@
 import { SyncAdmission, type SyncBudgetSql } from "./sync-admission";
 import {
   cancelAllStripeSubscriptions,
+  expireCheckoutSession,
   getOrCreateCheckout,
   handleStripeWebhookEvent,
   type BillingPlanId,
@@ -8,7 +9,7 @@ import {
   type VaporPriceIds,
 } from "./stripe";
 import { createD1AuthStore } from "@vaportown/adapters";
-import { runAccountDeletion } from "./account-deletion";
+import { accountDeletionFailureMessage, runAccountDeletion } from "./account-deletion";
 import { captureServerEvent } from "./posthog-capture";
 import {
   createCloudflareD1ProvisionerAdapter,
@@ -350,6 +351,19 @@ export class UserPoolDO {
     return Boolean(this.env.__d1Provisioner || (this.env.CF_ACCOUNT_ID && this.env.CF_D1_API_TOKEN && this.env.USER_BLOBS));
   }
 
+  /** Set once account deletion starts removing sync data; never cleared in this instance. */
+  private accountDeleted = false;
+
+  /**
+   * Re-checked inside every serialized sync operation: a queued write must not
+   * run after deletion began or the subscription lapsed while it waited.
+   */
+  private async syncBlocked(accountId: string): Promise<{ readonly status: 402 | 410; readonly code: string } | null> {
+    if (this.accountDeleted) return { status: 410, code: "ACCOUNT_DELETED" };
+    if (!await this.syncAuthorized(accountId)) return { status: 402, code: "SUBSCRIPTION_REQUIRED" };
+    return null;
+  }
+
   private async syncAuthorized(accountId: string): Promise<boolean> {
     const sub = await this.resolveStore()?.getSubscriptionByAccountId(accountId);
     return isEntitled(sub, this.nowMs());
@@ -396,6 +410,10 @@ export class UserPoolDO {
 
   private async openTenant(accountId: string, row: UserSyncQuotaRow) {
     if (!this.tenantStore || this.tenantStore.id !== row.d1DatabaseId) {
+      // Never provision a database for an account that is gone or being deleted.
+      if (!row.d1DatabaseId && (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId)))) {
+        throw new Error("Account no longer exists.");
+      }
       const { databaseId, db } = await this.resolveProvisioner().provision(accountId, row.d1DatabaseId);
       if (!row.d1DatabaseId) await this.directory().register(accountId, databaseId);
       this.tenantStore = { id: databaseId, store: createUserD1Store(db) };
@@ -501,6 +519,8 @@ export class UserPoolDO {
     }
 
     return this.enqueueSync(async () => {
+      const blocked = await this.syncBlocked(accountId);
+      if (blocked) return { status: blocked.status, body: { ok: false, error: { code: blocked.code } } };
       const nowMs = this.nowMs();
       if (!this.take("readRows", 32 + ops.length * 8 + schemaMigrations.length * 500_001)) {
         return { status: 429, body: { ok: false, error: { code: "QUOTA_EXCEEDED" } } };
@@ -1317,9 +1337,19 @@ export class UserPoolDO {
         const result = await runAccountDeletion({
           cancelBilling: async () => {
             const sub = await store.getSubscriptionByAccountId(accountId);
-            if (sub?.stripeCustomerId) {
+            const attempt = await store.getCheckoutAttempt(accountId);
+            if (sub?.stripeCustomerId || attempt?.sessionId) {
               const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
               if (!secretKey) throw new Error("Billing is not configured, so the subscription cannot be canceled.");
+              // Close an open Checkout first, so it cannot start a subscription after
+              // the cancellation below. A completed one is canceled with the rest.
+              if (attempt?.sessionId) {
+                const closed = await expireCheckoutSession({ secretKey, sessionId: attempt.sessionId, fetchImpl: this.env.__fetchImpl });
+                if (!closed.ok) throw new Error(`Stripe checkout could not be closed (${closed.error.status}).`);
+              }
+            }
+            if (sub?.stripeCustomerId) {
+              const secretKey = this.env.STRIPE_SECRET_KEY!.trim();
               const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId, fetchImpl: this.env.__fetchImpl });
               if (!canceled.ok) throw new Error(`Stripe cancellation failed (${canceled.error.status}).`);
             }
@@ -1328,12 +1358,16 @@ export class UserPoolDO {
           revokeDevices: async () => { await store.revokeAllDevices(accountId, this.nowMs()); },
           closeSockets: async () => { this.closeAllSockets("Account deleted"); },
           deleteSyncData: async () => {
-            const databaseId = await createTenantDirectory(db).lookup(accountId);
+            // From here on, no queued or new sync operation may write or provision.
+            this.accountDeleted = true;
+            const provisioner = this.resolveProvisioner();
+            // A database that was created but never reached the directory is found by name.
+            const databaseId = await createTenantDirectory(db).lookup(accountId) ??
+              (provisioner.findDatabaseId ? await provisioner.findDatabaseId(accountId) : null);
             const blobs = this.env.__blobStore ?? (this.env.USER_BLOBS ? createR2UserBlobAdapter(this.env.USER_BLOBS) : null);
             if (blobs?.deleteAllForAccount) await blobs.deleteAllForAccount(accountId);
             else if (databaseId) throw new Error("Blob storage is unavailable, so synced files cannot be deleted.");
             if (databaseId) {
-              const provisioner = this.resolveProvisioner();
               if (!provisioner.deprovision) throw new Error("Tenant database deletion is unavailable.");
               await provisioner.deprovision(accountId, databaseId);
               this.tenantStore = null;
@@ -1342,7 +1376,7 @@ export class UserPoolDO {
           deleteAccountRows: () => createD1AuthStore(db).deleteUserCascade(accountId, email),
         });
         if (!result.ok) {
-          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETION_INCOMPLETE", step: result.failedStep, message: "Account deletion could not finish. Nothing was lost; try again." } }, 503);
+          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETION_INCOMPLETE", step: result.failedStep, message: accountDeletionFailureMessage(result.failedStep) } }, 503);
         }
         return jsonResponse({ ok: true, accountRowDeleted: result.accountRowDeleted });
       }));
@@ -1613,6 +1647,8 @@ export class UserPoolDO {
         }
 
         return this.enqueueSync(async () => {
+          const blocked = await this.syncBlocked(accountId);
+          if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
           const nowMs = this.nowMs();
           const quotaRow = await this.loadQuotaRow(accountId, nowMs);
           if (!quotaRow.d1DatabaseId) {
@@ -1656,6 +1692,8 @@ export class UserPoolDO {
 
       if (pathname === "/api/relay/v1/sync/quota" && method === "GET") {
         return this.enqueueSync(async () => {
+          const blocked = await this.syncBlocked(accountId);
+          if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
           const nowMs = this.nowMs();
           const quotaRow = await this.loadQuotaRow(accountId, nowMs);
           const rolled = rollQuotaPeriod(quotaRow, nowMs);
@@ -1704,6 +1742,8 @@ export class UserPoolDO {
           }
 
           return this.enqueueSync(async () => {
+            const blocked = await this.syncBlocked(accountId);
+            if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
             const nowMs = this.nowMs();
             const quotaRow = await this.loadQuotaRow(accountId, nowMs);
             const { id: databaseId, store: userStore } = await this.openTenant(accountId, quotaRow);
@@ -1753,6 +1793,7 @@ export class UserPoolDO {
 
         if (method === "GET") {
           const blob = await this.enqueueSync(async () => {
+            if (await this.syncBlocked(accountId)) return null;
             const row = await this.loadQuotaRow(accountId, this.nowMs());
             if (!row.d1DatabaseId) return null;
             const { store } = await this.openTenant(accountId, row);
