@@ -178,6 +178,29 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
   return out;
 }
 
+const HOST_RE = /^[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/;
+const MAX_REFERRER_BYTES = 512;
+
+/**
+ * A referring page as origin and path: never its query, fragment, or user info.
+ * A path that looks like it holds an email or a secret is cut back to the origin.
+ */
+function sanitizeReferrer(value: string): string | undefined {
+  if (value === "$direct") return value;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+  const path = url.pathname;
+  // Scrubbed without its leading slash, which the scrubber would read as a file path.
+  const rest = path.slice(1);
+  const kept = scrubText(rest, MAX_REFERRER_BYTES) === rest ? `${url.origin}${path}` : url.origin;
+  return kept.length <= MAX_REFERRER_BYTES ? kept : url.origin;
+}
+
 /** Applies one rule; undefined means the property is dropped. */
 export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValue | undefined {
   switch (rule.kind) {
@@ -209,6 +232,10 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
       return typeof value === "string" ? scrubText(value, rule.max) : undefined;
     case "site_url":
       return typeof value === "string" ? sanitizeSiteUrl(value) : undefined;
+    case "referrer":
+      return typeof value === "string" ? sanitizeReferrer(value) : undefined;
+    case "host":
+      return typeof value === "string" && (value === "$direct" || HOST_RE.test(value)) ? value.toLowerCase() : undefined;
     case "exception_list":
       return sanitizeExceptionList(value);
   }

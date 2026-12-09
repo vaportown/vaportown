@@ -31,6 +31,10 @@ export type TelemetryPropRule =
   | { readonly kind: "text"; readonly max: number }
   /** A vapor.town URL or path: kept as origin and path only, never a query or fragment. */
   | { readonly kind: "site_url" }
+  /** The page that linked to the site: `$direct`, or an http(s) URL kept as origin and path only. */
+  | { readonly kind: "referrer" }
+  /** A referring host name such as news.ycombinator.com, or `$direct`. */
+  | { readonly kind: "host" }
   /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
   | { readonly kind: "exception_list" };
 
@@ -113,14 +117,14 @@ const NATIVE_CLIENT: TelemetryClient = {
     },
     session_started: { summary: "Vapor started a session with a harness.", props: { harness: HARNESS } },
     rotation_performed: { summary: "Vapor moved a session to another harness at a limit.", props: { harness: HARNESS } },
-    account_signed_in: { summary: "This installation signed in to a Vapor account.", props: {} },
-    account_signed_out: { summary: "This installation signed out of its Vapor account.", props: {} },
+    account_signed_in: { summary: "This installation signed in to a vapor.town account.", props: {} },
+    account_signed_out: { summary: "This installation signed out of its vapor.town account.", props: {} },
     $identify: {
-      summary: "Links this installation's anonymous id to the Vapor user id once, at sign-in.",
+      summary: "Links this installation's install id to your vapor.town account id once, at sign-in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
-      summary: "A crash or error: exception types, scrubbed messages, and module and function names.",
+      summary: "A crash: its type, a message only when it is a constant in Vapor's source, and stack frames without paths on your machine.",
       props: {
         $exception_list: { kind: "exception_list" },
         $exception_fingerprint: { kind: "hash" },
@@ -159,8 +163,8 @@ const WEB_CLIENT: TelemetryClient = {
     // Visit attribution (apps/web/src/lib/attribution.ts): the referring page as
     // origin and path only, the landing page's utm_* tags, and the browser.
     $session_id: { kind: "text", max: 64 },
-    $referrer: { kind: "text", max: 512 },
-    $referring_domain: { kind: "text", max: 255 },
+    $referrer: { kind: "referrer" },
+    $referring_domain: { kind: "host" },
     utm_source: { kind: "text", max: 200 },
     utm_medium: { kind: "text", max: 200 },
     utm_campaign: { kind: "text", max: 200 },
@@ -168,7 +172,7 @@ const WEB_CLIENT: TelemetryClient = {
     utm_term: { kind: "text", max: 200 },
     $raw_user_agent: { kind: "text", max: 512 },
     $browser: { kind: "text", max: 64 },
-    $browser_version: { kind: "text", max: 32 },
+    $browser_version: { kind: "number", min: 0, max: 100_000 },
     $os: { kind: "text", max: 64 },
     $os_version: { kind: "text", max: 32 },
     $device_type: enumOf("Desktop", "Mobile", "Tablet"),
@@ -176,7 +180,7 @@ const WEB_CLIENT: TelemetryClient = {
   events: {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
     $identify: {
-      summary: "Links a browser session to the Vapor user id once, when you are signed in.",
+      summary: "Links a browser tab to your vapor.town account id once, when you are signed in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {

@@ -590,7 +590,7 @@ export function AccountPage() {
                   <div className="kv-key">2. Pair Vapor for iOS</div>
                   <div className="kv-key" style={{ marginTop: 6 }}>
                     Open Vapor on your iPhone, tap{" "}
-                    <strong>Sign in with Vapor Cloud</strong>, and approve the
+                    <strong>Sign in with vapor.town</strong>, and approve the
                     code on{" "}
                     <Link to="/device" style={{ textDecoration: "underline" }}>
                       /device

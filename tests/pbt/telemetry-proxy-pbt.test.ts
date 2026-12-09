@@ -239,6 +239,30 @@ describe("site analytics client", () => {
     assert.equal(vitals?.properties.ttfb_ms, 80);
     assert.equal(vitals?.properties.nav_type, "navigate");
   });
+
+  it("keeps the site's visit attribution and drops a referrer's query", async () => {
+    const { landingAttribution, userAgentProperties } = await import("../../apps/web/src/lib/attribution.ts");
+    const attribution = {
+      ...landingAttribution("https://vapor.town/?utm_source=hn&utm_campaign=launch", "https://news.ycombinator.com/item?id=1"),
+      ...userAgentProperties("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"),
+      $session_id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+    };
+    const page = sanitizeEvent({
+      event: "$pageview",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", ...attribution },
+    });
+    for (const [key, value] of Object.entries(attribution)) assert.equal(page?.properties[key], value, key);
+    assert.equal(page?.properties["$referrer"], "https://news.ycombinator.com/item");
+     const leaky = (referrer: string) => sanitizeEvent({
+      event: "$pageview", distinct_id: "anon_0011aabb2233445566778899",
+      properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", $referrer: referrer },
+    })?.properties["$referrer"];
+    assert.equal(leaky("https://mail.example/u/me@example.com/inbox"), "https://mail.example", "an email in the path is cut");
+    assert.equal(leaky("https://user:pw@evil.example/a?token=x#f"), "https://evil.example/a");
+    assert.equal(leaky("javascript:alert(1)"), undefined);
+    assert.equal(leaky("$direct"), "$direct");
+  });
 });
 
 describe("privacy page", () => {
