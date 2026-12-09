@@ -7,7 +7,7 @@
 <h1 align="center">vapor.town</h1>
 
 <p align="center">
-  Explore Vapor, follow a Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the Cloud Relay behind <a href="https://vapor.town">vapor.town</a>.
+  Read why Vapor is built for you and your agents together, follow a Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the relay behind <a href="https://vapor.town">vapor.town</a>.
   <br />
   <a href="#about">About</a>
   ·
