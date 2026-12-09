@@ -29,6 +29,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   const completeOnExpire = new Set<string>();
   let slowPricesMs = 0;
   let slowLookupsMs = 0;
+  let lookupsForbidden = false;
   let nameLookup: string | null = null;
   let nameLookupFails = false;
   /** Stripe customers left from earlier, deleted accounts: id -> email. */
@@ -52,6 +53,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     if (url.endsWith(`/v1/prices/${MONTHLY}`)) return json({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } });
     if (url.endsWith(`/v1/prices/${ANNUAL}`)) return json({ active: true, currency: "usd", unit_amount: 9600, recurring: { interval: "year", interval_count: 1 } });
     if (url.includes("/v1/customers?email=") && slowLookupsMs > 0) await new Promise((r) => setTimeout(r, slowLookupsMs));
+    if (url.includes("/v1/customers?email=") && lookupsForbidden) return json({ error: { message: "The provided key does not have the required permissions." } }, 403);
     if (url.includes("/v1/customers?email=")) {
       const email = decodeURIComponent(url.split("email=")[1]!.split("&")[0]!);
       return json({ data: [...priorCustomers.entries()].filter(([, e]) => e === email).map(([id, e]) => ({ id, email: e })) });
@@ -192,6 +194,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     holdCancels() { let release!: () => void; cancelGate = new Promise<void>((r) => { release = r; }); return () => { cancelGate = null; release(); }; },
     slowPrices(ms: number) { slowPricesMs = ms; },
     slowLookups(ms: number) { slowLookupsMs = ms; },
+    forbidLookups() { lookupsForbidden = true; },
     setNameLookup(id: string | null) { nameLookup = id; },
     failNameLookup() { nameLookupFails = true; },
   };
@@ -564,5 +567,25 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.deepEqual(t.refunds.map((r) => r["charge"]), ["ch_after"]);
       assert.ok(!t.calls.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_after")), "an ended subscription is not canceled again");
     } finally { t.db.close(); }
+  });
+
+  it("checks out without a trial when the Stripe history lookup is unavailable", async () => {
+    const t = harness();
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (line: unknown) => { warnings.push(String(line)); };
+    try {
+      t.forbidLookups();
+      const { cookie } = await t.signIn("no-read@example.test");
+      const res = await t.request("/api/billing/checkout", { method: "POST", headers: { cookie } });
+      assert.equal(res.status, 200, "payment is never blocked by the trial check");
+      const body = (await res.json()) as { ok: boolean; url: string; trial: boolean };
+      assert.equal(body.ok, true);
+      assert.equal(body.trial, false);
+      const created = t.calls.filter((c) => c.url.endsWith("/v1/checkout/sessions") && c.method === "POST").at(-1)!;
+      assert.equal(new URLSearchParams(created.body).get("subscription_data[trial_period_days]"), null);
+      assert.ok(warnings.some((w) => w.includes("stripe_trial_history_unavailable")));
+      assert.ok(!warnings.some((w) => w.includes("no-read@")), "no email in logs");
+    } finally { console.warn = warn; t.db.close(); }
   });
 });

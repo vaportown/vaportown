@@ -825,9 +825,14 @@ export async function getOrCreateCheckout(opts: {
   let trial = isTrialEligible(await opts.store.getSubscriptionByAccountId(opts.accountId));
   if (trial) {
     const history = await emailHadStripeSubscription({ secretKey: opts.secretKey, email: opts.email, fetchImpl: opts.fetchImpl });
-    if (!history.ok) return json({ ok: false, error: { code: "CHECKOUT_UNAVAILABLE", message: "Checkout is temporarily unavailable. Please try again." } }, 503);
-    trial = !history.hadSubscription;
-    rememberTrialHistory(await emailKey(opts.email), history.hadSubscription, opts.nowMs);
+    if (history.ok) {
+      trial = !history.hadSubscription;
+      rememberTrialHistory(await emailKey(opts.email), history.hadSubscription, opts.nowMs);
+    } else {
+      // Never block a payment on the trial check: without a known history, check out with no trial.
+      console.warn(JSON.stringify({ event: "stripe_trial_history_unavailable", status: history.error.status }));
+      trial = false;
+    }
   }
   // Commit the intent before contacting Stripe. An uncertain create retries this key.
   await opts.store.saveCheckoutAttempt(attempt);
