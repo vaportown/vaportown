@@ -44,6 +44,7 @@
     {"name": "account", "path": "apps/web/src/routes/AccountPage.tsx", "reason": "the vapor.town account page, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/routes/AuthPage.tsx", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/router.tsx", "reason": "the route of the vapor.town account page, a sense the glossary keeps"},
+    {"name": "account", "path": "apps/web/src/lib/passkey-client.ts", "reason": "the vapor.town account a passkey signs in to, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/lib/auth-return.ts", "reason": "the path of the vapor.town account page, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/wrangler.jsonc", "reason": "the path of the vapor.town account page, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/blog/build.mjs", "reason": "robots.txt rule for the vapor.town account page, a sense the glossary keeps"},

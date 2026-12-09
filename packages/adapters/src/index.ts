@@ -5,3 +5,4 @@ export * from "./user-d1-store.js";
 export * from "./cf-d1-provisioner.js";
 export * from "./r2-blob-store.js";
 export * from "./storage-report.js";
+export * from "./webauthn-crypto.js";

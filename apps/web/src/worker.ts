@@ -3,6 +3,7 @@ import {
   createD1AuthStore,
   createSystemClock,
   createWebCryptoAdapter,
+  createWebAuthnCryptoAdapter,
   createWebRng,
   type CloudflareEmailBinding,
   type R2BucketLike,
@@ -313,7 +314,11 @@ function mapErrorStatus(code: AuthErrorCode): number {
     case "SESSION_REVOKED":
     case "PASSKEY_NOT_FOUND":
       return 401;
+    case "PASSKEY_CHALLENGE_INVALID":
+    case "PASSKEY_VERIFICATION_FAILED":
+      return 401;
     case "PASSKEY_COUNTER_REPLAY":
+    case "PASSKEY_ALREADY_REGISTERED":
       return 409;
     case "RATE_LIMITED":
       return 429;
@@ -841,6 +846,7 @@ export default {
         rng,
         crypto: cryptoAdapter,
         config,
+        webauthn: createWebAuthnCryptoAdapter(),
       });
 
       const getSessionUser = async (): Promise<UserRecord | null> => {
@@ -1001,7 +1007,15 @@ export default {
           });
         }
 
-        const passkeys = await store.listPasskeysByAccount(result.value.user.id);
+        const passkeys = (await store.listPasskeysByAccount(result.value.user.id)).map((pk) => ({
+          credentialId: pk.credentialId,
+          label: pk.label,
+          counter: pk.counter,
+          createdAtMs: pk.createdAtMs,
+          lastUsedAtMs: pk.lastUsedAtMs,
+          // Passkeys registered before WebAuthn verification cannot sign in.
+          verified: typeof pk.verifiedAtMs === "number",
+        }));
         return jsonResponse({
           authenticated: true,
           authMode: config.authMode,
@@ -1021,79 +1035,62 @@ export default {
         return jsonResponse({ ok: true }, 200, headers);
       }
 
-      if (pathname === "/api/auth/passkey/register" && method === "POST") {
+      const passkeySessionUser = async () => {
         const sessionId = readCookie(request, SESSION_COOKIE_NAME);
-        if (!sessionId) {
-          return jsonResponse(
-            {
-              ok: false,
-              error: {
-                code: "SESSION_NOT_FOUND",
-                message: "Sign in before registering a passkey.",
-              },
-            },
-            401,
-          );
-        }
-
+        if (!sessionId) return null;
         const sessionResult = await authService.getSessionUser(sessionId);
-        if (!sessionResult.ok) {
-          return jsonResponse(
-            { ok: false, error: sessionResult.error },
-            mapErrorStatus(sessionResult.error.code),
-          );
-        }
-
-        const body = await parseJsonObject(request);
-        const credentialId =
-          typeof body?.["credentialId"] === "string" ? body["credentialId"] : "";
-        const publicKeyBase64Url =
-          typeof body?.["publicKeyBase64Url"] === "string"
-            ? body["publicKeyBase64Url"]
-            : "";
-        const label =
-          typeof body?.["label"] === "string" ? body["label"] : "Passkey";
-
-        if (!credentialId || !publicKeyBase64Url) {
-          return jsonResponse(
-            {
-              ok: false,
-              error: {
-                code: "INVALID_TOKEN",
-                message: "credentialId and publicKeyBase64Url are required.",
-              },
-            },
-            400,
-          );
-        }
-
-        const registered = await authService.registerPasskey(
-          sessionResult.value.user.id,
-          credentialId,
-          publicKeyBase64Url,
-          label,
+        return sessionResult.ok ? sessionResult.value.user : null;
+      };
+      const passkeySignInRequired = () =>
+        jsonResponse(
+          { ok: false, error: { code: "SESSION_NOT_FOUND", message: "Sign in before registering a passkey." } },
+          401,
         );
-        if (!registered.ok) {
-          return jsonResponse(
-            { ok: false, error: registered.error },
-            mapErrorStatus(registered.error.code),
-          );
-        }
 
-        return jsonResponse({ ok: true, passkey: registered.value }, 201);
+      if (pathname === "/api/auth/passkey/register/options" && method === "POST") {
+        const user = await passkeySessionUser();
+        if (!user) return passkeySignInRequired();
+        const options = await authService.beginPasskeyRegistration(user.id);
+        if (!options.ok) {
+          return jsonResponse({ ok: false, error: options.error }, mapErrorStatus(options.error.code));
+        }
+        return jsonResponse({ ok: true, options: options.value });
+      }
+
+      if (pathname === "/api/auth/passkey/register" && method === "POST") {
+        const user = await passkeySessionUser();
+        if (!user) return passkeySignInRequired();
+        const body = await parseJsonObject(request);
+        const label = typeof body?.["label"] === "string" ? body["label"] : "Passkey";
+        const registered = await authService.finishPasskeyRegistration(user.id, body?.["credential"], label);
+        if (!registered.ok) {
+          return jsonResponse({ ok: false, error: registered.error }, mapErrorStatus(registered.error.code));
+        }
+        return jsonResponse(
+          {
+            ok: true,
+            passkey: {
+              credentialId: registered.value.credentialId,
+              label: registered.value.label,
+              createdAtMs: registered.value.createdAtMs,
+              verified: true,
+            },
+          },
+          201,
+        );
+      }
+
+      if (pathname === "/api/auth/passkey/authenticate/options" && method === "POST") {
+        const options = await authService.beginPasskeySignIn();
+        if (!options.ok) {
+          return jsonResponse({ ok: false, error: options.error }, mapErrorStatus(options.error.code));
+        }
+        return jsonResponse({ ok: true, options: options.value });
       }
 
       if (pathname === "/api/auth/passkey/verify" && method === "POST") {
         const body = await parseJsonObject(request);
-        const credentialId =
-          typeof body?.["credentialId"] === "string" ? body["credentialId"] : "";
-        const nextCounter =
-          typeof body?.["nextCounter"] === "number" ? body["nextCounter"] : -1;
-
-        const verified = await authService.verifyPasskeyAssertion(
-          credentialId,
-          nextCounter,
-        );
+        const verified = await authService.finishPasskeySignIn(body?.["credential"]);
         if (!verified.ok) {
           return jsonResponse(
             { ok: false, error: verified.error },
@@ -1116,7 +1113,7 @@ export default {
             ok: true,
             user: verified.value.user,
             session: verified.value.session,
-            passkey: verified.value.passkey,
+            passkey: { credentialId: verified.value.passkey.credentialId, label: verified.value.passkey.label },
           },
           200,
           headers,

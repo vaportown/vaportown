@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { createWebAuthnCryptoAdapter } from "@vaportown/adapters";
+import type { WebAuthnChallengeRecord } from "@vaportown/contracts";
+import { createSoftwareAuthenticator } from "../../../tests/support/webauthn-authenticator.ts";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import {
@@ -545,7 +548,19 @@ describe("createAuthService", () => {
         passkeys.set(credId, { ...p, counter: nextCounter, lastUsedAtMs: nowMs });
         return true;
       },
+      insertWebAuthnChallenge: async (c) => {
+        challenges.set(c.challenge, c);
+      },
+      consumeWebAuthnChallengeAtomic: async (challenge, purpose, nowMs) => {
+        const c = challenges.get(challenge);
+        if (!c || c.purpose !== purpose || c.consumedAtMs !== null || c.expiresAtMs < nowMs) return null;
+        const consumed = { ...c, consumedAtMs: nowMs };
+        challenges.set(challenge, consumed);
+        return consumed;
+      },
+      deleteUserCascade: async () => false,
     };
+    const challenges = new Map<string, WebAuthnChallengeRecord>();
 
     const service = createAuthService({
       store,
@@ -559,6 +574,7 @@ describe("createAuthService", () => {
         authMode: "dev",
       },
       policy: DEFAULT_AUTH_POLICY,
+      webauthn: createWebAuthnCryptoAdapter(),
     });
 
     return {
@@ -589,22 +605,30 @@ describe("createAuthService", () => {
     assert.equal(me.ok, true);
     if (me.ok) assert.equal(me.value.user.email, "user@vaportown.dev");
 
-    const pk = await h.service.registerPasskey(
+    const authenticator = await createSoftwareAuthenticator();
+    const regOptions = await h.service.beginPasskeyRegistration(ver.value.user.id);
+    assert.equal(regOptions.ok, true);
+    if (!regOptions.ok) return;
+    assert.equal(regOptions.value.rp.id, "vaportown.dev");
+    const pk = await h.service.finishPasskeyRegistration(
       ver.value.user.id,
-      "cred_abc",
-      "pub_xyz",
+      await authenticator.register(regOptions.value, "https://vaportown.dev"),
       "MacBook",
     );
     assert.equal(pk.ok, true);
 
-    const pkVer = await h.service.verifyPasskeyAssertion("cred_abc", 1);
+    const signIn = await h.service.beginPasskeySignIn();
+    assert.equal(signIn.ok, true);
+    if (!signIn.ok) return;
+    const assertion = await authenticator.authenticate(signIn.value, "https://vaportown.dev");
+    const pkVer = await h.service.finishPasskeySignIn(assertion);
     assert.equal(pkVer.ok, true);
     if (!pkVer.ok) return;
     assert.equal(pkVer.value.passkey.counter, 1);
 
-    const replay = await h.service.verifyPasskeyAssertion("cred_abc", 1);
+    const replay = await h.service.finishPasskeySignIn(assertion);
     assert.equal(replay.ok, false);
-    if (!replay.ok) assert.equal(replay.error.code, "PASSKEY_COUNTER_REPLAY");
+    if (!replay.ok) assert.equal(replay.error.code, "PASSKEY_CHALLENGE_INVALID");
 
     const rot = await h.service.rotateSession(pkVer.value.session.id);
     assert.equal(rot.ok, true);

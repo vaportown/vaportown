@@ -17,7 +17,7 @@ export async function startRelayFixture() {
   }));
   try {
     const db = await mf.getD1Database("DB");
-    for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql"]) {
+    for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql"]) {
       const statements = readFileSync(`packages/db/migrations/${file}`, "utf8").replace(/^\s*--.*$/gm, "").split(";").map((sql) => sql.trim()).filter(Boolean);
       await db.batch(statements.map((sql) => db.prepare(sql)));
     }
@@ -25,7 +25,7 @@ export async function startRelayFixture() {
     await db.prepare("INSERT INTO subscriptions (account_id, plan, status, updated_at_ms) VALUES ('user', 'pro', 'active', 1)").run();
     for (const [id, kind, hostId] of [["host-token", "mac", "mac1"], ["second-token", "linux", "linux2"], ["phone-token", "ios", null]]) {
       const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id!))).toString("hex");
-      await db.prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES (?, 'user', ?, ?, ?, ?, 1, 1)").bind(id!, id!, kind!, hostId, hash).run();
+      await db.prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES (?, 'user', ?, ?, ?, ?, ?, 1)").bind(id!, id!, kind!, hostId, hash, Date.now()).run();
     }
     return { mf, db };
   } catch (error) {

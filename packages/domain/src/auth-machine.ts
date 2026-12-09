@@ -546,7 +546,8 @@ export function checkAuthInvariants(
       if (!Number.isFinite(passkey.lastUsedAtMs)) {
         violations.push(`Passkey "${credKey}" has non-finite lastUsedAtMs.`);
       }
-      if (passkey.counter <= 0) {
+      // Verified WebAuthn authenticators may legitimately never implement a counter (always 0).
+      if (passkey.counter <= 0 && typeof passkey.verifiedAtMs !== "number") {
         violations.push(`Passkey "${credKey}" was used but counter is ${passkey.counter}.`);
       }
     }
