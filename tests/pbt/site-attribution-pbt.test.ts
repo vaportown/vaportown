@@ -30,12 +30,18 @@ describe("site landing attribution", () => {
     assert.equal(telemetryReferrer("https://vaportown.co/auth/verify/secret"), "https://vaportown.co/other");
   });
 
-  it("keeps the public path of a few link sites", () => {
-    assert.equal(telemetryReferrer("https://news.ycombinator.com/item?id=1"), "https://news.ycombinator.com/item");
-    assert.equal(telemetryReferrer("https://www.reddit.com/r/programming/comments/abc/vapor/"), "https://www.reddit.com/r/programming/comments/abc/vapor");
-    assert.equal(telemetryReferrer("https://x.com/someone/status/1"), "https://x.com/someone/status/1");
+  it("keeps only the origin of every other site, even link sites whose paths name people", () => {
+    assert.equal(telemetryReferrer("https://news.ycombinator.com/item?id=1"), "https://news.ycombinator.com");
+    assert.equal(telemetryReferrer("https://www.reddit.com/user/someone/"), "https://www.reddit.com");
+    assert.equal(telemetryReferrer("https://x.com/someone/status/1"), "https://x.com");
+    assert.equal(telemetryReferrer("https://x.com/messages/123-456"), "https://x.com");
     assert.equal(telemetryReferrer("https://www.google.com/search?q=vapor"), "https://www.google.com");
-    assert.equal(telemetryReferrer("https://user:pw@x.com/a"), "https://x.com/a");
+    assert.equal(telemetryReferrer("https://user:pw@x.com/a"), "https://x.com");
+    fc.assert(fc.property(fc.webUrl({ withQueryParameters: true, withFragments: true }), (href) => {
+      const out = telemetryReferrer(href);
+      const url = new URL(href);
+      if (out !== undefined && !["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"].includes(url.hostname)) assert.equal(out, url.origin);
+    }));
   });
 
   it("reports a missing or non-web referrer as direct", () => {

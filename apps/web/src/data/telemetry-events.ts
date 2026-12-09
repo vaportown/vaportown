@@ -315,15 +315,10 @@ export function normalizeSitePath(pathname: string): string {
 /** The site's own hosts (vapor.town and its mirror). */
 export const SITE_HOSTS: ReadonlySet<string> = new Set(["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"]);
 
-/** Referring sites whose page path is public and worth keeping (a story, a thread, a post). */
-const REFERRER_PATH_HOSTS: ReadonlySet<string> = new Set([
-  "news.ycombinator.com", "reddit.com", "www.reddit.com", "old.reddit.com", "x.com", "twitter.com",
-]);
-
 /**
  * The referrer the site reports: `$direct` when there is none; a vapor.town
- * page as origin and published route; one of a few public link sites as
- * origin and path; any other site as its origin only. Never a query,
+ * page as origin and published route; any other site as its origin only (a
+ * path can name a person, a message, or a private document). Never a query,
  * fragment, or login. Used by the site before sending and by the proxy again.
  */
 export function telemetryReferrer(value: string): string | undefined {
@@ -337,8 +332,5 @@ export function telemetryReferrer(value: string): string | undefined {
   if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
   const host = url.hostname.toLowerCase();
   if (SITE_HOSTS.has(host)) return `${url.origin}${normalizeSitePath(url.pathname)}`;
-  if (REFERRER_PATH_HOSTS.has(host) && /^[A-Za-z0-9/._~-]{0,200}$/.test(url.pathname)) {
-    return `${url.origin}${url.pathname.replace(/\/+$/, "") || "/"}`;
-  }
   return url.origin;
 }

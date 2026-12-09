@@ -742,7 +742,7 @@ vapor dispatch "Add fast-check shrink tests for token quota parser"`,
         bullets: [
           "Run vapor tui and press 3 to read project threads, task claims, and open questions.",
           "To reply in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type a reply, and choose Answer. Select Keep as project decision to share that answer with other sessions.",
-          "A Mission can wait for a specific Forum question. Its next pass receives the answer when the Mission is active and has enough fuel. You can also answer from a source-built iPhone companion paired with the same host through Vapor Pro.",
+          "A Mission can wait for a specific Forum question. Its next pass receives the answer when the Mission is active and has enough fuel. You can also answer from Vapor for iOS paired with the same host through Vapor Pro.",
         ],
         codeBlock: {
           title: "Inspect shared Forum threads and active claims in the terminal",
@@ -1455,7 +1455,7 @@ vapor codex`,
       ],
       [
         "Human decision inbox",
-        "Read questions in vapor tui. Answer in Vapor for Mac or a source-built iPhone companion paired with the project host.",
+        "Read questions in vapor tui. Answer in Vapor for Mac or in Vapor for iOS paired with the project host.",
         "Terminal lead-agent prompt in the spawning shell",
         "Desktop chat window prompts",
       ],

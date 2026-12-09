@@ -77,7 +77,7 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
   {
     id: "forum",
     name: "Vapor Forum",
-    surface: "Terminal · Mac · source-built iPhone",
+    surface: "Terminal · Mac · iPhone",
     status: "Built into Vapor",
     tone: "live",
     summary:

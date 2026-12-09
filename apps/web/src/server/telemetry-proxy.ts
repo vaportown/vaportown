@@ -181,6 +181,12 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
         if (fn !== undefined) frame.function = fn;
         if (Number.isInteger(rawFrame.lineno) && (rawFrame.lineno as number) >= 0) frame.lineno = rawFrame.lineno as number;
         if (typeof rawFrame.in_app === "boolean") frame.in_app = rawFrame.in_app;
+        // Apple crash frames (Vapor for Mac and iOS): the offset in the binary and the
+        // binary's build UUID, for symbolication. Neither holds personal data.
+        if (typeof rawFrame.instruction_addr === "string" && /^0x[0-9a-f]{1,16}$/i.test(rawFrame.instruction_addr)) {
+          frame.instruction_addr = rawFrame.instruction_addr.toLowerCase();
+        }
+        if (typeof rawFrame.binary_uuid === "string" && UUID_RE.test(rawFrame.binary_uuid)) frame.binary_uuid = rawFrame.binary_uuid.toLowerCase();
         if (typeof rawFrame.platform === "string" && NAME_RE.test(rawFrame.platform)) frame.platform = rawFrame.platform;
         frames.push(frame);
       }
@@ -194,7 +200,9 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
 const HOST_RE = /^[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/;
 const SHORT_VERSION_RE = /^\d{1,4}(?:\.\d{1,4}){0,2}$/;
 
-const BOT_UA_RE = /(?:bot|crawler|spider|crawling)\b|headless|slurp|facebookexternalhit|Lighthouse/i;
+// A whole word (`bot`, `crawler`), or a product token ending in bot (`Googlebot/2.1`);
+// never a device model that merely ends in "bot" (Cubot).
+const BOT_UA_RE = /\b(?:bot|crawler|spider|crawl|crawling|slurp)\b|[a-z]bot\/|HeadlessChrome|facebookexternalhit|Lighthouse/i;
 
 /** Site events from crawlers and headless browsers are dropped at the edge. */
 export function isBotUserAgent(userAgent: string | null): boolean {

@@ -12,10 +12,11 @@
  *   user id only (never an email) and build a person profile.
  * - Captures `$exception` events, chunk load errors, landing-stage health, and
  *   Navigation Timing page-load vitals.
- * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer` and
- *   `$referring_domain` (origin and path only), the landing page's `utm_*` tags,
- *   browser, OS, device type and `$raw_user_agent`, plus a per-tab `$session_id`,
- *   so PostHog can attribute visits and filter bots.
+ * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer`
+ *   (a vapor.town route, or another site's origin only) and `$referring_domain`,
+ *   the landing page's utm_source, utm_medium and utm_campaign, browser, OS and
+ *   device type, plus a per-tab `$session_id`, so PostHog can attribute visits.
+ *   The user agent string is never sent; the proxy filters bots by the request header.
  */
 
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";

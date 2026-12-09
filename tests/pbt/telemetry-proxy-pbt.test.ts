@@ -253,7 +253,7 @@ describe("site analytics client", () => {
       properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", ...attribution },
     });
     for (const [key, value] of Object.entries(attribution)) assert.equal(page?.properties[key], value, key);
-    assert.equal(page?.properties["$referrer"], "https://news.ycombinator.com/item");
+    assert.equal(page?.properties["$referrer"], "https://news.ycombinator.com");
      const leaky = (referrer: string) => sanitizeEvent({
       event: "$pageview", distinct_id: "anon_0011aabb2233445566778899",
       properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", $referrer: referrer },
@@ -310,6 +310,19 @@ describe("telemetry ids and crash fingerprints", () => {
     assert.equal(web(ACCOUNT, { $anon_distinct_id: INSTALL }, "$identify"), null);
   });
 
+  it("keeps an Apple crash frame's module, offset, and binary UUID, and nothing else", () => {
+    const out = sanitizeEvent({
+      event: "$exception", distinct_id: INSTALL,
+      properties: { app: "vapor-mac", $exception_list: [{ type: "EXC_BAD_ACCESS / SIGSEGV", value: "", stacktrace: { frames: [
+        { module: "Vapor", instruction_addr: "0x1A2B", binary_uuid: "123E4567-E89B-42D3-A456-426614174000", platform: "native", in_app: true, filename: "/Users/me/x.swift", abs_path: "/Users/me" },
+        { module: "libsystem", instruction_addr: "not-hex", binary_uuid: "nope" },
+      ] } }] },
+    });
+    const frames = ((out?.properties.$exception_list as Array<{ stacktrace: { frames: Array<Record<string, unknown>> } }>)[0]!).stacktrace.frames;
+    assert.deepEqual(frames[0], { module: "Vapor", in_app: true, platform: "native", instruction_addr: "0x1a2b", binary_uuid: "123e4567-e89b-42d3-a456-426614174000" });
+    assert.deepEqual(frames[1], { module: "libsystem" });
+  });
+
   it("keeps the CLI's 32-hex crash fingerprint and a full sha256", () => {
     assert.equal(native(INSTALL, { $exception_fingerprint: "a".repeat(32) }, "$exception")?.properties.$exception_fingerprint, "a".repeat(32));
     assert.equal(native(INSTALL, { $exception_fingerprint: "b".repeat(64) }, "$exception")?.properties.$exception_fingerprint, "b".repeat(64));
@@ -319,7 +332,13 @@ describe("telemetry ids and crash fingerprints", () => {
   it("drops site events from crawlers by the request's own user agent", async () => {
     const { isBotUserAgent } = await import("../../apps/web/src/server/telemetry-proxy.ts");
     for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 HeadlessChrome/140.0", "facebookexternalhit/1.1"]) assert.equal(isBotUserAgent(ua), true, ua);
-    for (const ua of ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", null]) assert.equal(isBotUserAgent(ua), false);
+    for (const ua of ["Mozilla/5.0 (compatible; bingbot/2.0)", "Mozilla/5.0 (compatible; Yahoo! Slurp)", "Mozilla/5.0 (compatible; YandexBot/3.0)", "Twitterbot/1.0", "Lighthouse"]) assert.equal(isBotUserAgent(ua), true, ua);
+    for (const ua of [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "Mozilla/5.0 (Linux; Android 13; Cubot KingKong 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      "Mozilla/5.0 (Linux; Android 12; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      null,
+    ]) assert.equal(isBotUserAgent(ua), false, String(ua));
   });
 });
 
