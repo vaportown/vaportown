@@ -1,0 +1,1068 @@
+/* ==========================================================================
+   @vaportown/ui — Surface-Safe WAI-ARIA Primitives
+   Uses strictly semantic tokens from /styles/vapor-foundation.css.
+   ========================================================================== */
+
+:root {
+  --prim-surface: var(--dark);
+  --prim-surface-alt: var(--black);
+  --prim-ink: var(--ink-light);
+  --prim-ink-muted: var(--ink-light-muted);
+  --prim-rule: var(--rule-on-dark);
+  --prim-inverse-bg: var(--ink-light);
+  --prim-inverse-ink: var(--black);
+}
+
+.t-paper,
+.t-light {
+  --prim-surface: var(--paper);
+  --prim-surface-alt: var(--light);
+  --prim-ink: var(--ink-dark);
+  --prim-ink-muted: var(--ink-dark-muted);
+  --prim-rule: var(--rule-on-light);
+  --prim-inverse-bg: var(--black);
+  --prim-inverse-ink: var(--ink-light);
+}
+
+.t-dark,
+.t-black {
+  --prim-surface: var(--dark);
+  --prim-surface-alt: var(--black);
+  --prim-ink: var(--ink-light);
+  --prim-ink-muted: var(--ink-light-muted);
+  --prim-rule: var(--rule-on-dark);
+  --prim-inverse-bg: var(--ink-light);
+  --prim-inverse-ink: var(--black);
+}
+
+.ui-prim-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared focus-visible contract */
+.ui-prim-popover-trigger:focus-visible,
+.ui-prim-close-btn:focus-visible,
+.ui-prim-segmented-option:focus-visible,
+.ui-prim-btn:focus-visible,
+.ui-prim-breadcrumb-link:focus-visible,
+.ui-prim-breadcrumb-ellipsis:focus-visible,
+.ui-prim-stepper-trigger:focus-visible,
+.ui-prim-chip--interactive:focus-visible,
+.ui-prim-chip-toggle:focus-visible,
+.ui-prim-chip-remove:focus-visible,
+.ui-prim-switch-control:focus-visible,
+.ui-prim-split-sep:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Shared button styling (EmptyState actions, triggers, close buttons) */
+.ui-prim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: calc(var(--radius) * 0.6);
+  border: 1px solid var(--prim-rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.ui-prim-btn--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.ui-prim-btn--primary:hover {
+  filter: brightness(1.06);
+}
+
+.ui-prim-btn--secondary {
+  background: transparent;
+  color: var(--prim-ink);
+  border-color: var(--prim-rule);
+}
+
+.ui-prim-btn--secondary:hover {
+  background: color-mix(in srgb, var(--prim-ink) 8%, transparent);
+  border-color: var(--prim-ink);
+}
+
+.ui-prim-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  border-radius: calc(var(--radius) * 0.5);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-light-muted);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ui-prim-close-btn:hover {
+  background: color-mix(in srgb, var(--ink-light) 10%, transparent);
+  border-color: var(--rule-on-dark);
+  color: var(--ink-light);
+}
+
+/* ==========================================================================
+   1. Popover
+   ========================================================================== */
+
+.ui-prim-popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: calc(var(--radius) * 0.6);
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+  color: var(--prim-ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.ui-prim-popover-trigger:hover,
+.ui-prim-popover-trigger[aria-expanded="true"] {
+  border-color: var(--prim-ink);
+  background: color-mix(in srgb, var(--prim-ink) 8%, var(--prim-surface-alt));
+}
+
+.ui-prim-popover {
+  --prim-surface: var(--black);
+  --prim-surface-alt: var(--dark);
+  --prim-ink: var(--ink-light);
+  --prim-ink-muted: var(--ink-light-muted);
+  --prim-rule: var(--rule-on-dark);
+  --prim-inverse-bg: var(--ink-light);
+  --prim-inverse-ink: var(--black);
+  min-width: min(240px, calc(100vw - 16px));
+  max-width: min(360px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius);
+  background: var(--black);
+  color: var(--ink-light);
+  border: 1px solid var(--rule-on-dark);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--black) 55%, transparent);
+  font-family: var(--font-mono);
+}
+
+.ui-prim-popover-dialog {
+  padding: 12px 14px;
+  outline: none;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   2. Drawer & 3. BottomSheet (ModalSheet portals)
+   ========================================================================== */
+
+.ui-prim-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: color-mix(in srgb, var(--black) 66%, transparent);
+  backdrop-filter: blur(4px);
+  display: flex;
+  transition: opacity 150ms ease;
+}
+
+.ui-prim-drawer-overlay {
+  align-items: stretch;
+  padding: 0;
+}
+
+.ui-prim-drawer-overlay--right {
+  justify-content: flex-end;
+}
+
+.ui-prim-drawer-overlay--left {
+  justify-content: flex-start;
+}
+
+.ui-prim-drawer {
+  --prim-surface: var(--black);
+  --prim-surface-alt: var(--dark);
+  --prim-ink: var(--ink-light);
+  --prim-ink-muted: var(--ink-light-muted);
+  --prim-rule: var(--rule-on-dark);
+  --prim-inverse-bg: var(--ink-light);
+  --prim-inverse-ink: var(--black);
+  width: min(380px, 90vw);
+  height: 100%;
+  background: var(--black);
+  color: var(--ink-light);
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--black) 65%, transparent);
+}
+
+.ui-prim-drawer--right {
+  border-left: 1px solid var(--rule-on-dark);
+}
+
+.ui-prim-drawer--left {
+  border-right: 1px solid var(--rule-on-dark);
+}
+
+.ui-prim-drawer-dialog,
+.ui-prim-sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  outline: none;
+}
+
+.ui-prim-drawer-head,
+.ui-prim-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule-on-dark);
+  flex-shrink: 0;
+}
+
+.ui-prim-drawer-title,
+.ui-prim-sheet-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+}
+
+.ui-prim-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.ui-prim-sheet-overlay {
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 0 0;
+}
+
+.ui-prim-sheet {
+  --prim-surface: var(--black);
+  --prim-surface-alt: var(--dark);
+  --prim-ink: var(--ink-light);
+  --prim-ink-muted: var(--ink-light-muted);
+  --prim-rule: var(--rule-on-dark);
+  --prim-inverse-bg: var(--ink-light);
+  --prim-inverse-ink: var(--black);
+  width: min(640px, 100%);
+  background: var(--black);
+  color: var(--ink-light);
+  border-top: 1px solid var(--rule-on-dark);
+  border-left: 1px solid var(--rule-on-dark);
+  border-right: 1px solid var(--rule-on-dark);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  box-shadow: 0 -16px 48px color-mix(in srgb, var(--black) 65%, transparent);
+}
+
+.ui-prim-sheet--compact {
+  max-height: min(52dvh, 460px);
+}
+
+.ui-prim-sheet--tall {
+  max-height: min(88dvh, 780px);
+}
+
+.ui-prim-sheet-handle-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  flex-shrink: 0;
+}
+
+.ui-prim-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ink-light-muted);
+}
+
+.ui-prim-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ==========================================================================
+   4. SegmentedControl
+   ========================================================================== */
+
+.ui-prim-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: calc(var(--radius) * 0.75);
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+  font-family: var(--font-mono);
+}
+
+.ui-prim-segmented-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 0.5);
+  background: transparent;
+  color: var(--prim-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ui-prim-segmented--sm .ui-prim-segmented-option {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.ui-prim-segmented-option:hover:not(:disabled) {
+  color: var(--prim-ink);
+  background: color-mix(in srgb, var(--prim-ink) 8%, transparent);
+}
+
+.ui-prim-segmented-option[data-selected="true"] {
+  background: var(--prim-inverse-bg);
+  color: var(--prim-inverse-ink);
+  border-color: var(--prim-inverse-bg);
+}
+
+.ui-prim-segmented-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   5. Skeleton
+   ========================================================================== */
+
+@keyframes ui-prim-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.ui-prim-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.ui-prim-skeleton {
+  display: block;
+  background-color: var(--prim-rule);
+  background-image: linear-gradient(
+    90deg,
+    var(--prim-rule) 25%,
+    color-mix(in srgb, var(--prim-ink) 16%, transparent) 50%,
+    var(--prim-rule) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-prim-shimmer 1.6s ease-in-out infinite;
+}
+
+.ui-prim-skeleton--text {
+  width: 100%;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.ui-prim-skeleton--text[data-last="true"] {
+  width: 72%;
+}
+
+.ui-prim-skeleton--rect {
+  width: 100%;
+  height: 80px;
+  border-radius: calc(var(--radius) * 0.6);
+}
+
+.ui-prim-skeleton--circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   6. EmptyState
+   ========================================================================== */
+
+.ui-prim-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 32px 24px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--prim-rule);
+  background: var(--prim-surface-alt);
+  color: var(--prim-ink);
+  font-family: var(--font-mono);
+}
+
+.ui-prim-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface);
+  color: var(--prim-ink);
+  font-size: 20px;
+}
+
+.ui-prim-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--prim-ink);
+}
+
+.ui-prim-empty-desc {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--prim-ink-muted);
+}
+
+.ui-prim-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   7. Breadcrumb
+   ========================================================================== */
+
+.ui-prim-breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--prim-ink);
+}
+
+.ui-prim-breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ui-prim-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ui-prim-breadcrumb-sep {
+  color: var(--prim-ink-muted);
+  user-select: none;
+  padding: 0 2px;
+}
+
+.ui-prim-breadcrumb-link,
+.ui-prim-breadcrumb-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 0.45);
+  background: transparent;
+  color: var(--prim-ink-muted);
+  font-family: inherit;
+  font-size: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.ui-prim-breadcrumb-link:hover,
+.ui-prim-breadcrumb-ellipsis:hover {
+  color: var(--prim-ink);
+  background: color-mix(in srgb, var(--prim-ink) 8%, transparent);
+}
+
+.ui-prim-breadcrumb-current,
+.ui-prim-breadcrumb-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 6px;
+}
+
+.ui-prim-breadcrumb-current {
+  font-weight: 700;
+  color: var(--prim-ink);
+}
+
+/* ==========================================================================
+   8. Stepper
+   ========================================================================== */
+
+.ui-prim-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-mono);
+  color: var(--prim-ink);
+}
+
+.ui-prim-stepper--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.ui-prim-stepper--vertical {
+  flex-direction: column;
+}
+
+.ui-prim-stepper-item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ui-prim-stepper-trigger,
+.ui-prim-stepper-static {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) * 0.6);
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+  color: var(--prim-ink);
+  font-family: inherit;
+  text-align: left;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.ui-prim-stepper-trigger {
+  cursor: pointer;
+}
+
+.ui-prim-stepper-trigger:hover {
+  border-color: var(--prim-ink);
+  background: color-mix(in srgb, var(--prim-ink) 8%, var(--prim-surface-alt));
+}
+
+.ui-prim-stepper-item[data-state="current"] .ui-prim-stepper-trigger,
+.ui-prim-stepper-item[data-state="current"] .ui-prim-stepper-static {
+  border-color: var(--accent);
+}
+
+.ui-prim-stepper-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface);
+  color: var(--prim-ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-prim-stepper-item[data-state="current"] .ui-prim-stepper-marker {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.ui-prim-stepper-item[data-state="completed"] .ui-prim-stepper-marker {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--accent-ink);
+}
+
+.ui-prim-stepper-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ui-prim-stepper-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--prim-ink);
+}
+
+.ui-prim-stepper-item[data-state="upcoming"] .ui-prim-stepper-label {
+  color: var(--prim-ink-muted);
+}
+
+.ui-prim-stepper-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--prim-ink-muted);
+}
+
+/* ==========================================================================
+   9. Chip
+   ========================================================================== */
+
+.ui-prim-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+  color: var(--prim-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ui-prim-chip:not(.ui-prim-chip--split):not(.ui-prim-chip--removable) {
+  padding: 0 12px;
+}
+
+.ui-prim-chip--removable {
+  padding-left: 12px;
+  padding-right: 2px;
+  gap: 2px;
+}
+
+.ui-prim-chip--split {
+  padding: 0 2px 0 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.ui-prim-chip--interactive {
+  cursor: pointer;
+}
+
+.ui-prim-chip--interactive:hover:not(:disabled) {
+  border-color: var(--prim-ink);
+  background: color-mix(in srgb, var(--prim-ink) 8%, var(--prim-surface-alt));
+}
+
+.ui-prim-chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-prim-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ui-prim-chip-remove:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.ui-prim-chip[data-tone="accent"] {
+  border-color: var(--accent);
+}
+
+.ui-prim-chip[data-tone="ok"] {
+  border-color: var(--ok);
+}
+
+.ui-prim-chip[data-tone="warn"] {
+  border-color: var(--warn);
+}
+
+.ui-prim-chip[data-selected="true"] {
+  background: var(--prim-inverse-bg);
+  color: var(--prim-inverse-ink);
+  border-color: var(--prim-inverse-bg);
+}
+
+.ui-prim-chip[data-selected="true"][data-tone="accent"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.ui-prim-chip[data-selected="true"][data-tone="ok"] {
+  background: var(--ok);
+  color: var(--accent-ink);
+  border-color: var(--ok);
+}
+
+.ui-prim-chip[data-selected="true"][data-tone="warn"] {
+  background: var(--warn);
+  color: var(--accent-ink);
+  border-color: var(--warn);
+}
+
+.ui-prim-chip:disabled,
+.ui-prim-chip[data-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   10. Switch
+   ========================================================================== */
+
+.ui-prim-switch {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-mono);
+  color: var(--prim-ink);
+}
+
+.ui-prim-switch[data-disabled="true"] {
+  opacity: 0.5;
+}
+
+.ui-prim-switch-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-prim-switch-control:disabled {
+  cursor: not-allowed;
+}
+
+.ui-prim-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.ui-prim-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--prim-ink);
+  transform: translateX(0);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.ui-prim-switch-control[aria-checked="true"] .ui-prim-switch-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ui-prim-switch-control[aria-checked="true"] .ui-prim-switch-thumb {
+  background: var(--accent-ink);
+  transform: translateX(18px);
+}
+
+.ui-prim-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 5px;
+}
+
+.ui-prim-switch-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--prim-ink);
+  cursor: pointer;
+}
+
+.ui-prim-switch[data-disabled="true"] .ui-prim-switch-label {
+  cursor: not-allowed;
+}
+
+.ui-prim-switch-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--prim-ink-muted);
+}
+
+/* ==========================================================================
+   11. ProgressBar
+   ========================================================================== */
+
+@keyframes ui-prim-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.ui-prim-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-family: var(--font-mono);
+  color: var(--prim-ink);
+}
+
+.ui-prim-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.ui-prim-progress-label {
+  font-weight: 700;
+  color: var(--prim-ink);
+}
+
+.ui-prim-progress-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--prim-ink-muted);
+}
+
+.ui-prim-progress-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--prim-rule);
+  background: var(--prim-surface-alt);
+}
+
+.ui-prim-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 160ms ease;
+}
+
+.ui-prim-progress[data-indeterminate="true"] .ui-prim-progress-fill {
+  width: 38%;
+  animation: ui-prim-progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   12. SplitView
+   ========================================================================== */
+
+.ui-prim-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ui-prim-split-left, 50%)) 32px minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--prim-rule);
+  border-radius: var(--radius);
+  background: var(--prim-surface);
+  color: var(--prim-ink);
+  overflow: hidden;
+}
+
+.ui-prim-split[data-dragging="true"] {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.ui-prim-split-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+}
+
+.ui-prim-split-sep {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--prim-surface-alt);
+  border-left: 1px solid var(--prim-rule);
+  border-right: 1px solid var(--prim-rule);
+  transition: background 120ms ease;
+}
+
+.ui-prim-split-sep:hover,
+.ui-prim-split[data-dragging="true"] .ui-prim-split-sep {
+  background: color-mix(in srgb, var(--accent) 18%, var(--prim-surface-alt));
+}
+
+.ui-prim-split-grip {
+  width: 4px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--prim-ink-muted);
+}
+
+.ui-prim-split-sep:hover .ui-prim-split-grip,
+.ui-prim-split-sep:focus-visible .ui-prim-split-grip,
+.ui-prim-split[data-dragging="true"] .ui-prim-split-grip {
+  background: var(--accent);
+}
+
+/* ==========================================================================
+   Touch & Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (pointer: coarse) {
+  .ui-prim-close-btn,
+  .ui-prim-popover-trigger,
+  .ui-prim-btn,
+  .ui-prim-segmented-option,
+  .ui-prim-breadcrumb-link,
+  .ui-prim-breadcrumb-ellipsis,
+  .ui-prim-stepper-trigger,
+  .ui-prim-chip,
+  .ui-prim-chip-toggle,
+  .ui-prim-chip-remove,
+  .ui-prim-switch-control {
+    min-height: 44px;
+  }
+
+  .ui-prim-close-btn,
+  .ui-prim-chip-remove,
+  .ui-prim-breadcrumb-ellipsis {
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-prim-btn,
+  .ui-prim-close-btn,
+  .ui-prim-popover-trigger,
+  .ui-prim-overlay,
+  .ui-prim-segmented-option,
+  .ui-prim-breadcrumb-link,
+  .ui-prim-breadcrumb-ellipsis,
+  .ui-prim-stepper-trigger,
+  .ui-prim-chip,
+  .ui-prim-switch-track,
+  .ui-prim-switch-thumb,
+  .ui-prim-progress-fill,
+  .ui-prim-split-sep {
+    transition: none;
+  }
+
+  .ui-prim-skeleton {
+    animation: none;
+    background-image: none;
+  }
+
+  .ui-prim-progress[data-indeterminate="true"] .ui-prim-progress-fill {
+    animation: none;
+    width: 40%;
+    margin-inline: auto;
+  }
+}

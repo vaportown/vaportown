@@ -122,6 +122,10 @@ const DirectoryPage = lazyWithRetry(
   () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
   "DirectoryPage",
 );
+const VocabRouterView = lazyWithRetry(
+  () => import("./routes/VocabPages").then((m) => ({ default: m.VocabRouterView })),
+  "VocabRouterView",
+);
 const AppPage = lazyWithRetry(
   () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
   "AppPage",
@@ -489,6 +493,21 @@ const raDocsSlugRoute = createRoute({
   },
 });
 
+const vocabIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab",
+  component: () => <VocabRouterView />,
+});
+
+const vocabSplatRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vocab/$",
+  component: function VocabSplatView() {
+    const { _splat } = vocabSplatRoute.useParams();
+    return <VocabRouterView splat={_splat ?? ""} />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   harnessRoute,
@@ -509,6 +528,8 @@ const routeTree = rootRoute.addChildren([
   raRoute,
   raDocsIndexRoute,
   raDocsSlugRoute,
+  vocabIndexRoute,
+  vocabSplatRoute,
   docsIndexRoute,
   docsSlugRoute,
   blogIndexRoute,

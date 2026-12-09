@@ -516,6 +516,14 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         keywords: ["blog", "essays", "engineering", "writing", "tla", "rex", "browser", "trail"],
         onSelect: () => go("/blog"),
       },
+      {
+        id: "cmd-vocab",
+        label: "Design engineering vocabulary (/vocab)",
+        description: "120 UI and layout terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, and ra lint rules",
+        group: "Pages",
+        keywords: ["vocab", "vocabulary", "glossary", "components", "design", "ui", "ra", "prompts"],
+        onSelect: () => go("/vocab"),
+      },
       ...BLOG_NAV_ITEMS.filter((post) => post.indexable).map((post) => ({
         id: `cmd-blog-${post.slug}`,
         label: post.title,
@@ -671,6 +679,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
               {([
                 ["Studio", "/studio"],
                 ["ra", "/ra"],
+                ["Vocab", "/vocab"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
                 ["Tools", "/tools"],

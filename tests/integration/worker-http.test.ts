@@ -164,6 +164,33 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/docs/findings</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/llms.txt</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/segmented-control</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/compare/popover-vs-tooltip</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/defects/horizontal-overflow</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/skill.md</loc>"));
+
+      const vocabLlmsRes = await worker.fetch(new Request("https://vapor.town/vocab/llms.txt"), env);
+      assert.equal(vocabLlmsRes.status, 200);
+      assert.ok((await vocabLlmsRes.text()).includes("https://vapor.town/vocab/segmented-control.md"));
+
+      const vocabMdRes = await worker.fetch(new Request("https://vapor.town/vocab/segmented-control.md"), env);
+      assert.equal(vocabMdRes.status, 200);
+      assert.match(vocabMdRes.headers.get("content-type") ?? "", /text\/markdown/);
+      assert.ok((await vocabMdRes.text()).startsWith("# Segmented Control\n"));
+
+      const vocabNegRes = await worker.fetch(
+        new Request("https://vapor.town/vocab/compare/popover-vs-tooltip", {
+          headers: { accept: "text/markdown" },
+        }),
+        env,
+      );
+      assert.equal(vocabNegRes.status, 200);
+      assert.match(vocabNegRes.headers.get("content-type") ?? "", /text\/markdown/);
+      assert.ok((await vocabNegRes.text()).includes("# Popover vs. Tooltip"));
+
+      const vocabMissingRes = await worker.fetch(new Request("https://vapor.town/vocab/no-such-term.md"), env);
+      assert.equal(vocabMissingRes.status, 404);
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/town</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/forum</loc>"));
       assert.ok(!sitemapXml.includes("<loc>https://vapor.town/router</loc>"));

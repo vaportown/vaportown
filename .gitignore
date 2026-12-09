@@ -28,6 +28,9 @@ apps/web/public/templates/
 apps/web/public/compare/
 apps/web/public/forum/
 apps/web/public/ra/
+apps/web/public/vocab/
+apps/web/public/vocab.md
+apps/web/public/sitemap.xml
 apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/robots.txt
