@@ -24,7 +24,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     dek: "At seven merges an hour across eight repositories, manual diff review misses race conditions. A five-layer funnel from types to TLA+ catches them in 40 seconds.",
     category: "Verification",
     publishedAt: "2026-12-06",
-    readingMinutes: 14,
+    readingMinutes: 16,
     indexable: true,
   },
   {
