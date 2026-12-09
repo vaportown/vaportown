@@ -24,6 +24,7 @@ const CACHE_ORIGIN = "https://vapor.town/__cache/update-releases/";
 export const UPDATE_PRODUCTS = ["vapor", "vapor-mac", "vapor-browser", "vapor-ios"] as const;
 export type UpdateProduct = (typeof UPDATE_PRODUCTS)[number];
 const CHANNELS = ["stable", "beta"] as const;
+const SPARKLE_PRODUCTS: ReadonlySet<string> = new Set(["vapor-mac", "vapor-browser"]);
 const OSES = ["macos", "linux", "ios"] as const;
 const ARCHES = ["x86_64", "aarch64"] as const;
 const INSTALLS = ["script", "brew", "npm", "pip", "dmg", "sparkle", "appstore", "testflight", "source", "unknown"] as const;
@@ -52,6 +53,8 @@ export interface ReleaseInfo {
   readonly publishedAt: string;
   readonly prerelease: boolean;
   readonly manifestAsset: string | null;
+  /** Sparkle appcast published with the release (Mac app and Vapor Browser). */
+  readonly appcastAsset?: string | null;
 }
 
 export interface UpdateCacheLike {
@@ -135,12 +138,14 @@ export function normalizeReleases(body: unknown, repoName: string): ReleaseInfo[
     const assets = Array.isArray(raw.assets) ? raw.assets : [];
     const manifestName = `${repoName}-release.json`;
     const hasManifest = assets.some((asset) => isRecord(asset) && asset.name === manifestName);
+    const hasAppcast = assets.some((asset) => isRecord(asset) && asset.name === "appcast.xml");
     out.push({
       version: m[1]!,
       tag,
       publishedAt: raw.published_at,
       prerelease: raw.prerelease === true,
       manifestAsset: hasManifest ? manifestName : null,
+      appcastAsset: hasAppcast ? "appcast.xml" : null,
     });
   }
   return out.sort((a, b) => compareSemver(b.version, a.version));
@@ -158,21 +163,27 @@ const memory = new Map<string, CachedReleases>();
 export function resetUpdateCheckStateForTests(): void {
   githubBlockedUntil = 0;
   memory.clear();
+  inFlight.clear();
 }
+
+const inFlight = new Map<string, Promise<CachedReleases | null>>();
 
 async function readCache(deps: UpdateCheckDeps, repo: string): Promise<CachedReleases | null> {
   const inMemory = memory.get(repo);
-  if (inMemory) return inMemory;
-  if (!deps.cache) return null;
+  // A fresh in-memory copy answers alone; a stale one is checked against the
+  // Cache API, which another isolate in this location may have refreshed.
+  if (inMemory && deps.now() - inMemory.fetchedAt < RELEASES_FRESH_MS) return inMemory;
+  if (!deps.cache) return inMemory ?? null;
   try {
     const hit = await deps.cache.match(`${CACHE_ORIGIN}${repo}`);
     if (!hit) return null;
     const data = (await hit.json()) as CachedReleases;
-    if (typeof data.fetchedAt !== "number" || !Array.isArray(data.releases)) return null;
-    memory.set(repo, data);
-    return data;
+    if (typeof data.fetchedAt !== "number" || !Array.isArray(data.releases)) return inMemory ?? null;
+    const newer = inMemory && inMemory.fetchedAt > data.fetchedAt ? inMemory : data;
+    memory.set(repo, newer);
+    return newer;
   } catch {
-    return null;
+    return inMemory ?? null;
   }
 }
 
@@ -192,7 +203,16 @@ async function writeCache(deps: UpdateCheckDeps, repo: string, value: CachedRele
 }
 
 /** Fresh releases, or the stale copy when GitHub fails. Null when neither exists. */
-export async function loadReleases(deps: UpdateCheckDeps, repo: string): Promise<CachedReleases | null> {
+export function loadReleases(deps: UpdateCheckDeps, repo: string): Promise<CachedReleases | null> {
+  // Concurrent checks in one isolate share a single lookup.
+  const pending = inFlight.get(repo);
+  if (pending) return pending;
+  const lookup = loadReleasesOnce(deps, repo).finally(() => inFlight.delete(repo));
+  inFlight.set(repo, lookup);
+  return lookup;
+}
+
+async function loadReleasesOnce(deps: UpdateCheckDeps, repo: string): Promise<CachedReleases | null> {
   const now = deps.now();
   const cached = await readCache(deps, repo);
   if (cached && now - cached.fetchedAt < RELEASES_FRESH_MS) return cached;
@@ -230,6 +250,11 @@ function pick<T extends readonly string[]>(values: T, raw: string | null, fallba
   return raw !== null && (values as readonly string[]).includes(raw) ? (raw as T[number]) : fallback;
 }
 
+/** A version for the daily counts: X.Y.Z with at most a short [0-9A-Za-z.] prerelease, else "unknown". */
+export function loggableVersion(raw: string): string {
+  return /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[0-9A-Za-z.]{1,16})?$/.test(raw) ? raw : "unknown";
+}
+
 function oneOf(values: readonly string[], raw: string | null): string {
   return raw !== null && values.includes(raw) ? raw : "unknown";
 }
@@ -241,12 +266,12 @@ export function effectivePolicy(product: UpdateProduct, channel: "stable" | "bet
 }
 
 export function selectLatest(releases: readonly ReleaseInfo[], channel: "stable" | "beta", policy: ProductPolicy): ReleaseInfo | null {
-  const candidates = releases.filter((release) => channel === "beta" || !release.prerelease);
-  if (policy.pinnedLatest) {
-    const pinned = candidates.find((release) => release.version === policy.pinnedLatest);
-    if (pinned) return pinned;
-  }
-  const usable = candidates.filter((release) => !policy.blocked.includes(release.version));
+  const usable = releases.filter(
+    (release) => (channel === "beta" || !release.prerelease) && !policy.blocked.includes(release.version),
+  );
+  // A pin caps latest at that version: the newest usable release at or below it.
+  const pin = policy.pinnedLatest;
+  if (pin) return usable.find((release) => compareSemver(release.version, pin) <= 0) ?? null;
   return usable[0] ?? null;
 }
 
@@ -277,7 +302,7 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     indexes: [product],
     blobs: [
       product,
-      parseSemver(versionRaw) ? versionRaw.slice(0, 40) : "unknown",
+      loggableVersion(versionRaw),
       oneOf(OSES, params.get("os")),
       oneOf(ARCHES, params.get("arch")),
       oneOf(INSTALLS, params.get("install")),
@@ -292,7 +317,7 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     return json({ error: "release lookup unavailable" }, 503, { "cache-control": "no-store", "retry-after": "300" });
   }
   const latest = selectLatest(loaded.releases, channel, policy);
-  const [, repoName] = policy.repo.split("/");
+  const download = latest ? `https://github.com/${policy.repo}/releases/download/${latest.tag}` : "";
   const body: Record<string, unknown> = {
     product,
     channel,
@@ -301,7 +326,14 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
           version: latest.version,
           publishedAt: latest.publishedAt,
           tag: latest.tag,
-          manifestUrl: `https://github.com/${policy.repo}/releases/download/${latest.tag}/${latest.manifestAsset ?? `${repoName}-release.json`}`,
+          // Null when the release has no signed manifest; vapor-ios updates through the App Store.
+          manifestUrl:
+            product !== "vapor-ios" && latest.manifestAsset
+              ? `${download}/${latest.manifestAsset}`
+              : null,
+          ...(SPARKLE_PRODUCTS.has(product)
+            ? { appcastUrl: latest.appcastAsset ? `${download}/${latest.appcastAsset}` : null }
+            : {}),
           notesUrl: `https://github.com/${policy.repo}/releases/tag/${latest.tag}`,
           critical: policy.critical.includes(latest.version),
         }

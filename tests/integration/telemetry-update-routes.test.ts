@@ -240,11 +240,40 @@ describe("update check through the Worker", () => {
     assert.equal(body.latest.version, "0.9.0-beta.1");
   });
 
-  it("includes the iOS purchase-link switch for vapor-ios only", async () => {
+  it("includes the iOS purchase-link switch for vapor-ios only, with no manifest", async () => {
     const h = env(ok);
     const ios = (await (await check("product=vapor-ios&version=0.14.0&os=ios&install=appstore", h.env)).json()) as Record<string, unknown>;
     assert.equal(ios.iosPurchaseLinkEnabled, true);
-    assert.match(String((ios.latest as { notesUrl: string }).notesUrl), /vaportown\/vapor-mac\/releases/);
+    const latest = ios.latest as { notesUrl: string; manifestUrl: string | null; appcastUrl?: string };
+    assert.match(latest.notesUrl, /vaportown\/vapor-mac\/releases/);
+    assert.equal(latest.manifestUrl, null);
+    assert.equal(latest.appcastUrl, undefined);
+  });
+
+  it("gives Sparkle products an appcast URL and no manifest they lack", async () => {
+    const h = env(() =>
+      new Response(JSON.stringify([release("v0.14.3", { assets: [{ name: "appcast.xml", download_count: 1 }] })])),
+    );
+    const mac = (await (await check("product=vapor-mac&version=0.14.0", h.env)).json()) as { latest: Record<string, unknown> };
+    assert.equal(mac.latest.manifestUrl, null);
+    assert.equal(mac.latest.appcastUrl, "https://github.com/vaportown/vapor-mac/releases/download/v0.14.3/appcast.xml");
+  });
+
+  it("caps latest at a pin and never returns a blocked version", async () => {
+    const { selectLatest, normalizeReleases } = await import("../../apps/web/src/server/update-check.ts");
+    const releases = normalizeReleases(GITHUB_RELEASES, "vapor");
+    const base = { repo: "vaportown/vapor", rolloutPercent: 100, blocked: [] as string[], minSupported: null, critical: [] as string[], pinnedLatest: null as string | null };
+    assert.equal(selectLatest(releases, "stable", { ...base, pinnedLatest: "0.8.0" })?.version, "0.8.0");
+    assert.equal(selectLatest(releases, "stable", { ...base, pinnedLatest: "0.8.5" })?.version, "0.8.1");
+    assert.equal(selectLatest(releases, "stable", { ...base, pinnedLatest: "0.8.1", blocked: ["0.8.1"] })?.version, "0.8.0");
+    assert.equal(selectLatest(releases, "stable", { ...base, pinnedLatest: "0.1.0" }), null);
+    assert.equal(selectLatest(releases, "stable", { ...base, blocked: ["0.8.1"] })?.version, "0.8.0");
+  });
+
+  it("shares one GitHub lookup between concurrent checks", async () => {
+    const h = env(ok);
+    await Promise.all([1, 2, 3, 4].map(() => check("product=vapor&version=0.8.0", h.env)));
+    assert.equal(h.up.calls.length, 1);
   });
 
   it("returns 404 for an unknown product", async () => {
@@ -286,8 +315,10 @@ describe("update check through the Worker", () => {
     const points: unknown[] = [];
     const h = env(ok, { UPDATE_CHECKS: { writeDataPoint: (p) => void points.push(p) } });
     await check("product=vapor&version=0.8.0&channel=stable&os=linux&arch=x86_64&install=brew&id=leak", h.env);
+    await check("product=vapor&version=0.8.0-ana_laptop.local&os=solaris", h.env);
     assert.deepEqual(points, [
       { indexes: ["vapor"], blobs: ["vapor", "0.8.0", "linux", "x86_64", "brew", "stable"], doubles: [1] },
+      { indexes: ["vapor"], blobs: ["vapor", "unknown", "unknown", "unknown", "unknown", "stable"], doubles: [1] },
     ]);
   });
 

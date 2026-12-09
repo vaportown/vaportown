@@ -59,7 +59,8 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
 
   // Daily distribution counts (apps/web/src/server/telemetry-routes.ts DIST_STATS_CRON).
   // Production only: the dev-safe base has no cron trigger.
-  config.triggers = { ...(config.triggers ?? {}), crons: ['17 4 * * *'] };
+  const crons = new Set([...(config.triggers?.crons ?? []), '17 4 * * *']);
+  config.triggers = { ...(config.triggers ?? {}), crons: [...crons] };
   // Anonymous update-check counts, only when a dataset is configured.
   if (env.updateAnalyticsDataset) {
     config.analytics_engine_datasets = [

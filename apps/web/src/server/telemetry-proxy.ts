@@ -17,6 +17,7 @@
 import {
   PROXY_ADDED_PROPS,
   allowedProps,
+  normalizeSitePath,
   telemetryClientForApp,
   type TelemetryPropRule,
 } from "../data/telemetry-events";
@@ -49,50 +50,80 @@ export interface SanitizedEvent {
 // Pure sanitizer
 // ---------------------------------------------------------------------------
 
-const TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+const NAME_RE = /^[a-z0-9_-]{1,32}$/;
+const BUILD_RE = /^[0-9A-Za-z.+-]{1,40}$/;
 const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[0-9A-Za-z.-]{1,32})?(?:\+[0-9A-Za-z.-]{1,32})?$/;
 const OS_VERSION_RE = /^\d{1,4}\.\d{1,4}$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
-const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Server-only distinct ids (distribution counts) that clients may not claim. */
-const RESERVED_ID_PREFIX = "dist:";
+/** A site tab id (apps/web/src/lib/analytics.ts). */
+const ANON_RE = /^anon_[0-9a-f]{16,64}$/;
+/** A vapor.town user id (packages/adapters/src/web-crypto.ts randomId("acct")). */
+export const USER_ID_RE = /^acct_[0-9a-f]{32}$/;
+const MAX_PAST_MS = 7 * 24 * 3600 * 1000;
+const MAX_FUTURE_MS = 3600 * 1000;
+
+function isAnonId(value: unknown): value is string {
+  return typeof value === "string" && (UUID_RE.test(value) || ANON_RE.test(value));
+}
+
+/** The only distinct ids a client may send: an anonymous id or a vapor.town user id. */
+export function isClientDistinctId(value: unknown): value is string {
+  return isAnonId(value) || (typeof value === "string" && USER_ID_RE.test(value));
+}
 const SITE_HOSTS = new Set(["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"]);
 
 /**
- * C2 scrubbing: home directories, emails, bearer tokens, API keys, JWTs,
- * `token=` and `password=` values, AWS keys, and URL credentials are removed,
- * then the text is capped.
+ * C2 scrubbing: URLs become `[url]` (vapor.town URLs keep origin and path
+ * only), absolute and `~` paths become `[path]`, and emails, bearer tokens,
+ * API keys, JWTs, `token=` and `password=` values, and AWS keys are removed.
+ * The result is capped.
  */
 export function scrubText(input: string, max = MAX_TEXT_BYTES): string {
+  const kept: string[] = [];
   let out = input
-    .replace(/[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+(?::[^/\s@]*)?@/gi, (m) => `${m.slice(0, m.indexOf("://") + 3)}`)
-    .replace(/\/Users\/[^/\s'"]+/g, "~")
-    .replace(/\/home\/[^/\s'"]+/g, "~")
-    .replace(/[A-Za-z]:\\Users\\[^\\\s'"]+/g, "~")
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"<>()]+/gi, (url) => {
+      try {
+        const parsed = new URL(url);
+        if ((parsed.protocol === "https:" || parsed.protocol === "http:") && SITE_HOSTS.has(parsed.hostname) && !parsed.username) {
+          kept.push(`${parsed.origin}${parsed.pathname}`);
+          return `\u0000${kept.length - 1}\u0000`;
+        }
+      } catch {
+        // Not a URL we can keep.
+      }
+      return "[url]";
+    })
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<email>")
     .replace(/\bBearer\s+[^\s'"]+/gi, "Bearer <redacted>")
     .replace(/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{8,}/g, "<key>")
     .replace(/\b(?:phc|phx|ghp|gho|ghs|ghu|github_pat|xox[abpr])_[A-Za-z0-9_]{8,}/g, "<key>")
     .replace(/\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*/g, "<jwt>")
     .replace(/\b(token|password|passwd|secret|api_key|apikey|access_token)=([^&\s'"]+)/gi, "$1=<redacted>")
-    .replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "<aws-key>");
+    .replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "<aws-key>")
+    // Absolute, home-relative, and Windows paths.
+    .replace(/(^|[\s'"(=:,[])(?:~|[A-Za-z]:)?[\/\\][^\s'"()<>,\]]*/g, (match, lead: string) => {
+      const body = match.slice(lead.length);
+      return body === "/" || body === "\\" ? match : `${lead}[path]`;
+    })
+    .replace(/(^|[\s'"(=:,[])~(?=[\s'"),\]]|$)/g, "$1[path]");
+  out = out.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => kept[Number(i)] ?? "[url]");
   if (out.length > max) out = out.slice(0, max);
   return out;
 }
 
 function sanitizeSiteUrl(value: string): string | undefined {
   if (value.length > 2048) return undefined;
-  if (value.startsWith("/")) {
-    const path = value.split(/[?#]/)[0] ?? "";
-    return path.length <= 512 ? scrubText(path, 512) : undefined;
-  }
+  if (value.startsWith("/")) return normalizeSitePath(value);
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
     if (!SITE_HOSTS.has(url.hostname)) return undefined;
-    const kept = `${url.origin}${url.pathname}`;
-    return kept.length <= 512 ? scrubText(kept, 512) : undefined;
+    // Asset URLs (script chunks) keep their file name; page URLs reduce to a published route.
+    if (url.pathname.startsWith("/assets/") && /^\/assets\/[A-Za-z0-9._-]{1,120}$/.test(url.pathname)) {
+      return `${url.origin}${url.pathname}`;
+    }
+    return `${url.origin}${normalizeSitePath(url.pathname)}`;
   } catch {
     return undefined;
   }
@@ -119,7 +150,7 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
     if (isRecord(raw.mechanism)) {
       const mechanism: Record<string, JsonValue> = {};
       if (typeof raw.mechanism.handled === "boolean") mechanism.handled = raw.mechanism.handled;
-      if (typeof raw.mechanism.type === "string" && TOKEN_RE.test(raw.mechanism.type)) {
+      if (typeof raw.mechanism.type === "string" && NAME_RE.test(raw.mechanism.type)) {
         mechanism.type = raw.mechanism.type;
       }
       entry.mechanism = mechanism;
@@ -129,13 +160,15 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
       for (const rawFrame of raw.stacktrace.frames.slice(0, MAX_FRAMES)) {
         if (!isRecord(rawFrame)) continue;
         const frame: Record<string, JsonValue> = {};
-        const module = scrubbedString(rawFrame.module, 256);
+        // A module that names a file keeps only its base name, never a directory.
+        const moduleRaw = typeof rawFrame.module === "string" ? rawFrame.module.split(/[\\/]/).pop()?.replace(/^~/, "") : undefined;
+        const module = moduleRaw ? scrubbedString(moduleRaw, 256) : undefined;
         if (module !== undefined) frame.module = module;
         const fn = scrubbedString(rawFrame.function, 256);
         if (fn !== undefined) frame.function = fn;
         if (Number.isInteger(rawFrame.lineno) && (rawFrame.lineno as number) >= 0) frame.lineno = rawFrame.lineno as number;
         if (typeof rawFrame.in_app === "boolean") frame.in_app = rawFrame.in_app;
-        if (typeof rawFrame.platform === "string" && TOKEN_RE.test(rawFrame.platform)) frame.platform = rawFrame.platform;
+        if (typeof rawFrame.platform === "string" && NAME_RE.test(rawFrame.platform)) frame.platform = rawFrame.platform;
         frames.push(frame);
       }
       entry.stacktrace = { type: "raw", frames };
@@ -150,8 +183,10 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
   switch (rule.kind) {
     case "enum":
       return typeof value === "string" && rule.values.includes(value) ? value : undefined;
-    case "token":
-      return typeof value === "string" && TOKEN_RE.test(value) && !value.includes("@") ? value : undefined;
+    case "name":
+      return typeof value === "string" && NAME_RE.test(value) ? value : undefined;
+    case "build":
+      return typeof value === "string" && BUILD_RE.test(value) ? value : undefined;
     case "version":
       return typeof value === "string" && VERSION_RE.test(value) ? value : undefined;
     case "os_version":
@@ -166,8 +201,8 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
       return typeof value === "number" && Number.isFinite(value) && value >= rule.min && value <= rule.max
         ? value
         : undefined;
-    case "id":
-      return typeof value === "string" && ID_RE.test(value) && !value.startsWith(RESERVED_ID_PREFIX) ? value : undefined;
+    case "anon_id":
+      return isAnonId(value) ? value : undefined;
     case "hash":
       return typeof value === "string" && HASH_RE.test(value) ? value : undefined;
     case "text":
@@ -180,7 +215,7 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
 }
 
 /** Sanitizes one event, or returns null when the event is not allowlisted. */
-export function sanitizeEvent(raw: unknown): SanitizedEvent | null {
+export function sanitizeEvent(raw: unknown, nowMs: number = Date.now()): SanitizedEvent | null {
   if (!isRecord(raw)) return null;
   const event = raw.event;
   if (typeof event !== "string") return null;
@@ -193,8 +228,9 @@ export function sanitizeEvent(raw: unknown): SanitizedEvent | null {
 
   // PostHog SDKs may put distinct_id at the top level or inside properties.
   const distinctRaw = raw.distinct_id ?? rawProps.distinct_id;
-  const distinctId = sanitizeValue({ kind: "id" }, distinctRaw);
-  if (typeof distinctId !== "string") return null;
+  if (!isClientDistinctId(distinctRaw)) return null;
+  const distinctId = distinctRaw;
+  const identified = USER_ID_RE.test(distinctId);
 
   const properties: Record<string, JsonValue> = {};
   for (const name of allowed) {
@@ -205,8 +241,12 @@ export function sanitizeEvent(raw: unknown): SanitizedEvent | null {
     if (value !== undefined) properties[name] = value;
   }
   delete properties.$ip;
-  if (event !== "$identify" && properties.$process_person_profile === undefined) {
+  // Person profiles only for a signed-in user id; anonymous ids never create one.
+  if (!identified) {
+    if (event === "$identify") return null;
     properties.$process_person_profile = false;
+  } else if (event !== "$identify") {
+    properties.$process_person_profile = true;
   }
   properties.$geoip_disable = true;
 
@@ -217,8 +257,12 @@ export function sanitizeEvent(raw: unknown): SanitizedEvent | null {
   };
   if (typeof raw.uuid === "string" && UUID_RE.test(raw.uuid)) out.uuid = raw.uuid.toLowerCase();
   const ts = raw.timestamp;
-  if (typeof ts === "string" && ts.length <= 40 && Number.isFinite(Date.parse(ts))) {
-    out.timestamp = new Date(Date.parse(ts)).toISOString();
+  if (typeof ts === "string" && ts.length <= 40) {
+    const at = Date.parse(ts);
+    // Outside the last week or more than an hour ahead: PostHog uses the receive time instead.
+    if (Number.isFinite(at) && at >= nowMs - MAX_PAST_MS && at <= nowMs + MAX_FUTURE_MS) {
+      out.timestamp = new Date(at).toISOString();
+    }
   }
   return out;
 }
@@ -234,12 +278,12 @@ export function extractRawEvents(body: unknown): unknown[] {
   return [];
 }
 
-export function sanitizeBatch(body: unknown): { readonly events: SanitizedEvent[]; readonly dropped: number } {
+export function sanitizeBatch(body: unknown, nowMs: number = Date.now()): { readonly events: SanitizedEvent[]; readonly dropped: number } {
   const raw = extractRawEvents(body);
   const events: SanitizedEvent[] = [];
   let dropped = Math.max(0, raw.length - MAX_EVENTS);
   for (const item of raw.slice(0, MAX_EVENTS)) {
-    const clean = sanitizeEvent(item);
+    const clean = sanitizeEvent(item, nowMs);
     if (clean) events.push(clean);
     else dropped++;
   }
@@ -269,7 +313,13 @@ export function createRateLimiter(perMinute = 120, maxKeys = 10_000): RateLimite
     allow(key, nowMs) {
       const current = windows.get(key);
       if (!current || nowMs - current.start >= 60_000) {
-        if (windows.size >= maxKeys) windows.clear();
+        windows.delete(key);
+        // Maps iterate in insertion order: drop the oldest window first.
+        while (windows.size >= maxKeys) {
+          const oldest = windows.keys().next().value;
+          if (oldest === undefined) break;
+          windows.delete(oldest);
+        }
         windows.set(key, { start: nowMs, count: 1 });
         return true;
       }
@@ -280,6 +330,17 @@ export function createRateLimiter(perMinute = 120, maxKeys = 10_000): RateLimite
 }
 
 const defaultLimiter = createRateLimiter();
+
+/** IPv4 addresses limit per address; IPv6 per /64, since one host can hold a whole /64. */
+export function rateLimitKey(ip: string | null): string {
+  if (!ip) return "unknown";
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail !== undefined && tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
 
 // ---------------------------------------------------------------------------
 // PostHog sender (shared with the daily distribution counts)
@@ -425,7 +486,7 @@ export async function handleTelemetryRequest(
   if (method !== "POST") return json({ error: "method not allowed" }, 405, { allow: "POST" });
 
   // The caller's address is used only as an in-memory rate-limit key and never leaves this isolate.
-  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const ip = rateLimitKey(request.headers.get("cf-connecting-ip"));
   const limiter = deps.limiter ?? defaultLimiter;
   if (!limiter.allow(ip, deps.now())) return ACCEPTED();
 
@@ -433,7 +494,7 @@ export async function handleTelemetryRequest(
   if (body === null) return ACCEPTED();
   if (!telemetryEnabled(env)) return ACCEPTED();
 
-  const { events } = sanitizeBatch(body);
+  const { events } = sanitizeBatch(body, deps.now());
   if (events.length === 0) return ACCEPTED();
 
   const token = env.POSTHOG_TOKEN!.trim();

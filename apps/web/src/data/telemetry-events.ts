@@ -12,8 +12,10 @@
 /** How one property value is checked. A value that fails its rule is dropped. */
 export type TelemetryPropRule =
   | { readonly kind: "enum"; readonly values: readonly string[] }
-  /** A short lowercase identifier such as a subcommand or feature name. Never free text. */
-  | { readonly kind: "token" }
+  /** A short lowercase name such as a subcommand or feature: [a-z0-9_-]{1,32}. Never free text. */
+  | { readonly kind: "name" }
+  /** A build identifier: [0-9A-Za-z.+-]{1,40}. */
+  | { readonly kind: "build" }
   /** A version such as 0.8.0 or 0.8.0-beta.1. */
   | { readonly kind: "version" }
   /** A major.minor OS version. */
@@ -21,8 +23,8 @@ export type TelemetryPropRule =
   | { readonly kind: "bool" }
   | { readonly kind: "int"; readonly min: number; readonly max: number }
   | { readonly kind: "number"; readonly min: number; readonly max: number }
-  /** An install id or a Vapor user id. */
-  | { readonly kind: "id" }
+  /** An anonymous id: an install id (UUID) or a site tab id (anon_<hex>). */
+  | { readonly kind: "anon_id" }
   /** sha256 hex, for grouping keys hashed with the install salt. */
   | { readonly kind: "hash" }
   /** Error text: secrets, emails, and home paths are scrubbed, then capped. */
@@ -48,7 +50,8 @@ export interface TelemetryClient {
   readonly events: Readonly<Record<string, TelemetryEventSpec>>;
 }
 
-const TOKEN: TelemetryPropRule = { kind: "token" };
+const NAME: TelemetryPropRule = { kind: "name" };
+const BUILD: TelemetryPropRule = { kind: "build" };
 const VERSION: TelemetryPropRule = { kind: "version" };
 const BOOL: TelemetryPropRule = { kind: "bool" };
 const enumOf = (...values: string[]): TelemetryPropRule => ({ kind: "enum", values });
@@ -76,7 +79,7 @@ const NATIVE_CLIENT: TelemetryClient = {
   common: {
     app: enumOf(...NATIVE_APPS),
     app_version: VERSION,
-    build: TOKEN,
+    build: BUILD,
     channel: enumOf("stable", "beta", "dev"),
     os: enumOf("macos", "linux", "ios"),
     os_version: { kind: "os_version" },
@@ -85,7 +88,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     schema_v: { kind: "int", min: 1, max: 1 },
     $process_person_profile: BOOL,
     // The PostHog Swift SDK stamps these on every event; they name the SDK, not the user.
-    $lib: TOKEN,
+    $lib: NAME,
     $lib_version: VERSION,
   },
   events: {
@@ -94,19 +97,19 @@ const NATIVE_CLIENT: TelemetryClient = {
     command_run: {
       summary: "A CLI subcommand finished: its name, how it ended, and a coarse duration.",
       props: {
-        command: TOKEN,
+        command: NAME,
         exit_class: enumOf("ok", "user_error", "error", "panic"),
         duration_bucket: enumOf("<1s", "1-10s", "10-60s", ">60s"),
       },
     },
-    feature_used: { summary: "A named feature was used.", props: { feature: TOKEN } },
+    feature_used: { summary: "A named feature was used.", props: { feature: NAME } },
     update_checked: {
       summary: "An update check finished.",
       props: { result: enumOf("current", "available", "blocked", "error") },
     },
     update_applied: {
       summary: "An update was installed.",
-      props: { from_version: VERSION, to_version: VERSION, method: TOKEN },
+      props: { from_version: VERSION, to_version: VERSION, method: NAME },
     },
     session_started: { summary: "Vapor started a session with a harness.", props: { harness: HARNESS } },
     rotation_performed: { summary: "Vapor moved a session to another harness at a limit.", props: { harness: HARNESS } },
@@ -114,7 +117,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     account_signed_out: { summary: "This installation signed out of its Vapor account.", props: {} },
     $identify: {
       summary: "Links this installation's anonymous id to the Vapor user id once, at sign-in.",
-      props: { $anon_distinct_id: { kind: "id" } },
+      props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
       summary: "A crash or error: exception types, scrubbed messages, and module and function names.",
@@ -128,7 +131,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     // posthog-ios emits this whenever a flag is read; Vapor serves no remote flags, so it carries no user data.
     $feature_flag_called: {
       summary: "Sent by the iOS analytics library when it reads a feature flag; Vapor serves none.",
-      props: { $feature_flag: TOKEN, $feature_flag_response: BOOL },
+      props: { $feature_flag: NAME, $feature_flag_response: BOOL },
     },
   },
 };
@@ -149,7 +152,7 @@ const WEB_CLIENT: TelemetryClient = {
     $lib: enumOf("vaportown-web"),
     $process_person_profile: BOOL,
     site_id: enumOf("vaportown"),
-    commit_sha: TOKEN,
+    commit_sha: BUILD,
     viewport_w: { kind: "int", min: 0, max: 10_000 },
     viewport_h: { kind: "int", min: 0, max: 10_000 },
     online: BOOL,
@@ -158,7 +161,7 @@ const WEB_CLIENT: TelemetryClient = {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
     $identify: {
       summary: "Links a browser session to the Vapor user id once, when you are signed in.",
-      props: { $anon_distinct_id: { kind: "id" } },
+      props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
       summary: "A script error on the site: type, scrubbed message, and stack.",
@@ -194,19 +197,19 @@ const WEB_CLIENT: TelemetryClient = {
     landing_stage_loaded: {
       summary: "The home page's 3D scene finished loading: renderer and load time.",
       props: {
-        stage_type: TOKEN,
+        stage_type: NAME,
         load_ms: MS,
         webgl_renderer: { kind: "text", max: 120 },
         weather_matched: BOOL,
-        cloud_formation: TOKEN,
+        cloud_formation: NAME,
         hour_local: { kind: "number", min: 0, max: 24 },
       },
     },
     landing_stage_error: {
       summary: "The home page's 3D scene could not start.",
-      props: { stage_type: TOKEN, reason: TOKEN },
+      props: { stage_type: NAME, reason: NAME },
     },
-    webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: TOKEN } },
+    webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: NAME } },
     page_load_vitals: {
       summary: "Page load timings from the browser's Navigation Timing API.",
       props: {
@@ -248,4 +251,30 @@ export function allowedProps(client: TelemetryClient, event: string): ReadonlySe
   if (!Object.hasOwn(client.events, event)) return undefined;
   const spec = client.events[event]!;
   return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);
+}
+
+const STATIC_SITE_PATHS = new Set([
+  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
+  "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
+  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/ra", "/ra/docs", "/router",
+  "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
+  "/music", "/music/docs", "/music/transfer", "/music/legacy",
+]);
+/** Routes whose last segment is a page the site publishes (a slug), never user content. */
+const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/ra/docs/", "/templates/", "/tools/"];
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
+
+/**
+ * Reduces a site path to a route the site publishes. A music score (the path
+ * is the score itself) becomes `/music/score`; anything else unknown becomes
+ * `/other`. Used by the site before sending and by the proxy again.
+ */
+export function normalizeSitePath(pathname: string): string {
+  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  if (STATIC_SITE_PATHS.has(path)) return path;
+  if (path.startsWith("/music/")) return "/music/score";
+  for (const prefix of SLUG_PREFIXES) {
+    if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
+  }
+  return "/other";
 }
