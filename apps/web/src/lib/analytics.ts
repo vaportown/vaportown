@@ -9,7 +9,13 @@
  * - Uses an ephemeral per-session random `distinct_id` (no cookies, no email/PII).
  * - Captures native PostHog `$exception` events, dynamic-import chunk load errors,
  *   WebGL/landing-stage health telemetry, and Navigation Timing page-load vitals.
+ * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer` and
+ *   `$referring_domain` (origin and path only), the landing page's `utm_*` tags,
+ *   browser, OS, device type and `$raw_user_agent`, plus a per-tab `$session_id`,
+ *   so PostHog can attribute visits and filter bots.
  */
+
+import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
 
 interface AnalyticsConfig {
   readonly enabled: boolean;
@@ -36,6 +42,7 @@ export type AnalyticsEventName =
 type PropValue = string | number | boolean | null | undefined;
 
 const SESSION_KEY = "vt_anon_session_id";
+const SESSION_ID_KEY = "vt_session_id";
 const MAX_ERRORS_PER_SESSION = 20;
 
 let configPromise: Promise<AnalyticsConfig> | null = null;
@@ -61,6 +68,47 @@ function getAnonymousSessionId(): string {
   } catch {
     return "anon_ephemeral";
   }
+}
+
+/** A UUIDv7, the `$session_id` format PostHog's web analytics reads. */
+function uuidv7(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let ms = Date.now();
+  for (let i = 5; i >= 0; i -= 1) {
+    bytes[i] = ms % 256;
+    ms = Math.floor(ms / 256);
+  }
+  bytes[6] = (bytes[6]! & 0x0f) | 0x70;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function getSessionId(): string | undefined {
+  try {
+    const existing = window.sessionStorage.getItem(SESSION_ID_KEY);
+    if (existing) return existing;
+    const id = uuidv7();
+    window.sessionStorage.setItem(SESSION_ID_KEY, id);
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
+// Read once, when this module first loads: the router may rewrite the address
+// later, and document.referrer stays the same for the whole page load.
+let pageContext: (LandingAttribution & UserAgentProperties) | undefined;
+function getPageContext(): LandingAttribution & UserAgentProperties {
+  pageContext ??= {
+    ...landingAttribution(window.location.href, document.referrer),
+    ...userAgentProperties(navigator.userAgent),
+  };
+  return pageContext;
+}
+if (typeof window !== "undefined" && typeof document !== "undefined" && typeof navigator !== "undefined") {
+  getPageContext();
 }
 
 async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
@@ -116,6 +164,8 @@ export async function trackEvent(
       $host: window.location.host,
       $lib: "vaportown-web",
       $process_person_profile: false,
+      $session_id: getSessionId(),
+      ...getPageContext(),
       site_id: "vaportown",
       commit_sha: cfg.commitSha,
       viewport_w: typeof window !== "undefined" ? window.innerWidth : 0,
