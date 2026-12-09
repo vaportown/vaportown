@@ -175,6 +175,24 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
     }
     return { databaseId: localId, db };
   }
+
+  async deprovision(accountId: string, databaseId: string): Promise<void> {
+    formatUserD1DatabaseName(accountId);
+    this.dbCache.delete(databaseId);
+    if (!this.cfAccountId || !this.cfApiToken) {
+      if (this.localFactory) return; // local test databases are dropped with the cache
+      throw new Error("No Cloudflare D1 credentials configured to delete the tenant database.");
+    }
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(databaseId)) throw new Error("Invalid tenant database id.");
+    const res = await this.fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
+      { method: "DELETE", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+    );
+    // 404 means an earlier attempt already deleted it.
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`Failed to delete tenant database (${res.status}).`);
+    }
+  }
 }
 
 export function createCloudflareD1ProvisionerAdapter(

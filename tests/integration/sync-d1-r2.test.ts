@@ -636,6 +636,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
         "0002_billing_relay_push.sql",
         "0003_checkout_attempts.sql",
         "0004_user_d1_and_sync_quotas.sql",
+        "0005_passkey_verification.sql", "0006_billing_trial_grace.sql",
       ]) {
         const stmts = readFileSync(`packages/db/migrations/${file}`, "utf8")
           .replace(/^\s*--.*$/gm, "")
@@ -649,8 +650,8 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
       await db.prepare("INSERT INTO subscriptions (account_id, plan, status, updated_at_ms) VALUES ('wk_user', 'pro', 'active', 1)").run();
       const tokHash = sha256Hex("wk-device-token");
       await db
-        .prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES ('wk_dev', 'wk_user', 'Mac', 'mac', 'mac1', ?, 1, 1)")
-        .bind(tokHash)
+        .prepare("INSERT INTO devices (id, account_id, name, kind, host_id, token_hash, last_seen_at_ms, created_at_ms) VALUES ('wk_dev', 'wk_user', 'Mac', 'mac', 'mac1', ?, ?, 1)")
+        .bind(tokHash, Date.now())
         .run();
 
       const events = await mf.dispatchFetch("https://vapor.town/api/relay/v1/sync/events", {

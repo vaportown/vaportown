@@ -9,7 +9,15 @@ export interface SubscriptionRecord {
   readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
   readonly updatedAtMs: number;
+  readonly billingInterval: BillingInterval | null;
+  readonly trialEndsAtMs: number | null;
+  /** First time Stripe reported a trial for this account. Never cleared. */
+  readonly trialUsedAtMs: number | null;
+  /** When the subscription entered past_due; cleared when it leaves it. */
+  readonly pastDueSinceMs: number | null;
 }
+
+export type BillingInterval = "month" | "year";
 
 export interface SubscriptionUpsertInput {
   readonly accountId: string;
@@ -20,6 +28,11 @@ export interface SubscriptionUpsertInput {
   readonly currentPeriodEndMs?: number | null | undefined;
   readonly cancelAtPeriodEnd?: boolean | undefined;
   readonly updatedAtMs: number;
+  readonly billingInterval?: BillingInterval | null | undefined;
+  readonly trialEndsAtMs?: number | null | undefined;
+  /** Only ever sets the marker; an existing value is kept. */
+  readonly trialUsedAtMs?: number | null | undefined;
+  readonly pastDueSinceMs?: number | null | undefined;
 }
 
 export type DeviceAuthCodeStatus = "pending" | "approved" | "consumed";
@@ -78,6 +91,54 @@ export function isSubscriptionActive(status: string | null | undefined): boolean
   return status === "active" || status === "trialing";
 }
 
+/** Vapor Pro keeps working for this long after a renewal payment fails. */
+export const PAST_DUE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+/** Free trial length for a first subscription. */
+export const TRIAL_PERIOD_DAYS = 30;
+/** A device bearer token stops working after this long without use. */
+export const DEVICE_TOKEN_IDLE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+/** Authenticated use refreshes last_seen at most this often. */
+export const DEVICE_LAST_SEEN_REFRESH_MS = 60 * 60 * 1000;
+
+type EntitlementFields = Pick<SubscriptionRecord, "plan" | "status"> &
+  Partial<Pick<SubscriptionRecord, "pastDueSinceMs">>;
+
+/** End of the payment grace period, or null when the subscription is not past due. */
+export function graceEndsAtMs(sub: EntitlementFields | null | undefined): number | null {
+  if (!sub || sub.status !== "past_due" || typeof sub.pastDueSinceMs !== "number") return null;
+  return sub.pastDueSinceMs + PAST_DUE_GRACE_MS;
+}
+
+/**
+ * Vapor Pro entitlement: active or trialing, or past due for less than
+ * PAST_DUE_GRACE_MS. Only subscriptions to a Vapor Pro price carry plan "pro".
+ */
+export function isEntitled(sub: EntitlementFields | null | undefined, nowMs: number): boolean {
+  if (!sub || sub.plan !== "pro") return false;
+  if (isSubscriptionActive(sub.status)) return true;
+  const graceEnd = graceEndsAtMs(sub);
+  return graceEnd !== null && nowMs < graceEnd;
+}
+
+/** One trial per account, ever: never after a recorded trial or any earlier subscription. */
+export function isTrialEligible(
+  sub: Pick<SubscriptionRecord, "trialUsedAtMs" | "stripeSubscriptionId"> | null | undefined,
+): boolean {
+  return !sub || (sub.trialUsedAtMs === null && sub.stripeSubscriptionId === null);
+}
+
+/** A device bearer token is valid iff it is not revoked and was used within the idle window. */
+export function isDeviceTokenLive(
+  device: Pick<DeviceRecord, "revokedAtMs" | "lastSeenAtMs">,
+  nowMs: number,
+): boolean {
+  return device.revokedAtMs === null && nowMs - device.lastSeenAtMs < DEVICE_TOKEN_IDLE_TTL_MS;
+}
+
+export function shouldRefreshLastSeen(device: Pick<DeviceRecord, "lastSeenAtMs">, nowMs: number): boolean {
+  return nowMs - device.lastSeenAtMs >= DEVICE_LAST_SEEN_REFRESH_MS;
+}
+
 export interface CheckoutAttemptRecord {
   readonly accountId: string;
   readonly generation: number;
@@ -129,7 +190,12 @@ export interface BillingDeviceStore {
   getDeviceByTokenHash(tokenHash: string): Promise<DeviceRecord | null>;
   listActiveDevicesByAccount(accountId: string): Promise<readonly DeviceRecord[]>;
   listPushDevicesByAccount(accountId: string): Promise<readonly DeviceRecord[]>;
+  /** Moves last_seen forward only (never backward). */
   touchDeviceLastSeen(deviceId: string, nowMs: number): Promise<void>;
+  /** Revoke every active device of the account; returns how many were revoked. */
+  revokeAllDevices(accountId: string, nowMs: number): Promise<number>;
+  /** False once the account row is gone (deleted accounts never get billing rows again). */
+  accountExists(accountId: string): Promise<boolean>;
   updateDevicePushToken(
     deviceId: string,
     accountId: string,
@@ -150,6 +216,10 @@ interface RawSubscriptionRow {
   current_period_end_ms: number | null;
   cancel_at_period_end: number;
   updated_at_ms: number;
+  billing_interval?: string | null;
+  trial_ends_at_ms?: number | null;
+  trial_used_at_ms?: number | null;
+  past_due_since_ms?: number | null;
 }
 
 interface RawDeviceAuthCodeRow {
@@ -188,6 +258,31 @@ function mapSubscriptionRow(row: RawSubscriptionRow): SubscriptionRecord {
     currentPeriodEndMs: row.current_period_end_ms ?? null,
     cancelAtPeriodEnd: Boolean(row.cancel_at_period_end),
     updatedAtMs: Number(row.updated_at_ms),
+    billingInterval: row.billing_interval === "month" || row.billing_interval === "year" ? row.billing_interval : null,
+    trialEndsAtMs: row.trial_ends_at_ms == null ? null : Number(row.trial_ends_at_ms),
+    trialUsedAtMs: row.trial_used_at_ms == null ? null : Number(row.trial_used_at_ms),
+    pastDueSinceMs: row.past_due_since_ms == null ? null : Number(row.past_due_since_ms),
+  };
+}
+
+function mergeSubscription(existing: SubscriptionRecord | null | undefined, input: SubscriptionUpsertInput): SubscriptionRecord {
+  const pick = <K extends keyof SubscriptionRecord>(key: K, fallback: SubscriptionRecord[K]): SubscriptionRecord[K] => {
+    const value = (input as unknown as Record<string, unknown>)[key];
+    return value !== undefined ? (value as SubscriptionRecord[K]) : (existing?.[key] ?? fallback);
+  };
+  return {
+    accountId: input.accountId,
+    stripeCustomerId: pick("stripeCustomerId", null),
+    stripeSubscriptionId: pick("stripeSubscriptionId", null),
+    plan: pick("plan", "free"),
+    status: pick("status", "inactive"),
+    currentPeriodEndMs: pick("currentPeriodEndMs", null),
+    cancelAtPeriodEnd: pick("cancelAtPeriodEnd", false),
+    updatedAtMs: input.updatedAtMs,
+    billingInterval: pick("billingInterval", null),
+    trialEndsAtMs: pick("trialEndsAtMs", null),
+    trialUsedAtMs: existing?.trialUsedAtMs ?? input.trialUsedAtMs ?? null,
+    pastDueSinceMs: pick("pastDueSinceMs", null),
   };
 }
 
@@ -262,28 +357,8 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
 
     async upsertSubscription(input: SubscriptionUpsertInput): Promise<SubscriptionRecord> {
       const existing = await this.getSubscriptionByAccountId(input.accountId);
-      const merged: SubscriptionRecord = {
-        accountId: input.accountId,
-        stripeCustomerId:
-          input.stripeCustomerId !== undefined
-            ? input.stripeCustomerId
-            : (existing?.stripeCustomerId ?? null),
-        stripeSubscriptionId:
-          input.stripeSubscriptionId !== undefined
-            ? input.stripeSubscriptionId
-            : (existing?.stripeSubscriptionId ?? null),
-        plan: input.plan ?? existing?.plan ?? "free",
-        status: input.status ?? existing?.status ?? "inactive",
-        currentPeriodEndMs:
-          input.currentPeriodEndMs !== undefined
-            ? input.currentPeriodEndMs
-            : (existing?.currentPeriodEndMs ?? null),
-        cancelAtPeriodEnd:
-          input.cancelAtPeriodEnd !== undefined
-            ? input.cancelAtPeriodEnd
-            : (existing?.cancelAtPeriodEnd ?? false),
-        updatedAtMs: input.updatedAtMs,
-      };
+      const merged = mergeSubscription(existing, input);
+      const has = (key: keyof SubscriptionUpsertInput) => Number((input as unknown as Record<string, unknown>)[key] !== undefined);
 
       await db
         .prepare(
@@ -295,8 +370,12 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
             status,
             current_period_end_ms,
             cancel_at_period_end,
-            updated_at_ms
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            updated_at_ms,
+            billing_interval,
+            trial_ends_at_ms,
+            trial_used_at_ms,
+            past_due_since_ms
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(account_id) DO UPDATE SET
             stripe_customer_id = CASE WHEN ? THEN excluded.stripe_customer_id ELSE subscriptions.stripe_customer_id END,
             stripe_subscription_id = CASE WHEN ? THEN excluded.stripe_subscription_id ELSE subscriptions.stripe_subscription_id END,
@@ -304,6 +383,10 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
             status = CASE WHEN ? THEN excluded.status ELSE subscriptions.status END,
             current_period_end_ms = CASE WHEN ? THEN excluded.current_period_end_ms ELSE subscriptions.current_period_end_ms END,
             cancel_at_period_end = CASE WHEN ? THEN excluded.cancel_at_period_end ELSE subscriptions.cancel_at_period_end END,
+            billing_interval = CASE WHEN ? THEN excluded.billing_interval ELSE subscriptions.billing_interval END,
+            trial_ends_at_ms = CASE WHEN ? THEN excluded.trial_ends_at_ms ELSE subscriptions.trial_ends_at_ms END,
+            trial_used_at_ms = COALESCE(subscriptions.trial_used_at_ms, excluded.trial_used_at_ms),
+            past_due_since_ms = CASE WHEN ? THEN excluded.past_due_since_ms ELSE subscriptions.past_due_since_ms END,
             updated_at_ms = MAX(subscriptions.updated_at_ms, excluded.updated_at_ms)`,
         )
         .bind(
@@ -315,9 +398,14 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
           merged.currentPeriodEndMs,
           merged.cancelAtPeriodEnd ? 1 : 0,
           merged.updatedAtMs,
-          Number(input.stripeCustomerId !== undefined), Number(input.stripeSubscriptionId !== undefined),
-          Number(input.plan !== undefined), Number(input.status !== undefined),
-          Number(input.currentPeriodEndMs !== undefined), Number(input.cancelAtPeriodEnd !== undefined),
+          merged.billingInterval,
+          merged.trialEndsAtMs,
+          merged.trialUsedAtMs,
+          merged.pastDueSinceMs,
+          has("stripeCustomerId"), has("stripeSubscriptionId"),
+          has("plan"), has("status"),
+          has("currentPeriodEndMs"), has("cancelAtPeriodEnd"),
+          has("billingInterval"), has("trialEndsAtMs"), has("pastDueSinceMs"),
         )
         .run();
 
@@ -517,9 +605,22 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
 
     async touchDeviceLastSeen(deviceId: string, nowMs: number): Promise<void> {
       await db
-        .prepare("UPDATE devices SET last_seen_at_ms = ? WHERE id = ?")
-        .bind(nowMs, deviceId)
+        .prepare("UPDATE devices SET last_seen_at_ms = ? WHERE id = ? AND last_seen_at_ms < ?")
+        .bind(nowMs, deviceId, nowMs)
         .run();
+    },
+
+    async revokeAllDevices(accountId: string, nowMs: number): Promise<number> {
+      const res = await db
+        .prepare("UPDATE devices SET revoked_at_ms = ? WHERE account_id = ? AND revoked_at_ms IS NULL")
+        .bind(nowMs, accountId)
+        .run();
+      return res.meta.changes ?? 0;
+    },
+
+    async accountExists(accountId: string): Promise<boolean> {
+      const row = await db.prepare("SELECT 1 AS present FROM users WHERE id = ? LIMIT 1").bind(accountId).first<{ present: number }>();
+      return Boolean(row);
     },
 
     async updateDevicePushToken(
@@ -564,7 +665,8 @@ export function createD1BillingStore(db: D1DatabaseLike): BillingDeviceStore {
   };
 }
 
-export function createInMemoryBillingStore(): BillingDeviceStore {
+export function createInMemoryBillingStore(): BillingDeviceStore & { forgetAccount(accountId: string): void } {
+  const deletedAccounts = new Set<string>();
   const subsByAccount = new Map<string, SubscriptionRecord>();
   const checkoutAttempts = new Map<string, CheckoutAttemptRecord>();
   const codesByHash = new Map<string, DeviceAuthCodeRecord>();
@@ -598,29 +700,7 @@ export function createInMemoryBillingStore(): BillingDeviceStore {
     },
 
     async upsertSubscription(input: SubscriptionUpsertInput): Promise<SubscriptionRecord> {
-      const existing = subsByAccount.get(input.accountId);
-      const merged: SubscriptionRecord = {
-        accountId: input.accountId,
-        stripeCustomerId:
-          input.stripeCustomerId !== undefined
-            ? input.stripeCustomerId
-            : (existing?.stripeCustomerId ?? null),
-        stripeSubscriptionId:
-          input.stripeSubscriptionId !== undefined
-            ? input.stripeSubscriptionId
-            : (existing?.stripeSubscriptionId ?? null),
-        plan: input.plan ?? existing?.plan ?? "free",
-        status: input.status ?? existing?.status ?? "inactive",
-        currentPeriodEndMs:
-          input.currentPeriodEndMs !== undefined
-            ? input.currentPeriodEndMs
-            : (existing?.currentPeriodEndMs ?? null),
-        cancelAtPeriodEnd:
-          input.cancelAtPeriodEnd !== undefined
-            ? input.cancelAtPeriodEnd
-            : (existing?.cancelAtPeriodEnd ?? false),
-        updatedAtMs: input.updatedAtMs,
-      };
+      const merged = mergeSubscription(subsByAccount.get(input.accountId), input);
       subsByAccount.set(input.accountId, merged);
       return merged;
     },
@@ -748,8 +828,33 @@ export function createInMemoryBillingStore(): BillingDeviceStore {
 
     async touchDeviceLastSeen(deviceId: string, nowMs: number): Promise<void> {
       const dev = devicesById.get(deviceId);
-      if (!dev) return;
+      if (!dev || dev.lastSeenAtMs >= nowMs) return;
       devicesById.set(deviceId, { ...dev, lastSeenAtMs: nowMs });
+    },
+
+    async revokeAllDevices(accountId: string, nowMs: number): Promise<number> {
+      let count = 0;
+      for (const dev of devicesById.values()) {
+        if (dev.accountId === accountId && dev.revokedAtMs === null) {
+          devicesById.set(dev.id, { ...dev, revokedAtMs: nowMs });
+          count++;
+        }
+      }
+      return count;
+    },
+
+    async accountExists(accountId: string): Promise<boolean> {
+      return !deletedAccounts.has(accountId);
+    },
+
+    /** Test and dev hook: forget an account the way the users-row cascade does. */
+    forgetAccount(accountId: string): void {
+      deletedAccounts.add(accountId);
+      subsByAccount.delete(accountId);
+      checkoutAttempts.delete(accountId);
+      for (const dev of [...devicesById.values()]) {
+        if (dev.accountId === accountId) { devicesById.delete(dev.id); deviceIdByTokenHash.delete(dev.tokenHash); }
+      }
     },
 
     async updateDevicePushToken(

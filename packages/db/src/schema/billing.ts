@@ -12,6 +12,10 @@ export const subscriptions = sqliteTable("subscriptions", {
   currentPeriodEndMs: integer("current_period_end_ms"),
   cancelAtPeriodEnd: integer("cancel_at_period_end").notNull().default(0),
   updatedAtMs: integer("updated_at_ms").notNull(),
+  billingInterval: text("billing_interval"),
+  trialEndsAtMs: integer("trial_ends_at_ms"),
+  trialUsedAtMs: integer("trial_used_at_ms"),
+  pastDueSinceMs: integer("past_due_since_ms"),
 });
 
 export const checkoutAttempts = sqliteTable("checkout_attempts", {

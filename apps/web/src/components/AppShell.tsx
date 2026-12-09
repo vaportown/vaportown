@@ -1,3 +1,4 @@
+import { isStorefrontSafeLocation } from "../lib/storefront-safe";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -723,9 +724,14 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
 }
 
 export function AppShell({ children }: { readonly children: ReactNode }) {
+  // Pairing opened from Vapor for iOS shows only the pairing flow: no site
+  // navigation, so no route to pricing, prices, or upgrade links.
+  const storefrontSafe = useRouterState({
+    select: (s) => isStorefrontSafeLocation(s.location.pathname, s.location.searchStr),
+  });
   return (
     <ToastProvider>
-      <AppShellInner>{children}</AppShellInner>
+      {storefrontSafe ? <main>{children}</main> : <AppShellInner>{children}</AppShellInner>}
     </ToastProvider>
   );
 }

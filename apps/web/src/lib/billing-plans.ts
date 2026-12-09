@@ -1,0 +1,35 @@
+/** Vapor Pro plans as served by /api/billing/plans and /api/billing/status. */
+export interface BillingPlan {
+  readonly id: "monthly" | "annual";
+  readonly interval: "month" | "year";
+  readonly amountCents: number;
+  readonly currency: string;
+}
+
+export function formatPlanAmount(plan: BillingPlan): string {
+  const amount = plan.amountCents / 100;
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: plan.currency.toUpperCase(),
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${amount} ${plan.currency.toUpperCase()}`;
+  }
+}
+
+export function formatPlanPrice(plan: BillingPlan): string {
+  return `${formatPlanAmount(plan)}/${plan.interval}`;
+}
+
+export async function fetchBillingPlans(): Promise<readonly BillingPlan[]> {
+  try {
+    const res = await fetch("/api/billing/plans");
+    if (!res.ok) return [];
+    const data = (await res.json()) as { plans?: BillingPlan[] };
+    return data.plans ?? [];
+  } catch {
+    return [];
+  }
+}

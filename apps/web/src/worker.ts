@@ -78,15 +78,26 @@ import {
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
-  isSubscriptionActive,
+  graceEndsAtMs,
+  isDeviceTokenLive,
+  isEntitled,
+  isTrialEligible,
+  shouldRefreshLastSeen,
   toPublicDeviceView,
   type BillingDeviceStore,
   type DeviceRecord,
 } from "./server/billing-store";
+import {
+  captureServerEvent,
+  deletePostHogPerson,
+  telemetryDeviceKind,
+  type WaitUntilLike,
+} from "./server/posthog-capture";
 import { createInMemoryAuthStore } from "./server/memory-auth-store";
 import {
   createStripePortalSession,
   getStripeEventAccountId,
+  listBillingPlans,
   verifyStripeWebhookSignature,
   type StripeWebhookEvent,
 } from "./server/stripe";
@@ -129,7 +140,14 @@ export interface WorkerEnv extends TelemetryRoutesEnv {
   readonly STRIPE_SECRET_KEY?: string;
   readonly STRIPE_WEBHOOK_SECRET?: string;
   readonly STRIPE_PRICE_ID?: string;
+  /** Optional annual Vapor Pro price. The annual plan is hidden when unset. */
+  readonly STRIPE_PRICE_ID_ANNUAL?: string;
   readonly STRIPE_PORTAL_CONFIG_ID?: string;
+  /** "false" turns off server-side product events. */
+  readonly TELEMETRY_ENABLED?: string;
+  /** Optional: lets account deletion also delete the PostHog person. */
+  readonly POSTHOG_PERSONAL_API_KEY?: string;
+  readonly POSTHOG_PROJECT_ID?: string;
   readonly APNS_KEY_P8?: string;
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
@@ -865,16 +883,41 @@ export default {
         return result.ok ? result.value.user : null;
       };
 
-      const getBearerDevice = async (touch = true): Promise<DeviceRecord | null> => {
+      // A bearer token is valid iff not revoked and used within the idle window.
+      // Every authenticated use refreshes last_seen, at most once an hour.
+      let bearerExpired = false;
+      const getBearerDevice = async (): Promise<DeviceRecord | null> => {
         const token = readBearerToken(request);
         if (!token) return null;
         const hash = await cryptoAdapter.sha256Hex(token);
         const device = await billingStore.getDeviceByTokenHash(hash);
-        if (device && touch) {
-          await billingStore.touchDeviceLastSeen(device.id, clock.nowMs());
+        if (!device) return null;
+        const nowMs = clock.nowMs();
+        if (!isDeviceTokenLive(device, nowMs)) {
+          bearerExpired = true;
+          return null;
+        }
+        if (shouldRefreshLastSeen(device, nowMs)) {
+          await billingStore.touchDeviceLastSeen(device.id, nowMs);
+          return { ...device, lastSeenAtMs: nowMs };
         }
         return device;
       };
+
+      /** 401 for a request whose credentials did not authenticate. */
+      const unauthorized = (message = "Authentication required."): Response =>
+        bearerExpired
+          ? jsonResponse(
+              {
+                ok: false,
+                error: {
+                  code: "DEVICE_TOKEN_EXPIRED",
+                  message: "This device has not been used for 90 days. Pair it again.",
+                },
+              },
+              401,
+            )
+          : jsonResponse({ ok: false, error: { code: "UNAUTHORIZED", message } }, 401);
 
       const authenticateAny = async (): Promise<AuthenticatedActor | null> => {
         const bearerDevice = await getBearerDevice();
@@ -910,8 +953,40 @@ export default {
         getSessionUser,
         getBearerDevice,
         authenticateAny,
+        unauthorized,
       };
     };
+
+    const emit = (
+      event: Parameters<typeof captureServerEvent>[2],
+      distinctId: string,
+      properties: Readonly<Record<string, string>> = {},
+    ) => {
+      captureServerEvent(env, ctx, event, distinctId, properties, {
+        nowMs: env.__clock?.nowMs() ?? Date.now(),
+        fetchImpl: env.__fetchImpl,
+      });
+    };
+
+    const relayDevBypass = (authMode: "live" | "dev"): boolean =>
+      authMode === "dev" &&
+      env.RELAY_REQUIRE_SUBSCRIPTION !== "true" &&
+      !env.STRIPE_SECRET_KEY?.trim();
+
+    const subscriptionRequired = (origin: string, message: string): Response =>
+      jsonResponse(
+        {
+          ok: false,
+          error: {
+            code: "SUBSCRIPTION_REQUIRED",
+            message,
+            upgradeUrl: `${origin.replace(/\/+$/, "")}/pricing`,
+            // Clients on app stores decide by storefront whether to show upgradeUrl.
+            storefrontSafe: true,
+          },
+        },
+        402,
+      );
 
     const revalidateRelay = async (accountId: string): Promise<void> => {
       if (!env.USER_POOL_DO) return;
@@ -995,6 +1070,8 @@ export default {
             mapErrorStatus(result.error.code),
           );
         }
+        if (result.value.createdUser) emit("account_created", result.value.user.id);
+        emit("auth_signed_in", result.value.user.id, { method: "magic_link" });
 
         const maxAgeSeconds = Math.max(
           60,
@@ -1143,6 +1220,7 @@ export default {
         if (replacedSessionId && replacedSessionId !== verified.value.session.id) {
           await authService.revokeSession(replacedSessionId);
         }
+        emit("auth_signed_in", verified.value.user.id, { method: "passkey" });
 
         const maxAgeSeconds = Math.max(
           60,
@@ -1174,33 +1252,47 @@ export default {
 
     // 4. Stripe Billing API Routes
     if (pathname.startsWith("/api/billing/")) {
-      const { config, billingStore, clock, getSessionUser, authenticateAny } =
+      const { config, billingStore, clock, getSessionUser, authenticateAny, unauthorized } =
         await createApiContext();
+      const monthlyPriceId = env.STRIPE_PRICE_ID?.trim();
+      const priceIds = monthlyPriceId
+        ? { monthly: monthlyPriceId, annual: env.STRIPE_PRICE_ID_ANNUAL?.trim() || null }
+        : null;
+
+      // Public plan list for the pricing page. Amounts come from Stripe Prices
+      // through the per-isolate cache, so visitors never trigger a Stripe call each.
+      if (pathname === "/api/billing/plans" && method === "GET") {
+        const plans = await listBillingPlans({ secretKey: env.STRIPE_SECRET_KEY?.trim(), priceIds, nowMs: clock.nowMs(), fetchImpl: env.__fetchImpl });
+        return jsonResponse({ ok: true, plans }, 200, { "cache-control": "public, max-age=300" });
+      }
 
       if (pathname === "/api/billing/status" && method === "GET") {
         const actor = await authenticateAny();
-        if (!actor) {
-          return jsonResponse(
-            { ok: false, error: { code: "UNAUTHORIZED", message: "Authentication required." } },
-            401,
-          );
-        }
+        if (!actor) return unauthorized();
 
+        const nowMs = clock.nowMs();
         const sub = await billingStore.getSubscriptionByAccountId(actor.accountId);
         const status = sub?.status ?? "inactive";
         const plan = sub?.plan ?? "free";
-        const configured = Boolean(
-          env.STRIPE_SECRET_KEY?.trim() && env.STRIPE_PRICE_ID?.trim(),
-        );
+        const secretKey = env.STRIPE_SECRET_KEY?.trim();
+        const configured = Boolean(secretKey && priceIds);
+        const plans = await listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl });
+        const monthly = plans.find((p) => p.id === "monthly");
 
         return jsonResponse({
           plan,
           status,
-          active: plan === "pro" && isSubscriptionActive(status),
+          active: isEntitled(sub, nowMs),
           currentPeriodEndMs: sub?.currentPeriodEndMs ?? null,
           cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
-          priceMonthlyUsd: 10,
+          // Kept for older clients; derived from the Stripe monthly price.
+          priceMonthlyUsd: monthly && monthly.currency === "usd" ? monthly.amountCents / 100 : null,
           configured,
+          trialEligible: isTrialEligible(sub),
+          trialEndsAtMs: status === "trialing" ? (sub?.trialEndsAtMs ?? null) : null,
+          interval: sub?.billingInterval ?? null,
+          graceEndsAtMs: graceEndsAtMs(sub),
+          plans,
         });
       }
 
@@ -1214,8 +1306,7 @@ export default {
         }
 
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
-        const priceId = env.STRIPE_PRICE_ID?.trim();
-        if (!secretKey || !priceId) {
+        if (!secretKey || !priceIds) {
           return jsonResponse(
             {
               ok: false,
@@ -1228,6 +1319,14 @@ export default {
           );
         }
 
+        const checkoutBody = await parseJsonObject(request);
+        const requestedPlan = checkoutBody?.["plan"] ?? "monthly";
+        if (requestedPlan !== "monthly" && requestedPlan !== "annual") {
+          return jsonResponse({ ok: false, error: { code: "INVALID_PLAN", message: "plan must be monthly or annual." } }, 400);
+        }
+        if (requestedPlan === "annual" && !priceIds.annual) {
+          return jsonResponse({ ok: false, error: { code: "PLAN_UNAVAILABLE", message: "The annual plan is not available." } }, 400);
+        }
         if (!env.USER_POOL_DO) return jsonResponse({ ok: false, error: { code: "RELAY_UNAVAILABLE" } }, 503);
         const stub = env.USER_POOL_DO.get(env.USER_POOL_DO.idFromName(user.id));
         return stub.fetch(new Request("https://relay.internal/internal/checkout", {
@@ -1237,7 +1336,7 @@ export default {
             "x-vapor-account-id": user.id,
             "x-vapor-app-origin": config.appOrigin,
           },
-          body: JSON.stringify({ email: user.email }),
+          body: JSON.stringify({ email: user.email, plan: requestedPlan }),
         }));
       }
 
@@ -1339,7 +1438,7 @@ export default {
             !Number.isSafeInteger(event.created) || event.created <= 0) {
           return jsonResponse({ ok: false, error: { code: "INVALID_EVENT", message: "Invalid Stripe event." } }, 400);
         }
-        if (!env.STRIPE_SECRET_KEY?.trim() || !env.STRIPE_PRICE_ID?.trim()) {
+        if (!env.STRIPE_SECRET_KEY?.trim() || !priceIds) {
           return jsonResponse({ ok: false, error: { code: "BILLING_NOT_CONFIGURED" } }, 503);
         }
         const accountId = await getStripeEventAccountId(event, billingStore);
@@ -1358,6 +1457,46 @@ export default {
       );
     }
 
+    // 4b. Account deletion (session cookie or device bearer token)
+    if (pathname === "/api/account" && method === "DELETE") {
+      const { authStore, authenticateAny, unauthorized } = await createApiContext();
+      const actor = await authenticateAny();
+      if (!actor) return unauthorized();
+      const user = actor.user ?? (await authStore.getUserById(actor.accountId));
+      if (!user) return unauthorized();
+      const body = await parseJsonObject(request);
+      const confirm = typeof body?.["confirm"] === "string" ? body["confirm"].trim().toLowerCase() : "";
+      if (!confirm || confirm !== user.email.toLowerCase()) {
+        return jsonResponse(
+          { ok: false, error: { code: "CONFIRMATION_MISMATCH", message: "Type your account email to confirm deletion." } },
+          400,
+        );
+      }
+      if (!env.USER_POOL_DO) {
+        return jsonResponse({ ok: false, error: { code: "RELAY_UNAVAILABLE", message: "Account deletion is unavailable here." } }, 503);
+      }
+      const stub = env.USER_POOL_DO.get(env.USER_POOL_DO.idFromName(user.id));
+      const deletion = await stub.fetch(new Request("https://relay.internal/internal/delete-account", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-vapor-account-id": user.id },
+        body: JSON.stringify({ email: user.email }),
+      }));
+      if (!deletion.ok) return deletion;
+      const nowMs = env.__clock?.nowMs() ?? Date.now();
+      if (ctx) {
+        // Delete the analytics person first, then record the deletion without re-creating it.
+        ctx.waitUntil((async () => {
+          await deletePostHogPerson(env, user.id, env.__fetchImpl);
+          captureServerEvent(env, ctx, "account_deleted", user.id, {}, {
+            nowMs, fetchImpl: env.__fetchImpl, withoutPersonProfile: true,
+          });
+        })());
+      }
+      const headers = new Headers();
+      headers.set("set-cookie", buildClearSessionCookie(isHttps));
+      return jsonResponse({ ok: true }, 200, headers);
+    }
+
     // 5. Device Auth & Device Management Routes
     if (pathname.startsWith("/api/device/") || pathname === "/api/devices" || pathname.startsWith("/api/devices/")) {
       const {
@@ -1370,6 +1509,7 @@ export default {
         getSessionUser,
         getBearerDevice,
         authenticateAny,
+        unauthorized,
       } = await createApiContext();
 
       if (pathname === "/api/device/start" && method === "POST") {
@@ -1513,6 +1653,7 @@ export default {
         ]);
         const subStatus = sub?.status ?? "inactive";
         const subPlan = sub?.plan ?? "free";
+        emit("device_paired", accountId, { kind: telemetryDeviceKind(deviceRecord.kind) });
 
         return jsonResponse({
           ok: true,
@@ -1529,7 +1670,7 @@ export default {
             email: user?.email ?? "",
           },
           subscription: {
-            active: subPlan === "pro" && isSubscriptionActive(subStatus),
+            active: isEntitled(sub, nowMs),
             plan: subPlan,
             status: subStatus,
           },
@@ -1538,27 +1679,24 @@ export default {
 
       if (pathname === "/api/devices" && method === "GET") {
         const actor = await authenticateAny();
-        if (!actor) {
-          return jsonResponse(
-            { ok: false, error: { code: "UNAUTHORIZED", message: "Authentication required." } },
-            401,
-          );
-        }
+        if (!actor) return unauthorized();
 
+        const nowMs = clock.nowMs();
         const list = await billingStore.listActiveDevicesByAccount(actor.accountId);
         return jsonResponse({
           ok: true,
-          devices: list.map(toPublicDeviceView),
+          devices: list.filter((d) => isDeviceTokenLive(d, nowMs)).map(toPublicDeviceView),
         });
       }
 
       if (pathname === "/api/devices/push-token" && method === "POST") {
         const device = await getBearerDevice();
-        if (!device) {
-          return jsonResponse(
-            { ok: false, error: { code: "UNAUTHORIZED", message: "Valid device Bearer token required." } },
-            401,
-          );
+        if (!device) return unauthorized("Valid device Bearer token required.");
+
+        // Push alerts are a Vapor Pro feature.
+        const pushSub = await billingStore.getSubscriptionByAccountId(device.accountId);
+        if (!isEntitled(pushSub, clock.nowMs()) && !relayDevBypass(config.authMode)) {
+          return subscriptionRequired(config.appOrigin, "Vapor Pro is required for push alerts.");
         }
 
         const body = await parseJsonObject(request);
@@ -1599,14 +1737,14 @@ export default {
 
       if (pathname === "/api/device/current" && method === "GET") {
         const device = await getBearerDevice();
-        if (!device) return jsonResponse({ ok: false, error: { code: "UNAUTHORIZED" } }, 401);
+        if (!device) return unauthorized();
         const user = await authStore.getUserById(device.accountId);
         return jsonResponse({ ok: true, device: toPublicDeviceView(device), user: { id: device.accountId, email: user?.email ?? "" } });
       }
 
       if (pathname === "/api/device/current" && method === "DELETE") {
         const device = await getBearerDevice();
-        if (!device) return jsonResponse({ ok: false, error: { code: "UNAUTHORIZED" } }, 401);
+        if (!device) return unauthorized();
         await billingStore.revokeDevice(device.id, device.accountId, clock.nowMs());
         await revalidateRelay(device.accountId);
         return jsonResponse({ ok: true, id: device.id });
@@ -1615,12 +1753,7 @@ export default {
       const deleteDeviceMatch = pathname.match(/^\/api\/devices\/([^/]+)$/);
       if (deleteDeviceMatch && method === "DELETE") {
         const actor = await authenticateAny();
-        if (!actor) {
-          return jsonResponse(
-            { ok: false, error: { code: "UNAUTHORIZED", message: "Authentication required." } },
-            401,
-          );
-        }
+        if (!actor) return unauthorized();
 
         const deviceId = decodeURIComponent(deleteDeviceMatch[1]!);
         const revoked = await billingStore.revokeDevice(
@@ -1647,15 +1780,10 @@ export default {
 
     // 6. Cloud Relay API & WebSocket Routes (Durable Object: UserPoolDO)
     if (pathname.startsWith("/api/relay/")) {
-      const { config, billingStore, getBearerDevice } = await createApiContext();
+      const { config, billingStore, clock, getBearerDevice, unauthorized } = await createApiContext();
       const syncRoute = pathname.startsWith("/api/relay/v1/sync/") || pathname.startsWith("/api/relay/v1/blobs/");
-      const device = await getBearerDevice(!syncRoute);
-      if (!device) {
-        return jsonResponse(
-          { ok: false, error: { code: "UNAUTHORIZED", message: "Valid device Bearer token required." } },
-          401,
-        );
-      }
+      const device = await getBearerDevice();
+      if (!device) return unauthorized("Valid device Bearer token required.");
 
       if (pathname === "/api/relay/agent/ws") {
         const hostId = url.searchParams.get("host_id") ?? url.searchParams.get("hostId");
@@ -1666,25 +1794,8 @@ export default {
 
       if (!syncRoute) {
         const sub = await billingStore.getSubscriptionByAccountId(device.accountId);
-        const isProActive = sub?.plan === "pro" && isSubscriptionActive(sub?.status);
-        const devBypass =
-          config.authMode === "dev" &&
-          env.RELAY_REQUIRE_SUBSCRIPTION !== "true" &&
-          !env.STRIPE_SECRET_KEY?.trim();
-
-        if (!isProActive && !devBypass) {
-          const origin = config.appOrigin.replace(/\/+$/, "");
-          return jsonResponse(
-            {
-              ok: false,
-              error: {
-                code: "SUBSCRIPTION_REQUIRED",
-                message: "Vapor Pro ($10/mo) is required for Cloud Relay.",
-                upgradeUrl: `${origin}/pricing`,
-              },
-            },
-            402,
-          );
+        if (!isEntitled(sub, clock.nowMs()) && !relayDevBypass(config.authMode)) {
+          return subscriptionRequired(config.appOrigin, "Vapor Pro is required for Cloud Relay.");
         }
       }
 

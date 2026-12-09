@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -16,8 +17,8 @@ interface BillingStatusResponse {
   readonly active: boolean;
   readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
-  readonly priceMonthlyUsd: number;
   readonly configured: boolean;
+  readonly trialEligible: boolean;
 }
 
 interface MagicLinkResponse {
@@ -75,6 +76,11 @@ export function PricingPage() {
   const [devPreview, setDevPreview] =
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [canceledNotice, setCanceledNotice] = useState(false);
+  const [plans, setPlans] = useState<readonly BillingPlan[]>([]);
+  const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
+  const selected = plans.find((p) => p.id === planId) ?? plans[0];
+  // Visitors who are not signed in have not used a trial yet.
+  const trialOffered = billing ? billing.trialEligible : true;
 
   async function loadState(): Promise<{
     authenticated: boolean;
@@ -105,7 +111,10 @@ export function PricingPage() {
   }
 
   useEffect(() => {
+    void fetchBillingPlans().then(setPlans);
     const params = new URLSearchParams(window.location.search);
+    const requested = params.get("plan");
+    if (requested === "annual" || requested === "monthly") setPlanId(requested);
     if (params.get("checkout") === "canceled") {
       setCanceledNotice(true);
     }
@@ -115,13 +124,15 @@ export function PricingPage() {
       window.history.replaceState({}, "", "/pricing");
     } else {
       void loadState().then((state) => {
-        if (params.get("checkout") === "resume" && state.authenticated && !state.billing?.active) void startCheckout();
+        if (params.get("checkout") === "resume" && state.authenticated && !state.billing?.active) {
+          void startCheckout(requested === "annual" ? "annual" : "monthly");
+        }
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function startCheckout() {
+  async function startCheckout(plan: BillingPlan["id"] = selected?.id ?? "monthly") {
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
@@ -131,6 +142,8 @@ export function PricingPage() {
         headers: { "content-type": "application/json" },
         body: "{}",
         credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -180,7 +193,7 @@ export function PricingPage() {
           data.message ??
             "Check your inbox for a sign-in link. Once verified, you will continue directly to Stripe Checkout.",
         );
-        rememberAuthReturn("/pricing?checkout=resume");
+        rememberAuthReturn(`/pricing?checkout=resume&plan=${selected?.id ?? "monthly"}`);
         setDevPreview(data.devPreview);
       }
     } catch {
@@ -232,7 +245,7 @@ export function PricingPage() {
 
         <div className="section-head" style={{ marginBottom: 24 }}>
           <h1 className="section-title">
-            Run free locally or connect devices for $10/month
+            Run free locally or connect your devices with Vapor Pro
           </h1>
           <p className="section-lead">
             Run Missions and switch between your own subscriptions for free on
@@ -325,10 +338,29 @@ export function PricingPage() {
               <span>
                 <strong>Vapor Pro</strong>
               </span>
-              <span style={{ fontSize: "1.25rem", fontWeight: 700 }}>
-                $10<span style={{ fontWeight: 400, opacity: 0.72 }}>/month</span>
-              </span>
+              {selected && (
+                <span style={{ fontSize: "1.25rem", fontWeight: 700 }}>
+                  {formatPlanPrice(selected)}
+                </span>
+              )}
             </div>
+
+            {plans.length > 1 && !billing?.active && (
+              <div className="cta-row" role="radiogroup" aria-label="Billing period" style={{ marginBottom: 14 }}>
+                {plans.map((plan) => (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={plan.id === selected?.id}
+                    className={plan.id === selected?.id ? "btn btn-primary" : "btn"}
+                    onClick={() => setPlanId(plan.id)}
+                  >
+                    <span>{plan.id === "annual" ? "Yearly" : "Monthly"} · {formatPlanPrice(plan)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {billing?.active ? (
               <div className="cta-row">
@@ -355,7 +387,9 @@ export function PricingPage() {
                     <span>
                       {busy
                         ? "Preparing checkout…"
-                        : "Start Vapor Pro · $10/mo"}
+                        : trialOffered
+                          ? "Start your free month"
+                          : "Start Vapor Pro"}
                     </span>
                     <NerdGlyph name="arrowRight" />
                   </button>
@@ -454,7 +488,9 @@ export function PricingPage() {
                 marginBottom: 0,
               }}
             >
-              Cancel anytime from your account. Billed monthly via Stripe.
+              {trialOffered
+                ? `Your first 30 days are free. Stripe asks for a card up front and charges ${selected ? formatPlanPrice(selected) : "the plan price"} when the trial ends, unless you cancel before then. One free trial per account.`
+                : `Billed ${selected?.interval === "year" ? "yearly" : "monthly"} through Stripe. Cancel anytime from your account.`}
             </p>
             <div
               style={{

@@ -14,7 +14,7 @@ const MIGRATION_PATH = fileURLToPath(
   new URL("../../packages/db/migrations/0001_init_auth.sql", import.meta.url),
 );
 const MIGRATION_SQL = readFileSync(MIGRATION_PATH, "utf8");
-const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql"]
+const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql"]
   .map((file) => readFileSync(fileURLToPath(new URL(`../../packages/db/migrations/${file}`, import.meta.url)), "utf8"))
   .join("\n");
 

@@ -56,4 +56,34 @@ const sync = explore({ delivered: 0, head: 0, charged: 0, ack: false, reserved: 
   assert.ok(!s.ack || s.head === 1, 'only committed operations may be acknowledged');
   assert.ok(!s.stored || s.reserved, 'object capacity precedes storage');
 });
-console.log(`Relay admission: ${billing + pairing + sync} states checked.`);
+// Account deletion runs as one serialized DO operation whose steps can each
+// fail and be retried: cancel billing, revoke devices, close sockets, delete
+// sync data, delete the account row. A webhook may land between any two steps.
+const STEPS = ['billing', 'devices', 'sockets', 'sync', 'account'];
+const deletion = explore({ done: 0, attempt: false, webhookRows: false, chargeable: true, liveTokens: true, sockets: true, syncData: true, account: true }, (s) => {
+  const next = [];
+  if (!s.attempt && s.account) next.push({ ...s, attempt: true });
+  if (s.attempt && s.done < STEPS.length) {
+    next.push({ ...s, attempt: false, done: 0 }); // step fails: the retry restarts from the top
+    const step = STEPS[s.done], after = { ...s, done: s.done + 1 };
+    if (step === 'billing') after.chargeable = false;
+    if (step === 'devices') after.liveTokens = false;
+    if (step === 'sockets') after.sockets = false;
+    if (step === 'sync') after.syncData = false;
+    if (step === 'account') { after.account = false; after.attempt = false; after.webhookRows = false; }
+    next.push(after);
+  }
+  // Late Stripe webhooks may re-create billing rows only while the account row exists.
+  if (s.account && !s.webhookRows) next.push({ ...s, webhookRows: true });
+  // Sockets can be reopened only with a live device token.
+  if (s.liveTokens && !s.sockets && s.account) next.push({ ...s, sockets: true });
+  return next;
+}, (s) => {
+  if (!s.account) {
+    assert.ok(!s.chargeable, 'a deleted account can never still be charged');
+    assert.ok(!s.liveTokens && !s.sockets, 'a deleted account has no live device or socket');
+    assert.ok(!s.syncData, 'a deleted account keeps no sync data');
+    assert.ok(!s.webhookRows, 'late webhooks never resurrect billing rows');
+  }
+});
+console.log(`Relay admission: ${billing + pairing + sync + deletion} states checked.`);

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { type BillingPlan, formatPlanPrice } from "../lib/billing-plans";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -16,8 +17,12 @@ interface BillingStatusResponse {
   readonly active: boolean;
   readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
-  readonly priceMonthlyUsd: number;
   readonly configured: boolean;
+  readonly trialEligible: boolean;
+  readonly trialEndsAtMs: number | null;
+  readonly interval: "month" | "year" | null;
+  readonly graceEndsAtMs: number | null;
+  readonly plans: readonly BillingPlan[];
 }
 
 interface PublicDevice {
@@ -62,6 +67,10 @@ export function AccountPage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+  const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   async function refreshAll() {
     setLoading(true);
@@ -172,6 +181,8 @@ export function AccountPage() {
         headers: { "content-type": "application/json" },
         body: "{}",
         credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: endpoint === "/api/billing/checkout" ? JSON.stringify({ plan: planId }) : "{}",
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -215,6 +226,34 @@ export function AccountPage() {
     }
   }
 
+  async function handleDeleteAccount(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ confirm: deleteConfirm.trim() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: { message?: string } };
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error?.message ?? "The account could not be deleted. Nothing was removed; try again.");
+        return;
+      }
+      setDeleted(true);
+      setDeleteOpen(false);
+      setDeleteConfirm("");
+      await refreshAll();
+    } catch {
+      setErrorMsg("Network error while deleting the account. Try again to finish.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleLogout() {
     setBusy(true);
     try {
@@ -231,11 +270,17 @@ export function AccountPage() {
     }
   }
 
-  const subBadge = billing?.active
-    ? "Vapor Pro · active"
-    : billing?.status === "past_due"
-      ? "Past due"
-      : "Free · inactive";
+  const subBadge = billing?.status === "trialing" && billing.active
+    ? "Vapor Pro · free trial"
+    : billing?.status === "past_due" && billing.active
+      ? "Vapor Pro · payment failed"
+      : billing?.active
+        ? `Vapor Pro · ${billing.interval === "year" ? "yearly" : "monthly"}`
+        : billing?.status === "past_due"
+          ? "Past due"
+          : "Free";
+  const plans = billing?.plans ?? [];
+  const selectedPlan = plans.find((p) => p.id === planId) ?? plans[0];
 
   return (
     <section className="panel t-dark">
@@ -261,6 +306,19 @@ export function AccountPage() {
           </div>
         )}
 
+        {deleted && (
+          <div className="status-banner status-ok" style={{ marginBottom: 16 }}>
+            Your Vapor account is deleted. Any subscription is canceled and
+            every paired device is signed out.
+          </div>
+        )}
+        {billing?.graceEndsAtMs && billing.active && (
+          <div className="status-banner status-err" style={{ marginBottom: 16 }}>
+            Your last payment failed. Vapor Pro stays on until{" "}
+            {formatTimestamp(billing.graceEndsAtMs)}. Update your card in Manage
+            billing to keep it.
+          </div>
+        )}
         {statusMsg && (
           <div className="status-banner status-ok" style={{ marginBottom: 16 }}>
             {statusMsg}
@@ -350,6 +408,12 @@ export function AccountPage() {
                   <div className="kv-key">Plan</div>
                   <div className="kv-val">{subBadge}</div>
                 </div>
+                {billing?.trialEndsAtMs ? (
+                  <div className="kv-item">
+                    <div className="kv-key">Free trial ends</div>
+                    <div className="kv-val">{formatTimestamp(billing.trialEndsAtMs)}</div>
+                  </div>
+                ) : null}
                 <div className="kv-item">
                   <div className="kv-key">Current period end</div>
                   <div className="kv-val">
@@ -372,17 +436,35 @@ export function AccountPage() {
                     <NerdGlyph name="external" />
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={busy}
-                    onClick={() =>
-                      void handleBillingAction("/api/billing/checkout")
-                    }
-                  >
-                    <span>Upgrade to Vapor Pro · $10/mo</span>
-                    <NerdGlyph name="arrowRight" />
-                  </button>
+                  <>
+                    {plans.length > 1 && plans.map((plan) => (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={plan.id === selectedPlan?.id}
+                        className="btn"
+                        style={plan.id === selectedPlan?.id ? { borderColor: "currentColor" } : undefined}
+                        onClick={() => setPlanId(plan.id)}
+                      >
+                        <span>{plan.id === "annual" ? "Yearly" : "Monthly"} · {formatPlanPrice(plan)}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={busy || plans.length === 0}
+                      onClick={() =>
+                        void handleBillingAction("/api/billing/checkout")
+                      }
+                    >
+                      <span>
+                        {billing?.trialEligible ? "Start your free month" : "Upgrade to Vapor Pro"}
+                        {selectedPlan ? ` · ${formatPlanPrice(selectedPlan)}` : ""}
+                      </span>
+                      <NerdGlyph name="arrowRight" />
+                    </button>
+                  </>
                 )}
                 <Link to="/device" className="btn">
                   <span>Pair a device</span>
@@ -483,6 +565,51 @@ export function AccountPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="auth-col-12 top-rule" style={{ paddingTop: 18 }}>
+              <div className="meta" style={{ marginBottom: 12 }}>
+                <span>
+                  <strong>Delete account</strong>
+                </span>
+              </div>
+              {!deleteOpen ? (
+                <button type="button" className="btn" disabled={busy} onClick={() => setDeleteOpen(true)}>
+                  <span>Delete my Vapor account</span>
+                </button>
+              ) : (
+                <form onSubmit={handleDeleteAccount} className="field" style={{ gap: 12, maxWidth: 520 }}>
+                  <p className="kv-key">
+                    This cancels any Vapor Pro subscription right away with no
+                    refund for the rest of the period, signs out every paired
+                    Mac, Linux host, and iPhone, and deletes your synced data.
+                    Local Vapor keeps working. You cannot undo this.
+                  </p>
+                  <div className="field">
+                    <label htmlFor="delete-confirm">Type {session.user?.email} to confirm</label>
+                    <input
+                      id="delete-confirm"
+                      type="email"
+                      className="input"
+                      autoComplete="off"
+                      value={deleteConfirm}
+                      onChange={(e) => setDeleteConfirm(e.target.value)}
+                    />
+                  </div>
+                  <div className="cta-row">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={busy || deleteConfirm.trim().toLowerCase() !== (session.user?.email ?? "").toLowerCase()}
+                    >
+                      <span>Delete account</span>
+                    </button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => { setDeleteOpen(false); setDeleteConfirm(""); }}>
+                      <span>Keep my account</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         )}
