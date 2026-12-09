@@ -465,7 +465,7 @@ export function renderAggregateText(agg) {
   const caps = (c) => `>50% ${fmtCount(c.over50)}, >80% ${fmtCount(c.over80)}, at or over 100% ${fmtCount(c.over100)}`;
   const t = agg.totals;
   const lines = [
-    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Two significant digits. A figure needs ${agg.minGroup} accounts and no account over half of it; a percentile needs ${agg.minGroup} accounts at or above it; no maximum.`,
+    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Two significant digits. A figure needs ${agg.minGroup} accounts, no account over half of it, and the top two at most three quarters; a percentile needs ${agg.minGroup} accounts at or above it; no maximum.`,
     `Totals: D1 ${fmtTotal(t.d1Bytes, fmtBytes2)} (rows ${fmtTotal(t.d1PayloadBytes, fmtBytes2)}, indexes, projections, and free pages ${fmtTotal(t.d1GapBytes, fmtBytes2)}, estimated projections ${fmtTotal(t.projectedBytes, fmtBytes2)}); blobs ${fmtTotal(t.r2Bytes, fmtBytes2)} in ${fmtTotal(t.r2Objects, String)} objects; ${fmtTotal(t.writesThisMonth, String)} writes this month`,
     `D1 per account: ${dist(agg.d1Bytes)}`,
     `D1 not in rows per account: ${dist(agg.d1GapBytes)}`,

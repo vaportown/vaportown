@@ -167,12 +167,40 @@ export function roundDownShared(n: number): number {
 
 /**
  * Whether a figure made of these per-account contributions may be shared: at
- * least `minGroup` accounts contribute, and none contributes more than half.
+ * least `minGroup` accounts contribute, none contributes more than half, and
+ * the two largest together contribute at most three quarters (so the
+ * second-largest holder cannot subtract their own figure to find the largest).
  */
 export function shareableFigure(contributions: readonly number[], minGroup = STORAGE_MIN_GROUP): boolean {
-  const parts = contributions.filter(c => c > 0);
+  const parts = contributions.filter(c => c > 0).sort((a, b) => b - a);
   const total = parts.reduce((s, c) => s + c, 0);
-  return parts.length >= minGroup && Math.max(...parts) * 2 <= total;
+  return parts.length >= minGroup && parts[0]! * 2 <= total && (parts[0]! + parts[1]!) * 4 <= total * 3;
+}
+
+/**
+ * Figures tied to each other by an identity of the tenant schema. If any one
+ * of a set is hidden, every figure of the set is hidden, so none can be
+ * recomputed from the others.
+ *
+ * - The `relay.blob_index` count is the rows of `_vapor_blobs_meta` (one per
+ *   referenced or unreferenced blob), `_vapor_blob_refs` (one per referenced
+ *   blob) and `_vapor_blob_cleanup` (one per queued cleanup); its bytes grow
+ *   with those rows. So it is linked to the counts of every `blobs.*` class.
+ * - `projected:X` is the live rows of `entities:X` in tables with a plugin
+ *   schema, and its bytes are part of the entities bytes: both figures of both.
+ *
+ * Not identities, and so not linked: `changelog:X` against `entities:X` (the
+ * changelog is pruned by device acknowledgement), and the `relay.plugin_schemas`
+ * count against the projected classes (a schema row need not have live rows).
+ * `relay.ledger` holds one row per account, so its count is its holders.
+ * Totals are handled by their groups: a hidden part makes the total a lower bound.
+ */
+function linkedFigures(name: StorageClassName): { link: string; bytes: boolean; count: boolean } | null {
+  if (name === "relay.blob_index") return { link: "blob-rows", bytes: true, count: true };
+  if (name.startsWith("blobs.")) return { link: "blob-rows", bytes: false, count: true };
+  if (name.startsWith("entities:")) return { link: `rows:${name.slice("entities:".length)}`, bytes: true, count: true };
+  if (name.startsWith("projected:")) return { link: `rows:${name.slice("projected:".length)}`, bytes: true, count: true };
+  return null;
 }
 
 const BYTE_GROUPS = {
@@ -217,6 +245,36 @@ export function aggregateStorage(
   const perAccount = (name: StorageClassName, pick: (c: StorageClassFigure) => number) =>
     accounts.map(a => { const c = a.classes.find(x => x.class === name); return c ? pick(c) : 0; });
 
+  // First pass: each class on its own.
+  type Line = { name: StorageClassName; holders: number; listed: boolean; bytes: StorageShared; count: StorageShared; exactBytes: number; exactCount: number };
+  const lines: Line[] = [];
+  for (const name of STORAGE_CLASS_NAMES) {
+    const bytes = perAccount(name, c => c.bytes);
+    const counts = perAccount(name, c => c.count);
+    const holders = counts.filter(c => c > 0).length;
+    if (holders === 0) continue;
+    const listed = enough && holders >= minGroup;
+    lines.push({
+      name, holders, listed,
+      bytes: listed ? figure(bytes) : null,
+      count: listed ? figure(counts) : null,
+      exactBytes: bytes.reduce((s, v) => s + v, 0),
+      exactCount: counts.reduce((s, v) => s + v, 0),
+    });
+  }
+  // Second pass: a hidden figure hides every figure linked to it by an identity.
+  const brokenLinks = new Set<string>();
+  for (const l of lines) {
+    const k = linkedFigures(l.name);
+    if (k && ((k.bytes && l.bytes === null) || (k.count && l.count === null))) brokenLinks.add(k.link);
+  }
+  for (const l of lines) {
+    const k = linkedFigures(l.name);
+    if (!k || !brokenLinks.has(k.link)) continue;
+    if (k.bytes) l.bytes = null;
+    if (k.count) l.count = null;
+  }
+
   const classes: StorageSharedClass[] = [];
   // Per group: whether every class held by anyone is printed in full, and the exact sum of what is printed.
   const groups = new Map<string, { complete: boolean; printed: number }>();
@@ -226,19 +284,12 @@ export function aggregateStorage(
     g.printed += full ? value : 0;
     groups.set(group, g);
   };
-  for (const name of STORAGE_CLASS_NAMES) {
-    const bytes = perAccount(name, c => c.bytes);
-    const counts = perAccount(name, c => c.count);
-    const holders = counts.filter(c => c > 0).length;
-    if (holders === 0) continue;
-    const listed = enough && holders >= minGroup;
-    const sharedBytes = listed ? figure(bytes) : null;
-    const sharedCount = listed ? figure(counts) : null;
-    if (listed) classes.push({ class: name, accounts: roundShared(holders), count: sharedCount, bytes: sharedBytes });
+  for (const l of lines) {
+    if (l.listed) classes.push({ class: l.name, accounts: roundShared(l.holders), count: l.count, bytes: l.bytes });
     for (const [group, inGroup] of Object.entries(BYTE_GROUPS)) {
-      if (inGroup(name)) note(group, sharedBytes !== null, bytes.reduce((s, b) => s + b, 0));
+      if (inGroup(l.name)) note(group, l.bytes !== null, l.exactBytes);
     }
-    if (BYTE_GROUPS.blobs(name)) note("blobObjects", sharedCount !== null, counts.reduce((s, b) => s + b, 0));
+    if (BYTE_GROUPS.blobs(l.name)) note("blobObjects", l.count !== null, l.exactCount);
   }
   const groupTotal = (group: string, exact: number[]): StorageSharedTotal => {
     if (!enough) return null;

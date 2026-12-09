@@ -22,6 +22,8 @@ import {
   nearestRank,
   summarizeStorage,
 } from "../../packages/domain/src/index.ts";
+import { createRunLabeller } from "../../packages/adapters/src/index.ts";
+import { createLocalStorageFixture, runStorageReport } from "../../scripts/storage-report.mjs";
 
 const size = fc.nat({ max: 2 ** 40 });
 const figure = fc.record({ class: fc.constantFrom(...STORAGE_CLASS_NAMES), count: fc.nat({ max: 1e6 }), bytes: size });
@@ -188,18 +190,105 @@ describe("storage report summary", () => {
         for (const pick of ["bytes", "count"] as const) {
           if (c[pick] === null || c[pick] === 0) continue;
           const parts = accounts.map(a => a.classes.find(x => x.class === c.class)?.[pick] ?? 0).filter(v => v > 0);
-          assert.ok(parts.length >= 5 && Math.max(...parts) * 2 <= parts.reduce((s, v) => s + v, 0), `${c.class} ${pick}`);
+          assert.ok(shareableFigure(parts), `${c.class} ${pick}`);
         }
       }
     }), { numRuns: 300 });
   });
 
-  it("applies the dominance rule at its edges", () => {
+  it("applies the dominance rules at their edges", () => {
     assert.equal(shareableFigure([1, 1, 1, 1, 4]), true, "exactly half is allowed");
     assert.equal(shareableFigure([1, 1, 1, 1, 5]), false, "more than half is not");
+    assert.equal(shareableFigure([6, 6, 2, 1, 1]), true, "the top two at exactly three quarters is allowed");
+    assert.equal(shareableFigure([6, 6, 1, 1, 1]), false, "the top two over three quarters is not");
+    assert.equal(shareableFigure([5.0, 4.9, 0.1, 0.1, 0.1]), false, "the second holder cannot subtract their own figure");
     assert.equal(shareableFigure([10, 10, 10, 10]), false, "four contributors are too few");
     assert.equal(shareableFigure([0, 0, 0, 0, 0, 1, 1, 1, 1, 1]), true, "only contributors count");
     assert.equal(roundDownShared(5_368_709_120), 5_300_000_000);
     assert.equal(roundDownShared(0), 0);
+  });
+
+  it("hides every figure linked by a schema identity, measured from fixture databases", async () => {
+    const blob = (i: number, refs?: number, bytes = 1000) =>
+      ({ sha256: i.toString(16).padStart(64, "0"), bytes, mime: "image/png", generation: "g", ...(refs === undefined ? {} : { refs }) });
+    const entity = (ns: string, table: string, i: number, deleted: boolean) =>
+      ({ namespace: ns, table, pk: `pk-${i}`, hlc: `h${i}`, colHlcs: "{}", envelope: JSON.stringify({ body: "x".repeat(i % 50) }), deleted });
+    const account = fc.record({
+      tasks: fc.nat({ max: 4 }),
+      posts: fc.array(fc.boolean(), { maxLength: 4 }),
+      projected: fc.boolean(),
+      referenced: fc.nat({ max: 4 }),
+      unreferenced: fc.nat({ max: 2 }),
+      cleanup: fc.nat({ max: 1 }),
+      bigBlob: fc.boolean(),
+      devices: fc.nat({ max: 2 }),
+    });
+    const linked = (agg: StorageAggregate, accounts: number) => {
+      const line = (name: StorageClassName) => agg.classes.find(c => c.class === name);
+      void accounts;
+      const index = line("relay.blob_index");
+      if (index && (index.count !== null || index.bytes !== null)) {
+        // The index count is meta rows + refs rows + cleanup rows, so every blob count must be printed too.
+        for (const c of ["blobs.referenced", "blobs.unreferenced", "blobs.cleanup_queued"] as const) {
+          const held = agg.classes.find(x => x.class === c);
+          assert.ok(held ? held.count !== null : !heldBy.has(c), `${c} hidden while the index count is printed`);
+        }
+      }
+      for (const name of ["forum.posts", "core.tasks"] as const) {
+        const e = line(`entities:${name}`), p = line(`projected:${name}`);
+        if (heldBy.has(`projected:${name}`) && heldBy.has(`entities:${name}`)) {
+          const shown = (l?: { count: unknown; bytes: unknown }) => !!l && l.count !== null && l.bytes !== null;
+          const anyShown = (l?: { count: unknown; bytes: unknown }) => !!l && (l.count !== null || l.bytes !== null);
+          if (anyShown(e) || anyShown(p)) assert.ok(shown(e) && shown(p), `${name}: entities and projections printed together or not at all`);
+        }
+      }
+    };
+    let heldBy = new Set<string>();
+    await fc.assert(fc.asyncProperty(fc.array(account, { minLength: 5, maxLength: 10 }), async specs => {
+      let n = 0;
+      const fixture = createLocalStorageFixture(specs.map((a, i) => ({
+        accountId: `pbt-${i}`,
+        entities: [
+          ...Array.from({ length: a.tasks }, () => entity("core", "core_tasks", n++, false)),
+          ...a.posts.map(deleted => entity("plugin:forum", "posts", n++, deleted)),
+        ],
+        projections: a.projected && a.posts.length ? [{ namespace: "plugin:forum", table: "posts" }] : [],
+        blobs: [
+          ...Array.from({ length: a.referenced }, (_, j) => blob(n++, 1, a.bigBlob && j === 0 ? 2 ** 33 : 1000)),
+          ...Array.from({ length: a.unreferenced }, () => blob(n++)),
+        ],
+        cleanup: Array.from({ length: a.cleanup }, () => ({ objectKey: `k${n++}`, bytes: 10 })),
+        devices: Array.from({ length: a.devices }, () => `d${n++}`),
+      })));
+      const page = await runStorageReport({ ...fixture, nowMs: () => 0, periodYm: "2026-12", label: await createRunLabeller(new Uint8Array(32)) });
+      heldBy = new Set(page.accounts.flatMap(a => a.classes.filter(c => c.count > 0).map(c => c.class)));
+      const agg = aggregateStorage(page.accounts);
+      linked(agg, page.accounts.length);
+      // Exact group totals only when every part is printed.
+      if (typeof agg.totals.r2Objects === "number") {
+        for (const c of ["blobs.referenced", "blobs.unreferenced", "blobs.cleanup_queued"]) {
+          if (heldBy.has(c)) assert.notEqual(agg.classes.find(x => x.class === c)?.count ?? null, null);
+        }
+      }
+    }), { numRuns: 60 });
+  });
+
+  it("hides the index count that gave away one unreferenced blob (review fixture)", async () => {
+    const specs = Array.from({ length: 6 }, (_, i) => ({
+      accountId: `r-${i}`,
+      blobs: [
+        ...Array.from({ length: 5 }, (_, j) => ({ sha256: `${i}${j}`.padStart(64, "a"), bytes: 1000, mime: "image/png", generation: "g", refs: 1 })),
+        ...(i === 0 ? [{ sha256: "f".repeat(64), bytes: 1000, mime: "image/png", generation: "g" }] : []),
+      ],
+    }));
+    const fixture = createLocalStorageFixture(specs);
+    const page = await runStorageReport({ ...fixture, nowMs: () => 0, periodYm: "2026-12", label: await createRunLabeller(new Uint8Array(32)) });
+    const agg = aggregateStorage(page.accounts);
+    const index = agg.classes.find(c => c.class === "relay.blob_index")!;
+    assert.equal(index.count, null);
+    assert.equal(index.bytes, null);
+    assert.equal(agg.classes.find(c => c.class === "blobs.referenced")!.count, null);
+    assert.ok(!agg.classes.some(c => c.class === "blobs.unreferenced"));
+    assert.equal(typeof agg.totals.r2Objects, "object");
   });
 });

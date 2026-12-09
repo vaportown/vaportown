@@ -9,8 +9,9 @@ It is an operator script, not a route. The relay has no operator authorization, 
 The script prints an **aggregate**, and that aggregate is the only form to share. It never singles out one account:
 
 - Totals, and totals per class. A class is listed only when at least 5 accounts hold it.
-- A figure (a total, a class's bytes, a class's item count) is printed only when at least 5 accounts contribute to it and no one account contributes more than half of it. Otherwise it reads `suppressed`, with no count beside it.
+- A figure (a total, a class's bytes, a class's item count) is printed only when at least 5 accounts contribute to it, no one account contributes more than half of it, and the two largest together contribute at most three quarters (so the second-largest holder cannot subtract their own figure to find the largest). Otherwise it reads `suppressed`, with no count beside it.
 - When any class of a group (rows, projections, blob bytes, blob objects) is left out or suppressed, the group's total reads `at least` the sum of its printed classes, rounded down, never the exact total. So a hidden figure cannot be found by subtracting printed ones.
+- Figures tied by an identity of the tenant schema are hidden together: the blob index count (one row per blob, one per referenced blob, one per queued cleanup) with every blob count, and each projected class with its entities class. The list is in `linkedFigures` in `packages/domain/src/storage-report.ts`.
 - The median, 90th, and 99th percentile (nearest rank) of D1 bytes, bytes outside rows, and blob bytes. A percentile is printed only when at least 5 accounts lie at or above its rank: the median from 8 accounts, the 90th from 40, the 99th from 400. No maximum is printed.
 - How many accounts are over 50% and 80% of each cap and at or over 100%. A count from 1 to 4 is suppressed.
 
@@ -36,7 +37,7 @@ Each run labels accounts `acct-` and 16 hex digits of an HMAC-SHA-256 of the acc
 6. Repeat with `--cursor <next cursor> --out ~/storage-report/page-2.json` until the next cursor is `none`.
 7. Run `--merge ~/storage-report/page-1.json ~/storage-report/page-2.json` to print the aggregate of all pages.
 
-`--out` writes with mode 0600, refuses to replace an existing file, and refuses any path inside any git work tree (this checkout, another clone, or a linked worktree), found by walking up for `.git` after resolving symlinks. `.gitignore` also ignores `storage-report*.json` as a second guard.
+`--out` writes with mode 0600, refuses to replace an existing file, and refuses any path inside any git work tree (this checkout, another clone, or a linked worktree), found by walking up for `.git` after resolving symlinks. A work tree whose git directory is kept elsewhere (`git --git-dir=... --work-tree=...`, as some dotfile setups do) has no `.git` and is not detected, so keep pages in a folder made for them. `.gitignore` also ignores `storage-report*.json` as a second guard.
 
 ## Credentials
 
