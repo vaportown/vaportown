@@ -142,10 +142,27 @@ export function roundShared(n: number): number {
   return n === 0 ? 0 : Number(n.toPrecision(2));
 }
 
+/** Accounts at or above the nearest-rank position of percentile `p` among `n`. */
+export function accountsAtOrAbove(n: number, p: number): number {
+  if (n === 0) return 0;
+  return n - Math.min(n, Math.max(1, Math.ceil((p / 100) * n))) + 1;
+}
+
+/**
+ * A percentile fit to share: rounded, and null unless at least `minGroup`
+ * accounts lie at or above it, so it never stands for one account.
+ */
+export function sharedPercentile(values: readonly number[], p: number, minGroup = STORAGE_MIN_GROUP): StorageShared {
+  if (values.length < minGroup || accountsAtOrAbove(values.length, p) < minGroup) return null;
+  return roundShared(nearestRank(values, p));
+}
+
 /**
  * The shareable form of a set of account reports. Figures are rounded to two
  * significant digits; a figure that fewer than `minGroup` accounts contribute
- * to is null; a class that fewer than `minGroup` accounts hold is left out.
+ * to is null; a class that fewer than `minGroup` accounts hold is left out;
+ * no maximum is given, and a percentile only when `minGroup` accounts lie at
+ * or above it. Totals are kept, though one account can dominate a total.
  */
 export function aggregateStorage(
   accounts: readonly StorageAccountReport[],
@@ -155,11 +172,11 @@ export function aggregateStorage(
   const enough = accounts.length >= minGroup;
   const shared = (n: number): StorageShared => (enough ? roundShared(n) : null);
   const sum = (pick: (a: StorageAccountReport) => number) => shared(accounts.reduce((s, a) => s + pick(a), 0));
-  const dist = (values: number[]): StorageSharedDistribution => {
-    if (!enough) return { median: null, p90: null, p99: null, max: null };
-    const d = distribution(values);
-    return { median: roundShared(d.median), p90: roundShared(d.p90), p99: roundShared(d.p99), max: roundShared(d.max) };
-  };
+  const dist = (values: number[]): StorageSharedDistribution => ({
+    median: sharedPercentile(values, 50, minGroup),
+    p90: sharedPercentile(values, 90, minGroup),
+    p99: sharedPercentile(values, 99, minGroup),
+  });
   const bucket = (n: number): StorageShared => (!enough ? null : n === 0 ? 0 : n < minGroup ? null : roundShared(n));
   const caps = (shares: number[]) => {
     const c = capCounts(shares);

@@ -189,11 +189,14 @@ export interface StorageReportPage {
 /** A figure, or null where fewer accounts than the group minimum contributed to it. */
 export type StorageShared = number | null;
 
+/**
+ * Shared percentiles. There is no maximum, and a percentile is null unless at
+ * least `minGroup` accounts lie at or above its rank.
+ */
 export interface StorageSharedDistribution {
   readonly median: StorageShared;
   readonly p90: StorageShared;
   readonly p99: StorageShared;
-  readonly max: StorageShared;
 }
 
 export interface StorageSharedClass {

@@ -6,7 +6,15 @@ It is an operator script, not a route. The relay has no operator authorization, 
 
 ## What it prints, and what may be shared
 
-The script prints an **aggregate**, and that aggregate is the only form to share: totals, totals per class, and the median, 90th and 99th percentile (nearest rank), and maximum of D1 bytes, bytes outside rows, and blob bytes, plus how many accounts are over 50% and 80% of each cap and at or over 100%. Every figure is rounded to two significant digits. A figure that fewer than 5 accounts contribute to is suppressed (`null`, printed as `suppressed`); a class held by fewer than 5 accounts is left out; with fewer than 5 accounts in all, only the account count is printed. `--json` prints the aggregate as JSON.
+The script prints an **aggregate**, and that aggregate is the only form to share. It never singles out one account:
+
+- Totals, and totals per class. A class is listed only when at least 5 accounts hold it.
+- The median, 90th, and 99th percentile (nearest rank) of D1 bytes, bytes outside rows, and blob bytes. A percentile is printed only when at least 5 accounts lie at or above its rank: the median from 8 accounts, the 90th from 40, the 99th from 400. No maximum is printed.
+- How many accounts are over 50% and 80% of each cap and at or over 100%. A count from 1 to 4 is suppressed.
+
+Every figure is rounded to two significant digits. A suppressed figure is `null` in JSON and `suppressed` in text. With fewer than 5 accounts in all, only the account count is printed. `--json` prints the aggregate as JSON.
+
+A total can be dominated by one account: one account with 11 GiB of blobs makes most of an 11.18 GiB total. The aggregate does not say which. To find out, look in the per-account working file, privately.
 
 The **working page** holds each account's exact figures under a per-run label. It is written only with `--out`, is for the operator's own machine, and is never shared. `--merge` turns saved working pages into the aggregate.
 
@@ -16,7 +24,7 @@ Each run labels accounts `acct-` and 16 hex digits of an HMAC-SHA-256 of the acc
 
 ## Run it
 
-1. Run `node --import tsx scripts/storage-report.mjs --dry-run`. It builds twelve fixture accounts in memory with the relay's tenant schema and prints their aggregate, with no credentials and no network.
+1. Run `node --import tsx scripts/storage-report.mjs --dry-run`. It builds twelve fixture accounts in memory with the relay's tenant schema and prints their aggregate, with no credentials and no network. `tests/fixtures/storage-report-dry-run.txt` holds the expected output.
 2. Run `node --import tsx scripts/storage-report.mjs --print-plan --control-db <control database name or id>`. It prints the exact SQL and the exact argument list of each call a run makes, runs nothing, and needs no credentials.
 3. Give wrangler credentials for the deployment's Cloudflare account. An API token limited to D1 (`CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID`) is preferable to a full `wrangler login`; see the next section. Wrangler also reads `CLOUDFLARE_*` from the shell and from a `.env` file in this checkout.
 4. Make a private folder for working pages outside this checkout: `mkdir -m 700 ~/storage-report`.

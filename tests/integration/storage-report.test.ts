@@ -468,7 +468,8 @@ describe("storage report on local fixture accounts", () => {
     const few = shareablePage(await report([sized, { accountId: "empty" }]));
     assert.equal(few.accounts, 2);
     assert.equal(few.totals.d1Bytes, null);
-    assert.equal(few.d1Bytes.max, null);
+    assert.equal(few.d1Bytes.median, null);
+    assert.ok(!("max" in few.d1Bytes));
     assert.deepEqual(few.classes, []);
 
     const specs = Array.from({ length: 6 }, (_, i) => ({ accountId: `g-${i}`, entities: [row("core", "core_tasks", i, "x".repeat(100 + i))] }));
@@ -477,9 +478,23 @@ describe("storage report on local fixture accounts", () => {
     assert.equal(agg.accounts, 7);
     assert.ok(agg.classes.some(c => c.class === "entities:core.tasks" && c.accounts === 6));
     assert.ok(!agg.classes.some(c => c.class.includes("forum")), "a class held by one account is left out");
-    for (const v of [agg.totals.d1Bytes!, agg.d1Bytes.median!, agg.d1Bytes.max!]) assert.equal(Number(v.toPrecision(2)), v);
+    for (const v of [agg.totals.d1Bytes!, agg.totals.r2Objects!]) assert.equal(Number(v!.toPrecision(2)), v);
+    assert.equal(agg.d1Bytes.median, null, "only four of seven accounts lie at or above the median");
     assert.equal(agg.r2Cap.over100, 0);
     assert.ok(!JSON.stringify(agg).includes('"label"'));
+  });
+});
+
+describe("storage report dry run", () => {
+  it("prints the pinned aggregate for its twelve fixture accounts", async () => {
+    const { dryRunAccounts, renderAggregateText } = await import("../../scripts/storage-report.mjs");
+    const page = await report(dryRunAccounts(NOW));
+    const text = `${renderAggregateText(shareablePage(page))}\n`;
+    const pinned = resolve("tests/fixtures/storage-report-dry-run.txt");
+    if (process.env["UPDATE_STORAGE_STATEMENTS"] === "1") await writeFile(pinned, text);
+    assert.equal(text, await readFile(pinned, "utf8"));
+    assert.doesNotMatch(text, /, max /);
+    assert.match(text, /Blobs per account: median 19\.5 KiB, p90 suppressed, p99 suppressed/);
   });
 });
 

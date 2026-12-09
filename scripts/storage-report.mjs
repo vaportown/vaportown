@@ -443,10 +443,10 @@ const fmtShare = (s) => `${(s * 100).toFixed(1)}%`;
 
 /** The shareable aggregate as text. */
 export function renderAggregateText(agg, page) {
-  const dist = (d) => `median ${fmtBytes(d.median)}, p90 ${fmtBytes(d.p90)}, p99 ${fmtBytes(d.p99)}, max ${fmtBytes(d.max)}`;
+  const dist = (d) => `median ${fmtBytes(d.median)}, p90 ${fmtBytes(d.p90)}, p99 ${fmtBytes(d.p99)}`;
   const caps = (c) => `>50% ${fmtCount(c.over50)}, >80% ${fmtCount(c.over80)}, at or over 100% ${fmtCount(c.over100)}`;
   const lines = [
-    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Figures rounded to two significant digits; groups under ${agg.minGroup} accounts suppressed.`,
+    `Accounts: ${agg.accounts}; failed: ${agg.failedAccounts}. Figures rounded to two significant digits; groups under ${agg.minGroup} accounts suppressed; a percentile only when ${agg.minGroup} accounts lie at or above it; no maximum.`,
     `Totals: D1 ${fmtBytes(agg.totals.d1Bytes)} (rows ${fmtBytes(agg.totals.d1PayloadBytes)}, indexes, projections, and free pages ${fmtBytes(agg.totals.d1GapBytes)}, estimated projections ${fmtBytes(agg.totals.projectedBytes)}); blobs ${fmtBytes(agg.totals.r2Bytes)} in ${fmtCount(agg.totals.r2Objects)} objects; ${fmtCount(agg.totals.writesThisMonth)} writes this month`,
     `D1 per account: ${dist(agg.d1Bytes)}`,
     `D1 not in rows per account: ${dist(agg.d1GapBytes)}`,

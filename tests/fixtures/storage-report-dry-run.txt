@@ -1,0 +1,19 @@
+Accounts: 12; failed: 0. Figures rounded to two significant digits; groups under 5 accounts suppressed; a percentile only when 5 accounts lie at or above it; no maximum.
+Totals: D1 3.81 MiB (rows 2.10 MiB, indexes, projections, and free pages 1.81 MiB, estimated projections 390.6 KiB); blobs 11.18 GiB in 57 objects; 1700 writes this month
+D1 per account: median 273.4 KiB, p90 suppressed, p99 suppressed
+D1 not in rows per account: median 136.7 KiB, p90 suppressed, p99 suppressed
+Blobs per account: median 19.5 KiB, p90 suppressed, p99 suppressed
+Over the D1 cap: >50% 0, >80% 0, at or over 100% 0
+Over the blob cap: >50% suppressed, >80% suppressed, at or over 100% suppressed
+
+Classes held by enough accounts:
+  entities:core.tasks                 10 accounts      1100 items    595.7 KiB
+  entities:forum.posts                10 accounts       440 items    449.2 KiB
+  changelog:core.tasks                10 accounts      1100 items    585.9 KiB
+  changelog:forum.posts               10 accounts       440 items    449.2 KiB
+  projected:forum.posts               10 accounts       440 items    390.6 KiB
+  relay.blob_index                    11 accounts       110 items      9.8 KiB
+  relay.devices                       10 accounts        20 items      0.6 KiB
+  relay.plugin_schemas                10 accounts        10 items      1.1 KiB
+  relay.ledger                        11 accounts        11 items      1.2 KiB
+  blobs.referenced                    11 accounts        56 items     5.96 GiB

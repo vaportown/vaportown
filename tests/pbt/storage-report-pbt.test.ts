@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import fc from "fast-check";
 import { assertStorageAggregate, assertStorageReportPage, STORAGE_CLASS_NAMES } from "../../packages/contracts/src/index.ts";
 import {
+  accountsAtOrAbove,
   aggregateStorage,
   buildAccountReport,
   capCounts,
@@ -90,10 +91,41 @@ describe("storage report summary", () => {
       if (accounts.length < 5) {
         assert.deepEqual(agg.classes, []);
         assert.equal(agg.totals.d1Bytes, null);
-        assert.equal(agg.d1Bytes.max, null);
+        assert.equal(agg.d1Bytes.median, null);
       }
       for (const c of agg.classes) assert.ok(c.accounts! >= 5);
+      for (const d of [agg.d1Bytes, agg.d1GapBytes, agg.r2Bytes]) {
+        assert.ok(!("max" in d));
+        for (const [p, v] of [[50, d.median], [90, d.p90], [99, d.p99]] as const) {
+          assert.equal(v !== null, accounts.length >= 5 && accountsAtOrAbove(accounts.length, p) >= 5);
+        }
+      }
       for (const v of [...Object.values(agg.d1Cap), ...Object.values(agg.r2Cap)]) assert.ok(v === null || v === 0 || v >= 5);
     }), { numRuns: 80 });
+  });
+
+  it("prints a percentile only when five accounts lie at or above it, and never a maximum", () => {
+    const shown = (n: number) => {
+      const accounts = Array.from({ length: n }, (_, i) => buildAccountReport({
+        label: "acct-0123456789abcdef", d1Bytes: (i + 1) * 1_000_000, ledgerD1Bytes: 0, ledgerR2Bytes: 0,
+        writesThisMonth: 0, blobPutsThisMonth: 0, tombstones: 0, classes: [],
+      }, caps));
+      const d = aggregateStorage(accounts).d1Bytes;
+      assert.ok(!("max" in d));
+      return [d.median !== null, d.p90 !== null, d.p99 !== null];
+    };
+    // The coordinator's thresholds.
+    assert.deepEqual(shown(4), [false, false, false]);
+    assert.deepEqual(shown(5), [false, false, false]);
+    assert.deepEqual(shown(49), [true, true, false]);
+    assert.deepEqual(shown(50), [true, true, false]);
+    // Where each percentile first appears under the rule.
+    assert.deepEqual(shown(7), [false, false, false]);
+    assert.deepEqual(shown(8), [true, false, false]);
+    assert.deepEqual(shown(39), [true, false, false]);
+    assert.deepEqual(shown(40), [true, true, false]);
+    assert.deepEqual(shown(399), [true, true, false]);
+    assert.deepEqual(shown(400), [true, true, true]);
+    assert.equal(aggregateStorage([]).d1Bytes.median, null);
   });
 });
