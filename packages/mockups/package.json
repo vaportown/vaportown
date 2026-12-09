@@ -30,6 +30,7 @@
     "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
     "./sky-shaders": "./src/webgl/sky-shaders.ts",
     "./seascape-sim": "./src/webgl/seascape-sim.ts",
+    "./glass-caustics": "./src/webgl/glass-caustics.ts",
     "./styles.css": "./src/styles/mockups.css"
   },
   "peerDependencies": {

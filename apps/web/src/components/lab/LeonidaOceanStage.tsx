@@ -154,8 +154,8 @@ void main() {
   vec3 worldPos = cameraPosition + localDir * 2200.0;
   gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
 
-  // Physical visual magnitude -> crisp pinpoint pixel radius (1.5px faint .. 5.2px Sirius/Canopus)
-  float sizePx = clamp(4.2 - aMag * 0.46, 1.45, 5.4) * uPixelRatio;
+  // Physical visual magnitude -> crisp pinpoint pixel radius (1.05px faint .. 4.3px Sirius/Canopus)
+  float sizePx = clamp(3.5 - aMag * 0.42, 1.05, 4.3) * uPixelRatio;
   gl_PointSize = localDir.y > -0.02 ? sizePx : 0.0;
 }
 `;
@@ -181,8 +181,9 @@ void main() {
   float r = length(c) * 2.0;
   if (r > 1.0) discard;
 
-  // Airy-like sharp glowing pinpoint core + subtle halo
-  float core = exp(-r * r * 5.2);
+  // Crisp Airy-like pinpoint core + delicate optical halo for bright stars
+  float brightWeight = smoothstep(2.6, -0.8, vMag);
+  float core = exp(-r * r * mix(8.2, 6.2, brightWeight)) + 0.14 * brightWeight * exp(-r * r * 2.1);
   // Atmospheric extinction near horizon + cloud occlusion + heavy fog attenuation
   float horizonVis = smoothstep(0.008, 0.16, vDir.y);
   vec2 screenUv = gl_FragCoord.xy / max(uViewportSize, vec2(1.0));

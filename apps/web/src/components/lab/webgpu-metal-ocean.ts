@@ -33,6 +33,11 @@ import {
   type LeonidaOceanParams,
 } from "@vaportown/mockups/leonida-ocean";
 import {
+  GALACTIC_CENTER_EQ,
+  GALACTIC_NORTH_EQ,
+  getAllSkyStarCatalog,
+} from "@vaportown/mockups/celestial-sky";
+import {
   acquireMetalWebGpuDevice,
   GPU_BUFFER_USAGE,
   GPU_MAP_MODE_READ,
@@ -74,6 +79,11 @@ export interface MetalOceanCamera {
   readonly position: readonly [number, number, number];
   readonly target: readonly [number, number, number];
   readonly fovDeg: number;
+}
+
+export interface MetalGlassConfig {
+  readonly position: readonly [number, number, number];
+  readonly scale: number;
 }
 
 export interface MetalOceanTelemetry {
@@ -252,8 +262,8 @@ fn fftVertical(@builtin(local_invocation_id) lid : vec3<u32>, @builtin(workgroup
 }
 `;
 
-/* ------------- Pass 2: Nanite 4×4×4 64-Bit Cloud Brickmap Builder --------- */
-const CLOUD_BRICK_WGSL = /* wgsl */ `
+/* ----------- Shared Atmosphere & Continuous Volumetric Cloud Core --------- */
+const CLOUD_COMMON_WGSL = /* wgsl */ `
 struct SceneUniforms {
   camPos      : vec4<f32>, // xyz = camera pos, w = timeSec
   camRight    : vec4<f32>, // xyz = right, w = tanHalfFov
@@ -272,6 +282,7 @@ struct SceneUniforms {
   eqRow0      : vec4<f32>, // xyz = localToEq row 0, w = L2
   eqRow1      : vec4<f32>, // xyz = localToEq row 1, w = twilightFactor
   eqRow2      : vec4<f32>, // xyz = localToEq row 2, w = depthScaleM
+  cloudExtra  : vec4<f32>, // x = framePhase, y = cloudW, z = cloudH, w = silverLining
 };
 
 struct CloudBrick {
@@ -281,13 +292,18 @@ struct CloudBrick {
   avgDensity : f32,
 };
 
-@group(0) @binding(0) var<uniform> u : SceneUniforms;
-@group(0) @binding(1) var<storage, read_write> cloudBricks : array<CloudBrick>;
-@group(0) @binding(2) var<storage, read_write> brickCounter : array<atomic<u32>>;
-
 const CMX : u32 = 32u;
 const CMY : u32 = 8u;
 const CMZ : u32 = 32u;
+const PI : f32 = 3.14159265359;
+const R_EARTH_KM : f32 = 2800.0;
+const BRICK_SPAN_XZ_KM : f32 = 80.0;
+
+fn hash21(p: vec2<f32>) -> f32 {
+  var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 
 fn hash31(p: vec3<f32>) -> f32 {
   var p3 = fract(p * 0.1031);
@@ -298,82 +314,592 @@ fn hash31(p: vec3<f32>) -> f32 {
 fn noise3(p: vec3<f32>) -> f32 {
   let i = floor(p);
   let f = fract(p);
-  let w = f * f * (3.0 - 2.0 * f);
-  let n000 = hash31(i + vec3<f32>(0.0, 0.0, 0.0));
-  let n100 = hash31(i + vec3<f32>(1.0, 0.0, 0.0));
-  let n010 = hash31(i + vec3<f32>(0.0, 1.0, 0.0));
-  let n110 = hash31(i + vec3<f32>(1.0, 1.0, 0.0));
-  let n001 = hash31(i + vec3<f32>(0.0, 0.0, 1.0));
-  let n101 = hash31(i + vec3<f32>(1.0, 0.0, 1.0));
-  let n011 = hash31(i + vec3<f32>(0.0, 1.0, 1.0));
-  let n111 = hash31(i + vec3<f32>(1.0, 1.0, 1.0));
+  // Quintic C2-continuous Hermite curve prevents all value-noise lattice seams!
+  let w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
   return mix(
-    mix(mix(n000, n100, w.x), mix(n010, n110, w.x), w.y),
-    mix(mix(n001, n101, w.x), mix(n011, n111, w.x), w.y),
+    mix(
+      mix(hash31(i + vec3<f32>(0.0, 0.0, 0.0)), hash31(i + vec3<f32>(1.0, 0.0, 0.0)), w.x),
+      mix(hash31(i + vec3<f32>(0.0, 1.0, 0.0)), hash31(i + vec3<f32>(1.0, 1.0, 0.0)), w.x),
+      w.y,
+    ),
+    mix(
+      mix(hash31(i + vec3<f32>(0.0, 0.0, 1.0)), hash31(i + vec3<f32>(1.0, 0.0, 1.0)), w.x),
+      mix(hash31(i + vec3<f32>(0.0, 1.0, 1.0)), hash31(i + vec3<f32>(1.0, 1.0, 1.0)), w.x),
+      w.y,
+    ),
     w.z,
   );
 }
 
-fn fbmCloud(p: vec3<f32>) -> f32 {
-  var s = 0.0;
-  var a = 0.52;
+// Orthonormal 3D octave rotation breaks all axis-aligned lattice periodicity
+fn rotOctave3(p: vec3<f32>) -> vec3<f32> {
+  return vec3<f32>(
+    p.x * 0.80 - p.y * 0.48 + p.z * 0.36,
+    p.x * 0.60 + p.y * 0.64 - p.z * 0.48,
+    p.y * 0.60 + p.z * 0.80,
+  );
+}
+
+fn fbmCloud2(p: vec3<f32>) -> f32 {
   var q = p;
-  for (var i = 0; i < 4; i = i + 1) {
-    s += a * noise3(q);
-    q = q * 2.04 + vec3<f32>(13.7, 7.3, 21.1);
-    a *= 0.48;
-  }
+  var s = 0.6667 * noise3(q);
+  q = rotOctave3(q) * 2.04 + vec3<f32>(13.7, 7.3, 21.1);
+  s += 0.3333 * noise3(q);
   return s;
 }
 
-fn sampleCloudDensityKm(posKm: vec3<f32>) -> f32 {
-  let cov = u.cloudSpec.x;
-  if (cov < 0.02) { return 0.0; }
-  let baseKm = u.cloudSpec.z;
-  let topKm = max(baseKm + 0.6, u.cloudSpec.w);
-  let hNorm = (posKm.y - baseKm) / (topKm - baseKm);
-  if (hNorm <= 0.0 || hNorm >= 1.0) { return 0.0; }
+fn fbmCloud4(p: vec3<f32>) -> f32 {
+  var q = p;
+  var s = 0.5333 * noise3(q);
+  q = rotOctave3(q) * 2.03 + vec3<f32>(13.7, 7.3, 21.1);
+  s += 0.2667 * noise3(q);
+  q = rotOctave3(q) * 2.06 + vec3<f32>(7.1, 19.3, 11.7);
+  s += 0.1333 * noise3(q);
+  q = rotOctave3(q) * 2.04 + vec3<f32>(23.9, 5.1, 17.3);
+  s += 0.0667 * noise3(q);
+  return s;
+}
 
+// Soft inverted-ridge Worley-like billow noise for crisp sculpted cauliflower cumulus domes
+fn billowNoise3(p: vec3<f32>) -> f32 {
+  let n1 = noise3(p);
+  let p2 = rotOctave3(p) * 2.09 + vec3<f32>(9.4, 3.7, 15.2);
+  let n2 = noise3(p2);
+  let p3 = rotOctave3(p2) * 2.11 + vec3<f32>(4.1, 13.8, 7.6);
+  let n3 = noise3(p3);
+  let b1 = 1.0 - abs(n1 * 2.0 - 1.0);
+  let b2 = 1.0 - abs(n2 * 2.0 - 1.0);
+  let b3 = 1.0 - abs(n3 * 2.0 - 1.0);
+  return b1 * b1 * 0.56 + b2 * b2 * 0.29 + b3 * b3 * 0.15;
+}
+
+fn intersectPlanetShell(ro: vec3<f32>, rd: vec3<f32>, r: f32) -> vec2<f32> {
+  let b = dot(ro, rd);
+  let c = dot(ro, ro) - r * r;
+  let d = b * b - c;
+  if (d < 0.0) { return vec2<f32>(-1.0, -1.0); }
+  let s = sqrt(d);
+  return vec2<f32>(-b - s, -b + s);
+}
+
+fn hgCloud(cosT: f32, g: f32) -> f32 {
+  let g2 = g * g;
+  return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.002), 1.5));
+}
+
+fn cloudPhaseDual(cosT: f32, eccScale: f32) -> f32 {
+  let fwd = hgCloud(cosT, clamp(0.78 * eccScale, 0.05, 0.88));
+  let bwd = hgCloud(cosT, -0.26 * eccScale);
+  return mix(fwd, bwd, 0.28);
+}
+
+// 2D smooth quintic value noise + 4-octave rotated fBm for organic non-lattice weather fronts
+fn noise2(p: vec2<f32>) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  let a = hash21(i);
+  let b = hash21(i + vec2<f32>(1.0, 0.0));
+  let c = hash21(i + vec2<f32>(0.0, 1.0));
+  let d = hash21(i + vec2<f32>(1.0, 1.0));
+  return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+}
+
+fn fbm2Rot(p: vec2<f32>) -> f32 {
+  var q = p;
+  var s = 0.5333 * noise2(q);
+  q = vec2<f32>(q.x * 0.80 - q.y * 0.60, q.x * 0.60 + q.y * 0.80) * 2.03 + vec2<f32>(13.7, 7.3);
+  s += 0.2667 * noise2(q);
+  q = vec2<f32>(q.x * 0.80 - q.y * 0.60, q.x * 0.60 + q.y * 0.80) * 2.06 + vec2<f32>(5.1, 19.3);
+  s += 0.1333 * noise2(q);
+  q = vec2<f32>(q.x * 0.80 - q.y * 0.60, q.x * 0.60 + q.y * 0.80) * 2.04 + vec2<f32>(21.9, 11.7);
+  s += 0.0667 * noise2(q);
+  return s;
+}
+
+// 100% continuous (C1) 3D volumetric cloud density at planet-relative position p (in km).
+// Uses a 2-level domain-warped 2D weather front + 3D sculpted Perlin-billow cauliflower clouds.
+// Never clipped to any voxel grid or finite box -> mathematically zero square block artifacts!
+fn sampleCloudDensityPlanet(p: vec3<f32>, withDetail: bool, hNormOut: ptr<function, f32>) -> f32 {
+  let rain = u.nightAndBio.w;
   let form = u32(u.cloudWind.z + 0.5);
-  let windPos = vec3<f32>(posKm.x + u.cloudWind.x, posKm.y, posKm.z + u.cloudWind.y);
-
-  // Domain warp for organic non-grid cloud arrangement
-  let warp = vec2<f32>(
-    noise3(vec3<f32>(windPos.x * 0.11, 1.3, windPos.z * 0.11)),
-    noise3(vec3<f32>(windPos.x * 0.11 + 5.7, 2.9, windPos.z * 0.11 - 3.1)),
-  ) - 0.5;
-  let wp = vec3<f32>(windPos.x + warp.x * 2.8, posKm.y, windPos.z + warp.y * 2.8);
-
-  // Vertical silhouette profile by formation (cumulonimbus anvil vs cirrus vs stratus)
-  var vertProfile = smoothstep(0.0, 0.16, hNorm) * smoothstep(1.0, 0.52, hNorm);
-  var scaleXZ = 0.22;
-  if (form == 2u) {
-    // Towering cumulonimbus with crisp flat base & anvil flare
-    let anvil = smoothstep(0.66, 0.90, hNorm) * smoothstep(1.0, 0.88, hNorm) * 0.35;
-    vertProfile = smoothstep(0.0, 0.10, hNorm) * smoothstep(1.0, 0.68, hNorm) + anvil;
-    scaleXZ = 0.18;
-  } else if (form == 3u) {
-    // Organic altocumulus mackerel ripples (domain-warped)
-    vertProfile = smoothstep(0.0, 0.25, hNorm) * smoothstep(1.0, 0.35, hNorm);
-    scaleXZ = 0.38;
-  } else if (form == 5u) {
-    // High wispy cirrus mares tails
-    vertProfile = smoothstep(0.0, 0.35, hNorm) * smoothstep(1.0, 0.35, hNorm) * 0.52;
-    scaleXZ = 0.16;
-  } else if (form == 4u || form == 6u) {
-    // Stratocumulus / squall deck
-    vertProfile = smoothstep(0.0, 0.14, hNorm) * smoothstep(1.0, 0.72, hNorm);
-    scaleXZ = 0.17;
+  let effCov = clamp(u.cloudSpec.x + rain * 0.22, 0.0, 1.0);
+  if (effCov < 0.015) {
+    *hNormOut = 0.0;
+    return 0.0;
   }
 
-  let macroN = fbmCloud(vec3<f32>(wp.x * scaleXZ, hNorm * 1.15, wp.z * scaleXZ));
-  let billowN = noise3(wp * (scaleXZ * 2.8) + vec3<f32>(0.0, hNorm * 2.4, 0.0));
-  let threshold = mix(0.74, 0.44, cov);
-  let baseMask = smoothstep(threshold, min(0.98, threshold + 0.20), macroN);
-  let eroded = clamp(baseMask * (0.62 + 0.58 * billowN) * vertProfile, 0.0, 1.0);
-  if (eroded < 0.06) { return 0.0; }
-  return eroded * u.cloudSpec.y;
+  let baseKm = u.cloudSpec.z;
+  let topKm = max(baseKm + 0.8, u.cloudSpec.w);
+  let altKm = length(p) - R_EARTH_KM;
+  let hNorm = clamp((altKm - baseKm) / (topKm - baseKm), 0.0, 1.0);
+  *hNormOut = hNorm;
+  if (hNorm <= 0.002 || hNorm >= 0.998) {
+    return 0.0;
+  }
+
+  // Physical wind advection + subtle upper-troposphere shear
+  let shear = 0.55 + hNorm * 0.55;
+  let wx = p.x + u.cloudWind.x * shear;
+  let wz = p.z + u.cloudWind.y * shear;
+  let xz = vec2<f32>(wx, wz);
+
+  var weatherFreq = 0.14;
+  var shapeFreq = 0.42;
+  var vertYScale = 0.62;
+  var anvilBoost = 0.0;
+  var covThreshold = mix(0.76, 0.30, effCov);
+  var densScale = 1.0;
+
+  if (form == 0u) {
+    // Clear Halo: 90%+ open sky, only rare wispy high cloudlets (zero dark puffs!)
+    weatherFreq = 0.18;
+    shapeFreq = 0.48;
+    covThreshold = mix(0.84, 0.58, effCov);
+    densScale = 0.26;
+  } else if (form == 1u) {
+    // Trade-Wind Cumulus: scattered crisp puffs with generous open blue sky
+    weatherFreq = 0.16;
+    shapeFreq = 0.46;
+    vertYScale = 0.72;
+    covThreshold = mix(0.74, 0.32, effCov);
+  } else if (form == 2u) {
+    // Towering Cumulonimbus: sculpted distinct cumulus towers & dramatic open-sky corridors
+    weatherFreq = 0.135;
+    shapeFreq = 0.38;
+    vertYScale = 0.52;
+    covThreshold = mix(0.76, 0.36, effCov);
+  } else if (form == 3u) {
+    // Altocumulus Mackerel: domain-warped ripples
+    weatherFreq = 0.28;
+    shapeFreq = 0.72;
+    vertYScale = 0.95;
+    covThreshold = mix(0.72, 0.32, effCov);
+  } else if (form == 4u) {
+    // Coastal Stratocumulus: layered coastal sheets with sunlit breaks
+    weatherFreq = 0.13;
+    shapeFreq = 0.40;
+    vertYScale = 0.95;
+    covThreshold = mix(0.70, 0.28, effCov);
+  } else if (form == 5u) {
+    // Cirrus Mares' Tails: thin swept filaments
+    weatherFreq = 0.11;
+    shapeFreq = 0.36;
+    vertYScale = 0.95;
+    covThreshold = mix(0.78, 0.42, effCov);
+    densScale = 0.42;
+  } else if (form == 6u) {
+    // Tropical Squall: brooding thick maritime storm deck
+    weatherFreq = 0.11;
+    shapeFreq = 0.34;
+    vertYScale = 0.58;
+    covThreshold = mix(0.62, 0.22, effCov);
+    densScale = 1.25;
+  }
+
+  // Two-level organic domain warp on 2D horizontal weather front (zero lattice humps!)
+  let wBase = xz * weatherFreq;
+  let wWarp = vec2<f32>(
+    fbm2Rot(wBase * 0.72 + vec2<f32>(3.1, 7.4)) - 0.5,
+    fbm2Rot(wBase * 0.72 + vec2<f32>(11.7, 2.3)) - 0.5,
+  );
+  let wSample = fbm2Rot(wBase + wWarp * 1.35);
+  let topType = clamp((fbm2Rot(wBase * 0.65 + vec2<f32>(19.2, 5.8)) - 0.30) / 0.42, 0.0, 1.0);
+
+  // Per-column height envelope: crisp flat condensation base + varied buoyant tower tops!
+  let effTop = mix(0.44, 1.0, topType);
+  let hLocal = clamp(hNorm / max(effTop, 0.24), 0.0, 1.0);
+  var vertProfile = smoothstep(0.0, 0.13, hLocal) * (1.0 - smoothstep(0.50, 1.0, hLocal));
+  if (form == 2u) {
+    let anvil = smoothstep(0.66, 0.85, hNorm) * (1.0 - smoothstep(0.88, 1.0, hNorm)) * 0.52 * topType;
+    vertProfile = max(vertProfile, anvil);
+    anvilBoost = anvil * 0.18;
+  } else if (form == 4u || form == 6u) {
+    vertProfile = smoothstep(0.0, 0.12, hLocal) * (1.0 - smoothstep(0.66, 1.0, hLocal));
+  }
+  if (vertProfile <= 0.004) {
+    return 0.0;
+  }
+
+  let cov = smoothstep(covThreshold, min(0.96, covThreshold + 0.19), wSample + anvilBoost);
+  if (cov <= 0.004) {
+    return 0.0;
+  }
+
+  // 3D sculpted Perlin-billow base cloud shape
+  let p3 = vec3<f32>(wx + wWarp.x * 2.2, altKm * vertYScale, wz + wWarp.y * 2.2) * shapeFreq;
+  let baseN = fbmCloud4(p3);
+  let puffN = billowNoise3(p3 * 1.45);
+  let shape = clamp((baseN * 0.56 + puffN * 0.44 - 0.24) / 0.52, 0.0, 1.0);
+  var d = clamp((shape * vertProfile - (1.0 - cov) * 0.55) / max(0.45 + cov * 0.55, 0.2), 0.0, 1.0);
+  d *= (0.48 + 0.52 * cov);
+  if (d <= 0.003) {
+    return 0.0;
+  }
+
+  if (withDetail) {
+    // High-frequency 3D cauliflower erosion carves crisp billowy puffs along every edge!
+    let updraft = u.camPos.w * 0.024;
+    let detP = vec3<f32>(wx + wWarp.x * 2.2, altKm - updraft, wz + wWarp.y * 2.2) * (shapeFreq * 2.65);
+    let billowDet = billowNoise3(detP);
+    let detMod = mix(billowDet, 1.0 - billowDet, smoothstep(0.15, 0.72, hNorm));
+    let erodeStrength = (1.0 - d * 0.35) * 0.42;
+    d = clamp((d - detMod * erodeStrength) / max(1.0 - detMod * erodeStrength, 0.16), 0.0, 1.0);
+  }
+
+  return d * u.cloudSpec.y * densScale * (1.05 + rain * 0.35);
 }
+
+fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
+  let sunDir = normalize(u.sunDir.xyz);
+  let moonDir = normalize(u.moonDir.xyz);
+  let night = u.nightAndBio.x;
+  let twilight = u.eqRow1.w;
+  let turb = u.sandColor.w;
+  let rain = u.nightAndBio.w;
+  let y = clamp(rd.y, 0.0, 1.0);
+  let sunEl = sunDir.y;
+
+  // Physical daylight radiance scales up with high sun to match Sunny-16 autoExposureGain (~0.20 at noon vs ~0.95 at sunset!)
+  let dayIrrad = mix(1.0, 4.95, smoothstep(0.03, 0.50, sunEl));
+
+  let dayZen = vec3<f32>(0.052, 0.240, 0.720) * dayIrrad;
+  let dayMid = vec3<f32>(0.180, 0.495, 0.915) * dayIrrad;
+  let dayHor = vec3<f32>(0.565, 0.785, 0.960) * ((0.94 + turb * 0.04) * dayIrrad);
+  var skyDay = mix(dayHor, dayMid, smoothstep(0.01, 0.26, y));
+  skyDay = mix(skyDay, dayZen, smoothstep(0.20, 0.80, y));
+
+  let horizDir = normalize(vec2<f32>(rd.x, rd.z) + vec2<f32>(1e-5, 0.0));
+  let sunHoriz = normalize(vec2<f32>(sunDir.x, sunDir.z) + vec2<f32>(1e-5, 0.0));
+  let sunAz = clamp(0.5 + 0.5 * dot(horizDir, sunHoriz), 0.0, 1.0);
+
+  let twiZen = vec3<f32>(0.042, 0.082, 0.240);
+  let twiMid = mix(vec3<f32>(0.18, 0.17, 0.34), vec3<f32>(0.52, 0.26, 0.32), pow(sunAz, 1.35));
+  let twiHor = mix(vec3<f32>(0.28, 0.22, 0.36), vec3<f32>(1.05, 0.42, 0.17), pow(sunAz, 1.35));
+  var skyTwi = mix(twiHor, twiMid, smoothstep(0.01, 0.24, y));
+  skyTwi = mix(skyTwi, twiZen, smoothstep(0.20, 0.78, y));
+
+  // Soft rose-violet Belt of Venus opposite the low sun
+  let antiSolar = 1.0 - sunAz;
+  let beltBand = exp(-pow((y - 0.09) / 0.065, 2.0)) * pow(antiSolar, 1.35) * twilight;
+  skyTwi += vec3<f32>(0.20, 0.095, 0.15) * beltBand;
+
+  let nitZen = vec3<f32>(0.0026, 0.0058, 0.0165);
+  let nitHor = vec3<f32>(0.0105, 0.0220, 0.0470);
+  let skyNit = mix(nitHor, nitZen, smoothstep(0.0, 0.46, y));
+
+  var col = mix(mix(skyDay, skyTwi, twilight), skyNit, night);
+
+  // Warm golden-hour Mie scattering band near the solar horizon (calibrated to ~0.95 exposure -> zero whiteout!)
+  let sunDot = max(dot(rd, sunDir), 0.0);
+  let horizFactor = pow(1.0 - y, 3.8);
+  let sunGlowVis = smoothstep(-0.12, 0.05, sunEl);
+  let rainVeil = 1.0 - clamp(rain * 0.88, 0.0, 0.88);
+  col += vec3<f32>(0.85, 0.34, 0.12) * (twilight * horizFactor * (0.20 + 0.72 * pow(sunDot, 2.4)) * sunGlowVis * rainVeil);
+
+  // Soft Mie solar aureole & crisp limb-darkened disc
+  let sunUp = smoothstep(-0.06, 0.035, sunEl);
+  let mie = (pow(sunDot, 10.0) * 0.18 + pow(sunDot, 72.0) * 0.85) * sunUp * rainVeil * mix(1.0, 2.2, smoothstep(0.05, 0.45, sunEl));
+  let disc = smoothstep(0.99938, 0.99974, sunDot) * 9.5 * sunUp * rainVeil * mix(1.0, 2.4, smoothstep(0.05, 0.45, sunEl));
+  let sunTint = mix(vec3<f32>(1.0, 0.95, 0.86), vec3<f32>(1.25, 0.54, 0.22), twilight);
+  col += sunTint * (mie + disc);
+
+  // Overcast rain/squall softly greys and deepens the sky dome
+  if (rain > 0.02) {
+    let luma = dot(col, vec3<f32>(0.299, 0.587, 0.114));
+    let stormSky = vec3<f32>(luma) * vec3<f32>(0.76, 0.84, 0.96) * (1.0 - 0.26 * rain);
+    col = mix(col, stormSky, clamp(rain * 0.72, 0.0, 0.72));
+  }
+
+  // Orbiting Moon with physical crescent/quarter/full phase shading & earthshine
+  let moonDot = max(dot(rd, moonDir), 0.0);
+  let moonUp = smoothstep(-0.03, 0.05, moonDir.y);
+  let moonIllum = u.moonDir.w;
+  let moonHalo = (pow(moonDot, 16.0) * 0.06 + pow(moonDot, 130.0) * 0.26) * moonUp * (0.18 + moonIllum * 0.82) * night * rainVeil;
+  col += vec3<f32>(0.68, 0.80, 1.0) * moonHalo;
+  if (moonUp > 0.005 && moonDot > 0.9992) {
+    let mRad = 0.0165;
+    let mAng = acos(clamp(moonDot, -1.0, 1.0));
+    if (mAng < mRad * 1.15) {
+      let mEdge = 1.0 - smoothstep(mRad * 0.86, mRad * 1.04, mAng);
+      let mRight = normalize(cross(vec3<f32>(0.0, 1.0, 0.0), moonDir));
+      let mUp = cross(moonDir, mRight);
+      let mUv = vec2<f32>(dot(rd - moonDir, mRight), dot(rd - moonDir, mUp)) / mRad;
+      let nz = sqrt(max(0.0, 1.0 - dot(mUv, mUv)));
+      let mNorm = normalize(mRight * mUv.x + mUp * mUv.y - moonDir * nz);
+      let lit = smoothstep(-0.04, 0.16, dot(mNorm, sunDir));
+      let maria = 0.78 + 0.22 * noise3(mNorm * 4.5 + vec3<f32>(2.1, 1.3, 3.7));
+      let earthshine = 0.025 * night;
+      col += vec3<f32>(0.90, 0.94, 1.0) * (mEdge * (earthshine + 0.98 * lit) * maria * 3.8 * moonUp * (0.28 + 0.72 * night) * rainVeil);
+    }
+  }
+
+  // Authentic J2000 Galactic-Plane Milky Way (Sagittarius core bulge, Cygnus star cloud & dark Great Rift dust lane).
+  // Real J2000 catalog stars (~6,500 pinpoint stars) are rendered in the dedicated Pass 3b hardware star pass!
+  let starEmergence = smoothstep(0.28, 0.88, night) * (1.0 - clamp(rain * 0.85, 0.0, 0.85));
+  if (includeStars && starEmergence > 0.01 && rd.y > 0.008) {
+    let eq = normalize(vec3<f32>(
+      dot(u.eqRow0.xyz, rd),
+      dot(u.eqRow1.xyz, rd),
+      dot(u.eqRow2.xyz, rd),
+    ));
+    let galNorth = vec3<f32>(${GALACTIC_NORTH_EQ[0].toFixed(6)}, ${GALACTIC_NORTH_EQ[1].toFixed(6)}, ${GALACTIC_NORTH_EQ[2].toFixed(6)});
+    let galCenter = vec3<f32>(${GALACTIC_CENTER_EQ[0].toFixed(6)}, ${GALACTIC_CENTER_EQ[1].toFixed(6)}, ${GALACTIC_CENTER_EQ[2].toFixed(6)});
+    let galEast = normalize(cross(galNorth, galCenter));
+
+    // Galactic latitude b (-pi/2..+pi/2) & longitude l (-pi..+pi, 0 = Sagittarius Core)
+    let galB = asin(clamp(dot(eq, galNorth), -1.0, 1.0));
+    let galL = atan2(dot(eq, galEast), dot(eq, galCenter));
+
+    let band = exp(-pow(galB / 0.165, 2.0));
+    let coreBulge = exp(-pow(galB / 0.21, 2.0)) * exp(-pow(galL / 0.48, 2.0));
+    let cygnusCloud = exp(-pow(galB / 0.15, 2.0)) * exp(-pow((galL - 1.32) / 0.52, 2.0)) * 0.52;
+
+    // 2-level anisotropic domain-warped star-cloud wisps + dark interstellar Great Rift dust lane
+    let gUv = vec2<f32>(galL * 3.1, galB * 7.2);
+    let w1 = fbm2Rot(gUv * 0.85 + vec2<f32>(3.1, 1.7));
+    let w2 = fbm2Rot(gUv * 1.45 + vec2<f32>(-2.4, 5.3));
+    let starClouds = pow(clamp(fbm2Rot(gUv * 1.95 + vec2<f32>(w1 * 1.5, -w2 * 1.1)), 0.0, 1.0), 1.30);
+    let fineFilament = fbm2Rot(vec2<f32>(galL * 7.8, galB * 18.0) + vec2<f32>(w1 * 1.8, -w2 * 1.4));
+    let riftCenter = 0.016 * sin(galL * 3.4) + (w2 - 0.5) * 0.035;
+    let rift = smoothstep(0.32, 0.72, fineFilament) * exp(-pow((galB - riftCenter) / 0.062, 2.0));
+
+    let brightness = (
+      band * (0.34 + 1.32 * starClouds) +
+      (coreBulge + cygnusCloud) * (1.12 + 1.38 * starClouds)
+    ) * (1.0 - rift * 0.86);
+
+    let outerArmCol = vec3<f32>(0.068, 0.102, 0.188);
+    let coreCol = vec3<f32>(0.275, 0.210, 0.145);
+    let mwCol = mix(outerArmCol, coreCol, clamp(coreBulge * 1.15, 0.0, 1.0)) * brightness;
+
+    let moonDarkness = mix(1.32, 0.24, moonIllum * smoothstep(-0.05, 0.25, moonDir.y));
+    let horizonFade = smoothstep(0.01, 0.18, rd.y);
+    col += mwCol * (starEmergence * moonDarkness * horizonFade * u.bioColor.w);
+  }
+  return col;
+}
+
+// High-altitude 9.8 km wispy Cirrus Uncinus veil layered seamlessly behind the cumulus slab
+fn compositeCirrusVeil(
+  ro: vec3<f32>,
+  rd: vec3<f32>,
+  lightCol: vec3<f32>,
+  ambTop: vec3<f32>,
+  cosTheta: f32,
+  accumLight: ptr<function, vec3<f32>>,
+  trans: ptr<function, f32>,
+) {
+  let cov = u.cloudSpec.x;
+  let form = u32(u.cloudWind.z + 0.5);
+  let cirrusWeight = select(0.32, 0.85, form == 5u);
+  if (cov < 0.04 || rd.y < 0.012) { return; }
+  let hit = intersectPlanetShell(ro, rd, R_EARTH_KM + 9.8);
+  if (hit.y <= 0.0) { return; }
+  let p = ro + rd * hit.y;
+  let cPos = vec3<f32>(p.x * 0.055 + u.cloudWind.x * 0.14, 1.7, p.z * 0.13 + u.cloudWind.y * 0.14);
+  let w = noise3(cPos * 0.85 + vec3<f32>(3.1, 0.0, 7.4)) - 0.5;
+  let c1 = fbmCloud2(cPos + vec3<f32>(w * 1.4, 0.0, -w * 0.9));
+  let lo = mix(0.68, 0.44, cov);
+  let cDens = smoothstep(lo, lo + 0.28, c1) * cirrusWeight * smoothstep(0.012, 0.12, rd.y);
+  if (cDens <= 0.002) { return; }
+
+  let alpha = clamp(cDens * 0.44, 0.0, 0.68);
+  let phase = mix(0.55, 1.65, pow(max(cosTheta, 0.0), 4.0));
+  let col = lightCol * (phase * 0.34) + ambTop * 0.72;
+  let distFade = exp(-hit.y * 0.0045);
+  *accumLight += (*trans) * col * (alpha * distFade);
+  *trans *= (1.0 - alpha * distFade * 0.65);
+}
+
+// Fast 5-tap continuous light march + Wrenninge (2013) 3-octave multi-scattering + powder-sugar contrast
+fn evalCloudLighting(
+  p: vec3<f32>,
+  lightDir: vec3<f32>,
+  lightCol: vec3<f32>,
+  ambTop: vec3<f32>,
+  ambBot: vec3<f32>,
+  cosTheta: f32,
+  hFrac: f32,
+  localDensity: f32,
+) -> vec3<f32> {
+  var lightSteps = array<f32, 5>(0.18, 0.46, 0.98, 2.05, 4.10);
+  var tau = 0.0;
+  var prevD = 0.0;
+  var dummyH = 0.0;
+  for (var i : u32 = 0u; i < 5u; i = i + 1u) {
+    let dist = lightSteps[i];
+    let seg = dist - prevD;
+    prevD = dist;
+    let sd = sampleCloudDensityPlanet(p + lightDir * dist, false, &dummyH);
+    tau += sd * seg;
+  }
+
+  let rain = u.nightAndBio.w;
+  let absScale = mix(0.72, 1.65, rain);
+  tau *= absScale;
+
+  // Wrenninge (2013) 4-octave multiple-scattering approximation:
+  // Real water droplets have albedo ~0.9999, keeping fair-weather cumulus luminous alabaster-white!
+  var direct = 0.0;
+  var a = 1.0;
+  var b = 1.0;
+  var c = 1.0;
+  for (var oct : u32 = 0u; oct < 4u; oct = oct + 1u) {
+    let ph = cloudPhaseDual(cosTheta, c);
+    direct += b * exp(-tau * a) * ph;
+    a *= 0.42;
+    b *= 0.62;
+    c *= 0.48;
+  }
+
+  let silverLining = max(u.cloudExtra.w, 0.5);
+  let powder = mix(1.0, 1.0 - exp(-localDensity * 1.65 - tau * 0.45), 0.32 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.55));
+  let silver = pow(max(cosTheta, 0.0), 6.0) * exp(-tau * 0.34) * 1.15 * silverLining;
+  let directLight = lightCol * ((direct * (1.95 + 0.45 * silverLining) + silver) * powder);
+
+  // Sculptural sky bounce: sunlit pearl-white tops vs cool cerulean/lavender shadowed undersides
+  let ambOcc = mix(0.62, 1.0, smoothstep(0.0, 0.78, hFrac)) * mix(0.68, 1.0, exp(-tau * 0.16));
+  let ambient = mix(ambBot, ambTop, smoothstep(0.06, 0.84, hFrac)) * ambOcc;
+  return directLight + ambient;
+}
+
+// Smooth 2-tier continuous volumetric cloud raymarch (ZERO brick clipping, ZERO box walls!)
+fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection: bool) -> vec4<f32> {
+  let rain = u.nightAndBio.w;
+  let effCov = clamp(u.cloudSpec.x + rain * 0.24, 0.0, 1.0);
+  if (rd.y < 0.002 || effCov < 0.015) {
+    return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  }
+
+  let baseKm = u.cloudSpec.z;
+  let topKm = max(baseKm + 0.8, u.cloudSpec.w);
+  let ro = vec3<f32>(0.0, R_EARTH_KM + 0.04, 0.0);
+  let hitBase = intersectPlanetShell(ro, rd, R_EARTH_KM + baseKm);
+  let hitTop = intersectPlanetShell(ro, rd, R_EARTH_KM + topKm);
+
+  let tStart = max(hitBase.y, 0.0);
+  let maxSlabDist = select(28.0, 24.0, forReflection);
+  let tEnd = min(hitTop.y, tStart + maxSlabDist);
+  if (tEnd <= tStart + 0.05) {
+    return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  }
+
+  let horizFade = smoothstep(0.002, 0.042, rd.y);
+  if (horizFade <= 0.002) {
+    return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  }
+
+  let sunDir = normalize(u.sunDir.xyz);
+  let moonDir = normalize(u.moonDir.xyz);
+  let night = u.nightAndBio.x;
+  let twilight = u.eqRow1.w;
+  let isNightLight = night > 0.65;
+  let lightDir = select(sunDir, moonDir, isNightLight);
+
+  // Physically scaled solar irradiance matched 1:1 to Sunny-16 autoExposureGain!
+  // Low sun (17:35, exp ~0.94) -> rich molten coral-gold (~2.4); high noon (exp ~0.20) -> bright daylight (~11.5)!
+  let highSun = smoothstep(0.03, 0.52, sunDir.y);
+  let sunVis = smoothstep(-0.095, 0.035, sunDir.y);
+  let sunTint = mix(vec3<f32>(1.04, 1.00, 0.94), vec3<f32>(1.42, 0.54, 0.22), twilight);
+  let sunPower = mix(2.3, 12.8, highSun) * mix(1.0, 0.36, rain);
+  let sunCol = sunTint * (sunPower * sunVis);
+  let moonVis = smoothstep(-0.04, 0.08, moonDir.y);
+  let moonCol = vec3<f32>(0.55, 0.72, 1.0) * ((0.05 + 0.58 * u.moonDir.w) * moonVis * night);
+  let lightCol = select(sunCol + moonCol * 0.35, moonCol, isNightLight);
+
+  let skyZenith = evalAtmosphereSky(vec3<f32>(0.0, 1.0, 0.0), false);
+  let skyHoriz = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.05, rd.z)), false);
+  let dayGain = (1.0 - night) * (1.0 - rain * 0.45);
+  let twiWarm = twilight * (1.0 - rain * 0.65) * smoothstep(-0.10, 0.04, sunDir.y);
+  let ambTop = skyZenith * 0.92
+    + vec3<f32>(0.42, 0.48, 0.58) * (dayGain * mix(0.35, 2.2, highSun))
+    + vec3<f32>(0.34, 0.18, 0.22) * twiWarm
+    + vec3<f32>(0.008, 0.015, 0.030) * night;
+  let ambBot = mix(skyHoriz * 0.48, skyZenith * 0.42, 0.42)
+    + vec3<f32>(0.18, 0.24, 0.34) * (dayGain * mix(0.28, 1.65, highSun))
+    + vec3<f32>(0.18, 0.11, 0.18) * twiWarm
+    + vec3<f32>(0.004, 0.009, 0.020) * night;
+
+  let cosTheta = dot(rd, lightDir);
+  let totalSpan = tEnd - tStart;
+  let fineDt = max(totalSpan / f32(maxIter), 0.04);
+  let coarseDt = fineDt * 2.1;
+
+  var accumLight = vec3<f32>(0.0);
+  var trans = 1.0;
+  var weightedDist = 0.0;
+  var weightSum = 0.0;
+
+  var t = tStart + jitter * coarseDt;
+  var inCloud = false;
+  var emptyCount : u32 = 0u;
+
+  for (var i : u32 = 0u; i < 88u; i = i + 1u) {
+    if (i >= maxIter || t >= tEnd || trans < 0.018) { break; }
+
+    if (!inCloud) {
+      let p = ro + rd * t;
+      var hFrac = 0.0;
+      let coarseDens = sampleCloudDensityPlanet(p, false, &hFrac);
+      if (coarseDens > 0.002) {
+        t = max(tStart + jitter * fineDt, t - coarseDt * 0.72);
+        inCloud = true;
+        emptyCount = 0u;
+        continue;
+      }
+      t += coarseDt;
+    } else {
+      let dt = min(fineDt, tEnd - t);
+      let p = ro + rd * (t + dt * 0.5);
+      var hFrac = 0.0;
+      let dens = sampleCloudDensityPlanet(p, !forReflection, &hFrac);
+      if (dens > 0.002) {
+        emptyCount = 0u;
+        let sigma = dens * 1.48;
+        let stepTrans = exp(-sigma * dt);
+        let lum = evalCloudLighting(p, lightDir, lightCol, ambTop, ambBot, cosTheta, hFrac, dens);
+        let stepAlpha = 1.0 - stepTrans;
+        accumLight += lum * (trans * stepAlpha);
+        weightedDist += t * (trans * stepAlpha);
+        weightSum += trans * stepAlpha;
+        trans *= stepTrans;
+      } else {
+        emptyCount = emptyCount + 1u;
+        if (emptyCount >= 3u) {
+          inCloud = false;
+          emptyCount = 0u;
+        }
+      }
+      t += fineDt;
+    }
+  }
+
+  if (!forReflection) {
+    compositeCirrusVeil(ro, rd, lightCol, ambTop, cosTheta, &accumLight, &trans);
+  }
+
+  // Smooth aerial perspective dissolves distant clouds organically into horizon haze
+  if (weightSum > 0.001) {
+    let avgDistKm = weightedDist / weightSum;
+    let aerial = 1.0 - exp(-avgDistKm * 0.015);
+    let hazeCol = evalAtmosphereSky(rd, false);
+    accumLight = mix(accumLight, hazeCol * (1.0 - trans), aerial * 0.56);
+  }
+
+  let finalTrans = mix(1.0, trans, horizFade);
+  let finalLight = accumLight * horizFade;
+  return vec4<f32>(finalLight, finalTrans);
+}
+`;
+
+/* ------------- Pass 2: Nanite 4×4×4 64-Bit Cloud Brickmap Builder --------- */
+const CLOUD_BRICK_WGSL = /* wgsl */ `
+${CLOUD_COMMON_WGSL}
+
+@group(0) @binding(0) var<uniform> u : SceneUniforms;
+@group(0) @binding(1) var<storage, read_write> cloudBricks : array<CloudBrick>;
+@group(0) @binding(2) var<storage, read_write> brickCounter : array<atomic<u32>>;
 
 @compute @workgroup_size(4, 4, 4)
 fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
@@ -381,15 +907,14 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 
   let bIdx = gid.x + gid.z * CMX + gid.y * (CMX * CMZ);
   let baseKm = u.cloudSpec.z;
-  let topKm = max(baseKm + 0.6, u.cloudSpec.w);
-  let spanXZ = 44.0; // -22 km to +22 km around camera
-  let brickXZ = spanXZ / f32(CMX);
+  let topKm = max(baseKm + 0.8, u.cloudSpec.w);
+  let brickXZ = BRICK_SPAN_XZ_KM / f32(CMX);
   let brickY = (topKm - baseKm) / f32(CMY);
 
   let bMin = vec3<f32>(
-    -spanXZ * 0.5 + f32(gid.x) * brickXZ,
+    -BRICK_SPAN_XZ_KM * 0.5 + f32(gid.x) * brickXZ,
     baseKm + f32(gid.y) * brickY,
-    -spanXZ * 0.5 + f32(gid.z) * brickXZ,
+    -BRICK_SPAN_XZ_KM * 0.5 + f32(gid.z) * brickXZ,
   );
 
   var maskLo : u32 = 0u;
@@ -400,13 +925,16 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   for (var lz : u32 = 0u; lz < 4u; lz = lz + 1u) {
     for (var ly : u32 = 0u; ly < 4u; ly = ly + 1u) {
       for (var lx : u32 = 0u; lx < 4u; lx = lx + 1u) {
-        let p = bMin + vec3<f32>(
+        let posLocal = bMin + vec3<f32>(
           (f32(lx) + 0.5) * (brickXZ * 0.25),
           (f32(ly) + 0.5) * (brickY * 0.25),
           (f32(lz) + 0.5) * (brickXZ * 0.25),
         );
-        let d = sampleCloudDensityKm(p);
-        if (d > 0.015) {
+        // Lift local planar coords onto planetary shell so brick stats match traced clouds
+        let pPlanet = vec3<f32>(posLocal.x, R_EARTH_KM + posLocal.y, posLocal.z);
+        var dummyH = 0.0;
+        let d = sampleCloudDensityPlanet(pPlanet, false, &dummyH);
+        if (d > 0.008) {
           let bitIdx = lx + (ly << 2u) + (lz << 4u);
           if (bitIdx < 32u) {
             maskLo = maskLo | (1u << bitIdx);
@@ -427,98 +955,160 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 }
 `;
 
-/* ---- Pass 3: Unified Sky + Nanite 64-Bit Cloud Brickmap + FFT Ocean ------ */
+/* ---- Pass 2b: Adaptive-Res Continuous 3D Volumetric Cloud Compute Pass --- */
+const CLOUD_TRACE_WGSL = /* wgsl */ `
+${CLOUD_COMMON_WGSL}
+
+@group(0) @binding(0) var<uniform> u : SceneUniforms;
+@group(0) @binding(1) var<storage, read> cloudBricks : array<CloudBrick>;
+@group(0) @binding(2) var outCloudRaw : texture_storage_2d<rgba16float, write>;
+
+// Spatio-temporal Interleaved Gradient Noise (Jorge Jimenez + Golden Ratio sequence)
+fn ignTemporal(p: vec2<f32>, phase: f32) -> f32 {
+  return fract(52.9829189 * fract(dot(p + vec2<f32>(5.588238 * phase, 7.131912 * phase), vec2<f32>(0.06711056, 0.00583715))) + phase * 0.61803398875);
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let cw = u32(u.cloudExtra.y);
+  let ch = u32(u.cloudExtra.z);
+  if (gid.x >= cw || gid.y >= ch) { return; }
+
+  let uv01 = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5)) / vec2<f32>(f32(cw), f32(ch));
+  let ndc = vec2<f32>(uv01.x * 2.0 - 1.0, 1.0 - uv01.y * 2.0);
+  let rd = normalize(
+    u.camForward.xyz
+    + u.camRight.xyz * (ndc.x * u.camRight.w * u.camUp.w)
+    + u.camUp.xyz * (ndc.y * u.camRight.w)
+  );
+
+  if (rd.y < 0.001) {
+    textureStore(outCloudRaw, vec2<i32>(gid.xy), vec4<f32>(0.0, 0.0, 0.0, 1.0));
+    return;
+  }
+
+  let jitter = ignTemporal(vec2<f32>(f32(gid.x), f32(gid.y)), u.cloudExtra.x);
+  var cloud = traceContinuousClouds(rd, jitter, 80u, false);
+
+  // Optional Nanite brick debug tint on /lab/ripple (never active in normal rendering)
+  if (u.cloudWind.w > 0.5 && cloud.a < 0.98) {
+    let midKm = (u.cloudSpec.z + u.cloudSpec.w) * 0.5;
+    let pDbg = rd * min(midKm / max(rd.y, 0.04), BRICK_SPAN_XZ_KM * 0.48);
+    let brickXZ = BRICK_SPAN_XZ_KM / f32(CMX);
+    let bx = u32(clamp((pDbg.x + BRICK_SPAN_XZ_KM * 0.5) / brickXZ, 0.0, f32(CMX - 1u)));
+    let bz = u32(clamp((pDbg.z + BRICK_SPAN_XZ_KM * 0.5) / brickXZ, 0.0, f32(CMZ - 1u)));
+    let bIdx = bx + bz * CMX;
+    let b = cloudBricks[bIdx];
+    let occ = select(0.25, 1.0, b.maskLo != 0u || b.maskHi != 0u);
+    let tint = vec3<f32>(
+      fract(sin(f32(bIdx) * 12.9898) * 43758.5453),
+      fract(sin(f32(bIdx) * 78.233) * 23421.631),
+      fract(sin(f32(bIdx) * 39.425) * 19191.231),
+    );
+    cloud = vec4<f32>(mix(cloud.rgb, (0.25 + 0.85 * tint) * occ * (1.0 - cloud.a), 0.65), cloud.a);
+  }
+
+  textureStore(outCloudRaw, vec2<i32>(gid.xy), cloud);
+}
+`;
+
+/* ---- Pass 2c: 9-Tap Spatial Denoise + Reprojected Temporal Accumulation -- */
+const CLOUD_RESOLVE_WGSL = /* wgsl */ `
+struct CloudTemporalUniforms {
+  prevViewProjRot : mat4x4<f32>,
+  camRight        : vec4<f32>, // xyz = right, w = tanHalfFov
+  camUp           : vec4<f32>, // xyz = up, w = aspect
+  camForward      : vec4<f32>, // xyz = forward, w = historyBlend
+  dims            : vec4<f32>, // x = cloudW, y = cloudH, z = framePhase, w = pad
+};
+
+@group(0) @binding(0) var<uniform> tu : CloudTemporalUniforms;
+@group(0) @binding(1) var rawCloudTex : texture_2d<f32>;
+@group(0) @binding(2) var histCloudTex : texture_2d<f32>;
+@group(0) @binding(3) var linSamp : sampler;
+@group(0) @binding(4) var outCloudHist : texture_storage_2d<rgba16float, write>;
+
+fn loadRaw(c: vec2<i32>, maxC: vec2<i32>) -> vec4<f32> {
+  return textureLoad(rawCloudTex, clamp(c, vec2<i32>(0), maxC), 0);
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let cw = i32(tu.dims.x);
+  let ch = i32(tu.dims.y);
+  let p = vec2<i32>(gid.xy);
+  if (p.x >= cw || p.y >= ch) { return; }
+
+  let maxC = vec2<i32>(cw - 1, ch - 1);
+  let s0 = loadRaw(p, maxC);
+  let s1 = loadRaw(p + vec2<i32>( 1,  0), maxC);
+  let s2 = loadRaw(p + vec2<i32>(-1,  0), maxC);
+  let s3 = loadRaw(p + vec2<i32>( 0,  1), maxC);
+  let s4 = loadRaw(p + vec2<i32>( 0, -1), maxC);
+  let s5 = loadRaw(p + vec2<i32>( 1,  1), maxC);
+  let s6 = loadRaw(p + vec2<i32>(-1,  1), maxC);
+  let s7 = loadRaw(p + vec2<i32>( 1, -1), maxC);
+  let s8 = loadRaw(p + vec2<i32>(-1, -1), maxC);
+
+  // Crisp center-weighted 9-tap spatial filter removes IGN stippling while preserving sharp cauliflower rims!
+  let curSmooth = (s0 * 8.0 + (s1 + s2 + s3 + s4) * 2.0 + (s5 + s6 + s7 + s8)) * (1.0 / 20.0);
+
+  let blend = tu.camForward.w;
+  if (blend <= 0.01) {
+    textureStore(outCloudHist, p, curSmooth);
+    return;
+  }
+
+  // Reproject world sky ray into previous frame's texture coordinates (WebGPU Y-down)
+  let uv01 = (vec2<f32>(f32(p.x) + 0.5, f32(p.y) + 0.5)) / tu.dims.xy;
+  let ndc = vec2<f32>(uv01.x * 2.0 - 1.0, 1.0 - uv01.y * 2.0);
+  let rd = normalize(
+    tu.camForward.xyz
+    + tu.camRight.xyz * (ndc.x * tu.camRight.w * tu.camUp.w)
+    + tu.camUp.xyz * (ndc.y * tu.camRight.w)
+  );
+  let prevClip = tu.prevViewProjRot * vec4<f32>(rd, 1.0);
+  let prevNdc = prevClip.xy / max(prevClip.w, 1e-4);
+  let prevUv = vec2<f32>(prevNdc.x * 0.5 + 0.5, 0.5 - prevNdc.y * 0.5);
+
+  if (prevClip.w <= 0.0 || prevUv.x <= 0.002 || prevUv.x >= 0.998 || prevUv.y <= 0.002 || prevUv.y >= 0.998) {
+    textureStore(outCloudHist, p, curSmooth);
+    return;
+  }
+
+  // 3x3 neighborhood variance-clamped AABB prevents ghosting during orbit or wind advection
+  let m1 = (s0 + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) * (1.0 / 9.0);
+  let m2 = (s0*s0 + s1*s1 + s2*s2 + s3*s3 + s4*s4 + s5*s5 + s6*s6 + s7*s7 + s8*s8) * (1.0 / 9.0);
+  let sigma = sqrt(max(m2 - m1 * m1, vec4<f32>(0.0)));
+  let boxMin = m1 - sigma * 1.45;
+  let boxMax = m1 + sigma * 1.45;
+
+  let hist = clamp(textureSampleLevel(histCloudTex, linSamp, prevUv, 0.0), boxMin, boxMax);
+  textureStore(outCloudHist, p, mix(curSmooth, hist, blend));
+}
+`;
+
+/* ---- Pass 3: Unified Sky + Resolved Volumetric Clouds + Smooth FFT Ocean - */
 function buildOceanSceneWgsl(useF16: boolean): string {
   const f16Pragma = useF16 ? "enable f16;\n" : "";
   return /* wgsl */ `
 ${f16Pragma}
-
-struct SceneUniforms {
-  camPos      : vec4<f32>,
-  camRight    : vec4<f32>,
-  camUp       : vec4<f32>,
-  camForward  : vec4<f32>,
-  sunDir      : vec4<f32>,
-  moonDir     : vec4<f32>,
-  nightAndBio : vec4<f32>,
-  cloudSpec   : vec4<f32>,
-  cloudWind   : vec4<f32>,
-  oceanSpec   : vec4<f32>,
-  oceanOptics : vec4<f32>,
-  sandColor   : vec4<f32>,
-  bioColor    : vec4<f32>,
-  screen      : vec4<f32>,
-  eqRow0      : vec4<f32>,
-  eqRow1      : vec4<f32>,
-  eqRow2      : vec4<f32>,
-};
-
-struct CloudBrick {
-  maskLo     : u32,
-  maskHi     : u32,
-  maxDensity : f32,
-  avgDensity : f32,
-};
+${CLOUD_COMMON_WGSL}
 
 @group(0) @binding(0) var<uniform> u : SceneUniforms;
 @group(0) @binding(1) var<storage, read> fftBuf : array<vec4<f32>>;
-@group(0) @binding(2) var<storage, read> cloudBricks : array<CloudBrick>;
-@group(0) @binding(3) var outHdr : texture_storage_2d<rgba16float, write>;
+@group(0) @binding(2) var cloudResolvedTex : texture_2d<f32>;
+@group(0) @binding(3) var cloudSamp : sampler;
+@group(0) @binding(4) var outHdr : texture_storage_2d<rgba16float, write>;
 
-const CMX : u32 = 32u;
-const CMY : u32 = 8u;
-const CMZ : u32 = 32u;
-const PI : f32 = 3.14159265359;
-
-fn hash21(p: vec2<f32>) -> f32 {
-  var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-fn hash31(p: vec3<f32>) -> f32 {
-  var p3 = fract(p * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-fn noise3(p: vec3<f32>) -> f32 {
-  let i = floor(p);
-  let f = fract(p);
-  let w = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(
-      mix(hash31(i + vec3<f32>(0.0, 0.0, 0.0)), hash31(i + vec3<f32>(1.0, 0.0, 0.0)), w.x),
-      mix(hash31(i + vec3<f32>(0.0, 1.0, 0.0)), hash31(i + vec3<f32>(1.0, 1.0, 0.0)), w.x),
-      w.y,
-    ),
-    mix(
-      mix(hash31(i + vec3<f32>(0.0, 0.0, 1.0)), hash31(i + vec3<f32>(1.0, 0.0, 1.0)), w.x),
-      mix(hash31(i + vec3<f32>(0.0, 1.0, 1.0)), hash31(i + vec3<f32>(1.0, 1.0, 1.0)), w.x),
-      w.y,
-    ),
-    w.z,
-  );
-}
-
-fn fbmCloudFine(p: vec3<f32>) -> f32 {
-  var s = 0.0;
-  var a = 0.54;
-  var q = p;
-  for (var i = 0; i < 4; i = i + 1) {
-    s += a * noise3(q);
-    q = q * 2.05 + vec3<f32>(11.3, 6.7, 19.1);
-    a *= 0.46;
-  }
-  return s;
-}
-
+// Smooth cubic-Hermite interpolated FFT cascade lookup eliminates piecewise bilinear faceting!
 fn sampleFftCascade(cascade: u32, worldXZ: vec2<f32>, lengthM: f32) -> vec3<f32> {
   let uv = fract(worldXZ / max(lengthM, 1.0));
   let fc = uv * 64.0;
   let i0 = vec2<u32>(floor(fc)) & vec2<u32>(63u);
   let i1 = (i0 + vec2<u32>(1u)) & vec2<u32>(63u);
-  let f = fract(fc);
+  let fRaw = fract(fc);
+  let f = fRaw * fRaw * (3.0 - 2.0 * fRaw);
   let base = cascade * 4096u;
   let c00 = fftBuf[base + i0.y * 64u + i0.x].xyz;
   let c10 = fftBuf[base + i0.y * 64u + i1.x].xyz;
@@ -527,303 +1117,105 @@ fn sampleFftCascade(cascade: u32, worldXZ: vec2<f32>, lengthM: f32) -> vec3<f32>
   return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
 }
 
-fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> vec4<f32> {
-  // Returns (height, normal.x, normal.z, foamFactor)
+fn evalOceanHeight(worldXZ: vec2<f32>, dist: f32) -> vec2<f32> {
   let L0 = u.screen.z;
   let L1 = u.screen.w;
   let L2 = u.eqRow0.w;
-
   let c0 = sampleFftCascade(0u, worldXZ, L0);
   let c1 = sampleFftCascade(1u, worldXZ, L1);
   let c2 = sampleFftCascade(2u, worldXZ, L2);
+  let distAtten1 = exp(-dist * 0.0018);
+  let distAtten2 = exp(-dist * 0.0065);
+  let amp = 0.36 + u.oceanSpec.z * 0.38;
+  let h = (c0.x * 0.68 + c1.x * 0.32 * distAtten1 + c2.x * 0.14 * distAtten2) * amp;
+  return vec2<f32>(h, c0.y);
+}
 
-  let distAtten = exp(-dist * 0.0022);
-  let h = (c0.x * 0.72 + c1.x * 0.34 + c2.x * 0.14 * distAtten) * (0.42 + u.oceanSpec.z * 0.45);
+// Organic staggered raindrop capillary ring layer (zero regular grid donuts!)
+fn sampleRainRipples(worldXZ: vec2<f32>, t: f32, scale: f32, seedOff: vec2<f32>) -> vec2<f32> {
+  let p = worldXZ * scale + seedOff;
+  let cell = floor(p);
+  let local = fract(p);
+  let seed = hash21(cell);
+  // Jitter each drop center well inside its cell so rings never align on a grid
+  let center = vec2<f32>(
+    0.22 + 0.56 * hash21(cell + vec2<f32>(11.3, 4.7)),
+    0.22 + 0.56 * hash21(cell + vec2<f32>(27.1, 19.3)),
+  );
+  let delta = local - center;
+  let rDist = length(delta);
+  let rAge = fract(t * (0.85 + seed * 0.55) + seed * 7.3);
+  let front = rAge * 0.42;
+  let env = exp(-abs(rDist - front) * 26.0) * (1.0 - rAge) * smoothstep(0.01, 0.06, rAge) * (1.0 - smoothstep(0.32, 0.46, rDist));
+  let wave = sin((rDist - front) * 58.0) * env;
+  let dir = delta / max(rDist, 0.015);
+  return dir * wave;
+}
 
-  // Analytical finite-difference normal from all 3 Metal FFT cascades
-  let eps0 = max(0.32, dist * 0.0045);
-  let hx = (sampleFftCascade(0u, worldXZ + vec2<f32>(eps0, 0.0), L0).x * 0.72
-          + sampleFftCascade(1u, worldXZ + vec2<f32>(eps0, 0.0), L1).x * 0.34
-          + sampleFftCascade(2u, worldXZ + vec2<f32>(eps0, 0.0), L2).x * 0.14 * distAtten) * (0.42 + u.oceanSpec.z * 0.45);
-  let hz = (sampleFftCascade(0u, worldXZ + vec2<f32>(0.0, eps0), L0).x * 0.72
-          + sampleFftCascade(1u, worldXZ + vec2<f32>(0.0, eps0), L1).x * 0.34
-          + sampleFftCascade(2u, worldXZ + vec2<f32>(0.0, eps0), L2).x * 0.14 * distAtten) * (0.42 + u.oceanSpec.z * 0.45);
+struct OceanSample {
+  height     : f32,
+  slope      : vec2<f32>,
+  waveSlope  : vec2<f32>, // slope without rain ripples (used for clean bioluminescence!)
+  foam       : f32,
+};
 
-  var sx = (hx - h) / eps0;
-  var sz = (hz - h) / eps0;
+fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
+  let hSample = evalOceanHeight(worldXZ, dist);
+  let h = hSample.x;
 
-  // Multi-directional organic Gerstner/capillary micro-waves (non-harmonic angles — zero ring patterns!)
+  // Symmetric central-difference gradient scaled smoothly with distance -> zero faceted banding!
+  let eps = max(0.55, dist * 0.0055);
+  let hxp = evalOceanHeight(worldXZ + vec2<f32>(eps, 0.0), dist).x;
+  let hxm = evalOceanHeight(worldXZ - vec2<f32>(eps, 0.0), dist).x;
+  let hzp = evalOceanHeight(worldXZ + vec2<f32>(0.0, eps), dist).x;
+  let hzm = evalOceanHeight(worldXZ - vec2<f32>(0.0, eps), dist).x;
+
+  var sx = (hxp - hxm) / (2.0 * eps);
+  var sz = (hzp - hzm) / (2.0 * eps);
+
+  // Multi-directional organic Gerstner/capillary micro-waves (6 non-harmonic angles)
   let t = u.camPos.w;
   let wDir = vec2<f32>(cos(u.oceanSpec.y), sin(u.oceanSpec.y));
-  let capFade = exp(-dist * 0.0085);
-  let windScale = clamp(0.45 + u.oceanSpec.x * 0.085, 0.45, 1.65) * (0.55 + u.oceanSpec.w * 0.45);
-  let waveDirs = array<vec2<f32>, 5>(
+  let capFade = exp(-dist * 0.0075);
+  let windScale = clamp(0.42 + u.oceanSpec.x * 0.075, 0.42, 1.50) * (0.52 + u.oceanSpec.w * 0.42);
+  var waveDirs = array<vec2<f32>, 6>(
     normalize(wDir + vec2<f32>(0.28, -0.19)),
     normalize(vec2<f32>(wDir.x * 0.72 - wDir.y * 0.69, wDir.x * 0.69 + wDir.y * 0.72)),
     normalize(vec2<f32>(wDir.x * 0.41 + wDir.y * 0.91, -wDir.x * 0.91 + wDir.y * 0.41)),
     normalize(vec2<f32>(-wDir.x * 0.35 + wDir.y * 0.93, -wDir.x * 0.93 - wDir.y * 0.35)),
     normalize(vec2<f32>(wDir.x * 0.89 + wDir.y * 0.45, -wDir.x * 0.45 + wDir.y * 0.89)),
+    normalize(vec2<f32>(wDir.x * 0.56 - wDir.y * 0.83, wDir.x * 0.83 + wDir.y * 0.56)),
   );
-  let waveFreqs = array<f32, 5>(0.24, 0.43, 0.86, 1.62, 2.95);
-  let waveAmps  = array<f32, 5>(0.095, 0.068, 0.048, 0.032, 0.019);
-  for (var wi : u32 = 0u; wi < 5u; wi = wi + 1u) {
+  var waveFreqs = array<f32, 6>(0.21, 0.39, 0.78, 1.48, 2.65, 4.40);
+  var waveAmps  = array<f32, 6>(0.072, 0.054, 0.040, 0.028, 0.017, 0.010);
+  for (var wi : u32 = 0u; wi < 6u; wi = wi + 1u) {
     let dir = waveDirs[wi];
     let k = waveFreqs[wi];
-    let omega = sqrt(9.81 * k) * 0.65;
-    let ph = dot(worldXZ, dir) * k - t * omega + f32(wi) * 1.73;
+    let omega = sqrt(9.81 * k) * 0.62;
+    let ph = dot(worldXZ, dir) * k - t * omega + f32(wi) * 1.97;
     let dSlope = cos(ph) * waveAmps[wi] * windScale * capFade;
     sx += dir.x * dSlope;
     sz += dir.y * dSlope;
   }
 
-  // Rain drop ripples when rain > 0
+  let waveSlope = vec2<f32>(sx, sz);
+
+  // Subtle organic multi-layer raindrop ripples (rotated so zero grid artifacts, excluded from biolum shear!)
   let rain = u.nightAndBio.w;
-  if (rain > 0.02 && dist < 85.0) {
-    let rCell = floor(worldXZ * 1.6);
-    let rLocal = fract(worldXZ * 1.6) - 0.5;
-    let rSeed = hash21(rCell);
-    let rAge = fract(t * (0.9 + rSeed * 0.6) + rSeed);
-    let rDist = length(rLocal);
-    let ring = sin((rDist - rAge * 0.55) * 42.0) * exp(-abs(rDist - rAge * 0.55) * 14.0) * (1.0 - rAge);
-    let rWeight = rain * exp(-dist * 0.03) * 0.22;
-    sx += ring * rLocal.x * rWeight * 10.0;
-    sz += ring * rLocal.y * rWeight * 10.0;
+  if (rain > 0.02 && dist < 72.0) {
+    let r1 = sampleRainRipples(worldXZ, t, 1.35, vec2<f32>(0.0, 0.0));
+    let rotXZ = vec2<f32>(worldXZ.x * 0.80 - worldXZ.y * 0.60, worldXZ.x * 0.60 + worldXZ.y * 0.80);
+    let r2 = sampleRainRipples(rotXZ, t * 1.13 + 3.1, 2.05, vec2<f32>(17.4, 9.2));
+    let rWeight = rain * exp(-dist * 0.042) * 0.24;
+    sx += (r1.x + r2.x * 0.75) * rWeight;
+    sz += (r1.y + r2.y * 0.75) * rWeight;
   }
 
-  // Crest breaking foam driven by steepness + choppy displacement
-  let slopeMag = length(vec2<f32>(sx, sz));
-  let crest = clamp((slopeMag - (0.36 - u.oceanOptics.x * 0.16)) * 2.4 + max(c0.y, 0.0) * 0.45, 0.0, 1.0);
-  let foam = clamp(crest * u.oceanOptics.y * 1.6, 0.0, 1.0);
-  return vec4<f32>(h, sx, sz, foam);
-}
-
-fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
-  let sunDir = normalize(u.sunDir.xyz);
-  let moonDir = normalize(u.moonDir.xyz);
-  let night = u.nightAndBio.x;
-  let twilight = u.eqRow1.w;
-  let turb = u.sandColor.w;
-  let y = clamp(rd.y, 0.0, 1.0);
-
-  // Physical Rayleigh + Ozone + Mie horizon gradient
-  let dayZen = vec3<f32>(0.055, 0.175, 0.48);
-  let dayHor = vec3<f32>(0.44, 0.65, 0.86) * (0.92 + turb * 0.06);
-  let twiZen = vec3<f32>(0.085, 0.125, 0.34);
-  let twiHor = vec3<f32>(1.12, 0.42, 0.18);
-  let nitZen = vec3<f32>(0.005, 0.011, 0.028);
-  let nitHor = vec3<f32>(0.018, 0.036, 0.072);
-
-  var zenith = mix(mix(dayZen, twiZen, twilight), nitZen, night);
-  var horiz = mix(mix(dayHor, twiHor, twilight), nitHor, night);
-
-  // Warm sunset anti-solar belt & solar azimuth glow
-  let sunDot = max(dot(rd, sunDir), 0.0);
-  let horizFactor = pow(1.0 - y, 3.8);
-  var col = mix(horiz, zenith, pow(y, 0.48));
-  col += vec3<f32>(1.1, 0.42, 0.14) * (twilight * horizFactor * (0.35 + 0.85 * pow(sunDot, 2.2)));
-
-  // Mie solar aureole & disc
-  let sunUp = smoothstep(-0.08, 0.05, sunDir.y);
-  let mie = (pow(sunDot, 8.0) * 0.28 + pow(sunDot, 64.0) * 1.15) * sunUp;
-  let disc = smoothstep(0.99935, 0.99975, sunDot) * 10.5 * sunUp;
-  let sunTint = mix(vec3<f32>(1.0, 0.94, 0.84), vec3<f32>(1.35, 0.56, 0.22), twilight);
-  col += sunTint * (mie + disc);
-
-  // Orbiting Moon glow & phase-lit disc
-  let moonDot = max(dot(rd, moonDir), 0.0);
-  let moonUp = smoothstep(-0.04, 0.06, moonDir.y);
-  let moonIllum = u.moonDir.w;
-  let moonHalo = (pow(moonDot, 14.0) * 0.08 + pow(moonDot, 120.0) * 0.32) * moonUp * (0.2 + moonIllum * 0.8) * night;
-  let moonDisc = smoothstep(0.99945, 0.99972, moonDot) * (0.85 + moonIllum * 2.2) * moonUp * (0.35 + night * 0.65);
-  col += vec3<f32>(0.68, 0.80, 1.0) * (moonHalo + moonDisc);
-
-  // Real J2000-rotated Milky Way & all-Earth starfield at night!
-  if (includeStars && night > 0.12 && rd.y > 0.005) {
-    let eq = normalize(vec3<f32>(
-      dot(u.eqRow0.xyz, rd),
-      dot(u.eqRow1.xyz, rd),
-      dot(u.eqRow2.xyz, rd),
-    ));
-    // Galactic plane normal in J2000 equatorial coordinates
-    let galN = normalize(vec3<f32>(-0.8676, -0.1981, 0.4560));
-    let galLat = abs(dot(eq, galN));
-    let mwBand = exp(-galLat * galLat * 26.0) * (0.65 + 0.35 * noise3(eq * 7.5));
-    let dustLane = 1.0 - 0.52 * exp(-galLat * galLat * 190.0) * noise3(eq * 14.0 + vec3<f32>(2.1, 4.3, 1.7));
-    let starVis = night * smoothstep(0.01, 0.22, rd.y) * (1.0 - moonIllum * 0.38) * u.bioColor.w;
-    col += vec3<f32>(0.11, 0.14, 0.22) * (mwBand * dustLane * starVis * 0.52);
-
-    // Multi-scale crisp pinpoint stars (no grid striations via 3D direction hashing)
-    let cell1 = floor(eq * 240.0);
-    let h1 = hash31(cell1);
-    if (h1 > 0.994) {
-      let jitter = vec3<f32>(hash31(cell1 + 1.1), hash31(cell1 + 2.3), hash31(cell1 + 3.7)) - 0.5;
-      let starDir = normalize(cell1 + 0.5 + jitter * 0.72);
-      let ang = length(eq - starDir) * 240.0;
-      let core = exp(-ang * ang * 22.0);
-      let temp = hash31(cell1 + 9.4);
-      let sTint = mix(vec3<f32>(0.72, 0.84, 1.0), vec3<f32>(1.0, 0.88, 0.68), temp);
-      let twk = 0.78 + 0.22 * sin(u.camPos.w * 2.8 + h1 * 400.0);
-      col += sTint * (core * starVis * twk * (1.2 + (h1 - 0.994) * 320.0));
-    }
-  }
-  return col;
-}
-
-// Hierarchical 2-Level 64-Bit Nanite Cloud Brickmap Volumetric Raymarcher!
-fn traceNaniteCloudBrickmap(rd: vec3<f32>, pixelJitter: f32) -> vec4<f32> {
-  if (rd.y < 0.008 || u.cloudSpec.x < 0.02) {
-    return vec4<f32>(0.0, 0.0, 0.0, 1.0);
-  }
-
-  let baseKm = u.cloudSpec.z;
-  let topKm = max(baseKm + 0.6, u.cloudSpec.w);
-  let spanXZ = 44.0;
-  let halfXZ = spanXZ * 0.5;
-  let brickXZ = spanXZ / f32(CMX);
-  let brickY = (topKm - baseKm) / f32(CMY);
-
-  let invRdY = 1.0 / max(rd.y, 0.008);
-  let t0 = baseKm * invRdY;
-  let t1 = min(topKm * invRdY, 32.0);
-  if (t1 <= t0) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
-
-  let sunDir = normalize(u.sunDir.xyz);
-  let moonDir = normalize(u.moonDir.xyz);
-  let night = u.nightAndBio.x;
-  let twilight = u.eqRow1.w;
-  let lightDir = select(sunDir, moonDir, night > 0.65);
-
-  // Dual-lobe Henyey-Greenstein phase for silver lining & soft back-scatter
-  let cosTheta = dot(rd, lightDir);
-  let g1 = 0.68;
-  let g2 = -0.25;
-  let p1 = (1.0 - g1 * g1) / (4.0 * PI * pow(max(1.0 + g1 * g1 - 2.0 * g1 * cosTheta, 0.05), 1.5));
-  let p2 = (1.0 - g2 * g2) / (4.0 * PI * pow(max(1.0 + g2 * g2 - 2.0 * g2 * cosTheta, 0.05), 1.5));
-  let phase = mix(p2, p1, 0.72) * 3.8;
-
-  let lightColor = select(
-    mix(vec3<f32>(1.15, 1.08, 0.98), vec3<f32>(1.65, 0.62, 0.24), twilight),
-    vec3<f32>(0.22, 0.34, 0.56) * (0.35 + u.moonDir.w * 1.15),
-    night > 0.65,
-  );
-  let ambTop = select(
-    mix(vec3<f32>(0.34, 0.46, 0.68), vec3<f32>(0.52, 0.28, 0.36), twilight),
-    vec3<f32>(0.025, 0.046, 0.095),
-    night > 0.65,
-  );
-  let ambBot = select(
-    mix(vec3<f32>(0.11, 0.16, 0.24), vec3<f32>(0.18, 0.10, 0.16), twilight),
-    vec3<f32>(0.008, 0.014, 0.032),
-    night > 0.65,
-  );
-
-  var scattered = vec3<f32>(0.0);
-  var transmittance = 1.0;
-  let steps : u32 = 38u;
-  let dt = (t1 - t0) / f32(steps);
-  var t = t0 + dt * pixelJitter;
-
-  let debugBricks = u.cloudWind.w > 0.5;
-
-  for (var i : u32 = 0u; i < steps; i = i + 1u) {
-    if (transmittance < 0.025 || t >= t1) { break; }
-    let posKm = rd * t;
-    let bxF = (posKm.x + halfXZ) / brickXZ;
-    let byF = (posKm.y - baseKm) / brickY;
-    let bzF = (posKm.z + halfXZ) / brickXZ;
-
-    if (bxF < 0.0 || bxF >= f32(CMX) || byF < 0.0 || byF >= f32(CMY) || bzF < 0.0 || bzF >= f32(CMZ)) {
-      t += dt;
-      continue;
-    }
-
-    let bx = u32(bxF);
-    let by = u32(byF);
-    let bz = u32(bzF);
-    let bIdx = bx + bz * CMX + by * (CMX * CMZ);
-    let brick = cloudBricks[bIdx];
-
-    // Nanite 64-bit empty brick skip: 1 bitwise test skips empty sky immediately!
-    if (brick.maskLo == 0u && brick.maskHi == 0u) {
-      t += dt * 1.45;
-      continue;
-    }
-
-    // Check 4×4×4 sub-voxel bit inside the 64-bit brick mask
-    let lx = min(3u, u32(fract(bxF) * 4.0));
-    let ly = min(3u, u32(fract(byF) * 4.0));
-    let lz = min(3u, u32(fract(bzF) * 4.0));
-    let bitIdx = lx + (ly << 2u) + (lz << 4u);
-    let subHit = select((brick.maskHi & (1u << (bitIdx - 32u))) != 0u, (brick.maskLo & (1u << bitIdx)) != 0u, bitIdx < 32u);
-    if (!subHit) {
-      t += dt * 0.9;
-      continue;
-    }
-
-    // Trilinearly sample smooth cloud brick density across neighbor bricks (eliminates any brick-boundary seam!)
-    let cPos = vec3<f32>(bxF - 0.5, byF - 0.5, bzF - 0.5);
-    let c0 = clamp(vec3<i32>(floor(cPos)), vec3<i32>(0), vec3<i32>(i32(CMX) - 1, i32(CMY) - 1, i32(CMZ) - 1));
-    let c1 = min(c0 + vec3<i32>(1), vec3<i32>(i32(CMX) - 1, i32(CMY) - 1, i32(CMZ) - 1));
-    let cf = clamp(fract(cPos), vec3<f32>(0.0), vec3<f32>(1.0));
-    let d000 = cloudBricks[u32(c0.x) + u32(c0.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
-    let d100 = cloudBricks[u32(c1.x) + u32(c0.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
-    let d010 = cloudBricks[u32(c0.x) + u32(c0.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
-    let d110 = cloudBricks[u32(c1.x) + u32(c0.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
-    let d001 = cloudBricks[u32(c0.x) + u32(c1.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
-    let d101 = cloudBricks[u32(c1.x) + u32(c1.z) * CMX + u32(c0.y) * (CMX * CMZ)].avgDensity;
-    let d011 = cloudBricks[u32(c0.x) + u32(c1.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
-    let d111 = cloudBricks[u32(c1.x) + u32(c1.z) * CMX + u32(c1.y) * (CMX * CMZ)].avgDensity;
-    let smoothBrickDensity = mix(
-      mix(mix(d000, d100, cf.x), mix(d010, d110, cf.x), cf.y),
-      mix(mix(d001, d101, cf.x), mix(d011, d111, cf.x), cf.y),
-      cf.z,
-    );
-
-    // Smooth continuous volumetric density inside occupied Nanite sub-voxel (sculpted cumulus!)
-    let hNorm = clamp((posKm.y - baseKm) / (topKm - baseKm), 0.0, 1.0);
-    let detail = fbmCloudFine(vec3<f32>(posKm.x + u.cloudWind.x, posKm.y * 1.3, posKm.z + u.cloudWind.y) * 0.72);
-    let d = smoothBrickDensity * smoothstep(0.28, 0.78, detail) * 1.65;
-
-    if (d > 0.008) {
-      // Fast 3-tap sun-direction optical depth through the 64-bit cloud brickmap for dark sculpted bases!
-      var sunTau = 0.0;
-      for (var sTap : u32 = 1u; sTap <= 3u; sTap = sTap + 1u) {
-        let sp = posKm + lightDir * (f32(sTap) * 0.65);
-        let sbx = (sp.x + halfXZ) / brickXZ;
-        let sby = (sp.y - baseKm) / brickY;
-        let sbz = (sp.z + halfXZ) / brickXZ;
-        if (sbx >= 0.0 && sbx < f32(CMX) && sby >= 0.0 && sby < f32(CMY) && sbz >= 0.0 && sbz < f32(CMZ)) {
-          let sb = cloudBricks[u32(sbx) + u32(sbz) * CMX + u32(sby) * (CMX * CMZ)];
-          sunTau += sb.maxDensity * 0.85;
-        }
-      }
-
-      let beer = exp(-sunTau * 1.85);
-      let powder = 1.0 - exp(-d * 2.8);
-      let multiScatter = max(beer, exp(-sunTau * 0.42) * 0.34);
-      let direct = lightColor * (multiScatter * phase * (0.42 + 0.58 * powder));
-      let ambient = mix(ambBot, ambTop, pow(hNorm, 0.85));
-
-      var stepCol = direct + ambient;
-      if (debugBricks) {
-        let brickTint = vec3<f32>(
-          fract(sin(f32(bIdx) * 12.9898) * 43758.5453),
-          fract(sin(f32(bIdx) * 78.233) * 23421.631),
-          fract(sin(f32(bIdx) * 39.425) * 19191.231),
-        );
-        stepCol = mix(stepCol, 0.22 + 0.95 * brickTint, 0.72);
-      }
-
-      let alpha = 1.0 - exp(-d * dt * 1.15);
-      scattered += stepCol * (transmittance * alpha);
-      transmittance *= (1.0 - alpha);
-    }
-    t += dt;
-  }
-
-  // Horizon aerial fade so distant cloud deck melts seamlessly into the sky
-  let horizFade = smoothstep(0.008, 0.14, rd.y);
-  return vec4<f32>(scattered * horizFade, mix(1.0, transmittance, horizFade));
+  // Crest breaking foam driven by physical wave steepness + choppy displacement
+  let waveSlopeMag = length(waveSlope);
+  let crest = clamp((waveSlopeMag - (0.36 - u.oceanOptics.x * 0.16)) * 2.2 + max(hSample.y, 0.0) * 0.42, 0.0, 1.0);
+  let foam = clamp(crest * u.oceanOptics.y * 1.45, 0.0, 1.0);
+  return OceanSample(h, vec2<f32>(sx, sz), waveSlope, foam);
 }
 
 @compute @workgroup_size(8, 8, 1)
@@ -832,27 +1224,29 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let h = u32(u.screen.y);
   if (gid.x >= w || gid.y >= h) { return; }
 
-  let uv = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5) / u.screen.xy) * 2.0 - 1.0;
-  let ndc = vec2<f32>(uv.x, -uv.y);
+  let uv01 = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5)) / u.screen.xy;
+  let ndc = vec2<f32>(uv01.x * 2.0 - 1.0, 1.0 - uv01.y * 2.0);
   let rd = normalize(
     u.camForward.xyz
     + u.camRight.xyz * (ndc.x * u.camRight.w * u.camUp.w)
     + u.camUp.xyz * (ndc.y * u.camRight.w)
   );
 
-  // Interleaved Gradient Noise jitter for zero-ripple cloud raymarching
-  let ign = fract(52.9829189 * fract(0.06711056 * f32(gid.x) + 0.00583715 * f32(gid.y) + fract(u.camPos.w * 0.71) * 17.0));
-
-  let skyBase = evalAtmosphereSky(rd, true);
+  let ign = fract(52.9829189 * fract(0.06711056 * f32(gid.x) + 0.00583715 * f32(gid.y) + u.cloudExtra.x * 0.61803398875));
 
   if (rd.y >= 0.0) {
-    let clouds = traceNaniteCloudBrickmap(rd, ign);
+    let skyBase = evalAtmosphereSky(rd, true);
+    // Single hardware-bilinear fetch from spatially & temporally denoised 3D cloud buffer!
+    let clouds = textureSampleLevel(cloudResolvedTex, cloudSamp, uv01, 0.0);
     var col = skyBase * clouds.a + clouds.rgb;
-    // Volumetric coastal vapor fog near horizon
+
+    // Soft layered coastal vapor mist hugging the horizon
     let fogDens = u.oceanOptics.z;
     if (fogDens > 0.01) {
-      let fogBand = exp(-rd.y * (14.0 - fogDens * 7.0)) * fogDens * 0.82;
-      let fogCol = mix(vec3<f32>(0.55, 0.64, 0.74), vec3<f32>(0.04, 0.07, 0.12), u.nightAndBio.x);
+      let mistN = 0.72 + 0.28 * noise3(vec3<f32>(rd.x * 4.5 + u.cloudWind.x * 0.25, rd.y * 12.0, rd.z * 4.5 + u.cloudWind.y * 0.25));
+      let fogBand = exp(-rd.y * (14.5 - fogDens * 7.2)) * fogDens * 0.86 * mistN;
+      let horizRef = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.03, rd.z)), false);
+      let fogCol = mix(horizRef, mix(vec3<f32>(0.58, 0.66, 0.76), vec3<f32>(0.035, 0.065, 0.115), u.nightAndBio.x), 0.52);
       col = mix(col, fogCol, clamp(fogBand, 0.0, 0.92));
     }
     textureStore(outHdr, vec2<i32>(gid.xy), vec4<f32>(col, 1.0));
@@ -863,21 +1257,21 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let tPlane = -u.camPos.y / min(rd.y, -1e-4);
   let hitXZ0 = u.camPos.xz + rd.xz * min(tPlane, 2200.0);
   let surf0 = evalOceanSurface(hitXZ0, min(tPlane, 2200.0));
-  let tRefined = max(0.2, (surf0.x - u.camPos.y) / min(rd.y, -1e-4));
+  let tRefined = max(0.2, (surf0.height - u.camPos.y) / min(rd.y, -1e-4));
   let dist = min(tRefined, 2200.0);
   let hitXZ = u.camPos.xz + rd.xz * dist;
   let surf = evalOceanSurface(hitXZ, dist);
 
-  let N = normalize(vec3<f32>(-surf.y, 1.0, -surf.z));
+  let N = normalize(vec3<f32>(-surf.slope.x, 1.0, -surf.slope.y));
   let V = -rd;
   let NdotV = max(dot(N, V), 0.002);
   let fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
 
-  // Reflected Sky + Nanite Volumetric Clouds on Ocean Waves!
+  // Reflected Sky + Continuous Volumetric Clouds on Ocean Waves (zero brick artifacts!)
   var reflDir = reflect(rd, N);
-  reflDir.y = max(reflDir.y, 0.015);
+  reflDir.y = max(reflDir.y, 0.014);
   let reflSky = evalAtmosphereSky(reflDir, false);
-  let reflClouds = traceNaniteCloudBrickmap(reflDir, ign);
+  let reflClouds = traceContinuousClouds(reflDir, ign, 18u, true);
   let envRefl = reflSky * reflClouds.a + reflClouds.rgb;
 
   // Spatially-varying shallow turquoise sandbar bathymetry + Beer-Lambert water optics
@@ -888,80 +1282,82 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let moonDir = normalize(u.moonDir.xyz);
   let night = u.nightAndBio.x;
   let twilight = u.eqRow1.w;
+  let rain = u.nightAndBio.w;
   let lightDir = select(sunDir, moonDir, night > 0.65);
 
-  let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * 1.1, 0.04, night > 0.65);
+  let dayWaterScale = mix(1.0, 4.4, smoothstep(0.05, 0.50, sunDir.y));
+  let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * dayWaterScale * 1.18 * (1.0 - rain * 0.45), 0.04, night > 0.65);
   let deepWater = select(
-    mix(vec3<f32>(0.012, 0.095, 0.155), vec3<f32>(0.02, 0.065, 0.11), twilight),
+    mix(vec3<f32>(0.016, 0.168, 0.285) * dayWaterScale, vec3<f32>(0.022, 0.068, 0.118), twilight),
     vec3<f32>(0.003, 0.012, 0.028),
     night > 0.65,
   );
   // Subsurface wave crest emerald scatter
-  let sss = pow(max(dot(V, -lightDir + N * 0.5), 0.0), 4.0) * max(surf.x * 0.6 + 0.3, 0.0) * select(0.55, 0.04, night > 0.65);
-  let bodyCol = mix(deepWater, sandLit, clamp(absorb.g * 0.72, 0.0, 0.78)) + vec3<f32>(0.02, 0.34, 0.36) * sss;
+  let sss = pow(max(dot(V, -lightDir + N * 0.5), 0.0), 4.0) * max(surf.height * 0.6 + 0.3, 0.0) * select(0.55 * dayWaterScale * (1.0 - rain * 0.55), 0.04, night > 0.65);
+  let bodyCol = mix(deepWater, sandLit, clamp(absorb.g * 0.62, 0.0, 0.68)) + vec3<f32>(0.02, 0.36, 0.40) * sss;
 
-  // Crisp GGX-like sun/moon specular glint ribbon
-  let H = normalize(lightDir + V);
-  let NdotH = max(dot(N, H), 0.0);
-  let rough = clamp(0.035 + dist * 0.00025 + u.oceanSpec.x * 0.004, 0.03, 0.28);
-  let specPow = mix(950.0, 48.0, rough * 3.0);
-  let specTint = select(
-    mix(vec3<f32>(1.15, 1.08, 0.96), vec3<f32>(1.65, 0.72, 0.28), twilight),
-    vec3<f32>(0.55, 0.72, 1.0) * (0.25 + u.moonDir.w * 0.9),
+  // Crisp GGX-like sun/moon specular glint ribbon (strictly gated above horizon so submerged sun never streaks!)
+  let specLightVis = select(
+    smoothstep(-0.015, 0.045, sunDir.y),
+    smoothstep(-0.015, 0.05, moonDir.y),
     night > 0.65,
   );
-  let spec = pow(NdotH, specPow) * specTint * (1.8 / (rough * 12.0 + 0.4));
+  let H = normalize(lightDir + V);
+  let NdotH = max(dot(N, H), 0.0);
+  let rough = clamp(0.038 + dist * 0.00024 + u.oceanSpec.x * 0.004 + rain * 0.04, 0.032, 0.30);
+  let specPow = mix(920.0, 44.0, rough * 3.0);
+  let noonSpecBoost = mix(1.0, 2.3, smoothstep(0.05, 0.50, sunDir.y));
+  let specTint = select(
+    mix(vec3<f32>(1.18, 1.10, 0.98), vec3<f32>(1.65, 0.72, 0.28), twilight) * (noonSpecBoost * (1.0 - rain * 0.72)),
+    vec3<f32>(0.55, 0.72, 1.0) * ((0.25 + u.moonDir.w * 0.9) * (1.0 - rain * 0.70)),
+    night > 0.65,
+  );
+  let spec = pow(NdotH, specPow) * specTint * (1.7 / (rough * 12.0 + 0.4)) * specLightVis;
 
-  var waterCol = mix(bodyCol, envRefl, clamp(fresnel * 0.94, 0.04, 0.96)) + spec;
+  let reflCap = mix(0.92, 0.72, smoothstep(0.08, 0.48, sunDir.y));
+  var waterCol = mix(bodyCol, envRefl, clamp(fresnel * reflCap, 0.04, reflCap)) + spec;
 
   // Breaking wave crest foam
   let foamCol = mix(vec3<f32>(0.88, 0.93, 0.97), vec3<f32>(0.08, 0.12, 0.18), night);
-  waterCol = mix(waterCol, foamCol, surf.w * 0.75);
+  waterCol = mix(waterCol, foamCol, surf.foam * 0.72);
 
-  // Midnight bioluminescent dinoflagellate glow — organic luminous electric-cyan crests & pockets on deep dark water
-  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.10, 0.78, night);
+  // Midnight bioluminescent dinoflagellate glow — driven purely by ocean wave shear (never rain rings!)
+  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.18, 0.80, night);
   if (bioIntensity > 0.02) {
-    let slopeMag = length(vec2<f32>(surf.y, surf.z));
-    // Crisp shear streaks along active wave ridges & micro-crests (leaving calm troughs deep midnight navy)
-    let crestShear = pow(smoothstep(0.085, 0.36, slopeMag + surf.w * 0.95), 1.35);
+    let slopeMag = length(surf.waveSlope);
+    let crestShear = pow(smoothstep(0.085, 0.35, slopeMag + surf.foam * 0.90), 1.35);
     let flowT = u.camPos.w * 0.12;
     let driftA = noise3(vec3<f32>(hitXZ.x * 0.045 + flowT * 0.3, flowT * 0.18, hitXZ.y * 0.045 - flowT * 0.18));
     let driftB = noise3(vec3<f32>(hitXZ.x * 0.14 - flowT * 0.22, flowT * 0.32, hitXZ.y * 0.14 + flowT * 0.24));
     let driftFine = noise3(vec3<f32>(hitXZ.x * 0.42 + flowT * 0.4, flowT * 0.45, hitXZ.y * 0.42));
     let bioPocket = pow(smoothstep(0.42, 0.82, driftA * 0.62 + driftB * 0.38), 1.6);
     let filament = crestShear * (0.28 + 0.95 * bioPocket) * (0.65 + 0.55 * driftFine);
-    let subtleSwirl = bioPocket * smoothstep(0.035, 0.18, slopeMag) * (0.35 + 0.65 * driftFine) * 0.26;
+    let subtleSwirl = bioPocket * smoothstep(0.035, 0.18, slopeMag) * (0.35 + 0.65 * driftFine) * 0.24;
     let nearFade = exp(-dist * 0.0085) * smoothstep(0.8, 4.5, dist);
-    // Compensate for night auto-exposure so glow stays luminous & magical without flooding the whole sea
     let nightExpComp = 1.0 / max(u.camForward.w, 1.0);
-    let bioGlow = (filament * 3.1 + subtleSwirl * 2.2) * bioIntensity * nearFade * nightExpComp;
-    // Rich deep sapphire-blue halo fading into electric turquoise-cyan at peak wave shear
+    let bioGlow = (filament * 2.9 + subtleSwirl * 2.0) * bioIntensity * nearFade * nightExpComp;
     let bioHue = mix(vec3<f32>(0.02, 0.56, 1.0), vec3<f32>(0.10, 1.0, 0.94), clamp(crestShear * 1.25, 0.0, 1.0));
     waterCol += bioHue * bioGlow;
   }
 
-  // Horizon aerial fog & vapor mist
+  // Horizon aerial fog & coastal mist matching sky horizon seamlessly
   let fogDens = u.oceanOptics.z;
   let fogT = 1.0 - exp(-dist * (0.00055 + fogDens * 0.011));
-  let horizSky = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.02, rd.z)), false);
-  let fogCol = mix(horizSky, mix(vec3<f32>(0.55, 0.64, 0.74), vec3<f32>(0.03, 0.06, 0.11), night), fogDens * 0.55);
+  let horizSky = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.025, rd.z)), false);
+  let fogCol = mix(horizSky, mix(vec3<f32>(0.58, 0.66, 0.76), vec3<f32>(0.035, 0.065, 0.115), night), fogDens * 0.52);
   waterCol = mix(waterCol, fogCol, clamp(fogT, 0.0, 0.98));
 
   // Optional inspection modes on /lab/ripple
   let modeIdx = u32(u.oceanOptics.w + 0.5);
   if (modeIdx == 2u) {
-    // Bathymetry depth heatmap
     let dNorm = clamp(waterDepthM / 20.0, 0.0, 1.0);
     waterCol = mix(vec3<f32>(0.12, 0.92, 0.85), vec3<f32>(0.02, 0.08, 0.35), dNorm);
   } else if (modeIdx == 3u) {
-    // Seabed sand reflectance
     waterCol = u.sandColor.rgb * (0.35 + 0.65 * sandNoise);
   } else if (modeIdx == 4u) {
-    // Surface normals
     waterCol = N * 0.5 + 0.5;
   } else if (modeIdx == 5u) {
-    // Bioluminescence shear isolation
-    let bioOnly = smoothstep(0.12, 0.52, length(vec2<f32>(surf.y, surf.z)) + surf.w * 0.9);
+    let bioOnly = smoothstep(0.12, 0.52, length(surf.waveSlope) + surf.foam * 0.9);
     waterCol = u.bioColor.rgb * (bioOnly * 2.4);
   }
 
@@ -970,15 +1366,816 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 `;
 }
 
+/* ------ Pass 3b: Hardware Additive Real J2000 Starfield Render Pass ------ */
+const METAL_STARS_WGSL = /* wgsl */ `
+struct StarUniforms {
+  rotViewProj : mat4x4<f32>,
+  eqCol0      : vec4<f32>, // xyz = eqToLocal col 0, w = nightFactor
+  eqCol1      : vec4<f32>, // xyz = eqToLocal col 1, w = moonIllum
+  eqCol2      : vec4<f32>, // xyz = eqToLocal col 2, w = rainAmount
+  params      : vec4<f32>, // x = width, y = height, z = timeSec, w = fogDensity
+  extra       : vec4<f32>, // x = dprScale, y = fluxGain, z = pad, w = pad
+};
+
+struct StarData {
+  dirMag : vec4<f32>, // xyz = J2000 equatorial unit vector, w = visual magnitude
+  colRnd : vec4<f32>, // rgb = linear blackbody tint, w = scintillation phase seed
+};
+
+@group(0) @binding(0) var<uniform> su : StarUniforms;
+@group(0) @binding(1) var<storage, read> stars : array<StarData>;
+@group(0) @binding(2) var cloudResolvedTex : texture_2d<f32>;
+@group(0) @binding(3) var linSamp : sampler;
+
+struct VsOut {
+  @builtin(position) clipPos : vec4<f32>,
+  @location(0) quadUv   : vec2<f32>,
+  @location(1) color    : vec3<f32>,
+  @location(2) starInfo : vec3<f32>, // x = mag, y = elev, z = seed
+};
+
+@vertex
+fn vsMain(
+  @builtin(vertex_index) vIdx : u32,
+  @builtin(instance_index) instIdx : u32,
+) -> VsOut {
+  var out : VsOut;
+  let night = su.eqCol0.w;
+  if (night < 0.04) {
+    out.clipPos = vec4<f32>(2.0, 2.0, 2.0, 1.0);
+    return out;
+  }
+
+  let st = stars[instIdx];
+  let eq = st.dirMag.xyz;
+  let localDir = normalize(
+    su.eqCol0.xyz * eq.x +
+    su.eqCol1.xyz * eq.y +
+    su.eqCol2.xyz * eq.z,
+  );
+
+  if (localDir.y < 0.004) {
+    out.clipPos = vec4<f32>(2.0, 2.0, 2.0, 1.0);
+    return out;
+  }
+
+  let clip = su.rotViewProj * vec4<f32>(localDir, 1.0);
+  if (clip.w <= 0.0) {
+    out.clipPos = vec4<f32>(2.0, 2.0, 2.0, 1.0);
+    return out;
+  }
+
+  let ndc = clip.xy / clip.w;
+  if (abs(ndc.x) > 1.08 || abs(ndc.y) > 1.08) {
+    out.clipPos = vec4<f32>(2.0, 2.0, 2.0, 1.0);
+    return out;
+  }
+
+  var corners = array<vec2<f32>, 6>(
+    vec2<f32>(-1.0, -1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>( 1.0,  1.0),
+  );
+  let corner = corners[vIdx];
+
+  // Authentic physical magnitude-to-pixel hierarchy:
+  // faint mag 5.5..7.3 -> razor-sharp 0.85..1.15px pinpoints; Sirius/Vega/Rigel -> crisp 2.4..3.4px Airy cores!
+  let mag = st.dirMag.w;
+  let radPx = clamp(2.50 - mag * 0.27, 0.85, 3.45) * su.extra.x;
+  let offsetNdc = corner * (radPx * 2.0 / max(su.params.xy, vec2<f32>(1.0)));
+
+  out.clipPos = vec4<f32>(ndc + offsetNdc, 0.5, 1.0);
+  out.quadUv = corner;
+  out.color = st.colRnd.rgb;
+  out.starInfo = vec3<f32>(mag, localDir.y, st.colRnd.w);
+  return out;
+}
+
+@fragment
+fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
+  let r2 = dot(in.quadUv, in.quadUv);
+  if (r2 > 1.0) { discard; }
+
+  let night = smoothstep(0.18, 0.85, su.eqCol0.w);
+  let mag = in.starInfo.x;
+  let elev = in.starInfo.y;
+  let seed = in.starInfo.z;
+
+  // Tight Airy pinpoint core + delicate optical bloom only on bright magnitude < 2.2 hero stars
+  let brightW = smoothstep(2.4, -1.2, mag);
+  let core = exp(-r2 * mix(9.2, 6.8, brightW)) + 0.13 * brightW * exp(-r2 * 2.1);
+
+  let screenUv = clamp(in.clipPos.xy / max(su.params.xy, vec2<f32>(1.0)), vec2<f32>(0.0), vec2<f32>(1.0));
+  let cloudTrans = textureSampleLevel(cloudResolvedTex, linSamp, screenUv, 0.0).a;
+
+  let horizonVis = smoothstep(0.008, 0.16, elev);
+  let fogVis = 1.0 - smoothstep(0.15, 0.92, su.params.w) * (1.0 - smoothstep(0.05, 0.45, elev));
+  let rainVis = 1.0 - clamp(su.eqCol2.w * 0.88, 0.0, 0.88);
+  let scintAmp = mix(0.26, 0.05, smoothstep(0.05, 0.55, elev));
+  let twinkle = 1.0 - scintAmp + scintAmp * sin(su.params.z * (2.4 + fract(seed) * 3.8) + seed * 60.0);
+
+  let moonDim = mix(1.0, 0.36, su.eqCol1.w);
+  let flux = pow(10.0, -0.22 * (mag - 2.65)) * 2.85 * moonDim * su.extra.y;
+  let alpha = core * horizonVis * cloudTrans * fogVis * rainVis * night * twinkle;
+  if (alpha < 0.002) { discard; }
+
+  return vec4<f32>(in.color * (flux * alpha), 0.0);
+}
+`;
+
+/* -------- Shared Analytical Optical Water Glass Physics Core (cm) -------- */
+const CAUSTIC_RES = 256;
+const PHOTON_GRID = 96;
+
+const GLASS_OPTICS_WGSL = /* wgsl */ `
+struct GlassUniforms {
+  viewProj   : mat4x4<f32>, // world -> clip
+  camPos     : vec4<f32>,   // xyz = world camPos, w = timeSec
+  glassPos   : vec4<f32>,   // xyz = world glass base center, w = scale
+  lightDir   : vec4<f32>,   // xyz = unit caustic light dir, w = sinEl
+  lightCol   : vec4<f32>,   // rgb = linear light color, w = causticGain
+  su         : vec4<f32>,   // xyz = photon plane U, w = umax (cm)
+  sv         : vec4<f32>,   // xyz = photon plane V, w = vmin (cm)
+  dom        : vec4<f32>,   // xy = domCenterCm, z = domSizeCm, w = vmax (cm)
+  tilt       : vec4<f32>,   // xy = slosh tilt, z = wavyAmt, w = nightFactor
+  hemiSky    : vec4<f32>,   // rgb = sky hemi, w = exposureGain
+  hemiGround : vec4<f32>,   // rgb = ground hemi, w = rainAmount
+  tableInfo  : vec4<f32>,   // x = halfW (6.1), y = zMin (-1.155), z = zMax (2.395), w = twilightFactor
+};
+
+const G_R0 : f32 = 2.75;
+const G_R1 : f32 = 3.30;
+const G_H  : f32 = 8.40;
+const G_T  : f32 = 0.20;
+const G_B  : f32 = 1.15;
+const G_W  : f32 = 5.60;
+const G_SLOPE : f32 = (3.30 - 2.75) / 8.40;
+const G_TEPS : f32 = 1e-4;
+const G_ROT : f32 = 0.4;
+
+const GM_AIR   : u32 = 0u;
+const GM_GLASS : u32 = 1u;
+const GM_WATER : u32 = 2u;
+const GM_CAV   : u32 = 3u;
+
+fn gROut(y: f32) -> f32 { return G_R0 + G_SLOPE * y; }
+fn gRIn(y: f32) -> f32 { return gROut(y) - G_T; }
+
+fn gHash22(p: vec2<f32>) -> vec2<f32> {
+  var p3 = fract(vec3<f32>(p.x, p.y, p.x) * vec3<f32>(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+fn gWaterS(xz: vec2<f32>, tilt: vec2<f32>, t: f32) -> vec3<f32> {
+  let a = 0.0046;
+  let p1 = xz.x * 3.1 + t * 2.15;
+  let p2 = xz.y * 2.7 - t * 1.80;
+  let p3 = (xz.x + xz.y) * 2.2 + t * 2.65;
+  let p4 = (xz.x - xz.y) * 2.9 - t * 2.25;
+  var h = dot(tilt, xz) + a * (sin(p1) + sin(p2) + 0.85 * sin(p3) + 0.55 * sin(p4));
+  var g = tilt + a * vec2<f32>(
+    3.1 * cos(p1) + 0.85 * 2.2 * cos(p3) + 0.55 * 2.9 * cos(p4),
+    2.7 * cos(p2) + 0.85 * 2.2 * cos(p3) - 0.55 * 2.9 * cos(p4),
+  );
+  let rho = length(xz);
+  let ri = gRIn(G_W);
+  let e = exp(-max(ri - rho, 0.0) / 0.085);
+  h += 0.07 * e;
+  g += (xz / max(rho, 1e-3)) * ((0.07 / 0.085) * e);
+  return vec3<f32>(G_W + h, g.x, g.y);
+}
+
+fn gHitCone(o: vec3<f32>, d: vec3<f32>, a: f32, b: f32, y0: f32, y1: f32, sgn: f32) -> f32 {
+  let ra = a + b * o.y;
+  let A = d.x * d.x + d.z * d.z - b * b * d.y * d.y;
+  let Bq = o.x * d.x + o.z * d.z - ra * b * d.y;
+  let C = o.x * o.x + o.z * o.z - ra * ra;
+  let disc = Bq * Bq - A * C;
+  if (disc < 0.0 || abs(A) < 1e-9) { return 1e9; }
+  let s = sqrt(disc);
+  var t1 = (-Bq - s) / A;
+  var t2 = (-Bq + s) / A;
+  if (t1 > t2) {
+    let tt = t1;
+    t1 = t2;
+    t2 = tt;
+  }
+  let p1 = o + d * t1;
+  let r1 = a + b * p1.y;
+  if (t1 > G_TEPS && p1.y >= y0 && p1.y <= y1 && r1 > 0.0 && sgn * dot(d, vec3<f32>(p1.x, -r1 * b, p1.z)) > 0.0) {
+    return t1;
+  }
+  let p2 = o + d * t2;
+  let r2 = a + b * p2.y;
+  if (t2 > G_TEPS && p2.y >= y0 && p2.y <= y1 && r2 > 0.0 && sgn * dot(d, vec3<f32>(p2.x, -r2 * b, p2.z)) > 0.0) {
+    return t2;
+  }
+  return 1e9;
+}
+
+fn gHitWater(o: vec3<f32>, d: vec3<f32>, tilt: vec2<f32>, tm: f32) -> f32 {
+  if (abs(d.y) < 1e-4) { return 1e9; }
+  var t = (G_W - o.y) / d.y;
+  for (var i : u32 = 0u; i < 3u; i = i + 1u) {
+    let p = o + d * t;
+    t = (gWaterS(p.xz, tilt, tm).x - o.y) / d.y;
+  }
+  if (t < G_TEPS) { return 1e9; }
+  let p = o + d * t;
+  if (length(p.xz) > gRIn(p.y) || p.y < G_B) { return 1e9; }
+  return t;
+}
+
+struct GEvent {
+  t   : f32,
+  sid : u32,
+};
+
+// sid: 0 none, 1 outer cone, 2 inner cone, 3 table plane, 4 cavity floor, 5 rim plane, 6 water
+fn gNextEvent(o: vec3<f32>, d: vec3<f32>, m: u32, tilt: vec2<f32>, tm: f32) -> GEvent {
+  let ai = G_R0 - G_T;
+  var tb = 1e9;
+  var sid : u32 = 0u;
+  if (m == GM_AIR) {
+    var t = gHitCone(o, d, G_R0, G_SLOPE, 0.0, G_H, -1.0);
+    if (t < tb) { tb = t; sid = 1u; }
+    if (d.y < 0.0) {
+      t = (G_H - o.y) / d.y;
+      if (t > G_TEPS && t < tb) {
+        let p = o + d * t;
+        if (length(p.xz) < gROut(G_H)) { tb = t; sid = 5u; }
+      }
+      t = -o.y / d.y;
+      if (t > G_TEPS && t < tb) { tb = t; sid = 3u; }
+    }
+  } else if (m == GM_GLASS) {
+    var t = gHitCone(o, d, G_R0, G_SLOPE, 0.0, G_H, 1.0);
+    if (t < tb) { tb = t; sid = 1u; }
+    t = gHitCone(o, d, ai, G_SLOPE, G_B, G_H, -1.0);
+    if (t < tb) { tb = t; sid = 2u; }
+    if (d.y < 0.0) {
+      t = -o.y / d.y;
+      if (t > G_TEPS && t < tb) { tb = t; sid = 3u; }
+    } else if (d.y > 0.0) {
+      t = (G_B - o.y) / d.y;
+      if (t > G_TEPS && t < tb) {
+        let p = o + d * t;
+        if (length(p.xz) < gRIn(G_B)) { tb = t; sid = 4u; }
+      }
+      t = (G_H - o.y) / d.y;
+      if (t > G_TEPS && t < tb) { tb = t; sid = 5u; }
+    }
+  } else {
+    var t = gHitCone(o, d, ai, G_SLOPE, G_B, G_H, 1.0);
+    if (t < tb) { tb = t; sid = 2u; }
+    t = gHitWater(o, d, tilt, tm);
+    if (t < tb) { tb = t; sid = 6u; }
+    if (m == GM_WATER && d.y < 0.0) {
+      t = (G_B - o.y) / d.y;
+      if (t > G_TEPS && t < tb) { tb = t; sid = 4u; }
+    }
+    if (m == GM_CAV && d.y > 0.0) {
+      t = (G_H - o.y) / d.y;
+      if (t > G_TEPS && t < tb) { tb = t; sid = 5u; }
+    }
+  }
+  return GEvent(tb, sid);
+}
+
+fn gWavy(p: vec3<f32>, n: vec3<f32>, ph: f32, wavyAmt: f32) -> vec3<f32> {
+  let a = atan2(p.x, p.z) + G_ROT;
+  let y = p.y;
+  let lo = 0.026 * sin(5.0 * a + 0.55 * y + 1.3 + ph)
+         + 0.020 * sin(8.0 * a - 0.85 * y + 4.1 + ph * 2.0)
+         + 0.012 * sin(13.0 * a + 1.35 * y + 2.2 - ph);
+  let env = 0.55 + 0.45 * sin(4.0 * a + 0.9 * y + 0.4 + ph) * sin(7.0 * a - 0.6 * y + 2.0);
+  let hi = 0.0105 * sin(19.0 * a + 0.7 * y + 0.6 + ph)
+         + 0.0090 * sin(31.0 * a - 1.1 * y + 3.3 - ph)
+         + 0.0070 * sin(47.0 * a + 1.6 * y + 5.0 + ph * 2.0)
+         + 0.0045 * sin(67.0 * a - 2.2 * y + 1.1);
+  let above = smoothstep(G_W + 0.2, G_W + 1.5, p.y);
+  let dd = (lo + hi * env * 1.22) * wavyAmt * (1.0 - 0.45 * above);
+  let dv = (0.016 * sin(3.0 * a + 1.7 * y + ph) + 0.011 * sin(7.0 * a - 2.6 * y + 1.0)) * wavyAmt;
+  let t1 = normalize(vec3<f32>(p.z, 0.0, -p.x) + vec3<f32>(1e-5, 0.0, 0.0));
+  return normalize(n + t1 * dd + vec3<f32>(0.0, 1.0, 0.0) * dv);
+}
+
+fn gDropletNormal(p: vec3<f32>, nOut: vec3<f32>, wy: f32, forPhoton: bool, hitDropOut: ptr<function, bool>) -> vec3<f32> {
+  *hitDropOut = false;
+  let yl = p.y - wy;
+  if (yl < 0.15 || p.y > G_H - 0.35) { return nOut; }
+  var ang = atan2(p.x, p.z) + G_ROT;
+  ang = ang - 6.2831853 * floor((ang + 3.14159265) / 6.2831853);
+  let NC = 40.0;
+  let q = vec2<f32>((ang / 6.2831853 + 0.5) * NC, p.y / 0.5);
+  let c = floor(q);
+  let f = fract(q);
+  var best = vec2<f32>(0.0);
+  var hit = false;
+  let dens = smoothstep(0.15, 0.6, yl) * (1.0 - smoothstep(G_H - 1.4, G_H - 0.35, p.y) * 0.7);
+  for (var j : i32 = -1; j <= 1; j = j + 1) {
+    for (var i : i32 = -1; i <= 1; i = i + 1) {
+      let cc = c + vec2<f32>(f32(i), f32(j));
+      let keyX = cc.x - NC * floor(cc.x / NC);
+      let key = vec2<f32>(keyX, cc.y);
+      let h = gHash22(key);
+      let h2 = gHash22(key + vec2<f32>(17.31, 17.31));
+      if (h2.x > 0.80 * dens) { continue; }
+      let cp = vec2<f32>(f32(i), f32(j)) + vec2<f32>(0.2) + 0.6 * h;
+      let r = mix(0.12, 0.48, h2.y * h2.y);
+      let dv = f - cp;
+      let dd = length(dv);
+      if (dd < r) {
+        best = dv / r;
+        hit = true;
+      }
+    }
+  }
+  if (!hit) { return nOut; }
+  *hitDropOut = true;
+  if (forPhoton) { return nOut; }
+  let t1 = normalize(vec3<f32>(p.z, 0.0, -p.x) + vec3<f32>(1e-5, 0.0, 0.0));
+  let nc = normalize(-nOut + (best.x * t1 + best.y * vec3<f32>(0.0, 1.0, 0.0)) * (0.9 * smoothstep(0.0, 1.0, 1.0 - dot(best, best) * 0.3)));
+  return -nc;
+}
+
+struct GIface {
+  n       : vec3<f32>,
+  m2      : u32,
+  kind    : u32, // 0 refract/reflect, 1 pass-through, 2 table
+  hitDrop : bool,
+};
+
+fn gIface(p: vec3<f32>, sid: u32, m: u32, tilt: vec2<f32>, tm: f32, wavyAmt: f32, forPhoton: bool) -> GIface {
+  var n = vec3<f32>(0.0, 1.0, 0.0);
+  var m2 = m;
+  var hitDrop = false;
+  if (sid == 1u) {
+    n = normalize(vec3<f32>(p.x, -gROut(p.y) * G_SLOPE, p.z));
+    n = gWavy(p, n, 0.0, wavyAmt);
+    m2 = select(GM_AIR, GM_GLASS, m == GM_AIR);
+    return GIface(n, m2, 0u, false);
+  }
+  if (sid == 2u) {
+    n = normalize(vec3<f32>(p.x, -gRIn(p.y) * G_SLOPE, p.z));
+    n = normalize(gWavy(p, n, 1.7, wavyAmt) * 0.35 + n * 0.65);
+    let wy = gWaterS(p.xz, tilt, tm).x;
+    n = gDropletNormal(p, n, wy, forPhoton, &hitDrop);
+    if (m == GM_GLASS) {
+      m2 = select(GM_CAV, GM_WATER, p.y < wy);
+    } else {
+      m2 = GM_GLASS;
+    }
+    return GIface(n, m2, 0u, hitDrop);
+  }
+  if (sid == 4u) {
+    m2 = select(GM_GLASS, GM_WATER, m == GM_GLASS);
+    return GIface(n, m2, 0u, false);
+  }
+  if (sid == 5u) {
+    let rho = length(p.xz);
+    if (m == GM_CAV) { return GIface(n, GM_AIR, 1u, false); }
+    if (m == GM_AIR && rho < gRIn(G_H)) { return GIface(n, GM_CAV, 1u, false); }
+    let ri = gRIn(G_H);
+    let ro = gROut(G_H);
+    let s = clamp((rho - (ri + ro) * 0.5) / ((ro - ri) * 0.5), -1.0, 1.0);
+    let rad = vec3<f32>(p.x, 0.0, p.z) / max(rho, 1e-4);
+    n = normalize(vec3<f32>(0.0, 1.0, 0.0) * sqrt(max(1.0 - s * s, 0.03)) + rad * s);
+    m2 = select(GM_AIR, GM_GLASS, m == GM_AIR);
+    return GIface(n, m2, 0u, false);
+  }
+  if (sid == 6u) {
+    let w = gWaterS(p.xz, tilt, tm);
+    n = normalize(vec3<f32>(-w.y, 1.0, -w.z));
+    m2 = select(GM_WATER, GM_CAV, m == GM_WATER);
+    return GIface(n, m2, 0u, false);
+  }
+  return GIface(n, m2, 2u, false);
+}
+
+fn gFresnelU(ci: f32, eta: f32) -> f32 {
+  let st2 = eta * eta * (1.0 - ci * ci);
+  if (st2 >= 1.0) { return 1.0; }
+  let ct = sqrt(1.0 - st2);
+  let rs = (eta * ci - ct) / max(eta * ci + ct, 1e-5);
+  let rp = (ci - eta * ct) / max(ci + eta * ct, 1e-5);
+  return 0.5 * (rs * rs + rp * rp);
+}
+`;
+
+/* -------- Pass 4a-1: Clear Atomic Caustic Accumulation Buffer ------------- */
+const GLASS_CAUSTIC_CLEAR_WGSL = /* wgsl */ `
+@group(0) @binding(0) var<storage, read_write> accum : array<u32>;
+
+@compute @workgroup_size(64, 1, 1)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let total = ${CAUSTIC_RES * CAUSTIC_RES * 3}u;
+  if (gid.x >= total) { return; }
+  accum[gid.x] = 0u;
+}
+`;
+
+/* -------- Pass 4a-2: Dispersive RGB Optical Photon Splat Compute ---------- */
+const GLASS_CAUSTIC_PHOTON_WGSL = /* wgsl */ `
+${GLASS_OPTICS_WGSL}
+
+@group(0) @binding(0) var<uniform> gu : GlassUniforms;
+@group(0) @binding(1) var<storage, read_write> accum : array<atomic<u32>>;
+
+fn splatPhoton(landXZ: vec2<f32>, rgbWeight: vec3<f32>) {
+  let uv = (landXZ - gu.dom.xy) / gu.dom.z + vec2<f32>(0.5);
+  if (uv.x <= 0.004 || uv.y <= 0.004 || uv.x >= 0.996 || uv.y >= 0.996) { return; }
+
+  let fPos = uv * f32(${CAUSTIC_RES}u) - vec2<f32>(0.5);
+  let ix = i32(floor(fPos.x));
+  let iy = i32(floor(fPos.y));
+  let fx = fract(fPos.x);
+  let fy = fract(fPos.y);
+
+  var wts = array<f32, 4>(
+    (1.0 - fx) * (1.0 - fy),
+    fx * (1.0 - fy),
+    (1.0 - fx) * fy,
+    fx * fy,
+  );
+  var offs = array<vec2<i32>, 4>(
+    vec2<i32>(0, 0),
+    vec2<i32>(1, 0),
+    vec2<i32>(0, 1),
+    vec2<i32>(1, 1),
+  );
+
+  for (var k : u32 = 0u; k < 4u; k = k + 1u) {
+    let px = ix + offs[k].x;
+    let py = iy + offs[k].y;
+    if (px < 0 || py < 0 || px >= i32(${CAUSTIC_RES}u) || py >= i32(${CAUSTIC_RES}u)) { continue; }
+    let base = (u32(py) * ${CAUSTIC_RES}u + u32(px)) * 3u;
+    let w = wts[k];
+    let rFp = u32(clamp(rgbWeight.r * w * 4096.0, 0.0, 65535.0));
+    let gFp = u32(clamp(rgbWeight.g * w * 4096.0, 0.0, 65535.0));
+    let bFp = u32(clamp(rgbWeight.b * w * 4096.0, 0.0, 65535.0));
+    if (rFp > 0u) { atomicAdd(&accum[base + 0u], rFp); }
+    if (gFp > 0u) { atomicAdd(&accum[base + 1u], gFp); }
+    if (bFp > 0u) { atomicAdd(&accum[base + 2u], bFp); }
+  }
+}
+
+fn tracePhotonRay(s: vec2<f32>, ng: f32, nw: f32, modeReflect: bool, normWeight: f32, channelMask: vec3<f32>) {
+  let L = normalize(gu.lightDir.xyz);
+  var o = gu.su.xyz * s.x + gu.sv.xyz * s.y + L * 60.0;
+  var d = -L;
+  var m : u32 = GM_AIR;
+  var thr = 1.0;
+  var touched = false;
+  let tilt = gu.tilt.xy;
+  let tm = gu.camPos.w;
+  let wavyAmt = select(gu.tilt.z, gu.tilt.z * 0.25, modeReflect);
+
+  for (var k : u32 = 0u; k < 12u; k = k + 1u) {
+    let ev = gNextEvent(o, d, m, tilt, tm);
+    if (ev.sid == 0u) { return; }
+    let p = o + d * ev.t;
+
+    if (ev.sid == 3u && m == GM_GLASS) {
+      let ci0 = -d.y;
+      let F0 = gFresnelU(ci0, ng);
+      if (F0 >= 1.0) {
+        d = reflect(d, vec3<f32>(0.0, 1.0, 0.0));
+        o = p + vec3<f32>(0.0, 2e-3, 0.0);
+        continue;
+      }
+      thr *= (1.0 - F0);
+    }
+
+    if (ev.sid == 3u) {
+      if (touched && thr > 0.005) {
+        splatPhoton(p.xz, channelMask * (thr * normWeight));
+      }
+      return;
+    }
+
+    let iv = gIface(p, ev.sid, m, tilt, tm, wavyAmt, true);
+    if (iv.hitDrop) { thr *= 0.42; }
+    if (iv.kind == 1u) {
+      m = iv.m2;
+      o = p + d * 2e-3;
+      continue;
+    }
+    if (modeReflect && touched) { return; }
+    touched = true;
+
+    let n1 = select(select(1.0, nw, m == GM_WATER), ng, m == GM_GLASS);
+    let n2 = select(select(1.0, nw, iv.m2 == GM_WATER), ng, iv.m2 == GM_GLASS);
+    let nn = select(-iv.n, iv.n, dot(d, iv.n) < 0.0);
+    let ci = -dot(d, nn);
+    let eta = n1 / n2;
+    let F = gFresnelU(ci, eta);
+
+    if (modeReflect) {
+      if (ev.sid != 1u) { return; }
+      d = reflect(d, nn);
+      o = p + nn * 2e-3;
+      thr = F;
+      continue;
+    }
+
+    let td = refract(d, nn, eta);
+    if (dot(td, td) < 0.5) {
+      d = reflect(d, nn);
+      o = p + nn * 2e-3;
+      continue;
+    }
+
+    thr *= (1.0 - F);
+    if (m == GM_GLASS) { thr *= exp(-ev.t * 0.014); }
+    d = td;
+    o = p - nn * 2e-3;
+    m = iv.m2;
+  }
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  if (gid.x >= ${PHOTON_GRID}u || gid.y >= ${PHOTON_GRID}u) { return; }
+
+  let j = gHash22(vec2<f32>(f32(gid.x) + 1.3, f32(gid.y) + 7.1)) - vec2<f32>(0.5);
+  let uv = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5) + j * 0.72) / f32(${PHOTON_GRID}u);
+  let umax = gu.su.w;
+  let vmin = gu.sv.w;
+  let vmax = gu.dom.w;
+  let s = vec2<f32>(mix(-umax, umax, uv.x), mix(vmin, vmax, uv.y));
+
+  let srcArea = (2.0 * umax) * max(vmax - vmin, 0.1);
+  let texelCm = gu.dom.z / f32(${CAUSTIC_RES}u);
+  let normWeight = (srcArea / f32(${PHOTON_GRID * PHOTON_GRID}u)) / max(texelCm * texelCm, 1e-4);
+
+  // 3 dispersive RGB wavelengths for authentic rainbow-edged optical refraction caustics!
+  tracePhotonRay(s, 1.498, 1.322, false, normWeight, vec3<f32>(1.0, 0.0, 0.0));
+  tracePhotonRay(s, 1.519, 1.334, false, normWeight, vec3<f32>(0.0, 1.0, 0.0));
+  tracePhotonRay(s, 1.544, 1.348, false, normWeight, vec3<f32>(0.0, 0.0, 1.0));
+
+  // Subtle outer-wall specular reflection crescent onto the desk
+  tracePhotonRay(s, 1.519, 1.334, true, normWeight * 0.62, vec3<f32>(1.0, 1.0, 1.0));
+}
+`;
+
+/* -------- Pass 4a-3: Crisp 3×3 Gaussian Resolve Atomic Buffer -> HDR Tex -- */
+const GLASS_CAUSTIC_RESOLVE_WGSL = /* wgsl */ `
+@group(0) @binding(0) var<storage, read> accum : array<u32>;
+@group(0) @binding(1) var outCaustic : texture_storage_2d<rgba16float, write>;
+
+fn readAccum(x: i32, y: i32) -> vec3<f32> {
+  let cx = clamp(x, 0, i32(${CAUSTIC_RES}u) - 1);
+  let cy = clamp(y, 0, i32(${CAUSTIC_RES}u) - 1);
+  let base = (u32(cy) * ${CAUSTIC_RES}u + u32(cx)) * 3u;
+  return vec3<f32>(f32(accum[base + 0u]), f32(accum[base + 1u]), f32(accum[base + 2u])) * (1.0 / 4096.0);
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  if (gid.x >= ${CAUSTIC_RES}u || gid.y >= ${CAUSTIC_RES}u) { return; }
+  let p = vec2<i32>(gid.xy);
+  var sum = vec3<f32>(0.0);
+  var wSum = 0.0;
+  for (var dy : i32 = -1; dy <= 1; dy = dy + 1) {
+    for (var dx : i32 = -1; dx <= 1; dx = dx + 1) {
+      let w = exp(-0.78 * f32(dx * dx + dy * dy));
+      sum += readAccum(p.x + dx, p.y + dy) * w;
+      wSum += w;
+    }
+  }
+  let col = sum / max(wSum, 1e-4);
+  textureStore(outCaustic, p, vec4<f32>(col, 1.0));
+}
+`;
+
+/* -------- Pass 4b: Hardware Depth-Tested Ray-Traced Optical Water Glass --- */
+const METAL_GLASS_WGSL = /* wgsl */ `
+${CLOUD_COMMON_WGSL}
+${GLASS_OPTICS_WGSL}
+
+@group(0) @binding(0) var<uniform> u : SceneUniforms;
+@group(0) @binding(1) var<uniform> gu : GlassUniforms;
+@group(0) @binding(2) var causticTex : texture_2d<f32>;
+@group(0) @binding(3) var woodAlbedoTex : texture_2d<f32>;
+@group(0) @binding(4) var linSamp : sampler;
+@group(0) @binding(5) var repeatSamp : sampler;
+
+struct VsIn {
+  @location(0) pos : vec3<f32>,
+};
+
+struct VsOut {
+  @builtin(position) clipPos : vec4<f32>,
+  @location(0) worldPos : vec3<f32>,
+};
+
+@vertex
+fn vsMain(in: VsIn) -> VsOut {
+  var out : VsOut;
+  out.clipPos = gu.viewProj * vec4<f32>(in.pos, 1.0);
+  out.worldPos = in.pos;
+  return out;
+}
+
+fn evalGlassSeasideEnv(dir: vec3<f32>) -> vec3<f32> {
+  if (dir.y >= 0.0) {
+    var sky = evalAtmosphereSky(dir, false);
+    // Bright crisp solar/lunar rim highlight on wet curved glass
+    let L = normalize(gu.lightDir.xyz);
+    let sd = max(dot(dir, L), 0.0);
+    let rainDim = 1.0 - clamp(gu.hemiGround.w * 0.72, 0.0, 0.72);
+    sky += gu.lightCol.rgb * ((pow(sd, 640.0) * 6.5 + pow(sd, 52.0) * 0.65) * rainDim);
+    return sky;
+  }
+
+  // Refracted/reflected live coastal ocean below horizon with crisp wave striations & sun shimmer!
+  let night = gu.tilt.w;
+  let twilight = gu.tableInfo.w;
+  let sunEl = normalize(u.sunDir.xyz).y;
+  let dayWaterScale = mix(1.0, 4.2, smoothstep(0.05, 0.50, sunEl));
+  let deepCol = select(
+    mix(vec3<f32>(0.015, 0.165, 0.295) * dayWaterScale, vec3<f32>(0.025, 0.068, 0.125), twilight),
+    vec3<f32>(0.004, 0.015, 0.036),
+    night > 0.65,
+  );
+  let horizSky = evalAtmosphereSky(normalize(vec3<f32>(dir.x, 0.04, dir.z)), false);
+  let downAmt = clamp(-dir.y, 0.0, 1.0);
+  // Subtle perspective ocean swell bands so refracted water shows authentic moving coastal texture!
+  let oceanDist = 1.6 / max(downAmt, 0.035);
+  let wavePhase = oceanDist * 1.45 - gu.camPos.w * 1.6 + sin(dir.x * 9.0) * 0.7;
+  let waveBand = 0.5 + 0.5 * sin(wavePhase);
+  let waveRip = 0.5 + 0.5 * sin(oceanDist * 3.1 + dir.x * 16.0 + gu.camPos.w * 2.1);
+  let fres = clamp(pow(1.0 - downAmt, 3.4) * (0.72 + 0.28 * waveBand), 0.06, 0.86);
+  var waterCol = mix(deepCol * (0.78 + 0.36 * waveRip), horizSky * 0.88, fres);
+  let L = normalize(gu.lightDir.xyz);
+  let reflL = normalize(vec3<f32>(L.x, -L.y * 0.45, L.z));
+  let glint = pow(max(dot(dir, reflL), 0.0), 42.0) * (0.45 + 0.55 * waveBand) * (1.0 - clamp(gu.hemiGround.w * 0.7, 0.0, 0.7));
+  waterCol += gu.lightCol.rgb * (glint * 0.85);
+  return waterCol;
+}
+
+fn shadeGlassTable(plCm: vec3<f32>, rd: vec3<f32>) -> vec3<f32> {
+  let worldXZ = gu.glassPos.xz + plCm.xz * (gu.glassPos.w * 0.1);
+  // If ray exits beyond the walnut tabletop edge, reveal the ocean beyond the desk!
+  if (
+    abs(worldXZ.x) > gu.tableInfo.x ||
+    worldXZ.y < gu.tableInfo.y ||
+    worldXZ.y > gu.tableInfo.z
+  ) {
+    return evalGlassSeasideEnv(rd);
+  }
+
+  // Match createBeveledTableGeometry planar wood UVs + repeat [2.2, 1.0]
+  let uRaw = (worldXZ.x + 6.1) / 12.2;
+  let vRaw = (worldXZ.y - 0.62 + 1.775) / 3.55;
+  let uv = fract(vec2<f32>(uRaw, 1.0 - vRaw) * vec2<f32>(2.2, 1.0));
+  let woodSrgb = textureSampleLevel(woodAlbedoTex, repeatSamp, uv, 0.0).rgb;
+  let albedo = pow(max(woodSrgb, vec3<f32>(0.0)), vec3<f32>(2.2));
+
+  let rho = length(plCm.xz);
+  let ao = select(
+    1.0 - 0.30 * exp(-max(rho - G_R0, 0.0) / 0.55) - 0.12 * exp(-max(rho - G_R0, 0.0) / 2.8),
+    0.84,
+    rho < G_R0,
+  );
+
+  // Sample live photon-splatted dispersive caustics on the wood directly under & beside the glass!
+  let cuv = (plCm.xz - gu.dom.xy) / gu.dom.z + vec2<f32>(0.5);
+  var caustic = vec3<f32>(0.0);
+  if (cuv.x > 0.005 && cuv.y > 0.005 && cuv.x < 0.995 && cuv.y < 0.995) {
+    caustic = textureSampleLevel(causticTex, linSamp, cuv, 0.0).rgb;
+  }
+
+  let L = normalize(gu.lightDir.xyz);
+  let directVis = select(
+    select(1.0, 0.45, gHitCone(vec3<f32>(plCm.x, 0.05, plCm.z), L, G_R0, G_SLOPE, 0.0, G_H, -1.0) < 1e8),
+    0.72,
+    rho < G_R0,
+  );
+
+  let hemi = mix(gu.hemiGround.rgb, gu.hemiSky.rgb, 0.82) * ao;
+  let directCol = gu.lightCol.rgb * (max(L.y, 0.2) * directVis);
+  var col = albedo * (hemi + directCol);
+  // Glowing refracted caustics visible right through the glass bottom and water lens!
+  let causticIrrad = caustic * gu.lightCol.rgb * gu.lightCol.w;
+  col += albedo * causticIrrad * 1.15 + causticIrrad * 0.12;
+  return col;
+}
+
+fn envOrGlassTable(pl: vec3<f32>, d: vec3<f32>) -> vec3<f32> {
+  if (d.y < -0.01) {
+    let t = -pl.y / d.y;
+    return shadeGlassTable(pl + d * t, d);
+  }
+  return evalGlassSeasideEnv(d);
+}
+
+// Analytical multi-bounce optical tracer for a single wavelength (ng, nw) -> returns RGB radiance
+fn traceGlassRay(oIn: vec3<f32>, dIn: vec3<f32>, ng: f32, nw: f32) -> vec3<f32> {
+  var o = oIn;
+  var d = dIn;
+  var m : u32 = GM_AIR;
+  var thr = vec3<f32>(1.0);
+  var acc = vec3<f32>(0.0);
+  let tilt = gu.tilt.xy;
+  let tm = gu.camPos.w;
+  let wavyAmt = gu.tilt.z;
+
+  for (var k : u32 = 0u; k < 8u; k = k + 1u) {
+    let ev = gNextEvent(o, d, m, tilt, tm);
+    if (ev.sid == 0u) {
+      if (m == GM_AIR) {
+        acc += thr * evalGlassSeasideEnv(d);
+      } else {
+        acc += thr * envOrGlassTable(o, d) * 0.72;
+      }
+      return acc;
+    }
+
+    let p = o + d * ev.t;
+    if (m == GM_GLASS) { thr *= exp(-ev.t * vec3<f32>(0.052, 0.017, 0.030)); }
+    if (m == GM_WATER) { thr *= exp(-ev.t * vec3<f32>(0.011, 0.004, 0.003)); }
+
+    if (ev.sid == 3u && m == GM_GLASS) {
+      thr *= (1.0 - 0.55 * gFresnelU(-d.y, ng));
+    }
+    if (ev.sid == 3u) {
+      acc += thr * shadeGlassTable(p, d);
+      return acc;
+    }
+
+    let iv = gIface(p, ev.sid, m, tilt, tm, wavyAmt, false);
+    if (iv.kind == 1u) {
+      m = iv.m2;
+      o = p + d * 2e-3;
+      continue;
+    }
+
+    let n1 = select(select(1.0, nw, m == GM_WATER), ng, m == GM_GLASS);
+    let n2 = select(select(1.0, nw, iv.m2 == GM_WATER), ng, iv.m2 == GM_GLASS);
+    let nn = select(-iv.n, iv.n, dot(d, iv.n) < 0.0);
+    let ci = -dot(d, nn);
+    let eta = n1 / n2;
+    let F = gFresnelU(ci, eta);
+    let rdR = reflect(d, nn);
+    let td = refract(d, nn, eta);
+
+    if (dot(td, td) < 0.5) {
+      d = rdR;
+      o = p + nn * 2e-3;
+      continue;
+    }
+
+    let rc = select(envOrGlassTable(p, rdR) * 0.82, envOrGlassTable(p, rdR), m == GM_AIR);
+    acc += thr * (F * rc);
+    thr *= (1.0 - F);
+    d = td;
+    o = p - nn * 2e-3;
+    m = iv.m2;
+  }
+
+  acc += thr * envOrGlassTable(o, d) * 0.6;
+  return acc;
+}
+
+@fragment
+fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
+  let scaleCm = 10.0 / max(gu.glassPos.w, 0.01);
+  let o = (gu.camPos.xyz - gu.glassPos.xyz) * scaleCm;
+  let d = normalize(in.worldPos - gu.camPos.xyz);
+
+  // Exact analytical silhouette test against outer glass cylinder & rim -> pixel-perfect anti-aliased shape!
+  let firstHit = gNextEvent(o, d, GM_AIR, gu.tilt.xy, gu.camPos.w);
+  if (firstHit.sid == 0u || firstHit.sid == 3u) {
+    discard;
+  }
+
+  // Full 3-channel chromatic dispersion across R/G/B refractive indices for crisp prism glints!
+  let colR = traceGlassRay(o, d, 1.506, 1.326).r;
+  let colG = traceGlassRay(o, d, 1.519, 1.334).g;
+  let colB = traceGlassRay(o, d, 1.535, 1.344).b;
+  return vec4<f32>(max(vec3<f32>(colR, colG, colB), vec3<f32>(0.0)), 1.0);
+}
+`;
+
 /* ----------- Pass 4: Hardware Depth-Tested Apple Metal PBR Mesh Pass ------- */
 const METAL_MESH_WGSL = /* wgsl */ `
 struct MeshCamera {
-  viewProj     : mat4x4<f32>,
-  camPos       : vec4<f32>, // xyz = camPos, w = exposureGain
-  lightDir     : vec4<f32>, // xyz = sun/moon dir, w = nightFactor
-  lightColor   : vec4<f32>, // rgb = key light color, w = kbBacklight
-  hemiSky      : vec4<f32>, // rgb = sky hemi, w = screenGain
-  hemiGround   : vec4<f32>, // rgb = ground hemi, w = pad
+  viewProj      : mat4x4<f32>,
+  camPos        : vec4<f32>, // xyz = camPos, w = exposureGain
+  lightDir      : vec4<f32>, // xyz = sun/moon dir, w = nightFactor
+  lightColor    : vec4<f32>, // rgb = key light color, w = kbBacklight
+  hemiSky       : vec4<f32>, // rgb = sky hemi, w = screenGain
+  hemiGround    : vec4<f32>, // rgb = ground hemi, w = pad
+  glassPosScale : vec4<f32>, // xyz = glass world base center, w = scale (0 when disabled)
+  causticDom    : vec4<f32>, // xy = domCenterCm, z = domSizeCm, w = causticGain
+  causticColor  : vec4<f32>, // rgb = caustic light color, w = causticDirY
+  causticDir    : vec4<f32>, // xyz = caustic light dir, w = pad
 };
 
 struct MeshMat {
@@ -994,6 +2191,27 @@ struct MeshMat {
 @group(0) @binding(3) var bumpTex : texture_2d<f32>;
 @group(0) @binding(4) var emissiveTex : texture_2d<f32>;
 @group(0) @binding(5) var texSamp : sampler;
+@group(0) @binding(6) var causticTex : texture_2d<f32>;
+@group(0) @binding(7) var clampSamp : sampler;
+
+fn evalGlassSoftShadow(glCm: vec2<f32>, cDir: vec3<f32>) -> f32 {
+  // Analytical soft-penumbra shadow of the tapered tumbler projected onto y = 0 (zero hard rectangle seams!)
+  let lh = max(length(cDir.xz), 1e-4);
+  let sDir = -cDir.xz / lh; // horizontal shadow projection direction
+  let slen = 8.40 * lh / max(cDir.y, 0.22);
+  let along = dot(glCm, sDir);
+  let perp = abs(glCm.x * (-sDir.y) + glCm.y * sDir.x);
+
+  // Tapered radius along the shadow length (2.75 cm base -> 3.30 cm rim)
+  let frac = clamp(along / max(slen, 0.5), 0.0, 1.0);
+  let rad = mix(2.75, 3.30, frac);
+  // Penumbra widens gently with distance from the glass base (finite solar disc!)
+  let penumbra = 0.55 + frac * 1.15;
+  let latMask = 1.0 - smoothstep(rad - penumbra * 0.45, rad + penumbra, perp);
+  let lenMask = smoothstep(-1.4, 1.2, along) * (1.0 - smoothstep(slen - penumbra * 0.6, slen + penumbra * 1.2, along));
+  let distFade = mix(1.0, 0.55, frac);
+  return latMask * lenMask * distFade;
+}
 
 struct VsIn {
   @location(0) pos : vec3<f32>,
@@ -1113,6 +2331,31 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
     let contactAo = mix(0.26, 1.0, smoothstep(-0.08, 0.42, sdf));
     let softPenumbra = mix(0.68, 1.0, smoothstep(-0.15, 1.15, sdf));
     col *= contactAo * softPenumbra;
+
+    // Refractive water glass contact shadow, directional glass-body shadow & GPU photon-splatted dispersive caustics!
+    if (mc.glassPosScale.w > 0.01) {
+      let glCm = (in.worldPos.xz - mc.glassPosScale.xz) * (10.0 / mc.glassPosScale.w);
+      let rho = length(glCm);
+      let glassAo = 1.0 - 0.34 * exp(-max(rho - 2.75, 0.0) / 0.52) - 0.14 * exp(-max(rho - 2.75, 0.0) / 2.6);
+      col *= select(glassAo, 0.78, rho < 2.75);
+
+      let cDir = normalize(mc.causticDir.xyz);
+      let bodyShad = evalGlassSoftShadow(glCm, cDir) * smoothstep(2.45, 3.15, rho);
+      // Translucent glass casts a soft feathered shadow so glowing refracted caustics pop naturally!
+      col *= 1.0 - bodyShad * mix(0.32, 0.14, mc.lightDir.w);
+
+      let cuv = (glCm - mc.causticDom.xy) / max(mc.causticDom.z, 1.0) + vec2<f32>(0.5);
+      if (cuv.x > 0.005 && cuv.y > 0.005 && cuv.x < 0.995 && cuv.y < 0.995) {
+        let edgeFade = smoothstep(0.005, 0.06, cuv.x)
+          * smoothstep(0.005, 0.06, cuv.y)
+          * smoothstep(0.005, 0.06, 1.0 - cuv.x)
+          * smoothstep(0.005, 0.06, 1.0 - cuv.y);
+        let cSample = textureSampleLevel(causticTex, clampSamp, cuv, 0.0).rgb * edgeFade;
+        let cIrrad = cSample * mc.causticColor.rgb * mc.causticDom.w;
+        // Diffuse warm bounce into walnut grain + crisp glossy oil sheen highlight!
+        col += albedo * cIrrad * 1.48 + cIrrad * (0.24 * (1.0 - rough * 0.45));
+      }
+    }
   }
 
   // Subtle screen bounce illumination onto the keyboard deck & nearby wood
@@ -1155,10 +2398,11 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
 }
 `;
 
-/* --------------- Pass 5: HDR Blit + Exposure + ACES Tone Map -------------- */
+/* --------- Pass 5: HDR Blit + Rain Curtain + Exposure + ACES/sRGB --------- */
 const OCEAN_PRESENT_WGSL = /* wgsl */ `
 struct PresentUniforms {
-  exposure : vec4<f32>, // x = exposureLin, y = renderModeIdx, z = pad, w = pad
+  exposure : vec4<f32>, // x = exposureLin, y = renderModeIdx, z = rainAmount, w = timeSec
+  rain     : vec4<f32>, // x = rainTilt, y = rainSpeed, z = nightFactor, w = twilightFactor
 };
 
 @group(0) @binding(0) var<uniform> pu : PresentUniforms;
@@ -1180,6 +2424,47 @@ fn vsMain(@builtin(vertex_index) idx : u32) -> VsOut {
   return out;
 }
 
+fn hash12p(p: vec2<f32>) -> f32 {
+  var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+fn smoothNoise2p(p: vec2<f32>) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12p(i), hash12p(i + vec2<f32>(1.0, 0.0)), u.x),
+    mix(hash12p(i + vec2<f32>(0.0, 1.0)), hash12p(i + vec2<f32>(1.0, 1.0)), u.x),
+    u.y,
+  );
+}
+
+fn evalRainLayer(uv: vec2<f32>, cols: f32, rows: f32, speed: f32, tilt: f32, density: f32, softW: f32, t: f32, seed: f32) -> f32 {
+  let gust = (smoothNoise2p(vec2<f32>(uv.x * 2.2 - t * 0.35, uv.y * 1.4)) - 0.5) * 0.05;
+  let p = vec2<f32>((uv.x + uv.y * (tilt + gust)) * cols, uv.y);
+  let colId = floor(p.x);
+  let colRnd = hash12p(vec2<f32>(colId, seed));
+
+  let y = p.y * rows - t * speed * (0.82 + colRnd * 0.36) + colRnd * 47.3;
+  let rowId = floor(y);
+  let cellRnd = hash12p(vec2<f32>(colId, rowId + seed * 31.7));
+  if (cellRnd > density) { return 0.0; }
+
+  let cellRnd2 = hash12p(vec2<f32>(colId * 1.7 + 3.1, rowId * 2.3 + seed * 11.1));
+  let fx = fract(p.x) - (0.16 + 0.68 * cellRnd2);
+  let fy = fract(y);
+  let streakX = exp(-(fx * fx) / max(softW * softW, 1e-4));
+
+  let len = 0.24 + 0.32 * fract(cellRnd * 19.7);
+  let startY = (1.0 - len) * fract(cellRnd2 * 23.1);
+  let localY = (fy - startY) / max(len, 0.05);
+  let inStreak = step(0.0, localY) * step(localY, 1.0);
+  let streakY = inStreak * smoothstep(0.0, 0.28, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.45);
+  return streakX * streakY * (0.35 + 0.65 * fract(cellRnd * 13.7));
+}
+
 fn acesFilm(x: vec3<f32>) -> vec3<f32> {
   let a = 2.51;
   let b = 0.03;
@@ -1189,13 +2474,60 @@ fn acesFilm(x: vec3<f32>) -> vec3<f32> {
   return clamp((x * (a * x + b)) / (x * (c * x + d) + e), vec3<f32>(0.0), vec3<f32>(1.0));
 }
 
+fn linearToSrgb(c: vec3<f32>) -> vec3<f32> {
+  let lo = c * 12.92;
+  let hi = 1.055 * pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.4)) - 0.055;
+  return clamp(select(hi, lo, c <= vec3<f32>(0.0031308)), vec3<f32>(0.0), vec3<f32>(1.0));
+}
+
 @fragment
 fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let dims = vec2<i32>(textureDimensions(hdrTex));
   let coord = clamp(vec2<i32>(fragPos.xy), vec2<i32>(0), dims - vec2<i32>(1));
-  let hdr = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
-  let mapped = acesFilm(hdr);
-  let srgb = pow(mapped, vec3<f32>(1.0 / 2.2));
+  var lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
+
+  let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
+  let rainAmt = pu.exposure.z;
+  let modeIdx = u32(pu.exposure.y + 0.5);
+  if (rainAmt > 0.01 && modeIdx < 2u) {
+    let t = pu.exposure.w;
+    let tilt = pu.rain.x;
+    let spd = pu.rain.y;
+    let night = pu.rain.z;
+    let twi = pu.rain.w;
+    let a = smoothstep(0.01, 0.25, rainAmt);
+
+    let rNear = evalRainLayer(uv, 38.0, 5.2, 6.2 * spd, tilt * 1.10, clamp(rainAmt * 0.24, 0.0, 0.32), 0.068, t, 1.1) * 0.22;
+    let rMid  = evalRainLayer(uv + vec2<f32>(0.37, 0.19), 82.0, 10.5, 7.6 * spd, tilt * 0.96, clamp(rainAmt * 0.42, 0.0, 0.54), 0.045, t, 4.7) * 0.28;
+    let rFar  = evalRainLayer(uv + vec2<f32>(0.71, 0.53), 146.0, 18.0, 9.0 * spd, tilt * 0.84, clamp(rainAmt * 0.62, 0.0, 0.74), 0.052, t, 9.3) * 0.22;
+    let streaks = clamp((rNear + rMid + rFar) * a, 0.0, 0.78);
+
+    // Subtle atmospheric squall mist curtain
+    let cUv = vec2<f32>((uv.x + uv.y * tilt * 0.75) * 3.6 - t * spd * 0.20, uv.y * 1.5 - t * spd * 0.45);
+    let c1 = smoothNoise2p(cUv);
+    let c2 = smoothNoise2p(cUv * 2.2 + vec2<f32>(4.7, -2.3));
+    let curtain = smoothstep(0.30, 0.88, c1 * 0.65 + c2 * 0.35) * rainAmt * rainAmt * a;
+
+    let rainLight = mix(
+      mix(vec3<f32>(0.72, 0.80, 0.90), vec3<f32>(0.88, 0.62, 0.48), twi),
+      vec3<f32>(0.18, 0.26, 0.40),
+      night,
+    );
+    lin *= (1.0 - rainAmt * 0.14);
+    lin = mix(lin, rainLight * 0.48 + vec3<f32>(0.03, 0.05, 0.08), clamp(curtain * 0.22, 0.0, 0.26));
+    let dropCol = mix(lin * 1.32 + vec3<f32>(0.06), rainLight * 1.15 + vec3<f32>(0.06, 0.08, 0.11), 0.60);
+    let dropAlpha = clamp(streaks * (0.30 + 0.38 * rainAmt), 0.0, 0.48);
+    lin = mix(lin, dropCol, dropAlpha);
+  }
+
+  var mapped = acesFilm(lin);
+  // Subtle filmic saturation balance & soft optical vignette
+  let g = dot(mapped, vec3<f32>(0.2126, 0.7152, 0.0722));
+  mapped = clamp(mix(vec3<f32>(g), mapped, 1.05), vec3<f32>(0.0), vec3<f32>(1.0));
+  let vc = uv - vec2<f32>(0.5);
+  mapped *= 1.0 - smoothstep(0.42, 1.08, sqrt(dot(vc, vc) * 2.0)) * 0.11;
+
+  let srgb = linearToSrgb(mapped);
   return vec4<f32>(srgb, 1.0);
 }
 `;
@@ -1266,6 +2598,140 @@ function buildViewProjMat4(
   return out;
 }
 
+function buildStarCatalogBufferData(): { readonly data: Float32Array; readonly count: number } {
+  const catalog = getAllSkyStarCatalog();
+  const extraFaintCount = 5800;
+  const totalCount = catalog.length + extraFaintCount;
+  const data = new Float32Array(totalCount * 8);
+
+  let offset = 0;
+  for (let i = 0; i < catalog.length; i += 1) {
+    const s = catalog[i]!;
+    data[offset + 0] = s.x;
+    data[offset + 1] = s.y;
+    data[offset + 2] = s.z;
+    data[offset + 3] = s.magnitude;
+    data[offset + 4] = s.r;
+    data[offset + 5] = s.g;
+    data[offset + 6] = s.b;
+    data[offset + 7] = ((i * 2654435761) >>> 0) / 4294967296;
+    offset += 8;
+  }
+
+  // Deterministic J2000 Galactic-plane basis for delicate mag 5.4..7.3 pinpoint star dust
+  const gn = GALACTIC_NORTH_EQ;
+  const gc = GALACTIC_CENTER_EQ;
+  const geX = gn[1] * gc[2] - gn[2] * gc[1];
+  const geY = gn[2] * gc[0] - gn[0] * gc[2];
+  const geZ = gn[0] * gc[1] - gn[1] * gc[0];
+  const geLen = Math.hypot(geX, geY, geZ) || 1;
+  const ge0 = geX / geLen;
+  const ge1 = geY / geLen;
+  const ge2 = geZ / geLen;
+
+  let seed = 0x51a7f391;
+  const nextRand = (): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let i = 0; i < extraFaintCount; i += 1) {
+    const inBand = i < Math.floor(extraFaintCount * 0.58);
+    let x: number;
+    let y: number;
+    let z: number;
+    if (inBand) {
+      // Soft Gaussian concentration along the real J2000 Milky Way band
+      const galL = (nextRand() - 0.5) * Math.PI * 2;
+      const g1 = nextRand() + nextRand() + nextRand() - 1.5;
+      const galB = g1 * 0.24;
+      const cb = Math.cos(galB);
+      const sb = Math.sin(galB);
+      const cl = Math.cos(galL);
+      const sl = Math.sin(galL);
+      x = cb * (cl * gc[0] + sl * ge0) + sb * gn[0];
+      y = cb * (cl * gc[1] + sl * ge1) + sb * gn[1];
+      z = cb * (cl * gc[2] + sl * ge2) + sb * gn[2];
+    } else {
+      const u = nextRand() * 2 - 1;
+      const phi = nextRand() * Math.PI * 2;
+      const r = Math.sqrt(Math.max(0, 1 - u * u));
+      x = r * Math.cos(phi);
+      y = r * Math.sin(phi);
+      z = u;
+    }
+    const invLen = 1 / (Math.hypot(x, y, z) || 1);
+    const mag = 4.65 + Math.pow(nextRand(), 0.70) * 2.55;
+    const tint = nextRand();
+    const rCol = tint < 0.35 ? 0.76 + tint * 0.6 : 0.96;
+    const gCol = tint < 0.35 ? 0.86 + tint * 0.35 : 0.94 - (tint - 0.35) * 0.16;
+    const bCol = tint < 0.35 ? 1.0 : 1.0 - (tint - 0.35) * 0.42;
+
+    data[offset + 0] = x * invLen;
+    data[offset + 1] = y * invLen;
+    data[offset + 2] = z * invLen;
+    data[offset + 3] = mag;
+    data[offset + 4] = rCol;
+    data[offset + 5] = gCol;
+    data[offset + 6] = bCol;
+    data[offset + 7] = nextRand();
+    offset += 8;
+  }
+
+  return { data, count: totalCount };
+}
+
+function buildGlassBoundingCylinder(
+  pos: readonly [number, number, number],
+  scale: number,
+): { readonly vertices: Float32Array; readonly indices: Uint32Array } {
+  const segs = 40;
+  const r = (3.55 * scale) / 10;
+  const h = (8.65 * scale) / 10;
+  const cx = pos[0];
+  const cy = pos[1];
+  const cz = pos[2];
+
+  // 2 rings (bottom + top) + 2 cap centers
+  const verts = new Float32Array((segs * 2 + 2) * 3);
+  for (let i = 0; i < segs; i += 1) {
+    const a = (i / segs) * Math.PI * 2;
+    const x = cx + Math.cos(a) * r;
+    const z = cz + Math.sin(a) * r;
+    verts[i * 3 + 0] = x;
+    verts[i * 3 + 1] = cy;
+    verts[i * 3 + 2] = z;
+    verts[(segs + i) * 3 + 0] = x;
+    verts[(segs + i) * 3 + 1] = cy + h;
+    verts[(segs + i) * 3 + 2] = z;
+  }
+  const botCenter = segs * 2;
+  const topCenter = segs * 2 + 1;
+  verts[botCenter * 3 + 0] = cx;
+  verts[botCenter * 3 + 1] = cy;
+  verts[botCenter * 3 + 2] = cz;
+  verts[topCenter * 3 + 0] = cx;
+  verts[topCenter * 3 + 1] = cy + h;
+  verts[topCenter * 3 + 2] = cz;
+
+  const idx: number[] = [];
+  for (let i = 0; i < segs; i += 1) {
+    const ni = (i + 1) % segs;
+    const b0 = i;
+    const b1 = ni;
+    const t0 = segs + i;
+    const t1 = segs + ni;
+    // Outward-facing CCW triangles (viewed from outside)
+    idx.push(b0, t0, b1);
+    idx.push(b1, t0, t1);
+    // Top cap (+Y)
+    idx.push(topCenter, t1, t0);
+    // Bottom cap (-Y)
+    idx.push(botCenter, b0, b1);
+  }
+  return { vertices: verts, indices: Uint32Array.from(idx) };
+}
+
 interface UploadedMetalMesh {
   readonly vBuf: GPUBufferLike;
   readonly iBuf: GPUBufferLike;
@@ -1291,17 +2757,31 @@ export class WebGpuMetalOceanEngine {
   private readonly fftTmpBuf: GPUBufferLike;
   private readonly fftOutBuf: GPUBufferLike;
   private readonly sceneUniformBuf: GPUBufferLike;
+  private readonly cloudTemporalUniformBuf: GPUBufferLike;
   private readonly cloudBrickBuf: GPUBufferLike;
   private readonly brickCounterBuf: GPUBufferLike;
   private readonly brickCounterReadBuf: GPUBufferLike;
   private readonly brickCounterZero = new Uint32Array(1);
   private readonly presentUniformBuf: GPUBufferLike;
   private readonly meshCamUniformBuf: GPUBufferLike;
+  private readonly starUniformBuf: GPUBufferLike;
+  private readonly starBuf: GPUBufferLike;
+  private readonly starCount: number;
+  private readonly glassUniformBuf: GPUBufferLike;
+  private readonly causticAccumBuf: GPUBufferLike;
+  private readonly causticTex: GPUTextureLike;
 
   private readonly fftHorizPipeline: GPUComputePipelineLike;
   private readonly fftVertPipeline: GPUComputePipelineLike;
   private readonly cloudBrickPipeline: GPUComputePipelineLike;
+  private readonly cloudTracePipeline: GPUComputePipelineLike;
+  private readonly cloudResolvePipeline: GPUComputePipelineLike;
   private readonly oceanScenePipeline: GPUComputePipelineLike;
+  private readonly starPipeline: GPURenderPipelineLike;
+  private readonly causticClearPipeline: GPUComputePipelineLike;
+  private readonly causticPhotonPipeline: GPUComputePipelineLike;
+  private readonly causticResolvePipeline: GPUComputePipelineLike;
+  private readonly glassPipeline: GPURenderPipelineLike;
   private readonly meshPipeline: GPURenderPipelineLike;
   private readonly mipBlitPipeline: GPURenderPipelineLike;
   private readonly presentPipeline: GPURenderPipelineLike;
@@ -1309,11 +2789,35 @@ export class WebGpuMetalOceanEngine {
   private readonly fftHorizBindGroup: unknown;
   private readonly fftVertBindGroup: unknown;
   private readonly cloudBrickBindGroup: unknown;
+  private readonly causticClearBindGroup: unknown;
+  private readonly causticPhotonBindGroup: unknown;
+  private readonly causticResolveBindGroup: unknown;
 
   private hdrTex!: GPUTextureLike;
   private depthTex!: GPUTextureLike;
-  private oceanSceneBindGroup: unknown;
+  private cloudRawTex!: GPUTextureLike;
+  private cloudHistoryTex0!: GPUTextureLike;
+  private cloudHistoryTex1!: GPUTextureLike;
+  private cloudTraceBindGroup: unknown;
+  private cloudResolveBindGroups: [unknown, unknown] = [null, null];
+  private oceanSceneBindGroups: [unknown, unknown] = [null, null];
+  private starBindGroups: [unknown, unknown] = [null, null];
   private presentBindGroup: unknown;
+
+  private glassConfig: MetalGlassConfig | null = null;
+  private glassVBuf: GPUBufferLike | null = null;
+  private glassIBuf: GPUBufferLike | null = null;
+  private glassIndexCount = 0;
+  private glassBindGroup: unknown = null;
+  private woodAlbedoView: unknown = null;
+
+  private cloudW = 1;
+  private cloudH = 1;
+  private cloudHistoryWriteIdx: 0 | 1 = 0;
+  private cloudHistoryValid = false;
+  private lastCloudHistKey = "";
+  private cloudFrameCounter = 0;
+  private prevRotViewProj = new Float32Array(16);
 
   private screenTex: GPUTextureLike;
   private readonly whiteTex: GPUTextureLike;
@@ -1367,7 +2871,13 @@ export class WebGpuMetalOceanEngine {
 
     this.sceneUniformBuf = device.createBuffer({
       label: "metal-ocean-scene-u",
-      size: 17 * 16,
+      size: 18 * 16,
+      usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
+    });
+
+    this.cloudTemporalUniformBuf = device.createBuffer({
+      label: "metal-cloud-temporal-u",
+      size: 128,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
 
@@ -1390,14 +2900,45 @@ export class WebGpuMetalOceanEngine {
 
     this.presentUniformBuf = device.createBuffer({
       label: "metal-present-u",
-      size: 16,
+      size: 32,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
 
     this.meshCamUniformBuf = device.createBuffer({
       label: "metal-mesh-cam-u",
-      size: (16 + 20) * 4,
+      size: (16 + 36) * 4,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
+    });
+
+    const starCat = buildStarCatalogBufferData();
+    this.starCount = starCat.count;
+    this.starBuf = device.createBuffer({
+      label: "metal-j2000-stars",
+      size: starCat.data.byteLength,
+      usage: GPU_BUFFER_USAGE.STORAGE | GPU_BUFFER_USAGE.COPY_DST,
+    });
+    device.queue.writeBuffer(this.starBuf, 0, starCat.data);
+    this.starUniformBuf = device.createBuffer({
+      label: "metal-stars-u",
+      size: 36 * 4,
+      usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
+    });
+
+    this.glassUniformBuf = device.createBuffer({
+      label: "metal-glass-u",
+      size: 60 * 4,
+      usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
+    });
+    this.causticAccumBuf = device.createBuffer({
+      label: "metal-caustic-accum",
+      size: CAUSTIC_RES * CAUSTIC_RES * 3 * 4,
+      usage: GPU_BUFFER_USAGE.STORAGE,
+    });
+    this.causticTex = device.createTexture({
+      label: "metal-glass-caustics",
+      size: [CAUSTIC_RES, CAUSTIC_RES],
+      format: "rgba16float",
+      usage: GPU_TEXTURE_USAGE.STORAGE_BINDING | GPU_TEXTURE_USAGE.TEXTURE_BINDING,
     });
 
     this.screenTex = device.createTexture({
@@ -1479,6 +3020,24 @@ export class WebGpuMetalOceanEngine {
       },
     });
 
+    this.cloudTracePipeline = device.createComputePipeline({
+      label: "metal-cloud-trace",
+      layout: "auto",
+      compute: {
+        module: device.createShaderModule({ label: "cloud-trace", code: CLOUD_TRACE_WGSL }),
+        entryPoint: "main",
+      },
+    });
+
+    this.cloudResolvePipeline = device.createComputePipeline({
+      label: "metal-cloud-resolve",
+      layout: "auto",
+      compute: {
+        module: device.createShaderModule({ label: "cloud-resolve", code: CLOUD_RESOLVE_WGSL }),
+        entryPoint: "main",
+      },
+    });
+
     this.oceanScenePipeline = device.createComputePipeline({
       label: "metal-ocean-scene",
       layout: "auto",
@@ -1488,6 +3047,79 @@ export class WebGpuMetalOceanEngine {
           code: buildOceanSceneWgsl(caps.hasF16),
         }),
         entryPoint: "main",
+      },
+    });
+
+    const starMod = device.createShaderModule({ label: "metal-stars", code: METAL_STARS_WGSL });
+    this.starPipeline = device.createRenderPipeline({
+      label: "metal-stars-j2000",
+      layout: "auto",
+      vertex: { module: starMod, entryPoint: "vsMain" },
+      fragment: {
+        module: starMod,
+        entryPoint: "fsMain",
+        targets: [
+          {
+            format: "rgba16float",
+            blend: {
+              color: { srcFactor: "one", dstFactor: "one", operation: "add" },
+              alpha: { srcFactor: "zero", dstFactor: "one", operation: "add" },
+            },
+          },
+        ],
+      },
+      primitive: { topology: "triangle-list", cullMode: "none" },
+    });
+
+    this.causticClearPipeline = device.createComputePipeline({
+      label: "metal-caustic-clear",
+      layout: "auto",
+      compute: {
+        module: device.createShaderModule({ label: "caustic-clear", code: GLASS_CAUSTIC_CLEAR_WGSL }),
+        entryPoint: "main",
+      },
+    });
+    this.causticPhotonPipeline = device.createComputePipeline({
+      label: "metal-caustic-photon",
+      layout: "auto",
+      compute: {
+        module: device.createShaderModule({ label: "caustic-photon", code: GLASS_CAUSTIC_PHOTON_WGSL }),
+        entryPoint: "main",
+      },
+    });
+    this.causticResolvePipeline = device.createComputePipeline({
+      label: "metal-caustic-resolve",
+      layout: "auto",
+      compute: {
+        module: device.createShaderModule({ label: "caustic-resolve", code: GLASS_CAUSTIC_RESOLVE_WGSL }),
+        entryPoint: "main",
+      },
+    });
+
+    const glassMod = device.createShaderModule({ label: "metal-glass", code: METAL_GLASS_WGSL });
+    this.glassPipeline = device.createRenderPipeline({
+      label: "metal-glass-raytrace",
+      layout: "auto",
+      vertex: {
+        module: glassMod,
+        entryPoint: "vsMain",
+        buffers: [
+          {
+            arrayStride: 3 * 4,
+            attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }],
+          },
+        ],
+      },
+      fragment: {
+        module: glassMod,
+        entryPoint: "fsMain",
+        targets: [{ format: "rgba16float" }],
+      },
+      primitive: { topology: "triangle-list", cullMode: "back" },
+      depthStencil: {
+        format: "depth24plus",
+        depthWriteEnabled: true,
+        depthCompare: "less",
       },
     });
 
@@ -1573,6 +3205,28 @@ export class WebGpuMetalOceanEngine {
         { binding: 2, resource: { buffer: this.brickCounterBuf } },
       ],
     });
+
+    this.causticClearBindGroup = device.createBindGroup({
+      layout: this.causticClearPipeline.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: { buffer: this.causticAccumBuf } }],
+    });
+    this.causticPhotonBindGroup = device.createBindGroup({
+      layout: this.causticPhotonPipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.glassUniformBuf } },
+        { binding: 1, resource: { buffer: this.causticAccumBuf } },
+      ],
+    });
+    this.causticResolveBindGroup = device.createBindGroup({
+      layout: this.causticResolvePipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.causticAccumBuf } },
+        { binding: 1, resource: this.causticTex.createView() },
+      ],
+    });
+
+    this.woodAlbedoView = this.whiteTex.createView();
+    this.rebuildGlassBindGroup();
 
     this.resize(width, height);
   }
@@ -1694,6 +3348,49 @@ export class WebGpuMetalOceanEngine {
     }
   }
 
+  private rebuildGlassBindGroup(): void {
+    this.glassBindGroup = this.device.createBindGroup({
+      layout: this.glassPipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.sceneUniformBuf } },
+        { binding: 1, resource: { buffer: this.glassUniformBuf } },
+        { binding: 2, resource: this.causticTex.createView() },
+        { binding: 3, resource: this.woodAlbedoView ?? this.whiteTex.createView() },
+        { binding: 4, resource: this.mipSampler },
+        { binding: 5, resource: this.screenSampler },
+      ],
+    });
+  }
+
+  setGlassConfig(config: MetalGlassConfig | null): void {
+    if (this.disposed) return;
+    this.glassConfig = config;
+    this.glassVBuf?.destroy();
+    this.glassIBuf?.destroy();
+    this.glassVBuf = null;
+    this.glassIBuf = null;
+    this.glassIndexCount = 0;
+
+    if (!config) return;
+
+    const cyl = buildGlassBoundingCylinder(config.position, config.scale);
+    this.glassVBuf = this.device.createBuffer({
+      label: "metal-glass-vb",
+      size: cyl.vertices.byteLength,
+      usage: GPU_BUFFER_USAGE.VERTEX | GPU_BUFFER_USAGE.COPY_DST,
+    });
+    this.device.queue.writeBuffer(this.glassVBuf, 0, cyl.vertices);
+
+    this.glassIBuf = this.device.createBuffer({
+      label: "metal-glass-ib",
+      size: cyl.indices.byteLength,
+      usage: GPU_BUFFER_USAGE.INDEX | GPU_BUFFER_USAGE.COPY_DST,
+    });
+    this.device.queue.writeBuffer(this.glassIBuf, 0, cyl.indices);
+    this.glassIndexCount = cyl.indices.length;
+    this.rebuildGlassBindGroup();
+  }
+
   setMeshes(specs: readonly MetalMeshUploadSpec[]): void {
     for (const m of this.meshes) {
       m.vBuf.destroy();
@@ -1707,6 +3404,8 @@ export class WebGpuMetalOceanEngine {
     const whiteView = this.whiteTex.createView();
     const flatBumpView = this.flatBumpTex.createView();
     const blackView = this.blackTex.createView();
+    const causticView = this.causticTex.createView();
+    this.woodAlbedoView = whiteView;
 
     for (const spec of specs) {
       const vertCount = Math.floor(spec.positions.length / 3);
@@ -1748,6 +3447,9 @@ export class WebGpuMetalOceanEngine {
         albedoMips = created.mipCount;
         albedoView = created.tex.createView();
         ownedTextures.push(created.tex);
+        if (spec.material.isWood) {
+          this.woodAlbedoView = albedoView;
+        }
       }
 
       let bumpView: unknown = flatBumpView;
@@ -1807,6 +3509,8 @@ export class WebGpuMetalOceanEngine {
           { binding: 3, resource: bumpView },
           { binding: 4, resource: emissiveView },
           { binding: 5, resource: this.screenSampler },
+          { binding: 6, resource: causticView },
+          { binding: 7, resource: this.mipSampler },
         ],
       });
 
@@ -1826,6 +3530,7 @@ export class WebGpuMetalOceanEngine {
         tag: spec.material.tag,
       });
     }
+    this.rebuildGlassBindGroup();
   }
 
   uploadScreenCanvas(canvas: HTMLCanvasElement): void {
@@ -1840,13 +3545,19 @@ export class WebGpuMetalOceanEngine {
   resize(width: number, height: number): void {
     const w = Math.max(64, Math.round(width));
     const h = Math.max(64, Math.round(height));
-    if (w === this.width && h === this.height && this.hdrTex && this.depthTex) return;
+    if (w === this.width && h === this.height && this.hdrTex && this.depthTex && this.cloudRawTex) return;
 
     this.hdrTex?.destroy();
     this.depthTex?.destroy();
+    this.cloudRawTex?.destroy();
+    this.cloudHistoryTex0?.destroy();
+    this.cloudHistoryTex1?.destroy();
 
     this.width = w;
     this.height = h;
+    this.cloudW = Math.max(128, Math.round(w * 0.68));
+    this.cloudH = Math.max(72, Math.round(h * 0.68));
+    this.cloudHistoryValid = false;
 
     this.hdrTex = this.device.createTexture({
       label: "metal-ocean-hdr",
@@ -1865,17 +3576,107 @@ export class WebGpuMetalOceanEngine {
       usage: GPU_TEXTURE_USAGE.RENDER_ATTACHMENT,
     });
 
-    const hdrView = this.hdrTex.createView();
+    const cloudUsage = GPU_TEXTURE_USAGE.STORAGE_BINDING | GPU_TEXTURE_USAGE.TEXTURE_BINDING;
+    this.cloudRawTex = this.device.createTexture({
+      label: "metal-cloud-raw",
+      size: [this.cloudW, this.cloudH],
+      format: "rgba16float",
+      usage: cloudUsage,
+    });
+    this.cloudHistoryTex0 = this.device.createTexture({
+      label: "metal-cloud-hist-0",
+      size: [this.cloudW, this.cloudH],
+      format: "rgba16float",
+      usage: cloudUsage,
+    });
+    this.cloudHistoryTex1 = this.device.createTexture({
+      label: "metal-cloud-hist-1",
+      size: [this.cloudW, this.cloudH],
+      format: "rgba16float",
+      usage: cloudUsage,
+    });
 
-    this.oceanSceneBindGroup = this.device.createBindGroup({
-      layout: this.oceanScenePipeline.getBindGroupLayout(0),
+    const hdrView = this.hdrTex.createView();
+    const cloudRawView = this.cloudRawTex.createView();
+    const cloudHist0View = this.cloudHistoryTex0.createView();
+    const cloudHist1View = this.cloudHistoryTex1.createView();
+
+    this.cloudTraceBindGroup = this.device.createBindGroup({
+      layout: this.cloudTracePipeline.getBindGroupLayout(0),
       entries: [
         { binding: 0, resource: { buffer: this.sceneUniformBuf } },
-        { binding: 1, resource: { buffer: this.fftOutBuf } },
-        { binding: 2, resource: { buffer: this.cloudBrickBuf } },
-        { binding: 3, resource: hdrView },
+        { binding: 1, resource: { buffer: this.cloudBrickBuf } },
+        { binding: 2, resource: cloudRawView },
       ],
     });
+
+    // index 0: read hist1 -> write hist0; index 1: read hist0 -> write hist1
+    this.cloudResolveBindGroups = [
+      this.device.createBindGroup({
+        layout: this.cloudResolvePipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.cloudTemporalUniformBuf } },
+          { binding: 1, resource: cloudRawView },
+          { binding: 2, resource: cloudHist1View },
+          { binding: 3, resource: this.mipSampler },
+          { binding: 4, resource: cloudHist0View },
+        ],
+      }),
+      this.device.createBindGroup({
+        layout: this.cloudResolvePipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.cloudTemporalUniformBuf } },
+          { binding: 1, resource: cloudRawView },
+          { binding: 2, resource: cloudHist0View },
+          { binding: 3, resource: this.mipSampler },
+          { binding: 4, resource: cloudHist1View },
+        ],
+      }),
+    ];
+
+    this.oceanSceneBindGroups = [
+      this.device.createBindGroup({
+        layout: this.oceanScenePipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.sceneUniformBuf } },
+          { binding: 1, resource: { buffer: this.fftOutBuf } },
+          { binding: 2, resource: cloudHist0View },
+          { binding: 3, resource: this.mipSampler },
+          { binding: 4, resource: hdrView },
+        ],
+      }),
+      this.device.createBindGroup({
+        layout: this.oceanScenePipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.sceneUniformBuf } },
+          { binding: 1, resource: { buffer: this.fftOutBuf } },
+          { binding: 2, resource: cloudHist1View },
+          { binding: 3, resource: this.mipSampler },
+          { binding: 4, resource: hdrView },
+        ],
+      }),
+    ];
+
+    this.starBindGroups = [
+      this.device.createBindGroup({
+        layout: this.starPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.starUniformBuf } },
+          { binding: 1, resource: { buffer: this.starBuf } },
+          { binding: 2, resource: cloudHist0View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+      this.device.createBindGroup({
+        layout: this.starPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.starUniformBuf } },
+          { binding: 1, resource: { buffer: this.starBuf } },
+          { binding: 2, resource: cloudHist1View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+    ];
 
     this.presentBindGroup = this.device.createBindGroup({
       layout: this.presentPipeline.getBindGroupLayout(0),
@@ -1943,6 +3744,13 @@ export class WebGpuMetalOceanEngine {
     const exposureLin = solar.autoExposureGain * Math.pow(2, params.exposureEv);
 
     const modeIndex = DISPLAY_MODE_INDEX[params.displayMode] ?? 0;
+    this.cloudFrameCounter = (this.cloudFrameCounter + 1) % 64;
+    const histKey = `${params.cloudFormation}|${params.timeOfDayHours.toFixed(2)}|${params.cloudCoverage.toFixed(2)}|${params.cloudDensity.toFixed(2)}|${params.cloudHeightScale.toFixed(2)}|${params.rainAmount.toFixed(2)}|${opts?.naniteCloudBrickDebug ? 1 : 0}`;
+    if (histKey !== this.lastCloudHistKey) {
+      this.lastCloudHistKey = histKey;
+      this.cloudHistoryValid = false;
+    }
+
     const sceneData = new Float32Array([
       pos[0], pos[1], pos[2], simTimeSec,
       rx, ry, rz, tanHalfFov,
@@ -1961,51 +3769,175 @@ export class WebGpuMetalOceanEngine {
       m[0]!, m[1]!, m[2]!, L2,
       m[3]!, m[4]!, m[5]!, solar.twilightFactor,
       m[6]!, m[7]!, m[8]!, params.shelfDepthScale * 18,
+      this.cloudFrameCounter, this.cloudW, this.cloudH, params.cloudSilverLining,
     ]);
     this.device.queue.writeBuffer(this.sceneUniformBuf, 0, sceneData);
     this.device.queue.writeBuffer(this.brickCounterBuf, 0, this.brickCounterZero);
+
+    // Rotation-only ViewProj for exact sky-ray temporal reprojection
+    const curRotViewProj = buildViewProjMat4([0, 0, 0], [fx, fy, fz], camera.fovDeg, aspect, 0.2, 120);
+    const historyBlend = this.cloudHistoryValid ? 0.78 : 0.0;
+    const cloudTempData = new Float32Array(32);
+    cloudTempData.set(this.cloudHistoryValid ? this.prevRotViewProj : curRotViewProj, 0);
+    cloudTempData.set([rx, ry, rz, tanHalfFov], 16);
+    cloudTempData.set([ux, uy, uz, aspect], 20);
+    cloudTempData.set([fx, fy, fz, historyBlend], 24);
+    cloudTempData.set([this.cloudW, this.cloudH, this.cloudFrameCounter, 0], 28);
+    this.device.queue.writeBuffer(this.cloudTemporalUniformBuf, 0, cloudTempData);
+
+    const rainTilt = Math.max(-0.32, Math.min(0.32, Math.cos(windRad) * (0.04 + params.windSpeedMps * 0.015)));
+    const rainSpeed = 0.85 + params.rainAmount * 0.55;
     this.device.queue.writeBuffer(
       this.presentUniformBuf,
       0,
-      new Float32Array([exposureLin, modeIndex, 0, 0]),
+      new Float32Array([
+        exposureLin,
+        modeIndex,
+        params.rainAmount,
+        simTimeSec,
+        rainTilt,
+        rainSpeed,
+        solar.nightFactor,
+        solar.twilightFactor,
+      ]),
     );
 
-    // Update optional MacBook PBR mesh camera & diurnal physical lighting
-    if (this.meshes.length > 0) {
+    // Update real J2000 starfield uniforms (crisp pinpoint stars aligned with Milky Way)
+    const dprScale = Math.max(1.0, Math.min(2.0, this.width / 1280));
+    const starFluxGain = 1.0 / Math.max(exposureLin, 0.95);
+    const starData = new Float32Array(36);
+    starData.set(curRotViewProj, 0);
+    starData.set([m[0]!, m[1]!, m[2]!, solar.nightFactor], 16);
+    starData.set([m[3]!, m[4]!, m[5]!, solar.moonIllumination], 20);
+    starData.set([m[6]!, m[7]!, m[8]!, params.rainAmount], 24);
+    starData.set([this.width, this.height, simTimeSec, params.fogDensity], 28);
+    starData.set([dprScale, starFluxGain, 0, 0], 32);
+    this.device.queue.writeBuffer(this.starUniformBuf, 0, starData);
+
+    // Update optional MacBook PBR mesh camera, diurnal physical lighting & glass optical caustics
+    const hasGlass = this.glassConfig !== null && this.glassVBuf !== null && this.glassIBuf !== null;
+    if (this.meshes.length > 0 || hasGlass) {
       const vp = buildViewProjMat4(pos, tgt, camera.fovDeg, aspect, 0.2, 120);
       const isNight = solar.nightFactor > 0.55;
       const sunUp = Math.max(0, Math.min(1, (solar.sunElevationDeg + 4) / 18));
       const kbBacklight = Math.max(0, Math.min(1, (4.5 - solar.sunElevationDeg) / 9.0));
-      const screenGain = Math.min(2.4, Math.max(0.58, 0.96 / Math.max(exposureLin, 0.32)));
+      const expInv = 1 / Math.max(exposureLin, 0.18);
+      const screenGain = Math.min(4.8, Math.max(0.58, 0.94 * expInv));
       const lightDir = isNight ? solar.moonDir : solar.sunDir;
       const warmMix = solar.twilightFactor;
+      const rainDim = 1 - params.rainAmount * 0.42;
 
       const keyCol: readonly [number, number, number] = isNight
-        ? [0.42 * (0.45 + solar.moonIllumination * 0.85), 0.55 * (0.45 + solar.moonIllumination * 0.85), 0.88 * (0.45 + solar.moonIllumination * 0.85)]
+        ? [
+            0.42 * (0.45 + solar.moonIllumination * 0.85),
+            0.55 * (0.45 + solar.moonIllumination * 0.85),
+            0.88 * (0.45 + solar.moonIllumination * 0.85),
+          ]
         : [
-            (1.35 + sunUp * 1.45) / Math.max(exposureLin * 1.4, 0.45),
-            ((0.94 - warmMix * 0.24) * (1.35 + sunUp * 1.45)) / Math.max(exposureLin * 1.4, 0.45),
-            ((0.88 - warmMix * 0.42) * (1.35 + sunUp * 1.45)) / Math.max(exposureLin * 1.4, 0.45),
+            (1.15 + sunUp * 0.95) * rainDim * expInv,
+            (0.95 - warmMix * 0.24) * (1.15 + sunUp * 0.95) * rainDim * expInv,
+            (0.89 - warmMix * 0.42) * (1.15 + sunUp * 0.95) * rainDim * expInv,
           ];
       const hemiSky: readonly [number, number, number] = isNight
-        ? [0.12, 0.20, 0.34]
+        ? [0.13, 0.21, 0.35]
         : [
-            (0.68 + warmMix * 0.25) * 0.65,
-            (0.78 - warmMix * 0.14) * 0.65,
-            (0.96 - warmMix * 0.28) * 0.65,
+            (0.70 + warmMix * 0.22) * (0.50 + sunUp * 0.24) * expInv,
+            (0.80 - warmMix * 0.14) * (0.50 + sunUp * 0.24) * expInv,
+            (0.96 - warmMix * 0.26) * (0.50 + sunUp * 0.24) * expInv,
           ];
       const hemiGround: readonly [number, number, number] = isNight
         ? [0.04, 0.08, 0.14]
-        : [0.14, 0.26, 0.34];
+        : [0.16 * expInv * 0.55, 0.28 * expInv * 0.55, 0.38 * expInv * 0.55];
 
-      const meshCam = new Float32Array(36);
+      // Compute glass optical caustic geometry & photon basis (clamped gently for pleasing low-sun & zenith caustics!)
+      let cLx = lightDir[0];
+      let cLy = Math.max(0.26, lightDir[1]);
+      let cLz = lightDir[2];
+      // Prevent exact vertical zenith (so caustics always cast a recognizable directional prism fan!)
+      if (Math.hypot(cLx, cLz) < 0.22) {
+        cLx = -0.32;
+        cLz = -0.45;
+      }
+      const cLen = Math.hypot(cLx, cLy, cLz) || 1;
+      cLx /= cLen;
+      cLy /= cLen;
+      cLz /= cLen;
+
+      const sinEl = Math.max(0.24, cLy);
+      const lh = Math.max(Math.hypot(cLx, cLz), 1e-4);
+      const sdX = -cLx / lh;
+      const sdZ = -cLz / lh;
+      const tanEl = sinEl / lh;
+      const slen = 8.4 / tanEl;
+      const domSizeCm = Math.max(28.0, Math.min(62.0, slen * 1.35 + 2.0 * 3.3 + 8.0));
+      const domCx = sdX * slen * 0.42;
+      const domCz = sdZ * slen * 0.42;
+
+      // Orthonormal photon plane basis (su, sv) perpendicular to caustic light vector cL
+      let suX = -cLz;
+      let suY = 0;
+      let suZ = cLx;
+      const suLen = Math.hypot(suX, suY, suZ) || 1;
+      suX /= suLen;
+      suY /= suLen;
+      suZ /= suLen;
+      const svX = suY * cLz - suZ * cLy;
+      const svY = suZ * cLx - suX * cLz;
+      const svZ = suX * cLy - suY * cLx;
+      const svh = Math.hypot(svX, svZ);
+      const umax = 3.3 + 0.08;
+      const vmin = Math.min(-2.75 * svh, 8.4 * svY - 3.3 * svh) - 0.08;
+      const vmax = 8.4 * svY + 3.3 * svh + 0.08;
+
+      const cloudTrans = Math.max(0.32, (1 - params.cloudCoverage * 0.34) * (1 - params.rainAmount * 0.65));
+      const causticGain = isNight
+        ? (0.14 + solar.moonIllumination * 0.34) * cloudTrans
+        : (1.18 + sunUp * 0.48) * cloudTrans;
+      const causticCol: readonly [number, number, number] = isNight
+        ? [0.46, 0.64, 1.0]
+        : [
+            keyCol[0] * 1.02,
+            keyCol[1] * 0.98,
+            keyCol[2] * 0.94,
+          ];
+
+      const gPos = this.glassConfig?.position ?? [0, 0, 0];
+      const gScale = this.glassConfig?.scale ?? 0;
+
+      const meshCam = new Float32Array(52);
       meshCam.set(vp, 0);
       meshCam.set([pos[0], pos[1], pos[2], exposureLin], 16);
       meshCam.set([lightDir[0], Math.max(0.25, lightDir[1]), lightDir[2], solar.nightFactor], 20);
       meshCam.set([keyCol[0], keyCol[1], keyCol[2], kbBacklight], 24);
       meshCam.set([hemiSky[0], hemiSky[1], hemiSky[2], screenGain], 28);
       meshCam.set([hemiGround[0], hemiGround[1], hemiGround[2], 0], 32);
+      meshCam.set([gPos[0], gPos[1], gPos[2], gScale], 36);
+      meshCam.set([domCx, domCz, domSizeCm, causticGain], 40);
+      meshCam.set([causticCol[0], causticCol[1], causticCol[2], sinEl], 44);
+      meshCam.set([cLx, cLy, cLz, 0], 48);
       this.device.queue.writeBuffer(this.meshCamUniformBuf, 0, meshCam);
+
+      if (hasGlass) {
+        const gustBoost = 0.75 + 0.65 * Math.min(1, params.windSpeedMps / 14);
+        const sloshAmp = 0.0038 * gustBoost;
+        const tiltX = sloshAmp * (Math.sin(simTimeSec * 1.65) + 0.45 * Math.sin(simTimeSec * 2.9 + 1.1));
+        const tiltZ = sloshAmp * (Math.cos(simTimeSec * 1.42 + 0.7) + 0.4 * Math.sin(simTimeSec * 2.55));
+
+        const glassU = new Float32Array(60);
+        glassU.set(vp, 0);
+        glassU.set([pos[0], pos[1], pos[2], simTimeSec], 16);
+        glassU.set([gPos[0], gPos[1], gPos[2], gScale], 20);
+        glassU.set([cLx, cLy, cLz, sinEl], 24);
+        glassU.set([causticCol[0], causticCol[1], causticCol[2], causticGain], 28);
+        glassU.set([suX, suY, suZ, umax], 32);
+        glassU.set([svX, svY, svZ, vmin], 36);
+        glassU.set([domCx, domCz, domSizeCm, vmax], 40);
+        glassU.set([tiltX, tiltZ, 1.0, solar.nightFactor], 44);
+        glassU.set([hemiSky[0], hemiSky[1], hemiSky[2], exposureLin], 48);
+        glassU.set([hemiGround[0], hemiGround[1], hemiGround[2], params.rainAmount], 52);
+        glassU.set([6.1, -1.155, 2.395, solar.twilightFactor], 56);
+        this.device.queue.writeBuffer(this.glassUniformBuf, 0, glassU);
+      }
     }
 
     const enc = this.device.createCommandEncoder({ label: "metal-ocean-frame" });
@@ -2032,14 +3964,33 @@ export class WebGpuMetalOceanEngine {
     fftPass.dispatchWorkgroups(1, 64, 3);
     fftPass.end();
 
-    // Pass 2: Build Nanite 4×4×4 64-Bit Cloud Brickmap
+    // Pass 2: Build Nanite 4×4×4 64-Bit Cloud Brickmap (telemetry & debug)
     const cloudPass = enc.beginComputePass({ label: "metal-nanite-cloud-bricks" });
     cloudPass.setPipeline(this.cloudBrickPipeline);
     cloudPass.setBindGroup(0, this.cloudBrickBindGroup);
     cloudPass.dispatchWorkgroups(CLOUD_MX / 4, CLOUD_MY / 4, CLOUD_MZ / 4);
     cloudPass.end();
 
-    // Pass 3: Sky + Hierarchical 64-Bit Cloud Brickmap + FFT Ocean -> HDR Texture
+    // Pass 2b: Adaptive-Res Continuous 3D Volumetric Cloud Trace (zero voxel/brick artifacts!)
+    const cloudTracePass = enc.beginComputePass({ label: "metal-cloud-trace" });
+    cloudTracePass.setPipeline(this.cloudTracePipeline);
+    cloudTracePass.setBindGroup(0, this.cloudTraceBindGroup);
+    cloudTracePass.dispatchWorkgroups(Math.ceil(this.cloudW / 8), Math.ceil(this.cloudH / 8));
+    cloudTracePass.end();
+
+    // Pass 2c: 9-Tap Spatial Denoise + Reprojected Temporal Variance-Clamped Accumulation
+    const writeIdx: 0 | 1 = this.cloudHistoryWriteIdx === 0 ? 1 : 0;
+    const cloudResolvePass = enc.beginComputePass({ label: "metal-cloud-resolve" });
+    cloudResolvePass.setPipeline(this.cloudResolvePipeline);
+    cloudResolvePass.setBindGroup(0, this.cloudResolveBindGroups[writeIdx]);
+    cloudResolvePass.dispatchWorkgroups(Math.ceil(this.cloudW / 8), Math.ceil(this.cloudH / 8));
+    cloudResolvePass.end();
+
+    this.cloudHistoryWriteIdx = writeIdx;
+    this.cloudHistoryValid = true;
+    this.prevRotViewProj.set(curRotViewProj);
+
+    // Pass 3: Sky + Denoised Volumetric Clouds + Smooth 3-Cascade FFT Ocean -> HDR Texture
     const scenePass = enc.beginComputePass(
       useTs
         ? {
@@ -2049,12 +4000,47 @@ export class WebGpuMetalOceanEngine {
         : { label: "metal-ocean-scene" },
     );
     scenePass.setPipeline(this.oceanScenePipeline);
-    scenePass.setBindGroup(0, this.oceanSceneBindGroup);
+    scenePass.setBindGroup(0, this.oceanSceneBindGroups[writeIdx]);
     scenePass.dispatchWorkgroups(Math.ceil(this.width / 8), Math.ceil(this.height / 8));
     scenePass.end();
 
-    // Pass 4 (Optional): Hardware Depth-Tested Apple Metal PBR Mesh Pass (MacBook + Teak Ledge!)
-    if (this.meshes.length > 0) {
+    // Pass 3b: Hardware Additive Real J2000 Starfield Pass (~6,500 multi-scale pinpoint stars)
+    if (solar.nightFactor > 0.04) {
+      const starPass = enc.beginRenderPass({
+        label: "metal-j2000-stars",
+        colorAttachments: [
+          {
+            view: this.hdrTex.createView(),
+            loadOp: "load",
+            storeOp: "store",
+          },
+        ],
+      });
+      starPass.setPipeline(this.starPipeline);
+      starPass.setBindGroup(0, this.starBindGroups[writeIdx]);
+      starPass.draw(6, this.starCount);
+      starPass.end();
+    }
+
+    // Pass 4a (Optional): GPU Photon-Splatted Dispersive Water Glass Caustics -> causticTex
+    if (hasGlass) {
+      const causticPass = enc.beginComputePass({ label: "metal-glass-caustics" });
+      causticPass.setPipeline(this.causticClearPipeline);
+      causticPass.setBindGroup(0, this.causticClearBindGroup);
+      causticPass.dispatchWorkgroups(Math.ceil((CAUSTIC_RES * CAUSTIC_RES * 3) / 64));
+
+      causticPass.setPipeline(this.causticPhotonPipeline);
+      causticPass.setBindGroup(0, this.causticPhotonBindGroup);
+      causticPass.dispatchWorkgroups(Math.ceil(PHOTON_GRID / 8), Math.ceil(PHOTON_GRID / 8));
+
+      causticPass.setPipeline(this.causticResolvePipeline);
+      causticPass.setBindGroup(0, this.causticResolveBindGroup);
+      causticPass.dispatchWorkgroups(Math.ceil(CAUSTIC_RES / 8), Math.ceil(CAUSTIC_RES / 8));
+      causticPass.end();
+    }
+
+    // Pass 4 (Optional): Hardware Depth-Tested Apple Metal PBR Mesh Pass (MacBook + Walnut Ledge + Water Glass!)
+    if (this.meshes.length > 0 || hasGlass) {
       const meshPass = enc.beginRenderPass({
         label: "metal-macbook-pbr",
         colorAttachments: [
@@ -2071,12 +4057,22 @@ export class WebGpuMetalOceanEngine {
           depthStoreOp: "store",
         },
       });
-      meshPass.setPipeline(this.meshPipeline);
-      for (const m of this.meshes) {
-        meshPass.setBindGroup(0, m.bindGroup);
-        meshPass.setVertexBuffer(0, m.vBuf);
-        meshPass.setIndexBuffer(m.iBuf, "uint32");
-        meshPass.drawIndexed(m.indexCount);
+      if (this.meshes.length > 0) {
+        meshPass.setPipeline(this.meshPipeline);
+        for (const m of this.meshes) {
+          meshPass.setBindGroup(0, m.bindGroup);
+          meshPass.setVertexBuffer(0, m.vBuf);
+          meshPass.setIndexBuffer(m.iBuf, "uint32");
+          meshPass.drawIndexed(m.indexCount);
+        }
+      }
+      // Pass 4b: Hardware Depth-Tested Analytical Multi-Bounce Optical Water Glass Tumbler!
+      if (hasGlass && this.glassVBuf && this.glassIBuf && this.glassBindGroup) {
+        meshPass.setPipeline(this.glassPipeline);
+        meshPass.setBindGroup(0, this.glassBindGroup);
+        meshPass.setVertexBuffer(0, this.glassVBuf);
+        meshPass.setIndexBuffer(this.glassIBuf, "uint32");
+        meshPass.drawIndexed(this.glassIndexCount);
       }
       meshPass.end();
     }
@@ -2174,17 +4170,28 @@ export class WebGpuMetalOceanEngine {
     this.fftTmpBuf.destroy();
     this.fftOutBuf.destroy();
     this.sceneUniformBuf.destroy();
+    this.cloudTemporalUniformBuf.destroy();
     this.cloudBrickBuf.destroy();
     this.brickCounterBuf.destroy();
     this.brickCounterReadBuf.destroy();
     this.presentUniformBuf.destroy();
     this.meshCamUniformBuf.destroy();
+    this.starUniformBuf.destroy();
+    this.starBuf.destroy();
+    this.glassUniformBuf.destroy();
+    this.causticAccumBuf.destroy();
+    this.causticTex.destroy();
+    this.glassVBuf?.destroy();
+    this.glassIBuf?.destroy();
     this.screenTex.destroy();
     this.whiteTex.destroy();
     this.flatBumpTex.destroy();
     this.blackTex.destroy();
     this.hdrTex?.destroy();
     this.depthTex?.destroy();
+    this.cloudRawTex?.destroy();
+    this.cloudHistoryTex0?.destroy();
+    this.cloudHistoryTex1?.destroy();
     this.tsResolveBuf?.destroy();
     this.tsReadBuf?.destroy();
     this.device.destroy();

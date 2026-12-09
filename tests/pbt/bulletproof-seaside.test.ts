@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { extractAssetUrl, isChunkLoadErrorMessage } from "../../apps/web/src/lib/analytics.ts";
 import {
@@ -187,5 +188,35 @@ describe("Nanite 4×4×4 64-bit voxel brick bitmasks & SSE LOD math", () => {
     assert.ok(nearPx > farPx && farPx > 0);
     assert.equal(classifyNaniteBrickLod(1.0, 25, 800, 46, 6.0), "fine");
     assert.equal(classifyNaniteBrickLod(1.0, 180, 800, 46, 6.0), "coarse");
+  });
+});
+
+describe("WebGPU Metal seascape shader artifact guards", () => {
+  it("uses continuous planetary-shell clouds with spatial/temporal denoise and zero binary voxel clipping", () => {
+    const src = readFileSync(
+      new URL("../../apps/web/src/components/lab/webgpu-metal-ocean.ts", import.meta.url),
+      "utf8",
+    );
+    assert.ok(src.includes("fn intersectPlanetShell("), "clouds must intersect curved planetary shell");
+    assert.ok(src.includes("fn traceContinuousClouds("), "clouds must trace continuous density");
+    assert.ok(src.includes("CLOUD_RESOLVE_WGSL"), "clouds must run spatial/temporal denoise pass");
+    assert.equal(src.includes("if (!subHit)"), false, "hard binary sub-voxel cloud clipping causes square sky artifacts");
+    assert.ok(src.includes("length(surf.waveSlope)"), "bioluminescence shear must exclude raindrop ripple gradients");
+    assert.ok(src.includes("getAllSkyStarCatalog"), "WebGPU night sky must use the real J2000 star catalog");
+    assert.ok(src.includes("GALACTIC_CENTER_EQ"), "WebGPU Milky Way must project the real J2000 Galactic plane");
+    assert.ok(src.includes("GLASS_CAUSTIC_PHOTON_WGSL"), "WebGPU stage must support optical glass photon caustics");
+    assert.ok(src.includes("fn evalGlassSoftShadow("), "Glass desk shadow must use soft feathered penumbra");
+  });
+
+  it("places refractive glass left of the laptop and keeps the seaside HUD bar minimal", () => {
+    const stageSrc = readFileSync(
+      new URL("../../apps/web/src/components/LaptopByTheSeaStage.tsx", import.meta.url),
+      "utf8",
+    );
+    assert.ok(stageSrc.includes("SEASIDE_GLASS_POS"), "seaside stage must place the refractive water glass on the desk");
+    assert.ok(stageSrc.includes("setGlassConfig"), "WebGPU path must configure the refractive water glass");
+    assert.ok(stageSrc.includes("buildGlassWithCaustics"), "WebGL2 fallback must mount the refractive water glass");
+    assert.equal(stageSrc.includes("Match my sky"), false, "top bar must not show a redundant 'Match my sky' button");
+    assert.ok(stageSrc.includes("Refine location"), "popover must expose optional 0.25°-grid location refinement");
   });
 });

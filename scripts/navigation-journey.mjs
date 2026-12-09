@@ -655,7 +655,11 @@ async function mockupOrbit(page) {
   await page.keyboard.press("Escape");
   await seasideSkyPanel.waitFor({ state: "hidden" });
 
-  // Clicking "Match my sky" with granted geolocation must snap to the 0.25° grid cell.
+  // Coarse location matches automatically on load — no redundant "Match my sky" pill on the top bar.
+  assert.equal(await seasideBar.getByRole("button", { name: "Match my sky", exact: true }).count(), 0,
+    "Top seaside HUD bar must not show a redundant 'Match my sky' button when coarse location is already live.");
+
+  // Refining exact location inside the sky controls popover must snap to the 0.25° grid cell.
   weatherForecast = () => ({
     v: 1, source: "journey", attribution: "Synthetic forecast for the journey",
     licenseUrl: "https://example.com/license", cell: { lat: 12.25, lon: 56.75 }, precise: true,
@@ -666,12 +670,16 @@ async function mockupOrbit(page) {
   });
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
-  const matchSkyBtn = seasideBar.getByRole("button", { name: "Match my sky", exact: true });
-  await matchSkyBtn.click(graphicsWait);
+  await skyToggle.click(graphicsWait);
+  await seasideSkyPanel.waitFor(graphicsWait);
+  const refineLocBtn = seasideSkyPanel.getByRole("button", { name: "Refine location", exact: true });
+  await refineLocBtn.click(graphicsWait);
   for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
-  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "Match my sky must send only the 0.25°-snapped cell.");
+  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "Refine location must send only the 0.25°-snapped cell.");
   assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may leave the browser.");
   await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherMatched === true, undefined, graphicsWait);
+  await page.keyboard.press("Escape");
+  await seasideSkyPanel.waitFor({ state: "hidden" });
   weatherForecast = null;
   weatherQueries.length = 0;
   await context.clearPermissions();

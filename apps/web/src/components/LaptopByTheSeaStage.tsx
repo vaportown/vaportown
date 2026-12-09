@@ -8,6 +8,7 @@ import {
 } from "@vaportown/mockups/canvas-renderer";
 import { preloadMacArtwork } from "@vaportown/mockups/macos-artwork";
 import { buildMacBookPro } from "@vaportown/mockups/macbook-geometry";
+import { buildGlassWithCaustics } from "@vaportown/mockups/glass-caustics";
 import {
   parseLocalWeather,
   snapToWeatherGrid,
@@ -49,6 +50,8 @@ import {
 
 const FLEET_SCENARIO = getScenarioById("multi-agent-fleet");
 const MAC_THEME = getThemeById("tokyo-night");
+const SEASIDE_GLASS_POS: readonly [number, number, number] = [-2.22, 1.56, 0.52];
+const SEASIDE_GLASS_SCALE = 1.18;
 
 declare global {
   interface Window {
@@ -851,6 +854,13 @@ export function LaptopByTheSeaStage() {
     const macbook = buildMacBookPro(screenTexture, "dark");
     macbook.group.position.set(0, DESK_Y, 0.35);
     deskGroup.add(macbook.group);
+
+    // Refractive water tumbler + GPU dispersive caustics resting on bare walnut to the left of the laptop
+    const glassInitDir = new THREE.Vector3(0.35, 0.52, -0.78).normalize();
+    const glass = buildGlassWithCaustics(glassInitDir, isSoftwareGl ? "low" : "high", true);
+    glass.group.position.set(SEASIDE_GLASS_POS[0], DESK_Y, SEASIDE_GLASS_POS[2]);
+    glass.group.scale.setScalar(SEASIDE_GLASS_SCALE);
+    deskGroup.add(glass.group);
     scene.add(deskGroup);
 
     // Physical lighting on the MacBook & coastal teak deck synced to real sun/moon/sky!
@@ -1102,9 +1112,10 @@ export function LaptopByTheSeaStage() {
       const isNight = solar.nightFactor > 0.55;
       const sunUp = Math.max(0, Math.min(1, (solar.sunElevationDeg + 4) / 18));
       const kbBacklight = Math.max(0, Math.min(1, (4.5 - solar.sunElevationDeg) / 9.0));
-      // Compensate for diurnal auto-exposure so the MacBook display stays vibrant & legible day or night!
+      // Compensate for diurnal auto-exposure so the MacBook display & desk stay vibrant & sunlit at noon and night!
       const exposureLin = solar.autoExposureGain * Math.pow(2, p.exposureEv);
-      const targetDisplayGain = Math.min(2.4, Math.max(0.58, 0.96 / Math.max(exposureLin, 0.32)));
+      const expInv = 1 / Math.max(exposureLin, 0.18);
+      const targetDisplayGain = Math.min(4.8, Math.max(0.58, 0.94 * expInv));
       macbook.screenMat.color.setScalar(targetDisplayGain);
       macbook.setLighting(kbBacklight, 0.35 + kbBacklight * 0.65, "#7aa2f7");
 
@@ -1119,13 +1130,34 @@ export function LaptopByTheSeaStage() {
         screenFillLight.intensity = 1.05;
       } else {
         const warmMix = solar.twilightFactor;
-        keyLight.color.setRGB(1.0, 0.94 - warmMix * 0.24, 0.88 - warmMix * 0.42);
-        keyLight.intensity = (1.35 + sunUp * 1.45) / Math.max(exposureLin * 1.4, 0.45);
-        hemiLight.color.setRGB(0.68 + warmMix * 0.25, 0.78 - warmMix * 0.14, 0.96 - warmMix * 0.28);
-        hemiLight.groundColor.setRGB(0.14, 0.28, 0.38);
-        hemiLight.intensity = 1.15 / Math.max(exposureLin * 1.35, 0.48);
-        screenFillLight.intensity = 0.25 + warmMix * 0.45;
+        const rainDim = 1 - p.rainAmount * 0.42;
+        keyLight.color.setRGB(1.0, 0.95 - warmMix * 0.24, 0.89 - warmMix * 0.42);
+        keyLight.intensity = (1.15 + sunUp * 0.95) * rainDim * expInv;
+        hemiLight.color.setRGB(0.70 + warmMix * 0.22, 0.80 - warmMix * 0.14, 0.96 - warmMix * 0.26);
+        hemiLight.groundColor.setRGB(0.18, 0.32, 0.42);
+        hemiLight.intensity = (0.72 + sunUp * 0.38) * expInv;
+        screenFillLight.intensity = (0.22 + warmMix * 0.42) * Math.min(expInv, 2.2);
       }
+
+      // Update dispersive optical water glass caustics from live sun/moon geometry
+      const glassKeyColor: readonly [number, number, number] = isNight
+        ? [0.46, 0.64, 0.98]
+        : [1.0, 0.95 - solar.twilightFactor * 0.28, 0.88 - solar.twilightFactor * 0.48];
+      const glassKeyIntensity = isNight
+        ? 0.42 + solar.moonIllumination * 0.72
+        : (1.95 + sunUp * 1.15) * (1 - p.rainAmount * 0.52);
+      glass.update(
+        renderer,
+        simTimeSec,
+        Math.max(0.28, (1 - p.cloudCoverage * 0.35) * (1 - p.rainAmount * 0.6)),
+        {
+          keyLightDir: [lightDir[0], Math.max(0.22, lightDir[1]), lightDir[2]],
+          keyLightIntensity: glassKeyIntensity,
+          keyLightColor: glassKeyColor,
+          gustStrength: Math.min(1, p.windSpeedMps / 14),
+        } as unknown as Parameters<typeof glass.update>[3],
+        exposureLin,
+      );
 
       oceanUniforms.uCamXZ.value.set(camera.position.x, camera.position.z);
       skyMesh.position.copy(camera.position);
@@ -1221,6 +1253,7 @@ export function LaptopByTheSeaStage() {
         atmosEngine.dispose();
         cloudEngine.dispose();
         postPipeline.dispose();
+        glass.dispose();
         macbook.dispose();
         screenTexture.dispose();
         woodTex.dispose();
@@ -1302,6 +1335,10 @@ export function LaptopByTheSeaStage() {
 
       const extracted = extractMetalMeshesFromGroup(deskGroup, macbook.screenMat, tableMat);
       metalEngine.setMeshes(extracted.meshes);
+      metalEngine.setGlassConfig({
+        position: SEASIDE_GLASS_POS,
+        scale: SEASIDE_GLASS_SCALE,
+      });
 
       let mounted = true;
       let screenElapsedMs = 1800;
@@ -1661,17 +1698,6 @@ export function LaptopByTheSeaStage() {
               Back to live
             </button>
           )}
-          {!hud.precise && (
-            <button
-              type="button"
-              onClick={handleRequestExactLocation}
-              disabled={locBusy}
-              style={{ ...pillStyle, color: "#e2e8f0" }}
-              title="Snap your coordinates to a 0.25° grid to match exact local sky, stars, and weather"
-            >
-              {locBusy ? "Locating…" : "Match my sky"}
-            </button>
-          )}
         </div>
 
         {controlsOpen && (
@@ -1772,24 +1798,44 @@ export function LaptopByTheSeaStage() {
               </div>
             </div>
 
-            {hud.isCustom && (
-              <button
-                type="button"
-                onClick={handleResetToLive}
-                style={{
-                  alignSelf: "flex-start",
-                  padding: "4px 10px",
-                  borderRadius: 9999,
-                  border: "1px solid rgba(56, 189, 248, 0.45)",
-                  background: "rgba(14, 116, 144, 0.32)",
-                  color: "#e0f2fe",
-                  fontSize: 11,
-                  cursor: "pointer",
-                }}
-              >
-                Reset to current sky &amp; weather
-              </button>
-            )}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                paddingTop: 8,
+                borderTop: "1px solid rgba(255, 255, 255, 0.10)",
+              }}
+            >
+              <span style={{ color: "#cbd5e1", fontSize: 10 }}>
+                {hud.precise
+                  ? "Exact local sky (0.25° grid)"
+                  : hud.weatherMatched
+                    ? "Auto-matched region"
+                    : "Local clock sky"}
+              </span>
+              {!hud.precise && (
+                <button
+                  type="button"
+                  onClick={handleRequestExactLocation}
+                  disabled={locBusy}
+                  style={{
+                    padding: "4px 9px",
+                    borderRadius: 9999,
+                    border: "1px solid rgba(255, 255, 255, 0.18)",
+                    background: "rgba(255, 255, 255, 0.06)",
+                    color: "#e2e8f0",
+                    fontSize: 11,
+                    lineHeight: 1.25,
+                    cursor: locBusy ? "wait" : "pointer",
+                  }}
+                  title="Snap your coordinates to a 0.25° grid to refine local sky, stars, and weather"
+                >
+                  {locBusy ? "Locating…" : "Refine location"}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
