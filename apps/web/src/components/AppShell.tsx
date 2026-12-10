@@ -69,6 +69,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     let description: string | undefined;
     let canonicalPath = cleanPath;
     let ogImage = "/og/vapor-default.png";
+    let ogVideo: string | undefined;
     let ogAlt = DEFAULT_SHARE_CARD_ALT;
     let ogType = "website";
     let markdownHref: string | undefined;
@@ -78,6 +79,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       title = routeMeta.title;
       description = routeMeta.description;
       ogImage = routeMeta.ogImage;
+      ogVideo = routeMeta.ogVideo;
       ogAlt = routeMeta.ogAlt;
       ogType = cleanPath === "/buildlog" ? "article" : "website";
       markdownHref = routeMeta.markdownHref;
@@ -88,6 +90,10 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         title = `${post.title} · Vapor`;
         description = post.dek;
         ogImage = `/og/blog-${post.slug}.png`;
+        ogVideo =
+          post.slug === "realtime-ocean-simulation"
+            ? `/og/blog-${post.slug}.mp4`
+            : undefined;
         ogAlt = `${post.title} (${post.category} essay on Vapor)`;
         ogType = "article";
         markdownHref = `/blog/${post.slug}.md`;
@@ -166,6 +172,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description,
         canonicalPath,
         ogImage,
+        ...(ogVideo ? { ogVideo } : {}),
         ogAlt,
         ogType,
         ...(markdownHref ? { markdownHref } : {}),
