@@ -2113,9 +2113,18 @@ export class UserPoolDO {
       }
       if (reading) {
         const response = await this.dispatchToAuthorizedHost(this.accountId, host, method, relaySubPath, null);
-        if (!response.ok) return response;
-        const capabilities = hostCapabilities(await response.json(), host);
-        return capabilities ? jsonResponse(capabilities) : jsonResponse({ error: "Invalid host capabilities." }, 502);
+        if (!response.ok) return jsonResponse({ error: "Could not read capabilities from this host." }, response.status);
+        const bytes = await readLimitedBody(response, 256 * 1024);
+        if (bytes) {
+          try {
+            const document: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+            const capabilities = hostCapabilities(document, host);
+            if (capabilities) return jsonResponse(capabilities);
+          } catch {
+            // A broken host reply can include local diagnostics.
+          }
+        }
+        return jsonResponse({ error: "Invalid host capabilities." }, 502);
       }
       const bytes = await readLimitedBody(request, 2 * 1024 * 1024);
       if (!bytes) return jsonResponse({ error: "Session request exceeds 2 MiB." }, 413);

@@ -88,6 +88,25 @@ it("reads model capabilities without forwarding private host diagnostics", async
   });
 });
 
+it("keeps failed and malformed host diagnostics off the paired capability route", async () => {
+  const relay = await relayHarness();
+  const host = relay.sockets[0]!;
+  let status = 500;
+  let body: unknown = { error: "private host diagnostics", another: "private" };
+  host.addEventListener("message", event => {
+    const rpc = JSON.parse(String(event.data));
+    if (rpc.type === "rpc_request") host.send(JSON.stringify({
+      type: "rpc_response", request_id: rpc.request_id, status, body,
+    }));
+  });
+  for (const reply of [[500, body, 500], [404, body, 404], [200, null, 502], [200, "malformed", 502]] as const) {
+    [status, body] = [reply[0], reply[1]];
+    const response = await relay.request("/api/relay/v2/meta?host_id=mac1");
+    assert.equal(response.status, reply[2]);
+    assert.doesNotMatch(await response.text(), /private|malformed/);
+  }
+});
+
 it("forwards one model selection to the named host and returns its refusal intact", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const relay = await relayHarness();
