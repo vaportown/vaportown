@@ -11,10 +11,24 @@ const origin = new URL(base).origin;
 const output = process.env.RA_WALK_DIR;
 const contrastOnly = process.argv.includes("--contrast-only");
 const legacy = process.argv.includes("--legacy-menu-buttons");
+const ALLOWED_SECTIONS = new Set([
+  "docs",
+  "appearance",
+  "search",
+  "mobile",
+  "recovery",
+  "orbit",
+  "typography",
+  "coastal",
+]);
 const section = process.argv.find(value => value.startsWith("--section="))?.split("=")[1];
-assert.ok(section === undefined || ["docs", "appearance", "search", "mobile", "recovery", "orbit", "typography", "coastal"].includes(section),
-  "Use --section=docs|appearance|search|mobile|recovery|orbit|typography|coastal for a focused rerun.");
-const runs = name => !section || section === name;
+const requestedSections = section ? section.split(",").filter(Boolean) : null;
+assert.ok(
+  requestedSections === null ||
+    (requestedSections.length > 0 && requestedSections.every(name => ALLOWED_SECTIONS.has(name))),
+  "Use --section=docs|appearance|search|mobile|recovery|orbit|typography|coastal (comma-separated) for a focused rerun.",
+);
+const runs = name => !requestedSections || requestedSections.includes(name);
 const softwareWebGL = process.platform === "linux" || process.argv.includes("--software-webgl");
 const browserOptions = { args: softwareWebGL ? [
   "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",

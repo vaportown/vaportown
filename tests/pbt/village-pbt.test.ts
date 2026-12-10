@@ -228,6 +228,18 @@ describe("Vapor Town simulation (PBT)", () => {
       }),
       { numRuns: 25 },
     );
+
+    // Regression: Sunday 09:57 chapel transition in a continuous gale must keep villagers sheltered.
+    const sim = new VillageSim(PLAN);
+    const t = 20590 * DAY + 9.95 * HOUR;
+    sim.advanceTo(t, gale);
+    const out = {} as AgentSample;
+    let outdoors = 0;
+    for (const v of sim.villagers) {
+      sim.sample(v.id, t, out);
+      if (out.visible && v.role !== "shepherd" && v.role !== "cat") outdoors++;
+    }
+    assert.ok(outdoors <= 3, `${outdoors} people out in a Sunday gale at 9.95`);
   });
 
   it("lights every lamp by night and none by day in fair weather", () => {
