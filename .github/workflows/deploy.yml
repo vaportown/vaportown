@@ -89,7 +89,7 @@ jobs:
           name: vaportown-recovery-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/recovery.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
       - name: Apply additive migrations, deploy and verify health
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -130,4 +130,4 @@ jobs:
           name: vaportown-deploy-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/deploy.json
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7

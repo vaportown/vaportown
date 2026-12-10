@@ -1147,7 +1147,7 @@ export class VillageSim {
     const yard = this.first("yard");
     if (chapel < 0 || yard < 0) return;
     out.push({ act: "chat", place: yard, until: hourOn(day, 9.95), fair: true });
-    out.push({ act: "inside", place: chapel, until: hourOn(day, 11) });
+    out.push({ act: "inside", place: chapel, until: hourOn(day, 11), fair: true });
     out.push({ act: "chat", place: yard, until: hourOn(day, 11.25 + r() * 0.3), fair: true });
     void agent;
   }

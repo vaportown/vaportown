@@ -27,22 +27,34 @@ jobs:
           fetch-depth: 0
       - id: filter
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              BASE="$BEFORE"
+            elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+              BASE="$(git rev-parse HEAD~1)"
+            else
+              echo "formal=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            HEAD="HEAD"
+          else
             echo "formal=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          BASE="${{ github.event.pull_request.base.sha }}"
-          HEAD="${{ github.event.pull_request.head.sha }}"
           if git diff --name-only "$BASE" "$HEAD" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml)'; then
             echo "formal=true" >> "$GITHUB_OUTPUT"
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
           fi
 
-  static:
-    name: Static, unit & build
+  static-core:
+    name: Static, unit & build (core)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -71,43 +83,13 @@ jobs:
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
         run: node --import tsx --test tests/integration/relay-runtime.test.ts
-      - name: Exercise the published Mission runtime on Ubuntu 24.04
-        env:
-          VAPOR_TEST_BUILT_WORKER: "1"
-        run: bash scripts/check-released-mission-hosts.sh 0.7.3 0.7.4
       - name: Enforce performance & bundle budgets
         run: npm run budgets
-      - name: Provision pinned navigation browser
-        run: npx --no-install playwright-core install --with-deps chromium
-      - name: Verify open navigation, recovery and responsive interactions
-        env:
-          VAPOR_URL: http://127.0.0.1:4173
-          RA_WALK_DIR: ${{ runner.temp }}/navigation-journey
-        run: |
-          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/navigation-server.log" 2>&1 &
-          navigation_server_pid=$!
-          trap 'kill "$navigation_server_pid"; wait "$navigation_server_pid" || true' EXIT
-          node --input-type=module -e '
-            for (let attempt = 0; ; attempt += 1) {
-              try { const response = await fetch(process.env.VAPOR_URL); if (response.ok) break; } catch {}
-              if (attempt >= 50) throw new Error("Navigation fixture server did not start.");
-              await new Promise(resolve => setTimeout(resolve, 100));
-            }
-          '
-          npm run test:navigation
-      - name: Keep navigation failure checkpoints
-        if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
-        with:
-          name: navigation-journey
-          path: ${{ runner.temp }}/navigation-journey
-          if-no-files-found: ignore
-          retention-days: 7
 
-  visual-lint:
-    name: Visual lint (ra check)
+  mission-hosts-24:
+    name: Mission hosts on Ubuntu 24.04
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -120,9 +102,117 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Build web app
         run: npm run build
+      - name: Exercise the published Mission runtime on Ubuntu 24.04
+        env:
+          VAPOR_TEST_BUILT_WORKER: "1"
+        run: bash scripts/check-released-mission-hosts.sh 0.7.3 0.7.4
+
+  navigation:
+    name: Navigation journey (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: ui
+            sections: docs,appearance,search,mobile,recovery
+          - label: coastal
+            sections: coastal,typography
+          - label: orbit
+            sections: orbit
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Build web app
+        run: npm run build
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-v1-${{ hashFiles('package.json') }}
+      - name: Provision pinned navigation browser
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx --no-install playwright-core install-deps chromium
+          else
+            npx --no-install playwright-core install --with-deps chromium
+          fi
+      - name: Verify ${{ matrix.label }} navigation shard
+        env:
+          VAPOR_URL: http://127.0.0.1:4173
+          RA_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
+        run: |
+          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/navigation-server.log" 2>&1 &
+          navigation_server_pid=$!
+          trap 'kill "$navigation_server_pid"; wait "$navigation_server_pid" || true' EXIT
+          node --input-type=module -e '
+            for (let attempt = 0; ; attempt += 1) {
+              try { const response = await fetch(process.env.VAPOR_URL); if (response.ok) break; } catch {}
+              if (attempt >= 50) throw new Error("Navigation fixture server did not start.");
+              await new Promise(resolve => setTimeout(resolve, 100));
+            }
+          '
+          node scripts/navigation-journey.mjs --section=${{ matrix.sections }}
+      - name: Keep navigation failure checkpoints
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
+        with:
+          name: navigation-journey-${{ matrix.label }}
+          path: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
+          if-no-files-found: ignore
+          retention-days: 7
+
+  static:
+    name: Static, unit & build
+    needs: [static-core, mission-hosts-24, navigation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "All static, unit, build, Mission runtime, and navigation shards passed."
+
+  visual-lint:
+    name: Visual lint (ra check ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Build web app
+        run: npm run build
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-v1-${{ hashFiles('package.json') }}
       - name: Provision pinned browser
-        run: npx --no-install playwright-core install --with-deps chromium
-      - name: Run ra visual linter across all routes and viewports
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx --no-install playwright-core install-deps chromium
+          else
+            npx --no-install playwright-core install --with-deps chromium
+          fi
+      - name: Run ra visual linter shard ${{ matrix.shard }}
         env:
           VAPOR_URL: http://127.0.0.1:4173
         run: |
@@ -136,7 +226,7 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 100));
             }
           '
-          npx --no-install ra check --jobs 2 --url "$VAPOR_URL"
+          node --import tsx scripts/ra-shard.mjs --shard=${{ matrix.shard }} --jobs=4 --url="$VAPOR_URL"
 
   earlier-mission-hosts:
     name: Earlier Mission hosts on Ubuntu 26.04
@@ -224,7 +314,7 @@ jobs:
     steps:
       - name: Skip Lean 4 when formal scope unchanged
         if: needs.changes.outputs.formal != 'true'
-        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping Lean 4 build on PR."
+        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping Lean 4 build."
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         if: needs.changes.outputs.formal == 'true'
         with:
@@ -271,7 +361,7 @@ jobs:
     steps:
       - name: Skip TLA+ when formal scope unchanged
         if: needs.changes.outputs.formal != 'true'
-        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping TLA+ TLC on PR."
+        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping TLA+ TLC."
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         if: needs.changes.outputs.formal == 'true'
         with:
