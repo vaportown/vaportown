@@ -43,7 +43,9 @@ import {
 } from "./lab/LeonidaOceanStage";
 import {
   buildLiveChillSeaParams,
+  computeLocalSeasideTimePresets,
   type LiveSeasideWeatherSummary,
+  type SeasideTimePreset,
   type SeasideWeatherOverride,
 } from "./lab/live-location-ocean";
 import {
@@ -434,13 +436,6 @@ function extractMetalMeshesFromGroup(
   return { meshes: out, keyboardCanvases };
 }
 
-const TIME_PRESETS: readonly { readonly id: string; readonly label: string; readonly hours: number }[] = [
-  { id: "dawn", label: "Dawn", hours: 6.25 },
-  { id: "noon", label: "Noon", hours: 12.5 },
-  { id: "golden", label: "Golden", hours: 18.25 },
-  { id: "night", label: "Night", hours: 23.0 },
-];
-
 const WEATHER_OPTIONS: readonly { readonly id: SeasideWeatherOverride; readonly label: string }[] = [
   { id: "clear", label: "Clear" },
   { id: "cumulus", label: "Cumulus" },
@@ -471,6 +466,7 @@ export function LaptopByTheSeaStage() {
     readonly precise: boolean;
     readonly weatherMatched: boolean;
     readonly isCustom: boolean;
+    readonly timePresets: readonly SeasideTimePreset[];
   }>(() => {
     const initial = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: null });
     const solar = evaluateSolarState(initial.params);
@@ -483,6 +479,7 @@ export function LaptopByTheSeaStage() {
       precise: false,
       weatherMatched: false,
       isCustom: false,
+      timePresets: computeLocalSeasideTimePresets(initial.params),
     };
   });
 
@@ -503,6 +500,7 @@ export function LaptopByTheSeaStage() {
       precise: summary.precise,
       weatherMatched: summary.weatherMatched,
       isCustom: summary.isCustom,
+      timePresets: computeLocalSeasideTimePresets(summary.params),
     });
   };
 
@@ -1168,7 +1166,8 @@ export function LaptopByTheSeaStage() {
       renderer.setRenderTarget(postPipeline.sceneRT);
       renderer.clear();
       renderer.render(scene, camera);
-      postPipeline.render(p, simTimeSec, yawDeg);
+      // Keep post-process rain off the MacBook & walnut desk (rain impacts render on the ocean surface behind the desk).
+      postPipeline.render({ ...p, rainAmount: 0 }, simTimeSec, yawDeg);
 
       const publishTelemetry = (fps: number, solarState: ReturnType<typeof evaluateSolarState>) => {
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
@@ -1644,7 +1643,7 @@ export function LaptopByTheSeaStage() {
   const activeTimePreset =
     overrideTimeHours === null
       ? "live"
-      : (TIME_PRESETS.find((p) => Math.abs(p.hours - overrideTimeHours) < 0.06)?.id ?? "custom");
+      : (hud.timePresets.find((p) => Math.abs(p.hours - overrideTimeHours) < 0.06)?.id ?? "custom");
 
   return (
     <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
@@ -1743,7 +1742,7 @@ export function LaptopByTheSeaStage() {
                 >
                   Live
                 </button>
-                {TIME_PRESETS.map((preset) => (
+                {hud.timePresets.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
