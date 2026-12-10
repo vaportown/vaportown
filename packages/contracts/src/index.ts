@@ -5,6 +5,7 @@ export * from "./auth.js";
 export * from "./buildlog.js";
 export * from "./docs.js";
 export * from "./env.js";
+export * from "./model-dispatch.js";
 export * from "./sync.js";
 export * from "./task-history.js";
 export * from "./storage-report.js";

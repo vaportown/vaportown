@@ -29,6 +29,8 @@ import {
 import {
   wireFieldClocks,
   parseTaskHistoryTarget,
+  isModelDispatch,
+  hostCapabilities,
   validTaskHistoryPage,
   SYNC_D1_MAX_BYTES,
   isValidSha256Hex,
@@ -170,7 +172,7 @@ interface PendingRpc {
 
 const DEFAULT_RPC_TIMEOUT_MS = 15_000;
 // Account discovery on the host can consume 20 seconds before returning the preview.
-const ROUTING_PREVIEW_RPC_TIMEOUT_MS = 30_000;
+const MODEL_DISCOVERY_RPC_TIMEOUT_MS = 30_000;
 const DEFAULT_PUSH_COOLDOWN_MS = 60_000;
 
 // Older hosts remove path-shaped Mission IDs from a pool's weights before sending it.
@@ -1258,6 +1260,9 @@ export class UserPoolDO {
     ]);
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
     if (this.isDemoHost(host)) {
+      if (path === "/v2/dispatch" || path === "/v2/meta") {
+        return jsonResponse({ error: "Select a paired host for model selection." }, 503);
+      }
       if (path.startsWith("/v1/forum/posts/")) return jsonResponse({ error: "A paired Forum host is required" }, 503);
       return this.dispatchRpcToHost(host, method, path, body);
     }
@@ -1279,8 +1284,9 @@ export class UserPoolDO {
     body: unknown,
   ): Promise<Response> {
     const requestId = `rpc_${crypto.randomUUID().replaceAll("-", "")}`;
-    const routeTimeoutMs = method === "POST" && path === "/v1/routing/preview"
-      ? ROUTING_PREVIEW_RPC_TIMEOUT_MS
+    const probesModels = method === "POST" && (path === "/v1/routing/preview" || path === "/v2/dispatch");
+    const routeTimeoutMs = probesModels
+      ? MODEL_DISCOVERY_RPC_TIMEOUT_MS
       : DEFAULT_RPC_TIMEOUT_MS;
     const timeoutMs = this.env.__rpcTimeoutMs ?? routeTimeoutMs;
 
@@ -2133,6 +2139,43 @@ export class UserPoolDO {
         }
       }
       return this.dispatchToAuthorizedHost(this.accountId,host,method,relaySubPath,payload);
+    }
+    if (relaySubPath === "/v2/dispatch" || relaySubPath === "/v2/meta") {
+      const reading = relaySubPath === "/v2/meta";
+      if (method !== (reading ? "GET" : "POST")) return jsonResponse({ error: "Unsupported method" }, 405);
+      const hosts = url.searchParams.getAll("host_id");
+      const host = hosts[0];
+      if (!this.accountId || hosts.length !== 1 || !host || host.length > 256 ||
+          [...url.searchParams.keys()].some(key => key !== "host_id")) {
+        return jsonResponse({ error: "Select one paired host." }, 400);
+      }
+      if (reading) {
+        const response = await this.dispatchToAuthorizedHost(this.accountId, host, method, relaySubPath, null);
+        if (!response.ok) return jsonResponse({ error: "Could not read capabilities from this host." }, response.status);
+        const bytes = await readLimitedBody(response, 256 * 1024);
+        if (bytes) {
+          try {
+            const document: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+            const capabilities = hostCapabilities(document, host);
+            if (capabilities) return jsonResponse(capabilities);
+          } catch {
+            // A broken host reply can include local diagnostics.
+          }
+        }
+        return jsonResponse({ error: "Invalid host capabilities." }, 502);
+      }
+      const bytes = await readLimitedBody(request, 2 * 1024 * 1024);
+      if (!bytes) return jsonResponse({ error: "Session request exceeds 2 MiB." }, 413);
+      let body: unknown;
+      try {
+        body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      } catch {
+        return jsonResponse({ error: "Invalid session request." }, 400);
+      }
+      if (!isModelDispatch(body, host)) {
+        return jsonResponse({ error: "Confirm the selected host and model." }, 400);
+      }
+      return this.dispatchToAuthorizedHost(this.accountId, host, method, relaySubPath, body);
     }
     // A Forum start spends fuel on one paired host. Its daemon resolves the post and
     // compares the confirmed coordinates before it records the session or opens Rex.

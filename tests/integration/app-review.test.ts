@@ -256,6 +256,31 @@ describe("App Review demo account", () => {
     } finally { h.db.close(); }
   });
 
+  it("binds model selection and discovery to a single paired host", async (t) => {
+    const h = harness();
+    try {
+      const { bearer } = await h.pair(h.cookieOf(await h.reviewSignIn(REVIEW_EMAIL, REVIEW_CODE)));
+      await h.getJson("/api/relay/v1/hosts", bearer);
+      const demo = t.mock.method(AppReviewDemoMac.prototype, "handle");
+      const base = "/api/relay/v2/dispatch";
+      const body = { host_id: "demo-mac", prompt: "run tests", route: { choice: "terra", ultra: false } };
+      const post = (query: string, data: unknown) => h.request(base + query, {
+        method: "POST", headers: { ...bearer, "content-type": "application/json" }, body: JSON.stringify(data),
+      });
+      const selected = "?host_id=demo-mac";
+      assert.equal((await post("", body)).status, 400);
+      assert.equal((await post("?host_id=other", body)).status, 400);
+      assert.equal((await post(selected + "&host_id=demo-mac", body)).status, 400);
+      assert.equal((await post(selected, { ...body, provider: "claude" })).status, 400);
+      assert.equal((await post(selected, { ...body, route: { choice: "typo", ultra: false } })).status, 400);
+      assert.equal((await post(selected, body)).status, 503);
+      assert.equal((await h.request("/api/relay/v2/meta" + selected, { headers: bearer })).status, 503);
+      assert.equal(demo.mock.callCount(), 0);
+    } finally {
+      h.db.close();
+    }
+  });
+
   it("requires a paired device for Forum post reads and session starts", async (t) => {
     const h = harness();
     try {
