@@ -84,6 +84,15 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     readingMinutes: 14,
     indexable: true,
   },
+  {
+    slug: "electronic-music-synthesis",
+    title: "How electronic synthesizers turn math into music (interactive guide)",
+    dek: "Hands-on guide to Fourier harmonics, PolyBLEP oscillators, TPT state-variable filters, ADSR envelopes, and FM synthesis with live playable labs.",
+    category: "Interactive tutorial",
+    publishedAt: "2026-12-09",
+    readingMinutes: 12,
+    indexable: true,
+  },
 ];
 
 function trimTrailingSlashes(value: string): string {
