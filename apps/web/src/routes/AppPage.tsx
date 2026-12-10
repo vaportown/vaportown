@@ -320,10 +320,11 @@ export function AppPage() {
               Monitor pools and unblock sessions from iPhone
             </h2>
             <p className="section-lead">
-              Build the <a href={REPOS.mac} className="sl-link">iOS companion from source</a>,
-              then pair your iPhone with the code at <code>vapor.town/device</code>.
-              With Vapor Pro, your phone reaches the selected Mac through its
-              outbound Cloud Relay connection.
+              Vapor for iOS is free. Sign in with a vapor.town account that
+              has Vapor Pro access, then approve the code at{" "}
+              <code>vapor.town/device</code>. Your phone reaches the selected
+              Mac through its outbound Cloud Relay connection. The app sells
+              nothing and has no in-app purchase.
             </p>
           </div>
 

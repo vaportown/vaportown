@@ -2,39 +2,37 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Lightweight, cookieless, privacy-first PostHog analytics & production error
- * observability client for vapor.town.
+ * Cookieless PostHog analytics and production error reporting for vapor.town.
  *
- * - Zero third-party runtime dependencies (uses native sendBeacon/fetch to PostHog Capture API).
- * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`
- *   (production origin + valid `phc_` token).
- * - Respects Do Not Track (`navigator.doNotTrack === "1"`).
- * - Uses an ephemeral per-session random `distinct_id` (no cookies, no email/PII).
- * - Captures native PostHog `$exception` events, dynamic-import chunk load errors,
- *   WebGL/landing-stage health telemetry, and Navigation Timing page-load vitals.
- * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer` and
- *   `$referring_domain` (origin and path only), the landing page's `utm_*` tags,
- *   browser, OS, device type and `$raw_user_agent`, plus a per-tab `$session_id`,
- *   so PostHog can attribute visits and filter bots.
+ * - No third-party runtime dependencies: events go by sendBeacon/fetch to the
+ *   site's own telemetry proxy (`/t/batch`), which keeps only allowlisted
+ *   events and properties (see ../data/telemetry-events.ts), drops the IP
+ *   address, and adds the project key. The browser never talks to PostHog.
+ * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`.
+ * - Sends nothing when Do Not Track or Global Privacy Control is on.
+ * - Anonymous visitors get a per-tab random id (sessionStorage, no cookies) and
+ *   no person profile. When you are signed in, events use your opaque Vapor
+ *   user id only (never an email) and build a person profile.
+ * - Captures `$exception` events, chunk load errors, landing-stage health, and
+ *   Navigation Timing page-load vitals.
+ * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer`
+ *   (a vapor.town route, or another site's origin only) and `$referring_domain`,
+ *   the landing page's utm_source, utm_medium and utm_campaign, browser, OS and
+ *   device type, plus a per-tab `$session_id`, so PostHog can attribute visits.
+ *   The user agent string is never sent; the proxy filters bots by the request header.
  */
 
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
+import { normalizeSitePath } from "../data/site-attribution";
 
 interface AnalyticsConfig {
   readonly enabled: boolean;
-  readonly token: string | null;
-  readonly host: string;
   readonly commitSha: string;
 }
 
 export type AnalyticsEventName =
   | "$pageview"
   | "$exception"
-  | "docs_viewed"
-  | "docs_markdown_clicked"
-  | "auth_magic_link_requested"
-  | "auth_passkey_registered"
-  | "auth_signed_in"
   | "chunk_load_error"
   | "chunk_load_recovery_reload"
   | "landing_stage_loaded"
@@ -45,33 +43,13 @@ export type AnalyticsEventName =
 type PropValue = string | number | boolean | null | undefined;
 
 const SESSION_KEY = "vt_anon_session_id";
+const IDENTITY_KEY = "vt_analytics_identity";
+const IDENTITY_TTL_MS = 5 * 60 * 1000;
+const USER_ID_RE = /^acct_[0-9a-f]{32}$/;
+const TELEMETRY_ENDPOINT = "/t/batch";
 const SESSION_ID_KEY = "vt_session_id";
 const MAX_ERRORS_PER_SESSION = 20;
-
-let configPromise: Promise<AnalyticsConfig> | null = null;
-let lastTrackedPath: string | null = null;
-let observabilityInstalled = false;
-let reportedErrors = 0;
-const seenErrorKeys = new Set<string>();
-
-function isDoNotTrackEnabled(): boolean {
-  if (typeof navigator === "undefined") return true;
-  return navigator.doNotTrack === "1";
-}
-
-function getAnonymousSessionId(): string {
-  try {
-    const existing = window.sessionStorage.getItem(SESSION_KEY);
-    if (existing) return existing;
-    const bytes = new Uint8Array(12);
-    crypto.getRandomValues(bytes);
-    const id = `anon_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
-    window.sessionStorage.setItem(SESSION_KEY, id);
-    return id;
-  } catch {
-    return "anon_ephemeral";
-  }
-}
+const DISABLED: AnalyticsConfig = { enabled: false, commitSha: "dev" };
 
 /** A UUIDv7, the `$session_id` format PostHog's web analytics reads. */
 function uuidv7(): string {
@@ -114,30 +92,140 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof n
   getPageContext();
 }
 
-async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
-  if (typeof window === "undefined" || isDoNotTrackEnabled()) {
-    return { enabled: false, token: null, host: "https://us.i.posthog.com", commitSha: "dev" };
+let configPromise: Promise<AnalyticsConfig> | null = null;
+let identityPromise: Promise<void> | null = null;
+/** The signed-in user id as last read, and when; events never wait for a read. */
+let knownUserId: string | null = null;
+let knownUserIdAt = 0;
+/** Used only when sessionStorage is unavailable: lives for this page load. */
+let pageAnonId: string | null = null;
+let lastTrackedPath: string | null = null;
+let observabilityInstalled = false;
+let reportedErrors = 0;
+const seenErrorKeys = new Set<string>();
+const identifiedThisTab = new Set<string>();
+
+/** Do Not Track or Global Privacy Control: either one turns analytics off. */
+export function isOptedOut(nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | undefined): boolean {
+  if (!nav) return true;
+  return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
+}
+
+function isDoNotTrackEnabled(): boolean {
+  return isOptedOut(typeof navigator === "undefined" ? undefined : (navigator as Navigator & { globalPrivacyControl?: boolean }));
+}
+
+/** The route reported for a path: published routes only, music scores as /music/score. */
+export function reportablePath(pathname: string): string {
+  return normalizeSitePath(pathname);
+}
+
+function randomAnonId(): string {
+  const bytes = new Uint8Array(12);
+  try {
+    crypto.getRandomValues(bytes);
+  } catch {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   }
+  return `anon_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The tab's anonymous id, and whether it persists for the tab (only those are ever linked by $identify). */
+function anonymousId(): { readonly id: string; readonly persistent: boolean } {
+  try {
+    const existing = window.sessionStorage.getItem(SESSION_KEY);
+    if (existing && /^anon_[0-9a-f]{16,64}$/.test(existing)) return { id: existing, persistent: true };
+    const id = randomAnonId();
+    window.sessionStorage.setItem(SESSION_KEY, id);
+    return { id, persistent: true };
+  } catch {
+    pageAnonId ??= randomAnonId();
+    return { id: pageAnonId, persistent: false };
+  }
+}
+
+function readCachedIdentity(): void {
+  try {
+    const cached = window.sessionStorage.getItem(IDENTITY_KEY);
+    if (!cached) return;
+    const parsed = JSON.parse(cached) as { id: unknown; at: unknown };
+    if (typeof parsed.at === "number" && parsed.at > knownUserIdAt) {
+      knownUserId = typeof parsed.id === "string" && USER_ID_RE.test(parsed.id) ? parsed.id : null;
+      knownUserIdAt = parsed.at;
+    }
+  } catch {
+    // Nothing cached.
+  }
+}
+
+/**
+ * Re-reads the signed-in user id from the site's own session endpoint (which
+ * reads the session cookie) when the last read is older than 5 minutes. Only
+ * the opaque id is kept. Runs in the background: events use the last value.
+ */
+function refreshIdentityInBackground(): void {
+  if (typeof window === "undefined" || identityPromise) return;
+  readCachedIdentity();
+  if (Date.now() - knownUserIdAt < IDENTITY_TTL_MS) return;
+  identityPromise = fetch("/api/auth/session", { credentials: "same-origin" })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const data = (await res.json()) as { authenticated?: boolean; user?: { id?: unknown } | null };
+      const id = data.authenticated && typeof data.user?.id === "string" ? data.user.id : null;
+      return id && USER_ID_RE.test(id) ? id : null;
+    })
+    .catch(() => null)
+    .then((id) => {
+      knownUserId = id;
+      knownUserIdAt = Date.now();
+      try {
+        window.sessionStorage.setItem(IDENTITY_KEY, JSON.stringify({ id, at: knownUserIdAt }));
+      } catch {
+        // Private mode: keep the in-memory value.
+      }
+    })
+    .finally(() => {
+      identityPromise = null;
+    });
+}
+
+/**
+ * Call after signing in (`"signed-in"`) or out (`"signed-out"`) so the next
+ * event uses the right identity. Signing out also starts a new anonymous id,
+ * so later anonymous events are not linked to the signed-in user id.
+ */
+export function refreshAnalyticsIdentity(change: "signed-in" | "signed-out"): void {
+  knownUserId = null;
+  knownUserIdAt = 0;
+  try {
+    window.sessionStorage.removeItem(IDENTITY_KEY);
+    if (change === "signed-out") {
+      window.sessionStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(SESSION_ID_KEY);
+    }
+  } catch {
+    // Nothing cached.
+  }
+  if (change === "signed-out") {
+    pageAnonId = null;
+    identifiedThisTab.clear();
+  }
+  refreshIdentityInBackground();
+}
+
+async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
+  if (typeof window === "undefined" || isDoNotTrackEnabled()) return DISABLED;
   if (!configPromise) {
     configPromise = fetch("/api/analytics/config", { credentials: "same-origin" })
       .then(async (res) => {
-        if (!res.ok) {
-          return { enabled: false, token: null, host: "https://us.i.posthog.com", commitSha: "dev" };
-        }
+        if (!res.ok) return DISABLED;
         const data = (await res.json()) as Partial<AnalyticsConfig>;
         return {
-          enabled: data.enabled === true && typeof data.token === "string" && data.token.length > 0,
-          token: typeof data.token === "string" ? data.token : null,
-          host: typeof data.host === "string" ? data.host : "https://us.i.posthog.com",
+          enabled: data.enabled === true,
           commitSha: typeof data.commitSha === "string" ? data.commitSha : "dev",
         };
       })
-      .catch(() => ({
-        enabled: false,
-        token: null,
-        host: "https://us.i.posthog.com",
-        commitSha: "dev",
-      }));
+      .catch(() => DISABLED);
   }
   return configPromise;
 }
@@ -150,23 +238,70 @@ function cleanProperties(raw: Record<string, PropValue>): Record<string, string 
   return out;
 }
 
+function newUuid(): string | undefined {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return undefined;
+  }
+}
+
+async function send(batch: readonly Record<string, unknown>[]): Promise<void> {
+  const payload = JSON.stringify({ batch });
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon(TELEMETRY_ENDPOINT, blob)) return;
+    }
+    await fetch(TELEMETRY_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: payload,
+      keepalive: true,
+      credentials: "omit",
+    });
+  } catch {
+    // Analytics must never interrupt user flows.
+  }
+}
+
 export async function trackEvent(
   event: AnalyticsEventName,
   properties: Record<string, PropValue> = {},
 ): Promise<void> {
   const cfg = await loadAnalyticsConfig();
-  if (!cfg.enabled || !cfg.token) return;
+  if (!cfg.enabled) return;
 
-  const payload = JSON.stringify({
-    api_key: cfg.token,
+  const anon = anonymousId();
+  refreshIdentityInBackground();
+  const userId = knownUserId;
+  const path = reportablePath(window.location.pathname);
+  const batch: Record<string, unknown>[] = [];
+  const common = {
+    app: "vaportown-web",
+    $current_url: `${window.location.origin}${path}`,
+    $pathname: path,
+    $host: window.location.hostname,
+    $lib: "vaportown-web",
+    $process_person_profile: userId !== null,
+  };
+  // Only a tab id that persists is linked; a per-page fallback id never is.
+  if (userId && anon.persistent && !identifiedThisTab.has(userId)) {
+    identifiedThisTab.add(userId);
+    batch.push({
+      event: "$identify",
+      distinct_id: userId,
+      uuid: newUuid(),
+      timestamp: new Date().toISOString(),
+      properties: { ...common, $anon_distinct_id: anon.id },
+    });
+  }
+  batch.push({
     event,
-    distinct_id: getAnonymousSessionId(),
+    distinct_id: userId ?? anon.id,
+    uuid: newUuid(),
     properties: {
-      $current_url: `${window.location.origin}${window.location.pathname}`,
-      $pathname: window.location.pathname,
-      $host: window.location.host,
-      $lib: "vaportown-web",
-      $process_person_profile: false,
+      ...common,
       $session_id: getSessionId(),
       ...getPageContext(),
       site_id: "vaportown",
@@ -178,28 +313,13 @@ export async function trackEvent(
     },
     timestamp: new Date().toISOString(),
   });
-
-  const endpoint = `${cfg.host.replace(/\/+$/, "")}/capture/`;
-  try {
-    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      const blob = new Blob([payload], { type: "application/json" });
-      if (navigator.sendBeacon(endpoint, blob)) return;
-    }
-    await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: payload,
-      keepalive: true,
-    });
-  } catch {
-    // Analytics must never interrupt user flows.
-  }
+  await send(batch);
 }
 
 export function trackPageView(pathname: string): void {
   if (pathname === lastTrackedPath) return;
   lastTrackedPath = pathname;
-  void trackEvent("$pageview", { $pathname: pathname });
+  void trackEvent("$pageview", { $pathname: reportablePath(pathname) });
 }
 
 export function isChunkLoadErrorMessage(message: string): boolean {
@@ -305,7 +425,9 @@ export function installObservability(): void {
   observabilityInstalled = true;
 
   // Pre-warm analytics config in background so sendBeacon is ready immediately if an error occurs
-  void loadAnalyticsConfig();
+  void loadAnalyticsConfig().then((cfg) => {
+    if (cfg.enabled) refreshIdentityInBackground();
+  });
 
   // 1. Vite module preload failure (classic stale-chunk-after-deploy signal)
   window.addEventListener("vite:preloadError", (event) => {

@@ -291,8 +291,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       for (const [routePath, expectedSnippet] of [
         ["/", "Keep coding agents running across every subscription"],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
-        ["/docs/faq", "A source-built iPhone companion can check a paired host and answer its Forum questions."],
-        ["/app", "Build the companion from source"],
+        ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
+        ["/app", "Sign in to the free Vapor for iOS app"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -302,7 +302,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
         ["/compare/coding-agent-memory-and-coordination", "One active claim per task on a host. Overlapping paths trigger a warning."],
-        ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or a source-built iPhone companion"],
+        ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or in Vapor for iOS"],
         ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/docs/missions", "keep your installed version and service and go straight to project setup"],
         ["/docs/missions", "macOS: start a new host with a LaunchAgent"],
@@ -386,8 +386,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(analyticsOff.status, 200);
       assert.deepEqual(await analyticsOff.json(), {
         enabled: false,
-        token: null,
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
 
@@ -398,10 +396,17 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.deepEqual(await analyticsOn.json(), {
         enabled: true,
-        token: "phc_TestPublicToken123",
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
+
+      // The kill switch matches the /t/* proxy: false, 0, or off.
+      for (const flag of ["false", "0", "off", "OFF"]) {
+        const killed = await worker.fetch(
+          new Request("https://vapor.town/api/analytics/config"),
+          { ...env, POSTHOG_TOKEN: "phc_TestPublicToken123", TELEMETRY_ENABLED: flag },
+        );
+        assert.equal(((await killed.json()) as { enabled: boolean }).enabled, false, flag);
+      }
 
       // Disabled on non-production hostnames even if token is present
       const analyticsPreview = await worker.fetch(
@@ -410,8 +415,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.deepEqual(await analyticsPreview.json(), {
         enabled: false,
-        token: null,
-        host: "https://us.i.posthog.com",
         commitSha: "test-sha",
       });
 

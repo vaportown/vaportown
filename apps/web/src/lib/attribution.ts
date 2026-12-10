@@ -3,36 +3,44 @@
 
 /**
  * Standard PostHog web properties for the site's own capture client
- * (./analytics.ts): referrer, UTM tags, browser, OS, device type and the raw
- * user agent, named as posthog-js names them so PostHog's web analytics,
- * channel attribution and bot filtering work on vapor.town events.
+ * (./analytics.ts): referrer, campaign tags, browser, OS and device type,
+ * named as posthog-js names them so PostHog's web analytics and channel
+ * attribution work on vapor.town events. The user agent string itself is
+ * never sent; bots are filtered at the edge from the request's own header.
  *
  * Pure: no DOM access. The caller passes `location.href`, `document.referrer`
  * and `navigator.userAgent`.
  */
 
-export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+import {
+  UTM_KEYS,
+  UTM_VALUE_RE,
+  telemetryReferrer,
+  type BROWSER_NAMES,
+  type DEVICE_TYPES,
+  type OS_NAMES,
+} from "../data/site-attribution";
+
+export { UTM_KEYS };
 export type UtmKey = (typeof UTM_KEYS)[number];
 
-const MAX_LABEL = 200;
 const MAX_UA = 512;
 
 export interface LandingAttribution {
-  /** The referrer as origin and path, never its query or fragment; `$direct` when there is none. */
+  /** The referrer as reduced by `telemetryReferrer`; `$direct` when there is none. */
   readonly $referrer: string;
   /** The referrer's host; `$direct` when there is none. */
   readonly $referring_domain: string;
   readonly utm_source?: string;
   readonly utm_medium?: string;
   readonly utm_campaign?: string;
-  readonly utm_content?: string;
-  readonly utm_term?: string;
 }
 
+/** A campaign tag, or nothing when it is not a short plain label. */
 function label(value: string | null): string | undefined {
   if (value === null) return undefined;
-  const trimmed = value.trim().slice(0, MAX_LABEL);
-  return trimmed === "" ? undefined : trimmed;
+  const trimmed = value.trim();
+  return UTM_VALUE_RE.test(trimmed) ? trimmed : undefined;
 }
 
 /** The referrer and UTM tags of a page load. */
@@ -42,8 +50,9 @@ export function landingAttribution(href: string, referrer: string): LandingAttri
   try {
     if (referrer !== "") {
       const url = new URL(referrer);
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        ref = `${url.origin}${url.pathname}`;
+      const reduced = telemetryReferrer(referrer);
+      if (reduced !== undefined && reduced !== "$direct") {
+        ref = reduced;
         domain = url.host;
       }
     }
@@ -67,12 +76,11 @@ export function landingAttribution(href: string, referrer: string): LandingAttri
 }
 
 export interface UserAgentProperties {
-  readonly $raw_user_agent: string;
-  readonly $browser: string;
+  readonly $browser: (typeof BROWSER_NAMES)[number];
   readonly $browser_version?: number;
-  readonly $os: string;
+  readonly $os: (typeof OS_NAMES)[number];
   readonly $os_version?: string;
-  readonly $device_type: "Desktop" | "Mobile" | "Tablet";
+  readonly $device_type: (typeof DEVICE_TYPES)[number];
 }
 
 function versionAfter(ua: string, re: RegExp): number | undefined {
@@ -82,16 +90,19 @@ function versionAfter(ua: string, re: RegExp): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/** At most major.minor.patch, as the proxy accepts. */
 function osVersion(ua: string, re: RegExp): string | undefined {
   const match = ua.match(re);
-  return match?.[1] ? match[1].replace(/_/g, ".") : undefined;
+  if (!match?.[1]) return undefined;
+  const version = match[1].replace(/_/g, ".").split(".").slice(0, 3).join(".");
+  return /^\d{1,4}(?:\.\d{1,4}){0,2}$/.test(version) ? version : undefined;
 }
 
 /** posthog-js's browser, OS and device names for a user agent string. */
 export function userAgentProperties(userAgent: string): UserAgentProperties {
   const ua = userAgent.slice(0, MAX_UA);
   const ios = /iPhone|iPad|iPod/.test(ua);
-  let browser = "Unknown";
+  let browser: UserAgentProperties["$browser"] = "Unknown";
   let version: number | undefined;
   if (/\b(?:bot|crawler|spider|crawling|headless)/i.test(ua)) {
     browser = "Bot";
@@ -121,7 +132,7 @@ export function userAgentProperties(userAgent: string): UserAgentProperties {
     version = versionAfter(ua, /Version\/([\d.]+)/);
   }
 
-  let os = "Unknown";
+  let os: UserAgentProperties["$os"] = "Unknown";
   let osv: string | undefined;
   if (ios) {
     os = "iOS";
@@ -148,7 +159,6 @@ export function userAgentProperties(userAgent: string): UserAgentProperties {
       : "Desktop";
 
   return {
-    $raw_user_agent: ua,
     $browser: browser,
     ...(version === undefined ? {} : { $browser_version: version }),
     $os: os,

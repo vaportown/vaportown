@@ -350,7 +350,8 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     minSupported: policy.minSupported,
     checkedAt: new Date(loaded.fetchedAt).toISOString(),
   };
-  if (product === "vapor-ios") body.iosPurchaseLinkEnabled = policy.iosPurchaseLinkEnabled ?? true;
+  // Vapor for iOS shows no purchase link (vapor-mac #130); the field stays for older builds and is off.
+  if (product === "vapor-ios") body.iosPurchaseLinkEnabled = policy.iosPurchaseLinkEnabled ?? false;
   return new Response(method === "HEAD" ? null : JSON.stringify(body), {
     status: 200,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" },

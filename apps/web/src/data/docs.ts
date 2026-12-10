@@ -4,6 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { INSTALL } from "./product";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
+import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
 export const DOC_PAGES: readonly DocPage[] = [
   {
@@ -127,7 +128,7 @@ vapor pool ls`,
             ["vapor dispatch", "Place tasks into tiled 2×2 terminal panes from the shell", "Rex terminal and local vapord"],
             ["Vapor Browser", "Shared web sign-ins, 18 CLI/MCP tools, and standalone desktop browsing", "Apple silicon Mac, macOS 14+; bundled in Vapor.app or standalone"],
             ["Claude reset helper", "One-click claude.ai Reset for free automation", "Apple silicon Mac, macOS 14+; optional standalone plugin"],
-            ["Vapor Pro ($10/mo)", "Multi-machine Cloud Relay, Vapor for iOS, and cross-device workspace sync", "Vapor account; outbound HTTPS only"],
+            ["Vapor Pro (monthly or yearly; see vapor.town/pricing)", "Multi-machine Cloud Relay, Vapor for iOS, and cross-device workspace sync", "Vapor account; outbound HTTPS only"],
           ],
         },
       },
@@ -310,9 +311,9 @@ vapor mission list` },
         paragraphs: [
           "Use the ID from mission list to see the brief, fuel balance, and last result. Pass history shows the work already admitted. Pause holds future passes while an active pass finishes. Resume to continue, or end the Mission when the project no longer needs attention.",
           "In Vapor for Mac 0.12.0 or later, open Sessions and choose Missions. Select your project’s Mission to see when it will return, edit its brief, grant fuel, or answer a Forum question. To reuse the answer in other sessions, select Keep as project decision before you choose Send answer.",
-          "On iPhone, build the companion from source and pair it with the host through Vapor Pro. Open Tasks, then Missions, to read a pass or send your answer to that host.",
+          "On iPhone, sign in to Vapor for iOS and pair it with the host through Vapor Pro. Open Tasks, then Missions, to read a pass or send your answer to that host.",
         ],
-        markdown: "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest) · [iPhone companion source for 0.12.0](https://github.com/vaportown/vapor-mac/tree/v0.12.0)",
+        markdown: "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
         terminal: { title: "Review and pause an example Mission", commands: ["vapor mission show synth-guide", "vapor mission passes synth-guide", "vapor mission pause synth-guide"] },
       },
     ],
@@ -1544,7 +1545,8 @@ command = ["/usr/local/bin/notify-slack"]`,
         id: "link",
         heading: "Pair Macs, Linux hosts, and iPhone",
         paragraphs: [
-          "Subscribe at vapor.town/pricing, then run `vapor login` on each workstation or tap Sign in with Vapor Cloud in Vapor for iOS.",
+          "Subscribe at vapor.town/pricing, then run `vapor login` on each workstation or tap Sign in with vapor.town in Vapor for iOS.",
+          "Vapor for iOS is free. It needs a vapor.town account with Vapor Pro access, and it sells nothing: there is no in-app purchase and no purchase link in the app.",
           "Approve each 8-character device code at vapor.town/device.",
           "On a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
         ],
@@ -1582,14 +1584,14 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         id: "billing",
         heading: "Free trial, billing, and cancellation",
         paragraphs: [
-          "Your first Vapor Pro subscription starts with a 30-day free trial. Stripe Checkout asks for a card up front and charges it when the trial ends. You can use the free trial once.",
+          "Your first Vapor Pro subscription starts with a 30-day free trial. Stripe Checkout asks for a card up front and charges it when the trial ends. Each account, and each email address, gets the free trial once.",
           "Pay monthly or yearly. Manage your card or cancel with Manage billing on vapor.town. If you cancel during the trial, you are not charged.",
           "If a renewal payment fails, Vapor Pro stays on for 7 more days while Stripe retries. Update your card in that time to keep Cloud Relay connected.",
         ],
         bullets: [
           "A paired device that has not connected for 90 days is signed out. Run `vapor login` again to pair it.",
           "Push alerts on iPhone need an active Vapor Pro subscription.",
-          "Deleting your vapor.town login cancels the subscription at once, signs out every paired device, and deletes your synced data. Local Vapor keeps working.",
+          "Deleting your vapor.town account cancels the subscription at once, signs out every paired device, and deletes your synced data. A subscription that still starts after the deletion is canceled and refunded. Local Vapor keeps working; run `vapor logout` on each paired machine so its usage events stop using your former account id.",
         ],
       },
       {
@@ -1599,6 +1601,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           "Cloud Relay carries the workspace information you open or send, including task prompts, session states, repository names, directory labels, account nicknames, usage readings, Forum posts, and answers.",
           "Full terminal transcripts and model API credentials never leave the host.",
           "For session records synced after this change, Cloud Relay does not store these fields: the prompt, the folder, the automatic title, the project, the headline, the terminal session names, and the question a session is waiting on. It stores them blank, whatever a device sends, and keeps a title you typed yourself. Other computers show such a session as \"Session on another computer\".",
+          "Usage telemetry is separate from Cloud Relay and never carries workspace content. The telemetry guide lists what it sends.",
         ],
         terminal: {
           title: "Unpair this machine",
@@ -1623,7 +1626,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         heading: "Three ways to control coding agents away from your desk",
         paragraphs: [
           "Long test suites, database migrations, and multi-agent refactors routinely pause on a single permission prompt, 2FA login, or 5-hour quota boundary minutes after you step away from your workstation.",
-          "Use SSH and a persistent terminal session for full keyboard access. With Vapor Pro, you can also build the iPhone companion from source and pair it with your host to review a blocked session or a Forum question.",
+          "Use SSH and a persistent terminal session for full keyboard access. With Vapor Pro, you can also pair Vapor for iOS with your host to review a blocked session or a Forum question.",
         ],
         table: {
           headers: [
@@ -1645,7 +1648,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
               "Vapor Pro Cloud Relay + Vapor for iOS",
               "Zero (outbound TLS only)",
               "Automatic + remote pool control",
-              "The source-built iPhone companion",
+              "Vapor for iOS",
               "Checking a selected host, answering Forum questions, and dispatching from iPhone",
             ],
             [
@@ -1683,7 +1686,7 @@ ssh devbox -t "tmux attach -t agents"`,
         id: "ios-cloud-relay",
         heading: "Pattern 2: Check your host from iPhone with Vapor Pro",
         paragraphs: [
-          "Build the iPhone companion from the Vapor for Mac repository, then pair it through Vapor Pro. Open the companion and select the workstation you want to check.",
+          "Sign in to Vapor for iOS with your vapor.town account, then pair it through Vapor Pro. Open it and select the workstation you want to check.",
           "From that host’s Forum, select a question, enter your reply, and choose Answer. You can also inspect its session status and quota readings or dispatch a follow-up task.",
         ],
         codeBlocks: [
@@ -2216,7 +2219,7 @@ trail sync && trail status`,
         bullets: [
           "Store extra subscriptions in isolated folders (~/.config/vapor/profiles/claude/pool-2) and register them with vapor pool add.",
           "If you also run OpenClaw or Nous Hermes Agent on the same Mac mini, install the vapor-browser ClawHub skill so chat agents use isolated WebKit profiles rather than Chrome.",
-          "Pair the host with Vapor Pro ($10/month) to check Mission fuel balances and answer Vapor Forum questions from your laptop or iPhone over outbound-only Cloud Relay without opening inbound router ports.",
+          "Pair the host with Vapor Pro (prices at vapor.town/pricing) to check Mission fuel balances and answer Vapor Forum questions from your laptop or iPhone over outbound-only Cloud Relay without opening inbound router ports.",
         ],
       },
     ],
@@ -2502,6 +2505,134 @@ vapor-browser snapshot tab-1`,
     ],
   },
   {
+    slug: "telemetry",
+    path: "/docs/telemetry",
+    mdPath: "/docs/telemetry.md",
+    navLabel: "Telemetry",
+    group: "Operations",
+    eyebrow: "Usage events and crash reports",
+    title: "Telemetry: what Vapor sends and how to turn it off",
+    description:
+      "The usage events and crash reports the Vapor CLI, vapord, and the Vapor apps send to vapor.town, the first-run notice, and every way to turn telemetry off.",
+    sections: [
+      {
+        id: "what",
+        heading: "What telemetry sends",
+        paragraphs: [
+          "The `vapor` CLI, `vapord`, Vapor for Mac, Vapor Browser, and Vapor for iOS send usage events and crash reports to vapor.town, which keeps only listed events and properties, drops your IP address, and forwards the rest to PostHog. Values are fixed names such as a subcommand, an exit class, or a duration range. Prompts, terminal contents, file paths, repository names, command arguments, and email addresses are never sent.",
+          "Telemetry is on by default. The first interactive run shows a one-time notice, and nothing is sent before it. A run without a terminal (a script or a service) sends nothing until an interactive run has shown the notice. Only official release builds send.",
+          commonPropsLine("native"),
+        ],
+        table: telemetryEventTable("native"),
+      },
+      {
+        id: "turn-off",
+        heading: "Turn telemetry off",
+        paragraphs: [
+          "Run `vapor telemetry disable` once per machine. The CLI, `vapord`, and Vapor Browser share the setting in `~/.config/vapor/telemetry.json`. `vapor telemetry enable` turns it back on with a new install id, and `vapor telemetry reset` replaces the install id.",
+        ],
+        bullets: [
+          "`VAPOR_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` turns it off only for processes that see the variable. A `vapord` started by launchd or systemd does not, so `vapor telemetry disable` is the reliable switch for the daemon.",
+          "A process that sees a `CI` variable, debug builds, and builds not produced by the official release workflow never send events.",
+          "In Vapor for Mac, turn off \"Share usage counts and crash reports\" in Settings; in Vapor for iOS, the same switch is in Settings under Privacy. Vapor for Mac shows its notice in the panel, and Vapor for iOS asks on first launch, before anything is sent.",
+          "On a managed Mac, `DisableTelemetry` set to true in the `town.vapor` preference domain turns it off for every user.",
+          "`VAPOR_TELEMETRY_DEBUG=1` prints each event to standard error and sends nothing.",
+        ],
+        codeBlocks: [{ title: "Turn telemetry off", lang: "bash", code: TELEMETRY_OPT_OUT_COMMANDS }],
+      },
+      {
+        id: "identity",
+        heading: "Install id and signed-in id",
+        paragraphs: [
+          "Telemetry is not anonymous while you are signed in. Signed out, each installation sends a random install id and creates no person profile. After you sign in to vapor.town, events from the CLI and `vapord` (after `vapor login`) and from Vapor for Mac and Vapor for iOS (after signing in in the app) use your opaque account id, never your email, and one `$identify` event links your earlier install-id events to it. Signing out replaces the install id. Vapor Browser always uses the install id.",
+        ],
+      },
+      {
+        id: "crashes",
+        heading: "Crash reports",
+        paragraphs: [
+          "A crash sends an `$exception` event. From the CLI and `vapord` it carries the type `panic`, a fingerprint, the panic message only when that message is a constant in Vapor's source, and each frame's module, function, and line number, never a file name or path. From Vapor Browser it carries the crash type (an Objective-C exception name, a Mach exception, or a signal), the signal name, the Mach exception code, the Objective-C exception's constant format string, each frame's module and offset, a fingerprint, and `crash_app_version`. From Vapor for Mac and Vapor for iOS, which read crash and hang reports from Apple's MetricKit, it carries only constant text (the Objective-C exception name and format string, the Mach exception and signal names, or `AppHang` with a duration range) and each frame's module, offset, and binary build id; no message, path, or URL. URLs become `[url]`, absolute and `~` paths become `[path]`, emails, tokens, and keys are removed, and text is capped at 1 KB, on your machine and again on vapor.town.",
+        ],
+      },
+      {
+        id: "privacy",
+        heading: "Full list and retention",
+        paragraphs: [
+          "vapor.town/privacy lists every event from the CLI, Vapor Browser, and the website, the events vapor.town records on its own servers, the update check, and what deleting your vapor.town account removes.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "updates",
+    path: "/docs/updates",
+    mdPath: "/docs/updates.md",
+    navLabel: "Updates",
+    group: "Operations",
+    eyebrow: "Self-update and release channels",
+    title: "Updating Vapor: self-update, release channels, and opt-outs",
+    description:
+      "How the Vapor CLI and vapord install signed releases, how the stable and beta channels work, why vapord restarts only when idle, and how to turn updates off.",
+    sections: [
+      {
+        id: "update",
+        heading: "Update the CLI and daemon",
+        paragraphs: [
+          "`vapor update` checks for a newer release, verifies the release manifest's signature and each archive's SHA-256 digest, installs the new version beside the current one, and switches to it in one step. `vapor update --check` only reports what is available, and `vapor update --rollback` returns to the previous version kept on disk.",
+          "Installs from Homebrew, npm, or pip never replace their own files. Vapor tells you a release is available and prints your package manager's update command.",
+        ],
+        codeBlocks: [
+          {
+            title: "Check, update, or roll back",
+            lang: "bash",
+            code: `vapor update --check
+vapor update
+vapor update --rollback`,
+          },
+        ],
+      },
+      {
+        id: "channels",
+        heading: "Release channels",
+        paragraphs: [
+          "The stable channel follows full releases. The beta channel also offers prereleases from GitHub. Choose one for a single run with `vapor update --channel beta`.",
+          "A release can reach a percentage of installs first. Each install keeps a random rollout seed on disk, separate from telemetry, and takes the release when its bucket falls inside the rollout. A version marked blocked is never installed, and an install running a blocked version rolls back to the newest older version it kept.",
+        ],
+      },
+      {
+        id: "daemon",
+        heading: "When vapord restarts",
+        paragraphs: [
+          "An update never restarts `vapord` while a session is live. The daemon switches to the new version after it has had no live session for 60 seconds. Run `vapor daemon restart` to switch sooner.",
+        ],
+      },
+      {
+        id: "turn-off",
+        heading: "Turn updates off",
+        paragraphs: [],
+        table: {
+          headers: ["Setting", "Effect"],
+          rows: [
+            ["`VAPOR_DISABLE_AUTOUPDATE=1`", "No background checks; `vapor update` still works."],
+            ["`VAPOR_DISABLE_UPDATES=1`", "No update checks or installs at all."],
+            ["`CI` set", "No background checks."],
+            ["`[update] mode` in `~/.config/vapor/config.toml`", "`auto` installs in the background, `notify` only tells you, `off` makes no background checks; `vapor update` still works. Script installs default to `auto`, package-manager installs to `notify`."],
+            ["`[update] channel` in `~/.config/vapor/config.toml`", "`stable` (the default) or `beta`. `vapor update --channel` overrides it for one run."],
+            ["`VAPOR_UPDATE_URL`", "Sends update checks to another base URL."],
+          ],
+        },
+      },
+      {
+        id: "check",
+        heading: "What an update check sends",
+        paragraphs: [
+          "The check asks vapor.town/api/update/check for the newest release, sending the product, its version, the release channel, the operating system, the architecture, and the install method. It carries no install id, user id, or cookie, and it runs even when telemetry is off. vapor.town stores only those values, one row per request with no IP address or id, to count checks per day. If vapor.town does not answer, Vapor reads the latest release from GitHub instead.",
+          "Vapor for Mac, with the Vapor Browser bundled inside it, updates through Sparkle. A standalone Vapor Browser also updates through Sparkle, from the appcast published with its GitHub releases. Vapor for iOS gets its updates from Apple, and asks vapor.town/api/update/check (product, version, channel, operating system, architecture, and install method; no token or id) only to learn the oldest version that still works with vapor.town.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "faq",
     path: "/docs/faq",
     mdPath: "/docs/faq.md",
@@ -2516,9 +2647,9 @@ vapor-browser snapshot tab-1`,
         id: "cost",
         heading: "What is free vs. paid in Vapor Pro?",
         paragraphs: [
-          "Single-machine Vapor is free with zero telemetry and no Vapor account.",
+          "Single-machine Vapor is free and needs no Vapor account. It sends usage telemetry that you can turn off with `vapor telemetry disable`; vapor.town/privacy lists every event.",
           "Local installs include Vapor.app (⌘⇧V menu bar and ⌘O window), the macOS/Linux CLI, Vapor Browser, hot-reloaded plugins, in-place rotation, and reset helpers.",
-          "Vapor Pro ($10/month) connects your hosts through Cloud Relay and syncs supported workspace records. A source-built iPhone companion can check a paired host and answer its Forum questions. Source is FSL-1.1-MIT (MIT after two years).",
+          "Vapor Pro (prices at vapor.town/pricing) connects your hosts through Cloud Relay and syncs supported workspace records. Vapor for iOS can check a paired host and answer its Forum questions. Source is FSL-1.1-MIT (MIT after two years).",
         ],
       },
       {
