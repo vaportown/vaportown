@@ -50,7 +50,7 @@ function hourOfDay(worldMs: number): number {
 // The islander's day
 // ---------------------------------------------------------------------------
 
-export type IslanderActivity = "indoors" | "walking" | "wandering" | "fishing" | "fireside";
+export type IslanderActivity = "walking" | "indoors" | "fireside" | "fishing" | "wandering";
 
 export interface IslanderState {
   readonly activity: IslanderActivity;
@@ -152,13 +152,13 @@ export interface WhaleSighting {
 }
 
 export interface DolphinPod {
-  readonly ageSec: number;
-  readonly durationSec: number;
   readonly fromX: number;
-  readonly fromZ: number;
-  readonly toX: number;
-  readonly toZ: number;
   readonly count: number;
+  readonly ageSec: number;
+  readonly toX: number;
+  readonly fromZ: number;
+  readonly durationSec: number;
+  readonly toZ: number;
 }
 
 export interface HorizonShip {

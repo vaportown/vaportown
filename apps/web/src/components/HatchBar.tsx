@@ -5,10 +5,10 @@ import { Guides } from "./Guides";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph";
 
 export interface HatchBarProps {
-  readonly theme?: "t-light" | "t-paper" | "t-dark" | "t-black";
-  readonly label?: string;
-  readonly leftGlyphs?: readonly [NerdGlyphName, NerdGlyphName];
   readonly rightGlyph?: NerdGlyphName;
+  readonly theme?: "t-light" | "t-paper" | "t-dark" | "t-black";
+  readonly leftGlyphs?: readonly [NerdGlyphName, NerdGlyphName];
+  readonly label?: string;
 }
 
 export function HatchBar({

@@ -86,11 +86,11 @@ function formatTabLabel(tab: RexTab): string {
 }
 
 interface SidebarEntry {
-  readonly id: string;
   readonly label: string;
   readonly osc7501: Osc7501State;
-  readonly active: boolean;
   readonly detail?: string | undefined;
+  readonly id: string;
+  readonly active: boolean;
 }
 
 interface SidebarGroup {

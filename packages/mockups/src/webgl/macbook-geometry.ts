@@ -6,15 +6,15 @@ import * as THREE from "three";
 import type { ThemeMode } from "../types.js";
 
 export interface MacBookProAssembly {
-  readonly group: THREE.Group;
-  readonly screenMat: THREE.MeshBasicMaterial;
-  readonly bezelMat: THREE.MeshPhysicalMaterial;
-  readonly setThemeMode: (mode: ThemeMode) => void;
   readonly setLighting: (
     keyboardBacklight: number,
     screenGlowIntensity: number,
     screenTintHex: string,
   ) => void;
+  readonly group: THREE.Group;
+  readonly setThemeMode: (mode: ThemeMode) => void;
+  readonly screenMat: THREE.MeshBasicMaterial;
+  readonly bezelMat: THREE.MeshPhysicalMaterial;
   readonly dispose: () => void;
 }
 
@@ -124,13 +124,13 @@ function createThumbNotchShape(width: number, height: number): THREE.Shape {
 }
 
 interface KeyDef {
-  readonly label: string;
   readonly subLabel?: string;
-  readonly weight: number;
   readonly touchId?: boolean;
   readonly splitArrows?: boolean;
   readonly align?: "left" | "right" | "center";
+  readonly label: string;
   readonly homingBar?: boolean;
+  readonly weight: number;
 }
 
 const KEYBOARD_ROWS: readonly (readonly KeyDef[])[] = [
@@ -254,11 +254,11 @@ function drawRoundedRect(
 }
 
 interface KeyboardTextures {
-  readonly colorMap: THREE.CanvasTexture;
   readonly bumpMap: THREE.CanvasTexture;
-  readonly roughnessMap: THREE.CanvasTexture;
+  readonly colorMap: THREE.CanvasTexture;
   readonly emissiveMap: THREE.CanvasTexture;
   readonly dispose: () => void;
+  readonly roughnessMap: THREE.CanvasTexture;
 }
 
 function createKeyboardTextures(): KeyboardTextures {

@@ -14,13 +14,13 @@ export interface ForumReply {
 }
 
 export interface ForumThreadSpec extends ForumNavItem {
-  readonly questionHeading: string;
-  readonly errorSignature: string;
-  readonly askedBy: string;
   readonly questionBody: readonly string[];
-  readonly acceptedAnswer: ForumReply;
+  readonly errorSignature: string;
   readonly followUpNote?: ForumReply;
+  readonly askedBy: string;
   readonly keptDecision: string;
+  readonly questionHeading: string;
+  readonly acceptedAnswer: ForumReply;
   readonly relatedDocSlug: string;
   readonly relatedToolSlug: string;
 }

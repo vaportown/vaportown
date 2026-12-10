@@ -12,17 +12,17 @@
 import { TOWN_U, TOWN_V, townToWorld } from "./village-site.js";
 
 export type BuildingKind =
-  | "house"
-  | "tavern"
-  | "bakery"
-  | "shop"
+  | "workshop"
   | "school"
   | "chapel"
-  | "workshop"
   | "boatshed"
+  | "shop"
   | "netloft"
+  | "house"
+  | "tavern"
+  | "fold"
   | "mill"
-  | "fold";
+  | "bakery";
 
 export type PlaceKind =
   | BuildingKind
@@ -103,9 +103,9 @@ export interface TownPlatform {
 }
 
 export interface TownLamp {
-  readonly node: number;
-  readonly x: number;
   readonly y: number;
+  readonly x: number;
+  readonly node: number;
   readonly z: number;
 }
 
@@ -170,12 +170,12 @@ const SQUARE_U: readonly [number, number] = [-3.5, 22];
 
 interface Lot {
   readonly tier: number;
-  readonly u: number;
+  readonly floors: number;
   readonly kind: BuildingKind;
+  readonly stage?: number;
   readonly width: number;
   readonly depth: number;
-  readonly floors: number;
-  readonly stage?: number;
+  readonly u: number;
 }
 
 // The town as designed, tier by tier from the water up. Gaps are left where

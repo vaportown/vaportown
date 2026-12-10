@@ -88,7 +88,7 @@ function structuralProblems(sql: string): string[] {
 const utf8 = (s: string) => new TextEncoder().encode(s).length;
 const hlc = (n: number) => `${String(1_765_000_000_000 + n).padStart(13, "0")}0000-${"0".repeat(15)}1`;
 
-interface Row { namespace: string; table: string; pk: string; hlc: string; colHlcs: string; envelope: string; deleted?: boolean }
+interface Row { namespace: string; deleted?: boolean; pk: string; envelope: string; colHlcs: string; hlc: string; table: string }
 const row = (namespace: string, table: string, n: number, body: string): Row => ({
   namespace, table, pk: `pk-${n}`, hlc: hlc(n), colHlcs: JSON.stringify({ body: hlc(n) }), envelope: JSON.stringify({ body }),
 });

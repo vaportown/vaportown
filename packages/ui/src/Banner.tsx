@@ -6,11 +6,11 @@ import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 
 export interface AnnouncementBannerProps {
   readonly id: string;
-  readonly badge?: string | undefined;
-  readonly message: string;
-  readonly ctaLabel?: string | undefined;
   readonly ctaHref?: string | undefined;
+  readonly badge?: string | undefined;
   readonly onCtaClick?: (() => void) | undefined;
+  readonly ctaLabel?: string | undefined;
+  readonly message: string;
 }
 
 export function AnnouncementBanner({
@@ -74,7 +74,7 @@ export function AnnouncementBanner({
   );
 }
 
-export type CalloutTone = "info" | "tip" | "warn" | "danger";
+export type CalloutTone = "warn" | "info" | "danger" | "tip";
 
 export interface CalloutProps {
   readonly tone?: CalloutTone | undefined;
@@ -107,7 +107,7 @@ export function Callout({ tone = "info", title, children }: CalloutProps) {
   );
 }
 
-export type BadgeTone = "neutral" | "accent" | "ok" | "warn" | "err";
+export type BadgeTone = "err" | "neutral" | "accent" | "ok" | "warn";
 
 export interface StatusBadgeProps {
   readonly tone?: BadgeTone | undefined;

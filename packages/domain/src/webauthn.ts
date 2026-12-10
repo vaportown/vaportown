@@ -256,15 +256,15 @@ export function parseCoseKey(value: CborValue): WebAuthnPublicKey | null {
 // ---------------------------------------------------------------------------
 
 export interface ParsedAuthenticatorData {
-  readonly rpIdHash: Uint8Array;
-  readonly flags: number;
-  readonly signCount: number;
   readonly attested: {
     readonly aaguid: Uint8Array;
     readonly credentialId: Uint8Array;
     readonly publicKeyCose: Uint8Array;
     readonly publicKey: WebAuthnPublicKey | null;
   } | null;
+  readonly rpIdHash: Uint8Array;
+  readonly flags: number;
+  readonly signCount: number;
 }
 
 export function parseAuthenticatorData(bytes: Uint8Array): ParsedAuthenticatorData | null {
@@ -307,8 +307,8 @@ export function parseAuthenticatorData(bytes: Uint8Array): ParsedAuthenticatorDa
 export interface ParsedClientData {
   readonly type: string;
   readonly challenge: string;
-  readonly origin: string;
   readonly crossOrigin: boolean;
+  readonly origin: string;
 }
 
 export function parseClientDataJSON(bytes: Uint8Array): ParsedClientData | null {
@@ -331,25 +331,25 @@ export function parseClientDataJSON(bytes: Uint8Array): ParsedClientData | null 
 // ---------------------------------------------------------------------------
 
 export interface RegistrationCredentialJSON {
-  readonly id: string;
-  readonly rawId: string;
-  readonly type: string;
   readonly response: {
     readonly clientDataJSON: string;
     readonly attestationObject: string;
   };
+  readonly rawId: string;
+  readonly type: string;
+  readonly id: string;
 }
 
 export interface AuthenticationCredentialJSON {
-  readonly id: string;
-  readonly rawId: string;
-  readonly type: string;
   readonly response: {
     readonly clientDataJSON: string;
     readonly authenticatorData: string;
     readonly signature: string;
     readonly userHandle?: string | null;
   };
+  readonly rawId: string;
+  readonly type: string;
+  readonly id: string;
 }
 
 function str(obj: Record<string, unknown> | null, key: string, max = 65_536): string | null {
@@ -406,21 +406,21 @@ export function challengeFromClientData(clientDataJSONBase64Url: string): string
 // ---------------------------------------------------------------------------
 
 export type WebAuthnFailure =
-  | "MALFORMED"
-  | "WRONG_TYPE"
-  | "CHALLENGE_MISMATCH"
-  | "ORIGIN_MISMATCH"
-  | "CROSS_ORIGIN"
-  | "RP_ID_MISMATCH"
-  | "USER_NOT_PRESENT"
+  | "COUNTER_REGRESSION"
   | "USER_NOT_VERIFIED"
-  | "BACKUP_FLAGS_INVALID"
+  | "MALFORMED"
+  | "RP_ID_MISMATCH"
   | "MISSING_CREDENTIAL_DATA"
-  | "CREDENTIAL_ID_MISMATCH"
-  | "UNSUPPORTED_ALGORITHM"
+  | "CROSS_ORIGIN"
+  | "ORIGIN_MISMATCH"
   | "USER_HANDLE_MISMATCH"
+  | "CREDENTIAL_ID_MISMATCH"
+  | "WRONG_TYPE"
+  | "UNSUPPORTED_ALGORITHM"
+  | "USER_NOT_PRESENT"
   | "BAD_SIGNATURE"
-  | "COUNTER_REGRESSION";
+  | "BACKUP_FLAGS_INVALID"
+  | "CHALLENGE_MISMATCH";
 
 export type WebAuthnResult<T> =
   | { readonly ok: true; readonly value: T }
@@ -429,10 +429,10 @@ export type WebAuthnResult<T> =
 const fail = (reason: WebAuthnFailure): { ok: false; reason: WebAuthnFailure } => ({ ok: false, reason });
 
 export interface WebAuthnExpectations {
-  readonly challenge: string;
+  readonly requireUserVerification: boolean;
   readonly origin: string;
   readonly rpId: string;
-  readonly requireUserVerification: boolean;
+  readonly challenge: string;
 }
 
 function checkClientData(
@@ -464,10 +464,10 @@ async function checkAuthData(
 }
 
 export interface VerifiedRegistration {
-  readonly credentialId: string;
+  readonly signCount: number;
   readonly publicKeyCoseBase64Url: string;
   readonly algorithm: number;
-  readonly signCount: number;
+  readonly credentialId: string;
 }
 
 /** WebAuthn §7.1 registration ceremony checks (attestation statement not trusted). */

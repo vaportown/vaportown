@@ -199,14 +199,14 @@ function buildHull(): THREE.BufferGeometry {
 }
 
 interface SailRig {
-  readonly cloth: SailCloth;
-  readonly mesh: THREE.Mesh;
-  readonly fine: Float32Array;
-  readonly normals: Float32Array;
   readonly scratch: Float32Array;
   readonly fineRows: number;
-  readonly fineCols: number;
+  readonly mesh: THREE.Mesh;
+  readonly normals: Float32Array;
   readonly factor: number;
+  readonly cloth: SailCloth;
+  readonly fineCols: number;
+  readonly fine: Float32Array;
 }
 
 function buildSail(

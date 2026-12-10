@@ -7,7 +7,7 @@ import { authenticatorIconUrl, fernhillDeployments } from "@vaportown/mockups/fe
 import "./browser-handoff.css";
 
 type Page = "signin" | "verify" | "deployments";
-type Handoff = "open" | "returned" | "cancelled" | "hidden";
+type Handoff = "returned" | "open" | "cancelled" | "hidden";
 
 function AuthenticatorSource({ seconds }: { readonly seconds: number }) {
   const r = 6.5;

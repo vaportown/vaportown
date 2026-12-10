@@ -82,8 +82,8 @@ trail fuel --account work-claude --month 2026-12 --fee 200`;
 interface MarketMapRow {
   readonly category: string;
   readonly tools: string;
-  readonly storage: string;
   readonly economics: string;
+  readonly storage: string;
   readonly beatsTrail: string;
 }
 
@@ -146,12 +146,12 @@ const MARKET_MAP_ROWS: readonly MarketMapRow[] = [
 ];
 
 interface SemiAnalysisTableRow {
+  readonly multiple: string;
   readonly plan: string;
-  readonly model: string;
+  readonly note: string;
   readonly monthlyUsd: string;
   readonly fuelEquiv: string;
-  readonly multiple: string;
-  readonly note: string;
+  readonly model: string;
 }
 
 const SEMIANALYSIS_TABLE_ROWS: readonly SemiAnalysisTableRow[] = [

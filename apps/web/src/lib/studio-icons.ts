@@ -12,26 +12,26 @@
 export type CandidateLetter = "a" | "b" | "c";
 
 export interface VaporIconStyleEntry {
-  readonly slug: string;
-  readonly name: string;
-  readonly technique: string;
-  readonly promptBrief: string;
-  readonly surface: "dark" | "light";
   readonly candidates: readonly {
     readonly id: CandidateLetter;
     readonly label: string;
     readonly src: string;
     readonly note: string;
   }[];
+  readonly name: string;
+  readonly surface: "dark" | "light";
+  readonly slug: string;
+  readonly promptBrief: string;
+  readonly technique: string;
 }
 
 export interface CarriedForwardIconRef {
-  readonly slug: string;
-  readonly candidate: CandidateLetter;
-  readonly name: string;
   readonly src: string;
+  readonly candidate: CandidateLetter;
   readonly note: string;
   readonly surface: "dark" | "light";
+  readonly name: string;
+  readonly slug: string;
 }
 
 /**

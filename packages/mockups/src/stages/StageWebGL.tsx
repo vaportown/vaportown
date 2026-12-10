@@ -84,12 +84,12 @@ import { buildWindTree } from "../webgl/wind-tree.js";
 import { isTabActive, subscribeTabActivity } from "../use-stage-visibility.js";
 
 export interface StageWebGLProps {
-  readonly scene: EvaluatedScene;
-  readonly theme: TerminalTheme;
-  readonly cameraPreset: CameraPreset;
-  readonly onCameraPresetChange?: ((preset: CameraPreset) => void) | undefined;
-  readonly hideCallout?: boolean | undefined;
   readonly townOnly?: boolean | undefined;
+  readonly scene: EvaluatedScene;
+  readonly cameraPreset: CameraPreset;
+  readonly hideCallout?: boolean | undefined;
+  readonly onCameraPresetChange?: ((preset: CameraPreset) => void) | undefined;
+  readonly theme: TerminalTheme;
   readonly className?: string | undefined;
 }
 
@@ -102,41 +102,41 @@ interface PresetSpherical {
 type QualityTier = "low" | "high";
 
 interface SeascapeTelemetry {
-  readonly qualityTier: QualityTier;
-  readonly isSoftwareRenderer: boolean;
-  readonly dpr: number;
-  readonly emaFrameMs: number;
-  readonly drawCalls: number;
-  readonly triangles: number;
-  readonly programs: number;
-  readonly geometries: number;
-  readonly textures: number;
-  readonly worldMs: number;
-  readonly live: boolean;
-  readonly speed: number;
   readonly clockHour: number;
-  readonly formattedClock: string;
-  readonly phaseLabel: string;
-  readonly weatherLabel: string;
-  readonly weatherSource: "island" | "local";
-  readonly placeMode: PlaceMode;
-  readonly realSky: boolean;
-  readonly rainAmount: number;
-  readonly snowAmount: number;
   readonly moonPhaseLabel: string;
-  readonly fogAmount: number;
+  readonly rainAmount: number;
+  readonly screenGlowIntensity: number;
+  readonly worldMs: number;
+  readonly qualityTier: QualityTier;
+  readonly birdActivity: number;
+  readonly phaseLabel: string;
   readonly sunElevationDeg: number;
-  readonly moonElevationDeg: number;
+  readonly programs: number;
+  readonly tideOffsetUnits: number;
+  readonly weatherSource: "island" | "local";
+  readonly speed: number;
+  readonly keyboardBacklight: number;
+  readonly emaFrameMs: number;
+  readonly weatherLabel: string;
+  readonly bioluminescence: number;
+  readonly waterTurbulence: number;
+  readonly dpr: number;
   readonly moonIllumination: number;
   readonly tideLabel: string;
-  readonly tideOffsetUnits: number;
-  readonly windSpeedMps: number;
-  readonly waterTurbulence: number;
-  readonly keyboardBacklight: number;
-  readonly screenGlowIntensity: number;
-  readonly bioluminescence: number;
-  readonly birdActivity: number;
   readonly lightningFlash: number;
+  readonly windSpeedMps: number;
+  readonly isSoftwareRenderer: boolean;
+  readonly geometries: number;
+  readonly snowAmount: number;
+  readonly placeMode: PlaceMode;
+  readonly live: boolean;
+  readonly realSky: boolean;
+  readonly formattedClock: string;
+  readonly fogAmount: number;
+  readonly triangles: number;
+  readonly moonElevationDeg: number;
+  readonly textures: number;
+  readonly drawCalls: number;
 }
 
 declare global {
@@ -298,14 +298,14 @@ function calloutToneColor(
 }
 
 interface HudReadout {
-  readonly weekday: string;
-  readonly formattedClock: string;
-  readonly phaseLabel: string;
-  readonly tideLabel: string;
+  readonly moonPhaseLabel: string;
   readonly weatherLabel: string;
   readonly weatherSource: "island" | "local";
-  readonly moonPhaseLabel: string;
+  readonly tideLabel: string;
   readonly backdropCssHex: string;
+  readonly formattedClock: string;
+  readonly weekday: string;
+  readonly phaseLabel: string;
 }
 
 /**
@@ -369,27 +369,27 @@ function hudFromState(s: SeascapeState, worldMs: number): HudReadout {
 }
 
 interface WebGLController {
+  readonly dispose: () => void;
+  readonly singularityNextBeat: () => void;
+  readonly setSkyPreset: (sky: SkyPreset) => void;
+  readonly setSpyglass: (on: boolean, instant?: boolean) => void;
+  readonly zoomBy: (factor: number) => void;
   readonly updateTextureIfNeeded: (
     scene: EvaluatedScene,
     theme: TerminalTheme,
     force?: boolean,
   ) => void;
-  readonly applyTheme: (theme: TerminalTheme) => void;
-  readonly setPreset: (preset: CameraPreset) => void;
-  readonly zoomBy: (factor: number) => void;
-  readonly jumpToPreset: (id: TimePresetId) => void;
-  readonly goLive: () => void;
-  readonly setSpeed: (multiplier: number) => void;
   readonly setSeaPreset: (sea: SeaStatePreset) => void;
-  readonly setSkyPreset: (sky: SkyPreset) => void;
-  readonly setSpyglass: (on: boolean, instant?: boolean) => void;
-  readonly cyclePlaceMode: () => void;
-  readonly singularityTogglePause: () => void;
-  readonly singularityCycleSpeed: () => void;
-  readonly singularityNextBeat: () => void;
+  readonly applyTheme: (theme: TerminalTheme) => void;
+  readonly jumpToPreset: (id: TimePresetId) => void;
   readonly singularityReset: () => void;
+  readonly cyclePlaceMode: () => void;
+  readonly goLive: () => void;
   readonly singularityJumpEra: (eraId: number) => void;
-  readonly dispose: () => void;
+  readonly setSpeed: (multiplier: number) => void;
+  readonly singularityCycleSpeed: () => void;
+  readonly setPreset: (preset: CameraPreset) => void;
+  readonly singularityTogglePause: () => void;
 }
 
 export function StageWebGL({

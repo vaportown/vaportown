@@ -8,12 +8,12 @@ import { ModalSheet } from "./primitives.js";
 export type BottomSheetDetent = "compact" | "tall";
 
 export interface BottomSheetProps {
-  readonly isOpen: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  readonly title: string;
+  readonly className?: string | undefined;
   readonly detent?: BottomSheetDetent | undefined;
   readonly children: ReactNode;
-  readonly className?: string | undefined;
+  readonly title: string;
+  readonly isOpen: boolean;
+  readonly onOpenChange: (open: boolean) => void;
 }
 
 export function BottomSheet({

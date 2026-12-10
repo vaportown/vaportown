@@ -48,50 +48,50 @@ export interface Conditions {
 export type ConditionsAt = (worldMs: number) => Conditions;
 
 export type Role =
+  | "priest"
+  | "musician"
+  | "shopkeeper"
+  | "innkeeper"
+  | "vendor"
+  | "cat"
+  | "shepherd"
+  | "teacher"
+  | "lamplighter"
+  | "farmer"
+  | "elder"
+  | "carpenter"
   | "fisher"
   | "baker"
-  | "innkeeper"
-  | "shopkeeper"
-  | "vendor"
-  | "farmer"
-  | "shepherd"
-  | "lamplighter"
-  | "priest"
-  | "teacher"
-  | "child"
-  | "carpenter"
-  | "elder"
-  | "musician"
-  | "watchman"
   | "townsfolk"
-  | "cat";
+  | "child"
+  | "watchman";
 
 export type Activity =
-  | "sleep"
-  | "inside"
-  | "walk"
-  | "stand"
-  | "chat"
-  | "sit"
-  | "work"
-  | "sell"
-  | "shop"
-  | "fish"
-  | "mend"
-  | "lamp"
-  | "herd"
-  | "play"
-  | "dance"
-  | "music"
-  | "listen"
-  | "sail"
   | "aboard"
-  | "kite"
+  | "listen"
+  | "dance"
+  | "walk"
+  | "lamp"
+  | "mend"
+  | "shop"
+  | "work"
+  | "herd"
+  | "sleep"
+  | "play"
   | "wash"
-  | "watch";
+  | "fish"
+  | "stand"
+  | "music"
+  | "watch"
+  | "sit"
+  | "sail"
+  | "kite"
+  | "sell"
+  | "inside"
+  | "chat";
 
 /** How an agent is moving when its action has a route. */
-export type Gait = "walk" | "stroll" | "run" | "carry" | "herd" | "sail";
+export type Gait = "sail" | "stroll" | "carry" | "run" | "walk" | "herd";
 
 const GAIT_SPEED: Record<Gait, number> = {
   walk: 2.6,

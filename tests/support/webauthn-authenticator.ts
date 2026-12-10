@@ -77,18 +77,18 @@ export function rawToDer(raw: Uint8Array): Uint8Array {
 // --- authenticator ----------------------------------------------------------
 
 export interface CeremonyOverrides {
-  readonly origin?: string;
   readonly type?: string;
-  readonly challenge?: string;
+  readonly userHandle?: string | null;
+  readonly origin?: string;
   readonly rpId?: string;
+  readonly signWith?: SoftwareAuthenticator;
   readonly flags?: number;
   readonly signCount?: number;
   readonly crossOrigin?: boolean;
   readonly tamperSignature?: boolean;
-  readonly userHandle?: string | null;
-  readonly signWith?: SoftwareAuthenticator;
-  readonly credentialId?: string;
+  readonly challenge?: string;
   readonly fmt?: string;
+  readonly credentialId?: string;
 }
 
 export interface SoftwareAuthenticator {

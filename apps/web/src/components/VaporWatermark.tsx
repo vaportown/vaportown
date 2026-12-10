@@ -7,7 +7,7 @@ import {
 } from "../lib/vapor-icon";
 import { VaporIconMark } from "./VaporIconLab";
 
-export type WatermarkVariant = "footer" | "hero" | "architecture" | "docs";
+export type WatermarkVariant = "footer" | "docs" | "architecture" | "hero";
 
 interface WatermarkSpec {
   readonly size: number;

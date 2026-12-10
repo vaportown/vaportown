@@ -10,14 +10,14 @@ import { matchingChoices } from "./search-select.js";
 type InitialFocus = "filter" | "first" | "last";
 
 interface FilteredMenuProps {
-  readonly name: string;
-  readonly groups: readonly DropdownGroup[];
-  readonly id?: string | undefined;
   readonly initialFocus?: InitialFocus | undefined;
-  readonly initialQuery?: string | undefined;
   readonly drawer?: boolean | undefined;
   readonly onClose: () => void;
+  readonly id?: string | undefined;
+  readonly name: string;
   readonly onNavigate?: ((href: string) => void) | undefined;
+  readonly initialQuery?: string | undefined;
+  readonly groups: readonly DropdownGroup[];
 }
 
 export function FilteredMenu({ name, groups, id, drawer, initialFocus, initialQuery = "", onClose, onNavigate }: FilteredMenuProps) {

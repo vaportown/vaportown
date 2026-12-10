@@ -11,38 +11,38 @@ import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { passkeysSupported, registerPasskey, signInWithPasskey } from "../lib/passkey-client";
 
 interface PasskeyView {
-  readonly credentialId: string;
   readonly label: string;
-  readonly createdAtMs: number;
   readonly lastUsedAtMs: number | null;
+  readonly createdAtMs: number;
+  readonly credentialId: string;
   readonly verified: boolean;
 }
 import { refreshAnalyticsIdentity } from "../lib/analytics";
 
 interface SessionPayload {
   readonly authenticated: boolean;
-  readonly authMode: "live" | "dev";
   readonly user: UserRecord | null;
-  readonly session: SessionRecord | null;
   readonly passkeys: readonly PasskeyView[];
+  readonly authMode: "live" | "dev";
+  readonly session: SessionRecord | null;
 }
 
 interface MagicLinkResponse {
-  readonly ok: boolean;
-  readonly message?: string;
   readonly error?: { readonly code: string; readonly message: string };
   readonly devPreview?: {
     readonly token: string;
     readonly verifyUrl: string;
     readonly expiresAtMs: number;
   };
+  readonly message?: string;
+  readonly ok: boolean;
 }
 
 interface GenericAuthResponse {
-  readonly ok: boolean;
-  readonly error?: { readonly code: string; readonly message: string };
   readonly session?: SessionRecord;
   readonly user?: UserRecord;
+  readonly error?: { readonly code: string; readonly message: string };
+  readonly ok: boolean;
 }
 
 export function AuthPage() {

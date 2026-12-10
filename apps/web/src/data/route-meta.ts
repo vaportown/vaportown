@@ -3,12 +3,12 @@
 
 export interface RouteMetaEntry {
   readonly path: string;
-  readonly title: string;
-  readonly description: string;
-  readonly ogImage: string;
-  readonly ogAlt: string;
-  readonly markdownHref?: string;
   readonly noindex?: boolean;
+  readonly ogAlt: string;
+  readonly ogImage: string;
+  readonly description: string;
+  readonly title: string;
+  readonly markdownHref?: string;
 }
 
 export const MAC_SHARE_CARD = {

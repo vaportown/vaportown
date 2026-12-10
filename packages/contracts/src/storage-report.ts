@@ -87,13 +87,13 @@ export interface StorageClassFigure {
 /** Measured figures for one account, before shares and rankings are derived. */
 export interface StorageAccountMeasure {
   readonly label: StorageAccountLabel;
+  readonly tombstones: number;
+  readonly classes: readonly StorageClassFigure[];
   readonly d1Bytes: number;
+  readonly blobPutsThisMonth: number;
   readonly ledgerD1Bytes: number;
   readonly ledgerR2Bytes: number;
   readonly writesThisMonth: number;
-  readonly blobPutsThisMonth: number;
-  readonly tombstones: number;
-  readonly classes: readonly StorageClassFigure[];
 }
 
 export interface StorageAccountReport {
@@ -124,11 +124,11 @@ export interface StorageAccountReport {
 }
 
 export interface StorageDistribution {
-  readonly accounts: number;
-  readonly median: number;
-  readonly p90: number;
   readonly p99: number;
+  readonly median: number;
+  readonly accounts: number;
   readonly max: number;
+  readonly p90: number;
 }
 
 export interface StorageCapCounts {
@@ -138,8 +138,9 @@ export interface StorageCapCounts {
 }
 
 export interface StorageReportSummary {
-  readonly accounts: number;
+  readonly largestClasses: readonly StorageClassName[];
   readonly failedAccounts: number;
+  readonly d1Bytes: StorageDistribution;
   readonly totals: {
     readonly d1Bytes: number;
     readonly d1PayloadBytes: number;
@@ -150,19 +151,18 @@ export interface StorageReportSummary {
     readonly writesThisMonth: number;
     readonly classes: readonly StorageClassFigure[];
   };
-  readonly d1Bytes: StorageDistribution;
-  readonly r2Bytes: StorageDistribution;
   readonly d1Cap: StorageCapCounts;
+  readonly r2Bytes: StorageDistribution;
+  readonly accounts: number;
   readonly r2Cap: StorageCapCounts;
-  readonly largestClasses: readonly StorageClassName[];
 }
 
 export type StorageStopReason =
-  | "end"
   | "account-limit"
+  | "failure"
+  | "end"
   | "row-budget"
   | "time-budget"
-  | "failure"
   | "single-account";
 
 /**
@@ -210,10 +210,10 @@ export interface StorageSharedDistribution {
 }
 
 export interface StorageSharedClass {
-  readonly class: StorageClassName;
-  readonly accounts: StorageShared;
-  readonly count: StorageShared;
   readonly bytes: StorageShared;
+  readonly accounts: StorageShared;
+  readonly class: StorageClassName;
+  readonly count: StorageShared;
 }
 
 /**
@@ -223,10 +223,13 @@ export interface StorageSharedClass {
  * than half of it; otherwise it is null.
  */
 export interface StorageAggregate {
-  readonly format: "vapor-storage-aggregate/1";
+  readonly failedAccounts: StorageShared;
+  readonly r2Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
+  readonly d1Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
+  readonly d1GapBytes: StorageSharedDistribution;
   readonly minGroup: number;
   readonly accounts: StorageShared;
-  readonly failedAccounts: StorageShared;
+  readonly format: "vapor-storage-aggregate/1";
   readonly totals: {
     readonly d1Bytes: StorageSharedTotal;
     readonly d1PayloadBytes: StorageSharedTotal;
@@ -237,11 +240,8 @@ export interface StorageAggregate {
     readonly writesThisMonth: StorageSharedTotal;
   };
   readonly classes: readonly StorageSharedClass[];
-  readonly d1Bytes: StorageSharedDistribution;
-  readonly d1GapBytes: StorageSharedDistribution;
   readonly r2Bytes: StorageSharedDistribution;
-  readonly d1Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
-  readonly r2Cap: { readonly over50: StorageShared; readonly over80: StorageShared; readonly over100: StorageShared };
+  readonly d1Bytes: StorageSharedDistribution;
 }
 
 const DIGEST_LABEL_RE = /^acct-[0-9a-f]{16}$/;

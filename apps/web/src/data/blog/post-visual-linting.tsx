@@ -70,12 +70,12 @@ npx ra diff
 npx ra check`;
 
 interface ComparisonRow {
-  readonly approach: string;
-  readonly examples: string;
-  readonly baselines: string;
-  readonly firstRunBugs: string;
   readonly fontFlake: string;
+  readonly approach: string;
+  readonly baselines: string;
   readonly bestFor: string;
+  readonly firstRunBugs: string;
+  readonly examples: string;
 }
 
 const VISUAL_TESTING_ROWS: readonly ComparisonRow[] = [

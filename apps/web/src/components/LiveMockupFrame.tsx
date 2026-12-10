@@ -15,12 +15,12 @@ import {
 
 export interface LiveMockupFrameProps {
   readonly scenarioId: "multi-agent-fleet" | "in-place-rotation" | "codex-reset-claim";
-  readonly initialThemeId?: string;
   readonly wallpaper?: "indigo" | "sage" | "amber";
-  readonly showDesktopChrome?: boolean;
   readonly showControls?: boolean;
   readonly startMs?: number;
+  readonly initialThemeId?: string;
   readonly menuBarStatus?: string;
+  readonly showDesktopChrome?: boolean;
 }
 
 export function LiveMockupFrame({

@@ -11,13 +11,13 @@ import {
 } from "react";
 
 export interface SplitViewProps {
-  readonly left: ReactNode;
-  readonly right: ReactNode;
-  readonly defaultRatio?: number | undefined;
   readonly minRatio?: number | undefined;
-  readonly maxRatio?: number | undefined;
-  readonly ariaLabel?: string | undefined;
   readonly className?: string | undefined;
+  readonly defaultRatio?: number | undefined;
+  readonly ariaLabel?: string | undefined;
+  readonly left: ReactNode;
+  readonly maxRatio?: number | undefined;
+  readonly right: ReactNode;
 }
 
 export function normalizeSplitBounds(

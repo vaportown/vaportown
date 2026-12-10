@@ -14,16 +14,16 @@ import { wireFieldClocks } from "@vaportown/contracts";
 import { chunkRowsForD1, type D1DatabaseLike } from "@vaportown/db";
 
 export interface UserSyncQuotaRow {
-  readonly buckets?: Record<string, { tokens: number; lastRefillMs: number }>;
-  readonly accountId: string;
-  readonly d1DatabaseId: string | null;
-  readonly d1Bytes: number;
+  readonly headSeq: number;
   readonly r2Bytes: number;
   readonly monthlyWriteOps: number;
+  readonly d1DatabaseId: string | null;
+  readonly watermarkSeq: number;
+  readonly buckets?: Record<string, { tokens: number; lastRefillMs: number }>;
+  readonly d1Bytes: number;
+  readonly accountId: string;
   readonly monthlyBlobPuts: number;
   readonly quotaPeriodYm: string;
-  readonly headSeq: number;
-  readonly watermarkSeq: number;
   readonly updatedAtMs: number;
 }
 
@@ -98,16 +98,16 @@ export const USER_D1_SCHEMA_STATEMENTS = [
 ] as const;
 
 export interface StoredEntityRow {
-  readonly namespace: SyncNamespace;
-  readonly table: string;
-  readonly pk: string;
-  readonly hlc: HlcStamp;
+  readonly updatedSeq: number;
   readonly fence: number;
   readonly deleted: boolean;
-  readonly colHlcs: Record<string, HlcStamp>;
   readonly envelope: Record<string, unknown>;
+  readonly pk: string;
   readonly bytes: number;
-  readonly updatedSeq: number;
+  readonly table: string;
+  readonly hlc: HlcStamp;
+  readonly colHlcs: Record<string, HlcStamp>;
+  readonly namespace: SyncNamespace;
 }
 
 export interface StoredBlobMetaRow {

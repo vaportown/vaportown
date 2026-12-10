@@ -42,9 +42,9 @@ import { buildSingularityTraffic } from "./singularity-traffic.js";
 
 export interface SingularityEraOption {
   readonly id: EraId;
-  readonly name: string;
   readonly firstBeat: number;
   readonly accentHex: string;
+  readonly name: string;
 }
 
 export const SINGULARITY_ERA_OPTIONS: ReadonlyArray<SingularityEraOption> =
@@ -56,20 +56,20 @@ export const SINGULARITY_ERA_OPTIONS: ReadonlyArray<SingularityEraOption> =
   }));
 
 export interface SingularityHudSnapshot {
-  readonly eraId: number;
-  readonly eraName: string;
-  readonly beatIndex: number;
-  readonly totalBeats: number;
-  readonly humanPrompt: string;
-  readonly kardashev: string;
   readonly agentsLabel: string;
-  readonly dismissedCount: number;
-  readonly paused: boolean;
   readonly speed: SingularitySpeed;
-  readonly completed: boolean;
-  readonly wonderBanner: string | null;
+  readonly eraName: string;
+  readonly paused: boolean;
+  readonly beatIndex: number;
+  readonly humanPrompt: string;
+  readonly dismissedCount: number;
+  readonly eraId: number;
   readonly statusLine: string;
   readonly eras: ReadonlyArray<SingularityEraOption>;
+  readonly kardashev: string;
+  readonly completed: boolean;
+  readonly totalBeats: number;
+  readonly wonderBanner: string | null;
 }
 
 export interface SingularityWorldAssembly {

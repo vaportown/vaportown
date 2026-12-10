@@ -4,13 +4,13 @@
 import { useId } from "react";
 
 export interface SwitchProps {
-  readonly checked: boolean;
-  readonly onCheckedChange: (checked: boolean) => void;
   readonly label: string;
-  readonly description?: string | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly id?: string | undefined;
   readonly className?: string | undefined;
+  readonly id?: string | undefined;
+  readonly description?: string | undefined;
+  readonly checked: boolean;
+  readonly disabled?: boolean | undefined;
+  readonly onCheckedChange: (checked: boolean) => void;
 }
 
 export function Switch({

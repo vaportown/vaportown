@@ -7,27 +7,27 @@ export type TokenHash = string;
 export type CredentialId = string;
 
 export interface UserRecord {
-  readonly id: AccountId;
   readonly email: string;
-  readonly createdAtMs: number;
   readonly updatedAtMs: number;
+  readonly createdAtMs: number;
+  readonly id: AccountId;
 }
 
 export interface MagicLinkRecord {
   readonly tokenHash: TokenHash;
-  readonly email: string;
   readonly createdAtMs: number;
   readonly expiresAtMs: number;
+  readonly email: string;
   readonly consumedAtMs: number | null;
 }
 
 export interface SessionRecord {
-  readonly id: SessionId;
-  readonly accountId: AccountId;
-  readonly version: number;
-  readonly createdAtMs: number;
   readonly expiresAtMs: number;
   readonly revokedAtMs: number | null;
+  readonly id: SessionId;
+  readonly version: number;
+  readonly createdAtMs: number;
+  readonly accountId: AccountId;
 }
 
 export interface PasskeyRecord {
@@ -63,20 +63,20 @@ export interface WebAuthnChallengeRecord {
 }
 
 export type AuthErrorCode =
-  | "INVALID_EMAIL"
-  | "RATE_LIMITED"
-  | "INVALID_TOKEN"
-  | "EXPIRED_TOKEN"
-  | "TOKEN_ALREADY_USED"
-  | "SESSION_NOT_FOUND"
+  | "PASSKEY_CHALLENGE_INVALID"
   | "SESSION_EXPIRED"
-  | "SESSION_REVOKED"
+  | "INVALID_EMAIL"
   | "PASSKEY_NOT_FOUND"
   | "PASSKEY_COUNTER_REPLAY"
-  | "PASSKEY_CHALLENGE_INVALID"
-  | "PASSKEY_VERIFICATION_FAILED"
+  | "RATE_LIMITED"
+  | "SESSION_NOT_FOUND"
+  | "SESSION_REVOKED"
+  | "INVALID_TOKEN"
+  | "TOKEN_ALREADY_USED"
+  | "EXPIRED_TOKEN"
   | "PASSKEY_ALREADY_REGISTERED"
-  | "EMAIL_DELIVERY_FAILED";
+  | "EMAIL_DELIVERY_FAILED"
+  | "PASSKEY_VERIFICATION_FAILED";
 
 export interface AuthError {
   readonly code: AuthErrorCode;
@@ -91,10 +91,10 @@ export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
 export const err = <E>(error: E): Result<never, E> => ({ ok: false, error });
 
 export interface AuthPolicy {
-  readonly magicLinkTtlMs: number;
+  readonly rateLimitWindowMs: number;
   readonly sessionTtlMs: number;
   readonly maxRequestsPerWindow: number;
-  readonly rateLimitWindowMs: number;
+  readonly magicLinkTtlMs: number;
 }
 
 export const DEFAULT_AUTH_POLICY: AuthPolicy = {
@@ -110,10 +110,10 @@ export const DEFAULT_AUTH_POLICY: AuthPolicy = {
  */
 export interface AuthMachineState {
   readonly usersByEmail: Readonly<Record<string, UserRecord>>;
-  readonly tokensByHash: Readonly<Record<TokenHash, MagicLinkRecord>>;
   readonly sessionsById: Readonly<Record<SessionId, SessionRecord>>;
-  readonly passkeysById: Readonly<Record<CredentialId, PasskeyRecord>>;
+  readonly tokensByHash: Readonly<Record<TokenHash, MagicLinkRecord>>;
   readonly requestTimestampsByEmail: Readonly<Record<string, readonly number[]>>;
+  readonly passkeysById: Readonly<Record<CredentialId, PasskeyRecord>>;
 }
 
 export type AuthCommand =
@@ -158,11 +158,11 @@ export type AuthCommand =
     };
 
 export interface EmailMessage {
-  readonly to: string;
-  readonly from: string;
-  readonly subject: string;
   readonly html: string;
+  readonly from: string;
+  readonly to: string;
   readonly text: string;
+  readonly subject: string;
 }
 
 export interface ClockPort {

@@ -7,19 +7,19 @@ export type StepperOrientation = "horizontal" | "vertical";
 export type StepperStepState = "completed" | "current" | "upcoming";
 
 export interface StepperStep {
+  readonly disabled?: boolean | undefined;
   readonly id?: string | undefined;
   readonly label: string;
   readonly description?: string | undefined;
-  readonly disabled?: boolean | undefined;
 }
 
 export interface StepperProps {
-  readonly steps: readonly StepperStep[];
-  readonly currentIndex: number;
-  readonly orientation?: StepperOrientation | undefined;
   readonly onStepSelect?: ((index: number, step: StepperStep) => void) | undefined;
+  readonly currentIndex: number;
   readonly ariaLabel?: string | undefined;
+  readonly steps: readonly StepperStep[];
   readonly className?: string | undefined;
+  readonly orientation?: StepperOrientation | undefined;
 }
 
 export function getStepperStepState(

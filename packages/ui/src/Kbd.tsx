@@ -14,11 +14,11 @@ export { matchWholeShortcut, parseShortcutText, type ShortcutTextSegment };
 export type KbdPlatform = "auto" | "mac";
 
 export interface KbdProps {
+  readonly children?: string | undefined;
+  readonly platform?: KbdPlatform | undefined;
+  readonly className?: string | undefined;
   readonly keys?: string | undefined;
   readonly tokens?: readonly string[] | undefined;
-  readonly platform?: KbdPlatform | undefined;
-  readonly children?: string | undefined;
-  readonly className?: string | undefined;
 }
 
 export function detectIsMac(): boolean {

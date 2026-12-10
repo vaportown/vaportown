@@ -4,10 +4,10 @@
 import type { ReactNode } from "react";
 
 export interface AnchorHeadingProps {
-  readonly id: string;
-  readonly as?: "h1" | "h2" | "h3";
   readonly className?: string;
   readonly children: ReactNode;
+  readonly id: string;
+  readonly as?: "h1" | "h2" | "h3";
 }
 
 /**

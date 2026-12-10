@@ -39,40 +39,40 @@ export type NaniteSceneId = "coastal-island" | "breaking-wave" | "vapor-citadel"
 
 export type NaniteDebugView =
   | "lit"
-  | "clusters"
   | "lod"
-  | "dda-steps"
   | "visbuffer"
+  | "dda-steps"
+  | "clusters"
   | "bitmask-wire";
 
 export interface NaniteVoxelParams {
-  readonly sceneId: NaniteSceneId;
-  readonly debugView: NaniteDebugView;
   readonly timeOfDayHours: number;
   readonly sseThresholdPx: number;
-  readonly animateWaves: boolean;
-  readonly shadowsEnabled: boolean;
-  readonly aoEnabled: boolean;
-  readonly yawDeg: number;
   readonly pitchDeg: number;
+  readonly aoEnabled: boolean;
+  readonly animateWaves: boolean;
   readonly zoomDist: number;
+  readonly sceneId: NaniteSceneId;
+  readonly yawDeg: number;
+  readonly shadowsEnabled: boolean;
+  readonly debugView: NaniteDebugView;
 }
 
 export interface NaniteTelemetry {
-  readonly backendLabel: string;
-  readonly isAppleMetal: boolean;
-  readonly hasF16: boolean;
-  readonly hasSubgroups: boolean;
-  readonly hasTimestampQuery: boolean;
   readonly fps: number;
-  readonly gpuTotalUs: number | null;
-  readonly occupiedBricks: number;
-  readonly visibleBricks: number;
-  readonly fineBricks: number;
+  readonly backendLabel: string;
+  readonly hasSubgroups: boolean;
   readonly coarseBricks: number;
+  readonly fineBricks: number;
+  readonly isAppleMetal: boolean;
   readonly culledBricks: number;
-  readonly totalVoxels: number;
   readonly resolution: string;
+  readonly gpuTotalUs: number | null;
+  readonly hasTimestampQuery: boolean;
+  readonly totalVoxels: number;
+  readonly occupiedBricks: number;
+  readonly hasF16: boolean;
+  readonly visibleBricks: number;
 }
 
 export const DEFAULT_NANITE_PARAMS: NaniteVoxelParams = {

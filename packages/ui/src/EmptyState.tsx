@@ -14,9 +14,9 @@ export type EmptyStateActionSlot = EmptyStateAction | ReactNode;
 export interface EmptyStateProps {
   readonly title: string;
   readonly description: string;
-  readonly icon?: ReactNode | undefined;
   readonly primaryAction?: EmptyStateActionSlot | undefined;
   readonly secondaryAction?: EmptyStateActionSlot | undefined;
+  readonly icon?: ReactNode | undefined;
   readonly className?: string | undefined;
 }
 

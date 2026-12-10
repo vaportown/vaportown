@@ -79,9 +79,9 @@ void main() {
 `;
 
 export interface PdeImpulse {
-  readonly u: number;
-  readonly v: number;
   readonly radiusUv: number;
+  readonly v: number;
+  readonly u: number;
   readonly strength: number;
 }
 

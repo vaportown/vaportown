@@ -5,8 +5,8 @@
 export interface BillingPlan {
   readonly id: "monthly" | "annual";
   readonly interval: "month" | "year";
-  readonly amountCents: number;
   readonly currency: string;
+  readonly amountCents: number;
 }
 
 export function formatPlanAmount(plan: BillingPlan): string {

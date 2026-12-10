@@ -15,17 +15,17 @@ const STUDIO_ANCHORS = [
 ] as const;
 
 interface SuiteEntry {
-  readonly id: string;
-  readonly name: string;
-  readonly surface: string;
-  readonly status: string;
-  readonly tone: "live" | "preview" | "planned";
-  readonly summary: string;
-  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/ra";
-  readonly externalPath?: string;
+  readonly repoCta?: string;
   readonly cta?: string;
   readonly repo?: string;
-  readonly repoCta?: string;
+  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/ra";
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+  readonly status: string;
+  readonly surface: string;
+  readonly tone: "live" | "preview" | "planned";
+  readonly externalPath?: string;
 }
 
 const SUITE_ITEMS: readonly SuiteEntry[] = [

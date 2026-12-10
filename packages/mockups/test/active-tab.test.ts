@@ -117,9 +117,9 @@ class FakeEventTarget implements EventTargetLike {
 
 interface SimulatedTabOptions {
   readonly tabId: string;
-  readonly hub: FakeBroadcastHub;
-  readonly visible?: boolean;
   readonly getNow: () => number;
+  readonly visible?: boolean;
+  readonly hub: FakeBroadcastHub;
 }
 
 function createSimulatedTab({

@@ -3,7 +3,7 @@
 
 import { Link } from "@tanstack/react-router";
 
-export type LabSectionId = "index" | "icons" | "ripple" | "nanite" | "town";
+export type LabSectionId = "town" | "index" | "icons" | "ripple" | "nanite";
 
 const LAB_ROUTES: readonly {
   readonly id: LabSectionId;

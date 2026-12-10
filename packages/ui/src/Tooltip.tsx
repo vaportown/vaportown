@@ -12,13 +12,13 @@ import {
 import { createPortal } from "react-dom";
 import { Kbd } from "./Kbd.js";
 
-export type TooltipPlacement = "top" | "bottom" | "left" | "right";
+export type TooltipPlacement = "top" | "bottom" | "right" | "left";
 
 export interface TooltipProps {
+  readonly delay?: number | undefined;
   readonly label: string;
   readonly shortcut?: string | undefined;
   readonly placement?: TooltipPlacement | undefined;
-  readonly delay?: number | undefined;
   readonly children: ReactElement;
 }
 

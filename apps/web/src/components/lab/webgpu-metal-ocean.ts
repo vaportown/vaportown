@@ -55,27 +55,27 @@ import {
 } from "./webgpu-metal-device";
 
 export interface MetalMeshMaterialSpec {
-  readonly baseColor: readonly [number, number, number];
-  readonly metalness: number;
-  readonly roughness: number;
   readonly emissive: readonly [number, number, number];
-  readonly isScreen?: boolean;
+  readonly tag?: string | undefined;
   readonly isBacklitKey?: boolean;
-  readonly isWood?: boolean;
   readonly albedoCanvas?: HTMLCanvasElement | undefined;
+  readonly metalness: number;
+  readonly baseColor: readonly [number, number, number];
+  readonly isWood?: boolean;
+  readonly uvRepeat?: readonly [number, number] | undefined;
+  readonly bumpScale?: number | undefined;
+  readonly roughness: number;
   readonly bumpCanvas?: HTMLCanvasElement | undefined;
   readonly emissiveCanvas?: HTMLCanvasElement | undefined;
-  readonly bumpScale?: number | undefined;
-  readonly uvRepeat?: readonly [number, number] | undefined;
-  readonly tag?: string | undefined;
+  readonly isScreen?: boolean;
 }
 
 export interface MetalMeshUploadSpec {
-  readonly positions: Float32Array;
-  readonly normals: Float32Array;
   readonly uvs: Float32Array;
-  readonly indices: Uint32Array;
+  readonly positions: Float32Array;
   readonly material: MetalMeshMaterialSpec;
+  readonly indices: Uint32Array;
+  readonly normals: Float32Array;
 }
 
 export interface MetalOceanCamera {
@@ -90,15 +90,15 @@ export interface MetalGlassConfig {
 }
 
 export interface MetalOceanTelemetry {
-  readonly backendLabel: string;
-  readonly isAppleMetal: boolean;
   readonly hasF16: boolean;
-  readonly hasSubgroups: boolean;
-  readonly hasTimestampQuery: boolean;
-  readonly gpuUs: number | null;
-  readonly occupiedCloudBricks: number;
-  readonly totalCloudBricks: number;
   readonly resolution: string;
+  readonly occupiedCloudBricks: number;
+  readonly isAppleMetal: boolean;
+  readonly totalCloudBricks: number;
+  readonly hasSubgroups: boolean;
+  readonly backendLabel: string;
+  readonly gpuUs: number | null;
+  readonly hasTimestampQuery: boolean;
 }
 
 const CLOUD_MX = 32;
@@ -2882,19 +2882,19 @@ function buildGlassBoundingCylinder(
 }
 
 interface UploadedMetalMesh {
-  readonly vBuf: GPUBufferLike;
-  readonly iBuf: GPUBufferLike;
-  readonly indexCount: number;
   readonly matBuf: GPUBufferLike;
   readonly bindGroup: unknown;
-  readonly ownedTextures: GPUTextureLike[];
-  readonly albedoTex?: GPUTextureLike | undefined;
-  readonly albedoMips?: number | undefined;
-  readonly bumpTex?: GPUTextureLike | undefined;
-  readonly bumpMips?: number | undefined;
-  readonly emissiveTex?: GPUTextureLike | undefined;
   readonly emissiveMips?: number | undefined;
   readonly tag?: string | undefined;
+  readonly bumpMips?: number | undefined;
+  readonly albedoTex?: GPUTextureLike | undefined;
+  readonly ownedTextures: GPUTextureLike[];
+  readonly bumpTex?: GPUTextureLike | undefined;
+  readonly albedoMips?: number | undefined;
+  readonly vBuf: GPUBufferLike;
+  readonly emissiveTex?: GPUTextureLike | undefined;
+  readonly iBuf: GPUBufferLike;
+  readonly indexCount: number;
 }
 
 export class WebGpuMetalOceanEngine {

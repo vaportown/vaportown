@@ -10,10 +10,10 @@ import {
 
 export interface WebGpuMetalOceanStageProps {
   readonly params: LeonidaOceanParams;
-  readonly paused: boolean;
-  readonly naniteCloudBrickDebug: boolean;
   readonly onTelemetry?: (t: MetalOceanTelemetry & { readonly fps: number }) => void;
+  readonly naniteCloudBrickDebug: boolean;
   readonly onUnavailable?: () => void;
+  readonly paused: boolean;
 }
 
 export function WebGpuMetalOceanStage({

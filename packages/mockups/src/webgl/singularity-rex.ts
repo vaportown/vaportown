@@ -36,34 +36,34 @@ type ProviderId = "claude" | "codex" | "agy";
 type RexEraId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 interface DiffSpec {
-  readonly filePath: string;
-  readonly claudeTool: string;
   readonly claudeToolDetail: string;
+  readonly claudeTool: string;
+  readonly filePath: string;
   readonly diff: readonly CodexDiffLine[];
 }
 
 interface EraRexConfig {
-  readonly repo: string;
-  readonly branches: readonly [string, string, string, string];
-  readonly claudeModel: string;
-  readonly codexModel: string;
-  readonly agyModel: string;
-  readonly baseCostUsd: number;
-  readonly beatCostStepUsd: number;
-  readonly primaryDiff: DiffSpec;
   readonly secondaryDiff?: DiffSpec | undefined;
-  readonly verifyCommand: string;
+  readonly baseCostUsd: number;
+  readonly agyModel: string;
+  readonly drainRatePerSec: number;
+  readonly beatCostStepUsd: number;
+  readonly totalAccounts: number;
+  readonly accountTier: string;
+  readonly poolBadge: string | undefined;
+  readonly primaryDiff: DiffSpec;
+  readonly repo: string;
   readonly verifySummary: string;
+  readonly readyCount: number;
+  readonly codexModel: string;
+  readonly claudeModel: string;
+  readonly branches: readonly [string, string, string, string];
+  readonly tabs: readonly [string, string, string, string];
   readonly agyTool: string;
   readonly agySteps: readonly [string, string, string, string];
   readonly activeSessions: number;
-  readonly totalAccounts: number;
-  readonly readyCount: number;
   readonly barCount: number;
-  readonly drainRatePerSec: number;
-  readonly poolBadge: string | undefined;
-  readonly accountTier: string;
-  readonly tabs: readonly [string, string, string, string];
+  readonly verifyCommand: string;
 }
 
 const ERA_CONFIGS: Readonly<Record<RexEraId, EraRexConfig>> = {

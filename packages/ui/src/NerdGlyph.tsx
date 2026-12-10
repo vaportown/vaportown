@@ -69,8 +69,8 @@ export type NerdGlyphSize = "sm" | "md" | "lg";
 
 export interface NerdGlyphProps {
   readonly name: NerdGlyphName;
-  readonly size?: NerdGlyphSize | undefined;
   readonly className?: string | undefined;
+  readonly size?: NerdGlyphSize | undefined;
   readonly title?: string | undefined;
 }
 

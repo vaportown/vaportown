@@ -14,25 +14,25 @@ export interface MusicStudioFaq {
 
 export interface MusicStudioRouteSpec extends MusicStudioNavItem {
   readonly title: string;
-  readonly h1: string;
-  readonly ogImage: `/og/music-${MusicStudioMode}.png`;
-  readonly ogAlt: string;
-  readonly initialPrompt?: string;
   readonly theoryFormula?: string;
+  readonly ogImage: `/og/music-${MusicStudioMode}.png`;
+  readonly h1: string;
   readonly summary: string;
   readonly highlights: readonly string[];
   readonly faqs: readonly MusicStudioFaq[];
+  readonly initialPrompt?: string;
+  readonly ogAlt: string;
 }
 
 interface StudioDetail {
-  readonly title: string;
   readonly h1: string;
-  readonly ogAlt: string;
-  readonly initialPrompt?: string;
-  readonly theoryFormula?: string;
-  readonly summary: string;
   readonly highlights: readonly string[];
+  readonly ogAlt: string;
   readonly faqs: readonly MusicStudioFaq[];
+  readonly theoryFormula?: string;
+  readonly initialPrompt?: string;
+  readonly summary: string;
+  readonly title: string;
 }
 
 const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {

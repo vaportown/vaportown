@@ -45,11 +45,11 @@ export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
 
 export interface SanitizedEvent {
-  readonly event: string;
-  readonly distinct_id: string;
   readonly uuid?: string;
   readonly timestamp?: string;
+  readonly event: string;
   readonly properties: Record<string, JsonValue>;
+  readonly distinct_id: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -429,10 +429,10 @@ export interface TelemetryEnv {
 }
 
 export interface TelemetryDeps {
-  readonly fetch: FetchLike;
   readonly waitUntil?: ((promise: Promise<unknown>) => void) | undefined;
-  readonly now: () => number;
   readonly limiter?: RateLimiter;
+  readonly now: () => number;
+  readonly fetch: FetchLike;
 }
 
 export function telemetryEnabled(env: TelemetryEnv): boolean {

@@ -11,13 +11,13 @@ import {
 } from "react";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 
-export type ToastTone = "info" | "ok" | "warn" | "err";
+export type ToastTone = "ok" | "info" | "warn" | "err";
 
 export interface ToastInput {
-  readonly title: string;
   readonly description?: string | undefined;
   readonly tone?: ToastTone | undefined;
   readonly durationMs?: number | undefined;
+  readonly title: string;
 }
 
 interface ToastRecord extends ToastInput {

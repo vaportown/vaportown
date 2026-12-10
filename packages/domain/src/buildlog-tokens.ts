@@ -7,10 +7,10 @@ import { buildlogCodexHumanStarts, inspectBuildlogProviderTranscript } from "./b
 type Row = Record<string, unknown>;
 interface Counters { readonly inputTokens: number; readonly cachedInputTokens: number; readonly outputTokens: number }
 export interface BuildlogTokenObservation extends Counters {
-  readonly promptId: string;
-  readonly sessionKey: string;
-  readonly provider: BuildlogProvider;
   readonly usageRecords: number;
+  readonly sessionKey: string;
+  readonly promptId: string;
+  readonly provider: BuildlogProvider;
 }
 const PROVIDERS = ["antigravity", "codex", "claude"] as const;
 const object = (value: unknown): Row => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Row : {};

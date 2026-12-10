@@ -57,26 +57,26 @@ export interface AuthServiceDeps {
 /** JSON-safe `PublicKeyCredentialCreationOptions` for `navigator.credentials.create`. */
 export interface PasskeyRegistrationOptions {
   readonly challenge: string;
-  readonly rp: { readonly id: string; readonly name: string };
-  readonly user: { readonly id: string; readonly name: string; readonly displayName: string };
   readonly pubKeyCredParams: readonly { readonly type: "public-key"; readonly alg: number }[];
-  readonly timeout: number;
   readonly attestation: "none";
+  readonly user: { readonly id: string; readonly name: string; readonly displayName: string };
+  readonly excludeCredentials: readonly { readonly type: "public-key"; readonly id: string }[];
+  readonly rp: { readonly id: string; readonly name: string };
+  readonly timeout: number;
   readonly authenticatorSelection: {
     readonly residentKey: "required";
     readonly requireResidentKey: true;
     readonly userVerification: "required";
   };
-  readonly excludeCredentials: readonly { readonly type: "public-key"; readonly id: string }[];
 }
 
 /** JSON-safe `PublicKeyCredentialRequestOptions` for `navigator.credentials.get`. */
 export interface PasskeyAuthenticationOptions {
-  readonly challenge: string;
-  readonly rpId: string;
-  readonly timeout: number;
-  readonly userVerification: "required";
   readonly allowCredentials: readonly never[];
+  readonly rpId: string;
+  readonly userVerification: "required";
+  readonly timeout: number;
+  readonly challenge: string;
 }
 
 /** The WebAuthn user handle is the opaque account id, never the email. */
@@ -89,11 +89,11 @@ export function isPasskeyUsable(passkey: PasskeyRecord): boolean {
 }
 
 export interface RequestMagicLinkOutput {
-  readonly email: string;
+  readonly devToken?: string;
+  readonly devMagicLinkUrl?: string;
   readonly expiresAtMs: number;
   readonly messageId: string;
-  readonly devMagicLinkUrl?: string;
-  readonly devToken?: string;
+  readonly email: string;
 }
 
 export interface AuthenticatedSessionOutput {

@@ -16,8 +16,8 @@ const RAD = 180 / Math.PI;
 const TWO_PI = Math.PI * 2;
 
 export interface EarthLocationPreset {
-  readonly id: string;
   readonly name: string;
+  readonly id: string;
   readonly latDeg: number;
   readonly lonDeg: number;
   readonly hemisphere: "N" | "S";

@@ -3,16 +3,16 @@
 
 import { NerdGlyph } from "./NerdGlyph.js";
 
-export type ChipTone = "neutral" | "accent" | "ok" | "warn";
+export type ChipTone = "warn" | "accent" | "ok" | "neutral";
 
 export interface ChipProps {
   readonly label: string;
+  readonly disabled?: boolean | undefined;
+  readonly tone?: ChipTone | undefined;
+  readonly className?: string | undefined;
+  readonly onRemove?: (() => void) | undefined;
   readonly selected?: boolean | undefined;
   readonly onToggle?: ((selected: boolean) => void) | undefined;
-  readonly onRemove?: (() => void) | undefined;
-  readonly tone?: ChipTone | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly className?: string | undefined;
 }
 
 export function Chip({

@@ -6,10 +6,10 @@ import { Kbd } from "./Kbd.js";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 
 export interface FooterLinkItem {
-  readonly label: string;
-  readonly href: string;
-  readonly glyph?: NerdGlyphName | undefined;
   readonly external?: boolean | undefined;
+  readonly href: string;
+  readonly label: string;
+  readonly glyph?: NerdGlyphName | undefined;
 }
 
 export interface FooterColumn {
@@ -19,18 +19,18 @@ export interface FooterColumn {
 }
 
 export interface SiteFooterProps {
-  readonly brandName: string;
-  readonly domain: string;
   readonly licenseLabel: string;
-  readonly description: string;
-  readonly metaRight?: string | undefined;
-  readonly badgeText?: string | undefined;
-  readonly badgeSub?: string | undefined;
   readonly columns: readonly FooterColumn[];
-  readonly onNavigate: (href: string) => void;
+  readonly metaRight?: string | undefined;
   readonly onOpenShortcuts?: (() => void) | undefined;
   readonly guides?: ReactNode | undefined;
+  readonly onNavigate: (href: string) => void;
   readonly backdrop?: ReactNode | undefined;
+  readonly description: string;
+  readonly brandName: string;
+  readonly badgeSub?: string | undefined;
+  readonly badgeText?: string | undefined;
+  readonly domain: string;
 }
 
 export function SiteFooter({

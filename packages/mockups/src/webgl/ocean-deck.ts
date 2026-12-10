@@ -57,10 +57,10 @@ function mulberry32(seed: number): () => number {
 }
 
 interface DisposableRegistry {
-  readonly trackGeo: <T extends THREE.BufferGeometry>(geo: T) => T;
-  readonly trackMat: <T extends THREE.Material>(mat: T) => T;
   readonly trackTex: <T extends THREE.Texture>(tex: T) => T;
   readonly dispose: () => void;
+  readonly trackGeo: <T extends THREE.BufferGeometry>(geo: T) => T;
+  readonly trackMat: <T extends THREE.Material>(mat: T) => T;
 }
 
 function createRegistry(): DisposableRegistry {
@@ -97,19 +97,19 @@ function createRegistry(): DisposableRegistry {
 // ---------------------------------------------------------------------------
 
 interface IslandSpec {
-  readonly name: string;
-  readonly centerX: number;
   readonly centerZ: number;
-  readonly spanX: number;
-  readonly spanZ: number;
-  readonly peakHeight: number;
-  readonly hazeStrength: number;
-  readonly seedOffset: number;
-  readonly rotationY: number;
-  readonly lodTier: "primary" | "secondary" | "far";
-  readonly surfRadius: number;
+  readonly centerX: number;
   readonly pineCountHigh: number;
+  readonly rotationY: number;
+  readonly hazeStrength: number;
+  readonly spanX: number;
   readonly pineCountLow: number;
+  readonly seedOffset: number;
+  readonly spanZ: number;
+  readonly surfRadius: number;
+  readonly lodTier: "primary" | "secondary" | "far";
+  readonly peakHeight: number;
+  readonly name: string;
 }
 
 // Composition, seen from the desk (bearing θ measured right of straight ahead):
@@ -199,10 +199,10 @@ const ARCHIPELAGO_ISLANDS: ReadonlyArray<IslandSpec> = [
 interface SeaStackSpec {
   readonly cx: number;
   readonly cz: number;
-  readonly baseRadius: number;
   readonly height: number;
   readonly hazeStrength: number;
   readonly seed: number;
+  readonly baseRadius: number;
 }
 
 const SEA_STACK_SPIRES: ReadonlyArray<SeaStackSpec> = [
@@ -1372,30 +1372,30 @@ function createConiferSilhouetteGeometry(): THREE.BufferGeometry {
 // ---------------------------------------------------------------------------
 
 interface SharedDiurnalUniforms {
-  readonly uTime: { value: number };
-  readonly uSunDir: { value: THREE.Vector3 };
-  readonly uMoonDir: { value: THREE.Vector3 };
-  readonly uKeyDir: { value: THREE.Vector3 };
-  readonly uKeyColor: { value: THREE.Color };
-  readonly uSkyAmbient: { value: THREE.Color };
-  readonly uWindDir: { value: THREE.Vector2 };
-  readonly uWindSpeed: { value: number };
-  readonly uGust: { value: number };
-  readonly uTideOffset: { value: number };
   readonly uDaylight: { value: number };
-  readonly uGolden: { value: number };
-  readonly uTwilight: { value: number };
-  readonly uNight: { value: number };
-  readonly uDarkClarity: { value: number };
-  readonly uGreenFlash: { value: number };
-  readonly uBioLum: { value: number };
-  readonly uBeaconIntensity: { value: number };
-  readonly uLighthouseAngle: { value: number };
-  readonly uCelToWorld: { value: THREE.Matrix3 };
-  readonly uCloudCover: { value: number };
   readonly uFog: { value: number };
-  readonly uMoonLight: { value: number };
+  readonly uCelToWorld: { value: THREE.Matrix3 };
+  readonly uTime: { value: number };
+  readonly uKeyDir: { value: THREE.Vector3 };
+  readonly uLighthouseAngle: { value: number };
+  readonly uCloudCover: { value: number };
+  readonly uTwilight: { value: number };
   readonly uUrbanModern: { value: number };
+  readonly uDarkClarity: { value: number };
+  readonly uBeaconIntensity: { value: number };
+  readonly uKeyColor: { value: THREE.Color };
+  readonly uWindDir: { value: THREE.Vector2 };
+  readonly uGreenFlash: { value: number };
+  readonly uGolden: { value: number };
+  readonly uBioLum: { value: number };
+  readonly uSunDir: { value: THREE.Vector3 };
+  readonly uTideOffset: { value: number };
+  readonly uNight: { value: number };
+  readonly uGust: { value: number };
+  readonly uMoonLight: { value: number };
+  readonly uSkyAmbient: { value: THREE.Color };
+  readonly uMoonDir: { value: THREE.Vector3 };
+  readonly uWindSpeed: { value: number };
 }
 
 function buildArchipelagoAndLighthouse(

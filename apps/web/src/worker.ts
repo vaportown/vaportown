@@ -521,10 +521,10 @@ function normalizeUserCode(input: string): string | null {
 }
 
 interface AuthenticatedActor {
-  readonly kind: "session" | "device";
+  readonly device: DeviceRecord | null;
   readonly accountId: string;
   readonly user: UserRecord | null;
-  readonly device: DeviceRecord | null;
+  readonly kind: "session" | "device";
 }
 
 export default {

@@ -16,38 +16,38 @@ interface SessionResponse {
 }
 
 interface BillingStatusResponse {
-  readonly plan: string;
   readonly status: string;
-  readonly active: boolean;
-  readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
-  readonly configured: boolean;
-  readonly trialEligible: boolean;
-  readonly trialEndsAtMs: number | null;
-  readonly interval: "month" | "year" | null;
   readonly graceEndsAtMs: number | null;
+  readonly plan: string;
+  readonly trialEligible: boolean;
+  readonly active: boolean;
   readonly plans: readonly BillingPlan[];
+  readonly currentPeriodEndMs: number | null;
+  readonly interval: "month" | "year" | null;
+  readonly configured: boolean;
+  readonly trialEndsAtMs: number | null;
 }
 
 interface PublicDevice {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: string;
-  readonly hostId: string | null;
   readonly hasPushToken: boolean;
+  readonly kind: string;
+  readonly name: string;
+  readonly id: string;
   readonly apnsEnvironment: string | null;
-  readonly lastSeenAtMs: number;
   readonly createdAtMs: number;
+  readonly hostId: string | null;
+  readonly lastSeenAtMs: number;
 }
 
 interface MagicLinkResponse {
-  readonly ok: boolean;
-  readonly message?: string;
   readonly error?: { readonly message: string };
   readonly devPreview?: {
     readonly token: string;
     readonly verifyUrl: string;
   };
+  readonly message?: string;
+  readonly ok: boolean;
 }
 
 function formatTimestamp(ms: number): string {

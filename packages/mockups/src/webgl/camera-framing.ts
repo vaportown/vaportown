@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface CameraFramingInput {
-  readonly canvasWidth: number;
   readonly canvasHeight: number;
   readonly bleedTop?: number | undefined;
   readonly bleedBottom?: number | undefined;
+  readonly canvasWidth: number;
 }
 
 export interface CameraFraming {
-  readonly canvasWidth: number;
-  readonly canvasHeight: number;
-  readonly bleedTop: number;
-  readonly bleedBottom: number;
-  readonly visibleHeight: number;
-  readonly visibleAspect: number;
-  readonly distanceScale: number;
   readonly hasViewOffset: boolean;
+  readonly canvasHeight: number;
+  readonly visibleAspect: number;
+  readonly bleedBottom: number;
+  readonly distanceScale: number;
+  readonly bleedTop: number;
+  readonly visibleHeight: number;
+  readonly canvasWidth: number;
 }
 
 /**

@@ -257,8 +257,8 @@ export interface StorageBudget {
 }
 
 export interface StorageCost {
-  calls: number;
   tenantStatements: number;
+  calls: number;
   tenantRowsRead: number;
   controlRowsRead: number;
 }

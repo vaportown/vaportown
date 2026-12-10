@@ -5,18 +5,18 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 
 export interface TabItem {
-  readonly id: string;
-  readonly label: string;
-  readonly glyph?: NerdGlyphName | undefined;
   readonly badge?: string | undefined;
+  readonly glyph?: NerdGlyphName | undefined;
+  readonly id: string;
   readonly content: ReactNode;
+  readonly label: string;
 }
 
 export interface TabsProps {
-  readonly ariaLabel: string;
-  readonly items: readonly TabItem[];
   readonly defaultSelectedKey?: string | undefined;
+  readonly ariaLabel: string;
   readonly className?: string | undefined;
+  readonly items: readonly TabItem[];
 }
 
 export function Tabs({

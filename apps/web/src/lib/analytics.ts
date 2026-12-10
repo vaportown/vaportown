@@ -31,13 +31,13 @@ interface AnalyticsConfig {
 }
 
 export type AnalyticsEventName =
-  | "$pageview"
-  | "$exception"
-  | "chunk_load_error"
   | "chunk_load_recovery_reload"
-  | "landing_stage_loaded"
-  | "landing_stage_error"
   | "webgl_context_lost"
+  | "chunk_load_error"
+  | "landing_stage_error"
+  | "$exception"
+  | "landing_stage_loaded"
+  | "$pageview"
   | "page_load_vitals";
 
 type PropValue = string | number | boolean | null | undefined;

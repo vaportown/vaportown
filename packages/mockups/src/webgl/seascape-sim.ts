@@ -13,30 +13,30 @@
  * Zero DOM, zero Three.js, zero I/O — pure deterministic math testable in Node & PBT.
  */
 
-export type SeaStatePreset = "auto" | "calm" | "moderate" | "fresh";
+export type SeaStatePreset = "auto" | "fresh" | "calm" | "moderate";
 
 /** Sky and weather override. "auto" follows the island's own deterministic weather. */
-export type SkyPreset = "auto" | "clear" | "mist" | "fog" | "rain" | "snow" | "storm";
+export type SkyPreset = "storm" | "snow" | "fog" | "rain" | "mist" | "auto" | "clear";
 
 export type DiurnalPhaseId =
-  | "midnight"
-  | "predawn"
-  | "dawn"
-  | "morning"
-  | "midday"
-  | "afternoon"
   | "golden"
-  | "sunset"
   | "twilight"
-  | "moonlit";
+  | "dawn"
+  | "moonlit"
+  | "midnight"
+  | "sunset"
+  | "afternoon"
+  | "predawn"
+  | "midday"
+  | "morning";
 
 export type TimePresetId =
-  | "dawn"
-  | "noon"
   | "sunset"
-  | "dusk"
+  | "noon"
   | "night"
-  | "milkyway";
+  | "dusk"
+  | "milkyway"
+  | "dawn";
 
 export interface TimePresetSpec {
   readonly id: TimePresetId;
@@ -449,13 +449,13 @@ export function moonPhaseLabel(lunarAgeDays: number): string {
 // ---------------------------------------------------------------------------
 
 export interface WeatherState {
-  readonly fogAmount: number;
-  readonly cloudCover: number;
+  readonly snowAmount: number;
   readonly stormActivity: number;
   readonly auroraActivity: number;
-  readonly rainAmount: number;
-  readonly snowAmount: number;
+  readonly fogAmount: number;
   readonly label: string;
+  readonly cloudCover: number;
+  readonly rainAmount: number;
 }
 
 function hash1(n: number): number {
@@ -702,8 +702,8 @@ export function placeUtcMs(worldMs: number, place: SeascapePlace): number {
 }
 
 interface EquatorialPosition {
-  readonly raRad: number;
   readonly decRad: number;
+  readonly raRad: number;
   readonly eclipticLonRad: number;
   readonly eclipticLatRad: number;
 }

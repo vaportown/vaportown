@@ -73,14 +73,14 @@ function createIsolatedMemoryUserD1(): { raw: DatabaseSync; d1: UserD1DatabasePo
 }
 
 interface ReplicaState {
-  readonly id: "mac" | "linux" | "iphone";
-  readonly skewMs: number;
   hlc: HlcStamp | null;
-  localSeq: number;
-  sinceSeq: number;
-  online: boolean;
+  readonly skewMs: number;
   outbox: SyncOp[];
+  readonly id: "mac" | "linux" | "iphone";
   entities: Map<string, { deleted: boolean; fence: number; envelope: Record<string, unknown> }>;
+  online: boolean;
+  sinceSeq: number;
+  localSeq: number;
 }
 
 function applyServerChangesToReplica(replica: ReplicaState, changes: readonly SyncChange[], nowMs: number): void {

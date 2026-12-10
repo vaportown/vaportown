@@ -6,7 +6,6 @@ import type { SeascapeState } from "./seascape-sim.js";
 
 export interface GlassWithCaustics {
   readonly group: THREE.Group;
-  readonly causticTexture: THREE.Texture;
   readonly update: (
     renderer: THREE.WebGLRenderer,
     elapsedSec: number,
@@ -14,14 +13,15 @@ export interface GlassWithCaustics {
     seascape?: SeascapeState,
     exposureLin?: number,
   ) => void;
+  readonly causticTexture: THREE.Texture;
   readonly dispose: () => void;
 }
 
 export interface OakDeskTextures {
-  readonly map: THREE.CanvasTexture;
   readonly roughnessMap: THREE.CanvasTexture;
   readonly bumpMap: THREE.CanvasTexture;
   readonly dispose: () => void;
+  readonly map: THREE.CanvasTexture;
 }
 
 // Unit mapping: 1 Three.js unit = 10 cm (internal shader math stays in cm for 1:1 optical fidelity)

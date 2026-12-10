@@ -6,11 +6,11 @@ import type { CSSProperties } from "react";
 export type SkeletonVariant = "text" | "rect" | "circle";
 
 export interface SkeletonProps {
-  readonly width?: string | number | undefined;
-  readonly height?: string | number | undefined;
-  readonly variant?: SkeletonVariant | undefined;
-  readonly lines?: number | undefined;
   readonly className?: string | undefined;
+  readonly variant?: SkeletonVariant | undefined;
+  readonly height?: string | number | undefined;
+  readonly lines?: number | undefined;
+  readonly width?: string | number | undefined;
 }
 
 export function formatSkeletonSize(

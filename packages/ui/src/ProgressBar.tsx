@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface ProgressBarProps {
-  readonly value?: number | undefined;
-  readonly max?: number | undefined;
-  readonly label: string;
-  readonly showValue?: boolean | undefined;
   readonly indeterminate?: boolean | undefined;
+  readonly max?: number | undefined;
+  readonly showValue?: boolean | undefined;
   readonly className?: string | undefined;
+  readonly label: string;
+  readonly value?: number | undefined;
 }
 
 export interface ProgressMetrics {
   readonly max: number;
-  readonly value: number | undefined;
-  readonly percent: number | undefined;
   readonly indeterminate: boolean;
+  readonly percent: number | undefined;
+  readonly value: number | undefined;
 }
 
 export function computeProgressMetrics(

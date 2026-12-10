@@ -7,10 +7,10 @@ import { isVaporBuildlogRequest, parseBuildlogTranscript } from "./buildlog-tran
 type Row = Record<string, unknown>;
 type NativeProvider = Exclude<BuildlogProvider, "antigravity">;
 export interface BuildlogProviderTranscriptInfo {
-  readonly nativeId?: string;
-  readonly cwd?: string;
   readonly excludedHistory: boolean;
+  readonly nativeId?: string;
   readonly hasExplicitVaporRequest: boolean;
+  readonly cwd?: string;
 }
 
 function object(value: unknown): Row {
