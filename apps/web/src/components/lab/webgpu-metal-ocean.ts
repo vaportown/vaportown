@@ -593,12 +593,26 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
 
   var col = mix(mix(skyDay, skyTwi, twilight), skyNit, night);
 
-  // Warm golden-hour Mie scattering band near the solar horizon (rich honey-amber & coral glow!)
+  // Physical Chappuis ozone-absorption Blue Hour dome (-0.8° .. -10.5°, peaking around -4.6° solar depression)
+  let blueHour = smoothstep(0.015, -0.055, sunEl) * smoothstep(-0.185, -0.090, sunEl);
+  if (blueHour > 0.002) {
+    let blueZen = vec3<f32>(0.005, 0.022, 0.135);
+    let blueMid = mix(vec3<f32>(0.012, 0.056, 0.245), vec3<f32>(0.028, 0.088, 0.305), pow(sunAz, 1.25));
+    let blueHor = mix(vec3<f32>(0.032, 0.110, 0.310), vec3<f32>(0.110, 0.105, 0.285), pow(sunAz, 1.55));
+    var skyBlue = mix(blueHor, blueMid, smoothstep(0.01, 0.28, y));
+    skyBlue = mix(skyBlue, blueZen, smoothstep(0.22, 0.80, y));
+    // Delicate low violet-indigo afterglow ribbon right along the western horizon
+    let afterglow = exp(-pow(y / 0.055, 2.0)) * pow(sunAz, 2.0);
+    skyBlue += vec3<f32>(0.12, 0.065, 0.175) * afterglow;
+    col = mix(col, skyBlue, blueHour * 0.94);
+  }
+
+  // Warm golden-hour Mie scattering band near the solar horizon (dampens cleanly into Blue Hour cobalt!)
   let sunDot = max(dot(rd, sunDir), 0.0);
   let horizFactor = pow(1.0 - y, 3.6);
   let sunGlowVis = smoothstep(-0.08, 0.035, sunEl);
   let rainVeil = 1.0 - clamp(rain * 0.88, 0.0, 0.88);
-  col += vec3<f32>(0.76, 0.27, 0.05) * (twilight * horizFactor * (0.18 + 0.58 * pow(sunDot, 2.2)) * sunGlowVis * rainVeil);
+  col += vec3<f32>(0.76, 0.27, 0.05) * (twilight * (1.0 - blueHour * 0.82) * horizFactor * (0.18 + 0.58 * pow(sunDot, 2.2)) * sunGlowVis * rainVeil);
 
   // Soft Mie solar aureole & crisp limb-darkened disc
   let sunUp = smoothstep(-0.06, 0.035, sunEl);
@@ -813,15 +827,18 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
 
   let skyZenith = evalAtmosphereSky(vec3<f32>(0.0, 1.0, 0.0), false);
   let skyHoriz = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.05, rd.z)), false);
-  let dayGain = (1.0 - night) * (1.0 - rain * 0.45);
-  let twiWarm = twilight * (1.0 - rain * 0.65) * smoothstep(-0.10, 0.04, sunDir.y);
+  let blueHour = smoothstep(0.015, -0.055, sunDir.y) * smoothstep(-0.185, -0.090, sunDir.y);
+  let dayGain = (1.0 - night) * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65);
+  let twiWarm = twilight * (1.0 - rain * 0.65) * (1.0 - blueHour * 0.78) * smoothstep(-0.10, 0.04, sunDir.y);
   let ambTop = skyZenith * 0.92
     + vec3<f32>(0.42, 0.48, 0.58) * (dayGain * mix(0.35, 2.2, highSun))
     + vec3<f32>(0.34, 0.18, 0.22) * twiWarm
+    + vec3<f32>(0.026, 0.068, 0.205) * (blueHour * (1.0 - rain * 0.45))
     + vec3<f32>(0.008, 0.015, 0.030) * night;
   let ambBot = mix(skyHoriz * 0.48, skyZenith * 0.42, 0.42)
     + vec3<f32>(0.18, 0.24, 0.34) * (dayGain * mix(0.28, 1.65, highSun))
     + vec3<f32>(0.18, 0.11, 0.18) * twiWarm
+    + vec3<f32>(0.012, 0.032, 0.105) * (blueHour * (1.0 - rain * 0.45))
     + vec3<f32>(0.004, 0.009, 0.020) * night;
 
   let cosTheta = dot(rd, lightDir);
@@ -1413,10 +1430,12 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let rain = u.nightAndBio.w;
   let lightDir = select(sunDir, moonDir, night > 0.65);
 
+  let blueHour = smoothstep(0.015, -0.055, sunDir.y) * smoothstep(-0.185, -0.090, sunDir.y);
   let dayWaterScale = mix(1.0, 4.4, smoothstep(0.05, 0.50, sunDir.y));
-  let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * dayWaterScale * 1.18 * (1.0 - rain * 0.45), 0.04, night > 0.65);
+  let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * dayWaterScale * 1.18 * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65), 0.04, night > 0.65);
+  let deepDay = mix(vec3<f32>(0.016, 0.168, 0.285) * dayWaterScale, vec3<f32>(0.022, 0.068, 0.118), twilight);
   let deepWater = select(
-    mix(vec3<f32>(0.016, 0.168, 0.285) * dayWaterScale, vec3<f32>(0.022, 0.068, 0.118), twilight),
+    mix(deepDay, vec3<f32>(0.004, 0.022, 0.082), blueHour * 0.90),
     vec3<f32>(0.003, 0.012, 0.028),
     night > 0.65,
   );
@@ -3894,8 +3913,19 @@ export class WebGpuMetalOceanEngine {
       const expInv = 1 / Math.max(exposureLin, 0.18);
       const screenGain = Math.min(4.8, Math.max(0.58, 0.94 * expInv));
       const lightDir = isNight ? solar.moonDir : solar.sunDir;
-      const warmMix = solar.twilightFactor;
+      const sEl = solar.sunDir[1];
+      const bh1 = Math.max(0, Math.min(1, (0.015 - sEl) / 0.07));
+      const bh2 = Math.max(0, Math.min(1, (sEl + 0.185) / 0.095));
+      const blueHour = bh1 * bh1 * (3 - 2 * bh1) * (bh2 * bh2 * (3 - 2 * bh2));
+      const warmMix = solar.twilightFactor * (1 - blueHour * 0.92);
       const rainDim = 1 - params.rainAmount * 0.42;
+
+      const dayKeyR = (1.15 + sunUp * 0.95) * rainDim * expInv;
+      const dayKeyG = (0.95 - warmMix * 0.24) * dayKeyR;
+      const dayKeyB = (0.89 - warmMix * 0.42) * dayKeyR;
+      const bhKeyR = 0.46 * rainDim * expInv;
+      const bhKeyG = 0.66 * rainDim * expInv;
+      const bhKeyB = 1.16 * rainDim * expInv;
 
       const keyCol: readonly [number, number, number] = isNight
         ? [
@@ -3904,16 +3934,19 @@ export class WebGpuMetalOceanEngine {
             0.88 * (0.45 + solar.moonIllumination * 0.85),
           ]
         : [
-            (1.15 + sunUp * 0.95) * rainDim * expInv,
-            (0.95 - warmMix * 0.24) * (1.15 + sunUp * 0.95) * rainDim * expInv,
-            (0.89 - warmMix * 0.42) * (1.15 + sunUp * 0.95) * rainDim * expInv,
+            dayKeyR * (1 - blueHour) + bhKeyR * blueHour,
+            dayKeyG * (1 - blueHour) + bhKeyG * blueHour,
+            dayKeyB * (1 - blueHour) + bhKeyB * blueHour,
           ];
+      const dayHemiR = (0.70 + warmMix * 0.22) * (0.50 + sunUp * 0.24) * expInv;
+      const dayHemiG = (0.80 - warmMix * 0.14) * (0.50 + sunUp * 0.24) * expInv;
+      const dayHemiB = (0.96 - warmMix * 0.26) * (0.50 + sunUp * 0.24) * expInv;
       const hemiSky: readonly [number, number, number] = isNight
         ? [0.13, 0.21, 0.35]
         : [
-            (0.70 + warmMix * 0.22) * (0.50 + sunUp * 0.24) * expInv,
-            (0.80 - warmMix * 0.14) * (0.50 + sunUp * 0.24) * expInv,
-            (0.96 - warmMix * 0.26) * (0.50 + sunUp * 0.24) * expInv,
+            dayHemiR * (1 - blueHour) + 0.22 * expInv * blueHour,
+            dayHemiG * (1 - blueHour) + 0.44 * expInv * blueHour,
+            dayHemiB * (1 - blueHour) + 0.88 * expInv * blueHour,
           ];
       const hemiGround: readonly [number, number, number] = isNight
         ? [0.04, 0.08, 0.14]
