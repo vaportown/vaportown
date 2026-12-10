@@ -65,6 +65,65 @@ it("allows a host catalog probe to finish while preserving the ordinary RPC dead
   assert.match(await expired.text(), /timed out after 30000ms/);
 });
 
+it("reads model capabilities without forwarding private host diagnostics", async () => {
+  const relay = await relayHarness();
+  const host = relay.sockets[0]!;
+  host.addEventListener("message", event => {
+    const rpc = JSON.parse(String(event.data));
+    if (rpc.type !== "rpc_request") return;
+    assert.equal(rpc.path, "/v2/meta");
+    host.send(JSON.stringify({
+      type: "rpc_response", request_id: rpc.request_id, status: 200,
+      body: {
+        host: "mac1", version: "0.7.12",
+        features: [{ name: "dispatch-model-selection", diagnostics: "private" }],
+        routingScopedFallback: "local diagnostic", private_host_field: "private",
+      },
+    }));
+  });
+  const response = await relay.request("/api/relay/v2/meta?host_id=mac1");
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    host: "mac1", version: "0.7.12", features: [{ name: "dispatch-model-selection", levels: [] }],
+  });
+});
+
+it("forwards one model selection to the named host and returns its refusal intact", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const relay = await relayHarness();
+  const body = { host_id: "mac1", prompt: "    code\n", route: { choice: "sonnet", ultra: true } };
+  const [first, second] = relay.sockets;
+  const seen = Promise.withResolvers<void>();
+  const received: Array<{ request_id: string; method: string; path: string; body: unknown }> = [];
+  let sentToOther = false;
+  second!.addEventListener("message", event => {
+    if (JSON.parse(String(event.data)).type === "rpc_request") sentToOther = true;
+  });
+  first!.addEventListener("message", event => {
+    const rpc = JSON.parse(String(event.data));
+    if (rpc.type === "rpc_request") {
+      received.push(rpc);
+      seen.resolve();
+    }
+  });
+  const pending = relay.request("/api/relay/v2/dispatch?host_id=mac1", "phone", {
+    method: "POST", body: JSON.stringify(body),
+  });
+  await seen.promise;
+  const rpc = received[0]!;
+  assert.equal(rpc.method, "POST");
+  assert.equal(rpc.path, "/v2/dispatch");
+  assert.deepEqual(rpc.body, body);
+  t.mock.timers.tick(16_000);
+  const refusal = { error: "This host cannot start Ultra." };
+  first!.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 422, body: refusal }));
+  const response = await pending;
+  assert.equal(response.status, 422);
+  assert.deepEqual(await response.json(), refusal);
+  assert.equal(received.length, 1);
+  assert.equal(sentToOther, false);
+});
+
 it("requires a current host version before forwarding a pool replacement", async () => {
   const relay = await relayHarness();
   const host = relay.sockets[0]!;
