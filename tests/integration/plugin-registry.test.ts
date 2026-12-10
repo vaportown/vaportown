@@ -161,11 +161,12 @@ test("enforces optional ML-DSA-65 post-quantum co-signature format and hybrid ve
     const digest = sha(bundle);
     const indexJson = JSON.stringify({ schema: 1, packages: [{ id, version, publisher, sha256: digest, bytes: bundle.length }] });
     const fetchImpl = async (url: string) => {
-      if (url.includes("api.github.com")) return Response.json([{ sha: "a".repeat(40) }]);
-      if (url.endsWith("/index.json")) return new Response(indexJson);
-      if (url.endsWith("/publisher.minisign.pub")) return new Response(publicFile);
-      if (url.endsWith(".minisig")) return new Response(makeProof(bundle));
-      if (url.endsWith(".vpkg")) return new Response(bundle);
+      const parsed = new URL(url);
+      if (parsed.hostname === "api.github.com") return Response.json([{ sha: "a".repeat(40) }]);
+      if (parsed.pathname.endsWith("/index.json")) return new Response(indexJson);
+      if (parsed.pathname.endsWith("/publisher.minisign.pub")) return new Response(publicFile);
+      if (parsed.pathname.endsWith(".minisig")) return new Response(makeProof(bundle));
+      if (parsed.pathname.endsWith(".vpkg")) return new Response(bundle);
       return new Response("not found", { status: 404 });
     };
     return fetchImpl;
