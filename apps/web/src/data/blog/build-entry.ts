@@ -24,6 +24,8 @@ import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
 import { raSitemapPaths } from "../ra-nav";
+import { SYSTEM_PAGE_META, systemArticleHtml } from "../systems";
+import { SYSTEM_PATHS, systemsLlmsSection } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
@@ -45,7 +47,9 @@ import {
   renderRaDocMarkdown,
   renderRaStandaloneLlmsTxt,
 } from "../ra-docs";
-import { ROUTE_PAGE_META } from "../route-meta";
+import { ROUTE_PAGE_META as baseRouteMeta } from "../route-meta";
+
+const ROUTE_PAGE_META = { ...baseRouteMeta, ...SYSTEM_PAGE_META };
 import { pickOgSceneVideoPath } from "../../lib/og-scenes";
 import { TEMPLATE_NAV_ITEMS, templatesLlmsSection } from "../template-nav";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
@@ -127,6 +131,9 @@ export {
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
   suiteLlmsSection,
+  SYSTEM_PATHS,
+  systemArticleHtml,
+  systemsLlmsSection,
   templatesLlmsSection,
   templatesSitemapPaths,
   toolsLlmsSection,

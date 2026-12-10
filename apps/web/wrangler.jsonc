@@ -31,6 +31,8 @@
       "/tools/*",
       "/models",
       "/models/*",
+      "/systems",
+      "/systems/*",
       "/templates",
       "/templates/*",
       "/directory",

@@ -838,6 +838,38 @@
         "apps/web/src/worker.ts",
         "scripts/tools-and-compare-journey.mjs"
       ]
+    },
+    "read-work-systems": {
+      "title": "Read and run a personal work system",
+      "start": "Serve the production build on loopback with scripts/serve-cloud-journeys.mjs and set VAPOR_URL.",
+      "steps": [
+        {
+          "action": "Open the library and follow the guide check on a desktop.",
+          "expect": "The article shows its commands and release diagram, and Back returns to Work systems.",
+          "image": "desktop.png"
+        },
+        {
+          "action": "Read the same system on a narrow phone in dark appearance.",
+          "expect": "The dark diagram loads and code fits the viewport.",
+          "image": "phone.png"
+        },
+        {
+          "action": "Open the guide with JavaScript disabled.",
+          "expect": "The article, links, commands, diagram and canonical URL are in the first document.",
+          "image": "without-js.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/systems-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/SystemsPage.tsx",
+        "apps/web/src/data/systems.ts",
+        "apps/web/src/data/system-nav.ts",
+        "apps/web/blog/build.mjs",
+        "scripts/systems-journey.mjs"
+      ]
     }
   }
 }

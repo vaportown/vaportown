@@ -113,6 +113,10 @@ const ModelDetailPage = lazyWithRetry(
   () => import("./routes/ModelsPage").then((m) => ({ default: m.ModelDetailPage })),
   "ModelDetailPage",
 );
+const SystemsPage = lazyWithRetry(
+  () => import("./routes/SystemsPage").then((m) => ({ default: m.SystemsPage })),
+  "SystemsPage",
+);
 const TemplatesIndexPage = lazyWithRetry(
   () => import("./routes/TemplatesPage").then((m) => ({ default: m.TemplatesIndexPage })),
   "TemplatesIndexPage",
@@ -444,6 +448,17 @@ const modelsSlugRoute = createRoute({
   },
 });
 
+const systemsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/systems",
+  component: () => <SystemsPage path="/systems" />,
+});
+const guideSystemRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/systems/check-a-guide",
+  component: () => <SystemsPage path="/systems/check-a-guide" />,
+});
+
 const templatesIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/templates",
@@ -560,6 +575,8 @@ const routeTree = rootRoute.addChildren([
   toolsSlugRoute,
   modelsIndexRoute,
   modelsSlugRoute,
+  systemsRoute,
+  guideSystemRoute,
   templatesIndexRoute,
   templatesSlugRoute,
   directoryRoute,

@@ -161,6 +161,21 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
       const sitemapXml = await sitemapRes.text();
+      for (const path of ["/systems", "/systems/check-a-guide"]) {
+        assert.ok(sitemapXml.includes(`<loc>https://vapor.town${path}</loc>`));
+        const md = await worker.fetch(new Request(`https://vapor.town${path}`, {
+          headers: { accept: "text/markdown" },
+        }), env);
+        assert.equal(md.status, 200);
+        assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
+        assert.match(await md.text(), /guide after each release/i);
+        assert.ok(!sitemapXml.includes(`<loc>https://vapor.town${path}.md</loc>`));
+        assert.equal(md.headers.get("link"), `<https://vapor.town${path}>; rel="canonical"`);
+        const direct = await worker.fetch(new Request(`https://vapor.town${path}.md`), env);
+        assert.equal(direct.headers.get("link"), md.headers.get("link"));
+      }
+      const unknownSystem = await worker.fetch(new Request("https://vapor.town/systems/unknown"), env);
+      assert.equal(unknownSystem.status, 404);
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
