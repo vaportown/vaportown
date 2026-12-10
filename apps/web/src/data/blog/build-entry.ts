@@ -53,6 +53,7 @@ import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { BLOG_NAV_ITEMS, blogLlmsSection, suiteLlmsSection } from "./manifest";
 import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
+import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_POST_QUANTUM_READINESS } from "./post-post-quantum-readiness";
 import { POST_REALTIME_OCEAN_SIMULATION } from "./post-realtime-ocean-simulation";
 import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
@@ -69,6 +70,7 @@ export const BLOG_POSTS = [
   POST_ALWAYS_ON_HARNESSES,
   POST_VISUAL_LINTING,
   POST_REALTIME_OCEAN_SIMULATION,
+  POST_ELECTRONIC_MUSIC_SYNTHESIS,
 ];
 
 export {
