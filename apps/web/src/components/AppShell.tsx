@@ -90,10 +90,12 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         title = `${post.title} · Vapor`;
         description = post.dek;
         ogImage = `/og/blog-${post.slug}.png`;
-        ogVideo =
-          post.slug === "realtime-ocean-simulation"
-            ? `/og/blog-${post.slug}.mp4`
-            : undefined;
+        if (
+          post.slug === "realtime-ocean-simulation" ||
+          post.slug === "electronic-music-synthesis"
+        ) {
+          ogVideo = `/og/blog-${post.slug}.mp4`;
+        }
         ogAlt = `${post.title} (${post.category} essay on Vapor)`;
         ogType = "article";
         markdownHref = `/blog/${post.slug}.md`;

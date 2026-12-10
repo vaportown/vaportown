@@ -1243,6 +1243,7 @@ export function emitStaticBlogHtmlPlugin() {
         TOOL_PAGES,
         VOCAB_COMPARISONS,
         VOCAB_TERMS,
+        pickOgSceneVideoPath,
       } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
 
@@ -1264,7 +1265,7 @@ export function emitStaticBlogHtmlPlugin() {
         const imageUrl = `${CANONICAL_ORIGIN}${entry.ogImage}`;
         const videoUrl = entry.ogVideo
           ? `${CANONICAL_ORIGIN}${entry.ogVideo}`
-          : null;
+          : `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(entry.title)}`;
         const meta = {
           title: entry.title,
           description: entry.description,
@@ -1294,6 +1295,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: defaultDoc.mdPath,
           ogType: "article",
           imageUrl: docImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(defaultDoc.title)}`,
           imageAlt: `${defaultDoc.title} documentation guide on Vapor`,
           noindex: false,
           jsonLd: buildDocJsonLd(defaultDoc, docImg),
@@ -1307,6 +1309,12 @@ export function emitStaticBlogHtmlPlugin() {
             : doc.slug === "mac-app"
               ? `${CANONICAL_ORIGIN}/og/vapor-app.png`
               : `${CANONICAL_ORIGIN}/og/vapor-default.png`;
+        const docVideo =
+          doc.slug === "vapor-browser"
+            ? `${CANONICAL_ORIGIN}/og/vapor-browser.mp4`
+            : doc.slug === "mac-app"
+              ? `${CANONICAL_ORIGIN}/og/vapor-app.mp4`
+              : `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(doc.title)}`;
         await writeRouteHtml(doc.path, {
           title: `${doc.title} · Vapor`,
           description: doc.description,
@@ -1314,6 +1322,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: doc.mdPath,
           ogType: "article",
           imageUrl: docImg,
+          videoUrl: docVideo,
           imageAlt: doc.slug === "mac-app" ? ROUTE_PAGE_META["/app"].ogAlt : `${doc.title} documentation guide on Vapor`,
           noindex: false,
           jsonLd: buildDocJsonLd(doc, docImg),
@@ -1326,7 +1335,7 @@ export function emitStaticBlogHtmlPlugin() {
         const postVideoPath = path.join(publicDir, "og", `blog-${post.slug}.mp4`);
         const postVideoUrl = existsSync(postVideoPath)
           ? `${CANONICAL_ORIGIN}/og/blog-${post.slug}.mp4`
-          : null;
+          : `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(post.title)}`;
         await writeRouteHtml(`/blog/${post.slug}`, {
           title: `${post.title} · Vapor`,
           description: post.dek,
@@ -1352,6 +1361,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: tool.mdPath,
           ogType: "website",
           imageUrl: toolImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(tool.title)}`,
           imageAlt: `${tool.title} interactive calculator card on Vapor`,
           noindex: false,
           jsonLd: buildToolJsonLd(tool, toolImg),
@@ -1368,6 +1378,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: cmp.mdPath,
           ogType: "article",
           imageUrl: cmpImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(cmp.title)}`,
           imageAlt: `${cmp.title} comparison card on Vapor`,
           noindex: false,
           jsonLd: buildComparisonJsonLd(cmp, cmpImg),
@@ -1385,6 +1396,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           publishedAt: thread.publishedAt,
           imageUrl: forumImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(thread.title)}`,
           imageAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
           noindex: false,
           jsonLd: buildForumThreadJsonLd(thread, forumImg),
@@ -1401,6 +1413,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: defaultRaDoc.mdPath,
           ogType: "article",
           imageUrl: raOgImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(defaultRaDoc.title)}`,
           imageAlt: `${defaultRaDoc.title} — ra visual linter documentation on Vapor`,
           noindex: false,
           jsonLd: {
@@ -1433,6 +1446,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: raDoc.mdPath,
           ogType: "article",
           imageUrl: raOgImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(raDoc.title)}`,
           imageAlt: `${raDoc.title} — ra visual linter documentation on Vapor`,
           noindex: false,
           jsonLd: {
@@ -1467,6 +1481,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: model.mdPath,
           ogType: "article",
           imageUrl: modelImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(model.title)}`,
           imageAlt: `${model.title} token pricing card on Vapor`,
           noindex: false,
           jsonLd: buildModelPageJsonLd(model, modelImg),
@@ -1483,6 +1498,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: tmpl.mdPath,
           ogType: "article",
           imageUrl: tmplImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(tmpl.title)}`,
           imageAlt: `${tmpl.title} blueprint card on Vapor`,
           noindex: false,
           jsonLd: buildTemplatePageJsonLd(tmpl, tmplImg),
@@ -1502,6 +1518,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(term.term)}`,
           imageAlt: `${term.term} anatomy, coding-agent prompt, and ra visual lint reference`,
           noindex: false,
           jsonLd: {
@@ -1560,6 +1577,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(cmp.title)}`,
           imageAlt: `${cmp.title} side-by-side design engineering comparison`,
           noindex: false,
           jsonLd: {

@@ -10,7 +10,7 @@
  * Run: `node --import tsx scripts/export-og-cards.mjs`
  * To export one card, append its filename, for example `vapor-app.png`.
  */
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
@@ -21,13 +21,38 @@ import { MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
 import { MUSIC_STUDIO_CATALOG } from "../apps/web/src/music-studio-catalog.ts";
+import { pickOgSceneId } from "../apps/web/src/lib/og-scenes.ts";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
 } from "../apps/web/src/lib/vapor-icon.ts";
 
 const outDir = resolve(import.meta.dirname, "../apps/web/public/og");
+const backdropDir = resolve(import.meta.dirname, "og-backdrops");
 mkdirSync(outDir, { recursive: true });
+
+/**
+ * Bespoke flagship cards rendered directly by Remotion (`vapor-content` render:og)
+ * with matching 1:1 looping og:video MP4s. Skip overwriting unless explicitly requested.
+ */
+const BESPOKE_REMOTION_CARDS = new Set([
+  "vapor-default.png",
+  "vapor-cli.png",
+  "vapor-app.png",
+  "vapor-browser.png",
+  "vapor-ra.png",
+  "vapor-studio.png",
+  "vapor-compare.png",
+  "vapor-blog.png",
+  "vapor-buildlog.png",
+  "vapor-music.png",
+  "vapor-tools.png",
+  "vapor-models.png",
+  "vapor-templates.png",
+  "vapor-directory.png",
+  "blog-realtime-ocean-simulation.png",
+  "blog-electronic-music-synthesis.png",
+]);
 
 const baseMark = renderVaporIcon(CANONICAL_VAPOR_ICON_PARAMS, "og-euler");
 const markInner = baseMark.svg
@@ -61,43 +86,47 @@ function wrapLines(text, maxChars) {
   return lines;
 }
 
-function buildCardSvg({ eyebrow, title, subtitle, pathLabel, footerRight }) {
+function buildCardOverlaySvg({ eyebrow, title, subtitle, pathLabel, footerRight }, transparentBg) {
   const titleLines = wrapLines(title, 34).slice(0, 3);
-  const subLines = wrapLines(subtitle, 64).slice(0, 3);
-  const titleStartY = 230;
-  const subStartY = titleStartY + titleLines.length * 60 + 28;
+  const allSubLines = wrapLines(subtitle, 64);
+  const subLines = allSubLines.slice(0, 3);
+  if (allSubLines.length > 3 && subLines[2]) {
+    subLines[2] = `${subLines[2].replace(/[.,;:\s]+$/, "")}...`;
+  }
+  const titleStartY = 252;
+  const subStartY = titleStartY + titleLines.length * 56 + 22;
+  const pillW = Math.min(720, Math.max(150, Math.ceil(pathLabel.length * 10.1 + 40)));
+  const eyebrowW = Math.min(540, Math.max(140, Math.ceil(eyebrow.length * 9.5 + 34)));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#141414" />
-  <rect x="44" y="44" width="1112" height="542" rx="14" fill="#191918" stroke="#2d2d2a" stroke-width="1.5" />
-  <line x1="88" y1="140" x2="1112" y2="140" stroke="#2c2c29" stroke-width="1" />
-  <line x1="88" y1="518" x2="1112" y2="518" stroke="#2c2c29" stroke-width="1" />
-
-  <g transform="translate(88 72) scale(0.46)">
+  ${transparentBg ? "" : '<rect width="1200" height="630" fill="#141414" />'}
+  <g transform="translate(56 44) scale(0.46)">
     ${markInner}
   </g>
-  <text x="148" y="103" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" font-weight="700" fill="#f2f2f0" letter-spacing="0.5">VAPOR</text>
-  <text x="1112" y="103" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="19" fill="#9e9e98">${esc(pathLabel)}</text>
+  <text x="116" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="24" font-weight="700" fill="#f7f7f4" letter-spacing="3.2">VAPOR</text>
 
-  <rect x="88" y="168" width="8" height="8" rx="4" fill="#e85d2a" />
-  <text x="108" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" fill="#e85d2a">${esc(eyebrow)}</text>
+  <rect x="${1144 - pillW}" y="46" width="${pillW}" height="38" rx="19" fill="rgba(10, 14, 24, 0.48)" stroke="rgba(242, 242, 240, 0.18)" stroke-width="1" />
+  <text x="${1144 - pillW / 2}" y="70" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="700" fill="#f5f5f2">${esc(pathLabel)}</text>
+
+  <rect x="56" y="162" width="${eyebrowW}" height="34" rx="17" fill="rgba(10, 14, 24, 0.46)" stroke="rgba(242, 242, 240, 0.18)" stroke-width="1" />
+  <text x="73" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" fill="#f2f2f0">${esc(eyebrow)}</text>
 
   ${titleLines
     .map(
       (line, idx) =>
-        `<text x="88" y="${titleStartY + idx * 60}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="44" font-weight="700" fill="#f2f2f0">${esc(line)}</text>`,
+        `<text x="56" y="${titleStartY + idx * 56}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="45" font-weight="700" fill="#f8f8f5">${esc(line)}</text>`,
     )
     .join("\n  ")}
 
   ${subLines
     .map(
       (line, idx) =>
-        `<text x="88" y="${subStartY + idx * 34}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22" fill="#b7b7b0">${esc(line)}</text>`,
+        `<text x="56" y="${subStartY + idx * 31}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" fill="rgba(245, 245, 242, 0.88)">${esc(line)}</text>`,
     )
     .join("\n  ")}
 
-  <text x="88" y="556" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" fill="#8f8f88">Claude Code · Codex · Antigravity</text>
-  <text x="1112" y="556" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" fill="#d4d4ce">${esc(footerRight)}</text>
+  <text x="56" y="584" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="17" fill="rgba(242, 242, 240, 0.86)">Claude Code · Codex · Antigravity</text>
+  <text x="1144" y="584" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="17" font-weight="700" fill="#f5f5f2">${esc(footerRight)}</text>
 </svg>`;
 }
 
@@ -285,14 +314,26 @@ const CARDS = [
 ];
 
 const filename = process.argv[2];
-const cards = filename ? CARDS.filter((card) => card.file === filename) : CARDS;
+const cards = filename
+  ? CARDS.filter((card) => card.file === filename)
+  : CARDS.filter((card) => !BESPOKE_REMOTION_CARDS.has(card.file));
 if (!cards.length) throw new Error(`Unknown share card: ${filename}`);
 for (const card of cards) {
-  const svg = buildCardSvg(card);
+  const sceneId = pickOgSceneId(card.title);
+  const backdropPath = resolve(backdropDir, `backdrop-${sceneId}.png`);
+  const hasBackdrop = existsSync(backdropPath);
+  const svg = buildCardOverlaySvg(card, hasBackdrop);
   const target = resolve(outDir, card.file);
-  await sharp(Buffer.from(svg))
-    .png({ compressionLevel: 9, palette: true, colours: 64 })
-    .toFile(target);
+  if (hasBackdrop) {
+    await sharp(backdropPath)
+      .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
+      .png({ compressionLevel: 9, palette: true, colours: 256, quality: 88 })
+      .toFile(target);
+  } else {
+    await sharp(Buffer.from(svg))
+      .png({ compressionLevel: 9, palette: true, colours: 64 })
+      .toFile(target);
+  }
 }
 
-console.log(`Exported ${cards.length} social share card(s) to apps/web/public/og/`);
+console.log(`Exported ${cards.length} seascape social share card(s) to apps/web/public/og/`);

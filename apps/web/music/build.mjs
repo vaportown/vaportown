@@ -38,9 +38,36 @@ async function loadMusicRoutesModule() {
   return mod.exports;
 }
 
+const OG_SCENE_IDS = [
+  'blue-hour',
+  'golden-sunset',
+  'cerulean-midday',
+  'rose-dawn',
+  'amber-dusk',
+  'moonlit-bio',
+  'silver-clearing',
+  'tropical-lagoon',
+  'indigo-moonrise',
+  'apricot-morning',
+  'pacific-gale',
+  'violet-afterglow',
+];
+
+function pickMusicOgSceneVideoUrl(title) {
+  let hash = 0x811c9dc5;
+  const normalized = String(title).trim().toLowerCase();
+  for (let i = 0; i < normalized.length; i++) {
+    hash ^= normalized.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  const sceneId = OG_SCENE_IDS[(hash >>> 0) % OG_SCENE_IDS.length] ?? 'blue-hour';
+  return `${CANONICAL_ORIGIN}/og/scene-${sceneId}.mp4`;
+}
+
 function buildStudioPageHtml(playerTemplate, studio) {
   const canonicalUrl = `${CANONICAL_ORIGIN}${studio.path}`;
   const imageUrl = `${CANONICAL_ORIGIN}${studio.ogImage}`;
+  const videoUrl = pickMusicOgSceneVideoUrl(studio.title.replace(/ · Vapor Music$/, ''));
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -117,6 +144,10 @@ function buildStudioPageHtml(playerTemplate, studio) {
   html = html.replaceAll(
     'content="https://vapor.town/og/vapor-music.png"',
     `content="${escapeXml(imageUrl)}"`,
+  );
+  html = html.replaceAll(
+    'content="https://vapor.town/og/vapor-music.mp4"',
+    `content="${escapeXml(videoUrl)}"`,
   );
   html = html.replaceAll(
     'content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll"',

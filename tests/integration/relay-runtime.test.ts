@@ -37,6 +37,23 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     agent.send(JSON.stringify({ type: "rpc_response", request_id: command.request_id, status: 200, body: { focused: true } }));
     assert.deepEqual(await (await focused).json(), { focused: true });
     assert.equal((await request("/api/relay/v1/forum/snapshot?host_id=another")).status, 503);
+    const archivePath = "/api/relay/v1/tasks/task/archive";
+    const archiveSelection = { host_id: "mac1", action: "archive", created_at_secs: 1, updated_at_secs: 2,
+      rex_session: "fixture", rex_block: "block-1", pid: 4242 };
+    const postArchive = (query: string, selection: object = archiveSelection) =>
+      request(archivePath + query, "phone-token", { method: "POST", body: JSON.stringify(selection) });
+    assert.equal((await postArchive("")).status, 400);
+    assert.equal((await postArchive("?host_id=mac1&host_id=mac1")).status, 400);
+    assert.equal((await postArchive("?host_id=mac1", { ...archiveSelection, host_id: "mac2" })).status, 400);
+    assert.equal((await postArchive("?host_id=mac1", { ...archiveSelection, prompt: "fixture" })).status, 400);
+    assert.equal((await postArchive("?host_id=offline", { ...archiveSelection, host_id: "offline" })).status, 503);
+    const incomingArchive = messageWhere(agent, event => event.type === "rpc_request");
+    const archiving = postArchive("?host_id=mac1");
+    const close = await incomingArchive;
+    assert.equal(close.path, "/v1/tasks/task/archive");
+    assert.deepEqual(close.body, archiveSelection);
+    agent.send(JSON.stringify({ type: "rpc_response", request_id: close.request_id, status: 200, body: { outcome: "closed" } }));
+    assert.deepEqual(await (await archiving).json(), { outcome: "closed" });
     const incomingForum = messageWhere(agent, event => event.type === "rpc_request");
     const loadingForum = request("/api/relay/v1/forum/snapshot?host_id=mac1&project=Project%20A");
     const forum = await incomingForum;
