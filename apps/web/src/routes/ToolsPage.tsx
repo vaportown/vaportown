@@ -2376,21 +2376,44 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
         <div className="panel-inner">
           <div className="eyebrow-quiet">{tool.eyebrow}</div>
           <div className="section-head">
-            <h1 className="h2" style={{ marginTop: 8 }}>
-              {tool.title}
-            </h1>
-            <p className="lead">{tool.lead}</p>
+            <h1 className="section-title">{tool.title}</h1>
+            <p className="section-lead">{tool.lead}</p>
+          </div>
+          <div className="cta-row" style={{ marginTop: 14 }}>
+            <Link to="/tools" className="btn">
+              <span>All calculators</span>
+            </Link>
+            <a href={tool.mdPath} className="btn">
+              <span>Raw .md</span>
+            </a>
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "post-quantum-security" }}
+              className="btn"
+            >
+              <span>Vapor PQC CBOM</span>
+            </Link>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "post-quantum-readiness" }}
+              className="btn"
+            >
+              <span>Architecture essay</span>
+            </Link>
           </div>
 
-          <div className="vt-tool-grid" style={{ marginTop: 20 }}>
+          <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
                 1 · Describe your stack &amp; cryptographic surfaces
               </div>
               <div className="vt-field">
-                <label htmlFor="pqc-stack">Primary runtime stack</label>
+                <label className="vt-field-head" htmlFor="pqc-stack">
+                  <span>Primary runtime stack</span>
+                </label>
                 <select
                   id="pqc-stack"
+                  className="vt-select"
                   value={stack}
                   onChange={(e) => setStack(e.target.value as PqcStackProfile)}
                 >
@@ -2400,10 +2423,13 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <option value="cloudflare-web">Cloudflare Workers / Web API</option>
                 </select>
               </div>
-              <div className="vt-field" style={{ marginTop: 12 }}>
-                <label htmlFor="pqc-horizon">Confidentiality shelf life</label>
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="pqc-horizon">
+                  <span>Confidentiality shelf life</span>
+                </label>
                 <select
                   id="pqc-horizon"
+                  className="vt-select"
                   value={horizon}
                   onChange={(e) => setHorizon(e.target.value as DataHorizon)}
                 >
@@ -2412,38 +2438,46 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <option value="ephemeral">Ephemeral (&lt;1 year, agility focus)</option>
                 </select>
               </div>
-              <div style={{ display: "grid", gap: 8, marginTop: 14, fontSize: 13 }}>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <div className="vt-check-list" style={{ marginTop: 14 }}>
+                <label className="vt-check-row">
                   <input
                     type="checkbox"
                     checked={hasRemoteTls}
                     onChange={(e) => setHasRemoteTls(e.target.checked)}
                   />
-                  Remote TLS 1.3 connections (API, relay, sync)
+                  <span>
+                    <strong>Remote TLS 1.3 connections</strong> (API, relay, sync)
+                  </span>
                 </label>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <label className="vt-check-row">
                   <input
                     type="checkbox"
                     checked={hasE2eeBoxes}
                     onChange={(e) => setHasE2eeBoxes(e.target.checked)}
                   />
-                  Application E2EE key wrapping / sealed boxes
+                  <span>
+                    <strong>Application E2EE key wrapping</strong> (sealed boxes &amp; device keys)
+                  </span>
                 </label>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <label className="vt-check-row">
                   <input
                     type="checkbox"
                     checked={hasSignedUpdates}
                     onChange={(e) => setHasSignedUpdates(e.target.checked)}
                   />
-                  Signed releases, manifests, or plugin bundles
+                  <span>
+                    <strong>Signed releases, manifests, or plugins</strong> (Ed25519 + ML-DSA-65)
+                  </span>
                 </label>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <label className="vt-check-row">
                   <input
                     type="checkbox"
                     checked={hasPasskeys}
                     onChange={(e) => setHasPasskeys(e.target.checked)}
                   />
-                  WebAuthn / FIDO2 passkeys
+                  <span>
+                    <strong>WebAuthn / FIDO2 passkeys</strong> (COSE algorithm agility)
+                  </span>
                 </label>
               </div>
             </div>
@@ -2492,7 +2526,8 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                   marginTop: 14,
                   paddingLeft: 18,
                   fontSize: 13,
-                  lineHeight: 1.6,
+                  lineHeight: 1.65,
+                  color: "var(--ink-dark)",
                 }}
               >
                 {plan.actions.map((act) => (
@@ -2511,32 +2546,45 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="vt-card" style={{ marginTop: 22, overflowX: "auto" }}>
-            <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-              3 · Classical vs. NIST FIPS 203 &amp; 204 wire-size matrix
-            </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <section className="panel t-paper" id="wire-matrix">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">NIST FIPS 203 &amp; FIPS 204 REFERENCE</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Classical vs. post-quantum wire-size matrix
+            </h2>
+            <p className="section-lead">
+              Exact byte lengths for public keys, ciphertexts, and signatures across
+              TLS 1.3 key exchange, X-Wing E2EE key wrapping, and hybrid Ed25519 +
+              ML-DSA-65 release signing.
+            </p>
+          </div>
+          <div className="doc-table-wrap">
+            <table className="doc-table cmp-table">
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border-subtle)" }}>
-                  <th style={{ padding: "8px 10px" }}>Algorithm</th>
-                  <th style={{ padding: "8px 10px" }}>Standard</th>
-                  <th style={{ padding: "8px 10px" }}>Public Key</th>
-                  <th style={{ padding: "8px 10px" }}>CT / Signature</th>
-                  <th style={{ padding: "8px 10px" }}>Priority</th>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Standard</th>
+                  <th>Public Key</th>
+                  <th>CT / Signature</th>
+                  <th>Priority</th>
                 </tr>
               </thead>
               <tbody>
                 {PQC_ALGORITHM_SPECS.map((spec) => (
-                  <tr
-                    key={spec.id}
-                    style={{ borderBottom: "1px solid var(--border-subtle)" }}
-                  >
-                    <td style={{ padding: "8px 10px", fontWeight: 600 }}>{spec.name}</td>
-                    <td style={{ padding: "8px 10px" }}>{spec.standard}</td>
-                    <td style={{ padding: "8px 10px" }}>{spec.publicKeyBytes} B</td>
-                    <td style={{ padding: "8px 10px" }}>{spec.ciphertextOrSigBytes} B</td>
-                    <td style={{ padding: "8px 10px" }}>{spec.hndlPriority}</td>
+                  <tr key={spec.id}>
+                    <td>
+                      <strong>{spec.name}</strong>
+                    </td>
+                    <td data-label="Standard">{spec.standard}</td>
+                    <td data-label="Public Key">{spec.publicKeyBytes.toLocaleString("en-US")} B</td>
+                    <td data-label="CT / Signature">
+                      {spec.ciphertextOrSigBytes.toLocaleString("en-US")} B
+                    </td>
+                    <td data-label="Priority">{spec.hndlPriority}</td>
                   </tr>
                 ))}
               </tbody>
