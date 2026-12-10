@@ -257,4 +257,30 @@ describe("WebGPU Metal seascape shader artifact guards", () => {
       }
     }
   });
+
+  it("scales ocean calmness and turbulence monotonically across sea state presets", () => {
+    const nowMs = Date.UTC(2026, 11, 9, 16, 0);
+    const ordered = ["glassy", "calm", "breezy", "rough", "stormy"] as const;
+    const states = ordered.map((sea) =>
+      buildLiveChillSeaParams({ nowMs, weatherPayload: null, overrideWeather: "clear", overrideSeaState: sea }),
+    );
+    for (const s of states) {
+      assert.equal(s.isCustom, true);
+      assert.equal(s.params.rainAmount, 0, "sea state preset must stay orthogonal to Clear weather");
+    }
+    for (let i = 1; i < states.length; i += 1) {
+      const prev = states[i - 1]!.params;
+      const cur = states[i]!.params;
+      assert.ok(cur.windSpeedMps > prev.windSpeedMps, `windSpeedMps must increase (${ordered[i - 1]} -> ${ordered[i]})`);
+      assert.ok(cur.swell > prev.swell, `swell must increase (${ordered[i - 1]} -> ${ordered[i]})`);
+      assert.ok(cur.choppiness > prev.choppiness, `choppiness must increase (${ordered[i - 1]} -> ${ordered[i]})`);
+      assert.ok(cur.turbulence > prev.turbulence, `turbulence must increase (${ordered[i - 1]} -> ${ordered[i]})`);
+      assert.ok(cur.foamIntensity > prev.foamIntensity, `foamIntensity must increase (${ordered[i - 1]} -> ${ordered[i]})`);
+    }
+    assert.ok(states[0]!.params.windSpeedMps <= 1.5, "Glassy preset must be mirror-calm");
+    assert.ok(
+      states[4]!.params.windSpeedMps >= 20 && states[4]!.params.foamIntensity >= 1.2,
+      "Stormy preset must produce dramatic turbulence and whitecaps",
+    );
+  });
 });
