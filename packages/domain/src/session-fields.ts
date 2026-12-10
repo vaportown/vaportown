@@ -118,19 +118,49 @@ export function sameStoredSyncState(
     canonicalJson(stored.colHlcs) === canonicalJson(next.colHlcs) && canonicalJson(stored.envelope) === canonicalJson(next.envelope);
 }
 
-// Session facets: an allow-list. Only built-in namespaces whose values are ids, counters, states,
-// times, a class, a version, a colour, a glyph or a digest are stored as sent. The landing
-// namespace keeps everything but its repository, URL and free-text detail. Every other
-// namespace (every plugin namespace, and any built-in one added later) is stored as `{}` with its
-// key kept, so released apps still decode it.
+// Session facets: an allow-list. Built-in namespaces whose values are ids, counters, states,
+// times, a class, a version or settings layers are stored as sent. Two namespaces are stored by
+// an allow-list of typed fields: the landing keeps only its known fields with their known types,
+// its repository, URL and free-text detail blank; session art keeps only its icon digest,
+// fallback glyph and accent colour. Every other namespace (every plugin namespace, and any
+// built-in one added later) is stored as `{}` with its key kept, so released apps still decode it.
 export const SESSION_FACET_PASS_NAMESPACES: ReadonlySet<string> = new Set([
   "vapor.native_session", "vapor.resume", "vapor.lost", "vapor.trigger", "vapor.mission",
-  "vapor.routing", "vapor.settings", "session-art",
+  "vapor.routing", "vapor.settings",
 ]);
 export const SESSION_LANDING_NAMESPACE = "vapor.landing";
+export const SESSION_ART_NAMESPACE = "session-art";
 export const SESSION_LANDING_BLANK_KEYS: ReadonlySet<string> = new Set(["repo", "url", "detail"]);
+export const SESSION_LANDING_PHASES: ReadonlySet<string> = new Set(["checking", "failed", "merging", "merged", "advisory", "abandoned"]);
 export const SESSION_FACET_TABLE = "core_record_facets";
 export const SESSION_FACET_KIND = "session";
+
+const isCount = (max: number) => (value: unknown): boolean => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
+const isFlag = (value: unknown): boolean => typeof value === "boolean";
+// Each kept landing field and the test its value must pass; a field that fails is dropped.
+const LANDING_FIELDS: ReadonlyMap<string, (value: unknown) => boolean> = new Map([
+  ["pr", isCount(Number.MAX_SAFE_INTEGER)],
+  ["phase", (value: unknown) => typeof value === "string" && SESSION_LANDING_PHASES.has(value)],
+  ["checks_passed", isCount(0xffff_ffff)],
+  ["checks_total", isCount(0xffff_ffff)],
+  ["merge", isFlag],
+  ["merge_refused", isFlag],
+]);
+// The longest fallback glyph kept, in Unicode scalar values.
+export const SESSION_ART_GLYPH_MAX = 2;
+// 1 to SESSION_ART_GLYPH_MAX scalar values, none ASCII, none a control character (U+0080 to
+// U+009F), none a lone surrogate.
+function isArtGlyph(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const points = [...value].map((c) => c.codePointAt(0)!);
+  return points.length >= 1 && points.length <= SESSION_ART_GLYPH_MAX &&
+    points.every((p) => p > 0x9f && !(p >= 0xd800 && p <= 0xdfff));
+}
+const ART_FIELDS: ReadonlyMap<string, (value: unknown) => boolean> = new Map([
+  ["icon_sha256", (value: unknown) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value)],
+  ["fallback_glyph", isArtGlyph],
+  ["accent_hex", (value: unknown) => typeof value === "string" && /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)],
+]);
 
 // An object whose only key is `_vapor_blob`. Clients read any such object as an upload reference
 // and refuse one that is not valid, so a blank must never keep that key with a blanked inside.
@@ -138,28 +168,36 @@ function isBlobReferenceShape(value: unknown): boolean {
   return isPlainObject(value) && Object.keys(value).length === 1 && Object.keys(value)[0] === "_vapor_blob";
 }
 
+function keepTyped(value: Record<string, unknown>, fields: ReadonlyMap<string, (value: unknown) => boolean>, blank: ReadonlySet<string>): Record<string, unknown> {
+  const kept: Array<[string, unknown]> = [];
+  for (const [key, inner] of Object.entries(value)) {
+    if (blank.has(key)) kept.push([key, ""]);
+    else if (fields.get(key)?.(inner) === true) kept.push([key, inner]);
+  }
+  return Object.fromEntries(kept);
+}
+
 /**
  * The value stored for one session facet namespace. An allow-listed namespace passes as sent,
- * an upload reference included, since its value would pass. A landing value that is an upload
- * reference, or not an object, is stored as `{}`.
+ * an upload reference included, since its value would pass. The landing and session art keep
+ * only their typed fields; one that is an upload reference, or not an object, is stored as `{}`.
  */
 export function blankSessionFacet(namespace: string, value: unknown): unknown {
   if (SESSION_FACET_PASS_NAMESPACES.has(namespace)) return value;
-  if (namespace === SESSION_LANDING_NAMESPACE && isPlainObject(value) && !isBlobReferenceShape(value)) {
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, SESSION_LANDING_BLANK_KEYS.has(key) ? "" : inner]));
-  }
+  if (!isPlainObject(value) || isBlobReferenceShape(value)) return {};
+  if (namespace === SESSION_LANDING_NAMESPACE) return keepTyped(value, LANDING_FIELDS, SESSION_LANDING_BLANK_KEYS);
+  if (namespace === SESSION_ART_NAMESPACE) return keepTyped(value, ART_FIELDS, new Set());
   return {};
 }
 
 /**
  * The facets bag of a session record: every namespace key kept, each value by its namespace.
- * A bag carried as an upload reference is stored as `{}`.
+ * A bag carried as an upload reference, or that is not an object, is stored as `{}`.
  */
 export function blankSessionFacets(facets: unknown): unknown {
   // A bag over 8 KiB travels as an upload reference; it is stored as an empty bag. The upload
   // stays where it is: nothing is deleted or collected.
-  if (isBlobReferenceShape(facets)) return {};
-  if (!isPlainObject(facets)) return facets;
+  if (isBlobReferenceShape(facets) || !isPlainObject(facets)) return {};
   return Object.fromEntries(Object.entries(facets).map(([namespace, value]) => [namespace, blankSessionFacet(namespace, value)]));
 }
 
