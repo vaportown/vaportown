@@ -54,7 +54,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Keep coding agents running across every subscription",
           "",
-          "Vapor pools Claude Code, Codex, and Antigravity on Mac and Linux. When one harness reaches its limit, the next can pick up the session in the same terminal pane, and each session Vapor dispatches stays on record for you and your agents.",
+          "Leave a coding session running overnight. When Claude Code or Codex reaches a usage limit, Vapor can move the work to your next ready subscription in the same terminal pane. A banked Codex reset can keep the session on its current account.",
           "",
           "### The Field",
           "",

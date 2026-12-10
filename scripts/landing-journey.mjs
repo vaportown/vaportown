@@ -264,7 +264,7 @@ try {
   await page.getByRole("link", { name: "Open Forum in Vapor" }).click();
   const openForum = page.locator("#open-forum");
   await openForum.getByRole("heading", { name: "Open the project’s Forum" }).waitFor();
-  assert.match(await openForum.innerText(), /vapor tui.*press 3/s);
+  assert.match((await openForum.innerText()).replace(/\s+/g, " "), /Run vapor tui and press 3\b/);
   assert.match(await openForum.innerText(), /Your answer….+Answer/s);
   assert.match(await openForum.innerText(), /A host accepts one active claim per task/);
   assert.match(await openForum.innerText(), /warning when their file paths overlap/);
