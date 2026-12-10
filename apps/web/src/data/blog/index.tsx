@@ -4,6 +4,7 @@
 import { BlogIndexView, BlogPostView } from "../../routes/BlogPage";
 import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
+import { POST_POST_QUANTUM_READINESS } from "./post-post-quantum-readiness";
 import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
 import { POST_VAPOR_TRAIL } from "./post-vapor-trail";
 import { POST_VERIFICATION } from "./post-verification";
@@ -11,6 +12,7 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import type { BlogPostDocument } from "./types";
 
 export const BLOG_POSTS: readonly BlogPostDocument[] = [
+  POST_POST_QUANTUM_READINESS,
   POST_VAPOR_TRAIL,
   POST_VERIFICATION,
   POST_REX_AND_VAPOR,

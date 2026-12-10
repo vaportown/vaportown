@@ -12,6 +12,7 @@ import {
   COMPACTION_STRATEGIES,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
+  PQC_ALGORITHM_SPECS,
   ROUTING_TASK_LANES,
   SANDBOX_CAPABILITIES,
   SUBSCRIPTION_PLAN_TIERS,
@@ -23,6 +24,7 @@ import {
   auditRobotsTxtForAiSearch,
   buildAgentSandboxPolicy,
   buildAiCrawlerPolicy,
+  buildPqcReadinessPlan,
   buildWorkstationBootstrap,
   computeAgentCostEstimate,
   computeMcpVsCliEstimate,
@@ -33,8 +35,10 @@ import {
   simulateRoutingConfig,
   type BootstrapPlatform,
   type CompactionStrategyId,
+  type DataHorizon,
   type HarnessId,
   type LaneAssignment,
+  type PqcStackProfile,
   type ThinkingEffortId,
   type ToolPageSpec,
 } from "../data/tools/catalog";
@@ -1391,6 +1395,9 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   if (tool.slug === "llms-txt-and-ai-crawler-validator") {
     return <AiCrawlerValidatorBody tool={tool} />;
   }
+  if (tool.slug === "post-quantum-readiness-calculator") {
+    return <PostQuantumReadinessBody tool={tool} />;
+  }
   return <McpTokenEstimatorBody tool={tool} />;
 }
 
@@ -2330,6 +2337,210 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <CodeBlock title="llms.txt" lang="markdown" code={policy.llmsTxt} />
               </div>
             </div>
+          </div>
+
+          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
+            {tool.faqs.map((f) => (
+              <article className="vt-faq-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const [stack, setStack] = useState<PqcStackProfile>("multi-surface");
+  const [horizon, setHorizon] = useState<DataHorizon>("multi-year");
+  const [hasRemoteTls, setHasRemoteTls] = useState<boolean>(true);
+  const [hasE2eeBoxes, setHasE2eeBoxes] = useState<boolean>(true);
+  const [hasSignedUpdates, setHasSignedUpdates] = useState<boolean>(true);
+  const [hasPasskeys, setHasPasskeys] = useState<boolean>(true);
+
+  const plan = buildPqcReadinessPlan({
+    stack,
+    horizon,
+    hasRemoteTls,
+    hasE2eeBoxes,
+    hasSignedUpdates,
+    hasPasskeys,
+  });
+
+  return (
+    <>
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">{tool.eyebrow}</div>
+          <div className="section-head">
+            <h1 className="h2" style={{ marginTop: 8 }}>
+              {tool.title}
+            </h1>
+            <p className="lead">{tool.lead}</p>
+          </div>
+
+          <div className="vt-tool-grid" style={{ marginTop: 20 }}>
+            <div className="vt-card">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                1 · Describe your stack &amp; cryptographic surfaces
+              </div>
+              <div className="vt-field">
+                <label htmlFor="pqc-stack">Primary runtime stack</label>
+                <select
+                  id="pqc-stack"
+                  value={stack}
+                  onChange={(e) => setStack(e.target.value as PqcStackProfile)}
+                >
+                  <option value="multi-surface">Multi-surface (Rust + Apple + Cloudflare)</option>
+                  <option value="rust-rustls">Rust CLI / daemon (rustls)</option>
+                  <option value="apple-swift">macOS / iOS native (Swift + CryptoKit)</option>
+                  <option value="cloudflare-web">Cloudflare Workers / Web API</option>
+                </select>
+              </div>
+              <div className="vt-field" style={{ marginTop: 12 }}>
+                <label htmlFor="pqc-horizon">Confidentiality shelf life</label>
+                <select
+                  id="pqc-horizon"
+                  value={horizon}
+                  onChange={(e) => setHorizon(e.target.value as DataHorizon)}
+                >
+                  <option value="long-lived">Long-lived (&gt;10 years, high HNDL risk)</option>
+                  <option value="multi-year">Multi-year (3–10 years, active HNDL risk)</option>
+                  <option value="ephemeral">Ephemeral (&lt;1 year, agility focus)</option>
+                </select>
+              </div>
+              <div style={{ display: "grid", gap: 8, marginTop: 14, fontSize: 13 }}>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={hasRemoteTls}
+                    onChange={(e) => setHasRemoteTls(e.target.checked)}
+                  />
+                  Remote TLS 1.3 connections (API, relay, sync)
+                </label>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={hasE2eeBoxes}
+                    onChange={(e) => setHasE2eeBoxes(e.target.checked)}
+                  />
+                  Application E2EE key wrapping / sealed boxes
+                </label>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={hasSignedUpdates}
+                    onChange={(e) => setHasSignedUpdates(e.target.checked)}
+                  />
+                  Signed releases, manifests, or plugin bundles
+                </label>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={hasPasskeys}
+                    onChange={(e) => setHasPasskeys(e.target.checked)}
+                  />
+                  WebAuthn / FIDO2 passkeys
+                </label>
+              </div>
+            </div>
+
+            <div className="vt-card" aria-live="polite">
+              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+                2 · Wire-size budget &amp; prioritized actions
+              </div>
+              <div className="vt-stat-grid">
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">Top priority</div>
+                  <div className="vt-stat-num" style={{ fontSize: 15 }}>
+                    {plan.urgencyLabel}
+                  </div>
+                  <div className="vt-stat-sub">Threat-model triage</div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">TLS 1.3 ClientHello</div>
+                  <div className="vt-stat-num">
+                    {plan.clientHelloBytes > 0 ? `~${plan.clientHelloBytes} B` : "N/A"}
+                  </div>
+                  <div className="vt-stat-sub">
+                    {plan.tcpPacketsEstimate > 0
+                      ? `~${plan.tcpPacketsEstimate} Ethernet frames (X25519MLKEM768)`
+                      : "No remote TLS selected"}
+                  </div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">E2EE box ceiling</div>
+                  <div className="vt-stat-num">
+                    {plan.recommendedBoxCapBytes > 0 ? `${plan.recommendedBoxCapBytes} B` : "N/A"}
+                  </div>
+                  <div className="vt-stat-sub">Fits 1,120 B X-Wing CT + AEAD wrap</div>
+                </div>
+                <div className="vt-stat-box">
+                  <div className="vt-stat-label">ML-DSA-65 sig delta</div>
+                  <div className="vt-stat-num">
+                    {plan.signatureOverheadBytes > 0 ? `+${plan.signatureOverheadBytes} B` : "N/A"}
+                  </div>
+                  <div className="vt-stat-sub">Added alongside 64 B Ed25519</div>
+                </div>
+              </div>
+
+              <ul
+                style={{
+                  marginTop: 14,
+                  paddingLeft: 18,
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                }}
+              >
+                {plan.actions.map((act) => (
+                  <li key={act} style={{ marginBottom: 6 }}>
+                    {act}
+                  </li>
+                ))}
+              </ul>
+
+              <div style={{ marginTop: 14 }}>
+                <CodeBlock
+                  title="Verify live post-quantum TLS & HSTS"
+                  lang="bash"
+                  code={plan.verifySnippet}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="vt-card" style={{ marginTop: 22, overflowX: "auto" }}>
+            <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
+              3 · Classical vs. NIST FIPS 203 &amp; 204 wire-size matrix
+            </div>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <thead>
+                <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border-subtle)" }}>
+                  <th style={{ padding: "8px 10px" }}>Algorithm</th>
+                  <th style={{ padding: "8px 10px" }}>Standard</th>
+                  <th style={{ padding: "8px 10px" }}>Public Key</th>
+                  <th style={{ padding: "8px 10px" }}>CT / Signature</th>
+                  <th style={{ padding: "8px 10px" }}>Priority</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PQC_ALGORITHM_SPECS.map((spec) => (
+                  <tr
+                    key={spec.id}
+                    style={{ borderBottom: "1px solid var(--border-subtle)" }}
+                  >
+                    <td style={{ padding: "8px 10px", fontWeight: 600 }}>{spec.name}</td>
+                    <td style={{ padding: "8px 10px" }}>{spec.standard}</td>
+                    <td style={{ padding: "8px 10px" }}>{spec.publicKeyBytes} B</td>
+                    <td style={{ padding: "8px 10px" }}>{spec.ciphertextOrSigBytes} B</td>
+                    <td style={{ padding: "8px 10px" }}>{spec.hndlPriority}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>

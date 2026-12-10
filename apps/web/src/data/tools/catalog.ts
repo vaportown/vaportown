@@ -1902,6 +1902,190 @@ export interface ToolPageSpec extends ToolNavItem {
   readonly faqs: readonly ToolFaqItem[];
 }
 
+export interface PqcAlgorithmSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly standard: string;
+  readonly family: "kem" | "signature" | "symmetric";
+  readonly publicKeyBytes: number;
+  readonly ciphertextOrSigBytes: number;
+  readonly pqSecurityLevel: string;
+  readonly hndlPriority: "P0: Act now" | "P1: Agile now" | "P2: Safe today";
+  readonly notes: string;
+}
+
+export const PQC_ALGORITHM_SPECS: readonly PqcAlgorithmSpec[] = [
+  {
+    id: "x25519",
+    name: "X25519 (classical baseline)",
+    standard: "RFC 7748",
+    family: "kem",
+    publicKeyBytes: 32,
+    ciphertextOrSigBytes: 32,
+    pqSecurityLevel: "Broken by Shor",
+    hndlPriority: "P0: Act now",
+    notes: "Replace with hybrid X25519MLKEM768 (TLS) or X-Wing (E2EE boxes).",
+  },
+  {
+    id: "x25519mlkem768",
+    name: "X25519MLKEM768 (TLS 1.3 hybrid)",
+    standard: "FIPS 203 + draft-ietf-tls-ecdhe-mlkem (0x11EC)",
+    family: "kem",
+    publicKeyBytes: 1216,
+    ciphertextOrSigBytes: 1120,
+    pqSecurityLevel: "NIST Level 3 (hybrid)",
+    hndlPriority: "P0: Act now",
+    notes: "ML-KEM-768 share first (1184 B EK / 1088 B CT) || X25519 (32 B); default on Cloudflare, Apple OS 26, and vapor-tls.",
+  },
+  {
+    id: "x-wing",
+    name: "X-Wing (application E2EE hybrid)",
+    standard: "FIPS 203 + X25519 + SHA3-256 combiner",
+    family: "kem",
+    publicKeyBytes: 1216,
+    ciphertextOrSigBytes: 1120,
+    pqSecurityLevel: "NIST Level 3 (hybrid)",
+    hndlPriority: "P0: Act now",
+    notes: "Native in Apple CryptoKit (macOS/iOS 26) and pure-Rust; sealed 32 B key box needs ~1,180 B (budget >= 2,048 B).",
+  },
+  {
+    id: "ed25519",
+    name: "Ed25519 (classical signature)",
+    standard: "RFC 8032",
+    family: "signature",
+    publicKeyBytes: 32,
+    ciphertextOrSigBytes: 64,
+    pqSecurityLevel: "Broken by Shor",
+    hndlPriority: "P1: Agile now",
+    notes: "No retroactive HNDL leak, but pair with ML-DSA-65 before long-lived key rings freeze.",
+  },
+  {
+    id: "ml-dsa-65",
+    name: "ML-DSA-65 (FIPS 204 signature)",
+    standard: "NIST FIPS 204",
+    family: "signature",
+    publicKeyBytes: 1952,
+    ciphertextOrSigBytes: 3309,
+    pqSecurityLevel: "NIST Level 3",
+    hndlPriority: "P1: Agile now",
+    notes: "Primary post-quantum signature standard; verify with explicit domain context.",
+  },
+  {
+    id: "hybrid-ed25519-mldsa65",
+    name: "Ed25519 + ML-DSA-65 (hybrid manifest)",
+    standard: "RFC 8032 + NIST FIPS 204",
+    family: "signature",
+    publicKeyBytes: 1984,
+    ciphertextOrSigBytes: 3373,
+    pqSecurityLevel: "NIST Level 3 (hybrid)",
+    hndlPriority: "P1: Agile now",
+    notes: "Fail-closed dual verification used by vapor-update and vapor-store.",
+  },
+  {
+    id: "aes-256-gcm",
+    name: "AES-256-GCM + HKDF-SHA-256",
+    standard: "NIST SP 800-38D / RFC 5869",
+    family: "symmetric",
+    publicKeyBytes: 32,
+    ciphertextOrSigBytes: 28,
+    pqSecurityLevel: ">=128-bit PQ (Grover)",
+    hndlPriority: "P2: Safe today",
+    notes: "Already quantum-resistant for at-rest sealing; do not rewrite.",
+  },
+];
+
+export type PqcStackProfile = "rust-rustls" | "apple-swift" | "cloudflare-web" | "multi-surface";
+export type DataHorizon = "ephemeral" | "multi-year" | "long-lived";
+
+export interface PqcReadinessInput {
+  readonly stack: PqcStackProfile;
+  readonly horizon: DataHorizon;
+  readonly hasRemoteTls: boolean;
+  readonly hasE2eeBoxes: boolean;
+  readonly hasSignedUpdates: boolean;
+  readonly hasPasskeys: boolean;
+}
+
+export interface PqcReadinessPlan {
+  readonly urgencyLabel: string;
+  readonly clientHelloBytes: number;
+  readonly tcpPacketsEstimate: number;
+  readonly recommendedBoxCapBytes: number;
+  readonly signatureOverheadBytes: number;
+  readonly actions: readonly string[];
+  readonly verifySnippet: string;
+}
+
+export function buildPqcReadinessPlan(input: PqcReadinessInput): PqcReadinessPlan {
+  const clientHelloBytes = input.hasRemoteTls ? 1580 : 0;
+  const tcpPacketsEstimate = input.hasRemoteTls ? 2 : 0;
+  const recommendedBoxCapBytes = input.hasE2eeBoxes ? 2048 : 0;
+  const signatureOverheadBytes = input.hasSignedUpdates ? 3309 : 0;
+
+  const urgencyLabel =
+    (input.hasRemoteTls || input.hasE2eeBoxes) && input.horizon !== "ephemeral"
+      ? "P0: Close HNDL key exchange now"
+      : input.hasSignedUpdates
+        ? "P1: Make signing schemas algorithm-agile now"
+        : "P2: Audit CBOM & keep 256-bit symmetric baselines";
+
+  const actions: string[] = [];
+  if (input.hasRemoteTls) {
+    if (input.stack === "rust-rustls" || input.stack === "multi-surface") {
+      actions.push(
+        "Rust TLS: rustls with ring alone negotiates classical X25519. Prepend a pure-Rust X25519MLKEM768 SupportedKxGroup (fips203) over ring, or switch to aws-lc-rs with prefer-post-quantum if static binary size budgets allow.",
+      );
+    }
+    if (input.stack === "apple-swift" || input.stack === "multi-surface") {
+      actions.push(
+        "Apple URLSession / WKWebView: set tlsMinimumSupportedProtocolVersion = .TLSv13 for non-loopback endpoints so macOS 26 / iOS 26 X25519MLKEM768 cannot downgrade to TLS 1.2.",
+      );
+    }
+    if (input.stack === "cloudflare-web" || input.stack === "multi-surface") {
+      actions.push(
+        "Edge TLS: verify TLS 1.3 + X25519MLKEM768 key agreement on every public origin and emit Strict-Transport-Security: max-age=31536000; includeSubDomains.",
+      );
+    }
+  }
+  if (input.hasE2eeBoxes) {
+    actions.push(
+      "E2EE key boxes: size encapsulation keys for 1,216 B hybrid X-Wing (ML-KEM-768 || X25519) and set sealed box caps >= 2,048 B (hex JSON string limit >= 4,160 chars) before wire formats freeze.",
+    );
+  }
+  if (input.hasSignedUpdates) {
+    actions.push(
+      "Signed releases & packages: prefix keys and signatures by algorithm (ed25519:, mldsa65:) and enforce fail-closed hybrid verification when both families are pinned (+3,309 B per ML-DSA-65 signature).",
+    );
+  }
+  if (input.hasPasskeys) {
+    actions.push(
+      "WebAuthn passkeys: persist the explicit COSE algorithm ID (-7 ES256, -8 EdDSA, future PQ COSE codes) alongside every credential so upstream FIDO2 PQC upgrades need no schema migration.",
+    );
+  }
+  actions.push(
+    "At-rest symmetric crypto: keep AES-256-GCM, HKDF-SHA-256, HMAC-SHA-256, and SHA-256 untouched; they already hold strong post-quantum security margins.",
+  );
+
+  const verifySnippet = [
+    "# 1. Check live TLS 1.3 + X25519MLKEM768 negotiation (OpenSSL 3.5+)",
+    "openssl s_client -connect vapor.town:443 -servername vapor.town -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 \\",
+    '  | grep -E "Protocol|Peer Temp Key|Server Temp Key"',
+    "",
+    "# 2. Check HSTS header",
+    "curl -fsSI https://vapor.town/ | grep -i strict-transport-security",
+  ].join("\n");
+
+  return {
+    urgencyLabel,
+    clientHelloBytes,
+    tcpPacketsEstimate,
+    recommendedBoxCapBytes,
+    signatureOverheadBytes,
+    actions,
+    verifySnippet,
+  };
+}
+
 export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[0]!,
@@ -2125,6 +2309,28 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
         question: "How do llms.txt and .md twins reduce token waste for coding agents?",
         answer:
           "Serving a root /llms.txt index alongside clean /docs/<slug>.md twins lets Claude Code, Codex CLI, Antigravity, and AI search fetchers read structured Markdown directly instead of parsing bloated DOM hydration scripts, cutting retrieval payload size by 5x to 10x.",
+      },
+    ],
+  },
+  {
+    ...TOOL_NAV_ITEMS[10]!,
+    eyebrow: "Security & sandboxing · NIST FIPS 203 & 204 calculator",
+    lead: "Size your TLS 1.3 ClientHello (X25519MLKEM768), hybrid X-Wing E2EE key boxes, and ML-DSA-65 release signatures before wire formats freeze, and get a stack-specific migration checklist without unnecessary symmetric rewrites.",
+    faqs: [
+      {
+        question: "Do I need to replace AES-256-GCM or SHA-256 for post-quantum readiness?",
+        answer:
+          "No. Grover's algorithm provides at most a quadratic speedup against symmetric ciphers and hashes, leaving AES-256-GCM with at least 128 bits of post-quantum security. Focus first on asymmetric key exchange (TLS 1.3 and E2EE key wrapping) exposed to harvest-now-decrypt-later collection.",
+      },
+      {
+        question: "Why is X25519MLKEM768 client key_share 1,216 bytes and why does that matter?",
+        answer:
+          "X25519MLKEM768 (draft-ietf-tls-ecdhe-mlkem, 0x11EC) concatenates a 1,184-byte ML-KEM-768 encapsulation key with a 32-byte X25519 public key (1,216 bytes). Together with extensions, the TLS ClientHello spans ~1,580 bytes (two standard 1,500-byte Ethernet frames), so legacy middleboxes or tiny custom record buffers must handle multi-packet ClientHellos cleanly.",
+      },
+      {
+        question: "Does rustls with the ring crypto provider negotiate post-quantum TLS?",
+        answer:
+          "No. ring does not implement ML-KEM. To negotiate X25519MLKEM768 in Rust, either switch rustls to aws-lc-rs with prefer-post-quantum or prepend a pure-Rust FIPS 203 ML-KEM-768 SupportedKxGroup alongside ring's X25519 (the approach Vapor uses in vapor-tls to stay inside Linux musl binary size budgets).",
       },
     ],
   },
@@ -2398,6 +2604,30 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       `# HTTP Header: ${samplePolicy.contentSignalHeader}`,
       samplePolicy.robotsTxt,
       "```",
+      "",
+    );
+  } else if (tool.slug === "post-quantum-readiness-calculator") {
+    const samplePlan = buildPqcReadinessPlan({
+      stack: "multi-surface",
+      horizon: "multi-year",
+      hasRemoteTls: true,
+      hasE2eeBoxes: true,
+      hasSignedUpdates: true,
+      hasPasskeys: true,
+    });
+    header.push(
+      "## NIST FIPS 203 & 204 wire-size reference",
+      "",
+      "| Algorithm | Standard | Public Key | Ciphertext / Sig | Priority |",
+      "| --- | --- | --- | --- | --- |",
+      ...PQC_ALGORITHM_SPECS.map(
+        (a) =>
+          `| ${a.name} | ${a.standard} | ${a.publicKeyBytes} B | ${a.ciphertextOrSigBytes} B | ${a.hndlPriority} |`,
+      ),
+      "",
+      "## Multi-surface migration checklist",
+      "",
+      ...samplePlan.actions.map((act) => `- ${act}`),
       "",
     );
   }

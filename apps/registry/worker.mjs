@@ -53,7 +53,9 @@ function parseIndex(bytes, publisher) {
   return index.packages;
 }
 
-async function verifyPackage(bytes, entry, publicKey) {
+const MLDSA65_SIG_HEX_LEN = 3309 * 2;
+
+async function verifyPackage(bytes, entry, publicKey, pqVerifier = null) {
   if (bytes.length !== entry.bytes || hex(await crypto.subtle.digest("SHA-256", bytes)) !== entry.sha256) {
     throw new Error("Registry bundle size or digest mismatch");
   }
@@ -70,9 +72,23 @@ async function verifyPackage(bytes, entry, publicKey) {
       !/^[0-9a-f]{128}$/.test(pkg.signature) || Object.keys(pkg.permissions).length !== Object.keys(permissions).length) {
     throw new Error("Invalid signed bundle");
   }
+  if (pkg.pq_signature !== undefined) {
+    if (typeof pkg.pq_signature !== "object" || pkg.pq_signature === null ||
+        pkg.pq_signature.alg !== "ml-dsa-65" || typeof pkg.pq_signature.value !== "string" ||
+        pkg.pq_signature.value.length !== MLDSA65_SIG_HEX_LEN || !/^[0-9a-f]+$/.test(pkg.pq_signature.value)) {
+      throw new Error("Invalid post-quantum co-signature format");
+    }
+  }
   const message = JSON.stringify(["vapor-vpkg-v1", pkg.id, pkg.version, permissions, pkg.source]);
-  if (!await crypto.subtle.verify("Ed25519", publicKey, unhex(pkg.signature), new TextEncoder().encode(message))) {
+  const encodedMessage = new TextEncoder().encode(message);
+  if (!await crypto.subtle.verify("Ed25519", publicKey, unhex(pkg.signature), encodedMessage)) {
     throw new Error("Registry bundle signature mismatch");
+  }
+  if (pqVerifier) {
+    if (!pkg.pq_signature) throw new Error("Missing required ML-DSA-65 co-signature");
+    if (!await pqVerifier(encodedMessage, unhex(pkg.pq_signature.value), pkg.pq_signature.alg)) {
+      throw new Error("Registry bundle ML-DSA-65 co-signature mismatch");
+    }
   }
 }
 
@@ -93,7 +109,7 @@ async function publishProof(bucket, filename, bytes, metadata) {
   });
 }
 
-export async function publishRegistry(bucket, fetchImpl = fetch, publisher = PUBLIC_KEY) {
+export async function publishRegistry(bucket, fetchImpl = fetch, publisher = PUBLIC_KEY, pqVerifier = null) {
   // Read the CAS generation before observing main. An older concurrent run cannot overwrite a newer index.
   const previous = await bucket.get("index.json");
   const revisions = JSON.parse(text(await readBytes(fetchImpl, REVISION_URL, 128 * 1024)));
@@ -137,7 +153,7 @@ export async function publishRegistry(bucket, fetchImpl = fetch, publisher = PUB
     }
     if (staged === 16) return "staged a bounded batch";
     const bundle = await readBytes(fetchImpl, `${origin}/${filename}`, entry.bytes);
-    await verifyPackage(bundle, entry, key);
+    await verifyPackage(bundle, entry, key, pqVerifier);
     await verifyDetachedSignature(bundle, proof, key, `file:${entry.sha256}.vpkg package:${entry.id} version:${entry.version}`);
     if (!existing && !await bucket.put(filename, bundle, {
       onlyIf: { etagDoesNotMatch: "*" }, sha256: unhex(entry.sha256),

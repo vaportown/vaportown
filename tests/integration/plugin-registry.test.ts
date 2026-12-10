@@ -135,3 +135,71 @@ test("publishes verified bytes to real R2 before advancing or replacing the spar
 test("private account blob binding rejects the registry bucket", () => {
   assert.throws(() => buildDeployWranglerConfig({}, { r2BucketName: "vaportown-public-plugin-registry" }, "synthetic"), /public plugin registry/);
 });
+
+test("enforces optional ML-DSA-65 post-quantum co-signature format and hybrid verifier", async () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const rawPub = publicKey.export({ format: "der", type: "spki" }).subarray(-32);
+  const publisher = rawPub.toString("hex");
+  const keyId = Buffer.from([0x6e, 0x04, 0xb2, 0xaf, 0x6f, 0xb4, 0x49, 0xeb]);
+  const publicFile = `untrusted comment: minisign public key\n${Buffer.concat([Buffer.from("Ed"), keyId, rawPub]).toString("base64")}\n`;
+  const permissions = { storage: false, facets_read: [], facets_write: [], ml: [], network: [], ui_slots: [] };
+  const id = "@vapor/pqc-test";
+  const version = "1.0.0";
+  const source = "export default () => 'ok';";
+  const canonical = JSON.stringify(["vapor-vpkg-v1", id, version, permissions, source]);
+  const signature = sign(null, Buffer.from(canonical), privateKey).toString("hex");
+  const sha = (buf: Buffer) => createHash("sha256").update(buf).digest("hex");
+  const blake2b512 = (buf: Buffer) => createHash("blake2b512").update(buf).digest();
+  const makeProof = (bundle: Buffer) => {
+    const trusted = `file:${sha(bundle)}.vpkg package:${id} version:${version}`;
+    const sig = sign(null, blake2b512(bundle), privateKey);
+    const globalSig = sign(null, Buffer.concat([sig, Buffer.from(trusted)]), privateKey);
+    return `untrusted comment: sig\n${Buffer.concat([Buffer.from("ED"), keyId, sig]).toString("base64")}\ntrusted comment: ${trusted}\n${globalSig.toString("base64")}\n`;
+  };
+  const makeFixture = (pkgObj: Record<string, unknown>) => {
+    const bundle = Buffer.from(JSON.stringify(pkgObj));
+    const digest = sha(bundle);
+    const indexJson = JSON.stringify({ schema: 1, packages: [{ id, version, publisher, sha256: digest, bytes: bundle.length }] });
+    const fetchImpl = async (url: string) => {
+      if (url.includes("api.github.com")) return Response.json([{ sha: "a".repeat(40) }]);
+      if (url.endsWith("/index.json")) return new Response(indexJson);
+      if (url.endsWith("/publisher.minisign.pub")) return new Response(publicFile);
+      if (url.endsWith(".minisig")) return new Response(makeProof(bundle));
+      if (url.endsWith(".vpkg")) return new Response(bundle);
+      return new Response("not found", { status: 404 });
+    };
+    return fetchImpl;
+  };
+  const mf = new Miniflare(convertV4MiniflareOptions({
+    modules: true, script: "export default { fetch() { return new Response('ok'); } }",
+    compatibilityDate: "2026-04-01", r2Buckets: ["PUBLIC_REGISTRY"],
+  }));
+  try {
+    const bucket = await mf.getR2Bucket("PUBLIC_REGISTRY");
+    // Malformed pq_signature is rejected even without a pinned pqVerifier.
+    const badFormat = makeFixture({ id, version, permissions, source, signature, pq_signature: { alg: "ml-dsa-65", value: "deadbeef" } });
+    await assert.rejects(publishRegistry(bucket, badFormat as unknown as typeof fetch, publisher), /Invalid post-quantum co-signature format/);
+
+    // Missing pq_signature fails closed when a pqVerifier is pinned.
+    const noPq = makeFixture({ id, version, permissions, source, signature });
+    await assert.rejects(
+      publishRegistry(bucket, noPq as unknown as typeof fetch, publisher, async () => true),
+      /Missing required ML-DSA-65 co-signature/,
+    );
+
+    // Valid well-formed ML-DSA-65 co-signature passes when pqVerifier accepts it.
+    const validPqHex = "ab".repeat(3309);
+    const withPq = makeFixture({ id, version, permissions, source, signature, pq_signature: { alg: "ml-dsa-65", value: validPqHex } });
+    let verifiedAlg = "";
+    assert.equal(
+      await publishRegistry(bucket, withPq as unknown as typeof fetch, publisher, async (_msg, sigBytes, alg) => {
+        verifiedAlg = alg;
+        return sigBytes.length === 3309;
+      }),
+      "published",
+    );
+    assert.equal(verifiedAlg, "ml-dsa-65");
+  } finally {
+    await mf.dispose();
+  }
+});
