@@ -24,6 +24,8 @@ import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
 import { raSitemapPaths } from "../ra-nav";
+import { systemArticleHtml } from "../systems";
+import { SYSTEM_PATHS, systemsLlmsSection } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
@@ -127,6 +129,9 @@ export {
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
   suiteLlmsSection,
+  SYSTEM_PATHS,
+  systemArticleHtml,
+  systemsLlmsSection,
   templatesLlmsSection,
   templatesSitemapPaths,
   toolsLlmsSection,

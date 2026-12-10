@@ -722,6 +722,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Vocab", "/vocab"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],
+                ["Work systems", "/systems"],
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Directory", "/directory"],

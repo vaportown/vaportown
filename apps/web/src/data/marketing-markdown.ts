@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SYSTEM_PATHS } from "./system-nav";
+import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
@@ -46,6 +48,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   };
 
   return [
+    ...SYSTEM_PATHS.map((path) => ({ fileName: path.slice(1) + ".md", routePath: path, content: systemMarkdown(path) })),
     {
       fileName: "index.md",
       routePath: "/",

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SYSTEM_PATHS, systemsLlmsSection } from "./data/system-nav";
 import {
   PASSKEY_ROUTES,
   allowPasskeyRequest,
@@ -190,6 +191,7 @@ export function isMirrorHost(hostname: string): boolean {
 }
 
 const MARKETING_MD_ROUTES = new Set([
+  ...SYSTEM_PATHS,
   "/harness",
   "/app",
   "/browser",
@@ -208,6 +210,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/blog",
 ]);
 const ROOT_MD_FILES = new Set([
+  ...SYSTEM_PATHS.map((path) => path + ".md"),
   "/index.md",
   "/harness.md",
   "/app.md",
@@ -713,6 +716,8 @@ export default {
         "",
         modelsLlmsSection(siteForOrigin.url).trimEnd(),
         "",
+        systemsLlmsSection(siteForOrigin.url),
+        "",
         templatesLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         compareLlmsSection(siteForOrigin.url).trimEnd(),
@@ -808,6 +813,7 @@ export default {
             ...compareSitemapPaths(),
             ...toolsSitemapPaths(),
             ...modelsSitemapPaths(),
+            ...SYSTEM_PATHS,
             ...templatesSitemapPaths(),
             "/directory",
             "/directory.md",
@@ -859,7 +865,10 @@ export default {
         "x-markdown-tokens": String(Math.max(1, Math.ceil(text.length / 4))),
       });
       if (negotiated) headers.set("vary", "Accept");
-      if (mirrorHost) {
+      const systemPath = SYSTEM_PATHS.find((path) => path + ".md" === assetPath);
+      if (systemPath) {
+        headers.append("link", `<${SITE_META.url}${systemPath}>; rel="canonical"`);
+      } else if (mirrorHost) {
         headers.append("link", `<${SITE_META.url}${assetPath}>; rel="canonical"`);
       }
       return new Response(method === "HEAD" ? null : text, { status: 200, headers });
@@ -2024,6 +2033,9 @@ export default {
     // 7. Static Assets + SPA Fallback (resolve prerendered folder indexes directly to avoid 307 trailing-slash redirects)
     if (env.ASSETS) {
       const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+      if (cleanPath.startsWith("/systems/") && !SYSTEM_PATHS.some((path) => path === cleanPath)) {
+        return new Response("Not Found", { status: 404 });
+      }
       const isHashedAsset = pathname.startsWith("/assets/");
       const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
       const isPrerenderedHtml =

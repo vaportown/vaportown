@@ -25,6 +25,7 @@ apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/models/
 apps/web/public/templates/
+apps/web/public/systems/
 apps/web/public/compare/
 apps/web/public/forum/
 apps/web/public/ra/
@@ -43,6 +44,7 @@ apps/web/public/compare.md
 apps/web/public/tools.md
 apps/web/public/models.md
 apps/web/public/templates.md
+apps/web/public/systems.md
 apps/web/public/directory.md
 apps/web/public/studio.md
 apps/web/public/forum.md

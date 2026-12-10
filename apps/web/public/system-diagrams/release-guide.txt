@@ -1,0 +1,21 @@
+Check a guide after a release
+A release wakes one Mission. Check the guide, record the result, and choose one next wake: another release or the answer to a question.
+
+Release arrives
+  Signal a release ID.
+
+Check the guide
+  Try the first exercise.
+
+Wait for release
+  No decision needed.
+
+Wait for answer
+  A decision is needed.
+
+Connections
+Release arrives -> Check the guide
+Check the guide -> Wait for release
+Check the guide -> Wait for answer
+
+Next pass · The saved wake condition starts the next eligible pass.

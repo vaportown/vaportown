@@ -949,6 +949,8 @@ export async function prepareBlog() {
     renderVocabSkillMarkdown,
     renderVocabTermMarkdown,
     suiteLlmsSection,
+    SYSTEM_PATHS,
+    systemsLlmsSection,
     templatesLlmsSection,
     templatesSitemapPaths,
     toolsLlmsSection,
@@ -1138,6 +1140,7 @@ export async function prepareBlog() {
       ...compareSitemapPaths(),
       ...toolsSitemapPaths(),
       ...modelsSitemapPaths(),
+      ...SYSTEM_PATHS,
       ...templatesSitemapPaths(),
       "/directory",
       "/directory.md",
@@ -1157,6 +1160,7 @@ export async function prepareBlog() {
 
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
   for (const mdoc of marketingDocs) {
+    await mkdir(path.dirname(path.join(publicDir, mdoc.fileName)), { recursive: true });
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
   }
 
@@ -1172,6 +1176,8 @@ export async function prepareBlog() {
     toolsLlmsSection(SITE_META.url).trimEnd(),
     "",
     modelsLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    systemsLlmsSection(SITE_META.url),
     "",
     templatesLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -1253,7 +1259,13 @@ export function emitStaticBlogHtmlPlugin() {
             ? indexHtmlPath
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
-        await writeFile(targetPath, injectHeadMetadata(baseHtml, meta), "utf8");
+        let html = injectHeadMetadata(baseHtml, meta);
+        if (routePath === "/") {
+          html = html.replace('<div id="root"></div>', '<div id="root"><nav aria-label="Resources"><a href="/systems">Work systems</a></nav></div>');
+        } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
+          html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article">${bundle.systemArticleHtml(routePath)}</article></main></div>`);
+        }
+        await writeFile(targetPath, html, "utf8");
       };
 
       // 1. All static marketing, app, and blog-index routes from ROUTE_PAGE_META
