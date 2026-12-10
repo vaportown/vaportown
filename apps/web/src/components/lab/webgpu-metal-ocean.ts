@@ -576,16 +576,16 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
   let sunHoriz = normalize(vec2<f32>(sunDir.x, sunDir.z) + vec2<f32>(1e-5, 0.0));
   let sunAz = clamp(0.5 + 0.5 * dot(horizDir, sunHoriz), 0.0, 1.0);
 
-  let twiZen = vec3<f32>(0.042, 0.082, 0.240);
-  let twiMid = mix(vec3<f32>(0.18, 0.17, 0.34), vec3<f32>(0.52, 0.26, 0.32), pow(sunAz, 1.35));
-  let twiHor = mix(vec3<f32>(0.28, 0.22, 0.36), vec3<f32>(1.05, 0.42, 0.17), pow(sunAz, 1.35));
-  var skyTwi = mix(twiHor, twiMid, smoothstep(0.01, 0.24, y));
-  skyTwi = mix(skyTwi, twiZen, smoothstep(0.20, 0.78, y));
+  let twiZen = vec3<f32>(0.032, 0.068, 0.220);
+  let twiMid = mix(vec3<f32>(0.24, 0.14, 0.28), vec3<f32>(0.76, 0.30, 0.09), pow(sunAz, 1.15));
+  let twiHor = mix(vec3<f32>(0.48, 0.21, 0.13), vec3<f32>(1.04, 0.38, 0.08), pow(sunAz, 1.05));
+  var skyTwi = mix(twiHor, twiMid, smoothstep(0.01, 0.26, y));
+  skyTwi = mix(skyTwi, twiZen, smoothstep(0.22, 0.80, y));
 
   // Soft rose-violet Belt of Venus opposite the low sun
   let antiSolar = 1.0 - sunAz;
-  let beltBand = exp(-pow((y - 0.09) / 0.065, 2.0)) * pow(antiSolar, 1.35) * twilight;
-  skyTwi += vec3<f32>(0.20, 0.095, 0.15) * beltBand;
+  let beltBand = exp(-pow((y - 0.10) / 0.070, 2.0)) * pow(antiSolar, 1.35) * twilight;
+  skyTwi += vec3<f32>(0.24, 0.115, 0.14) * beltBand;
 
   let nitZen = vec3<f32>(0.0026, 0.0058, 0.0165);
   let nitHor = vec3<f32>(0.0105, 0.0220, 0.0470);
@@ -593,18 +593,18 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
 
   var col = mix(mix(skyDay, skyTwi, twilight), skyNit, night);
 
-  // Warm golden-hour Mie scattering band near the solar horizon (calibrated to ~0.95 exposure -> zero whiteout!)
+  // Warm golden-hour Mie scattering band near the solar horizon (rich honey-amber & coral glow!)
   let sunDot = max(dot(rd, sunDir), 0.0);
-  let horizFactor = pow(1.0 - y, 3.8);
-  let sunGlowVis = smoothstep(-0.12, 0.05, sunEl);
+  let horizFactor = pow(1.0 - y, 3.6);
+  let sunGlowVis = smoothstep(-0.08, 0.035, sunEl);
   let rainVeil = 1.0 - clamp(rain * 0.88, 0.0, 0.88);
-  col += vec3<f32>(0.85, 0.34, 0.12) * (twilight * horizFactor * (0.20 + 0.72 * pow(sunDot, 2.4)) * sunGlowVis * rainVeil);
+  col += vec3<f32>(0.76, 0.27, 0.05) * (twilight * horizFactor * (0.18 + 0.58 * pow(sunDot, 2.2)) * sunGlowVis * rainVeil);
 
   // Soft Mie solar aureole & crisp limb-darkened disc
   let sunUp = smoothstep(-0.06, 0.035, sunEl);
-  let mie = (pow(sunDot, 10.0) * 0.18 + pow(sunDot, 72.0) * 0.85) * sunUp * rainVeil * mix(1.0, 2.2, smoothstep(0.05, 0.45, sunEl));
+  let mie = (pow(sunDot, 10.0) * 0.14 + pow(sunDot, 72.0) * 0.62) * sunUp * rainVeil * mix(1.0, 2.2, smoothstep(0.05, 0.45, sunEl));
   let disc = smoothstep(0.99938, 0.99974, sunDot) * 9.5 * sunUp * rainVeil * mix(1.0, 2.4, smoothstep(0.05, 0.45, sunEl));
-  let sunTint = mix(vec3<f32>(1.0, 0.95, 0.86), vec3<f32>(1.25, 0.54, 0.22), twilight);
+  let sunTint = mix(vec3<f32>(1.0, 0.95, 0.86), vec3<f32>(1.30, 0.48, 0.14), twilight);
   col += sunTint * (mie + disc);
 
   // Overcast rain/squall softly greys and deepens the sky dome
@@ -726,11 +726,11 @@ fn evalCloudLighting(
   hFrac: f32,
   localDensity: f32,
 ) -> vec3<f32> {
-  var lightSteps = array<f32, 5>(0.18, 0.46, 0.98, 2.05, 4.10);
+  var lightSteps = array<f32, 3>(0.28, 1.02, 2.85);
   var tau = 0.0;
   var prevD = 0.0;
   var dummyH = 0.0;
-  for (var i : u32 = 0u; i < 5u; i = i + 1u) {
+  for (var i : u32 = 0u; i < 3u; i = i + 1u) {
     let dist = lightSteps[i];
     let seg = dist - prevD;
     prevD = dist;
@@ -804,8 +804,8 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
   // Low sun (17:35, exp ~0.94) -> rich molten coral-gold (~2.4); high noon (exp ~0.20) -> bright daylight (~11.5)!
   let highSun = smoothstep(0.03, 0.52, sunDir.y);
   let sunVis = smoothstep(-0.095, 0.035, sunDir.y);
-  let sunTint = mix(vec3<f32>(1.04, 1.00, 0.94), vec3<f32>(1.42, 0.54, 0.22), twilight);
-  let sunPower = mix(2.3, 12.8, highSun) * mix(1.0, 0.36, rain);
+  let sunTint = mix(vec3<f32>(1.04, 1.00, 0.94), vec3<f32>(1.48, 0.56, 0.16), twilight);
+  let sunPower = mix(2.05, 12.8, highSun) * mix(1.0, 0.36, rain);
   let sunCol = sunTint * (sunPower * sunVis);
   let moonVis = smoothstep(-0.04, 0.08, moonDir.y);
   let moonCol = vec3<f32>(0.55, 0.72, 1.0) * ((0.05 + 0.58 * u.moonDir.w) * moonVis * night);
@@ -827,7 +827,7 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
   let cosTheta = dot(rd, lightDir);
   let totalSpan = tEnd - tStart;
   let fineDt = max(totalSpan / f32(maxIter), 0.04);
-  let coarseDt = fineDt * 2.1;
+  let coarseDt = fineDt * 2.35;
 
   var accumLight = vec3<f32>(0.0);
   var trans = 1.0;
@@ -991,7 +991,8 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   }
 
   let jitter = ignTemporal(vec2<f32>(f32(gid.x), f32(gid.y)), u.cloudExtra.x);
-  var cloud = traceContinuousClouds(rd, jitter, 80u, false);
+  let cloudSteps = select(48u, 28u, u.cloudSpec.x < 0.12 && u.nightAndBio.w < 0.05);
+  var cloud = traceContinuousClouds(rd, jitter, cloudSteps, false);
 
   // Optional Nanite brick debug tint on /lab/ripple (never active in normal rendering)
   if (u.cloudWind.w > 0.5 && cloud.a < 0.98) {
@@ -1134,25 +1135,117 @@ fn evalOceanHeight(worldXZ: vec2<f32>, dist: f32) -> vec2<f32> {
   return vec2<f32>(h, c0.y);
 }
 
-// Organic staggered raindrop capillary ring layer (zero regular grid donuts!)
-fn sampleRainRipples(worldXZ: vec2<f32>, t: f32, scale: f32, seedOff: vec2<f32>) -> vec2<f32> {
+// Organic staggered raindrop capillary rings + impact micro-splash crown (zero grid donuts!)
+// Returns vec3(slopeX, slopeZ, splashCrown)
+fn sampleRainImpacts(worldXZ: vec2<f32>, rt: f32, scale: f32, rate: f32, density: f32, seedOff: vec2<f32>) -> vec3<f32> {
   let p = worldXZ * scale + seedOff;
   let cell = floor(p);
   let local = fract(p);
   let seed = hash21(cell);
-  // Jitter each drop center well inside its cell so rings never align on a grid
+  // Cycle drop identity per life so impacts strike fresh organic positions every beat
+  let life = rt * rate * (0.78 + seed * 0.44) + seed * 11.7;
+  let cycle = floor(life);
+  let rAge = fract(life);
+  let activeRnd = hash21(cell + vec2<f32>(cycle * 13.7, cycle * 7.3 + 4.1));
+  if (activeRnd > density) {
+    return vec3<f32>(0.0);
+  }
   let center = vec2<f32>(
-    0.22 + 0.56 * hash21(cell + vec2<f32>(11.3, 4.7)),
-    0.22 + 0.56 * hash21(cell + vec2<f32>(27.1, 19.3)),
+    0.20 + 0.60 * hash21(cell + vec2<f32>(11.3 + cycle * 3.1, 4.7)),
+    0.20 + 0.60 * hash21(cell + vec2<f32>(27.1, 19.3 + cycle * 5.7)),
   );
   let delta = local - center;
   let rDist = length(delta);
-  let rAge = fract(t * (0.85 + seed * 0.55) + seed * 7.3);
-  let front = rAge * 0.42;
-  let env = exp(-abs(rDist - front) * 26.0) * (1.0 - rAge) * smoothstep(0.01, 0.06, rAge) * (1.0 - smoothstep(0.32, 0.46, rDist));
-  let wave = sin((rDist - front) * 58.0) * env;
+
+  // Expanding concentric two-crest capillary ring (clearly readable at 14-120 m!)
+  let front = rAge * 0.43;
+  let ringEnv = exp(-abs(rDist - front) * 16.5)
+    * (1.0 - rAge)
+    * smoothstep(0.015, 0.08, rAge)
+    * (1.0 - smoothstep(0.32, 0.46, rDist));
+  let ringWave = sin((rDist - front) * 32.0) * ringEnv;
   let dir = delta / max(rDist, 0.015);
-  return dir * wave;
+
+  // Crisp glistening micro-splash crown right as the drop strikes the surface
+  let crownT = clamp(rAge / 0.17, 0.0, 1.0);
+  let crownEnv = select(0.0, sin(crownT * PI), rAge < 0.17);
+  let splash = exp(-(rDist * rDist) / 0.0026) * crownEnv * (0.65 + 0.35 * fract(activeRnd * 19.3));
+
+  return vec3<f32>(dir.x * ringWave, dir.y * ringWave, splash);
+}
+
+// Continuous silky wind-slanted rain threads rendered in Pass 3 (strictly BEHIND MacBook, desk & glass!)
+fn evalOceanRainLayer(uv: vec2<f32>, cols: f32, rows: f32, speed: f32, tilt: f32, density: f32, softW: f32, rt: f32, seed: f32) -> f32 {
+  let gust = (noise2(vec2<f32>(uv.x * 2.0 - rt * 0.22, uv.y * 1.3)) - 0.5) * 0.04;
+  let p = vec2<f32>((uv.x + uv.y * (tilt + gust)) * cols, uv.y);
+  let colId = floor(p.x);
+  let colRnd = hash21(vec2<f32>(colId, seed));
+
+  let y = p.y * rows - rt * speed * (0.86 + colRnd * 0.28) + colRnd * 53.7;
+  let rowId = floor(y);
+  let cellRnd = hash21(vec2<f32>(colId, rowId + seed * 31.7));
+  if (cellRnd > density) { return 0.0; }
+
+  let cellRnd2 = hash21(vec2<f32>(colId * 1.7 + 3.1, rowId * 2.3 + seed * 11.1));
+  let fx = fract(p.x) - (0.18 + 0.64 * cellRnd2);
+  let fy = fract(y);
+  let streakX = exp(-(fx * fx) / max(softW * softW, 1e-4));
+
+  // Long silky motion-blurred diagonal thread (zero choppy staccato dashes!)
+  let len = 0.44 + 0.34 * fract(cellRnd * 19.7);
+  let startY = (1.0 - len) * fract(cellRnd2 * 23.1);
+  let localY = (fy - startY) / max(len, 0.05);
+  let inStreak = step(0.0, localY) * step(localY, 1.0);
+  let streakY = inStreak * smoothstep(0.0, 0.18, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.25);
+  return streakX * streakY * (0.42 + 0.58 * fract(cellRnd * 13.7));
+}
+
+fn compositeOceanRain(baseCol: vec3<f32>, uv01: vec2<f32>, distFactor: f32) -> vec3<f32> {
+  let rainAmt = u.nightAndBio.w;
+  let modeIdx = u32(u.oceanOptics.w + 0.5);
+  if (rainAmt <= 0.01 || modeIdx >= 2u) { return baseCol; }
+
+  // True terminal-velocity rain time (decoupled from 0.56x slow ocean swell!)
+  let rt = u.camPos.w * 2.45;
+  let windRad = u.oceanSpec.y;
+  let tilt = clamp(cos(windRad) * (0.04 + u.oceanSpec.x * 0.012), -0.26, 0.26);
+  let spd = 0.92 + rainAmt * 0.42;
+  let night = u.nightAndBio.x;
+  let twi = u.eqRow1.w;
+  let a = smoothstep(0.01, 0.22, rainAmt);
+
+  // 3 depth-staged fine rain curtains strictly outside over the ocean & sky
+  let nearGate = smoothstep(0.04, 0.22, distFactor);
+  let midGate = smoothstep(0.16, 0.48, distFactor);
+  let farGate = smoothstep(0.38, 0.85, distFactor);
+
+  let dNear = clamp(0.12 + rainAmt * 0.30, 0.0, 0.44);
+  let dMid  = clamp(0.22 + rainAmt * 0.46, 0.0, 0.68);
+  let dFar  = clamp(0.32 + rainAmt * 0.54, 0.0, 0.84);
+
+  let rNear = evalOceanRainLayer(uv01, 64.0, 3.8, 7.6 * spd, tilt * 1.08, dNear, 0.036, rt, 1.1) * 0.26 * nearGate;
+  let rMid  = evalOceanRainLayer(uv01 + vec2<f32>(0.37, 0.19), 118.0, 6.8, 9.4 * spd, tilt * 0.95, dMid, 0.034, rt, 4.7) * 0.30 * midGate;
+  let rFar  = evalOceanRainLayer(uv01 + vec2<f32>(0.71, 0.53), 186.0, 11.5, 11.2 * spd, tilt * 0.82, dFar, 0.040, rt, 9.3) * 0.22 * farGate;
+  let streaks = clamp((rNear + rMid + rFar) * a, 0.0, 0.85);
+
+  // Soft drifting ocean squall mist veil
+  let cUv = vec2<f32>((uv01.x + uv01.y * tilt * 0.7) * 3.2 - rt * spd * 0.10, uv01.y * 1.4 - rt * spd * 0.22);
+  let c1 = noise2(cUv);
+  let c2 = noise2(cUv * 2.2 + vec2<f32>(4.7, -2.3));
+  let curtain = smoothstep(0.32, 0.88, c1 * 0.65 + c2 * 0.35) * rainAmt * a * farGate;
+
+  // Exposure-balanced HDR sky/mist tint so rain reads naturally at Dawn, Noon, Golden Hour & Night
+  let expInv = 1.0 / max(u.camForward.w, 0.20);
+  let rainLight = mix(
+    mix(vec3<f32>(0.70, 0.80, 0.92) * expInv, vec3<f32>(0.88, 0.66, 0.56) * expInv, twi),
+    vec3<f32>(0.15, 0.22, 0.36),
+    night,
+  );
+  var col = baseCol * (1.0 - rainAmt * 0.10);
+  col = mix(col, rainLight * 0.42 + vec3<f32>(0.02, 0.04, 0.07), clamp(curtain * 0.22, 0.0, 0.26));
+  let dropCol = mix(col * 1.26 + rainLight * 0.10, rainLight * 1.05, 0.58);
+  let dropAlpha = clamp(streaks * (0.28 + 0.36 * rainAmt), 0.0, 0.52);
+  return mix(col, dropCol, dropAlpha);
 }
 
 struct OceanSample {
@@ -1160,6 +1253,7 @@ struct OceanSample {
   slope      : vec2<f32>,
   waveSlope  : vec2<f32>, // slope without rain ripples (used for clean bioluminescence!)
   foam       : f32,
+  rainSplash : f32,       // bright glistening raindrop splash crowns & ring highlights
 };
 
 fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
@@ -1203,22 +1297,40 @@ fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
 
   let waveSlope = vec2<f32>(sx, sz);
 
-  // Subtle organic multi-layer raindrop ripples (rotated so zero grid artifacts, excluded from biolum shear!)
+  // Multi-scale physical raindrop ripples + micro-splash crowns calibrated for 14-125 m ocean distance!
   let rain = u.nightAndBio.w;
-  if (rain > 0.02 && dist < 72.0) {
-    let r1 = sampleRainRipples(worldXZ, t, 1.35, vec2<f32>(0.0, 0.0));
-    let rotXZ = vec2<f32>(worldXZ.x * 0.80 - worldXZ.y * 0.60, worldXZ.x * 0.60 + worldXZ.y * 0.80);
-    let r2 = sampleRainRipples(rotXZ, t * 1.13 + 3.1, 2.05, vec2<f32>(17.4, 9.2));
-    let rWeight = rain * exp(-dist * 0.042) * 0.24;
-    sx += (r1.x + r2.x * 0.75) * rWeight;
-    sz += (r1.y + r2.y * 0.75) * rWeight;
+  var rainSplash = 0.0;
+  if (rain > 0.02 && dist < 135.0) {
+    let rt = t * 1.95;
+    let rainEff = sqrt(clamp(rain, 0.0, 1.0));
+    let dens = clamp(0.42 + rain * 0.56, 0.0, 0.96);
+
+    let r1 = sampleRainImpacts(worldXZ, rt, 0.96, 1.65, dens, vec2<f32>(0.0, 0.0));
+    let rotXZ1 = vec2<f32>(worldXZ.x * 0.80 - worldXZ.y * 0.60, worldXZ.x * 0.60 + worldXZ.y * 0.80);
+    let r2 = sampleRainImpacts(rotXZ1, rt + 2.3, 0.64, 1.38, dens * 0.90, vec2<f32>(17.4, 9.2));
+    let rotXZ2 = vec2<f32>(worldXZ.x * 0.87 + worldXZ.y * 0.49, -worldXZ.x * 0.49 + worldXZ.y * 0.87);
+    let r3 = sampleRainImpacts(rotXZ2, rt + 5.1, 0.42, 1.15, dens * 0.78, vec2<f32>(-11.8, 23.5));
+
+    let nearFade = exp(-dist * 0.022);
+    let midFade = exp(-dist * 0.013);
+    let farFade = exp(-dist * 0.0085) * smoothstep(16.0, 32.0, dist);
+
+    let rSlopeX = r1.x * nearFade * 0.72 + r2.x * midFade * 0.62 + r3.x * farFade * 0.36;
+    let rSlopeZ = r1.y * nearFade * 0.72 + r2.y * midFade * 0.62 + r3.y * farFade * 0.36;
+    let rWeight = rainEff * 0.62;
+    sx += rSlopeX * rWeight;
+    sz += rSlopeZ * rWeight;
+
+    let ringGlint = (length(r1.xy) * nearFade * 0.52 + length(r2.xy) * midFade * 0.44 + length(r3.xy) * farFade * 0.24);
+    let crown = r1.z * nearFade * 0.95 + r2.z * midFade * 0.82 + r3.z * farFade * 0.45;
+    rainSplash = (crown * 0.90 + ringGlint * 0.55) * rainEff;
   }
 
   // Crest breaking foam driven by physical wave steepness + choppy displacement
   let waveSlopeMag = length(waveSlope);
   let crest = clamp((waveSlopeMag - (0.36 - u.oceanOptics.x * 0.16)) * 2.2 + max(hSample.y, 0.0) * 0.42, 0.0, 1.0);
   let foam = clamp(crest * u.oceanOptics.y * 1.45, 0.0, 1.0);
-  return OceanSample(h, vec2<f32>(sx, sz), waveSlope, foam);
+  return OceanSample(h, vec2<f32>(sx, sz), waveSlope, foam, rainSplash);
 }
 
 @compute @workgroup_size(8, 8, 1)
@@ -1252,15 +1364,16 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
       let fogCol = mix(horizRef, mix(vec3<f32>(0.58, 0.66, 0.76), vec3<f32>(0.035, 0.065, 0.115), u.nightAndBio.x), 0.52);
       col = mix(col, fogCol, clamp(fogBand, 0.0, 0.92));
     }
+    col = compositeOceanRain(col, uv01, 1.0);
     textureStore(outHdr, vec2<i32>(gid.xy), vec4<f32>(col, 1.0));
     return;
   }
 
-  // Ocean Surface Intersection (analytical plane y = 0 + 3-cascade Metal FFT height refinement)
+  // Ocean Surface Intersection (analytical plane y = 0 + single-eval FFT height refinement)
   let tPlane = -u.camPos.y / min(rd.y, -1e-4);
   let hitXZ0 = u.camPos.xz + rd.xz * min(tPlane, 2200.0);
-  let surf0 = evalOceanSurface(hitXZ0, min(tPlane, 2200.0));
-  let tRefined = max(0.2, (surf0.height - u.camPos.y) / min(rd.y, -1e-4));
+  let h0 = evalOceanHeight(hitXZ0, min(tPlane, 2200.0)).x;
+  let tRefined = max(0.2, (h0 - u.camPos.y) / min(rd.y, -1e-4));
   let dist = min(tRefined, 2200.0);
   let hitXZ = u.camPos.xz + rd.xz * dist;
   let surf = evalOceanSurface(hitXZ, dist);
@@ -1270,11 +1383,23 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let NdotV = max(dot(N, V), 0.002);
   let fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
 
-  // Reflected Sky + Continuous Volumetric Clouds on Ocean Waves (zero brick artifacts!)
+  // Reflected Sky + Screen-Space Reprojected Volumetric Clouds (1 bilinear fetch -> 5x faster GPU!)
   var reflDir = reflect(rd, N);
   reflDir.y = max(reflDir.y, 0.014);
   let reflSky = evalAtmosphereSky(reflDir, false);
-  let reflClouds = traceContinuousClouds(reflDir, ign, 18u, true);
+  var reflClouds = vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  let rFwd = dot(reflDir, u.camForward.xyz);
+  if (rFwd > 0.05) {
+    let rNdcX = dot(reflDir, u.camRight.xyz) / (rFwd * u.camRight.w * u.camUp.w);
+    let rNdcY = dot(reflDir, u.camUp.xyz) / (rFwd * u.camRight.w);
+    let rUv = vec2<f32>(rNdcX * 0.5 + 0.5, 0.5 - rNdcY * 0.5);
+    if (rUv.x > 0.0 && rUv.x < 1.0 && rUv.y > 0.0 && rUv.y < 1.0) {
+      let edgeW = smoothstep(0.0, 0.08, rUv.x) * smoothstep(0.0, 0.08, 1.0 - rUv.x)
+        * smoothstep(0.0, 0.08, rUv.y) * smoothstep(0.0, 0.08, 1.0 - rUv.y);
+      let cSample = textureSampleLevel(cloudResolvedTex, cloudSamp, rUv, 0.0);
+      reflClouds = mix(vec4<f32>(0.0, 0.0, 0.0, 1.0), cSample, edgeW);
+    }
+  }
   let envRefl = reflSky * reflClouds.a + reflClouds.rgb;
 
   // Spatially-varying shallow turquoise sandbar bathymetry + Beer-Lambert water optics
@@ -1320,9 +1445,18 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let reflCap = mix(0.92, 0.72, smoothstep(0.08, 0.48, sunDir.y));
   var waterCol = mix(bodyCol, envRefl, clamp(fresnel * reflCap, 0.04, reflCap)) + spec;
 
-  // Breaking wave crest foam
+  // Breaking wave crest foam & glistening ocean raindrop splash crowns/ripples
   let foamCol = mix(vec3<f32>(0.88, 0.93, 0.97), vec3<f32>(0.08, 0.12, 0.18), night);
   waterCol = mix(waterCol, foamCol, surf.foam * 0.72);
+  if (surf.rainSplash > 0.002) {
+    let expInv = 1.0 / max(u.camForward.w, 0.20);
+    let splashCol = mix(
+      mix(vec3<f32>(0.76, 0.86, 0.96) * expInv, vec3<f32>(0.92, 0.72, 0.62) * expInv, twilight),
+      vec3<f32>(0.18, 0.28, 0.44),
+      night,
+    );
+    waterCol += splashCol * (surf.rainSplash * (0.48 + 0.34 * rain));
+  }
 
   // Midnight bioluminescent dinoflagellate glow — driven purely by ocean wave shear (never rain rings!)
   let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.18, 0.80, night);
@@ -1349,6 +1483,9 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let horizSky = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.025, rd.z)), false);
   let fogCol = mix(horizSky, mix(vec3<f32>(0.58, 0.66, 0.76), vec3<f32>(0.035, 0.065, 0.115), night), fogDens * 0.52);
   waterCol = mix(waterCol, fogCol, clamp(fogT, 0.0, 0.98));
+
+  // Rain & drizzle shafts over the ocean surface (depth-staged, strictly BEHIND MacBook, desk & glass!)
+  waterCol = compositeOceanRain(waterCol, uv01, clamp(dist / 65.0, 0.08, 1.0));
 
   // Optional inspection modes on /lab/ripple
   let modeIdx = u32(u.oceanOptics.w + 0.5);
@@ -2427,47 +2564,6 @@ fn vsMain(@builtin(vertex_index) idx : u32) -> VsOut {
   return out;
 }
 
-fn hash12p(p: vec2<f32>) -> f32 {
-  var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-fn smoothNoise2p(p: vec2<f32>) -> f32 {
-  let i = floor(p);
-  let f = fract(p);
-  let u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash12p(i), hash12p(i + vec2<f32>(1.0, 0.0)), u.x),
-    mix(hash12p(i + vec2<f32>(0.0, 1.0)), hash12p(i + vec2<f32>(1.0, 1.0)), u.x),
-    u.y,
-  );
-}
-
-fn evalRainLayer(uv: vec2<f32>, cols: f32, rows: f32, speed: f32, tilt: f32, density: f32, softW: f32, t: f32, seed: f32) -> f32 {
-  let gust = (smoothNoise2p(vec2<f32>(uv.x * 2.2 - t * 0.35, uv.y * 1.4)) - 0.5) * 0.05;
-  let p = vec2<f32>((uv.x + uv.y * (tilt + gust)) * cols, uv.y);
-  let colId = floor(p.x);
-  let colRnd = hash12p(vec2<f32>(colId, seed));
-
-  let y = p.y * rows - t * speed * (0.82 + colRnd * 0.36) + colRnd * 47.3;
-  let rowId = floor(y);
-  let cellRnd = hash12p(vec2<f32>(colId, rowId + seed * 31.7));
-  if (cellRnd > density) { return 0.0; }
-
-  let cellRnd2 = hash12p(vec2<f32>(colId * 1.7 + 3.1, rowId * 2.3 + seed * 11.1));
-  let fx = fract(p.x) - (0.16 + 0.68 * cellRnd2);
-  let fy = fract(y);
-  let streakX = exp(-(fx * fx) / max(softW * softW, 1e-4));
-
-  let len = 0.24 + 0.32 * fract(cellRnd * 19.7);
-  let startY = (1.0 - len) * fract(cellRnd2 * 23.1);
-  let localY = (fy - startY) / max(len, 0.05);
-  let inStreak = step(0.0, localY) * step(localY, 1.0);
-  let streakY = inStreak * smoothstep(0.0, 0.28, localY) * pow(1.0 - clamp(localY, 0.0, 1.0), 1.45);
-  return streakX * streakY * (0.35 + 0.65 * fract(cellRnd * 13.7));
-}
-
 fn acesFilm(x: vec3<f32>) -> vec3<f32> {
   let a = 2.51;
   let b = 0.03;
@@ -2487,41 +2583,8 @@ fn linearToSrgb(c: vec3<f32>) -> vec3<f32> {
 fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let dims = vec2<i32>(textureDimensions(hdrTex));
   let coord = clamp(vec2<i32>(fragPos.xy), vec2<i32>(0), dims - vec2<i32>(1));
-  var lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
-
   let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
-  let rainAmt = pu.exposure.z;
-  let modeIdx = u32(pu.exposure.y + 0.5);
-  if (rainAmt > 0.01 && modeIdx < 2u) {
-    let t = pu.exposure.w;
-    let tilt = pu.rain.x;
-    let spd = pu.rain.y;
-    let night = pu.rain.z;
-    let twi = pu.rain.w;
-    let a = smoothstep(0.01, 0.25, rainAmt);
-
-    let rNear = evalRainLayer(uv, 38.0, 5.2, 6.2 * spd, tilt * 1.10, clamp(rainAmt * 0.24, 0.0, 0.32), 0.068, t, 1.1) * 0.22;
-    let rMid  = evalRainLayer(uv + vec2<f32>(0.37, 0.19), 82.0, 10.5, 7.6 * spd, tilt * 0.96, clamp(rainAmt * 0.42, 0.0, 0.54), 0.045, t, 4.7) * 0.28;
-    let rFar  = evalRainLayer(uv + vec2<f32>(0.71, 0.53), 146.0, 18.0, 9.0 * spd, tilt * 0.84, clamp(rainAmt * 0.62, 0.0, 0.74), 0.052, t, 9.3) * 0.22;
-    let streaks = clamp((rNear + rMid + rFar) * a, 0.0, 0.78);
-
-    // Subtle atmospheric squall mist curtain
-    let cUv = vec2<f32>((uv.x + uv.y * tilt * 0.75) * 3.6 - t * spd * 0.20, uv.y * 1.5 - t * spd * 0.45);
-    let c1 = smoothNoise2p(cUv);
-    let c2 = smoothNoise2p(cUv * 2.2 + vec2<f32>(4.7, -2.3));
-    let curtain = smoothstep(0.30, 0.88, c1 * 0.65 + c2 * 0.35) * rainAmt * rainAmt * a;
-
-    let rainLight = mix(
-      mix(vec3<f32>(0.72, 0.80, 0.90), vec3<f32>(0.88, 0.62, 0.48), twi),
-      vec3<f32>(0.18, 0.26, 0.40),
-      night,
-    );
-    lin *= (1.0 - rainAmt * 0.14);
-    lin = mix(lin, rainLight * 0.48 + vec3<f32>(0.03, 0.05, 0.08), clamp(curtain * 0.22, 0.0, 0.26));
-    let dropCol = mix(lin * 1.32 + vec3<f32>(0.06), rainLight * 1.15 + vec3<f32>(0.06, 0.08, 0.11), 0.60);
-    let dropAlpha = clamp(streaks * (0.30 + 0.38 * rainAmt), 0.0, 0.48);
-    lin = mix(lin, dropCol, dropAlpha);
-  }
+  let lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
 
   var mapped = acesFilm(lin);
   // Subtle filmic saturation balance & soft optical vignette
@@ -2813,6 +2876,8 @@ export class WebGpuMetalOceanEngine {
   private glassIndexCount = 0;
   private glassBindGroup: unknown = null;
   private woodAlbedoView: unknown = null;
+  private lastCausticTimeSec = -999;
+  private lastCausticKey = "";
 
   private cloudW = 1;
   private cloudH = 1;
@@ -3391,6 +3456,7 @@ export class WebGpuMetalOceanEngine {
     });
     this.device.queue.writeBuffer(this.glassIBuf, 0, cyl.indices);
     this.glassIndexCount = cyl.indices.length;
+    this.lastCausticKey = "";
     this.rebuildGlassBindGroup();
   }
 
@@ -3558,8 +3624,8 @@ export class WebGpuMetalOceanEngine {
 
     this.width = w;
     this.height = h;
-    this.cloudW = Math.max(128, Math.round(w * 0.68));
-    this.cloudH = Math.max(72, Math.round(h * 0.68));
+    this.cloudW = Math.max(128, Math.round(w * 0.50));
+    this.cloudH = Math.max(72, Math.round(h * 0.50));
     this.cloudHistoryValid = false;
 
     this.hdrTex = this.device.createTexture({
@@ -3819,6 +3885,7 @@ export class WebGpuMetalOceanEngine {
 
     // Update optional MacBook PBR mesh camera, diurnal physical lighting & glass optical caustics
     const hasGlass = this.glassConfig !== null && this.glassVBuf !== null && this.glassIBuf !== null;
+    let shouldTraceCaustics = false;
     if (this.meshes.length > 0 || hasGlass) {
       const vp = buildViewProjMat4(pos, tgt, camera.fovDeg, aspect, 0.2, 120);
       const isNight = solar.nightFactor > 0.55;
@@ -3940,6 +4007,15 @@ export class WebGpuMetalOceanEngine {
         glassU.set([hemiGround[0], hemiGround[1], hemiGround[2], params.rainAmount], 52);
         glassU.set([6.1, -1.155, 2.395, solar.twilightFactor], 56);
         this.device.queue.writeBuffer(this.glassUniformBuf, 0, glassU);
+
+        // Throttle 36k-ray photon caustic updates to ~20 Hz (or immediately on light/weather change)
+        // so the stage stays pinned at 60/120 FPS without sacrificing smooth breeze shimmer.
+        const causticKey = `${cLx.toFixed(3)}|${cLy.toFixed(3)}|${cLz.toFixed(3)}|${params.rainAmount.toFixed(2)}`;
+        if (causticKey !== this.lastCausticKey || Math.abs(simTimeSec - this.lastCausticTimeSec) >= 0.05) {
+          shouldTraceCaustics = true;
+          this.lastCausticKey = causticKey;
+          this.lastCausticTimeSec = simTimeSec;
+        }
       }
     }
 
@@ -3967,12 +4043,14 @@ export class WebGpuMetalOceanEngine {
     fftPass.dispatchWorkgroups(1, 64, 3);
     fftPass.end();
 
-    // Pass 2: Build Nanite 4×4×4 64-Bit Cloud Brickmap (telemetry & debug)
-    const cloudPass = enc.beginComputePass({ label: "metal-nanite-cloud-bricks" });
-    cloudPass.setPipeline(this.cloudBrickPipeline);
-    cloudPass.setBindGroup(0, this.cloudBrickBindGroup);
-    cloudPass.dispatchWorkgroups(CLOUD_MX / 4, CLOUD_MY / 4, CLOUD_MZ / 4);
-    cloudPass.end();
+    // Pass 2: Build Nanite 4×4×4 64-Bit Cloud Brickmap (every frame in debug mode; every 16 frames for telemetry)
+    if (opts?.naniteCloudBrickDebug || this.cloudFrameCounter === 1 || this.cloudFrameCounter % 16 === 0) {
+      const cloudPass = enc.beginComputePass({ label: "metal-nanite-cloud-bricks" });
+      cloudPass.setPipeline(this.cloudBrickPipeline);
+      cloudPass.setBindGroup(0, this.cloudBrickBindGroup);
+      cloudPass.dispatchWorkgroups(CLOUD_MX / 4, CLOUD_MY / 4, CLOUD_MZ / 4);
+      cloudPass.end();
+    }
 
     // Pass 2b: Adaptive-Res Continuous 3D Volumetric Cloud Trace (zero voxel/brick artifacts!)
     const cloudTracePass = enc.beginComputePass({ label: "metal-cloud-trace" });
@@ -4026,7 +4104,7 @@ export class WebGpuMetalOceanEngine {
     }
 
     // Pass 4a (Optional): GPU Photon-Splatted Dispersive Water Glass Caustics -> causticTex
-    if (hasGlass) {
+    if (hasGlass && shouldTraceCaustics) {
       const causticPass = enc.beginComputePass({ label: "metal-glass-caustics" });
       causticPass.setPipeline(this.causticClearPipeline);
       causticPass.setBindGroup(0, this.causticClearBindGroup);

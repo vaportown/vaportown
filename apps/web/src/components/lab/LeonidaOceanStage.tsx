@@ -726,17 +726,19 @@ void main() {
     }
   }
 
-  // Physically-scaled 4-Octave Rain Impact Ripples (authentic 6-18 cm rings, band-limited, zero giant bullseyes!)
+  // Physically-scaled 4-Octave Rain Impact Ripples (clearly legible from 12-95 m on the seaside stage)
   float rainShear = 0.0;
   float rainSplashMist = 0.0;
   if (uRain > 0.01) {
-    float rainFade = 1.0 - smoothstep(4.5, 32.0, vCamDist);
+    float rainFade = 1.0 - smoothstep(10.0, 95.0, vCamDist);
     if (rainFade > 0.005) {
+      float rt = uTime * 1.85;
+      float rainVis = sqrt(clamp(uRain, 0.0, 1.0));
       vec2 windDrift = windDir * (uTime * uWindSpeedMps * 0.03);
-      vec3 r1 = rainImpactOctave(vWorldPos.xz - windDrift, 5.8, uTime, 0.92, 1.3);
-      vec3 r2 = rainImpactOctave(vWorldPos.xz - windDrift * 0.8 + 7.4, 8.6, uTime, 1.08, 5.7);
-      vec2 rSlope = (r1.xy * 0.55 + r2.xy * 0.65) * smoothstep(0.01, 0.35, uRain);
-      float splash = (r1.z * 0.45 + r2.z * 0.65) * smoothstep(0.10, 0.65, uRain);
+      vec3 r1 = rainImpactOctave(vWorldPos.xz - windDrift, 2.2, rt, 1.25, 1.3);
+      vec3 r2 = rainImpactOctave(vWorldPos.xz - windDrift * 0.8 + 7.4, 3.6, rt, 1.42, 5.7);
+      vec2 rSlope = (r1.xy * 0.72 + r2.xy * 0.78) * rainVis;
+      float splash = (r1.z * 0.75 + r2.z * 0.85) * rainVis;
 
       if (uRain > 0.32) {
         vec3 r3 = rainImpactOctave(vWorldPos.xz - windDrift * 0.6 + 19.1, 12.4, uTime, 1.18, 11.9);

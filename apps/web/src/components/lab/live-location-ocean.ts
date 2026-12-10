@@ -12,6 +12,7 @@
 
 import {
   DEFAULT_LEONIDA_PARAMS,
+  evaluateSolarState,
   type CloudFormationId,
   type LeonidaOceanParams,
 } from "@vaportown/mockups/leonida-ocean";
@@ -262,4 +263,90 @@ export function buildLiveChillSeaParams(opts: {
     precise,
     isCustom,
   };
+}
+
+export interface SeasideTimePreset {
+  readonly id: "dawn" | "noon" | "golden" | "night";
+  readonly label: string;
+  readonly hours: number;
+}
+
+/**
+ * Computes true local astronomical Dawn, Noon, Golden Hour, and Night hours
+ * for the visitor's actual latitude and day of year, so clicking "Golden"
+ * always shows warm golden-hour sunlight (~2.8° sun elevation) in both winter
+ * and summer rather than landing after sunset.
+ */
+export function computeLocalSeasideTimePresets(
+  baseParams: LeonidaOceanParams,
+): readonly SeasideTimePreset[] {
+  const evalEl = (h: number): number =>
+    evaluateSolarState({ ...baseParams, timeOfDayHours: ((h % 24) + 24) % 24 }).sunElevationDeg;
+
+  // Locate exact solar noon (peak elevation)
+  let noonH = 12.0;
+  let maxEl = -90;
+  for (let i = 0; i <= 96; i += 1) {
+    const h = i * 0.25;
+    const el = evalEl(h);
+    if (el > maxEl) {
+      maxEl = el;
+      noonH = h;
+    }
+  }
+  // Refine solar noon within ±0.25h
+  let loN = noonH - 0.25;
+  let hiN = noonH + 0.25;
+  for (let step = 0; step < 8; step += 1) {
+    const m1 = loN + (hiN - loN) / 3;
+    const m2 = hiN - (hiN - loN) / 3;
+    if (evalEl(m1) < evalEl(m2)) loN = m1;
+    else hiN = m2;
+  }
+  noonH = Math.round(((loN + hiN) * 0.5) * 60) / 60;
+
+  const findCrossing = (
+    startH: number,
+    endH: number,
+    targetDeg: number,
+    rising: boolean,
+    fallbackH: number,
+  ): number => {
+    const steps = 48;
+    const dt = (endH - startH) / steps;
+    let prevH = startH;
+    let prevEl = evalEl(prevH);
+    for (let i = 1; i <= steps; i += 1) {
+      const curH = startH + i * dt;
+      const curEl = evalEl(curH);
+      const crossed = rising
+        ? prevEl <= targetDeg && curEl >= targetDeg
+        : prevEl >= targetDeg && curEl <= targetDeg;
+      if (crossed) {
+        let a = prevH;
+        let b = curH;
+        for (let iter = 0; iter < 10; iter += 1) {
+          const mid = (a + b) * 0.5;
+          const midEl = evalEl(mid);
+          if (rising ? midEl < targetDeg : midEl > targetDeg) a = mid;
+          else b = mid;
+        }
+        return Math.round(((a + b) * 0.5) * 60) / 60;
+      }
+      prevH = curH;
+      prevEl = curEl;
+    }
+    return fallbackH;
+  };
+
+  // Dawn: rising +3.2° above horizon; Golden Hour: setting +2.8° above horizon (peak golden glow!)
+  const dawnH = findCrossing(Math.max(0, noonH - 11), noonH, 3.2, true, 6.25);
+  const goldenH = findCrossing(noonH, Math.min(23.95, noonH + 11), 2.8, false, 18.0);
+
+  return [
+    { id: "dawn", label: "Dawn", hours: dawnH },
+    { id: "noon", label: "Noon", hours: noonH },
+    { id: "golden", label: "Golden", hours: goldenH },
+    { id: "night", label: "Night", hours: 23.0 },
+  ];
 }
