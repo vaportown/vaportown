@@ -120,6 +120,7 @@ import {
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
+import { serveByteRangeAsset } from "./server/byte-range";
 import {
   routeTelemetryAndUpdates,
   runScheduled,
@@ -888,6 +889,27 @@ export default {
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: 200,
         headers: feedHeaders,
+      });
+    }
+
+    if (
+      pathname.startsWith("/og/") &&
+      pathname.endsWith(".mp4") &&
+      (method === "GET" || method === "HEAD")
+    ) {
+      if (!env.ASSETS) return new Response("Assets unavailable\n", { status: 503 });
+      const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
+      const assetType = assetRes.headers.get("content-type") ?? "";
+      if (!assetRes.ok || assetType.includes("text/html")) {
+        return new Response("Not Found\n", { status: 404 });
+      }
+      const ranged = await serveByteRangeAsset(request, assetRes, "video/mp4");
+      const mediaHeaders = new Headers(ranged.headers);
+      mediaHeaders.set("cache-control", "public, max-age=86400");
+      mediaHeaders.set("access-control-allow-origin", "*");
+      return new Response(ranged.body, {
+        status: ranged.status,
+        headers: mediaHeaders,
       });
     }
 

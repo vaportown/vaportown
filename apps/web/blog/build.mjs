@@ -869,6 +869,7 @@ function injectHeadMetadata(baseHtml, meta) {
     ...(meta.videoUrl
       ? [
           `    <meta property="og:video" content="${escapeHtmlAttr(meta.videoUrl)}" />`,
+          `    <meta property="og:video:url" content="${escapeHtmlAttr(meta.videoUrl)}" />`,
           `    <meta property="og:video:secure_url" content="${escapeHtmlAttr(meta.videoUrl)}" />`,
           `    <meta property="og:video:type" content="video/mp4" />`,
           `    <meta property="og:video:width" content="1200" />`,
