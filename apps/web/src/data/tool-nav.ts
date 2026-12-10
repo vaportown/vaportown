@@ -100,6 +100,13 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "llms.txt, ClaudeBot, and AI crawler robots.txt builder",
     "Generate and audit robots.txt rules for ClaudeBot, GPTBot, OAI-SearchBot, and PerplexityBot alongside llms.txt and HTTP Content-Signal headers.",
   ),
+  toolItem(
+    "post-quantum-readiness-calculator",
+    "PQC wire-budget & readiness",
+    "Security & sandboxing",
+    "Post-quantum cryptography wire-budget and migration calculator",
+    "Compare NIST FIPS 203 (ML-KEM-768, X25519MLKEM768, X-Wing) and FIPS 204 (ML-DSA-65) wire budgets and build a post-quantum migration plan.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

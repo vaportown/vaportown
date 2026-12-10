@@ -276,6 +276,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "How the Vapor CLI and vapord install signed releases, how the stable and beta channels work, why vapord restarts only when idle, and how to turn updates off.",
   ),
   item(
+    "post-quantum-security",
+    "Post-quantum security",
+    "Operations",
+    "Post-quantum cryptography and Vapor CBOM",
+    "Vapor's post-quantum CBOM: hybrid X25519MLKEM768 TLS 1.3, X-Wing device boxes, Ed25519 + ML-DSA-65 signing agility, and verification steps.",
+  ),
+  item(
     "faq",
     "Common questions",
     "Operations",

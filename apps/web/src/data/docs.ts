@@ -2635,6 +2635,54 @@ vapor update --rollback`,
     ],
   },
   {
+    slug: "post-quantum-security",
+    path: "/docs/post-quantum-security",
+    mdPath: "/docs/post-quantum-security.md",
+    navLabel: "Post-quantum security",
+    group: "Operations",
+    eyebrow: "Security and CBOM",
+    title: "Post-quantum cryptography and Vapor CBOM",
+    description:
+      "Vapor's post-quantum CBOM: hybrid X25519MLKEM768 TLS 1.3, X-Wing device boxes, Ed25519 + ML-DSA-65 signing agility, and verification steps.",
+    sections: [
+      {
+        id: "threat-model",
+        heading: "Threat-model priorities",
+        paragraphs: [
+          "Vapor defends against harvest-now-decrypt-later (HNDL) collection first by deploying hybrid post-quantum key exchange across remote TLS and device-group boxes, while keeping already quantum-resistant 256-bit symmetric ciphers (AES-256-GCM, SHA-256, HKDF-SHA-256, HMAC-SHA-256) untouched.",
+          "For release manifests and signed plugins, Vapor enforces algorithm-tagged hybrid verification pairing classical Ed25519 with NIST FIPS 204 ML-DSA-65.",
+        ],
+      },
+      {
+        id: "transport",
+        heading: "Hybrid post-quantum TLS 1.3",
+        paragraphs: [
+          "Rust clients (`vapord` and `vapor-app-core`) offer and prefer standard `X25519MLKEM768` (`0x11EC`, NIST FIPS 203 ML-KEM-768 + X25519) via the `#![forbid(unsafe_code)]` `vapor-tls` crate built over `ring` and pure-Rust `fips203`, with 1-RTT `X25519` fallback for classical peers.",
+          "Vapor for Mac and Vapor for iOS enforce TLS 1.3 minimum on non-loopback Cloud Relay and registry connections (`URLSessionConfiguration.tlsMinimumSupportedProtocolVersion = .TLSv13`), inheriting system `X25519MLKEM768` negotiation on macOS 26 and iOS 26.",
+          "`vapor.town` and `registry.vapor.town` terminate TLS 1.3 with `X25519MLKEM768` at the Cloudflare edge and publish `Strict-Transport-Security` headers.",
+        ],
+        codeBlocks: [
+          {
+            title: "Verify live edge PQ TLS and local Rust tests",
+            lang: "bash",
+            code: `openssl s_client -connect vapor.town:443 -servername vapor.town -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 \\
+  | grep -E "Protocol|Peer Temp Key|Server Temp Key"
+cargo test -p vapor-tls`,
+          },
+        ],
+      },
+      {
+        id: "sealing-and-signing",
+        heading: "Device-group sealing, release signing, and upstream boundaries",
+        paragraphs: [
+          "`vapor-device` supports 1,216-byte hybrid X-Wing (`ML-KEM-768 || X25519`) encapsulation keys and 2,048-byte sealed epoch boxes so device-group keys resist HNDL collection from the first release that seals them.",
+          "`vapor-update`, `vapor-store`, and `apps/registry` accept algorithm-tagged signatures (`ed25519:` and `mldsa65:`) and enforce hybrid verification whenever both key families are pinned.",
+          "Local at-rest audio sealing (`AudioSeal`), journals, caches, and token hashes use `AES-256-GCM`, `HKDF-SHA-256`, `HMAC-SHA-256`, and `SHA-256`. WebAuthn passkeys (`ES256`/`RS256` with explicit COSE `algorithm` fields), Apple APNs (`ES256`), Sparkle 2 (`Ed25519`), and Developer ID notarization follow their respective upstream standards.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "faq",
     path: "/docs/faq",
     mdPath: "/docs/faq.md",

@@ -13,6 +13,15 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "post-quantum-readiness",
+    title: "Post-quantum readiness across a Rust, Swift, and Cloudflare stack",
+    dek: "Why AES-256-GCM stayed untouched, how rustls with ring misses X25519MLKEM768 behind Cloudflare, and the 512-byte E2EE cap we caught early.",
+    category: "Security engineering",
+    publishedAt: "2026-12-09",
+    readingMinutes: 11,
+    indexable: true,
+  },
+  {
     slug: "measuring-ai-subscription-subsidies",
     title: "What coding agent transcripts hide about token costs and quotas",
     dek: "Atuin Threads, Letta Trajectory, and ccusage parse agent logs for different jobs. Vapor Trail prices local sessions in cents and forecasts quota runway.",
