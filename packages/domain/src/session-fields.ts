@@ -132,17 +132,33 @@ export const SESSION_LANDING_BLANK_KEYS: ReadonlySet<string> = new Set(["repo", 
 export const SESSION_FACET_TABLE = "core_record_facets";
 export const SESSION_FACET_KIND = "session";
 
-/** The value stored for one session facet namespace. */
+// An object whose only key is `_vapor_blob`. Clients read any such object as an upload reference
+// and refuse one that is not valid, so a blank must never keep that key with a blanked inside.
+function isBlobReferenceShape(value: unknown): boolean {
+  return isPlainObject(value) && Object.keys(value).length === 1 && Object.keys(value)[0] === "_vapor_blob";
+}
+
+/**
+ * The value stored for one session facet namespace. An allow-listed namespace passes as sent,
+ * an upload reference included, since its value would pass. A landing value that is an upload
+ * reference, or not an object, is stored as `{}`.
+ */
 export function blankSessionFacet(namespace: string, value: unknown): unknown {
   if (SESSION_FACET_PASS_NAMESPACES.has(namespace)) return value;
-  if (namespace === SESSION_LANDING_NAMESPACE && isPlainObject(value)) {
+  if (namespace === SESSION_LANDING_NAMESPACE && isPlainObject(value) && !isBlobReferenceShape(value)) {
     return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, SESSION_LANDING_BLANK_KEYS.has(key) ? "" : inner]));
   }
   return {};
 }
 
-/** The facets bag of a session record: every namespace key kept, each value by its namespace. */
+/**
+ * The facets bag of a session record: every namespace key kept, each value by its namespace.
+ * A bag carried as an upload reference is stored as `{}`.
+ */
 export function blankSessionFacets(facets: unknown): unknown {
+  // A bag over 8 KiB travels as an upload reference; it is stored as an empty bag. The upload
+  // stays where it is: nothing is deleted or collected.
+  if (isBlobReferenceShape(facets)) return {};
   if (!isPlainObject(facets)) return facets;
   return Object.fromEntries(Object.entries(facets).map(([namespace, value]) => [namespace, blankSessionFacet(namespace, value)]));
 }

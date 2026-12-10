@@ -47,14 +47,17 @@ const titlePinned = fc.oneof(fc.constant(true), fc.constant(false), fc.constant(
 // An oracle written apart from the implementation.
 const PASS = ["vapor.native_session", "vapor.resume", "vapor.lost", "vapor.trigger", "vapor.mission",
   "vapor.routing", "vapor.settings", "session-art"];
+const blobShaped = (value: unknown): boolean => value !== null && typeof value === "object" && !Array.isArray(value)
+  && JSON.stringify(Object.keys(value)) === '["_vapor_blob"]';
 function expectedFacet(namespace: string, value: unknown): unknown {
   if (PASS.includes(namespace)) return value;
-  if (namespace === "vapor.landing" && value !== null && typeof value === "object" && !Array.isArray(value)) {
+  if (namespace === "vapor.landing" && value !== null && typeof value === "object" && !Array.isArray(value) && !blobShaped(value)) {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, ["repo", "url", "detail"].includes(k) ? "" : v]));
   }
   return {};
 }
 function expectedFacets(value: unknown): unknown {
+  if (blobShaped(value)) return {};
   if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
   return Object.fromEntries(Object.entries(value).map(([ns, v]) => [ns, expectedFacet(ns, v)]));
 }
@@ -63,8 +66,13 @@ const facetNamespace = fc.oneof(fc.constantFrom(...PASS, "vapor.landing", "vapor
 const landing = fc.tuple(
   fc.array(fc.tuple(fc.constantFrom("repo", "pr", "url", "phase", "checks_passed", "checks_total", "detail", "__proto__"), anyValue), { maxLength: 8 }),
 ).map(([pairs]) => Object.fromEntries(pairs));
+const facetBlobRef = fc.oneof(
+  blobRef,
+  anyValue.map((inner) => ({ _vapor_blob: inner })),
+);
 const facetsValue = fc.oneof(
-  fc.array(fc.tuple(facetNamespace, fc.oneof(anyValue, landing)), { maxLength: 8 })
+  facetBlobRef,
+  fc.array(fc.tuple(facetNamespace, fc.oneof(anyValue, landing, facetBlobRef)), { maxLength: 8 })
     .map((pairs) => Object.fromEntries([["__proto__", { text: "p" }], ...pairs])),
   anyValue,
 );
@@ -248,4 +256,38 @@ it("session facet rows are blanked by namespace; other kinds and tables are not 
   }
   assert.equal(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "x"]), "core_plugins"), { value }), null);
   assert.equal(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "x"]), "core_record_facets", "plugin:forum"), { value }), null);
+});
+
+const SHA = "a".repeat(64);
+const REF = { _vapor_blob: { sha256: SHA, bytes: 9000, mime: "application/json" } };
+
+it("a facets bag carried as an upload reference is stored as an empty bag, never as a broken reference", () => {
+  assert.deepEqual(blankSessionFacets(REF), {});
+  assert.deepEqual(blankSessionEnvelope({ title: "t", facets: REF })["facets"], {});
+  assert.deepEqual(blankSessionFacets({ _vapor_blob: {} }), {});
+  // A bag holding an upload-reference key beside a namespace is an ordinary bag.
+  assert.deepEqual(blankSessionFacets({ _vapor_blob: REF._vapor_blob, "vapor.mission": { id: "m" } }), { _vapor_blob: {}, "vapor.mission": { id: "m" } });
+  fc.assert(fc.property(facetBlobRef, (ref) => {
+    const out = JSON.stringify(blankSessionEnvelope({ facets: ref })["facets"]);
+    assert.equal(out, "{}");
+  }), { numRuns: 200 });
+});
+
+it("a facets bag at exactly 8 KiB inline is blanked by namespace", () => {
+  const head = { "vapor.mission": { id: "m-1" }, "lane-notes": { text: "" } };
+  const pad = 8192 - JSON.stringify(head).length;
+  const bag = { "vapor.mission": { id: "m-1" }, "lane-notes": { text: "x".repeat(pad) } };
+  assert.equal(new TextEncoder().encode(JSON.stringify(bag)).length, 8192);
+  assert.deepEqual(blankSessionFacets(bag), { "vapor.mission": { id: "m-1" }, "lane-notes": {} });
+});
+
+it("facet values carried as upload references: landing and unlisted become {}, an allow-listed one passes as sent", () => {
+  assert.deepEqual(blankSessionFacet("vapor.landing", REF), {});
+  assert.deepEqual(blankSessionFacet("lane-notes", REF), {});
+  assert.deepEqual(blankSessionFacet("vapor.future", REF), {});
+  for (const namespace of PASS) assert.equal(blankSessionFacet(namespace, REF), REF, namespace);
+  const row = (ns: string) => ({ namespace: "core", table: "core_record_facets", pk: JSON.stringify(["session", "t-1", ns]) });
+  assert.deepEqual(blankStoredSessionEnvelope(row("vapor.landing"), { value: REF }), { value: {} });
+  assert.deepEqual(blankStoredSessionEnvelope(row("plugin-notes"), { value: REF }), { value: {} });
+  assert.deepEqual(blankStoredSessionEnvelope(row("session-art"), { value: REF }), { value: REF });
 });
