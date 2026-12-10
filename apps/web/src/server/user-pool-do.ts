@@ -43,7 +43,7 @@ import {
 } from "@vaportown/contracts";
 import type { D1DatabaseLike } from "@vaportown/db";
 import {
-  blankSessionEnvelope,
+  blankStoredSessionEnvelope,
   computeWatermarkSeq,
   containsBlobSecret,
   evaluateBlobPutQuota,
@@ -53,7 +53,6 @@ import {
   referencedBlobHashes,
   rollQuotaPeriod,
   sameStoredSyncState,
-  isSessionRecord,
   stepNamespaceTokenBucket,
   toUserSyncQuota,
   validatePluginTableSpec,
@@ -689,11 +688,13 @@ export class UserPoolDO {
         if (new TextEncoder().encode(JSON.stringify(merged.state.envelope)).length > 8192) {
           return { status: 413, body: { ok: false, error: { code: "USE_BLOB_STORAGE" } } };
         }
-        // A live session record is stored with its readable fields blank, whatever the client
-        // sent. Stamps, fence, deleted flag and sequence stay as the merge made them.
+        // A live session record or session facet row is stored with its readable fields blank,
+        // whatever the client sent. Stamps, fence, deleted flag and sequence stay as the merge
+        // made them.
         let state: EntitySyncState = merged.state;
-        if (isSessionRecord(op) && !state.deleted) {
-          state = { ...state, envelope: blankSessionEnvelope(state.envelope) };
+        const blanked = state.deleted ? null : blankStoredSessionEnvelope(op, state.envelope);
+        if (blanked) {
+          state = { ...state, envelope: blanked };
           if (current && sameStoredSyncState(current, state)) continue;
         }
         const envLen = new TextEncoder().encode(JSON.stringify(state.envelope)).length;

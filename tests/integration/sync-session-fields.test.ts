@@ -235,9 +235,10 @@ const READABLE = {
   rex_block: "%17",
   attentionMessage: "Which rounding mode should the totals use?",
   pinnedTitle: "Invoice rounding (pinned)",
+  pluginNote: "Plugin note about the invoice exporter",
 };
 const MARKERS = [READABLE.prompt.slice(0, 40), READABLE.title, READABLE.cwd, READABLE.project, READABLE.headline,
-  READABLE.rex_session, READABLE.attentionMessage];
+  READABLE.rex_session, READABLE.attentionMessage, READABLE.pluginNote];
 
 function releasedSession(id: string, hostId: string, overrides: Session = {}): Session {
   return {
@@ -246,7 +247,7 @@ function releasedSession(id: string, hostId: string, overrides: Session = {}): S
     account_id: "work", session_id: `${id}-conv`, state: "needs_you", headline: READABLE.headline,
     created_at_secs: 1_765_100_000, updated_at_secs: 1_765_100_000, host_id: hostId, model: "opus",
     attention: { kind: "question", message: READABLE.attentionMessage, since_secs: 1_765_100_030 },
-    facets: { lane: "billing" },
+    facets: { "vapor.mission": { id: "m-1" }, "lane-notes": { text: READABLE.pluginNote } },
     ...overrides,
   };
 }
@@ -324,6 +325,7 @@ describe("session records are stored with their readable fields blank", () => {
       ...releasedSession("s-unpinned", "host-a"),
       prompt: "", title: "Session on another computer", cwd: "", project: "", headline: "", rex_session: "",
       rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
+      facets: { "vapor.mission": { id: "m-1" }, "lane-notes": {} },
     });
     const pinned = JSON.parse(r.entity("core_tasks", "s-pinned").envelope_json) as Session;
     assert.equal(pinned["title"], READABLE.pinnedTitle, "a title the person pinned is kept");
@@ -373,6 +375,7 @@ describe("session records are stored with their readable fields blank", () => {
     const blank = releasedSession("s-new", "host-a", {
       prompt: "", title: "Session on another computer", cwd: "", project: "", headline: "", rex_session: "",
       rex_window: null, rex_block: null, attention: { kind: "question", message: "", since_secs: 1_765_100_030 },
+      facets: { "vapor.mission": { id: "m-1" }, "lane-notes": {} },
     });
     const pinned = { ...blank, id: "s-new-pinned", title: "Typed by the person", title_pinned: true };
     const ops = [host.write(blank), host.write(pinned)];
@@ -658,5 +661,153 @@ describe("session records are stored with their readable fields blank", () => {
     await r.pull("phone-1");
     await r.pull("mac-2");
     assert.equal(await r.getBlob("phone-1", sha), 200);
+  });
+
+  it("session facet rows are stored by the allow-list, an account facet row as sent, and a resend is a no-op", async () => {
+    const r = await relay();
+    const { phoneEvents } = await r.connect();
+    const today = new TodaysRelay();
+    const facetRow = (localSeq: number, kind: string, id: string, ns: string, value: unknown, at: number): SyncOp => ({
+      localSeq, namespace: "core", table: "core_record_facets", pk: JSON.stringify([kind, id, ns]), op: "upsert",
+      hlc: stamp(T0 + at, MAC), fence: 0, changedCols: { value }, envelope: { value } });
+    const landing = { repo: "acme/ledger-app", pr: 42, url: "https://example.test/acme/ledger-app/pull/42", phase: "checking",
+      checks_passed: 3, checks_total: 5, detail: READABLE.headline };
+    const art = { icon_sha256: "0".repeat(64), hue: 210 };
+    const ops = [
+      facetRow(1, "session", "s-1", "vapor.landing", landing, 1000),
+      facetRow(2, "session", "s-1", "lane-notes", { text: READABLE.pluginNote }, 1000),
+      facetRow(3, "session", "s-1", "session-art", art, 1000),
+      facetRow(4, "session", "s-1", "__proto__", { text: READABLE.pluginNote }, 1000),
+      facetRow(5, "account", "work", "lane-notes", { text: READABLE.pluginNote }, 1000),
+    ];
+    const res = await r.push("mac-1", ops);
+    assert.equal(res.status, 200, res.text);
+    assert.deepEqual([res.body.accepted, res.body.serverSeq], Object.values(today.push(ops)));
+    const stored = (ns: string, kind = "session", id = "s-1") => r.entity("core_record_facets", JSON.stringify([kind, id, ns]));
+    assert.deepEqual(JSON.parse(stored("vapor.landing").envelope_json), { value: { ...landing, repo: "", url: "", detail: "" } });
+    assert.equal(stored("lane-notes").envelope_json, '{"value":{}}');
+    assert.equal(stored("__proto__").envelope_json, '{"value":{}}');
+    assert.equal(stored("session-art").envelope_json, JSON.stringify(today.row("core_record_facets", ops[2]!.pk).envelope));
+    assert.equal(stored("lane-notes", "account", "work").envelope_json, JSON.stringify(today.row("core_record_facets", ops[4]!.pk).envelope),
+      "an account facet row is stored as sent");
+    for (const op of ops) assertStampsAndSequences(r.entity("core_record_facets", op.pk), today.row("core_record_facets", op.pk), op.pk);
+    const sessionText = r.changelog().filter((c) => c.pk.startsWith('["session"')).map((c) => c.envelope_json).join("\n");
+    assertNoReadable(sessionText, "the session facet changelog");
+    assert.equal(sessionText.includes("acme/ledger-app"), false);
+    const delta = JSON.stringify(phoneEvents().filter((e) => e["type"] === "sync_delta"));
+    assert.equal(delta.includes("acme/ledger-app"), false);
+    const pulled = await r.pull("phone-1");
+    assert.equal(pulled.text.includes("acme/ledger-app"), false);
+    // The same rows again at the same stamps: nothing is written, as today's relay answers.
+    const deltasBefore = phoneEvents().filter((e) => e["type"] === "sync_delta").length;
+    const again = ops.map((op, i) => ({ ...op, localSeq: 10 + i }));
+    const second = await r.push("mac-1", again);
+    assert.deepEqual([second.body.accepted, second.body.serverSeq], Object.values(today.push(again)));
+    assert.equal(second.body.accepted, 0);
+    assert.equal(r.changelog().length, ops.length);
+    assert.equal(phoneEvents().filter((e) => e["type"] === "sync_delta").length, deltasBefore);
+  });
+
+  it("the facets bag of a session record is stored by the allow-list", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const facets = {
+      "vapor.native_session": { id: "0f8fad5b-d9cb-469f-a165-70867728950e", account_id: "work" },
+      "vapor.landing": { repo: "acme/ledger-app", pr: 42, url: "https://example.test/pull/42", phase: "merging", checks_passed: 5, checks_total: 5 },
+      "vapor.future": { note: READABLE.pluginNote },
+      "lane-notes": { text: READABLE.pluginNote },
+    };
+    await r.push("mac-1", [host.write(releasedSession("s-bag", "host-a", { facets }))]);
+    const stored = (JSON.parse(r.entity("core_tasks", "s-bag").envelope_json) as Session)["facets"];
+    assert.equal(JSON.stringify(stored), JSON.stringify({
+      "vapor.native_session": facets["vapor.native_session"],
+      "vapor.landing": { ...facets["vapor.landing"], repo: "", url: "" },
+      "vapor.future": {},
+      "lane-notes": {},
+    }));
+    assertNoReadable(r.dump(), "the tenant database");
+  });
+
+  it("a facets bag carried as an upload reference is stored as an empty bag; the upload stays", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const bag = new TextEncoder().encode(JSON.stringify({ "lane-notes": { text: "x".repeat(9000) } }));
+    const sha = await r.putBlob("mac-1", bag);
+    const ref = { _vapor_blob: { sha256: sha, bytes: bag.byteLength, mime: "application/json" } };
+    const res = await r.push("mac-1", [host.write(releasedSession("s-bigbag", "host-a", { facets: ref }))]);
+    assert.equal(res.status, 200, res.text);
+    const stored = (JSON.parse(r.entity("core_tasks", "s-bigbag").envelope_json) as Session)["facets"];
+    assert.notDeepEqual(stored, { _vapor_blob: {} }, `stored facets: ${JSON.stringify(stored)}`);
+    assert.deepEqual(stored, {});
+    assert.equal((await r.pull("phone-1")).text.includes('"_vapor_blob":{}'), false);
+    assert.equal(await r.getBlob("mac-1", sha), 200, "the upload is not deleted");
+  });
+
+  it("a facets bag at the 8 KiB boundary: inline it gets today's answer, one byte over as an upload it is stored empty", async () => {
+    const r = await relay();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const base = releasedSession("s-edge", "host-a", { facets: { "lane-notes": { text: "" } } });
+    const envelopeBytes = (session: Session) => new TextEncoder().encode(JSON.stringify(host.write(session).envelope)).length;
+    const pad = 8192 - envelopeBytes(base);
+    assert.ok(pad > 0);
+    const atEdge = releasedSession("s-edge", "host-a", { facets: { "lane-notes": { text: "x".repeat(pad) } } });
+    const op = new ReleasedHost("mac-1", MAC).write(atEdge);
+    assert.equal(new TextEncoder().encode(JSON.stringify(op.envelope)).length, 8192);
+    const inline = await r.push("mac-1", [op]);
+    assert.equal(inline.status, 200, inline.text);
+    assert.deepEqual([inline.body.accepted, inline.body.serverSeq], Object.values(today.push([op])));
+    assert.deepEqual((JSON.parse(r.entity("core_tasks", "s-edge").envelope_json) as Session)["facets"], { "lane-notes": {} });
+    const over = new TextEncoder().encode(JSON.stringify({ "lane-notes": { text: "x".repeat(pad + 1) } }));
+    const sha = await r.putBlob("mac-1", over);
+    const ref = { _vapor_blob: { sha256: sha, bytes: over.byteLength, mime: "application/json" } };
+    const second = await r.push("mac-1", [host.write({ ...atEdge, facets: ref, state: "working" })]);
+    assert.equal(second.status, 200, second.text);
+    assert.deepEqual((JSON.parse(r.entity("core_tasks", "s-edge").envelope_json) as Session)["facets"], {});
+  });
+
+  it("a facet row whose value is an upload reference: landing and unlisted are stored as {}, an allow-listed one as sent", async () => {
+    const r = await relay();
+    const big = new TextEncoder().encode(JSON.stringify({ repo: "acme/ledger-app", detail: "x".repeat(9000) }));
+    const sha = await r.putBlob("mac-1", big);
+    const ref = { _vapor_blob: { sha256: sha, bytes: big.byteLength, mime: "application/json" } };
+    const row = (localSeq: number, ns: string): SyncOp => ({ localSeq, namespace: "core", table: "core_record_facets",
+      pk: JSON.stringify(["session", "s-1", ns]), op: "upsert", hlc: stamp(T0 + 1000, MAC), fence: 0, changedCols: { value: ref }, envelope: { value: ref } });
+    const res = await r.push("mac-1", [row(1, "vapor.landing"), row(2, "lane-notes"), row(3, "session-art")]);
+    assert.equal(res.status, 200, res.text);
+    const value = (ns: string) => JSON.parse(r.entity("core_record_facets", JSON.stringify(["session", "s-1", ns])).envelope_json)["value"];
+    assert.deepEqual(value("vapor.landing"), {});
+    assert.deepEqual(value("lane-notes"), {});
+    assert.deepEqual(value("session-art"), ref);
+  });
+
+  it("key spellings: malformed keys never throw or reject the batch, non-canonical session keys are blanked, other kinds untouched", async () => {
+    const r = await relay();
+    const row = (localSeq: number, pk: string): SyncOp => ({ localSeq, namespace: "core", table: "core_record_facets", pk, op: "upsert",
+      hlc: stamp(T0 + 1000, MAC), fence: 0, changedCols: { value: { text: READABLE.pluginNote } }, envelope: { value: { text: READABLE.pluginNote } } });
+    const pks = ['not json', '{"a":1}', '["session","s-1"]', '["session","s-1",7]', '["session","s-1",["x"]]', '["Session","s-1","lane-notes"]',
+      '["session", "s-1", "lane-notes"]', '["\\u0073ession","s-2","lane-notes"]', '["session","s-3","constructor"]', '["session","s-4","vapor.mission "]',
+      '["session","s-5","VAPOR.MISSION"]', '["session","s-6","vapor.landing.x"]', '['.repeat(250) + ']'.repeat(250)];
+    const res = await r.push("mac-1", pks.map((pk, i) => row(i + 1, pk)));
+    assert.equal(res.status, 200, res.text);
+    assert.equal(res.body.accepted, pks.length);
+    const value = (pk: string) => JSON.parse(r.entity("core_record_facets", pk).envelope_json)["value"];
+    for (const pk of pks.slice(0, 6).concat([pks[12]!])) assert.deepEqual(value(pk), { text: READABLE.pluginNote }, pk);
+    for (const pk of pks.slice(6, 12)) assert.deepEqual(value(pk), {}, pk);
+    assert.equal(({} as Record<string, unknown>)["text"], undefined);
+  });
+
+  it("a session record stored readable before this change is blanked, facets included, when it is next written", async () => {
+    const r = await relay();
+    const host = new ReleasedHost("mac-1", MAC);
+    await r.push("mac-1", [host.write(releasedSession("s-old", "host-a"))]);
+    const readable = { ...JSON.parse(r.entity("core_tasks", "s-old").envelope_json), prompt: READABLE.prompt, facets: { "lane-notes": { text: READABLE.pluginNote } } };
+    r.tenant().prepare("UPDATE _vapor_entities SET envelope_json=? WHERE pk='s-old'").run(JSON.stringify(readable));
+    await r.push("mac-1", [host.write({ ...releasedSession("s-old", "host-a"), state: "working" })]);
+    const stored = JSON.parse(r.entity("core_tasks", "s-old").envelope_json);
+    assert.equal(stored.prompt, "");
+    assert.deepEqual(stored.facets, { "lane-notes": {} });
+    assert.equal(r.changelog().at(-1)!.envelope_json.includes(READABLE.pluginNote), false);
+    assert.equal((await r.pull("phone-1")).text.includes(READABLE.pluginNote), false);
   });
 });
