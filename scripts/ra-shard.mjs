@@ -42,9 +42,19 @@ if (selected.length === 0) {
   process.exit(0);
 }
 
-const res = spawnSync(
-  "npx",
-  ["--no-install", "ra", "check", "--jobs", String(jobs), "--url", url, ...selected],
-  { stdio: "inherit", env: process.env },
-);
-process.exit(res.status ?? 1);
+// The homepage captures five views of a long page. Parallel full-page screenshots
+// can starve its Chromium renderer on a hosted runner. Give each view a turn,
+// then reuse parallel workers for the remaining states.
+const batches = [];
+if (selected.includes("home")) batches.push({ states: ["home"], jobs: "1" });
+const otherStates = selected.filter(state => state !== "home");
+if (otherStates.length) batches.push({ states: otherStates, jobs });
+
+for (const batch of batches) {
+  const result = spawnSync(
+    "npx",
+    ["--no-install", "ra", "check", "--jobs", batch.jobs, "--url", url, ...batch.states],
+    { stdio: "inherit", env: process.env },
+  );
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
