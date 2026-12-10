@@ -45,6 +45,7 @@ import {
   buildLiveChillSeaParams,
   computeLocalSeasideTimePresets,
   type LiveSeasideWeatherSummary,
+  type SeasideSeaStateOverride,
   type SeasideTimePreset,
   type SeasideWeatherOverride,
 } from "./lab/live-location-ocean";
@@ -444,12 +445,21 @@ const WEATHER_OPTIONS: readonly { readonly id: SeasideWeatherOverride; readonly 
   { id: "rain", label: "Rain" },
 ];
 
+const SEA_STATE_OPTIONS: readonly { readonly id: SeasideSeaStateOverride; readonly label: string }[] = [
+  { id: "glassy", label: "Glassy" },
+  { id: "calm", label: "Calm" },
+  { id: "breezy", label: "Breezy" },
+  { id: "rough", label: "Rough" },
+  { id: "stormy", label: "Stormy" },
+];
+
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsGroupRef = useRef<HTMLDivElement | null>(null);
   const weatherRef = useRef<LocalWeatherPayload | null>(null);
   const overrideTimeRef = useRef<number | null>(null);
   const overrideWeatherRef = useRef<SeasideWeatherOverride | null>(null);
+  const overrideSeaStateRef = useRef<SeasideSeaStateOverride | null>(null);
   const overrideRevisionRef = useRef(0);
   const [webglFallback, setWebglFallback] = useState(false);
   const [locBusy, setLocBusy] = useState(false);
@@ -457,6 +467,7 @@ export function LaptopByTheSeaStage() {
   const [controlsOpen, setControlsOpen] = useState(false);
   const [overrideTimeHours, setOverrideTimeHours] = useState<number | null>(null);
   const [overrideWeather, setOverrideWeather] = useState<SeasideWeatherOverride | null>(null);
+  const [overrideSeaState, setOverrideSeaState] = useState<SeasideSeaStateOverride | null>(null);
   const [hud, setHud] = useState<{
     readonly locationLabel: string;
     readonly clockLabel: string;
@@ -489,6 +500,7 @@ export function LaptopByTheSeaStage() {
       weatherPayload: weatherRef.current,
       overrideTimeHours: overrideTimeRef.current,
       overrideWeather: overrideWeatherRef.current,
+      overrideSeaState: overrideSeaStateRef.current,
     });
     const solar = evaluateSolarState(summary.params);
     setHud({
@@ -524,12 +536,21 @@ export function LaptopByTheSeaStage() {
     syncHudFromCurrent();
   };
 
+  const handleSetSeaStateOverride = (seaState: SeasideSeaStateOverride | null) => {
+    overrideSeaStateRef.current = seaState;
+    overrideRevisionRef.current += 1;
+    setOverrideSeaState(seaState);
+    syncHudFromCurrent();
+  };
+
   const handleResetToLive = () => {
     overrideTimeRef.current = null;
     overrideWeatherRef.current = null;
+    overrideSeaStateRef.current = null;
     overrideRevisionRef.current += 1;
     setOverrideTimeHours(null);
     setOverrideWeather(null);
+    setOverrideSeaState(null);
     syncHudFromCurrent();
   };
 
@@ -983,6 +1004,7 @@ export function LaptopByTheSeaStage() {
           weatherPayload: weatherRef.current,
           overrideTimeHours: overrideTimeRef.current,
           overrideWeather: overrideWeatherRef.current,
+          overrideSeaState: overrideSeaStateRef.current,
         });
         weatherChanged =
           syncedOverrideRev !== overrideRevisionRef.current ||
@@ -997,7 +1019,8 @@ export function LaptopByTheSeaStage() {
       const p = isSoftwareGl
         ? { ...liveSummary.params, cloudQuality: "fast" as const }
         : liveSummary.params;
-      const simDt = reducedMotion ? 0 : (dtMs * 0.001) * 0.56;
+      const wavePace = 0.56 + Math.min(0.42, Math.max(0, p.windSpeedMps - 4.5) * 0.024);
+      const simDt = reducedMotion ? 0 : (dtMs * 0.001) * wavePace;
       simTimeSec += simDt;
 
       // Advance live Vapor Menu Bar typing + Rex 3-pane terminal animation!
@@ -1486,6 +1509,7 @@ export function LaptopByTheSeaStage() {
             weatherPayload: weatherRef.current,
             overrideTimeHours: overrideTimeRef.current,
             overrideWeather: overrideWeatherRef.current,
+            overrideSeaState: overrideSeaStateRef.current,
           });
           weatherChanged =
             syncedOverrideRev !== overrideRevisionRef.current ||
@@ -1497,7 +1521,8 @@ export function LaptopByTheSeaStage() {
           lastLiveSyncMs = performance.now();
         }
 
-        const simDt = reducedMotion ? 0 : dtMs * 0.001 * 0.56;
+        const wavePace = 0.56 + Math.min(0.42, Math.max(0, liveSummary.params.windSpeedMps - 4.5) * 0.024);
+        const simDt = reducedMotion ? 0 : dtMs * 0.001 * wavePace;
         simTimeSec += simDt;
 
         if (!reducedMotion) {
@@ -1793,6 +1818,33 @@ export function LaptopByTheSeaStage() {
                     aria-pressed={overrideWeather === opt.id}
                     onClick={() => handleSetWeatherOverride(opt.id)}
                     style={chipStyle(overrideWeather === opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
+                Sea
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                <button
+                  type="button"
+                  aria-pressed={overrideSeaState === null}
+                  onClick={() => handleSetSeaStateOverride(null)}
+                  style={chipStyle(overrideSeaState === null)}
+                >
+                  Live
+                </button>
+                {SEA_STATE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={overrideSeaState === opt.id}
+                    onClick={() => handleSetSeaStateOverride(opt.id)}
+                    style={chipStyle(overrideSeaState === opt.id)}
                   >
                     {opt.label}
                   </button>
