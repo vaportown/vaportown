@@ -1986,6 +1986,44 @@ export class UserPoolDO {
     const relaySubPath = pathname.startsWith("/api/relay")
       ? pathname.slice("/api/relay".length)
       : pathname;
+    const archive = /^\/v1\/tasks\/([^/]+)\/archive$/.exec(relaySubPath);
+    if (archive) {
+      if (method !== "POST") return jsonResponse({ error: "Archive requires POST." }, 405);
+      const hosts = url.searchParams.getAll("host_id");
+      const hostId = hosts[0];
+      if (!this.accountId || hosts.length !== 1 || !hostId?.trim() || hostId.length > 256 ||
+          [...url.searchParams.keys()].some(key => key !== "host_id")) {
+        return jsonResponse({ error: "Select the owning host." }, 400);
+      }
+      let id: string;
+      try { id = decodeURIComponent(archive[1]!); } catch { return jsonResponse({ error: "Invalid session." }, 400); }
+      if (!id || id === "." || id === ".." || /[\p{Cc}/]/u.test(id) || new TextEncoder().encode(id).length > 2048) {
+        return jsonResponse({ error: "Invalid session." }, 400);
+      }
+      const bytes = await readLimitedBody(request, 8192);
+      if (!bytes) return jsonResponse({ error: "Archive selection exceeds 8 KiB." }, 413);
+      let input: Record<string, unknown> | null;
+      try { input = asObj(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); }
+      catch { input = null; }
+      const keys = ["action", "host_id", "session_id", "created_at_secs", "updated_at_secs", "pid", "rex_session", "rex_window", "rex_block"];
+      if (!input || Object.keys(input).some(key => !keys.includes(key)) || input.host_id !== hostId ||
+          (input.action !== "archive" && input.action !== "stop") || typeof input.rex_session !== "string" ||
+          ![input.created_at_secs, input.updated_at_secs].every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0) ||
+          (input.pid != null && !(typeof input.pid === "number" && Number.isInteger(input.pid) && input.pid > 0 && input.pid <= 0xffffffff)) ||
+          ![input.session_id, input.rex_window, input.rex_block].every(v => v == null || typeof v === "string")) {
+        return jsonResponse({ error: "Invalid session selection." }, 400);
+      }
+      const host = this.hosts.get(hostId);
+      if (!host || this.isDemoHost(host)) return jsonResponse({ error: "Selected host is offline." }, 503);
+      const response = await this.dispatchToAuthorizedHost(this.accountId, hostId, method,
+        "/v1/tasks/" + encodeURIComponent(id) + "/archive", input);
+      if (!response.ok) return jsonResponse({ error: "The owning host could not confirm this selection." }, response.status);
+      const outcome = asObj(await response.json().catch(() => null))?.outcome;
+      if (input.action === "stop" ? outcome !== "stop_requested" : outcome !== "closed" && outcome !== "working") {
+        return jsonResponse({ error: "Invalid host response." }, 502);
+      }
+      return jsonResponse({ outcome });
+    }
     const rename = /^\/v1\/tasks\/([^/]+)\/rename$/.exec(relaySubPath);
     if (rename) {
       if (method !== "POST") return jsonResponse({ error: "Task rename requires POST" }, 405);
