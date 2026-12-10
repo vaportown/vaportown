@@ -102,6 +102,8 @@ jobs:
           CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
           POSTHOG_TOKEN: ${{ vars.POSTHOG_TOKEN }}
           STRIPE_PRICE_ID: ${{ vars.STRIPE_PRICE_ID }}
+          STRIPE_PRICE_ID_ANNUAL: ${{ vars.STRIPE_PRICE_ID_ANNUAL }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
           STRIPE_PORTAL_CONFIG_ID: ${{ vars.STRIPE_PORTAL_CONFIG_ID }}
           APNS_KEY_ID: ${{ vars.APNS_KEY_ID }}
           APNS_TEAM_ID: ${{ vars.APNS_TEAM_ID }}
@@ -112,6 +114,7 @@ jobs:
           CF_D1_API_TOKEN: ${{ secrets.CF_D1_API_TOKEN }}
           APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
           GITHUB_RELEASES_TOKEN: ${{ secrets.GITHUB_RELEASES_TOKEN }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           TELEMETRY_ENABLED: ${{ vars.TELEMETRY_ENABLED }}
           APP_REVIEW_EMAIL: ${{ vars.APP_REVIEW_EMAIL }}
           APP_REVIEW_CODE_SHA256: ${{ secrets.APP_REVIEW_CODE_SHA256 }}
