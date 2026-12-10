@@ -245,6 +245,19 @@ describe("Vapor Town simulation (PBT)", () => {
     assert.ok(outdoors <= 3, `${outdoors} people out in a Sunday gale at 9.95`);
   });
 
+  it("keeps the class sheltered across both recess bells during a gale", () => {
+    const day = 20000;
+    const sim = new VillageSim(PLAN);
+    for (const hour of [8.1, 10.5, 10.85, 12.5, 13.15]) {
+      const t = (day * 24 + hour) * HOUR;
+      sim.advanceTo(t, gale);
+      for (const pupil of sim.villagers.filter(v => v.child || v.role === "teacher")) {
+        assert.equal(sim.sample(pupil.id, t, {} as AgentSample).visible, false,
+          `${pupil.role} left cover at ${hour} during the gale`);
+      }
+    }
+  });
+
   it("lights every lamp by night and none by day in fair weather", () => {
     fc.assert(
       fc.property(dayIndex, (day) => {

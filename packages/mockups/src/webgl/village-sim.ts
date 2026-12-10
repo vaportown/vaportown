@@ -656,7 +656,17 @@ export class VillageSim {
     if (!intent) intent = this.bedtime(agent, now);
 
     const conditions = this.conditionsAt(now);
-    if (intent.fair && foul(conditions)) intent = this.shelter(agent, intent, now, day);
+    const destination = this.plan.places[intent.place]?.kind;
+    const schoolTrip = (agent.child || agent.role === "teacher") &&
+      (destination === "school" || destination === "schoolyard");
+    if (conditions.storm > 0.45 && schoolTrip) {
+      // Stay under the current roof when the bell rings in a storm.
+      // A class already outside takes shelter at the school.
+      const roof = agent.hidden && this.plan.places[agent.place]?.indoor ? agent.place : this.first("school");
+      intent = { act: "inside", place: roof >= 0 ? roof : agent.home, until: intent.until, gait: "run" };
+    } else if (intent.fair && foul(conditions)) {
+      intent = this.shelter(agent, intent, now, day);
+    }
 
     const place = intent.place >= 0 ? this.plan.places[intent.place]! : null;
     let target = intent.node ?? agent.node;
