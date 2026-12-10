@@ -18,8 +18,8 @@ import {
 // vaportown/vapor) and its own test against it. Change both copies together, in pull requests
 // that land as a pair, and update the source commit and SHA-256 below.
 const FIXTURE_PATH = fileURLToPath(new URL("../fixtures/session_facet_blanking.json", import.meta.url));
-const SOURCE_COMMIT = "8e77cea41bf300756c324ca50ed6c60f22728cdd";
-const FIXTURE_SHA256 = "6a6c0ca2d6c51d30f001c3138db6a2a8cda005f8c1c1f0ea01b839dfe32eab4b";
+const SOURCE_COMMIT = "068a7d8a5d8157391dd2d31b02ff79158e268ca0";
+const FIXTURE_SHA256 = "f7dcc6767dc2fc313695997c9d3fb4979f1715bb6c41099976a52085e99eedfb";
 
 type Fixture = {
   pass: string[];
