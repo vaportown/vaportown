@@ -467,14 +467,14 @@ function OceanWebGlCanvas({
         style={{
           height: 280,
           borderRadius: 10,
-          border: "1px solid var(--vapor-rule)",
+          border: "1px solid var(--rule)",
           background: "#121824",
           color: "#f2f2f0",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           padding: 20,
-          fontFamily: "var(--vapor-font-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -493,7 +493,7 @@ function OceanWebGlCanvas({
         height: 310,
         display: "block",
         borderRadius: 10,
-        border: "1px solid var(--vapor-rule)",
+        border: "1px solid var(--rule)",
         background: "#0d1320",
       }}
     />
@@ -568,8 +568,8 @@ const CARD_STYLE: React.CSSProperties = {
   margin: "24px 0",
   padding: "18px 20px",
   borderRadius: 12,
-  border: "1px solid var(--vapor-rule)",
-  background: "var(--vapor-surface-sub)",
+  border: "1px solid var(--rule)",
+  background: "var(--surface-sub)",
 };
 
 const HEADER_ROW_STYLE: React.CSSProperties = {
@@ -582,14 +582,24 @@ const HEADER_ROW_STYLE: React.CSSProperties = {
 };
 
 const PILL_BTN_BASE: React.CSSProperties = {
-  fontFamily: "var(--vapor-font-mono)",
+  fontFamily: "var(--font-mono)",
   fontSize: 12,
   padding: "6px 11px",
   borderRadius: 6,
-  border: "1px solid var(--vapor-rule)",
+  border: "1px solid var(--rule)",
   cursor: "pointer",
-  transition: "background 120ms ease, color 120ms ease",
+  transition: "background 120ms ease, color 120ms ease, border-color 120ms ease",
 };
+
+function pillStyle(active: boolean): React.CSSProperties {
+  return {
+    ...PILL_BTN_BASE,
+    background: active ? "var(--accent)" : "var(--surface-sub)",
+    color: active ? "var(--accent-ink)" : "inherit",
+    borderColor: active ? "var(--accent)" : "var(--rule)",
+    fontWeight: active ? 700 : 500,
+  };
+}
 
 /**
  * Lab 1: Live Diurnal & Weather Seascape Explorer (WebGL 2 powered by @vaportown/seascape GLSL)
@@ -621,19 +631,14 @@ export function DiurnalOceanLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Interactive Lab 1: Diurnal Sky, Cumulus &amp; Weather Sandbox
           </strong>
-          <span style={{ fontSize: 12, color: "var(--vapor-fg-muted)" }}>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
             Live WebGL 2 fragment shader importing GLSL primitives directly from @vaportown/seascape.
           </span>
         </div>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          style={{
-            ...PILL_BTN_BASE,
-            background: paused ? "var(--vapor-accent)" : "transparent",
-            color: paused ? "#121212" : "var(--vapor-fg)",
-            fontWeight: 600,
-          }}
+          style={pillStyle(paused)}
         >
           {paused ? "Resume waves" : "Pause"}
         </button>
@@ -647,13 +652,7 @@ export function DiurnalOceanLab() {
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset)}
-              style={{
-                ...PILL_BTN_BASE,
-                background: active ? "var(--vapor-accent)" : "transparent",
-                color: active ? "#121212" : "var(--vapor-fg)",
-                borderColor: active ? "var(--vapor-accent)" : "var(--vapor-rule)",
-                fontWeight: active ? 700 : 500,
-              }}
+              style={pillStyle(active)}
             >
               {preset.label}
             </button>
@@ -679,8 +678,9 @@ export function DiurnalOceanLab() {
           gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
           gap: 14,
           marginTop: 14,
-          fontFamily: "var(--vapor-font-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
+          accentColor: "var(--accent)",
         }}
       >
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -803,19 +803,14 @@ export function OceanPipelineLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Interactive Lab 2: 4-Pass Shader Pipeline Inspector
           </strong>
-          <span style={{ fontSize: 12, color: "var(--vapor-fg-muted)" }}>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
             Step or scrub smoothly through every intermediate GPU stage from projected plane to ACES beauty.
           </span>
         </div>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          style={{
-            ...PILL_BTN_BASE,
-            background: paused ? "var(--vapor-accent)" : "transparent",
-            color: paused ? "#121212" : "var(--vapor-fg)",
-            fontWeight: 600,
-          }}
+          style={pillStyle(paused)}
         >
           {paused ? "Resume" : "Pause"}
         </button>
@@ -829,13 +824,7 @@ export function OceanPipelineLab() {
               key={item.mode}
               type="button"
               onClick={() => setPassMode(item.mode)}
-              style={{
-                ...PILL_BTN_BASE,
-                background: active ? "var(--vapor-accent)" : "transparent",
-                color: active ? "#121212" : "var(--vapor-fg)",
-                borderColor: active ? "var(--vapor-accent)" : "var(--vapor-rule)",
-                fontWeight: active ? 700 : 500,
-              }}
+              style={pillStyle(active)}
             >
               {item.label}
             </button>
@@ -861,8 +850,9 @@ export function OceanPipelineLab() {
           display: "flex",
           flexDirection: "column",
           gap: 8,
-          fontFamily: "var(--vapor-font-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
+          accentColor: "var(--accent)",
         }}
       >
         <label style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -877,8 +867,8 @@ export function OceanPipelineLab() {
             style={{ flex: 1 }}
           />
         </label>
-        <p style={{ margin: 0, color: "var(--vapor-fg-muted)", fontFamily: "inherit", fontSize: 13 }}>
-          <strong style={{ color: "var(--vapor-fg)" }}>{activePass.label}:</strong> {activePass.summary}
+        <p style={{ margin: 0, color: "var(--muted)", fontFamily: "inherit", fontSize: 13 }}>
+          <strong style={{ color: "inherit" }}>{activePass.label}:</strong> {activePass.summary}
         </p>
       </div>
     </figure>
@@ -952,7 +942,7 @@ export function WaveOctavesLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Interactive Lab 3: Trochoidal Swell Octaves &amp; Distance-Gated LOD
           </strong>
-          <span style={{ fontSize: 12, color: "var(--vapor-fg-muted)" }}>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
             Toggle wave octaves and push camera distance toward the horizon to inspect detailAtten and eps(dist).
           </span>
         </div>
@@ -969,13 +959,7 @@ export function WaveOctavesLab() {
             key={label as string}
             type="button"
             onClick={() => (setter as (fn: (v: boolean) => boolean) => void)((v) => !v)}
-            style={{
-              ...PILL_BTN_BASE,
-              background: enabled ? "var(--vapor-accent)" : "transparent",
-              color: enabled ? "#121212" : "var(--vapor-fg)",
-              borderColor: enabled ? "var(--vapor-accent)" : "var(--vapor-rule)",
-              fontWeight: enabled ? 700 : 500,
-            }}
+            style={pillStyle(Boolean(enabled))}
           >
             {enabled ? "● " : "○ "}
             {label as string}
@@ -992,7 +976,7 @@ export function WaveOctavesLab() {
           height: "auto",
           display: "block",
           borderRadius: 8,
-          border: "1px solid var(--vapor-rule)",
+          border: "1px solid var(--rule)",
           background: "#12161f",
         }}
       >
@@ -1004,7 +988,7 @@ export function WaveOctavesLab() {
           y="24"
           fill="#f2f2f0"
           fontSize="12"
-          fontFamily="var(--vapor-font-mono)"
+          fontFamily="var(--font-mono)"
         >
           dist = {distanceM} m · detailAtten = {detailAtten.toFixed(2)} · finite-diff eps = {adaptiveEps.toFixed(2)} m
         </text>
@@ -1013,7 +997,7 @@ export function WaveOctavesLab() {
           y="42"
           fill={detailAtten <= 0.02 ? "#e85d2a" : "#98c6dc"}
           fontSize="11"
-          fontFamily="var(--vapor-font-mono)"
+          fontFamily="var(--font-mono)"
         >
           {detailAtten <= 0.02
             ? "High-frequency fBm branch skipped (0 noise taps at horizon)"
@@ -1027,8 +1011,9 @@ export function WaveOctavesLab() {
           alignItems: "center",
           gap: 12,
           marginTop: 12,
-          fontFamily: "var(--vapor-font-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
+          accentColor: "var(--accent)",
         }}
       >
         <span style={{ minWidth: 160 }}>Distance: {distanceM} m</span>
@@ -1110,7 +1095,7 @@ export function FresnelCoxMunkLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Interactive Lab 4: Rough-Sea Fresnel &amp; Cox-Munk Glitter Distribution
           </strong>
-          <span style={{ fontSize: 12, color: "var(--vapor-fg-muted)" }}>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
             As wind roughness sigma increases, grazing mirror reflectance drops while the Cox-Munk sun path widens.
           </span>
         </div>
@@ -1125,7 +1110,7 @@ export function FresnelCoxMunkLab() {
           height: "auto",
           display: "block",
           borderRadius: 8,
-          border: "1px solid var(--vapor-rule)",
+          border: "1px solid var(--rule)",
           background: "#12161f",
         }}
       >
@@ -1141,22 +1126,22 @@ export function FresnelCoxMunkLab() {
         />
         <path d={curves.roughPath} fill="none" stroke="#e85d2a" strokeWidth="2.6" />
 
-        <text x="54" y="38" fill="#f2f2f0" fontSize="11.5" fontFamily="var(--vapor-font-mono)">
+        <text x="54" y="38" fill="#f2f2f0" fontSize="11.5" fontFamily="var(--font-mono)">
           Grazing reflectance (2°): mirror = 86% · roughSeaFresnel = {Math.round(curves.grazingRough * 100)}%
         </text>
-        <text x="54" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--vapor-font-mono)">
+        <text x="54" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--font-mono)">
           0° (horizon grazing)
         </text>
-        <text x="540" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--vapor-font-mono)">
+        <text x="540" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--font-mono)">
           90° (looking down)
         </text>
-        <text x="410" y="54" fill="#e85d2a" fontSize="11" fontFamily="var(--vapor-font-mono)">
+        <text x="410" y="54" fill="#e85d2a" fontSize="11" fontFamily="var(--font-mono)">
           ━━ roughSeaFresnel(NdotV, σ)
         </text>
-        <text x="410" y="70" fill="rgba(242,242,240,0.65)" fontSize="11" fontFamily="var(--vapor-font-mono)">
+        <text x="410" y="70" fill="rgba(242,242,240,0.65)" fontSize="11" fontFamily="var(--font-mono)">
           --- Mirror Schlick (σ = 0)
         </text>
-        <text x="410" y="86" fill="#f4ba54" fontSize="11" fontFamily="var(--vapor-font-mono)">
+        <text x="410" y="86" fill="#f4ba54" fontSize="11" fontFamily="var(--font-mono)">
           ━━ Cox-Munk glitter lobe
         </text>
       </svg>
@@ -1167,8 +1152,9 @@ export function FresnelCoxMunkLab() {
           alignItems: "center",
           gap: 12,
           marginTop: 12,
-          fontFamily: "var(--vapor-font-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
+          accentColor: "var(--accent)",
         }}
       >
         <span style={{ minWidth: 180 }}>RMS slope σ = {sigma.toFixed(3)}</span>

@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
   APPEARANCE_MODES,
@@ -194,4 +196,69 @@ test("all five palettes meet WCAG AA contrast in both light and dark modes", () 
       }
     }
   }
+});
+
+test("apps/web/src components do not reference undefined --vapor-* CSS variables", () => {
+  const srcRoot = fileURLToPath(new URL("apps/web/src", root));
+  const violations: string[] = [];
+
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+      } else if (/\.(tsx?|css)$/.test(entry)) {
+        const text = readFileSync(full, "utf8");
+        const matches = text.match(/var\(--vapor-[a-z0-9-]+\)/g);
+        if (matches) {
+          const rel = path.relative(fileURLToPath(root), full);
+          violations.push(`${rel}: ${[...new Set(matches)].join(", ")}`);
+        }
+      }
+    }
+  };
+
+  walk(srcRoot);
+  assert.deepEqual(
+    violations,
+    [],
+    `Found undefined --vapor-* CSS custom properties (use canonical tokens like --accent, --accent-ink, --rule, --muted, --surface-sub, --font-mono):\n${violations.join("\n")}`,
+  );
+});
+
+test("CodeBlock languages used in apps/web/src all resolve in highlighter.ts", async () => {
+  const { normalizeLang, highlightToHtmlAsync } = await import(
+    "../../../apps/web/src/lib/highlighter.ts"
+  );
+  assert.equal(normalizeLang("javascript"), "javascript");
+  assert.equal(normalizeLang("mjs"), "javascript");
+  assert.equal(normalizeLang("glsl"), "glsl");
+  assert.equal(normalizeLang("wgsl"), "wgsl");
+
+  const jsHtml = await highlightToHtmlAsync("export const x = 42;", "mjs");
+  assert.ok(jsHtml.includes("color:"), "Expected highlighted tokens for mjs");
+  const glslHtml = await highlightToHtmlAsync("float h = sin(t);", "glsl");
+  assert.ok(glslHtml.includes("color:"), "Expected highlighted tokens for glsl");
+
+  const srcRoot = fileURLToPath(new URL("apps/web/src", root));
+  const unknown: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+      } else if (entry.endsWith(".tsx")) {
+        const text = readFileSync(full, "utf8");
+        for (const m of text.matchAll(/<CodeBlock[\s\S]*?\blang="([^"]+)"/g)) {
+          const lang = m[1]!;
+          if (lang !== "text" && normalizeLang(lang) === "text") {
+            const rel = path.relative(fileURLToPath(root), full);
+            unknown.push(`${rel}: unsupported CodeBlock lang="${lang}"`);
+          }
+        }
+      }
+    }
+  };
+  walk(srcRoot);
+  assert.deepEqual(unknown, []);
 });
