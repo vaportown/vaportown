@@ -1599,6 +1599,8 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           "Cloud Relay carries the workspace information you open or send, including task prompts, session states, repository names, directory labels, account nicknames, usage readings, Forum posts, and answers.",
           "Full terminal transcripts and model API credentials never leave the host.",
           "For session records synced after this change, Cloud Relay does not store these fields: the prompt, the folder, the automatic title, the project, the headline, the terminal session names, and the question a session is waiting on. It stores them blank, whatever a device sends, and keeps a title you typed yourself. Other computers show such a session as \"Session on another computer\".",
+          "For session records and session facet rows synced after this change, Cloud Relay also stores session facets by an allow-list. The built-in facets that hold only ids, counters, states, times, a class, a version, a colour, a glyph, or a digest are stored as sent: the native session, resume, lost, trigger, mission, routing, settings, and session art. The landing facet is stored without its repository, its URL, and its detail. Every other facet, including every facet a plugin writes, is stored empty.",
+          "Opening a session from another device over Cloud Relay still carries its whole record, facets included, in transit. The blanking applies to what Cloud Relay stores.",
         ],
         terminal: {
           title: "Unpair this machine",

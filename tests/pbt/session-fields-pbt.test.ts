@@ -8,6 +8,10 @@ import fc from "fast-check";
 import {
   SESSION_NEUTRAL_TITLE,
   blankSessionEnvelope,
+  blankSessionFacet,
+  blankSessionFacets,
+  blankStoredSessionEnvelope,
+  sessionFacetRowNamespace,
   isSessionRecord,
   isSyncBlobReference,
 } from "../../packages/domain/src/index.ts";
@@ -40,8 +44,32 @@ const attention = fc.oneof(
   entries(fc.oneof(fc.string(), protoKeys), 5).map((pairs) => Object.fromEntries(pairs)),
 );
 const titlePinned = fc.oneof(fc.constant(true), fc.constant(false), fc.constant("true"), fc.constant(1), fc.constant(null));
+// An oracle written apart from the implementation.
+const PASS = ["vapor.native_session", "vapor.resume", "vapor.lost", "vapor.trigger", "vapor.mission",
+  "vapor.routing", "vapor.settings", "session-art"];
+function expectedFacet(namespace: string, value: unknown): unknown {
+  if (PASS.includes(namespace)) return value;
+  if (namespace === "vapor.landing" && value !== null && typeof value === "object" && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, ["repo", "url", "detail"].includes(k) ? "" : v]));
+  }
+  return {};
+}
+function expectedFacets(value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([ns, v]) => [ns, expectedFacet(ns, v)]));
+}
+const facetNamespace = fc.oneof(fc.constantFrom(...PASS, "vapor.landing", "vapor.future", "plugin.notes", "lane-notes",
+  "__proto__", "constructor", "toString", "valueOf"), fc.string());
+const landing = fc.tuple(
+  fc.array(fc.tuple(fc.constantFrom("repo", "pr", "url", "phase", "checks_passed", "checks_total", "detail", "__proto__"), anyValue), { maxLength: 8 }),
+).map(([pairs]) => Object.fromEntries(pairs));
+const facetsValue = fc.oneof(
+  fc.array(fc.tuple(facetNamespace, fc.oneof(anyValue, landing)), { maxLength: 8 })
+    .map((pairs) => Object.fromEntries([["__proto__", { text: "p" }], ...pairs])),
+  anyValue,
+);
 const NAMED_KEYS = ["id", "prompt", "title", "cwd", "project", "headline", "rex_session", "rex_window", "rex_block",
-  "state", "facets", "host_id", "_col_hlcs"];
+  "state", "host_id", "_col_hlcs"];
 
 // Every envelope holds a "__proto__" key, plus any subset of the named keys and other keys.
 const envelope = fc.tuple(
@@ -50,8 +78,10 @@ const envelope = fc.tuple(
   fc.option(titlePinned, { nil: undefined }),
   entries(fc.oneof(fc.string(), protoKeys), 6),
   anyValue,
-).map(([named, att, pin, extra, proto]) => {
+  fc.option(facetsValue, { nil: undefined }),
+).map(([named, att, pin, extra, proto, facets]) => {
   const pairs: Array<[string, unknown]> = [["__proto__", proto], ...extra, ...named];
+  if (facets !== undefined) pairs.push(["facets", facets]);
   if (att !== undefined) pairs.push(["attention", att]);
   if (pin !== undefined) pairs.push(["title_pinned", pin]);
   return Object.fromEntries(pairs) as Record<string, unknown>;
@@ -68,6 +98,10 @@ it("blank session envelope properties: keys, types, blanks, everything else and 
     for (const [key, value] of Object.entries(input)) {
       assert.ok(own(out, key), `${key} is an own key`);
       const next = out[key];
+      if (key === "facets") {
+        assert.equal(JSON.stringify(next), JSON.stringify(expectedFacets(value)), "facets by the allow-list");
+        continue;
+      }
       if (!NAMED.has(key)) {
         assert.equal(JSON.stringify(next), JSON.stringify(value), `${key} is byte-identical`);
         continue;
@@ -138,4 +172,80 @@ it("applies only to session records", () => {
   assert.equal(isSessionRecord({ namespace: "core", table: "tasks" }), false);
   assert.equal(isSessionRecord({ namespace: "plugin:forum", table: "core_tasks" }), false);
   assert.equal(isSessionRecord({ namespace: "plugin:forum", table: "tasks" }), false);
+});
+
+it("each allow-listed facet namespace is stored as sent", () => {
+  for (const namespace of PASS) {
+    fc.assert(fc.property(fc.oneof(anyValue, landing), (value) => {
+      assert.equal(blankSessionFacet(namespace, value), value);
+      const bag = Object.fromEntries([[namespace, value]]);
+      assert.equal(JSON.stringify(blankSessionFacets(bag)), JSON.stringify(bag), namespace);
+    }), { numRuns: 60 });
+  }
+});
+
+it("the landing facet keeps everything but its repository, URL and detail, and absent keys stay absent", () => {
+  fc.assert(fc.property(landing, (value) => {
+    const out = blankSessionFacet("vapor.landing", value) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(out), Object.keys(value));
+    for (const [key, inner] of Object.entries(value)) {
+      if (["repo", "url", "detail"].includes(key)) assert.equal(out[key], "");
+      else assert.equal(JSON.stringify(out[key]), JSON.stringify(inner));
+    }
+  }), { numRuns: 300 });
+  const full = { repo: "acme/ledger", pr: 42, url: "https://example.test/acme/ledger/pull/42", phase: "checking",
+    checks_passed: 3, checks_total: 5, detail: "Waiting on the billing suite" };
+  assert.deepEqual(blankSessionFacet("vapor.landing", full), { ...full, repo: "", url: "", detail: "" });
+  assert.deepEqual(blankSessionFacet("vapor.landing", { pr: 7, phase: "merged" }), { pr: 7, phase: "merged" });
+  assert.deepEqual(blankSessionFacet("vapor.landing", "acme/ledger#42"), {}, "a landing value that is not an object holds no fields to keep");
+});
+
+it("an unknown, later or plugin namespace is stored as an empty object with its key kept", () => {
+  fc.assert(fc.property(fc.string().filter((ns) => !PASS.includes(ns) && ns !== "vapor.landing"), anyValue, (namespace, value) => {
+    const bag = Object.fromEntries([[namespace, value], ["vapor.mission", { id: "m" }]]);
+    const out = blankSessionFacets(bag) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(out), Object.keys(bag));
+    assert.deepEqual(out[namespace], {});
+    assert.deepEqual(out["vapor.mission"], { id: "m" });
+  }), { numRuns: 300 });
+  for (const namespace of ["vapor.future", "acme-plugin", "plugin:notes", "lane-notes"]) {
+    assert.deepEqual(blankSessionFacet(namespace, { text: "readable" }), {});
+  }
+});
+
+it("prototype-style namespace names are ordinary keys and pollute nothing", () => {
+  const raw = '{"__proto__":{"polluted":"yes","text":"readable"},"constructor":{"text":"readable"},"hasOwnProperty":"readable","session-art":{"icon_sha256":"' + "0".repeat(64) + '"}}';
+  const bag = JSON.parse(raw) as Record<string, unknown>;
+  const out = blankSessionFacets(bag) as Record<string, unknown>;
+  assert.equal(JSON.stringify(out), '{"__proto__":{},"constructor":{},"hasOwnProperty":{},"session-art":{"icon_sha256":"' + "0".repeat(64) + '"}}');
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.equal(({} as Record<string, unknown>)["polluted"], undefined);
+  const envelope = JSON.parse(`{"title":"t","facets":${raw}}`) as Record<string, unknown>;
+  assert.equal(JSON.stringify(blankSessionEnvelope(envelope)["facets"]), JSON.stringify(out));
+  assert.equal(({} as Record<string, unknown>)["polluted"], undefined);
+});
+
+it("a facets value that is not an object is stored as sent", () => {
+  for (const value of [null, "readable", 7, true, [{ text: "readable" }]]) {
+    assert.equal(JSON.stringify(blankSessionEnvelope({ facets: value })["facets"]), JSON.stringify(value));
+  }
+});
+
+it("session facet rows are blanked by namespace; other kinds and tables are not touched", () => {
+  const row = (pk: string, table = "core_record_facets", namespace = "core") => ({ namespace, table, pk });
+  const value = { repo: "acme/ledger", pr: 4, url: "u", detail: "d", phase: "checking" };
+  assert.equal(sessionFacetRowNamespace(row(JSON.stringify(["session", "t-1", "vapor.landing"]))), "vapor.landing");
+  assert.deepEqual(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "vapor.landing"])), { value }),
+    { value: { ...value, repo: "", url: "", detail: "" } });
+  assert.deepEqual(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "plugin-notes"])), { value }), { value: {} });
+  assert.deepEqual(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "vapor.mission"])), { value }), { value });
+  assert.deepEqual(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "__proto__"])), { value }), { value: {} });
+  assert.deepEqual(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "plugin-notes"])), { other: 1 }), { other: 1 }, "no value key, nothing added");
+  for (const pk of [JSON.stringify(["account", "a-1", "plugin-notes"]), JSON.stringify(["project", "0".repeat(64), "x"]),
+    JSON.stringify(["forum_post", "p", "x"]), "not json", JSON.stringify(["session", "t-1"]), JSON.stringify(["session", 1, "x"]),
+    JSON.stringify({ 0: "session" })]) {
+    assert.equal(blankStoredSessionEnvelope(row(pk), { value }), null, pk);
+  }
+  assert.equal(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "x"]), "core_plugins"), { value }), null);
+  assert.equal(blankStoredSessionEnvelope(row(JSON.stringify(["session", "t-1", "x"]), "core_record_facets", "plugin:forum"), { value }), null);
 });

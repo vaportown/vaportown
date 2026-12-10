@@ -69,7 +69,8 @@ function blankAttention(value: unknown): unknown {
  * kept, a key absent stays absent, and only the named fields change: prompt, cwd, project,
  * headline and rex_session become blank, rex_window and rex_block become null, attention keeps
  * its kind and since_secs with a blank message, and a title is stored as
- * "Session on another computer" unless the envelope's own `title_pinned` is `true`. Every other
+ * "Session on another computer" unless the envelope's own `title_pinned` is `true`, and the facets
+ * bag goes through `blankSessionFacets`. Every other
  * field is the same value. Never adds or changes a stamp: `_col_hlcs` and every other key pass
  * through. A pure function of the envelope.
  */
@@ -90,6 +91,8 @@ export function blankSessionEnvelope(envelope: Readonly<Record<string, unknown>>
         return [key, blankAttention(value)];
       case "title":
         return [key, blankTitle(value, pinned)];
+      case "facets":
+        return [key, blankSessionFacets(value)];
       default:
         return [key, value];
     }
@@ -113,4 +116,63 @@ export function sameStoredSyncState(
 ): boolean {
   return stored.hlc === next.hlc && stored.fence === next.fence && stored.deleted === next.deleted &&
     canonicalJson(stored.colHlcs) === canonicalJson(next.colHlcs) && canonicalJson(stored.envelope) === canonicalJson(next.envelope);
+}
+
+// Session facets: an allow-list. Only built-in namespaces whose values are ids, counters, states,
+// times, a class, a version, a colour, a glyph or a digest are stored as sent. The landing
+// namespace keeps everything but its repository, URL and free-text detail. Every other
+// namespace (every plugin namespace, and any built-in one added later) is stored as `{}` with its
+// key kept, so released apps still decode it.
+export const SESSION_FACET_PASS_NAMESPACES: ReadonlySet<string> = new Set([
+  "vapor.native_session", "vapor.resume", "vapor.lost", "vapor.trigger", "vapor.mission",
+  "vapor.routing", "vapor.settings", "session-art",
+]);
+export const SESSION_LANDING_NAMESPACE = "vapor.landing";
+export const SESSION_LANDING_BLANK_KEYS: ReadonlySet<string> = new Set(["repo", "url", "detail"]);
+export const SESSION_FACET_TABLE = "core_record_facets";
+export const SESSION_FACET_KIND = "session";
+
+/** The value stored for one session facet namespace. */
+export function blankSessionFacet(namespace: string, value: unknown): unknown {
+  if (SESSION_FACET_PASS_NAMESPACES.has(namespace)) return value;
+  if (namespace === SESSION_LANDING_NAMESPACE && isPlainObject(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, SESSION_LANDING_BLANK_KEYS.has(key) ? "" : inner]));
+  }
+  return {};
+}
+
+/** The facets bag of a session record: every namespace key kept, each value by its namespace. */
+export function blankSessionFacets(facets: unknown): unknown {
+  if (!isPlainObject(facets)) return facets;
+  return Object.fromEntries(Object.entries(facets).map(([namespace, value]) => [namespace, blankSessionFacet(namespace, value)]));
+}
+
+/**
+ * The namespace of a session facet row (`core` / `core_record_facets` with the key
+ * `["session",<session id>,<namespace>]`), or null for any other row.
+ */
+export function sessionFacetRowNamespace(op: { readonly namespace: string; readonly table: string; readonly pk: string }): string | null {
+  if (op.namespace !== SESSION_RECORD_NAMESPACE || op.table !== SESSION_FACET_TABLE) return null;
+  let key: unknown;
+  try {
+    key = JSON.parse(op.pk);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(key) || key.length !== 3 || !key.every((part) => typeof part === "string")) return null;
+  return key[0] === SESSION_FACET_KIND ? key[2] as string : null;
+}
+
+/**
+ * The envelope the relay stores for a live row, or null when the row is neither a session record
+ * nor a session facet row. A pure function of the row: no host name, no clock, no stamp.
+ */
+export function blankStoredSessionEnvelope(
+  op: { readonly namespace: string; readonly table: string; readonly pk: string },
+  envelope: Readonly<Record<string, unknown>>,
+): Record<string, unknown> | null {
+  if (isSessionRecord(op)) return blankSessionEnvelope(envelope);
+  const namespace = sessionFacetRowNamespace(op);
+  if (namespace === null) return null;
+  return Object.fromEntries(Object.entries(envelope).map(([key, value]) => [key, key === "value" ? blankSessionFacet(namespace, value) : value]));
 }
