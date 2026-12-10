@@ -182,6 +182,7 @@ function keepTyped(value: Record<string, unknown>, fields: ReadonlyMap<string, (
  * an upload reference included, since its value would pass. The landing and session art keep
  * only their typed fields; one that is an upload reference, or not an object, is stored as `{}`.
  */
+// spec[impl sync.facets.relay-same]
 export function blankSessionFacet(namespace: string, value: unknown): unknown {
   if (SESSION_FACET_PASS_NAMESPACES.has(namespace)) return value;
   if (!isPlainObject(value) || isBlobReferenceShape(value)) return {};

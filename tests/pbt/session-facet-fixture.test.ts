@@ -52,6 +52,7 @@ it("the relay's lists are the fixture's", () => {
   assert.ok(fixture.bags.length > 0 && fixture.rows.length > 0);
 });
 
+// spec[verify sync.facets.relay-same]
 it("every bag case: the relay stores the fixture's form, in the bag and in a session record", () => {
   const wrong: string[] = [];
   for (const c of fixture.bags) {
