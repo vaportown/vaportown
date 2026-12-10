@@ -20,7 +20,7 @@
  */
 
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
-import { normalizeSitePath } from "../data/telemetry-events";
+import { normalizeSitePath } from "../data/site-attribution";
 
 interface AnalyticsConfig {
   readonly enabled: boolean;

@@ -105,10 +105,13 @@ it("only a deletion mark for the same account counts as evidence", () => {
     fc.property(fc.string(), fc.string(), fc.option(fc.string()), fc.boolean(), (accountId, metaAccount, mark, deleted) => {
       const customer = { deleted, metadata: { account_id: metaAccount, ...(mark === null ? {} : { [DELETED_ACCOUNT_METADATA_KEY]: mark }) } };
       const evidence = isDeletedAccountCustomer(customer, accountId);
-      assert.equal(evidence, !deleted && metaAccount === accountId && mark !== null && /^\d+$/.test(mark));
+      assert.equal(evidence, !deleted && accountId !== "" && metaAccount === accountId && mark !== null && /^\d+$/.test(mark));
     }),
     { numRuns: 500 },
   );
+  // The counterexample CI found (seed -1055447198): empty ids on both sides are not a match.
+  assert.equal(isDeletedAccountCustomer({ metadata: { account_id: "", [DELETED_ACCOUNT_METADATA_KEY]: "0" } }, ""), false);
+  assert.equal(isDeletedAccountCustomer({ metadata: { account_id: "acct_1", [DELETED_ACCOUNT_METADATA_KEY]: "0" } }, "acct_1"), true);
 });
 
 it("refunds only subscriptions created at or after the deletion mark", () => {

@@ -16,7 +16,7 @@ import {
   type BROWSER_NAMES,
   type DEVICE_TYPES,
   type OS_NAMES,
-} from "../data/telemetry-events";
+} from "../data/site-attribution";
 
 export { UTM_KEYS };
 export type UtmKey = (typeof UTM_KEYS)[number];
