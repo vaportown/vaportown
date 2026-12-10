@@ -672,7 +672,7 @@ describe("session records are stored with their readable fields blank", () => {
       hlc: stamp(T0 + at, MAC), fence: 0, changedCols: { value }, envelope: { value } });
     const landing = { repo: "acme/ledger-app", pr: 42, url: "https://example.test/acme/ledger-app/pull/42", phase: "checking",
       checks_passed: 3, checks_total: 5, detail: READABLE.headline };
-    const art = { icon_sha256: "0".repeat(64), hue: 210 };
+    const art = { icon_sha256: "0".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
     const ops = [
       facetRow(1, "session", "s-1", "vapor.landing", landing, 1000),
       facetRow(2, "session", "s-1", "lane-notes", { text: READABLE.pluginNote }, 1000),
@@ -766,19 +766,20 @@ describe("session records are stored with their readable fields blank", () => {
     assert.deepEqual((JSON.parse(r.entity("core_tasks", "s-edge").envelope_json) as Session)["facets"], {});
   });
 
-  it("a facet row whose value is an upload reference: landing and unlisted are stored as {}, an allow-listed one as sent", async () => {
+  it("a facet row whose value is an upload reference: landing, session art and unlisted are stored as {}, a pass-whole one as sent", async () => {
     const r = await relay();
     const big = new TextEncoder().encode(JSON.stringify({ repo: "acme/ledger-app", detail: "x".repeat(9000) }));
     const sha = await r.putBlob("mac-1", big);
     const ref = { _vapor_blob: { sha256: sha, bytes: big.byteLength, mime: "application/json" } };
     const row = (localSeq: number, ns: string): SyncOp => ({ localSeq, namespace: "core", table: "core_record_facets",
       pk: JSON.stringify(["session", "s-1", ns]), op: "upsert", hlc: stamp(T0 + 1000, MAC), fence: 0, changedCols: { value: ref }, envelope: { value: ref } });
-    const res = await r.push("mac-1", [row(1, "vapor.landing"), row(2, "lane-notes"), row(3, "session-art")]);
+    const res = await r.push("mac-1", [row(1, "vapor.landing"), row(2, "lane-notes"), row(3, "session-art"), row(4, "vapor.mission")]);
     assert.equal(res.status, 200, res.text);
     const value = (ns: string) => JSON.parse(r.entity("core_record_facets", JSON.stringify(["session", "s-1", ns])).envelope_json)["value"];
     assert.deepEqual(value("vapor.landing"), {});
     assert.deepEqual(value("lane-notes"), {});
-    assert.deepEqual(value("session-art"), ref);
+    assert.deepEqual(value("session-art"), {});
+    assert.deepEqual(value("vapor.mission"), ref);
   });
 
   it("key spellings: malformed keys never throw or reject the batch, non-canonical session keys are blanked, other kinds untouched", async () => {
@@ -809,5 +810,49 @@ describe("session records are stored with their readable fields blank", () => {
     assert.deepEqual(stored.facets, { "lane-notes": {} });
     assert.equal(r.changelog().at(-1)!.envelope_json.includes(READABLE.pluginNote), false);
     assert.equal((await r.pull("phone-1")).text.includes(READABLE.pluginNote), false);
+  });
+
+  it("landing and session art keep only their typed fields in both carriers; a resend is a no-op; released decoders still read them", async () => {
+    const r = await relay();
+    const today = new TodaysRelay();
+    const host = new ReleasedHost("mac-1", MAC);
+    const landing = { repo: "acme/ledger-app", pr: 42, url: "https://example.test/pull/42", phase: "merging", checks_passed: 5, checks_total: 5,
+      detail: READABLE.headline, merge: true, extra: READABLE.pluginNote, branch: "invoice-rounding" };
+    const badLanding = { pr: "READABLE-pr", phase: "READABLE phase", checks_passed: 2.5, merge: "yes", note: READABLE.pluginNote };
+    const art = { icon_sha256: "b".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a", note: READABLE.pluginNote, glyph: "leaf" };
+    const keptLanding = { repo: "", pr: 42, url: "", phase: "merging", checks_passed: 5, checks_total: 5, detail: "", merge: true };
+    const keptArt = { icon_sha256: "b".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
+    const recordOp = host.write(releasedSession("s-typed", "host-a", { facets: { "vapor.landing": landing, "session-art": art } }));
+    await r.push("mac-1", [recordOp]);
+    today.push([recordOp]);
+    const bag = (JSON.parse(r.entity("core_tasks", "s-typed").envelope_json) as Session)["facets"] as Record<string, unknown>;
+    assert.equal(JSON.stringify(bag), JSON.stringify({ "vapor.landing": keptLanding, "session-art": keptArt }));
+    const facetRow = (localSeq: number, ns: string, value: unknown): SyncOp => ({ localSeq, namespace: "core", table: "core_record_facets",
+      pk: JSON.stringify(["session", "s-typed", ns]), op: "upsert", hlc: stamp(T0 + 2000, MAC), fence: 0, changedCols: { value }, envelope: { value } });
+    const ops = [facetRow(1, "vapor.landing", landing), facetRow(2, "session-art", art), facetRow(3, "vapor.landing", badLanding)];
+    const first = await r.push("mac-2", ops.slice(0, 2));
+    assert.deepEqual([first.body.accepted, first.body.serverSeq], Object.values(today.push(ops.slice(0, 2))));
+    const value = (ns: string) => JSON.parse(r.entity("core_record_facets", JSON.stringify(["session", "s-typed", ns])).envelope_json)["value"];
+    assert.equal(JSON.stringify(value("vapor.landing")), JSON.stringify(keptLanding));
+    assert.equal(JSON.stringify(value("session-art")), JSON.stringify(keptArt));
+    // The same rows again at the same stamps write nothing.
+    const changes = r.changelog().length;
+    const again = await r.push("mac-2", ops.slice(0, 2).map((op, i) => ({ ...op, localSeq: 10 + i })));
+    assert.equal(again.body.accepted, 0);
+    assert.equal(r.changelog().length, changes);
+    // A landing whose every kept field has the wrong type keeps nothing.
+    await r.push("mac-2", [{ ...ops[2]!, hlc: stamp(T0 + 3000, MAC) }]);
+    assert.deepEqual(value("vapor.landing"), {});
+    const text = r.dump();
+    assertNoReadable(text, "the tenant database");
+    for (const word of ["acme/ledger-app", "invoice-rounding", "READABLE", "leaf"]) assert.equal(text.includes(word), false, word);
+    // What a released app reads: a stored landing is a TaskLanding when its required fields came typed, and no stored value is
+    // an object whose only key is `_vapor_blob` (a released client refuses any such object that is not a valid reference).
+    const taskLanding = (v: Record<string, unknown>) => typeof v["repo"] === "string" && typeof v["url"] === "string" && Number.isInteger(v["pr"])
+      && typeof v["phase"] === "string" && Number.isInteger(v["checks_passed"]) && Number.isInteger(v["checks_total"]);
+    assert.ok(taskLanding(keptLanding));
+    const pulled = await r.pull("phone-1");
+    assert.equal(pulled.status, 200);
+    for (const change of pulled.body.changes) assert.equal(JSON.stringify(change.envelope).includes('"_vapor_blob":{}'), false);
   });
 });
