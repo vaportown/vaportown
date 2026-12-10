@@ -2,7 +2,29 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { marked } from "marked";
+import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
 import { SYSTEM_PATHS, type SystemPath } from "./system-nav";
+
+export const SYSTEM_PAGE_META = {
+  "/systems": {
+    path: "/systems",
+    title: "AI agent workflows for your own computer | Vapor",
+    description: "Explore personal AI agent workflows you can run with Vapor. Each work system includes its steps, a diagram, and a way to check the result.",
+    ogImage: "/og/vapor-app.png",
+    ogVideo: "/og/vapor-app.mp4",
+    ogAlt: MAC_SHARE_CARD_ALT,
+    markdownHref: "/systems.md",
+  },
+  "/systems/check-a-guide": {
+    path: "/systems/check-a-guide",
+    title: "Check a guide after each release with a Vapor mission",
+    description: "Run an event-driven AI agent workflow on your project. Check a guide after a release, keep the result, and pause for a human decision.",
+    ogImage: "/og/vapor-app.png",
+    ogVideo: "/og/vapor-app.mp4",
+    ogAlt: MAC_SHARE_CARD_ALT,
+    markdownHref: "/systems/check-a-guide.md",
+  },
+} satisfies Record<SystemPath, RouteMetaEntry>;
 
 // These are the two checked-in documents used by the site, static HTML and Markdown twins.
 const hub = `# Work systems
