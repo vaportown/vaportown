@@ -78,7 +78,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Canonical vocabulary of 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.",
     ogImage: "/og/vapor-ra.png",
-    ogVideo: "/og/vapor-ra.mp4",
     ogAlt: "Vapor Engineering Vocabulary index with live UI specimens, agent prompts, and ra visual lint rules",
     markdownHref: "/vocab.md",
   },
@@ -88,7 +87,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Drop-in SKILL.md teaching Claude Code, Codex CLI, Antigravity, and Cursor exact UI vocabulary, @vaportown/ui primitives, and ra visual verification commands.",
     ogImage: "/og/vapor-ra.png",
-    ogVideo: "/og/vapor-ra.mp4",
     ogAlt: "Vapor Design Engineering Vocabulary installable coding agent skill card",
     markdownHref: "/vocab/skill.md",
   },
@@ -108,6 +106,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
     ogImage: "/og/vapor-tools.png",
+    ogVideo: "/og/vapor-tools.mp4",
     ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
     markdownHref: "/tools.md",
   },
@@ -117,6 +116,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Compare four-bucket prompt-cache API rates, 200K context cliffs, and $20 to $250 subscription break-even thresholds across frontier coding models.",
     ogImage: "/og/vapor-models.png",
+    ogVideo: "/og/vapor-models.mp4",
     ogAlt: "Vapor model token pricing and prompt-cache economics directory card",
     markdownHref: "/models.md",
   },
@@ -126,6 +126,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Copy-pasteable repository instruction templates under 800 tokens, hook recipes, and CLI skills for Claude Code, Codex CLI, Antigravity, and Cursor.",
     ogImage: "/og/vapor-templates.png",
+    ogVideo: "/og/vapor-templates.mp4",
     ogAlt: "Vapor portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints card",
     markdownHref: "/templates.md",
   },
@@ -135,6 +136,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Browse every Vapor app page, token calculator, model pricing guide, AGENTS.md blueprint, comparison, Forum Q&A thread, and WebAudio music studio.",
     ogImage: "/og/vapor-directory.png",
+    ogVideo: "/og/vapor-directory.mp4",
     ogAlt: "Vapor complete technical directory and Markdown resource index card",
     markdownHref: "/directory.md",
   },
@@ -144,7 +146,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
     ogImage: "/og/vapor-default.png",
-    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
   },
@@ -154,7 +155,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.",
     ogImage: "/og/vapor-default.png",
-    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
   },
@@ -174,7 +174,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
     ogImage: "/og/vapor-studio.png",
-    ogVideo: "/og/vapor-studio.mp4",
     ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
     markdownHref: "/forum.md",
   },
@@ -184,7 +183,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
     ogImage: "/og/vapor-default.png",
-    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
   },
