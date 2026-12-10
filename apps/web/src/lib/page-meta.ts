@@ -20,20 +20,18 @@ function setMetaAttr(selector: string, attr: string, value: string): void {
 }
 
 function upsertOgVideoMeta(videoUrl: string | undefined): void {
+  if (!videoUrl) return;
   const selectors = [
     ['meta[property="og:video"]', "og:video", videoUrl],
+    ['meta[property="og:video:url"]', "og:video:url", videoUrl],
     ['meta[property="og:video:secure_url"]', "og:video:secure_url", videoUrl],
-    ['meta[property="og:video:type"]', "og:video:type", videoUrl ? "video/mp4" : undefined],
-    ['meta[property="og:video:width"]', "og:video:width", videoUrl ? "1200" : undefined],
-    ['meta[property="og:video:height"]', "og:video:height", videoUrl ? "630" : undefined],
+    ['meta[property="og:video:type"]', "og:video:type", "video/mp4"],
+    ['meta[property="og:video:width"]', "og:video:width", "1200"],
+    ['meta[property="og:video:height"]', "og:video:height", "630"],
   ] as const;
 
   for (const [selector, property, content] of selectors) {
     const existing = document.querySelector(selector);
-    if (!content) {
-      existing?.remove();
-      continue;
-    }
     if (existing) {
       existing.setAttribute("content", content);
     } else {

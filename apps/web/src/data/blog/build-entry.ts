@@ -46,6 +46,7 @@ import {
   renderRaStandaloneLlmsTxt,
 } from "../ra-docs";
 import { ROUTE_PAGE_META } from "../route-meta";
+import { pickOgSceneVideoPath } from "../../lib/og-scenes";
 import { TEMPLATE_NAV_ITEMS, templatesLlmsSection } from "../template-nav";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
 import { TOOL_NAV_ITEMS, toolsLlmsSection } from "../tool-nav";
@@ -86,6 +87,7 @@ export {
   RA_DOC_PAGES,
   RA_FAQ_ITEMS,
   ROUTE_PAGE_META,
+  pickOgSceneVideoPath,
   SITE_META,
   TEMPLATE_NAV_ITEMS,
   TEMPLATE_PAGES,
