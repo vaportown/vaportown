@@ -22,7 +22,6 @@ import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
-import { pickOgSceneVideoPath } from "../lib/og-scenes";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { lazyWithRetry } from "../lib/resilient-lazy";
@@ -80,7 +79,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       title = routeMeta.title;
       description = routeMeta.description;
       ogImage = routeMeta.ogImage;
-      ogVideo = routeMeta.ogVideo ?? pickOgSceneVideoPath(routeMeta.title);
+      ogVideo = routeMeta.ogVideo;
       ogAlt = routeMeta.ogAlt;
       ogType = cleanPath === "/buildlog" ? "article" : "website";
       markdownHref = routeMeta.markdownHref;
@@ -91,11 +90,12 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         title = `${post.title} · Vapor`;
         description = post.dek;
         ogImage = `/og/blog-${post.slug}.png`;
-        ogVideo =
+        if (
           post.slug === "realtime-ocean-simulation" ||
           post.slug === "electronic-music-synthesis"
-            ? `/og/blog-${post.slug}.mp4`
-            : pickOgSceneVideoPath(post.title);
+        ) {
+          ogVideo = `/og/blog-${post.slug}.mp4`;
+        }
         ogAlt = `${post.title} (${post.category} essay on Vapor)`;
         ogType = "article";
         markdownHref = `/blog/${post.slug}.md`;
@@ -174,7 +174,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         description,
         canonicalPath,
         ogImage,
-        ogVideo: ogVideo ?? pickOgSceneVideoPath(title),
+        ...(ogVideo ? { ogVideo } : {}),
         ogAlt,
         ogType,
         ...(markdownHref ? { markdownHref } : {}),
