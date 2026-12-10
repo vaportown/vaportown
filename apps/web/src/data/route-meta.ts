@@ -6,6 +6,7 @@ export interface RouteMetaEntry {
   readonly noindex?: boolean;
   readonly ogAlt: string;
   readonly ogImage: string;
+  readonly ogVideo?: string;
   readonly description: string;
   readonly title: string;
   readonly markdownHref?: string;
@@ -27,6 +28,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
     ogImage: "/og/vapor-default.png",
+    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/index.md",
   },
@@ -36,6 +38,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor selects your least-used login and swaps rate-limited sessions in place.",
     ogImage: "/og/vapor-cli.png",
+    ogVideo: "/og/vapor-cli.mp4",
     ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
     markdownHref: "/harness.md",
   },
@@ -45,6 +48,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
     ogImage: "/og/vapor-app.png",
+    ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
     markdownHref: "/app.md",
   },
@@ -54,6 +58,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
     ogImage: "/og/vapor-browser.png",
+    ogVideo: "/og/vapor-browser.mp4",
     ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
     markdownHref: "/browser.md",
   },
@@ -63,6 +68,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Open-source Chromium visual linter catching CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast with zero baselines.",
     ogImage: "/og/vapor-ra.png",
+    ogVideo: "/og/vapor-ra.mp4",
     ogAlt: "ra visual linter card showing Chromium CSS layout, uneven-gutter, edge-sliver, and painted WCAG contrast checks",
     markdownHref: "/ra.md",
   },
@@ -72,6 +78,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Canonical vocabulary of 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.",
     ogImage: "/og/vapor-ra.png",
+    ogVideo: "/og/vapor-ra.mp4",
     ogAlt: "Vapor Engineering Vocabulary index with live UI specimens, agent prompts, and ra visual lint rules",
     markdownHref: "/vocab.md",
   },
@@ -81,6 +88,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Drop-in SKILL.md teaching Claude Code, Codex CLI, Antigravity, and Cursor exact UI vocabulary, @vaportown/ui primitives, and ra visual verification commands.",
     ogImage: "/og/vapor-ra.png",
+    ogVideo: "/og/vapor-ra.mp4",
     ogAlt: "Vapor Design Engineering Vocabulary installable coding agent skill card",
     markdownHref: "/vocab/skill.md",
   },
@@ -90,6 +98,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Compare Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.",
     ogImage: "/og/vapor-compare.png",
+    ogVideo: "/og/vapor-compare.mp4",
     ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
     markdownHref: "/compare.md",
   },
@@ -135,6 +144,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
     ogImage: "/og/vapor-default.png",
+    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
   },
@@ -144,6 +154,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.",
     ogImage: "/og/vapor-default.png",
+    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
   },
@@ -153,6 +164,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Explore Vapor for Mac and iOS, the Vapor CLI, Vapor Browser, Vapor Trail token accounting, Vapor Music's WebGL 2 score desk, and Vapor Forum in one suite.",
     ogImage: "/og/vapor-studio.png",
+    ogVideo: "/og/vapor-studio.mp4",
     ogAlt: "Vapor Studio portfolio card showing Mac and iOS apps, CLI, Browser, Trail, Music, and Forum",
     markdownHref: "/studio.md",
   },
@@ -162,6 +174,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
     ogImage: "/og/vapor-studio.png",
+    ogVideo: "/og/vapor-studio.mp4",
     ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
     markdownHref: "/forum.md",
   },
@@ -171,6 +184,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
     ogImage: "/og/vapor-default.png",
+    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
   },
@@ -180,6 +194,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Inspect 32 hours of multi-agent commits, verification ratchets, prompt-to-merge cycle times, and Vapor Trail token costs across eight Vapor repositories.",
     ogImage: "/og/vapor-buildlog.png",
+    ogVideo: "/og/vapor-buildlog.mp4",
     ogAlt: "Vapor Buildlog card showing 32 hours of multi-agent commits, CI verification ratchets, and priced token usage",
     markdownHref: "/buildlog.md",
   },
@@ -189,6 +204,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.",
     ogImage: "/og/vapor-blog.png",
+    ogVideo: "/og/vapor-blog.mp4",
     ogAlt: "Vapor Engineering Blog index card covering verification, terminal handoffs, agent browsers, and token economics",
     markdownHref: "/blog.md",
   },
@@ -270,6 +286,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     description:
       "Internal unlisted 360-degree 3D coastal settlement experiment constructing Vapor Town across twelve eras with live local weather, villagers, and sailboats.",
     ogImage: "/og/vapor-default.png",
+    ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     noindex: true,
   },

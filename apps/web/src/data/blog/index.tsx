@@ -5,6 +5,7 @@ import { BlogIndexView, BlogPostView } from "../../routes/BlogPage";
 import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_POST_QUANTUM_READINESS } from "./post-post-quantum-readiness";
+import { POST_REALTIME_OCEAN_SIMULATION } from "./post-realtime-ocean-simulation";
 import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
 import { POST_VAPOR_TRAIL } from "./post-vapor-trail";
 import { POST_VERIFICATION } from "./post-verification";
@@ -19,6 +20,7 @@ export const BLOG_POSTS: readonly BlogPostDocument[] = [
   POST_AGENT_BROWSERS,
   POST_ALWAYS_ON_HARNESSES,
   POST_VISUAL_LINTING,
+  POST_REALTIME_OCEAN_SIMULATION,
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPostDocument | undefined {

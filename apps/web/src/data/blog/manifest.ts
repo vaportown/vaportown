@@ -75,6 +75,15 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     readingMinutes: 12,
     indexable: true,
   },
+  {
+    slug: "realtime-ocean-simulation",
+    title: "How we simulate a live Pacific ocean in WebGL 2 and WebGPU",
+    dek: "From Gerstner trochoids and Cox-Munk glitter to @vaportown/seascape: multi-octave swells, adaptive normals, rough-sea Fresnel, and 60 fps LOD.",
+    category: "Graphics",
+    publishedAt: "2026-12-09",
+    readingMinutes: 14,
+    indexable: true,
+  },
 ];
 
 function trimTrailingSlashes(value: string): string {

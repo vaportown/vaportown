@@ -9,6 +9,7 @@ export interface DocumentMetaSpec {
   readonly ogType: string;
   readonly description: string;
   readonly ogImage: string;
+  readonly ogVideo?: string;
   readonly title: string;
   readonly ogAlt: string;
 }
@@ -18,9 +19,36 @@ function setMetaAttr(selector: string, attr: string, value: string): void {
   if (el) el.setAttribute(attr, value);
 }
 
+function upsertOgVideoMeta(videoUrl: string | undefined): void {
+  const selectors = [
+    ['meta[property="og:video"]', "og:video", videoUrl],
+    ['meta[property="og:video:secure_url"]', "og:video:secure_url", videoUrl],
+    ['meta[property="og:video:type"]', "og:video:type", videoUrl ? "video/mp4" : undefined],
+    ['meta[property="og:video:width"]', "og:video:width", videoUrl ? "1200" : undefined],
+    ['meta[property="og:video:height"]', "og:video:height", videoUrl ? "630" : undefined],
+  ] as const;
+
+  for (const [selector, property, content] of selectors) {
+    const existing = document.querySelector(selector);
+    if (!content) {
+      existing?.remove();
+      continue;
+    }
+    if (existing) {
+      existing.setAttribute("content", content);
+    } else {
+      const meta = document.createElement("meta");
+      meta.setAttribute("property", property);
+      meta.setAttribute("content", content);
+      document.head.appendChild(meta);
+    }
+  }
+}
+
 export function applyDocumentMeta(spec: DocumentMetaSpec): void {
   const canonicalUrl = `${SITE_META.url}${spec.canonicalPath}`;
   const imageUrl = `${SITE_META.url}${spec.ogImage}`;
+  const videoUrl = spec.ogVideo ? `${SITE_META.url}${spec.ogVideo}` : undefined;
   document.title = spec.title;
   setMetaAttr('meta[name="description"]', "content", spec.description);
   setMetaAttr('link[rel="canonical"]', "href", canonicalUrl);
@@ -30,6 +58,7 @@ export function applyDocumentMeta(spec: DocumentMetaSpec): void {
   setMetaAttr('meta[property="og:url"]', "content", canonicalUrl);
   setMetaAttr('meta[property="og:image"]', "content", imageUrl);
   setMetaAttr('meta[property="og:image:alt"]', "content", spec.ogAlt);
+  upsertOgVideoMeta(videoUrl);
   setMetaAttr('meta[name="twitter:title"]', "content", spec.title);
   setMetaAttr('meta[name="twitter:description"]', "content", spec.description);
   setMetaAttr('meta[name="twitter:image"]', "content", imageUrl);

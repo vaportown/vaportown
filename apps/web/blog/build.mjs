@@ -866,6 +866,15 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <meta property="og:image:width" content="1200" />`,
     `    <meta property="og:image:height" content="630" />`,
     `    <meta property="og:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`,
+    ...(meta.videoUrl
+      ? [
+          `    <meta property="og:video" content="${escapeHtmlAttr(meta.videoUrl)}" />`,
+          `    <meta property="og:video:secure_url" content="${escapeHtmlAttr(meta.videoUrl)}" />`,
+          `    <meta property="og:video:type" content="video/mp4" />`,
+          `    <meta property="og:video:width" content="1200" />`,
+          `    <meta property="og:video:height" content="630" />`,
+        ]
+      : []),
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`,
     `    <meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`,
@@ -1252,6 +1261,9 @@ export function emitStaticBlogHtmlPlugin() {
             ? `${CANONICAL_ORIGIN}/`
             : `${CANONICAL_ORIGIN}${entry.path}`;
         const imageUrl = `${CANONICAL_ORIGIN}${entry.ogImage}`;
+        const videoUrl = entry.ogVideo
+          ? `${CANONICAL_ORIGIN}${entry.ogVideo}`
+          : null;
         const meta = {
           title: entry.title,
           description: entry.description,
@@ -1259,6 +1271,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: entry.markdownHref,
           ogType: entry.path === "/buildlog" ? "article" : "website",
           imageUrl,
+          videoUrl,
           imageAlt: entry.ogAlt,
           noindex: Boolean(entry.noindex),
           jsonLd: null,
@@ -1309,6 +1322,10 @@ export function emitStaticBlogHtmlPlugin() {
       // 3. Individual Engineering Blog essays (/blog/<slug>)
       for (const post of BLOG_POSTS) {
         const postImg = `${CANONICAL_ORIGIN}/og/blog-${post.slug}.png`;
+        const postVideoPath = path.join(publicDir, "og", `blog-${post.slug}.mp4`);
+        const postVideoUrl = existsSync(postVideoPath)
+          ? `${CANONICAL_ORIGIN}/og/blog-${post.slug}.mp4`
+          : null;
         await writeRouteHtml(`/blog/${post.slug}`, {
           title: `${post.title} · Vapor`,
           description: post.dek,
@@ -1317,6 +1334,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           publishedAt: post.publishedAt,
           imageUrl: postImg,
+          videoUrl: postVideoUrl,
           imageAlt: `${post.title} (${post.category} essay on Vapor)`,
           noindex: !post.indexable,
           jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg) : null,
