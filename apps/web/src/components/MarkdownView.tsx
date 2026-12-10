@@ -1,5 +1,9 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Fragment, type ReactNode } from "react";
 import { marked, type Token, type Tokens } from "marked";
+import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
 import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
 import { NerdGlyph } from "./NerdGlyph";
@@ -29,7 +33,11 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
         if (t.tokens && t.tokens.length > 0) {
           return <Fragment key={key}>{renderInline(t.tokens, key)}</Fragment>;
         }
-        return <Fragment key={key}>{t.text}</Fragment>;
+        return (
+          <Fragment key={key}>
+            <ShortcutText text={t.text} />
+          </Fragment>
+        );
       }
       case "strong": {
         const t = token as Tokens.Strong;
@@ -45,6 +53,8 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
       }
       case "codespan": {
         const t = token as Tokens.Codespan;
+        const kbdTokens = matchWholeShortcut(t.text);
+        if (kbdTokens) return <Kbd key={key} tokens={kbdTokens} />;
         return <code key={key}>{t.text}</code>;
       }
       case "link": {
@@ -159,7 +169,11 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
         if (t.tokens && t.tokens.length > 0) {
           return <Fragment key={key}>{renderInline(t.tokens, key)}</Fragment>;
         }
-        return <Fragment key={key}>{t.text}</Fragment>;
+        return (
+          <Fragment key={key}>
+            <ShortcutText text={t.text} />
+          </Fragment>
+        );
       }
 
       case "table": {

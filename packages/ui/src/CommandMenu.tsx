@@ -1,5 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Kbd } from "./Kbd.js";
+import { Kbd, ShortcutText } from "./Kbd.js";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 import { matchingChoices } from "./search-select.js";
 import { ModalSheet } from "./primitives.js";
@@ -159,7 +162,7 @@ export function CommandMenu({
                             </span>
                             {item.description && (
                               <span className="ui-menu-item-desc">
-                                {item.description}
+                                <ShortcutText text={item.description} />
                               </span>
                             )}
                           </div>

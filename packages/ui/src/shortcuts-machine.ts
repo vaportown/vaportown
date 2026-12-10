@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export interface KeyEventInput {
   readonly key: string;
   readonly metaKey: boolean;
@@ -191,9 +194,9 @@ export function formatShortcutKeys(binding: string, isMac = true): readonly stri
       const lower = part.toLowerCase();
       if (lower === "mod" || lower === "cmd" || lower === "meta") {
         tokens.push(isMac ? "⌘" : "Ctrl");
-      } else if (lower === "ctrl") {
+      } else if (lower === "ctrl" || lower === "control") {
         tokens.push(isMac ? "⌃" : "Ctrl");
-      } else if (lower === "alt" || lower === "opt") {
+      } else if (lower === "alt" || lower === "opt" || lower === "option") {
         tokens.push(isMac ? "⌥" : "Alt");
       } else if (lower === "shift") {
         tokens.push(isMac ? "⇧" : "Shift");
@@ -201,6 +204,24 @@ export function formatShortcutKeys(binding: string, isMac = true): readonly stri
         tokens.push("Esc");
       } else if (lower === "enter") {
         tokens.push("↵");
+      } else if (lower === "return") {
+        tokens.push("↩");
+      } else if (lower === "tab") {
+        tokens.push("Tab");
+      } else if (lower === "space") {
+        tokens.push("Space");
+      } else if (lower === "comma") {
+        tokens.push(",");
+      } else if (lower === "up" || lower === "arrowup") {
+        tokens.push("↑");
+      } else if (lower === "down" || lower === "arrowdown") {
+        tokens.push("↓");
+      } else if (lower === "left" || lower === "arrowleft") {
+        tokens.push("←");
+      } else if (lower === "right" || lower === "arrowright") {
+        tokens.push("→");
+      } else if (/^f\d{1,2}$/.test(lower)) {
+        tokens.push(part.toUpperCase());
       } else {
         tokens.push(part.length === 1 ? part.toUpperCase() : part);
       }
@@ -208,4 +229,108 @@ export function formatShortcutKeys(binding: string, isMac = true): readonly stri
   }
 
   return tokens;
+}
+
+export type ShortcutTextSegment =
+  | { readonly kind: "text"; readonly value: string }
+  | {
+      readonly kind: "kbd";
+      readonly tokens: readonly string[];
+      readonly raw: string;
+    };
+
+const UNICODE_MOD_CHORD =
+  /(?<![A-Za-z0-9])([⌘⌃⌥⇧]+)(Tab|Esc|Space|Enter|Return|↩|↵|⇥|[A-Z0-9,./])(?![A-Za-z0-9])/;
+
+const NAMED_CHORD =
+  /(?<![A-Za-z0-9])(Cmd\/Ctrl|Ctrl\/⌘|Cmd|Ctrl|Shift|Alt|Option)\+(?:(Shift|Alt|Option|Ctrl)\+)?(Enter|Return|Space|Tab|Esc|F1[0-2]|F[1-9]|[A-Z0-9])(?![A-Za-z0-9])/;
+
+const COMBINED_SHORTCUT_RE = new RegExp(
+  `${UNICODE_MOD_CHORD.source}|${NAMED_CHORD.source}`,
+  "g",
+);
+
+function mapNamedPart(part: string, isMac: boolean): string {
+  switch (part) {
+    case "Cmd/Ctrl":
+    case "Ctrl/⌘":
+      return isMac ? "⌘" : "Ctrl";
+    case "Cmd":
+      return "⌘";
+    case "Ctrl":
+      return "Ctrl";
+    case "Shift":
+      return isMac ? "⇧" : "Shift";
+    case "Alt":
+    case "Option":
+      return isMac ? "⌥" : "Alt";
+    case "Enter":
+      return "↵";
+    case "Return":
+      return "↩";
+    default:
+      return part;
+  }
+}
+
+/**
+ * Splits prose containing keyboard shortcuts (e.g. `⌘⇧V`, `⌘O`, `⌘↩`, `Cmd+K`,
+ * `Cmd/Ctrl+Enter`, `Shift+F10`, `Shift+Tab`, `Ctrl+Space`) into plain text and
+ * structured keycap token runs.
+ */
+export function parseShortcutText(
+  text: string,
+  isMac = true,
+): readonly ShortcutTextSegment[] {
+  const segments: ShortcutTextSegment[] = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(COMBINED_SHORTCUT_RE)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      segments.push({ kind: "text", value: text.slice(lastIndex, idx) });
+    }
+
+    const raw = match[0];
+    const unicodeMods = match[1];
+    const unicodeKey = match[2];
+    const namedMod1 = match[3];
+    const namedMod2 = match[4];
+    const namedKey = match[5];
+
+    if (unicodeMods && unicodeKey) {
+      const tokens = [...Array.from(unicodeMods), unicodeKey];
+      segments.push({ kind: "kbd", tokens, raw });
+    } else if (namedMod1 && namedKey) {
+      const tokens: string[] = [mapNamedPart(namedMod1, isMac)];
+      if (namedMod2) tokens.push(mapNamedPart(namedMod2, isMac));
+      tokens.push(mapNamedPart(namedKey, isMac));
+      segments.push({ kind: "kbd", tokens, raw });
+    }
+
+    lastIndex = idx + raw.length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ kind: "text", value: text.slice(lastIndex) });
+  }
+
+  return segments.length > 0 ? segments : [{ kind: "text", value: text }];
+}
+
+/**
+ * Returns keycap tokens if the entire string is a single keyboard shortcut
+ * (for example inside a Markdown backtick span like `` `⌘↩` `` or `` `Cmd+K` ``).
+ */
+export function matchWholeShortcut(
+  text: string,
+  isMac = true,
+): readonly string[] | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const segments = parseShortcutText(trimmed, isMac);
+  if (segments.length === 1 && segments[0]?.kind === "kbd") {
+    return segments[0].tokens;
+  }
+  return null;
 }

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * WebGPU / Apple Metal hardware capability probe, device bootstrap, and
  * shared Nanite-inspired 4×4×4 64-bit voxel brick math utilities.

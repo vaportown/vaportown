@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /** Vapor Pro plans as served by /api/billing/plans and /api/billing/status. */
 export interface BillingPlan {
   readonly id: "monthly" | "annual";

@@ -1,5 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph } from "@vaportown/ui";
+import { NerdGlyph, ShortcutText } from "@vaportown/ui";
 import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 
 interface Row {
@@ -283,7 +286,7 @@ function CompareTable({
               </td>
               {row.cells.map((cell, index) => (
                 <td key={columns[index]} data-label={columns[index]}>
-                  {cell}
+                  <ShortcutText text={cell} />
                 </td>
               ))}
             </tr>

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {batch, quad} from './field-batch.mjs';
 
 const names = {wind: 'Reed wind', brook: 'Brook', insects: 'Distant insects', surf: 'Distant surf', shore: 'Shore wash'};

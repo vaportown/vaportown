@@ -1,3 +1,6 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
 .wf-demo { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(11rem, 1fr); gap: clamp(15px, 3vw, 36px); align-items: start; }
 .wf-window { border: 1px solid #44484e; border-radius: 14px; background: #202124; color: #eeeff1; overflow: hidden; box-shadow: 0 12px 40px #0002; }
 .wf-site { color: #16181d; background: #f6f6f3; font-family: inherit; font-size: 14px; line-height: 1.4; }

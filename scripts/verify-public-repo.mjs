@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Public-repository hygiene and secret/ID leak verifier for vaportown/vaportown.
  *

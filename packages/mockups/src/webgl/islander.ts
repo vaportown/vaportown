@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * The islander and their home on Pine Island: a cabin above the beach, a
  * campfire, a shore path they walk through the day, and the few things that

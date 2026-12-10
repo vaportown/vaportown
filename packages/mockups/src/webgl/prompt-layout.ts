@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /** Preserve hard breaks and spaces, wrapping at word boundaries when possible. */
 export function wrapPrompt(text: string, maxWidth: number, measure: (text: string) => number): string[] {
   const lines: string[] = [];

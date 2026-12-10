@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Reservations survive a DO restart. Unused in-memory permits are forfeited on eviction.
 export interface SyncBudgetSql {
   exec(sql: string, ...params: (string | number)[]): { toArray(): Record<string, unknown>[] };

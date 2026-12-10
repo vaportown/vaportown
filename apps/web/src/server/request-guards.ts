@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Request guards for the vapor.town API: same-origin checks against login
  * and cross-site request forgery, and per-IP rate limits for passkey routes.

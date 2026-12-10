@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { blake2b } from "@noble/hashes/blake2.js";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { drawHomeScreen, type CatalogHomeScreenApp, type HomeScreenApp } from "./home-screen.js";
 import { drawNotification, type MockNotification } from "./notifications.js";
 

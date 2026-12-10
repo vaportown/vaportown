@@ -1,5 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph } from "@vaportown/ui";
+import { NerdGlyph, ShortcutText } from "@vaportown/ui";
 import {
   VaporBrowserIcon,
   VaporCanonicalTile,
@@ -206,13 +209,13 @@ export function StudioPage() {
               <article key={item.id} id={item.id} className="studio-card">
                 <div>
                   <div className="studio-meta">
-                    <span>{item.surface}</span>
+                    <span><ShortcutText text={item.surface} /></span>
                     <span className="studio-tag" data-tone={item.tone}>
                       {item.status}
                     </span>
                   </div>
                   <h3>{item.name}</h3>
-                  <p>{item.summary}</p>
+                  <p><ShortcutText text={item.summary} /></p>
                 </div>
                 {(item.to || item.externalPath || item.repo) && (
                   <div className="cta-row" style={{ marginTop: 4 }}>

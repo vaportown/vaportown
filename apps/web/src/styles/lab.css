@@ -1,3 +1,6 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
 /* Dedicated styles for unlisted /lab routes — loaded lazily with lab chunks so global CSS budget stays untouched. */
 
 .lab-subnav-left {

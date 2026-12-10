@@ -1,4 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { ShortcutText } from "@vaportown/ui";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 type ArchitectureId =
@@ -1725,7 +1729,7 @@ export function AgentBrowserComparisonMatrixFigure() {
                                 : "#3f3f3c",
                           }}
                         >
-                          {row.cells[col.id]}
+                          <ShortcutText text={row.cells[col.id]} />
                         </td>
                       );
                     })}

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
 import { LabNav } from "../components/lab/LabNav";

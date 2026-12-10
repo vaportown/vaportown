@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { drawNotification } from "@vaportown/phonemock";
 import { drawMacMenuBar, drawMacWindowButtons } from "../macos-chrome.js";
 import { MAC_DOCK_HEIGHT, hasMacArtwork, macArtworkRevision, paintMacDesktop, paintPanelStrip } from "./mac-desktop-artwork.js";

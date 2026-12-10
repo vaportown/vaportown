@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { memo } from "react";
 import type { BuildlogOperatorTelemetry, BuildlogChapter } from "@vaportown/contracts";
 import { formatBuildlogFuel, summarizeBuildlogTrail } from "@vaportown/domain";

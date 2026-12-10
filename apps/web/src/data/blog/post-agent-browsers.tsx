@@ -1,3 +1,7 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import { Kbd } from "@vaportown/ui";
 import { CodeBlock } from "../../components/CodeBlock";
 import {
   AgentBrowserComparisonMatrixFigure,
@@ -428,7 +432,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         Every familiar browser setup fails at least one of those three agents. Attaching to your everyday Chrome exposes Gmail, banking tabs, password vaults, and production consoles to prompt injection. Cloning a separate <code>--user-data-dir</code> folder blocks the second agent behind Chromium&apos;s single-process folder lock. Cloud browsers cannot reach localhost:3000 without reverse tunnels, and raw Model Context Protocol (MCP) page dumps burn 50,000 tokens on a single dashboard.
       </p>
       <p>
-        <code>vapor-browser</code> (7.3 MB on macOS) takes a different path. Sign in once inside a named WebKit profile such as <code>work</code> or <code>staging</code>, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for ⌘↩, and skips personal Chrome.
+        <code>vapor-browser</code> (7.3 MB on macOS) takes a different path. Sign in once inside a named WebKit profile such as <code>work</code> or <code>staging</code>, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for <Kbd keys="cmd+return" platform="mac" />, and skips personal Chrome.
       </p>
 
       <TakeawayCard
@@ -825,7 +829,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         Because vapor-browser drives WKWebView through Swift AppKit and WebKit APIs instead of CDP, <code>navigator.webdriver</code> stays false and zero <code>Runtime.enable</code> or cdc_ globals appear in page context. Connections use macOS Network.framework and CFNetwork TLS and HTTP/2-HTTP/3 stacks from your residential IP.
       </p>
       <p>
-        During automation, the daemon runs with activation policy <code>.accessory</code> offscreen, staying out of ⌘Tab and never stealing focus. vapor-browser never types passwords or payment details and never solves or bypasses CAPTCHAs. When a site requires SSO, 2FA, or a CAPTCHA, the agent calls <code>login</code> or <code>show --wait --message &quot;...&quot;</code> so you complete that step directly in the window.
+        During automation, the daemon runs with activation policy <code>.accessory</code> offscreen, staying out of <Kbd keys="cmd+tab" platform="mac" /> and never stealing focus. vapor-browser never types passwords or payment details and never solves or bypasses CAPTCHAs. When a site requires SSO, 2FA, or a CAPTCHA, the agent calls <code>login</code> or <code>show --wait --message &quot;...&quot;</code> so you complete that step directly in the window.
       </p>
 
       <CodeBlock
@@ -838,7 +842,7 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserUI/HandoffFooter.swift">
           The handoff footer
         </a>{" "}
-        renders a layer-backed 120 Hz CALayer bar (#1e1f22 charcoal with an #e85d2a status dot) beneath the WKWebView. It displays profile · host, the agent&apos;s instruction, and <strong>Return to agent</strong> (⌘↩) plus <strong>Cancel</strong> (Esc). Pressing ⌘↩ returns <code>&#123; &quot;status&quot;: &quot;done&quot; &#125;</code> to the waiting CLI and leaves the signed-in tab open. Computed properties <code>TabHandle.isHumanHeld</code> and <code>TabActivitySnapshot.isProtected</code> (see the{" "}
+        renders a layer-backed 120 Hz CALayer bar (#1e1f22 charcoal with an #e85d2a status dot) beneath the WKWebView. It displays profile · host, the agent&apos;s instruction, and <strong>Return to agent</strong> <Kbd keys="cmd+return" platform="mac" /> plus <strong>Cancel</strong> <Kbd>Esc</Kbd>. Pressing <Kbd keys="cmd+return" platform="mac" /> returns <code>&#123; &quot;status&quot;: &quot;done&quot; &#125;</code> to the waiting CLI and leaves the signed-in tab open. Computed properties <code>TabHandle.isHumanHeld</code> and <code>TabActivitySnapshot.isProtected</code> (see the{" "}
         <a href="https://github.com/vaportown/vapor-browser/blob/bd023ed/Sources/VaporBrowserCore/Lifecycle.swift">
           tab lifecycle module
         </a>

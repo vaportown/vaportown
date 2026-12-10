@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 

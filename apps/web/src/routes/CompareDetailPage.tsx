@@ -1,4 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
+import { ShortcutText } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { COMPARE_PAGES, getComparisonBySlug } from "../data/comparisons";
@@ -37,7 +41,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
           <div className="eyebrow-quiet">{page.eyebrow}</div>
           <div className="section-head">
             <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead">{page.summary}</p>
+            <p className="section-lead"><ShortcutText text={page.summary} /></p>
           </div>
           <div className="cta-row">
             <Link to="/compare" className="btn">
@@ -85,7 +89,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                           key={cIdx}
                           data-label={page.matrixHeaders[cIdx]}
                         >
-                          {cell}
+                          <ShortcutText text={cell} />
                         </td>
                       ),
                     )}
@@ -117,13 +121,13 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                   marginBottom: 14,
                 }}
               >
-                {p}
+                {p && <ShortcutText text={p} />}
               </p>
             ))}
             {sec.bullets && sec.bullets.length > 0 && (
               <ul className="doc-bullets" style={{ maxWidth: "74ch", marginBottom: 16 }}>
                 {sec.bullets.map((b, bIdx) => (
-                  <li key={bIdx}>{b}</li>
+                  <li key={bIdx}><ShortcutText text={b} /></li>
                 ))}
               </ul>
             )}
@@ -150,7 +154,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
             {page.faqs.map((f) => (
               <article className="vt-faq-item" key={f.question}>
                 <h3>{f.question}</h3>
-                <p>{f.answer}</p>
+                <p><ShortcutText text={f.answer} /></p>
               </article>
             ))}
           </div>

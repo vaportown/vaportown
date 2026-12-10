@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Verified OpenMono Nerd Font v1.001 glyphs (Nerd Fonts v3.5.1 patcher).
  *

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Where the sailboat is: it beats back and forth along the channel in front of
  * Pine Island, tacking at each end. Pure math so the sea can draw its wake.

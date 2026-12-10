@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { DocPage } from "@vaportown/contracts";
 import { INSTALL } from "./product";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";

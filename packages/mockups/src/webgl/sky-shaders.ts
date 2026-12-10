@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * GLSL for the island's sky: the diurnal dome (atmosphere, sun, a selenographic
  * moon, the Milky Way, clouds, aurora, sheet lightning, meteors) and the star

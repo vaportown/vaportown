@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Everything that lives in the seascape beyond the birds: the sailboat, the
  * islander and their home, Vapor Town and its people, and the sea life that

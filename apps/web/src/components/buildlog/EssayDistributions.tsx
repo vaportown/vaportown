@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useState } from "react";
 import type { BuildlogDistribution, BuildlogEssayAnalysis, BuildlogEssayProvider } from "@vaportown/domain";
 import { PROVIDERS, ProviderMark, compact, duration, usePlotWidth } from "./essay";

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { SyncAdmission } from "../../apps/web/src/server/sync-admission.ts";

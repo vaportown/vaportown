@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Sébastien Hillaire (SIGGRAPH / EGSR 2020) "A Scalable and Production Ready Sky
  * and Atmosphere Rendering Technique" — WebGL 2 GPU LUT Engine.

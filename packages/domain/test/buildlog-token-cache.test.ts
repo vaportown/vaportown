@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { copyBuildlogCli } from "./buildlog-cli-fixture.js";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";

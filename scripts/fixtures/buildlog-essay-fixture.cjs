@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 const { compileBuildlogDataset } = require('../../packages/domain/src/buildlog.ts');
 
 // Synthetic browser-only evidence. This fixture never writes the public cache.

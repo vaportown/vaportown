@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { memo, useEffect, useRef } from "react";
 import { COASTAL_TIME } from "../coastal-story.js";
 import { drawMacMenuBar, drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";

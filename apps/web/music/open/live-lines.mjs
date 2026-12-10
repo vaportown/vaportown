@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {asLines} from './text.mjs';
 
 // Preserve the spelling of each step so that one moving mark can follow the written rhythm.

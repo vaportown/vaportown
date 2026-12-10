@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Operator storage report over the per-account tenant databases.
 //
 // Every tenant statement here returns counts and summed byte lengths only. A

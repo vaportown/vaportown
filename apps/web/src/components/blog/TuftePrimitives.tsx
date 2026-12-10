@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { markProseColumns } from "../../lib/table-columns";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";

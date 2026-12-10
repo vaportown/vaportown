@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {
   COASTAL_ACTIVE_WINDOWS,
   COASTAL_DURATION,

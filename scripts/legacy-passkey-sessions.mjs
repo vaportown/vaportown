@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * One-off operator script: find accounts whose legacy passkeys (rows saved
  * before server-side WebAuthn verification, `verified_at_ms IS NULL`) were

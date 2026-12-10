@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // One upload per event window or HUD layout. Materials share a unit mesh and
 // read four-component instance attributes directly in the vertex shader.
 export const quad = {vertices: [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], indices: [0, 1, 2, 0, 2, 3]};

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { VocabSpecimenKind, VocabTerm } from "@vaportown/contracts";
 import {
@@ -783,8 +786,8 @@ function FocusTrapSpecimen({ broken, surface }: SpecimenProps) {
         <div style={{ padding: 20 }}>
           <h3 style={{ margin: "0 0 8px" }}>Keyboard focus stays trapped</h3>
           <p style={{ margin: "0 0 14px", fontSize: 13 }}>
-            Press Tab and Shift+Tab repeatedly. Focus cycles inside and returns to the
-            trigger on Escape.
+            Press <Kbd>Tab</Kbd> and <Kbd keys="shift+tab" /> repeatedly. Focus cycles inside and returns to the
+            trigger on <Kbd>Esc</Kbd>.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => setPortalOpen(false)}>
             Close &amp; restore focus
@@ -1270,7 +1273,7 @@ function PopoverSpecimen({ broken, surface, compact }: SpecimenProps) {
                   <NerdGlyph name="chevronDown" size="sm" />
                 </MiniActionBtn>
                 <span style={{ fontSize: 11, color: palette.muted }}>
-                  Interactive controls · Esc closes
+                  Interactive controls · <Kbd>Esc</Kbd> closes
                 </span>
               </div>
 
@@ -1440,9 +1443,9 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
   const [portalOpen, setPortalOpen] = useState(false);
 
   const items = [
-    { id: "look", group: "Verify", label: "Run ra look", shortcut: "⌘L" },
-    { id: "check", group: "Verify", label: "Run ra check", shortcut: "⌘↵" },
-    { id: "rotate", group: "Session", label: "Rotate active lease", shortcut: "⌘R" },
+    { id: "look", group: "Verify", label: "Run ra look", shortcut: "mod+l" },
+    { id: "check", group: "Verify", label: "Run ra check", shortcut: "mod+enter" },
+    { id: "rotate", group: "Session", label: "Rotate active lease", shortcut: "mod+r" },
   ] as const;
 
   const filtered = items.filter((item) =>
@@ -1465,7 +1468,7 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
         </span>
         <MiniActionBtn palette={palette} onClick={() => setPortalOpen(true)}>
           <span>Try live portal</span>
-          <Kbd>⌘K</Kbd>
+          <Kbd keys="mod+k" />
         </MiniActionBtn>
       </div>
 
@@ -1478,7 +1481,7 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
                 No filter · no shortcuts
               </SpecimenCue>
             ) : (
-              <Kbd>⌘K</Kbd>
+              <Kbd keys="mod+k" />
             )
           }
         />
@@ -1587,7 +1590,7 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
                           </span>
                           {item.label}
                         </span>
-                        <Kbd>{item.shortcut}</Kbd>
+                        <Kbd keys={item.shortcut} />
                       </button>
                     );
                   })
@@ -1604,9 +1607,15 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
                   color: palette.muted,
                 }}
               >
-                <span>↑↓ navigate</span>
-                <span>↵ run</span>
-                <span>Esc close</span>
+                <span>
+                  <Kbd>↑</Kbd> <Kbd>↓</Kbd> navigate
+                </span>
+                <span>
+                  <Kbd>↵</Kbd> run
+                </span>
+                <span>
+                  <Kbd>Esc</Kbd> close
+                </span>
               </div>
             </div>
           )}
@@ -1661,13 +1670,13 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                 {
                   id: "look",
                   label: "ra look",
-                  shortcut: "⌘L",
+                  shortcut: "mod+l",
                   onAction: () => toast.push({ title: "Selected ra look", tone: "ok" }),
                 },
                 {
                   id: "check",
                   label: "ra check",
-                  shortcut: "⌘↵",
+                  shortcut: "mod+enter",
                   onAction: () => toast.push({ title: "Selected ra check", tone: "ok" }),
                 },
               ],
@@ -1755,7 +1764,7 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                 }}
               >
                 <span>ra look</span>
-                <Kbd>⌘L</Kbd>
+                <Kbd keys="mod+l" />
               </button>
               <button
                 type="button"
@@ -1775,7 +1784,7 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                 }}
               >
                 <span>ra check</span>
-                <Kbd>⌘↵</Kbd>
+                <Kbd keys="mod+enter" />
               </button>
               <div style={{ height: 1, background: palette.rule, margin: "2px 4px" }} />
               <button

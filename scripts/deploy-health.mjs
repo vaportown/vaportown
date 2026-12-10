@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 const SHA_RE = /^[0-9a-f]{40}$/;
 
 /** Validate deployment identity and local binding readiness without sending mail. */

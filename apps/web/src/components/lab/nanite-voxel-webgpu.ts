@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Raw WebGPU (Apple Metal-native) Nanite-Inspired 4×4×4 64-Bit Sparse Voxel
  * Brickmap & Compute Visibility Buffer Engine.

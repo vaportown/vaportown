@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useRef, useState } from "react";
 import { MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import { authenticatorIconUrl, fernhillDeployments } from "@vaportown/mockups/fernhill";

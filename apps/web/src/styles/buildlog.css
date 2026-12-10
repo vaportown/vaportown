@@ -1,3 +1,6 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
 /* Figures use the same paper, ink and layout grid as the rest of Vapor Town. */
 .be-essay { --be-paper: var(--paper); --be-ink: var(--ink-dark); --be-accent: color-mix(in srgb, var(--accent) 60%, var(--ink-dark)); overflow: clip; padding: 0; }
 .be-shell { max-width: calc(1120px + 2 * var(--pad-x)); padding: 0 var(--pad-x); margin-inline: auto; }

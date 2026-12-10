@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * A closed circuit on the sea: a tilted ellipse with a slow wobble, tabulated by
  * arc length so whatever follows it (a bird, a boat) moves at constant speed and

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // One playing tab stages both scores. Ahead-of-time auto-DJ tracks and agent
 // or listener submissions share the same beat-aligned dual-deck crossfader.
 import {djContext, planTransition, readSubmission} from '../track/dj.mjs';

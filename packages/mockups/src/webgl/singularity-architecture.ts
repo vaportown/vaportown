@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * 3D Biomimetic Metropolis — 48-Slot Parametric Architecture & Multi-Scale Shader Renderer.
  *

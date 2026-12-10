@@ -1,6 +1,10 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
+import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -20,14 +24,23 @@ export interface DocsPageProps {
 }
 
 
-/** Render `backtick` spans in docs strings as inline code; the same strings
- *  feed the Markdown mirror, where backticks already mean code. */
+/** Render `backtick` spans as inline code and keyboard shortcuts as keycaps;
+ *  the same strings feed the Markdown mirror, where backticks already mean code. */
 function withInlineCode(text: string): ReactNode {
   const parts = text.split(/`([^`]+)`/);
-  if (parts.length === 1) return text;
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? <code key={idx}>{part}</code> : <Fragment key={idx}>{part}</Fragment>,
-  );
+  if (parts.length === 1) return <ShortcutText text={text} />;
+  return parts.map((part, idx) => {
+    if (idx % 2 === 1) {
+      const kbdTokens = matchWholeShortcut(part);
+      if (kbdTokens) return <Kbd key={idx} tokens={kbdTokens} />;
+      return <code key={idx}>{part}</code>;
+    }
+    return (
+      <Fragment key={idx}>
+        <ShortcutText text={part} />
+      </Fragment>
+    );
+  });
 }
 
 export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
@@ -98,7 +111,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                 {doc.eyebrow} · {doc.path}
               </div>
               <h1 className="docs-title">{doc.title}</h1>
-              <p className="docs-desc">{doc.description}</p>
+              <p className="docs-desc"><ShortcutText text={doc.description} /></p>
               <div className="docs-actions">
                 <button
                   type="button"
@@ -134,7 +147,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   key={section.id}
                 >
                   <h2 className="anchor-heading">
-                    <span className="anchor-heading-text">{section.heading}</span>
+                    <span className="anchor-heading-text"><ShortcutText text={section.heading} /></span>
                     <a
                       href={`#${section.id}`}
                       className="anchor-link"

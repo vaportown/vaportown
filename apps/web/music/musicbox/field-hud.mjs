@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {batch, quad} from './field-batch.mjs';
 import {groupsFor, groupColors} from './production.mjs';
 import {rowNames, sustainedRows} from './phrase-dialogue.mjs';

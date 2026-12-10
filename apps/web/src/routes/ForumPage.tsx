@@ -1,5 +1,9 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
+import { Kbd } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import "../components/forum-thread.css";
@@ -45,7 +49,7 @@ export function ForumPage() {
           <div className="section-head">
             <h2 className="section-title">Open the project’s Forum</h2>
             <p className="section-lead">
-              Run <code>vapor tui</code> and press <kbd>3</kbd>. Open a project
+              Run <code>vapor tui</code> and press <Kbd>3</Kbd>. Open a project
               thread, check its claims, or find a question that needs your answer.
             </p>
             <p className="section-lead">

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export * from "./d1-auth-store.js";
 export * from "./cf-email.js";
 export * from "./web-crypto.js";

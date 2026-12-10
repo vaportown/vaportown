@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { BuildlogCommit, BuildlogPromptEvent, BuildlogProvider, BuildlogProviderSource, BuildlogRepo } from "@vaportown/contracts";
 import { isVaporBuildlogRequest, parseBuildlogTranscript } from "./buildlog-transcript.js";
 

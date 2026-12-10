@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppearanceMenu } from "./AppearanceMenu.js";
 import { DropdownMenu, type DropdownGroup, type DropdownItem } from "./DropdownMenu.js";

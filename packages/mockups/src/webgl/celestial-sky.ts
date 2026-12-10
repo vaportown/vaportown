@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * All-Earth Real Astronomical Celestial Sphere, J2000 Star Catalog, Galactic
  * Milky Way Coordinate Frame, and Exact Solar/Lunar Orbital Ephemeris.

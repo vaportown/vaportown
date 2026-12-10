@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";

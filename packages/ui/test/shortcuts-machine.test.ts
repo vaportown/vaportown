@@ -1,8 +1,13 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   createShortcutMachineState,
   formatShortcutKeys,
+  matchWholeShortcut,
+  parseShortcutText,
   stepShortcutMachine,
   type ShortcutBinding,
 } from "../src/shortcuts-machine.ts";
@@ -108,5 +113,44 @@ describe("shortcut state machine", () => {
     assert.deepEqual(formatShortcutKeys("mod+k", true), ["⌘", "K"]);
     assert.deepEqual(formatShortcutKeys("mod+k", false), ["Ctrl", "K"]);
     assert.deepEqual(formatShortcutKeys("g d", true), ["G", "D"]);
+    assert.deepEqual(formatShortcutKeys("cmd+shift+v", true), ["⌘", "⇧", "V"]);
+    assert.deepEqual(formatShortcutKeys("cmd+return", true), ["⌘", "↩"]);
+    assert.deepEqual(formatShortcutKeys("cmd+comma", true), ["⌘", ","]);
+    assert.deepEqual(formatShortcutKeys("shift+f10", true), ["⇧", "F10"]);
+    assert.deepEqual(formatShortcutKeys("shift+f10", false), ["Shift", "F10"]);
+  });
+
+  it("tokenizes inline keyboard shortcuts into structured keycap segments", () => {
+    assert.deepEqual(
+      parseShortcutText(
+        "Vapor for Mac (⌘⇧V menu bar + ⌘O session window)",
+        true,
+      ),
+      [
+        { kind: "text", value: "Vapor for Mac (" },
+        { kind: "kbd", tokens: ["⌘", "⇧", "V"], raw: "⌘⇧V" },
+        { kind: "text", value: " menu bar + " },
+        { kind: "kbd", tokens: ["⌘", "O"], raw: "⌘O" },
+        { kind: "text", value: " session window)" },
+      ],
+    );
+
+    assert.deepEqual(parseShortcutText("Press Cmd/Ctrl+Enter or Shift+F10", true), [
+      { kind: "text", value: "Press " },
+      { kind: "kbd", tokens: ["⌘", "↵"], raw: "Cmd/Ctrl+Enter" },
+      { kind: "text", value: " or " },
+      { kind: "kbd", tokens: ["⇧", "F10"], raw: "Shift+F10" },
+    ]);
+
+    assert.deepEqual(parseShortcutText("Press Cmd/Ctrl+Enter or Shift+F10", false), [
+      { kind: "text", value: "Press " },
+      { kind: "kbd", tokens: ["Ctrl", "↵"], raw: "Cmd/Ctrl+Enter" },
+      { kind: "text", value: " or " },
+      { kind: "kbd", tokens: ["Shift", "F10"], raw: "Shift+F10" },
+    ]);
+
+    assert.deepEqual(matchWholeShortcut("⌘↩"), ["⌘", "↩"]);
+    assert.deepEqual(matchWholeShortcut("⌘,"), ["⌘", ","]);
+    assert.equal(matchWholeShortcut("vapor tui"), null);
   });
 });

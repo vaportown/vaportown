@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Verifies public off-site skill and MCP registry listings for Vapor without credentials:
 //   - skills.sh (canonical URL + SoftwareApplication JSON-LD)
 //   - clawhub.ai (API record + public HTTP 200 skill page)

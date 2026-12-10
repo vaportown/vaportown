@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -14,7 +17,7 @@ import {
   computeRaCoverageMatrix,
   renderVocabSkillMarkdown,
 } from "@vaportown/domain";
-import { NerdGlyph, useToast } from "@vaportown/ui";
+import { NerdGlyph, ShortcutText, useToast } from "@vaportown/ui";
 import "@vaportown/ui/primitives.css";
 import { VocabCardGlyph } from "../components/vocab/VocabCardGlyph";
 import { VocabSpecimenLab } from "../components/vocab/VocabSpecimenLab";
@@ -491,7 +494,7 @@ export function VocabTermPage({
           </nav>
 
           <h1 className="vv-term-title">{term.term}</h1>
-          <p className="vv-term-summary">{term.summary}</p>
+          <p className="vv-term-summary"><ShortcutText text={term.summary} /></p>
 
           <div className="vv-detail-meta">
             <span>
@@ -587,7 +590,7 @@ export function VocabTermPage({
               <h3>When to use</h3>
               <ul className="vv-list">
                 {term.whenToUse.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><ShortcutText text={item} /></li>
                 ))}
               </ul>
             </div>
@@ -595,7 +598,7 @@ export function VocabTermPage({
               <h3>When not to use</h3>
               <ul className="vv-list">
                 {term.whenNotToUse.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><ShortcutText text={item} /></li>
                 ))}
               </ul>
             </div>
@@ -620,7 +623,7 @@ export function VocabTermPage({
                   {String(idx + 1).padStart(2, "0")} · {part.id}
                 </div>
                 <div className="vv-anatomy-name">{part.label}</div>
-                <p className="vv-anatomy-role">{part.role}</p>
+                <p className="vv-anatomy-role"><ShortcutText text={part.role} /></p>
               </div>
             ))}
           </div>
@@ -644,8 +647,8 @@ export function VocabTermPage({
                     <td>
                       <span className={statusBadgeClass(rule.status)}>{rule.status}</span>
                     </td>
-                    <td>{rule.defectLabel}</td>
-                    <td>{rule.expectedSignal}</td>
+                    <td><ShortcutText text={rule.defectLabel} /></td>
+                    <td><ShortcutText text={rule.expectedSignal} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -681,7 +684,7 @@ export function VocabTermPage({
                       >
                         <strong>{target?.term ?? rel.slug}</strong>
                       </Link>
-                      : {rel.difference}
+                      : <ShortcutText text={rel.difference} />
                     </li>
                   );
                 })}
@@ -719,7 +722,7 @@ export function VocabTermPage({
               <div key={item.q} className="vv-editorial-col">
                 <h3>{item.q}</h3>
                 <p className="vv-compare-rule" style={{ color: "var(--ink-dark)" }}>
-                  {item.a}
+                  <ShortcutText text={item.a} />
                 </p>
               </div>
             ))}
@@ -766,7 +769,7 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           </nav>
 
           <h1 className="vv-term-title">{cmp.title}</h1>
-          <p className="vv-term-summary">{cmp.summary}</p>
+          <p className="vv-term-summary"><ShortcutText text={cmp.summary} /></p>
 
           <div
             className="vv-box"
@@ -841,8 +844,8 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
                     <td>
                       <strong>{row.criterion}</strong>
                     </td>
-                    <td>{row.left}</td>
-                    <td>{row.right}</td>
+                    <td><ShortcutText text={row.left} /></td>
+                    <td><ShortcutText text={row.right} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -911,7 +914,7 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
               <div key={item.q} className="vv-editorial-col">
                 <h3>{item.q}</h3>
                 <p className="vv-compare-rule" style={{ color: "var(--ink-dark)" }}>
-                  {item.a}
+                  <ShortcutText text={item.a} />
                 </p>
               </div>
             ))}

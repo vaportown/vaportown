@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // This scheduled publisher has one public-artifact bucket binding and no HTTP ingress.
 import { verifyDetachedSignature, verifyMinisignPublicKey } from "./minisign.mjs";
 

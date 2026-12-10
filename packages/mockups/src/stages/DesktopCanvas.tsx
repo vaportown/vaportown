@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useRef } from "react";
 import type { EvaluatedScene, TerminalTheme } from "../types.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, renderSceneToCanvas } from "../webgl/canvas-renderer.js";

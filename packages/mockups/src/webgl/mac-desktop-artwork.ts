@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export const MAC_WALLPAPER_URLS = {
   light: new URL("../assets/mac/tahoe-light.webp", import.meta.url).href,
   dark: new URL("../assets/mac/tahoe-dark.webp", import.meta.url).href,

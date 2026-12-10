@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { DropdownGroup, DropdownItem } from "./DropdownMenu.js";
 import { Kbd } from "./Kbd.js";

@@ -1,5 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph, Tabs } from "@vaportown/ui";
+import { Kbd, NerdGlyph, Tabs } from "@vaportown/ui";
 import { MissionPreview } from "../components/MissionPreview";
 import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
@@ -110,15 +113,17 @@ export function AppPage() {
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Use <code>⌘⇧V</code> from any app to dispatch a task without
-              leaving your active app, or press <code>⌘O</code> (or Option-click
+              Use <Kbd keys="cmd+shift+v" platform="mac" /> from any app to dispatch a task without
+              leaving your active app, or press <Kbd keys="cmd+o" platform="mac" /> (or Option-click
               the menu bar icon) to open the full desktop window.
             </p>
           </div>
 
           <div className="cols-3" style={{ marginBottom: 28 }}>
             <article className="col-card">
-              <h3>Open Vapor (⌘O)</h3>
+              <h3>
+                Open Vapor <Kbd keys="cmd+o" platform="mac" />
+              </h3>
               <p>
                 Opens a full macOS window with a Dock badge counting blocked
                 sessions across every repository and terminal.
@@ -127,9 +132,10 @@ export function AppPage() {
             <article className="col-card">
               <h3>Keyboard-first triage</h3>
               <p>
-                Navigate sessions with the arrow keys or J/K and filter with{" "}
-                <code>⌘K</code>. Rename inline with <code>⌘R</code> and
-                compose with <code>⌘N</code>.
+                Navigate sessions with the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> and filter with{" "}
+                <Kbd keys="cmd+k" platform="mac" />. Rename inline with{" "}
+                <Kbd keys="cmd+r" platform="mac" /> and compose with{" "}
+                <Kbd keys="cmd+n" platform="mac" />.
               </p>
             </article>
             <article className="col-card">
@@ -143,7 +149,11 @@ export function AppPage() {
           </div>
 
           <FeatureRow
-            title="Dispatch a task in ⌘↩"
+            title={
+              <>
+                Dispatch a task in <Kbd keys="cmd+return" platform="mac" />
+              </>
+            }
             figure={
               <PanelShot
                 name="tasks"
@@ -154,7 +164,7 @@ export function AppPage() {
             <p>
               Type a prompt, pick a project (or leave it on Auto so Vapor infers
               the repository from your prompt), choose Claude Code or Codex, and
-              press <code>⌘↩</code>.
+              press <Kbd keys="cmd+return" platform="mac" />.
             </p>
             <ul>
               <li>
@@ -169,11 +179,11 @@ export function AppPage() {
               </li>
               <li>
                 Paste or drop files and images to pass their paths into the
-                prompt. Return inserts a newline; <code>⌘↩</code> dispatches.
+                prompt. <Kbd>↩</Kbd> inserts a newline; <Kbd keys="cmd+return" platform="mac" /> dispatches.
               </li>
               <li>
                 Prefix a prompt with <code>@api</code> to target a project
-                inline, rename tasks with <code>⌘R</code>, or click × to dismiss
+                inline, rename tasks with <Kbd keys="cmd+r" platform="mac" />, or click × to dismiss
                 finished runs.
               </li>
             </ul>
@@ -276,7 +286,7 @@ export function AppPage() {
               is running, the menu lists open agent tabs grouped by profile so
               you can focus or close any tab immediately. Vapor Browser ships
               inside Vapor.app: press{" "}
-              <code>⌘⇧B</code> with Vapor open to launch it.
+              <Kbd keys="cmd+shift+b" platform="mac" /> with Vapor open to launch it.
             </p>
           </FeatureRow>
 

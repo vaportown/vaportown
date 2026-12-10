@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export type AccountId = string;
 export type SessionId = string;
 export type TokenHash = string;

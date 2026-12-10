@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Renders the site's product figures to PNG files, for READMEs and for looking at pages.
 //
 //   VAPOR_URL=http://127.0.0.1:PORT OUT_DIR=shots node scripts/product-shots.mjs

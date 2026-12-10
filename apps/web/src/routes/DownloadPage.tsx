@@ -1,5 +1,8 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph } from "@vaportown/ui";
+import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { INSTALL } from "../data/product";
 import "../styles/download.css";
@@ -12,7 +15,7 @@ const OPTIONS = [
     cmd: INSTALL.mac,
     body: (
       <>
-        Vapor.app (with its ⌘O window and Vapor Browser), <code>vapor</code>{" "}
+        Vapor.app (with its <Kbd keys="cmd+o" platform="mac" /> window and Vapor Browser), <code>vapor</code>{" "}
         and <code>vapord</code> for Apple silicon Macs on macOS 14 or later.
         Developer ID signed, Apple notarized and updated through Sparkle 2.{" "}
         <a href={RELEASES} target="_blank" rel="noreferrer" className="sl-link">

@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { NerdGlyph } from "./NerdGlyph";

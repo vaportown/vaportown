@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import type { BuildlogCommit, BuildlogDelivery, BuildlogDeliveryAttribution, BuildlogPromptEvent, BuildlogPullRequest } from "@vaportown/contracts";
 
 export function commitKey(repo: string, sha: string): string {

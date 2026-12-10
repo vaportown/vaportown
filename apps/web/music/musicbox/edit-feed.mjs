@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {editsFor, pitchName} from './score-edits.mjs';
 import {parts} from './ensemble.mjs';
 import {timbres} from './forms.mjs';

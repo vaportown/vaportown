@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Browser side of Vapor passkeys. Fetches server-issued options, calls the
  * platform WebAuthn API, and sends the credential back as base64url JSON.

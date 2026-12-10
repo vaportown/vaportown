@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // A plain text control is available immediately, including when the richer editor is offline.
 export function scoreEditor(textarea, {warnings, onInput = () => {}, onWarnings = () => {}, onPlay, onClose}) {
   let rich, loading, composing = false, disposed = false;

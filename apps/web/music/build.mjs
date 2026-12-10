@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';

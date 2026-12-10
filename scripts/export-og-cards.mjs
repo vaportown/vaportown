@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Deterministically exports 1200x630 Open Graph / Twitter social share PNG cards
  * into `apps/web/public/og/` using Vapor's canonical Euler Spiral mark and

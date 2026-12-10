@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import assert from 'node:assert/strict';
 
 // Finite operational model for the implemented account DO queue. Stripe events

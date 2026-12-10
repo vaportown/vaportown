@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 /**
  * Procedural pure-SVG generator for Vapor's monochrome 3-wisp Calligraphy Mark (篆烟).
  *

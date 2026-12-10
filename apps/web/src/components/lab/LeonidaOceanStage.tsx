@@ -1,5 +1,9 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from "react";
 import * as THREE from "three";
+import { Kbd } from "@vaportown/ui";
 import {
   WATER_NOISE_AND_TONEMAP_GLSL,
   WATER_OPTICS_GLSL,
@@ -1764,9 +1768,17 @@ export const LeonidaOceanStage = forwardRef<LeonidaOceanStageHandle, LeonidaOcea
       >
         <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
         <span className="ripple-canvas-hint">
-          {clickToRipple
-            ? "Click/drag water for GPU 2D PDE wakes & bioluminescent trails · Shift+drag to orbit"
-            : "Drag to orbit · Scroll to zoom · Space pause · ←/→ step · R drop splash"}
+          {clickToRipple ? (
+            <>
+              Click/drag water for GPU 2D PDE wakes &amp; bioluminescent trails ·{" "}
+              <Kbd keys="shift" />+drag to orbit
+            </>
+          ) : (
+            <>
+              Drag to orbit · Scroll to zoom · <Kbd>Space</Kbd> pause ·{" "}
+              <Kbd>←</Kbd>/<Kbd>→</Kbd> step · <Kbd>R</Kbd> drop splash
+            </>
+          )}
         </span>
       </div>
     );

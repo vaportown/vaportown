@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { type AppIconId, drawAppIcon } from "./app-icons.js";
 import { type Ctx, gradient, rect } from "./icon-drawing.js";
 

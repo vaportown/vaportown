@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Apply the saved palette and appearance before first paint. Makes no network requests.
 (() => {
   const key = "vapor-design-palette-v1";

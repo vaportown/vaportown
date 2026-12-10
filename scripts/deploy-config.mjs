@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 // Pure generation of the ephemeral production configuration. Never edit the dev-safe base.
 export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
   const config = structuredClone(baseConfig);

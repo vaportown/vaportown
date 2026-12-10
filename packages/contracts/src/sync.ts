@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 export type HlcStamp = string;
 export const SYNC_UNTRACKED_PREFIX = "~u:";
 

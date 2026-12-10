@@ -1,3 +1,6 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
 import { type Ctx, fill, gradient, lettering, line, oval, rect, shape } from "./icon-drawing.js";
 import { drawCatalogArtwork } from "./phone-artwork.js";
 import { drawVaporMark } from "./vapor-mark.js";
