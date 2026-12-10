@@ -21,6 +21,7 @@
     "@vaportown/domain": "*",
     "@vaportown/mockups": "*",
     "@vaportown/phonemock": "*",
+    "@vaportown/seascape": "*",
     "@vaportown/ui": "*",
     "marked": "^18.4.0",
     "react": "19.2.4",

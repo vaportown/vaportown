@@ -199,7 +199,7 @@ describe("Nanite 4×4×4 64-bit voxel brick bitmasks & SSE LOD math", () => {
 describe("WebGPU Metal seascape shader artifact guards", () => {
   it("uses continuous planetary-shell clouds with spatial/temporal denoise and zero binary voxel clipping", () => {
     const src = readFileSync(
-      new URL("../../apps/web/src/components/lab/webgpu-metal-ocean.ts", import.meta.url),
+      new URL("../../packages/seascape/src/webgpu-metal-ocean.ts", import.meta.url),
       "utf8",
     );
     assert.ok(src.includes("fn intersectPlanetShell("), "clouds must intersect curved planetary shell");

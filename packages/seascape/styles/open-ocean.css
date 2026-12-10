@@ -1,0 +1,227 @@
+/* Copyright 2026 XTE Industries LLC
+   SPDX-License-Identifier: FSL-1.1-MIT */
+
+.vt-ocean-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b3556 0%, #3d6b94 46%, #1c4d6e 56%, #0c2338 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vt-ocean-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.vt-ocean-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.vt-ocean-canvas[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.vt-ocean-hud {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.vt-ocean-pill-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.vt-ocean-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(11, 15, 24, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.vt-ocean-pill:hover {
+  background: rgba(15, 21, 34, 0.86);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.vt-ocean-pill:focus-visible,
+.vt-ocean-chip:focus-visible,
+.vt-ocean-action:focus-visible,
+.vt-ocean-range:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.vt-ocean-pill-reset {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
+}
+
+.vt-ocean-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.vt-ocean-dot[data-state="matched"] {
+  background: #38bdf8;
+}
+
+.vt-ocean-dot[data-state="custom"] {
+  background: #22d3ee;
+}
+
+.vt-ocean-caret {
+  opacity: 0.72;
+  margin-left: 2px;
+}
+
+.vt-ocean-panel {
+  pointer-events: auto;
+  width: min(404px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 15, 24, 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 11px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.vt-ocean-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vt-ocean-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vt-ocean-label {
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.vt-ocean-clock {
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.vt-ocean-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.vt-ocean-chip {
+  padding: 4px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.vt-ocean-chip:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.vt-ocean-chip[aria-pressed="true"] {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  color: #f0f9ff;
+}
+
+.vt-ocean-range {
+  width: 100%;
+  accent-color: #38bdf8;
+  color: #f1f5f9;
+  background-color: transparent;
+  cursor: pointer;
+  margin: 2px 0 0;
+}
+
+.vt-ocean-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.vt-ocean-meta {
+  color: #cbd5e1;
+  font-size: 10px;
+}
+
+.vt-ocean-action {
+  padding: 4px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.vt-ocean-action:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.vt-ocean-action[disabled] {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.vt-ocean-hidden {
+  display: none;
+}

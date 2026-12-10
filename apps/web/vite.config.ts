@@ -24,7 +24,7 @@ function compactGlslShaders(): Plugin {
     name: "vaportown:compact-glsl",
     apply: "build",
     transform(code, id) {
-      if (id.includes("/packages/mockups/src/webgl/") && code.includes("/* glsl */")) {
+      if ((id.includes("/packages/mockups/src/webgl/") || id.includes("/packages/seascape/src/")) && code.includes("/* glsl */")) {
         const next = code.replace(
           /\/\* glsl \*\/\s*`([\s\S]*?)`/g,
           (_match, body: string) => `\`${cleanGlslBody(body)}\``,
