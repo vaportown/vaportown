@@ -93,6 +93,32 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal((await request(registry)).status, 400);
     assert.equal((await request(registry + "?host_id=offline")).status, 503);
     const rpcBody = (value: unknown) => ({ method: "POST", body: JSON.stringify(value) });
+    const postRoute = "/api/relay/v1/forum/posts/imported_7";
+    const coordinates = { host_id: "mac1", thread_id: "thr-fixture", project: "Docs & Tools", cwd: "/work/docs" };
+    const postQuery = "?host_id=mac1&project=Docs%20%26%20Tools";
+    assert.equal((await request(postRoute + "?project=Docs")).status, 400);
+    assert.equal((await request(postRoute + postQuery, "expired-device-token")).status, 401);
+    assert.equal((await request(postRoute + "?host_id=unknown&project=Docs")).status, 503);
+    assert.equal((await request(postRoute + postQuery + "&host_id=linux2")).status, 400);
+    assert.equal((await request(postRoute + postQuery + "&project=Other")).status, 400);
+    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody({ ...coordinates, cwd: "x".repeat(17000) }))).status, 413);
+    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody({ ...coordinates, host_id: "linux2" }))).status, 400);
+    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody({ ...coordinates, prompt: "extra" }))).status, 400);
+    for (const [path, init] of [[postRoute + postQuery, rpcBody(coordinates)], [postRoute + "/dispatch?host_id=mac1", {}],
+      [postRoute + "%2Fdetail" + postQuery, {}], [postRoute + "/extra" + postQuery, {}]] as const) {
+      assert.equal((await request(path, "phone-token", init)).status, 404);
+    }
+    for (const [path, expected, body] of [[postRoute + postQuery, "/v1/forum/posts/imported_7?project=Docs+%26+Tools", null],
+      [postRoute + "/dispatch?host_id=mac1", "/v1/forum/posts/imported_7/dispatch", coordinates]] as const) {
+      const incoming = messageWhere(agent, event => event.type === "rpc_request");
+      const response = request(path, "phone-token", body ? rpcBody(body) : {});
+      const frame = await incoming;
+      assert.equal(frame.path, expected);
+      assert.equal(frame.method, body ? "POST" : "GET");
+      if (body) assert.deepEqual(frame.body, coordinates);
+      agent.send(JSON.stringify({ type: "rpc_response", request_id: frame.request_id, status: 200, body: { host: "mac1" } }));
+      assert.deepEqual(await (await response).json(), { host: "mac1" });
+    }
     const missions = "/api/relay/v1/missions";
     const wake = { mission_id: "docs", host: "mac1", request_id: "wake-once", expected_revision: 2, action: { kind: "wake" } };
     assert.equal((await request(missions)).status, 400);
@@ -257,6 +283,8 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal((await request(registry + "?host_id=mac1")).status, 402);
     assert.equal((await request(history + "?host_id=mac1")).status, 402);
     assert.equal((await request(rename + "?host_id=mac1", "phone-token", renameBody)).status, 402);
+    assert.equal((await request(postRoute + postQuery)).status, 402);
+    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody(coordinates))).status, 402);
     assert.equal(forwardedAfterDowngrade, false);
     await db.prepare("UPDATE subscriptions SET status='active' WHERE account_id='user'").run();
     // The socket is still open when the database changes. Neither a moved nor a revoked
@@ -268,6 +296,8 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     await db.prepare("UPDATE devices SET host_id='mac1', revoked_at_ms=2 WHERE id='host-token'").run();
     assert.equal((await request(registry + "/install?host_id=mac1", "phone-token", rpcBody(approved))).status, 503);
     assert.equal(forwardedAfterDowngrade, false);
+    assert.equal((await request(postRoute + postQuery)).status, 503);
+    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody(coordinates))).status, 503);
     const closed = new Promise<void>((resolve) => phone!.addEventListener("close", () => resolve(), { once: true }));
     assert.equal((await request("/api/device/current", "phone-token", { method: "DELETE" })).status, 200);
     await closed;
