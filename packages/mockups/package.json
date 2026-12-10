@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@vaportown/phonemock": "*",
+    "@vaportown/seascape": "*",
     "@vaportown/ui": "*",
     "three": "0.176.0"
   },

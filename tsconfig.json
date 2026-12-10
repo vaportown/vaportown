@@ -7,6 +7,7 @@
     { "path": "./packages/adapters" },
     { "path": "./packages/ui" },
     { "path": "./packages/phonemock" },
+    { "path": "./packages/seascape" },
     { "path": "./packages/mockups" },
     { "path": "./apps/web" }
   ]

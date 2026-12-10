@@ -1,0 +1,37 @@
+{
+  "name": "@vaportown/seascape",
+  "version": "1.0.0",
+  "description": "Decoupled WebGPU-Metal and WebGL2 open-ocean seascape engine with real J2000 stars, volumetric clouds, diurnal atmosphere, and sea-state presets.",
+  "license": "FSL-1.1-MIT",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles.css": "./styles/open-ocean.css",
+    "./water-physics": "./src/water-physics.ts",
+    "./ocean-spectrum": "./src/ocean-spectrum.ts",
+    "./celestial-sky": "./src/celestial-sky.ts",
+    "./leonida-ocean": "./src/leonida-ocean.ts",
+    "./local-weather": "./src/local-weather.ts",
+    "./water-foundation": "./src/water-foundation.ts",
+    "./live-location-ocean": "./src/live-location-ocean.ts",
+    "./webgpu-metal-device": "./src/webgpu-metal-device.ts",
+    "./webgpu-metal-ocean": "./src/webgpu-metal-ocean.ts",
+    "./ocean-fft-gpu": "./src/ocean-fft-gpu.ts",
+    "./ocean-pde-gpu": "./src/ocean-pde-gpu.ts",
+    "./sky-atmosphere-gpu": "./src/sky-atmosphere-gpu.ts",
+    "./volumetric-clouds-gpu": "./src/volumetric-clouds-gpu.ts",
+    "./leonida-postprocess": "./src/leonida-postprocess.ts",
+    "./open-ocean-shaders": "./src/open-ocean-shaders.ts",
+    "./open-ocean-stage": "./src/open-ocean-stage.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "three": ">=0.170.0"
+  }
+}
