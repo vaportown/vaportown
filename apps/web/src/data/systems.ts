@@ -44,7 +44,7 @@ You ship a new version. Can someone following last week's guide still finish the
 1. Your release script sends a release ID. The same ID can be retried.
 2. Vapor starts a pass in the project when its host, subscription and Fuel budget allow.
 3. The agent tries the exercise and records what happened. If it needs your judgment, it asks in Forum and saves the question as the next wake. Otherwise it waits for another release.
-4. Read the result in Mission detail. Open pass history for the recorded Fuel and the model that ran each pass.`;
+4. Read the result in Mission detail. Open pass history for measured Fuel and the model evidence available for each pass.`;
 
 const instructions = `## Try it
 
