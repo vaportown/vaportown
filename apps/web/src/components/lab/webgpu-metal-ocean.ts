@@ -1145,11 +1145,41 @@ fn evalOceanHeight(worldXZ: vec2<f32>, dist: f32) -> vec2<f32> {
   let c0 = sampleFftCascade(0u, worldXZ, L0);
   let c1 = sampleFftCascade(1u, worldXZ, L1);
   let c2 = sampleFftCascade(2u, worldXZ, L2);
-  let distAtten1 = exp(-dist * 0.0018);
-  let distAtten2 = exp(-dist * 0.0065);
-  let amp = 0.36 + u.oceanSpec.z * 0.38;
-  let h = (c0.x * 0.68 + c1.x * 0.32 * distAtten1 + c2.x * 0.14 * distAtten2) * amp;
-  return vec2<f32>(h, c0.y);
+  let distAtten1 = exp(-dist * 0.0014);
+  let distAtten2 = exp(-dist * 0.0045);
+  let windEnergy = clamp(u.oceanSpec.x / 5.5, 0.20, 2.80);
+  let amp = (0.14 + u.oceanSpec.z * 0.72) * pow(windEnergy, 0.66);
+  let chopBoost = clamp(0.42 + u.oceanSpec.w * 0.72, 0.30, 2.25);
+  var h = (c0.x * 0.68 + c1.x * 0.42 * chopBoost * distAtten1 + c2.x * 0.22 * chopBoost * distAtten2) * amp;
+  var crestSignal = c0.y * chopBoost;
+
+  // Steep multi-directional trochoidal storm waves (sharp peaked crests & deep bowls for Breezy/Rough/Stormy!)
+  let turbAmt = smoothstep(5.0, 22.0, u.oceanSpec.x);
+  if (turbAmt > 0.005) {
+    let t = u.camPos.w;
+    let wDir = vec2<f32>(cos(u.oceanSpec.y), sin(u.oceanSpec.y));
+    let nearStormFade = exp(-dist * 0.0032);
+    var sDirs = array<vec2<f32>, 4>(
+      normalize(vec2<f32>(wDir.x * 0.92 - wDir.y * 0.39, wDir.x * 0.39 + wDir.y * 0.92)),
+      normalize(vec2<f32>(wDir.x * 0.74 + wDir.y * 0.67, -wDir.x * 0.67 + wDir.y * 0.74)),
+      normalize(vec2<f32>(wDir.x * 0.45 - wDir.y * 0.89, wDir.x * 0.89 + wDir.y * 0.45)),
+      normalize(vec2<f32>(-wDir.x * 0.28 + wDir.y * 0.96, -wDir.x * 0.96 - wDir.y * 0.28)),
+    );
+    var sK    = array<f32, 4>(0.15, 0.28, 0.52, 0.92);
+    var sAmp  = array<f32, 4>(0.54, 0.36, 0.21, 0.11);
+    for (var si : u32 = 0u; si < 4u; si = si + 1u) {
+      let dir = sDirs[si];
+      let k = sK[si];
+      let omega = sqrt(9.81 * k) * 0.88;
+      let ph = dot(worldXZ, dir) * k - t * omega + f32(si) * 2.31;
+      let peak = pow(0.5 + 0.5 * sin(ph), 2.35);
+      let waveH = (peak * 2.0 - 0.85) * sAmp[si] * turbAmt * nearStormFade;
+      h += waveH;
+      crestSignal += peak * peak * sAmp[si] * turbAmt * 1.45;
+    }
+  }
+
+  return vec2<f32>(h, crestSignal);
 }
 
 // Organic staggered raindrop capillary rings + impact micro-splash crown (zero grid donuts!)
@@ -1277,8 +1307,8 @@ fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
   let hSample = evalOceanHeight(worldXZ, dist);
   let h = hSample.x;
 
-  // Symmetric central-difference gradient scaled smoothly with distance -> zero faceted banding!
-  let eps = max(0.55, dist * 0.0055);
+  // Symmetric central-difference gradient scaled smoothly with distance -> crisp steep storm crests!
+  let eps = max(mix(0.55, 0.28, smoothstep(5.0, 20.0, u.oceanSpec.x)), dist * 0.0048);
   let hxp = evalOceanHeight(worldXZ + vec2<f32>(eps, 0.0), dist).x;
   let hxm = evalOceanHeight(worldXZ - vec2<f32>(eps, 0.0), dist).x;
   let hzp = evalOceanHeight(worldXZ + vec2<f32>(0.0, eps), dist).x;
@@ -1290,8 +1320,8 @@ fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
   // Multi-directional organic Gerstner/capillary micro-waves (6 non-harmonic angles)
   let t = u.camPos.w;
   let wDir = vec2<f32>(cos(u.oceanSpec.y), sin(u.oceanSpec.y));
-  let capFade = exp(-dist * 0.0075);
-  let windScale = clamp(0.42 + u.oceanSpec.x * 0.075, 0.42, 1.50) * (0.52 + u.oceanSpec.w * 0.42);
+  let capFade = exp(-dist * mix(0.0095, 0.0042, clamp(u.oceanSpec.x / 18.0, 0.0, 1.0)));
+  let windScale = clamp(clamp(0.10 + u.oceanSpec.x * 0.115, 0.10, 2.75) * (0.28 + u.oceanSpec.w * 0.66), 0.08, 3.60);
   var waveDirs = array<vec2<f32>, 6>(
     normalize(wDir + vec2<f32>(0.28, -0.19)),
     normalize(vec2<f32>(wDir.x * 0.72 - wDir.y * 0.69, wDir.x * 0.69 + wDir.y * 0.72)),
@@ -1343,10 +1373,30 @@ fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
     rainSplash = (crown * 0.90 + ringGlint * 0.55) * rainEff;
   }
 
-  // Crest breaking foam driven by physical wave steepness + choppy displacement
+  // Crest breaking whitecap foam lace & wind-whipped downwind spume streaks on turbulent seas
   let waveSlopeMag = length(waveSlope);
-  let crest = clamp((waveSlopeMag - (0.36 - u.oceanOptics.x * 0.16)) * 2.2 + max(hSample.y, 0.0) * 0.42, 0.0, 1.0);
-  let foam = clamp(crest * u.oceanOptics.y * 1.45, 0.0, 1.0);
+  var foam = 0.0;
+  if (u.oceanOptics.y > 0.04) {
+    let breakThresh = max(0.16, 0.42 - u.oceanOptics.x * 0.21);
+    let crestHeightBoost = smoothstep(0.12, 0.95, h) * 0.68 * clamp(u.oceanOptics.x - 0.30, 0.0, 1.0);
+    let crestRaw = clamp(
+      (waveSlopeMag - breakThresh) * 1.95
+        + max(hSample.y - 0.15, 0.0) * 0.62
+        + crestHeightBoost,
+      0.0,
+      1.0,
+    );
+    let wPerp = vec2<f32>(-wDir.y, wDir.x);
+    let windCoord = vec2<f32>(dot(worldXZ, wDir) * 0.075 - t * 0.22, dot(worldXZ, wPerp) * 0.36);
+    let laceA = noise2(worldXZ * 0.55 - wDir * (t * 0.48));
+    let laceB = noise2(worldXZ * 1.65 + wPerp * 0.45 - wDir * (t * 0.72));
+    let lace = smoothstep(0.24, 0.78, laceA * 0.58 + laceB * 0.42);
+    let whitecap = smoothstep(0.12, 0.92, crestRaw) * (0.32 + 0.95 * lace);
+    let spumeGate = smoothstep(0.45, 1.25, u.oceanOptics.y);
+    let streakN = smoothstep(0.52, 0.84, noise2(windCoord) * 0.62 + laceA * 0.38);
+    let spume = streakN * spumeGate * (0.24 + 0.60 * crestRaw) * exp(-dist * 0.0048);
+    foam = clamp((whitecap * u.oceanOptics.y * 1.32 + spume * 0.62) * exp(-dist * 0.0018), 0.0, 0.96);
+  }
   return OceanSample(h, vec2<f32>(sx, sz), waveSlope, foam, rainSplash);
 }
 
@@ -1386,13 +1436,21 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     return;
   }
 
-  // Ocean Surface Intersection (analytical plane y = 0 + single-eval FFT height refinement)
+  // Ocean Surface Intersection (analytical plane y = 0 + height refinement; multi-step on rough/stormy swells!)
   let tPlane = -u.camPos.y / min(rd.y, -1e-4);
-  let hitXZ0 = u.camPos.xz + rd.xz * min(tPlane, 2200.0);
-  let h0 = evalOceanHeight(hitXZ0, min(tPlane, 2200.0)).x;
-  let tRefined = max(0.2, (h0 - u.camPos.y) / min(rd.y, -1e-4));
-  let dist = min(tRefined, 2200.0);
-  let hitXZ = u.camPos.xz + rd.xz * dist;
+  var dist = min(tPlane, 2200.0);
+  var hitXZ = u.camPos.xz + rd.xz * dist;
+  let h0 = evalOceanHeight(hitXZ, dist).x;
+  dist = min(max(0.2, (h0 - u.camPos.y) / min(rd.y, -1e-4)), 2200.0);
+  if (u.oceanSpec.x > 6.5 && dist < 240.0) {
+    for (var ri : u32 = 0u; ri < 3u; ri = ri + 1u) {
+      hitXZ = u.camPos.xz + rd.xz * dist;
+      let hi = evalOceanHeight(hitXZ, dist).x;
+      let tTarget = max(0.2, (hi - u.camPos.y) / min(rd.y, -1e-4));
+      dist = min(mix(dist, tTarget, 0.62), 2200.0);
+    }
+  }
+  hitXZ = u.camPos.xz + rd.xz * dist;
   let surf = evalOceanSurface(hitXZ, dist);
 
   let N = normalize(vec3<f32>(-surf.slope.x, 1.0, -surf.slope.y));
@@ -1439,9 +1497,12 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     vec3<f32>(0.003, 0.012, 0.028),
     night > 0.65,
   );
-  // Subsurface wave crest emerald scatter
-  let sss = pow(max(dot(V, -lightDir + N * 0.5), 0.0), 4.0) * max(surf.height * 0.6 + 0.3, 0.0) * select(0.55 * dayWaterScale * (1.0 - rain * 0.55), 0.04, night > 0.65);
-  let bodyCol = mix(deepWater, sandLit, clamp(absorb.g * 0.62, 0.0, 0.68)) + vec3<f32>(0.02, 0.36, 0.40) * sss;
+  // Subsurface wave crest emerald scatter & deep stormy trough shading for rich 3D wave relief
+  let stormRelief = smoothstep(5.0, 20.0, u.oceanSpec.x);
+  let troughAO = mix(1.0, mix(0.46, 1.08, smoothstep(-0.75, 0.55, surf.height)), stormRelief);
+  let swellSssBoost = 1.0 + clamp((u.oceanSpec.z - 0.55) * 0.95, 0.0, 1.15);
+  let sss = pow(max(dot(V, -lightDir + N * 0.5), 0.0), 3.6) * max(surf.height * 0.95 + 0.28, 0.0) * swellSssBoost * select(0.58 * dayWaterScale * (1.0 - rain * 0.50) * (1.0 - blueHour * 0.65), 0.04, night > 0.65);
+  let bodyCol = mix(deepWater, sandLit, clamp(absorb.g * 0.62, 0.0, 0.68)) * troughAO + vec3<f32>(0.02, 0.42, 0.44) * sss;
 
   // Crisp GGX-like sun/moon specular glint ribbon (strictly gated above horizon so submerged sun never streaks!)
   let specLightVis = select(
@@ -1464,9 +1525,12 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let reflCap = mix(0.92, 0.72, smoothstep(0.08, 0.48, sunDir.y));
   var waterCol = mix(bodyCol, envRefl, clamp(fresnel * reflCap, 0.04, reflCap)) + spec;
 
-  // Breaking wave crest foam & glistening ocean raindrop splash crowns/ripples
-  let foamCol = mix(vec3<f32>(0.88, 0.93, 0.97), vec3<f32>(0.08, 0.12, 0.18), night);
-  waterCol = mix(waterCol, foamCol, surf.foam * 0.72);
+  // Breaking wave crest foam & glistening ocean raindrop splash crowns/ripples (diurnal tinted & exposure-matched)
+  let dayFoamScale = mix(1.0, 2.35, smoothstep(0.08, 0.48, sunDir.y));
+  let foamDay = mix(vec3<f32>(0.90, 0.94, 0.98) * dayFoamScale, vec3<f32>(1.08, 0.78, 0.58), twilight * (1.0 - blueHour));
+  let foamTwi = mix(foamDay, vec3<f32>(0.36, 0.52, 0.82), blueHour * 0.88);
+  let foamCol = mix(foamTwi * (1.0 - rain * 0.25), vec3<f32>(0.08, 0.13, 0.20), night);
+  waterCol = mix(waterCol, foamCol, surf.foam * 0.82);
   if (surf.rainSplash > 0.002) {
     let expInv = 1.0 / max(u.camForward.w, 0.20);
     let splashCol = mix(
@@ -1477,18 +1541,18 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     waterCol += splashCol * (surf.rainSplash * (0.48 + 0.34 * rain));
   }
 
-  // Midnight bioluminescent dinoflagellate glow — driven purely by ocean wave shear (never rain rings!)
-  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.18, 0.80, night);
+  // Midnight bioluminescent dinoflagellate glow — strictly in true dark night (never Blue Hour dusk!)
+  let bioIntensity = u.nightAndBio.y * u.nightAndBio.z * smoothstep(0.62, 0.92, night);
   if (bioIntensity > 0.02) {
-    let slopeMag = length(surf.waveSlope);
-    let crestShear = pow(smoothstep(0.085, 0.35, slopeMag + surf.foam * 0.90), 1.35);
+    let slopeNorm = length(surf.waveSlope) / (1.0 + max(u.oceanSpec.x - 5.0, 0.0) * 0.09);
+    let crestShear = pow(smoothstep(0.085, 0.38, slopeNorm + surf.foam * 0.55), 1.45);
     let flowT = u.camPos.w * 0.12;
     let driftA = noise3(vec3<f32>(hitXZ.x * 0.045 + flowT * 0.3, flowT * 0.18, hitXZ.y * 0.045 - flowT * 0.18));
     let driftB = noise3(vec3<f32>(hitXZ.x * 0.14 - flowT * 0.22, flowT * 0.32, hitXZ.y * 0.14 + flowT * 0.24));
     let driftFine = noise3(vec3<f32>(hitXZ.x * 0.42 + flowT * 0.4, flowT * 0.45, hitXZ.y * 0.42));
     let bioPocket = pow(smoothstep(0.42, 0.82, driftA * 0.62 + driftB * 0.38), 1.6);
     let filament = crestShear * (0.28 + 0.95 * bioPocket) * (0.65 + 0.55 * driftFine);
-    let subtleSwirl = bioPocket * smoothstep(0.035, 0.18, slopeMag) * (0.35 + 0.65 * driftFine) * 0.24;
+    let subtleSwirl = bioPocket * smoothstep(0.035, 0.18, slopeNorm) * (0.35 + 0.65 * driftFine) * 0.24;
     let nearFade = exp(-dist * 0.0085) * smoothstep(0.8, 4.5, dist);
     let nightExpComp = 1.0 / max(u.camForward.w, 1.0);
     let bioGlow = (filament * 2.9 + subtleSwirl * 2.0) * bioIntensity * nearFade * nightExpComp;

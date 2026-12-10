@@ -48,10 +48,12 @@ export function fallbackLongitudeFromTzOffset(tzOffsetMinutes: number): number {
 }
 
 export type SeasideWeatherOverride = "clear" | "cumulus" | "fog" | "drizzle" | "rain";
+export type SeasideSeaStateOverride = "glassy" | "calm" | "breezy" | "rough" | "stormy";
 
 export interface LiveSeasideWeatherSummary {
   readonly params: LeonidaOceanParams;
   readonly weatherLabel: string;
+  readonly seaLabel: string;
   readonly locationLabel: string;
   readonly temperatureC: number | null;
   readonly weatherMatched: boolean;
@@ -139,10 +141,87 @@ const WEATHER_PRESETS: Record<
   },
 };
 
+const SEA_STATE_PRESETS: Record<
+  SeasideSeaStateOverride,
+  {
+    readonly label: string;
+    readonly windSpeedMps: number;
+    readonly swell: number;
+    readonly choppiness: number;
+    readonly crestBreaking: number;
+    readonly turbulence: number;
+    readonly capillaryBoost: number;
+    readonly microDetail: number;
+    readonly foamIntensity: number;
+    readonly foamThreshold: number;
+  }
+> = {
+  glassy: {
+    label: "Glassy",
+    windSpeedMps: 1.2,
+    swell: 0.14,
+    choppiness: 0.16,
+    crestBreaking: 0.02,
+    turbulence: 0.12,
+    capillaryBoost: 0.22,
+    microDetail: 0.25,
+    foamIntensity: 0.0,
+    foamThreshold: 0.55,
+  },
+  calm: {
+    label: "Calm",
+    windSpeedMps: 4.2,
+    swell: 0.56,
+    choppiness: 0.68,
+    crestBreaking: 0.22,
+    turbulence: 0.54,
+    capillaryBoost: 0.92,
+    microDetail: 0.78,
+    foamIntensity: 0.20,
+    foamThreshold: 0.26,
+  },
+  breezy: {
+    label: "Breezy",
+    windSpeedMps: 9.8,
+    swell: 0.84,
+    choppiness: 1.18,
+    crestBreaking: 0.54,
+    turbulence: 0.92,
+    capillaryBoost: 1.25,
+    microDetail: 1.08,
+    foamIntensity: 0.58,
+    foamThreshold: 0.20,
+  },
+  rough: {
+    label: "Rough",
+    windSpeedMps: 15.8,
+    swell: 1.15,
+    choppiness: 1.58,
+    crestBreaking: 0.86,
+    turbulence: 1.38,
+    capillaryBoost: 1.55,
+    microDetail: 1.35,
+    foamIntensity: 1.02,
+    foamThreshold: 0.15,
+  },
+  stormy: {
+    label: "Stormy",
+    windSpeedMps: 22.5,
+    swell: 1.48,
+    choppiness: 1.98,
+    crestBreaking: 1.18,
+    turbulence: 1.85,
+    capillaryBoost: 1.85,
+    microDetail: 1.65,
+    foamIntensity: 1.48,
+    foamThreshold: 0.11,
+  },
+};
+
 /**
  * Builds calm, chill "Laptop by the Sea" parameters matched to the visitor's
  * real local time, lunar phase, Earth coordinates, and live weather forecast,
- * with optional user overrides for time of day or weather.
+ * with optional user overrides for time of day, weather, or sea state.
  */
 export function buildLiveChillSeaParams(opts: {
   readonly nowMs: number;
@@ -150,6 +229,7 @@ export function buildLiveChillSeaParams(opts: {
   readonly weatherPayload: LocalWeatherPayload | null;
   readonly overrideTimeHours?: number | null | undefined;
   readonly overrideWeather?: SeasideWeatherOverride | null | undefined;
+  readonly overrideSeaState?: SeasideSeaStateOverride | null | undefined;
 }): LiveSeasideWeatherSummary {
   const date = opts.localDate ?? new Date(opts.nowMs);
   const liveHours =
@@ -211,7 +291,32 @@ export function buildLiveChillSeaParams(opts: {
     weatherLabel = preset.label;
   }
 
-  const isCustom = hasTimeOverride || weatherOverride !== null;
+  let swell = 0.56;
+  let choppiness = 0.68;
+  let crestBreaking = 0.22;
+  let turbulence = 0.54;
+  let capillaryBoost = 0.92;
+  let microDetail = 0.78;
+  let foamIntensity = 0.20;
+  let foamThreshold = 0.26;
+  let seaLabel = "Calm";
+
+  const seaOverride = opts.overrideSeaState ?? null;
+  if (seaOverride) {
+    const sea = SEA_STATE_PRESETS[seaOverride];
+    windSpeedMps = sea.windSpeedMps;
+    swell = sea.swell;
+    choppiness = sea.choppiness;
+    crestBreaking = sea.crestBreaking;
+    turbulence = sea.turbulence;
+    capillaryBoost = sea.capillaryBoost;
+    microDetail = sea.microDetail;
+    foamIntensity = sea.foamIntensity;
+    foamThreshold = sea.foamThreshold;
+    seaLabel = sea.label;
+  }
+
+  const isCustom = hasTimeOverride || weatherOverride !== null || seaOverride !== null;
   const latStr = `${Math.abs(latitudeDeg).toFixed(1)}°${latitudeDeg >= 0 ? "N" : "S"}`;
   const lonStr = `${Math.abs(longitudeDeg).toFixed(1)}°${longitudeDeg >= 0 ? "E" : "W"}`;
 
@@ -233,17 +338,17 @@ export function buildLiveChillSeaParams(opts: {
     fogDensity,
     fogHeightM: 18,
     rainAmount,
-    // Calmer, chill seaside waves
+    // Sea surface state (chill live default or user-chosen sea calmness / turbulence preset)
     windSpeedMps,
     windAngleDeg,
-    swell: 0.56,
-    choppiness: 0.68,
-    crestBreaking: 0.22,
-    turbulence: 0.54,
-    capillaryBoost: 0.92,
-    microDetail: 0.78,
-    foamIntensity: 0.20,
-    foamThreshold: 0.26,
+    swell,
+    choppiness,
+    crestBreaking,
+    turbulence,
+    capillaryBoost,
+    microDetail,
+    foamIntensity,
+    foamThreshold,
     kelvinWake: 0,
     pdeStrength: 0.35,
     bioluminescence: 1.72,
@@ -257,6 +362,7 @@ export function buildLiveChillSeaParams(opts: {
   return {
     params,
     weatherLabel,
+    seaLabel,
     locationLabel: weatherMatched ? `${latStr}, ${lonStr}` : "Local Sky",
     temperatureC: weatherOverride ? null : temperatureC,
     weatherMatched,
