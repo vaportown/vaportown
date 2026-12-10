@@ -213,6 +213,7 @@ describe("WebGPU Metal seascape shader artifact guards", () => {
     assert.ok(src.includes("fn evalGlassSoftShadow("), "Glass desk shadow must use soft feathered penumbra");
     assert.ok(src.includes("fn compositeOceanRain("), "Rain must composite in Pass 3 strictly behind the MacBook and desk");
     assert.ok(src.includes("fn sampleRainImpacts("), "Ocean surface must render multi-scale raindrop ripples and micro-splash crowns");
+    assert.ok(src.includes("let blueHour = smoothstep("), "WebGPU sky must render authentic Chappuis-band Blue Hour twilight");
   });
 
   it("places refractive glass left of the laptop and keeps the seaside HUD bar minimal", () => {
@@ -227,19 +228,27 @@ describe("WebGPU Metal seascape shader artifact guards", () => {
     assert.ok(stageSrc.includes("Refine location"), "popover must expose optional 0.25°-grid location refinement");
   });
 
-  it("computes true astronomical Golden and Dawn presets across all seasons and non-polar latitudes", () => {
+  it("computes true astronomical Dawn, Golden, and Blue Hour presets across all seasons and non-polar latitudes", () => {
     const base = buildLiveChillSeaParams({ nowMs: Date.UTC(2026, 11, 9, 12, 0), weatherPayload: null }).params;
     for (const lat of [-45, -18.5, 0, 18.5, 40.7, 51.5]) {
       for (const dayOfYear of [15, 80, 172, 265, 343]) {
         const sample = { ...base, latitudeDeg: lat, dayOfYear };
         const presets = computeLocalSeasideTimePresets(sample);
         const golden = presets.find((p) => p.id === "golden")!;
+        const blueHour = presets.find((p) => p.id === "blue-hour")!;
         const dawn = presets.find((p) => p.id === "dawn")!;
+        assert.equal(blueHour.label, "Blue Hour");
+        assert.ok(blueHour.hours > golden.hours, `Blue Hour must follow Golden (lat=${lat}, doy=${dayOfYear})`);
         const goldenSolar = evaluateSolarState({ ...sample, timeOfDayHours: golden.hours });
+        const blueSolar = evaluateSolarState({ ...sample, timeOfDayHours: blueHour.hours });
         const dawnSolar = evaluateSolarState({ ...sample, timeOfDayHours: dawn.hours });
         assert.ok(
           goldenSolar.sunElevationDeg > 1.0 && goldenSolar.sunElevationDeg < 5.0 && goldenSolar.nightFactor === 0,
           `Golden at lat=${lat}, doy=${dayOfYear} must be warm golden hour (got elev=${goldenSolar.sunElevationDeg.toFixed(2)}°, night=${goldenSolar.nightFactor})`,
+        );
+        assert.ok(
+          blueSolar.sunElevationDeg < -2.5 && blueSolar.sunElevationDeg > -6.5 && blueSolar.phaseLabel === "Dusk Blue Hour",
+          `Blue Hour at lat=${lat}, doy=${dayOfYear} must sit in Dusk Blue Hour (got elev=${blueSolar.sunElevationDeg.toFixed(2)}°, phase=${blueSolar.phaseLabel})`,
         );
         assert.ok(
           dawnSolar.sunElevationDeg > 1.0 && dawnSolar.sunElevationDeg < 5.5 && dawnSolar.nightFactor === 0,

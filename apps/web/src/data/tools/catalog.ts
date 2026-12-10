@@ -1970,7 +1970,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "Does this auditor upload my private CLAUDE.md or AGENTS.md text?",
         answer:
-          "No. Token estimation and portability checks run synchronously inside your browser tab with zero API requests or telemetry.",
+          "No. Token estimation and portability checks run inside your browser tab, and the text you paste is never sent anywhere. The site's page-view counts never include it.",
       },
     ],
   },

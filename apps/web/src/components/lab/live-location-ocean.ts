@@ -266,16 +266,16 @@ export function buildLiveChillSeaParams(opts: {
 }
 
 export interface SeasideTimePreset {
-  readonly id: "dawn" | "noon" | "golden" | "night";
+  readonly id: "dawn" | "noon" | "golden" | "blue-hour" | "night";
   readonly label: string;
   readonly hours: number;
 }
 
 /**
- * Computes true local astronomical Dawn, Noon, Golden Hour, and Night hours
+ * Computes true local astronomical Dawn, Noon, Golden Hour, Blue Hour, and Night hours
  * for the visitor's actual latitude and day of year, so clicking "Golden"
- * always shows warm golden-hour sunlight (~2.8° sun elevation) in both winter
- * and summer rather than landing after sunset.
+ * always shows warm golden-hour sunlight (~2.8° sun elevation) and "Blue Hour"
+ * always hits authentic Chappuis cobalt-indigo twilight (~-4.6° sun elevation).
  */
 export function computeLocalSeasideTimePresets(
   baseParams: LeonidaOceanParams,
@@ -339,14 +339,16 @@ export function computeLocalSeasideTimePresets(
     return fallbackH;
   };
 
-  // Dawn: rising +3.2° above horizon; Golden Hour: setting +2.8° above horizon (peak golden glow!)
+  // Dawn: rising +3.2° above horizon; Golden Hour: setting +2.8°; Blue Hour: setting -4.6° (peak Chappuis cobalt twilight!)
   const dawnH = findCrossing(Math.max(0, noonH - 11), noonH, 3.2, true, 6.25);
   const goldenH = findCrossing(noonH, Math.min(23.95, noonH + 11), 2.8, false, 18.0);
+  const blueHourH = findCrossing(goldenH, Math.min(23.95, noonH + 11.5), -4.6, false, 18.4);
 
   return [
     { id: "dawn", label: "Dawn", hours: dawnH },
     { id: "noon", label: "Noon", hours: noonH },
     { id: "golden", label: "Golden", hours: goldenH },
+    { id: "blue-hour", label: "Blue Hour", hours: blueHourH },
     { id: "night", label: "Night", hours: 23.0 },
   ];
 }

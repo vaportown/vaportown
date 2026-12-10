@@ -37,6 +37,7 @@
       "/forum",
       "/forum/*",
       "/pricing",
+      "/privacy",
       "/download",
       "/buildlog",
       "/docs",

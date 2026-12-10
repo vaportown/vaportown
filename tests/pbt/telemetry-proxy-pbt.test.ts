@@ -195,3 +195,153 @@ describe("update check versions", () => {
     assert.ok(compareSemver("0.10.0", "0.9.9") > 0);
   });
 });
+
+describe("site analytics client", () => {
+  it("opts out under Do Not Track or Global Privacy Control", async () => {
+    const { isOptedOut } = await import("../../apps/web/src/lib/analytics.ts");
+    fc.assert(
+      fc.property(fc.option(fc.constantFrom("1", "0", "unspecified"), { nil: undefined }), fc.option(fc.boolean(), { nil: undefined }), (dnt, gpc) => {
+        const nav: { doNotTrack?: string; globalPrivacyControl?: boolean } = {};
+        if (dnt !== undefined) nav.doNotTrack = dnt;
+        if (gpc !== undefined) nav.globalPrivacyControl = gpc;
+        assert.equal(isOptedOut(nav), dnt === "1" || gpc === true);
+      }),
+    );
+    assert.equal(isOptedOut(undefined), true);
+  });
+
+  it("reports a music score page by section, not by its score text", async () => {
+    const { reportablePath } = await import("../../apps/web/src/lib/analytics.ts");
+    assert.equal(reportablePath("/music/v19.abc.def"), "/music/score");
+    assert.equal(reportablePath("/music/docs"), "/music/docs");
+    assert.equal(reportablePath("/docs/faq"), "/docs/faq");
+    assert.equal(reportablePath("/auth/verify/secret"), "/other");
+  });
+
+  it("passes the site's own event shapes through the proxy intact", () => {
+    const common = {
+      app: "vaportown-web",
+      $current_url: "https://vapor.town/docs/faq",
+      $pathname: "/docs/faq",
+      $host: "vapor.town",
+      $lib: "vaportown-web",
+      $process_person_profile: true,
+      site_id: "vaportown",
+      commit_sha: "a".repeat(40),
+      viewport_w: 1440,
+      viewport_h: 900,
+      online: true,
+    };
+    const identify = sanitizeEvent({ event: "$identify", distinct_id: `acct_${"9f".repeat(16)}`, properties: { ...common, $anon_distinct_id: "anon_0011aabb2233445566778899" } });
+    assert.deepEqual(identify?.properties, { ...common, $anon_distinct_id: "anon_0011aabb2233445566778899", $geoip_disable: true });
+    const vitals = sanitizeEvent({
+      event: "page_load_vitals",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: { ...common, $process_person_profile: false, ttfb_ms: 80, load_ms: 900, nav_type: "navigate" },
+    });
+    assert.equal(vitals?.properties.ttfb_ms, 80);
+    assert.equal(vitals?.properties.nav_type, "navigate");
+  });
+
+  it("keeps the site's visit attribution and drops a referrer's query", async () => {
+    const { landingAttribution, userAgentProperties } = await import("../../apps/web/src/lib/attribution.ts");
+    const attribution = {
+      ...landingAttribution("https://vapor.town/?utm_source=hn&utm_campaign=launch", "https://news.ycombinator.com/item?id=1"),
+      ...userAgentProperties("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"),
+      $session_id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+    };
+    const page = sanitizeEvent({
+      event: "$pageview",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", ...attribution },
+    });
+    for (const [key, value] of Object.entries(attribution)) assert.equal(page?.properties[key], value, key);
+    assert.equal(page?.properties["$referrer"], "https://news.ycombinator.com");
+     const leaky = (referrer: string) => sanitizeEvent({
+      event: "$pageview", distinct_id: "anon_0011aabb2233445566778899",
+      properties: { app: "vaportown-web", $current_url: "https://vapor.town/", $pathname: "/", $host: "vapor.town", $lib: "vaportown-web", $referrer: referrer },
+    })?.properties["$referrer"];
+    assert.equal(leaky("https://mail.example/u/me@example.com/inbox"), "https://mail.example", "another site keeps only its origin");
+    assert.equal(leaky("https://user:pw@evil.example/a?token=x#f"), "https://evil.example");
+    assert.equal(leaky("https://vapor.town/music/v19.abc.def"), "https://vapor.town/music/score");
+    assert.equal(leaky("https://docs.google.com/document/d/1AbCdEf/edit"), "https://docs.google.com");
+    assert.equal(leaky("javascript:alert(1)"), undefined);
+    const withUa = sanitizeEvent({
+      event: "$pageview", distinct_id: "anon_0011aabb2233445566778899",
+      properties: { app: "vaportown-web", $raw_user_agent: "Mozilla/5.0 (Macintosh)", $browser: "Netscape", $session_id: "not-a-uuid", utm_term: "x", utm_source: "a@b.com" },
+    });
+    for (const key of ["$raw_user_agent", "$browser", "$session_id", "utm_term", "utm_source"]) assert.equal(withUa?.properties[key], undefined, key);
+    assert.equal(leaky("$direct"), "$direct");
+  });
+});
+
+describe("privacy page", () => {
+  it("lists every forwarded event, every server event, and the opt-outs", async () => {
+    const { buildMarketingMarkdownDocs } = await import("../../apps/web/src/data/marketing-markdown.ts");
+    const { SERVER_TELEMETRY_EVENTS } = await import("../../apps/web/src/data/telemetry-events.ts");
+    const doc = buildMarketingMarkdownDocs("https://vapor.town").find((d) => d.fileName === "privacy.md");
+    assert.ok(doc);
+    for (const event of [...ALL_EVENTS, ...SERVER_TELEMETRY_EVENTS.map((e) => e.event)]) {
+      assert.ok(doc.content.includes(`\`${event}\``), `privacy.md omits ${event}`);
+    }
+    for (const needle of ["vapor telemetry disable", "VAPOR_TELEMETRY_DISABLED", "DO_NOT_TRACK", "VAPOR_DISABLE_UPDATES", "Stripe", "GitHub"]) {
+      assert.ok(doc.content.includes(needle), needle);
+    }
+    assert.ok(!doc.content.includes("—"), "no em dashes");
+  });
+});
+
+describe("telemetry ids and crash fingerprints", () => {
+  const INSTALL = "123e4567-e89b-42d3-a456-426614174000";
+  const TAB = "anon_0011aabb2233445566778899";
+  const ACCOUNT = `acct_${"ab".repeat(16)}`;
+  const native = (distinct_id: string, props: Record<string, unknown> = {}, event = "app_daily_active") =>
+    sanitizeEvent({ event, distinct_id, properties: { app: "vapor-cli", ...props } });
+  const web = (distinct_id: string, props: Record<string, unknown> = {}, event = "$pageview") =>
+    sanitizeEvent({ event, distinct_id, properties: { app: "vaportown-web", ...props } });
+
+  it("binds each client to its own kind of anonymous id", () => {
+    assert.ok(native(INSTALL));
+    assert.ok(native(ACCOUNT));
+    assert.equal(native(TAB), null, "a native app never sends a site tab id");
+    assert.ok(web(TAB));
+    assert.ok(web(ACCOUNT));
+    assert.equal(web(INSTALL), null, "the site never sends an install id");
+    assert.ok(native(ACCOUNT, { $anon_distinct_id: INSTALL }, "$identify"));
+    assert.equal(native(ACCOUNT, { $anon_distinct_id: TAB }, "$identify"), null);
+    assert.ok(web(ACCOUNT, { $anon_distinct_id: TAB }, "$identify"));
+    assert.equal(web(ACCOUNT, { $anon_distinct_id: INSTALL }, "$identify"), null);
+  });
+
+  it("keeps an Apple crash frame's module, offset, and binary UUID, and nothing else", () => {
+    const out = sanitizeEvent({
+      event: "$exception", distinct_id: INSTALL,
+      properties: { app: "vapor-mac", $exception_list: [{ type: "EXC_BAD_ACCESS / SIGSEGV", value: "", stacktrace: { frames: [
+        { module: "Vapor", instruction_addr: "0x1A2B", binary_uuid: "123E4567-E89B-42D3-A456-426614174000", platform: "native", in_app: true, filename: "/Users/me/x.swift", abs_path: "/Users/me" },
+        { module: "libsystem", instruction_addr: "not-hex", binary_uuid: "nope" },
+      ] } }] },
+    });
+    const frames = ((out?.properties.$exception_list as Array<{ stacktrace: { frames: Array<Record<string, unknown>> } }>)[0]!).stacktrace.frames;
+    assert.deepEqual(frames[0], { module: "Vapor", in_app: true, platform: "native", instruction_addr: "0x1a2b", binary_uuid: "123e4567-e89b-42d3-a456-426614174000" });
+    assert.deepEqual(frames[1], { module: "libsystem" });
+  });
+
+  it("keeps the CLI's 32-hex crash fingerprint and a full sha256", () => {
+    assert.equal(native(INSTALL, { $exception_fingerprint: "a".repeat(32) }, "$exception")?.properties.$exception_fingerprint, "a".repeat(32));
+    assert.equal(native(INSTALL, { $exception_fingerprint: "b".repeat(64) }, "$exception")?.properties.$exception_fingerprint, "b".repeat(64));
+    assert.equal(native(INSTALL, { $exception_fingerprint: "c".repeat(31) }, "$exception")?.properties.$exception_fingerprint, undefined);
+  });
+
+  it("drops site events from crawlers by the request's own user agent", async () => {
+    const { isBotUserAgent } = await import("../../apps/web/src/server/telemetry-proxy.ts");
+    for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 HeadlessChrome/140.0", "facebookexternalhit/1.1"]) assert.equal(isBotUserAgent(ua), true, ua);
+    for (const ua of ["Mozilla/5.0 (compatible; bingbot/2.0)", "Mozilla/5.0 (compatible; Yahoo! Slurp)", "Mozilla/5.0 (compatible; YandexBot/3.0)", "Twitterbot/1.0", "Lighthouse"]) assert.equal(isBotUserAgent(ua), true, ua);
+    for (const ua of [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "Mozilla/5.0 (Linux; Android 13; Cubot KingKong 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      "Mozilla/5.0 (Linux; Android 12; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      null,
+    ]) assert.equal(isBotUserAgent(ua), false, String(ua));
+  });
+});
+

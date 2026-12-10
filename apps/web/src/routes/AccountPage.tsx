@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { type BillingPlan, formatPlanPrice } from "../lib/billing-plans";
+import { refreshAnalyticsIdentity } from "../lib/analytics";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -167,6 +168,7 @@ export function AccountPage() {
       } else {
         setDevPreview(undefined);
         consumeAuthReturn();
+        refreshAnalyticsIdentity("signed-in");
         setStatusMsg("Signed in.");
         await refreshAll();
       }
@@ -252,6 +254,7 @@ export function AccountPage() {
         setErrorMsg(data.error?.message ?? "Deleting your account did not finish. Some of it, such as canceling your subscription, may already be done. Try again to finish.");
         return;
       }
+      refreshAnalyticsIdentity("signed-out");
       setDeleted(true);
       setDeleteOpen(false);
       setDeleteConfirm("");
@@ -272,6 +275,7 @@ export function AccountPage() {
         body: "{}",
         credentials: "same-origin",
       });
+      refreshAnalyticsIdentity("signed-out");
       setStatusMsg("Signed out.");
       await refreshAll();
     } finally {
@@ -590,7 +594,7 @@ export function AccountPage() {
                   <div className="kv-key">2. Pair Vapor for iOS</div>
                   <div className="kv-key" style={{ marginTop: 6 }}>
                     Open Vapor on your iPhone, tap{" "}
-                    <strong>Sign in with Vapor Cloud</strong>, and approve the
+                    <strong>Sign in with vapor.town</strong>, and approve the
                     code on{" "}
                     <Link to="/device" style={{ textDecoration: "underline" }}>
                       /device

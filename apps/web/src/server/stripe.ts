@@ -527,7 +527,8 @@ export const DELETED_ACCOUNT_METADATA_KEY = "vapor_deleted_at";
 
 /** True only for a Stripe customer that account deletion marked for this account. */
 export function isDeletedAccountCustomer(customer: Record<string, unknown>, accountId: string): boolean {
-  if (customer["deleted"] === true) return false;
+  // An empty account id names no account, so it can never match a mark.
+  if (customer["deleted"] === true || accountId.length === 0) return false;
   const metadata = asRecord(customer["metadata"]);
   const mark = asString(metadata?.[DELETED_ACCOUNT_METADATA_KEY]);
   return Boolean(mark && /^\d+$/.test(mark) && asString(metadata?.["account_id"]) === accountId);

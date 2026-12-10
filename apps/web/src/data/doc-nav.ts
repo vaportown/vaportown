@@ -262,6 +262,20 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Pair OpenCode and oh-my-opencode API workflows with pooled Claude Max, ChatGPT Pro, and AI Ultra subscriptions, portable AGENTS.md, and Vapor Trail.",
   ),
   item(
+    "telemetry",
+    "Telemetry",
+    "Operations",
+    "Telemetry: what Vapor sends and how to turn it off",
+    "The usage events and crash reports the Vapor CLI, vapord, and the Vapor apps send to vapor.town, the first-run notice, and every way to turn telemetry off.",
+  ),
+  item(
+    "updates",
+    "Updates",
+    "Operations",
+    "Updating Vapor: self-update, release channels, and opt-outs",
+    "How the Vapor CLI and vapord install signed releases, how the stable and beta channels work, why vapord restarts only when idle, and how to turn updates off.",
+  ),
+  item(
     "faq",
     "Common questions",
     "Operations",

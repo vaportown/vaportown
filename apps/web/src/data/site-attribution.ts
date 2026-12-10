@@ -1,0 +1,66 @@
+/**
+ * The site-analytics rules both the browser and the proxy apply: the browser,
+ * OS and device names the site sends, the campaign tags it keeps, the routes
+ * it publishes, and how a referrer is reduced. Kept apart from
+ * ./telemetry-events, the proxy's full allowlist, so the client bundle carries
+ * only these.
+ */
+
+/** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
+export const BROWSER_NAMES = [
+  "Bot", "Microsoft Edge", "Opera", "Samsung Internet", "Chrome iOS", "Firefox iOS", "Firefox", "Chrome", "Safari", "Mobile Safari", "Unknown",
+] as const;
+export const OS_NAMES = ["iOS", "Android", "Windows", "Chrome OS", "Mac OS X", "Linux", "Unknown"] as const;
+export const DEVICE_TYPES = ["Desktop", "Mobile", "Tablet"] as const;
+/** The campaign tags the site keeps from a landing page. */
+export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
+export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
+
+const STATIC_SITE_PATHS = new Set([
+  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
+  "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
+  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/ra", "/ra/docs", "/router",
+  "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
+  "/music", "/music/docs", "/music/transfer", "/music/legacy",
+]);
+/** Routes whose last segment is a page the site publishes (a slug), never user content. */
+const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/ra/docs/", "/templates/", "/tools/"];
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
+
+/**
+ * Reduces a site path to a route the site publishes. A music score (the path
+ * is the score itself) becomes `/music/score`; anything else unknown becomes
+ * `/other`. Used by the site before sending and by the proxy again.
+ */
+export function normalizeSitePath(pathname: string): string {
+  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  if (STATIC_SITE_PATHS.has(path)) return path;
+  if (path.startsWith("/music/")) return "/music/score";
+  for (const prefix of SLUG_PREFIXES) {
+    if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
+  }
+  return "/other";
+}
+
+/** The site's own hosts (vapor.town and its mirror). */
+export const SITE_HOSTS: ReadonlySet<string> = new Set(["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"]);
+
+/**
+ * The referrer the site reports: `$direct` when there is none; a vapor.town
+ * page as origin and published route; any other site as its origin only (a
+ * path can name a person, a message, or a private document). Never a query,
+ * fragment, or login. Used by the site before sending and by the proxy again.
+ */
+export function telemetryReferrer(value: string): string | undefined {
+  if (value === "" || value === "$direct") return "$direct";
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+  const host = url.hostname.toLowerCase();
+  if (SITE_HOSTS.has(host)) return `${url.origin}${normalizeSitePath(url.pathname)}`;
+  return url.origin;
+}

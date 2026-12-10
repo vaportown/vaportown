@@ -137,6 +137,10 @@ const DownloadPage = lazyWithRetry(
   () => import("./routes/DownloadPage").then((m) => ({ default: m.DownloadPage })),
   "DownloadPage",
 );
+const PrivacyPage = lazyWithRetry(
+  () => import("./routes/PrivacyPage").then((m) => ({ default: m.PrivacyPage })),
+  "PrivacyPage",
+);
 const PricingPage = lazyWithRetry(
   () => import("./routes/PricingPage").then((m) => ({ default: m.PricingPage })),
   "PricingPage",
@@ -389,6 +393,12 @@ const pricingRoute = createRoute({
   component: PricingPage,
 });
 
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/privacy",
+  component: PrivacyPage,
+});
+
 const compareRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/compare",
@@ -543,6 +553,7 @@ const routeTree = rootRoute.addChildren([
   changelogRoute,
   downloadRoute,
   pricingRoute,
+  privacyRoute,
   compareRoute,
   compareSlugRoute,
   toolsIndexRoute,

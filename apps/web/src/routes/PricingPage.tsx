@@ -60,7 +60,7 @@ const PRO_FEATURES = [
   {
     title: "Your project’s Forum on iPhone",
     detail:
-      "Build the iPhone companion from source and pair it with a host to read project questions and send replies over Cloud Relay.",
+      "Sign in to Vapor for iOS and pair it with a host to read project questions and send replies over Cloud Relay.",
   },
   {
     title: "Vendor credentials stay on your machines",

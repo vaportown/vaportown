@@ -201,6 +201,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/studio",
   "/forum",
   "/pricing",
+  "/privacy",
   "/download",
   "/buildlog",
   "/blog",
@@ -219,6 +220,7 @@ const ROOT_MD_FILES = new Set([
   "/studio.md",
   "/forum.md",
   "/pricing.md",
+  "/privacy.md",
   "/download.md",
   "/blog.md",
   "/buildlog.md",
@@ -630,12 +632,13 @@ export default {
       const isProductionHost =
         origin === "https://vapor.town" && (url.hostname === "vapor.town" || mirrorHost);
       const validToken = /^phc_[A-Za-z0-9_]+$/.test(token);
-      const enabled = isProductionHost && validToken;
+      // Same switch as the /t/* proxy: false, 0, or off.
+      const killed = ["false", "0", "off"].includes(env.TELEMETRY_ENABLED?.trim().toLowerCase() ?? "");
+      const enabled = isProductionHost && validToken && !killed;
+      // The browser sends to /t/batch, which adds the project key; it never needs the key itself.
       return jsonResponse(
         {
           enabled,
-          token: enabled ? token : null,
-          host: "https://us.i.posthog.com",
           commitSha: env.COMMIT_SHA ?? "dev",
         },
         200,
@@ -779,6 +782,8 @@ export default {
             "/index.md",
             "/pricing",
             "/pricing.md",
+            "/privacy",
+            "/privacy.md",
             "/harness",
             "/harness.md",
             "/app",

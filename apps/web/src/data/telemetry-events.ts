@@ -12,6 +12,10 @@
  * it to that client's `events`. Pure data: no I/O, safe in the browser bundle.
  */
 
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "./site-attribution";
+
+export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
+
 /** How one property value is checked. A value that fails its rule is dropped. */
 export type TelemetryPropRule =
   | { readonly kind: "enum"; readonly values: readonly string[] }
@@ -34,6 +38,16 @@ export type TelemetryPropRule =
   | { readonly kind: "text"; readonly max: number }
   /** A vapor.town URL or path: kept as origin and path only, never a query or fragment. */
   | { readonly kind: "site_url" }
+  /** The page that linked to the site, reduced by `telemetryReferrer`. */
+  | { readonly kind: "referrer" }
+  /** A referring host name such as news.ycombinator.com, or `$direct`. */
+  | { readonly kind: "host" }
+  /** A UUID. */
+  | { readonly kind: "uuid" }
+  /** A short dotted version such as 17 or 10.15.7. */
+  | { readonly kind: "short_version" }
+  /** A campaign tag: [A-Za-z0-9._ +-]{1,64}. */
+  | { readonly kind: "utm" }
   /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
   | { readonly kind: "exception_list" };
 
@@ -90,7 +104,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     install_method: enumOf(...INSTALL_METHODS),
     schema_v: { kind: "int", min: 1, max: 1 },
     $process_person_profile: BOOL,
-    // The PostHog Swift SDK stamps these on every event; they name the SDK, not the user.
+    // Accepted for a client built on a PostHog SDK; they name the SDK, not the user. No current client sends them.
     $lib: NAME,
     $lib_version: VERSION,
   },
@@ -116,14 +130,14 @@ const NATIVE_CLIENT: TelemetryClient = {
     },
     session_started: { summary: "Vapor started a session with a harness.", props: { harness: HARNESS } },
     rotation_performed: { summary: "Vapor moved a session to another harness at a limit.", props: { harness: HARNESS } },
-    account_signed_in: { summary: "This installation signed in to a Vapor account.", props: {} },
-    account_signed_out: { summary: "This installation signed out of its Vapor account.", props: {} },
+    account_signed_in: { summary: "This installation signed in to a vapor.town account.", props: {} },
+    account_signed_out: { summary: "This installation signed out of its vapor.town account.", props: {} },
     $identify: {
-      summary: "Links this installation's anonymous id to the Vapor user id once, at sign-in.",
+      summary: "Links this installation's install id to your vapor.town account id once, at sign-in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
-      summary: "A crash or error: exception types, scrubbed messages, and module and function names.",
+      summary: "A crash: its type, a message only when it is a constant in Vapor's source, and stack frames without paths on your machine.",
       props: {
         $exception_list: { kind: "exception_list" },
         $exception_fingerprint: { kind: "hash" },
@@ -140,6 +154,7 @@ const NATIVE_CLIENT: TelemetryClient = {
 };
 
 const WEB_URL: TelemetryPropRule = { kind: "site_url" };
+
 const MS: TelemetryPropRule = { kind: "int", min: 0, max: 600_000 };
 
 /** The vapor.town site itself (apps/web/src/lib/analytics.ts). */
@@ -159,11 +174,24 @@ const WEB_CLIENT: TelemetryClient = {
     viewport_w: { kind: "int", min: 0, max: 10_000 },
     viewport_h: { kind: "int", min: 0, max: 10_000 },
     online: BOOL,
+    // Visit attribution (apps/web/src/lib/attribution.ts): the referring page as
+    // origin and path only, the landing page's utm_* tags, and the browser.
+    $session_id: { kind: "uuid" },
+    $referrer: { kind: "referrer" },
+    $referring_domain: { kind: "host" },
+    utm_source: { kind: "utm" },
+    utm_medium: { kind: "utm" },
+    utm_campaign: { kind: "utm" },
+    $browser: enumOf(...BROWSER_NAMES),
+    $browser_version: { kind: "number", min: 0, max: 100_000 },
+    $os: enumOf(...OS_NAMES),
+    $os_version: { kind: "short_version" },
+    $device_type: enumOf(...DEVICE_TYPES),
   },
   events: {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
     $identify: {
-      summary: "Links a browser session to the Vapor user id once, when you are signed in.",
+      summary: "Links a browser tab to your vapor.town account id once, when you are signed in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
@@ -198,7 +226,7 @@ const WEB_CLIENT: TelemetryClient = {
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
     landing_stage_loaded: {
-      summary: "The home page's 3D scene finished loading: renderer and load time.",
+      summary: "The home page's 3D scene finished loading: renderer, load time, local hour, and whether live weather matched.",
       props: {
         stage_type: NAME,
         load_ms: MS,
@@ -254,30 +282,4 @@ export function allowedProps(client: TelemetryClient, event: string): ReadonlySe
   if (!Object.hasOwn(client.events, event)) return undefined;
   const spec = client.events[event]!;
   return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);
-}
-
-const STATIC_SITE_PATHS = new Set([
-  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
-  "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/ra", "/ra/docs", "/router",
-  "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
-  "/music", "/music/docs", "/music/transfer", "/music/legacy",
-]);
-/** Routes whose last segment is a page the site publishes (a slug), never user content. */
-const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/ra/docs/", "/templates/", "/tools/"];
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
-
-/**
- * Reduces a site path to a route the site publishes. A music score (the path
- * is the score itself) becomes `/music/score`; anything else unknown becomes
- * `/other`. Used by the site before sending and by the proxy again.
- */
-export function normalizeSitePath(pathname: string): string {
-  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
-  if (STATIC_SITE_PATHS.has(path)) return path;
-  if (path.startsWith("/music/")) return "/music/score";
-  for (const prefix of SLUG_PREFIXES) {
-    if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
-  }
-  return "/other";
 }

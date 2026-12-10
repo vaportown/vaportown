@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { UTM_KEYS, landingAttribution, userAgentProperties } from "../../apps/web/src/lib/attribution.ts";
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
 
 const CHROME_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
@@ -18,10 +19,32 @@ const ANDROID_TABLET =
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 
 describe("site landing attribution", () => {
-  it("keeps the referrer's origin and path, never its query or fragment", () => {
+  it("keeps only the origin of another site, never its path, query or fragment", () => {
     const a = landingAttribution("https://vapor.town/", "https://hraness.com/products/vapor?email=a@b.c#x");
-    assert.equal(a.$referrer, "https://hraness.com/products/vapor");
+    assert.equal(a.$referrer, "https://hraness.com");
     assert.equal(a.$referring_domain, "hraness.com");
+    // A capability URL: the path is the secret.
+    assert.equal(telemetryReferrer("https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit?usp=sharing"), "https://docs.google.com");
+  });
+
+  it("reduces a vapor.town referrer to its published route", () => {
+    assert.equal(telemetryReferrer("https://vapor.town/music/v19.abc.def?x=1"), "https://vapor.town/music/score");
+    assert.equal(telemetryReferrer("https://vapor.town/docs/faq#top"), "https://vapor.town/docs/faq");
+    assert.equal(telemetryReferrer("https://vaportown.co/auth/verify/secret"), "https://vaportown.co/other");
+  });
+
+  it("keeps only the origin of every other site, even link sites whose paths name people", () => {
+    assert.equal(telemetryReferrer("https://news.ycombinator.com/item?id=1"), "https://news.ycombinator.com");
+    assert.equal(telemetryReferrer("https://www.reddit.com/user/someone/"), "https://www.reddit.com");
+    assert.equal(telemetryReferrer("https://x.com/someone/status/1"), "https://x.com");
+    assert.equal(telemetryReferrer("https://x.com/messages/123-456"), "https://x.com");
+    assert.equal(telemetryReferrer("https://www.google.com/search?q=vapor"), "https://www.google.com");
+    assert.equal(telemetryReferrer("https://user:pw@x.com/a"), "https://x.com");
+    fc.assert(fc.property(fc.webUrl({ withQueryParameters: true, withFragments: true }), (href) => {
+      const out = telemetryReferrer(href);
+      const url = new URL(href);
+      if (out !== undefined && !["vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"].includes(url.hostname)) assert.equal(out, url.origin);
+    }));
   });
 
   it("reports a missing or non-web referrer as direct", () => {
@@ -32,16 +55,16 @@ describe("site landing attribution", () => {
     }
   });
 
-  it("reads every UTM tag from the landing address", () => {
+  it("reads utm_source, utm_medium and utm_campaign only, as short plain labels", () => {
     const a = landingAttribution(
       "https://vapor.town/?utm_source=hraness&utm_medium=referral&utm_campaign=launch&utm_content=hero&utm_term=agents&ref=x",
       "",
     );
-    assert.deepEqual(
-      UTM_KEYS.map((k) => a[k]),
-      ["hraness", "referral", "launch", "hero", "agents"],
-    );
-    assert.equal(Object.hasOwn(a, "ref"), false);
+    assert.deepEqual(UTM_KEYS.map((k) => a[k]), ["hraness", "referral", "launch"]);
+    for (const dropped of ["ref", "utm_content", "utm_term"]) assert.equal(Object.hasOwn(a, dropped), false);
+    const odd = landingAttribution("https://vapor.town/?utm_source=a%40b.com&utm_campaign=" + "x".repeat(65), "");
+    assert.equal(odd.utm_source, undefined, "no email-like tag");
+    assert.equal(odd.utm_campaign, undefined, "no long tag");
   });
 
   it("only ever emits known keys, bounded labels and a web or direct referrer", () => {
@@ -53,7 +76,7 @@ describe("site landing attribution", () => {
         for (const key of Object.keys(a)) assert.ok(key === "$referrer" || key === "$referring_domain" || (UTM_KEYS as readonly string[]).includes(key));
         for (const k of UTM_KEYS) {
           const v = a[k];
-          if (v !== undefined) assert.ok(v.length > 0 && v.length <= 200 && v === v.trim());
+          if (v !== undefined) assert.match(v, /^[A-Za-z0-9._ +-]{1,64}$/);
         }
         assert.ok(a.$referrer === "$direct" || /^https?:\/\/[^?#]*$/.test(a.$referrer));
         assert.equal(a.$referrer === "$direct", a.$referring_domain === "$direct");
@@ -75,18 +98,20 @@ describe("site user agent properties", () => {
     for (const [ua, browser, os, device] of cases) {
       const p = userAgentProperties(ua);
       assert.deepEqual([p.$browser, p.$os, p.$device_type], [browser, os, device], ua);
-      assert.equal(p.$raw_user_agent, ua);
+      assert.equal(Object.hasOwn(p, "$raw_user_agent"), false, "the user agent string is never sent");
     }
     assert.equal(userAgentProperties(CHROME_MAC).$browser_version, 153);
     assert.equal(userAgentProperties(SAFARI_IPHONE).$os_version, "18.2");
   });
 
-  it("never throws and keeps the raw agent bounded", () => {
+  it("never throws and only names browsers, systems and devices from fixed lists", () => {
     fc.assert(
       fc.property(fc.string({ maxLength: 2000 }), (ua) => {
         const p = userAgentProperties(ua);
-        assert.ok(p.$raw_user_agent.length <= 512);
-        assert.ok(["Desktop", "Mobile", "Tablet"].includes(p.$device_type));
+        assert.ok((BROWSER_NAMES as readonly string[]).includes(p.$browser));
+        assert.ok((OS_NAMES as readonly string[]).includes(p.$os));
+        assert.ok((DEVICE_TYPES as readonly string[]).includes(p.$device_type));
+        assert.ok(p.$os_version === undefined || /^\d{1,4}(?:\.\d{1,4}){0,2}$/.test(p.$os_version));
         assert.ok(p.$browser_version === undefined || Number.isFinite(p.$browser_version));
       }),
     );
