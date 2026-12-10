@@ -29,11 +29,11 @@ const OTP_CODE = "419728";
 const OTP_TIMES = [12050, 12260, 12480, 12700, 12940, 13160] as const;
 
 interface ClickRippleSpec {
-  readonly atMs: number;
   readonly x: number;
+  readonly atMs: number;
   readonly y: number;
-  readonly color: string;
   readonly recording?: boolean;
+  readonly color: string;
 }
 
 const CLICK_RIPPLES: readonly ClickRippleSpec[] = [
@@ -54,30 +54,30 @@ export interface BrowserCursorState {
 }
 
 export interface CoastalBrowserVisualState {
-  readonly windowScale: number;
-  readonly windowAlpha: number;
-  readonly cursor: BrowserCursorState;
-  readonly passwordDots: number;
   readonly continueHovered: boolean;
-  readonly continueSubmitting: boolean;
-  readonly otpDigits: readonly { readonly char: string; readonly progress: number }[];
-  readonly otpFocusX: number;
-  readonly otpFocused: boolean;
-  readonly otpCaretVisible: boolean;
-  readonly verifyHovered: boolean;
-  readonly verifySubmitting: boolean;
   readonly clipboardBadgeAlpha: number;
-  readonly authRevealProgress: number;
-  readonly dashboardRevealProgress: number;
-  readonly sheetAlpha: number;
   readonly sheetScale: number;
+  readonly windowAlpha: number;
   readonly startTeachingHovered: boolean;
-  readonly stagingProgress: number;
+  readonly dashboardRevealProgress: number;
   readonly stagingHovered: boolean;
+  readonly sheetAlpha: number;
   readonly row184Hovered: boolean;
+  readonly windowScale: number;
+  readonly stagingProgress: number;
+  readonly verifySubmitting: boolean;
+  readonly passwordDots: number;
+  readonly cursor: BrowserCursorState;
   readonly detailProgress: number;
-  readonly returnHovered: boolean;
+  readonly verifyHovered: boolean;
+  readonly continueSubmitting: boolean;
+  readonly otpFocusX: number;
+  readonly otpCaretVisible: boolean;
+  readonly authRevealProgress: number;
   readonly returnedProgress: number;
+  readonly otpDigits: readonly { readonly char: string; readonly progress: number }[];
+  readonly returnHovered: boolean;
+  readonly otpFocused: boolean;
 }
 
 function clamp01(v: number): number {

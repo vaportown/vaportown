@@ -4,13 +4,13 @@
 import { SITE_META } from "../data/doc-nav";
 
 export interface DocumentMetaSpec {
-  readonly title: string;
-  readonly description: string;
   readonly canonicalPath: string;
-  readonly ogImage: string;
-  readonly ogAlt: string;
-  readonly ogType: string;
   readonly markdownHref?: string;
+  readonly ogType: string;
+  readonly description: string;
+  readonly ogImage: string;
+  readonly title: string;
+  readonly ogAlt: string;
 }
 
 function setMetaAttr(selector: string, attr: string, value: string): void {

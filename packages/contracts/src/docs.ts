@@ -23,36 +23,36 @@ export interface DocTable {
 }
 
 export interface DocSection {
-  readonly id: string;
-  readonly heading: string;
-  readonly paragraphs: readonly string[];
-  readonly markdown?: string;
   readonly bullets?: readonly string[];
-  readonly table?: DocTable;
-  readonly terminal?: DocTerminalBlock;
-  readonly codeBlocks?: readonly DocCodeBlock[];
-  readonly diagram?: DocDiagramBlock;
   readonly callout?: string;
+  readonly diagram?: DocDiagramBlock;
+  readonly codeBlocks?: readonly DocCodeBlock[];
+  readonly id: string;
+  readonly paragraphs: readonly string[];
+  readonly heading: string;
+  readonly terminal?: DocTerminalBlock;
+  readonly table?: DocTable;
+  readonly markdown?: string;
 }
 
 export interface DocPage {
-  readonly slug: string;
-  readonly path: string;
-  readonly mdPath: string;
-  readonly navLabel: string;
   readonly group: "Overview" | "Architecture" | "Verification" | "Operations";
-  readonly title: string;
-  readonly description: string;
-  readonly eyebrow: string;
   readonly sections: readonly DocSection[];
+  readonly navLabel: string;
+  readonly title: string;
+  readonly path: string;
+  readonly eyebrow: string;
+  readonly description: string;
+  readonly slug: string;
+  readonly mdPath: string;
 }
 
 export interface SiteMeta {
-  readonly name: string;
   readonly domain: string;
-  readonly url: string;
-  readonly repoUrl: string;
-  readonly tagline: string;
   readonly description: string;
+  readonly repoUrl: string;
+  readonly name: string;
+  readonly url: string;
+  readonly tagline: string;
   readonly licenseLabel: string;
 }

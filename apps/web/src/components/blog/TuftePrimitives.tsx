@@ -60,8 +60,8 @@ export function MarginTerm({ noteId, number, children }: MarginTermProps) {
 }
 
 export interface MarginNoteProps {
-  readonly id: string;
   readonly term: string;
+  readonly id: string;
   readonly number?: number;
   readonly children: ReactNode;
 }
@@ -99,10 +99,10 @@ export function ProseWithNote({ note, children }: ProseWithNoteProps) {
 }
 
 export interface TakeawayCardProps {
-  readonly id?: string;
+  readonly items?: readonly ReactNode[];
   readonly kicker?: string;
   readonly title: string;
-  readonly items?: readonly ReactNode[];
+  readonly id?: string;
   readonly children?: ReactNode;
 }
 
@@ -133,13 +133,13 @@ export function TakeawayCard({
 export interface TufteFigureProps {
   readonly id?: string;
   readonly kicker?: string;
-  readonly title: string;
-  readonly subtitle?: string;
-  readonly readingValue?: string;
-  readonly readingLabel?: string;
-  readonly controls?: ReactNode;
-  readonly caption?: ReactNode;
   readonly children: ReactNode;
+  readonly title: string;
+  readonly readingLabel?: string;
+  readonly subtitle?: string;
+  readonly controls?: ReactNode;
+  readonly readingValue?: string;
+  readonly caption?: ReactNode;
 }
 
 export function TufteFigure({
@@ -176,9 +176,9 @@ export function TufteFigure({
 }
 
 export interface TufteChipProps {
-  readonly active: boolean;
   readonly onClick: () => void;
   readonly children: ReactNode;
+  readonly active: boolean;
   readonly disabled?: boolean;
   readonly ariaLabel?: string;
 }
@@ -247,13 +247,13 @@ export function TufteScrollTable({
 }
 
 export interface SvgTextLabelProps {
-  readonly x: number;
-  readonly y: number;
-  readonly children: ReactNode;
-  readonly fontSize?: number;
   readonly fontWeight?: number | string;
+  readonly x: number;
   readonly fill?: string;
   readonly textAnchor?: "start" | "middle" | "end";
+  readonly fontSize?: number;
+  readonly y: number;
+  readonly children: ReactNode;
 }
 
 export function SvgMonoText({

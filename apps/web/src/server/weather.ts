@@ -46,15 +46,15 @@ export interface WeatherDeps {
 }
 
 interface WeatherHour {
-  t: number;
   cloud: number;
   fog: number;
-  rain: number;
-  snow: number;
-  wind: number;
-  windFrom: number;
   thunder: number;
   temp: number;
+  t: number;
+  snow: number;
+  windFrom: number;
+  wind: number;
+  rain: number;
 }
 
 export interface WeatherCell {

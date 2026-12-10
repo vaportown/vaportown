@@ -78,12 +78,12 @@ function createCloudflareHttpD1Database(opts: {
 }
 
 export interface CloudflareD1ProvisionerOptions {
-  readonly cfAccountId?: string | null | undefined;
-  readonly cfApiToken?: string | null | undefined;
-  readonly fetchImpl?: typeof fetch | undefined;
   readonly localDatabaseFactory?:
     | ((databaseId: string, accountId: string) => UserD1DatabasePort)
     | undefined;
+  readonly fetchImpl?: typeof fetch | undefined;
+  readonly cfApiToken?: string | null | undefined;
+  readonly cfAccountId?: string | null | undefined;
 }
 
 export function formatUserD1DatabaseName(accountId: string): string {

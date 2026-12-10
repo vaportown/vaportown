@@ -6,13 +6,13 @@ import type { SeascapeState } from "./seascape-sim.js";
 
 export interface WindTreeAssembly {
   readonly group: THREE.Group;
-  readonly update: (elapsedSec: number, seascape?: SeascapeState) => void;
   readonly sampleSunTransmission: (
     worldPos: THREE.Vector3,
     sunDir: THREE.Vector3,
     elapsedSec: number,
   ) => number;
   readonly dispose: () => void;
+  readonly update: (elapsedSec: number, seascape?: SeascapeState) => void;
 }
 
 // ============================================================================

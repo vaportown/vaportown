@@ -42,32 +42,32 @@ export interface TerminalTheme {
   readonly bezel: string;
 }
 
-export type Osc7501State = "working" | "idle" | "blocked" | "done" | "error";
+export type Osc7501State = "error" | "done" | "blocked" | "working" | "idle";
 
-export type TuiKind = "claude" | "codex" | "agy" | "vapor";
+export type TuiKind = "agy" | "codex" | "vapor" | "claude";
 
 export interface ClaudeMessage {
-  readonly role: "user" | "assistant" | "tool" | "system";
+  readonly tone?: "default" | "ok" | "warn" | "err" | "accent" | undefined;
   readonly label?: string | undefined;
   readonly text: string;
-  readonly tone?: "default" | "ok" | "warn" | "err" | "accent" | undefined;
+  readonly role: "user" | "assistant" | "tool" | "system";
 }
 
 export interface ClaudeTuiState {
-  readonly kind: "claude";
-  readonly account: string;
-  readonly model: string;
-  readonly branch: string;
-  readonly costUsd: string;
-  readonly contextPct: number;
   readonly statusBanner?:
     | {
         readonly tone: "accent" | "ok" | "warn" | "err";
         readonly text: string;
       }
     | undefined;
-  readonly messages: readonly ClaudeMessage[];
   readonly inputDraft: string;
+  readonly model: string;
+  readonly contextPct: number;
+  readonly account: string;
+  readonly branch: string;
+  readonly kind: "claude";
+  readonly costUsd: string;
+  readonly messages: readonly ClaudeMessage[];
   readonly cursorVisible: boolean;
 }
 
@@ -77,21 +77,21 @@ export interface CodexDiffLine {
 }
 
 export interface CodexTuiState {
-  readonly kind: "codex";
+  readonly prompt: string;
   readonly account: string;
-  readonly model: string;
-  readonly turnLabel: string;
-  readonly quota5hPct: number;
-  readonly resetCreditAvailable: boolean;
   readonly resetBanner?:
     | {
         readonly tone: "accent" | "ok" | "warn";
         readonly text: string;
       }
     | undefined;
+  readonly resetCreditAvailable: boolean;
   readonly filePath: string;
+  readonly model: string;
+  readonly quota5hPct: number;
   readonly diff: readonly CodexDiffLine[];
-  readonly prompt: string;
+  readonly kind: "codex";
+  readonly turnLabel: string;
 }
 
 export interface AgyStep {
@@ -104,18 +104,18 @@ export interface AgyTuiState {
   readonly account: string;
   readonly model: string;
   readonly quotaPct: number;
+  readonly logLines: readonly string[];
   readonly steps: readonly AgyStep[];
   readonly activeTool: string;
-  readonly logLines: readonly string[];
 }
 
 export interface VaporPoolRow {
+  readonly lease: string;
   readonly accountId: string;
-  readonly provider: "claude" | "codex" | "agy";
   readonly readiness: "READY" | "ACTIVE" | "LIMITED" | "RESETTING";
   readonly used5hPct: number;
   readonly used7dPct: number;
-  readonly lease: string;
+  readonly provider: "claude" | "codex" | "agy";
   readonly selected?: boolean | undefined;
 }
 
@@ -123,12 +123,12 @@ export interface VaporTuiState {
   readonly kind: "vapor";
   readonly daemonAddr: string;
   readonly pooledUsedPct: number;
-  readonly activeSessions: number;
-  readonly readyAccounts: number;
   readonly totalAccounts: number;
+  readonly activeSessions: number;
   readonly swapEpoch: number;
-  readonly lastEvent: string;
   readonly rows: readonly VaporPoolRow[];
+  readonly readyAccounts: number;
+  readonly lastEvent: string;
 }
 
 export type PaneTuiState =
@@ -138,23 +138,23 @@ export type PaneTuiState =
   | VaporTuiState;
 
 export interface RexPane {
-  readonly id: string;
-  readonly title: string;
-  readonly command: string;
   readonly osc7501: Osc7501State;
+  readonly command: string;
+  readonly title: string;
+  readonly tui: PaneTuiState;
+  readonly id: string;
   readonly oscDetail?: string | undefined;
   readonly focused?: boolean | undefined;
-  readonly tui: PaneTuiState;
 }
 
 export interface RexTab {
+  readonly osc7501: Osc7501State;
   readonly id: string;
   readonly label: string;
-  readonly osc7501: Osc7501State;
   readonly active?: boolean | undefined;
 }
 
-export type RexLayout = "single" | "split-v" | "split-3" | "grid-2x2";
+export type RexLayout = "split-3" | "single" | "grid-2x2" | "split-v";
 
 export interface MenubarUsageBar {
   readonly provider: "claude" | "codex" | "agy";
@@ -164,23 +164,23 @@ export interface MenubarUsageBar {
 }
 
 export interface VaporMenubarTask {
-  readonly slug: string;
   readonly repo: string;
-  readonly provider: "claude" | "codex" | "agy";
-  readonly model: string;
   readonly age: string;
   readonly justArrived?: boolean | undefined;
+  readonly provider: "claude" | "codex" | "agy";
+  readonly model: string;
+  readonly slug: string;
 }
 
 export interface VaporMenubarAccount {
-  readonly name: string;
-  readonly provider: "claude" | "codex" | "agy";
+  readonly used7dPct?: number | undefined;
   readonly statusTone: "ok" | "warn";
   readonly activeLabel?: string | undefined;
   readonly used5hPct?: number | undefined;
-  readonly used5hWarn?: string | undefined;
-  readonly used7dPct?: number | undefined;
   readonly claimReset?: boolean | undefined;
+  readonly provider: "claude" | "codex" | "agy";
+  readonly name: string;
+  readonly used5hWarn?: string | undefined;
 }
 
 export interface VaporMenubarState {
@@ -236,15 +236,15 @@ export interface EvaluatedScene {
 }
 
 export interface ScenarioMetadata {
-  readonly id: string;
-  readonly title: string;
   readonly subtitle: string;
   readonly durationMs: number;
+  readonly id: string;
+  readonly title: string;
 }
 
 export interface ScenarioDefinition extends ScenarioMetadata {
   readonly evaluate: (timeMs: number) => EvaluatedScene;
 }
 
-export type CameraPreset = "hero" | "isometric" | "front" | "side";
+export type CameraPreset = "hero" | "front" | "side" | "isometric";
 export type RenderMode = "2d" | "3d";

@@ -74,11 +74,11 @@ export interface AnalyticsEngineLike {
 }
 
 export interface UpdateCheckDeps {
-  readonly fetch: (input: string, init?: RequestInit) => Promise<Response>;
-  readonly cache?: UpdateCacheLike | undefined;
-  readonly now: () => number;
   readonly analytics?: AnalyticsEngineLike | undefined;
+  readonly cache?: UpdateCacheLike | undefined;
   readonly githubToken?: string | undefined;
+  readonly fetch: (input: string, init?: RequestInit) => Promise<Response>;
+  readonly now: () => number;
 }
 
 // ---------------------------------------------------------------------------

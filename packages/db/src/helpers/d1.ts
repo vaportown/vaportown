@@ -36,20 +36,20 @@ export function chunkRowsForD1<T>(
 }
 
 export interface D1MetaLike {
-  readonly changes?: number;
-  readonly last_row_id?: number;
-  readonly rows_read?: number;
-  readonly rows_written?: number;
   readonly duration?: number;
   readonly size_after?: number;
+  readonly changes?: number;
+  readonly rows_read?: number;
+  readonly last_row_id?: number;
   readonly changed_db?: boolean;
+  readonly rows_written?: number;
 }
 
 export interface D1ResultLike<T = Record<string, unknown>> {
   readonly results: T[];
+  readonly error?: string;
   readonly success: boolean;
   readonly meta: D1MetaLike;
-  readonly error?: string;
 }
 
 export interface D1PreparedStatementLike {

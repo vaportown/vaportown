@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface ForumNavItem {
-  readonly slug: string;
-  readonly path: string;
-  readonly mdPath: string;
-  readonly category: string;
-  readonly title: string;
   readonly description: string;
+  readonly title: string;
+  readonly path: string;
+  readonly category: string;
+  readonly slug: string;
   readonly publishedAt: string;
+  readonly mdPath: string;
 }
 
 function forumItem(

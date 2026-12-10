@@ -99,11 +99,11 @@ export interface DemoHostState {
 }
 
 export interface DemoForumState {
-  tasks: Row[];
-  threads: Row[];
-  posts: Row[];
   questions: Row[];
+  threads: Row[];
+  tasks: Row[];
   decisions: Row[];
+  posts: Row[];
 }
 
 export interface DemoRpcResult {
@@ -141,17 +141,17 @@ function account(id: string, label: string, provider: "claude" | "codex", readin
 }
 
 interface TaskSeed {
-  readonly id: string;
-  readonly prompt: string;
-  readonly title: string;
-  readonly provider: "claude" | "codex";
   readonly project: (typeof PROJECTS)[number];
-  readonly accountId: string;
-  readonly state: "working" | "waiting" | "idle";
-  readonly headline: string;
-  readonly ageSecs: number;
-  readonly idleSecs: number;
   readonly extra?: Row;
+  readonly headline: string;
+  readonly title: string;
+  readonly prompt: string;
+  readonly id: string;
+  readonly provider: "claude" | "codex";
+  readonly state: "working" | "waiting" | "idle";
+  readonly ageSecs: number;
+  readonly accountId: string;
+  readonly idleSecs: number;
 }
 
 function task(now: number, seed: TaskSeed, index: number): Row {

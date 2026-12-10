@@ -6,16 +6,16 @@ import {
   renderVaporIcon,
 } from "../lib/vapor-icon";
 
-export type BadgeWindowId = "7d" | "30d" | "90d" | "mtd";
+export type BadgeWindowId = "90d" | "30d" | "7d" | "mtd";
 export type BadgeThemeId = "dark" | "paper";
 export type BadgeHarnessId = "claude" | "codex" | "agy";
 
 export interface TrailBadgeParams {
-  readonly spendUsd: number;
   readonly feeUsd: number;
-  readonly cacheHitPct: number;
-  readonly windowId: BadgeWindowId;
   readonly theme: BadgeThemeId;
+  readonly windowId: BadgeWindowId;
+  readonly cacheHitPct: number;
+  readonly spendUsd: number;
   readonly harnesses: readonly BadgeHarnessId[];
 }
 

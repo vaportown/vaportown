@@ -23,14 +23,14 @@ export function buildlogProviderOf(event: BuildlogEssayEvent): BuildlogEssayProv
 }
 
 export interface BuildlogDistribution {
-  readonly count: number;
-  readonly min: number | null;
   readonly q25: number | null;
-  readonly median: number | null;
-  readonly q75: number | null;
-  readonly p90: number | null;
+  readonly count: number;
   readonly max: number | null;
   readonly mean: number | null;
+  readonly p90: number | null;
+  readonly median: number | null;
+  readonly min: number | null;
+  readonly q75: number | null;
 }
 
 /** Finite observations only; empty populations have no inferred measurement. */
@@ -60,37 +60,37 @@ export interface BuildlogEssayDelivery extends BuildlogDelivery {
 }
 
 export interface BuildlogPromptOutcome {
+  readonly changedLines: number | null;
+  readonly lastMergeMinutes: number | null;
   readonly promptId: string;
-  readonly provider: BuildlogEssayProvider;
-  readonly sessionKey: string;
-  readonly timestamp: string;
+  readonly deletions: number | null;
   readonly timestampMs: number;
+  readonly timestamp: string;
   readonly observedEndMs: number | null;
+  readonly provider: BuildlogEssayProvider;
+  readonly lastMergeMs: number | null;
+  readonly deliveries: readonly BuildlogEssayDelivery[];
   readonly words: number;
+  readonly firstMergeMs: number | null;
   readonly chars: number;
   readonly toolCalls: number;
-  readonly deliveries: readonly BuildlogEssayDelivery[];
+  readonly sessionKey: string;
   readonly insertions: number | null;
-  readonly deletions: number | null;
-  readonly changedLines: number | null;
-  readonly firstMergeMs: number | null;
-  readonly lastMergeMs: number | null;
-  readonly lastMergeMinutes: number | null;
 }
 
 export interface BuildlogEssaySummary {
-  readonly prompts: number;
-  readonly sessions: number;
-  readonly linkedPrompts: number;
-  readonly mergedPRs: number;
-  readonly words: number;
-  readonly toolCalls: number;
-  readonly avgPromptsPerSession: number | null;
-  readonly promptWords: BuildlogDistribution;
-  readonly latencyMinutes: BuildlogDistribution;
-  readonly changedLines: BuildlogDistribution;
   readonly sessionMinutes: BuildlogDistribution;
+  readonly avgPromptsPerSession: number | null;
+  readonly sessions: number;
+  readonly prompts: number;
+  readonly latencyMinutes: BuildlogDistribution;
+  readonly promptWords: BuildlogDistribution;
+  readonly toolCalls: number;
+  readonly words: number;
+  readonly linkedPrompts: number;
   readonly turnMinutes: BuildlogDistribution;
+  readonly mergedPRs: number;
+  readonly changedLines: BuildlogDistribution;
 }
 
 export interface BuildlogEssayProviderSummary extends BuildlogEssaySummary {
@@ -238,7 +238,7 @@ export function selectBuildlogEssayProvider(analysis: BuildlogEssayAnalysis, pro
   };
 }
 
-export type BuildlogTracePhase = "prompt" | "merge" | "report" | "observed-end";
+export type BuildlogTracePhase = "report" | "prompt" | "observed-end" | "merge";
 export interface BuildlogTraceStage {
   readonly phase: BuildlogTracePhase;
   readonly timestampMs: number;
@@ -246,13 +246,13 @@ export interface BuildlogTraceStage {
 }
 export interface BuildlogDeliveryTrace {
   readonly promptId: string;
-  readonly provider: BuildlogEssayProvider;
-  readonly startMs: number;
   readonly endMs: number;
+  readonly startMs: number;
   readonly durationMs: number;
-  readonly toolCalls: number;
-  readonly delivery: BuildlogDelivery;
   readonly stages: readonly BuildlogTraceStage[];
+  readonly delivery: BuildlogDelivery;
+  readonly toolCalls: number;
+  readonly provider: BuildlogEssayProvider;
 }
 
 /** Only recorded landmarks; there is no synthesized tool-work interval. */
@@ -278,11 +278,11 @@ export function buildBuildlogDeliveryTrace(event: BuildlogEssayEvent, delivery: 
 }
 
 export interface BuildlogTraceFrame {
-  readonly progress: number;
-  readonly timestampMs: number;
   readonly elapsedMinutes: number;
   readonly phase: BuildlogTracePhase;
   readonly reached: readonly BuildlogTracePhase[];
+  readonly progress: number;
+  readonly timestampMs: number;
 }
 
 export function scrubBuildlogDeliveryTrace(trace: BuildlogDeliveryTrace, progress: number): BuildlogTraceFrame {
@@ -311,13 +311,13 @@ export function clampBuildlogWindow(bounds: BuildlogTimeWindow, selection: Build
   return { startMs, endMs };
 }
 
-export type BuildlogVolumeMeasure = "insertions" | "deletions" | "changed" | "commits";
+export type BuildlogVolumeMeasure = "changed" | "insertions" | "commits" | "deletions";
 export interface BuildlogFocusWindow extends BuildlogTimeWindow {
-  readonly score: number;
   readonly measure: BuildlogVolumeMeasure;
+  readonly actualMinutes: number;
   readonly buckets: readonly BuildlogSeriesPoint[];
   readonly requestedMinutes: number;
-  readonly actualMinutes: number;
+  readonly score: number;
 }
 
 /**

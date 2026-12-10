@@ -9,24 +9,24 @@ export interface BlogHeading {
 }
 
 export interface BlogReviewRecord {
-  readonly author: string;
-  readonly reviewer: string;
-  readonly reviewerType: "AI editorial review";
   readonly sourceCheckedAt: string;
+  readonly author: string;
+  readonly reviewerType: "AI editorial review";
+  readonly reviewer: string;
 }
 
 export interface BlogPostMeta {
-  readonly slug: string;
-  readonly title: string;
-  readonly dek: string;
-  readonly category: string;
-  readonly publishedAt: string;
   readonly updatedAt?: string;
+  readonly dek: string;
+  readonly highlights: readonly string[];
+  readonly headings: readonly BlogHeading[];
+  readonly review: BlogReviewRecord;
+  readonly category: string;
+  readonly title: string;
+  readonly slug: string;
   readonly readingMinutes: number;
   readonly indexable: boolean;
-  readonly headings: readonly BlogHeading[];
-  readonly highlights: readonly string[];
-  readonly review: BlogReviewRecord;
+  readonly publishedAt: string;
 }
 
 export interface BlogPostDocument extends BlogPostMeta {

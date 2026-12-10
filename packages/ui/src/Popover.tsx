@@ -4,18 +4,18 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AnchoredPopover } from "./primitives.js";
 
-export type PopoverPlacement = "bottom" | "top" | "left" | "right";
+export type PopoverPlacement = "top" | "bottom" | "right" | "left";
 
 export interface PopoverProps {
-  readonly triggerLabel: string;
-  readonly open?: boolean | undefined;
-  readonly defaultOpen?: boolean | undefined;
-  readonly onOpenChange?: ((open: boolean) => void) | undefined;
   readonly placement?: PopoverPlacement | undefined;
-  readonly ariaLabel: string;
   readonly children: ReactNode;
+  readonly triggerLabel: string;
+  readonly defaultOpen?: boolean | undefined;
   readonly className?: string | undefined;
   readonly triggerClassName?: string | undefined;
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
+  readonly ariaLabel: string;
+  readonly open?: boolean | undefined;
 }
 
 export function Popover({

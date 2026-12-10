@@ -31,8 +31,8 @@ export interface SingularityArchitectureStats {
 }
 
 export interface SingularityArchitectureAssembly {
-  readonly group: THREE.Group;
   readonly stats: SingularityArchitectureStats;
+  readonly group: THREE.Group;
   readonly update: (
     elapsedSec: number,
     buildWeights: readonly number[],
@@ -136,21 +136,21 @@ const ANIM_ORBIT = 3;
 
 interface TagState {
   slot: number;
-  baseY: number;
-  mode: number;
-  phase: number;
-  pivotX: number;
   pivotY: number;
+  phase: number;
+  baseY: number;
   pivotZ: number;
+  pivotX: number;
+  mode: number;
   alpha: number;
 }
 
 export interface SmoothEvalPoint {
-  readonly pos: Vec3;
-  readonly normal?: Vec3 | undefined;
   readonly color: Rgb;
-  readonly facade: Vec3;
   readonly alpha?: number | undefined;
+  readonly normal?: Vec3 | undefined;
+  readonly pos: Vec3;
+  readonly facade: Vec3;
 }
 
 /**
@@ -1501,14 +1501,14 @@ export function buildSingularityArchitecture(
   };
 
   interface TowerAnchor {
-    readonly x: number;
+    readonly phase0: number;
+    readonly twistRad: number;
+    readonly topY: number;
+    readonly lobes: number;
+    readonly radius: number;
     readonly z: number;
     readonly baseY: number;
-    readonly topY: number;
-    readonly radius: number;
-    readonly twistRad: number;
-    readonly lobes: number;
-    readonly phase0: number;
+    readonly x: number;
   }
 
   /**

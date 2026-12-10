@@ -25,18 +25,18 @@ import {
 } from "./water-physics.js";
 
 export type SvgWaterTechniqueId =
-  | "hybrid-vector"
   | "scanline-ribbons"
-  | "fe-turbulence-optics"
+  | "hybrid-vector"
   | "cox-munk-glitter"
+  | "fe-turbulence-optics"
   | "caustic-contours";
 
 export interface SvgWaterTechniqueSpec {
-  readonly id: SvgWaterTechniqueId;
-  readonly name: string;
   readonly badge: string;
   readonly summary: string;
   readonly perfProfile: string;
+  readonly name: string;
+  readonly id: SvgWaterTechniqueId;
 }
 
 export const SVG_WATER_TECHNIQUE_CATALOG: readonly SvgWaterTechniqueSpec[] = [

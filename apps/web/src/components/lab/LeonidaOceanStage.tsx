@@ -1109,36 +1109,36 @@ export function buildAllSkyStarGeometry(): THREE.BufferGeometry {
 
 export interface LeonidaEngineStats {
   readonly fps: number;
-  readonly frameMs: number;
-  readonly simTimeSec: number;
-  readonly varianceM0: number;
   readonly fftSupported: boolean;
-  readonly minDepthM: number;
   readonly maxDepthM: number;
+  readonly varianceM0: number;
   readonly meanDepthM: number;
+  readonly simTimeSec: number;
+  readonly frameMs: number;
+  readonly minDepthM: number;
 }
 
 export interface LeonidaOceanStageHandle {
-  readonly setTimeSec: (t: number) => void;
+  readonly getCanvas: () => HTMLCanvasElement | null;
+  readonly clearPde: () => void;
   readonly stepFrame: (deltaSec: number) => void;
   readonly dropImpulse: () => void;
-  readonly clearPde: () => void;
   readonly capturePngDataUrl: () => string | null;
-  readonly getCanvas: () => HTMLCanvasElement | null;
+  readonly setTimeSec: (t: number) => void;
 }
 
 export interface LeonidaOceanStageProps {
-  readonly params: LeonidaOceanParams;
-  readonly playing: boolean;
-  readonly wireframe: boolean;
+  readonly onStats?: (stats: LeonidaEngineStats) => void;
   readonly autoOrbit: boolean;
-  readonly clickToRipple: boolean;
+  readonly playing: boolean;
   readonly onCameraChange?: (patch: {
     readonly cameraPitchDeg: number;
     readonly cameraYawDeg: number;
     readonly cameraDistM: number;
   }) => void;
-  readonly onStats?: (stats: LeonidaEngineStats) => void;
+  readonly params: LeonidaOceanParams;
+  readonly clickToRipple: boolean;
+  readonly wireframe: boolean;
 }
 
 function hexToLinearVec3(hex: string, out: THREE.Vector3): THREE.Vector3 {

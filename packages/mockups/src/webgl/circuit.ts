@@ -8,15 +8,15 @@
  * Pure math: no DOM, no Three.js.
  */
 export interface Circuit {
-  readonly centerX: number;
   readonly centerZ: number;
-  readonly radiusA: number;
-  readonly radiusB: number;
-  readonly cosTilt: number;
-  readonly sinTilt: number;
   readonly wobble: number;
-  readonly arc: Float32Array;
+  readonly sinTilt: number;
+  readonly radiusB: number;
+  readonly radiusA: number;
+  readonly centerX: number;
   readonly length: number;
+  readonly arc: Float32Array;
+  readonly cosTilt: number;
 }
 
 const CIRCUIT_SAMPLES = 192;

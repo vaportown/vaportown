@@ -4,12 +4,12 @@
 import type { EmailMessage } from "@vaportown/contracts";
 
 export interface MagicLinkEmailInput {
-  readonly to: string;
+  readonly appOrigin: string;
+  readonly expiresInMinutes: number;
   readonly from: string;
   readonly verifyUrl: string;
-  readonly expiresInMinutes: number;
-  readonly appOrigin: string;
   readonly appName?: string;
+  readonly to: string;
 }
 
 function escapeHtml(value: string): string {

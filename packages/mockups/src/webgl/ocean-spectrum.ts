@@ -24,42 +24,42 @@ import {
 } from "./water-physics.js";
 
 export type OceanSpectrumModel =
-  | "horvath-tma"
-  | "jonswap"
   | "elfouhaily-unified"
-  | "pierson-moskowitz";
+  | "pierson-moskowitz"
+  | "jonswap"
+  | "horvath-tma";
 
 export type SkyEnvironmentMode =
   | "studio-chrome"
-  | "physical-atmosphere"
   | "neon-architectural"
+  | "physical-atmosphere"
   | "custom-gradient";
 
 export type PostProcessMode =
-  | "agx-cinema"
   | "pbr-neutral"
-  | "aces-filmic"
-  | "light-ripples-white"
-  | "inverted-ink"
-  | "iso-contours"
-  | "sobel-etch"
   | "halftone-litho"
+  | "iso-contours"
+  | "inverted-ink"
   | "anamorphic-chrome"
-  | "diagnostic-aov";
+  | "agx-cinema"
+  | "sobel-etch"
+  | "diagnostic-aov"
+  | "light-ripples-white"
+  | "aces-filmic";
 
 export type DiagnosticAovMode =
-  | "normals"
-  | "fresnel"
+  | "caustics-depth"
   | "glitter"
-  | "jacobian-foam"
   | "cascades-height"
-  | "caustics-depth";
+  | "normals"
+  | "jacobian-foam"
+  | "fresnel";
 
 export type RippleIsolationSource =
-  | "beauty-glint"
   | "specular-pure"
-  | "fresnel-rim"
   | "crest-curvature"
+  | "beauty-glint"
+  | "fresnel-rim"
   | "foam-folding";
 
 export type FftResolution = 64 | 128 | 256;
@@ -303,9 +303,9 @@ export const DEFAULT_RIPPLE_STUDIO_PARAMS: RippleStudioParams = {
 };
 
 export interface RippleStudioPreset {
-  readonly id: string;
-  readonly name: string;
   readonly category: "chrome" | "post" | "atmosphere" | "extreme";
+  readonly name: string;
+  readonly id: string;
   readonly subtitle: string;
   readonly patch: Partial<RippleStudioParams>;
 }
@@ -841,10 +841,10 @@ export const RIPPLE_STUDIO_PRESETS: readonly RippleStudioPreset[] = [
 
 export interface CascadeSpec {
   readonly index: 0 | 1 | 2;
-  readonly label: string;
-  readonly lengthM: number;
   readonly kMin: number;
   readonly kMax: number;
+  readonly label: string;
+  readonly lengthM: number;
 }
 
 /**
@@ -1180,17 +1180,17 @@ export function generateCascadeInitData(
 }
 
 export interface RippleStudioTelemetry {
-  readonly beaufort: number;
-  readonly beaufortLabel: string;
   readonly significantWaveHeightM: number;
-  readonly peakPeriodSec: number;
+  readonly coxMunkSigmaIso: number;
   readonly spectralModes: number;
   readonly cascadeDomainsLabel: string;
-  readonly coxMunkSigmaIso: number;
-  readonly rmsSlopeDeg: number;
-  readonly fresnelAtView: number;
-  readonly brewsterDeg: number;
+  readonly beaufort: number;
+  readonly peakPeriodSec: number;
+  readonly beaufortLabel: string;
   readonly capillaryCrossoverCm: number;
+  readonly fresnelAtView: number;
+  readonly rmsSlopeDeg: number;
+  readonly brewsterDeg: number;
 }
 
 export function evaluateStudioTelemetry(

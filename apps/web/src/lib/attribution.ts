@@ -77,9 +77,9 @@ export function landingAttribution(href: string, referrer: string): LandingAttri
 
 export interface UserAgentProperties {
   readonly $browser: (typeof BROWSER_NAMES)[number];
-  readonly $browser_version?: number;
-  readonly $os: (typeof OS_NAMES)[number];
   readonly $os_version?: string;
+  readonly $os: (typeof OS_NAMES)[number];
+  readonly $browser_version?: number;
   readonly $device_type: (typeof DEVICE_TYPES)[number];
 }
 

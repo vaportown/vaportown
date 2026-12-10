@@ -16,24 +16,24 @@ interface SessionResponse {
 }
 
 interface BillingStatusResponse {
-  readonly plan: string;
+  readonly trialEligible: boolean;
   readonly status: string;
   readonly active: boolean;
-  readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
+  readonly currentPeriodEndMs: number | null;
   readonly configured: boolean;
-  readonly trialEligible: boolean;
+  readonly plan: string;
 }
 
 interface MagicLinkResponse {
-  readonly ok: boolean;
-  readonly message?: string;
   readonly error?: { readonly code: string; readonly message: string };
   readonly devPreview?: {
     readonly token: string;
     readonly verifyUrl: string;
     readonly expiresAtMs: number;
   };
+  readonly message?: string;
+  readonly ok: boolean;
 }
 
 const FREE_FEATURES = [

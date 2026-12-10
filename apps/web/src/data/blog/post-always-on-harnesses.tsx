@@ -47,11 +47,11 @@ brew install vaportown/tap/vapor-trail
 trail sync && trail status`;
 
 interface HarnessCategoryRow {
-  readonly category: string;
   readonly examples: string;
-  readonly billing: string;
   readonly stateAndSkills: string;
+  readonly category: string;
   readonly bestFor: string;
+  readonly billing: string;
 }
 
 const HARNESS_MARKET_MAP_ROWS: readonly HarnessCategoryRow[] = [

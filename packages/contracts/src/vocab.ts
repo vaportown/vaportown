@@ -12,69 +12,69 @@
 export type VocabDisciplineId = "design" | "software";
 
 export type DesignPillarId =
-  | "components"
-  | "layout"
-  | "motion"
   | "surface"
-  | "interaction"
-  | "defects";
+  | "components"
+  | "defects"
+  | "motion"
+  | "layout"
+  | "interaction";
 
 export type SoftwarePillarId =
-  | "concurrency"
+  | "architecture"
   | "distributed"
   | "verification"
-  | "architecture"
+  | "concurrency"
   | "performance";
 
 export type VocabPillarId = DesignPillarId | SoftwarePillarId;
 
 export interface VocabDisciplineMeta {
-  readonly id: VocabDisciplineId;
-  readonly label: string;
-  readonly shortLabel: string;
-  readonly description: string;
   readonly pillars: readonly VocabPillarId[];
+  readonly shortLabel: string;
+  readonly label: string;
+  readonly description: string;
+  readonly id: VocabDisciplineId;
 }
 
 export interface VocabPillarMeta {
-  readonly id: VocabPillarId;
   readonly discipline: VocabDisciplineId;
   readonly label: string;
   readonly shortLabel: string;
+  readonly id: VocabPillarId;
   readonly description: string;
 }
 
 /** Real ra v0.5.0 finding kinds plus tracked roadmap checks for coverage accounting. */
 export type RaFindingId =
-  | "page-scroll"
-  | "cut-off"
-  | "spill"
-  | "overlap"
-  | "off-center"
-  | "uneven-gutter"
-  | "edge-sliver"
-  | "covered"
-  | "contrast"
+  | "reduced-motion"
   | "small-target"
-  | "combobox"
-  | "no-name"
-  | "image"
+  | "contrast"
+  | "overlap"
+  | "edge-sliver"
   | "blank"
-  | "document"
+  | "cut-off"
+  | "page-scroll"
+  | "no-name"
+  | "covered"
   | "console"
-  | "expect"
+  | "layout-shift"
+  | "spill"
+  | "document"
   | "focus-trap"
   | "focus-ring"
-  | "layout-shift"
+  | "uneven-gutter"
+  | "combobox"
   | "safe-area"
-  | "reduced-motion";
+  | "expect"
+  | "image"
+  | "off-center";
 
 export type RaCoverageStatus = "enforced" | "journey-expect" | "planned";
 
 export interface VocabRaRuleRef {
-  readonly finding: RaFindingId;
   readonly status: RaCoverageStatus;
   readonly defectLabel: string;
+  readonly finding: RaFindingId;
   readonly expectedSignal: string;
 }
 
@@ -101,102 +101,102 @@ export interface VocabConfusionLink {
 }
 
 export type VocabSpecimenKind =
-  | "popover"
-  | "tooltip"
-  | "modal-dialog"
-  | "drawer"
-  | "bottom-sheet"
-  | "command-palette"
-  | "segmented-control"
-  | "combobox"
-  | "accordion"
-  | "tabs"
-  | "toast"
-  | "alert-banner"
-  | "skeleton"
-  | "empty-state"
-  | "breadcrumb"
-  | "stepper"
-  | "chip"
-  | "badge"
-  | "split-view"
-  | "tree-view"
-  | "data-table"
-  | "dropdown-menu"
-  | "switch"
-  | "checkbox-radio"
-  | "progress-bar"
-  | "pagination"
-  | "avatar"
-  | "dropzone"
-  | "card"
-  | "bento-grid"
-  | "holy-grail"
-  | "masonry"
-  | "sticky-fixed"
-  | "stacking-context"
-  | "subgrid"
-  | "container-query"
-  | "flex-truncation"
-  | "safe-area"
-  | "negative-space"
-  | "aspect-ratio"
-  | "scroll-snap"
-  | "baseline-grid"
-  | "motion-easing"
-  | "motion-spring"
-  | "motion-stagger"
-  | "motion-shared"
-  | "motion-reduced"
-  | "surface-tokens"
-  | "optical-alignment"
-  | "tabular-numerals"
-  | "text-wrap"
-  | "hairline-border"
-  | "elevation"
-  | "contrast-surface"
-  | "focus-ring"
-  | "radius-nesting"
-  | "affordance"
-  | "touch-target"
-  | "focus-trap"
-  | "keyboard-roving"
-  | "destructive-guard"
-  | "defect-page-scroll"
-  | "defect-cut-off"
-  | "defect-spill"
-  | "defect-overlap"
   | "defect-off-center"
-  | "defect-uneven-gutter"
-  | "defect-edge-sliver"
-  | "defect-covered"
+  | "negative-space"
+  | "accordion"
+  | "drawer"
+  | "defect-overlap"
   | "defect-contrast"
-  | "defect-small-target"
+  | "defect-covered"
   | "defect-no-name"
-  | "defect-image"
+  | "defect-cls"
+  | "masonry"
+  | "focus-trap"
+  | "switch"
+  | "defect-cut-off"
+  | "holy-grail"
+  | "radius-nesting"
+  | "bottom-sheet"
+  | "contrast-surface"
+  | "elevation"
   | "defect-combobox"
-  | "defect-cls";
+  | "segmented-control"
+  | "avatar"
+  | "motion-easing"
+  | "dropzone"
+  | "focus-ring"
+  | "tree-view"
+  | "empty-state"
+  | "container-query"
+  | "dropdown-menu"
+  | "modal-dialog"
+  | "defect-small-target"
+  | "motion-stagger"
+  | "data-table"
+  | "defect-page-scroll"
+  | "toast"
+  | "surface-tokens"
+  | "split-view"
+  | "card"
+  | "tabs"
+  | "badge"
+  | "chip"
+  | "defect-image"
+  | "combobox"
+  | "popover"
+  | "stacking-context"
+  | "progress-bar"
+  | "motion-shared"
+  | "sticky-fixed"
+  | "destructive-guard"
+  | "pagination"
+  | "defect-spill"
+  | "defect-edge-sliver"
+  | "checkbox-radio"
+  | "aspect-ratio"
+  | "command-palette"
+  | "motion-spring"
+  | "alert-banner"
+  | "stepper"
+  | "subgrid"
+  | "defect-uneven-gutter"
+  | "keyboard-roving"
+  | "flex-truncation"
+  | "affordance"
+  | "breadcrumb"
+  | "optical-alignment"
+  | "text-wrap"
+  | "skeleton"
+  | "scroll-snap"
+  | "hairline-border"
+  | "safe-area"
+  | "motion-reduced"
+  | "baseline-grid"
+  | "bento-grid"
+  | "tabular-numerals"
+  | "touch-target"
+  | "tooltip";
 
 export interface VocabTerm {
-  readonly slug: string;
-  readonly term: string;
-  readonly aka: readonly string[];
   readonly discipline: VocabDisciplineId;
   readonly pillar: VocabPillarId;
-  readonly summary: string;
-  readonly whenToUse: readonly string[];
+  readonly term: string;
   readonly whenNotToUse: readonly string[];
+  readonly primaryKeyword: string;
+  readonly cssPrimitives?: readonly string[];
   readonly anatomy: readonly VocabAnatomyPart[];
   readonly confusedWith: readonly VocabConfusionLink[];
-  readonly agentPrompts: VocabPromptPair;
   readonly raRules: readonly VocabRaRuleRef[];
-  readonly specimenKind: VocabSpecimenKind;
   readonly uiComponent?: string;
-  readonly tokensUsed: readonly string[];
-  readonly cssPrimitives?: readonly string[];
   readonly faq: readonly VocabFaqItem[];
-  readonly primaryKeyword: string;
+  readonly tokensUsed: readonly string[];
+  readonly slug: string;
+  readonly agentPrompts: VocabPromptPair;
+  readonly summary: string;
+  readonly whenToUse: readonly string[];
   readonly secondaryKeywords?: readonly string[];
+  readonly specimenKind: VocabSpecimenKind;
+  readonly aka: readonly string[];
 }
 
 export interface VocabComparisonRow {
@@ -206,17 +206,17 @@ export interface VocabComparisonRow {
 }
 
 export interface VocabComparison {
-  readonly slug: string;
-  readonly title: string;
-  readonly discipline: VocabDisciplineId;
-  readonly leftSlug: string;
-  readonly rightSlug: string;
-  readonly summary: string;
-  readonly decisionRule: string;
-  readonly matrix: readonly VocabComparisonRow[];
-  readonly agentPrompt: VocabPromptPair;
   readonly faq: readonly VocabFaqItem[];
+  readonly decisionRule: string;
+  readonly discipline: VocabDisciplineId;
+  readonly agentPrompt: VocabPromptPair;
+  readonly slug: string;
+  readonly summary: string;
   readonly primaryKeyword: string;
+  readonly title: string;
+  readonly leftSlug: string;
+  readonly matrix: readonly VocabComparisonRow[];
+  readonly rightSlug: string;
 }
 
 export interface VocabValidationError {
@@ -225,8 +225,8 @@ export interface VocabValidationError {
 }
 
 export interface RaCoverageRow {
-  readonly finding: RaFindingId;
   readonly status: RaCoverageStatus;
+  readonly finding: RaFindingId;
   readonly termCount: number;
   readonly sampleSlugs: readonly string[];
 }

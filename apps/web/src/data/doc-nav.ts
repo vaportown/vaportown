@@ -22,13 +22,13 @@ export const DOC_GROUPS: readonly DocPage["group"][] = [
 ];
 
 export interface DocNavItem {
-  readonly slug: string;
-  readonly path: string;
-  readonly mdPath: string;
   readonly navLabel: string;
-  readonly group: DocPage["group"];
   readonly title: string;
+  readonly mdPath: string;
   readonly description: string;
+  readonly path: string;
+  readonly slug: string;
+  readonly group: DocPage["group"];
 }
 
 function item(

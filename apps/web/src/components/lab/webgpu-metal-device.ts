@@ -10,19 +10,19 @@
  */
 
 export interface MetalWebGpuCapabilities {
-  readonly available: boolean;
   readonly isAppleMetal: boolean;
-  readonly backendLabel: string;
-  readonly vendor: string;
-  readonly architecture: string;
-  readonly description: string;
   readonly hasF16: boolean;
-  readonly hasSubgroups: boolean;
+  readonly reason?: string;
+  readonly maxComputeWorkgroupSizeX: number;
   readonly hasTimestampQuery: boolean;
   readonly preferredFormat: string;
+  readonly available: boolean;
+  readonly hasSubgroups: boolean;
+  readonly backendLabel: string;
   readonly maxStorageBufferBindingSize: number;
-  readonly maxComputeWorkgroupSizeX: number;
-  readonly reason?: string;
+  readonly architecture: string;
+  readonly description: string;
+  readonly vendor: string;
 }
 
 export interface MetalWebGpuHandle {
@@ -33,10 +33,10 @@ export interface MetalWebGpuHandle {
 
 /* Minimal structural WebGPU types so apps/web compiles cleanly without @webgpu/types */
 export interface GPUAdapterInfoLike {
-  readonly vendor?: string;
   readonly architecture?: string;
-  readonly device?: string;
+  readonly vendor?: string;
   readonly description?: string;
+  readonly device?: string;
 }
 
 export interface GPUAdapterLike {

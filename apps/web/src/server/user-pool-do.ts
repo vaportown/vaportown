@@ -146,27 +146,27 @@ export interface UserPoolEnv {
 }
 
 interface HostConnection {
-  readonly deviceId: string;
-  pendingMessages: Promise<void>;
+  version: string;
+  connectedAtSecs: number;
   readonly hostId: string;
-  hostName: string;
-  ws: WebSocketLike;
-  accounts: Record<string, unknown>[];
-  leases: Record<string, unknown>[];
   tasks: Record<string, unknown>[];
   projects: Record<string, unknown>[];
-  version: string;
+  ws: WebSocketLike;
+  pendingMessages: Promise<void>;
   lastSeenSecs: number;
-  connectedAtSecs: number;
+  hostName: string;
+  accounts: Record<string, unknown>[];
+  readonly deviceId: string;
+  leases: Record<string, unknown>[];
 }
 
 interface PendingRpc {
+  readonly hostId: string;
+  readonly reject: (err: Error) => void;
+  readonly resolve: (value: { status: number; body: unknown }) => void;
+  readonly timer: ReturnType<typeof setTimeout>;
   readonly exactNumbers: boolean;
   readonly fuelPool: boolean;
-  readonly hostId: string;
-  readonly resolve: (value: { status: number; body: unknown }) => void;
-  readonly reject: (err: Error) => void;
-  readonly timer: ReturnType<typeof setTimeout>;
 }
 
 const DEFAULT_RPC_TIMEOUT_MS = 15_000;

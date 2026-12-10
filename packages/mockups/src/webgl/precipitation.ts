@@ -47,11 +47,11 @@ function mulberry32(seed: number): () => number {
 }
 
 interface Column {
-  readonly x: number;
-  readonly top: number;
   readonly z: number;
-  readonly height: number;
   readonly depth: number;
+  readonly x: number;
+  readonly height: number;
+  readonly top: number;
 }
 
 /** A column of air somewhere in the wedge the desk looks into. */

@@ -53,20 +53,20 @@ function ceremonyMessage(error: unknown, fallback: string): string {
 
 interface RegistrationOptionsJSON {
   readonly challenge: string;
-  readonly rp: { readonly id: string; readonly name: string };
-  readonly user: { readonly id: string; readonly name: string; readonly displayName: string };
   readonly pubKeyCredParams: readonly { readonly type: "public-key"; readonly alg: number }[];
-  readonly timeout: number;
   readonly attestation: AttestationConveyancePreference;
-  readonly authenticatorSelection: AuthenticatorSelectionCriteria;
+  readonly user: { readonly id: string; readonly name: string; readonly displayName: string };
   readonly excludeCredentials: readonly { readonly type: "public-key"; readonly id: string }[];
+  readonly rp: { readonly id: string; readonly name: string };
+  readonly timeout: number;
+  readonly authenticatorSelection: AuthenticatorSelectionCriteria;
 }
 
 interface AuthenticationOptionsJSON {
-  readonly challenge: string;
   readonly rpId: string;
-  readonly timeout: number;
   readonly userVerification: UserVerificationRequirement;
+  readonly challenge: string;
+  readonly timeout: number;
 }
 
 /** Create a passkey for the signed-in account. */

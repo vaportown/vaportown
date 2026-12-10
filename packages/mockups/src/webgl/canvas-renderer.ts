@@ -41,10 +41,10 @@ const WIN_RADIUS = 11;
 const TITLEBAR_H = 38;
 
 interface Rect {
-  readonly x: number;
   readonly y: number;
-  readonly w: number;
   readonly h: number;
+  readonly w: number;
+  readonly x: number;
 }
 
 const WIN_RECT: Rect = {

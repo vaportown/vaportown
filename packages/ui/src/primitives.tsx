@@ -21,10 +21,10 @@ function focusableWithin(element: HTMLElement): HTMLElement[] {
 }
 
 interface ModalOwner {
+  readonly previousZIndex: string;
+  readonly previousFocus: HTMLElement | null;
   readonly dialog: HTMLDivElement;
   readonly overlay: HTMLDivElement;
-  readonly previousFocus: HTMLElement | null;
-  readonly previousZIndex: string;
 }
 
 const modalOwners: ModalOwner[] = [];
@@ -43,14 +43,14 @@ function syncModalOwners() {
 }
 
 export interface ModalSheetProps {
-  readonly isOpen: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly overlayClassName: string;
-  readonly modalClassName: string;
-  readonly dialogClassName: string;
-  readonly ariaLabel?: string | undefined;
-  readonly ariaLabelledBy?: string | undefined;
+  readonly isOpen: boolean;
   readonly children: ReactNode;
+  readonly ariaLabelledBy?: string | undefined;
+  readonly ariaLabel?: string | undefined;
+  readonly modalClassName: string;
+  readonly overlayClassName: string;
+  readonly dialogClassName: string;
 }
 
 export function ModalSheet({
@@ -160,13 +160,13 @@ export function ModalSheet({
 }
 
 export interface AnchoredPopoverProps {
-  readonly isOpen: boolean;
-  readonly onOpenChange: (open: boolean) => void;
   readonly triggerRef: RefObject<HTMLElement | null>;
-  readonly offset?: number | undefined;
-  readonly align?: "start" | "end" | undefined;
-  readonly className: string;
   readonly children: ReactNode;
+  readonly isOpen: boolean;
+  readonly offset?: number | undefined;
+  readonly className: string;
+  readonly align?: "start" | "end" | undefined;
+  readonly onOpenChange: (open: boolean) => void;
 }
 
 export function AnchoredPopover({

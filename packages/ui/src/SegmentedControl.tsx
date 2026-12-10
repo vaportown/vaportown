@@ -12,12 +12,12 @@ export interface SegmentedOption {
 export type SegmentedSize = "sm" | "md";
 
 export interface SegmentedControlProps {
-  readonly options: readonly SegmentedOption[];
-  readonly value: string;
   readonly onChange: (value: string) => void;
   readonly ariaLabel: string;
-  readonly size?: SegmentedSize | undefined;
   readonly className?: string | undefined;
+  readonly options: readonly SegmentedOption[];
+  readonly value: string;
+  readonly size?: SegmentedSize | undefined;
 }
 
 export function nextSegmentedIndex(

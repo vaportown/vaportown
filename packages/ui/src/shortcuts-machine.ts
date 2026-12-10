@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface KeyEventInput {
+  readonly altKey: boolean;
+  readonly isEditableTarget: boolean;
   readonly key: string;
   readonly metaKey: boolean;
-  readonly ctrlKey: boolean;
-  readonly altKey: boolean;
   readonly shiftKey: boolean;
-  readonly isEditableTarget: boolean;
+  readonly ctrlKey: boolean;
 }
 
 export interface ShortcutBinding {
@@ -43,10 +43,10 @@ function normalizeKeyName(raw: string): string {
 }
 
 interface ParsedCombo {
-  readonly mod: boolean;
-  readonly alt: boolean;
   readonly shift: boolean;
+  readonly mod: boolean;
   readonly key: string;
+  readonly alt: boolean;
 }
 
 function parseCombo(raw: string): ParsedCombo {

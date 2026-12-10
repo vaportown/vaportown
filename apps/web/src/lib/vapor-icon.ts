@@ -15,12 +15,12 @@
  */
 
 export type MathIncenseStyle =
-  | "vesica-stream"
-  | "taiji-trio"
-  | "euler-ribbon"
   | "golden-plume"
   | "cardioid-seal"
-  | "torus-braid";
+  | "euler-ribbon"
+  | "torus-braid"
+  | "taiji-trio"
+  | "vesica-stream";
 
 export interface VaporIconParams {
   readonly style: MathIncenseStyle;
@@ -42,8 +42,8 @@ export interface VaporIconParams {
 export interface VaporIconPreset {
   readonly id: string;
   readonly label: string;
-  readonly chinese: string;
   readonly mathBasis: string;
+  readonly chinese: string;
   readonly note: string;
   readonly params: VaporIconParams;
 }
@@ -55,10 +55,10 @@ interface Vec2 {
 
 interface WispRibbonSpec {
   readonly id: "center" | "left" | "right";
+  readonly nibTilt: number;
+  readonly bellyPos: number;
   readonly points: readonly Vec2[];
   readonly widthScale: number;
-  readonly bellyPos: number;
-  readonly nibTilt: number;
 }
 
 export interface KnockoutCut {

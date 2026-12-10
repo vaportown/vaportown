@@ -47,17 +47,17 @@ export function fallbackLongitudeFromTzOffset(tzOffsetMinutes: number): number {
   return Math.max(-180, Math.min(180, -tzOffsetMinutes / 4));
 }
 
-export type SeasideWeatherOverride = "clear" | "cumulus" | "fog" | "drizzle" | "rain";
-export type SeasideSeaStateOverride = "glassy" | "calm" | "breezy" | "rough" | "stormy";
+export type SeasideWeatherOverride = "rain" | "fog" | "drizzle" | "clear" | "cumulus";
+export type SeasideSeaStateOverride = "glassy" | "breezy" | "rough" | "stormy" | "calm";
 
 export interface LiveSeasideWeatherSummary {
-  readonly params: LeonidaOceanParams;
-  readonly weatherLabel: string;
-  readonly seaLabel: string;
-  readonly locationLabel: string;
-  readonly temperatureC: number | null;
   readonly weatherMatched: boolean;
+  readonly seaLabel: string;
+  readonly params: LeonidaOceanParams;
+  readonly temperatureC: number | null;
+  readonly locationLabel: string;
   readonly precise: boolean;
+  readonly weatherLabel: string;
   readonly isCustom: boolean;
 }
 

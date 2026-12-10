@@ -14,14 +14,14 @@
 export const POSTHOG_BATCH_URL = "https://us.i.posthog.com/batch/";
 
 export type ServerEventName =
-  | "account_created"
-  | "auth_signed_in"
-  | "trial_started"
   | "subscription_activated"
+  | "device_paired"
   | "subscription_past_due"
+  | "account_created"
+  | "trial_started"
   | "subscription_canceled"
-  | "account_deleted"
-  | "device_paired";
+  | "auth_signed_in"
+  | "account_deleted";
 
 /** Allowed property values per event. Anything else is dropped before sending. */
 const EVENT_PROPERTIES: Readonly<Record<ServerEventName, Readonly<Record<string, readonly string[]>>>> = {

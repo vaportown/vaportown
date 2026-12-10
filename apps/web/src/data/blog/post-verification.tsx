@@ -221,11 +221,11 @@ cd vapor && cargo test -p vapor-sim --release
 cd vaportown && npm run spec:relay && (cd specs/lean && lake build) && npm run test:pbt`;
 
 interface TechniqueCheatRow {
-  readonly technique: string;
-  readonly checks: string;
   readonly coverage: string;
-  readonly runsOn: string;
   readonly bestFor: string;
+  readonly checks: string;
+  readonly runsOn: string;
+  readonly technique: string;
 }
 
 const TECHNIQUE_CHEAT_SHEET: readonly TechniqueCheatRow[] = [

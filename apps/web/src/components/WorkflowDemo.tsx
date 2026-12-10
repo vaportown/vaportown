@@ -11,7 +11,7 @@ const environments = ["All", "Staging", "Production"] as const;
 type Environment = typeof environments[number];
 type Deployment = typeof deployments[number];
 type Action = { type: "filter"; target: Environment } | { type: "inspect"; deployment: Deployment } | { type: "back" };
-type Mode = "ready" | "recording" | "saved" | "approve" | "perform" | "confirm" | "complete" | "cancelled";
+type Mode = "cancelled" | "perform" | "complete" | "saved" | "confirm" | "recording" | "approve" | "ready";
 const name = "staging.checks";
 const checks = ["Dashboard opens", "Work profile signed in", "API responds", "Export completes"];
 

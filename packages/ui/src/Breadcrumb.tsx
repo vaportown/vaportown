@@ -10,10 +10,10 @@ export interface BreadcrumbItem {
 }
 
 export interface BreadcrumbProps {
+  readonly className?: string | undefined;
+  readonly onNavigate?: ((href: string, item: BreadcrumbItem) => void) | undefined;
   readonly items: readonly BreadcrumbItem[];
   readonly maxItems?: number | undefined;
-  readonly onNavigate?: ((href: string, item: BreadcrumbItem) => void) | undefined;
-  readonly className?: string | undefined;
 }
 
 export type BreadcrumbEntry =

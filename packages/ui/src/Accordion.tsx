@@ -5,10 +5,10 @@ import { useId, useState, type ReactNode } from "react";
 import { NerdGlyph } from "./NerdGlyph.js";
 
 export interface AccordionItem {
-  readonly id: string;
-  readonly title: string;
   readonly tag?: string | undefined;
   readonly content: ReactNode;
+  readonly title: string;
+  readonly id: string;
 }
 
 export interface AccordionProps {

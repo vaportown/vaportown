@@ -38,9 +38,9 @@ export interface MockupStageProps {
   readonly initialScenarioId?: string | undefined;
   readonly initialThemeId?: string | undefined;
   readonly initialMode?: RenderMode | undefined;
-  readonly autoPlay?: boolean | undefined;
-  readonly variant?: "studio" | "hero" | undefined;
   readonly townOnly?: boolean | undefined;
+  readonly variant?: "studio" | "hero" | undefined;
+  readonly autoPlay?: boolean | undefined;
 }
 
 type PlaybackSpeed = 0.5 | 1 | 2;

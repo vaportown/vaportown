@@ -41,40 +41,40 @@ export interface SubscriptionUpsertInput {
 export type DeviceAuthCodeStatus = "pending" | "approved" | "consumed";
 
 export interface DeviceAuthCodeRecord {
-  readonly deviceCodeHash: string;
-  readonly userCode: string;
-  readonly deviceName: string;
+  readonly accountId: string | null;
   readonly deviceKind: string;
   readonly hostId: string | null;
-  readonly accountId: string | null;
+  readonly deviceCodeHash: string;
   readonly status: DeviceAuthCodeStatus;
-  readonly createdAtMs: number;
+  readonly userCode: string;
   readonly expiresAtMs: number;
+  readonly createdAtMs: number;
+  readonly deviceName: string;
 }
 
 export interface DeviceRecord {
-  readonly id: string;
   readonly accountId: string;
-  readonly name: string;
-  readonly kind: string;
+  readonly apnsToken: string | null;
+  readonly revokedAtMs: number | null;
   readonly hostId: string | null;
   readonly tokenHash: string;
-  readonly apnsToken: string | null;
-  readonly apnsEnvironment: string | null;
+  readonly name: string;
+  readonly id: string;
   readonly lastSeenAtMs: number;
   readonly createdAtMs: number;
-  readonly revokedAtMs: number | null;
+  readonly apnsEnvironment: string | null;
+  readonly kind: string;
 }
 
 export interface PublicDeviceView {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: string;
-  readonly hostId: string | null;
   readonly hasPushToken: boolean;
+  readonly kind: string;
+  readonly name: string;
+  readonly id: string;
   readonly apnsEnvironment: string | null;
-  readonly lastSeenAtMs: number;
   readonly createdAtMs: number;
+  readonly hostId: string | null;
+  readonly lastSeenAtMs: number;
 }
 
 export function toPublicDeviceView(device: DeviceRecord): PublicDeviceView {
@@ -144,9 +144,9 @@ export function shouldRefreshLastSeen(device: Pick<DeviceRecord, "lastSeenAtMs">
 
 export interface CheckoutAttemptRecord {
   readonly accountId: string;
-  readonly generation: number;
-  readonly sessionId: string | null;
   readonly url: string | null;
+  readonly sessionId: string | null;
+  readonly generation: number;
 }
 
 export interface BillingDeviceStore {
@@ -211,42 +211,42 @@ export interface BillingDeviceStore {
 }
 
 interface RawSubscriptionRow {
-  account_id: string;
-  stripe_customer_id: string | null;
-  stripe_subscription_id: string | null;
-  plan: string;
   status: string;
-  current_period_end_ms: number | null;
-  cancel_at_period_end: number;
-  updated_at_ms: number;
-  billing_interval?: string | null;
   trial_ends_at_ms?: number | null;
+  plan: string;
+  current_period_end_ms: number | null;
   trial_used_at_ms?: number | null;
+  account_id: string;
+  updated_at_ms: number;
+  stripe_customer_id: string | null;
+  cancel_at_period_end: number;
+  billing_interval?: string | null;
   past_due_since_ms?: number | null;
+  stripe_subscription_id: string | null;
 }
 
 interface RawDeviceAuthCodeRow {
-  device_code_hash: string;
-  user_code: string;
-  device_name: string;
-  device_kind: string;
-  host_id: string | null;
   account_id: string | null;
+  expires_at_ms: number;
+  device_kind: string;
   status: string;
   created_at_ms: number;
-  expires_at_ms: number;
+  device_code_hash: string;
+  host_id: string | null;
+  device_name: string;
+  user_code: string;
 }
 
 interface RawDeviceRow {
-  id: string;
   account_id: string;
-  name: string;
   kind: string;
-  host_id: string | null;
+  id: string;
+  name: string;
+  apns_environment: string | null;
   token_hash: string;
   apns_token: string | null;
-  apns_environment: string | null;
   last_seen_at_ms: number;
+  host_id: string | null;
   created_at_ms: number;
   revoked_at_ms: number | null;
 }

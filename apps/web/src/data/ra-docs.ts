@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface RaDocSection {
-  readonly id?: string;
-  readonly heading: string;
-  readonly paragraphs: readonly string[];
   readonly bullets?: readonly string[];
+  readonly heading: string;
   readonly code?: {
     readonly language: string;
     readonly title?: string;
     readonly body: string;
   };
+  readonly id?: string;
+  readonly paragraphs: readonly string[];
   readonly table?: {
     readonly headers: readonly string[];
     readonly rows: readonly (readonly string[])[];
@@ -18,15 +18,15 @@ export interface RaDocSection {
 }
 
 export interface RaDocPage {
-  readonly slug: string;
+  readonly lead: string;
   readonly group: "Overview" | "Guides" | "Reference";
   readonly title: string;
   readonly searchTitle: string;
+  readonly slug: string;
   readonly description: string;
-  readonly path: string;
   readonly mdPath: string;
-  readonly lead: string;
   readonly sections: readonly RaDocSection[];
+  readonly path: string;
 }
 
 export const RA_INSTALL = {

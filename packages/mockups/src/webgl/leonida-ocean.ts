@@ -34,37 +34,37 @@ import {
 } from "./celestial-sky.js";
 
 export type CloudFormationId =
-  | "trade-cumulus"
-  | "towering-cumulonimbus"
   | "stratocumulus"
-  | "altocumulus-mackerel"
   | "cirrus-mares-tails"
-  | "tropical-squall"
-  | "clear-halo";
+  | "altocumulus-mackerel"
+  | "trade-cumulus"
+  | "clear-halo"
+  | "towering-cumulonimbus"
+  | "tropical-squall";
 
 export type BathymetryMapId =
+  | "bioluminescent-cove"
+  | "coral-atoll-dropoff"
   | "leonida-sandbars"
   | "bahamian-lagoon"
-  | "coral-atoll-dropoff"
-  | "bioluminescent-cove"
   | "open-shelf-slope";
 
 export type SandPresetId =
   | "bahamas-white"
-  | "leonida-gold"
-  | "pink-coral"
   | "volcanic-black"
-  | "custom";
+  | "pink-coral"
+  | "custom"
+  | "leonida-gold";
 
 export type CloudQualityTier = "fast" | "balanced" | "ultra";
 
 export type LeonidaDisplayMode =
   | "cinema-agx"
   | "pbr-neutral"
-  | "inspect-bathymetry"
-  | "inspect-seabed"
   | "inspect-normals"
-  | "inspect-biolum";
+  | "inspect-bathymetry"
+  | "inspect-biolum"
+  | "inspect-seabed";
 
 export interface LeonidaOceanParams {
   // --- Diurnal Time of Day & All-Earth Astronomy ---
@@ -445,11 +445,11 @@ export const DEFAULT_LEONIDA_PARAMS: LeonidaOceanParams = {
 };
 
 export interface LeonidaPreset {
-  readonly id: string;
-  readonly name: string;
+  readonly patch: Partial<LeonidaOceanParams>;
   readonly badge: string;
   readonly subtitle: string;
-  readonly patch: Partial<LeonidaOceanParams>;
+  readonly id: string;
+  readonly name: string;
 }
 
 export const LEONIDA_PRESETS: readonly LeonidaPreset[] = [

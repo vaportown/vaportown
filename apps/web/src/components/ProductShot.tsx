@@ -12,14 +12,14 @@ import "@vaportown/phonemock/frame.css";
  * (`scripts/render-marketing.sh` in vaportown/vapor-browser), both rendered over synthetic state.
  */
 export type AppShotName =
-  | "dispatch"
-  | "accounts"
-  | "tasks"
-  | "account-menu"
   | "add-account"
   | "browser"
+  | "account-menu"
+  | "accounts"
+  | "first-run"
   | "settings"
-  | "first-run";
+  | "dispatch"
+  | "tasks";
 
 export type BrowserShotName = "sign-in" | "two-factor" | "returned";
 export type PhoneShotName = "tasks" | "pool";

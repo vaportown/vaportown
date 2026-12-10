@@ -3,8 +3,8 @@
 
 export interface ApnsConfig {
   readonly keyP8: string;
-  readonly keyId: string;
   readonly teamId: string;
+  readonly keyId: string;
   readonly bundleId: string;
 }
 
@@ -14,20 +14,20 @@ export interface ApnsPushTarget {
 }
 
 export interface ApnsNotificationPayload {
-  readonly title: string;
-  readonly subtitle?: string;
-  readonly body: string;
-  readonly sound?: string;
-  readonly category?: string;
-  readonly threadId?: string;
   readonly vapor?: Record<string, unknown>;
+  readonly body: string;
+  readonly threadId?: string;
+  readonly subtitle?: string;
+  readonly category?: string;
+  readonly title: string;
+  readonly sound?: string;
 }
 
 export interface ApnsSendResult {
   readonly ok: boolean;
   readonly status: number;
-  readonly apnsId?: string | undefined;
   readonly reason?: string | undefined;
+  readonly apnsId?: string | undefined;
   readonly invalidToken?: boolean | undefined;
 }
 

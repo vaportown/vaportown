@@ -19,31 +19,31 @@ import {
 
 type TranscriptCategoryId =
   | "vapor-trail"
-  | "atuin-threads"
-  | "letta-trajectory"
   | "git-provenance"
+  | "letta-trajectory"
+  | "atuin-threads"
+  | "otel-cloud"
   | "html-publishers"
-  | "local-meters"
-  | "otel-cloud";
+  | "local-meters";
 
 interface TranscriptArchitectureNode {
-  readonly id: TranscriptCategoryId;
-  readonly chipLabel: string;
-  readonly shortTitle: string;
-  readonly toolsLabel: string;
-  readonly categoryBadge: string;
   readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-  readonly stroke: string;
-  readonly fill: string;
-  readonly ink: string;
-  readonly strengths: string;
   readonly tradeOff: string;
-  readonly harnesses: string;
-  readonly promptStorage: string;
+  readonly ink: string;
+  readonly shortTitle: string;
+  readonly chipLabel: string;
+  readonly y: number;
   readonly pricingModel: string;
+  readonly strengths: string;
+  readonly fill: string;
+  readonly categoryBadge: string;
+  readonly h: number;
+  readonly id: TranscriptCategoryId;
+  readonly harnesses: string;
+  readonly stroke: string;
+  readonly w: number;
+  readonly toolsLabel: string;
+  readonly promptStorage: string;
   readonly quotaRunway: string;
 }
 
@@ -647,16 +647,16 @@ export function AgentTranscriptMarketMapFigure() {
    ========================================================================== */
 
 type PrismMode = "turn" | "ceilings";
-type CacheFocus = "all" | "warm" | "cold" | "seed5m";
+type CacheFocus = "seed5m" | "all" | "cold" | "warm";
 
 interface TurnModelRate {
+  readonly freshRateUsdPerM: number;
+  readonly coldFuel: number;
+  readonly outRateUsdPerM: number;
+  readonly seed5mFuel: number;
   readonly id: string;
   readonly provider: string;
-  readonly freshRateUsdPerM: number;
-  readonly outRateUsdPerM: number;
   readonly warmFuel: number;
-  readonly coldFuel: number;
-  readonly seed5mFuel: number;
 }
 
 const TURN_MODELS: readonly TurnModelRate[] = [
@@ -699,13 +699,13 @@ const TURN_MODELS: readonly TurnModelRate[] = [
 ];
 
 interface CeilingBenchmarkRow {
-  readonly id: string;
-  readonly plan: string;
-  readonly provider: string;
-  readonly model: string;
-  readonly monthlyApiUsd: number;
-  readonly multiple: number;
   readonly capNote: string;
+  readonly id: string;
+  readonly multiple: number;
+  readonly monthlyApiUsd: number;
+  readonly model: string;
+  readonly provider: string;
+  readonly plan: string;
 }
 
 const CEILING_ROWS: readonly CeilingBenchmarkRow[] = [
@@ -1201,27 +1201,27 @@ type ForecastStateId = "hours-range" | "reset-first" | "unavailable";
 
 interface SpanSegment {
   readonly t0: number;
-  readonly u0: number;
   readonly t1: number;
+  readonly u0: number;
   readonly u1: number;
 }
 
 interface ForecastScenarioSpec {
-  readonly id: ForecastStateId;
-  readonly chipLabel: string;
-  readonly usedPct: number;
   readonly remainingPct: number;
-  readonly resetHours: number;
   readonly spansCount: number;
-  readonly heldOutCount: number;
-  readonly coverageLabel: string;
-  readonly lowHours: number | null;
-  readonly medianHours: number | null;
-  readonly highHours: number | null;
   readonly macCopy: string;
-  readonly tuiCopy: string;
   readonly guardExplanation: string;
+  readonly highHours: number | null;
   readonly historySegments: readonly SpanSegment[];
+  readonly medianHours: number | null;
+  readonly tuiCopy: string;
+  readonly resetHours: number;
+  readonly usedPct: number;
+  readonly lowHours: number | null;
+  readonly chipLabel: string;
+  readonly coverageLabel: string;
+  readonly id: ForecastStateId;
+  readonly heldOutCount: number;
 }
 
 const FORECAST_SCENARIOS: readonly ForecastScenarioSpec[] = [

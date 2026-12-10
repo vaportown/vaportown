@@ -16,13 +16,13 @@ interface SessionResponse {
 }
 
 interface MagicLinkResponse {
-  readonly ok: boolean;
-  readonly message?: string;
   readonly error?: { readonly message: string };
   readonly devPreview?: {
     readonly token: string;
     readonly verifyUrl: string;
   };
+  readonly message?: string;
+  readonly ok: boolean;
 }
 
 export function DevicePage() {

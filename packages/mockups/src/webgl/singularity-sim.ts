@@ -18,9 +18,9 @@ export const SINGULARITY_BEAT_DURATION_SEC = 14;
 
 export type EraId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type SingularitySpeed = 1 | 2 | 4;
-export type NotificationApp = "Calendar" | "Slack" | "iMessage" | "Mail" | "Alert";
+export type NotificationApp = "iMessage" | "Mail" | "Slack" | "Alert" | "Calendar";
 export type NotificationDevice = "macbook" | "iphone";
-export type NotificationPhase = "none" | "entering" | "shown" | "dismissing" | "dismissed";
+export type NotificationPhase = "shown" | "dismissed" | "none" | "entering" | "dismissing";
 
 export const UNLOCK_IDS = [
   "wooden_pier",
@@ -83,79 +83,79 @@ export type UnlockId = (typeof UNLOCK_IDS)[number];
 export const TRANSIENT_CRISIS_INDICES: ReadonlyArray<number> = [12, 32];
 
 export interface CorporateNotification {
+  readonly body: string;
+  readonly timestamp: string;
+  readonly title: string;
   readonly id: string;
+  readonly dismissLabel: string;
   readonly app: NotificationApp;
   readonly device: NotificationDevice;
   readonly sender: string;
-  readonly title: string;
-  readonly body: string;
-  readonly timestamp: string;
-  readonly dismissLabel: string;
 }
 
 export interface SingularityTelemetry {
   readonly kardashev: number;
-  readonly agents: string;
-  readonly flops: string;
-  readonly vibes: string;
   readonly population: string;
   readonly meetingsMissed: number;
+  readonly agents: string;
+  readonly vibes: string;
+  readonly flops: string;
 }
 
 export interface EraDefinition {
-  readonly id: EraId;
-  readonly name: string;
   readonly subtitle: string;
-  readonly inspiration: string;
+  readonly id: EraId;
   readonly beatRange: readonly [number, number];
   readonly accentHex: string;
+  readonly name: string;
+  readonly inspiration: string;
 }
 
 export interface NarrativeBeat {
-  readonly index: number;
-  readonly eraId: EraId;
-  readonly unlockId: UnlockId;
-  readonly title: string;
-  readonly humanPrompt: string;
-  readonly agentName: string;
-  readonly agentResponse: string;
-  readonly wonderBanner: string | null;
   readonly notification: CorporateNotification | null;
+  readonly agentName: string;
+  readonly unlockId: UnlockId;
   readonly telemetry: SingularityTelemetry;
+  readonly humanPrompt: string;
+  readonly agentResponse: string;
+  readonly index: number;
+  readonly wonderBanner: string | null;
+  readonly eraId: EraId;
+  readonly title: string;
 }
 
 export interface SingularityState {
   readonly v: number;
-  readonly beatIndex: number;
-  readonly beatElapsedSec: number;
-  readonly paused: boolean;
-  readonly speed: SingularitySpeed;
   readonly completed: boolean;
+  readonly speed: SingularitySpeed;
   readonly dismissedCount: number;
+  readonly beatIndex: number;
+  readonly paused: boolean;
+  readonly beatElapsedSec: number;
   readonly readOnlyFuture: boolean;
 }
 
 export interface SingularityView {
+  readonly typingDone: boolean;
+  readonly activeNotification: CorporateNotification | null;
+  readonly history: ReadonlyArray<NarrativeBeat>;
+  readonly typedPrompt: string;
+  readonly totalBeats: number;
+  readonly dismissHighlight: boolean;
+  readonly agentVisible: boolean;
+  readonly totalEras: number;
+  readonly notificationPhase: NotificationPhase;
+  readonly overallProgress: number;
+  readonly revisionKey: string;
+  readonly era: EraDefinition;
   readonly state: SingularityState;
   readonly beat: NarrativeBeat;
-  readonly era: EraDefinition;
-  readonly beatIndex: number;
-  readonly totalBeats: number;
-  readonly eraIndex: EraId;
-  readonly totalEras: number;
-  readonly beatProgress: number;
-  readonly overallProgress: number;
-  readonly typedPrompt: string;
-  readonly typingDone: boolean;
-  readonly agentVisible: boolean;
-  readonly wonderVisible: boolean;
-  readonly activeNotification: CorporateNotification | null;
-  readonly notificationPhase: NotificationPhase;
-  readonly notificationSlide: number;
-  readonly dismissHighlight: boolean;
   readonly buildWeights: ReadonlyArray<number>;
-  readonly history: ReadonlyArray<NarrativeBeat>;
-  readonly revisionKey: string;
+  readonly eraIndex: EraId;
+  readonly wonderVisible: boolean;
+  readonly notificationSlide: number;
+  readonly beatIndex: number;
+  readonly beatProgress: number;
 }
 
 export const SINGULARITY_ERAS: ReadonlyArray<EraDefinition> = [

@@ -15,27 +15,27 @@ export interface TemplateFaq {
 }
 
 export interface TemplatePageSpec extends TemplateNavItem {
-  readonly verifiedAt: string;
-  readonly summary: string;
-  readonly estimatedTokens: number;
-  readonly compatibleHarnesses: readonly string[];
   readonly installCommand: string;
+  readonly estimatedTokens: number;
   readonly files: readonly TemplateFileBlock[];
-  readonly whyItWorks: readonly string[];
   readonly faqs: readonly TemplateFaq[];
   readonly relatedToolSlug: string;
+  readonly whyItWorks: readonly string[];
+  readonly summary: string;
   readonly relatedDocSlug: string;
+  readonly compatibleHarnesses: readonly string[];
+  readonly verifiedAt: string;
 }
 
 interface TemplateDetail {
-  readonly summary: string;
-  readonly compatibleHarnesses: readonly string[];
+  readonly relatedToolSlug: string;
   readonly installCommand: string;
+  readonly relatedDocSlug: string;
+  readonly compatibleHarnesses: readonly string[];
   readonly files: readonly TemplateFileBlock[];
+  readonly summary: string;
   readonly whyItWorks: readonly string[];
   readonly faqs: readonly TemplateFaq[];
-  readonly relatedToolSlug: string;
-  readonly relatedDocSlug: string;
 }
 
 const VERIFIED_DATE = "2026-12-08";

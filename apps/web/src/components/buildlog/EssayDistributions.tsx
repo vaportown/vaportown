@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { BuildlogDistribution, BuildlogEssayAnalysis, BuildlogEssayProvider } from "@vaportown/domain";
 import { PROVIDERS, ProviderMark, compact, duration, usePlotWidth } from "./essay";
 
-interface Observation { key: string; provider: BuildlogEssayProvider; value: number; promptId: string }
+interface Observation { value: number; key: string; promptId: string; provider: BuildlogEssayProvider }
 
 function Distribution({ analysis, metric, activeProvider, selectedPromptId, onSelectPrompt }: {
   analysis: BuildlogEssayAnalysis; metric: "latency" | "size"; activeProvider: BuildlogEssayProvider | null;

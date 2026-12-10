@@ -27,12 +27,12 @@ export const DIST_SOURCES = {
 const GITHUB_PAGES = 3;
 
 export interface DistCount {
-  readonly source: "github" | "npm" | "pypi";
-  readonly package: string;
-  readonly version: string | null;
-  readonly asset: string | null;
   readonly count: number;
   readonly window: "cumulative" | "last_day";
+  readonly package: string;
+  readonly asset: string | null;
+  readonly source: "github" | "npm" | "pypi";
+  readonly version: string | null;
 }
 
 export interface DistDeps {

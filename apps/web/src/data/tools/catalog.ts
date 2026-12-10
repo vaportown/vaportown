@@ -34,13 +34,13 @@ export interface SubscriptionPlanTier {
 
 export interface CostPreset {
   readonly id: string;
-  readonly label: string;
-  readonly summary: string;
-  readonly activeDaysPerMonth: number;
-  readonly turnsPerDay: number;
-  readonly contextTokensPerTurn: number;
   readonly outputTokensPerTurn: number;
   readonly cacheHitPct: number;
+  readonly turnsPerDay: number;
+  readonly activeDaysPerMonth: number;
+  readonly contextTokensPerTurn: number;
+  readonly label: string;
+  readonly summary: string;
   readonly cacheSeedSharePct: number;
 }
 
@@ -226,34 +226,34 @@ export const COST_PRESETS: readonly CostPreset[] = [
 ];
 
 export interface AgentCostInput {
+  readonly turnsPerDay: number;
   readonly modelId: string;
   readonly activeDaysPerMonth: number;
-  readonly turnsPerDay: number;
-  readonly contextTokensPerTurn: number;
-  readonly outputTokensPerTurn: number;
   readonly cacheHitPct: number;
+  readonly outputTokensPerTurn: number;
   readonly cacheSeedSharePct: number;
+  readonly contextTokensPerTurn: number;
 }
 
 export interface AgentCostEstimate {
-  readonly model: AgentRateModel;
-  readonly isLongContext: boolean;
-  readonly rateMultiplier: number;
-  readonly totalMonthlyTurns: number;
-  readonly totalInputTokensM: number;
-  readonly totalOutputTokensM: number;
-  readonly warmTurnUsd: number;
-  readonly coldTurnUsd: number;
-  readonly seedTurnUsd: number;
-  readonly blendedTurnUsd: number;
   readonly blendedTurnFuel: number;
-  readonly monthlyApiCachedUsd: number;
-  readonly monthlyApiUncachedUsd: number;
-  readonly monthlyCacheSavingsUsd: number;
-  readonly monthlyFuel: number;
   readonly recommendedSinglePlan: SubscriptionPlanTier;
-  readonly estimatedSubscriptionsNeeded: number;
+  readonly blendedTurnUsd: number;
+  readonly monthlyApiUncachedUsd: number;
+  readonly totalMonthlyTurns: number;
+  readonly seedTurnUsd: number;
+  readonly rateMultiplier: number;
   readonly realizedMultipleOn200Plan: number;
+  readonly isLongContext: boolean;
+  readonly model: AgentRateModel;
+  readonly monthlyCacheSavingsUsd: number;
+  readonly coldTurnUsd: number;
+  readonly monthlyFuel: number;
+  readonly estimatedSubscriptionsNeeded: number;
+  readonly warmTurnUsd: number;
+  readonly monthlyApiCachedUsd: number;
+  readonly totalOutputTokensM: number;
+  readonly totalInputTokensM: number;
 }
 
 export function computeAgentCostEstimate(input: AgentCostInput): AgentCostEstimate {
@@ -414,27 +414,27 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
 ];
 
 export interface McpEstimatorInput {
-  readonly enabledServerIds: readonly string[];
+  readonly modelId: string;
+  readonly toolUseTurnRatioPct: number;
   readonly turnsPerDay: number;
   readonly activeDaysPerMonth: number;
-  readonly toolUseTurnRatioPct: number;
-  readonly modelId: string;
+  readonly enabledServerIds: readonly string[];
   readonly cacheHitPct: number;
 }
 
 export interface McpEstimatorResult {
-  readonly enabledServers: readonly McpServerProfile[];
-  readonly totalMcpTools: number;
-  readonly mcpFixedSchemaTokensPerTurn: number;
-  readonly cliFixedFrontmatterTokensPerTurn: number;
-  readonly contextPctOf200kWindow: number;
-  readonly mcpMonthlyTokensM: number;
-  readonly cliMonthlyTokensM: number;
-  readonly savedMonthlyTokensM: number;
-  readonly reductionMultiple: number;
   readonly mcpMonthlyUsd: number;
+  readonly totalMcpTools: number;
+  readonly enabledServers: readonly McpServerProfile[];
+  readonly cliMonthlyTokensM: number;
+  readonly mcpFixedSchemaTokensPerTurn: number;
+  readonly contextPctOf200kWindow: number;
+  readonly cliFixedFrontmatterTokensPerTurn: number;
   readonly cliMonthlyUsd: number;
   readonly savedMonthlyUsd: number;
+  readonly reductionMultiple: number;
+  readonly savedMonthlyTokensM: number;
+  readonly mcpMonthlyTokensM: number;
 }
 
 export function computeMcpVsCliEstimate(input: McpEstimatorInput): McpEstimatorResult {
@@ -579,31 +579,31 @@ Always write clean, thoughtful, maintainable, well-documented code and never bre
 export interface AgentsMdFinding {
   readonly id: string;
   readonly severity: "ok" | "warn" | "action";
-  readonly title: string;
   readonly detail: string;
+  readonly title: string;
 }
 
 export interface AgentsMdAuditInput {
-  readonly content: string;
+  readonly cacheHitPct: number;
   readonly turnsPerDay: number;
+  readonly content: string;
   readonly activeDaysPerMonth: number;
   readonly modelId: string;
-  readonly cacheHitPct: number;
 }
 
 export interface AgentsMdAuditResult {
-  readonly charCount: number;
-  readonly lineCount: number;
-  readonly wordCount: number;
-  readonly headingCount: number;
   readonly codeBlockCount: number;
-  readonly estimatedTokens: number;
   readonly budgetTier: "lean" | "moderate" | "heavy";
-  readonly monthlyTokensM: number;
-  readonly monthlyCachedUsd: number;
-  readonly monthlyUncachedUsd: number;
   readonly extractableSkillTokens: number;
+  readonly monthlyTokensM: number;
+  readonly lineCount: number;
+  readonly monthlyUncachedUsd: number;
+  readonly wordCount: number;
+  readonly monthlyCachedUsd: number;
+  readonly charCount: number;
   readonly findings: readonly AgentsMdFinding[];
+  readonly headingCount: number;
+  readonly estimatedTokens: number;
 }
 
 export function estimateMarkdownTokens(text: string): number {
@@ -758,16 +758,16 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
 }
 
 export interface SubscriptionPoolPortfolio {
+  readonly monthlyFeeUsd: number;
+  readonly monthlyApiCeilingUsd: number;
+  readonly fiveHourBurstTurns: number;
+  readonly summary: string;
+  readonly seatCount: number;
+  readonly harnesses: string;
+  readonly vendorCount: 1 | 2 | 3;
   readonly id: string;
   readonly label: string;
-  readonly monthlyFeeUsd: number;
-  readonly seatCount: number;
-  readonly vendorCount: 1 | 2 | 3;
-  readonly harnesses: string;
-  readonly fiveHourBurstTurns: number;
-  readonly monthlyApiCeilingUsd: number;
   readonly resetClaimSeats: number;
-  readonly summary: string;
 }
 
 export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] = [
@@ -858,24 +858,24 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
 ];
 
 export interface SubscriptionPoolInput {
-  readonly portfolioId: string;
-  readonly parallelPanes: number;
   readonly activeHoursPerDay: number;
   readonly turnsPerPaneHour: number;
   readonly claimBankedResets: boolean;
+  readonly portfolioId: string;
+  readonly parallelPanes: number;
 }
 
 export interface SubscriptionPoolEstimate {
-  readonly portfolio: SubscriptionPoolPortfolio;
   readonly peakFiveHourTurnDemand: number;
-  readonly monthlyTurnDemand: number;
-  readonly effectiveFiveHourCapacity: number;
-  readonly fiveHourCoveragePct: number;
-  readonly estimatedMonthlyApiDemandUsd: number;
-  readonly effectiveMonthlyCeilingUsd: number;
   readonly realizedSubsidyMultiple: number;
+  readonly monthlyTurnDemand: number;
+  readonly portfolio: SubscriptionPoolPortfolio;
+  readonly estimatedMonthlyApiDemandUsd: number;
+  readonly fiveHourCoveragePct: number;
+  readonly effectiveMonthlyCeilingUsd: number;
   readonly resilienceLabel: string;
   readonly fitsFiveHourBurst: boolean;
+  readonly effectiveFiveHourCapacity: number;
 }
 
 export function computeSubscriptionPoolEstimate(
@@ -929,10 +929,10 @@ export function computeSubscriptionPoolEstimate(
 }
 
 export interface SandboxCapabilityOption {
+  readonly claudeAllowRules: readonly string[];
+  readonly detail: string;
   readonly id: string;
   readonly label: string;
-  readonly detail: string;
-  readonly claudeAllowRules: readonly string[];
 }
 
 export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
@@ -996,12 +996,12 @@ export interface SandboxPolicyInput {
 
 export interface SandboxPolicyResult {
   readonly riskTier: "low" | "moderate" | "elevated";
-  readonly allowRuleCount: number;
-  readonly denyRuleCount: number;
-  readonly claudeSettingsJson: string;
-  readonly codexCommand: string;
-  readonly worktreeSnippet: string;
   readonly findings: readonly AgentsMdFinding[];
+  readonly worktreeSnippet: string;
+  readonly denyRuleCount: number;
+  readonly codexCommand: string;
+  readonly claudeSettingsJson: string;
+  readonly allowRuleCount: number;
 }
 
 export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolicyResult {
@@ -1123,8 +1123,8 @@ export type HarnessId = "claude" | "codex" | "agy";
 export interface RoutingTaskLane {
   readonly id: string;
   readonly label: string;
-  readonly taskSharePct: number;
   readonly defaultPrimary: HarnessId;
+  readonly taskSharePct: number;
   readonly defaultFallback: HarnessId;
 }
 
@@ -1173,8 +1173,8 @@ export interface RoutingSimInput {
 export interface RoutingSimResult {
   readonly shareByHarness: Readonly<Record<HarnessId, number>>;
   readonly activeVendorCount: number;
-  readonly crossVendorReviewActive: boolean;
   readonly routingToml: string;
+  readonly crossVendorReviewActive: boolean;
 }
 
 export function simulateRoutingConfig(input: RoutingSimInput): RoutingSimResult {
@@ -1242,15 +1242,15 @@ export interface WorkstationBootstrapInput {
   readonly platform: BootstrapPlatform;
   readonly harnesses: readonly HarnessId[];
   readonly seatsPerHarness: number;
-  readonly includeVaporBrowser: boolean;
   readonly includeVaporTrail: boolean;
+  readonly includeVaporBrowser: boolean;
 }
 
 export interface WorkstationBootstrapResult {
+  readonly updateScript: string;
   readonly totalConfiguredSeats: number;
   readonly browserIncluded: boolean;
   readonly installScript: string;
-  readonly updateScript: string;
 }
 
 export function buildWorkstationBootstrap(
@@ -1356,7 +1356,7 @@ export function buildWorkstationBootstrap(
   };
 }
 
-export type ThinkingEffortId = "standard" | "medium" | "high" | "max";
+export type ThinkingEffortId = "max" | "standard" | "medium" | "high";
 export type CompactionStrategyId = "unbounded" | "compact-75pct" | "subagent-forks";
 
 export const THINKING_EFFORT_LEVELS: readonly {
@@ -1393,25 +1393,25 @@ export const COMPACTION_STRATEGIES: readonly {
 ];
 
 export interface ContextCompactionInput {
+  readonly thinkingEffort: ThinkingEffortId;
+  readonly mcpSchemaTokens: number;
   readonly modelId: string;
   readonly rootAgentsMdTokens: number;
-  readonly mcpSchemaTokens: number;
-  readonly turnGrowthTokens: number;
-  readonly baseOutputTokens: number;
-  readonly thinkingEffort: ThinkingEffortId;
   readonly strategy: CompactionStrategyId;
   readonly sessionTurns: number;
+  readonly baseOutputTokens: number;
+  readonly turnGrowthTokens: number;
 }
 
 export interface ContextCompactionResult {
-  readonly model: AgentRateModel;
-  readonly cliffTurnUnbounded: number | null;
   readonly peakContextTokens: number;
+  readonly model: AgentRateModel;
   readonly turnsOverCliff: number;
-  readonly compactCount: number;
   readonly sessionUsd: number;
   readonly unboundedSessionUsd: number;
   readonly savingsPct: number;
+  readonly compactCount: number;
+  readonly cliffTurnUnbounded: number | null;
 }
 
 function simulateSessionPass(
@@ -1550,14 +1550,14 @@ export const TRANSCRIPT_SAMPLE_JSONL = [
 ].join("\n");
 
 export interface TranscriptScrubResult {
-  readonly turnCount: number;
-  readonly redactedCredentials: number;
-  readonly redactedPaths: number;
-  readonly freshInputTokens: number;
   readonly cacheReadTokens: number;
   readonly cacheWriteTokens: number;
   readonly outputTokens: number;
+  readonly redactedPaths: number;
+  readonly turnCount: number;
   readonly markdown: string;
+  readonly redactedCredentials: number;
+  readonly freshInputTokens: number;
 }
 
 function redactSensitiveText(raw: string): {
@@ -1677,9 +1677,9 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
 export type AiCrawlerRole = "training" | "search" | "user-agent";
 
 export interface AiCrawlerAgentSpec {
+  readonly role: AiCrawlerRole;
   readonly userAgent: string;
   readonly vendor: string;
-  readonly role: AiCrawlerRole;
   readonly summary: string;
 }
 
@@ -1735,22 +1735,22 @@ export const AI_CRAWLER_AGENTS: readonly AiCrawlerAgentSpec[] = [
 ];
 
 export interface AiCrawlerPolicyInput {
-  readonly siteOrigin: string;
   readonly siteName: string;
   readonly siteSummary: string;
-  readonly allowTrainingBots: boolean;
   readonly allowSearchBots: boolean;
+  readonly siteOrigin: string;
+  readonly docsPaths: readonly string[];
+  readonly allowTrainingBots: boolean;
   readonly allowUserFetchBots: boolean;
   readonly privateDisallowPaths: readonly string[];
-  readonly docsPaths: readonly string[];
 }
 
 export interface AiCrawlerPolicyOutput {
-  readonly robotsTxt: string;
   readonly contentSignalHeader: string;
-  readonly llmsTxt: string;
+  readonly robotsTxt: string;
   readonly allowedBotCount: number;
   readonly blockedBotCount: number;
+  readonly llmsTxt: string;
 }
 
 export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPolicyOutput {
@@ -1817,10 +1817,10 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
 }
 
 export interface RobotsAuditResult {
-  readonly blockedSearchBots: readonly string[];
-  readonly blockedTrainingBots: readonly string[];
-  readonly hasSitemap: boolean;
   readonly warnings: readonly string[];
+  readonly blockedTrainingBots: readonly string[];
+  readonly blockedSearchBots: readonly string[];
+  readonly hasSitemap: boolean;
 }
 
 export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {

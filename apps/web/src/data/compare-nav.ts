@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface CompareNavItem {
+  readonly mdPath: string;
   readonly slug: string;
   readonly path: string;
-  readonly mdPath: string;
+  readonly title: string;
   readonly navLabel: string;
   readonly category: string;
-  readonly title: string;
   readonly description: string;
 }
 

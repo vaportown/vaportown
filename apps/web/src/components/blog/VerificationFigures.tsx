@@ -14,23 +14,23 @@ import {
 interface LayerReceipt {
   readonly badge: string;
   readonly title: string;
-  readonly detail: string;
   readonly url: string;
+  readonly detail: string;
 }
 
 interface FunnelLayer {
+  readonly targetCountLabel: string;
+  readonly shortSvgLabel: string;
+  readonly bannedScope: string;
+  readonly name: string;
   readonly id: string;
   readonly index: string;
-  readonly name: string;
-  readonly shortSvgLabel: string;
   readonly surfacePct: number;
   readonly surfaceLabel: string;
-  readonly targetCountLabel: string;
+  readonly receipts: readonly LayerReceipt[];
   readonly runtimeLabel: string;
   readonly model: string;
   readonly tools: string;
-  readonly bannedScope: string;
-  readonly receipts: readonly LayerReceipt[];
 }
 
 const FUNNEL_LAYERS: readonly FunnelLayer[] = [
@@ -418,24 +418,24 @@ export function VerificationFunnelExplorer() {
 }
 
 interface TraceStepSpec {
-  readonly stepLabel: string;
-  readonly actionName: string;
-  readonly phase: string;
-  readonly childAState: string;
-  readonly childBState: string;
-  readonly swapEpoch: number;
-  readonly activeLease: number;
-  readonly pendingLease: string;
-  readonly invariantChecked: string;
   readonly naiveBug: string;
-  readonly vaporOutcome: string;
+  readonly stepLabel: string;
   readonly jsonlEvent: string;
+  readonly actionName: string;
+  readonly activeLease: number;
+  readonly childAState: string;
+  readonly swapEpoch: number;
+  readonly invariantChecked: string;
+  readonly vaporOutcome: string;
+  readonly childBState: string;
+  readonly phase: string;
+  readonly pendingLease: string;
 }
 
 interface RotationScenario {
-  readonly id: string;
-  readonly label: string;
   readonly invariant: string;
+  readonly label: string;
+  readonly id: string;
   readonly summary: string;
   readonly steps: readonly TraceStepSpec[];
 }
@@ -919,21 +919,21 @@ export function RotationStateBridgeFigure() {
 }
 
 interface CiJobBar {
-  readonly name: string;
-  readonly queueStartSec: number;
   readonly execStartSec: number;
   readonly execEndSec: number;
+  readonly name: string;
+  readonly queueStartSec: number;
   readonly isFormal?: boolean;
 }
 
 interface CiRunSpec {
-  readonly id: string;
+  readonly jobs: readonly CiJobBar[];
   readonly label: string;
-  readonly prLabel: string;
   readonly wallSec: number;
   readonly runUrl: string;
+  readonly prLabel: string;
   readonly note: string;
-  readonly jobs: readonly CiJobBar[];
+  readonly id: string;
 }
 
 const CI_RUNS: readonly CiRunSpec[] = [
@@ -994,17 +994,17 @@ const CI_RUNS: readonly CiRunSpec[] = [
 ];
 
 interface RatchetRow {
+  readonly commitUrl: string;
+  readonly enforcedBound: string;
+  readonly repoSha: string;
+  readonly measuredNum: number;
+  readonly boundNum: number;
+  readonly measured: string;
+  readonly initialBound: string;
   readonly metric: string;
+  readonly scaleMax: number;
   readonly environment: string;
   readonly kind: "ceiling" | "floor";
-  readonly initialBound: string;
-  readonly enforcedBound: string;
-  readonly measured: string;
-  readonly scaleMax: number;
-  readonly boundNum: number;
-  readonly measuredNum: number;
-  readonly repoSha: string;
-  readonly commitUrl: string;
 }
 
 const RATCHET_ROWS: readonly RatchetRow[] = [

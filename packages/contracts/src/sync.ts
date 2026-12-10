@@ -50,35 +50,35 @@ export interface PluginIndexSpec {
 }
 
 export interface PluginTableSpec {
-  readonly namespace: `plugin:${string}`;
-  readonly table: string;
-  readonly columns: readonly PluginColumnSpec[];
-  readonly indexes?: readonly PluginIndexSpec[];
   readonly ddl?: string;
+  readonly indexes?: readonly PluginIndexSpec[];
+  readonly namespace: `plugin:${string}`;
+  readonly columns: readonly PluginColumnSpec[];
+  readonly table: string;
 }
 
 export interface SyncOp {
-  readonly localSeq: number;
-  readonly namespace: SyncNamespace;
   readonly table: string;
-  readonly pk: string;
-  readonly op: SyncOpKind;
-  readonly hlc: HlcStamp;
-  readonly fence?: number;
   readonly changedCols: Record<string, unknown>;
+  readonly localSeq: number;
+  readonly fence?: number;
+  readonly op: SyncOpKind;
+  readonly pk: string;
+  readonly hlc: HlcStamp;
+  readonly namespace: SyncNamespace;
   readonly envelope: Record<string, unknown>;
 }
 
 export interface UserSyncQuota {
-  readonly d1Bytes: number;
-  readonly d1MaxBytes: number;
-  readonly r2Bytes: number;
-  readonly r2MaxBytes: number;
-  readonly monthlyWriteOps: number;
-  readonly maxMonthlyWriteOps: number;
-  readonly monthlyBlobPuts: number;
   readonly maxMonthlyBlobPuts: number;
+  readonly r2Bytes: number;
+  readonly monthlyWriteOps: number;
+  readonly monthlyBlobPuts: number;
+  readonly d1MaxBytes: number;
+  readonly d1Bytes: number;
   readonly rateLimited: boolean;
+  readonly maxMonthlyWriteOps: number;
+  readonly r2MaxBytes: number;
 }
 
 export interface SyncPushRequest {
@@ -88,22 +88,22 @@ export interface SyncPushRequest {
 }
 
 export interface SyncPushResponse {
-  readonly serverSeq: number;
   readonly accepted: number;
-  readonly rejectedQuota: boolean;
+  readonly serverSeq: number;
   readonly quota: UserSyncQuota;
+  readonly rejectedQuota: boolean;
 }
 
 export interface SyncChange {
-  readonly serverSeq: number;
-  readonly namespace: SyncNamespace;
-  readonly table: string;
-  readonly pk: string;
   readonly op: SyncOpKind;
-  readonly hlc: HlcStamp;
+  readonly namespace: SyncNamespace;
   readonly fence: number;
-  readonly colHlcs: Record<string, HlcStamp>;
+  readonly serverSeq: number;
+  readonly hlc: HlcStamp;
   readonly envelope: Record<string, unknown>;
+  readonly table: string;
+  readonly colHlcs: Record<string, HlcStamp>;
+  readonly pk: string;
 }
 
 export interface SyncPullResponse {
@@ -114,24 +114,24 @@ export interface SyncPullResponse {
 
 export interface TaskRecord {
   readonly id: string;
-  readonly prompt?: string;
-  readonly title?: string;
-  readonly provider?: string;
-  readonly cwd?: string;
-  readonly project?: string;
-  readonly rex_session?: string;
-  readonly rex_window?: string;
-  readonly rex_block?: string;
-  readonly account_id?: string;
-  readonly session_id?: string;
-  readonly pid?: number;
-  readonly state: string;
-  readonly headline?: string;
-  readonly created_at_secs?: number;
   readonly updated_at_secs?: number;
+  readonly rex_window?: string;
+  readonly provider?: string;
+  readonly created_at_secs?: number;
   readonly host_id?: string;
-  readonly host_name?: string;
+  readonly session_id?: string;
+  readonly rex_session?: string;
+  readonly rex_block?: string;
+  readonly pid?: number;
   readonly facets?: Record<string, unknown>;
+  readonly account_id?: string;
+  readonly state: string;
+  readonly prompt?: string;
+  readonly host_name?: string;
+  readonly project?: string;
+  readonly title?: string;
+  readonly cwd?: string;
+  readonly headline?: string;
 }
 
 export function normalizeTaskWireRecord(
@@ -153,10 +153,10 @@ export function normalizeTaskWireRecord(
 }
 
 export interface UserD1MetaPort {
-  readonly changes?: number;
-  readonly last_row_id?: number;
-  readonly rows_read?: number;
   readonly rows_written?: number;
+  readonly rows_read?: number;
+  readonly last_row_id?: number;
+  readonly changes?: number;
   readonly size_after?: number;
 }
 

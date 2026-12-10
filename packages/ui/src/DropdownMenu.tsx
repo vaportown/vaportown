@@ -7,17 +7,17 @@ import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 import { AnchoredPopover } from "./primitives.js";
 
 export interface DropdownItem {
-  readonly id: string;
   readonly label: string;
-  readonly description?: string | undefined;
-  readonly glyph?: NerdGlyphName | undefined;
-  readonly shortcut?: string | undefined;
   readonly href?: string | undefined;
-  readonly external?: boolean | undefined;
-  readonly tone?: "default" | "danger" | undefined;
   readonly disabled?: boolean | undefined;
-  readonly active?: boolean | undefined;
+  readonly description?: string | undefined;
   readonly onAction?: (() => void) | undefined;
+  readonly shortcut?: string | undefined;
+  readonly glyph?: NerdGlyphName | undefined;
+  readonly tone?: "default" | "danger" | undefined;
+  readonly id: string;
+  readonly active?: boolean | undefined;
+  readonly external?: boolean | undefined;
 }
 
 export interface DropdownGroup {
@@ -27,13 +27,13 @@ export interface DropdownGroup {
 }
 
 export interface DropdownMenuProps {
-  readonly triggerLabel: string;
   readonly triggerGlyph?: NerdGlyphName | undefined;
-  readonly triggerClassName?: string | undefined;
-  readonly triggerActive?: boolean | undefined;
-  readonly groups: readonly DropdownGroup[];
-  readonly onNavigate?: ((href: string) => void) | undefined;
   readonly footer?: ReactNode | undefined;
+  readonly triggerActive?: boolean | undefined;
+  readonly triggerClassName?: string | undefined;
+  readonly groups: readonly DropdownGroup[];
+  readonly triggerLabel: string;
+  readonly onNavigate?: ((href: string) => void) | undefined;
 }
 
 export function DropdownMenu({

@@ -101,6 +101,15 @@ export function iosBannerSpring(t: number): number {
 }
 
 export interface CoastalPhoneVisualState {
+  readonly stepCrossfade: number;
+  readonly remainingSec: number;
+  readonly bannerY: number;
+  readonly homeBarY: number;
+  readonly authCardX: number;
+  readonly launchProgress: number;
+  readonly switcherScale: number;
+  readonly bannerTapScale: number;
+  readonly copiedProgress: number;
   readonly mode:
     | "home"
     | "handoff-banner"
@@ -111,16 +120,7 @@ export interface CoastalPhoneVisualState {
     | "switcher-to-vapor"
     | "task-transition"
     | "task-settled";
-  readonly bannerY: number;
-  readonly bannerTapScale: number;
-  readonly launchProgress: number;
-  readonly homeBarY: number;
   readonly vaporCardX: number;
-  readonly authCardX: number;
-  readonly switcherScale: number;
-  readonly remainingSec: number;
-  readonly copiedProgress: number;
-  readonly stepCrossfade: number;
 }
 
 export function evaluateCoastalPhoneState(

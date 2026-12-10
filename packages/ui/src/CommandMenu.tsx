@@ -8,21 +8,21 @@ import { matchingChoices } from "./search-select.js";
 import { ModalSheet } from "./primitives.js";
 
 export interface CommandItem {
+  readonly searchOnly?: boolean | undefined;
+  readonly onSelect: () => void;
+  readonly shortcut?: string | undefined;
+  readonly glyph?: NerdGlyphName | undefined;
+  readonly group: string;
+  readonly keywords?: readonly string[] | undefined;
   readonly id: string;
   readonly label: string;
   readonly description?: string | undefined;
-  readonly group: string;
-  readonly glyph?: NerdGlyphName | undefined;
-  readonly shortcut?: string | undefined;
-  readonly keywords?: readonly string[] | undefined;
-  readonly searchOnly?: boolean | undefined;
-  readonly onSelect: () => void;
 }
 
 export interface CommandMenuProps {
-  readonly isOpen: boolean;
-  readonly onOpenChange: (open: boolean) => void;
   readonly items: readonly CommandItem[];
+  readonly onOpenChange: (open: boolean) => void;
+  readonly isOpen: boolean;
   readonly placeholder?: string | undefined;
 }
 

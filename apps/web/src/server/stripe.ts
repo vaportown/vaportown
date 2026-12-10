@@ -120,10 +120,10 @@ export async function verifyStripeWebhookSignature(
 }
 
 export interface StripeApiError {
-  readonly status: number;
   readonly message: string;
-  readonly type?: string | undefined;
   readonly code?: string | undefined;
+  readonly type?: string | undefined;
+  readonly status: number;
 }
 
 async function stripeRequest<T>(
@@ -383,10 +383,10 @@ export async function getStripeEventAccountId(event: StripeWebhookEvent, store: 
 }
 
 export interface StripeWebhookEvent {
-  readonly id: string;
   readonly created: number;
-  readonly type: string;
+  readonly id: string;
   readonly data?: { readonly object?: Record<string, unknown> };
+  readonly type: string;
 }
 
 /** Reconcile from Stripe's current subscription, never from an out-of-order invoice snapshot. */
@@ -856,8 +856,8 @@ export async function getOrCreateCheckout(opts: {
 export interface BillingPlanView {
   readonly id: BillingPlanId;
   readonly interval: BillingInterval;
-  readonly amountCents: number;
   readonly currency: string;
+  readonly amountCents: number;
 }
 
 const PRICE_CACHE_TTL_MS = 60 * 60 * 1000;

@@ -5,12 +5,12 @@ import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
 
 export interface ModelRateRow {
   readonly label: string;
-  readonly contextWindow: string;
   readonly uncachedInputPerM: string;
-  readonly cacheWritePerM: string;
-  readonly cacheReadPerM: string;
   readonly outputPerM: string;
+  readonly cacheReadPerM: string;
+  readonly cacheWritePerM: string;
   readonly planBenchmark: string;
+  readonly contextWindow: string;
 }
 
 export interface ModelFaq {
@@ -20,7 +20,13 @@ export interface ModelFaq {
 
 export interface ModelPageSpec extends ModelNavItem {
   readonly verifiedAt: string;
+  readonly relatedDocSlug: string;
+  readonly relatedToolSlug: string;
+  readonly faqs: readonly ModelFaq[];
+  readonly trailSnippet: string;
+  readonly highlights: readonly string[];
   readonly summary: string;
+  readonly rateTable: readonly ModelRateRow[];
   readonly defaultSimulator: {
     readonly inputUsdPerM: number;
     readonly cacheWriteUsdPerM: number;
@@ -31,24 +37,18 @@ export interface ModelPageSpec extends ModelNavItem {
     readonly defaultOutputTokens: number;
     readonly defaultCacheHitPct: number;
   };
-  readonly rateTable: readonly ModelRateRow[];
-  readonly highlights: readonly string[];
-  readonly trailSnippet: string;
-  readonly faqs: readonly ModelFaq[];
-  readonly relatedToolSlug: string;
-  readonly relatedDocSlug: string;
 }
 
 interface ModelDetail {
   readonly verifiedAt: string;
-  readonly summary: string;
-  readonly defaultSimulator: ModelPageSpec["defaultSimulator"];
-  readonly rateTable: readonly ModelRateRow[];
-  readonly highlights: readonly string[];
-  readonly trailSnippet: string;
-  readonly faqs: readonly ModelFaq[];
-  readonly relatedToolSlug: string;
   readonly relatedDocSlug: string;
+  readonly relatedToolSlug: string;
+  readonly faqs: readonly ModelFaq[];
+  readonly trailSnippet: string;
+  readonly highlights: readonly string[];
+  readonly summary: string;
+  readonly rateTable: readonly ModelRateRow[];
+  readonly defaultSimulator: ModelPageSpec["defaultSimulator"];
 }
 
 const VERIFIED_DATE = "2026-12-08";

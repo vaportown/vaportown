@@ -31,11 +31,11 @@ import {
 } from "@vaportown/db";
 
 interface MagicLinkSqlRow {
-  readonly token_hash: string;
-  readonly email: string;
   readonly created_at_ms: number;
-  readonly expires_at_ms: number;
   readonly consumed_at_ms: number | null;
+  readonly email: string;
+  readonly token_hash: string;
+  readonly expires_at_ms: number;
 }
 
 function mapMagicLinkSqlRow(row: MagicLinkSqlRow): MagicLinkRecord {

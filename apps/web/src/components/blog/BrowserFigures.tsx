@@ -6,33 +6,33 @@ import { ShortcutText } from "@vaportown/ui";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 type ArchitectureId =
-  | "vapor-browser"
-  | "cli-cdp"
-  | "nested-llm"
-  | "cloud-fleet"
   | "mcp-protocol"
-  | "pixel-cua"
-  | "light-engine";
+  | "cli-cdp"
+  | "vapor-browser"
+  | "cloud-fleet"
+  | "light-engine"
+  | "nested-llm"
+  | "pixel-cua";
 
 interface ArchitectureNode {
-  readonly id: ArchitectureId;
-  readonly chipLabel: string;
-  readonly shortTitle: string;
-  readonly toolsLabel: string;
-  readonly categoryNumber: string;
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-  readonly stroke: string;
-  readonly fill: string;
-  readonly ink: string;
-  readonly strengths: string;
-  readonly failureMode: string;
-  readonly schemaTax: string;
-  readonly stepTokens: string;
   readonly actionLatency: string;
+  readonly y: number;
+  readonly x: number;
+  readonly schemaTax: string;
+  readonly h: number;
+  readonly w: number;
+  readonly stroke: string;
+  readonly toolsLabel: string;
+  readonly failureMode: string;
+  readonly fill: string;
+  readonly shortTitle: string;
+  readonly strengths: string;
+  readonly id: ArchitectureId;
+  readonly stepTokens: string;
   readonly footprint: string;
+  readonly chipLabel: string;
+  readonly categoryNumber: string;
+  readonly ink: string;
 }
 
 const ARCHITECTURES: readonly ArchitectureNode[] = [
@@ -667,27 +667,27 @@ export function AgentBrowserMarketMapFigure() {
   );
 }
 
-type BenchmarkFocus = "all" | "tokens" | "latency" | "footprint" | "safety";
+type BenchmarkFocus = "all" | "latency" | "footprint" | "tokens" | "safety";
 
 const TOKENS_AXIS_MAX_K = 180;
 const LATENCY_AXIS_MAX_MS = 15000;
 const FOOTPRINT_AXIS_MAX_MB = 730;
 
 interface BenchmarkRow {
-  readonly id: string;
+  readonly isVapor?: boolean;
+  readonly footprintLabel: string;
+  readonly tokensLabel: string;
+  readonly footprintRangeMb: readonly [number, number];
+  readonly swapSafe: boolean;
   readonly name: string;
   readonly sublabel: string;
   readonly tokensRangeK: readonly [number, number];
-  readonly tokensLabel: string;
-  readonly latencyRangeMs: readonly [number, number];
-  readonly latencyLabel: string;
-  readonly footprintRangeMb: readonly [number, number];
-  readonly footprintLabel: string;
   readonly staleGuard: string;
-  readonly staleSafe: boolean;
+  readonly latencyLabel: string;
+  readonly id: string;
   readonly swapSurvival: string;
-  readonly swapSafe: boolean;
-  readonly isVapor?: boolean;
+  readonly latencyRangeMs: readonly [number, number];
+  readonly staleSafe: boolean;
 }
 
 const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
@@ -1317,13 +1317,13 @@ export function StagingVerificationBenchmarkFigure() {
   );
 }
 
-type MatrixFilter = "all" | "local" | "cloud-vision" | "tradeoffs";
+type MatrixFilter = "all" | "tradeoffs" | "cloud-vision" | "local";
 
 interface MatrixColumn {
+  readonly group: "local" | "cloud-vision" | "vapor";
+  readonly subheader: string;
   readonly id: ArchitectureId;
   readonly header: string;
-  readonly subheader: string;
-  readonly group: "local" | "cloud-vision" | "vapor";
 }
 
 const MATRIX_COLUMNS: readonly MatrixColumn[] = [

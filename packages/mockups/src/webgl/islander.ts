@@ -25,10 +25,10 @@ import {
 import type { SeascapeState } from "./seascape-sim.js";
 
 export interface IslanderAssembly {
-  readonly group: THREE.Group;
-  readonly update: (elapsedSec: number, seascape: SeascapeState) => void;
-  readonly setGrowth: (growth: HabitatGrowth) => void;
   readonly setModernization?: (modernization: number) => void;
+  readonly group: THREE.Group;
+  readonly setGrowth: (growth: HabitatGrowth) => void;
+  readonly update: (elapsedSec: number, seascape: SeascapeState) => void;
   readonly dispose: () => void;
 }
 

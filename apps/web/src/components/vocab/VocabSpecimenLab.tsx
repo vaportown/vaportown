@@ -43,21 +43,21 @@ export interface VocabSpecimenLabProps {
 
 interface Palette {
   readonly cardBg: string;
-  readonly altBg: string;
-  readonly subtleBg: string;
-  readonly ink: string;
-  readonly muted: string;
-  readonly rule: string;
-  readonly ruleStrong: string;
-  readonly accentInk: string;
   readonly okInk: string;
-  readonly okBg: string;
-  readonly okBorder: string;
-  readonly errInk: string;
-  readonly errBg: string;
-  readonly errBorder: string;
-  readonly inverseBg: string;
   readonly inverseInk: string;
+  readonly okBg: string;
+  readonly ruleStrong: string;
+  readonly inverseBg: string;
+  readonly accentInk: string;
+  readonly errBorder: string;
+  readonly ink: string;
+  readonly okBorder: string;
+  readonly rule: string;
+  readonly errBg: string;
+  readonly altBg: string;
+  readonly errInk: string;
+  readonly subtleBg: string;
+  readonly muted: string;
 }
 
 function getPalette(surface: SurfaceMode): Palette {
@@ -258,9 +258,9 @@ function MiniActionBtn({
 }
 
 interface SpecimenProps {
+  readonly surface: SurfaceMode;
   readonly term: VocabTerm;
   readonly broken: boolean;
-  readonly surface: SurfaceMode;
   readonly compact: boolean;
 }
 

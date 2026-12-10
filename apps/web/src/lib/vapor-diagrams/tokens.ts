@@ -11,24 +11,24 @@ export { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 export interface VaporThemeTokens {
   readonly canvas: string;
-  readonly grid: string;
-  readonly card: string;
-  readonly subcard: string;
-  readonly border: string;
-  readonly accent: string;
   readonly accentSoft: string;
-  readonly ok: string;
-  readonly okSoft: string;
+  readonly accent: string;
   readonly warn: string;
+  readonly okSoft: string;
+  readonly card: string;
   readonly warnSoft: string;
+  readonly subcard: string;
   readonly err: string;
   readonly text: string;
   readonly muted: string;
+  readonly border: string;
+  readonly grid: string;
+  readonly ok: string;
 }
 
 export type VaporThemeName = "dark" | "light";
 
-export type ToneName = "accent" | "ok" | "warn" | "err" | "muted";
+export type ToneName = "muted" | "ok" | "warn" | "accent" | "err";
 
 export const VAPOR_THEMES: Readonly<Record<VaporThemeName, VaporThemeTokens>> = {
   dark: {

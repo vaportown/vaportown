@@ -20,34 +20,34 @@ export const BEER_LAMBERT_ATTENUATION_RGB: readonly [number, number, number] = [
 ];
 
 export type WaterRenderTechniqueId =
+  | "stylized-bridge"
   | "pacific-seascape"
-  | "gerstner-trochoidal"
-  | "spectral-jonswap"
-  | "capillary-microfacet"
   | "shallow-wave-pde"
-  | "stylized-bridge";
+  | "capillary-microfacet"
+  | "gerstner-trochoidal"
+  | "spectral-jonswap";
 
 export type WaveSpectrumId =
-  | "jonswap"
-  | "pierson-moskowitz"
   | "tma-shallow"
+  | "pierson-moskowitz"
+  | "jonswap"
   | "phillips-capillary";
 
 export type WaterSkyboxId =
-  | "vapor-diurnal"
-  | "overcast-nordic"
   | "alpine-zenith"
-  | "studio-chrome"
   | "biolum-squall"
-  | "monochrome-ink";
+  | "overcast-nordic"
+  | "studio-chrome"
+  | "monochrome-ink"
+  | "vapor-diurnal";
 
 export type WaterDiagnosticChannel =
-  | "beauty"
-  | "normals"
   | "fresnel"
-  | "glitter"
+  | "normals"
+  | "absorption-caustics"
   | "height-foam"
-  | "absorption-caustics";
+  | "beauty"
+  | "glitter";
 
 export interface WaterLabParams {
   readonly technique: WaterRenderTechniqueId;
@@ -103,61 +103,61 @@ export const DEFAULT_WATER_LAB_PARAMS: WaterLabParams = {
 };
 
 export interface WaveComponent {
+  readonly amplitude: number;
   readonly kx: number;
+  readonly steepness: number;
+  readonly dirZ: number;
+  readonly dirX: number;
+  readonly phase: number;
   readonly kz: number;
   readonly k: number;
-  readonly wavelength: number;
   readonly omega: number;
-  readonly amplitude: number;
-  readonly steepness: number;
-  readonly phase: number;
-  readonly dirX: number;
-  readonly dirZ: number;
+  readonly wavelength: number;
 }
 
 export interface SkyboxPalette {
-  readonly id: WaterSkyboxId;
-  readonly label: string;
-  readonly shortNote: string;
-  readonly zenithHex: string;
-  readonly midHex: string;
+  readonly deepWaterHex: string;
+  readonly sunAzimuthDeg: number;
+  readonly diffuseAmbient: number;
   readonly horizonHex: string;
   readonly sunHex: string;
-  readonly deepWaterHex: string;
+  readonly shortNote: string;
+  readonly id: WaterSkyboxId;
+  readonly zenithHex: string;
   readonly crestWaterHex: string;
-  readonly foamHex: string;
-  readonly sunElevationDeg: number;
-  readonly sunAzimuthDeg: number;
   readonly specularIntensity: number;
-  readonly diffuseAmbient: number;
+  readonly foamHex: string;
+  readonly label: string;
+  readonly midHex: string;
+  readonly sunElevationDeg: number;
 }
 
 export interface WaterTelemetry {
-  readonly beaufort: number;
-  readonly beaufortLabel: string;
-  readonly significantWaveHeightM: number;
-  readonly peakPeriodSec: number;
-  readonly peakWavelengthM: number;
-  readonly coxMunkSigmaU: number;
-  readonly coxMunkSigmaC: number;
-  readonly coxMunkSigmaIso: number;
-  readonly rmsSlopeDeg: number;
-  readonly brewsterDeg: number;
-  readonly fresnelAtView: number;
-  readonly exactFresnelAtView: number;
   readonly capillaryCrossoverCm: number;
-  readonly meanSteepness: number;
+  readonly coxMunkSigmaIso: number;
+  readonly peakPeriodSec: number;
+  readonly significantWaveHeightM: number;
+  readonly coxMunkSigmaU: number;
+  readonly beaufortLabel: string;
+  readonly exactFresnelAtView: number;
   readonly breakingRatio: number;
+  readonly beaufort: number;
+  readonly coxMunkSigmaC: number;
+  readonly fresnelAtView: number;
+  readonly brewsterDeg: number;
+  readonly peakWavelengthM: number;
+  readonly meanSteepness: number;
+  readonly rmsSlopeDeg: number;
 }
 
 export interface WavePointSample {
-  readonly dx: number;
-  readonly y: number;
-  readonly dz: number;
-  readonly nx: number;
-  readonly ny: number;
-  readonly nz: number;
   readonly jacobian: number;
+  readonly dz: number;
+  readonly ny: number;
+  readonly y: number;
+  readonly dx: number;
+  readonly nx: number;
+  readonly nz: number;
 }
 
 const DEG = Math.PI / 180;

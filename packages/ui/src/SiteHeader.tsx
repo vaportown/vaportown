@@ -11,44 +11,44 @@ import { AnchoredPopover, ModalSheet } from "./primitives.js";
 import { Tooltip } from "./Tooltip.js";
 
 export interface HeaderNavLink {
-  readonly id: string;
-  readonly label: string;
-  readonly href: string;
   readonly glyph?: NerdGlyphName | undefined;
   readonly active?: boolean | undefined;
+  readonly id: string;
+  readonly href: string;
+  readonly label: string;
 }
 
 export interface HeaderNavDropdown {
-  readonly id: string;
-  readonly label: string;
-  readonly glyph?: NerdGlyphName | undefined;
   readonly active?: boolean | undefined;
+  readonly label: string;
   readonly groups: readonly DropdownGroup[];
+  readonly id: string;
+  readonly glyph?: NerdGlyphName | undefined;
 }
 
 export interface BrandMenuAction {
-  readonly id: string;
   readonly label: string;
-  readonly glyph?: NerdGlyphName | undefined;
   readonly onAction: () => void;
+  readonly glyph?: NerdGlyphName | undefined;
+  readonly id: string;
 }
 
 export interface SiteHeaderProps {
+  readonly guides?: ReactNode | undefined;
+  readonly brandContextActions?: readonly BrandMenuAction[] | undefined;
+  readonly brandMark?: ReactNode | undefined;
+  readonly brandGlyph?: NerdGlyphName | undefined;
+  readonly onOpenShortcuts?: (() => void) | undefined;
+  readonly dropdowns?: readonly HeaderNavDropdown[] | undefined;
+  readonly links: readonly HeaderNavLink[];
+  readonly mobileActions?: readonly DropdownItem[] | undefined;
+  readonly onNavigate: (href: string) => void;
   readonly brandName: string;
   readonly brandSub?: string | undefined;
-  readonly brandGlyph?: NerdGlyphName | undefined;
-  readonly brandMark?: ReactNode | undefined;
   readonly onBrandClick: () => void;
-  readonly brandContextActions?: readonly BrandMenuAction[] | undefined;
-  readonly links: readonly HeaderNavLink[];
-  readonly dropdowns?: readonly HeaderNavDropdown[] | undefined;
-  readonly onNavigate: (href: string) => void;
-  readonly onOpenCommandPalette: () => void;
-  readonly onOpenShortcuts?: (() => void) | undefined;
   readonly showAppearance?: boolean | undefined;
-  readonly mobileActions?: readonly DropdownItem[] | undefined;
+  readonly onOpenCommandPalette: () => void;
   readonly auxContent?: ReactNode | undefined;
-  readonly guides?: ReactNode | undefined;
 }
 
 export function SiteHeader({

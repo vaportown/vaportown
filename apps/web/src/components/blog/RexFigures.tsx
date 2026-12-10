@@ -4,22 +4,22 @@
 import { useState } from "react";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
-type LayerId = "all" | "L1" | "L2" | "L3" | "L4" | "L5";
+type LayerId = "all" | "L4" | "L1" | "L3" | "L2" | "L5";
 
 interface EcosystemTool {
-  readonly id: string;
-  readonly name: string;
-  readonly shortLabel: string;
-  readonly layer: Exclude<LayerId, "all">;
-  readonly layerTitle: string;
-  readonly x: number;
-  readonly y: number;
-  readonly labelOffset: readonly [number, number];
-  readonly labelAnchor: "start" | "middle" | "end";
   readonly stateLives: string;
+  readonly id: string;
+  readonly vaporRelation: string;
+  readonly name: string;
+  readonly x: number;
   readonly credentialPath: string;
   readonly continuityModel: string;
-  readonly vaporRelation: string;
+  readonly y: number;
+  readonly shortLabel: string;
+  readonly labelAnchor: "start" | "middle" | "end";
+  readonly layerTitle: string;
+  readonly layer: Exclude<LayerId, "all">;
+  readonly labelOffset: readonly [number, number];
 }
 
 const LAYER_META: Readonly<
@@ -766,7 +766,7 @@ export function RexEcosystemMapFigure() {
   );
 }
 
-type StackFocus = "all" | "rex" | "posix" | "auth";
+type StackFocus = "rex" | "all" | "auth" | "posix";
 
 const STACK_MODES: readonly {
   readonly id: StackFocus;
@@ -1512,14 +1512,14 @@ export function RexHourglassStackFigure() {
 }
 
 interface SwapPhase {
-  readonly id: string;
-  readonly chipLabel: string;
-  readonly windowLabel: string;
-  readonly startS: number;
   readonly endS: number;
   readonly title: string;
   readonly detail: string;
+  readonly id: string;
+  readonly windowLabel: string;
   readonly invariant: string;
+  readonly chipLabel: string;
+  readonly startS: number;
 }
 
 const SWAP_PHASES: readonly SwapPhase[] = [

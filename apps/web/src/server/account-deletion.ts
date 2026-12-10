@@ -15,7 +15,7 @@
  * Each step is idempotent, so a retry after any failure converges.
  */
 
-export type AccountDeletionStep = "billing" | "devices" | "sockets" | "sync" | "account";
+export type AccountDeletionStep = "sockets" | "sync" | "billing" | "account" | "devices";
 
 export const ACCOUNT_DELETION_STEPS: readonly AccountDeletionStep[] = [
   "billing",

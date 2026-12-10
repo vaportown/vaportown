@@ -5,12 +5,12 @@ import * as THREE from "three";
 import type { SeascapeState } from "./seascape-sim.js";
 
 export interface VolumetricVaporAssembly {
-  readonly group: THREE.Group;
   readonly update: (elapsedSec: number, seascape?: SeascapeState) => void;
   readonly renderPass: (
     renderer: THREE.WebGLRenderer,
     camera: THREE.PerspectiveCamera,
   ) => void;
+  readonly group: THREE.Group;
   readonly dispose: () => void;
 }
 

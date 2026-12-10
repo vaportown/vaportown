@@ -35,12 +35,12 @@ export type MusicDocument =
   | `/music/${MusicStudioMode}.md`;
 
 export interface MusicStudioNavItem {
-  readonly slug: MusicStudioMode;
-  readonly path: `/music/${MusicStudioMode}`;
+  readonly description: string;
   readonly document: `/music/${MusicStudioMode}/`;
   readonly mdPath: `/music/${MusicStudioMode}.md`;
   readonly navLabel: string;
-  readonly description: string;
+  readonly path: `/music/${MusicStudioMode}`;
+  readonly slug: MusicStudioMode;
 }
 
 function navItem(

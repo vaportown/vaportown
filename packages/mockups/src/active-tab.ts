@@ -5,12 +5,12 @@ export const ACTIVE_TAB_CHANNEL = "vaportown:active-tab";
 export const POINTER_MOVE_THROTTLE_MS = 1000;
 
 export type InteractionTrigger =
-  | "focus"
-  | "pointerdown"
-  | "keydown"
-  | "wheel"
+  | "pointermove"
   | "touchstart"
-  | "pointermove";
+  | "pointerdown"
+  | "wheel"
+  | "keydown"
+  | "focus";
 
 export type ActiveTabMessage =
   | {
@@ -25,12 +25,12 @@ export type ActiveTabMessage =
     };
 
 export interface TabLeaseState {
-  readonly selfId: string;
-  readonly visible: boolean;
-  readonly active: boolean;
-  readonly leaderTabId: string | null;
-  readonly lastClaimTs: number;
   readonly claimedFromYield: boolean;
+  readonly visible: boolean;
+  readonly leaderTabId: string | null;
+  readonly selfId: string;
+  readonly active: boolean;
+  readonly lastClaimTs: number;
   readonly lastPointerMoveMs: number;
 }
 
@@ -371,13 +371,13 @@ export interface EventTargetLike {
 }
 
 export interface ActiveTabEnvironment {
+  readonly windowTarget?: EventTargetLike | null | undefined;
+  readonly createChannel?: ((name: string) => BroadcastChannelLike | null) | undefined;
+  readonly pointerMoveThrottleMs?: number | undefined;
+  readonly documentTarget?: EventTargetLike | null | undefined;
+  readonly isDocumentVisible?: (() => boolean) | undefined;
   readonly tabId?: string | undefined;
   readonly now?: (() => number) | undefined;
-  readonly isDocumentVisible?: (() => boolean) | undefined;
-  readonly createChannel?: ((name: string) => BroadcastChannelLike | null) | undefined;
-  readonly windowTarget?: EventTargetLike | null | undefined;
-  readonly documentTarget?: EventTargetLike | null | undefined;
-  readonly pointerMoveThrottleMs?: number | undefined;
 }
 
 export interface ActiveTabCoordinator {

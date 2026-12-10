@@ -4,15 +4,15 @@
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 
 export interface ComparisonSection {
-  readonly id: string;
-  readonly heading: string;
-  readonly paragraphs: readonly string[];
-  readonly bullets?: readonly string[];
   readonly codeBlock?: {
     readonly title: string;
     readonly lang: string;
     readonly code: string;
   };
+  readonly paragraphs: readonly string[];
+  readonly id: string;
+  readonly heading: string;
+  readonly bullets?: readonly string[];
 }
 
 export interface ComparisonFaq {

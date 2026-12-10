@@ -55,10 +55,10 @@ const PROVIDER_BODY = {
 };
 
 interface Harness {
-  readonly env: WorkerEnv;
   readonly upstream: { url: string; headers: Headers }[];
-  readonly stored: Map<string, Response>;
+  readonly env: WorkerEnv;
   now: number;
+  readonly stored: Map<string, Response>;
 }
 
 let clockBase = START;

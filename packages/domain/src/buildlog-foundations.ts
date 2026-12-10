@@ -5,31 +5,31 @@ import type { BuildlogCommit, BuildlogDataset } from "@vaportown/contracts";
 import { commitKey } from "./buildlog-attribution.js";
 
 export type BuildlogFoundationLayerId =
-  | "types"
-  | "properties"
-  | "simulation"
   | "journeys"
-  | "formal";
+  | "simulation"
+  | "formal"
+  | "types"
+  | "properties";
 
 export interface BuildlogFoundationPayoffSpec {
-  readonly id: string;
-  readonly label: string;
   readonly detail: string;
+  readonly label: string;
   readonly repo: string;
+  readonly id: string;
   readonly sha: string;
 }
 
 export interface BuildlogResolvedPayoff {
-  readonly id: string;
-  readonly label: string;
-  readonly detail: string;
-  readonly repo: string;
-  readonly sha: string;
   readonly commit: BuildlogCommit;
-  readonly chapterId: string;
-  readonly chapterIndex: string;
-  readonly receiptUrl: string;
+  readonly label: string;
   readonly receiptBadge: string;
+  readonly id: string;
+  readonly chapterId: string;
+  readonly sha: string;
+  readonly chapterIndex: string;
+  readonly repo: string;
+  readonly detail: string;
+  readonly receiptUrl: string;
 }
 
 export interface BuildlogFoundationLayerSpec {
@@ -59,33 +59,33 @@ export interface BuildlogRatchetStep {
 export type BuildlogRatchetDirection = "ceiling" | "floor";
 
 export interface BuildlogBudgetRatchetSpec {
-  readonly id: string;
-  readonly measure: string;
+  readonly observed: string;
+  readonly boundValue: number;
   readonly direction: BuildlogRatchetDirection;
+  readonly scaleMax: number;
+  readonly measure: string;
+  readonly sha: string;
+  readonly repo: string;
   readonly before: string;
   readonly after: string;
-  readonly observed: string;
-  readonly scaleMax: number;
-  readonly boundValue: number;
-  readonly observedValue: number;
-  readonly mechanism: string;
-  readonly repo: string;
-  readonly sha: string;
   readonly prs: readonly number[];
+  readonly observedValue: number;
+  readonly id: string;
+  readonly mechanism: string;
 }
 
 export interface BuildlogResolvedBudgetRatchet extends BuildlogBudgetRatchetSpec {
-  readonly commit: BuildlogCommit;
-  readonly chapterId: string;
   readonly chapterIndex: string;
   readonly ciExampleKey: string | null;
+  readonly chapterId: string;
+  readonly commit: BuildlogCommit;
 }
 
 export interface BuildlogFoundationsView {
-  readonly layers: readonly BuildlogResolvedFoundationLayer[];
   readonly loop: readonly BuildlogRatchetStep[];
   readonly ratchets: readonly BuildlogResolvedBudgetRatchet[];
   readonly verifiedPayoffCount: number;
+  readonly layers: readonly BuildlogResolvedFoundationLayer[];
 }
 
 export const BUILDLOG_RATCHET_LOOP: readonly BuildlogRatchetStep[] = [

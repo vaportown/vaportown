@@ -8,12 +8,12 @@ import { ModalSheet } from "./primitives.js";
 export type DrawerSide = "left" | "right";
 
 export interface DrawerProps {
-  readonly isOpen: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  readonly side?: DrawerSide | undefined;
-  readonly title: string;
   readonly children: ReactNode;
+  readonly side?: DrawerSide | undefined;
   readonly className?: string | undefined;
+  readonly title: string;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly isOpen: boolean;
 }
 
 export function Drawer({

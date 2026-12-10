@@ -286,11 +286,11 @@ export function validatePluginTableSpec(
 }
 
 export interface EntitySyncState {
-  readonly hlc: HlcStamp;
-  readonly fence: number;
   readonly deleted: boolean;
   readonly colHlcs: Record<string, HlcStamp>;
   readonly envelope: Record<string, unknown>;
+  readonly fence: number;
+  readonly hlc: HlcStamp;
 }
 
 export interface MergeEntityResult {
@@ -488,11 +488,11 @@ export function stepNamespaceTokenBucket(
 }
 
 export interface SyncQuotaCounters {
-  readonly d1Bytes: number;
-  readonly r2Bytes: number;
-  readonly monthlyWriteOps: number;
   readonly monthlyBlobPuts: number;
+  readonly d1Bytes: number;
+  readonly monthlyWriteOps: number;
   readonly quotaPeriodYm: string;
+  readonly r2Bytes: number;
 }
 
 export function formatQuotaPeriodYm(nowMs: number): string {

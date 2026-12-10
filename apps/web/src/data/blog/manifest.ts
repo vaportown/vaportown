@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface BlogNavItem {
-  readonly slug: string;
-  readonly title: string;
-  readonly dek: string;
-  readonly category: string;
-  readonly publishedAt: string;
   readonly readingMinutes: number;
   readonly indexable: boolean;
+  readonly category: string;
+  readonly dek: string;
+  readonly slug: string;
+  readonly publishedAt: string;
+  readonly title: string;
 }
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [

@@ -47,16 +47,16 @@ interface StatusArea {
 }
 
 export interface MacMenuBarOptions {
-  readonly width: number;
-  readonly height: number;
-  readonly app: string;
   readonly clock?: string;
-  readonly compactClock?: string;
+  readonly height: number;
   readonly activeVapor?: boolean;
+  readonly width: number;
   readonly notch?: boolean;
-  readonly dark?: boolean;
+  readonly app: string;
   readonly statusText?: string;
+  readonly compactClock?: string;
   readonly status?: (ctx: CanvasRenderingContext2D, area: StatusArea) => void;
+  readonly dark?: boolean;
 }
 
 function cameraHousing(ctx: CanvasRenderingContext2D, mid: number): void {

@@ -23,16 +23,16 @@ import { PROP_LIGHT_GLSL, type PropLightUniforms } from "./prop-lighting.js";
 import { townToWorld } from "./village-site.js";
 
 export interface SingularityTrafficStats {
-  readonly waterCraft: number;
   readonly aerodynes: number;
+  readonly waterCraft: number;
   readonly starGalleons: number;
-  readonly particles: number;
   readonly drawCalls: number;
+  readonly particles: number;
 }
 
 export interface SingularityTrafficAssembly {
-  readonly group: THREE.Group;
   readonly stats: SingularityTrafficStats;
+  readonly group: THREE.Group;
   readonly update: (
     elapsedSec: number,
     buildWeights: readonly number[],
@@ -769,15 +769,15 @@ export function buildSingularityTraffic(
   const [gateX, gateZ] = townToWorld(16, -44);
 
   interface WaterRoute {
-    readonly cx: number;
-    readonly cz: number;
-    readonly rx: number;
     readonly rz: number;
+    readonly cx: number;
     readonly tilt: number;
     readonly speed: number;
-    readonly phase: number;
-    readonly scale: number;
+    readonly rx: number;
     readonly slot: 7 | 10 | 15;
+    readonly scale: number;
+    readonly phase: number;
+    readonly cz: number;
   }
 
   const waterRoutes: WaterRoute[] = [];
@@ -814,12 +814,12 @@ export function buildSingularityTraffic(
 
   interface AeroSpec {
     readonly lane: number;
-    readonly phase: number;
-    readonly speed: number;
-    readonly radialOff: number;
     readonly yOff: number;
+    readonly phase: number;
     readonly scale: number;
     readonly upperTier: boolean;
+    readonly speed: number;
+    readonly radialOff: number;
   }
 
   const aeroSpecs: AeroSpec[] = [];
@@ -902,12 +902,12 @@ export function buildSingularityTraffic(
   galleonMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
   interface StarYachtSpec {
-    readonly routeKind: 0 | 1 | 2;
-    readonly phase: number;
-    readonly speed: number;
     readonly altOff: number;
+    readonly speed: number;
+    readonly phase: number;
     readonly radOff: number;
     readonly scale: number;
+    readonly routeKind: 0 | 1 | 2;
     readonly earlyUnlock: boolean;
   }
 

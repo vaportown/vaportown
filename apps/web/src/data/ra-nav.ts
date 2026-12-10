@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export interface RaNavItem {
-  readonly slug: string;
-  readonly group: "Overview" | "Guides" | "Reference";
-  readonly title: string;
   readonly searchTitle: string;
-  readonly description: string;
   readonly path: string;
+  readonly title: string;
   readonly mdPath: string;
+  readonly description: string;
+  readonly group: "Overview" | "Guides" | "Reference";
+  readonly slug: string;
 }
 
 export const RA_NAV_ITEMS: readonly RaNavItem[] = [
