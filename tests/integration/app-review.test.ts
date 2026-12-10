@@ -9,6 +9,7 @@ import worker, { UserPoolDO, type WorkerEnv } from "../../apps/web/src/worker.ts
 import { createInMemoryUserBlobStore } from "@vaportown/adapters";
 import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
 import { resetStripePriceCache } from "../../apps/web/src/server/stripe.ts";
+import { AppReviewDemoMac } from "../../apps/web/src/server/app-review.ts";
 import { createMockWebSocketPair, createSqliteD1Shim, type MockWebSocket } from "../support/relay-runtime.ts";
 
 const ORIGIN = "https://vapor.town";
@@ -252,6 +253,26 @@ describe("App Review demo account", () => {
       const free = await h.magicSignIn("free@example.test");
       const freeDevice = await h.pair(free.cookie);
       assert.equal((await h.request("/api/relay/v1/hosts", { headers: freeDevice.bearer })).status, 402);
+    } finally { h.db.close(); }
+  });
+
+  it("requires a paired device for Forum post reads and session starts", async (t) => {
+    const h = harness();
+    try {
+      const { bearer } = await h.pair(h.cookieOf(await h.reviewSignIn(REVIEW_EMAIL, REVIEW_CODE)));
+      const hosts = (await h.getJson("/api/relay/v1/hosts", bearer)).body as Json[];
+      assert.equal(hosts[0]?.["host_id"], "demo-mac");
+      const demo = t.mock.method(AppReviewDemoMac.prototype, "handle");
+      const route = "/api/relay/v1/forum/posts/post-fixture";
+      const query = "?host_id=demo-mac";
+      const read = await h.request(route + query, { headers: bearer });
+      const start = await h.request(route + "/dispatch" + query, {
+        method: "POST", headers: { ...bearer, "content-type": "application/json" },
+        body: JSON.stringify({ host_id: "demo-mac", thread_id: "thread", project: "weather-app", cwd: "/work/weather-app" }),
+      });
+      assert.equal(demo.mock.callCount(), 0);
+      assert.equal(read.status, 503);
+      assert.equal(start.status, 503);
     } finally { h.db.close(); }
   });
 

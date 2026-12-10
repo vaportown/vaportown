@@ -1257,7 +1257,10 @@ export class UserPoolDO {
       this.resolveStore()?.getDeviceById(host.deviceId), this.syncAuthorized(accountId),
     ]);
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
-    if (this.isDemoHost(host)) return this.dispatchRpcToHost(host, method, path, body);
+    if (this.isDemoHost(host)) {
+      if (path.startsWith("/v1/forum/posts/")) return jsonResponse({ error: "A paired Forum host is required" }, 503);
+      return this.dispatchRpcToHost(host, method, path, body);
+    }
     if (!device || device.accountId !== accountId || device.hostId !== hostId || !isDeviceTokenLive(device, this.nowMs()) ||
         this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
     if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
@@ -2092,6 +2095,39 @@ export class UserPoolDO {
         }
       }
       return this.dispatchToAuthorizedHost(this.accountId,host,method,relaySubPath,payload);
+    }
+    // A Forum start spends fuel on one paired host. Its daemon resolves the post and
+    // compares the confirmed coordinates before it records the session or opens Rex.
+    if (relaySubPath.startsWith("/v1/forum/posts/")) {
+      const route = /^\/v1\/forum\/posts\/[A-Za-z0-9_-]{1,128}(\/dispatch)?$/.exec(relaySubPath);
+      if (!route || method !== (route[1] ? "POST" : "GET")) return jsonResponse({ error: "Unknown Forum post endpoint" }, 404);
+      const hosts = url.searchParams.getAll("host_id");
+      const host = hosts[0];
+      const reading = method === "GET";
+      if (!this.accountId || hosts.length !== 1 || !host || host.length > 256 ||
+          [...url.searchParams.keys()].some(key => key !== "host_id" && !(reading && key === "project"))) {
+        return jsonResponse({ error: "Select one Forum host" }, 400);
+      }
+      if (reading) {
+        const projects = url.searchParams.getAll("project");
+        if (projects.length > 1 || (projects.length && (!projects[0] || projects[0].length > 256))) {
+          return jsonResponse({ error: "Invalid Forum project" }, 400);
+        }
+        const path = projects[0] ? relaySubPath + "?" + new URLSearchParams({ project: projects[0] }) : relaySubPath;
+        return this.dispatchToAuthorizedHost(this.accountId, host, method, path, null);
+      }
+      const bytes = await readLimitedBody(request, 16 * 1024);
+      if (!bytes) return jsonResponse({ error: "Forum start exceeds 16 KiB" }, 413);
+      let confirmed: Record<string, unknown> | null;
+      try { confirmed = asObj(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); }
+      catch { return jsonResponse({ error: "Invalid Forum start" }, 400); }
+      if (!confirmed || Object.keys(confirmed).some(key => !["host_id", "thread_id", "project", "cwd"].includes(key)) ||
+          confirmed["host_id"] !== host || typeof confirmed["thread_id"] !== "string" || !confirmed["thread_id"] ||
+          typeof confirmed["project"] !== "string" || !confirmed["project"] || typeof confirmed["cwd"] !== "string" ||
+          !confirmed["cwd"].startsWith("/")) {
+        return jsonResponse({ error: "Confirm the post, project, and folder on the selected host" }, 400);
+      }
+      return this.dispatchToAuthorizedHost(this.accountId, host, method, relaySubPath, confirmed);
     }
     if (relaySubPath.startsWith("/v1/routing/") || /^\/v1\/forum\/questions\/[A-Za-z0-9_-]{1,128}$/.test(relaySubPath)) {
       const question = relaySubPath.startsWith("/v1/forum/");
