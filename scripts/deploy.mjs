@@ -143,6 +143,8 @@ function readDeployEnv() {
     .filter(Boolean);
   const posthogToken = process.env.POSTHOG_TOKEN?.trim() ?? '';
   const stripePriceId = process.env.STRIPE_PRICE_ID?.trim() ?? '';
+  const stripePriceIdAnnual = process.env.STRIPE_PRICE_ID_ANNUAL?.trim() ?? '';
+  const posthogProjectId = process.env.POSTHOG_PROJECT_ID?.trim() ?? '';
   const stripePortalConfigId = process.env.STRIPE_PORTAL_CONFIG_ID?.trim() ?? '';
   const apnsKeyId = process.env.APNS_KEY_ID?.trim() ?? '';
   const apnsTeamId = process.env.APNS_TEAM_ID?.trim() ?? '';
@@ -153,6 +155,7 @@ function readDeployEnv() {
   const apnsKeyP8 = process.env.APNS_KEY_P8?.trim() ?? '';
   const cfD1ApiToken = process.env.CF_D1_API_TOKEN?.trim() ?? '';
   const githubReleasesToken = process.env.GITHUB_RELEASES_TOKEN?.trim() ?? '';
+  const posthogPersonalApiKey = process.env.POSTHOG_PERSONAL_API_KEY?.trim() ?? '';
   const telemetryEnabled = process.env.TELEMETRY_ENABLED?.trim() ?? '';
   const appReviewEmail = process.env.APP_REVIEW_EMAIL?.trim().toLowerCase() ?? '';
   const appReviewCodeSha256 = process.env.APP_REVIEW_CODE_SHA256?.trim().toLowerCase() ?? '';
@@ -199,6 +202,10 @@ function readDeployEnv() {
     errors.push('CF_UPDATE_ANALYTICS_DATASET must be letters, digits, or underscores when set');
   }
 
+  if (posthogProjectId && !/^\d{1,12}$/.test(posthogProjectId)) {
+    errors.push('POSTHOG_PROJECT_ID must be a numeric PostHog project id when set');
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid deploy environment:\n  - ${errors.join('\n  - ')}`);
   }
@@ -214,6 +221,8 @@ function readDeployEnv() {
     mirrorDomains,
     posthogToken: posthogToken || null,
     stripePriceId: stripePriceId || null,
+    stripePriceIdAnnual: stripePriceIdAnnual || null,
+    posthogProjectId: posthogProjectId || null,
     stripePortalConfigId: stripePortalConfigId || null,
     apnsKeyId: apnsKeyId || null,
     apnsTeamId: apnsTeamId || null,
@@ -227,6 +236,7 @@ function readDeployEnv() {
       ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
       ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
       ...(githubReleasesToken ? { GITHUB_RELEASES_TOKEN: githubReleasesToken } : {}),
+      ...(posthogPersonalApiKey ? { POSTHOG_PERSONAL_API_KEY: posthogPersonalApiKey } : {}),
       ...(appReviewCodeSha256 ? { APP_REVIEW_CODE_SHA256: appReviewCodeSha256 } : {}),
     },
   };

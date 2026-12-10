@@ -104,3 +104,25 @@ it("deployment verification retries a stale revision until the exact candidate i
   const verified = await verifyHealth(env.appOrigin, sha, { maxAttempts: 2, delay: async () => { delays++; }, fetchImpl: async () => Response.json({ status: "ok", service: "vaportown", commitSha: ++requests === 1 ? "b".repeat(40) : sha, auth: { mode: "live", emailBindingReady: true } }) });
   assert.equal(verified.attempt, 2); assert.equal(requests, 2); assert.equal(delays, 1);
 });
+
+it("production config forwards the annual price and PostHog project id only when set", () => {
+  const bare = buildDeployWranglerConfig(base, env, sha);
+  for (const name of ["STRIPE_PRICE_ID_ANNUAL", "POSTHOG_PROJECT_ID", "POSTHOG_PERSONAL_API_KEY"]) {
+    assert.equal(name in bare.vars, false, `${name} stays unset when the environment leaves it empty`);
+  }
+  const deployed = buildDeployWranglerConfig(base, { ...env, stripePriceId: "price_monthly", stripePriceIdAnnual: "price_annual", posthogProjectId: "42", secrets: { POSTHOG_PERSONAL_API_KEY: "phx_fixture" } }, sha);
+  assert.equal(deployed.vars.STRIPE_PRICE_ID, "price_monthly");
+  assert.equal(deployed.vars.STRIPE_PRICE_ID_ANNUAL, "price_annual");
+  assert.equal(deployed.vars.POSTHOG_PROJECT_ID, "42");
+  assert.equal(JSON.stringify(deployed).includes("phx_fixture"), false, "the personal API key ships only as a Worker secret");
+});
+
+it("the deploy workflow passes billing and PostHog settings from the right GitHub store", () => {
+  const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
+  const script = readFileSync("scripts/deploy.mjs", "utf8");
+  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"]]) {
+    assert.match(workflow, new RegExp(`\\n\\s+${name}: \\$\\{\\{ ${store}\\.${name} \\}\\}\\n`), `${name} comes from ${store}`);
+    assert.match(script, new RegExp(`process\\.env\\.${name}\\?`), `deploy.mjs reads ${name}`);
+  }
+  assert.match(script, /POSTHOG_PERSONAL_API_KEY: posthogPersonalApiKey/, "the personal API key is forwarded in the secrets bundle");
+});
