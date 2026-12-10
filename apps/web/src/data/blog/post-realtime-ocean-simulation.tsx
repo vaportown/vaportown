@@ -151,7 +151,7 @@ const OPTIMIZATION_ROWS: readonly OptimizationRow[] = [
 export const POST_REALTIME_OCEAN_SIMULATION_META: BlogPostMeta = {
   slug: "realtime-ocean-simulation",
   title: "How we simulate a live Pacific ocean in WebGL 2 and WebGPU",
-  dek: "From Franz Gerstner's 1802 trochoids and Cox-Munk glitter statistics to @vaportown/seascape: multi-octave swells, adaptive normals, rough-sea Fresnel, and distance-gated LOD.",
+  dek: "From Gerstner trochoids and Cox-Munk glitter to @vaportown/seascape: multi-octave swells, adaptive normals, rough-sea Fresnel, and 60 fps LOD.",
   category: "Graphics",
   publishedAt: "2026-12-09",
   readingMinutes: 14,
