@@ -26,6 +26,10 @@ import {
   toFftEngineParams,
 } from "@vaportown/mockups/leonida-ocean";
 import { captureException, trackEvent } from "../lib/analytics";
+import {
+  getSeascapeWaveSignal,
+  publishSeascapeSceneFrame,
+} from "../lib/seascape-wave-bus";
 import { OceanFftGpuEngine } from "./lab/ocean-fft-gpu";
 import { OceanPdeGpuEngine } from "./lab/ocean-pde-gpu";
 import { SkyAtmosphereGpuEngine } from "./lab/sky-atmosphere-gpu";
@@ -503,6 +507,27 @@ export function LaptopByTheSeaStage() {
       overrideSeaState: overrideSeaStateRef.current,
     });
     const solar = evaluateSolarState(summary.params);
+    const p = summary.params;
+    const prev = getSeascapeWaveSignal();
+    publishSeascapeSceneFrame(
+      {
+        simTimeSec: prev.simTimeSec,
+        windSpeedMps: p.windSpeedMps,
+        windDirectionDeg: p.windAngleDeg,
+        swell: p.swell,
+        turbulence: p.turbulence,
+        choppiness: p.choppiness,
+        rainAmount: p.rainAmount,
+        cloudCoverage: p.cloudCoverage,
+        sunElevationDeg: solar.sunElevationDeg,
+        sunAzimuthRad: Math.atan2(solar.sunDir[0], -solar.sunDir[2]),
+        nightFactor: solar.nightFactor,
+        cameraYawDeg: prev.cameraYawDeg,
+        cameraPitchDeg: prev.cameraPitchDeg,
+        revision: overrideRevisionRef.current,
+      },
+      true,
+    );
     setHud({
       locationLabel: summary.locationLabel,
       clockLabel: solar.clockLabel,
@@ -1192,6 +1217,26 @@ export function LaptopByTheSeaStage() {
       // Keep post-process rain off the MacBook & walnut desk (rain impacts render on the ocean surface behind the desk).
       postPipeline.render({ ...p, rainAmount: 0 }, simTimeSec, yawDeg);
 
+      publishSeascapeSceneFrame(
+        {
+          simTimeSec,
+          windSpeedMps: p.windSpeedMps,
+          windDirectionDeg: p.windAngleDeg,
+          swell: p.swell,
+          turbulence: p.turbulence,
+          choppiness: p.choppiness,
+          rainAmount: p.rainAmount,
+          cloudCoverage: p.cloudCoverage,
+          sunElevationDeg: solar.sunElevationDeg,
+          sunAzimuthRad: Math.atan2(solar.sunDir[0], -solar.sunDir[2]),
+          nightFactor: solar.nightFactor,
+          cameraYawDeg: yawDeg,
+          cameraPitchDeg: pitchDeg,
+          revision: syncedOverrideRev,
+        },
+        weatherChanged || dragging,
+      );
+
       const publishTelemetry = (fps: number, solarState: ReturnType<typeof evaluateSolarState>) => {
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
@@ -1555,6 +1600,28 @@ export function LaptopByTheSeaStage() {
             fovDeg: 40,
           },
           simTimeSec,
+        );
+
+        const metalParams = liveSummary.params;
+        const metalSolar = evaluateSolarState(metalParams);
+        publishSeascapeSceneFrame(
+          {
+            simTimeSec,
+            windSpeedMps: metalParams.windSpeedMps,
+            windDirectionDeg: metalParams.windAngleDeg,
+            swell: metalParams.swell,
+            turbulence: metalParams.turbulence,
+            choppiness: metalParams.choppiness,
+            rainAmount: metalParams.rainAmount,
+            cloudCoverage: metalParams.cloudCoverage,
+            sunElevationDeg: metalSolar.sunElevationDeg,
+            sunAzimuthRad: Math.atan2(metalSolar.sunDir[0], -metalSolar.sunDir[2]),
+            nightFactor: metalSolar.nightFactor,
+            cameraYawDeg: yawDeg,
+            cameraPitchDeg: pitchDeg,
+            revision: syncedOverrideRev,
+          },
+          weatherChanged || dragging,
         );
 
         if (weatherChanged) {

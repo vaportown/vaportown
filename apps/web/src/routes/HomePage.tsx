@@ -30,6 +30,11 @@ const CoastalDemo = lazyWithRetry(
   "CoastalDemo",
 );
 
+const SeascapeWaveBackdrop = lazyWithRetry(
+  () => import("../components/SeascapeWaveBackdrop"),
+  "SeascapeWaveBackdrop",
+);
+
 function MockupFallback({
   wallpaper,
 }: {
@@ -81,6 +86,11 @@ export function HomePage() {
     <>
       {/* 1. Hero + CoastalDemo */}
       <section className="panel t-dark hero-panel">
+        <StageErrorBoundary name="SeascapeWaveBackdrop:hero" fallback={null}>
+          <Suspense fallback={null}>
+            <SeascapeWaveBackdrop variant="hero" />
+          </Suspense>
+        </StageErrorBoundary>
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
