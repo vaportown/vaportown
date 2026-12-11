@@ -257,6 +257,18 @@ try {
   await assertSyntaxHighlighting(page, "Worktree & Rust disk space");
   await assertNoOverflow(page, "Worktree & Rust disk space desktop");
 
+  // 5d. Open Multi-forge PR shepherd & /btw messaging essay, verify forge table, margin rail, and zero overflow.
+  await page.goto(`${origin}/blog/multi-forge-pr-shepherd-and-btw-messaging`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: /Multi-forge PR shepherd and \/btw messaging for coding agents/,
+    })
+    .waitFor();
+  await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
+  await assertDesktopMarginNotes(page, "Multi-forge PR shepherd");
+  await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
+
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
   for (const [slug, expectedHeading] of [
     [
@@ -282,6 +294,10 @@ try {
     [
       "claude-code-worktree-rust-disk-space",
       "# Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
+    ],
+    [
+      "multi-forge-pr-shepherd-and-btw-messaging",
+      "# Multi-forge PR shepherd and /btw messaging for coding agents",
     ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);

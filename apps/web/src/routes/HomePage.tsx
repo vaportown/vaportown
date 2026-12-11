@@ -459,6 +459,64 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* 4b. Multi-forge PR Shepherd & /btw messaging */}
+      <section className="panel t-dark" id="pr-shepherd">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Track, land, and revive pull requests across every Git forge
+            </h2>
+            <p className="section-lead">
+              Built directly into <code>vapor</code> and <code>vapord</code> for{" "}
+              <strong>GitHub &amp; Enterprise</strong>,{" "}
+              <strong>GitLab (Cloud &amp; self-managed with nested subgroups)</strong>,{" "}
+              <strong>Bitbucket (Cloud &amp; Data Center)</strong>,{" "}
+              <strong>Forgejo / Gitea / Codeberg</strong>, and{" "}
+              <strong>Azure DevOps Repos</strong>. Not GitHub-only.
+            </p>
+          </div>
+
+          <div className="cols-3">
+            <article className="col-card">
+              <h3>Durable PR Shepherd (<code>vapor prs</code>)</h3>
+              <p>
+                Watches internal and upstream PRs or MRs across restarts, saves SQLite ground-truth
+                revival packets, and triggers post-merge follow-up work.
+              </p>
+            </article>
+            <article className="col-card">
+              <h3>Multi-forge landing (<code>vapor land</code>)</h3>
+              <p>
+                Hands pushed commits to <code>vapord</code> so sessions stop polling CI. Reports
+                conflicts and failed checks, merges on green, and recalls queued merges.
+              </p>
+            </article>
+            <article className="col-card">
+              <h3>Courteous <code>/btw</code> messaging (<code>vapor msg</code>)</h3>
+              <p>
+                Delivers reviewer alerts and bidirectional replies over <code>/btw</code> side chat
+                without hijacking active turns or typing untrusted comment text.
+              </p>
+            </article>
+          </div>
+
+          <div className="cta-row" style={{ marginTop: 22 }}>
+            <Link to="/harness" hash="forges" className="btn btn-primary">
+              <span>Inspect the forge coverage matrix</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "multi-forge-pr-shepherd-and-btw-messaging" }}
+              className="btn"
+            >
+              <span>Read the multi-forge guide</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 5. Vapor Browser */}
       <section className="panel t-light" id="browser">
         <div className="panel-inner">
