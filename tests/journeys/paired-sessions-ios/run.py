@@ -13,6 +13,7 @@ import signal
 import shutil
 import subprocess
 import tempfile
+import tarfile
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -27,11 +28,15 @@ def output(args, cwd=None):
     return run(args, cwd=cwd, capture_output=True, text=True).stdout.strip()
 
 
-def copy_checkout(source, destination):
+def snapshot(source, destination):
+    commit = output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=source)
+    archive = destination.with_suffix(".tar")
+    run(["git", "archive", "--format=tar", "--output", archive, commit], cwd=source)
     destination.mkdir()
-    run(["rsync", "-a", "--exclude=.git", "--exclude=target", "--exclude=.build",
-         "--exclude=dist", "--exclude=node_modules", "--exclude=.swiftpm",
-         str(source.resolve()) + "/", str(destination) + "/"])
+    with tarfile.open(archive, "r:") as files:
+        files.extractall(destination, filter="data")
+    archive.unlink()
+    return commit
 
 
 def replace(path, before, after):
@@ -43,18 +48,23 @@ def replace(path, before, after):
 
 def stage(args, work):
     bridge, sdk, app = [work / part for part in ("host-source", "sdk-source", "app")]
-    for source, copy in ((args.bridge, bridge), (args.sdk_source, sdk), (args.mac, app)):
-        copy_checkout(source, copy)
+    cloud = work / "relay-source"
+    roots = (("bridge", args.bridge, bridge), ("sdk", args.sdk_source, sdk),
+             ("native", args.mac, app), ("relay", CLOUD, cloud))
+    commits = {name: snapshot(source, destination) for name, source, destination in roots}
+    fixture = cloud / HERE.relative_to(CLOUD)
+    # Repeat the locked install against committed package manifests inside the private checkout.
+    run(["npm", "ci", "--offline"], cwd=cloud)
     with (bridge / "crates/vapord/src/command.rs").open("a") as module:
-        module.write("\n" + (HERE / "synthetic-host.rs").read_text())
+        module.write("\n" + (fixture / "synthetic-host.rs").read_text())
     source = sdk / "crates/vapor-app-core/src/network_session/session_views.rs"
     target = ("        let target =\n            transport::Endpoint::new(PAIRED_ISSUER, true, "
               "Some(device_bearer)).map_err(invalid)?;")
-    replace(source, target, (HERE / "simulator-origin.rs.inc").read_text())
+    replace(source, target, (fixture / "simulator-origin.rs.inc").read_text())
     app_main = app / "Sources/VaporIOS/VaporIOSApp.swift"
     anchor = "        let restricted = IOSReviewedSessions.isSelected"
-    replace(app_main, anchor, (HERE / "seed-identity.swift.inc").read_text() + anchor)
-    shutil.copy(HERE / "PairedSessionsJourney.swift", app / "ios/UITests")
+    replace(app_main, anchor, (fixture / "seed-identity.swift.inc").read_text() + anchor)
+    shutil.copy(fixture / "PairedSessionsJourney.swift", app / "ios/UITests")
     archive = args.sdk_artifacts / "VaporAppCore.xcframework.zip"
     expected = archive.with_suffix(".zip.sha256").read_text().split()[0]
     with archive.open("rb") as file:
@@ -74,7 +84,7 @@ def stage(args, work):
     if not match:
         raise ValueError("SDK manifest has no matching binary target")
     replace(manifest, match.group(), '    .binaryTarget(name: "CVaporAppCore", path: "FixtureFrameworks/CVaporAppCore.xcframework"),\n')
-    return bridge, sdk, app, frameworks, expected
+    return bridge, sdk, app, cloud, fixture, frameworks, expected, commits
 
 
 def main():
@@ -89,14 +99,10 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, RUSTC=output(["rustup", "which", "--toolchain", "stable", "rustc"]),
                IPHONEOS_DEPLOYMENT_TARGET="17.0", MACOSX_DEPLOYMENT_TARGET="14.0")
-    with tempfile.TemporaryDirectory(prefix="vapor-paired-ios-") as temp:
+    # Darwin's Unix socket addresses, including the terminating byte, have a 104-byte limit.
+    with tempfile.TemporaryDirectory(prefix="vpr-", dir="/tmp") as temp:
         work = Path(temp).resolve()
-        input_sources = {}
-        for name, path in (("bridge", args.bridge), ("sdk", args.sdk_source), ("native", args.mac), ("relay", CLOUD)):
-            diff = run(["git", "diff", "--binary", "HEAD"], cwd=path, capture_output=True).stdout
-            input_sources[name] = {"commit": output(["git", "rev-parse", "HEAD"], path),
-                                   "tracked_diff_sha256": hashlib.sha256(diff).hexdigest() if diff else None}
-        bridge, sdk, app, frameworks, checksum = stage(args, work)
+        bridge, sdk, app, cloud, fixture, frameworks, checksum, input_sources = stage(args, work)
         target = (args.cargo_target or (work / "target")).resolve()
         env["CARGO_TARGET_DIR"] = str(target)
         cargo = ["rustup", "run", "stable", "cargo"]
@@ -105,6 +111,8 @@ def main():
         archive = frameworks / "CVaporAppCore.xcframework/ios-arm64_x86_64-simulator/libvapor_app_core.a"
         run(["xcrun", "lipo", archive, "-replace", "arm64",
              target / "aarch64-apple-ios-sim/release/libvapor_app_core.a", "-output", work / "sim.a"])
+        with (work / "sim.a").open("rb") as file:
+            simulator_library = hashlib.file_digest(file, "sha256").hexdigest()
         shutil.move(work / "sim.a", archive)
         runlog = args.output / "host-build.log"
         with runlog.open("w") as log:
@@ -135,8 +143,8 @@ def main():
                 run([*xcode, "build-for-testing"], cwd=app, env=env, stdout=log, stderr=subprocess.STDOUT)
             control = work / "control"
             with (args.output / "controller.log").open("w") as log:
-                controller = subprocess.Popen(["node", "--import", "tsx", str(HERE / "runtime.mjs"), control, binaries[0]],
-                                              cwd=CLOUD, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                controller = subprocess.Popen(["node", "--import", "tsx", str(fixture / "runtime.mjs"), control, binaries[0]],
+                                              cwd=cloud, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             pointer = control / "control-path"
             deadline = time.monotonic() + 60
             while not pointer.exists():
@@ -154,7 +162,8 @@ def main():
             if summary["passedTests"] != 1 or summary["failedTests"] or summary["skippedTests"]:
                 raise RuntimeError("the expected simulator acceptance did not complete")
             receipt = {"test": summary, "reader_transports": json.loads((control / "transport-counts.json").read_text()),
-                       "sdk_archive_sha256": checksum, "source": input_sources}
+                       "sdk_archive_sha256": checksum, "simulator_library_sha256": simulator_library,
+                       "source": input_sources}
             (args.output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
             print(args.output / "receipt.json")
         finally:
