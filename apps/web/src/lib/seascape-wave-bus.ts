@@ -69,24 +69,25 @@ export type WaveSurfaceKind = "hero" | "footer" | "dark" | "black" | "paper" | "
 
 /**
  * Maximum wave-trough overlay alpha by polarity and surface kind.
- * Mathematically verified across all 5 palettes x 2 polarities x all surface tokens
- * in `tests/pbt/theme-contrast-pbt.test.ts` to keep muted text >= 4.5:1 WCAG AA
- * (and paper accent ink >= 4.5:1 WCAG AA).
+ * Mathematically verified across all 5 palettes x 2 polarities x all 6 surface kinds
+ * (including primary/muted inks, --accent, --ok, --warn, --err, --code-ink-on-light,
+ * and 9% --surface-hover interactive chips) in `tests/pbt/theme-contrast-pbt.test.ts`
+ * to guarantee >= 4.5:1 WCAG AA even at peak wave-trough density.
  */
 export const SEASCAPE_BACKDROP_MAX_ALPHA: Record<
   WaveSurfaceKind,
   { readonly light: number; readonly dark: number }
 > = {
-  hero: { light: 0.16, dark: 0.62 },
-  footer: { light: 0.16, dark: 0.58 },
-  dark: { light: 0.13, dark: 0.62 },
-  black: { light: 0.14, dark: 0.7 },
-  paper: { light: 0.15, dark: 0.62 },
-  light: { light: 0.14, dark: 0.58 },
+  hero: { light: 0.21, dark: 0.62 },
+  footer: { light: 0.25, dark: 0.58 },
+  dark: { light: 0.21, dark: 0.62 },
+  black: { light: 0.16, dark: 0.7 },
+  paper: { light: 0.32, dark: 0.62 },
+  light: { light: 0.25, dark: 0.58 },
 } as const;
 
 export const SEASCAPE_BACKDROP_TINT_RGB = {
-  light: [42, 92, 142] as const,
+  light: [140, 196, 238] as const,
   dark: [2, 4, 8] as const,
 } as const;
 

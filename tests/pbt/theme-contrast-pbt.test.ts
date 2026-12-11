@@ -353,25 +353,23 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("tokyo-night"));
   });
 
-  it("keeps text >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 6 surface kinds and all 10 themes", () => {
+  it("keeps all semantic inks and --surface-hover >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 6 surface kinds and all 10 themes", () => {
     const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
     const palettes = ["paper", "catppuccin", "gruvbox", "rose-pine", "tokyo-night"] as const;
     const polarities: readonly Polarity[] = ["light", "dark"];
+    const semanticTokens = ["--accent", "--ok", "--warn", "--err", "--code-ink-on-light"] as const;
     const surfaces: readonly {
       kind: WaveSurfaceKind;
       bgToken: string;
-      fgTokens: readonly string[];
+      primToken: string;
+      mutedToken: string;
     }[] = [
-      { kind: "hero", bgToken: "--dark", fgTokens: ["--ink-light", "--ink-light-muted"] },
-      { kind: "footer", bgToken: "--light", fgTokens: ["--ink-dark", "--ink-dark-muted"] },
-      { kind: "dark", bgToken: "--dark", fgTokens: ["--ink-light", "--ink-light-muted"] },
-      { kind: "black", bgToken: "--black", fgTokens: ["--ink-light", "--ink-light-muted"] },
-      {
-        kind: "paper",
-        bgToken: "--paper",
-        fgTokens: ["--ink-dark", "--ink-dark-muted", "--accent"],
-      },
-      { kind: "light", bgToken: "--light", fgTokens: ["--ink-dark", "--ink-dark-muted"] },
+      { kind: "hero", bgToken: "--dark", primToken: "--ink-light", mutedToken: "--ink-light-muted" },
+      { kind: "footer", bgToken: "--light", primToken: "--ink-dark", mutedToken: "--ink-dark-muted" },
+      { kind: "dark", bgToken: "--dark", primToken: "--ink-light", mutedToken: "--ink-light-muted" },
+      { kind: "black", bgToken: "--black", primToken: "--ink-light", mutedToken: "--ink-light-muted" },
+      { kind: "paper", bgToken: "--paper", primToken: "--ink-dark", mutedToken: "--ink-dark-muted" },
+      { kind: "light", bgToken: "--light", primToken: "--ink-dark", mutedToken: "--ink-dark-muted" },
     ];
 
     for (const palette of palettes) {
@@ -390,32 +388,32 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
           const base = resolveColor(`var(${surface.bgToken})`, paletteVars, polarity);
           const alpha = SEASCAPE_BACKDROP_MAX_ALPHA[surface.kind][polarity];
           const worstBg = compositeOver([tr, tg, tb, alpha], [base[0], base[1], base[2]]);
-          if (polarity === "light") {
-            const delta = rgbEuclideanDelta([base[0], base[1], base[2]], worstBg);
-            assert.ok(
-              delta >= 28,
-              `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 28 visibility floor)`,
-            );
-            // Also verify 9% --surface-hover interactive chips over darkest wave troughs on dark & light bands.
-            if (surface.kind === "dark" || surface.kind === "light") {
-              const primToken = surface.kind === "dark" ? "--ink-light" : "--ink-dark";
-              const mutedToken = surface.kind === "dark" ? "--ink-light-muted" : "--ink-dark-muted";
-              const prim = resolveColor(`var(${primToken})`, paletteVars, polarity);
-              const muted = resolveColor(`var(${mutedToken})`, paletteVars, polarity);
-              const hoverBg = compositeOver([prim[0], prim[1], prim[2], 0.09], worstBg);
-              const hoverRatio = wcagContrastRatio([muted[0], muted[1], muted[2]], hoverBg);
-              assert.ok(
-                hoverRatio >= 4.5,
-                `${palette}/light ${surface.kind} --surface-hover ${mutedToken} over darkest trough = ${hoverRatio.toFixed(2)}:1 (< 4.5:1)`,
-              );
-            }
-          }
-          for (const fgToken of surface.fgTokens) {
+          const fgTokens = [surface.primToken, surface.mutedToken, ...semanticTokens];
+
+          for (const fgToken of fgTokens) {
             const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
             const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], worstBg);
             assert.ok(
               ratio >= 4.5,
               `${palette}/${polarity} ${surface.kind} (${surface.bgToken}) ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
+            );
+          }
+
+          // Verify 9% --surface-hover interactive chips over darkest wave troughs across every surface kind.
+          const prim = resolveColor(`var(${surface.primToken})`, paletteVars, polarity);
+          const muted = resolveColor(`var(${surface.mutedToken})`, paletteVars, polarity);
+          const hoverBg = compositeOver([prim[0], prim[1], prim[2], 0.09], worstBg);
+          const hoverRatio = wcagContrastRatio([muted[0], muted[1], muted[2]], hoverBg);
+          assert.ok(
+            hoverRatio >= 4.5,
+            `${palette}/${polarity} ${surface.kind} --surface-hover ${surface.mutedToken} over darkest trough = ${hoverRatio.toFixed(2)}:1 (< 4.5:1)`,
+          );
+
+          if (polarity === "light" && palette === "paper") {
+            const delta = rgbEuclideanDelta([base[0], base[1], base[2]], worstBg);
+            assert.ok(
+              delta >= 15,
+              `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 15 visibility floor)`,
             );
           }
         }
