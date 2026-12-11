@@ -24,7 +24,12 @@ import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { applyDocumentMeta } from "../lib/page-meta";
-import { lazyWithRetry } from "../lib/resilient-lazy";
+import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
+
+const SeascapeWaveBackdrop = lazyWithRetry(
+  () => import("./SeascapeWaveBackdrop"),
+  "SeascapeWaveBackdrop",
+);
 
 const CommandMenu = lazyWithRetry(
   () => import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
@@ -711,6 +716,13 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       <footer className="sl-footer-wrap" data-world={showCoastalWorld || undefined}>
         <div className="sl-footer-content" ref={footerContent}>
           <div className="sl-footer-bar">
+            {showCoastalWorld && (
+              <StageErrorBoundary name="SeascapeWaveBackdrop:footer" fallback={null}>
+                <Suspense fallback={null}>
+                  <SeascapeWaveBackdrop variant="footer" />
+                </Suspense>
+              </StageErrorBoundary>
+            )}
             <span className="sl-footer-brand">
               <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={20} />
               <span>Vapor · © 2026 XTE Industries LLC</span>

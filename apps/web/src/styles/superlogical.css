@@ -95,9 +95,15 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
   padding: 0 var(--gutter) var(--gutter);
 }
 .sl-footer-wrap[data-world] .sl-footer-bar {
+  position: relative;
+  overflow: hidden;
   max-width: none;
   margin-inline: 0;
+  --black: var(--light);
+  --ink-light: var(--ink-dark);
+  --ink-light-muted: var(--ink-dark-muted);
 }
+.sl-footer-brand, .sl-footer-links { position: relative; z-index: 2; }
 .home-showcase-stage {
   position: relative;
   grid-area: 2 / 1;
