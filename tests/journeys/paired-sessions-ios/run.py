@@ -164,7 +164,8 @@ def main():
         try:
             run(["xcrun", "simctl", "boot", device])
             run(["xcrun", "simctl", "bootstatus", device, "-b"])
-            storage = simulator_files_storage(device) if args.fuel else None
+            storage = simulator_files_storage(device)
+            shutil.copyfile(fixture / "sessions-personal-0.1.4.json", storage / "Prior-sessions-qa.json")
             test_case = ("PairedFuelJourney/testPairedFuelThroughLocalWorkerd" if args.fuel
                          else "PairedSessionsJourney/testPairedSessionsThroughLocalWorkerd")
             xcode = ["xcodebuild", "-quiet", "-onlyUsePackageVersionsFromResolvedFile", "-project", "ios/VaporIOS.xcodeproj",
@@ -187,10 +188,9 @@ def main():
                     raise RuntimeError("synthetic controller failed to initialize")
                 time.sleep(0.1)
             env["TEST_RUNNER_VAPOR_SIM_READY"] = pointer.read_text().strip()
-            if storage is not None:
+            if args.fuel:
                 data = json.loads(Path(env["TEST_RUNNER_VAPOR_SIM_READY"]).read_text())
                 (storage / "Fuel-review-qa.json").write_text(json.dumps(data["chart"]["locator"]))
-                shutil.copyfile(fixture / "sessions-personal-0.1.4.json", storage / "Prior-sessions-qa.json")
             xcresult = args.output / ("paired-fuel.xcresult" if args.fuel else "paired-sessions.xcresult")
             with (args.output / "test.log").open("w") as log:
                 run([*xcode, "-resultBundlePath", xcresult, "test-without-building"], cwd=app, env=env,
