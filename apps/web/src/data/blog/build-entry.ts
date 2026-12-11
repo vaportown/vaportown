@@ -24,8 +24,8 @@ import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
 import { raSitemapPaths } from "../ra-nav";
-import { SYSTEM_PAGE_META, systemArticleHtml } from "../systems";
-import { SYSTEM_PATHS, systemsLlmsSection } from "../system-nav";
+import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
+import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
@@ -138,7 +138,9 @@ export {
   renderVocabTermMarkdown,
   suiteLlmsSection,
   SYSTEM_PATHS,
+  WORKFLOWS,
   systemArticleHtml,
+  workflowEmbedHtml,
   systemsLlmsSection,
   templatesLlmsSection,
   templatesSitemapPaths,

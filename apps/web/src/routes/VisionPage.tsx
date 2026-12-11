@@ -856,9 +856,9 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               away forty standup alerts.
             </small>
           </Link>
-          <Link to="/systems" className="vv-portal-card">
+          <Link to="/workflows" className="vv-portal-card">
             <span>Personal Agent Programs</span>
-            <strong>Run Work Systems (/systems) →</strong>
+            <strong>Browse Workflows →</strong>
             <small>
               Copyable Vapor Mission definitions, diagrams, and verification replays for
               your own workstation.

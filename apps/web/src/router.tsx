@@ -452,18 +452,29 @@ const modelsSlugRoute = createRoute({
 
 const systemsRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/systems",
-  component: () => <SystemsPage path="/systems" />,
+  path: "/workflows",
+  component: () => <SystemsPage path="/workflows" />,
 });
 const guideSystemRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/systems/check-a-guide",
-  component: () => <SystemsPage path="/systems/check-a-guide" />,
+  path: "/workflows/check-a-guide",
+  component: () => <SystemsPage path="/workflows/check-a-guide" />,
+});
+
+const reviewWorkflowRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workflows/review-a-change",
+  component: () => <SystemsPage path="/workflows/review-a-change" />,
+});
+const batchWorkflowRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workflows/compare-items",
+  component: () => <SystemsPage path="/workflows/compare-items" />,
 });
 const editorialSystemRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/systems/editorial-missions",
-  component: () => <SystemsPage path="/systems/editorial-missions" />,
+  path: "/workflows/editorial-missions",
+  component: () => <SystemsPage path="/workflows/editorial-missions" />,
 });
 
 const templatesIndexRoute = createRoute({
@@ -584,6 +595,8 @@ const routeTree = rootRoute.addChildren([
   modelsSlugRoute,
   systemsRoute,
   guideSystemRoute,
+  reviewWorkflowRoute,
+  batchWorkflowRoute,
   editorialSystemRoute,
   templatesIndexRoute,
   templatesSlugRoute,

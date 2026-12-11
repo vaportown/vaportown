@@ -5065,7 +5065,7 @@
       "highlights": [
         {
           "label": "Runnable personal AI work systems",
-          "detail": "Publishes runnable event-driven work systems at vapor.town/systems.",
+          "detail": "The release guide for event-driven Missions is now in the library at vapor.town/workflows.",
           "repo": "vaportown",
           "sha": "e90e260fc81de18a5cd204ed9036858ce7393aad",
           "prNumber": 220

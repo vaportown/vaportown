@@ -1708,7 +1708,7 @@ Late afternoon connected Trail 0.4.0 and 0.5.0 chapter activity, comparable turn
 
 ### Key Inflection Points
 
-- **Runnable personal AI work systems** ([vaportown#220](https://github.com/vaportown/vaportown/pull/220)): Publishes runnable event-driven work systems at vapor.town/systems.
+- **Runnable personal AI work systems** ([vaportown#220](https://github.com/vaportown/vaportown/pull/220)): The release guide for event-driven Missions is now in the library at vapor.town/workflows.
 - **Comparable Fuel and Trail chapters** ([vapor-trail#26](https://github.com/vaportown/vapor-trail/pull/26)): Adds chapter activity and comparable turn Fuel in Trail 0.4.0 to 0.5.0.
 - **Trail chapters in Vapor 0.7.13** ([vapor#264](https://github.com/vaportown/vapor/pull/264)): Packages Trail chapters and measured Mission Fuel in the CLI release.
 - **Unsent draft recovery on Mac** ([vapor-mac#175](https://github.com/vaportown/vapor-mac/pull/175)): Recovers unsent prompts and preserves dictation undo in Mac 0.14.12.

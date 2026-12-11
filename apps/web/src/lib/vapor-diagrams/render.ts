@@ -551,20 +551,10 @@ function renderFooter(
   return parts.join("");
 }
 
-/**
- * Renders a declarative `DiagramSpec` to a deterministic, standalone SVG string.
- */
-export function renderDiagram(
-  spec: DiagramSpec,
-  options: RenderDiagramOptions = {},
-): string {
-  const themeName = options.theme ?? "dark";
-  const iconMode = options.iconMode ?? "vector";
-  const theme = VAPOR_THEMES[themeName];
-
+/** Shares the rendered card bounds with keyboard and pointer hit testing. */
+export function diagramLayout(spec: DiagramSpec) {
   const width = Math.max(360, spec.width ?? DEFAULT_WIDTH);
   const minHeight = Math.max(200, spec.height ?? DEFAULT_HEIGHT);
-  const safeId = sanitizeId(spec.id);
 
   const hasArrows = (spec.arrows?.length ?? 0) > 0;
   const colGap = hasArrows ? 68 : 24;
@@ -616,6 +606,23 @@ export function renderDiagram(
       cursorY += cardH + CARD_GAP;
     }
   }
+
+  return { width, height, footerH, bounds, cardPlacements };
+}
+
+/**
+ * Renders a declarative `DiagramSpec` to a deterministic, standalone SVG string.
+ */
+export function renderDiagram(
+  spec: DiagramSpec,
+  options: RenderDiagramOptions = {},
+): string {
+  const themeName = options.theme ?? "dark";
+  const iconMode = options.iconMode ?? "vector";
+  const theme = VAPOR_THEMES[themeName];
+
+  const safeId = sanitizeId(spec.id);
+  const { width, height, footerH, bounds, cardPlacements } = diagramLayout(spec);
 
   // Clean arrowhead markers only (no background grid chartjunk)
   const markerDefs = ALL_TONES.map((tone) => {

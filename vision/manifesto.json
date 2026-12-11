@@ -303,7 +303,7 @@
     {
       "id": "led-missions",
       "capability": "Standing Missions & multi-forge PR shepherd",
-      "surface": "vapord, Vapor.app, /systems",
+      "surface": "vapord, Vapor.app, /workflows",
       "status": "shipped",
       "todayDetail": "Runs Fuel-paced passes with event, timer, and Forum wakes, /btw session messaging, and PR shepherding across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps.",
       "horizonDetail": "Hierarchical municipal trees of supervised Mission actors evolving their own sub-workflows within cryptographic grant ceilings.",
@@ -368,7 +368,7 @@
       "capability": "Portable workflow registries & peer-to-peer meshes",
       "surface": "Workflows, post-quantum sync, open registries",
       "status": "horizon",
-      "todayDetail": "Ed25519-signed plugin registry, work-system blueprints on /systems, and X25519MLKEM768 device-group sealing ship today.",
+      "todayDetail": "Ed25519-signed plugin registry, work-system blueprints on /workflows, and X25519MLKEM768 device-group sealing ship today.",
       "horizonDetail": "Decentralized peer-to-peer ecosystem where sovereign individuals and agent cities exchange workflows, benchmarks, and discoveries directly.",
       "sourceId": "spec-work-systems"
     }

@@ -1,0 +1,72 @@
+{
+  "id": "editorial-missions",
+  "eyebrow": "Editorial Missions",
+  "ariaLabel": "Two editorial Missions check shipped changes and vision sources. They can ask the owner for a decision before publishing.",
+  "columns": [
+    {
+      "id": "read",
+      "cards": [
+        {
+          "id": "buildlog",
+          "title": "Check shipped changes",
+          "subtitle": "Verify the buildlog sources."
+        },
+        {
+          "id": "vision",
+          "title": "Read vision sources",
+          "subtitle": "Trace each editorial claim."
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "cards": [
+        {
+          "id": "ask",
+          "title": "Ask the owner",
+          "subtitle": "Wait on an editorial fork."
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "cards": [
+        {
+          "id": "publish",
+          "title": "Publish",
+          "subtitle": "Check the finished page."
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "from": "buildlog",
+      "to": "ask"
+    },
+    {
+      "from": "vision",
+      "to": "ask"
+    },
+    {
+      "from": "buildlog",
+      "to": "publish"
+    },
+    {
+      "from": "vision",
+      "to": "publish"
+    },
+    {
+      "from": "ask",
+      "to": "publish"
+    }
+  ],
+  "footer": {
+    "items": [
+      {
+        "label": "When a decision is needed",
+        "detail": "The Mission checkpoints on its Forum question."
+      }
+    ]
+  }
+}

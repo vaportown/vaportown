@@ -161,21 +161,41 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
       const sitemapXml = await sitemapRes.text();
-      for (const path of ["/systems", "/systems/check-a-guide"]) {
+      for (const path of ["/workflows", "/workflows/check-a-guide", "/workflows/review-a-change", "/workflows/compare-items", "/workflows/editorial-missions"]) {
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${path}</loc>`));
         const md = await worker.fetch(new Request(`https://vapor.town${path}`, {
           headers: { accept: "text/markdown" },
         }), env);
         assert.equal(md.status, 200);
         assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
-        assert.match(await md.text(), /guide after each release/i);
+        assert.match(await md.text(), /guide after each release|review a change|compare items in a batch|maintain a buildlog/i);
         assert.ok(!sitemapXml.includes(`<loc>https://vapor.town${path}.md</loc>`));
         assert.equal(md.headers.get("link"), `<https://vapor.town${path}>; rel="canonical"`);
         const direct = await worker.fetch(new Request(`https://vapor.town${path}.md`), env);
         assert.equal(direct.headers.get("link"), md.headers.get("link"));
       }
+      for (const path of ["/workflows", "/workflows.md"]) {
+        for (const [query, present, absent] of [
+          ["?purpose=Documentation", "Check a guide after each release", "Compare items in a batch"],
+          ["?purpose=not-a-purpose", "No workflows match these filters", "Check a guide after each release"],
+        ]) {
+          const req = new URL(path + query, "https://vapor.town");
+          const headers = { accept: "text/markdown" };
+          const result = await worker.fetch(new Request(req, { headers }), env);
+          const body = await result.text();
+          assert.equal(result.status, 200);
+          assert.ok(body.includes(present) && !body.includes(absent));
+          const head = await worker.fetch(new Request(req, { headers, method: "HEAD" }), env);
+          assert.equal(head.headers.get("x-markdown-tokens"), String(Math.ceil(body.length / 4)));
+          assert.equal(await head.text(), "");
+        }
+      }
+      const badRevision = await worker.fetch(new Request("https://vapor.town/workflows/check-a-guide?rev=unavailable"), env);
+      assert.equal(badRevision.status, 404);
+      assert.match(await badRevision.text(), /Browse Workflows/);
       const unknownSystem = await worker.fetch(new Request("https://vapor.town/systems/unknown"), env);
-      assert.equal(unknownSystem.status, 404);
+      assert.equal(unknownSystem.status, 410);
+      assert.equal(unknownSystem.headers.get("location"), null);
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));

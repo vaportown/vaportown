@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { createServer } from 'node:http';
+import { tsImport } from 'tsx/esm/api';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,16 @@ const server = createServer(async (request, response) => {
     }
     let file = resolve(root, `.${pathname}`);
     if (file !== root && !file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
+    const url = new URL(request.url, "http://localhost");
+    if (pathname.startsWith("/workflows/") && url.searchParams.get("view") === "embed") {
+      const {WORKFLOWS, workflowPath} = await tsImport("../apps/web/src/data/system-nav.ts", import.meta.url);
+      const item = WORKFLOWS.find(entry => workflowPath(entry) === pathname);
+      if (!item || (url.searchParams.has("rev") && url.searchParams.get("rev") !== item.revision)) {
+        response.writeHead(404).end(); return;
+      }
+      const data = await readFile(resolve(file, "diagram.txt"));
+      response.writeHead(200, {"content-type":"text/html; charset=utf-8"}).end(data); return;
+    }
     let body;
     try { body = await readFile(file); } catch (error) {
       if (error.code === 'EISDIR') {
@@ -29,6 +40,10 @@ const server = createServer(async (request, response) => {
         file = resolve(root, 'index.html');
         body = await readFile(file);
       }
+    }
+    if (pathname === '/workflows') {
+      const { applyWorkflowFilters } = await tsImport('../apps/web/src/data/workflow-catalog.ts', import.meta.url);
+      body = applyWorkflowFilters(body.toString('utf8'), new URL(request.url, 'http://localhost').searchParams);
     }
     response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(body);
   } catch { response.writeHead(500).end(); }

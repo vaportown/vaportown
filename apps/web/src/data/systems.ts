@@ -3,53 +3,28 @@
 
 import { marked } from "marked";
 import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
-import { SYSTEM_PATHS, type SystemPath } from "./system-nav";
+import { DIAGRAM_REVISION, SYSTEM_PATHS, WORKFLOWS, workflowPath, workflowStepHref, type SystemPath, type Workflow } from "./system-nav";
+import { workflowCatalogHtml, workflowCatalogMarkdown, workflowIntro } from "./workflow-catalog";
+import { packageSource, workflowPreview } from "./workflow-preview";
+import guideDiagram from "./workflow-diagrams/release-guide.json";
+import reviewDiagram from "./workflow-diagrams/dependency-gate.json";
+import batchDiagram from "./workflow-diagrams/compare-items.json";
 
-export const SYSTEM_PAGE_META = {
-  "/systems": {
-    path: "/systems",
-    title: "AI agent workflows for your own computer | Vapor",
-    description:
-      "Explore personal AI agent workflows you can run with Vapor. Each work system includes its steps, a diagram, and a way to check the result.",
-    ogImage: "/og/vapor-app.png",
-    ogVideo: "/og/vapor-app.mp4",
-    ogAlt: MAC_SHARE_CARD_ALT,
-    markdownHref: "/systems.md",
-  },
-  "/systems/check-a-guide": {
-    path: "/systems/check-a-guide",
-    title: "Check a guide after each release with a Vapor mission",
-    description:
-      "Run an event-driven AI agent workflow on your project. Check a guide after a release, keep the result, and pause for a human decision.",
-    ogImage: "/og/vapor-app.png",
-    ogVideo: "/og/vapor-app.mp4",
-    ogAlt: MAC_SHARE_CARD_ALT,
-    markdownHref: "/systems/check-a-guide.md",
-  },
-  "/systems/editorial-missions": {
-    path: "/systems/editorial-missions",
-    title: "Maintain a buildlog and vision manifesto with Vapor Missions",
-    description:
-      "Run standing taste-class Missions on vapord that sync multi-repo commits and founder prompts into checked HTML, JSON, and Markdown feeds.",
-    ogImage: "/og/vapor-vision.png",
-    ogAlt: "Vapor editorial Missions card for maintaining /buildlog and /vision on vapord",
-    markdownHref: "/systems/editorial-missions.md",
-  },
-} satisfies Record<SystemPath, RouteMetaEntry>;
+import editorialDiagram from "./workflow-diagrams/editorial-missions.json";
+import { editorialGuide } from "./workflow-editorial";
 
-// These are the checked-in documents used by the site, static HTML and Markdown twins.
-const hub = `# Work systems
-
-A work system gives your agents a repeatable job. Run it as a mission on your own computer, with your own AI subscriptions. The mission remembers where the work stopped and what should wake it next.
-
-## [Check a guide after each release](/systems/check-a-guide)
-
-Give an agent the first exercise in your guide. A release wakes it to try the instructions. When it needs a decision about the result, it can ask you and wait for your answer.
-
-## [Maintain a buildlog and vision manifesto](/systems/editorial-missions)
-
-Pair two standing taste-class Missions on \`vapord\` to chronicle shipped multi-repo velocity on [\`/buildlog\`](/buildlog) and interpret founder prompts and specifications into [\`/vision\`](/vision).`;
-
+const diagrams = { "editorial-missions": editorialDiagram, "release-guide": guideDiagram, "dependency-gate": reviewDiagram, "compare-items": batchDiagram };
+const description = "Browse reusable agent workflows, inspect their steps and see which parts have run on a released Vapor host.";
+function meta(path: SystemPath, title: string, description: string): RouteMetaEntry {
+  return { path, title, description, ogImage: "/og/vapor-app.png", ogVideo: "/og/vapor-app.mp4",
+    ogAlt: MAC_SHARE_CARD_ALT, markdownHref: path + ".md" };
+}
+export function workflowMeta(path: SystemPath): RouteMetaEntry {
+  if (path === "/workflows") return meta(path, "Workflows | Vapor", description);
+  const { item } = selection(path);
+  return meta(path, item.title + " | Vapor Workflows", item.summary);
+}
+export const SYSTEM_PAGE_META = Object.fromEntries(SYSTEM_PATHS.map(path => [path, workflowMeta(path)]));
 const guide = `# Check a guide after each release
 
 You ship a new version. Can someone following last week's guide still finish the first exercise? Give that question to a mission. It can fix a broken command, ask you whether an example still sounds right, and come back for the next release.
@@ -82,59 +57,57 @@ Use the release ID your project actually shipped. If the check ends at a questio
 
 The macOS arm64 replay for Vapor 0.7.12 uses the published Vapor executables and local stand-ins for Rex and Claude. It exercises a restart, a Forum answer, a repeated event, and a pass whose measured Fuel exceeded its reservation. It runs without a live subscription. [Vapor release](https://github.com/vaportown/vapor/releases/tag/v0.7.12) · [Replay source](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/scripts/test-mission-lifecycle.py) · [Mission guide](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/docs/missions.md)`;
 
-const editorialDoc = `# Maintain a buildlog and vision manifesto
-
-High-velocity agentic projects outgrow hand-edited changelogs and static launch manifestos within days. Vapor maintains both [\`vapor.town/buildlog\`](/buildlog) and [\`vapor.town/vision\`](/vision) as standing \`taste\`-class Missions on \`vapord\`.
-
-## How the two Missions divide the chronicle
-
-1. **\`vaportown-buildlog\` (\`--event buildlog.refresh\`)** advances per-repository Git watermarks, verifies exact-SHA GitHub merge receipts, reconciles cent-denominated Vapor Trail Fuel ledgers, chunks unsummarized commits into waves, and enforces 100% commit coverage via \`npm run buildlog:check\`.
-2. **\`vaportown-vision\` (\`--event vision.refresh\`)** advances 40-character SHA watermarks across \`vapor-spec\` and sibling architecture docs, scans local transcripts for candidate founder vision prompts without auto-publishing raw logs, distills how the agents interpret new philosophical notes into \`vision/\`, and enforces cross-reference and \`STYLE.md\` checks via \`npm run vision:check\`.
-3. **Human judgment in Vapor Forum:** When a multi-repo wave or philosophical shift introduces a genuine fork, the pass posts a question in Vapor Forum (\`vapor ask --forum\`) and checkpoints on that question ID before publishing.
-
-## Provision and wake on your host
-
-\`\`\`sh
-npm run missions:editorial -- setup
-npm run missions:editorial -- status
-
-vapor mission signal vaportown-buildlog buildlog.refresh wave-20261211
-vapor mission signal vaportown-vision vision.refresh spec-20261211
-\`\`\`
-
-Inspect the compiled outputs at [\`/buildlog\`](/buildlog) ([\`/buildlog.md\`](/buildlog.md)) and [\`/vision\`](/vision) ([\`/vision.md\`](/vision.md)), or read the full editorial playbooks in [\`buildlog/EDITORIAL.md\`](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md) and [\`vision/EDITORIAL.md\`](https://github.com/vaportown/vaportown/blob/main/vision/EDITORIAL.md).`;
-
-const diagramSource =
-  "https://github.com/vaportown/vapor-diagrams/blob/fc2dfebcc6308a9178d0d678798b729f803c483b/examples/systems/release-guide.json";
-const diagramAlt =
-  "A release wakes the guide check. Its checkpoint selects one next wake, either another release or the answer to its question.";
-
+const article = (text: string) => marked.parse(text, { async: false })
+  .replace(/<h2>(How it runs|Try it|Try the recovery case|Prerequisites and evidence)<\/h2>/g,
+    (_, title: string) => `<h2 id="${title.toLowerCase().replaceAll(" ", "-")}">${title}</h2>`);
+const source = (item: Workflow) => item.slug === "editorial-missions"
+  ? `/system-diagrams/editorial-missions-${item.revision}.json`
+  : `https://github.com/vaportown/vapor-diagrams/blob/${DIAGRAM_REVISION}/examples/systems/${item.diagram}.json`;
+const program = "https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs";
+function evidence(item: Workflow): string {
+  if (item.slug === "check-a-guide") return instructions;
+  if (item.slug === "editorial-missions") return editorialGuide;
+  const review = item.slug === "review-a-change";
+  return `## Prerequisites and evidence\n\nUse the pinned Vapor program engine and its checked-in inputs. ${review
+    ? "The scheduler replay covers a failed check and a skipped dependent. A join requires both the tests and the independent review to succeed."
+    : "The batch replay uses distinct trusted keys. It exercises duplicate completions, round identity and input ordering. A live adoption also needs a batch limit and a policy for missing results."}\n\n[Read the engine fixture](${program}#L${review ? 399 : 227}) · [Inspect the pinned definition](${source(item)}).`;
+}
+function selection(path: SystemPath) {
+  const item = WORKFLOWS.find(item => workflowPath(item) === path);
+  if (!item) throw new RangeError("Unknown workflow");
+  return { item, graph: diagrams[item.diagram] };
+}
 export function systemMarkdown(path: SystemPath): string {
-  if (path === "/systems") return hub + "\n";
-  if (path === "/systems/editorial-missions") return editorialDoc + "\n";
-  return [
-    guide,
-    `![${diagramAlt}](/system-diagrams/release-guide-light.svg)`,
-    `[Text diagram](/system-diagrams/release-guide.txt) · [Diagram source](${diagramSource})`,
-    instructions,
-    "",
-  ].join("\n\n");
+  if (path === "/workflows") return workflowCatalogMarkdown(new URLSearchParams());
+  const { item, graph } = selection(path);
+  const steps = graph.columns.flatMap(column => column.cards).map(card => {
+    const next = graph.arrows.filter(edge => edge.from === card.id).map(edge => edge.to);
+    return `- [${card.title}](${workflowStepHref(item,card.id)}) — ${card.subtitle}${next.length ? " Next: " + next.join(", ") + "." : ""}`;
+  });
+  return [item.slug === "check-a-guide" ? guide : `# ${item.title}\n\n${item.summary}`, "## Steps", ...steps,
+    `![${graph.ariaLabel}](/system-diagrams/${item.diagram}-light.svg)`, `[Diagram definition](${source(item)})`,
+    ...(packageSource(item) ? [`[Portable definition and manifest](${packageSource(item)})`] : []),
+    ...(item.slug === "check-a-guide" ? ["[Text diagram](/system-diagrams/release-guide.txt)"] : []), evidence(item), ""].join("\n\n");
 }
 
-// Only local, versioned copy enters this renderer. Requests select an enumerated path.
-export function systemArticleHtml(path: SystemPath): string {
-  const html = (markdown: string) => marked.parse(markdown, { async: false });
-  if (path === "/systems") return html(hub);
-  if (path === "/systems/editorial-missions") {
-    return [
-      '<a class="system-back" href="/systems" aria-label="Back to work systems"><span aria-hidden="true">‹</span> Back</a>',
-      html(editorialDoc),
-    ].join("\n");
+export function workflowEmbedHtml(path: SystemPath): string {
+  const { item, graph } = selection(path);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css"><link rel="stylesheet" href="/styles/workflows.css"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
+}
+
+// Only checked-in catalog values enter the HTML. Query values select existing rows.
+export function systemArticleHtml(path: SystemPath, query = new URLSearchParams()): string {
+  if (path === "/workflows") {
+    return article(workflowIntro) + "<!--workflow-catalog-->" + workflowCatalogHtml(query) + "<!--/workflow-catalog-->";
   }
-  return [
-    '<a class="system-back" href="/systems" aria-label="Back to work systems"><span aria-hidden="true">‹</span> Back</a>',
-    html(guide),
-    `<figure><picture><source media="(prefers-color-scheme: dark)" srcset="/system-diagrams/release-guide-dark.svg"><img src="/system-diagrams/release-guide-light.svg" alt="${diagramAlt}"></picture><figcaption><a href="/system-diagrams/release-guide.txt">Text diagram</a> · <a href="${diagramSource}">Diagram source</a></figcaption></figure>`,
-    html(instructions),
+  const { item, graph } = selection(path);
+  const packageUrl = packageSource(item);
+  const sources = [`<a href="${path}?rev=${item.revision}&amp;view=embed">Open diagram</a>`,
+    `<a href="${source(item)}">Diagram definition</a>`];
+  if (packageUrl) sources.push(`<a href="${packageUrl}">Portable definition and manifest</a>`);
+  if (item.slug === "check-a-guide") sources.push('<a href="/system-diagrams/release-guide.txt">Text diagram</a>');
+  const intro = item.slug === "check-a-guide" ? guide : `# ${item.title}\n\n${item.summary}`;
+  return [`<a class="system-back" href="/workflows" aria-label="Back to Workflows">‹ Back to Workflows</a>`,
+    article(intro), workflowPreview(item, graph), `<p>${sources.join(" · ")}</p>`, article(evidence(item))
   ].join("\n");
 }
