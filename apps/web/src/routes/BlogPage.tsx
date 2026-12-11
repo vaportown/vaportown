@@ -4,6 +4,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { VaporPlume } from "../components/VaporMark";
+import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import type { BlogPostDocument, BlogPostMeta } from "../data/blog/types";
 import "../styles/blog.css";
 
@@ -113,6 +114,12 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
             </li>
           ))}
         </ol>
+
+        <VaporSuiteCta
+          kicker="Vapor suite"
+          title="Run Claude Code, Codex, and Antigravity at scale with Vapor"
+          body="Pool subscriptions across accounts, schedule Vapor Missions on spare quota, and share isolated WebKit browser profiles on macOS and Linux."
+        />
       </div>
     </section>
   );
@@ -217,6 +224,12 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
         )}
 
         <div className="vb-prose">{post.renderBody()}</div>
+
+        <VaporSuiteCta
+          kicker="Put this workflow into practice"
+          title="Run parallel agents and scheduled Vapor Missions in one suite"
+          body="Download Vapor to pool Claude Code, Codex, and Antigravity sessions, automate recurring maintenance with Vapor Missions, and isolate browser logins in Vapor Browser."
+        />
 
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">

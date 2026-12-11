@@ -2,12 +2,12 @@
   "version": 1,
   "journeys": {
     "inspect-buildlog": {
-      "title": "Inspect daily engineering velocity, project traffic, and 24-hour grids",
+      "title": "Inspect unified 4-signal velocity overlays, project traffic, and 24-hour activity",
       "start": "Serve a fresh loopback build and set VAPOR_URL. Install its pinned Chromium with npx --no-install playwright-core install chromium. It opens the real capture at desktop and 320 px phone sizes, then exercises recovery and the same views with synthetic records.",
       "steps": [
         {
-          "action": "Open /buildlog on desktop, check topline velocity totals, and switch through daily velocity slices (Tokens & lines, Commits & PRs, Lines + / −, Prompts & API fuel).",
-          "expect": "All slices update the daily chart and reconcile with the daily summary table. Duplicated verification ratchet panels are absent and the page links cleanly to /blog/formal-verification-and-testing.",
+          "action": "Open /buildlog on desktop, check topline velocity totals through the present capture, and toggle signals on the unified daily overlay chart (Tokens, Changed lines, Commits / PRs, Prompts).",
+          "expect": "All four velocity signals overlay cleanly onto one daily chart and reconcile with the daily summary table. Duplicated verification ratchet panels are absent and the page links cleanly to /blog/formal-verification-and-testing.",
           "image": "01-desktop-velocity.png"
         },
         {
@@ -16,9 +16,9 @@
           "image": "02-project-matrix.png"
         },
         {
-          "action": "Scroll through Work by day from beginning to now, switch 24-hour grid metrics and day order, and click a peak hour to inspect its commits.",
-          "expect": "Every day displays a complete 24-hour grid (00 to 23) alongside its shipped waves. Selecting an hour opens its exact per-project breakdown and GitHub commit links.",
-          "image": "03-daily-hourly-grid.png"
+          "action": "Scroll through Work by day from beginning to present, toggle hourly overlay signals and day sort order, and hover or tap a peak hour on the compact 24-hour overlay chart.",
+          "expect": "Every day displays a compact 24-hour bar-and-line overlay (00 to 23) synced with the daily signal toggles alongside its shipped waves, updating the inline readout without expanding bulky hour commit tables.",
+          "image": "03-daily-hourly-overlay.png"
         },
         {
           "action": "Inspect the token census, expand parent/worker counters, and step through Antigravity, Codex, and Claude provider distributions.",
@@ -26,13 +26,13 @@
           "image": "04-tokens-and-sources.png"
         },
         {
-          "action": "Open /buildlog on a 320 px dark touch phone, switch velocity slices, and tap an hour inside the 6x4 hourly grid.",
-          "expect": "Charts, scrollable tables, 24-hour grid cells, and expanded hour receipts remain readable without horizontal overflow.",
+          "action": "Open /buildlog on a 320 px dark touch phone, toggle overlay signals, and tap an active hour on the 24-hour overlay chart.",
+          "expect": "Unified overlay charts, scrollable tables, inline readouts, and daily wave summaries remain readable without horizontal overflow.",
           "image": "05-phone-velocity.png"
         },
         {
           "action": "Load /buildlog with a malformed capture response, then click Try the capture again to load the synthetic three-provider fixture.",
-          "expect": "A readable recovery message and Markdown fallback appear; retry loads the synthetic dataset cleanly across all velocity charts, project matrix rows, and 24-hour grids.",
+          "expect": "A readable recovery message and Markdown fallback appear; retry loads the synthetic dataset cleanly across all daily and 24-hour overlay charts and project matrix rows.",
           "image": "06-recovery.png"
         }
       ],
@@ -44,6 +44,7 @@
       ],
       "sources": [
         "apps/web/src/routes/BuildlogPage.tsx",
+        "apps/web/src/components/buildlog/VelocityComboChart.tsx",
         "apps/web/src/components/buildlog/VelocityDailyChart.tsx",
         "apps/web/src/components/buildlog/VelocityProjectMatrix.tsx",
         "apps/web/src/components/buildlog/VelocityDailyLog.tsx",

@@ -250,7 +250,7 @@ export function VelocityProjectMatrix({
         </table>
       </div>
       <p className="be-caption">
-        Select any project row to filter the daily 24-hour traffic grids and work summaries below.
+        Select any project row to filter the daily 24-hour charts and work summaries below.
       </p>
     </div>
   );

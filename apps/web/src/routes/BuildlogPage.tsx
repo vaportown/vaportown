@@ -11,9 +11,16 @@ import {
 } from "@vaportown/domain";
 import type { BuildlogEssayProvider } from "@vaportown/domain";
 import { VaporPlume } from "../components/VaporMark";
+import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { EssayDistributions } from "../components/buildlog/EssayDistributions";
 import { EssayTokenFlow, measuredTraffic, tokenNumber } from "../components/buildlog/EssayTokens";
 import { EssayTrail } from "../components/buildlog/EssayTrail";
+import {
+  ALL_VELOCITY_SIGNALS,
+  toggleVelocitySignal,
+  type VelocitySignalId,
+  type VelocitySignalState,
+} from "../components/buildlog/VelocityComboChart";
 import {
   VelocityDailyChart,
   formatCompactCount,
@@ -125,8 +132,13 @@ export function BuildlogPage() {
 
 function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDataset }) {
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
+  const [signals, setSignals] = useState<VelocitySignalState>(ALL_VELOCITY_SIGNALS);
   const [activeProvider, setActiveProvider] = useState<BuildlogEssayProvider | null>(null);
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
+
+  function handleToggleSignal(signal: VelocitySignalId) {
+    setSignals((current) => toggleVelocitySignal(current, signal));
+  }
 
   const offset = parseIsoTzOffsetMinutes(DATA.stats.spanStart);
   const timezone = utcLabel(offset);
@@ -194,7 +206,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           <h1>{DATA.meta.title}</h1>
           <p className="bv-cover-lead">
             Multi-slice velocity across {DATA.stats.totalRepos} repositories over {velocity.dates.length}{" "}
-            {velocity.dates.length === 1 ? "day" : "days"}: tokens, lines of code, pull requests, and hourly traffic from the beginning through the latest capture.
+            {velocity.dates.length === 1 ? "day" : "days"}: tokens, changed lines, commits and pull requests, and prompts overlaid from the beginning through the present capture.
           </p>
         </div>
 
@@ -252,6 +264,8 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           days={velocity.daily}
           timezone={timezone}
           repoFilter={selectedRepo}
+          signals={signals}
+          onToggleSignal={handleToggleSignal}
           onJumpDay={jumpToDay}
         />
 
@@ -295,18 +309,20 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
       <section className="be-shell be-section" id="days">
         <div className="be-story-heading">
-          <h2>Work by day and hourly traffic grids</h2>
+          <h2>Work by day and 24-hour activity</h2>
           <span>
             {velocity.days.length} {velocity.days.length === 1 ? "day" : "days"} · 24-hour local clock ({timezone})
           </span>
         </div>
         <p className="be-lede">
-          Every day from the beginning through the latest capture carries a 24-hour traffic grid alongside the waves and pull requests shipped that day.
+          Every day from the beginning through the present pairs a compact 24-hour overlay of tokens, changed lines, commits/PRs, and prompts with the waves shipped that day.
         </p>
         <VelocityDailyLog
           days={velocity.days}
           tzOffsetMinutes={offset}
           repoFilter={selectedRepo}
+          signals={signals}
+          onToggleSignal={handleToggleSignal}
           onClearRepo={() => setSelectedRepo(null)}
         />
       </section>
@@ -501,8 +517,8 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
               <h3>Two token scopes.</h3>
               <p>
                 Aggregate parent + worker counters cover full session totals across Antigravity,
-                Codex, and Claude; daily charts and hourly grids plot timestamped per-prompt Vapor
-                Trail receipts.
+                Codex, and Claude; daily and 24-hour velocity overlays plot timestamped per-prompt
+                Vapor Trail receipts.
               </p>
             </div>
             <div>
@@ -518,6 +534,13 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             </div>
           </div>
         </details>
+
+        <VaporSuiteCta
+          compact
+          kicker="Built with the Vapor suite"
+          title="Ship at this velocity on your own Mac or Linux host"
+          body="Vapor runs the subscription pools, live terminal handoffs, Vapor Missions, and Vapor Browser sessions behind every wave in this log."
+        />
 
         <footer className="be-colophon">
           <span>

@@ -17,8 +17,17 @@ describe("buildBuildlogVelocityModel", () => {
     const dataset = JSON.parse(readFileSync(CANONICAL_PATH, "utf8")) as BuildlogDataset;
     const model = buildBuildlogVelocityModel(dataset);
 
-    assert.equal(model.dates.length, 4);
-    assert.deepEqual(model.dates, ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"]);
+    assert.equal(model.dates.length, 8);
+    assert.deepEqual(model.dates, [
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+    ]);
     assert.equal(model.totals.commits, dataset.stats.totalCommits);
     assert.equal(model.totals.insertions, dataset.stats.totalInsertions);
     assert.equal(model.totals.deletions, dataset.stats.totalDeletions);
@@ -99,10 +108,9 @@ describe("buildBuildlogVelocityModel", () => {
 
     // Quiet days for a filtered repo must report 0 active hours (not unfiltered prompt hours).
     const forumFiltered = buildBuildlogVelocityModel(dataset, { repo: "vapor-forum" });
-    const day1 = forumFiltered.days[0]!;
-    if (day1.summary.commits === 0) {
-      assert.equal(day1.summary.activeHours, 0);
-      assert.equal(day1.summary.busiestHour, null);
-    }
+    const quietDay = forumFiltered.days.find((day) => day.summary.commits === 0);
+    assert.ok(quietDay, "Expected at least one quiet day for vapor-forum.");
+    assert.equal(quietDay.summary.activeHours, 0);
+    assert.equal(quietDay.summary.busiestHour, null);
   });
 });
