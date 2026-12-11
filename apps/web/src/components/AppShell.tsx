@@ -19,7 +19,6 @@ import {
 } from "@vaportown/ui";
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
 import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
-import { WORKFLOWS, workflowPath } from "../data/system-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
@@ -33,7 +32,7 @@ const SeascapeWaveField = lazyWithRetry(
 );
 
 const CommandMenu = lazyWithRetry(
-  () => import("@vaportown/ui/CommandMenu").then((m) => ({ default: m.CommandMenu })),
+  () => import("./SiteCommandMenu"),
   "CommandMenu",
 );
 const ShortcutCheatsheet = lazyWithRetry(
@@ -580,14 +579,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         keywords: ["download", "install", "dmg", "cargo"],
         onSelect: () => go("/download"),
       },
-      ...WORKFLOWS.map(item => ({
-        id: `cmd-workflow-${item.slug}`,
-        label: item.title,
-        description: item.summary,
-        group: "Workflows",
-        keywords: ["workflow", item.purpose, item.mode, item.host],
-        onSelect: () => go(workflowPath(item)),
-      })),
       ...DOC_NAV_ITEMS.map((doc) => ({
         id: `cmd-doc-${doc.slug}`,
         label: doc.title,
@@ -771,6 +762,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             isOpen={cmdOpen}
             onOpenChange={setCmdOpen}
             items={commandItems}
+            go={go}
           />
         </Suspense>
       )}

@@ -6,9 +6,11 @@
 let initial: HTMLElement | null = null;
 export function rememberWorkflowArticle(root: HTMLElement) {
   initial = root.querySelector("article[data-workflow-path]");
+  if (initial) initial.dataset.workflowSearch = new URLSearchParams(location.search).toString();
 }
-export function takeWorkflowArticle(path: string): HTMLElement | null {
+export function takeWorkflowArticle(path: string, search: string): HTMLElement | null {
   const article = initial;
   initial = null;
-  return article?.dataset.workflowPath === path ? article : null;
+  return article?.dataset.workflowPath === path && article.dataset.workflowSearch === new URLSearchParams(search).toString()
+    ? article : null;
 }

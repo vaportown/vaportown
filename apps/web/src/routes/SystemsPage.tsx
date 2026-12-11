@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { takeWorkflowArticle } from "../lib/workflow-prerender";
@@ -9,22 +10,25 @@ import { workflowMeta, systemArticleHtml } from "../data/systems";
 import type { SystemPath } from "../data/system-nav";
 
 export function SystemsPage({ path }: { readonly path: SystemPath }) {
+  const search = useRouterState({ select: state => state.location.searchStr });
+  const hash = useRouterState({ select: state => state.location.hash });
   const container = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     let article = articleRef.current;
-    if (!article || article.dataset.workflowPath !== path) {
-      article = takeWorkflowArticle(path);
+    if (!article || article.dataset.workflowPath !== path || article.dataset.workflowSearch !== search) {
+      article = takeWorkflowArticle(path, search);
       if (!article) {
         article = document.createElement("article");
         article.className = "systems-article";
         article.dataset.workflowPath = path;
-        article.innerHTML = systemArticleHtml(path, new URLSearchParams(window.location.search));
+        article.innerHTML = systemArticleHtml(path, new URLSearchParams(search));
       }
+      article.dataset.workflowSearch = search;
       articleRef.current = article;
     }
     container.current?.replaceChildren(article);
-  }, [path]);
+  }, [path, search]);
   useEffect(() => {
     function selectStep() {
       const article = articleRef.current;
@@ -39,7 +43,7 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
     selectStep();
     window.addEventListener("hashchange", selectStep);
     return () => window.removeEventListener("hashchange", selectStep);
-  }, [path]);
+  }, [path, search, hash]);
   useEffect(() => {
     const meta = workflowMeta(path);
     applyDocumentMeta({ ...meta, canonicalPath: path, ogType: "website" });

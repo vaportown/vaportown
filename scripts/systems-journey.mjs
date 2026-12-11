@@ -33,11 +33,19 @@ try {
       assert.equal(new URL(page.url()).pathname, "/workflows");
       assert.equal(new URL(page.url()).searchParams.get("purpose"), "Documentation");
       await page.getByRole("heading", { level: 1, name: "Workflows" }).waitFor();
+      if (javaScriptEnabled) {
+        await page.locator("footer").getByRole("link", { name: "Workflows", exact: true }).click();
+        await page.waitForURL(url => url.pathname === "/workflows" && !url.search);
+        await page.getByRole("link", { name: "Review a change", exact: true }).waitFor();
+        assert.equal(await page.getByLabel("Purpose").inputValue(), "");
+        await page.goBack();
+        await page.waitForURL(url => url.searchParams.get("purpose") === "Documentation");
+        await page.locator('[data-workflow="review-a-change"]').waitFor({ state: "hidden" });
+      }
       await page.getByRole("link", { name: "Check a guide after each release", exact: true }).click();
       await page.getByRole("heading", { level: 1, name: "Check a guide after each release" }).waitFor();
       assert.match(await page.locator("pre code").innerText(), /vapor mission signal guide release\.published/);
       const diagram = page.locator("article picture img");
-      await diagram.scrollIntoViewIfNeeded();
       await diagram.evaluate(img => img.decode());
       assert.match(await diagram.evaluate(img => img.currentSrc), new RegExp("release-guide-" + colorScheme + "\\.svg$"));
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/workflows/check-a-guide");
