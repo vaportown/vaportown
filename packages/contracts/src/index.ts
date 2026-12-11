@@ -10,3 +10,4 @@ export * from "./sync.js";
 export * from "./task-history.js";
 export * from "./storage-report.js";
 export * from "./vocab.js";
+export * from "./session-views.js";
