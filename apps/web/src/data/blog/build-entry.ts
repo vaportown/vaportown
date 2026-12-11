@@ -38,6 +38,7 @@ import { DOC_NAV_ITEMS } from "../doc-nav";
 import { FORUM_NAV_ITEMS, forumLlmsSection } from "../forum-nav";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { buildMarketingMarkdownDocs } from "../marketing-markdown";
+import { INSTALL, REPOS } from "../product";
 import { MODEL_NAV_ITEMS, modelsLlmsSection } from "../model-nav";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import {
@@ -92,10 +93,12 @@ export {
   DOC_PAGES,
   FORUM_NAV_ITEMS,
   FORUM_THREADS,
+  INSTALL,
   MODEL_NAV_ITEMS,
   MODEL_PAGES,
   RA_DOC_PAGES,
   RA_FAQ_ITEMS,
+  REPOS,
   ROUTE_PAGE_META,
   pickOgSceneVideoPath,
   SITE_META,

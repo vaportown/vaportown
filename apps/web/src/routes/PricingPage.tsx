@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShortcutText } from "@vaportown/ui";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
 
 interface SessionResponse {
@@ -294,7 +295,11 @@ export function PricingPage() {
             </div>
 
             <div className="cta-row">
-              <Link to="/download" className="btn">
+              <Link
+                to="/download"
+                className="btn"
+                onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}
+              >
                 <span>Download Vapor</span>
                 <NerdGlyph name="arrowRight" />
               </Link>

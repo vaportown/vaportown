@@ -254,6 +254,20 @@ const WEB_CLIENT: TelemetryClient = {
         nav_type: enumOf("navigate", "reload", "back_forward", "prerender"),
       },
     },
+    install_command_copied: {
+      summary: "An install or setup command was copied: which target and language, never the copied text.",
+      props: {
+        install_target: NAME,
+        lang: NAME,
+      },
+    },
+    download_cta_clicked: {
+      summary: "A download or install call-to-action link was clicked: its placement and destination target.",
+      props: {
+        cta_location: NAME,
+        cta_target: NAME,
+      },
+    },
   },
 };
 

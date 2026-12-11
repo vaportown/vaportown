@@ -3,14 +3,16 @@
 
 import { useState } from "react";
 import { useToast } from "@vaportown/ui";
+import { trackEvent } from "../lib/analytics";
 
 export interface TerminalFrameProps {
   readonly title: string;
   readonly commands: readonly string[];
   readonly prompt?: string;
+  readonly copyEventTarget?: string;
 }
 
-export function TerminalFrame({ title, commands, prompt = "$" }: TerminalFrameProps) {
+export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget }: TerminalFrameProps) {
   const [copied, setCopied] = useState(false);
   const toast = useToast();
 
@@ -18,6 +20,12 @@ export function TerminalFrame({ title, commands, prompt = "$" }: TerminalFramePr
     try {
       await navigator.clipboard.writeText(commands.join("\n"));
       setCopied(true);
+      if (copyEventTarget) {
+        void trackEvent("install_command_copied", {
+          install_target: copyEventTarget,
+          lang: "bash",
+        });
+      }
       toast.push({
         title: "Commands copied",
         description: title,

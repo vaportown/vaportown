@@ -241,6 +241,51 @@ describe("site analytics client", () => {
     });
     assert.equal(vitals?.properties.ttfb_ms, 80);
     assert.equal(vitals?.properties.nav_type, "navigate");
+
+    const copied = sanitizeEvent({
+      event: "install_command_copied",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: {
+        ...common,
+        $process_person_profile: false,
+        install_target: "mac",
+        lang: "bash",
+        clipboard: "curl -fsSL https://secret.example/token=abc",
+        path: "/Users/ana/secret",
+      },
+    });
+    assert.equal(copied?.properties.install_target, "mac");
+    assert.equal(copied?.properties.lang, "bash");
+    assert.equal(Object.hasOwn(copied?.properties ?? {}, "clipboard"), false);
+    assert.equal(Object.hasOwn(copied?.properties ?? {}, "path"), false);
+
+    const badTarget = sanitizeEvent({
+      event: "install_command_copied",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: {
+        ...common,
+        $process_person_profile: false,
+        install_target: "/Users/ana/install.sh",
+        lang: "Bash Script",
+      },
+    });
+    assert.equal(badTarget?.properties.install_target, undefined);
+    assert.equal(badTarget?.properties.lang, undefined);
+
+    const cta = sanitizeEvent({
+      event: "download_cta_clicked",
+      distinct_id: "anon_0011aabb2233445566778899",
+      properties: {
+        ...common,
+        $process_person_profile: false,
+        cta_location: "home_hero",
+        cta_target: "download",
+        email: "ana@example.com",
+      },
+    });
+    assert.equal(cta?.properties.cta_location, "home_hero");
+    assert.equal(cta?.properties.cta_target, "download");
+    assert.equal(Object.hasOwn(cta?.properties ?? {}, "email"), false);
   });
 
   it("keeps the site's visit attribution and drops a referrer's query", async () => {
