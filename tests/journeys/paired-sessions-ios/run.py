@@ -99,6 +99,25 @@ def stage(args, work):
     return bridge, sdk, app, cloud, fixture, frameworks, expected, commits
 
 
+def simulator_files_storage(device):
+    """Wait for Files to initialize the local provider on this newly created simulator."""
+    run(["xcrun", "simctl", "launch", device, "com.apple.DocumentsApp"])
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        groups = output(["xcrun", "simctl", "get_app_container", device, "com.apple.DocumentsApp", "groups"])
+        containers = dict(line.split("\t", 1) for line in groups.splitlines() if "\t" in line)
+        group = containers.get("group.com.apple.FileProvider.LocalStorage")
+        if group:
+            root = Path(group).resolve()
+            if device.casefold() not in (part.casefold() for part in root.parts):
+                raise RuntimeError("Files returned a container outside the disposable simulator")
+            storage = root / "File Provider Storage"
+            if storage.is_dir() and not storage.is_symlink():
+                return storage
+        time.sleep(0.25)
+    raise RuntimeError("Files did not initialize its local File Provider storage in 45 seconds")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("bridge", "sdk-source", "mac", "sdk-artifacts", "output"):
@@ -145,6 +164,7 @@ def main():
         try:
             run(["xcrun", "simctl", "boot", device])
             run(["xcrun", "simctl", "bootstatus", device, "-b"])
+            storage = simulator_files_storage(device) if args.fuel else None
             test_case = ("PairedFuelJourney/testPairedFuelThroughLocalWorkerd" if args.fuel
                          else "PairedSessionsJourney/testPairedSessionsThroughLocalWorkerd")
             xcode = ["xcodebuild", "-quiet", "-onlyUsePackageVersionsFromResolvedFile", "-project", "ios/VaporIOS.xcodeproj",
@@ -167,12 +187,7 @@ def main():
                     raise RuntimeError("synthetic controller failed to initialize")
                 time.sleep(0.1)
             env["TEST_RUNNER_VAPOR_SIM_READY"] = pointer.read_text().strip()
-            if args.fuel:
-                run(["xcrun", "simctl", "launch", device, "com.apple.DocumentsApp"])
-                groups = output(["xcrun","simctl","get_app_container",device,"com.apple.DocumentsApp","groups"])
-                containers = dict(line.split("\t",1) for line in groups.splitlines())
-                storage = Path(containers["group.com.apple.FileProvider.LocalStorage"]) / "File Provider Storage"
-                if not storage.is_dir() or device not in str(storage): raise RuntimeError("fixture Files storage unavailable")
+            if storage is not None:
                 data = json.loads(Path(env["TEST_RUNNER_VAPOR_SIM_READY"]).read_text())
                 (storage / "Fuel-review-qa.json").write_text(json.dumps(data["chart"]["locator"]))
                 shutil.copyfile(fixture / "sessions-personal-0.1.4.json", storage / "Prior-sessions-qa.json")
