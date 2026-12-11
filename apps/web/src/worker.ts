@@ -580,7 +580,7 @@ export default {
         const asset = await env.ASSETS.fetch(new URL(documentPath + "/diagram.txt", url.origin));
         if (!asset.ok || !asset.headers.get("content-type")?.startsWith("text/plain")) return new Response(null, { status: 503 });
         return new Response(method === "HEAD" ? null : asset.body, { headers: {
-          "content-type": "text/html; charset=utf-8", "cache-control": "no-cache",
+          "content-type": "text/html; charset=utf-8", "cache-control": "no-cache, no-transform",
           "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'",
           "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex",
         } });
