@@ -59,8 +59,28 @@ final class PairedSessionsJourney: XCTestCase {
 
         try command("disconnect")
         assertState("A lost host withdraws the current projection", ["Disconnected", "Sessions view unavailable"])
+        let openLayout = app.buttons["scoped-sessions-open-layout"]
+        XCTAssertTrue(openLayout.isHittable)
+        openLayout.tap()
+        let browse = app.buttons["Browse"]
+        if browse.waitForExistence(timeout: 4) { browse.tap() }
+        let local = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "On My iPhone")).firstMatch
+        if local.waitForExistence(timeout: 3) { local.tap() }
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Prior-sessions-qa")).firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 10), "The Files picker shows the previous-edition layout")
+        file.tap()
+        let restore = app.buttons["scoped-sessions-restore-layout"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 12), "Offline adoption of the previous-edition layout")
+        XCTAssertEqual(rows.count, 0)
         try command("reconnect")
         expectOriginal()
+        XCTAssertTrue(exactRow.label.contains("Conversation"))
+        restore.tap()
+        let restored = NSPredicate { _, _ in
+            exactRow.exists && !exactRow.label.contains("Conversation") && !restore.exists
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: restored, object: nil)], timeout: 12), .completed)
+
 
         app.terminate()
         try command("remove")
