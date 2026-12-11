@@ -153,13 +153,27 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   const promptsCard = await page.locator('.be-topline [data-metric="prompts"] dd').innerText();
   assert.equal(promptsCard.replaceAll(',', ''), String(analysis.totals.prompts));
 
-  // Exercise daily velocity slice controls.
-  const sliceGroup = page.getByRole('group', { name: 'Daily velocity metric slice', exact: true });
-  for (const label of ['Commits & PRs', 'Lines + / −', 'Prompts & API fuel', 'Tokens & lines']) {
-    const btn = sliceGroup.getByRole('button', { name: label, exact: true });
-    await btn.click();
+  // Exercise unified 4-signal daily velocity overlay controls, SVG visibility, and all-off reset.
+  const dailySignals = page.getByRole('group', { name: 'Daily velocity signals', exact: true });
+  for (const sig of ['tokens', 'lines', 'prs', 'prompts']) {
+    const btn = dailySignals.locator(`button[data-signal="${sig}"]`);
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
   }
+  const dailyPromptsBtn = dailySignals.locator('button[data-signal="prompts"]');
+  assert.equal(await page.locator('#velocity .bv-combo-line-prompts').count(), 1);
+  await dailyPromptsBtn.click();
+  assert.equal(await dailyPromptsBtn.getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('#velocity .bv-combo-line-prompts').count(), 0);
+  // Toggling off the remaining 3 signals must automatically restore all 4 signals on.
+  for (const sig of ['tokens', 'lines', 'prs']) {
+    await dailySignals.locator(`button[data-signal="${sig}"]`).click();
+  }
+  for (const sig of ['tokens', 'lines', 'prs', 'prompts']) {
+    assert.equal(await dailySignals.locator(`button[data-signal="${sig}"]`).getAttribute('aria-pressed'), 'true');
+  }
+  assert.equal(await page.locator('#velocity .bv-combo-line-prompts').count(), 1);
+
+  assert.equal(await page.locator('#velocity .bv-combo-svg-daily .bv-combo-hit').count(), velocity.daily.length);
   assert.equal(await page.locator('#velocity .bv-table tbody tr').count(), velocity.daily.length);
   await noOverflow(page, isPhone ? 'phone velocity' : 'desktop velocity');
   if (saveCheckpoints) {
@@ -185,22 +199,27 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   await page.locator('#projects .bv-filter-pill button', { hasText: 'All projects' }).click();
   assert.equal(await page.locator('#projects .bv-filter-pill').count(), 0);
 
-  // Exercise daily 24-hour grids and work summaries.
+  // Exercise compact 24-hour activity overlays and work summaries (no bulky hour-receipt drawer).
   const dayCards = page.locator('.bv-day-card');
   assert.equal(await dayCards.count(), velocity.days.length);
   const firstCardId = await dayCards.first().getAttribute('id');
   assert.equal(firstCardId, `day-${velocity.days[0].date}`);
+  assert.equal(await page.locator('.bv-hour-detail').count(), 0);
+  assert.equal(await page.locator('.bv-hour-cell').count(), 0);
 
   for (let i = 0; i < velocity.days.length; i++) {
-    const hourCells = dayCards.nth(i).locator('.bv-hour-cell');
-    assert.equal(await hourCells.count(), 24, `Day ${velocity.days[i].date} must show all 24 hours.`);
+    const hourHits = dayCards.nth(i).locator('.bv-combo-svg-hourly .bv-combo-hit');
+    assert.equal(await hourHits.count(), 24, `Day ${velocity.days[i].date} must plot all 24 hours.`);
   }
 
-  // Switch grid metric and order.
-  const gridMetricGroup = page.getByRole('group', { name: '24-hour grid metric', exact: true });
-  await gridMetricGroup.getByRole('button', { name: 'Commits & PRs', exact: true }).click();
-  await gridMetricGroup.getByRole('button', { name: 'Tokens (Trail)', exact: true }).click();
-  await gridMetricGroup.getByRole('button', { name: 'Changed lines', exact: true }).click();
+  // Verify shared signal toggles stay synchronized between #days and #velocity.
+  const hourlySignals = page.getByRole('group', { name: 'Hourly velocity signals', exact: true });
+  const hourlyPromptsBtn = hourlySignals.locator('button[data-signal="prompts"]');
+  await hourlyPromptsBtn.click();
+  assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'false');
+  assert.equal(await dailySignals.locator('button[data-signal="prompts"]').getAttribute('aria-pressed'), 'false');
+  await hourlyPromptsBtn.click();
+  assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'true');
 
   const orderGroup = page.getByRole('group', { name: 'Day sort order', exact: true });
   await orderGroup.getByRole('button', { name: 'Newest first', exact: true }).click();
@@ -208,22 +227,32 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
 
-  // Expand an active hour on Day 1 and verify commit receipts.
+  // Confirm initial peak hour matches Day 1 summary, then pin a distinct hour and verify readout updates.
   const firstDay = velocity.days[0];
-  if (firstDay.summary.busiestHour) {
-    const peakHour = firstDay.summary.busiestHour.hour;
-    const hourBtn = dayCards.first().locator('.bv-hour-cell').nth(peakHour);
-    await hourBtn.click();
-    await dayCards.first().locator('.bv-hour-detail').waitFor();
-    const expectedCommits = firstDay.hours[peakHour].commits;
-    assert.equal(
-      await dayCards.first().locator('.bv-hour-commits .be-commit-link').count(),
-      expectedCommits,
-    );
-  }
-  await noOverflow(page, isPhone ? 'phone daily grid' : 'desktop daily grid');
+  assert.ok(firstDay.summary.busiestHour, 'Day 1 must have a recorded busiest hour.');
+  const peakHour = firstDay.summary.busiestHour.hour;
+  const peakHh = String(peakHour).padStart(2, '0');
+  const readout = dayCards.first().locator('.bv-combo-readout');
+  await readout.getByText(`${peakHh}:00–${peakHh}:59`).waitFor();
+  await readout.locator('.bv-combo-tag', { hasText: 'peak' }).waitFor();
+
+  const otherHourCell =
+    firstDay.hours.find((h) => h.hour !== peakHour && h.commits > 0) ??
+    firstDay.hours.find((h) => h.hour !== peakHour);
+  assert.ok(otherHourCell, 'Expected a distinct hour to inspect on Day 1.');
+  const otherHh = String(otherHourCell.hour).padStart(2, '0');
+  const otherHit = dayCards.first().locator('.bv-combo-svg-hourly .bv-combo-hit').nth(otherHourCell.hour);
+  await otherHit.scrollIntoViewIfNeeded();
+  await otherHit.click();
+  await readout.getByText(`${otherHh}:00–${otherHh}:59`).waitFor();
+  await readout.locator('.bv-combo-tag', { hasText: 'pinned' }).waitFor();
+  assert.equal(await dayCards.first().locator('.bv-hour-detail').count(), 0);
+  // Click again to unpin and confirm peak readout returns.
+  await otherHit.click();
+  await readout.getByText(`${peakHh}:00–${peakHh}:59`).waitFor();
+  await noOverflow(page, isPhone ? 'phone daily overlay' : 'desktop daily overlay');
   if (saveCheckpoints && !isPhone) {
-    await screenshot(page, '03-daily-hourly-grid.png', `#day-${firstDay.date}`);
+    await screenshot(page, '03-daily-hourly-overlay.png', `#day-${firstDay.date}`);
   }
 
   // Check tokens and provider distributions drawer.

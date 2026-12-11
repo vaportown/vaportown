@@ -188,12 +188,12 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/buildlog": {
     path: "/buildlog",
-    title: "Building Vapor · Daily engineering velocity and hourly traffic",
+    title: "Building Vapor · Daily engineering velocity and 24-hour activity",
     description:
-      "Track daily engineering velocity across Vapor repositories: tokens, lines of code, merged PRs by project, and 24-hour traffic grids from day one to now.",
+      "Track daily engineering velocity across Vapor repositories: tokens, changed lines, merged PRs, and human prompts overlaid by day, project, and hour.",
     ogImage: "/og/vapor-buildlog.png",
     ogVideo: "/og/vapor-buildlog.mp4",
-    ogAlt: "Vapor Buildlog card showing daily tokens, lines of code, per-project PR traffic, and 24-hour velocity grids",
+    ogAlt: "Vapor Buildlog card showing daily tokens, changed lines, per-project PR traffic, and 24-hour activity overlays",
     markdownHref: "/buildlog.md",
   },
   "/blog": {
