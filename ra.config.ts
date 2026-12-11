@@ -14,7 +14,11 @@
  * Or against the live production deployment:
  *   ra check --url https://vapor.town
  */
-import { assertReadableOverlay, assertViewport } from "./scripts/navigation-assertions.mjs";
+import {
+  assertReadableOverlay,
+  assertSyntaxHighlighting,
+  assertViewport,
+} from "./scripts/navigation-assertions.mjs";
 import { defineConfig } from "@hraness/ra";
 
 const appOrigin = process.env.VAPOR_URL;
@@ -113,38 +117,75 @@ export default defineConfig({
         await page.getByText("View connected devices").waitFor({ state: "visible" });
       },
     },
-    download: "/download",
+    download: {
+      url: "/download",
+      expect: (page) => assertSyntaxHighlighting(page, "download"),
+    },
     browser: "/browser",
     harness: "/harness",
     app: "/app",
     studio: "/studio",
     forum: "/forum",
-    "forum-detail": "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+    "forum-detail": {
+      url: "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
+      expect: (page) => assertSyntaxHighlighting(page, "forum-detail"),
+    },
     blog: "/blog",
-    "blog-post": "/blog/visual-linting-without-screenshots",
+    "blog-post": {
+      url: "/blog/visual-linting-without-screenshots",
+      expect: (page) => assertSyntaxHighlighting(page, "blog-post"),
+    },
+    "blog-worktree-rust": {
+      url: "/blog/claude-code-worktree-rust-disk-space",
+      expect: (page) => assertSyntaxHighlighting(page, "blog-worktree-rust"),
+    },
     compare: "/compare",
-    "compare-detail": "/compare/codex-vs-claude-code",
+    "compare-detail": {
+      url: "/compare/codex-vs-claude-code",
+      expect: (page) => assertSyntaxHighlighting(page, "compare-detail"),
+    },
     tools: "/tools",
     "tool-detail": "/tools/agent-cost-calculator",
     models: "/models",
-    "model-detail": "/models/claude-code-pricing-and-token-rates",
+    "model-detail": {
+      url: "/models/claude-code-pricing-and-token-rates",
+      expect: (page) => assertSyntaxHighlighting(page, "model-detail"),
+    },
     templates: "/templates",
-    "template-detail": "/templates/karpathy-minimal-claude-md-and-agents-md",
+    "template-detail": {
+      url: "/templates/karpathy-minimal-claude-md-and-agents-md",
+      expect: (page) => assertSyntaxHighlighting(page, "template-detail"),
+    },
     directory: "/directory",
     ra: "/ra",
-    "ra-doc": "/ra/docs/findings",
+    "ra-doc": {
+      url: "/ra/docs/findings",
+      expect: (page) => assertSyntaxHighlighting(page, "ra-doc"),
+    },
     buildlog: "/buildlog",
     music: "/music",
     lab: "/lab",
     "lab-icons": "/lab/icons",
-    "docs-getting-started": "/docs/getting-started",
-    "docs-rex-dispatch": "/docs/rex-task-dispatch",
-    "docs-rotation": "/docs/in-place-rotation",
+    "docs-getting-started": {
+      url: "/docs/getting-started",
+      expect: (page) => assertSyntaxHighlighting(page, "docs-getting-started"),
+    },
+    "docs-rex-dispatch": {
+      url: "/docs/rex-task-dispatch",
+      expect: (page) => assertSyntaxHighlighting(page, "docs-rex-dispatch"),
+    },
+    "docs-rotation": {
+      url: "/docs/in-place-rotation",
+      expect: (page) => assertSyntaxHighlighting(page, "docs-rotation"),
+    },
     vocab: "/vocab",
     "vocab-term": "/vocab/segmented-control",
     "vocab-compare": "/vocab/compare/popover-vs-tooltip",
     "vocab-defect": "/vocab/defects/horizontal-overflow",
-    "vocab-skill": "/vocab/skill",
+    "vocab-skill": {
+      url: "/vocab/skill",
+      expect: (page) => assertSyntaxHighlighting(page, "vocab-skill"),
+    },
     auth: "/auth",
     "not-found": { url: "/no-such-coordinate", status: 200 },
     "docs-menu": {

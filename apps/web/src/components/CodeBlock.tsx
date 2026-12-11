@@ -2,12 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useState } from "react";
-import { escapeFallbackHtml, highlightToHtmlAsync, normalizeLang } from "../lib/highlighter";
+import {
+  cleanLangTag,
+  escapeFallbackHtml,
+  highlightToHtmlAsync,
+  isPlainTextLang,
+  normalizeLang,
+} from "../lib/highlighter";
+
+export type HighlightState = "plain" | "loading" | "ready" | "unsupported" | "error";
 
 export interface CodeBlockProps {
   readonly code: string;
   readonly lang?: string | undefined;
-  /** Optional caption shown above the code, such as a file name or task. */
+  /** Optional caption shown above the code, such as a file name or session. */
   readonly title?: string | undefined;
   readonly lineNumbers?: boolean | undefined;
   readonly className?: string | undefined;
@@ -29,22 +37,44 @@ export function CodeBlock({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const trimmed = code.replace(/\n$/, "");
+  const requestedLang = cleanLangTag(lang) || "text";
+  const resolvedLang = normalizeLang(lang);
+  const initialState: HighlightState = isPlainTextLang(lang)
+    ? "plain"
+    : resolvedLang === "text"
+      ? "unsupported"
+      : "loading";
+
   const fallbackHtml = useMemo(() => escapeFallbackHtml(trimmed), [trimmed]);
   const [html, setHtml] = useState<string>(fallbackHtml);
+  const [highlightState, setHighlightState] = useState<HighlightState>(initialState);
   const lineCount = trimmed.split("\n").length;
   const showLines =
-    lineNumbers ?? (lineCount >= 10 && !SHELL_LIKE.has(normalizeLang(lang)));
+    lineNumbers ?? (lineCount >= 10 && !SHELL_LIKE.has(resolvedLang));
 
   useEffect(() => {
     setHtml(fallbackHtml);
+    setHighlightState(initialState);
+    if (initialState !== "loading") return;
+
     let cancelled = false;
-    void highlightToHtmlAsync(trimmed, lang).then((highlighted) => {
-      if (!cancelled) setHtml(highlighted);
-    });
+    void highlightToHtmlAsync(trimmed, lang).then(
+      (highlighted) => {
+        if (!cancelled) {
+          setHtml(highlighted);
+          setHighlightState("ready");
+        }
+      },
+      () => {
+        if (!cancelled) {
+          setHighlightState("error");
+        }
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [trimmed, lang, fallbackHtml]);
+  }, [trimmed, lang, fallbackHtml, initialState]);
 
   async function handleCopy() {
     try {
@@ -63,7 +93,12 @@ export function CodeBlock({
     .join(" ");
 
   return (
-    <figure className={classes}>
+    <figure
+      className={classes}
+      data-code-lang={requestedLang}
+      data-code-resolved-lang={resolvedLang}
+      data-highlight-state={highlightState}
+    >
       {title && <figcaption className="code-caption">{title}</figcaption>}
       <div
         className={showLines ? "code-body has-line-numbers" : "code-body"}
