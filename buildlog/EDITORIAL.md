@@ -12,10 +12,24 @@ buildlog/tokens.cache.json            Frozen historical provider and worker traf
 buildlog/trail.cache.json             Scoped normalized receipt, reference fuel, and tool-duration measurements
 buildlog/chapters.json                Editor-owned narrative chapters, curated prompt quotes & habits
 scripts/buildlog.mjs                  Zero-dependency incremental sync, compiler, and integrity checker
+scripts/missions-editorial.mjs        Idempotent Vapor Mission substrate provisioner for /buildlog and /vision
 apps/web/src/data/buildlog.generated.json  Compiled lazy-loaded dataset for /buildlog
 apps/web/public/buildlog.json         Static edge JSON feed
 apps/web/public/buildlog.md           Static edge Markdown feed for humans & LLMs
 ```
+
+## Standing Vapor Mission Substrate (`vaportown-buildlog` & `vaportown-vision`)
+
+Both `vapor.town/buildlog` and its sibling manifesto `vapor.town/vision` (see `vision/EDITORIAL.md`) run as standing Missions on `vapord`:
+
+```sh
+npm run missions:editorial -- status
+npm run missions:editorial -- setup
+vapor mission signal vaportown-buildlog buildlog.refresh wave-$(date -u +%Y%m%d%H%M)
+```
+
+- `vaportown-buildlog` runs under `--class taste` (`120` daily Fuel, `240` capacity, `40` per-pass estimate) and wakes on `buildlog.refresh`.
+- When a wave boundary or transcript attribution requires owner judgment, the Mission pass posts a question in Vapor Forum and checkpoints on that question ID before publishing.
 
 ## Step-by-Step Workflow to Extend the Buildlog
 

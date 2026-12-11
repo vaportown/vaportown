@@ -10,7 +10,10 @@ import guideDiagram from "./workflow-diagrams/release-guide.json";
 import reviewDiagram from "./workflow-diagrams/dependency-gate.json";
 import batchDiagram from "./workflow-diagrams/compare-items.json";
 
-const diagrams = { "release-guide": guideDiagram, "dependency-gate": reviewDiagram, "compare-items": batchDiagram };
+import editorialDiagram from "./workflow-diagrams/editorial-missions.json";
+import { editorialGuide } from "./workflow-editorial";
+
+const diagrams = { "editorial-missions": editorialDiagram, "release-guide": guideDiagram, "dependency-gate": reviewDiagram, "compare-items": batchDiagram };
 const description = "Browse reusable agent workflows, inspect their steps and see which parts have run on a released Vapor host.";
 function meta(path: SystemPath, title: string, description: string): RouteMetaEntry {
   return { path, title, description, ogImage: "/og/vapor-app.png", ogVideo: "/og/vapor-app.mp4",
@@ -57,10 +60,13 @@ The macOS arm64 replay for Vapor 0.7.12 uses the published Vapor executables and
 const article = (text: string) => marked.parse(text, { async: false })
   .replace(/<h2>(How it runs|Try it|Try the recovery case|Prerequisites and evidence)<\/h2>/g,
     (_, title: string) => `<h2 id="${title.toLowerCase().replaceAll(" ", "-")}">${title}</h2>`);
-const source = (item: Workflow) => `https://github.com/vaportown/vapor-diagrams/blob/${DIAGRAM_REVISION}/examples/systems/${item.diagram}.json`;
+const source = (item: Workflow) => item.slug === "editorial-missions"
+  ? `/system-diagrams/editorial-missions-${item.revision}.json`
+  : `https://github.com/vaportown/vapor-diagrams/blob/${DIAGRAM_REVISION}/examples/systems/${item.diagram}.json`;
 const program = "https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs";
 function evidence(item: Workflow): string {
   if (item.slug === "check-a-guide") return instructions;
+  if (item.slug === "editorial-missions") return editorialGuide;
   const review = item.slug === "review-a-change";
   return `## Prerequisites and evidence\n\nUse the pinned Vapor program engine and its checked-in inputs. ${review
     ? "The scheduler replay covers a failed check and a skipped dependent. A join requires both the tests and the independent review to succeed."

@@ -524,6 +524,14 @@ export function BrowserPage() {
             >
               See Mac &amp; iOS apps →
             </Link>
+            <Link
+              to="/vision"
+              hash="thesis-03-malleable"
+              className="sl-link"
+              style={{ alignSelf: "center", marginLeft: 6 }}
+            >
+              Self-growing workflows in the manifesto →
+            </Link>
           </div>
         </div>
       </section>

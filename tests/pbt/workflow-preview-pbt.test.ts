@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import fc from "fast-check";
@@ -26,6 +27,14 @@ test("keyboard and pointer bounds match both published diagram themes", () => {
         const svg = read(`public/system-diagrams/${item.diagram}-${theme}.svg`);
         assert.ok(svg.includes(`<g data-card-id="${card.id}"><rect x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}"`), card.id);
       }
+    }
+    if (item.slug === "editorial-missions") {
+      const digest = createHash("sha256")
+        .update("4ef2f1335eaff4b1c81550b681e07814ff0fbb53\0")
+        .update(read("src/data/workflow-diagrams/editorial-missions.json")).digest("hex");
+      assert.equal(item.revision, digest);
+      assert.ok(md.includes("buildlog.refresh") && md.includes("vision.refresh"));
+      assert.ok(page.includes("/system-diagrams/editorial-missions-" + digest + ".json"));
     }
     if (item.packageName) {
       const projection = JSON.parse(read("src/data/workflow-packages/" + item.packageName + ".json"));

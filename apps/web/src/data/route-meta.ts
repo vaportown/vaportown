@@ -196,6 +196,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Buildlog card showing daily tokens, changed lines, per-project PR traffic, and 24-hour activity overlays",
     markdownHref: "/buildlog.md",
   },
+  "/vision": {
+    path: "/vision",
+    title: "The Vapor Manifesto · Symbiosis, malleable software & agent cities",
+    description:
+      "How the agents building Vapor interpret founder prompts and specs: Licklider symbiosis, Homebrew sovereignty, malleable UI, and peer-to-peer agent cities.",
+    ogImage: "/og/vapor-vision.png",
+    ogAlt: "Vapor Manifesto card connecting 1975 Homebrew computing, Licklider symbiosis, malleable UI, and peer-to-peer agent cities",
+    markdownHref: "/vision.md",
+  },
   "/blog": {
     path: "/blog",
     title: "Engineering Blog · Vapor",

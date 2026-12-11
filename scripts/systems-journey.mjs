@@ -83,6 +83,16 @@ try {
       await page.getByLabel("Purpose").selectOption("Documentation");
       await page.getByRole("button", { name: "Apply" }).click();
       await page.locator("#workflow-empty:visible").waitFor();
+      await page.goto(origin + "/workflows?purpose=Publishing");
+      await page.getByRole("link", {name: "Maintain a buildlog and vision manifesto", exact: true}).click();
+      await page.getByRole("heading", {name: "Provision and wake on your host"}).waitFor();
+      await page.getByRole("link", {name: "Inspect Ask the owner", exact: true}).click();
+      await page.waitForURL(url => url.hash === "#step-ask" && url.searchParams.has("rev"));
+      const definition = await page.getByRole("link", {name: "Diagram definition", exact: true}).getAttribute("href");
+      const definitionResponse = await context.request.get(origin + definition);
+      assert.equal(definitionResponse.status(), 200);
+      assert.equal((await definitionResponse.json()).id, "editorial-missions");
+      assert.equal((await context.request.get(origin + "/systems/editorial-missions")).status(), 410);
       assert.deepEqual(writes.filter(([,path]) => /adopt|install|agent|mission|dispatch|fuel|grants/i.test(path)), []);
     } finally {
       await context.close();

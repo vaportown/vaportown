@@ -43,6 +43,8 @@ Keep verification high-signal and fast (<60s parallel CI wall-clock). Never add 
 - `npm run spec:tla`: TLA+ TLC model checker
 - `npm run verify:public`: public-repo hygiene & secret/ID leak check
 - `npm run buildlog:sync` / `buildlog:build` / `buildlog:check`: incremental multi-repo buildlog cache, compiler, and integrity check (see `buildlog/EDITORIAL.md` for the editorial process)
+- `npm run vision:sync` / `vision:build` / `vision:check`: multi-repo vision watermark sync, manifesto compiler, and `STYLE.md` integrity check (see `vision/EDITORIAL.md`)
+- `npm run missions:editorial`: provision or inspect the standing `vapord` Missions maintaining `/buildlog` and `/vision`
 
 ## Names and required behaviour (`vapor-spec`)
 
@@ -98,6 +100,7 @@ For the buildlog, use the pinned `ra map inspect-buildlog` and replay `ra walk i
 Run `npm run buildlog:sync` in the private account environment for the normal incremental Trail index, scoped receipt publication and commit refresh, followed by `npm run buildlog:build` and `npm run buildlog:check`. CI verifies public projections from checked-in receipts. The publisher reads exact reviewed turn boundaries. The inspect-buildlog journey checks the fuel readout, opens the wave breakdown, reconciles the measured population, and exercises missing evidence using a synthetic capture. Use the same loopback server and pinned browser as the other buildlog checkpoints.
 
 - For the engineering blog (`/blog` and `/blog/$slug`), build with `npm run build` (which runs `prepareBlog()` and `emitStaticBlogHtmlPlugin()` to emit `public/blog/<slug>.md`, `public/blog/rss.xml`, and static OG `<head>` entries while keeping `worker_bundle_kb` and `client_index_gzip_kb` lazy-split), start `node scripts/serve-cloud-journeys.mjs`, then run `VAPOR_URL=http://127.0.0.1:PORT RA_WALK_DIR=/tmp/vapor-blog-walk npx --no-install ra walk read-vapor-blog` and inspect all six checkpoint PNGs before stopping the server.
+- For the vision manifesto (`/vision`, `/vision.md`, and `/vision.json`), compile and check the archive with `npm run vision:build && npm run vision:check`, build the site with `npm run build`, start `node scripts/serve-cloud-journeys.mjs`, then run `VAPOR_URL=http://127.0.0.1:PORT RA_WALK_DIR=/tmp/vapor-vision-walk ./node_modules/.bin/ra walk inspect-vision` with the pinned Playwright Chromium, inspecting all five desktop, 320px dark phone, and malformed-capture recovery checkpoints before stopping the server.
 - For interactive calculators (`/tools` and `/tools/$slug`) and dedicated comparisons (`/compare/$slug`), use the same fresh loopback build and run `VAPOR_URL=http://127.0.0.1:PORT RA_WALK_DIR=/tmp/vapor-tools-walk npx --no-install ra walk explore-vapor-tools-and-comparisons` with the pinned Playwright Chromium, inspecting all five desktop and 320px phone checkpoints before stopping the server.
 
 ## Cloud billing and device journeys

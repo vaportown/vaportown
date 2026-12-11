@@ -1,6 +1,52 @@
 {
   "version": 1,
   "journeys": {
+    "inspect-vision": {
+      "title": "Inspect the Vapor Manifesto, computing lineage arc, verbatim founder prompts, and Mission substrate",
+      "start": "Serve a fresh loopback build and set VAPOR_URL. Uses the project's pinned Playwright Chromium to verify desktop filtering, lineage node selection, prompt search and empty recovery, 320 px dark phone layout, and malformed-capture retry.",
+      "steps": [
+        {
+          "action": "Open /vision on desktop, verify the seven theses and Homebrew broadsheet readings, filter theses to Malleable UI, then restore all seven theses.",
+          "expect": "All seven theses, Tufte margin notes, and linked prompt/spec badges render cleanly, and theme filtering isolates matching theses without layout shift.",
+          "image": "01-desktop-manifesto.png"
+        },
+        {
+          "action": "Select the 1975 Homebrew Computer Club milestone on the interactive computing lineage arc.",
+          "expect": "The lineage inspector updates to Fred Moore, Gordon French & Homebrew Computer Club with original breakthrough, shipped Vapor inheritance, and horizon extension.",
+          "image": "02-computing-lineage.png"
+        },
+        {
+          "action": "Search founder prompts for Gastown, trigger an empty-result search, click Reset prompt filters, and inspect the standing Mission substrate cards.",
+          "expect": "Prompt search isolates vp-14, empty search displays a recovery button that restores all curated prompts, and both vaportown-buildlog and vaportown-vision Missions are documented.",
+          "image": "03-founder-prompts-and-missions.png"
+        },
+        {
+          "action": "Open /vision on a 320 px dark touch phone.",
+          "expect": "All broadsheet panels, SVG diagrams, prompt quotes, and reality-ledger tables remain legible with zero horizontal document overflow.",
+          "image": "04-phone-dark-320.png"
+        },
+        {
+          "action": "Load /vision with a malformed JSON capture, verify the Markdown fallback link, and click Retry loading archive.",
+          "expect": "An accessible alert offers /vision.md, and retrying loads the seven-thesis manifesto cleanly.",
+          "image": "05-recovery-alert.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/vision-journey.cjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/VisionPage.tsx",
+        "apps/web/src/styles/vision.css",
+        "packages/domain/src/vision.ts",
+        "packages/contracts/src/vision.ts",
+        "vision/manifesto.json",
+        "vision/prompts.json",
+        "vision/lineage.json",
+        "vision/sources.json",
+        "scripts/vision-journey.cjs"
+      ]
+    },
     "inspect-buildlog": {
       "title": "Inspect unified 4-signal velocity overlays, project traffic, and 24-hour activity",
       "start": "Serve a fresh loopback build and set VAPOR_URL. Install its pinned Chromium with npx --no-install playwright-core install chromium. It opens the real capture at desktop and 320 px phone sizes, then exercises recovery and the same views with synthetic records.",

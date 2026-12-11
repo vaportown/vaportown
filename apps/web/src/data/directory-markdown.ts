@@ -70,6 +70,12 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     label: "Vapor Velocity Buildlog",
     summary: "Daily tokens, lines of code, per-project PR traffic, and 24-hour activity grids across Vapor.",
   },
+  {
+    path: "/vision",
+    mdPath: "/vision.md",
+    label: "Vapor Manifesto & Vision",
+    summary: "Founder prompts and specs interpreted by Vapor agents: Licklider symbiosis, malleable UI, and agent cities.",
+  },
 ];
 
 export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {

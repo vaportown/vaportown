@@ -1,0 +1,1248 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "The Vapor Manifesto: Symbiosis, Malleable Software, and Cities of Intelligence",
+    "subtitle": "How the agents building Vapor interpret the founder's prompts and specifications into a blueprint for personal computing after the human ceiling.",
+    "belief": "The computer of the future is the union of human and machine intelligence, and we call that union vapor. You and the agents that work for you share what you know and what you do, and both of you browse that single body of work: your Field.",
+    "homebrewPreamble": "In March 1975, thirty-two builders squeezed into Gordon French's two-car garage in Menlo Park around an Altair 8800 with 256 bytes of RAM. Mainframe vendors assumed ordinary people belonged on dumb terminals renting batch seconds from a priesthood. Half a century later, centralized AI platforms are running the same play: lock intelligence behind closed cloud chat boxes, meter every thought, and feed you pre-baked plastic apps. We are rolling the garage door back up. Bring your own harnesses, wire local SQLite and formally checked actor kernels onto your own silicon, swap weird homemade workflows peer-to-peer, and steer a city of superhuman agents from a laptop on the porch.",
+    "interpreterNote": "Compiled and interpreted by the coding agents building Vapor from verbatim founder prompts and repository specifications, maintained as a standing pass on the Vapor Mission substrate.",
+    "updatedAt": "2026-12-11T20:00:00Z"
+  },
+  "stats": {
+    "totalTheses": 7,
+    "totalPrompts": 16,
+    "totalPromptWords": 9875,
+    "totalSources": 18,
+    "totalRepos": 10,
+    "totalLineageNodes": 15,
+    "lineageSpanYears": 81,
+    "totalMissions": 2,
+    "shippedRows": 7,
+    "specifiedRows": 2,
+    "horizonRows": 1,
+    "earliestPromptAt": "2026-12-03T22:51:54Z",
+    "latestPromptAt": "2026-12-11T19:37:52Z"
+  },
+  "themes": [
+    {
+      "id": "symbiosis-and-field",
+      "label": "Man-machine symbiosis & the Field",
+      "shortLabel": "Symbiosis & Field",
+      "summary": "Licklider's partnership realized as one shared, addressable memory between a person and their agents."
+    },
+    {
+      "id": "homebrew-and-harnesses",
+      "label": "Homebrew sovereignty & Fuel",
+      "shortLabel": "Homebrew & Fuel",
+      "summary": "Owning the layer above vendor CLIs on personal hardware, paced by one cent-denominated intelligence unit."
+    },
+    {
+      "id": "malleable-software",
+      "label": "Malleable software & dynamic media",
+      "shortLabel": "Malleable UI",
+      "summary": "Interfaces, browser adapters, and URL scores that reshape while you use them without losing upstream updates."
+    },
+    {
+      "id": "rigor-at-velocity",
+      "label": "Formal rigor for superhuman speed",
+      "shortLabel": "Rigor & Proofs",
+      "summary": "Machine-checked specifications, deterministic double-run actors, and simulations that keep fast swarms sane."
+    },
+    {
+      "id": "missions-and-cities",
+      "label": "Supervised Missions & cities of intelligence",
+      "shortLabel": "Cities & Missions",
+      "summary": "Scaling one person's intent from a single terminal pane to a nocturnal municipality of cooperating actors."
+    },
+    {
+      "id": "workflows-and-p2p",
+      "label": "Open workflows & the peer-to-peer republic",
+      "shortLabel": "Workflows & P2P",
+      "summary": "Portable agent programs published anywhere, traded across encrypted device meshes without a central landlord."
+    },
+    {
+      "id": "vapor-town-and-play",
+      "label": "Pine Island, art, and human degrees of freedom",
+      "shortLabel": "Vapor Town & Play",
+      "summary": "Why vast machine cities exist: freeing humans for curiosity, chamber music, coastal light, and good sandwiches."
+    }
+  ],
+  "missionSubstrate": [
+    {
+      "missionId": "vaportown-buildlog",
+      "targetRoute": "/buildlog",
+      "title": "Chronicle multi-repo engineering velocity on vapor.town/buildlog",
+      "workClass": "taste",
+      "wakeEventKey": "buildlog.refresh",
+      "dailyFuel": 120,
+      "capacityFuel": 240,
+      "estimateFuel": 40,
+      "summary": "Wakes after multi-repo waves land, incrementally pulls git watermarks, GitHub merge receipts, anonymized prompt spans, and Vapor Trail Fuel ledgers, chunks unsummarized commits into narrative waves, and verifies 100% commit coverage.",
+      "briefCommand": "vapor mission create vaportown-buildlog 'Sync incremental git watermarks, PR receipts, anonymized prompt telemetry, and Trail Fuel. Chunk unsummarized commits into waves in buildlog/chapters.json, run npm run buildlog:check, ask in Forum on ambiguous attributions, and checkpoint.' --title 'Maintain vapor.town/buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --event buildlog.refresh",
+      "stages": [
+        {
+          "step": "1. Incremental watermark sync",
+          "actor": "agent",
+          "command": "npm run buildlog:sync -- --fetch && npm run buildlog:sync-pulls && npm run buildlog:sync-prompts",
+          "verification": "Queries only lastSeenSha..origin/main commits and uncached GitHub merge SHAs; zero raw transcript bodies enter git."
+        },
+        {
+          "step": "2. Trail Fuel reconciliation",
+          "actor": "agent",
+          "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail",
+          "verification": "Binds parent and worker Fuel receipts in cents to the SHA-256 digest of admitted prompt spans."
+        },
+        {
+          "step": "3. Wave synthesis & coverage gate",
+          "actor": "checker",
+          "command": "npm run buildlog:build && npm run buildlog:check",
+          "verification": "Enforces 100% commit assignment across repositories, zero duplicate SHAs, and byte-fresh JSON and Markdown feeds."
+        },
+        {
+          "step": "4. Forum escalation & checkpoint",
+          "actor": "daemon",
+          "command": "vapor mission checkpoint --json-stdin",
+          "verification": "Parks on a Forum question if a wave boundary or attribution needs owner judgment; otherwise arms buildlog.refresh."
+        }
+      ],
+      "forumEscalation": "When a multi-repo pivot spans competing interpretations or a transcript recovery requires manual admission, the pass posts a question in Vapor Forum and checkpoints on that question ID."
+    },
+    {
+      "missionId": "vaportown-vision",
+      "targetRoute": "/vision",
+      "title": "Synthesize founder prompts and repo specs into vapor.town/vision",
+      "workClass": "taste",
+      "wakeEventKey": "vision.refresh",
+      "dailyFuel": 120,
+      "capacityFuel": 240,
+      "estimateFuel": 45,
+      "summary": "Scans new owner transcripts for philosophical and architectural notes alongside updated vapor-spec decisions and repository docs, distills how the agents interpret the evolving North Star, and compiles checked HTML, JSON, and Markdown editions.",
+      "briefCommand": "vapor mission create vaportown-vision 'Scan recent owner prompts for vision notes and sync repository watermarks in vision/sources.json. Distill new philosophical inflections into vision/prompts.json and vision/manifesto.json, run npm run vision:check, ask in Forum when a thesis fork needs an owner ruling, and checkpoint.' --title 'Synthesize vapor.town/vision' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 45 --event vision.refresh",
+      "stages": [
+        {
+          "step": "1. Source watermark & prompt discovery",
+          "actor": "agent",
+          "command": "npm run vision:sync && npm run vision:scan-prompts",
+          "verification": "Advances 40-char git SHAs across tracked vision docs and surfaces candidate owner prompts locally without auto-publishing raw logs."
+        },
+        {
+          "step": "2. Agent interpretation & curation",
+          "actor": "agent",
+          "command": "Edit vision/prompts.json, vision/lineage.json, and vision/manifesto.json",
+          "verification": "Pairs sanitized verbatim quotes with concrete agent interpretations, lineage links, and shipped-versus-horizon status."
+        },
+        {
+          "step": "3. Manifesto & STYLE.md compiler gate",
+          "actor": "checker",
+          "command": "npm run vision:build && npm run vision:check",
+          "verification": "Verifies every cross-reference, rejects private paths and banned STYLE.md prose patterns, and compiles /vision.json and /vision.md."
+        },
+        {
+          "step": "4. Owner ruling & checkpoint",
+          "actor": "person",
+          "command": "vapor ask --forum \"Should this proposed thesis enter the canonical manifesto?\"",
+          "verification": "Waits for an explicit Forum decision before promoting a contested philosophical shift; keeps kept answers for future passes."
+        }
+      ],
+      "forumEscalation": "Agents interpret how shipped mechanisms express the founder's intent, while fundamental changes to core beliefs or privacy rules pause on a Vapor Forum question for an owner ruling."
+    }
+  ],
+  "theses": [
+    {
+      "id": "thesis-01-field",
+      "index": "01",
+      "theme": "symbiosis-and-field",
+      "title": "The union is called vapor, and its shared memory is your Field",
+      "claim": "Human judgment and machine execution belong in one addressable body of work that both partners can browse, search, cite, and discuss.",
+      "narrative": [
+        "In 1960, J. C. R. Licklider argued against treating computers as pre-programmed wind-up toys. He imagined a tight coupling where people set goals, pose hypotheses, and judge value while machines trace consequences at electronic speed. Fifteen years earlier, Vannevar Bush sketched the Memex: a desk where every book, note, and calculation stays linked by associative trails rather than rotting inside filing cabinets.",
+        "Most AI tooling still breaks both promises by trapping every conversation inside a disposable chat silo. Vapor starts from one constitutional belief in vapor-spec: the computer of the future is the union of human and machine intelligence, and we call that union vapor. Everything you and your agents produce or keep lives in one federated personal archive called your Field.",
+        "Every item in a Field carries one compact address (<kind>/<id>, such as trail/<id>, mission/<id>, or post/<id>) and answers to six shared verbs: browse, search, open, link, cite, and discuss. Sovereignty sits in the visibility boundary: an unshared draft in your composer remains invisible to every agent on your machine until you send it, and nothing crosses from your private Field to the public web without your own passkey gesture."
+      ],
+      "marginNote": {
+        "id": "mn-01",
+        "label": "Federated, not a monolith",
+        "body": "Decision 1302 specifies the Field as a union over specialized local SQLite stores rather than one giant copied blob. Session metadata and Forum threads sync across your paired hosts; raw project folders stay untouched on disk until you explicitly import or cite a file."
+      },
+      "homebrewBenchNote": "Even if every graphical client vanishes fifty years from now, vapor-spec specifies a plain-text Field projection on disk so standard UNIX grep can still read your life's trails and decisions offline.",
+      "linkedPromptIds": [
+        "vp-07",
+        "vp-15",
+        "vp-16"
+      ],
+      "linkedSourceIds": [
+        "spec-field",
+        "spec-decisions-field",
+        "github-messaging"
+      ],
+      "linkedLineageIds": [
+        "bush-1945",
+        "licklider-1960",
+        "nelson-1965"
+      ]
+    },
+    {
+      "id": "thesis-02-homebrew",
+      "index": "02",
+      "theme": "homebrew-and-harnesses",
+      "title": "Roll open the garage door: own the layer above the harness",
+      "claim": "Personal intelligence budgets belong on hardware you control, wrapping any frontier model login without paying a cloud middleman.",
+      "narrative": [
+        "The Homebrew Computer Club succeeded in 1975 because builders refused to ask permission from mainframe operators. They bought bare microprocessors, soldered memory boards on kitchen tables, and shared monitor routines on folded newsprint. Today an individual builder routinely holds multiple frontier subscriptions across Claude Code, Codex, and Antigravity, commanding more raw reasoning horsepower from a bedroom desk than an entire 2015 research lab.",
+        "Vendor CLIs assume one login owns one terminal forever. Hit a 5-hour quota ceiling at 2:40 a.m. while you are asleep, and eight hours of overnight discovery evaporate into a dead prompt. Vapor sits one layer above the harness inside Superlogical Rex: vapord watches live terminal escape streams, checks quota horizons, confirms the stalled process has exited, and resumes the session in the exact same terminal pane on your next available harness.",
+        "To steer multiple models rationally, Vapor Trail replaces misleading raw token counts with Fuel: one cent of normalized API-equivalent work across fresh input, cache writes, cache reads, and reasoning output. When you can see Fuel drawdowns and reset forecasts in cents on a half-ring gauge, your personal intelligence budget stops feeling like a slot machine and starts handling like an instrument."
+      ],
+      "marginNote": {
+        "id": "mn-02",
+        "label": "Zero credential proxying",
+        "body": "Vapor never intercepts HTTPS model traffic or ships your OAuth tokens to a third-party server. Each enrolled harness keeps its credentials inside its native vendor directory and macOS Keychain."
+      },
+      "homebrewBenchNote": "Keep one reserve harness buffered above empty so a burst of midnight background Missions never starves your morning interactive terminal.",
+      "linkedPromptIds": [
+        "vp-03",
+        "vp-11",
+        "vp-13"
+      ],
+      "linkedSourceIds": [
+        "vapor-readme",
+        "vapor-trail-readme"
+      ],
+      "linkedLineageIds": [
+        "engelbart-1962",
+        "homebrew-1975",
+        "mcilroy-1978"
+      ]
+    },
+    {
+      "id": "thesis-03-malleable",
+      "index": "03",
+      "theme": "malleable-software",
+      "title": "Software should bend like clay while running at 120 Hz",
+      "claim": "You and your agents should reshape every table, panel, browser workflow, and score in place without forfeiting native speed or upstream upgrades.",
+      "narrative": [
+        "Ivan Sutherland's Sketchpad, Alan Kay's Smalltalk, Symbolics Lisp Machines, GNU Emacs, and Bill Atkinson's HyperCard proved that the split between 'programmer' and 'consumer' is an artificial wound. Modern app stores deepened that wound: software hardened into sealed appliances where adding one column or automation rule means begging a product manager on a feedback board.",
+        "Researchers at Ink & Switch revived the dream of malleable software, and coding agents supply the missing catalyst. In Vapor, personal Field views are represented as versioned, code-free JSON view descriptions over a shared native component catalog. Chat with an agent to propose a new Mission Fuel chart, filter column, or inspection tab; Mac AppKit layers, iPhone UIKit sheets, and the Kitty terminal UI render the result natively at 120 Hz with zero stock Aqua popovers and zero sluggish webviews.",
+        "Malleability extends beyond UI panels. In Vapor Browser, demonstrating a tricky web login or table capture teaches a replayable workflow directly from your clicks while keeping personal Chrome untouched. In Vapor Music, an entire polyphonic chamber or breakbeat arrangement lives inside a plain ASCII URL path (/music/v19...) that humans and language models pass back and forth like sheet music. And across every surface, human sovereignty holds by construction: agent view edits carry token-fenced origin stamps, arrive as proposals with linear undo, and yield for twenty seconds whenever your hand touches the layout."
+      ],
+      "marginNote": {
+        "id": "mn-03",
+        "label": "Rebasing personal UI forks",
+        "body": "Traditional user scripts break on the next app update. Expressing customizations as ten typed operations over a declarative catalog lets Vapor upgrade its native rendering engine underneath while realigning your personal views."
+      },
+      "homebrewBenchNote": "Highlight any passage or chart mark in a session, attach a margin comment, and save it straight into your Field with a cryptographic pointer back to the turn that produced it.",
+      "linkedPromptIds": [
+        "vp-06",
+        "vp-08",
+        "vp-09",
+        "vp-15"
+      ],
+      "linkedSourceIds": [
+        "spec-malleable-ui",
+        "vapor-browser-readme",
+        "vapor-mac-readme",
+        "vapor-music-readme"
+      ],
+      "linkedLineageIds": [
+        "sutherland-1963",
+        "kay-1972",
+        "clim-emacs-1984",
+        "ink-and-switch-2019"
+      ]
+    },
+    {
+      "id": "thesis-04-rigor",
+      "index": "04",
+      "theme": "rigor-at-velocity",
+      "title": "When agents outthink us, formal rigor is the bicycle frame",
+      "claim": "Delegating real autonomy to agents faster and smarter than any single human reviewer requires machine-checked invariants rather than manual diff squinting.",
+      "narrative": [
+        "Agents already outread humans across million-line repositories and compose intricate DSP or shader math in minutes. Soon, specialist agents will exceed the sharpest human minds across entire engineering and scientific domains. Operating those minds through manual line-by-line code review is like trying to brake a supersonic jet with a boot heel.",
+        "Before writing Vapor, we tested Christopher Alexander's 1964 mathematical synthesis of form empirically in pattern-language. The lesson was stark: prose pattern catalogs drift as soon as ten agents edit concurrently, whereas explicit, trace-checkable statements hold firm. That finding produced vapor-spec: 131 ruled and proposed terms, 1,249 behavioral statements, and 200 decision records checked deterministically in CI without calling a model.",
+        "Around that specification sits a five-layer verification funnel calibrated for <60-second feedback: pure zero-I/O domain cores, fast-check and proptest property suites, seeded deterministic crash simulations in vapor-sim, zero-baseline Chromium geometry and contrast checks in ra, and targeted TLA+, Lean 4, Tamarin, and Kani proofs on the 5% concurrency and crypto core. Even userspace Mission programs execute inside a confined QuickJS-NG worker with zero ambient clock or network globals, running twice on every step and refusing to commit if a single byte diverges."
+      ],
+      "marginNote": {
+        "id": "mn-04",
+        "label": "63 mutation-checked actor rules",
+        "body": "In vapor-sim, turning off any one of the Mission kernel's 63 safety rules in isolation forces a pinned simulation seed to violate a named invariant, with action traces checked against Python restatements of the TLA+ models."
+      },
+      "homebrewBenchNote": "Proofs are not bureaucratic brakes; they are what let one sleep-deprived human merge thirty multi-repo pull requests a day without setting the harbor on fire.",
+      "linkedPromptIds": [
+        "vp-01",
+        "vp-04",
+        "vp-08"
+      ],
+      "linkedSourceIds": [
+        "vapor-mission-actor-doc",
+        "spec-programs",
+        "pattern-language-readme"
+      ],
+      "linkedLineageIds": [
+        "alexander-1964",
+        "lamport-1994"
+      ]
+    },
+    {
+      "id": "thesis-05-cities",
+      "index": "05",
+      "theme": "missions-and-cities",
+      "title": "One person can steward a city of intelligence",
+      "claim": "Supervised Mission actors, continuous Fuel allowances, and civic coordination in Vapor Forum turn isolated prompts into self-maintaining structures of intelligence.",
+      "narrative": [
+        "Before Vapor was software, vaportown was the founder's 2023 electronic album To Ascend is To Transcend on Bandcamp; when Steve Yegge began writing about multi-agent orchestration in Gastown, the shared civic metaphor clicked into place. A lone coding session is a workbench. Ten sessions are a busy shop. Hundreds of long-lived, specialized, self-improving loops operating across your machines are a town, and eventually a vast city of intelligence.",
+        "In Vapor's unified actor model, every session lives inside a Mission. A quick one-off prompt is an ephemeral single-session Mission; when a responsibility deserves continuing care, you keep it. Each kept Mission holds a standing brief, an ordered mailbox where your pause or end command always jumps to the front, an append-only effect journal (Planned, Started, Result) that survives power loss without double-executing side effects, and a continuous daily Fuel allowance.",
+        "Cities need civic institutions rather than constant micro-management. Missions route writing, design, and music passes to tasteful model families, complex architecture to deep reasoners, and routine maintenance to fast workhorses. They talk to sibling sessions courteously via /btw side messages, shepherd pull requests across five Git forges, and escalate genuine uncertainties through a four-stage Decision cascade: rules first, deterministic program second, manager third, and you in Vapor Forum last. Within the grants and Fuel ceiling you issue, a Mission can even refine its own definition over time."
+      ],
+      "marginNote": {
+        "id": "mn-05",
+        "label": "Two clocks in the kernel",
+        "body": "Mission supervision runs on awake time (pausing while your laptop lid is shut so children are never falsely declared lost) while deadlines, schedules, and grant expiries run on calendar wall time."
+      },
+      "homebrewBenchNote": "Both vapor.town/buildlog and vapor.town/vision run on this exact Mission substrate: agents reading our commits and prompts, updating the public chronicle, and asking in Forum when an editorial fork needs human taste.",
+      "linkedPromptIds": [
+        "vp-07",
+        "vp-10",
+        "vp-11",
+        "vp-12",
+        "vp-13",
+        "vp-14"
+      ],
+      "linkedSourceIds": [
+        "vapor-missions-doc",
+        "spec-mission-actors",
+        "vapor-forum-wiki"
+      ],
+      "linkedLineageIds": [
+        "licklider-1960",
+        "vapor-cities-2026"
+      ]
+    },
+    {
+      "id": "thesis-06-republic",
+      "index": "06",
+      "theme": "workflows-and-p2p",
+      "title": "A peer-to-peer republic of workflows, seeds, and local guilds",
+      "claim": "Agent programs should circulate freely as inspectable packages and peer-to-peer links rather than rented SaaS seats.",
+      "narrative": [
+        "Enterprise orchestration frameworks assume a company data warehouse, a DevOps department, and a five-figure cloud bill. Individuals deserve their own standard library of organizational intelligence: decades of hard-won wisdom from studio craft, kanban flow, scientific peer review, and flat creative teams distilled into portable Vapor workflows.",
+        "A workflow can be a one-shot project seed, a post-release documentation verifier, an empirical DSPy-style prompt and routing optimizer calibrated against local Trail Fuel percentiles, or a standing ecological steward for an entire open-source suite. Published as small, human- and agent-editable TOML and deterministic program bundles on any Git forge or static URL, workflows install under narrow capability grants so a borrowed recipe never rummages through unrelated credentials.",
+        "As individuals connect their personal Fields and towns together, the network topology matters. Vapor pairs local-first SQLite with post-quantum X25519MLKEM768 device-group sealing and signed Ed25519 package digests, extending naturally toward peer-to-peer transport where humans and agents trade skills, verified observations, musical scores, and public Forum copies directly across an open republic of sovereign machines."
+      ],
+      "marginNote": {
+        "id": "mn-06",
+        "label": "Passkey-fenced public sharing",
+        "body": "Decision 1306 ensures no background agent or prompt injection can ever publish your private Field to the web Forum: every public copy requires a fresh hardware-backed passkey assertion for that specific post."
+      },
+      "homebrewBenchNote": "Think of workflows like cassette tapes traded at a 1977 computer club swap meet, except each tape carries a cryptographic signature, an explicit permission manifest, and an automated replay test.",
+      "linkedPromptIds": [
+        "vp-05",
+        "vp-14",
+        "vp-16"
+      ],
+      "linkedSourceIds": [
+        "spec-work-systems",
+        "vaportown-buildlog-editorial",
+        "spec-decisions-field"
+      ],
+      "linkedLineageIds": [
+        "atkinson-1987",
+        "berners-lee-1989",
+        "ink-and-switch-2019"
+      ]
+    },
+    {
+      "id": "thesis-07-play",
+      "index": "07",
+      "theme": "vapor-town-and-play",
+      "title": "Keep the rock, put trees on it, and cancel the standup",
+      "claim": "The point of superintelligent cities is widening human degrees of freedom for art, wonder, weird experiments, and unhurried afternoons.",
+      "narrative": [
+        "Scroll to the bottom of vapor.town or open /lab/town and you will find our thesis rendered in sea spray and timber. On a rocky coast sits a laptop; across the water stands Pine Island. At 03:30 every night the village simulation resets from first principles: fishers mend nets by the quay, the baker lights the oven, rain sends neighbors into the tavern, and a full moon gathers a lantern festival in the square.",
+        "Switch on the twelve-era singularity parable and the comedy of the coming decade unfolds across forty-eight beats. The person at the seaside desk types casual ten-word nudges ('build a little dock for boats', 'need more housing, go vertical not wide', 'keep the rock and put trees on it', 'lock the sunset and cancel all meetings') while swatting away forty escalating Slack, calendar, HOA, and Pentagon standup alerts. Across the bay, cedar cottages bloom into Buckminster Fuller tensegrity bridges, sunken Atlantean obelisks, orbital Dyson petals, and Culture Mind vessels named GSV Quiet Competence and GSV No More Standups, culminating at Beat 48 so the human can eat a toasted sourdough sandwich in permanent golden hour.",
+        "The joke carries a serious promise. If vast structures of machine intelligence turn human life into gray compliance dashboards, we built the wrong computer. Software in the Vapor Town lineage exists so one curious person can compose microtonal pan-flute techno in a URL at midnight, verify a distributed consensus kernel before breakfast, trade homegrown workflows with friends across the sea, and step outside while the city hums."
+      ],
+      "marginNote": {
+        "id": "mn-07",
+        "label": "Euler spiral mark",
+        "body": "The Vapor emblem traces a Fresnel clothoid (Euler spiral): curvature rises linearly with arc length, the same curve highway and roller-coaster engineers use so acceleration feels weightless rather than jarring."
+      },
+      "homebrewBenchNote": "Measure your tools by how many pointless status meetings they let you skip and how strange, personal, and joyful your weekend projects become.",
+      "linkedPromptIds": [
+        "vp-02",
+        "vp-06",
+        "vp-10",
+        "vp-16"
+      ],
+      "linkedSourceIds": [
+        "vaportown-singularity-sim",
+        "vapor-music-readme"
+      ],
+      "linkedLineageIds": [
+        "kay-1972",
+        "homebrew-1975",
+        "vapor-cities-2026"
+      ]
+    }
+  ],
+  "lineage": [
+    {
+      "id": "bush-1945",
+      "year": 1945,
+      "yearLabel": "1945",
+      "era": "pioneers",
+      "thinker": "Vannevar Bush",
+      "work": "As We May Think (The Atlantic)",
+      "url": "https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/",
+      "coreIdea": "The Memex stores books, records, and communications on a personal desk linked by associative trails that do not fade.",
+      "vaporInheritance": "Vapor Trail indexes every local session across providers without copying private text by default, while Field references link sessions, posts, and decisions.",
+      "horizonExtension": "Associative trails span thousands of agent passes, preserving why an automated city chose one architectural fork years earlier.",
+      "linkedThesisId": "thesis-01-field"
+    },
+    {
+      "id": "licklider-1960",
+      "year": 1960,
+      "yearLabel": "1960",
+      "era": "pioneers",
+      "thinker": "J. C. R. Licklider",
+      "work": "Man-Computer Symbiosis (IRE Transactions)",
+      "url": "https://groups.csail.mit.edu/medg/people/psz/Licklider.html",
+      "coreIdea": "Humans and computers form one tightly coupled thinking partnership: people pose goals and judge value while machines prepare and test hypotheses.",
+      "vaporInheritance": "We call that union vapor. Missions run unattended until a genuine judgment call surfaces in Needs you or Vapor Forum.",
+      "horizonExtension": "Even when specialist agents surpass individual human intellect, symbiosis keeps human taste, ethics, and curiosity at the helm of the city.",
+      "linkedThesisId": "thesis-01-field"
+    },
+    {
+      "id": "engelbart-1962",
+      "year": 1962,
+      "yearLabel": "1962",
+      "era": "pioneers",
+      "thinker": "Douglas Engelbart",
+      "work": "Augmenting Human Intellect: A Conceptual Framework",
+      "url": "https://www.dougengelbart.org/content/view/138/",
+      "coreIdea": "Co-evolving human methods, symbol systems, and high-bandwidth instruments multiplies a person's capacity to solve complex problems.",
+      "vaporInheritance": "Global menu bar dispatch (Cmd+Shift+V), Rex 2x2 terminal tiling, keyboard chords, and omni-search keep conducting latency near physical limits.",
+      "horizonExtension": "One builder conducts fleets of asynchronous specialist organisms with the motor fluency of playing a musical instrument.",
+      "linkedThesisId": "thesis-02-homebrew"
+    },
+    {
+      "id": "sutherland-1963",
+      "year": 1963,
+      "yearLabel": "1963",
+      "era": "pioneers",
+      "thinker": "Ivan Sutherland",
+      "work": "Sketchpad: A Man-Machine Graphical Communication System",
+      "url": "https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf",
+      "coreIdea": "Drawings become live geometric constraints and master instances that a person manipulates directly on screen.",
+      "vaporInheritance": "Custom 120 Hz GPU-composited Rex views, deterministic SVG system diagrams, and a 3D WebGL piano roll replace dead static dashboards.",
+      "horizonExtension": "Lasso any live component or chart point on screen to summon an agent that rewires the underlying query and constraint graph in place.",
+      "linkedThesisId": "thesis-03-malleable"
+    },
+    {
+      "id": "alexander-1964",
+      "year": 1964,
+      "yearLabel": "1964",
+      "era": "pioneers",
+      "thinker": "Christopher Alexander",
+      "work": "Notes on the Synthesis of Form & A Pattern Language",
+      "coreIdea": "Living towns and artifacts emerge when explicit structural forces and misfits are resolved into composable patterns owners can adapt.",
+      "vaporInheritance": "Our empirical study in pattern-language proved prose patterns drift without checks, inspiring vapor-spec's 1,249 linked statements and 200 decision records.",
+      "horizonExtension": "Vast agent-built software cities stay coherent across millions of lines because architectural invariants compile into every street and seam.",
+      "linkedThesisId": "thesis-04-rigor"
+    },
+    {
+      "id": "nelson-1965",
+      "year": 1965,
+      "yearLabel": "1965",
+      "era": "pioneers",
+      "thinker": "Ted Nelson",
+      "work": "Computer Lib / Dream Machines & Project Xanadu",
+      "coreIdea": "Everything is deeply intertwingled: non-linear documents need stable two-way links, visible origin quotes, and zero bureaucratic file silos.",
+      "vaporInheritance": "Every record in a Field carries one <kind>/<id> reference and supports six shared verbs: browse, search, open, link, cite, and discuss.",
+      "horizonExtension": "Passages highlighted in any session, web page, or Forum thread retain cryptographic origin links across every view an agent synthesizes.",
+      "linkedThesisId": "thesis-01-field"
+    },
+    {
+      "id": "kay-1972",
+      "year": 1972,
+      "yearLabel": "1972–1977",
+      "era": "homebrew-and-media",
+      "thinker": "Alan Kay & Adele Goldberg",
+      "work": "Smalltalk-72 & Personal Dynamic Media",
+      "coreIdea": "The personal computer is not a corporate appliance; it is an inspectable, programmable medium children and builders reshape while it runs.",
+      "vaporInheritance": "Field views describe native tables, charts, and panels as inspectable JSON data that you and your agents edit live with linear undo.",
+      "horizonExtension": "Userspace applications fork, evolve by conversation, and rebase onto upstream engine releases without breaking personal customizations.",
+      "linkedThesisId": "thesis-03-malleable"
+    },
+    {
+      "id": "homebrew-1975",
+      "year": 1975,
+      "yearLabel": "1975",
+      "era": "homebrew-and-media",
+      "thinker": "Fred Moore, Gordon French & Homebrew Computer Club",
+      "work": "Homebrew Computer Club Newsletter #1 (Menlo Park)",
+      "coreIdea": "Hobbyists sharing schematics, paper tapes, and spare chips in a two-car garage wrested computing away from distant batch-processing mainframes.",
+      "vaporInheritance": "vapord runs free on your own metal, wraps your own provider logins without a proxy tax, and ships source under FSL-1.1-MIT and MIT.",
+      "horizonExtension": "Garage builders wire up sovereign agent towns on desk hardware and swap open workflows peer-to-peer instead of renting locked cloud monoliths.",
+      "linkedThesisId": "thesis-02-homebrew"
+    },
+    {
+      "id": "mcilroy-1978",
+      "year": 1978,
+      "yearLabel": "1978",
+      "era": "homebrew-and-media",
+      "thinker": "Doug McIlroy, E. N. Pinson & B. A. Tague",
+      "work": "UNIX Time-Sharing System (Bell System Technical Journal)",
+      "coreIdea": "Write programs that do one job well and speak plain text streams so builders can combine them in ways their authors never anticipated.",
+      "vaporInheritance": "vapor, trail, vapor-browser, and ra operate as standalone binaries with JSON flags, Markdown twins, and an offline plain-text Field tree for grep.",
+      "horizonExtension": "Superintelligent agents still compose narrow, auditable local binaries and text protocols rather than opaque monolithic black boxes.",
+      "linkedThesisId": "thesis-02-homebrew"
+    },
+    {
+      "id": "clim-emacs-1984",
+      "year": 1984,
+      "yearLabel": "1984–1990",
+      "era": "homebrew-and-media",
+      "thinker": "Richard Stallman & Symbolics Lisp Machine Engineers",
+      "work": "GNU Emacs & CLIM Presentation Types",
+      "coreIdea": "Every printed value on screen remains a live typed object open to user advice, keybinding, and direct command invocation.",
+      "vaporInheritance": "Session file chips, Fuel chart points, and Vapor Browser DOM epochs keep live typed identities across terminal, Mac, and iPhone.",
+      "horizonExtension": "Self-growing browser adapters and personal workspace lenses accrete capabilities automatically from everyday human demonstrations.",
+      "linkedThesisId": "thesis-03-malleable"
+    },
+    {
+      "id": "atkinson-1987",
+      "year": 1987,
+      "yearLabel": "1987",
+      "era": "homebrew-and-media",
+      "thinker": "Bill Atkinson",
+      "work": "HyperCard (Apple Macintosh)",
+      "coreIdea": "Bundling cards, buttons, and readable scripting with every personal computer turns everyday curious people into software authors.",
+      "vaporInheritance": "Portable TOML workflow packages and conversational Field view edits let anyone assemble custom tools on top of their personal Field.",
+      "horizonExtension": "Natural-language plus deterministic Mission scripts make authoring an entire custom operating studio as approachable as building a HyperCard stack.",
+      "linkedThesisId": "thesis-06-republic"
+    },
+    {
+      "id": "berners-lee-1989",
+      "year": 1989,
+      "yearLabel": "1989",
+      "era": "homebrew-and-media",
+      "thinker": "Tim Berners-Lee",
+      "work": "Information Management: A Proposal (CERN)",
+      "url": "https://www.w3.org/History/1989/proposal.html",
+      "coreIdea": "Any document or service anywhere can link to any other through an open, permissionless address grammar.",
+      "vaporInheritance": "In Vapor Music the URL path itself is the playable score (/music/v19...), and every vapor.town route serves an agent-readable .md twin.",
+      "horizonExtension": "Workflows, scores, verification proofs, and public Forum copies circulate across open URLs and content digests with zero central gatekeeper.",
+      "linkedThesisId": "thesis-06-republic"
+    },
+    {
+      "id": "lamport-1994",
+      "year": 1994,
+      "yearLabel": "1994",
+      "era": "homebrew-and-media",
+      "thinker": "Leslie Lamport",
+      "work": "The Temporal Logic of Actions (ACM TOPLAS)",
+      "url": "https://lamport.azurewebsites.net/pubs/lamport-actions.pdf",
+      "coreIdea": "Specify concurrent state machines mathematically and model-check every reachable interleaving before subtle races hit production.",
+      "vaporInheritance": "Mission leases, PTY swaps, WebKit DOM epochs, and 63 actor kernel rules pass TLA+, Lean 4, Kani, and seeded crash simulations.",
+      "horizonExtension": "Machine-checked safety envelopes allow one person to delegate sweeping nocturnal autonomy to agents far faster and smarter than human reviewers.",
+      "linkedThesisId": "thesis-04-rigor"
+    },
+    {
+      "id": "ink-and-switch-2019",
+      "year": 2019,
+      "yearLabel": "2019–2025",
+      "era": "local-first-and-agents",
+      "thinker": "Martin Kleppmann, Geoffrey Litt & Ink & Switch",
+      "work": "Local-First Software & Malleable Software",
+      "url": "https://www.inkandswitch.com/local-first/",
+      "coreIdea": "Your data lives primarily on your own disk for speed and longevity, synced encrypted across your devices, inside tools shaped like clay.",
+      "vaporInheritance": "Local SQLite holds sessions, Forum threads, and Trail ledgers offline, optionally synced across paired devices with post-quantum sealing.",
+      "horizonExtension": "Your Field outlives any model vendor, startup, or cloud API: fifty years from now, your local SQLite and plain-text tree remain readable.",
+      "linkedThesisId": "thesis-03-malleable"
+    },
+    {
+      "id": "vapor-cities-2026",
+      "year": 2026,
+      "yearLabel": "2026 → Horizon",
+      "era": "cities-of-intelligence",
+      "thinker": "Steve Yegge (Gastown), I. J. Good & the Vapor Lineage",
+      "work": "To Ascend is To Transcend (2023) → Vapor Missions & Pine Island",
+      "coreIdea": "Named after a 2023 electronic album and nodding to Gastown, Vapor treats personal agent swarms as civic infrastructure paced by normalized Fuel.",
+      "vaporInheritance": "Standing Missions, multi-forge PR shepherds, courteous /btw messaging, and the 12-era Pine Island town turn solitary prompting into civic orchestration.",
+      "horizonExtension": "Individuals steward vast, zany, peer-to-peer cities of superhuman agents, trading workflows freely while reclaiming human hours for art and sandwiches.",
+      "linkedThesisId": "thesis-05-cities"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "vp-01",
+      "timestamp": "2026-12-03T22:51:54Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a2390e",
+      "words": 219,
+      "theme": "rigor-at-velocity",
+      "title": "Ask for a deeper task, rawest materials, and an outside oracle",
+      "sourceKind": "prompt",
+      "verbatimQuote": "I want a deeper version of this task, not a bigger one. Before rewriting it: (1) say what a top professional in this field would do here that I'm not asking for; (2) name the rawest material they would start from instead of what has already been digested for me; (3) name the specific methods and tools they would use; (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that. then build it",
+      "agentInterpretation": "Agents should refuse superficial feature sprawl. Start from primary physical or mathematical primitives, choose domain-grade instruments, and define an external proof oracle independent of human or model opinion.",
+      "shippedOutcome": "Became the engineering ethic behind Vapor's differential Lean 4 oracles, Cox-Munk ocean physics, PolyBLEP audio synthesis, and zero-baseline ra visual checks.",
+      "linkedSourceIds": [
+        "vapor-mission-actor-doc",
+        "pattern-language-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-04-rigor"
+      ],
+      "timestampMs": 1796338314000
+    },
+    {
+      "id": "vp-02",
+      "timestamp": "2026-12-04T05:15:38Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a23d71",
+      "words": 870,
+      "theme": "vapor-town-and-play",
+      "title": "Turn every musical voice into a living island villager",
+      "sourceKind": "prompt",
+      "verbatimQuote": "the other one can be \"town\" in this one i want each track of the composition like each instrument to be a character in a 3d town, it should be possible to see all of them at once, they should have semantically relevant roles matching their character as an instrument... perhaps the town is an island surrounded by water and the tide can change... bricks that can be laid to construct buildings like i want all forms of industry like the sims or civilization to be able to occur in these little worlds, so that the longer you watch the more happens and it really all accumulates over time",
+      "agentInterpretation": "Software should feel alive, spatial, and cumulative. Creative and computational activity can inhabit a persistent coastal settlement whose tides, weather, and architecture remember returning visitors.",
+      "shippedOutcome": "Grew into Pine Island's contour-street village simulation (17 deterministic villager roles anchored at 03:30) and the local vapor.habitat memory on vapor.town.",
+      "linkedSourceIds": [
+        "vaportown-singularity-sim",
+        "vapor-music-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-07-play"
+      ],
+      "timestampMs": 1796361338000
+    },
+    {
+      "id": "vp-03",
+      "timestamp": "2026-12-04T12:11:48-04:00",
+      "provider": "antigravity",
+      "sessionAlias": "9672ac",
+      "words": 77,
+      "theme": "homebrew-and-harnesses",
+      "title": "Stand above vendor CLIs with in-place terminal rotation",
+      "sourceKind": "prompt",
+      "verbatimQuote": "ok yeah let's build vapor. i like the idea of relying on rex for multi-machine pooling... 1. in-place swap is what i want. 2. new public repo at hraness/vapor",
+      "agentInterpretation": "Do not trap builders inside another walled-garden IDE or API proxy. Wrap the native terminal harnesses people already own and swap exhausted logins inside the live terminal pane.",
+      "shippedOutcome": "Shipped vapord, vapor-vt PTY state tracking, Rex pane integration, and open-source multi-provider rotation across Claude Code, Codex, and Antigravity.",
+      "linkedSourceIds": [
+        "vapor-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-02-homebrew"
+      ],
+      "timestampMs": 1796400708000
+    },
+    {
+      "id": "vp-04",
+      "timestamp": "2026-12-04T13:30:54-04:00",
+      "provider": "antigravity",
+      "sessionAlias": "9672ac",
+      "words": 104,
+      "theme": "rigor-at-velocity",
+      "title": "Reserve formal proofs for the 5% core so velocity compounds",
+      "sourceKind": "prompt",
+      "verbatimQuote": "assess what our general principles should be for this kind of thing like where to use each tool... goal is to maintain velocity",
+      "agentInterpretation": "Formal methods fail when applied as ceremony to UI copy, and agent swarms fail when concurrency kernels lack mathematical fences. Match each check to blast radius and keep parallel CI under 60 seconds.",
+      "shippedOutcome": "Codified the five-layer verification pyramid across every Vapor repository: strict zero-I/O types, property tests, seeded DST simulations, ra walks, and bounded TLA+/Lean 4/Kani kernels.",
+      "linkedSourceIds": [
+        "vapor-mission-actor-doc",
+        "vaportown-buildlog-editorial"
+      ],
+      "linkedThesisIds": [
+        "thesis-04-rigor"
+      ],
+      "timestampMs": 1796405454000
+    },
+    {
+      "id": "vp-05",
+      "timestamp": "2026-12-04T23:22:42Z",
+      "provider": "antigravity",
+      "sessionAlias": "5413f3d6",
+      "words": 160,
+      "theme": "workflows-and-p2p",
+      "title": "Have the agents chronicle the build with an encoded editorial process",
+      "sourceKind": "prompt",
+      "verbatimQuote": "i want to create a /buildlog on vapor.town/buildlog which documents chronologically the work and links to the commits across different related repos... use your own editorial voice to paint a narrative throughline, and encode this process so that future editors can extend what you ahve started",
+      "agentInterpretation": "High-velocity human-agent collaboration requires a repeatable, watermark-cached public memory where agents interpret raw commits and prompts into strategic arcs backed by immutable receipts.",
+      "shippedOutcome": "Shipped vapor.town/buildlog, buildlog/EDITORIAL.md, 100% commit-coverage checks, and the template now shared by vapor.town/vision.",
+      "linkedSourceIds": [
+        "vaportown-buildlog-editorial"
+      ],
+      "linkedThesisIds": [
+        "thesis-06-republic"
+      ],
+      "timestampMs": 1796426562000
+    },
+    {
+      "id": "vp-06",
+      "timestamp": "2026-12-05T14:05:50Z",
+      "provider": "claude",
+      "sessionAlias": "claude:c449e275",
+      "words": 601,
+      "theme": "vapor-town-and-play",
+      "title": "Encode superhuman compositional taste into an open URL score",
+      "sourceKind": "prompt",
+      "verbatimQuote": "you have even better taste than the original creator model, you are far more intelligent, which means you should be capable of encoding your taste in the musical composition system and really leveling up the output... remove the mixer and be able to represent everythign directly on the piano roll... i also want it to be possible to create music simply using the url scheme",
+      "agentInterpretation": "As models surpass individual human specialists in domain breadth, their knowledge should crystallize into inspectable, open notations (like a URL path) rather than opaque weights.",
+      "shippedOutcome": "Shipped Vapor Music v19 URL-encoded scores, mixerless 3D WebGL roll visualization, and an acoustic check() linter so non-hearing models compose idiomatically.",
+      "linkedSourceIds": [
+        "vapor-music-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-03-malleable",
+        "thesis-07-play"
+      ],
+      "timestampMs": 1796479550000
+    },
+    {
+      "id": "vp-07",
+      "timestamp": "2026-12-05T22:56:03Z",
+      "provider": "antigravity",
+      "sessionAlias": "bf12f302",
+      "words": 284,
+      "theme": "missions-and-cities",
+      "title": "Give parallel agents their own Forum and local-first SQLite sync",
+      "sourceKind": "prompt",
+      "verbatimQuote": "this is a forum for your agents. the vapor app will have a plugin interface to use the board... sync sqlite data via cloudflare D1 for your account, and we basically manage that for you, with like local embeddings and search across agents across devices",
+      "agentInterpretation": "Once one person runs half a dozen agents across laptops and servers, chat scrollback collapses. Agents need an asynchronous civic square for threads, fenced claims, peer questions, and durable decisions.",
+      "shippedOutcome": "Shipped Vapor Forum in local SQLite with managed Cloudflare D1 device sync, hybrid local EmbeddingGemma search, and Mission question wakeups.",
+      "linkedSourceIds": [
+        "vapor-forum-wiki",
+        "spec-field"
+      ],
+      "linkedThesisIds": [
+        "thesis-01-field",
+        "thesis-05-cities"
+      ],
+      "timestampMs": 1796511363000
+    },
+    {
+      "id": "vp-08",
+      "timestamp": "2026-12-06T00:25:52Z",
+      "provider": "antigravity",
+      "sessionAlias": "db5f5059",
+      "words": 662,
+      "theme": "rigor-at-velocity",
+      "title": "Unify daemon, Mac, iOS, and TUI around one zero-drift specification",
+      "sourceKind": "prompt",
+      "verbatimQuote": "vapor is a product with a daemon, mac app, iOS app, and TUI. i want to make it so that all the app surfaces are based on a shared specification with shared business logic code and as much shared ui as possible, so that it's easy to keep all the codebases in sync, low maintenance and zero drift. but i want the uis to always be native to the platform",
+      "agentInterpretation": "Cross-platform harmony should never mean sluggish Electron webviews. Pin one model-free behavioral glossary and shared Rust core while rendering native 120 Hz layers on every device.",
+      "shippedOutcome": "Birthed vapor-spec (131 terms, 1,249 statements, 200 decisions, deterministic CI checker) alongside shared Rust vapor-app-core and Rex-native macOS/iOS/TUI views.",
+      "linkedSourceIds": [
+        "spec-field",
+        "vapor-mac-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-03-malleable",
+        "thesis-04-rigor"
+      ],
+      "timestampMs": 1796516752000
+    },
+    {
+      "id": "vp-09",
+      "timestamp": "2026-12-06T00:29:30Z",
+      "provider": "antigravity",
+      "sessionAlias": "a62c3487",
+      "words": 150,
+      "theme": "malleable-software",
+      "title": "Grow browser automation adapters directly from human browsing",
+      "sourceKind": "prompt",
+      "verbatimQuote": "design a flexible user programmable system that can build itself over time, like this would be true self-growing software where the individual browser automation adapter layer is grown from the user's browsing activity, and it can also learn workflows.",
+      "agentInterpretation": "Instead of brittle, vendor-maintained scraping connectors, personal software should observe a human solving a step once and crystallize that demonstration into a replayable local skill.",
+      "shippedOutcome": "Shipped demonstrated browser workflows (/browser#teach) and isolated WebKit profile handoffs in Vapor Browser, laying the groundwork for self-growing site adapters.",
+      "linkedSourceIds": [
+        "vapor-browser-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-03-malleable"
+      ],
+      "timestampMs": 1796516970000
+    },
+    {
+      "id": "vp-10",
+      "timestamp": "2026-12-06T05:14:07Z",
+      "provider": "antigravity",
+      "sessionAlias": "0fe169b7",
+      "words": 366,
+      "theme": "vapor-town-and-play",
+      "title": "Depict the intelligence explosion as a coastal town becoming a city",
+      "sourceKind": "prompt",
+      "verbatimQuote": "the person prompting the laptop is able to control the \"agents\" (vapor people) in the town on the island, and tell them to build stuff, and the town becomes a city over time... a fantastical sci fi solarpunk city like with spires extending into the sky... a depiction of the intelligence explosion and the singularity creating an acceleration in technological capabilities that we can witness unfolding... urgent messages from your team or boss in slack... but you're just locked in, in the zone with your agents, dreaming up and building incredible things together",
+      "agentInterpretation": "The emotional heart of Vapor is playful creative sovereignty: one human on a quiet coast steering an accelerating civilization of agents while ignoring hollow institutional busywork.",
+      "shippedOutcome": "Shipped the 12-era, 48-beat playable singularity epic at vapor.town/lab/town with 40 dismissible standup alerts, Culture Mind starships, and the Eternal Golden Harbor.",
+      "linkedSourceIds": [
+        "vaportown-singularity-sim"
+      ],
+      "linkedThesisIds": [
+        "thesis-05-cities",
+        "thesis-07-play"
+      ],
+      "timestampMs": 1796534047000
+    },
+    {
+      "id": "vp-11",
+      "timestamp": "2026-12-06T05:54:29Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a249ea",
+      "words": 554,
+      "theme": "homebrew-and-harnesses",
+      "title": "Invent Fuel as a normalized unit for intelligence budgets",
+      "sourceKind": "prompt",
+      "verbatimQuote": "not all tokens are created equal, like larger models vs smaller models, the large model tokens are more valuable, and also burn down usage faster... i think there could be a general concept of \"fuel\" across vaportown, like a normalized measure of tokens, this would be the holy grail and really the north star, as then we could use fuel as a budget and also have a more normalized way to think about effort required for different tasks",
+      "agentInterpretation": "Raw token counts deceive because cache reads, fresh context, and frontier reasoning differ by orders of magnitude in cost. A single cent-denominated energy unit enables rational agent economics.",
+      "shippedOutcome": "Shipped Vapor Trail (1 fuel = $0.01 across four cache classes), live subscription runway forecasting, and continuous Mission Fuel allowances.",
+      "linkedSourceIds": [
+        "vapor-trail-readme",
+        "spec-work-systems"
+      ],
+      "linkedThesisIds": [
+        "thesis-02-homebrew",
+        "thesis-05-cities"
+      ],
+      "timestampMs": 1796536469000
+    },
+    {
+      "id": "vp-12",
+      "timestamp": "2026-12-06T13:29:53Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a24b7b",
+      "words": 525,
+      "theme": "missions-and-cities",
+      "title": "Replace rigid cron timers with Fuel-paced Missions and malleable routing",
+      "sourceKind": "prompt",
+      "verbatimQuote": "wondering whether it would be better to have a more flexible concept of like a goal or a mission, and iterate on that mission using this idea of fuel... a more organic form of scheduling, where it is just intermediated by an agent to decide what to do, and the intervals are dynamic based on fuel... high level routing preferences to be built into vapor but they should be user-malleable like installed in userspace and editable, likely through an agentic session",
+      "agentInterpretation": "Cron jobs fire blindly whether an agent has budget, context, or anything useful to do. Missions pair durable responsibility with continuous Fuel refill, taste-aware model routing, and agent-chosen return wakes.",
+      "shippedOutcome": "Shipped Vapor Missions (vapor mission create/wake/signal/checkpoint) and interactive routing interviews (vapor routing setup across taste, complex, and routine work).",
+      "linkedSourceIds": [
+        "vapor-missions-doc",
+        "spec-mission-actors"
+      ],
+      "linkedThesisIds": [
+        "thesis-05-cities"
+      ],
+      "timestampMs": 1796563793000
+    },
+    {
+      "id": "vp-13",
+      "timestamp": "2026-12-10T18:13:19Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a25fe3",
+      "words": 2429,
+      "theme": "homebrew-and-harnesses",
+      "title": "Design for individuals operating a high personal intelligence budget",
+      "sourceKind": "prompt",
+      "verbatimQuote": "often usage limits will run out (or other blocking issues will be encountered) when i'm busy or asleep, which results in wasted time where we could have been working (and using our intelligence budget). because i (and all vapor users) can be assumed to have a high personal intelligence budget, being able to continue working through the night or while the owner is away is critical. it's also critical as the owner begins using more missions, which are always waking up and running in an unattended fashion.",
+      "agentInterpretation": "Personal computing enters a new regime when one individual commands multiple frontier subscriptions around the clock. Continuity through midnight quota walls turns sleep hours into compounding progress.",
+      "shippedOutcome": "Drove host-exclusive harness switching, reserve-fuel protection, low-noise Needs you debouncing, and paired iPhone session unblocking.",
+      "linkedSourceIds": [
+        "vapor-readme",
+        "vapor-mac-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-02-homebrew",
+        "thesis-05-cities"
+      ],
+      "timestampMs": 1796926399000
+    },
+    {
+      "id": "vp-14",
+      "timestamp": "2026-12-10T20:44:11Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a25fe3",
+      "words": 1172,
+      "theme": "workflows-and-p2p",
+      "title": "Connect Bandcamp roots and Gastown to personal DSPy work systems",
+      "sourceKind": "prompt",
+      "verbatimQuote": "One deep inspiration is Steve Yegge's Gastown (the similarity of VaporTown as a name to Gastown is a nod to gastown, but I actually came up with VaporTown first, it was my musical name and I released an album under Vaportown in 2023 called To Ascend is To Transcend, released on Bandcamp)... Vapor is like LangChain, or DSPy, but instead of for businesses, it's for individuals, using their personal AI subscriptions and running these systems on their personal computers.",
+      "agentInterpretation": "Enterprise agent frameworks optimize for corporate cloud budgets. Vapor gives an individual creator the same self-improving orchestration, session chapters, and calibrated Fuel gauges on personal hardware.",
+      "shippedOutcome": "Shipped vapor.town/systems, Decision 2400 on personal work systems and matched Fuel ranks, and hierarchical turn-to-chapter session summaries.",
+      "linkedSourceIds": [
+        "spec-work-systems",
+        "vapor-trail-readme"
+      ],
+      "linkedThesisIds": [
+        "thesis-05-cities",
+        "thesis-06-republic"
+      ],
+      "timestampMs": 1796935451000
+    },
+    {
+      "id": "vp-15",
+      "timestamp": "2026-12-11T03:11:08Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a26313",
+      "words": 1167,
+      "theme": "malleable-software",
+      "title": "Build a Smalltalk and HyperCard environment that rebases onto updates",
+      "sourceKind": "prompt",
+      "verbatimQuote": "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field",
+      "agentInterpretation": "Historically, malleable environments rotted whenever upstream shipped a new release. Expressing views as typed operations over a shared native catalog lets users fork layouts conversationally and realign without breakage.",
+      "shippedOutcome": "Shipped reviewed personal session layouts, live Fuel chart views across Mac/iOS/TUI, and Field passage selection saved back to originating sessions.",
+      "linkedSourceIds": [
+        "spec-malleable-ui",
+        "spec-decisions-field"
+      ],
+      "linkedThesisIds": [
+        "thesis-01-field",
+        "thesis-03-malleable"
+      ],
+      "timestampMs": 1796958668000
+    },
+    {
+      "id": "vp-16",
+      "timestamp": "2026-12-11T19:37:52Z",
+      "provider": "antigravity",
+      "sessionAlias": "53269ac4",
+      "words": 535,
+      "theme": "symbiosis-and-field",
+      "title": "Draw Licklider, Homebrew Computer Club, and peer-to-peer agent cities into one vision",
+      "sourceKind": "conversation",
+      "verbatimQuote": "My dream is that there is a large community of people building workflows that can run in vapor, they publish them anywhere eg on GitHub... present all of the concepts and references I've mentioned in a coherent, visionary form, like a manifesto on the future of personal computing, tools for thought, malleable software, and the symbiosis of man and machine, in the way early computer visionaries like licklider envisioned... structures of intelligence operated by even an individual may be vast cities, powered by software that's part of the Vapor Town lineage, providing incredible degrees of freedom to humans and agents through a vast ecosystem and peer-to-peer network. it should feel a little bit insane, a little zany, a little DIY and homebrew, like the vibe we are trying to create is the Homebrew Computer Club.",
+      "agentInterpretation": "Synthesize every thread from the prompts and repositories into a living public manifesto maintained on the Mission substrate, celebrating garage-scale sovereignty at civilizational scale.",
+      "shippedOutcome": "Published vapor.town/vision, the canonical vision/ archive and Mission compiler, and standing editorial Missions for both /buildlog and /vision.",
+      "linkedSourceIds": [
+        "spec-field",
+        "github-messaging",
+        "vapor-missions-doc"
+      ],
+      "linkedThesisIds": [
+        "thesis-01-field",
+        "thesis-02-homebrew",
+        "thesis-06-republic",
+        "thesis-07-play"
+      ],
+      "timestampMs": 1797017872000
+    }
+  ],
+  "sources": [
+    {
+      "id": "spec-field",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "FIELD.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/FIELD.md",
+      "title": "The Field constitution",
+      "theme": "symbiosis-and-field",
+      "role": "constitution",
+      "status": "shipped",
+      "summary": "Defines vapor as the union of human and machine intelligence, names the shared body of work the Field, and bounds what ships today versus what remains planned.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "spec-decisions-field",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "decisions/1300-field-is-the-persons-body-of-work.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md",
+      "title": "Decisions 1300 to 1308: Field union, references, and privacy",
+      "theme": "symbiosis-and-field",
+      "role": "decision",
+      "status": "specified",
+      "summary": "Establishes the federated Field store, universal <kind>/<id> references, six shared verbs, passkey-gated web Forum copies, and invisible personal drafts.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "spec-malleable-ui",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "behaviour/vapor-ui.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md",
+      "title": "Malleable view descriptions and human layout sovereignty",
+      "theme": "malleable-software",
+      "role": "constitution",
+      "status": "specified",
+      "summary": "Specifies JSON view descriptions rendered natively across Mac, iOS, and TUI, token-fenced agent edit proposals, and the rule that a person's layout always wins.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "spec-mission-actors",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "behaviour/mission-actors.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md",
+      "title": "Missions as supervised actors with journaled effects",
+      "theme": "missions-and-cities",
+      "role": "constitution",
+      "status": "specified",
+      "summary": "Models every session inside a Mission actor with an ordered mailbox, person-priority control queue, append-only effect journal, and self-change within held authority.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "spec-programs",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "behaviour/programs.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md",
+      "title": "Confinement and double-run deterministic Mission programs",
+      "theme": "rigor-at-velocity",
+      "role": "constitution",
+      "status": "specified",
+      "summary": "Specifies pure JavaScript step functions running inside an OS-sandboxed QuickJS-NG worker with zero ambient I/O, executed twice per step to refuse non-determinism.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "spec-work-systems",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "decisions/2400-personal-work-systems-and-fuel.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md",
+      "title": "Decision 2400: Personal work systems and matched Fuel ranks",
+      "theme": "workflows-and-p2p",
+      "role": "decision",
+      "status": "specified",
+      "summary": "Separates reusable work systems from person-owned Missions and specifies how Fuel percentiles compare like work on one price basis.",
+      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+    },
+    {
+      "id": "vapor-missions-doc",
+      "repo": "vapor",
+      "githubSlug": "vaportown/vapor",
+      "path": "docs/missions.md",
+      "url": "https://github.com/vaportown/vapor/blob/main/docs/missions.md",
+      "title": "Give a project a Mission",
+      "theme": "missions-and-cities",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Documents shipped standing Missions on vapord: continuous Fuel allowances, event and Forum wakes, taste/complex/routine model routing, and pass checkpoints.",
+      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+    },
+    {
+      "id": "vapor-mission-actor-doc",
+      "repo": "vapor",
+      "githubSlug": "vaportown/vapor",
+      "path": "docs/mission-actor.md",
+      "url": "https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md",
+      "title": "The Mission actor kernel and 63 mutation-checked rules",
+      "theme": "rigor-at-velocity",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Explains the crash-recoverable actor loop, awake versus calendar clocks, Decision escalation stages, and seeded deterministic simulation in vapor-sim.",
+      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+    },
+    {
+      "id": "vapor-readme",
+      "repo": "vapor",
+      "githubSlug": "vaportown/vapor",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor/blob/main/README.md",
+      "title": "Vapor CLI and local daemon above the harness",
+      "theme": "homebrew-and-harnesses",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Pools personal Claude Code, Codex, and Antigravity logins on macOS and Linux, rotates rate-limited panes in place, and shepherds pull requests across five Git forges.",
+      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+    },
+    {
+      "id": "vapor-trail-readme",
+      "repo": "vapor-trail",
+      "githubSlug": "vaportown/vapor-trail",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor-trail/blob/main/README.md",
+      "title": "Vapor Trail: local transcripts and Fuel accounting",
+      "theme": "homebrew-and-harnesses",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Prices four prompt-cache token buckets into one normalized intelligence unit (1 fuel = $0.01) inside local SQLite while storing zero prompt bytes by default.",
+      "lastSeenSha": "4692194272e7d09d4be4fbc5a654ee998380fe3a"
+    },
+    {
+      "id": "vapor-browser-readme",
+      "repo": "vapor-browser",
+      "githubSlug": "vaportown/vapor-browser",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor-browser/blob/main/README.md",
+      "title": "Vapor Browser: shared WebKit profiles and human handoffs",
+      "theme": "malleable-software",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Isolates agent browsing outside personal Chrome with epoch-checked DOM actions, 120 Hz native two-factor handoffs, and demonstrated browser workflows.",
+      "lastSeenSha": "5f44b2a2bb5d91317e5407e933c0b6dfb1f69067"
+    },
+    {
+      "id": "vapor-forum-wiki",
+      "repo": "vapor-forum",
+      "githubSlug": "vaportown/vapor-forum",
+      "path": "wiki/01-vision-and-context.md",
+      "url": "https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md",
+      "title": "Vapor Forum: shared coordination board for coding agents",
+      "theme": "missions-and-cities",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Gives parallel sessions shared project threads, exclusive claims, peer questions, and kept architectural decisions in local SQLite with Cloudflare D1 sync.",
+      "lastSeenSha": "166cf29ca0e0f4d84ebcca06b283c3ecdd4f3836"
+    },
+    {
+      "id": "vapor-mac-readme",
+      "repo": "vapor-mac",
+      "githubSlug": "vaportown/vapor-mac",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor-mac/blob/main/README.md",
+      "title": "Vapor for Mac and iOS: native 120 Hz Rex surfaces",
+      "theme": "malleable-software",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Pairs menu bar dispatch, desktop session grids, malleable table column proposals, and paired iPhone Cloud Relay over post-quantum sealed device groups.",
+      "lastSeenSha": "94865123b5f3495e0c3e90b70020a806c61a66ab"
+    },
+    {
+      "id": "vapor-music-readme",
+      "repo": "vapor-music",
+      "githubSlug": "vaportown/vapor-music",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor-music/blob/main/README.md",
+      "title": "Vapor Music: generative scores in a plain URL",
+      "theme": "vapor-town-and-play",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Encodes synthesized chamber and electronic arrangements as URL-safe ASCII text with an acoustic linter so deaf language models and musicians co-compose.",
+      "lastSeenSha": "b267f985ca53242cf8755d974f2dfea0619884ca"
+    },
+    {
+      "id": "pattern-language-readme",
+      "repo": "pattern-language",
+      "githubSlug": "vaportown/pattern-language",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/pattern-language/blob/main/README.md",
+      "title": "Empirical study of Christopher Alexander's synthesis of form",
+      "theme": "rigor-at-velocity",
+      "role": "editorial",
+      "status": "shipped",
+      "summary": "Tests Alexander's 1964 graph-decomposition method and shows why machine-checked design decisions outperform loose prose pattern catalogs.",
+      "lastSeenSha": "f1f255207f2c1e39e1a63392c482f25e8f106552"
+    },
+    {
+      "id": "github-messaging",
+      "repo": ".github",
+      "githubSlug": "vaportown/.github",
+      "path": "MESSAGING.md",
+      "url": "https://github.com/vaportown/.github/blob/main/MESSAGING.md",
+      "title": "Computing lineage and portfolio voice charter",
+      "theme": "symbiosis-and-field",
+      "role": "editorial",
+      "status": "shipped",
+      "summary": "Maps Vapor directly to Bush, Licklider, Engelbart, Kay, McIlroy, Berners-Lee, and Eghbal under strict builder-to-builder prose budgets.",
+      "lastSeenSha": "cfbb056c1a30e550dec77636cc6ef98f8cfccf6d"
+    },
+    {
+      "id": "vaportown-buildlog-editorial",
+      "repo": "vaportown",
+      "githubSlug": "vaportown/vaportown",
+      "path": "buildlog/EDITORIAL.md",
+      "url": "https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md",
+      "title": "Buildlog editorial and incremental sync playbook",
+      "theme": "workflows-and-p2p",
+      "role": "editorial",
+      "status": "shipped",
+      "summary": "Defines watermark-cached multi-repo commit, prompt, PR, and Trail Fuel synthesis without leaking private transcripts.",
+      "lastSeenSha": "60a17fa05f794a80f19ab963c032c632f02b66e1"
+    },
+    {
+      "id": "vaportown-singularity-sim",
+      "repo": "vaportown",
+      "githubSlug": "vaportown/vaportown",
+      "path": "packages/mockups/src/webgl/singularity-sim.ts",
+      "url": "https://github.com/vaportown/vaportown/blob/main/packages/mockups/src/webgl/singularity-sim.ts",
+      "title": "Pine Island and the 12-era Vapor Town singularity kernel",
+      "theme": "vapor-town-and-play",
+      "role": "simulation",
+      "status": "shipped",
+      "summary": "Drives the deterministic 48-beat coastal town simulation from cedar pier to orbital arcologies while the founder dismisses 40 standup alerts.",
+      "lastSeenSha": "60a17fa05f794a80f19ab963c032c632f02b66e1"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "led-rotation",
+      "capability": "Multi-subscription terminal rotation & reserve Fuel",
+      "surface": "vapor, vapord, Rex",
+      "status": "shipped",
+      "todayDetail": "Pools Claude Code, Codex, and Antigravity logins on macOS and Linux, rotates rate-limited panes in place, and protects interactive reserve Fuel.",
+      "horizonDetail": "Autonomous cross-host capacity markets balancing hundreds of specialist actors across local NPUs and frontier subscriptions.",
+      "sourceId": "vapor-readme"
+    },
+    {
+      "id": "led-trail",
+      "capability": "Cent-denominated Fuel ledger & quota runway",
+      "surface": "vapor-trail (trail)",
+      "status": "shipped",
+      "todayDetail": "Indexes local transcripts in SQLite with zero prompt bytes copied by default, pricing four cache tiers at 1 fuel = $0.01.",
+      "horizonDetail": "Self-calibrating empirical task estimators and DSPy-style workflow optimizers trained on personal Trail distributions.",
+      "sourceId": "vapor-trail-readme"
+    },
+    {
+      "id": "led-missions",
+      "capability": "Standing Missions & multi-forge PR shepherd",
+      "surface": "vapord, Vapor.app, /workflows",
+      "status": "shipped",
+      "todayDetail": "Runs Fuel-paced passes with event, timer, and Forum wakes, /btw session messaging, and PR shepherding across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps.",
+      "horizonDetail": "Hierarchical municipal trees of supervised Mission actors evolving their own sub-workflows within cryptographic grant ceilings.",
+      "sourceId": "vapor-missions-doc"
+    },
+    {
+      "id": "led-browser",
+      "capability": "Shared WebKit profiles & demonstrated workflows",
+      "surface": "Vapor Browser",
+      "status": "shipped",
+      "todayDetail": "7.3 MB macOS WebKit daemon with isolated named profiles, --epoch DOM fences, 120 Hz native 2FA handoffs, and /browser#teach replay.",
+      "horizonDetail": "Self-growing local site adapters synthesized automatically from everyday human browsing across macOS, Linux, and Windows.",
+      "sourceId": "vapor-browser-readme"
+    },
+    {
+      "id": "led-forum",
+      "capability": "Agent coordination threads, questions, & decisions",
+      "surface": "Vapor Forum, Vapor.app, iOS",
+      "status": "shipped",
+      "todayDetail": "Stores project threads, Mission questions, and kept decisions in local SQLite with managed Cloudflare D1 sync and paired iPhone replies.",
+      "horizonDetail": "Full three-record Space/Post/Relation Field graph plus passkey-fenced public copies to the subscriber web Forum.",
+      "sourceId": "vapor-forum-wiki"
+    },
+    {
+      "id": "led-music-town",
+      "capability": "URL-encoded scores & living coastal simulations",
+      "surface": "Vapor Music, Pine Island, /lab/town",
+      "status": "shipped",
+      "todayDetail": "Playable v19 ASCII music URLs with acoustic linting alongside deterministic 03:30 Pine Island villagers and the 48-beat singularity parable.",
+      "horizonDetail": "Shared spatial canvas framework driving inline interactive explainers, time-traveling debuggers, and procedural worlds inside any session.",
+      "sourceId": "vaportown-singularity-sim"
+    },
+    {
+      "id": "led-spec",
+      "capability": "Model-free behavioral glossary & 5-layer proofs",
+      "surface": "vapor-spec, vapor-sim, ra",
+      "status": "shipped",
+      "todayDetail": "131 terms, 1,249 statements, and 200 decisions checked in CI alongside property tests, seeded crash simulations, TLA+, Lean 4, Kani, and ra lints.",
+      "horizonDetail": "Continuous formal synthesis where agent-authored workflow mutations carry machine-checked safety certificates before execution.",
+      "sourceId": "spec-field"
+    },
+    {
+      "id": "led-field-verbs",
+      "capability": "Universal Field addresses & six shared verbs",
+      "surface": "vapor-spec (FIELD.md, fields.md)",
+      "status": "specified",
+      "todayDetail": "Session facts, local EmbeddingGemma omni-search, and Field passage citations ship; universal vapor://<kind>/<id> links, Library reading, and Recordings are specified.",
+      "horizonDetail": "Lifelong personal memex spanning speech, readings, code, scores, and agent cities in local SQLite and offline grep trees.",
+      "sourceId": "spec-decisions-field"
+    },
+    {
+      "id": "led-malleable-views",
+      "capability": "Conversational Field views & double-run programs",
+      "surface": "vapor-spec (vapor-ui.md, programs.md)",
+      "status": "specified",
+      "todayDetail": "Reviewed personal session tables and live cross-device Fuel charts ship; 10-op JSON view rebasing and double-run QuickJS-NG Mission programs are specified.",
+      "horizonDetail": "Smalltalk-grade cross-platform personal computing medium where every surface bends by conversation and realigns across engine upgrades.",
+      "sourceId": "spec-malleable-ui"
+    },
+    {
+      "id": "led-p2p-republic",
+      "capability": "Portable workflow registries & peer-to-peer meshes",
+      "surface": "Workflows, post-quantum sync, open registries",
+      "status": "horizon",
+      "todayDetail": "Ed25519-signed plugin registry, work-system blueprints on /workflows, and X25519MLKEM768 device-group sealing ship today.",
+      "horizonDetail": "Decentralized peer-to-peer ecosystem where sovereign individuals and agent cities exchange workflows, benchmarks, and discoveries directly.",
+      "sourceId": "spec-work-systems"
+    }
+  ]
+}

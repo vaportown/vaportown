@@ -397,7 +397,7 @@ function buildRouteJsonLd(routePath, meta) {
     };
   }
 
-  if (routePath === "/buildlog") {
+  if (routePath === "/buildlog" || routePath === "/vision") {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -1162,6 +1162,8 @@ export async function prepareBlog() {
       "/download.md",
       "/buildlog",
       "/buildlog.md",
+      "/vision",
+      "/vision.md",
       "/blog.md",
       ...blogSitemapPaths(),
       "/docs",
@@ -1216,6 +1218,9 @@ export async function prepareBlog() {
     "---",
     "",
     ...marketingDocs.map((m) => m.content.trim()),
+    ...(existsSync(path.join(publicDir, "vision.md"))
+      ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
+      : []),
     vocabIndexMd.trim(),
     vocabSkillMd.trim(),
     ...raDocMarkdownList.map((r) => r.md.trim()),
@@ -1278,6 +1283,12 @@ export function emitStaticBlogHtmlPlugin() {
           html = html.replace('<div id="root"></div>', '<div id="root"><nav aria-label="Resources"><a href="/workflows">Workflows</a></nav></div>');
         } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
           if (routePath !== "/workflows") {
+            if (routePath === "/workflows/editorial-missions") {
+              const name = "editorial-missions";
+              const definition = await readFile(path.join(webRoot, "src/data/workflow-diagrams", name + ".json"));
+              const revision = bundle.WORKFLOWS.find(item => item.slug === name).revision;
+              await writeFile(path.join(distClientDir, "system-diagrams", name + "-" + revision + ".json"), definition);
+            }
             await writeFile(path.join(path.dirname(targetPath), "diagram.txt"), bundle.workflowEmbedHtml(routePath), "utf8");
           }
           html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css"></head>');
@@ -1301,7 +1312,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
           imageUrl,
           videoUrl,
           imageAlt: entry.ogAlt,

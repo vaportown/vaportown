@@ -23,6 +23,10 @@ const BuildlogPage = lazyWithRetry(
   () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
   "BuildlogPage",
 );
+const VisionPage = lazyWithRetry(
+  () => import("./routes/VisionPage").then((m) => ({ default: m.VisionPage })),
+  "VisionPage",
+);
 const BlogIndexPage = lazyWithRetry(
   () => import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
   "BlogIndexPage",
@@ -339,9 +343,7 @@ const updatesRoute = createRoute({
 const visionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vision",
-  beforeLoad: () => {
-    throw redirect({ to: "/", replace: true });
-  },
+  component: VisionPage,
 });
 
 const changelogRoute = createRoute({
@@ -469,6 +471,11 @@ const batchWorkflowRoute = createRoute({
   path: "/workflows/compare-items",
   component: () => <SystemsPage path="/workflows/compare-items" />,
 });
+const editorialSystemRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workflows/editorial-missions",
+  component: () => <SystemsPage path="/workflows/editorial-missions" />,
+});
 
 const templatesIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -590,6 +597,7 @@ const routeTree = rootRoute.addChildren([
   guideSystemRoute,
   reviewWorkflowRoute,
   batchWorkflowRoute,
+  editorialSystemRoute,
   templatesIndexRoute,
   templatesSlugRoute,
   directoryRoute,
