@@ -9,8 +9,7 @@ export type VisionThemeId =
   | "malleable-software"
   | "rigor-at-velocity"
   | "missions-and-cities"
-  | "workflows-and-p2p"
-  | "vapor-town-and-play";
+  | "workflows-and-p2p";
 
 export type VisionDeliveryStatus = "shipped" | "specified" | "horizon";
 
@@ -35,7 +34,7 @@ export interface VisionSourceDoc {
   readonly url: string;
   readonly title: string;
   readonly theme: VisionThemeId;
-  readonly role: "constitution" | "decision" | "architecture" | "simulation" | "editorial";
+  readonly role: "constitution" | "decision" | "architecture" | "editorial";
   readonly summary: string;
   readonly status: VisionDeliveryStatus;
   readonly lastSeenSha?: string;

@@ -342,7 +342,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, expectedSnippet] of [
-        ["/", "Keep coding agents running across every subscription"],
+        ["/", "Run your swarm. Open-source. Local-first. Malleable."],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
         ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
         ["/app", "Sign in to the free Vapor for iOS app"],

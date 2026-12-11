@@ -7,7 +7,8 @@
 <h1 align="center">vapor.town</h1>
 
 <p align="center">
-  Read why Vapor is built for you and your agents together, follow a Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the relay behind <a href="https://vapor.town">vapor.town</a>.
+  <strong>Run your swarm. Open-source. Local-first. Malleable.</strong><br />
+  Read why Vapor is built for you and your agents together as one shared Field, follow a Fuel-paced Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the relay behind <a href="https://vapor.town">vapor.town</a>.
   <br />
   <a href="#about">About</a>
   ·

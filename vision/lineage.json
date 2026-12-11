@@ -37,7 +37,7 @@
       "url": "https://www.dougengelbart.org/content/view/138/",
       "coreIdea": "Co-evolving human methods, symbol systems, and high-bandwidth instruments multiplies a person's capacity to solve complex problems.",
       "vaporInheritance": "Global menu bar dispatch (Cmd+Shift+V), Rex 2x2 terminal tiling, keyboard chords, and omni-search keep conducting latency near physical limits.",
-      "horizonExtension": "One builder conducts fleets of asynchronous specialist organisms with the motor fluency of playing a musical instrument.",
+      "horizonExtension": "One builder conducts fleets of asynchronous specialist organisms with the motor fluency of operating a high-bandwidth precision instrument.",
       "linkedThesisId": "thesis-02-homebrew"
     },
     {
@@ -49,7 +49,7 @@
       "work": "Sketchpad: A Man-Machine Graphical Communication System",
       "url": "https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf",
       "coreIdea": "Drawings become live geometric constraints and master instances that a person manipulates directly on screen.",
-      "vaporInheritance": "Custom 120 Hz GPU-composited Rex views, deterministic SVG system diagrams, and a 3D WebGL piano roll replace dead static dashboards.",
+      "vaporInheritance": "Custom 120 Hz GPU-composited Rex views, deterministic SVG workflow diagrams, and interactive Fuel and latency charts replace dead static dashboards.",
       "horizonExtension": "Lasso any live component or chart point on screen to summon an agent that rewires the underlying query and constraint graph in place.",
       "linkedThesisId": "thesis-03-malleable"
     },
@@ -146,8 +146,8 @@
       "work": "Information Management: A Proposal (CERN)",
       "url": "https://www.w3.org/History/1989/proposal.html",
       "coreIdea": "Any document or service anywhere can link to any other through an open, permissionless address grammar.",
-      "vaporInheritance": "In Vapor Music the URL path itself is the playable score (/music/v19...), and every vapor.town route serves an agent-readable .md twin.",
-      "horizonExtension": "Workflows, scores, verification proofs, and public Forum copies circulate across open URLs and content digests with zero central gatekeeper.",
+      "vaporInheritance": "Every vapor.town route serves an agent-readable .md twin over HTTP content negotiation, and Field items resolve through stable <kind>/<id> addresses.",
+      "horizonExtension": "Workflows, verification proofs, and public Forum copies circulate across open URLs and content digests with zero central gatekeeper.",
       "linkedThesisId": "thesis-06-republic"
     },
     {
@@ -182,10 +182,10 @@
       "yearLabel": "2026 → Horizon",
       "era": "cities-of-intelligence",
       "thinker": "Steve Yegge (Gastown), I. J. Good & the Vapor Lineage",
-      "work": "To Ascend is To Transcend (2023) → Vapor Missions & Pine Island",
-      "coreIdea": "Named after a 2023 electronic album and nodding to Gastown, Vapor treats personal agent swarms as civic infrastructure paced by normalized Fuel.",
-      "vaporInheritance": "Standing Missions, multi-forge PR shepherds, courteous /btw messaging, and the 12-era Pine Island town turn solitary prompting into civic orchestration.",
-      "horizonExtension": "Individuals steward vast, zany, peer-to-peer cities of superhuman agents, trading workflows freely while reclaiming human hours for art and sandwiches.",
+      "work": "Gastown → Vapor Missions, the Field, & Cities of Intelligence",
+      "coreIdea": "Building on Gastown's multi-agent civic metaphor and Good's intelligence explosion, Vapor treats personal agent fleets as supervised civic infrastructure paced by normalized Fuel.",
+      "vaporInheritance": "Standing Missions, 10-forge PR shepherds, courteous /btw messaging, and Vapor Forum turn solitary prompting into civic orchestration.",
+      "horizonExtension": "Individuals steward vast, DIY, peer-to-peer cities of superhuman agents, trading open workflows across sovereign hardware with sweeping degrees of freedom.",
       "linkedThesisId": "thesis-05-cities"
     }
   ]

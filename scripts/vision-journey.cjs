@@ -79,12 +79,12 @@ async function run() {
     await page.getByRole("heading", { level: 1, name: /The Vapor Manifesto/ }).waitFor();
     await screenshot(page, "01-desktop-manifesto.png");
 
-    // Filter theses to Malleable UI, then restore all seven theses
+    // Filter theses to Malleable UI, then restore all six theses
     const thesesGroup = page.getByRole("group", { name: "Filter theses by theme" });
     await thesesGroup.getByRole("button", { name: "Malleable UI", exact: true }).click();
     assert.equal(await page.locator(".vv-thesis-card").count(), 1);
-    await thesesGroup.getByRole("button", { name: "All seven theses", exact: true }).click();
-    assert.equal(await page.locator(".vv-thesis-card").count(), 7);
+    await thesesGroup.getByRole("button", { name: "All six theses", exact: true }).click();
+    assert.equal(await page.locator(".vv-thesis-card").count(), 6);
 
     // Select Homebrew Computer Club node in computing lineage
     await page.getByRole("button", { name: /1975.*Homebrew Computer Club/ }).first().click();
@@ -130,7 +130,7 @@ async function run() {
     await screenshot(recoveryPage, "05-recovery-alert.png");
     await recoveryPage.getByRole("button", { name: "Retry loading archive", exact: true }).click();
     await recoveryPage.locator(".vv-thesis-card").first().waitFor();
-    assert.equal(await recoveryPage.locator(".vv-thesis-card").count(), 7);
+    assert.equal(await recoveryPage.locator(".vv-thesis-card").count(), 6);
     console.log("inspect-vision OK (desktop, lineage, prompt search recovery, 320px dark phone, malformed-capture retry).");
   } finally {
     await Promise.allSettled(contexts.map((c) => c.close()));

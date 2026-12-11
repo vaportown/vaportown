@@ -397,7 +397,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     "",
     "---",
     "",
-    "## Part I. Seven theses on personal computing, malleable software, and cities of intelligence",
+    "## Part I. Six theses on personal computing, malleable software, and cities of intelligence",
     "",
   ];
 

@@ -5,7 +5,7 @@ This document defines how `vapor.town/vision` is synthesized and maintained alon
 ## Architecture at a Glance
 
 ```text
-vision/sources.json                   Tracked vision-bearing specs, ADRs, docs, and simulation kernels + SHA watermarks
+vision/sources.json                   Tracked vision-bearing specs, ADRs, and architecture docs + SHA watermarks
 vision/prompts.json                   Curated, timestamped, sanitized verbatim founder prompts + agent interpretations
 vision/lineage.json                   Chronological computing & software lineage graph (1945 -> 2026 -> Horizon)
 vision/manifesto.json                 Editor-owned theses, Mission substrate definitions, and reality ledger
@@ -51,7 +51,7 @@ npm run vision:sync
 npm run vision:scan-prompts -- --since 2026-12-03T00:00:00Z
 ```
 
-- `vision:sync` resolves sibling checkouts (`vapor-spec`, `vapor`, `vapor-mac`, `vapor-browser`, `vapor-trail`, `vapor-forum`, `vapor-music`, `pattern-language`, `hraness-github`, and `vaportown`) against `origin/main` and updates `lastSeenSha` in `vision/sources.json`.
+- `vision:sync` resolves sibling checkouts (`vapor-spec`, `vapor`, `vapor-mac`, `vapor-browser`, `vapor-trail`, `vapor-forum`, `pattern-language`, `hraness-github`, and `vaportown`) against `origin/main` and updates `lastSeenSha` in `vision/sources.json`.
 - `vision:scan-prompts` inspects local `history.jsonl` files and compact Antigravity transcripts for long, vision-keyword-dense human prompts not yet represented in `vision/prompts.json`. Raw transcript logs are **never** auto-committed; candidate excerpts print locally for explicit editorial curation and path sanitization.
 
 ### 2. Curate verbatim quotes and write the agents' interpretation

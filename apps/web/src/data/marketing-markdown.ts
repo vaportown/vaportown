@@ -55,15 +55,15 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/") +
         [
-          "## Keep coding agents running across every subscription",
+          "## Run your swarm. Open-source. Local-first. Malleable.",
           "",
-          "Leave a coding session running overnight. When Claude Code or Codex reaches a usage limit, Vapor can move the work to your next ready subscription in the same terminal pane. A banked Codex reset can keep the session on its current account.",
+          "Pool Claude Code, Codex, and Antigravity on hardware you own, rotate rate-limited panes in place, and run Fuel-paced Missions overnight. Everything you and your agents know and build lives in local SQLite as your Field: browsable across Mac, terminal, and iPhone, and malleable by conversation.",
           "",
           "### The Field",
           "",
           "We think the computer of the future is the union of human and machine intelligence, and we call that union \"vapor\". You and the agents that work for you share what you know and what you do, and both of you should be able to browse all of it. That body of knowledge and work is your Field. Today Vapor keeps each session it dispatches, each Mission, and each Forum thread with its questions and kept decisions. You read them in Vapor for Mac and `vapor tui`. Your agents list sessions and Missions with the `vapor` command and search sessions and Forum threads with `vapor search`.",
           "",
-          `Read [The Vapor Manifesto](${base}/vision.md) for the seven theses, computing lineage (1945 to 2026+), verbatim founder prompts, and standing Mission synthesis behind Vapor, alongside the [Velocity Buildlog](${base}/buildlog.md).`,
+          `Read [The Vapor Manifesto](${base}/vision.md) for the six theses, computing lineage (1945 to 2026+), verbatim founder prompts, and standing Mission synthesis behind Vapor, alongside the [Velocity Buildlog](${base}/buildlog.md).`,
           "",
           "### Core products in the Vapor suite",
           "",
