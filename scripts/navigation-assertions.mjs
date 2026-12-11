@@ -131,3 +131,83 @@ export async function assertViewport(page, locator) {
   });
   assert.deepEqual(problems, [], "Navigation geometry is unusable.");
 }
+
+/**
+ * Verifies every rendered code block on the current page finished Shiki syntax
+ * highlighting cleanly, with no unsupported-language fallbacks, error states,
+ * monochrome multi-line code blocks, or raw `<pre>` bypasses.
+ */
+export async function assertSyntaxHighlighting(page, label = "page") {
+  await page.waitForFunction(
+    () => document.querySelectorAll('.code-frame[data-highlight-state="loading"]').length === 0,
+    undefined,
+    { timeout: 10000 },
+  );
+
+  const report = await page.evaluate(() => {
+    const problems = [];
+    const multiColorLangs = new Set([
+      "bash", "rust", "toml", "json", "typescript", "tsx", "javascript", "jsx",
+      "glsl", "wgsl", "css", "html", "xml", "c", "cpp", "python", "swift",
+      "yaml", "sql", "go", "dockerfile", "ini", "makefile",
+    ]);
+
+    const frames = Array.from(document.querySelectorAll(".code-frame"));
+    for (let i = 0; i < frames.length; i += 1) {
+      const frame = frames[i];
+      const state = frame.getAttribute("data-highlight-state") ?? "missing";
+      const reqLang = frame.getAttribute("data-code-lang") ?? "";
+      const resolvedLang = frame.getAttribute("data-code-resolved-lang") ?? "";
+      const pre = frame.querySelector("pre.shiki");
+      const sample = (pre?.textContent ?? "").trim().slice(0, 72).replace(/\n/g, "\\n");
+
+      if (state === "unsupported" || state === "error" || state === "loading" || state === "missing") {
+        problems.push(
+          `CodeBlock #${i} (${reqLang || "unknown"}) in invalid highlight state "${state}": "${sample}"`,
+        );
+        continue;
+      }
+      if (state === "plain") continue;
+
+      const spans = Array.from(frame.querySelectorAll('pre.shiki span[style*="color"]'));
+      if (spans.length === 0) {
+        problems.push(
+          `CodeBlock #${i} (${reqLang} -> ${resolvedLang}) rendered zero syntax-colored spans: "${sample}"`,
+        );
+        continue;
+      }
+
+      const lines = (pre?.textContent ?? "")
+        .split("\n")
+        .filter((line) => line.trim().length > 0);
+      if (lines.length >= 3 && multiColorLangs.has(resolvedLang)) {
+        const distinctColors = new Set(spans.map((span) => getComputedStyle(span).color));
+        if (distinctColors.size < 2) {
+          problems.push(
+            `CodeBlock #${i} (${reqLang} -> ${resolvedLang}) rendered monochrome (${distinctColors.size} color across ${lines.length} lines): "${sample}"`,
+          );
+        }
+      }
+    }
+
+    const rawPres = Array.from(document.querySelectorAll("pre")).filter(
+      (pre) =>
+        !pre.closest(".code-frame") &&
+        !pre.classList.contains("term-body") &&
+        !pre.classList.contains("sl-code-surface"),
+    );
+    for (const pre of rawPres) {
+      const sample = (pre.textContent ?? "").trim().slice(0, 72).replace(/\n/g, "\\n");
+      problems.push(`Raw <pre> outside <CodeBlock> (class="${pre.className}"): "${sample}"`);
+    }
+
+    return { frameCount: frames.length, problems };
+  });
+
+  assert.deepEqual(
+    report.problems,
+    [],
+    `Syntax highlighting lint failed on ${label}:\n${report.problems.join("\n")}`,
+  );
+  return report;
+}
