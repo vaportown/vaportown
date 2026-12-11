@@ -39,11 +39,13 @@ final class PairedFuelJourney: XCTestCase {
             button.tap()
         }
         func pick(_ prefix: String) {
-            let browse = app.buttons["Browse"]
-            if browse.waitForExistence(timeout: 3) { browse.tap() }
-            let local = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "On My iPhone")).firstMatch
-            if local.waitForExistence(timeout: 3) { local.tap() }
-            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@",prefix)).firstMatch
+            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+            if !file.waitForExistence(timeout: 2) {
+                let browse = app.tabBars.buttons["Browse"]
+                if browse.exists && !browse.isSelected { browse.tap() }
+                let local = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "On My iPhone")).firstMatch
+                if !file.exists && local.waitForExistence(timeout: 3) { local.tap() }
+            }
             XCTAssertTrue(file.waitForExistence(timeout: 10), prefix)
             file.tap()
         }
