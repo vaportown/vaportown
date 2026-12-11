@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@hraness/ra";
+import { assertSyntaxHighlighting } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -162,6 +163,7 @@ try {
     assert.equal(await trailChips.nth(1).getAttribute("aria-pressed"), "true");
   }
   await assertDesktopMarginNotes(page, "Post #4 (Vapor Trail)");
+  await assertSyntaxHighlighting(page, "Post #4 (Vapor Trail)");
   await assertNoOverflow(page, "Post #4 desktop");
   await checkpoint(page, "02-post-trail.png");
 
@@ -185,6 +187,7 @@ try {
     /Drafted with AI from the source code and reviewed by/,
   );
   await assertDesktopMarginNotes(page, "Post #1 (Verification)");
+  await assertSyntaxHighlighting(page, "Post #1 (Verification)");
   await assertNoOverflow(page, "Post #1 desktop");
   await checkpoint(page, "03-post-verification.png");
 
@@ -204,6 +207,7 @@ try {
     assert.equal(await rexChips.nth(1).getAttribute("aria-pressed"), "true");
   }
   await assertDesktopMarginNotes(page, "Post #2 (Rex & Vapor)");
+  await assertSyntaxHighlighting(page, "Post #2 (Rex & Vapor)");
   await assertNoOverflow(page, "Post #2 desktop");
   await checkpoint(page, "04-post-rex.png");
 
@@ -223,6 +227,7 @@ try {
     assert.equal(await browserChips.nth(1).getAttribute("aria-pressed"), "true");
   }
   await assertDesktopMarginNotes(page, "Post #3 (Agent Browsers)");
+  await assertSyntaxHighlighting(page, "Post #3 (Agent Browsers)");
   await assertNoOverflow(page, "Post #3 desktop");
   await checkpoint(page, "05-post-browsers.png");
 
@@ -235,6 +240,7 @@ try {
     })
     .waitFor();
   await assertDesktopMarginNotes(page, "Post #6 (Visual linting)");
+  await assertSyntaxHighlighting(page, "Post #6 (Visual linting)");
   await assertNoOverflow(page, "Post #6 desktop");
 
   // 5c. Open Worktree & Rust storage essay, verify margin rail, Vapor suite CTA, and zero overflow.
@@ -248,6 +254,7 @@ try {
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
   await page.locator(".vs-cta").getByRole("link", { name: /Explore Missions/ }).first().waitFor();
   await assertDesktopMarginNotes(page, "Worktree & Rust disk space");
+  await assertSyntaxHighlighting(page, "Worktree & Rust disk space");
   await assertNoOverflow(page, "Worktree & Rust disk space desktop");
 
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
