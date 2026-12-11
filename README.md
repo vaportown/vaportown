@@ -90,7 +90,7 @@ npm run dev
 - [**vapor-trail**](https://github.com/vaportown/vapor-trail): local SQLite transcript ledger pricing token usage in cents (`fuel`) and forecasting quota resets
 - [**vapor-music**](https://github.com/vaportown/vapor-music): generative ensemble, WebGL 2 score desk, Web Audio synth, and MIDI engine
 - [**vapor-forum**](https://github.com/vaportown/vapor-forum): design notes for Vapor’s built-in project threads, task claims, and kept decisions
-- [**vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset): optional macOS helper that clicks Claude's `Reset for free` button inside a dedicated sign-in window
+- [**Reset claiming guide**](https://vapor.town/docs/reset-claiming): how Vapor redeems earned quota resets safely across providers
 - [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): deterministic SVG architecture diagram renderer
 
 ## License

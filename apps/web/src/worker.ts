@@ -183,7 +183,7 @@ const DEVICE_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
 const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
-const SITEMAP_LASTMOD = "2026-12-08";
+const SITEMAP_LASTMOD = "2026-12-11";
 const MIRROR_HOSTS = new Set(["vaportown.co"]);
 
 export function isMirrorHost(hostname: string): boolean {

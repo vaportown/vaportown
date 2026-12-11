@@ -11,24 +11,29 @@ import {
 } from "../../components/blog/TuftePrimitives";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
 
-const opening = `Most coding agent pull request guides assume every repository lives on public \`github.com\` and that a live agent can sit inside \`gh pr checks --watch\` until green. Both assumptions break in production engineering teams. Repositories live on self-hosted GitLab with nested subgroups, Bitbucket Data Center, Forgejo or Gitea on Codeberg and private servers, Azure DevOps Repos, and GitHub Enterprise Server. Meanwhile, long-lived pull requests and upstream dependency fixes stay open for days across daemon restarts and finished sessions.
+const opening = `Most coding agent pull request guides assume every repository lives on public \`github.com\` and that a live agent can sit inside \`gh pr checks --watch\` until green. Both assumptions break in production engineering teams. Repositories live on self-hosted GitLab with nested subgroups, Bitbucket Data Center, Forgejo or Gitea on Codeberg and private servers, Azure DevOps Repos, SourceHut (\`sr.ht\`) mailing lists, Gerrit Code Review (GoogleSource, AOSP, Wikimedia, Qt), Phabricator and Phorge Differential, Tangled (ATProto), AWS CodeCommit, and GitHub Enterprise Server. Meanwhile, long-lived change requests and upstream dependency fixes stay open for days across daemon restarts and finished sessions.
 
-Vapor ships multi-forge pull request and merge request automation directly inside \`vapor\` and \`vapord\`, covering all five major Git forges from day one: **GitHub (and GitHub Enterprise Server)**, **GitLab (Cloud and self-managed, including nested subgroups)**, **Bitbucket (Cloud and Data Center)**, **Forgejo / Gitea (Codeberg and self-hosted)**, and **Azure DevOps Repos (Cloud and Server)**.
+Vapor ships multi-forge change-request automation directly inside \`vapor\` and \`vapord\`, covering **10 Git forge families**: **GitHub (and GitHub Enterprise Server)**, **GitLab (Cloud and self-managed, including nested subgroups)**, **Bitbucket (Cloud REST 2.0 and Data Center REST 1.0)**, **Forgejo / Gitea / Gogs (Codeberg and self-hosted)**, **Azure DevOps Repos (Cloud and Server)**, **SourceHut (\`sr.ht\` / \`src.ht\`)**, **Gerrit Code Review**, **Phabricator / Phorge Differential**, **Tangled (ATProto)**, and **AWS CodeCommit**.
 
-Every PR and MR surface in Vapor shares the same multi-forge core. Short-lived CI landing (\`vapor land\`) watches a pushed commit and merges safely when checks pass. Long-lived pull request shepherding (\`vapor prs\`) tracks internal and external upstream PRs or MRs across days, persists ground-truth revival packets when the original session ended, and triggers post-merge follow-up work once an upstream change lands. Courteous cross-session messaging (\`vapor msg send --mode btw\`) delivers alerts and agent-to-agent questions over \`/btw\` side chat so live coding sessions never get hijacked mid-turn.`;
+Every change-request surface in Vapor shares the same multi-forge core. Short-lived CI landing (\`vapor land\`) watches a pushed commit and merges safely when checks pass. Long-lived pull request shepherding (\`vapor prs\`) tracks internal and external upstream change requests across days, persists ground-truth revival packets when the original session ended, and triggers post-merge follow-up work once an upstream change lands. Courteous cross-session messaging (\`vapor msg send --mode btw\`) delivers alerts and agent-to-agent questions over \`/btw\` side chat so live coding sessions never get hijacked mid-turn.`;
 
-const takeawayTitle = "Multi-forge PR automation built into vapor and vapord";
+const takeawayTitle = "10-forge PR automation built into vapor and vapord";
 const takeaways = [
-  "Five Git forges from day one: GitHub (plus GitHub Enterprise Server), GitLab (Cloud and self-managed with nested subgroups), Bitbucket (Cloud and Data Center), Forgejo / Gitea (Codeberg and self-hosted), and Azure DevOps Repos (Cloud and Server).",
-  "Two complementary surfaces: vapor land watches one pushed PR/MR up to 24 hours and queues or performs the merge when checks pass; vapor prs tracks long-lived internal and external upstream PRs/MRs across daemon restarts with post-merge follow-ups and ground-truth revival packets.",
-  "Courteous /btw side-chat messaging: vapor msg send --mode btw --expect-reply delivers non-interrupting alerts and bidirectional agent-to-agent replies based on four live terminal readiness states, while keeping raw reviewer text and CI logs out of typed prompts.",
+  "Ten Git forge families from one Rust core: GitHub/GHE, GitLab (nested subgroups), Bitbucket (Cloud & Data Center), Forgejo/Gitea/Codeberg, Azure DevOps Repos, SourceHut (sr.ht), Gerrit Code Review, Phabricator/Phorge, Tangled, and AWS CodeCommit (run `vapor prs forges` to inspect).",
+  "Two complementary surfaces: vapor land watches one pushed change request up to 24 hours and queues or performs the merge when checks pass; vapor prs tracks long-lived internal and external upstream change requests across daemon restarts with post-merge follow-ups and SQLite ground-truth revival packets.",
+  "Hardened security boundaries: DNS-validated SSRF IP filtering, ambient-token host scoping (VAPOR_FORGE_HOSTS / *_HOST), and courteous /btw side-chat messaging (vapor msg) that never interpolates raw reviewer text or CI logs into typed prompts.",
 ];
 
 const faqs: readonly BlogFaqItem[] = [
   {
-    question: "Does Vapor PR automation work on GitLab, Bitbucket, Forgejo, Gitea, and Azure DevOps, or only GitHub?",
+    question: "Which Git forges does Vapor support for PR automation and CI landing?",
     answer:
-      "Vapor supports all five Git forges across both vapor prs (PR Shepherd) and vapor land (CI watcher and merge automation): GitHub and GitHub Enterprise Server, GitLab Cloud and self-managed (including nested subgroups), Bitbucket Cloud and Data Center, Forgejo and Gitea (including Codeberg and self-hosted instances), and Azure DevOps Repos and Server. URLs auto-detect the forge, host, repository path, and change request number.",
+      "Vapor supports 10 Git forge families across both vapor prs (PR Shepherd) and vapor land (CI watcher and merge automation): GitHub and GitHub Enterprise Server, GitLab Cloud and self-managed (including nested subgroups), Bitbucket Cloud (REST 2.0) and Data Center (REST 1.0), Forgejo / Gitea / Gogs (including Codeberg), Azure DevOps Repos and Server, SourceHut (lists.sr.ht patchsets), Gerrit Code Review (GoogleSource, AOSP, self-hosted), Phabricator / Phorge Differential (D<n> revisions), Tangled (ATProto), and AWS CodeCommit. Run vapor prs forges or vapor land --forges to inspect exact per-forge capabilities.",
+  },
+  {
+    question: "How does Vapor handle email-patch, Gerrit, Phabricator, and non-numeric forges like Radicle?",
+    answer:
+      "SourceHut (lists.sr.ht GraphQL) and Phabricator / Phorge (Conduit Differential + Harbormaster buildables) track status, CI builds, and revivals natively while honestly reporting that final landing stays local via hut / git am or arc land. Gerrit uses REST with XSSI prefix stripping, Checks API or Verified labels, and revision-pinned Submit API. Non-numeric or local-only forges such as Radicle (40-hex OID peer-to-peer patches) and Fossil are documented explicitly as outside the numeric change-request schema.",
   },
   {
     question: "What is the difference between vapor land and vapor prs?",
@@ -46,14 +51,14 @@ const faqs: readonly BlogFaqItem[] = [
       "When you register an external upstream PR or MR with vapor prs track <url> --external --followup-repo <repo> --followup-goal \"...\", vapord continues sweeping it every 15 minutes across restarts. If the original session has ended, vapord writes a durable RevivalPacket to SQLite before marking the event notified. Inspect packets with vapor prs revivals and acknowledge them with vapor prs ack <event-key>. Every revival packet instructs the resumed or fresh session to inspect current main first to verify whether the work is still relevant or already superseded before writing code.",
   },
   {
-    question: "How does Vapor prevent prompt injection from pull request comments and CI logs?",
+    question: "How does Vapor protect forge tokens and prevent prompt injection from pull request comments and CI logs?",
     answer:
-      "Neither vapor land nor vapor prs ever interpolates raw reviewer comments, PR titles, labels, or CI log lines into typed terminal prompts. Reviewer alerts point the session to inspect comments via its forge CLI as untrusted data, and vapor land writes bounded failed job logs (last 100 lines, control characters stripped, capped at 16 KiB) to a user-readable file while framing the file explicitly as untrusted CI output.",
+      "vapord rejects IP literals, localhost, non-443 ports, and private/loopback DNS resolutions before connecting, and only attaches ambient environment tokens to each forge's canonical SaaS host or hosts explicitly allowlisted via VAPOR_FORGE_HOSTS or *_HOST. Neither vapor land nor vapor prs ever interpolates raw reviewer comments, PR titles, labels, or CI log lines into typed prompts; reviewer alerts point the session to inspect comments via its forge CLI or URL as untrusted data.",
   },
   {
-    question: "How does merge and cancel recall differ across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps?",
+    question: "How does merge and cancel recall differ across the 10 supported Git forges?",
     answer:
-      "GitHub (auto-merge), GitLab (Merge When Pipeline Succeeds / auto-merge), and Azure DevOps (auto-complete) support native queued merges that vapor land --cancel can recall directly on the forge. Bitbucket and Forgejo / Gitea do not expose a universal queued auto-merge primitive across all tiers, so vapor land monitors commit statuses and performs the squash merge once required checks pass.",
+      "GitHub (auto-merge), GitLab (Merge When Pipeline Succeeds / auto-merge), and Azure DevOps (auto-complete) support native queued merges that vapor land --cancel can recall directly on the forge. Bitbucket (with pre-merge SHA verification), Forgejo / Gitea, Gerrit (revision-pinned Submit API), and AWS CodeCommit (squash merge via aws CLI) merge once checks or approval rules pass. SourceHut (email patchsets), Phabricator / Phorge (local arc land), and Tangled stay watch-only in vapor land.",
   },
 ];
 
@@ -64,7 +69,7 @@ const sections = [
     note: {
       term: "Multi-forge URL parser",
       anchor: `Coding agents like Claude Code, Codex CLI, and Antigravity are already used heavily across non-GitHub repositories: GitLab self-managed instances with deeply nested group hierarchies (\`org/platform/services/billing\`), Bitbucket Data Center behind corporate VPNs, Forgejo and Gitea on Codeberg or private servers, and Azure DevOps Repos (\`org/project/_git/repo\`). Yet almost every off-the-shelf PR bot or agent skill hardcodes \`github.com\` URLs and \`gh\` subcommands.`,
-      text: "Vapor validates hostnames, port bounds, and per-forge repository segment counts (2 segments on GitHub/Bitbucket/Forgejo, 2 to 20 segments on GitLab, and 3 segments on Azure DevOps) in a pure zero-I/O Rust module before running any forge call.",
+      text: "Vapor validates DNS hostnames (port 443 only, no IP literals or localhost) and per-forge repository paths across all 10 forge families in a pure zero-I/O Rust module before running any forge call.",
     },
     body: `Hardcoding GitHub creates three immediate failures for multi-agent engineering teams:
 
@@ -80,23 +85,28 @@ Vapor addresses all three inside \`vapord\` with one shared multi-forge engine p
     note: {
       term: "Per-forge capability boundaries",
       anchor: `Every row in the matrix below mirrors \`FORGE_COVERAGE_MATRIX\` in Vapor's Rust core. Rather than pretending every forge exposes identical APIs, Vapor documents exact native CLI, token, log-tail, and merge-recall differences per forge.`,
-      text: "URL auto-detection inspects standard SaaS hosts (github.com, gitlab.com, bitbucket.org, codeberg.org, dev.azure.com, *.visualstudio.com) plus host prefixes like gitlab.*, bitbucket.*, forgejo.*, and gitea.*, and accepts explicit forge hints for custom internal domains.",
+      text: "URL auto-detection inspects standard SaaS hosts (github.com, gitlab.com, bitbucket.org, codeberg.org, dev.azure.com, lists.sr.ht, *.googlesource.com, reviews.freebsd.org, tangled.org, *.console.aws.amazon.com) plus self-hosted URL patterns, and accepts explicit --forge and --host flags.",
     },
     body: `| Forge | Change request | Auth / CLI | \`vapor prs\` track & watch | Discovery | Revivals & follow-ups | \`vapor land\` checks | Failed log tail | Merge & recall | Self-hosted |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **GitHub / Enterprise** | Pull request | \`gh\` CLI (\`GH_HOST\` for Enterprise) | Full | Owner & author | Full | Full | Actions job logs | Native auto-merge + recall | Full (GHE) |
-| **GitLab** | Merge request | \`glab\` CLI or \`GITLAB_TOKEN\` / \`GL_TOKEN\` | Full (nested subgroups) | Group & author | Full | Full (CI pipelines) | Job trace logs | Auto-merge (MWPS) + recall | Full (self-managed) |
-| **Bitbucket** | Pull request | \`BITBUCKET_TOKEN\` or \`BITBUCKET_USERNAME\` + \`BITBUCKET_APP_PASSWORD\` | Full | Workspace & author | Full | Full (commit statuses) | Check status link | Squash merge when checks pass | Full (Data Center) |
-| **Forgejo / Gitea / Codeberg** | Pull request | \`FORGEJO_TOKEN\` / \`GITEA_TOKEN\` (optional for public repos) | Full | Owner & author | Full | Full (commit statuses) | Check status link | Squash merge when checks pass | Full (any instance) |
-| **Azure DevOps Repos** | Pull request | \`az\` CLI or \`AZURE_DEVOPS_EXT_PAT\` / \`AZDO_PAT\` | Full | Org/project & author | Full | Full (PR statuses) | Check status link | Native auto-complete + recall | Full (Azure DevOps Server) |
+| **GitLab** | Merge request | \`glab\` CLI or \`GITLAB_TOKEN\` / \`GL_TOKEN\` | Full (nested subgroups) | Group & author | Full | Full (CI pipelines) | Job trace link | Auto-merge (MWPS) + recall | Full (self-managed) |
+| **Bitbucket** | Pull request | \`BITBUCKET_TOKEN\` or \`BITBUCKET_USERNAME\` + \`BITBUCKET_APP_PASSWORD\` | Full (Cloud REST 2.0 + DC REST 1.0) | Explicit URL / track | Full | Full (commit statuses) | Check status link | Squash merge when checks pass | Full (Data Center) |
+| **Forgejo / Gitea / Codeberg** | Pull request | \`FORGEJO_TOKEN\` / \`GITEA_TOKEN\` (optional for public repos) | Full | Explicit URL / track | Full | Full (commit statuses) | Check status link | Squash merge when checks pass | Full (any instance) |
+| **Azure DevOps Repos** | Pull request | \`az\` CLI or \`AZURE_DEVOPS_EXT_PAT\` / \`AZDO_PAT\` | Full | Explicit URL / track | Full | Full (PR statuses) | Check status link | Native auto-complete + recall | Full (Azure DevOps Server) |
+| **SourceHut (\`sr.ht\`)** | Patchset | \`SRHT_TOKEN\` / \`SOURCEHUT_TOKEN\` or \`hut\` CLI | Full (\`lists.sr.ht\` GraphQL) | Explicit URL / track | Full | Watch patchset status (\`--no-merge\`) | Patchset URL link | Patch apply via \`hut\`/\`git am\` (email workflow) | Full (custom \`sr.ht\`) |
+| **Gerrit Code Review** | Change | \`GERRIT_TOKEN\` or \`GERRIT_USER\` + \`GERRIT_PASSWORD\` | Full (REST + XSSI guard) | Owner & project query | Full | Full (Checks API + \`Verified\` label) | Check run link | Revision-pinned Submit API | Full (GoogleSource / any host) |
+| **Phabricator / Phorge** | Revision | \`CONDUIT_TOKEN\` / \`PHABRICATOR_TOKEN\` | Full (Conduit Differential) | Explicit URL / track | Full | Full (Harbormaster buildables) | Harbormaster build link | Local \`arc land\` (no server merge API) | Full (any instance) |
+| **Tangled (ATProto)** | Pull request | \`TANGLED_TOKEN\` (optional for public repos) | Full (XRPC / appview) | Explicit URL / track | Full | Spindle checks (watch-only) | Pull request link | Manual / knot merge | Full (custom knot/appview) |
+| **AWS CodeCommit** | Pull request | \`aws\` CLI (IAM / \`AWS_PROFILE\`) | Full (\`aws codecommit\`) | Explicit URL / track | Full | Approval rule evaluation | Console PR link | Squash merge via \`aws\` CLI | AWS commercial & GovCloud regions |
 
 ### Canonical URL formats auto-detected by Vapor
 
-Pass a full HTTPS change-request URL from any supported forge to \`vapor prs track\` or \`vapor land\`:
+Pass a full HTTPS change-request URL from any of the 10 supported forge families to \`vapor prs track\` or \`vapor land\`, or run \`vapor prs forges --json\` to inspect the table programmatically:
 
 \`\`\`sh
 # GitHub & GitHub Enterprise Server
-vapor prs track https://github.com/vaportown/vapor/pull/295
+vapor prs track https://github.com/vaportown/vapor/pull/311
 vapor prs track https://git.corp.example/platform/api/pull/412
 
 # GitLab Cloud & self-managed (including nested subgroups)
@@ -104,15 +114,34 @@ vapor prs track https://gitlab.com/acme/platform/core/billing/-/merge_requests/8
 
 # Bitbucket Cloud & Bitbucket Data Center
 vapor prs track https://bitbucket.org/acme/web-app/pull-requests/174
+vapor prs track https://bb.corp.example/projects/ENG/repos/payments/pull-requests/7
 
-# Forgejo, Gitea, and Codeberg
+# Forgejo, Gitea, Gogs, and Codeberg
 vapor prs track https://codeberg.org/forgejo/forgejo/pulls/5120
 
 # Azure DevOps Repos & Azure DevOps Server
 vapor prs track https://dev.azure.com/contoso/payments/_git/ledger/pullrequest/903
+
+# SourceHut (lists.sr.ht / src.ht)
+vapor prs track https://lists.sr.ht/~sircmpwn/sr.ht-dev/patches/54321
+
+# Gerrit Code Review (GoogleSource, AOSP, Wikimedia, Qt, self-hosted)
+vapor prs track https://go-review.googlesource.com/c/go/+/612345
+
+# Phabricator / Phorge Differential
+vapor prs track https://reviews.freebsd.org/D48210
+
+# Tangled (ATProto git forge)
+vapor prs track https://tangled.org/@alice.bsky.social/vapor/pulls/17
+
+# AWS CodeCommit
+vapor prs track https://us-east-1.console.aws.amazon.com/codesuite/codecommit/repositories/billing-api/pull-requests/91
 \`\`\`
 
-Repository credentials stay strictly on your machine through your existing \`gh\`, \`glab\`, or \`az\` login or scoped environment tokens. Vapor never proxies Git traffic or stores forge credentials in a remote service.`,
+### Host-scoped credentials and non-numeric forges
+
+- **Zero ambient-token leakage:** \`vapord\` validates DNS hostnames (port 443 only, no IP literals or \`localhost\`), rejects loopback/private/link-local resolved IPs before TCP connect, and sends ambient environment tokens only to each forge's canonical SaaS host or self-hosted domains explicitly allowlisted via \`VAPOR_FORGE_HOSTS\` or the forge's \`*_HOST\` variable.
+- **Compatible ecosystems & honest boundaries:** Gogs and Codeberg share the \`forgejo\` adapter; Phorge shares \`phabricator\`; \`src.ht\` aliases \`sourcehut\`. Peer-to-peer and local-only non-numeric forges such as **Radicle** (40-hex OID patches) and **Fossil** are explicitly outside the numeric change-request schema.`,
   },
   {
     id: "durable-pr-shepherd",
@@ -156,7 +185,7 @@ On each sweep, \`vapord\` inspects active tracked PRs and MRs in bounded paralle
     note: {
       term: "Zero-polling CI turns",
       anchor: `Use \`vapor land\` right after pushing a branch so your Claude Code, Codex, or Antigravity session can end its turn immediately. Instead of burning tokens polling CI status, the daemon tracks the head commit for up to 24 hours across phases: \`checking\`, \`failed\`, \`merging\`, \`advisory\`, \`merged\`, and \`abandoned\`.`,
-      text: "On a failed check, vapor land saves at most the last 100 lines (capped at 16 KiB with control characters removed) for GitHub Actions and GitLab CI job traces, or reports the check status link on Bitbucket, Forgejo, and Azure DevOps.",
+      text: "On a failed check, vapor land saves at most the last 100 lines (capped at 16 KiB with control characters removed) for GitHub Actions job logs, or reports the check, build, or change-request status link on non-GitHub forges.",
     },
     body: `\`vapor land\` complements \`vapor prs\` by handling the fast push-to-merge feedback loop:
 
@@ -225,17 +254,17 @@ When \`--expect-reply\` is set, \`vapord\` places the correlation ID and exact \
 export const POST_MULTI_FORGE_PR_SHEPHERD: BlogPostDocument = {
   slug: "multi-forge-pr-shepherd-and-btw-messaging",
   title: "Multi-forge PR shepherd and /btw messaging for coding agents",
-  dek: "Track, land, and revive pull requests across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps with vapord and non-interrupting /btw agent messaging.",
+  dek: "Track, land, and revive change requests across 10 Git forges (GitHub, GitLab, Bitbucket, Forgejo, Azure DevOps, SourceHut, Gerrit, Phorge, Tangled, CodeCommit).",
   category: "Systems",
   publishedAt: "2026-12-11",
-  readingMinutes: 12,
+  readingMinutes: 13,
   indexable: true,
   headings: sections.map(({ id, label }) => ({ id, label })),
   faqs,
   highlights: [
-    "Multi-forge day one: GitHub/GHES, GitLab (nested subgroups), Bitbucket Cloud/DC, Forgejo/Gitea/Codeberg, and Azure DevOps Repos.",
+    "Ten Git forge families: GitHub/GHE, GitLab (nested subgroups), Bitbucket Cloud/DC, Forgejo/Gitea/Codeberg, Azure DevOps, SourceHut (sr.ht), Gerrit, Phabricator/Phorge, Tangled, and AWS CodeCommit.",
     "Pairs fast CI landing (vapor land) with durable multi-day PR shepherding, post-merge follow-ups, and SQLite ground-truth revivals (vapor prs).",
-    "Courteous /btw side-chat messaging (vapor msg) delivers agent questions and reviewer alerts without hijacking active turns or human typing.",
+    "DNS-validated SSRF protection, host-scoped ambient tokens (VAPOR_FORGE_HOSTS), and courteous /btw side-chat messaging (vapor msg) without hijacking active turns.",
   ],
   review: {
     author: "Vapor engineering",

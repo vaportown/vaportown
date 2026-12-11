@@ -475,7 +475,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.equal(new URL(loc[1]!).hostname, "vapor.town");
     }
     assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
-    assert.ok(sitemapText.includes("<lastmod>2026-12-08</lastmod>"));
+    assert.ok(sitemapText.includes("<lastmod>2026-12-11</lastmod>"));
 
     const mirrorMagicLink = await worker.fetch(
       new Request("https://vaportown.co/api/auth/magic-link", {
