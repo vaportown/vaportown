@@ -24,7 +24,7 @@ import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
 import { raSitemapPaths } from "../ra-nav";
-import { SYSTEM_PAGE_META, systemArticleHtml } from "../systems";
+import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
 import { SYSTEM_PATHS, systemsLlmsSection } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
@@ -139,6 +139,7 @@ export {
   suiteLlmsSection,
   SYSTEM_PATHS,
   systemArticleHtml,
+  workflowEmbedHtml,
   systemsLlmsSection,
   templatesLlmsSection,
   templatesSitemapPaths,

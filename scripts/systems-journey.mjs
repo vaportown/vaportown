@@ -23,8 +23,16 @@ try {
       await context.route("**/*", route => new URL(route.request().url()).origin === origin
         ? route.continue() : route.abort());
       const page = await context.newPage();
-      await page.goto(origin + "/systems");
-      await page.getByRole("heading", { level: 1, name: "Work systems" }).waitFor();
+      const writes = [];
+      page.on("request", request => {
+        if (new URL(request.url()).origin === origin && request.method() !== "GET" && request.method() !== "HEAD") {
+          writes.push([request.method(), new URL(request.url()).pathname]);
+        }
+      });
+      await page.goto(origin + "/workflows?purpose=Documentation");
+      assert.equal(new URL(page.url()).pathname, "/workflows");
+      assert.equal(new URL(page.url()).searchParams.get("purpose"), "Documentation");
+      await page.getByRole("heading", { level: 1, name: "Workflows" }).waitFor();
       await page.getByRole("link", { name: "Check a guide after each release", exact: true }).click();
       await page.getByRole("heading", { level: 1, name: "Check a guide after each release" }).waitFor();
       assert.match(await page.locator("pre code").innerText(), /vapor mission signal guide release\.published/);
@@ -32,15 +40,42 @@ try {
       await diagram.scrollIntoViewIfNeeded();
       await diagram.evaluate(img => img.decode());
       assert.match(await diagram.evaluate(img => img.currentSrc), new RegExp("release-guide-" + colorScheme + "\\.svg$"));
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/systems/check-a-guide");
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/workflows/check-a-guide");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      await page.getByRole("link", { name: "Inspect Check the guide", exact: true }).click();
+      const step = new URL(page.url());
+      assert.equal(step.hash, "#step-check");
+      assert.match(step.searchParams.get("rev") ?? "", /^[a-f0-9]{64}$/);
+      await page.goto(step.href);
+      assert.equal(new URL(page.url()).hash, "#step-check");
+      await page.locator('#step-check:is(:target,[aria-current="location"])').waitFor();
       if (output) {
         await mkdir(output, { recursive: true });
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         await page.screenshot({ path: join(output, name + ".png"), fullPage: true });
       }
-      await page.getByRole("link", { name: "Back to work systems" }).click();
-      await page.getByRole("heading", { level: 1, name: "Work systems" }).waitFor();
+      const open = await page.getByRole("link", { name: "Open diagram", exact: true }).getAttribute("href");
+      const preview = await context.newPage();
+      await preview.goto(new URL(open, origin).href);
+      // The static journey fixture serves the identical embedded document.
+      await preview.getByRole("link", { name: "Inspect Wait for answer", exact: true }).click();
+      assert.equal(new URL(preview.url()).searchParams.get("rev"), step.searchParams.get("rev"));
+      assert.equal(new URL(preview.url()).hash, "#step-ask");
+      await preview.locator("#step-ask:target").waitFor();
+      assert.equal(await preview.locator("script, form").count(), 0);
+      await preview.close();
+      await page.getByRole("link", { name: "Back to Workflows" }).click();
+      await page.getByRole("heading", { level: 1, name: "Workflows" }).waitFor();
+      await page.getByLabel("Adoption").selectOption("Program example");
+      await page.getByRole("button", { name: "Apply" }).click();
+      await page.waitForURL(url => url.searchParams.get("mode") === "Program example");
+      await page.locator('[data-workflow="check-a-guide"]').waitFor({state: "hidden"});
+      await page.getByRole("link", { name: "Review a change", exact: true }).waitFor();
+      assert.equal(await page.getByRole("link", { name: "Check a guide after each release", exact: true }).count(), 0);
+      await page.getByLabel("Purpose").selectOption("Documentation");
+      await page.getByRole("button", { name: "Apply" }).click();
+      await page.locator("#workflow-empty:visible").waitFor();
+      assert.deepEqual(writes.filter(([,path]) => /adopt|install|agent|mission|dispatch|fuel|grants/i.test(path)), []);
     } finally {
       await context.close();
     }

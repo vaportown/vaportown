@@ -1,0 +1,16 @@
+{
+  "id": "release-guide",
+  "eyebrow": "Check a guide after a release",
+  "ariaLabel": "A release wakes one Mission. Check the guide, record the result, and choose one next wake: another release or the answer to a question.",
+  "columns": [
+    {"id":"start","cards":[{"id":"release","title":"Release arrives","subtitle":"Signal a release ID."}]},
+    {"id":"work","cards":[{"id":"check","title":"Check the guide","subtitle":"Try the first exercise."}]},
+    {"id":"wake","cards":[{"id":"wait","title":"Wait for release","subtitle":"No decision needed."},{"id":"ask","title":"Wait for answer","subtitle":"A decision is needed."}]}
+  ],
+  "arrows": [
+    {"from":"release","to":"check"},
+    {"from":"check","to":"wait"},
+    {"from":"check","to":"ask"}
+  ],
+  "footer":{"items":[{"label":"Next pass","detail":"The saved wake condition starts the next eligible pass."}]}
+}

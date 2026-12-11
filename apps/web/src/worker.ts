@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { SYSTEM_PATHS, systemsLlmsSection } from "./data/system-nav";
+import { applyWorkflowFilters, workflowCatalogMarkdown } from "./data/workflow-catalog";
+import { FACETS, SYSTEM_PATHS, WORKFLOWS, workflowPath, systemsLlmsSection } from "./data/system-nav";
 import {
   PASSKEY_ROUTES,
   allowPasskeyRequest,
@@ -555,6 +556,35 @@ export default {
       url: mirrorHost ? SITE_META.url : env.APP_ORIGIN?.trim() || url.origin,
     };
 
+    const documentPath = pathname.replace(/\/+$/, "");
+    if (documentPath === "/systems" || documentPath === "/systems.md" || documentPath.startsWith("/systems/")) {
+      return new Response(method === "HEAD" ? null : "This library has retired. Browse /workflows.", {
+        status: 410, headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+    if (documentPath.startsWith("/workflows/") || documentPath === "/workflows" || documentPath === "/workflows.md") {
+      if (method !== "HEAD" && method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+      const known = SYSTEM_PATHS.some(path => path === documentPath || path + ".md" === documentPath);
+      const item = WORKFLOWS.find(entry => workflowPath(entry) === documentPath.replace(/\.md$/, ""));
+      const revision = url.searchParams.get("rev");
+      if (!known || (revision !== null && revision !== item?.revision)) {
+        const message = known ? "This workflow revision is unavailable." : "This workflow could not be found.";
+        return new Response(method === "HEAD" ? null :
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>Workflow unavailable</h1><p>${message}</p><a href="/workflows">Browse Workflows</a></main></html>`,
+          { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+      }
+      if (item && documentPath === workflowPath(item) && url.searchParams.get("view") === "embed") {
+        if (!env.ASSETS) return new Response(null, { status: 503 });
+        const asset = await env.ASSETS.fetch(new URL(documentPath + "/diagram.txt", url.origin));
+        if (!asset.ok || !asset.headers.get("content-type")?.startsWith("text/plain")) return new Response(null, { status: 503 });
+        return new Response(method === "HEAD" ? null : asset.body, { headers: {
+          "content-type": "text/html; charset=utf-8", "cache-control": "no-cache",
+          "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'",
+          "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex",
+        } });
+      }
+    }
+
     if (pathname === "/music" || pathname.startsWith("/music/")) {
       if (method !== "GET" && method !== "HEAD") {
         return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
@@ -853,7 +883,8 @@ export default {
           headers: { "content-type": "text/plain; charset=utf-8" },
         });
       }
-      let text = await assetRes.text();
+      let text = assetPath === "/workflows.md" && FACETS.some(([field]) => url.searchParams.has(field))
+        ? workflowCatalogMarkdown(url.searchParams) : await assetRes.text();
       if (siteForOrigin.url !== SITE_META.url) {
         text = text.replaceAll(SITE_META.url, siteForOrigin.url);
       }
@@ -2033,9 +2064,6 @@ export default {
     // 7. Static Assets + SPA Fallback (resolve prerendered folder indexes directly to avoid 307 trailing-slash redirects)
     if (env.ASSETS) {
       const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-      if (cleanPath.startsWith("/systems/") && !SYSTEM_PATHS.some((path) => path === cleanPath)) {
-        return new Response("Not Found", { status: 404 });
-      }
       const isHashedAsset = pathname.startsWith("/assets/");
       const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
       const isPrerenderedHtml =
@@ -2073,6 +2101,13 @@ export default {
       } else if (mirrorHost && isHtml && (method === "GET" || method === "HEAD")) {
         const canonicalPath = cleanPath === "/docs" ? "/docs/getting-started" : cleanPath;
         headers.append("link", `<${SITE_META.url}${canonicalPath}>; rel="canonical"`);
+      }
+      if (cleanPath === "/workflows" && isHtml && FACETS.some(([field]) => url.searchParams.has(field))) {
+        headers.delete("content-length");
+        headers.delete("content-encoding");
+        headers.delete("etag");
+        const html = method === "HEAD" ? null : applyWorkflowFilters(await assetRes.text(), url.searchParams);
+        return new Response(html, { status: assetRes.status, headers });
       }
       return new Response(method === "HEAD" ? null : assetRes.body, {
         status: assetRes.status,

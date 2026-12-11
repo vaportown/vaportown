@@ -1,0 +1,207 @@
+{
+  "package": "vapor-examples/software-handoff",
+  "revision": "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d",
+  "adoption": "case",
+  "roles": {
+    "worker": "agent"
+  },
+  "sources": {},
+  "grants": {
+    "start-task": {
+      "kind": "effect",
+      "subject": "session.start@1",
+      "recipient": "worker"
+    }
+  },
+  "steps": [
+    {
+      "id": "build",
+      "label": "Build",
+      "role": "worker",
+      "primitive": "program.task",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "skip",
+      "wait": {
+        "kind": "program_entry",
+        "key": "task.done"
+      },
+      "grants": [
+        "start-task"
+      ],
+      "effects": [
+        {
+          "operation": "session.start@1",
+          "reference": [
+            "vapor-examples/software-handoff",
+            "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d",
+            "build",
+            "start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "label": "Test",
+      "role": "worker",
+      "primitive": "program.task",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "skip",
+      "wait": {
+        "kind": "program_entry",
+        "key": "task.done"
+      },
+      "grants": [
+        "start-task"
+      ],
+      "effects": [
+        {
+          "operation": "session.start@1",
+          "reference": [
+            "vapor-examples/software-handoff",
+            "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d",
+            "tests",
+            "start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "role": "worker",
+      "primitive": "program.task",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "skip",
+      "wait": {
+        "kind": "program_entry",
+        "key": "task.done"
+      },
+      "grants": [
+        "start-task"
+      ],
+      "effects": [
+        {
+          "operation": "session.start@1",
+          "reference": [
+            "vapor-examples/software-handoff",
+            "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d",
+            "review",
+            "start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summarize",
+      "label": "Summarize",
+      "role": "worker",
+      "primitive": "program.task",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "skip",
+      "wait": {
+        "kind": "program_entry",
+        "key": "task.done"
+      },
+      "grants": [
+        "start-task"
+      ],
+      "effects": [
+        {
+          "operation": "session.start@1",
+          "reference": [
+            "vapor-examples/software-handoff",
+            "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d",
+            "summarize",
+            "start"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "build",
+      "to": "tests",
+      "guard": {
+        "status": "ok"
+      }
+    },
+    {
+      "from": "build",
+      "to": "review",
+      "guard": {
+        "status": "ok"
+      }
+    },
+    {
+      "from": "tests",
+      "to": "summarize",
+      "guard": {
+        "status": "ok"
+      }
+    },
+    {
+      "from": "review",
+      "to": "summarize",
+      "guard": {
+        "status": "ok"
+      }
+    }
+  ],
+  "mission": {
+    "bindings": {
+      "build": {
+        "entry": "task.done",
+        "body_name": "build"
+      },
+      "tests": {
+        "entry": "task.done",
+        "body_name": "tests"
+      },
+      "review": {
+        "entry": "task.done",
+        "body_name": "review"
+      },
+      "summarize": {
+        "entry": "task.done",
+        "body_name": "summarize"
+      }
+    },
+    "task_plan": {
+      "kind": "plan",
+      "body": {
+        "tasks": {
+          "build": [],
+          "tests": [
+            "build"
+          ],
+          "review": [
+            "build"
+          ],
+          "summarize": [
+            "tests",
+            "review"
+          ]
+        }
+      }
+    },
+    "program": {
+      "sha256": "5eae506887137aa127ca0b7782d86da5f83d2d9d48e795f881310355d29036ac",
+      "concurrency": 2,
+      "possible_effects": {
+        "ready_task": "session.start@1",
+        "all_tasks_terminal": "notify@1",
+        "cyclic_input": "decision.ask@1"
+      }
+    }
+  }
+}

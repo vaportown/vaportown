@@ -1,0 +1,208 @@
+{
+  "package": "vapor-examples/release-guide",
+  "revision": "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+  "adoption": "standing",
+  "roles": {
+    "maintainer": "person",
+    "checker": "agent",
+    "host": "host"
+  },
+  "sources": {
+    "release": {
+      "id": "text"
+    },
+    "guide": {
+      "exercise": "text"
+    }
+  },
+  "grants": {
+    "release-id": {
+      "kind": "read",
+      "subject": "source.release.id",
+      "recipient": "host"
+    },
+    "guide-text": {
+      "kind": "disclose",
+      "subject": "source.guide.exercise",
+      "recipient": "checker"
+    },
+    "release-to-checker": {
+      "kind": "disclose",
+      "subject": "source.release.id",
+      "recipient": "checker"
+    },
+    "checkpoint": {
+      "kind": "effect",
+      "subject": "mission.checkpoint",
+      "recipient": "host"
+    },
+    "ask": {
+      "kind": "effect",
+      "subject": "forum.ask",
+      "recipient": "host"
+    }
+  },
+  "steps": [
+    {
+      "id": "release",
+      "label": "Release arrives",
+      "role": "host",
+      "primitive": "mailbox.entry",
+      "inputs": [
+        "source.release.id"
+      ],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "pause",
+      "wait": {
+        "kind": "event",
+        "key": "release.published"
+      },
+      "grants": [
+        "release-id"
+      ],
+      "effects": []
+    },
+    {
+      "id": "check",
+      "label": "Check the guide",
+      "role": "checker",
+      "primitive": "mission.pass",
+      "inputs": [
+        "source.release.id",
+        "source.guide.exercise"
+      ],
+      "outputs": {
+        "needs-decision": "boolean"
+      },
+      "join": "all",
+      "on_failure": "pause",
+      "wait": {},
+      "grants": [
+        "release-to-checker",
+        "guide-text"
+      ],
+      "effects": []
+    },
+    {
+      "id": "wait",
+      "label": "Wait for release",
+      "role": "host",
+      "primitive": "mission.checkpoint",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "pause",
+      "wait": {
+        "kind": "event",
+        "key": "release.published"
+      },
+      "grants": [
+        "checkpoint"
+      ],
+      "effects": [
+        {
+          "operation": "mission.checkpoint",
+          "reference": [
+            "vapor-examples/release-guide",
+            "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+            "wait",
+            "save-wake"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "label": "Wait for answer",
+      "role": "host",
+      "primitive": "mission.checkpoint",
+      "inputs": [],
+      "outputs": {},
+      "join": "all",
+      "on_failure": "pause",
+      "wait": {
+        "kind": "forum_answer",
+        "key": "linked-question"
+      },
+      "grants": [
+        "ask",
+        "checkpoint"
+      ],
+      "effects": [
+        {
+          "operation": "forum.ask",
+          "reference": [
+            "vapor-examples/release-guide",
+            "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+            "ask",
+            "question"
+          ]
+        },
+        {
+          "operation": "mission.checkpoint",
+          "reference": [
+            "vapor-examples/release-guide",
+            "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+            "ask",
+            "save-wake"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "release",
+      "to": "check",
+      "guard": {
+        "status": "ok"
+      }
+    },
+    {
+      "from": "check",
+      "to": "wait",
+      "guard": {
+        "field": "needs-decision",
+        "equals": false
+      }
+    },
+    {
+      "from": "check",
+      "to": "ask",
+      "guard": {
+        "field": "needs-decision",
+        "equals": true
+      }
+    }
+  ],
+  "mission": {
+    "bindings": {
+      "release": {
+        "entry": "release.published"
+      },
+      "check": {
+        "requires": "mission_pass_admission"
+      },
+      "wait": {
+        "next_wake": {
+          "kind": "event",
+          "key": "release.published"
+        }
+      },
+      "ask": {
+        "next_wake": {
+          "kind": "question",
+          "question_id_from": [
+            "vapor-examples/release-guide",
+            "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+            "ask",
+            "question"
+          ]
+        }
+      }
+    },
+    "task_plan": null,
+    "program": null
+  }
+}

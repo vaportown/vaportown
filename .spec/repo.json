@@ -4,6 +4,9 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
+    {"name": "task", "path": "apps/web/src/data/systems.ts", "reason": "The permalink to the upstream Mission program engine tests names its actual source file, tasks.rs."},
+    {"name": "task", "path": "apps/web/src/data/workflow-packages/release-guide.json", "reason": "The public workflow contract reader outputs the stable task_plan protocol key, including the null value for this guide."},
+    {"name": "task", "path": "apps/web/src/data/workflow-packages/software-handoff.json", "reason": "These are exact portable workflow projection fields and command names for the pinned Mission scheduler, including program.task and task.done."},
     {"name": "account", "path": "apps/web/src/server/**", "reason": "identifiers, wire names, and interface strings here are renamed in a later layer of the rename plan; remove this exception when that layer lands"},
     {"name": "task", "path": "apps/web/src/server/**", "reason": "identifiers, wire names, and interface strings here are renamed in a later layer of the rename plan; remove this exception when that layer lands"},
     {"name": "account", "path": "packages/**", "reason": "identifiers, wire names, and interface strings here are renamed in a later layer of the rename plan; remove this exception when that layer lands"},

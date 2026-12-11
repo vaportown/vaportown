@@ -1,0 +1,20 @@
+{
+  "id": "dependency-gate",
+  "eyebrow": "Review a change",
+  "ariaLabel": "Build a change, then run tests and review it independently. Summarize after both succeed.",
+  "columns": [
+    {"id":"prepare","cards":[{"id":"build","title":"Build","subtitle":"Prepare the candidate."}]},
+    {"id":"check","cards":[
+      {"id":"tests","title":"Test","subtitle":"Run the test suite."},
+      {"id":"review","title":"Review","subtitle":"Inspect the change."}
+    ]},
+    {"id":"finish","cards":[{"id":"summarize","title":"Summarize","subtitle":"Requires both checks."}]}
+  ],
+  "arrows": [
+    {"from":"build","to":"tests"},
+    {"from":"build","to":"review"},
+    {"from":"tests","to":"summarize"},
+    {"from":"review","to":"summarize"}
+  ],
+  "footer":{"items":[{"label":"If a prerequisite fails","detail":"Skip its dependents."}]}
+}

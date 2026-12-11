@@ -1,0 +1,12 @@
+{
+  "id": "compare-items",
+  "eyebrow": "Compare items in a batch",
+  "ariaLabel": "Start one session per item, collect the results for this round, and report them in input order.",
+  "columns": [
+    {"id":"input","cards":[{"id":"round","title":"Start a round","subtitle":"Choose the items."}]},
+    {"id":"workers","cards":[{"id":"map","title":"Work on each item","subtitle":"One session per item."}]},
+    {"id":"collector","cards":[{"id":"join","title":"Collect results","subtitle":"Wait for every item.","rows":[{"label":"Order by input"}]}]}
+  ],
+  "arrows":[{"from":"round","to":"map"},{"from":"map","to":"join"}],
+  "footer":{"items":[{"label":"During a round","detail":"Ignore duplicates and results from previous rounds."}]}
+}

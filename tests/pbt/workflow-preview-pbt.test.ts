@@ -1,0 +1,49 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import fc from "fast-check";
+import { diagramLayout } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
+import { FACETS, WORKFLOWS, matchingWorkflows, workflowStepHref } from "../../apps/web/src/data/system-nav.ts";
+import { systemArticleHtml, systemMarkdown } from "../../apps/web/src/data/systems.ts";
+import { workflowPath } from "../../apps/web/src/data/system-nav.ts";
+
+const site = new URL("../../apps/web/", import.meta.url);
+const read = (path: string) => readFileSync(new URL(path, site), "utf8");
+
+test("keyboard and pointer bounds match both published diagram themes", () => {
+  for (const item of WORKFLOWS) {
+    const graph = JSON.parse(read("src/data/workflow-diagrams/" + item.diagram + ".json"));
+    const { cardPlacements } = diagramLayout(graph);
+    const page = systemArticleHtml(workflowPath(item));
+    const md = systemMarkdown(workflowPath(item));
+    for (const {card, rect} of cardPlacements) {
+      const path = workflowStepHref(item, card.id);
+      assert.ok(page.includes(`href="${path}"`) && md.includes(`(${path})`));
+      for (const theme of ["light", "dark"]) {
+        const svg = read(`public/system-diagrams/${item.diagram}-${theme}.svg`);
+        assert.ok(svg.includes(`<g data-card-id="${card.id}"><rect x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}"`), card.id);
+      }
+    }
+    if (item.packageName) {
+      const projection = JSON.parse(read("src/data/workflow-packages/" + item.packageName + ".json"));
+      assert.equal(projection.package, "vapor-examples/" + item.packageName);
+      assert.equal(projection.revision, item.revision);
+      assert.deepEqual(projection.steps.map((step: {id: string}) => step.id), cardPlacements.map(p => p.card.id));
+      assert.ok(page.includes("Permissions requested"));
+      if (item.packageName === "software-handoff") assert.ok(page.includes("tests succeeds and review succeeds") && page.includes("notify@1"));
+    }
+  }
+});
+
+test("GET facets intersect in catalog order across URL round trips", () => {
+  const facet = (name: "purpose" | "mode" | "host") => fc.oneof(fc.string({maxLength: 20}), fc.constantFrom("", ...WORKFLOWS.map(item => item[name])));
+  fc.assert(fc.property(facet("purpose"), facet("mode"), facet("host"), (purpose, mode, host) => {
+    const fields = {purpose, mode, host};
+    const query = new URLSearchParams(fields);
+    const expected = WORKFLOWS.filter(row => FACETS.every(([key]) => !fields[key] || row[key] === fields[key]));
+    assert.deepEqual(matchingWorkflows(new URLSearchParams(query.toString())), expected);
+  }));
+});

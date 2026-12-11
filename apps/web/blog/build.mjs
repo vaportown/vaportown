@@ -1275,9 +1275,13 @@ export function emitStaticBlogHtmlPlugin() {
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
         if (routePath === "/") {
-          html = html.replace('<div id="root"></div>', '<div id="root"><nav aria-label="Resources"><a href="/systems">Work systems</a></nav></div>');
+          html = html.replace('<div id="root"></div>', '<div id="root"><nav aria-label="Resources"><a href="/workflows">Workflows</a></nav></div>');
         } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
-          html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article">${bundle.systemArticleHtml(routePath)}</article></main></div>`);
+          if (routePath !== "/workflows") {
+            await writeFile(path.join(path.dirname(targetPath), "diagram.txt"), bundle.workflowEmbedHtml(routePath), "utf8");
+          }
+          html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css"></head>');
+          html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article" data-workflow-path="${routePath}">${bundle.systemArticleHtml(routePath)}</article></main></div>`);
         }
         await writeFile(targetPath, html, "utf8");
       };
