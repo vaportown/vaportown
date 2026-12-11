@@ -134,7 +134,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         Array.from(llmsText.matchAll(/\]\((https:\/\/[^)\s]+)\)/g), (m) => m[1]),
       );
       assert.ok(llmsText.includes("# VAPOR.TOWN"));
-      assert.ok(llmsText.includes("## Products and Comparisons"));
+      assert.ok(llmsText.includes("## Vapor Suite and Comparisons"));
+      assert.ok(llmsUrls.has("https://vapor.town/suite.md"));
       assert.ok(llmsUrls.has("https://github.com/vaportown/vapor-trail"));
       assert.ok(llmsUrls.has("https://vapor.town/compare.md"));
       assert.ok(llmsUrls.has("https://vapor.town/forum.md"));
@@ -178,7 +179,14 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(unknownSystem.status, 404);
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/suite</loc>"));
+      assert.ok(!sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
+      const studioRedirect = await worker.fetch(new Request("https://vapor.town/studio"), env);
+      assert.equal(studioRedirect.status, 301);
+      assert.equal(studioRedirect.headers.get("location"), "https://vapor.town/suite");
+      const studioMdRedirect = await worker.fetch(new Request("https://vapor.town/studio.md"), env);
+      assert.equal(studioMdRedirect.status, 301);
+      assert.equal(studioMdRedirect.headers.get("location"), "https://vapor.town/suite.md");
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/docs/findings</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/llms.txt</loc>"));
@@ -304,8 +312,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, expectedSnippet] of [
-        ["/", "Keep coding agents running across every subscription"],
-        ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
+        ["/", "Agent swarms for everyone"],
+        ["/suite", "One open-source suite for agent swarms"],
+        ["/forum", "Forum is built into Vapor as part of your Field. Run `vapor tui` and press `3`"],
         ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
         ["/app", "Sign in to the free Vapor for iOS app"],
         ["/pricing", "Local Missions with a standing brief"],

@@ -45,34 +45,34 @@ function MockupFallback({
   );
 }
 
-const PIECES = [
+const SUITE_PIECES = [
   {
-    name: "Vapor for Mac",
-    what: "Send a task from the menu bar. Open the session window to see what finished and what needs your answer.",
-    needs: "Apple silicon Mac, macOS 14+",
+    name: "Vapor App",
+    what: "Dispatch sessions from the menu bar, track sessions and Missions in the desktop grid, and unblock agents from iPhone.",
+    needs: "macOS 14+ (Apple silicon) and iOS · Bundles Vapor Browser",
     to: "/app" as const,
-    cta: "See the Mac app",
+    cta: "Explore Vapor App",
   },
   {
     name: "Vapor CLI",
-    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor picks the harness with the most quota to spare before its reset and keeps the session in its pane.",
-    needs: "macOS (Apple silicon) and Linux (x86_64, ARM64)",
+    what: "Start Claude Code, Codex, or Antigravity in any terminal. Pools your harnesses, switches stalled sessions in place, and runs vapord.",
+    needs: "macOS and Linux (x86_64, ARM64) · Any terminal or SSH",
     to: "/harness" as const,
-    cta: "Inspect CLI commands",
+    cta: "Explore the CLI",
   },
   {
     name: "Vapor Browser",
-    what: "Give agents a browser profile for each account. Step in to sign in, then return the page to the agent.",
-    needs: "Apple silicon Mac, macOS 14+ · Bundled or standalone",
+    what: "Give your agent swarm shared, isolated WebKit profiles. Step in for 2FA or passwords, then return control to the agent.",
+    needs: "macOS 14+ (Apple silicon) · Bundled in Vapor App or standalone",
     to: "/browser" as const,
-    cta: "See browser isolation",
+    cta: "Explore Vapor Browser",
   },
   {
-    name: "Vapor Studio",
-    what: "Trace usage with Trail, play a score in Vapor Music, or find the decisions you kept in Forum.",
-    needs: "Tools for music, usage, and shared project work",
-    to: "/studio" as const,
-    cta: "Open Vapor Studio",
+    name: "Field, Forum & Trail",
+    what: "Built into Vapor: browse your shared Field, keep project decisions in Forum, and price session trails in fuel.",
+    needs: "Built into the CLI, daemon, and apps · Open-source",
+    to: "/suite" as const,
+    cta: "Explore the Vapor suite",
   },
 ] as const;
 
@@ -84,15 +84,15 @@ export function HomePage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Mac app and CLI</div>
+              <div className="eyebrow-quiet">Runs anywhere · Open-source</div>
               <h1 className="hero-claim">
-                Keep coding agents running across every subscription
+                Agent swarms for everyone
               </h1>
               <p className="hero-sub">
-                Leave a coding session running overnight. When Claude Code or
-                Codex reaches a usage limit, Vapor can move the work to your
-                next ready subscription in the same terminal pane. A banked
-                Codex reset can keep the session on its current account.
+                Run parallel coding sessions and standing Missions across Claude
+                Code, Codex, and Antigravity with the subscriptions you already
+                pay for. Every session, Mission, and Forum decision lives in one
+                shared Field for you and your agents.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -102,12 +102,16 @@ export function HomePage() {
                 <Link to="/harness" className="btn">
                   <span>Explore the CLI</span>
                 </Link>
-                <Link to="/app" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
-                  See the Mac app →
+                <Link
+                  to="/suite"
+                  className="sl-link"
+                  style={{ alignSelf: "center", marginLeft: 6 }}
+                >
+                  Explore the suite →
                 </Link>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Free on macOS 14+ (Apple silicon) and Linux · FSL-1.1-MIT
+                Runs anywhere. Open-source. Free on macOS, Linux, and iOS today · FSL-1.1-MIT
               </p>
             </div>
 
@@ -194,17 +198,20 @@ export function HomePage() {
             <h2 className="section-title">One body of work for you and your agents</h2>
             <p className="section-lead">
               We think the computer of the future is the union of human and
-              machine intelligence, and we call that union &ldquo;vapor&rdquo;. You and the
-              agents that work for you share what you know and what you do, and
-              both of you should be able to browse all of it. That body of
-              knowledge and work is your Field. Today Vapor keeps each session
-              it dispatches, each Mission, and each Forum thread with its
-              questions and kept decisions. You read them in Vapor for Mac and{" "}
-              <code>vapor tui</code>. Your agents list sessions and Missions with
-              the <code>vapor</code> command and search sessions and Forum
-              threads with <code>vapor search</code>.
+              machine intelligence, and we call that union &ldquo;vapor&rdquo;.
+              You and the agents that work for you share what you know and what
+              you do, and both of you should be able to browse all of it. That
+              body of knowledge and work is your Field. Today Vapor keeps each
+              session it dispatches, each Mission, and each Forum thread with
+              its questions and kept decisions. You read them in Vapor App and{" "}
+              <code>vapor tui</code>; your agents list sessions and Missions
+              with <code>vapor</code> and search sessions and Forum with{" "}
+              <code>vapor search</code>.
             </p>
           </div>
+          <Link to="/suite" className="btn">
+            Explore the Vapor suite →
+          </Link>
         </div>
       </section>
 
@@ -212,35 +219,41 @@ export function HomePage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Missions</div>
           <div className="section-head">
-            <h2 className="section-title">Some projects need a second visit</h2>
+            <h2 className="section-title">Standing work that returns on its own</h2>
             <p className="section-lead">
-              A Mission keeps a brief across sessions. Give it an allowance and a reason to come back.
-              A new sound pack can change a musician’s guide. A single answer can unblock its next revision.
+              A Mission keeps a brief, triggers, and an optional fuel budget
+              across sessions. Let it wake on a schedule, an event, or your
+              answer in Forum, and turn on ultra mode when a job splits into
+              parallel agent lanes.
             </p>
           </div>
-          <Link to="/app" hash="missions" className="btn">Walk through a Mission →</Link>
+          <Link to="/app" hash="missions" className="btn">
+            Walk through a Mission →
+          </Link>
         </div>
       </section>
 
-      {/* 2. Vapor for Mac */}
+      {/* 2. Vapor App */}
       <section className="panel t-paper" id="menu">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Vapor for Mac</div>
+          <div className="eyebrow-quiet">Vapor App</div>
           <div className="section-head" style={{ marginBottom: 10 }}>
             <h2 className="section-title">
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Press <Kbd keys="cmd+shift+v" platform="mac" /> anywhere to dispatch from the menu bar, or{" "}
-              <Kbd keys="cmd+o" platform="mac" /> to open the full session browser. Developer ID
-              signed, Apple notarized, and updated via Sparkle 2.
+              Press <Kbd keys="cmd+shift+v" platform="mac" /> anywhere to
+              dispatch from the menu bar, or{" "}
+              <Kbd keys="cmd+o" platform="mac" /> to open the full session and
+              Mission window. Developer ID signed, Apple notarized, and updated
+              via Sparkle 2.
             </p>
           </div>
 
           <FeatureRow
             title={
               <>
-                Type a task and press <Kbd keys="cmd+return" platform="mac" />
+                Start a session in <Kbd keys="cmd+return" platform="mac" />
               </>
             }
             figure={
@@ -252,8 +265,9 @@ export function HomePage() {
           >
             <p>
               Pick a repository, or leave it on Auto so Vapor infers it from
-              your prompt, and choose Claude Code, Codex, or Antigravity. Vapor selects your
-              highest-remaining 5h/7d window, tiles up to four panes per tab in{" "}
+              your prompt, and choose Claude Code, Codex, or Antigravity. Vapor
+              selects your highest-remaining 5-hour and weekly harness, tiles up
+              to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
                 target="_blank"
@@ -262,56 +276,59 @@ export function HomePage() {
               >
                 Rex
               </a>
-              , and launches the agent.
+              , and launches the session.
             </p>
             <ul>
               <li>
-                Sessions waiting on a permission, an answer, or a sign-in appear
+                Sessions waiting on an approval, an answer, or a sign-in appear
                 first under <strong>Needs you</strong> and increment the menu
-                bar and Dock badge counts.
+                bar and Dock counts.
               </li>
               <li>
-                Press <Kbd keys="cmd+o" platform="mac" /> (or Option-click the menu bar icon) for
-                the full Vapor window with <Kbd>J</Kbd>/<Kbd>K</Kbd> list navigation,{" "}
+                Press <Kbd keys="cmd+o" platform="mac" /> (or Option-click the
+                menu bar icon) for the full Vapor window with{" "}
+                <Kbd>J</Kbd>/<Kbd>K</Kbd> navigation,{" "}
                 <Kbd keys="cmd+k" platform="mac" /> filtering,{" "}
                 <Kbd keys="cmd+r" platform="mac" /> inline renaming, and{" "}
-                <Kbd keys="cmd+n" platform="mac" /> task creation.
+                <Kbd keys="cmd+n" platform="mac" /> session creation.
               </li>
               <li>
                 Paste or drop files and images to attach their paths, or click
                 any session to focus its Rex pane.
               </li>
               <li>
-                Run the same dispatch from a shell:{" "}
-                <code>vapor dispatch --project api &quot;fix the flaky sync test&quot;</code>
+                Run the same dispatch from any shell:{" "}
+                <code>
+                  vapor dispatch --project api &quot;fix the flaky sync test&quot;
+                </code>
               </li>
             </ul>
           </FeatureRow>
 
           <FeatureRow
             flip
-            title="Track 5-hour and weekly quotas"
+            title="Track 5-hour and weekly harness quotas"
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four accounts in the Vapor menu, one line each. One Claude account is at its 5-hour limit and resets in 44 minutes, two show green meters, and the Codex account has a Claim Reset button."
+                alt="Four harnesses in the Vapor menu, one line each. One Claude harness is at its 5-hour limit and resets in 44 minutes, two show green meters, and the Codex harness has a Claim Reset button."
               />
             }
           >
             <p>
-              Every row shows 5-hour and weekly usage, remaining reset
-              countdowns when an account is depleted, and active session counts.
-              The local <code>vapord</code> service queries Claude Code, Codex,
-              and Antigravity directly instead of guessing from prompt length.
+              Every row shows 5-hour and weekly usage, reset countdowns when a
+              harness is depleted, and active session counts. The local{" "}
+              <code>vapord</code> daemon queries Claude Code, Codex, and
+              Antigravity directly instead of guessing from prompt length.
             </p>
             <ul>
               <li>
-                Add a second or third Claude or Codex subscription from the
-                menu. Sign-in runs inside the vendor&apos;s own CLI, leaving
+                Add a second or third Claude or Codex harness from the menu.
+                Sign-in runs inside the vendor&apos;s own CLI, leaving
                 credentials in their native directory or Keychain slot.
               </li>
               <li>
-                Pause routing to any account when you want to reserve its quota
+                Hold routing to any harness when you want to reserve its quota
                 for later.
               </li>
             </ul>
@@ -319,7 +336,7 @@ export function HomePage() {
 
           <div className="cta-row" style={{ marginTop: 8 }}>
             <Link to="/app" className="btn btn-primary">
-              <span>See the Mac app</span>
+              <span>Explore Vapor App</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
           </div>
@@ -329,20 +346,23 @@ export function HomePage() {
       {/* 3. What happens at a limit */}
       <section className="panel t-dark" id="limits">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">In-place rotation</div>
+          <div className="eyebrow-quiet">In-place switching</div>
           <div className="section-head">
             <h2 className="section-title">
-              Rotate subscriptions in place without closing your pane
+              Switch harnesses in place without closing your pane
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly limit, Vapor
-              catches the stop in your terminal and switches to your next ready
-              account in the same pane.
+              catches the stop in your terminal and moves the session to your
+              next ready harness in the same pane.
             </p>
           </div>
 
           <div data-shot="limit-switch">
-            <StageErrorBoundary name="LiveMockupFrame:rotation" fallback={<MockupFallback wallpaper="sage" />}>
+            <StageErrorBoundary
+              name="LiveMockupFrame:rotation"
+              fallback={<MockupFallback wallpaper="sage" />}
+            >
               <Suspense fallback={<MockupFallback wallpaper="sage" />}>
                 <LiveMockupFrame
                   scenarioId="in-place-rotation"
@@ -357,26 +377,26 @@ export function HomePage() {
 
           <div className="cols-3" style={{ marginTop: 28 }}>
             <article className="col-card">
-              <h3>Same pane, next account</h3>
+              <h3>Same pane, next harness</h3>
               <p>
                 When Claude Code or Codex prints a quota stop, Vapor confirms
-                the stalled process exited and launches the next ready account
+                the stalled process exited and launches your next ready harness
                 in the same pane.
               </p>
             </article>
             <article className="col-card">
-              <h3>20-turn handoff file</h3>
+              <h3>Portable trail handoff</h3>
               <p>
-                Reads a handoff file containing the last 20 turns and full
-                transcript path on disk. Any partial turn interrupted mid-stream
-                stops at the quota boundary.
+                Passes a compact recap of the last 20 turns and the full
+                transcript path on disk so the replacement picks up where the
+                previous harness stopped.
               </p>
             </article>
             <article className="col-card">
               <h3>Cross-provider fallback</h3>
               <p>
-                When every account for one vendor is depleted, Vapor continues
-                in another signed-in CLI such as Codex. Antigravity emits no
+                When every harness for one provider is depleted, Vapor continues
+                in another signed-in client such as Codex. Antigravity emits no
                 quota signal, so its sessions stay put.
               </p>
             </article>
@@ -390,16 +410,19 @@ export function HomePage() {
           <div className="eyebrow-quiet">Earned resets</div>
           <div className="section-head">
             <h2 className="section-title">
-              Claim banked quota resets before switching accounts
+              Claim banked quota resets before switching harnesses
             </h2>
             <p className="section-lead">
-              Vapor claims banked Codex resets automatically and redeems
+              Vapor redeems banked Codex resets automatically and triggers
               eligible Claude resets in one click.
             </p>
           </div>
 
           <div data-shot="reset-claim">
-            <StageErrorBoundary name="LiveMockupFrame:reset" fallback={<MockupFallback wallpaper="amber" />}>
+            <StageErrorBoundary
+              name="LiveMockupFrame:reset"
+              fallback={<MockupFallback wallpaper="amber" />}
+            >
               <Suspense fallback={<MockupFallback wallpaper="amber" />}>
                 <LiveMockupFrame
                   scenarioId="codex-reset-claim"
@@ -416,9 +439,9 @@ export function HomePage() {
             <article className="col-card">
               <h3>Codex: automatic redemption</h3>
               <p>
-                When a Codex account hits its quota with a reset banked, Vapor
+                When a Codex harness hits its quota with a reset banked, Vapor
                 redeems it immediately so the active session continues on the
-                same account.
+                same harness.
               </p>
             </article>
             <article className="col-card">
@@ -433,7 +456,7 @@ export function HomePage() {
             <article className="col-card">
               <h3>Claim a reset from the terminal</h3>
               <p>
-                Run <code>vapor pool claim-reset &lt;account&gt;</code> from any
+                Run <code>vapor pool claim-reset &lt;harness&gt;</code> from any
                 terminal to redeem a reset on demand.{" "}
                 <Link
                   to="/docs/$slug"
@@ -458,8 +481,8 @@ export function HomePage() {
               Isolate agent web sessions from your Chrome
             </h2>
             <p className="section-lead">
-              Bundled inside Vapor.app and available standalone for macOS. Any
-              agent that runs shell commands or speaks MCP can share its named
+              Bundled inside Vapor.app and available standalone for macOS. Every
+              agent that runs shell commands or speaks MCP shares the same named
               profiles.
             </p>
           </div>
@@ -477,15 +500,15 @@ export function HomePage() {
           >
             <p>
               Cookies and storage belong to a named profile such as{" "}
-              work, isolated from Safari and Chrome. When a task
-              rotates from one Claude subscription to another, or moves from
-              Claude Code to Codex, the profile stays signed in.
+              <code>work</code>, isolated from Safari and Chrome. When a session
+              switches from one Claude harness to another, or moves from Claude
+              Code to Codex, the profile stays signed in.
             </p>
             <p>
               When a site requests a password, OTP, or CAPTCHA, the agent brings
               the window forward with a one-line prompt. Complete the step and
-              click <strong>Return to agent</strong>, or demonstrate a workflow
-              with <code>vapor-browser teach</code>.
+              click <strong>Return to agent</strong>, or demonstrate a reusable
+              flow with <code>vapor-browser teach</code>.
             </p>
             <div className="cta-row" style={{ marginTop: 14 }}>
               <Link to="/browser" className="btn btn-primary">
@@ -497,16 +520,16 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Modular */}
+      {/* 6. Vapor Suite */}
       <section className="panel t-paper" id="pieces">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Modular tools</div>
+          <div className="eyebrow-quiet">The Vapor suite</div>
           <div className="section-head">
             <h2 className="section-title">
-              Run one tool or the full suite
+              One built-in suite over one local daemon
             </h2>
             <p className="section-lead">
-              Vapor for Mac dispatches tasks into{" "}
+              Runs anywhere. Open-source. Start in{" "}
               <a
                 href="https://www.superlogical.com/rex"
                 target="_blank"
@@ -515,13 +538,13 @@ export function HomePage() {
               >
                 Rex
               </a>{" "}
-              panes. The <code>vapor</code> CLI runs in Ghostty, iTerm2, tmux,
-              VS Code, or an SSH session on Linux.
+              with Vapor App, or run the <code>vapor</code> CLI in Ghostty,
+              iTerm2, tmux, VS Code, or an SSH shell on Linux.
             </p>
           </div>
 
           <div className="cols-4">
-            {PIECES.map((piece) => (
+            {SUITE_PIECES.map((piece) => (
               <article key={piece.name} className="col-card">
                 <h3>{piece.name}</h3>
                 <p>{piece.what}</p>
@@ -535,10 +558,9 @@ export function HomePage() {
             ))}
           </div>
           <p className="ps-note">
-            Vapor.app and the CLI share one local background service (
-            <code>vapord</code> on <code>127.0.0.1:7845</code>), so usage
-            meters, active sessions, and hot-reloaded plugins stay in sync
-            across both.{" "}
+            Vapor App and the CLI share one local daemon (<code>vapord</code> on{" "}
+            <code>127.0.0.1:7845</code>), so harness meters, active sessions,
+            Forum threads, Trail fuel, and hot-reloaded plugins stay in sync.{" "}
             <Link to="/compare" className="sl-link">
               Compare Vapor with other tools
             </Link>
@@ -556,24 +578,25 @@ export function HomePage() {
               Run free locally or connect devices for $10/month
             </h2>
             <p className="section-lead">
-              Local account switching, Vapor for Mac, the CLI, and Vapor Browser
-              are free with no Vapor account required. Vapor Pro connects your
-              Macs, Linux machines, and iPhone.
+              Local harness switching, Missions, Forum, Trail, Vapor App, the
+              CLI, and Vapor Browser are free with no vapor.town account
+              required. Vapor Pro links your Macs, Linux hosts, and iPhone.
             </p>
           </div>
           <div className="cols-3">
             <article className="col-card">
               <h3>Free locally</h3>
               <p>
-                Run Missions on your own machine, switch between your provider
-                accounts, and open sessions in the Mac app or your terminal.
+                Run parallel sessions and Missions on your own machine, switch
+                between your harnesses, and browse your Field in Vapor App or
+                the terminal.
               </p>
             </article>
             <article className="col-card">
               <h3>Vapor Pro · $10/month</h3>
               <p>
-                Check a session on another machine, answer a project question,
-                or pause a Mission from a paired device.{" "}
+                Follow a session on another host, answer a Forum question, or
+                pause a Mission from a paired Mac or iPhone.{" "}
                 <Link to="/pricing" className="sl-link">
                   See pricing
                 </Link>
@@ -583,9 +606,9 @@ export function HomePage() {
             <article className="col-card">
               <h3>Credentials stay local</h3>
               <p>
-                Each account signs in through its vendor CLI and keeps tokens in
+                Each harness signs in through its vendor CLI and keeps tokens in
                 its own folder or Keychain. Model requests go directly to the
-                provider. Vapor’s source is{" "}
+                provider. Vapor&apos;s source is{" "}
                 <a
                   href={SITE_META.repoUrl}
                   target="_blank"
@@ -606,9 +629,11 @@ export function HomePage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Get started</div>
           <div className="section-head" style={{ marginBottom: 22 }}>
-            <h2 className="section-title">Start with the accounts you already use</h2>
+            <h2 className="section-title">
+              Start with the harnesses you already use
+            </h2>
             <p className="section-lead">
-              Vapor imports the Claude Code, Codex, and Antigravity accounts
+              Vapor imports the Claude Code, Codex, and Antigravity harnesses
               already signed in on your machine.
             </p>
           </div>

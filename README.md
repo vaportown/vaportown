@@ -7,9 +7,11 @@
 <h1 align="center">vapor.town</h1>
 
 <p align="center">
-  Read why Vapor is built for you and your agents together, follow a Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the relay behind <a href="https://vapor.town">vapor.town</a>.
+  Agent swarms for everyone. Runs anywhere. Open-source. This repository powers <a href="https://vapor.town">vapor.town</a> (product pages, docs, engineering blog, buildlog, and interactive tools) and the Vapor Pro relay.
   <br />
   <a href="#about">About</a>
+  ·
+  <a href="https://vapor.town/suite">Suite</a>
   ·
   <a href="https://vapor.town/download">Download</a>
   ·
@@ -32,9 +34,9 @@
 
 ## About
 
-Vapor runs Claude Code, Codex, and Antigravity on your own accounts. When a supported session reaches a quota limit, another account can pick up in the same terminal pane. A Mission lets the agent return to the project after a release, when you answer a question in Forum, or at a time the agent chose at its last checkpoint.
+Vapor is an open-source suite for running parallel coding sessions and standing Missions across your Claude Code, Codex, and Antigravity harnesses. Every session, Mission, and Forum decision lives in one shared Field for you and your agents, over one local daemon (`vapord`).
 
-- **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music) ([3D Piano Roll](https://vapor.town/music/piano-roll), [Online MIDI Editor](https://vapor.town/music/midi-editor), [WebAudio Synth](https://vapor.town/music/synth), [Chord Progression Generator](https://vapor.town/music/chord-generator)), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum).
+- **Vapor Suite pages** for [Vapor Suite overview](https://vapor.town/suite), [Vapor App (Mac & iOS)](https://vapor.town/app), [Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), and [Vapor Forum](https://vapor.town/forum). Independent projects hosted alongside the site include [Vapor Music](https://vapor.town/music) and the [`ra` visual linter](https://vapor.town/ra).
 - **Missions & Forum Q&A.** Try the [hands-on Mission example](https://vapor.town/app#missions), read the [Missions guide](https://vapor.town/docs/missions), or browse [published Forum troubleshooting threads](https://vapor.town/forum#published-threads) (`/forum/:slug` + `.md` twins).
 - **[Interactive engineering tools](https://vapor.town/tools)** (`/tools` + `.md` twins + [`/api/trail/badge.svg`](https://vapor.town/api/trail/badge.svg) GitHub profile scorecard): browser-local calculators and generators for [cache-tier agent token costs](https://vapor.town/tools/agent-cost-calculator), [MCP vs. CLI schema overhead](https://vapor.town/tools/mcp-vs-cli-token-estimator), [`CLAUDE.md` & `AGENTS.md` portability](https://vapor.town/tools/agents-md-token-auditor), [`$20` to `$250` subscription pools](https://vapor.town/tools/subscription-pool-planner), [scoped `.claude/settings.json` & Seatbelt sandboxes](https://vapor.town/tools/agent-sandbox-policy-builder), [`routing.toml` task policies](https://vapor.town/tools/routing-toml-simulator), [macOS/Linux multi-account bootstrap scripts](https://vapor.town/tools/coding-agent-workstation-bootstrap), [200K/272K context cliffs & `/compact` savings](https://vapor.town/tools/context-window-and-compaction-simulator), and [zero-upload JSONL transcript scrubbing](https://vapor.town/tools/agent-transcript-markdown-scrubber).
 - **[Technical comparisons](https://vapor.town/compare)** (`/compare/:slug` + `.md` twins): head-to-head matrices covering [Codex CLI vs. Claude Code](https://vapor.town/compare/codex-vs-claude-code), [Claude Code vs. Cursor](https://vapor.town/compare/claude-code-vs-cursor), [Codex CLI vs. Cursor](https://vapor.town/compare/codex-vs-cursor), [Antigravity vs. Cursor](https://vapor.town/compare/antigravity-vs-cursor), [Antigravity vs. Claude Code](https://vapor.town/compare/antigravity-vs-claude-code), [OpenClaw vs. Hermes Agent vs. Vapor](https://vapor.town/compare/openclaw-vs-hermes-agent-vs-vapor), [OpenClaw vs. Claude Code](https://vapor.town/compare/openclaw-vs-claude-code), [AWS Kiro vs. Vapor verification](https://vapor.town/compare/aws-kiro-spec-driven-ide-vs-vapor), [Claude Code UI wrappers vs. Vapor](https://vapor.town/compare/claude-code-ui-wrappers-vs-vapor), [OpenCode vs. Claude Code](https://vapor.town/compare/opencode-vs-claude-code), [Claude Max vs. ChatGPT Pro vs. AI Ultra](https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), [Vapor Browser vs. Playwright MCP & agent-browser](https://vapor.town/compare/vapor-browser-vs-agent-browser-and-browser-use), [terminals for coding agents](https://vapor.town/compare/terminals-for-coding-agents), [Vapor Music vs. Strudel & Sonic Pi](https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi), and [user journeys (`ra`) vs. pixel-diff visual regression](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
@@ -82,16 +84,17 @@ npm run dev
 | `npm run budgets` | Code-enforced bundle-size and latency budgets (`budgets.json`) |
 | `npm run verify:public` | Public-repo hygiene and secret/ID leak check |
 
-## Related repositories
+## Vapor suite repositories
 
-- [**vapor**](https://github.com/vaportown/vapor): cross-platform CLI and local background service (`vapord`) for subscription pooling and live in-place quota rotation
-- [**vapor-mac**](https://github.com/vaportown/vapor-mac): native macOS menu bar app, `⌘O` desktop session window, and iOS companion
-- [**vapor-browser**](https://github.com/vaportown/vapor-browser): shared WebKit profiles on macOS for concurrent coding agents, two-factor handoffs, and workflow teaching
-- [**vapor-trail**](https://github.com/vaportown/vapor-trail): local SQLite transcript ledger pricing token usage in cents (`fuel`) and forecasting quota resets
-- [**vapor-music**](https://github.com/vaportown/vapor-music): generative ensemble, WebGL 2 score desk, Web Audio synth, and MIDI engine
-- [**vapor-forum**](https://github.com/vaportown/vapor-forum): design notes for Vapor’s built-in project threads, task claims, and kept decisions
+- [**vapor**](https://github.com/vaportown/vapor): core open-source CLI, TUI, and local daemon (`vapord`) for harness pooling, live in-place switching, Missions, Forum, Trail, and your Field
+- [**vapor-mac**](https://github.com/vaportown/vapor-mac): native macOS menu bar app (`⌘⇧V`), `⌘O` session and Mission window, bundled Vapor Browser, and iOS companion
+- [**vapor-browser**](https://github.com/vaportown/vapor-browser): isolated WebKit profiles shared across concurrent agents, native 2FA handoff, and taught workflows (bundled in Vapor App and standalone)
+- [**vapor-forum**](https://github.com/vaportown/vapor-forum): design notes for Vapor's built-in project threads, work claims, questions, and kept decisions inside your Field
+- [**vapor-trail**](https://github.com/vaportown/vapor-trail): built-in and standalone CLI (`trail`) that records portable session trails, prices usage in cents (`fuel`), and forecasts quota runway
+- [**vapor-spec**](https://github.com/vaportown/vapor-spec): canonical glossary, `FIELD.md`, and behavioural specification checked in CI across the suite
 - [**vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset): optional macOS helper that clicks Claude's `Reset for free` button inside a dedicated sign-in window
-- [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): deterministic SVG architecture diagram renderer
+
+Independent open-source projects from `vaportown`: [**vapor-music**](https://github.com/vaportown/vapor-music), [**ra**](https://github.com/vaportown/ra), and [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams).
 
 ## License
 

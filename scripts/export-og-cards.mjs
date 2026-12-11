@@ -133,19 +133,19 @@ function buildCardOverlaySvg({ eyebrow, title, subtitle, pathLabel, footerRight 
 const CARDS = [
   {
     file: "vapor-default.png",
-    eyebrow: "Mac app, Linux CLI, & WebKit browser",
-    title: "Keep coding agents running across every subscription",
+    eyebrow: "Runs anywhere · Open-source",
+    title: "Agent swarms for everyone",
     subtitle:
-      "Pool Claude Code, Codex, and Antigravity logins, swap stalled sessions in the same pane, and share WebKit sign-ins.",
+      "Run parallel coding sessions and Missions across Claude Code, Codex, and Antigravity in one shared Field.",
     pathLabel: "vapor.town",
-    footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
+    footerRight: "Runs anywhere · Open-source (FSL-1.1-MIT)",
   },
   {
     file: "vapor-cli.png",
-    eyebrow: "Cross-platform CLI",
-    title: "Rotate rate-limited agents live in the same pane",
+    eyebrow: "Vapor CLI · Runs anywhere",
+    title: "The open-source engine for parallel coding agents",
     subtitle:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH with zero HTTP proxying.",
+      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH with built-in Missions, Forum, and Trail.",
     pathLabel: "vapor.town/harness",
     footerRight: "macOS & Linux · vapor & vapord",
   },
@@ -221,11 +221,11 @@ const CARDS = [
   },
   {
     file: "vapor-studio.png",
-    eyebrow: "Vapor Studio",
-    title: "Every app, CLI, and instrument in Vapor",
+    eyebrow: "Vapor Suite",
+    title: "One open-source suite for agent swarms",
     subtitle:
-      "Vapor for Mac and iOS, Vapor CLI, Vapor Browser, Vapor Trail, Vapor Music, and Vapor Forum.",
-    pathLabel: "vapor.town/studio",
+      "Vapor App, Vapor CLI, Vapor Browser, The Field, Vapor Forum, and Vapor Trail over one local daemon.",
+    pathLabel: "vapor.town/suite",
     footerRight: "github.com/vaportown",
   },
   {

@@ -20,6 +20,7 @@ export const REPOS = {
   forum: "https://github.com/vaportown/vapor-forum",
   trail: "https://github.com/vaportown/vapor-trail",
   ra: "https://github.com/vaportown/ra",
+  spec: "https://github.com/vaportown/vapor-spec",
   reset: "https://github.com/vaportown/vapor-plugin-claude-reset",
   diagrams: "https://github.com/vaportown/vapor-diagrams",
 } as const;

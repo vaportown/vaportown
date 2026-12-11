@@ -54,7 +54,7 @@ const CHROME_PROBLEMS = [
 const COMPARISON = [
   ["Isolated from your personal browser sessions", "Yes", "No", "Yes"],
   ["Shared simultaneously across concurrent agents", "Yes", "Yes", "Only if every agent attaches to one process you keep running"],
-  ["Stays signed in across account or vendor switches", "Yes", "Depends on the extension or wrapper", "Only if every agent points at the same profile"],
+  ["Stays signed in across harness or provider switches", "Yes", "Depends on the extension or wrapper", "Only if every agent points at the same profile"],
   ["Native window handoff for passwords, OTP, and workflows", "Yes", "Varies by tool", "Varies by tool"],
   ["Standalone desktop browsing in its own isolated store", "Yes (from Applications)", "Shares personal profile", "Manual launch flags"],
   ["Setup", "One install (or bundled in Vapor.app)", "None", "Create, launch, and maintain a separate profile"],
@@ -70,14 +70,15 @@ export function BrowserPage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Agent browser for Mac</div>
+              <div className="eyebrow-quiet">Vapor Browser · Bundled &amp; standalone</div>
               <h1 className="hero-claim">
-                Share one web sign-in across every coding agent
+                Share one web sign-in across every agent in your swarm
               </h1>
               <p className="hero-sub">
-                Sign in once per named WebKit profile on your Mac. Claude Code,
-                Codex, and Antigravity reuse that session, hand you 2FA prompts,
-                and skip Chrome.
+                Sign in once per named WebKit profile outside personal Chrome.
+                Every agent in your Vapor suite reuses that session across
+                harness switches, hands you 2FA prompts natively, and replays
+                taught workflows.
               </p>
               <div className="cta-row">
                 <a href="#install" className="btn btn-primary">
@@ -98,7 +99,8 @@ export function BrowserPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Free on Apple silicon Macs (macOS 14+) · Bundled in Vapor.app or standalone
+                Open-source (MIT) · Bundled in Vapor App or standalone on macOS
+                14+ (Apple silicon)
               </p>
             </div>
 
@@ -194,9 +196,8 @@ export function BrowserPage() {
               Chrome profiles were not built for concurrent agents
             </h2>
             <p className="section-lead">
-              Running multiple agents across multiple subscriptions either
-              exposes your personal cookies or multiplies locked profile
-              directories.
+              Running multiple agents across multiple harnesses either exposes
+              your personal cookies or multiplies locked profile directories.
             </p>
           </div>
 
@@ -239,7 +240,7 @@ export function BrowserPage() {
 
           <FeatureRow
             wide
-            title="Sessions survive account switches and new terminals"
+            title="Sessions survive harness switches and new terminals"
             figure={
               <BrowserShot
                 name="returned"
@@ -255,9 +256,9 @@ export function BrowserPage() {
               windows.
             </p>
             <p>
-              Claude Code on your primary subscription, Claude Code after an
-              in-place rotation, and Codex in a second pane can all drive tabs
-              in work concurrently without profile-lock errors.
+              Claude Code on your primary harness, Claude Code after an
+              in-place switch, and Codex in a second pane can all drive tabs in{" "}
+              <code>work</code> concurrently without profile-lock errors.
             </p>
           </FeatureRow>
 
@@ -329,9 +330,9 @@ export function BrowserPage() {
               Compare Vapor Browser with Chrome setups
             </h2>
             <p className="section-lead">
-              When a task requires Chrome extensions or Chromium DevTools
+              When a session requires Chrome extensions or Chromium DevTools
               performance traces, use Chrome DevTools MCP or Playwright. For
-              authenticated multi-agent workflows, Vapor Browser avoids profile
+              authenticated multi-agent work, Vapor Browser avoids profile
               sprawl and cookie exposure.
             </p>
           </div>
@@ -518,11 +519,11 @@ export function BrowserPage() {
               <span>Download Vapor</span>
             </Link>
             <Link
-              to="/app"
+              to="/suite"
               className="sl-link"
               style={{ alignSelf: "center", marginLeft: 6 }}
             >
-              See Mac &amp; iOS apps →
+              Explore the Vapor suite →
             </Link>
           </div>
         </div>

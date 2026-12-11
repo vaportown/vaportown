@@ -117,7 +117,7 @@ export default defineConfig({
     browser: "/browser",
     harness: "/harness",
     app: "/app",
-    studio: "/studio",
+    suite: "/suite",
     forum: "/forum",
     "forum-detail": "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
     blog: "/blog",

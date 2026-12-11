@@ -227,7 +227,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/browser",
       "/ra",
       "/compare",
-      "/studio",
+      "/suite",
       "/forum",
       "/pricing",
       "/download",

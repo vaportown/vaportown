@@ -17,55 +17,59 @@ const LiveMockupFrame = lazy(() =>
 const COMMANDS = [
   [
     "vapor claude · vapor codex · vapor agy",
-    "Launch an agent on your least-used subscription. Claude Code and Codex rotate in place when a limit hits.",
+    "Launch a session on your least-used harness. Claude Code and Codex switch in place when a limit hits.",
   ],
   [
     "vapor",
-    "Open the full-screen terminal UI showing 5-hour and weekly usage, reset timers, and active sessions.",
+    "Open the full-screen terminal UI showing 5-hour and weekly meters, active sessions, Missions, and Forum (press 3).",
   ],
   [
     "vapor pool import",
-    "Discover Claude Code, Codex, and Antigravity accounts already signed in on this machine.",
+    "Discover Claude Code, Codex, and Antigravity harnesses already signed in on this host.",
   ],
   [
     "vapor pool add … --config-dir <dir>",
-    "Register an additional subscription stored in its own CLI configuration folder.",
+    "Register an additional harness stored in its own native client configuration folder.",
   ],
   [
     "vapor pool ls · status",
-    "List configured accounts, routing states, and active session counts.",
+    "List configured harnesses, routing states, and active session counts.",
   ],
   [
     "vapor pool hold · unhold",
-    "Pause routing to an account, then return it to the rotation pool.",
+    "Hold routing to a harness, then return it to the pool.",
   ],
   [
-    "vapor pool claim-reset <account>",
+    "vapor pool claim-reset <harness>",
     "Redeem a banked Codex reset or trigger the Claude reset helper.",
   ],
   [
-    "vapor dispatch",
-    "Place a task into a dedicated Rex pane using deterministic rules or plugins.",
+    "vapor mission setup · list",
+    "Create standing work with a brief, triggers, and fuel budget, or inspect active Missions.",
   ],
   [
-    "vapor tasks · vapor tasks rename <id> <name>",
-    "List dispatched and manual sessions, or rename a session (pass --auto to generate a title from its transcript).",
+    "vapor search <query>",
+    "Search sessions and Forum threads across your Field from the shell or inside an agent session.",
+  ],
+  [
+    "vapor dispatch",
+    "Place a session into a dedicated Rex pane using routing rules or plugins.",
   ],
   [
     "vapor plugin new · ls · reload · test · eject",
-    "Scaffold a plugin, list active manifests, hot-reload ~/.config/vapor/plugins/, send a test event, or eject builtin:session-namer.",
+    "Scaffold a plugin, list active manifests, hot-reload ~/.config/vapor/plugins/, or send a test event.",
   ],
   [
     "vapor login · vapor cloud status · vapor logout",
-    "Pair this machine with Vapor Pro Cloud Relay or inspect connected hosts.",
+    "Pair this host with Vapor Pro or inspect connected machines.",
   ],
   [
     "vapor daemon install · start · stop · status",
-    "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
+    "Manage the background vapord service on macOS (LaunchAgent) and Linux (systemd).",
   ],
   [
     "vapor doctor",
-    "Verify vapord, Rex, Vapor Browser, and account sign-ins. Pass --json for automation.",
+    "Verify vapord, Rex, Vapor Browser, and harness sign-ins. Pass --json for automation.",
   ],
 ] as const;
 
@@ -83,12 +87,12 @@ const SETUPS = [
   {
     setup: "Paired with Rex",
     where: "Rex terminal",
-    how: "Adds vapor dispatch, tab status badges, and 2×2 pane tiling shared with Vapor for Mac.",
+    how: "Adds vapor dispatch, tab status badges, and 2×2 pane tiling shared with Vapor App.",
   },
   {
     setup: "Several machines",
     where: "Laptop, desktop, and Linux build hosts",
-    how: "Link hosts over Vapor Pro Cloud Relay with vapor login, or tunnel the local pool service over SSH (port 7845) to share accounts across two machines.",
+    how: "Link hosts over Vapor Pro with vapor login, or tunnel the local daemon over SSH (port 7845) to share one pool across two machines.",
   },
 ] as const;
 
@@ -100,13 +104,15 @@ export function HarnessPage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8, paddingBottom: "var(--pad-y)" }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Cross-platform CLI</div>
+              <div className="eyebrow-quiet">Vapor CLI · Runs anywhere</div>
               <h1 className="hero-claim">
-                Rotate rate-limited agents live in the same pane
+                The open-source engine for parallel coding agents
               </h1>
               <p className="hero-sub">
-                Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex,
-                iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.
+                Run Claude Code, Codex, and Antigravity in Ghostty, Rex, iTerm2,
+                tmux, or SSH. One local daemon pools your harnesses, switches
+                stalled sessions in place, runs Missions, and includes Forum and
+                Trail out of the box.
               </p>
               <div className="cta-row">
                 <Link
@@ -131,7 +137,8 @@ export function HarnessPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Free on macOS (Apple silicon) and Linux (x86_64, ARM64) · FSL-1.1-MIT
+                Runs anywhere. Open-source. Native on macOS and Linux (x86_64,
+                ARM64) today · FSL-1.1-MIT
               </p>
             </div>
 
@@ -155,15 +162,15 @@ export function HarnessPage() {
                     ),
                   },
                   {
-                    id: "accounts",
-                    label: "Your accounts",
+                    id: "harnesses",
+                    label: "Your harnesses",
                     content: (
                       <TerminalFrame
-                        title="Inspect, add, pause, or claim a reset"
+                        title="Inspect, add, hold, or claim a reset"
                         commands={[
-                          "vapor   # full-screen TUI: usage and resets per account",
+                          "vapor   # full-screen TUI: meters, sessions, Missions, and Forum",
                           "vapor pool add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",
-                          "vapor pool hold claude:personal --reason \"saving it for tonight\"",
+                          'vapor pool hold claude:personal --reason "saving it for tonight"',
                           "vapor pool claim-reset codex:team",
                         ]}
                       />
@@ -174,7 +181,7 @@ export function HarnessPage() {
                     label: "Two machines",
                     content: (
                       <TerminalFrame
-                        title="Share one account pool over an SSH tunnel"
+                        title="Share one pool over an SSH tunnel"
                         commands={[
                           "# Replace pool-host with the machine running vapord",
                           "ssh -fN -L 17845:127.0.0.1:7845 user@pool-host",
@@ -194,14 +201,15 @@ export function HarnessPage() {
       {/* 2. What happens at a limit */}
       <section className="panel t-paper" id="limits">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">In-place rotation</div>
+          <div className="eyebrow-quiet">In-place switching</div>
           <div className="section-head">
             <h2 className="section-title">
-              How Vapor rotates accounts when a quota runs out
+              How Vapor switches harnesses when a quota runs out
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly quota, Vapor
-              hands the work to your next subscription without closing the pane.
+              moves the session to your next ready harness without closing the
+              pane and keeps one continuous trail across the switch.
             </p>
           </div>
 
@@ -235,29 +243,30 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>2. Redeem a reset</h3>
               <p>
-                When a Codex account has a free reset banked, Vapor redeems it
-                first so the active session stays on the same account.
+                When a Codex harness has a free reset banked, Vapor redeems it
+                first so the active session stays on the same harness.
               </p>
             </article>
             <article className="col-card">
-              <h3>3. Pick the next account</h3>
+              <h3>3. Pick the next harness</h3>
               <p>
-                Selects the ready account with the highest remaining 5h/7d
-                window, or falls back to another signed-in provider if needed.
+                Selects the ready harness with the highest remaining 5-hour and
+                weekly window, or falls back to another signed-in provider if
+                needed.
               </p>
             </article>
             <article className="col-card">
-              <h3>4. Hand off context</h3>
+              <h3>4. Hand off the trail</h3>
               <p>
                 Confirms the stalled process exited, starts the replacement in
-                the same pane, and passes the last 20 turns plus transcript
+                the same pane, and passes a 20-turn recap plus the transcript
                 path.
               </p>
             </article>
           </div>
           <p className="ps-note">
             Antigravity does not print a machine-readable quota stop, so{" "}
-            <code>vapor agy</code> selects your least-used account at launch and
+            <code>vapor agy</code> selects your least-used harness at launch and
             stays on it.
           </p>
 
@@ -282,17 +291,17 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Transient API errors</h3>
               <p>
-                When an API turn fails on an overloaded or unreachable endpoint,
+                When a turn fails on an overloaded or unreachable endpoint,
                 Vapor waits and prompts Claude Code or Codex to continue.
                 Disable with <code>--no-auto-continue</code>.
               </p>
             </article>
             <article className="col-card">
-              <h3>Blocked-session status</h3>
+              <h3>Needs-you tracking</h3>
               <p>
-                Marks sessions waiting on a permission, question, or sign-in in
-                any terminal. Run <code>vapor tasks</code> to inspect states or
-                view them in Vapor.app.
+                Marks sessions waiting on an approval, question, or sign-in in
+                any terminal. Inspect states in <code>vapor tui</code> or Vapor
+                App.
               </p>
             </article>
           </div>
@@ -305,13 +314,12 @@ export function HarnessPage() {
           <div className="eyebrow-quiet">CLI reference</div>
           <div className="section-head">
             <h2 className="section-title">
-              Automate every pool and task action from the shell
+              Automate every pool, Mission, and Field action from the shell
             </h2>
             <p className="section-lead">
-              Every action in Vapor.app is also a shell command backed by the
-              same local <code>vapord</code> service (<code>127.0.0.1:7845</code>
-              ), so scripts and agents can automate accounts, tasks, and
-              plugins.
+              Every surface in the Vapor suite talks to the same local{" "}
+              <code>vapord</code> daemon (<code>127.0.0.1:7845</code>), so your
+              shell scripts, agents, and apps stay in sync.
             </p>
           </div>
           <div className="sl-cli-layout">
@@ -349,9 +357,9 @@ export function HarnessPage() {
               Run Vapor in the terminal setup you already use
             </h2>
             <p className="section-lead">
-              Each subscription authenticates through its vendor&apos;s own CLI
-              and leaves credentials in their native directory. Uninstalling
-              Vapor requires zero credential cleanup.
+              Each harness authenticates through its vendor&apos;s own CLI and
+              leaves credentials in their native directory. Uninstalling Vapor
+              requires zero credential cleanup.
             </p>
           </div>
 
@@ -378,8 +386,8 @@ export function HarnessPage() {
               Route in TOML and hot-reload plugins in any language
             </h2>
             <p className="section-lead">
-              The daemon watches <code>~/.config/vapor/plugins/</code>{" "}
-              and reloads manifests within 1 to 2 seconds (or on{" "}
+              The daemon watches <code>~/.config/vapor/plugins/</code> and
+              reloads manifests within 1 to 2 seconds (or on{" "}
               <code>vapor plugin reload</code>). Plugins read JSON on stdin and
               write JSON on stdout.
             </p>
@@ -388,18 +396,17 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Lifecycle and quota hooks</h3>
               <p>
-                Subscribe to session start and end, limit, handoff, reset
-                eligibility, and task lifecycle events, such as{" "}
-                <code>limit_hit</code> or <code>handoff_committed</code>.
-                Scaffold with <code>vapor plugin new &lt;name&gt;</code>.
+                Subscribe to session start and end, limit, handoff, and reset
+                eligibility events, such as <code>limit_hit</code> or{" "}
+                <code>handoff_committed</code>. Scaffold with{" "}
+                <code>vapor plugin new &lt;name&gt;</code>.
               </p>
             </article>
             <article className="col-card">
-              <h3>Account and session naming</h3>
+              <h3>Harness and session naming</h3>
               <p>
-                Use <code>select_account</code> to prefer specific subscriptions
-                per repo, or <code>name_task</code> to title sessions. Eject
-                the defaults with{" "}
+                Prefer specific harnesses per repository or customize automatic
+                session titles. Eject the defaults with{" "}
                 <code>vapor plugin eject session-namer</code>.
               </p>
             </article>
@@ -410,7 +417,16 @@ export function HarnessPage() {
                 windows, and providers by prompt keywords, or compute placement
                 in code with <code>route_dispatch</code>.
               </p>
-              <p><Link to="/docs/$slug" params={{ slug: "missions" }} hash="route" className="sl-link">Choose models by type of work →</Link></p>
+              <p>
+                <Link
+                  to="/docs/$slug"
+                  params={{ slug: "missions" }}
+                  hash="route"
+                  className="sl-link"
+                >
+                  Choose models by type of work →
+                </Link>
+              </p>
             </article>
           </div>
           <div className="cta-row" style={{ marginTop: 24 }}>
@@ -422,8 +438,8 @@ export function HarnessPage() {
               <span>Read plugin guide</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
-            <Link to="/app" className="btn">
-              <span>Explore the app</span>
+            <Link to="/suite" className="btn">
+              <span>Explore the suite</span>
             </Link>
             <Link
               to="/download"

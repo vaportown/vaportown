@@ -69,14 +69,16 @@ export function DownloadPage() {
   return (
     <section className="panel t-dark">
       <div className="panel-inner">
-        <div className="eyebrow-quiet">macOS and Linux</div>
+        <div className="eyebrow-quiet">Runs anywhere · Open-source</div>
         <div className="section-head">
           <h1 className="section-title">
-            Install Vapor and import your signed-in accounts
+            Install Vapor and import your harnesses
           </h1>
           <p className="section-lead">
-            Choose the Mac app or the CLI. CLI downloads include Trail, which
-            measures the work your Missions do.
+            One install brings the Vapor suite together: the CLI, daemon,
+            built-in Forum and Trail accounting, your Field, and (on macOS)
+            Vapor App with Vapor Browser bundled inside. Native on macOS, Linux,
+            and iOS today, with broader platform support ahead.
           </p>
         </div>
 
@@ -96,10 +98,11 @@ export function DownloadPage() {
         <div className="install-list">
           <article className="install-row">
             <div className="install-copy">
-              <h3>Start Vapor and import accounts</h3>
+              <h3>Start Vapor and import harnesses</h3>
               <p>
-                Imports the accounts you are already signed in to. Dispatch from
-                the menu opens each session as a pane in{" "}
+                Imports the Claude Code, Codex, and Antigravity harnesses you
+                are already signed in to. Dispatch from Vapor App opens each
+                session as a pane in{" "}
                 <a
                   href="https://www.superlogical.com/rex"
                   target="_blank"
@@ -163,11 +166,11 @@ export function DownloadPage() {
             <span>See Mac &amp; iOS apps</span>
           </Link>
           <Link
-            to="/browser"
+            to="/suite"
             className="sl-link"
             style={{ alignSelf: "center", marginLeft: 6 }}
           >
-            Explore Vapor Browser →
+            Explore the Vapor suite →
           </Link>
         </div>
       </div>

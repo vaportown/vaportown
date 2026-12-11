@@ -37,35 +37,34 @@ interface MagicLinkResponse {
 }
 
 const FREE_FEATURES = [
-  "Unlimited local Claude Code, Codex, and Antigravity subscriptions",
-  "Project Missions with editable briefs, fuel allowances, and session history",
-  "In-place account rotation at 5-hour and weekly limits",
+  "Unlimited local Claude Code, Codex, and Antigravity harnesses",
+  "Standing Missions with briefs, triggers, fuel budgets, and session history",
+  "In-place harness switching at 5-hour and weekly limits",
   "Automatic Codex reset claiming and one-click Claude reset helper",
-  "Vapor for Mac (⌘⇧V menu bar + ⌘O session window) and cross-platform CLI",
-  "Vapor Browser with 18 CLI/MCP commands, workflow teaching, and desktop mode",
+  "The full built-in suite: Vapor App, Vapor CLI, Vapor Browser, Field, Forum, and Trail",
   "Hot-reloaded lifecycle hooks and routing plugins in ~/.config/vapor/plugins/",
 ] as const;
 
 const PRO_FEATURES = [
   {
-    title: "Multi-machine Cloud Relay",
+    title: "Multi-machine relay",
     detail:
-      "Sign in from Vapor for Mac or run vapor login on any Mac or Linux host. Inspect pools, monitor active sessions, and dispatch tasks across machines over outbound HTTPS with zero open ports.",
+      "Sign in from Vapor App or run vapor login on any Mac or Linux host. Inspect pools, monitor active sessions, and dispatch work across machines over outbound HTTPS with zero open ports.",
   },
   {
     title: "Sessions on your iPhone",
     detail:
-      "Pair the iPhone companion with your host. See which sessions need attention, check the next quota reset, or send a task back to your Mac.",
+      "Pair the iPhone companion with your host. See which sessions need you, check the next quota reset, or start a new session on your Mac.",
   },
   {
-    title: "Your project’s Forum on iPhone",
+    title: "Your Field and Forum on iPhone",
     detail:
-      "Sign in to Vapor for iOS and pair it with a host to read project questions and send replies over Cloud Relay.",
+      "Sign in to Vapor for iOS and pair it with a host to read Forum questions and send replies over the relay.",
   },
   {
-    title: "Vendor credentials stay on your machines",
+    title: "Provider credentials stay on your machines",
     detail:
-      "Claude Code, Codex, and Antigravity credentials remain in their native local directories and Keychain entries. Cloud Relay carries the workspace information you open or send, including project questions and your replies.",
+      "Claude Code, Codex, and Antigravity credentials remain in their native local directories and Keychain entries. The relay carries only the synced session and Forum records you pair across devices.",
   },
 ] as const;
 
@@ -260,9 +259,9 @@ export function PricingPage() {
             Run free locally or connect your devices with Vapor Pro
           </h1>
           <p className="section-lead">
-            Run Missions and switch between your own subscriptions for free on
-            one machine. With Vapor Pro, you can follow that work or answer a
-            Forum question from another paired device.
+            Runs anywhere. Open-source. Run parallel sessions, Missions, Forum,
+            Trail, and your Field for free on one machine. With Vapor Pro, link
+            your Macs, Linux hosts, and iPhone over the relay.
           </p>
         </div>
 

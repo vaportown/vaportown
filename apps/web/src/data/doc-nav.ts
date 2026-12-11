@@ -9,9 +9,9 @@ export const SITE_META: SiteMeta = {
   url: "https://vapor.town",
   repoUrl: "https://github.com/vaportown/vapor",
   tagline:
-    "Pool AI subscriptions, rotate stalled agents in place, and share web sign-ins",
+    "Agent swarms for everyone. Runs anywhere. Open-source.",
   description:
-    "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
+    "Agent swarms for everyone. Runs anywhere. Open-source. Pool Claude Code, Codex, and Antigravity harnesses in one shared Field.",
   licenseLabel: "FSL-1.1-MIT",
 };
 
