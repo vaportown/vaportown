@@ -1,79 +1,14 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
-/* Latin + UI symbols primary subsets (~32-36 KB each) load immediately on first paint;
-   full Nerd Font faces (~1.2 MB each) load lazily only when extended/PUA glyphs appear. */
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Regular-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2300-232B, U+25A0-25FF, U+266D, U+266F, U+2713-2717, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB, U+02DD-1FFF, U+2070-2073, U+2075-20AB, U+20AD-2121, U+2123-218F, U+2200-2211, U+2213-2214, U+2216-22FF, U+232C-259F, U+2600-266C, U+266E, U+2670-2712, U+2718-FEFE, U+FF00-FFFC, U+10000-10FFFF;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Bold-latin.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2300-232B, U+25A0-25FF, U+266D, U+266F, U+2713-2717, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB, U+02DD-1FFF, U+2070-2073, U+2075-20AB, U+20AD-2121, U+2123-218F, U+2200-2211, U+2213-2214, U+2216-22FF, U+232C-259F, U+2600-266C, U+266E, U+2670-2712, U+2718-FEFE, U+FF00-FFFC, U+10000-10FFFF;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Italic-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2300-232B, U+25A0-25FF, U+266D, U+266F, U+2713-2717, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-Italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB, U+02DD-1FFF, U+2070-2073, U+2075-20AB, U+20AD-2121, U+2123-218F, U+2200-2211, U+2213-2214, U+2216-22FF, U+232C-259F, U+2600-266C, U+266E, U+2670-2712, U+2718-FEFE, U+FF00-FFFC, U+10000-10FFFF;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-BoldItalic-latin.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2300-232B, U+25A0-25FF, U+266D, U+266F, U+2713-2717, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "OpenMono Nerd";
-  src: url("/fonts/OpenMonoNerd-BoldItalic.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB, U+02DD-1FFF, U+2070-2073, U+2075-20AB, U+20AD-2121, U+2123-218F, U+2200-2211, U+2213-2214, U+2216-22FF, U+232C-259F, U+2600-266C, U+266E, U+2670-2712, U+2718-FEFE, U+FF00-FFFC, U+10000-10FFFF;
-}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Regular-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Bold-latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Italic-latin.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic-latin.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
+@font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
 
 :root {
   --page: #c4c4c1;
@@ -100,7 +35,6 @@
   --warn: #d49b27;
   --err: #d94b3d;
 
-  /* Inline code is told apart by a quiet wine tint, never a chip. */
   --code-ink-on-light: #7c2636;
   --code-ink-on-dark: #d39aa4;
 
@@ -111,8 +45,6 @@
   font-family: var(--font-mono);
 }
 
-/* Adaptive appearance & syntax-highlighting palettes for vapor.town (Paper default).
-   Standalone dark WebGL documents (e.g. /music) omit data-theme and keep the base tokens. */
 :root[data-theme] {
   color-scheme: light dark;
   --page: light-dark(#d6d4cd, #0d0d0c);
