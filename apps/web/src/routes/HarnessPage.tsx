@@ -257,7 +257,7 @@ export function HarnessPage() {
                     content: (
                       <TerminalFrame
                         title="Inspect, add, pause, or claim a reset"
-                        copyEventTarget="harness_accounts"
+                        copyEventTarget="harness_pool"
                         commands={[
                           "vapor   # full-screen TUI: usage and resets per account",
                           "vapor pool add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",

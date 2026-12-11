@@ -876,7 +876,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
       {
         route: "/download",
-        heading: "Install Vapor and import your signed-in accounts",
+        heading: "Install Vapor and import your signed-in logins",
         mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor pool import"],
       },
       {
