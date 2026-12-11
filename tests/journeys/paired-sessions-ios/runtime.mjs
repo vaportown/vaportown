@@ -67,6 +67,14 @@ async function stopHost() {
   await exited;
 }
 let person;
+async function refreshPerson() {
+  // The private fixture creates a new local-person credential at each host startup.
+  person = (
+    await readFile(join(conf, "local-token"), "utf8").catch(() =>
+      readFile(join(home, ".local/share/vapor/local-token"), "utf8"),
+    )
+  ).trim();
+}
 const remote = (req, bearer = token) =>
   fetch(origin + "/api/relay/v2/queries/read", {
     method: "POST",
@@ -113,11 +121,7 @@ try {
   for (let i = 0; i < 100; i++) {
     if (daemon.exitCode !== null) throw new Error("fixture daemon stopped");
     try {
-      person = (
-        await readFile(join(conf, "local-token"), "utf8").catch(() =>
-          readFile(join(home, ".local/share/vapor/local-token"), "utf8"),
-        )
-      ).trim();
+      await refreshPerson();
       await local("/v2/meta");
       break;
     } catch {
@@ -224,6 +228,7 @@ try {
         await delay(100);
       }
       assert.equal((await remote(read)).status, 200);
+      await refreshPerson();
     }
     if (command === "fuel-revoke") {
       const status=await local("/v2/fuel-views/revoke", {host_id: "mac1",grant_id: chart.locator.grant_id});
@@ -255,12 +260,7 @@ try {
         await delay(100);
       }
       assert.ok(live, "same private host returned authorized row");
-      // Daemon-local person sessions rotate when the disposable host restarts.
-      person = (
-        await readFile(join(conf, "local-token"), "utf8").catch(() =>
-          readFile(join(home, ".local/share/vapor/local-token"), "utf8"),
-        )
-      ).trim();
+      await refreshPerson();
     }
     if (command === "remove") {
       assert.equal((await admin("forget", { grant_id: locator.grant_id, row_id: prep.row.id })).applied, true);
