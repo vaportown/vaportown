@@ -229,7 +229,7 @@ export function VerificationFunnelExplorer() {
           viewBox="0 0 680 176"
           aria-hidden="true"
         >
-          <SvgMonoText x={8} y={16} fontSize={10} fontWeight={700} fill="#4b4b48">
+          <SvgMonoText x={8} y={16} fontSize={10} fontWeight={700} fill="var(--vb-muted)">
             Layer
           </SvgMonoText>
           <SvgMonoText
@@ -237,7 +237,7 @@ export function VerificationFunnelExplorer() {
             y={16}
             fontSize={10}
             fontWeight={700}
-            fill="#4b4b48"
+            fill="var(--vb-muted)"
           >
             Approximate surface share (30 total targets)
           </SvgMonoText>
@@ -246,7 +246,7 @@ export function VerificationFunnelExplorer() {
             y={16}
             fontSize={10}
             fontWeight={700}
-            fill="#4b4b48"
+            fill="var(--vb-muted)"
             textAnchor="end"
           >
             Warm clock
@@ -256,7 +256,7 @@ export function VerificationFunnelExplorer() {
             y1={24}
             x2={680}
             y2={24}
-            stroke="rgba(20,20,20,0.18)"
+            stroke="var(--vb-hairline)"
             strokeWidth={1}
           />
 
@@ -276,9 +276,7 @@ export function VerificationFunnelExplorer() {
                   width={680}
                   height={25}
                   rx={4}
-                  fill={
-                    isSelected ? "rgba(232, 93, 42, 0.12)" : "transparent"
-                  }
+                  fill={isSelected ? "var(--vb-tint-rust)" : "transparent"}
                 />
                 {isSelected && (
                   <rect
@@ -286,7 +284,7 @@ export function VerificationFunnelExplorer() {
                     y={y - 4}
                     width={3}
                     height={25}
-                    fill="#e85d2a"
+                    fill="var(--vb-rust-ink)"
                   />
                 )}
                 <text
@@ -295,7 +293,7 @@ export function VerificationFunnelExplorer() {
                   fontFamily={VAPOR_FONT_FAMILY}
                   fontSize={11}
                   fontWeight={isSelected ? 700 : 400}
-                  fill="#141414"
+                  fill="var(--vb-ink)"
                 >
                   {layer.shortSvgLabel}
                 </text>
@@ -305,7 +303,7 @@ export function VerificationFunnelExplorer() {
                   width={barMaxW}
                   height={12}
                   rx={2}
-                  fill="rgba(20,20,20,0.08)"
+                  fill="var(--vb-track)"
                 />
                 <rect
                   x={barX}
@@ -313,7 +311,7 @@ export function VerificationFunnelExplorer() {
                   width={barW}
                   height={12}
                   rx={2}
-                  fill={isSelected ? "#e85d2a" : "#141414"}
+                  fill={isSelected ? "var(--vb-rust-ink)" : "var(--vb-ink)"}
                 />
                 <text
                   x={barX + barW + 8}
@@ -321,7 +319,7 @@ export function VerificationFunnelExplorer() {
                   fontFamily={VAPOR_FONT_FAMILY}
                   fontSize={10.5}
                   fontWeight={700}
-                  fill={isSelected ? "#963612" : "#4b4b48"}
+                  fill={isSelected ? "var(--vb-rust-ink)" : "var(--vb-muted)"}
                 >
                   {layer.surfacePct === 5 ? "~5%" : `${layer.surfacePct}%`}
                 </text>
@@ -331,7 +329,7 @@ export function VerificationFunnelExplorer() {
                   fontFamily={VAPOR_FONT_FAMILY}
                   fontSize={10.5}
                   fontWeight={isSelected ? 700 : 400}
-                  fill="#141414"
+                  fill="var(--vb-ink)"
                   textAnchor="end"
                 >
                   {layer.runtimeLabel}
@@ -769,13 +767,13 @@ export function RotationStateBridgeFigure() {
             width={680}
             height={118}
             rx={6}
-            fill="rgba(20,20,20,0.035)"
-            stroke="rgba(20,20,20,0.14)"
+            fill="var(--vb-surface)"
+            stroke="var(--vb-hairline)"
           />
-          <SvgMonoText x={12} y={28} fontSize={10.5} fontWeight={700} fill="#4b4b48">
+          <SvgMonoText x={12} y={28} fontSize={10.5} fontWeight={700} fill="var(--vb-muted)">
             Child A (orig)
           </SvgMonoText>
-          <SvgMonoText x={148} y={28} fontSize={11} fontWeight={700} fill="#141414">
+          <SvgMonoText x={148} y={28} fontSize={11} fontWeight={700} fill="var(--vb-ink)">
             {current.childAState}
           </SvgMonoText>
 
@@ -784,12 +782,12 @@ export function RotationStateBridgeFigure() {
             y1={42}
             x2={668}
             y2={42}
-            stroke="rgba(20,20,20,0.1)"
+            stroke="var(--vb-hairline)"
           />
-          <SvgMonoText x={12} y={62} fontSize={10.5} fontWeight={700} fill="#4b4b48">
+          <SvgMonoText x={12} y={62} fontSize={10.5} fontWeight={700} fill="var(--vb-muted)">
             Child B (shadow)
           </SvgMonoText>
-          <SvgMonoText x={148} y={62} fontSize={11} fontWeight={700} fill="#963612">
+          <SvgMonoText x={148} y={62} fontSize={11} fontWeight={700} fill="var(--vb-rust-ink)">
             {current.childBState}
           </SvgMonoText>
 
@@ -798,20 +796,20 @@ export function RotationStateBridgeFigure() {
             y1={76}
             x2={668}
             y2={76}
-            stroke="rgba(20,20,20,0.1)"
+            stroke="var(--vb-hairline)"
           />
-          <SvgMonoText x={12} y={98} fontSize={10.5} fontWeight={700} fill="#4b4b48">
+          <SvgMonoText x={12} y={98} fontSize={10.5} fontWeight={700} fill="var(--vb-muted)">
             RotationPhase
           </SvgMonoText>
-          <rect x={146} y={84} width={212} height={22} rx={4} fill="#141414" />
-          <SvgMonoText x={156} y={99} fontSize={11} fontWeight={700} fill="#f2f2f0">
+          <rect x={146} y={84} width={212} height={22} rx={4} fill="var(--vb-ink)" />
+          <SvgMonoText x={156} y={99} fontSize={11} fontWeight={700} fill="var(--vb-ink-inverse)">
             {current.phase}
           </SvgMonoText>
-          <SvgMonoText x={374} y={99} fontSize={10.5} fontWeight={700} fill="#1d574b">
+          <SvgMonoText x={374} y={99} fontSize={10.5} fontWeight={700} fill="var(--vb-teal-ink)">
             epoch={current.swapEpoch} · active={current.activeLease} · pending={current.pendingLease}
           </SvgMonoText>
 
-          <SvgMonoText x={4} y={144} fontSize={10} fontWeight={700} fill="#4b4b48">
+          <SvgMonoText x={4} y={144} fontSize={10} fontWeight={700} fill="var(--vb-muted)">
             Spec-to-code parity bridge (runs on every CI pull request):
           </SvgMonoText>
 
@@ -821,13 +819,13 @@ export function RotationStateBridgeFigure() {
             width={196}
             height={36}
             rx={5}
-            fill="#ffffff"
-            stroke="rgba(20,20,20,0.28)"
+            fill="var(--vb-surface-elevated)"
+            stroke="var(--vb-border-strong)"
           />
-          <SvgMonoText x={10} y={170} fontSize={10} fontWeight={700} fill="#141414">
+          <SvgMonoText x={10} y={170} fontSize={10} fontWeight={700} fill="var(--vb-ink)">
             1. Production step()
           </SvgMonoText>
-          <SvgMonoText x={10} y={183} fontSize={9.5} fill="#4b4b48">
+          <SvgMonoText x={10} y={183} fontSize={9.5} fill="var(--vb-muted)">
             vapor-core / VaporTown.Auth
           </SvgMonoText>
 
@@ -836,10 +834,10 @@ export function RotationStateBridgeFigure() {
             y1={172}
             x2={228}
             y2={172}
-            stroke="#e85d2a"
+            stroke="var(--vb-rust-ink)"
             strokeWidth={2}
           />
-          <polygon points="228,168 236,172 228,176" fill="#e85d2a" />
+          <polygon points="228,168 236,172 228,176" fill="var(--vb-rust-ink)" />
 
           <rect
             x={238}
@@ -847,13 +845,13 @@ export function RotationStateBridgeFigure() {
             width={198}
             height={36}
             rx={5}
-            fill="#ffffff"
-            stroke="rgba(20,20,20,0.28)"
+            fill="var(--vb-surface-elevated)"
+            stroke="var(--vb-border-strong)"
           />
-          <SvgMonoText x={248} y={170} fontSize={10} fontWeight={700} fill="#141414">
+          <SvgMonoText x={248} y={170} fontSize={10} fontWeight={700} fill="var(--vb-ink)">
             2. Wire trace / stdin
           </SvgMonoText>
-          <SvgMonoText x={248} y={183} fontSize={9.5} fill="#4b4b48">
+          <SvgMonoText x={248} y={183} fontSize={9.5} fill="var(--vb-muted)">
             JSONL TraceEvent &amp; TSV cmds
           </SvgMonoText>
 
@@ -862,10 +860,10 @@ export function RotationStateBridgeFigure() {
             y1={172}
             x2={468}
             y2={172}
-            stroke="#e85d2a"
+            stroke="var(--vb-rust-ink)"
             strokeWidth={2}
           />
-          <polygon points="468,168 476,172 468,176" fill="#e85d2a" />
+          <polygon points="468,168 476,172 468,176" fill="var(--vb-rust-ink)" />
 
           <rect
             x={478}
@@ -873,12 +871,12 @@ export function RotationStateBridgeFigure() {
             width={202}
             height={36}
             rx={5}
-            fill="#141414"
+            fill="var(--vb-ink)"
           />
-          <SvgMonoText x={488} y={170} fontSize={10} fontWeight={700} fill="#f2f2f0">
+          <SvgMonoText x={488} y={170} fontSize={10} fontWeight={700} fill="var(--vb-ink-inverse)">
             3. Formal oracle gate
           </SvgMonoText>
-          <SvgMonoText x={488} y={183} fontSize={9.5} fill="#ff9d76">
+          <SvgMonoText x={488} y={183} fontSize={9.5} fill="var(--vb-ink-inverse-muted)">
             validate_trace.py + Lean bin
           </SvgMonoText>
         </svg>

@@ -262,7 +262,7 @@ export function SvgMonoText({
   children,
   fontSize = 11,
   fontWeight = 400,
-  fill = "#141414",
+  fill = "var(--vb-ink)",
   textAnchor = "start",
 }: SvgTextLabelProps) {
   return (

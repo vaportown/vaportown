@@ -46,9 +46,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 56,
     w: 210,
     h: 54,
-    stroke: "#245c4f",
-    fill: "#e2ece9",
-    ink: "#245c4f",
+    stroke: "var(--vb-teal-ink)",
+    fill: "var(--vb-tint-teal)",
+    ink: "var(--vb-teal-ink)",
     strengths:
       "Concurrent sign-in sharing across Claude Code, Codex, and Antigravity; stamps data-vapor-ref on DOM nodes and enforces --epoch CAS; zero personal Chrome cookies in process.",
     failureMode:
@@ -68,9 +68,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 174,
     w: 196,
     h: 50,
-    stroke: "#1f5662",
-    fill: "#e3ecef",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
     strengths:
       "Demonstrated that a shell CLI with short @eN references cuts context burn by an order of magnitude versus unpruned MCP accessibility dumps, and runs natively on Linux.",
     failureMode:
@@ -90,9 +90,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 304,
     w: 206,
     h: 50,
-    stroke: "#3f3f3c",
-    fill: "#e6e6e3",
-    ink: "#141414",
+    stroke: "var(--vb-muted)",
+    fill: "var(--vb-tint-neutral)",
+    ink: "var(--vb-ink)",
     strengths:
       "Practical inside standalone Python or Node backend workers where no outer coding agent exists to plan browser actions.",
     failureMode:
@@ -112,9 +112,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 206,
     w: 210,
     h: 50,
-    stroke: "#1f5662",
-    fill: "#e3ecef",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
     strengths:
       "Built for 100 to 1,000+ parallel headless scraping or QA sessions in serverless production backends without managing host machines.",
     failureMode:
@@ -134,9 +134,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 232,
     w: 210,
     h: 50,
-    stroke: "#9e3814",
-    fill: "#f5e6df",
-    ink: "#9e3814",
+    stroke: "var(--vb-rust-ink)",
+    fill: "var(--vb-tint-rust)",
+    ink: "var(--vb-rust-ink)",
     strengths:
       "Purpose-built for Chrome DevTools CPU and heap flamecharts, browser extension debugging, and cross-browser Playwright CI test generation.",
     failureMode:
@@ -156,9 +156,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 342,
     w: 214,
     h: 50,
-    stroke: "#3f3f3c",
-    fill: "#e6e6e3",
-    ink: "#141414",
+    stroke: "var(--vb-muted)",
+    fill: "var(--vb-tint-neutral)",
+    ink: "var(--vb-ink)",
     strengths:
       "Pixel CUA loops drive canvas-only apps and OS dialogs, while Skyvern pairs Playwright DOM inspection with Set-of-Mark VLM reasoning.",
     failureMode:
@@ -178,9 +178,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     y: 232,
     w: 210,
     h: 50,
-    stroke: "#1f5662",
-    fill: "#e3ecef",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
     strengths:
       "30 to 50 MB memory footprint and sub-100 ms startup for stateless text extraction pipelines on memory-constrained Linux servers.",
     failureMode:
@@ -195,10 +195,10 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
 const DETAIL_CARD_STYLE: CSSProperties = {
   marginTop: "14px",
   padding: "14px 16px",
-  border: "1px solid rgba(20, 20, 20, 0.16)",
+  border: "1px solid var(--vb-border-strong)",
   borderRadius: "6px",
-  background: "rgba(255, 255, 255, 0.56)",
-  color: "#141414",
+  background: "var(--vb-surface-elevated)",
+  color: "var(--vb-ink)",
 };
 
 const METRIC_STRIP_STYLE: CSSProperties = {
@@ -207,7 +207,7 @@ const METRIC_STRIP_STYLE: CSSProperties = {
   gap: "10px",
   marginTop: "12px",
   paddingTop: "10px",
-  borderTop: "1px solid rgba(20, 20, 20, 0.12)",
+  borderTop: "1px solid var(--vb-hairline)",
 };
 
 export function AgentBrowserMarketMapFigure() {
@@ -286,8 +286,8 @@ export function AgentBrowserMarketMapFigure() {
               y={40}
               width={702}
               height={372}
-              fill="#f7f7f4"
-              stroke="#141414"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.22}
               strokeWidth={1}
             />
@@ -298,7 +298,7 @@ export function AgentBrowserMarketMapFigure() {
               y={40}
               width={234}
               height={124}
-              fill="#e2ece9"
+              fill="var(--vb-tint-teal)"
               fillOpacity={0.55}
             />
 
@@ -308,7 +308,7 @@ export function AgentBrowserMarketMapFigure() {
               y1={40}
               x2={416}
               y2={412}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -317,7 +317,7 @@ export function AgentBrowserMarketMapFigure() {
               y1={40}
               x2={650}
               y2={412}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -326,7 +326,7 @@ export function AgentBrowserMarketMapFigure() {
               y1={164}
               x2={884}
               y2={164}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -335,7 +335,7 @@ export function AgentBrowserMarketMapFigure() {
               y1={288}
               x2={884}
               y2={288}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -348,7 +348,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Remote cloud datacenter
             </text>
@@ -359,7 +359,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Personal Chrome / locked clone
             </text>
@@ -370,7 +370,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#245c4f"
+              fill="var(--vb-teal-ink)"
             >
               Local multi-agent daemon
             </text>
@@ -383,7 +383,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#245c4f"
+              fill="var(--vb-teal-ink)"
             >
               Epoch-guarded CLI
             </text>
@@ -393,7 +393,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               + native handoff
             </text>
@@ -403,7 +403,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               (200 to 800 tok/step)
             </text>
@@ -415,7 +415,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Unguarded ARIA
             </text>
@@ -425,7 +425,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               or ref protocol
             </text>
@@ -435,7 +435,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               (no DOM epoch CAS)
             </text>
@@ -447,7 +447,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               VLM / pixel loop
             </text>
@@ -457,7 +457,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               or nested inner LLM
             </text>
@@ -467,7 +467,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               (1.5 to 15 s / action)
             </text>
@@ -478,7 +478,7 @@ export function AgentBrowserMarketMapFigure() {
               y={56}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Datacenter IP + WAN RTT + no localhost
             </text>
@@ -487,7 +487,7 @@ export function AgentBrowserMarketMapFigure() {
               y={56}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Cookie exposure vs 1-process lock
             </text>
@@ -496,7 +496,7 @@ export function AgentBrowserMarketMapFigure() {
               y={402}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Residential IP + direct localhost:3000
             </text>
@@ -506,10 +506,10 @@ export function AgentBrowserMarketMapFigure() {
               const isSelected = selected === node.id;
               const isDimmed = selected !== "all" && !isSelected;
               const isVapor = node.id === "vapor-browser";
-              const rectFill = isDimmed ? "#efefec" : node.fill;
-              const rectStroke = isDimmed ? "#767671" : node.stroke;
-              const titleInk = isDimmed ? "#52524e" : node.ink;
-              const subInk = isDimmed ? "#52524e" : "#3f3f3c";
+              const rectFill = isDimmed ? "var(--vb-tint-neutral)" : node.fill;
+              const rectStroke = isDimmed ? "var(--vb-muted)" : node.stroke;
+              const titleInk = isDimmed ? "var(--vb-muted)" : node.ink;
+              const subInk = isDimmed ? "var(--vb-muted)" : "var(--vb-muted)";
 
               return (
                 <g
@@ -570,7 +570,7 @@ export function AgentBrowserMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               X-axis: Session residency (cloud VM -&gt; personal or locked Chrome -&gt; local multi-agent daemon)
             </text>
@@ -580,7 +580,7 @@ export function AgentBrowserMarketMapFigure() {
               textAnchor="middle"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.8}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Y-axis: State safety (VLM / inner-LLM loop -&gt; unguarded ARIA or refs -&gt; DOM ref + epoch CAS)
             </text>
@@ -598,10 +598,10 @@ export function AgentBrowserMarketMapFigure() {
               marginBottom: "8px",
             }}
           >
-            <strong style={{ fontSize: "13px", color: "#141414" }}>
+            <strong style={{ fontSize: "13px", color: "var(--vb-ink)" }}>
               {inspected.categoryNumber} · {inspected.shortTitle} ({inspected.toolsLabel})
             </strong>
-            <span style={{ fontSize: "11.5px", color: "#3f3f3c" }}>
+            <span style={{ fontSize: "11.5px", color: "var(--vb-muted)" }}>
               {selected === "all"
                 ? "Default reference card (click any node to inspect)"
                 : "Filtered selection active"}
@@ -617,42 +617,42 @@ export function AgentBrowserMarketMapFigure() {
             }}
           >
             <div>
-              <div style={{ fontWeight: 700, color: "#245c4f", marginBottom: "2px" }}>
+              <div style={{ fontWeight: 700, color: "var(--vb-teal-ink)", marginBottom: "2px" }}>
                 Where it excels
               </div>
-              <div style={{ color: "#141414" }}>{inspected.strengths}</div>
+              <div style={{ color: "var(--vb-ink)" }}>{inspected.strengths}</div>
             </div>
             <div>
-              <div style={{ fontWeight: 700, color: "#9e3814", marginBottom: "2px" }}>
+              <div style={{ fontWeight: 700, color: "var(--vb-rust-ink)", marginBottom: "2px" }}>
                 Multi-agent failure mode
               </div>
-              <div style={{ color: "#141414" }}>{inspected.failureMode}</div>
+              <div style={{ color: "var(--vb-ink)" }}>{inspected.failureMode}</div>
             </div>
           </div>
           <div style={METRIC_STRIP_STYLE}>
             <div>
-              <div style={{ fontSize: "10.5px", color: "#3f3f3c" }}>Turn-1 schema tax</div>
-              <div style={{ fontSize: "12px", fontWeight: 700, color: "#141414" }}>
+              <div style={{ fontSize: "10.5px", color: "var(--vb-muted)" }}>Turn-1 schema tax</div>
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--vb-ink)" }}>
                 {inspected.schemaTax}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: "10.5px", color: "#3f3f3c" }}>Tokens per observation</div>
-              <div style={{ fontSize: "12px", fontWeight: 700, color: "#141414" }}>
+              <div style={{ fontSize: "10.5px", color: "var(--vb-muted)" }}>Tokens per observation</div>
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--vb-ink)" }}>
                 {inspected.stepTokens}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: "10.5px", color: "#3f3f3c" }}>Tool-call wall time</div>
-              <div style={{ fontSize: "12px", fontWeight: 700, color: "#141414" }}>
+              <div style={{ fontSize: "10.5px", color: "var(--vb-muted)" }}>Tool-call wall time</div>
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--vb-ink)" }}>
                 {inspected.actionLatency}
               </div>
             </div>
             <div>
-              <div style={{ fontWeight: 400, fontSize: "10.5px", color: "#3f3f3c" }}>
+              <div style={{ fontWeight: 400, fontSize: "10.5px", color: "var(--vb-muted)" }}>
                 Local disk footprint
               </div>
-              <div style={{ fontSize: "12px", fontWeight: 700, color: "#141414" }}>
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--vb-ink)" }}>
                 {inspected.footprint}
               </div>
             </div>
@@ -875,20 +875,20 @@ export function StagingVerificationBenchmarkFigure() {
               y={0}
               width={948}
               height={366}
-              fill="#f7f7f4"
-              stroke="#141414"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.2}
               strokeWidth={1}
             />
 
             {/* Header band */}
-            <rect x={1} y={1} width={946} height={48} fill="#eaeae6" />
+            <rect x={1} y={1} width={946} height={48} fill="var(--vb-tint-neutral)" />
             <line
               x1={0}
               y1={49}
               x2={948}
               y2={49}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.22}
             />
 
@@ -898,7 +898,7 @@ export function StagingVerificationBenchmarkFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Browser stack
             </text>
@@ -907,7 +907,7 @@ export function StagingVerificationBenchmarkFigure() {
               y={38}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Control transport
             </text>
@@ -919,7 +919,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={10.5}
                 fontWeight={700}
-                fill={isColActive("tokens") ? "#141414" : "#52524e"}
+                fill={isColActive("tokens") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
                 10-step context
               </text>
@@ -928,7 +928,7 @@ export function StagingVerificationBenchmarkFigure() {
                 y={38}
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={9.5}
-                fill={isColActive("tokens") ? "#3f3f3c" : "#52524e"}
+                fill={isColActive("tokens") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
                 0 to 180K tok scale
               </text>
@@ -941,7 +941,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={10.5}
                 fontWeight={700}
-                fill={isColActive("latency") ? "#141414" : "#52524e"}
+                fill={isColActive("latency") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
                 Tool wall time
               </text>
@@ -950,7 +950,7 @@ export function StagingVerificationBenchmarkFigure() {
                 y={38}
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={9.5}
-                fill={isColActive("latency") ? "#3f3f3c" : "#52524e"}
+                fill={isColActive("latency") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
                 0 to 15,000 ms scale
               </text>
@@ -963,7 +963,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={10.5}
                 fontWeight={700}
-                fill={isColActive("footprint") ? "#141414" : "#52524e"}
+                fill={isColActive("footprint") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
                 Disk footprint
               </text>
@@ -972,7 +972,7 @@ export function StagingVerificationBenchmarkFigure() {
                 y={38}
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={9.5}
-                fill={isColActive("footprint") ? "#3f3f3c" : "#52524e"}
+                fill={isColActive("footprint") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
                 0 to 730 MB scale
               </text>
@@ -985,7 +985,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={10.5}
                 fontWeight={700}
-                fill={isColActive("safety") ? "#141414" : "#52524e"}
+                fill={isColActive("safety") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
                 Stale-DOM guard
               </text>
@@ -994,7 +994,7 @@ export function StagingVerificationBenchmarkFigure() {
                 y={38}
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={9.5}
-                fill={isColActive("safety") ? "#3f3f3c" : "#52524e"}
+                fill={isColActive("safety") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
                 DOM shift / epoch
               </text>
@@ -1005,7 +1005,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={10.5}
                 fontWeight={700}
-                fill={isColActive("safety") ? "#141414" : "#52524e"}
+                fill={isColActive("safety") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
                 2FA swap survival
               </text>
@@ -1014,7 +1014,7 @@ export function StagingVerificationBenchmarkFigure() {
                 y={38}
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize={9.5}
-                fill={isColActive("safety") ? "#3f3f3c" : "#52524e"}
+                fill={isColActive("safety") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
                 Claude -&gt; Codex
               </text>
@@ -1022,7 +1022,7 @@ export function StagingVerificationBenchmarkFigure() {
 
             {BENCHMARK_ROWS.map((row, idx) => {
               const rowTop = 50 + idx * 63;
-              const trackColor = "#e4e4df";
+              const trackColor = "var(--vb-tint-neutral)";
               const tokW = 148;
               const latW = 148;
               const diskW = 130;
@@ -1034,10 +1034,10 @@ export function StagingVerificationBenchmarkFigure() {
               const diskMinPx = linearPx(row.footprintRangeMb[0], FOOTPRINT_AXIS_MAX_MB, diskW);
               const diskMaxPx = linearPx(row.footprintRangeMb[1], FOOTPRINT_AXIS_MAX_MB, diskW);
 
-              const activeFill = row.isVapor ? "#245c4f" : "#9e3814";
-              const activeRangeFill = row.isVapor ? "#8ab5aa" : "#d9a28d";
-              const mutedBarFill = "#767671";
-              const mutedRangeFill = "#bcbcb6";
+              const activeFill = row.isVapor ? "var(--vb-teal-ink)" : "var(--vb-rust-ink)";
+              const activeRangeFill = row.isVapor ? "var(--vb-range-teal)" : "var(--vb-range-rust)";
+              const mutedBarFill = "var(--vb-muted)";
+              const mutedRangeFill = "var(--vb-border-strong)";
 
               return (
                 <g key={row.id}>
@@ -1047,7 +1047,7 @@ export function StagingVerificationBenchmarkFigure() {
                       y={rowTop}
                       width={946}
                       height={62}
-                      fill="#e2ece9"
+                      fill="var(--vb-tint-teal)"
                       fillOpacity={0.55}
                     />
                   )}
@@ -1057,7 +1057,7 @@ export function StagingVerificationBenchmarkFigure() {
                       y1={rowTop}
                       x2={948}
                       y2={rowTop}
-                      stroke="#141414"
+                      stroke="var(--vb-ink)"
                       strokeOpacity={0.12}
                     />
                   )}
@@ -1069,7 +1069,7 @@ export function StagingVerificationBenchmarkFigure() {
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize={11.5}
                     fontWeight={700}
-                    fill={row.isVapor ? "#245c4f" : "#141414"}
+                    fill={row.isVapor ? "var(--vb-teal-ink)" : "var(--vb-ink)"}
                   >
                     {row.name}
                   </text>
@@ -1078,7 +1078,7 @@ export function StagingVerificationBenchmarkFigure() {
                     y={rowTop + 44}
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize={9.8}
-                    fill="#3f3f3c"
+                    fill="var(--vb-muted)"
                   >
                     {row.sublabel}
                   </text>
@@ -1117,10 +1117,10 @@ export function StagingVerificationBenchmarkFigure() {
                       fontWeight={row.isVapor ? 700 : 500}
                       fill={
                         !isColActive("tokens")
-                          ? "#52524e"
+                          ? "var(--vb-muted)"
                           : row.isVapor
-                            ? "#245c4f"
-                            : "#141414"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-ink)"
                       }
                     >
                       {row.tokensLabel}
@@ -1161,10 +1161,10 @@ export function StagingVerificationBenchmarkFigure() {
                       fontWeight={row.isVapor ? 700 : 500}
                       fill={
                         !isColActive("latency")
-                          ? "#52524e"
+                          ? "var(--vb-muted)"
                           : row.isVapor
-                            ? "#245c4f"
-                            : "#141414"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-ink)"
                       }
                     >
                       {row.latencyLabel}
@@ -1205,10 +1205,10 @@ export function StagingVerificationBenchmarkFigure() {
                       fontWeight={row.isVapor ? 700 : 500}
                       fill={
                         !isColActive("footprint")
-                          ? "#52524e"
+                          ? "var(--vb-muted)"
                           : row.isVapor
-                            ? "#245c4f"
-                            : "#141414"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-ink)"
                       }
                     >
                       {row.footprintLabel}
@@ -1225,17 +1225,17 @@ export function StagingVerificationBenchmarkFigure() {
                       rx={4}
                       fill={
                         !isColActive("safety")
-                          ? "#efefec"
+                          ? "var(--vb-tint-neutral)"
                           : row.staleSafe
-                            ? "#e2ece9"
-                            : "#f5e6df"
+                            ? "var(--vb-tint-teal)"
+                            : "var(--vb-tint-rust)"
                       }
                       stroke={
                         !isColActive("safety")
-                          ? "#767671"
+                          ? "var(--vb-muted)"
                           : row.staleSafe
-                            ? "#245c4f"
-                            : "#9e3814"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-rust-ink)"
                       }
                       strokeWidth={1.1}
                     />
@@ -1248,10 +1248,10 @@ export function StagingVerificationBenchmarkFigure() {
                       fontWeight={700}
                       fill={
                         !isColActive("safety")
-                          ? "#52524e"
+                          ? "var(--vb-muted)"
                           : row.staleSafe
-                            ? "#245c4f"
-                            : "#9e3814"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-rust-ink)"
                       }
                     >
                       {row.staleGuard}
@@ -1265,17 +1265,17 @@ export function StagingVerificationBenchmarkFigure() {
                       rx={4}
                       fill={
                         !isColActive("safety")
-                          ? "#efefec"
+                          ? "var(--vb-tint-neutral)"
                           : row.swapSafe
-                            ? "#e2ece9"
-                            : "#eaeae6"
+                            ? "var(--vb-tint-teal)"
+                            : "var(--vb-tint-neutral)"
                       }
                       stroke={
                         !isColActive("safety")
-                          ? "#767671"
+                          ? "var(--vb-muted)"
                           : row.swapSafe
-                            ? "#245c4f"
-                            : "#3f3f3c"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-muted)"
                       }
                       strokeWidth={1.1}
                     />
@@ -1288,10 +1288,10 @@ export function StagingVerificationBenchmarkFigure() {
                       fontWeight={700}
                       fill={
                         !isColActive("safety")
-                          ? "#52524e"
+                          ? "var(--vb-muted)"
                           : row.swapSafe
-                            ? "#245c4f"
-                            : "#3f3f3c"
+                            ? "var(--vb-teal-ink)"
+                            : "var(--vb-muted)"
                       }
                     >
                       {row.swapSurvival}
@@ -1304,7 +1304,7 @@ export function StagingVerificationBenchmarkFigure() {
         </div>
 
         <div style={DETAIL_CARD_STYLE} aria-live="polite">
-          <div style={{ fontSize: "12.5px", lineHeight: 1.55, color: "#141414" }}>
+          <div style={{ fontSize: "12.5px", lineHeight: 1.55, color: "var(--vb-ink)" }}>
             {FOCUS_DESCRIPTIONS[focus]}
           </div>
         </div>
@@ -1543,7 +1543,7 @@ const TABLE_STYLE: CSSProperties = {
   borderCollapse: "collapse",
   fontSize: "12px",
   lineHeight: 1.5,
-  color: "#141414",
+  color: "var(--vb-ink)",
 };
 
 const TH_STYLE: CSSProperties = {
@@ -1551,9 +1551,9 @@ const TH_STYLE: CSSProperties = {
   verticalAlign: "bottom",
   whiteSpace: "normal",
   padding: "10px 11px",
-  borderBottom: "2px solid rgba(20, 20, 20, 0.24)",
-  background: "rgba(20, 20, 20, 0.045)",
-  color: "#141414",
+  borderBottom: "2px solid var(--vb-border-strong)",
+  background: "var(--vb-track)",
+  color: "var(--vb-ink)",
   fontWeight: 700,
 };
 
@@ -1561,8 +1561,8 @@ const TD_STYLE: CSSProperties = {
   textAlign: "left",
   verticalAlign: "top",
   padding: "9px 11px",
-  borderBottom: "1px solid rgba(20, 20, 20, 0.12)",
-  color: "#141414",
+  borderBottom: "1px solid var(--vb-hairline)",
+  color: "var(--vb-ink)",
 };
 
 export function AgentBrowserComparisonMatrixFigure() {
@@ -1666,9 +1666,9 @@ export function AgentBrowserComparisonMatrixFigure() {
                       style={{
                         ...TH_STYLE,
                         background: isVapor
-                          ? "rgba(36, 92, 79, 0.12)"
+                          ? "var(--vb-tint-teal)"
                           : TH_STYLE.background,
-                        color: isVapor ? "#245c4f" : "#141414",
+                        color: isVapor ? "var(--vb-teal-ink)" : "var(--vb-ink)",
                       }}
                     >
                       <div>{col.header}</div>
@@ -1676,7 +1676,7 @@ export function AgentBrowserComparisonMatrixFigure() {
                         style={{
                           fontSize: "10.5px",
                           fontWeight: 400,
-                          color: "#3f3f3c",
+                          color: "var(--vb-muted)",
                           marginTop: "2px",
                         }}
                       >
@@ -1695,7 +1695,7 @@ export function AgentBrowserComparisonMatrixFigure() {
                     key={row.dimension}
                     style={{
                       background: highlightRow
-                        ? "rgba(158, 56, 20, 0.08)"
+                        ? "var(--vb-tint-rust)"
                         : "transparent",
                     }}
                   >
@@ -1704,7 +1704,7 @@ export function AgentBrowserComparisonMatrixFigure() {
                       style={{
                         ...TD_STYLE,
                         fontWeight: 700,
-                        color: highlightRow ? "#9e3814" : "#141414",
+                        color: highlightRow ? "var(--vb-rust-ink)" : "var(--vb-ink)",
                       }}
                     >
                       {row.dimension}
@@ -1718,15 +1718,15 @@ export function AgentBrowserComparisonMatrixFigure() {
                             ...TD_STYLE,
                             background: isVapor
                               ? highlightRow
-                                ? "rgba(158, 56, 20, 0.11)"
-                                : "rgba(36, 92, 79, 0.065)"
+                                ? "var(--vb-tint-rust)"
+                                : "var(--vb-tint-teal)"
                               : "transparent",
                             fontWeight: highlightRow || isVapor ? 600 : 400,
                             color: highlightRow
-                              ? "#141414"
+                              ? "var(--vb-ink)"
                               : isVapor
-                                ? "#141414"
-                                : "#3f3f3c",
+                                ? "var(--vb-ink)"
+                                : "var(--vb-muted)",
                           }}
                         >
                           <ShortcutText text={row.cells[col.id]} />

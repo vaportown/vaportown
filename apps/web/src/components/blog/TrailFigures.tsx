@@ -58,9 +58,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 66,
     w: 210,
     h: 56,
-    stroke: "#245c4f",
-    fill: "#e2ece9",
-    ink: "#245c4f",
+    stroke: "var(--vb-teal-ink)",
+    fill: "var(--vb-tint-teal)",
+    ink: "var(--vb-teal-ink)",
     strengths:
       "Deduplicates Claude Code, Codex, and Antigravity logs into local SQLite with 0 prompt bytes on disk, prices 4 cache classes in cents, and forecasts quota runway.",
     tradeOff:
@@ -80,9 +80,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 296,
     w: 210,
     h: 48,
-    stroke: "#1f5662",
-    fill: "#e3ecef",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
     strengths:
       "Unifies shell history with agent threads in local SQLite, adds end-to-end encrypted sync, resumes or forks threads across hosts, and exposes an MCP history server.",
     tradeOff:
@@ -102,9 +102,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 352,
     w: 210,
     h: 48,
-    stroke: "#3f3f3c",
-    fill: "#e6e6e3",
-    ink: "#141414",
+    stroke: "var(--vb-muted)",
+    fill: "var(--vb-tint-neutral)",
+    ink: "var(--vb-ink)",
     strengths:
       "Normalizes logs from a dozen+ harnesses into typed trajectory-v1 JSON records, shrinking raw session payloads for agent memory reflection, evals, and offline training.",
     tradeOff:
@@ -124,9 +124,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 296,
     w: 210,
     h: 48,
-    stroke: "#1f5662",
-    fill: "#e3ecef",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
     strengths:
       "Binds prompts and tool traces to Git commits via Entire shadow refs (with rewind) or commits readable Markdown journals into .specstory/history/ alongside pull requests.",
     tradeOff:
@@ -146,9 +146,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 352,
     w: 210,
     h: 48,
-    stroke: "#3f3f3c",
-    fill: "#e6e6e3",
-    ink: "#141414",
+    stroke: "var(--vb-muted)",
+    fill: "var(--vb-tint-neutral)",
+    ink: "var(--vb-ink)",
     strengths:
       "Turns dense Claude Code JSONL sessions into readable multi-page HTML archives with rendered tool calls and one-flag GitHub Gist publishing.",
     tradeOff:
@@ -168,9 +168,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 194,
     w: 210,
     h: 52,
-    stroke: "#9e3814",
-    fill: "#f5e6df",
-    ink: "#9e3814",
+    stroke: "var(--vb-rust-ink)",
+    fill: "var(--vb-tint-rust)",
+    ink: "var(--vb-rust-ink)",
     strengths:
       "npx ccusage prints daily and session USD tables across 6+ CLIs with zero setup; CodexBar displays live reset timers in the macOS menu bar.",
     tradeOff:
@@ -190,9 +190,9 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
     y: 194,
     w: 210,
     h: 52,
-    stroke: "#9e3814",
-    fill: "#f5e6df",
-    ink: "#9e3814",
+    stroke: "var(--vb-rust-ink)",
+    fill: "var(--vb-tint-rust)",
+    ink: "var(--vb-rust-ink)",
     strengths:
       "Streams OpenTelemetry metrics (claude_code.token.usage) and spans into centralized team dashboards for org-wide fleet spend, latency, and security auditing.",
     tradeOff:
@@ -207,10 +207,10 @@ const TRANSCRIPT_ARCHITECTURES: readonly TranscriptArchitectureNode[] = [
 const DETAIL_CARD_STYLE: CSSProperties = {
   marginTop: "14px",
   padding: "14px 16px",
-  border: "1px solid rgba(20, 20, 20, 0.16)",
+  border: "1px solid var(--vb-border-strong)",
   borderRadius: "6px",
-  background: "rgba(255, 255, 255, 0.56)",
-  color: "#141414",
+  background: "var(--vb-surface-elevated)",
+  color: "var(--vb-ink)",
 };
 
 const METRIC_STRIP_STYLE: CSSProperties = {
@@ -219,7 +219,7 @@ const METRIC_STRIP_STYLE: CSSProperties = {
   gap: "10px",
   marginTop: "12px",
   paddingTop: "10px",
-  borderTop: "1px solid rgba(20, 20, 20, 0.12)",
+  borderTop: "1px solid var(--vb-hairline)",
 };
 
 export function AgentTranscriptMarketMapFigure() {
@@ -302,8 +302,8 @@ export function AgentTranscriptMarketMapFigure() {
               y={40}
               width={702}
               height={372}
-              fill="#f7f7f4"
-              stroke="#141414"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.22}
               strokeWidth={1}
             />
@@ -314,7 +314,7 @@ export function AgentTranscriptMarketMapFigure() {
               y={40}
               width={234}
               height={124}
-              fill="#e2ece9"
+              fill="var(--vb-tint-teal)"
               fillOpacity={0.55}
             />
 
@@ -324,7 +324,7 @@ export function AgentTranscriptMarketMapFigure() {
               y1={40}
               x2={416}
               y2={412}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -333,7 +333,7 @@ export function AgentTranscriptMarketMapFigure() {
               y1={40}
               x2={650}
               y2={412}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -342,7 +342,7 @@ export function AgentTranscriptMarketMapFigure() {
               y1={164}
               x2={884}
               y2={164}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -351,7 +351,7 @@ export function AgentTranscriptMarketMapFigure() {
               y1={288}
               x2={884}
               y2={288}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeOpacity={0.16}
               strokeDasharray="4 4"
             />
@@ -364,7 +364,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Cloud, Git repo, or shared HTML
             </text>
@@ -375,7 +375,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Local full-text or ad-hoc logs
             </text>
@@ -386,7 +386,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#245c4f"
+              fill="var(--vb-teal-ink)"
             >
               Local zero-text SQLite ledger
             </text>
@@ -399,7 +399,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#245c4f"
+              fill="var(--vb-teal-ink)"
             >
               Priced cache tiers
             </text>
@@ -409,7 +409,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               + task budgets
             </text>
@@ -419,7 +419,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               + quota runway
             </text>
@@ -431,7 +431,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Token cost tables
             </text>
@@ -441,7 +441,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               or live % bars
             </text>
@@ -451,7 +451,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               (uncalibrated runway)
             </text>
@@ -463,7 +463,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10.5}
               fontWeight={700}
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Session replay,
             </text>
@@ -473,7 +473,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Git provenance,
             </text>
@@ -483,7 +483,7 @@ export function AgentTranscriptMarketMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9.5}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               or eval schemas
             </text>
@@ -494,7 +494,7 @@ export function AgentTranscriptMarketMapFigure() {
               y={58}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Team dashboards, PR review, &amp; Gists
             </text>
@@ -503,7 +503,7 @@ export function AgentTranscriptMarketMapFigure() {
               y={58}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Cross-host resume, memory, &amp; CLI tables
             </text>
@@ -512,7 +512,7 @@ export function AgentTranscriptMarketMapFigure() {
               y={400}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={9}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Owner-only 0600 SQLite · on-demand text read
             </text>
@@ -559,7 +559,7 @@ export function AgentTranscriptMarketMapFigure() {
                     y={node.y + 36}
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize={9.5}
-                    fill="#3f3f3c"
+                    fill="var(--vb-muted)"
                   >
                     {node.toolsLabel}
                   </text>
@@ -574,7 +574,7 @@ export function AgentTranscriptMarketMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize={10}
               fontWeight={700}
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Transcript residency and prompt privacy (left: shared / cloud · right: local zero-text ledger) →
             </text>
@@ -585,19 +585,19 @@ export function AgentTranscriptMarketMapFigure() {
           <div className="vb-fig-kicker">{inspected.categoryBadge}</div>
           <h4 style={{ margin: "4px 0 6px", fontSize: "14px" }}>
             {inspected.shortTitle} ·{" "}
-            <span style={{ fontWeight: 400, color: "#3f3f3c" }}>
+            <span style={{ fontWeight: 400, color: "var(--vb-muted)" }}>
               {inspected.toolsLabel}
             </span>
           </h4>
           <p style={{ margin: "0 0 6px", fontSize: "12.5px", lineHeight: 1.55 }}>
             <strong>Where it wins:</strong> {inspected.strengths}
           </p>
-          <p style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.55, color: "#3f3f3c" }}>
+          <p style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.55, color: "var(--vb-muted)" }}>
             <strong>Boundary:</strong> {inspected.tradeOff}
           </p>
           <dl style={METRIC_STRIP_STYLE}>
             <div>
-              <dt style={{ fontSize: "10px", fontWeight: 700, color: "#3f3f3c" }}>
+              <dt style={{ fontSize: "10px", fontWeight: 700, color: "var(--vb-muted)" }}>
                 Supported sources
               </dt>
               <dd style={{ margin: "2px 0 0", fontSize: "11.5px", fontWeight: 600 }}>
@@ -605,7 +605,7 @@ export function AgentTranscriptMarketMapFigure() {
               </dd>
             </div>
             <div>
-              <dt style={{ fontSize: "10px", fontWeight: 700, color: "#3f3f3c" }}>
+              <dt style={{ fontSize: "10px", fontWeight: 700, color: "var(--vb-muted)" }}>
                 Prompt &amp; payload storage
               </dt>
               <dd style={{ margin: "2px 0 0", fontSize: "11.5px", fontWeight: 600 }}>
@@ -613,7 +613,7 @@ export function AgentTranscriptMarketMapFigure() {
               </dd>
             </div>
             <div>
-              <dt style={{ fontSize: "10px", fontWeight: 700, color: "#3f3f3c" }}>
+              <dt style={{ fontSize: "10px", fontWeight: 700, color: "var(--vb-muted)" }}>
                 Token pricing model
               </dt>
               <dd style={{ margin: "2px 0 0", fontSize: "11.5px", fontWeight: 600 }}>
@@ -621,7 +621,7 @@ export function AgentTranscriptMarketMapFigure() {
               </dd>
             </div>
             <div>
-              <dt style={{ fontSize: "10px", fontWeight: 700, color: "#3f3f3c" }}>
+              <dt style={{ fontSize: "10px", fontWeight: 700, color: "var(--vb-muted)" }}>
                 Subscription runway
               </dt>
               <dd style={{ margin: "2px 0 0", fontSize: "11.5px", fontWeight: 600 }}>
@@ -905,7 +905,7 @@ export function TokenToFuelPrismFigure() {
                 y={16}
                 fontSize={10}
                 fontWeight={700}
-                fill="#4b4b48"
+                fill="var(--vb-muted)"
               >
                 Model (100k in + 10k out)
               </SvgMonoText>
@@ -914,7 +914,7 @@ export function TokenToFuelPrismFigure() {
                 y={16}
                 fontSize={10}
                 fontWeight={700}
-                fill="#4b4b48"
+                fill="var(--vb-muted)"
               >
                 Priced API cost on locked $0.00 to $1.40 scale (0 to 140 fuel)
               </SvgMonoText>
@@ -930,8 +930,8 @@ export function TokenToFuelPrismFigure() {
                       y2={252}
                       stroke={
                         tick === 0
-                          ? "rgba(20,20,20,0.34)"
-                          : "rgba(20,20,20,0.09)"
+                          ? "var(--vb-border-strong)"
+                          : "var(--vb-hairline)"
                       }
                       strokeWidth={1}
                     />
@@ -939,7 +939,7 @@ export function TokenToFuelPrismFigure() {
                       x={x}
                       y={268}
                       fontSize={9.5}
-                      fill="#4b4b48"
+                      fill="var(--vb-muted)"
                       textAnchor="middle"
                     >
                       {`$${(tick / 100).toFixed(2)}`}
@@ -966,7 +966,7 @@ export function TokenToFuelPrismFigure() {
                         y1={baseY - 6}
                         x2={692}
                         y2={baseY - 6}
-                        stroke="rgba(20,20,20,0.08)"
+                        stroke="var(--vb-track)"
                       />
                     )}
                     <text
@@ -975,7 +975,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={11}
                       fontWeight={700}
-                      fill="#141414"
+                      fill="var(--vb-ink)"
                     >
                       {row.id}
                     </text>
@@ -984,7 +984,7 @@ export function TokenToFuelPrismFigure() {
                       y={baseY + 28}
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={9.5}
-                      fill="#4b4b48"
+                      fill="var(--vb-muted)"
                     >
                       {`${row.provider} · $${row.freshRateUsdPerM}/$${row.outRateUsdPerM} per M`}
                     </text>
@@ -995,7 +995,7 @@ export function TokenToFuelPrismFigure() {
                       width={warmW}
                       height={11}
                       rx={2}
-                      fill="#1d574b"
+                      fill="var(--vb-teal-ink)"
                       opacity={dimWarm ? 0.22 : 1}
                     />
                     <text
@@ -1004,7 +1004,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={9.5}
                       fontWeight={700}
-                      fill="#1d574b"
+                      fill="var(--vb-teal-ink)"
                       opacity={dimWarm ? 0.38 : 1}
                     >
                       {`Warm read: $${(row.warmFuel / 100).toFixed(2)} (${row.warmFuel} fuel)`}
@@ -1016,7 +1016,7 @@ export function TokenToFuelPrismFigure() {
                       width={coldW}
                       height={11}
                       rx={2}
-                      fill="#141414"
+                      fill="var(--vb-ink)"
                       opacity={dimCold ? 0.22 : 0.85}
                     />
                     <text
@@ -1025,7 +1025,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={9.5}
                       fontWeight={600}
-                      fill="#141414"
+                      fill="var(--vb-ink)"
                       opacity={dimCold ? 0.38 : 1}
                     >
                       {`Cold fresh: $${(row.coldFuel / 100).toFixed(2)} (${row.coldFuel} fuel)`}
@@ -1037,7 +1037,7 @@ export function TokenToFuelPrismFigure() {
                       width={seedW}
                       height={11}
                       rx={2}
-                      fill="#963612"
+                      fill="var(--vb-rust-ink)"
                       opacity={dimSeed ? 0.22 : 1}
                     />
                     <text
@@ -1046,7 +1046,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={9.5}
                       fontWeight={700}
-                      fill="#963612"
+                      fill="var(--vb-rust-ink)"
                       opacity={dimSeed ? 0.38 : 1}
                     >
                       {`5m seed: $${(row.seed5mFuel / 100).toFixed(2)} (${row.seed5mFuel} fuel)`}
@@ -1096,7 +1096,7 @@ export function TokenToFuelPrismFigure() {
                 y={16}
                 fontSize={10}
                 fontWeight={700}
-                fill="#4b4b48"
+                fill="var(--vb-muted)"
               >
                 $200/mo tier &amp; model
               </SvgMonoText>
@@ -1105,7 +1105,7 @@ export function TokenToFuelPrismFigure() {
                 y={16}
                 fontSize={10}
                 fontWeight={700}
-                fill="#4b4b48"
+                fill="var(--vb-muted)"
               >
                 Monthly full-use API ceiling ($0 to $12,000 scale)
               </SvgMonoText>
@@ -1121,8 +1121,8 @@ export function TokenToFuelPrismFigure() {
                       y2={254}
                       stroke={
                         tick === 0
-                          ? "rgba(20,20,20,0.34)"
-                          : "rgba(20,20,20,0.09)"
+                          ? "var(--vb-border-strong)"
+                          : "var(--vb-hairline)"
                       }
                       strokeWidth={1}
                     />
@@ -1130,7 +1130,7 @@ export function TokenToFuelPrismFigure() {
                       x={x}
                       y={270}
                       fontSize={9.5}
-                      fill="#4b4b48"
+                      fill="var(--vb-muted)"
                       textAnchor="middle"
                     >
                       {`$${(tick / 1000).toFixed(0)}k`}
@@ -1150,7 +1150,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={10.5}
                       fontWeight={700}
-                      fill="#141414"
+                      fill="var(--vb-ink)"
                     >
                       {row.plan}
                     </text>
@@ -1159,7 +1159,7 @@ export function TokenToFuelPrismFigure() {
                       y={y + 24}
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={9.5}
-                      fill="#4b4b48"
+                      fill="var(--vb-muted)"
                     >
                       {row.model}
                     </text>
@@ -1169,7 +1169,7 @@ export function TokenToFuelPrismFigure() {
                       width={barW}
                       height={16}
                       rx={2}
-                      fill={row.multiple >= 40 ? "#1d574b" : "#3f3f3c"}
+                      fill={row.multiple >= 40 ? "var(--vb-teal-ink)" : "var(--vb-muted)"}
                     />
                     <text
                       x={230 + barW + 7}
@@ -1177,7 +1177,7 @@ export function TokenToFuelPrismFigure() {
                       fontFamily={VAPOR_FONT_FAMILY}
                       fontSize={10}
                       fontWeight={700}
-                      fill="#141414"
+                      fill="var(--vb-ink)"
                     >
                       {`$${row.monthlyApiUsd.toLocaleString()} (${row.multiple.toFixed(1)}x)`}
                     </text>
@@ -1355,10 +1355,10 @@ export function QuotaForecastStatesFigure() {
                   y2={y}
                   stroke={
                     pct === 100
-                      ? "rgba(150,54,18,0.5)"
+                      ? "var(--vb-range-rust)"
                       : pct === 0
-                        ? "rgba(20,20,20,0.32)"
-                        : "rgba(20,20,20,0.09)"
+                        ? "var(--vb-border-strong)"
+                        : "var(--vb-hairline)"
                   }
                   strokeDasharray={pct === 100 ? "4 3" : undefined}
                 />
@@ -1367,7 +1367,7 @@ export function QuotaForecastStatesFigure() {
                   y={y + 4}
                   fontSize={9.5}
                   fontWeight={pct === 100 ? 700 : 400}
-                  fill={pct === 100 ? "#963612" : "#4b4b48"}
+                  fill={pct === 100 ? "var(--vb-rust-ink)" : "var(--vb-muted)"}
                   textAnchor="end"
                 >
                   {`${pct}%`}
@@ -1376,7 +1376,7 @@ export function QuotaForecastStatesFigure() {
             );
           })}
 
-          <SvgMonoText x={62} y={20} fontSize={9.5} fontWeight={700} fill="#963612">
+          <SvgMonoText x={62} y={20} fontSize={9.5} fontWeight={700} fill="var(--vb-rust-ink)">
             100% quota exhaustion ceiling
           </SvgMonoText>
 
@@ -1390,7 +1390,7 @@ export function QuotaForecastStatesFigure() {
                   x2={x}
                   y2={186}
                   stroke={
-                    h === 0 ? "rgba(20,20,20,0.34)" : "rgba(20,20,20,0.07)"
+                    h === 0 ? "var(--vb-border-strong)" : "var(--vb-track)"
                   }
                 />
                 <SvgMonoText
@@ -1398,7 +1398,7 @@ export function QuotaForecastStatesFigure() {
                   y={204}
                   fontSize={9.5}
                   fontWeight={h === 0 ? 700 : 400}
-                  fill={h === 0 ? "#141414" : "#4b4b48"}
+                  fill={h === 0 ? "var(--vb-ink)" : "var(--vb-muted)"}
                   textAnchor="middle"
                 >
                   {h === 0 ? "Now (0h)" : h > 0 ? `+${h}h` : `${h}h`}
@@ -1412,7 +1412,7 @@ export function QuotaForecastStatesFigure() {
             y={26}
             width={nowX - 56}
             height={160}
-            fill="rgba(20,20,20,0.03)"
+            fill="var(--vb-surface)"
           />
 
           {scenario.historySegments.map((seg, idx) => (
@@ -1422,14 +1422,14 @@ export function QuotaForecastStatesFigure() {
                 y1={yForUsed(seg.u0)}
                 x2={xForHour(seg.t1)}
                 y2={yForUsed(seg.u1)}
-                stroke="#141414"
+                stroke="var(--vb-ink)"
                 strokeWidth={2}
               />
               <circle
                 cx={xForHour(seg.t0)}
                 cy={yForUsed(seg.u0)}
                 r={3}
-                fill="#141414"
+                fill="var(--vb-ink)"
               />
             </g>
           ))}
@@ -1439,7 +1439,7 @@ export function QuotaForecastStatesFigure() {
             y1={26}
             x2={resetX}
             y2={186}
-            stroke="#1d574b"
+            stroke="var(--vb-teal-ink)"
             strokeWidth={2}
             strokeDasharray="5 3"
           />
@@ -1448,7 +1448,7 @@ export function QuotaForecastStatesFigure() {
             y={42}
             fontSize={9.5}
             fontWeight={700}
-            fill="#1d574b"
+            fill="var(--vb-teal-ink)"
             textAnchor={scenario.resetHours > 19 ? "end" : "start"}
           >
             {`Reset (+${scenario.resetHours}h)`}
@@ -1461,8 +1461,8 @@ export function QuotaForecastStatesFigure() {
               <g>
                 <polygon
                   points={`${nowX},${nowY} ${xForHour(scenario.lowHours)},${yForUsed(100)} ${xForHour(scenario.highHours)},${yForUsed(100)}`}
-                  fill="rgba(232,93,42,0.18)"
-                  stroke="rgba(150,54,18,0.55)"
+                  fill="var(--vb-tint-rust)"
+                  stroke="var(--vb-range-rust)"
                   strokeWidth={1}
                 />
                 <line
@@ -1470,7 +1470,7 @@ export function QuotaForecastStatesFigure() {
                   y1={nowY}
                   x2={xForHour(scenario.medianHours)}
                   y2={yForUsed(100)}
-                  stroke="#963612"
+                  stroke="var(--vb-rust-ink)"
                   strokeWidth={2}
                 />
                 <line
@@ -1478,7 +1478,7 @@ export function QuotaForecastStatesFigure() {
                   y1={yForUsed(100)}
                   x2={xForHour(scenario.highHours)}
                   y2={yForUsed(100)}
-                  stroke="#963612"
+                  stroke="var(--vb-rust-ink)"
                   strokeWidth={3.5}
                 />
                 <SvgMonoText
@@ -1486,7 +1486,7 @@ export function QuotaForecastStatesFigure() {
                   y={yForUsed(96)}
                   fontSize={10}
                   fontWeight={700}
-                  fill="#963612"
+                  fill="var(--vb-rust-ink)"
                 >
                   P90 to P10 hits 100% in 1.0 to 4.5h
                 </SvgMonoText>
@@ -1514,8 +1514,8 @@ export function QuotaForecastStatesFigure() {
                 <g>
                   <polygon
                     points={`${nowX},${nowY} ${resetX},${yForUsed(fastUsedAtReset)} ${resetX},${yForUsed(slowUsedAtReset)}`}
-                    fill="rgba(29,87,75,0.18)"
-                    stroke="rgba(29,87,75,0.55)"
+                    fill="var(--vb-tint-teal)"
+                    stroke="var(--vb-range-teal)"
                     strokeWidth={1}
                   />
                   <line
@@ -1523,7 +1523,7 @@ export function QuotaForecastStatesFigure() {
                     y1={nowY}
                     x2={resetX}
                     y2={yForUsed(medUsedAtReset)}
-                    stroke="#1d574b"
+                    stroke="var(--vb-teal-ink)"
                     strokeWidth={2}
                   />
                   <line
@@ -1531,21 +1531,21 @@ export function QuotaForecastStatesFigure() {
                     y1={yForUsed(medUsedAtReset)}
                     x2={resetX}
                     y2={yForUsed(0)}
-                    stroke="#1d574b"
+                    stroke="var(--vb-teal-ink)"
                     strokeWidth={2}
                   />
                   <circle
                     cx={resetX}
                     cy={yForUsed(0)}
                     r={3.5}
-                    fill="#1d574b"
+                    fill="var(--vb-teal-ink)"
                   />
                   <SvgMonoText
                     x={resetX + 8}
                     y={yForUsed(fastUsedAtReset) + 4}
                     fontSize={10}
                     fontWeight={700}
-                    fill="#1d574b"
+                    fill="var(--vb-teal-ink)"
                   >
                     Fast bound reaches +1.0h reset at 82% used, then resets to 0%
                   </SvgMonoText>
@@ -1561,15 +1561,15 @@ export function QuotaForecastStatesFigure() {
                 width={318}
                 height={42}
                 rx={4}
-                fill="rgba(255,255,255,0.88)"
-                stroke="rgba(20,20,20,0.24)"
+                fill="var(--vb-surface-elevated)"
+                stroke="var(--vb-border-strong)"
               />
               <SvgMonoText
                 x={nowX + 24}
                 y={132}
                 fontSize={10}
                 fontWeight={700}
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 No cone drawn: only 2 spans &gt;= 2pp
               </SvgMonoText>
@@ -1577,7 +1577,7 @@ export function QuotaForecastStatesFigure() {
                 x={nowX + 24}
                 y={147}
                 fontSize={9.5}
-                fill="#4b4b48"
+                fill="var(--vb-muted)"
               >
                 Requires &gt;= 3 spans and a fresh meter (&lt;= 15m)
               </SvgMonoText>
@@ -1588,8 +1588,8 @@ export function QuotaForecastStatesFigure() {
             cx={nowX}
             cy={nowY}
             r={4.5}
-            fill="#e85d2a"
-            stroke="#ffffff"
+            fill="var(--vb-rust-ink)"
+            stroke="var(--vb-surface-elevated)"
             strokeWidth={1.5}
           />
           <SvgMonoText
@@ -1597,7 +1597,7 @@ export function QuotaForecastStatesFigure() {
             y={nowY - 8}
             fontSize={9.5}
             fontWeight={700}
-            fill="#141414"
+            fill="var(--vb-ink)"
             textAnchor="end"
           >
             {`${scenario.usedPct}%`}
@@ -1650,8 +1650,8 @@ export function QuotaForecastStatesFigure() {
                 display: "block",
                 padding: "7px 10px",
                 borderRadius: 5,
-                background: "#171717",
-                color: "#f2f2f0",
+                background: "var(--code-surface)",
+                color: "var(--vb-code-ink)",
                 fontSize: "11.5px",
                 overflowWrap: "anywhere",
               }}
