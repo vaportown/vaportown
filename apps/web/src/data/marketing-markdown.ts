@@ -63,6 +63,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "We think the computer of the future is the union of human and machine intelligence, and we call that union \"vapor\". You and the agents that work for you share what you know and what you do, and both of you should be able to browse all of it. That body of knowledge and work is your Field. Today Vapor keeps each session it dispatches, each Mission, and each Forum thread with its questions and kept decisions. You read them in Vapor for Mac and `vapor tui`. Your agents list sessions and Missions with the `vapor` command and search sessions and Forum threads with `vapor search`.",
           "",
+          `Read [The Vapor Manifesto](${base}/vision.md) for the seven theses, computing lineage (1945 to 2026+), verbatim founder prompts, and standing Mission synthesis behind Vapor, alongside the [Velocity Buildlog](${base}/buildlog.md).`,
+          "",
           "### Core products in the Vapor suite",
           "",
           `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar task dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,

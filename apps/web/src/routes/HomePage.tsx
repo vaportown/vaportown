@@ -202,8 +202,19 @@ export function HomePage() {
               questions and kept decisions. You read them in Vapor for Mac and{" "}
               <code>vapor tui</code>. Your agents list sessions and Missions with
               the <code>vapor</code> command and search sessions and Forum
-              threads with <code>vapor search</code>.
+              threads with <code>vapor search</code>. That loop carries
+              J. C. R. Licklider&rsquo;s 1960 partnership and Vannevar
+              Bush&rsquo;s associative trails onto personal hardware you own.
             </p>
+          </div>
+          <div className="cta-row">
+            <Link to="/vision" className="btn btn-primary">
+              <span>Read the manifesto</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
+            <Link to="/buildlog" className="btn">
+              <span>Inspect the velocity buildlog</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -683,6 +694,13 @@ export function HomePage() {
               className="btn"
             >
               <span>Read getting started</span>
+            </Link>
+            <Link
+              to="/vision"
+              className="sl-link"
+              style={{ alignSelf: "center", marginLeft: 6 }}
+            >
+              Read the manifesto →
             </Link>
             <Link
               to="/buildlog"

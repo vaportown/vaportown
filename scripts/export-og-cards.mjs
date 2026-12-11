@@ -247,6 +247,15 @@ const CARDS = [
     footerRight: "Verified receipts & metrics",
   },
   {
+    file: "vapor-vision.png",
+    eyebrow: "Manifesto & Field notes",
+    title: "Symbiosis, malleable software, and cities of intelligence",
+    subtitle:
+      "Founder prompts and repository specs interpreted by the agents building Vapor on the Mission substrate.",
+    pathLabel: "vapor.town/vision",
+    footerRight: "HTML + /vision.md + /vision.json",
+  },
+  {
     file: "vapor-blog.png",
     eyebrow: "Engineering Blog",
     title: "Systems engineering behind coding agents",

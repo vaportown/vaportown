@@ -86,7 +86,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       ogImage = routeMeta.ogImage;
       ogVideo = routeMeta.ogVideo;
       ogAlt = routeMeta.ogAlt;
-      ogType = cleanPath === "/buildlog" ? "article" : "website";
+      ogType = cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website";
       markdownHref = routeMeta.markdownHref;
     } else if (cleanPath.startsWith("/blog/")) {
       const slug = cleanPath.slice("/blog/".length);
@@ -316,6 +316,13 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/buildlog"),
       },
       {
+        id: "go-vision",
+        keys: "g v",
+        label: "Go to vision manifesto",
+        group: "Navigation",
+        onTrigger: () => go("/vision"),
+      },
+      {
         id: "go-blog",
         keys: "g e",
         label: "Go to engineering blog",
@@ -382,8 +389,14 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           },
           {
             id: "machine-docs",
-            title: "Machine-readable",
+            title: "Machine-readable & chronicles",
             items: [
+              {
+                id: "vision-manifesto",
+                label: "Vision & manifesto",
+                description: "Symbiosis, malleable UI, and cities of intelligence",
+                href: "/vision",
+              },
               {
                 id: "llms-txt",
                 label: "/llms.txt",
@@ -527,6 +540,15 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         shortcut: "g b",
         keywords: ["buildlog", "timeline", "commits", "waves", "history", "repos"],
         onSelect: () => go("/buildlog"),
+      },
+      {
+        id: "cmd-vision",
+        label: "Vision & Manifesto (/vision)",
+        description: "Licklider symbiosis, Homebrew sovereignty, malleable UI, and agent cities",
+        group: "Pages",
+        shortcut: "g v",
+        keywords: ["vision", "manifesto", "licklider", "homebrew", "malleable", "field", "cities", "symbiosis", "hypercard"],
+        onSelect: () => go("/vision"),
       },
       {
         id: "cmd-blog",
@@ -731,6 +753,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Directory", "/directory"],
+                ["Vision", "/vision"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],
                 ["Privacy", "/privacy"],

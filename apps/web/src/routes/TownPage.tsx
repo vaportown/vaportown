@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Suspense } from "react";
+import { Link } from "@tanstack/react-router";
 import { LabNav } from "../components/lab/LabNav";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 import "../styles/lab.css";
@@ -44,6 +45,14 @@ export function TownPage() {
                 Watch Vapor Town build itself across twelve eras
               </h1>
             </div>
+            <Link
+              to="/vision"
+              hash="thesis-07-play"
+              className="sl-link"
+              style={{ fontSize: 12 }}
+            >
+              Forty-eight beats from cedar planks to GSV No More Standups · Read Thesis 07 →
+            </Link>
           </div>
 
         <div

@@ -207,6 +207,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/privacy",
   "/download",
   "/buildlog",
+  "/vision",
   "/blog",
 ]);
 const ROOT_MD_FILES = new Set([
@@ -228,6 +229,7 @@ const ROOT_MD_FILES = new Set([
   "/download.md",
   "/blog.md",
   "/buildlog.md",
+  "/vision.md",
 ]);
 const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/auth",
@@ -821,6 +823,8 @@ export default {
             "/download.md",
             "/buildlog",
             "/buildlog.md",
+            "/vision",
+            "/vision.md",
             "/blog.md",
             ...blogSitemapPaths(),
             "/docs",

@@ -422,10 +422,12 @@ async function recovery(page) {
   const recover = page.getByRole("link", { name: "Browse documentation", exact: true });
   await recover.click();
   await page.waitForURL("**/docs/getting-started");
-  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/vision", "/"], ["/town", "/lab/town"]]) {
+  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/town", "/lab/town"]]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
   }
+  await page.goto(`${origin}/vision`);
+  await page.getByRole("heading", { level: 1, name: /The Vapor Manifesto/ }).waitFor();
   await page.goto(`${origin}/lab`);
   await page.getByRole("heading", { level: 1, name: "Unlisted experiments for Vapor visual craft" }).waitFor();
   await page.getByRole("link", { name: "Open Icons Lab" }).click();

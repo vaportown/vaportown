@@ -397,7 +397,7 @@ function buildRouteJsonLd(routePath, meta) {
     };
   }
 
-  if (routePath === "/buildlog") {
+  if (routePath === "/buildlog" || routePath === "/vision") {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -1162,6 +1162,8 @@ export async function prepareBlog() {
       "/download.md",
       "/buildlog",
       "/buildlog.md",
+      "/vision",
+      "/vision.md",
       "/blog.md",
       ...blogSitemapPaths(),
       "/docs",
@@ -1216,6 +1218,9 @@ export async function prepareBlog() {
     "---",
     "",
     ...marketingDocs.map((m) => m.content.trim()),
+    ...(existsSync(path.join(publicDir, "vision.md"))
+      ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
+      : []),
     vocabIndexMd.trim(),
     vocabSkillMd.trim(),
     ...raDocMarkdownList.map((r) => r.md.trim()),
@@ -1297,7 +1302,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
           imageUrl,
           videoUrl,
           imageAlt: entry.ogAlt,

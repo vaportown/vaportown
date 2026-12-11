@@ -109,6 +109,9 @@ export function ForumPage() {
           <div className="cta-row">
             <a href={REPOS.forum} className="btn btn-primary">Read the Forum design notes ↗</a>
             <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn">Read the Missions guide</Link>
+            <Link to="/vision" hash="thesis-05-cities" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
+              Civic coordination for agent cities →
+            </Link>
           </div>
         </div>
       </section>

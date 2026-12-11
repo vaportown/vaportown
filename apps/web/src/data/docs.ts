@@ -22,7 +22,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "what-vapor-does",
         heading: "What Vapor does",
         paragraphs: [
-          "Vapor is a free macOS app and cross-platform CLI for running Claude Code, Codex, and Antigravity across multiple subscriptions.",
+          "Vapor is a free macOS app and cross-platform CLI for running Claude Code, Codex, and Antigravity across multiple subscriptions. Everything you and your agents produce lives in one browsable archive called your Field (read the full philosophy at /vision).",
         ],
         diagram: {
           title: "How Vapor works",
