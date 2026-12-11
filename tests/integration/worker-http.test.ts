@@ -97,6 +97,24 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
     await prepareBlog();
   });
 
+  it("serves passive workflow embeds without intermediary transformations on GET and HEAD", async () => {
+    const url = new URL("https://vapor.town/workflows/check-a-guide?view=embed");
+    const diagram = "<main>Release guide</main>";
+    const assets: AssetsBinding = {
+      async fetch(input) {
+        assert.equal(String(input), url.origin + "/workflows/check-a-guide/diagram.txt");
+        return new Response(diagram, { headers: { "content-type": "text/plain" } });
+      },
+    };
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(new Request(url, { method }), { ASSETS: assets });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-cache, no-transform");
+      assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+      assert.equal(await response.text(), method === "HEAD" ? "" : diagram);
+    }
+  });
+
   it("serves /api/health, /llms.txt, /sitemap.xml, /docs/:slug.md, and /blog/*", async () => {
     const { db, d1 } = createSqliteD1Shim();
     try {
