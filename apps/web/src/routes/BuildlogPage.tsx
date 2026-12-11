@@ -11,6 +11,7 @@ import {
 } from "@vaportown/domain";
 import type { BuildlogEssayProvider } from "@vaportown/domain";
 import { VaporPlume } from "../components/VaporMark";
+import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { EssayDistributions } from "../components/buildlog/EssayDistributions";
 import { EssayTokenFlow, measuredTraffic, tokenNumber } from "../components/buildlog/EssayTokens";
 import { EssayTrail } from "../components/buildlog/EssayTrail";
@@ -533,6 +534,13 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             </div>
           </div>
         </details>
+
+        <VaporSuiteCta
+          compact
+          kicker="Built with the Vapor suite"
+          title="Ship at this velocity on your own Mac or Linux host"
+          body="Vapor runs the subscription pools, live terminal handoffs, Vapor Missions, and Vapor Browser sessions behind every wave in this log."
+        />
 
         <footer className="be-colophon">
           <span>

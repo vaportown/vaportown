@@ -134,11 +134,11 @@ try {
     .getByRole("heading", { level: 1, name: "Systems engineering behind coding agents" })
     .waitFor();
   assert.equal(await page.title(), "Engineering Blog · Vapor");
-  assert.equal(
-    await page.locator(".vb-index-card").count(),
-    6,
-    "Expected six published essays on /blog.",
+  assert.ok(
+    (await page.locator(".vb-index-card").count()) >= 10,
+    "Expected at least ten published essays on /blog.",
   );
+  await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
   await assertNoOverflow(page, "/blog desktop");
   await checkpoint(page, "01-blog-index.png");
 
@@ -237,6 +237,19 @@ try {
   await assertDesktopMarginNotes(page, "Post #6 (Visual linting)");
   await assertNoOverflow(page, "Post #6 desktop");
 
+  // 5c. Open Worktree & Rust storage essay, verify margin rail, Vapor suite CTA, and zero overflow.
+  await page.goto(`${origin}/blog/claude-code-worktree-rust-disk-space`);
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: /Claude Code worktrees and Rust: stopping target\/ from eating 1 TB/,
+    })
+    .waitFor();
+  await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
+  await page.locator(".vs-cta").getByRole("link", { name: /Explore Missions/ }).first().waitFor();
+  await assertDesktopMarginNotes(page, "Worktree & Rust disk space");
+  await assertNoOverflow(page, "Worktree & Rust disk space desktop");
+
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
   for (const [slug, expectedHeading] of [
     [
@@ -258,6 +271,10 @@ try {
     [
       "visual-linting-without-screenshots",
       "# Visual linting without screenshots: catching CSS bugs in Chromium",
+    ],
+    [
+      "claude-code-worktree-rust-disk-space",
+      "# Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
     ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);
@@ -301,6 +318,7 @@ try {
     "/blog/rex-and-the-layer-above-the-harness",
     "/blog/agent-browsers-and-vapor-browser",
     "/blog/visual-linting-without-screenshots",
+    "/blog/claude-code-worktree-rust-disk-space",
   ]) {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1 }).waitFor();

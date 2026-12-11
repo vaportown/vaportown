@@ -10,6 +10,7 @@ import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
+import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { VaporWatermark } from "../components/VaporWatermark";
 import {
   DOC_GROUPS,
@@ -230,6 +231,13 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                 </section>
               ))
             )}
+
+            <VaporSuiteCta
+              compact
+              kicker="Start with Vapor"
+              title="Install Vapor CLI, Vapor.app, and Vapor Browser"
+              body="Local account switching and Vapor Missions are free on macOS and Linux. Vapor Pro ($10/mo) connects paired hosts and iPhone over Cloud Relay."
+            />
 
             <nav className="docs-pager" aria-label="Adjacent documentation">
               {prev ? (

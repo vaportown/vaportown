@@ -13,6 +13,15 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "claude-code-worktree-rust-disk-space",
+    title: "Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
+    dek: "Parallel Claude Code and Codex worktrees multiply Rust target/ folders past 500 GB overnight. How sccache, an lsof janitor, and Vapor Missions stop the bleed.",
+    category: "Systems",
+    publishedAt: "2026-12-11",
+    readingMinutes: 13,
+    indexable: true,
+  },
+  {
     slug: "post-quantum-readiness",
     title: "Post-quantum readiness across a Rust, Swift, and Cloudflare stack",
     dek: "Why AES-256-GCM stayed untouched, how rustls with ring misses X25519MLKEM768 behind Cloudflare, and the 512-byte E2EE cap we caught early.",
