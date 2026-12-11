@@ -25,7 +25,7 @@ import { attributeBuildlogDeliveries, commitKey } from "./buildlog-attribution.j
 import { analyzeBuildlogCycles } from "./buildlog-cycle.js";
 import { createBuildlogEssayAnalysis } from "./buildlog-essay.js";
 import { formatBuildlogFuel, summarizeBuildlogTrail } from "./buildlog-trail.js";
-import { resolveBuildlogFoundations } from "./buildlog-foundations.js";
+import { buildBuildlogVelocityModel } from "./buildlog-velocity.js";
 
 export { attributeBuildlogDeliveries, commitKey };
 
@@ -787,7 +787,7 @@ export function renderBuildlogMarkdown(
     metrics.push("### Reading the Capture", "",
       `The median linked return reaches a merged PR in ${minutes(stats.medianPromptToMergeMin)}. The middle half spans ${minutes(stats.p25PromptToMergeMin)} to ${minutes(stats.p75PromptToMergeMin)}, and the 90th percentile reaches ${minutes(stats.p90PromptToMergeMin)}. The distribution preserves those differences alongside its sample size.`,
       "",
-      "The visual edition keeps the whole capture in view while a smaller time window is explored. Its provider plots share their axes. A selected prompt connects its changed lines and word count to a scrubbable clock containing the recorded request, merge, report, and last observation. Generated text remains part of the diff and can account for much of an individual return.",
+      "The visual edition charts daily tokens, lines of code, and merged PRs alongside a project-by-day traffic matrix and a 24-hour grid for every day from the beginning through the latest capture. Generated text remains part of the diff and can make up a large share of an individual return.",
       "",
       "A prompt may begin a project, redirect an existing conversation, or authorize the next step. The measured turn can include work begun earlier. Open the linked PRs to understand that context. Raw conversations stay local; only timing, counts, and public delivery evidence enter the static capture.",
       "");
@@ -812,52 +812,65 @@ export function renderBuildlogMarkdown(
     lines.push("A short follow-up carries earlier context. The useful instruction identifies the next decision and keeps the result available to later work.", "");
   }
 
-  const foundations = resolveBuildlogFoundations(dataset);
+  const velocity = buildBuildlogVelocityModel(dataset);
   lines.push(
-    "## Foundations & Ratchets",
+    "## Daily Velocity",
     "",
-    "Each check matches the failure class it prevents while keeping local tests under seconds and parallel Linux CI under a minute. When an audit or bug fix lands, the check or bound tightens in git so later changes inherit the constraint.",
-    "",
-    "### Five-layer verification stack",
+    `Multi-slice velocity across ${dataset.stats.totalRepos} ${dataset.stats.totalRepos === 1 ? "repository" : "repositories"} over ${velocity.dates.length} local calendar ${velocity.dates.length === 1 ? "day" : "days"}. Verification architecture and CI ratchets live in [How we verify agent-written code across five layers](${origin}/blog/formal-verification-and-testing).`,
     "",
   );
-  for (const layer of foundations.layers) {
+  if (velocity.daily.length > 0) {
     lines.push(
-      `#### ${layer.index}. ${layer.name} (${layer.scope})`,
-      "",
-      `**Principle:** ${layer.headline}.`,
-      "",
-      layer.approach,
-      "",
-      `- **Tools**: ${layer.tools}`,
-      `- **Boundary**: ${layer.boundary}`,
+      "| Day | Commits | Merged PRs | Changed lines (+ / -) | Prompts | Trail tokens | API fuel | Active hours |",
+      "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     );
-    for (const payoff of layer.payoffs) {
-      lines.push(`- **Payoff — ${payoff.label}** ([${payoff.receiptBadge}](${payoff.receiptUrl}), Wave ${payoff.chapterIndex}): ${payoff.detail}`);
+    for (const day of velocity.daily) {
+      const usd = day.trailFuelDollars > 0 ? `$${day.trailFuelDollars.toFixed(2)}` : "$0.00";
+      lines.push(
+        `| Day ${day.dayNumber} (${day.date}) | ${day.commits} | ${day.prs} | ${day.changedLines.toLocaleString("en-US")} (+${day.insertions.toLocaleString("en-US")} / -${day.deletions.toLocaleString("en-US")}) | ${day.prompts} | ${day.trailTokens.toLocaleString("en-US")} | ${usd} | ${day.activeHours}/24 |`,
+      );
     }
     lines.push("");
   }
-  lines.push("### The ratchet loop", "");
-  for (const step of foundations.loop) {
-    lines.push(`${Number(step.index)}. **${step.label}** — ${step.detail}`);
-  }
-  lines.push("");
-  if (foundations.ratchets.length > 0) {
+
+  if (velocity.projects.rows.length > 0 && velocity.projects.dates.length > 0) {
     lines.push(
-      "### Recorded CI budget ratchets",
+      "## Traffic by Project and Day",
       "",
-      "| Check | Earlier bound | Ratcheted bound | Measured result | How it moved | Receipts |",
-      "| :--- | ---: | ---: | ---: | :--- | :--- |",
+      `| Project | ${velocity.projects.dates.join(" | ")} | Total lines | Total PRs |`,
+      `| :--- | ${velocity.projects.dates.map(() => "---:").join(" | ")} | ---: | ---: |`,
     );
-    for (const row of foundations.ratchets) {
-      const links = row.prs.map((pr) => `[#${pr}](https://github.com/vaportown/${row.repo}/pull/${pr})`).join(", ");
-      lines.push(`| ${row.measure} | ${row.before} | **${row.after}** | ${row.observed} | ${row.mechanism} | ${links} |`);
+    for (const row of velocity.projects.rows) {
+      const cells = row.days.map((c) =>
+        c.commits > 0 ? `${c.changedLines.toLocaleString("en-US")} (${c.commits}c / ${c.prs} PR)` : "0",
+      );
+      lines.push(
+        `| ${row.repoId} | ${cells.join(" | ")} | ${row.totalChangedLines.toLocaleString("en-US")} | ${row.totalPrs} |`,
+      );
     }
-    lines.push(
-      "",
-      "Ceilings step down as bundle weight, warm-test duration, or p99 latency drops; throughput floors step up as zero-I/O parsers speed up. When headroom exceeds 20%, CI prints a ratchet hint; shared Linux runner jitter is calibrated upward when evidence requires it.",
-      "",
-    );
+    lines.push("");
+  }
+
+  if (velocity.days.length > 0) {
+    lines.push("## Hourly Traffic by Day", "");
+    for (const day of velocity.days) {
+      const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0);
+      lines.push(`### Day ${day.dayNumber} (${day.date})`, "");
+      if (active.length === 0) {
+        lines.push("No recorded hourly traffic.", "");
+        continue;
+      }
+      lines.push(
+        "| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+      );
+      for (const h of active) {
+        lines.push(
+          `| ${String(h.hour).padStart(2, "0")}:00 | ${h.commits} | ${h.prs} | ${h.changedLines.toLocaleString("en-US")} | ${h.prompts} | ${h.trailTokens.toLocaleString("en-US")} |`,
+        );
+      }
+      lines.push("");
+    }
   }
 
   for (const ch of dataset.chapters) {
@@ -908,21 +921,6 @@ export function renderBuildlogMarkdown(
       );
     }
     lines.push("");
-  }
-
-  if (dataset.ciExamples?.length) {
-    metrics.push("### CI timing on selected budget changes", "",
-      "Each row follows the final-head pull request workflow on a change to a recorded CI ceiling. Jobs can overlap. The elapsed column spans workflow creation to the last executed job’s finish.", "",
-      "| Pull request | Executed / skipped jobs | Elapsed | Last finisher relative to merge |", "| :--- | ---: | ---: | :--- |");
-    for (const example of dataset.ciExamples) {
-      const repository = dataset.repos.find(item => item.repo.id === example.repo)!.repo.github;
-      const end = Math.max(...example.jobs.map(job => Date.parse(job.completedAt)));
-      const seconds = (end - Date.parse(example.runCreatedAt)) / 1000;
-      const mergeGap = (Date.parse(example.mergedAt) - end) / 1000;
-      const relation = mergeGap === 0 ? "at merge" : `${Math.abs(mergeGap)} s ${mergeGap > 0 ? "before" : "after"} merge`;
-      metrics.push(`| [${example.repo} #${example.number}](https://github.com/${repository}/pull/${example.number}) | ${example.jobs.length} / ${example.skippedJobs.length} | [${seconds} s](https://github.com/${repository}/actions/runs/${example.runId}/attempts/${example.runAttempt}) | ${relation} |`);
-    }
-    metrics.push("");
   }
 
   lines.push(...repositories, ...metrics);

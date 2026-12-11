@@ -170,7 +170,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /How we verify seven agent commits an hour in 40 seconds of CI/,
+      name: /How we verify agent-written code across five layers/,
     })
     .waitFor();
   const funnelToolbar = page.locator(".vb-controls").first();
@@ -245,7 +245,7 @@ try {
     ],
     [
       "formal-verification-and-testing",
-      "# How we verify seven agent commits an hour in 40 seconds of CI",
+      "# How we verify agent-written code across five layers",
     ],
     [
       "rex-and-the-layer-above-the-harness",

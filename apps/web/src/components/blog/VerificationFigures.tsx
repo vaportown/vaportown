@@ -78,7 +78,7 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Generate hundreds of randomized byte splits, control characters, SQL batch sizes, and shuffled sync envelopes, then shrink any failure to the smallest input that reproduces it. Compare TypeScript auth transitions step for step against a compiled Lean 4 reference binary.",
     tools:
-      "proptest (49 blocks in 41 Rust files), fast-check (49 suites), vaportown-oracle (Lean 4), vapor-trail parity fuzzer",
+      "proptest (51 blocks in 43 Rust files), fast-check (50 suites), vaportown-oracle (Lean 4), vapor-trail parity fuzzer",
     bannedScope:
       "Default floating-point bit generators on periodic clock math without uniform range mapping, and unshrunk random fuzzing in PR gates.",
     receipts: [
@@ -174,7 +174,7 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Reserve exhaustive state-space search, symbolic crypto proofs, and mathematical proofs for small, high-consequence kernels: live terminal swap safety, monotonic lease fencing, device sync and group crypto, passkey auth, and untrusted byte bounds.",
     tools:
-      "31 TLA+ specs (TLC + Everystate, 402 liar/witness configs), Tamarin Prover, 63-state relay DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses",
+      "31 TLA+ specs (TLC + Everystate, 402 liar/witness configs), Tamarin Prover, 431-state relay DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses",
     bannedScope:
       "Explicitly banned on vapor-tui (f32 cubic Bezier gauges/sparklines in tiny-skia and transitive PNG DEFLATE encoders in png/flate2 stall SAT bit-blasting) and Mathlib is banned in Lean 4.",
     receipts: [
@@ -714,7 +714,7 @@ export function RotationStateBridgeFigure() {
           file only proves its own math. In Vapor, production Rust and Swift
           state machines emit JSONL trace events during deterministic
           simulations for Python trace validators inside <code>cargo test</code>{" "}
-          and <code>swift test</code>, while newer DJ session specs use
+          and <code>swift test</code>, while the DJ session specs use
           Everystate to check recorded JavaScript traces directly against TLA+.
         </>
       }

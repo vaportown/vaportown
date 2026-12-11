@@ -290,7 +290,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.equal(blogMdRes.status, 200);
       assert.match(blogMdRes.headers.get("content-type") ?? "", /text\/markdown/);
-      assert.ok((await blogMdRes.text()).includes("# How we verify seven agent commits an hour in 40 seconds of CI"));
+      assert.ok((await blogMdRes.text()).includes("# How we verify agent-written code across five layers"));
 
       const trailMdRes = await worker.fetch(
         new Request("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"),

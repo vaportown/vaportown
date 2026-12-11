@@ -42,10 +42,11 @@ describe("buildlog verification foundations and ratchets", () => {
     assert.equal(view.ratchets.find((r) => r.id === "vt-throughput")?.direction, "floor");
 
     const md = renderBuildlogMarkdown(dataset);
-    assert.match(md, /## Foundations & Ratchets/);
-    assert.match(md, /### Five-layer verification stack/);
-    assert.match(md, /proptest caught OSC 8 terminal escape injection/);
-    assert.match(md, /Terminal · VT parse floor/);
+    assert.match(md, /## Daily Velocity/);
+    assert.match(md, /## Traffic by Project and Day/);
+    assert.match(md, /## Hourly Traffic by Day/);
+    assert.match(md, /\/blog\/formal-verification-and-testing/);
+    assert.doesNotMatch(md, /## Foundations & Ratchets/);
   });
 
   it("omits historical payoffs and budget rows when commits are absent from a synthetic dataset", () => {
@@ -86,8 +87,8 @@ describe("buildlog verification foundations and ratchets", () => {
     assert.equal(view.ratchets.length, 0);
 
     const md = renderBuildlogMarkdown(emptyDataset);
-    assert.match(md, /## Foundations & Ratchets/);
-    assert.doesNotMatch(md, /### Recorded CI budget ratchets/);
+    assert.match(md, /## Daily Velocity/);
+    assert.doesNotMatch(md, /## Foundations & Ratchets/);
   });
 
   it("computes passing-zone track geometry for both ceilings and floors", () => {

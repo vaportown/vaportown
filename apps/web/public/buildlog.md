@@ -45,87 +45,107 @@ The resulting doctor command reported daemon, pool and plugin state. Native scen
 
 A short follow-up carries earlier context. The useful instruction identifies the next decision and keeps the result available to later work.
 
-## Foundations & Ratchets
+## Daily Velocity
 
-Each check matches the failure class it prevents while keeping local tests under seconds and parallel Linux CI under a minute. When an audit or bug fix lands, the check or bound tightens in git so later changes inherit the constraint.
+Multi-slice velocity across 9 repositories over 4 local calendar days. Verification architecture and CI ratchets live in [How we verify agent-written code across five layers](https://vapor.town/blog/formal-verification-and-testing).
 
-### Five-layer verification stack
+| Day | Commits | Merged PRs | Changed lines (+ / -) | Prompts | Trail tokens | API fuel | Active hours |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Day 1 (2026-12-04) | 168 | 154 | 263,651 (+223,016 / -40,635) | 161 | 1,231,590,451 | $289.78 | 12/24 |
+| Day 2 (2026-12-05) | 72 | 71 | 228,975 (+207,452 / -21,523) | 68 | 1,346,576,549 | $655.42 | 12/24 |
+| Day 3 (2026-12-06) | 95 | 94 | 879,982 (+855,664 / -24,318) | 29 | 2,867,060,587 | $1399.93 | 11/24 |
+| Day 4 (2026-12-07) | 68 | 68 | 71,814 (+55,692 / -16,122) | 53 | 808,103,766 | $308.48 | 20/24 |
 
-#### 01. Types & zero-I/O boundaries (Every file · <1s incremental)
+## Traffic by Project and Day
 
-**Principle:** Parse at the edge and keep domain packages free of I/O.
+| Project | 2026-12-04 | 2026-12-05 | 2026-12-06 | 2026-12-07 | Total lines | Total PRs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vapor-mac | 18,846 (20c / 19 PR) | 26,260 (15c / 15 PR) | 717,578 (7c / 7 PR) | 8,289 (20c / 20 PR) | 770,973 | 61 |
+| vaportown | 156,597 (60c / 58 PR) | 74,145 (25c / 25 PR) | 82,654 (30c / 30 PR) | 43,038 (26c / 26 PR) | 356,434 | 139 |
+| vapor | 49,818 (38c / 32 PR) | 23,477 (6c / 6 PR) | 58,407 (29c / 29 PR) | 5,346 (16c / 16 PR) | 137,048 | 83 |
+| vapor-browser | 14,078 (22c / 21 PR) | 92,205 (10c / 10 PR) | 7,081 (7c / 7 PR) | 519 (1c / 1 PR) | 113,883 | 39 |
+| vapor-music | 15,229 (3c / 2 PR) | 11,514 (7c / 7 PR) | 4,992 (6c / 6 PR) | 0 | 31,735 | 15 |
+| vapor-trail | 0 | 0 | 7,050 (6c / 5 PR) | 14,592 (3c / 3 PR) | 21,642 | 8 |
+| vapor-plugin-claude-reset | 5,253 (16c / 14 PR) | 141 (3c / 3 PR) | 536 (2c / 2 PR) | 0 | 5,930 | 19 |
+| vapor-diagrams | 3,830 (9c / 8 PR) | 205 (2c / 2 PR) | 579 (3c / 3 PR) | 0 | 4,614 | 13 |
+| vapor-forum | 0 | 1,028 (4c / 3 PR) | 1,105 (5c / 5 PR) | 30 (2c / 2 PR) | 2,163 | 10 |
 
-Frozen contracts and pure cores (Rust newtypes LeaseToken, SwapEpoch, and BasisPoints; @vaportown/domain; and Linux-tested VaporMacCore) sit behind injectable Clock, Rng, and Crypto ports. Freezing contracts first lets parallel agents work across adapters and UI simultaneously without merge conflicts or hidden side effects.
+## Hourly Traffic by Day
 
-- **Tools**: tsc -b · clippy -D warnings · -warnings-as-errors · verify-repo · cargo-deny
-- **Boundary**: 100% of code; pure packages forbid fetch, filesystem, database, and UI imports
-- **Payoff — Strict tsc caught a dead edges field** ([vapor-diagrams #9](https://github.com/vaportown/vapor-diagrams/pull/9), Wave 06): Enabling strict TypeScript compiler gates in CI flagged a nonexistent edges property in vapor-diagrams that runtime JS tests had missed.
-- **Payoff — Fleet-wide zero-I/O & SHA-pinned CI gates** ([vapor #10](https://github.com/vaportown/vapor/pull/10), Wave 05): Blocked impure imports inside core crates and packages, pinned 40-char Action SHAs, and denied yanked crates across the suite.
+### Day 1 (2026-12-04)
 
-#### 02. Property tests & differential oracles (Pure parsers, reducers & boundaries)
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 12:00 | 4 | 0 | 17,589 | 8 | 14,565,629 |
+| 13:00 | 6 | 1 | 24,166 | 16 | 29,367,113 |
+| 14:00 | 10 | 8 | 21,777 | 15 | 50,745,843 |
+| 15:00 | 14 | 13 | 15,884 | 11 | 46,141,599 |
+| 16:00 | 20 | 19 | 25,379 | 19 | 72,461,965 |
+| 17:00 | 18 | 18 | 27,603 | 13 | 47,849,479 |
+| 18:00 | 29 | 29 | 26,281 | 11 | 66,527,322 |
+| 19:00 | 30 | 30 | 30,063 | 25 | 83,072,771 |
+| 20:00 | 8 | 7 | 26,384 | 12 | 377,111,930 |
+| 21:00 | 10 | 10 | 21,336 | 7 | 237,772,977 |
+| 22:00 | 12 | 12 | 16,949 | 16 | 109,765,484 |
+| 23:00 | 7 | 7 | 10,240 | 8 | 96,208,339 |
 
-**Principle:** Generate adversarial inputs instead of hand-picking examples.
+### Day 2 (2026-12-05)
 
-proptest (Rust) and fast-check (TypeScript) feed arbitrary byte chunking, control characters, SQL parameter counts, and command traces into pure parsers and reducers. Where a Lean 4 kernel exists, PBT compares the production TypeScript state machine directly against the compiled Lean CLI oracle so proof and runtime cannot drift.
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 00:00 | 7 | 7 | 11,741 | 13 | 222,972,950 |
+| 01:00 | 2 | 2 | 1,424 | 2 | 12,541,903 |
+| 09:00 | 7 | 7 | 2,203 | 8 | 213,307,698 |
+| 10:00 | 5 | 5 | 7,648 | 7 | 322,049,008 |
+| 11:00 | 5 | 5 | 28,040 | 0 | 0 |
+| 12:00 | 10 | 10 | 18,732 | 3 | 125,143,041 |
+| 13:00 | 2 | 2 | 944 | 0 | 0 |
+| 18:00 | 2 | 2 | 86 | 6 | 71,451,475 |
+| 19:00 | 13 | 12 | 29,230 | 7 | 194,764,447 |
+| 20:00 | 10 | 10 | 11,288 | 14 | 102,667,030 |
+| 21:00 | 5 | 5 | 30,056 | 3 | 4,982,298 |
+| 23:00 | 4 | 4 | 87,583 | 5 | 76,696,699 |
 
-- **Tools**: proptest · fast-check · Lean 4 stdin/stdout differential oracle
-- **Boundary**: Every parser, serializer, SQL chunker, HTML/SVG escaper, and pure state reducer
-- **Payoff — proptest caught OSC 8 terminal escape injection** ([vapor 45ae6cc](https://github.com/vaportown/vapor/commit/45ae6cc8607d0825bb4bf8fbfcf3c0be127d4f17), Wave 01): Generated C0/C1 control characters inside hyperlink URLs and labels broke out of OSC 8 sequences in vapor-tui, prompting control-byte sanitization.
-- **Payoff — Replaced backtracking regexes with bounded scans** ([vaportown #62](https://github.com/vaportown/vaportown/pull/62), Wave 09): Swapped polynomial regex matching in the buildlog transcript reader for linear marker scans backed by adversarial and fast-check regressions.
-- **Payoff — Locked SVG label escaping against XSS** ([vapor-diagrams #8](https://github.com/vaportown/vapor-diagrams/pull/8), Wave 06): Added untrusted-input escaping invariants across inline diagram rendering while ratcheting vapor-diagrams checks.
+### Day 3 (2026-12-06)
 
-#### 03. Seeded deterministic simulation (Concurrent swaps, relays & faults)
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 00:00 | 10 | 10 | 24,809 | 3 | 95,934,245 |
+| 01:00 | 15 | 15 | 22,633 | 2 | 12,526,150 |
+| 02:00 | 19 | 18 | 20,986 | 6 | 308,859,285 |
+| 03:00 | 19 | 19 | 31,661 | 2 | 23,031,448 |
+| 04:00 | 8 | 8 | 6,520 | 0 | 0 |
+| 06:00 | 1 | 1 | 714,991 | 0 | 0 |
+| 09:00 | 8 | 8 | 9,921 | 10 | 375,006,439 |
+| 10:00 | 6 | 6 | 4,597 | 1 | 1,734,669 |
+| 21:00 | 4 | 4 | 12,642 | 5 | 2,049,968,351 |
+| 22:00 | 4 | 4 | 13,265 | 0 | 0 |
+| 23:00 | 1 | 1 | 17,957 | 0 | 0 |
 
-**Principle:** Collapse async races and dropped frames into one integer seed.
+### Day 4 (2026-12-07)
 
-Multi-step stateful flows (in-place PTY account swaps, WebKit quota-reset claims, passkey races, and Durable Object Cloud Relay queues) run on virtual clocks under aggressive fault injection. Invariants execute on every tick; any failure replays from DST_SEED=<n>, and 100 seeds × 200 ticks finish in under 2 seconds in release.
-
-- **Tools**: vapor-sim FaultConfig · tests/dst · validate_trace.py (TLA+ trace check)
-- **Boundary**: Concurrent state machines, retries, webhooks, and PTY lifecycles; zero wall-clock sleeps
-- **Payoff — Simulated lost connections & mid-swap typing before live use** ([vapor 55df16d](https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131), Wave 01): vapor-sim paired deterministic chaos faults with TLA+ trace checking to exercise live terminal account rotation safely.
-- **Payoff — 100-seed reset-claim DST & warm-test timing separation** ([vapor #26](https://github.com/vaportown/vapor/pull/26), Wave 05): Pre-compiled Rust tests before timing workspace_test_ms and separated debug from release bounds on 100-seed simulation runs.
-
-#### 04. Real runtimes & ra journeys (SQLite, sockets & rendered screens)
-
-**Principle:** Replay the rendered screen and recovery path, not just HTTP 200.
-
-Integration suites hit real workerd/SQLite migrations, loopback sockets, and a byte-identical cloud-contract-v1.json shared across TypeScript, Rust, and Swift. On top of passing APIs, ra check and ra walk drive real web views (1440px down to 320px touch phones) and offscreen macOS views to check computed WCAG contrast, overflow, focus, and recovery.
-
-- **Tools**: workerd + D1 SQLite · cloud-contract-v1.json · ra check & ra walk · vapor doctor
-- **Boundary**: Runtime boundaries, open menus/modals, 320px layouts, and deterministic scenario harnesses
-- **Payoff — ra check caught mobile glyph overlap & comment contrast** ([vaportown #52](https://github.com/vaportown/vaportown/pull/52), Wave 08): Visual checks flagged narrow-screen icon overlap and low-contrast code comments on vapor.town after unit and type checks had passed.
-- **Payoff — Paired vapor doctor --json with native scenario replay** ([vapor-mac #13](https://github.com/vaportown/vapor-mac/pull/13), Wave 06): Added a single JSON health check across daemon, pool, and plugins alongside a mock-daemon UI dogfood harness for Vapor.app.
-
-#### 05. Bounded formal models & proofs (Critical ~5% protocol & byte core)
-
-**Principle:** Prove the small state core and keep formal ceremony off UI glue.
-
-Heavy tools are reserved for tiny, load-bearing protocols and untrusted byte parsers, and explicitly banned from UI chrome and CRUD. TLA+ (TLC) and finite state explorers check rotation, lease fencing, browser handoffs, and relay convergence; zero-Mathlib Lean 4 proves auth and lease conservation laws; Kani checks bounded panic freedom in vapor-vt. Google's Anneal, which proves Rust code against Lean specifications, was evaluated in December 2026 and not adopted: its alpha refuses the structs and strings the ranking and lease code is built from, so the Lean models stay hand-written until it can check that code directly.
-
-- **Tools**: TLA+ (TLC) · finite state explorer · Lean 4 (zero Mathlib) · Kani
-- **Boundary**: Opt-in ~5% protocol/security kernels (<15s in CI); path-gated so unrelated PRs skip toolchains in 4–5s
-- **Payoff — Proved live terminal work survives rotation & lease fencing** ([vapor 65a4184](https://github.com/vaportown/vapor/commit/65a41845e04e227029c91999a4b7b5d0b4922e31), Wave 01): TLA+ (NoStaleOriginalStop, KeepTypedReplacement, NoDoubleLease), Lean 4 proofs, and Kani VT harnesses anchored Wave 1.
-- **Payoff — Path-gated Kani, Lean 4, TLA+, and macOS CI jobs** ([vapor #22](https://github.com/vaportown/vapor/pull/22), Wave 05): Skipped heavyweight proof and macOS runners when PRs only touched unrelated paths while adding hot-path runtime budgets.
-
-### The ratchet loop
-
-1. **Expose slack or failure** — An audit pass, adversarial seed, or journey walk turns up bundle weight, latency, or a broken screen.
-2. **Land the structural fix** — Cut the dependency, isolate pure state from I/O, or add the failing seed and contrast assertion first.
-3. **Lock the tighter gate** — Commit the stricter compiler rule, journey check, or budgets.json bound (>20% headroom prints a ratchet hint).
-4. **Calibrate to real runners** — Set limits from measured CI clocks (including upward calibration when shared Linux runners jitter) so parallel CI stays under 60s.
-
-### Recorded CI budget ratchets
-
-| Check | Earlier bound | Ratcheted bound | Measured result | How it moved | Receipts |
-| :--- | ---: | ---: | ---: | :--- | :--- |
-| Web client · gzip | 350 kB | **130 kB** | 112.74 kB | Lazy-split routes & Shiki grammars, then replaced react-aria-components with zero-dep WAI-ARIA (−82% modules) | [#40](https://github.com/vaportown/vaportown/pull/40), [#43](https://github.com/vaportown/vaportown/pull/43), [#45](https://github.com/vaportown/vaportown/pull/45) |
-| Browser · warm tests | 15 s | **6 s** | 3.34 s | Separated SwiftPM package planning from warm XCTest execution and path-gated unchanged PRs | [#20](https://github.com/vaportown/vapor-browser/pull/20) |
-| Mac app · reducer p99 | 250 µs | **50 µs** | ≈10 µs | Kept PoolReducer pure in Linux-compatible VaporMacCore and deduplicated CI test runs | [#12](https://github.com/vaportown/vapor-mac/pull/12) |
-| Router · dispatch p99 | 50 µs | **6 µs** | 2.6–3.6 µs | Four ceiling steps (50 → 25 → 10 → 6 µs) across 100 active Rex sessions with proptest invariants | [#22](https://github.com/vaportown/vapor/pull/22), [#24](https://github.com/vaportown/vapor/pull/24), [#27](https://github.com/vaportown/vapor/pull/27), [#34](https://github.com/vaportown/vapor/pull/34) |
-| Router · stripped CLI | 5.0 MB | **3.5 MB** | 2.64 MB | Enabled thin LTO, symbol stripping, dependency pruning, and cargo-deny gates | [#31](https://github.com/vaportown/vapor/pull/31), [#33](https://github.com/vaportown/vapor/pull/33), [#34](https://github.com/vaportown/vapor/pull/34) |
-| Terminal · VT parse floor | 50 MB/s | **130 MB/s** | ≈170 MB/s | Raised minimum ANSI byte-stream throughput (50 → 80 → 110 → 130 MB/s) alongside Kani proofs | [#22](https://github.com/vaportown/vapor/pull/22), [#24](https://github.com/vaportown/vapor/pull/24), [#27](https://github.com/vaportown/vapor/pull/27), [#34](https://github.com/vaportown/vapor/pull/34) |
-
-Ceilings step down as bundle weight, warm-test duration, or p99 latency drops; throughput floors step up as zero-I/O parsers speed up. When headroom exceeds 20%, CI prints a ratchet hint; shared Linux runner jitter is calibrated upward when evidence requires it.
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 00:00 | 1 | 1 | 65 | 0 | 0 |
+| 03:00 | 3 | 3 | 678 | 0 | 0 |
+| 04:00 | 4 | 4 | 1,295 | 0 | 0 |
+| 05:00 | 2 | 2 | 581 | 0 | 0 |
+| 06:00 | 1 | 1 | 146 | 0 | 0 |
+| 08:00 | 1 | 1 | 859 | 0 | 0 |
+| 09:00 | 1 | 1 | 269 | 0 | 0 |
+| 10:00 | 2 | 2 | 56 | 5 | 155,180,769 |
+| 11:00 | 3 | 3 | 9,982 | 2 | 38,068,397 |
+| 12:00 | 4 | 4 | 2,439 | 5 | 60,959,957 |
+| 13:00 | 4 | 4 | 11,490 | 0 | 0 |
+| 14:00 | 3 | 3 | 183 | 0 | 0 |
+| 15:00 | 1 | 1 | 23 | 0 | 0 |
+| 16:00 | 1 | 1 | 16 | 0 | 0 |
+| 17:00 | 4 | 4 | 762 | 11 | 291,470,423 |
+| 18:00 | 6 | 6 | 10,767 | 0 | 0 |
+| 19:00 | 8 | 8 | 2,697 | 8 | 57,761,582 |
+| 20:00 | 6 | 6 | 7,316 | 10 | 124,878,866 |
+| 21:00 | 13 | 13 | 22,190 | 9 | 74,576,952 |
+| 22:00 | 0 | 0 | 0 | 3 | 5,206,820 |
 
 ## 01. Start with a session that survives a swap
 
@@ -1103,18 +1123,6 @@ Each turn enters one wave when its verified deliveries belong to that wave. Othe
 
 The median linked return reaches a merged PR in 13.48 min. The middle half spans 6.42 min to 30.66 min, and the 90th percentile reaches 54.32 min. The distribution preserves those differences alongside its sample size.
 
-The visual edition keeps the whole capture in view while a smaller time window is explored. Its provider plots share their axes. A selected prompt connects its changed lines and word count to a scrubbable clock containing the recorded request, merge, report, and last observation. Generated text remains part of the diff and can account for much of an individual return.
+The visual edition charts daily tokens, lines of code, and merged PRs alongside a project-by-day traffic matrix and a 24-hour grid for every day from the beginning through the latest capture. Generated text remains part of the diff and can make up a large share of an individual return.
 
 A prompt may begin a project, redirect an existing conversation, or authorize the next step. The measured turn can include work begun earlier. Open the linked PRs to understand that context. Raw conversations stay local; only timing, counts, and public delivery evidence enter the static capture.
-
-### CI timing on selected budget changes
-
-Each row follows the final-head pull request workflow on a change to a recorded CI ceiling. Jobs can overlap. The elapsed column spans workflow creation to the last executed job’s finish.
-
-| Pull request | Executed / skipped jobs | Elapsed | Last finisher relative to merge |
-| :--- | ---: | ---: | :--- |
-| [vaportown #40](https://github.com/vaportown/vaportown/pull/40) | 10 / 0 | [28 s](https://github.com/vaportown/vaportown/actions/runs/47438293082/attempts/1) | 4 s before merge |
-| [vaportown #43](https://github.com/vaportown/vaportown/pull/43) | 10 / 0 | [31 s](https://github.com/vaportown/vaportown/actions/runs/47443443692/attempts/1) | 4 s before merge |
-| [vaportown #45](https://github.com/vaportown/vaportown/pull/45) | 10 / 0 | [40 s](https://github.com/vaportown/vaportown/actions/runs/47447096335/attempts/1) | 4 s before merge |
-| [vapor-browser #20](https://github.com/vaportown/vapor-browser/pull/20) | 1 / 2 | [7 s](https://github.com/vaportown/vapor-browser/actions/runs/47450894611/attempts/1) | 75 s before merge |
-| [vapor-mac #12](https://github.com/vaportown/vapor-mac/pull/12) | 3 / 0 | [57 s](https://github.com/vaportown/vapor-mac/actions/runs/47442328109/attempts/1) | 41 s after merge |
