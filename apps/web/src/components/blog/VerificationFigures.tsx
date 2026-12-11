@@ -78,7 +78,7 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Generate hundreds of randomized byte splits, control characters, SQL batch sizes, and shuffled sync envelopes, then shrink any failure to the smallest input that reproduces it. Compare TypeScript auth transitions step for step against a compiled Lean 4 reference binary.",
     tools:
-      "proptest (14 blocks in 10 Rust modules), fast-check (26 suites), vaportown-oracle (Lean 4 stdin/stdout)",
+      "proptest (49 blocks in 41 Rust files), fast-check (49 suites), vaportown-oracle (Lean 4), vapor-trail parity fuzzer",
     bannedScope:
       "Default floating-point bit generators on periodic clock math without uniform range mapping, and unshrunk random fuzzing in PR gates.",
     receipts: [
@@ -110,7 +110,7 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Replace wall-clock timers, OS sockets, and system entropy with virtual clocks and seeded PRNGs. Twenty thousand multi-machine steps with 18% dropped messages and 180s clock jumps finish in under two seconds.",
     tools:
-      "vapor-sim (ChaCha8Rng + SimClock), vaportown/tests/dst (4 shards, seeded LCG & Mulberry32), Swift DST (SplitMix64)",
+      "vapor-sim (ChaCha8Rng + SimClock), vaportown/tests/dst (4 shards, seeded LCG & Mulberry32), Swift DST (SplitMix64), vapor-kernel rule mutants",
     bannedScope:
       "Wall-clock sleep() timers, OS thread scheduling races, and unseeded system RNG calls inside simulation loops.",
     receipts: [
@@ -142,7 +142,7 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Run Cloudflare Workers, SQLite migrations, and shared wire fixtures (cloud-contract-v1.json) without mocks. Drive rendered screens from 1440px desktops down to 320px phones to check contrast, overflow, and recovery.",
     tools:
-      "workerd + node:sqlite, cloud-contract-v1.json, ra check & ra walk, vapor doctor --json",
+      "workerd + node:sqlite, cloud-contract-v1.json, ra check & ra walk, vapor doctor --json, vapor-spec",
     bannedScope:
       "Mocking SQL dialects in storage adapter tests, or treating HTTP 200 JSON responses as proof that a rendered screen is readable.",
     receipts: [
@@ -170,11 +170,11 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     surfacePct: 5,
     surfaceLabel: "~5% LOC (5/30 kernels)",
     targetCountLabel: "5 of 30 protocol & byte-parser kernels (~5% LOC)",
-    runtimeLabel: "2s TLA+ · 3s Lean",
+    runtimeLabel: "2s–4s fast · 8–9m sync+mission",
     model:
-      "Reserve exhaustive state-space search and mathematical proofs for small, high-consequence kernels: live terminal swap safety, monotonic lease fencing, passkey and session auth, and untrusted terminal byte bounds.",
+      "Reserve exhaustive state-space search, symbolic crypto proofs, and mathematical proofs for small, high-consequence kernels: live terminal swap safety, monotonic lease fencing, device sync and group crypto, passkey auth, and untrusted byte bounds.",
     tools:
-      "6 TLA+ specs (TLC), 63-state relay DFS (38 billing + 4 pairing + 21 sync in <50ms), 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses",
+      "31 TLA+ specs (TLC + Everystate, 402 liar/witness configs), Tamarin Prover, 63-state relay DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses",
     bannedScope:
       "Explicitly banned on vapor-tui (f32 cubic Bezier gauges/sparklines in tiny-skia and transitive PNG DEFLATE encoders in png/flate2 stall SAT bit-blasting) and Mathlib is banned in Lean 4.",
     receipts: [
@@ -219,7 +219,8 @@ export function VerificationFunnelExplorer() {
           source-surface share across the 30 targets in Vapor's eight
           repositories. Coverage tapers from universal static gates (100%, 30/30 targets) to bounded formal
           proofs (~5% of lines across 5/30 kernels),
-          keeping formal CI jobs between 2s and 4s.
+          keeping fast formal CI jobs between 2s and 4s while heavier sync and
+          mission suites run path-gated in 8 to 9 minutes.
         </>
       }
     >
@@ -712,9 +713,9 @@ export function RotationStateBridgeFigure() {
           <strong>Eliminating disconnected specs:</strong> A standalone TLA+
           file only proves its own math. In Vapor, production Rust and Swift
           state machines emit JSONL trace events during deterministic
-          simulations, and a Python trace validator verifies every transition
-          against the TLA+ next-state relation inside <code>cargo test</code>{" "}
-          and <code>swift test</code>.
+          simulations for Python trace validators inside <code>cargo test</code>{" "}
+          and <code>swift test</code>, while newer DJ session specs use
+          Everystate to check recorded JavaScript traces directly against TLA+.
         </>
       }
     >
