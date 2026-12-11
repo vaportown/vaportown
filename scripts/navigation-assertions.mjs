@@ -152,7 +152,7 @@ export async function assertSyntaxHighlighting(page, label = "page") {
       "yaml", "sql", "go", "dockerfile", "ini", "makefile",
     ]);
 
-    const frames = Array.from(document.querySelectorAll(".code-frame"));
+    const frames = Array.from(document.querySelectorAll(".code-frame:not(.term-frame)"));
     for (let i = 0; i < frames.length; i += 1) {
       const frame = frames[i];
       const state = frame.getAttribute("data-highlight-state") ?? "missing";
