@@ -19,9 +19,9 @@ type ApcaThresholdId = "body" | "large" | "preferred";
 type FilterMode = "all" | "failing" | "traps";
 
 const WCAG_THRESHOLDS: Record<WcagThresholdId, { readonly min: number; readonly label: string }> = {
-  aa: { min: 4.5, label: "4.5:1 (WCAG AA normal)" },
-  "aa-large": { min: 3.0, label: "3.0:1 (WCAG AA large)" },
-  aaa: { min: 7.0, label: "7.0:1 (WCAG AAA)" },
+  aa: { min: 4.5, label: "4.5:1 (WCAG 2.1 / 2.2 AA normal text)" },
+  "aa-large": { min: 3.0, label: "3.0:1 (WCAG 2.1 / 2.2 AA large text)" },
+  aaa: { min: 7.0, label: "7.0:1 (WCAG 2.1 / 2.2 AAA)" },
 };
 
 const APCA_THRESHOLDS: Record<ApcaThresholdId, { readonly min: number; readonly label: string }> = {
@@ -198,7 +198,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="tc-wcag-floor">
-                  <span>WCAG 2.1 minimum ratio</span>
+                  <span>WCAG 2.1 and 2.2 minimum ratio</span>
                 </label>
                 <select
                   id="tc-wcag-floor"
@@ -235,7 +235,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Live WCAG 2.1 and APCA readout
+                2 · Live WCAG 2.2 and APCA contrast readout
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
@@ -333,16 +333,17 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
       <section className="panel t-light" id="contrast-matrix">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Palette x polarity matrix</div>
+          <div className="eyebrow-quiet">Dark mode color palette matrix</div>
           <div className="section-head">
             <h2 className="section-title">
               Every token pair evaluated across light and dark polarities
             </h2>
             <p className="section-lead">
-              Each row resolves <code>light-dark()</code> and{" "}
+              Each row resolves CSS <code>light-dark()</code> and{" "}
               <code>color-mix(in srgb, ...)</code> over the palette&apos;s{" "}
-              <code>--paper</code> ground, scores WCAG 2.1 and APCA W3 0.0.98G-4g,
-              and flags pairs whose Euclidean RGB distance drops below 12.
+              <code>--paper</code> ground, scores WCAG 2.1 and 2.2 (4.5:1 normal
+              text) alongside APCA W3 0.0.98G-4g contrast, and flags pairs whose
+              Euclidean RGB distance drops below 12.
             </p>
           </div>
 
@@ -498,12 +499,12 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
           <div className="eyebrow-quiet">Reference and common questions</div>
           <div className="section-head">
             <h2 className="section-title">
-              Pairing WCAG 2.1, APCA Lc, and zero-browser token tests
+              Pairing WCAG 2.2, APCA contrast, and zero-browser token tests
             </h2>
             <p className="section-lead">
-              Static token evaluation runs in 2 milliseconds per PR and checks every
-              palette before a headless browser boots, complementing{" "}
-              <Link to="/ra">ra</Link>&apos;s rendered Chromium audit.
+              Static token evaluation runs in 2 milliseconds per PR and tests
+              every dark mode color palette before Chromium boots, complementing{" "}
+              <Link to="/ra">ra</Link> and Playwright accessibility testing.
             </p>
           </div>
 

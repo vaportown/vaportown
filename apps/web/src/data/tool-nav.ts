@@ -109,10 +109,10 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
   ),
   toolItem(
     "theme-contrast-checker",
-    "Multi-theme contrast checker",
+    "Dark mode palette & APCA checker",
     "Visual linting",
-    "Multi-theme CSS light-dark() and APCA contrast checker",
-    "Evaluate CSS light-dark() and color-mix() tokens across every palette and dark mode with WCAG 2.1, APCA Lc, and a zero-browser Node test.",
+    "Dark mode color palette, WCAG 2.2, and APCA contrast checker",
+    "Color palette contrast checker for CSS light-dark() and color-mix(). Test WCAG 2.1 and 2.2 (4.5:1) and APCA contrast in dark mode and export a Node CI gate.",
   ),
 ];
 

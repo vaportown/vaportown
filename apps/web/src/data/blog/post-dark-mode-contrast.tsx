@@ -22,7 +22,7 @@ const CODE_BROKEN_SVG = `/* Broken: hardcoded light-mode ink turns invisible on 
   </text>
 </svg>
 
-/* Fixed: semantic --vb-* tokens resolve through light-dark() across all 10 modes */
+/* Fixed: semantic --vb-* tokens resolve through CSS light-dark() across all 10 modes */
 <svg viewBox="0 0 760 220" role="img" aria-label="State machine diagram">
   <rect x="0" y="0" width="760" height="220" fill="var(--paper)" />
   <text x="20" y="34" fill="var(--vb-ink)" fontSize="12">
@@ -30,20 +30,20 @@ const CODE_BROKEN_SVG = `/* Broken: hardcoded light-mode ink turns invisible on 
   </text>
 </svg>`;
 
-const CODE_BARE_SCREENSHOT_TRAP = `/* Why a bare-screenshot text-hiding stylesheet misses SVG <text> */
+const CODE_BARE_SCREENSHOT_TRAP = `/* Why a bare-screenshot text-hiding stylesheet misses dark mode SVG <text> */
 /* Incomplete: hides HTML text, leaves SVG <text fill="#141414"> painted */
 * {
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
 }
 
-/* Complete: also clears SVG text fill and stroke without erasing container rects */
+/* Complete: hides SVG text and tspan fills without erasing container rects */
 svg text, svg tspan {
   fill: transparent !important;
   stroke: transparent !important;
 }`;
 
-const CODE_TOKEN_GATE = `/* CSS tokens evaluated across 5 palettes x 2 polarities in ~2 ms */
+const CODE_TOKEN_GATE = `/* Dark mode color palette tokens evaluated across 5 palettes x 2 polarities in ~2 ms */
 :root[data-theme][data-palette="catppuccin"] {
   --paper: light-dark(#eff1f5, #242538);
   --ok: light-dark(#267217, #a6e3a1);
@@ -51,15 +51,38 @@ const CODE_TOKEN_GATE = `/* CSS tokens evaluated across 5 palettes x 2 polaritie
 
 .vb-page {
   --vb-teal-ink: var(--ok);
-  /* 13% mix drops Catppuccin light --ok to 4.44:1 WCAG and +59.9 Lc APCA (fail) */
-  /* 10% mix restores 4.63:1 WCAG AA and +62.5 Lc APCA (pass) */
+  /* 13% CSS color-mix() drops Catppuccin light --ok to 4.44:1 WCAG and +59.9 Lc APCA (fail) */
+  /* 10% CSS color-mix() restores 4.63:1 WCAG AA and +62.5 Lc APCA (pass) */
   --vb-tint-teal: color-mix(in srgb, var(--ok) 10%, var(--paper));
 }`;
 
-const CODE_RUN_GATE = `# Run the zero-browser 10-mode token and hardcoded-literal gate (~2 ms)
+const CODE_RA_THEME_VIEWS = `// ra.config.ts: built-in scheme + attrs theme views (vaportown/ra#41)
+import { defineConfig } from "@hraness/ra";
+
+export default defineConfig({
+  views: [
+    "desktop",
+    {
+      name: "desktop.catppuccin-dark",
+      width: 1440,
+      height: 900,
+      scheme: "dark",
+      attrs: { "data-theme": "dark", "data-palette": "catppuccin" },
+    },
+    {
+      name: "phone.dark",
+      width: 390,
+      height: 844,
+      scheme: "dark",
+      attrs: { "data-theme": "dark", "data-palette": "paper" },
+    },
+  ],
+});`;
+
+const CODE_RUN_GATE = `# 1. Run the zero-browser 10-mode token and hardcoded-literal gate (~2 ms)
 node --import tsx --test tests/pbt/theme-contrast-pbt.test.ts
 
-# Pair it with Chromium rendered geometry and painted contrast verification
+# 2. Pair it with Chromium rendered geometry, SVG fill, and painted contrast checks
 npm run build
 npx ra check --url http://127.0.0.1:4173`;
 
@@ -76,83 +99,105 @@ const APPROACH_ROWS: readonly ApproachComparisonRow[] = [
     approach: "Build-time CSS token evaluator",
     runtime: "~2 ms (zero browser)",
     multiPaletteCoverage: "All 5 palettes x 2 polarities (110 pairs per PR)",
-    catchesInvisibleSvg: "Yes: evaluates light-dark(), color-mix(), and bans raw hex/rgba literals",
+    catchesInvisibleSvg:
+      "Yes: evaluates CSS light-dark(), color-mix(), and bans raw hex/rgba literals",
     betterThanTokenGateAt: "Baseline",
   },
   {
-    approach: "Two-picture painted contrast (ra)",
+    approach: "Deterministic Chromium linter (ra)",
     runtime: "3 to 15 s in Chromium",
-    multiPaletteCoverage: "Configured views (desktop, phone, phone.dark)",
-    catchesInvisibleSvg: "Only with computed-style fallback when dRGB < 12 and SVG fill hiding",
-    betterThanTokenGateAt: "Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs",
+    multiPaletteCoverage: "Built-in scheme + attrs views (data-theme, data-palette)",
+    catchesInvisibleSvg:
+      "Yes (vaportown/ra#41): handles dRGB < 12 fallback and SVG text/tspan fills",
+    betterThanTokenGateAt:
+      "Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs",
   },
   {
-    approach: "DOM-only accessibility audit (axe-core)",
+    approach: "Playwright accessibility testing (axe-core)",
     runtime: "1 to 4 s in browser",
-    multiPaletteCoverage: "Single active theme unless re-run per palette",
-    catchesInvisibleSvg: "Partial: often marks SVG graphics and complex backgrounds incomplete",
-    betterThanTokenGateAt: "ARIA semantics, landmark hierarchy, form labels, and keyboard focus order",
+    multiPaletteCoverage: "Single active theme unless looped per palette and scheme",
+    catchesInvisibleSvg:
+      "Partial: marks SVG graphics and layered color-mix() backgrounds incomplete",
+    betterThanTokenGateAt:
+      "ARIA semantics, landmark hierarchy, form labels, and keyboard focus order",
   },
   {
-    approach: "Screenshot diffing (Playwright, Percy)",
+    approach: "Playwright visual regression testing (toHaveScreenshot, Percy)",
     runtime: "10 to 45 s per suite",
     multiPaletteCoverage: "Requires approved baseline PNGs per palette and polarity",
-    catchesInvisibleSvg: "No: approves broken dark text if it enters the initial baseline",
-    betterThanTokenGateAt: "Catching unintended visual drift in locked component libraries",
+    catchesInvisibleSvg:
+      "No: approves broken dark text whenever it enters the initial baseline",
+    betterThanTokenGateAt:
+      "Catching unintended visual drift in locked component libraries",
   },
 ];
 
 const FAQS: readonly BlogFaqItem[] = [
   {
-    question: "Why did #141414 text on #191916 pass a painted contrast linter?",
+    question: "How do you check and test color contrast for accessibility in dark mode?",
     answer:
-      "Two-picture painted contrast scanners isolate text pixels by comparing a normal screenshot against a transparent-text screenshot and discarding pixels whose Euclidean RGB distance falls below 12 to ignore anti-aliasing noise. Because #141414 on #191916 has a Euclidean RGB delta of 7.3 (1.05:1 WCAG and 0.0 Lc APCA), the scanner detects zero glyph pixels and skips the element.",
+      "Pair two complementary checks: run a build-time CSS token evaluator in Node (~2 ms) that resolves CSS light-dark() and color-mix() across every palette and polarity against WCAG 2.1 and 2.2 (4.5:1 normal text) plus APCA Lc, and run a rendered Chromium visual linter such as ra across dark scheme and data-palette views to verify painted pixels over gradients, translucent layers, and SVG elements.",
   },
   {
-    question: "Why is WCAG 2.1 insufficient for dark-mode contrast checks?",
+    question: "What is the minimum WCAG 2.1 and 2.2 contrast ratio for normal text?",
     answer:
-      "WCAG 2.1 computes a symmetric ratio (L1 + 0.05) / (L2 + 0.05) that treats light-on-dark and dark-on-light identically. In dark mode it systematically over-scores dim mid-tones: #888888 on #000000 passes WCAG AA at 5.92:1 while scoring -38.6 Lc in APCA W3 0.0.98G-4g, well below the 60 Lc threshold for content text.",
+      "WCAG 2.1 and WCAG 2.2 Success Criterion 1.4.3 require a minimum contrast ratio of 4.5:1 for normal text and 3:1 for large text (18 pt regular or 14 pt bold), while AAA requires 7:1 for normal text and 4.5:1 for large text. These ratios apply identically to light and dark themes, though dark mode UI design benefits from pairing 4.5:1 with APCA Lc because WCAG over-scores dim mid-tones on dark backgrounds.",
   },
   {
-    question: "How fast is static light-dark() and color-mix() token evaluation in CI?",
+    question: "What is the APCA contrast algorithm, and how does APCA compare to WCAG?",
     answer:
-      "Evaluating all 110 token pairs across Vapor's five palettes and two polarities with both WCAG 2.1 and APCA W3 0.0.98G-4g takes about 2 milliseconds in Node with zero browser startup, plus 1 millisecond to scan blog figures and tool components for hardcoded hex or rgba literals.",
+      "APCA (Accessible Perceptual Contrast Algorithm, W3 0.0.98G-4g, developed by Andrew Somers for the W3C WCAG 3 working draft) computes polarity-aware lightness contrast (Lc) using distinct curves for dark-on-light (+Lc) and light-on-dark (-Lc). Unlike WCAG 2.1 and 2.2, which treat both polarities symmetrically, APCA catches dim dark-mode pairs that pass WCAG AA: #888888 on #000000 scores 5.92:1 in WCAG AA yet drops to -38.6 Lc in APCA, below the 60 Lc content text target.",
+  },
+  {
+    question: "Why does axe-core miss dark mode contrast bugs in Playwright accessibility testing?",
+    answer:
+      "axe-core evaluates computed HTML color against ancestor backgrounds in the DOM. It does not measure inline SVG <text fill> contrast against painted shapes, often returns incomplete results over CSS color-mix() blends or stacked translucent cards, and only inspects whichever color scheme is active when the Playwright test runs. Hardcoded dark SVG fills slip through unless you add explicit dark-mode SVG and token checks.",
+  },
+  {
+    question: "How do you build a dark mode color palette with CSS light-dark() and color-mix()?",
+    answer:
+      "Set color-scheme: light dark on :root[data-theme], declare each surface and ink token once with light-dark(lightHex, darkHex), and derive soft tinted fills with color-mix(in srgb, var(--accent) 10%, var(--paper)). Keep tint mix percentages low enough (10% rather than 13% on Catppuccin light) so semantic ink tokens stay above 4.5:1 WCAG and 60 Lc APCA across every palette.",
+  },
+  {
+    question: "How do you fix dark mode SVG text contrast issues?",
+    answer:
+      "Replace literal fill='#141414' and rgba(20, 20, 20, ...) attributes on SVG <text>, <tspan>, and <line> nodes with semantic CSS custom properties such as fill='var(--vb-ink)', fill='var(--vb-muted)', and stroke='var(--vb-hairline)'. Then add a unit test that scans SVG and component files to reject hardcoded light-mode hex and dark-rgba literals in CI.",
   },
 ];
 
-const DARK_MODE_CONTRAST_MARKDOWN = `Switching a developer site to dark mode should not turn technical diagrams into blank charcoal rectangles. Yet after shipping five adaptive syntax-highlighting palettes on **vapor.town**, a dark-mode audit turned up an embarrassing defect inside our engineering figures: SVG labels set to \`fill="#141414"\` sitting on a \`#191916\` dark surface.
+const DARK_MODE_CONTRAST_MARKDOWN = `Switching a developer site to dark mode should not turn technical diagrams into blank charcoal rectangles. After shipping five adaptive palettes on **vapor.town**, a dark mode accessibility audit uncovered an invisible defect inside our engineering figures: SVG labels pinned to \`fill="#141414"\` sitting on a \`#191916\` dark surface.
 
-To a reader in dark mode, the text was invisible. The WCAG 2.1 contrast ratio was **1.05:1**, the APCA W3 0.0.98G-4g perceptual score was **0.0 Lc**, and the Euclidean sRGB distance between ink and surface was **7.3**. Yet our automated checks stayed green.
+To a reader in dark mode, the text vanished. The WCAG 2.1 and 2.2 contrast ratio was **1.05:1**, the APCA W3 0.0.98G-4g contrast score was **0.0 Lc**, and the Euclidean sRGB distance between ink and surface was **7.3**. Yet our Playwright accessibility testing and browser visual checks stayed green.
 
-That miss exposed three structural blind spots in browser pixel-diff contrast linters and one flaw in relying on WCAG 2.1 alone for dark themes. Fixing the defect led us to pair rendered Chromium linting in [ra](https://vapor.town/ra) with a **2 ms zero-browser CSS token evaluator** and our interactive [Multi-Theme CSS light-dark() and APCA Contrast Checker](https://vapor.town/tools/theme-contrast-checker).
+That miss exposed three structural blind spots across pixel-diff scanners, DOM-only \`axe-core\` rules, and single-theme visual regression testing, plus a polarity flaw in relying on WCAG 2.1 and 2.2 alone for dark mode UI design. Fixing the defect led us to upgrade [ra](https://vapor.town/ra) in [vaportown/ra#41](https://github.com/vaportown/ra/pull/41), pair it with a **2 ms zero-browser CSS token evaluator**, and publish our interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](https://vapor.town/tools/theme-contrast-checker).
 
-## The production bug: invisible dark SVG labels on charcoal
+## The production bug: invisible dark mode SVG labels on charcoal
 
-When our editorial figures were written for the original warm-paper theme, SVG text nodes used literal charcoal ink (\`#141414\`) and translucent black rules (\`rgba(20, 20, 20, 0.14)\`). On the light \`#f3f2ee\` paper ground, \`#141414\` delivers **16.45:1** WCAG contrast and **+97.3 Lc** APCA contrast.
-
-Once \`vapor-foundation.css\` introduced \`color-scheme: light dark\` and five selectable palettes (Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night), the panel surface switched to \`#191916\` and \`#23221f\` in dark mode while the hardcoded SVG attributes stayed at \`#141414\`.
+Our early Tufte figures targeted a single warm-paper background (\`#f3f2ee\`), where literal charcoal ink (\`#141414\`) delivers **16.45:1** WCAG contrast and **+97.3 Lc** APCA contrast. Once \`vapor-foundation.css\` introduced \`color-scheme: light dark\` and five selectable palettes (Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night), card surfaces switched to \`#191916\` and \`#23221f\` in dark mode while hardcoded dark mode SVG attributes stayed pinned to \`#141414\`.
 
 \`\`\`tsx
 ${CODE_BROKEN_SVG}
 \`\`\`
 
-Why did a visual linter running headless Chromium miss a 1.05:1 contrast failure? Three independent failure modes lined up at once.
+Why did both DOM accessibility audits and painted Chromium checks miss a 1.05:1 contrast failure? Three failure modes lined up at once.
 
-## Three blind spots in pixel-diff contrast linters
+## Three blind spots in pixel-diff scanners, axe-core, and Playwright suites
 
 ### 1. The \`delta < 12\` invisible-text bailout
 
-Two-picture painted contrast checkers photograph a page twice: once normally, and a second time after hiding text so the background pixels underneath each character become visible. To separate glyph pixels from subpixel anti-aliasing jitter, the pixel differ ignores any coordinate whose Euclidean RGB distance between the two screenshots is below a threshold, commonly **12** in 8-bit sRGB channels.
+Two-picture painted contrast scanners photograph a page twice: once normally, and a second time after hiding text so the background pixels underneath each glyph become visible. To separate text strokes from subpixel anti-aliasing jitter, the pixel differ ignores any coordinate whose Euclidean RGB distance between the two screenshots falls below a noise floor, commonly **12** in 8-bit sRGB channels.
 
-That noise guard creates a perverse failure mode: **the worse a contrast bug gets, the more likely it disappears from the diff**. For \`#141414\` (RGB \`20, 20, 20\`) over \`#191916\` (RGB \`25, 25, 22\`), the Euclidean pixel delta is \`sqrt(5^2 + 5^2 + 2^2) = 7.35\`. Because \`7.35 < 12\`, every single pixel of the glyph falls below the noise floor. The scanner concludes that no text painted inside that bounding box and exits with zero findings.
+That guard creates a perverse failure mode: **the worse a contrast bug gets, the more likely it disappears from the diff**. For \`#141414\` (RGB \`20, 20, 20\`) over \`#191916\` (RGB \`25, 25, 22\`), the Euclidean pixel delta is \`sqrt(5^2 + 5^2 + 2^2) = 7.35\`. Because \`7.35 < 12\`, every pixel of the glyph falls inside the noise floor. The scanner concludes no text painted inside the bounding box and reports zero findings.
 
-Fixing a two-picture scanner requires a **computed-style fallback**: when a visible text run yields zero differing pixels above the noise threshold, fall back to compositing its computed text color over the sampled bare-screenshot background and flag the 1.05:1 contrast failure directly.
+Fixing a two-picture scanner requires a **computed-style fallback**: when a visible text run yields zero differing pixels above the noise threshold, composite its computed foreground color against the sampled bare-screenshot background and report the 1.05:1 failure directly.
 
-### 2. SVG \`fill\` versus HTML \`color\` in bare screenshots
+### 2. SVG \`fill\` versus HTML \`color\` (and why \`axe-core\` skips SVG diagrams)
 
-Even when a dark literal sits on a slightly lighter dark panel (such as \`#141414\` on Paper dark \`#23221f\`, where \`dRGB = 23.3\`), a painted scanner still misses it if the text-hiding stylesheet only sets \`color: transparent !important\`.
+Even on a lighter charcoal panel such as Paper dark (\`#23221f\`, where \`dRGB = 23.3\`), two common browser tools still miss hardcoded SVG ink:
 
-HTML elements paint glyphs using CSS \`color\`. Inline SVG \`<text>\` and \`<tspan>\` elements paint glyphs using SVG \`fill\` and \`stroke\`. If the bare-screenshot pass leaves \`svg text { fill }\` intact, the second screenshot still contains the dark SVG characters, the pixel delta drops to **0.0**, and the scanner skips the entire diagram.
+- **Painted bare-screenshot scanners:** A text-hiding stylesheet that only sets \`color: transparent !important\` hides HTML text while leaving inline SVG \`<text fill="#141414">\` painted. Both captures contain the dark characters, so the pixel diff drops to **0.0**.
+- **\`axe-core\` in Playwright accessibility testing:** DOM-only color-contrast rules evaluate HTML \`color\` against ancestor CSS \`background-color\`. They do not score SVG \`<text fill>\` labels against sibling \`<rect>\` fills, and they frequently emit \`incomplete\` status over layered \`CSS color-mix()\` surfaces or translucent cards.
+- **Playwright visual regression testing (\`toHaveScreenshot\`):** Screenshot diffing detects change relative to a stored PNG, not readability. When a new dark-mode diagram ships with \`#141414\` on \`#191916\`, the broken dark image becomes the approved baseline.
 
 \`\`\`css
 ${CODE_BARE_SCREENSHOT_TRAP}
@@ -160,27 +205,33 @@ ${CODE_BARE_SCREENSHOT_TRAP}
 
 ### 3. Single-polarity CI coverage across ten theme modes
 
-Running Chromium visual lint in default light mode checks one of ten shipped theme states. Even adding \`phone.dark\` covers two of ten states across five palettes (Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night). Spinning up headless Chromium across all ten modes on every route would push pull-request CI past its 60-second wall-clock budget.
+Running Chromium visual lint in default light mode covers one of ten shipped theme states. Even adding \`phone.dark\` tests two of ten states across five palettes (Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night).
 
-## Why WCAG 2.1 mis-scores dark mode compared to APCA
+In [vaportown/ra#41](https://github.com/vaportown/ra/pull/41), \`ra\` ships all three fixes directly in Chromium: near-zero-contrast \`delta < 12\` computed-style detection, SVG \`<text>\` and \`<tspan>\` \`fill\` measurement during bare-screenshot capture, and built-in \`scheme\` and \`attrs\` theme views so any \`data-theme\` + \`data-palette\` + \`prefers-color-scheme\` combination runs in CI without custom harness glue.
 
-Catching invisible text is only half the problem. Even when a scanner measures exact foreground and background RGB values, **WCAG 2.1 contrast ratios systematically over-score dark mode**.
+\`\`\`ts
+${CODE_RA_THEME_VIEWS}
+\`\`\`
 
-WCAG 2.1 defines contrast as \`(L1 + 0.05) / (L2 + 0.05)\`, where \`L1\` and \`L2\` are relative sRGB luminances. Because the formula is symmetric, swapping foreground and background produces the exact same number, and the fixed \`0.05\` flare constant inflates ratios near black.
+## Why WCAG 2.1 and 2.2 mis-score dark mode compared to APCA contrast
 
-Human vision does not work symmetrically across polarities. **APCA (Accessible Perceptual Contrast Algorithm, W3 0.0.98G-4g)** models dark-on-light (positive \`+Lc\`) and light-on-dark (negative \`-Lc\`) with distinct power exponents (\`0.56/0.57\` versus \`0.65/0.62\`) and a dark-end soft clamp (\`blkThrs = 0.022\`).
+Catching invisible text is only half the problem. Even when a color contrast checker measures exact foreground and background RGB values, **WCAG 2.1 and 2.2 contrast ratios systematically over-score dark mode**.
 
-Consider three concrete pairs:
+WCAG 2.1 and WCAG 2.2 Success Criterion 1.4.3 require a **4.5:1 contrast ratio for normal text** (3:1 for large text, 7:1 for AAA), computed as \`(L1 + 0.05) / (L2 + 0.05)\`. Because the formula is symmetric, swapping foreground and background returns the exact same ratio, and the fixed \`0.05\` flare offset inflates scores near black.
 
-- **Mid-grey \`#888888\` on \`#ffffff\` (light):** WCAG 2.1 scores **3.54:1** (fails AA normal), while APCA scores **+63.1 Lc** (passes 60 Lc content text).
-- **Mid-grey \`#888888\` on \`#000000\` (dark):** WCAG 2.1 scores **5.92:1** (passes AA normal), while APCA scores **-38.6 Lc** (fails both 60 Lc body text and 45 Lc large UI labels).
-- **Vapor's own 10-mode token audit (110 pairs across 5 palettes x 2 polarities):** Every single pair passes WCAG 2.1 AA (\`>= 4.5:1\`, tightest pair **4.63:1** on Catppuccin light \`--ok\` over 10% tint). When scored with APCA W3 0.0.98G-4g, **19 of 110 pairs fall below 60 Lc, and all 19 are in dark mode** (0 in light mode). For example, Paper dark \`--vb-muted\` on \`--paper\` scores **7.52:1** (WCAG AAA) yet lands at **-58.3 Lc**, while Paper dark \`--vb-rust-ink\` on 10% rust tint scores **4.94:1** WCAG AA yet **-44.3 Lc** in APCA.
+Human vision does not perceive light-on-dark and dark-on-light symmetrically. **APCA (Accessible Perceptual Contrast Algorithm, W3 0.0.98G-4g)**, developed by Andrew Somers for the W3C WCAG 3 working draft, scores dark text on light backgrounds as positive \`+Lc\` and light text on dark backgrounds as negative \`-Lc\` using distinct power curves (\`0.56/0.57\` versus \`0.65/0.62\`) and a dark-end soft clamp (\`blkThrs = 0.022\`).
 
-## The Catppuccin 13% versus 10% tint boundary
+Three measured pairs show the gap between APCA vs WCAG:
 
-Design-system bugs rarely look like \`#000\` on \`#000\`. More often they happen at the margin of a \`color-mix(in srgb, ...)\` tint token in one secondary palette.
+- **Mid-grey \`#888888\` on \`#ffffff\` (light):** WCAG 2.1 and 2.2 report **3.54:1** (fails 4.5:1 AA normal text), while APCA reports **+63.1 Lc** (passes 60 Lc content text).
+- **Mid-grey \`#888888\` on \`#000000\` (dark):** WCAG 2.1 and 2.2 jump to **5.92:1** (passes 4.5:1 AA normal text), while APCA drops to **-38.6 Lc** (fails both 60 Lc body text and 45 Lc large UI labels).
+- **Vapor's 10-mode token audit (110 pairs across 5 palettes x 2 polarities):** Every single pair passes WCAG 2.1 and 2.2 AA (\`>= 4.5:1\`, tightest pair **4.63:1** on Catppuccin light \`--ok\` over 10% tint). Scored with APCA W3 0.0.98G-4g, **19 of 110 pairs fall below 60 Lc, and all 19 are in dark mode** (0 in light mode). Paper dark \`--vb-muted\` on \`--paper\` scores **7.52:1** (WCAG AAA) yet measures **-58.3 Lc**, while Paper dark \`--vb-rust-ink\` on 10% rust tint scores **4.94:1** WCAG AA yet **-44.3 Lc** in APCA.
 
-On **vapor.town**, editorial callout chips tint \`--paper\` with a percentage of the semantic accent (\`--vb-tint-teal\`). At a **13%** mix, Catppuccin light \`--ok\` (\`#267217\`) over \`color-mix(in srgb, var(--ok) 13%, var(--paper))\` drops to **4.44:1** WCAG and **+59.9 Lc** APCA, failing both standards by a sliver while Paper, Gruvbox, Rose Pine, and Tokyo Night stay above 4.8:1. Lowering the mix from 13% to **10%** restores Catppuccin light to **4.63:1** WCAG AA and **+62.5 Lc** APCA across every palette.
+## Designing a dark mode color palette across the Catppuccin 13% versus 10% boundary
+
+Multi-palette bugs rarely look like \`#000\` on \`#000\`. They appear when a shared \`CSS color-mix()\` ratio crosses the 4.5:1 boundary in one secondary palette.
+
+On **vapor.town**, editorial tint surfaces mix a percentage of each semantic accent into \`--paper\` via \`color-mix(in srgb, var(--ok) 10%, var(--paper))\`. At a **13%** mix, Catppuccin light \`--ok\` (\`#267217\`) drops to **4.44:1** WCAG and **+59.9 Lc** APCA, failing both gates while Paper, Gruvbox, Rose Pine, and Tokyo Night stay above 4.8:1. Lowering the mix from 13% to **10%** restores Catppuccin light to **4.63:1** WCAG 2.2 AA and **+62.5 Lc** APCA across every palette.
 
 \`\`\`css
 ${CODE_TOKEN_GATE}
@@ -188,25 +239,25 @@ ${CODE_TOKEN_GATE}
 
 ## Closing the gap in 2 ms before Chromium boots
 
-Browser visual linting and build-time CSS token evaluation solve complementary layers of the problem:
+Zero-browser CSS token evaluation, rendered Chromium linting in \`ra\`, DOM-only \`axe-core\` audits, and Playwright visual regression testing solve different layers of dark mode accessibility:
 
 | Approach | Runtime | Multi-palette coverage | Catches invisible dark SVG? | Better than build-time token gating at |
 | --- | --- | --- | --- | --- |
-| **Build-time CSS token evaluator** | ~2 ms (zero browser) | All 5 palettes x 2 polarities (110 pairs per PR) | Yes: evaluates \`light-dark()\`, \`color-mix()\`, and bans raw hex/rgba literals | Baseline |
-| **Two-picture painted contrast (ra)** | 3 to 15 s in Chromium | Configured views (\`desktop\`, \`phone\`, \`phone.dark\`) | Only with computed-style fallback when \`dRGB < 12\` and SVG \`fill\` hiding | Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs |
-| **DOM-only accessibility audit (axe-core)** | 1 to 4 s in browser | Single active theme unless re-run per palette | Partial: often marks SVG graphics and complex backgrounds incomplete | ARIA semantics, landmark hierarchy, form labels, and keyboard focus order |
-| **Screenshot diffing (Playwright, Percy)** | 10 to 45 s per suite | Requires approved baseline PNGs per palette and polarity | No: approves broken dark text if it enters the initial baseline | Catching unintended visual drift in locked component libraries |
+| **Build-time CSS token evaluator** | ~2 ms (zero browser) | All 5 palettes x 2 polarities (110 pairs per PR) | Yes: evaluates CSS \`light-dark()\`, \`color-mix()\`, and bans raw hex/rgba literals | Baseline |
+| **Deterministic Chromium linter (ra)** | 3 to 15 s in Chromium | Built-in \`scheme\` + \`attrs\` views (\`data-theme\`, \`data-palette\`) | Yes (\`vaportown/ra#41\`): handles \`dRGB < 12\` fallback and SVG \`text\`/\`tspan\` fills | Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs |
+| **Playwright accessibility testing (axe-core)** | 1 to 4 s in browser | Single active theme unless looped per palette and scheme | Partial: marks SVG graphics and layered \`color-mix()\` backgrounds incomplete | ARIA semantics, landmark hierarchy, form labels, and keyboard focus order |
+| **Playwright visual regression testing (toHaveScreenshot, Percy)** | 10 to 45 s per suite | Requires approved baseline PNGs per palette and polarity | No: approves broken dark text whenever it enters the initial baseline | Catching unintended visual drift in locked component libraries |
 
 In our repository, the zero-browser gate runs two checks inside \`node --test\` in under 4 milliseconds total:
 
-1. **Resolve every \`light-dark()\` and \`color-mix(in srgb, ...)\` token across all 10 theme modes**, compositing semi-transparent fills over \`--paper\` and asserting WCAG 2.1 AA (\`>= 4.5:1\`) and APCA floors across every semantic ink-on-surface pair.
-2. **Forbid hardcoded light-mode hex and dark-rgba literals** inside themed figure and tool components so nobody can reintroduce \`fill="#141414"\` or \`rgba(20, 20, 20, ...)\` in a future pull request.
+1. **Resolve every \`CSS light-dark()\` and \`CSS color-mix(in srgb, ...)\` token across all 10 theme modes**, compositing semi-transparent fills over \`--paper\` and asserting WCAG 2.1 and 2.2 AA (\`>= 4.5:1\`) and APCA floors across every semantic ink-on-surface pair.
+2. **Forbid hardcoded light-mode hex and dark-rgba literals** inside themed figure and tool components so no pull request can reintroduce \`fill="#141414"\` or \`rgba(20, 20, 20, ...)\`.
 
 \`\`\`bash
 ${CODE_RUN_GATE}
 \`\`\`
 
-Paste your own \`:root\`, \`[data-theme]\`, and \`[data-palette]\` CSS into the interactive [Multi-Theme CSS light-dark() and APCA Contrast Checker](/tools/theme-contrast-checker) to audit every palette and polarity live in your browser and export a standalone \`node --test\` file for your CI pipeline. Pair it with [ra](/ra) for rendered Chromium layout and painted pixel verification.
+Paste your own \`:root\`, \`[data-theme]\`, and \`[data-palette]\` CSS into the interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](/tools/theme-contrast-checker) to audit every palette and polarity live in your browser and copy a zero-dependency \`node --test\` file into your CI pipeline. Pair it with [ra](/ra) for rendered Chromium geometry, SVG fill, and painted pixel verification.
 
 ## Frequently asked questions
 
@@ -215,24 +266,24 @@ ${FAQS.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")}
 
 const META: BlogPostMeta = {
   slug: "dark-mode-contrast-linting",
-  title: "Why contrast checkers miss black-on-black text in dark mode",
-  dek: "Dark SVG labels on charcoal slipped past visual lint. Why painted scanners skip invisible text, where WCAG mis-scores dark mode, and a 2 ms token gate.",
+  title: "Why dark mode contrast checkers miss black-on-black SVG text",
+  dek: "Dark SVG labels on charcoal passed Playwright accessibility testing. Why pixel-diff and axe-core miss dark mode, APCA vs WCAG 2.2, and a 2 ms token gate.",
   category: "Visual linting",
   publishedAt: "2026-12-11",
-  readingMinutes: 11,
+  readingMinutes: 12,
   indexable: true,
   headings: [
-    { id: "invisible-svg-bug", label: "The #141414 on #191916 bug" },
-    { id: "three-blind-spots", label: "Three pixel-diff blind spots" },
-    { id: "wcag-vs-apca", label: "Why WCAG 2.1 mis-scores dark mode" },
-    { id: "catppuccin-boundary", label: "The Catppuccin 13% vs. 10% tint boundary" },
+    { id: "invisible-svg-bug", label: "The #141414 on #191916 dark mode SVG bug" },
+    { id: "three-blind-spots", label: "Why pixel-diff, axe-core, and Playwright miss it" },
+    { id: "wcag-vs-apca", label: "APCA contrast vs. WCAG 2.1 and 2.2" },
+    { id: "catppuccin-boundary", label: "Dark mode color palette tint boundary" },
     { id: "two-ms-token-gate", label: "The 2 ms zero-browser CI gate" },
     { id: "faq", label: "Common questions" },
   ],
   highlights: [
-    "Why #141414 SVG labels on #191916 charcoal (1.05:1 WCAG, 0.0 Lc APCA, dRGB 7.3) fall inside the delta < 12 noise floor and trigger a silent false pass.",
-    "Why all 19 pairs in Vapor's 110-pair audit that pass WCAG 2.1 AA while scoring below 60 Lc APCA appear exclusively in dark mode.",
-    "How a 2 ms zero-browser light-dark() and color-mix() token evaluator plus literal ban closes the gap across 5 palettes x 2 polarities before Chromium boots.",
+    "Why #141414 dark mode SVG labels on #191916 charcoal (1.05:1 WCAG, 0.0 Lc APCA, dRGB 7.3) pass Playwright accessibility testing (axe-core) and trigger a delta < 12 skip.",
+    "Why all 19 pairs in Vapor's 110-pair audit that pass WCAG 2.1 and 2.2 AA (4.5:1) while scoring below 60 Lc APCA appear exclusively in dark mode.",
+    "How ra (vaportown/ra#41) plus a 2 ms CSS light-dark() and color-mix() token gate verifies 5 palettes x 2 polarities before Chromium boots.",
   ],
   faqs: FAQS,
   review: {
@@ -250,11 +301,11 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
     <>
       <ProseWithNote
         note={
-          <MarginNote id="note-contrast-tool" term="Interactive checker" number={1}>
+          <MarginNote id="note-contrast-tool" term="Color palette contrast checker" number={1}>
             Test your own <code>light-dark()</code> and <code>color-mix()</code>{" "}
             tokens live in the{" "}
             <Link to="/tools/$slug" params={{ slug: "theme-contrast-checker" }}>
-              Multi-Theme Contrast Checker
+              Dark Mode Color Palette &amp; APCA Contrast Checker
             </Link>{" "}
             and export a standalone <code>node --test</code> CI file.
           </MarginNote>
@@ -263,60 +314,68 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
         <p>
           Switching a developer site to dark mode should not turn technical
           diagrams into blank charcoal rectangles. After shipping five adaptive
-          syntax-highlighting palettes on <strong>vapor.town</strong>, a dark-mode
-          inspection caught an invisible defect inside our editorial SVG figures:
-          labels pinned to <code>fill=&quot;#141414&quot;</code> sitting on a{" "}
+          syntax-highlighting palettes on <strong>vapor.town</strong>, a dark
+          mode accessibility audit caught an invisible defect inside our
+          editorial SVG figures: labels pinned to{" "}
+          <code>fill=&quot;#141414&quot;</code> sitting on a{" "}
           <code>#191916</code> dark background.
         </p>
       </ProseWithNote>
 
       <p>
-        In dark mode, the text vanished. The WCAG 2.1 contrast ratio
-        was <strong>1.05:1</strong>, the APCA W3 0.0.98G-4g score was{" "}
+        In dark mode, the text vanished. The WCAG 2.1 and 2.2 contrast ratio was{" "}
+        <strong>1.05:1</strong>, the APCA W3 0.0.98G-4g score was{" "}
         <strong>0.0 Lc</strong>, and the Euclidean sRGB pixel distance between ink
-        and ground was <strong>7.3</strong>. Yet our browser visual checks passed
-        with zero findings. Diagnosing that miss uncovered three blind spots in
-        pixel-diff contrast scanners and led us to build a 2 ms zero-browser token
-        evaluator alongside our{" "}
+        and ground was <strong>7.3</strong>. Yet our Playwright accessibility
+        testing and painted browser checks passed with zero findings. Diagnosing
+        that miss led us to ship all three Chromium fixes in{" "}
+        <a
+          href="https://github.com/vaportown/ra/pull/41"
+          target="_blank"
+          rel="noreferrer"
+        >
+          vaportown/ra#41
+        </a>{" "}
+        and build a 2 ms zero-browser token gate alongside our{" "}
         <MarginTerm noteId="note-contrast-tool" number={1}>
-          interactive token contrast checker
+          interactive color palette contrast checker
         </MarginTerm>
         .
       </p>
 
       <TakeawayCard title="Core finding: invisible text looks identical to empty background">
-        Painted two-picture contrast linters isolate text by diffing a normal
+        Painted two-picture contrast scanners isolate glyphs by diffing a normal
         screenshot against a transparent-text screenshot. When dark ink sits on a
-        dark panel, the pixel delta drops below the noise floor (<code>dRGB &lt; 12</code>)
-        and the scanner assumes no text was drawn. Pairing{" "}
-        <Link to="/ra">ra</Link> in Chromium with a 2 ms build-time{" "}
-        <code>light-dark()</code> and <code>color-mix()</code> token gate plus a
-        hardcoded literal ban stops dark-mode regressions across every palette
-        before a browser starts.
+        dark panel, the pixel delta drops below the noise floor (
+        <code>dRGB &lt; 12</code>) and the scanner assumes no text was drawn,
+        while DOM-only <code>axe-core</code> rules skip inline SVG fills. Pairing{" "}
+        <Link to="/ra">ra</Link> in Chromium with a 2 ms build-time CSS{" "}
+        <code>light-dark()</code> and <code>color-mix()</code> token gate stops
+        dark-mode regressions across every palette before a browser starts.
       </TakeawayCard>
 
       <SectionHeading id="invisible-svg-bug">
-        1. The #141414 on #191916 bug
+        1. The #141414 on #191916 dark mode SVG bug
       </SectionHeading>
 
       <p>
-        Our early Tufte diagrams targeted a single warm-paper surface
-        (<code>#f3f2ee</code>), where literal charcoal ink (<code>#141414</code>)
+        Our early Tufte diagrams targeted a single warm-paper surface (
+        <code>#f3f2ee</code>), where literal charcoal ink (<code>#141414</code>)
         produces <strong>16.45:1</strong> WCAG contrast and{" "}
         <strong>+97.3 Lc</strong> APCA contrast. Once our stylesheet adopted{" "}
         <code>color-scheme: light dark</code> and five selectable palettes (Paper,
         Catppuccin, Gruvbox, Rose Pine, and Tokyo Night), card grounds switched to
-        charcoal while hardcoded SVG attributes stayed dark.
+        charcoal while hardcoded dark mode SVG attributes stayed dark.
       </p>
 
       <CodeBlock
         code={CODE_BROKEN_SVG}
         lang="tsx"
-        title="Replacing hardcoded #141414 SVG fills with semantic --vb-ink tokens"
+        title="Replacing hardcoded #141414 dark mode SVG fills with semantic --vb-ink tokens"
       />
 
       <SectionHeading id="three-blind-spots">
-        2. Three blind spots in pixel-diff contrast linters
+        2. Why pixel-diff scanners, axe-core, and Playwright miss dark mode bugs
       </SectionHeading>
 
       <ProseWithNote
@@ -329,8 +388,9 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
         }
       >
         <p>
-          A 1.05:1 failure slipped past rendered Chromium linting because three
-          independent blind spots compounded:
+          A 1.05:1 dark-mode failure slipped past standard browser automation
+          because three blind spots compounded across pixel-diff linters,{" "}
+          <code>axe-core</code>, and Playwright visual regression testing:
         </p>
       </ProseWithNote>
 
@@ -352,81 +412,114 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
           against the bare background.
         </li>
         <li>
-          <strong>SVG <code>fill</code> versus HTML <code>color</code>:</strong>{" "}
+          <strong>
+            SVG <code>fill</code> versus HTML <code>color</code> (and{" "}
+            <code>axe-core</code> gaps):
+          </strong>{" "}
           Even on a lighter dark card such as Paper dark (<code>#23221f</code>,
           where <code>dRGB = 23.3</code>), a bare-screenshot stylesheet that only
           sets <code>color: transparent !important</code> leaves SVG{" "}
-          <code>&lt;text fill=&quot;#141414&quot;&gt;</code> fully painted. Both
-          screenshots contain the dark text, producing a 0.0 pixel diff.
+          <code>&lt;text fill=&quot;#141414&quot;&gt;</code> painted, yielding a
+          0.0 pixel diff. Likewise, DOM-only <code>axe-core</code> rules in
+          Playwright accessibility testing skip inline SVG text fills and mark
+          layered <code>color-mix()</code> backgrounds incomplete, while
+          Playwright visual regression testing (<code>toHaveScreenshot</code>)
+          locks broken dark diagrams into the initial baseline PNG.
         </li>
         <li>
           <strong>Single-polarity CI coverage:</strong> Running headless Chromium
           in default light mode tests one of ten shipped theme states. Even adding
-          one dark viewport leaves four palettes untested unless CI renders ten
-          full passes per route.
+          one dark viewport leaves four palettes untested unless CI drives each{" "}
+          <code>data-theme</code>, <code>data-palette</code>, and{" "}
+          <code>prefers-color-scheme</code> combination.
         </li>
       </ol>
 
       <CodeBlock
         code={CODE_BARE_SCREENSHOT_TRAP}
         lang="css"
-        title="Hiding both HTML color and SVG text fill during bare-screenshot capture"
+        title="Hiding both HTML color and SVG text/tspan fill during bare-screenshot capture"
+      />
+
+      <p>
+        In{" "}
+        <a
+          href="https://github.com/vaportown/ra/pull/41"
+          target="_blank"
+          rel="noreferrer"
+        >
+          vaportown/ra#41
+        </a>
+        , <Link to="/ra">ra</Link> ships all three Chromium fixes: near-zero
+        contrast <code>delta &lt; 12</code> computed-style detection, inline SVG{" "}
+        <code>&lt;text&gt;</code> and <code>&lt;tspan&gt;</code> fill
+        measurement, and built-in <code>scheme</code> and <code>attrs</code>{" "}
+        theme views:
+      </p>
+
+      <CodeBlock
+        code={CODE_RA_THEME_VIEWS}
+        lang="ts"
+        title="Declaring dark scheme and data-palette views in ra.config.ts (vaportown/ra#41)"
       />
 
       <SectionHeading id="wcag-vs-apca">
-        3. Why WCAG 2.1 mis-scores dark mode compared to APCA
+        3. APCA contrast vs. WCAG 2.1 and 2.2 in dark mode UI design
       </SectionHeading>
 
       <ProseWithNote
         note={
           <MarginNote id="note-apca-polarity" term="APCA W3 0.0.98G-4g" number={3}>
-            APCA returns signed perceptual lightness contrast (Lc): positive +Lc
-            for dark text on light grounds (BoW), and negative -Lc for light text
-            on dark grounds (WoB), using asymmetric exponents (0.56/0.57 vs
-            0.65/0.62).
+            Authored by Andrew Somers for the W3C WCAG 3 working draft, APCA
+            returns signed lightness contrast (Lc): positive +Lc for dark text on
+            light grounds (BoW), and negative -Lc for light text on dark grounds
+            (WoB), using asymmetric exponents (0.56/0.57 vs 0.65/0.62).
           </MarginNote>
         }
       >
         <p>
           Measuring exact foreground and background RGB pixels still leaves a
-          dark-mode distortion if you score only with WCAG 2.1. The WCAG formula{" "}
-          <code>(L1 + 0.05) / (L2 + 0.05)</code> is symmetric across polarities,
-          and its fixed 0.05 offset inflates contrast scores near black.
+          dark-mode distortion if you score only with WCAG 2.1 and 2.2. Success
+          Criterion 1.4.3 requires a <strong>4.5:1 contrast ratio for normal
+          text</strong> (3:1 for large text, 7:1 for AAA), using{" "}
+          <code>(L1 + 0.05) / (L2 + 0.05)</code>. Because that ratio is symmetric
+          across polarities, the fixed 0.05 flare offset inflates contrast scores
+          near black.
         </p>
       </ProseWithNote>
 
       <p>
-        Mid-grey <code>#888888</code> shows the inversion immediately. On white
-        (<code>#ffffff</code>), WCAG 2.1 reports <strong>3.54:1</strong> (fails AA
-        normal) while{" "}
+        Mid-grey <code>#888888</code> shows the APCA vs WCAG inversion
+        immediately. On white (<code>#ffffff</code>), WCAG 2.1 and 2.2 report{" "}
+        <strong>3.54:1</strong> (fails 4.5:1 AA normal text) while{" "}
         <MarginTerm noteId="note-apca-polarity" number={3}>
-          APCA W3 0.0.98G-4g
+          APCA contrast (W3 0.0.98G-4g)
         </MarginTerm>{" "}
-        reports <strong>+63.1 Lc</strong> (passes 60 Lc content text). On black
-        (<code>#000000</code>), WCAG 2.1 jumps to <strong>5.92:1</strong> (passes
-        AA normal) while APCA drops to <strong>-38.6 Lc</strong>, failing both
-        body copy (60 Lc) and large UI labels (45 Lc).
+        reports <strong>+63.1 Lc</strong> (passes 60 Lc content text). On black (
+        <code>#000000</code>), WCAG 2.1 and 2.2 jump to <strong>5.92:1</strong>{" "}
+        (passes AA normal text) while APCA drops to <strong>-38.6 Lc</strong>,
+        failing both body copy (60 Lc) and large UI labels (45 Lc).
       </p>
 
       <p>
         Auditing our own 110 token pairs across five palettes and two polarities
-        confirmed the same skew: all 110 pairs pass WCAG 2.1 AA (4.5:1 or higher),
-        yet <strong>19 pairs score below 60 Lc in APCA, and all 19 are in dark
-        mode</strong> (zero in light mode). Paper dark muted ink on paper scores
-        7.52:1 (WCAG AAA) while measuring -58.3 Lc, and Paper dark rust accent on
-        its 10% tint scores 4.94:1 WCAG AA while measuring -44.3 Lc.
+        confirmed the same skew: all 110 pairs pass WCAG 2.1 and 2.2 AA (4.5:1 or
+        higher), yet <strong>19 pairs score below 60 Lc in APCA, and all 19 are
+        in dark mode</strong> (zero in light mode). Paper dark muted ink on paper
+        scores 7.52:1 (WCAG AAA) while measuring -58.3 Lc, and Paper dark rust
+        accent on its 10% tint scores 4.94:1 WCAG AA while measuring -44.3 Lc.
       </p>
 
       <DarkModeContrastFigure />
 
       <SectionHeading id="catppuccin-boundary">
-        4. The Catppuccin 13% versus 10% tint boundary
+        4. Designing a dark mode color palette across the 13% vs. 10% tint boundary
       </SectionHeading>
 
       <p>
-        Multi-palette bugs rarely show up as pure black on black. They appear when
-        a shared <code>color-mix(in srgb, ...)</code> ratio crosses a threshold in
-        one secondary theme. In our blog callout tokens, mixing 13% of{" "}
+        Multi-palette regressions rarely show up as black on black. They appear
+        when a shared CSS <code>color-mix(in srgb, ...)</code> ratio crosses 4.5:1
+        in one secondary theme. In our blog callout tokens, mixing 13% of{" "}
         <code>--ok</code> into <code>--paper</code> kept Paper, Gruvbox, Rose
         Pine, and Tokyo Night above 4.8:1, while pushing Catppuccin light{" "}
         <code>--ok</code> (<code>#267217</code>) down to{" "}
@@ -434,12 +527,12 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       </p>
 
       <p>
-        Tightening the tint ratio from 13% to 10% moved Catppuccin light to{" "}
-        <strong>4.63:1</strong> WCAG AA and <strong>+62.5 Lc</strong> APCA without
-        breaking visual hierarchy in any other palette. You can toggle between 13%
-        and 10% live inside the{" "}
+        Tightening the tint mix from 13% to 10% moved Catppuccin light to{" "}
+        <strong>4.63:1</strong> WCAG 2.2 AA and <strong>+62.5 Lc</strong> APCA
+        without weakening hierarchy in any other palette. You can edit 13% to 10%
+        live inside the{" "}
         <Link to="/tools/$slug" params={{ slug: "theme-contrast-checker" }}>
-          Multi-Theme Contrast Checker
+          Dark Mode Color Palette &amp; APCA Contrast Checker
         </Link>{" "}
         using the Catppuccin boundary preset.
       </p>
@@ -455,17 +548,20 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       </SectionHeading>
 
       <p>
-        Static token evaluation and rendered browser visual linting cover
-        orthogonal failure modes. The table below compares four approaches across
-        runtime, multi-palette reach, and what each method catches better than a
-        build-time token evaluator.
+        Static token evaluation, rendered Chromium linting, DOM-only{" "}
+        <code>axe-core</code> rules in Playwright accessibility testing, and
+        Playwright visual regression testing cover different failure modes. The
+        table below compares all four approaches across runtime, multi-palette
+        reach, and what each method catches better than a build-time token
+        evaluator.
       </p>
 
       <TufteScrollTable>
         <table className="vb-table">
           <caption>
-            Comparison of dark-mode contrast verification strategies across
-            runtime, palette reach, invisible SVG detection, and trade-offs.
+            Comparison of dark mode accessibility and contrast verification tools
+            across runtime, palette coverage, invisible SVG detection, and
+            trade-offs.
           </caption>
           <thead>
             <tr>
@@ -495,10 +591,10 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       <p>
         Our property-test suite runs two zero-browser checks in under 4
         milliseconds total: it parses our foundation and blog CSS blocks, resolves
-        every <code>light-dark()</code> and <code>color-mix(in srgb, ...)</code>{" "}
-        pair across all 10 theme modes, and scans every themed figure and tool
-        component file to reject hardcoded hex or dark-rgba literals before a
-        pull request merges.
+        every CSS <code>light-dark()</code> and{" "}
+        <code>color-mix(in srgb, ...)</code> pair across all 10 theme modes, and
+        scans every themed figure and tool component file to reject hardcoded hex
+        or dark-rgba literals before a pull request merges.
       </p>
 
       <CodeBlock
@@ -510,12 +606,13 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       <p>
         Paste your own CSS custom properties into the{" "}
         <Link to="/tools/$slug" params={{ slug: "theme-contrast-checker" }}>
-          Multi-Theme CSS light-dark() and APCA Contrast Checker
+          Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker
         </Link>{" "}
         to inspect every palette and polarity in your browser and copy a
         zero-dependency <code>node --test</code> gate for your repository. For
-        rendered Chromium geometry, gradients, and painted contrast checks without
-        PNG baselines, read the <Link to="/ra">ra visual linter guide</Link>.
+        rendered Chromium geometry, SVG fill measurement, and painted contrast
+        checks without PNG baselines, read the{" "}
+        <Link to="/ra">ra visual linter guide</Link>.
       </p>
 
       <SectionHeading id="faq">6. Common questions</SectionHeading>
