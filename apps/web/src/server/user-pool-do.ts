@@ -33,6 +33,10 @@ import {
   hostCapabilities,
   validTaskHistoryPage,
   pairedSessionRead,
+  pairedSessionAudience,
+  pairedFuelAudience,
+  pairedFuelRead,
+  fuelViewRead,
   pairedSessionSubscriptions,
   sessionViewRead,
   SYNC_D1_MAX_BYTES,
@@ -1141,7 +1145,7 @@ export class UserPoolDO {
     if (type === "host_hello") {
       const features = msg["sessionViewFeatures"];
       host.sessionViewFeatures = Array.isArray(features)
-        ? [pairedSessionRead, pairedSessionSubscriptions].filter(feature => features.includes(feature)) : [];
+        ? [pairedSessionRead, pairedSessionSubscriptions, pairedFuelRead].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1432,7 +1436,7 @@ export class UserPoolDO {
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
     if (pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"
-        || pathname === "/api/relay/v2/session-views/recipient") {
+        || pathname === "/api/relay/v2/session-views/recipient" || pathname === "/api/relay/v2/fuel-views/recipient") {
       const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
       const device = request.headers.get("x-vapor-device-id");
       if (!headerAccountId || !device || this.accountDeleted || request.headers.has("origin")) return denied(403);
@@ -1450,7 +1454,8 @@ export class UserPoolDO {
         if (method !== "GET") return denied(405);
         const target = url.searchParams.get("device_id");
         if (url.searchParams.size !== 1 || !target || !/^[A-Za-z0-9_-]{1,128}$/.test(target)) return denied(400);
-        return this.pairedViews.recipient(headerAccountId, device, target);
+        const audience = pathname === "/api/relay/v2/fuel-views/recipient" ? pairedFuelAudience : pairedSessionAudience;
+        return this.pairedViews.recipient(headerAccountId, device, target, audience);
       }
       if (method !== "POST") return denied(405);
       const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
@@ -1463,7 +1468,7 @@ export class UserPoolDO {
       } catch {
         return denied(400);
       }
-      return sessionViewRead(query) ? this.pairedViews.read(headerAccountId, device, query, request.signal) : denied(400);
+      return sessionViewRead(query) || fuelViewRead(query) ? this.pairedViews.read(headerAccountId, device, query, request.signal) : denied(400);
     }
     if (!syncRoute) await this.revalidateConnections();
     if (pathname.startsWith("/api/relay/") && !syncRoute) await this.ensureDemoHost();

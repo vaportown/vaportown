@@ -4,6 +4,11 @@
 import {
   pairedSessionAudience,
   pairedSessionIssuer,
+  pairedFuelAudience,
+  pairedFuelRead,
+  fuelViewSeries,
+  type PairedFuelAuthority,
+  type FuelViewRead,
   pairedSessionRead,
   pairedSessionSubscriptions,
   sessionViewRead,
@@ -14,6 +19,8 @@ import {
 } from "@vaportown/contracts";
 import type { DeviceRecord } from "./billing-store";
 import type { WebSocketLike, WebSocketPairLike } from "./user-pool-do";
+
+type Pair = Omit<PairedViewAuthority, "audience">;
 
 interface Host {
   readonly hostId: string;
@@ -61,7 +68,7 @@ export class PairedSessionViews {
     hostId: string,
     hostDevice: string,
     phoneId: string,
-  ): Promise<PairedViewAuthority | null> {
+  ): Promise<Pair | null> {
     const [host, phone, entitled] = await Promise.all([
       this.sources.device(account, hostDevice),
       this.sources.device(account, phoneId),
@@ -80,7 +87,6 @@ export class PairedSessionViews {
       return null;
     return {
       issuer: pairedSessionIssuer,
-      audience: pairedSessionAudience,
       host_id: hostId,
       host_device_id: host.id,
       account_id: account,
@@ -88,14 +94,19 @@ export class PairedSessionViews {
     };
   }
 
-  async recipient(account: string, caller: string, target: string): Promise<Response> {
+  async recipient(
+    account: string,
+    caller: string,
+    target: string,
+    audience: typeof pairedSessionAudience | typeof pairedFuelAudience,
+  ): Promise<Response> {
     const host = await this.sources.device(account, caller);
     if (!host?.hostId || !hostKinds.has(host.kind)) return unavailable(403);
     const authority = await this.binding(account, host.hostId, host.id, target);
-    return authority ? pairedResponse(authority) : unavailable(403);
+    return authority ? pairedResponse({ ...authority, audience }) : unavailable(403);
   }
 
-  private async authorize(account: string, device: string, host: Host): Promise<PairedViewAuthority | null> {
+  private async authorize(account: string, device: string, host: Host): Promise<Pair | null> {
     const auth = await this.binding(account, host.hostId, host.deviceId, device);
     return this.sources.host(host.hostId) === host ? auth : null;
   }
@@ -103,7 +114,7 @@ export class PairedSessionViews {
   private async exchange(
     host: Host,
     type: string,
-    authority: PairedViewAuthority,
+    authority: PairedViewAuthority | PairedFuelAuthority,
     fields: object,
     signal?: AbortSignal,
   ): Promise<Record<string, unknown> | null> {
@@ -132,11 +143,17 @@ export class PairedSessionViews {
     account: string,
     device: string,
     host: Host,
-    auth: PairedViewAuthority,
+    auth: Pair,
     request: SessionViewRead,
     signal?: AbortSignal,
   ): Promise<SessionViewResult | null> {
-    const m = await this.exchange(host, "sessions_view_read", auth, { request }, signal);
+    const m = await this.exchange(
+      host,
+      "sessions_view_read",
+      { ...auth, audience: pairedSessionAudience },
+      { request },
+      signal,
+    );
     if (
       !m ||
       m.type !== "sessions_view_result" ||
@@ -148,15 +165,41 @@ export class PairedSessionViews {
     return m.result;
   }
 
-  async read(account: string, device: string, request: SessionViewRead, signal?: AbortSignal): Promise<Response> {
+  async read(
+    account: string,
+    device: string,
+    request: SessionViewRead | FuelViewRead,
+    signal?: AbortSignal,
+  ): Promise<Response> {
     const phone = await this.sources.device(account, device);
     if (!phone || phone.kind !== "ios" || phone.hostId !== null) return unavailable(403);
     const host = this.sources.host(request.host_id);
     if (!host) return unavailable(503);
-    if (!host.sessionViewFeatures?.includes(pairedSessionRead)) return unavailable(404);
+    const isFuel = request.query === "fuel.window";
+    if (!host.sessionViewFeatures?.includes(isFuel ? pairedFuelRead : pairedSessionRead))
+      return unavailable(404);
     const auth = await this.authorize(account, device, host);
     if (!auth) return unavailable(403);
     if (this.pending.size >= 32) return unavailable(429);
+    if (isFuel) {
+      const reply = await this.exchange(
+        host,
+        "fuel_view_read",
+        { ...auth, audience: pairedFuelAudience },
+        { request },
+        signal,
+      );
+      if (
+        !reply ||
+        reply.type !== "fuel_view_result" ||
+        !keys(reply, ["type", "request_id", "series"]) ||
+        !fuelViewSeries(reply.series) ||
+        !(await this.authorize(account, device, host)) ||
+        signal?.aborted
+      )
+        return unavailable(403);
+      return pairedResponse(reply.series);
+    }
     const result = await this.readReady(account, device, host, auth, request, signal);
     return result ? pairedResponse(result) : unavailable(403);
   }
@@ -258,7 +301,7 @@ export class PairedSessionViews {
           const check = await this.exchange(
             host,
             "sessions_view_check",
-            auth,
+            { ...auth, audience: pairedSessionAudience },
             { watches: settled.map(([, w]) => ({ request: w.request, cursor: w.cursor })) },
             lifetime.signal,
           );
@@ -351,7 +394,12 @@ export class PairedSessionViews {
     } catch {
       return false;
     }
-    if (m?.type !== "sessions_view_result" && m?.type !== "sessions_view_changes") return false;
+    if (
+      m?.type !== "sessions_view_result" &&
+      m?.type !== "sessions_view_changes" &&
+      m?.type !== "fuel_view_result"
+    )
+      return false;
     if (this.sources.host(host.hostId) === host) this.accept(host, m);
     return true;
   }
