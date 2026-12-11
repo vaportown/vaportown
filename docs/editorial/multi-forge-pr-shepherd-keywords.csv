@@ -31,7 +31,7 @@ date,source,engine,country,keyword,volume,kd,role,notes
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,claude code pull request review,20,,Supporting,"Global 70. Prompt-injection safe reviewer alerts."
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,claude code pull request,10,,Long-tail,"Global 40."
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,codex pull request,10,,Long-tail,"Global 30. Multi-harness coverage alongside Claude Code and Antigravity."
-2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,bitbucket auto merge,10,0,Long-tail,"KD 0 Easy, Global 30. Honest distinction: squash merge when checks pass."
+2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,bitbucket auto merge,10,0,Long-tail,"KD 0 Easy, Global 30. Exact capability boundary: squash merge when checks pass."
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,gitea tea cli,10,,Long-tail,"Global 20."
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,gitlab merge train,5,0,Long-tail,"KD 0 Easy, 0-10 US / 20 Global. Parent topic: gitlab merge queue."
 2026-12-11,Ahrefs Keywords Explorer (overview),Google,US,gitlab auto merge,5,0,Long-tail,"KD 0 Easy, 0-10 US / 60 GTP. GitLab MWPS auto-merge + recall."

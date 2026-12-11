@@ -15,7 +15,7 @@ const opening = `Most coding agent pull request guides assume every repository l
 
 Vapor ships multi-forge pull request and merge request automation directly inside \`vapor\` and \`vapord\`, covering all five major Git forges from day one: **GitHub (and GitHub Enterprise Server)**, **GitLab (Cloud and self-managed, including nested subgroups)**, **Bitbucket (Cloud and Data Center)**, **Forgejo / Gitea (Codeberg and self-hosted)**, and **Azure DevOps Repos (Cloud and Server)**.
 
-Every PR and MR surface in Vapor shares the same multi-forge core. Short-lived CI landing (\`vapor land\`) watches a pushed commit and merges safely when checks pass. Long-lived pull request shepherding (\`vapor prs\`) tracks internal and external upstream PRs or MRs across days, persists ground-truth revival packets when the original session ended, and triggers post-merge follow-up work once an upstream change lands. Courteous cross-session messaging (\`vapor msg --mode btw\`) delivers alerts and agent-to-agent questions over \`/btw\` side chat so live coding sessions never get hijacked mid-turn.`;
+Every PR and MR surface in Vapor shares the same multi-forge core. Short-lived CI landing (\`vapor land\`) watches a pushed commit and merges safely when checks pass. Long-lived pull request shepherding (\`vapor prs\`) tracks internal and external upstream PRs or MRs across days, persists ground-truth revival packets when the original session ended, and triggers post-merge follow-up work once an upstream change lands. Courteous cross-session messaging (\`vapor msg send --mode btw\`) delivers alerts and agent-to-agent questions over \`/btw\` side chat so live coding sessions never get hijacked mid-turn.`;
 
 const takeawayTitle = "Multi-forge PR automation built into vapor and vapord";
 const takeaways = [
@@ -36,7 +36,7 @@ const faqs: readonly BlogFaqItem[] = [
       "vapor land handles short-lived CI landing for up to 24 hours on a pushed PR or MR so the coding session can end its turn instead of polling checks; it reports failing checks or merge conflicts and merges once required checks pass. vapor prs is a durable background PR shepherd in vapord that tracks internal and external upstream PRs or MRs across days and daemon restarts, persists ground-truth revival packets when the original session ended, and triggers post-merge follow-up work when an upstream fix merges.",
   },
   {
-    question: "How does vapor msg --mode btw avoid interrupting an active Claude Code or Codex session?",
+    question: "How does vapor msg send --mode btw avoid interrupting an active Claude Code or Codex session?",
     answer:
       "vapord tracks four inbox readiness states: idle_prompt, turn_done_background_running, actively_working, and human_active. In btw mode (the default), messages are prefixed with /btw Vapor: so harnesses answer in side chat without derailing the active turn while the composer is empty and the person is quiet. If a wrapper reports supports_btw=false, vapord falls back to main_turn at the next idle prompt, and all delivery pauses whenever human_active is true.",
   },
@@ -62,7 +62,7 @@ const sections = [
     id: "why-github-only-breaks",
     label: "Why GitHub-only PR automation breaks real engineering teams",
     note: {
-      term: "Five-forge URL parser",
+      term: "Multi-forge URL parser",
       anchor: `Coding agents like Claude Code, Codex CLI, and Antigravity are already used heavily across non-GitHub repositories: GitLab self-managed instances with deeply nested group hierarchies (\`org/platform/services/billing\`), Bitbucket Data Center behind corporate VPNs, Forgejo and Gitea on Codeberg or private servers, and Azure DevOps Repos (\`org/project/_git/repo\`). Yet almost every off-the-shelf PR bot or agent skill hardcodes \`github.com\` URLs and \`gh\` subcommands.`,
       text: "Vapor validates hostnames, port bounds, and per-forge repository segment counts (2 segments on GitHub/Bitbucket/Forgejo, 2 to 20 segments on GitLab, and 3 segments on Azure DevOps) in a pure zero-I/O Rust module before running any forge call.",
     },
@@ -78,7 +78,7 @@ Vapor addresses all three inside \`vapord\` with one shared multi-forge engine p
     id: "forge-coverage-matrix",
     label: "Forge coverage matrix across vapor prs and vapor land",
     note: {
-      term: "Honest capability boundaries",
+      term: "Per-forge capability boundaries",
       anchor: `Every row in the matrix below mirrors \`FORGE_COVERAGE_MATRIX\` in Vapor's Rust core. Rather than pretending every forge exposes identical APIs, Vapor documents exact native CLI, token, log-tail, and merge-recall differences per forge.`,
       text: "URL auto-detection inspects standard SaaS hosts (github.com, gitlab.com, bitbucket.org, codeberg.org, dev.azure.com, *.visualstudio.com) plus host prefixes like gitlab.*, bitbucket.*, forgejo.*, and gitea.*, and accepts explicit forge hints for custom internal domains.",
     },
@@ -148,7 +148,7 @@ On each sweep, \`vapord\` inspects active tracked PRs and MRs in bounded paralle
 
 - **Live owning session:** Reviewer activity and staleness reminders arrive over courteous \`/btw\` side chat so the agent can inspect them without losing its active plan. Merge conflicts, failing checks, and post-merge follow-ups queue as \`main_turn\` instructions at the next idle prompt.
 - **Ended owning session (ground-truth revival):** If the original session exited or disappeared mid-sweep, \`vapord\` writes a durable \`RevivalPacket\` to SQLite. Every revival packet explicitly instructs the revived or fresh session to **inspect current \`main\` first** to verify whether the work is still relevant or already superseded before touching code.
-- **Untrusted reviewer data boundary:** Raw GitHub, GitLab, Bitbucket, Forgejo, or Azure DevOps comment text is never interpolated into typed prompts. Reviewer notifications tell the session which PR or MR changed and instruct it to read comments as untrusted data through the forge CLI.`,
+- **Untrusted reviewer data boundary:** Raw GitHub, GitLab, Bitbucket, Forgejo, or Azure DevOps comment text is never interpolated into typed prompts. Reviewer notifications tell the session which PR or MR changed and instruct it to read comments as untrusted data through the forge CLI or canonical URL.`,
   },
   {
     id: "multi-forge-vapor-land",
@@ -171,7 +171,7 @@ vapor land --cancel            # stop watching and recall queued auto-merge
 
 ### Guardrails built into every landing
 
-1. **Exact head-commit matching:** On forges with native auto-merge (GitHub auto-merge, GitLab MWPS, Azure DevOps auto-complete), \`vapord\` matches the exact head SHA whose checks passed. If a new commit is pushed mid-read, nothing merges on that read and watching restarts from the new commit.
+1. **Exact head-commit verification:** \`vapord\` verifies that the head commit did not move between its pre-check and post-check reads on every forge, and sends the exact head SHA in the forge merge API on GitHub (\`--match-head-commit\`), GitLab (\`sha\`), and Forgejo (\`head_commit_id\`). If a new commit is pushed mid-read, nothing merges on that read and watching restarts from the new commit.
 2. **Conflict detection without silent hangs:** Forges often skip starting CI pipelines when a branch conflicts with \`main\`. Vapor detects conflicting or dirty states once per head commit and notifies the session instead of waiting silently for checks that never start.
 3. **Verified merge recall on cancel:** Running \`vapor land --cancel\` withdraws a merge that \`vapord\` queued on GitHub, GitLab, or Azure DevOps and re-reads the forge to verify whether the merge was recalled or already landed. A stored cancel survives daemon restarts.
 4. **Refuses unverified commits:** Draft PRs/MRs, items carrying a \`hold\` label, and commits with zero CI checks are never auto-merged.`,
@@ -206,7 +206,7 @@ vapor msg send <session-id> "Did the multi-forge URL parser tests pass?" \\
 vapor msg reply m-6759a010-1 "Yes, all 42 forge parser tests passed."
 \`\`\`
 
-When \`--expect-reply\` is set, \`vapord\` places the correlation ID and exact \`vapor msg reply\` command ahead of the message body so line truncation never drops the reply handle, and routes the reply back to the asking session automatically. Pair \`vapor msg\` with [Vapor CLI subscription rotation](/harness) and [Git worktree isolation](/docs/git-worktrees-for-coding-agents) to coordinate multi-agent fleets cleanly across macOS and Linux.`,
+When \`--expect-reply\` is set, \`vapord\` places the correlation ID and exact \`vapor msg reply\` command ahead of the message body so line truncation never drops the reply handle, and routes the reply back to the asking session automatically. Pair \`vapor msg\` with [Vapor CLI subscription rotation](/harness) and [Git worktree isolation](/docs/git-worktrees-for-coding-agents) to coordinate multi-agent fleets across macOS and Linux.`,
   },
   {
     id: "faq",

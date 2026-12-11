@@ -288,6 +288,10 @@ try {
       "claude-code-worktree-rust-disk-space",
       "# Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
     ],
+    [
+      "multi-forge-pr-shepherd-and-btw-messaging",
+      "# Multi-forge PR shepherd and /btw messaging for coding agents",
+    ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);
     assert.equal(mdRes.status(), 200);

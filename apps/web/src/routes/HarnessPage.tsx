@@ -64,7 +64,7 @@ const COMMANDS = [
     "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
   ],
   [
-    "vapor land [<url> | --no-merge | --list | --cancel]",
+    "vapor land [<url>] [--no-merge] · --list · --cancel",
     "Hand a pushed PR or MR on any supported forge to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
   ],
   [
@@ -357,10 +357,10 @@ export function HarnessPage() {
       {/* 2b. Multi-forge PR Shepherd, landing, and /btw messaging */}
       <section className="panel t-light" id="forges">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Multi-forge PR shepherd &amp; /btw messaging</div>
+          <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
           <div className="section-head">
             <h2 className="section-title">
-              Ship pull requests across every major Git forge, not just GitHub
+              Ship pull requests across every major Git forge
             </h2>
             <p className="section-lead">
               Both <code>vapor prs</code> (durable PR Shepherd) and <code>vapor land</code>{" "}
@@ -374,25 +374,22 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>PR Shepherd (<code>vapor prs</code>)</h3>
               <p>
-                Tracks internal and external upstream PRs or MRs across days and daemon restarts.
-                Persists SQLite ground-truth revival packets (which verify current <code>main</code>{" "}
-                before writing code) and triggers post-merge follow-up work once an upstream fix lands.
+                Tracks internal and upstream PRs or MRs across restarts, saves SQLite ground-truth
+                revival packets, and triggers post-merge follow-up work.
               </p>
             </article>
             <article className="col-card">
               <h3>CI Landing (<code>vapor land</code>)</h3>
               <p>
-                Lets coding sessions end their turn right after pushing instead of polling CI.
-                Reports failing checks and merge conflicts, merges on exact head-commit matches when
-                required checks pass, and recalls queued merges on <code>--cancel</code>.
+                Ends your turn after pushing instead of polling CI. Reports failed checks and
+                conflicts, merges on green, and recalls queued merges on <code>--cancel</code>.
               </p>
             </article>
             <article className="col-card">
               <h3>Courteous <code>/btw</code> (<code>vapor msg</code>)</h3>
               <p>
-                Sends reviewer alerts and correlated agent-to-agent questions over{" "}
-                <code>/btw</code> side chat so live sessions answer without losing their active plan.
-                Pauses all delivery while a person is typing and never interpolates raw reviewer text.
+                Delivers reviewer alerts and correlated replies over <code>/btw</code> side chat
+                without hijacking active turns or typing raw reviewer text.
               </p>
             </article>
           </div>
@@ -431,7 +428,7 @@ export function HarnessPage() {
           <TerminalFrame
             title="Track any forge URL, hand off CI, and message another live session via /btw"
             commands={[
-              "vapor prs track https://gitlab.com/acme/core/-/merge_requests/88 --external --followup-repo acme/app",
+              "vapor prs track https://gitlab.com/acme/core/-/merge_requests/88 --external",
               "vapor land https://dev.azure.com/contoso/payments/_git/ledger/pullrequest/903",
               "vapor prs revivals   # inspect durable ground-truth revival packets",
               "vapor msg send <session-id> \"Did the forge parser suite pass?\" --mode btw --expect-reply",
