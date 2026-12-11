@@ -664,21 +664,34 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
     let galCenter = vec3<f32>(${GALACTIC_CENTER_EQ[0].toFixed(6)}, ${GALACTIC_CENTER_EQ[1].toFixed(6)}, ${GALACTIC_CENTER_EQ[2].toFixed(6)});
     let galEast = normalize(cross(galNorth, galCenter));
 
-    // Galactic latitude b (-pi/2..+pi/2) & longitude l (-pi..+pi, 0 = Sagittarius Core)
-    let galB = asin(clamp(dot(eq, galNorth), -1.0, 1.0));
-    let galL = atan2(dot(eq, galEast), dot(eq, galCenter));
+    // Galactic unit vector in (Center, East, North) basis — C^∞ everywhere on S^2 (zero atan2 branch-cut seam!)
+    let gx = dot(eq, galCenter);
+    let gy = dot(eq, galEast);
+    let gz = dot(eq, galNorth);
+    let galB = asin(clamp(gz, -1.0, 1.0));
 
     let band = exp(-pow(galB / 0.165, 2.0));
-    let coreBulge = exp(-pow(galB / 0.21, 2.0)) * exp(-pow(galL / 0.48, 2.0));
-    let cygnusCloud = exp(-pow(galB / 0.15, 2.0)) * exp(-pow((galL - 1.32) / 0.52, 2.0)) * 0.52;
+    let coreLon2 = 2.0 * max(0.0, 1.0 - gx);
+    let coreBulge = exp(-pow(galB / 0.21, 2.0)) * exp(-coreLon2 / (0.48 * 0.48));
+    // Cygnus star cloud at l ≈ +1.32 rad (cos 1.32 = 0.248175, sin 1.32 = 0.968715)
+    let cygnusDot = gx * 0.248175 + gy * 0.968715;
+    let cygnusLon2 = 2.0 * max(0.0, 1.0 - cygnusDot);
+    let cygnusCloud = exp(-pow(galB / 0.15, 2.0)) * exp(-cygnusLon2 / (0.52 * 0.52)) * 0.52;
 
-    // 2-level anisotropic domain-warped star-cloud wisps + dark interstellar Great Rift dust lane
-    let gUv = vec2<f32>(galL * 3.1, galB * 7.2);
-    let w1 = fbm2Rot(gUv * 0.85 + vec2<f32>(3.1, 1.7));
-    let w2 = fbm2Rot(gUv * 1.45 + vec2<f32>(-2.4, 5.3));
-    let starClouds = pow(clamp(fbm2Rot(gUv * 1.95 + vec2<f32>(w1 * 1.5, -w2 * 1.1)), 0.0, 1.0), 1.30);
-    let fineFilament = fbm2Rot(vec2<f32>(galL * 7.8, galB * 18.0) + vec2<f32>(w1 * 1.8, -w2 * 1.4));
-    let riftCenter = 0.016 * sin(galL * 3.4) + (w2 - 0.5) * 0.035;
+    // 2-level anisotropic 3D domain-warped star-cloud wisps + dark interstellar Great Rift dust lane
+    // Sampling 3D fBm on (gx, gy, gz) eliminates the galL = ±π anticenter discontinuity across the sky.
+    let gPos = vec3<f32>(gx * 3.1, gy * 3.1, gz * 7.2);
+    let w1 = fbmCloud2(gPos * 0.85 + vec3<f32>(3.1, 1.7, -1.3));
+    let w2 = fbmCloud2(gPos * 1.45 + vec3<f32>(-2.4, 5.3, 2.7));
+    let starClouds = pow(
+      clamp(fbmCloud4(gPos * 1.95 + vec3<f32>(w1 * 1.5, -w2 * 1.1, (w1 - w2) * 0.9)), 0.0, 1.0),
+      1.30,
+    );
+    let fineFilament = fbmCloud2(
+      vec3<f32>(gx * 7.8, gy * 7.8, gz * 18.0) + vec3<f32>(w1 * 1.8, -w2 * 1.4, (w2 - w1) * 1.1),
+    );
+    let sin3L = 3.0 * gy * gx * gx - gy * gy * gy;
+    let riftCenter = 0.016 * sin3L + (w2 - 0.5) * 0.035;
     let rift = smoothstep(0.32, 0.72, fineFilament) * exp(-pow((galB - riftCenter) / 0.062, 2.0));
 
     let brightness = (

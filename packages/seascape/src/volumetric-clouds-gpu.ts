@@ -284,7 +284,7 @@ function worley2Tile(u: number, v: number, period: number, seed: number): number
  *   B = cloud-top buoyancy height type
  *   A = high-altitude wispy Cirrus Uncinus streaks
  */
-function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 256): void {
+export function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 256): void {
   let ptr = 0;
   for (let y = 0; y < size; y++) {
     const v = y / size;
@@ -304,13 +304,14 @@ function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 25
       const cellMid = worley2Tile(du, dv, 6, 227);
       const cellSmall = worley2Tile(du, dv, 11, 263);
 
-      // Swept high-altitude cirrus mares'-tail streaks (domain-warped along upper jetstream)
+      // Swept high-altitude cirrus mares'-tail streaks (domain-warped along upper jetstream;
+      // integer v multiplier preserves exact 1.0-periodic wrap across weatherTex boundaries)
       const cWarp = fbm2Tile(u, v, 4, 211, 3) - 0.5;
       const cirrus = Math.max(
         0,
         Math.min(
           1,
-          (fbm2Tile(((u + cWarp * 0.28) % 1 + 1) % 1, ((v * 1.5 + cWarp * 0.18) % 1 + 1) % 1, 4, 271, 4) - 0.34) * 2.1,
+          (fbm2Tile(((u + cWarp * 0.28) % 1 + 1) % 1, ((v * 2.0 + cWarp * 0.18) % 1 + 1) % 1, 4, 271, 4) - 0.34) * 2.1,
         ),
       );
 
@@ -336,8 +337,8 @@ function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 25
         precip = Math.max(0.28, Math.min(1, supercell * 0.85 + 0.22));
         topType = Math.max(0.32, Math.min(1, 0.30 + supercell * 0.72 + turrets * 0.25));
       } else if (formation === "stratocumulus") {
-        // Curved organic coastal airmass sheets with wind-torn sunlit gaps
-        const band = fbm2Tile(((du * 1.0 + dv * 0.35) % 1 + 1) % 1, ((dv * 2.0) % 1 + 1) % 1, 4, 307, 4);
+        // Curved organic coastal airmass sheets with wind-torn sunlit gaps (integer shears tile seamlessly)
+        const band = fbm2Tile(((du * 2.0 + dv) % 1 + 1) % 1, ((dv * 2.0) % 1 + 1) % 1, 4, 307, 4);
         const raw = band * 0.56 + cellMid * 0.24 + nMid * 0.28;
         const tS = Math.max(0, Math.min(1, (raw - 0.28) / 0.48));
         cov = tS * tS * (3 - 2 * tS);
@@ -358,8 +359,8 @@ function writeWeatherMap(formation: CloudFormationId, out: Uint8Array, size = 25
         precip = 0.14;
         topType = 0.65;
       } else if (formation === "tropical-squall") {
-        // Curved meso-scale squall arc with heavy dark rain cores
-        const front = fbm2Tile(du, ((dv * 1.6) % 1 + 1) % 1, 3, 419, 4);
+        // Curved meso-scale squall arc with heavy dark rain cores (integer v frequency tiles seamlessly)
+        const front = fbm2Tile(du, ((dv * 2.0) % 1 + 1) % 1, 3, 419, 4);
         cov = Math.max(0, Math.min(1, 0.42 + front * 0.48 + cellMid * 0.24));
         precip = Math.max(0.55, Math.min(1, 0.52 + front * 0.44 + cellMacro * 0.18));
         topType = 0.58 + front * 0.42;
