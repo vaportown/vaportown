@@ -13,6 +13,15 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "dark-mode-contrast-linting",
+    title: "Why dark mode contrast checkers miss black-on-black SVG text",
+    dek: "Dark SVG labels on charcoal passed Playwright accessibility testing. Why pixel-diff and axe-core miss dark mode, APCA vs WCAG 2.2, and a 2 ms token gate.",
+    category: "Visual linting",
+    publishedAt: "2026-12-11",
+    readingMinutes: 12,
+    indexable: true,
+  },
+  {
     slug: "claude-code-worktree-rust-disk-space",
     title: "Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
     dek: "Parallel Claude Code and Codex worktrees multiply Rust target/ folders past 500 GB overnight. How sccache, an lsof janitor, and Vapor Missions stop the bleed.",

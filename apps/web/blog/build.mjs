@@ -502,33 +502,47 @@ function buildRouteJsonLd(routePath, meta) {
 
 function buildBlogPostJsonLd(post, imageUrl) {
   const fullUrl = `${CANONICAL_ORIGIN}/blog/${post.slug}`;
+  const graph = [
+    buildOrgPublisher(),
+    buildBreadcrumbs([
+      { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+      { name: "Engineering Blog", url: `${CANONICAL_ORIGIN}/blog` },
+      { name: post.title, url: fullUrl },
+    ]),
+    {
+      "@type": "TechArticle",
+      headline: post.title,
+      description: post.dek,
+      articleSection: post.category,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt ?? post.publishedAt,
+      url: fullUrl,
+      image: imageUrl,
+      author: {
+        "@type": "Organization",
+        name: post.review.author,
+        url: CANONICAL_ORIGIN,
+      },
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+      mainEntityOfPage: fullUrl,
+    },
+  ];
+  if (Array.isArray(post.faqs) && post.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: post.faqs.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    });
+  }
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      buildOrgPublisher(),
-      buildBreadcrumbs([
-        { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-        { name: "Engineering Blog", url: `${CANONICAL_ORIGIN}/blog` },
-        { name: post.title, url: fullUrl },
-      ]),
-      {
-        "@type": "TechArticle",
-        headline: post.title,
-        description: post.dek,
-        articleSection: post.category,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt ?? post.publishedAt,
-        url: fullUrl,
-        image: imageUrl,
-        author: {
-          "@type": "Organization",
-          name: post.review.author,
-          url: CANONICAL_ORIGIN,
-        },
-        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-        mainEntityOfPage: fullUrl,
-      },
-    ],
+    "@graph": graph,
   };
 }
 

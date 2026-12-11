@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
+import {
+  THEME_CONTRAST_PRESETS,
+  evaluateThemeContrast,
+  generateContrastNodeTest,
+} from "../../lib/theme-contrast";
 
 export interface AgentRateModel {
   readonly id: string;
@@ -2334,6 +2339,28 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       },
     ],
   },
+  {
+    ...TOOL_NAV_ITEMS[11]!,
+    eyebrow: "Visual linting · WCAG 2.2 + APCA contrast checker",
+    lead: "Audit any dark mode color palette written with CSS light-dark() and color-mix(in srgb, ...). Evaluate WCAG 2.1 and 2.2 contrast ratios (4.5:1 normal text, 3:1 large text) alongside APCA W3 0.0.98G-4g contrast, scan dark mode SVG snippets for hardcoded literals, and copy a 2 ms zero-browser node --test CI gate.",
+    faqs: [
+      {
+        question: "What is the minimum WCAG 2.1 and 2.2 contrast ratio for normal text in dark mode?",
+        answer:
+          "WCAG 2.1 and WCAG 2.2 Success Criterion 1.4.3 require at least 4.5:1 contrast for normal body text and 3:1 for large text (18 pt regular or 14 pt bold) in both light and dark modes, with AAA at 7:1. Because WCAG uses a symmetric luminance formula that over-scores dim dark-mode pairs, pair the 4.5:1 floor with APCA Lc (60 Lc for content text, 45 Lc for large or bold UI).",
+      },
+      {
+        question: "How does APCA contrast compare to WCAG 2.1 and 2.2 in a color palette contrast checker?",
+        answer:
+          "APCA (Accessible Perceptual Contrast Algorithm, W3 0.0.98G-4g, authored by Andrew Somers for the W3C WCAG 3 working draft) models polarity by scoring dark text on light grounds as positive +Lc and light text on dark grounds as negative -Lc. For #888888 on #000000, WCAG 2.1 and 2.2 report a passing 5.92:1 while APCA reports -38.6 Lc, flagging poor dark-mode legibility.",
+      },
+      {
+        question: "How does this checker complement Playwright accessibility testing and axe-core?",
+        answer:
+          "DOM-only axe-core rules inside Playwright accessibility testing often mark SVG text fills and layered color-mix() backgrounds as incomplete, and Playwright visual regression testing locks broken dark-mode SVGs into initial baselines. Running this 2 ms zero-browser Node token gate covers every palette and polarity before Chromium boots, while ra verifies final painted pixels, SVG fills, and layout geometry in Chromium.",
+      },
+    ],
+  },
 ];
 
 export function getToolBySlug(slug: string): ToolPageSpec | undefined {
@@ -2628,6 +2655,47 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "## Multi-surface migration checklist",
       "",
       ...samplePlan.actions.map((act) => `- ${act}`),
+      "",
+    );
+  } else if (tool.slug === "theme-contrast-checker") {
+    const vaporPreset = THEME_CONTRAST_PRESETS[0]!;
+    const audit = evaluateThemeContrast({
+      css: vaporPreset.css,
+      pairs: vaporPreset.pairs,
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    const modeSummaryLines: string[] = [];
+    for (const palette of audit.palettes) {
+      for (const polarity of audit.polarities) {
+        const subset = audit.rows.filter(
+          (r) => r.palette === palette && r.polarity === polarity,
+        );
+        const minWcagRow = subset.reduce((a, b) => (b.wcagRatio < a.wcagRatio ? b : a));
+        const minApcaRow = subset.reduce((a, b) => (b.apcaAbs < a.apcaAbs ? b : a));
+        modeSummaryLines.push(
+          `| **${palette}/${polarity}** | ${subset.length} | ${minWcagRow.wcagRatio.toFixed(2)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
+        );
+      }
+    }
+    const sampleTest = generateContrastNodeTest({
+      palettes: audit.palettes,
+      pairs: vaporPreset.pairs.slice(0, 6),
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    header.push(
+      "## Vapor 5-palette x 2-polarity contrast matrix",
+      "",
+      "| Theme mode | Evaluated pairs | Tightest WCAG 2.1 ratio | Tightest APCA W3 0.0.98G-4g Lc |",
+      "| --- | ---: | --- | --- |",
+      ...modeSummaryLines,
+      "",
+      "## Drop-in zero-browser `node --test` CI gate",
+      "",
+      "```js",
+      sampleTest,
+      "```",
       "",
     );
   }

@@ -5,6 +5,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import fc from "fast-check";
+import {
+  THEME_CONTRAST_PRESETS,
+  apcaContrastLc,
+  evaluateThemeContrast,
+  generateContrastNodeTest,
+  rgbEuclideanDelta,
+  wcagContrastRatio,
+} from "../../apps/web/src/lib/theme-contrast.ts";
 
 type Rgb = readonly [number, number, number];
 type Rgba = readonly [number, number, number, number];
@@ -226,6 +235,8 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
       "apps/web/src/components/blog/TrailFigures.tsx",
       "apps/web/src/components/blog/BrowserFigures.tsx",
       "apps/web/src/components/blog/RexFigures.tsx",
+      "apps/web/src/components/blog/DarkModeContrastFigures.tsx",
+      "apps/web/src/components/tools/ThemeContrastChecker.tsx",
     ];
     // Matches color-valued JSX/style attributes or object fields (`fill="#..."`, `color: "#..."`, etc.).
     const colorAttrRe =
@@ -239,5 +250,93 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
         `${rel} contains hardcoded light-mode color literals that break dark themes: ${hits.join(", ")}`,
       );
     }
+  });
+
+  it("satisfies WCAG 2.1 and APCA W3 0.0.98G-4g algebraic properties and preset boundaries", () => {
+    const rgbArb = fc.tuple(
+      fc.integer({ min: 0, max: 255 }),
+      fc.integer({ min: 0, max: 255 }),
+      fc.integer({ min: 0, max: 255 }),
+    ) as fc.Arbitrary<Rgb>;
+
+    fc.assert(
+      fc.property(rgbArb, rgbArb, (a, b) => {
+        const wAB = wcagContrastRatio(a, b);
+        const wBA = wcagContrastRatio(b, a);
+        assert.ok(wAB >= 1 && wAB <= 21.0001);
+        assert.ok(Math.abs(wAB - wBA) < 1e-12, "WCAG 2.1 must be symmetric");
+        assert.equal(wcagContrastRatio(a, a), 1);
+
+        const lcSame = apcaContrastLc(a, a);
+        assert.equal(lcSame, 0);
+        const lcAB = apcaContrastLc(a, b);
+        assert.ok(lcAB >= -109 && lcAB <= 107);
+        assert.ok(rgbEuclideanDelta(a, b) >= 0);
+      }),
+      { numRuns: 200 },
+    );
+
+    // APCA W3 0.0.98G-4g canonical reference vectors
+    assert.ok(Math.abs(apcaContrastLc([0, 0, 0], [255, 255, 255]) - 106.04) < 0.05);
+    assert.ok(Math.abs(apcaContrastLc([255, 255, 255], [0, 0, 0]) - -107.88) < 0.05);
+    assert.ok(Math.abs(apcaContrastLc([136, 136, 136], [255, 255, 255]) - 63.06) < 0.05);
+    assert.ok(Math.abs(apcaContrastLc([136, 136, 136], [0, 0, 0]) - -38.62) < 0.05);
+    assert.equal(apcaContrastLc([20, 20, 20], [25, 25, 22]), 0);
+    assert.ok(rgbEuclideanDelta([20, 20, 20], [25, 25, 22]) < 12);
+
+    // Preset invariants
+    const vaporPreset = THEME_CONTRAST_PRESETS.find((p) => p.id === "vapor-10-modes")!;
+    const vaporAudit = evaluateThemeContrast({
+      css: vaporPreset.css,
+      snippet: vaporPreset.snippet,
+      pairs: vaporPreset.pairs,
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    assert.equal(vaporAudit.palettes.length, 5);
+    assert.equal(vaporAudit.totalChecks, 110);
+    assert.equal(vaporAudit.wcagFailures, 0);
+    assert.equal(vaporAudit.literalFindings.length, 0);
+
+    const brokenPreset = THEME_CONTRAST_PRESETS.find((p) => p.id === "broken-dark-svg")!;
+    const brokenAudit = evaluateThemeContrast({
+      css: brokenPreset.css,
+      snippet: brokenPreset.snippet,
+      pairs: brokenPreset.pairs,
+      minWcag: 4.5,
+      minApca: 60,
+    });
+    assert.ok(brokenAudit.invisibleTrapCount >= 1);
+    assert.ok(brokenAudit.literalFindings.length >= 2);
+    assert.ok(brokenAudit.wcagFailures >= 2);
+
+    const catPreset = THEME_CONTRAST_PRESETS.find((p) => p.id === "catppuccin-tint-boundary")!;
+    const catAudit = evaluateThemeContrast({
+      css: catPreset.css,
+      snippet: catPreset.snippet,
+      pairs: catPreset.pairs,
+      minWcag: 4.5,
+      minApca: 60,
+    });
+    const teal13Light = catAudit.rows.find(
+      (r) => r.palette === "catppuccin" && r.polarity === "light" && r.bgToken === "--vb-tint-teal-13",
+    )!;
+    const teal10Light = catAudit.rows.find(
+      (r) => r.palette === "catppuccin" && r.polarity === "light" && r.bgToken === "--vb-tint-teal-10",
+    )!;
+    assert.equal(teal13Light.passesWcag, false);
+    assert.equal(teal13Light.passesApca, false);
+    assert.equal(teal10Light.passesWcag, true);
+    assert.equal(teal10Light.passesApca, true);
+
+    const generated = generateContrastNodeTest({
+      palettes: vaporAudit.palettes,
+      pairs: vaporPreset.pairs,
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    assert.ok(generated.includes("node:test"));
+    assert.ok(generated.includes("catppuccin"));
+    assert.ok(generated.includes("tokyo-night"));
   });
 });
