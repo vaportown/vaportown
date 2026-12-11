@@ -357,7 +357,11 @@ export function isVisionDataset(value: unknown): value is VisionDataset {
 }
 
 export function renderVisionMarkdown(dataset: VisionDataset, origin: string): string {
-  const base = origin.replace(/\/+$/, "");
+  let originEnd = origin.length;
+  while (originEnd > 0 && origin.charCodeAt(originEnd - 1) === 47) {
+    originEnd -= 1;
+  }
+  const base = origin.slice(0, originEnd);
   const sourceById = new Map(dataset.sources.map((s) => [s.id, s]));
   const promptById = new Map(dataset.prompts.map((p) => [p.id, p]));
   const lineageById = new Map(dataset.lineage.map((l) => [l.id, l]));
