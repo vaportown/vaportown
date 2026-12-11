@@ -5,12 +5,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { rememberWorkflowArticle } from "./lib/workflow-prerender";
+import { installCanvasRoundRectPolyfill } from "./lib/canvas-round-rect-polyfill";
 import { installObservability } from "./lib/analytics";
 import { router } from "./router";
 import "./styles/vapor.css";
 import "@vaportown/ui/styles.css";
 import "./styles/superlogical.css";
 
+installCanvasRoundRectPolyfill();
 installObservability();
 
 const rootEl = document.getElementById("root");

@@ -336,6 +336,38 @@ export function extractAssetUrl(message: string): string | undefined {
 }
 
 /**
+ * Decides whether a DOM resource load error (`<script>` / `<link>`) represents a
+ * real first-party app asset failure rather than noise from ad-blocked third-party
+ * beacons (e.g., `cloudflareinsights.com`), browser extensions, or aborted preload hints.
+ */
+export function shouldReportResourceError(
+  tag: string,
+  rel: string,
+  src: string,
+  pageOrigin: string,
+): boolean {
+  if (!src) return false;
+  const normalizedTag = tag.toLowerCase();
+  if (normalizedTag !== "script" && normalizedTag !== "link") return false;
+
+  // Non-blocking resource hints (preload, prefetch, modulepreload, icon) routinely
+  // abort on navigation or mobile connections and are not application crashes.
+  if (normalizedTag === "link") {
+    const normalizedRel = rel.toLowerCase().trim();
+    if (normalizedRel !== "stylesheet") return false;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(src, pageOrigin);
+  } catch {
+    return false;
+  }
+  if (parsed.origin !== pageOrigin) return false;
+  return parsed.pathname.startsWith("/assets/");
+}
+
+/**
  * Reports an exception to PostHog (`$exception` + `chunk_load_error` when relevant)
  * with deduplication and per-session rate limiting so bursty failures never flood quota.
  */
@@ -449,20 +481,18 @@ export function installObservability(): void {
       const target = event.target;
       if (target && target !== window && target instanceof HTMLElement) {
         const tag = target.tagName.toLowerCase();
+        const rel = tag === "link" ? ((target as HTMLLinkElement).rel || "") : "";
         const src =
           (target as HTMLScriptElement).src ||
           (target as HTMLLinkElement).href ||
           "";
-        if ((tag === "script" || tag === "link") && src) {
-          const isAsset = src.includes("/assets/");
+        if (shouldReportResourceError(tag, rel, src, window.location.origin)) {
           captureException(new Error(`Failed to load ${tag} resource: ${src}`), {
             source: "resource-error",
             handled: false,
             extra: { resource_tag: tag, asset_url: src },
           });
-          if (isAsset) {
-            attemptChunkRecoveryReload("resource-error", src);
-          }
+          attemptChunkRecoveryReload("resource-error", src);
         }
         return;
       }
@@ -494,8 +524,76 @@ export function installObservability(): void {
     }
   });
 
-  // 4. Page-load Navigation Timing vitals (once per page load)
+  // 4. Page-load Navigation, Paint, LCP, and CLS vitals (once per page load)
+  let lcpMs: number | undefined;
+  let clsTotal = 0;
+  let clsSupported = false;
+  let vitalsReported = false;
+  let lcpObserver: PerformanceObserver | null = null;
+  let clsObserver: PerformanceObserver | null = null;
+  let fallbackTimer: number | null = null;
+
+  const consumeLcpEntries = (entries: readonly PerformanceEntry[]) => {
+    const last = entries[entries.length - 1];
+    if (last && Number.isFinite(last.startTime)) {
+      lcpMs = Math.round(last.startTime);
+    }
+  };
+
+  const consumeClsEntries = (entries: readonly PerformanceEntry[]) => {
+    for (const entry of entries) {
+      const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+      if (!shift.hadRecentInput && typeof shift.value === "number" && Number.isFinite(shift.value)) {
+        clsTotal += shift.value;
+      }
+    }
+  };
+
+  if (typeof PerformanceObserver === "function") {
+    try {
+      lcpObserver = new PerformanceObserver((list) => consumeLcpEntries(list.getEntries()));
+      lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
+    } catch {
+      lcpObserver = null;
+    }
+    try {
+      clsObserver = new PerformanceObserver((list) => consumeClsEntries(list.getEntries()));
+      clsObserver.observe({ type: "layout-shift", buffered: true });
+      clsSupported = true;
+    } catch {
+      clsObserver = null;
+    }
+  }
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden") reportVitals();
+  };
+
   const reportVitals = () => {
+    if (vitalsReported) return;
+    vitalsReported = true;
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    window.removeEventListener("pagehide", reportVitals);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    if (lcpObserver) {
+      try {
+        consumeLcpEntries(lcpObserver.takeRecords());
+        lcpObserver.disconnect();
+      } catch {
+        // Ignore observer cleanup errors.
+      }
+    }
+    if (clsObserver) {
+      try {
+        consumeClsEntries(clsObserver.takeRecords());
+        clsObserver.disconnect();
+      } catch {
+        // Ignore observer cleanup errors.
+      }
+    }
     try {
       const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       if (!nav) return;
@@ -506,6 +604,8 @@ export function installObservability(): void {
         dom_content_loaded_ms: Math.round(Math.max(0, nav.domContentLoadedEventEnd)),
         load_ms: Math.round(Math.max(0, nav.loadEventEnd)),
         fcp_ms: fcp ? Math.round(fcp.startTime) : undefined,
+        lcp_ms: lcpMs,
+        cls: clsSupported ? Math.round(clsTotal * 1000) / 1000 : undefined,
         transfer_kb: Math.round((nav.transferSize || 0) / 1024),
         nav_type: nav.type,
       });
@@ -514,9 +614,18 @@ export function installObservability(): void {
     }
   };
 
+  window.addEventListener("pagehide", reportVitals);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  const scheduleFallback = () => {
+    if (!vitalsReported && fallbackTimer === null) {
+      fallbackTimer = window.setTimeout(reportVitals, 2500);
+    }
+  };
+
   if (document.readyState === "complete") {
-    window.setTimeout(reportVitals, 250);
+    scheduleFallback();
   } else {
-    window.addEventListener("load", () => window.setTimeout(reportVitals, 250), { once: true });
+    window.addEventListener("load", scheduleFallback, { once: true });
   }
 }

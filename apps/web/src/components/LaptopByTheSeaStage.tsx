@@ -25,7 +25,7 @@ import {
   generateBathymetryTextureData,
   toFftEngineParams,
 } from "@vaportown/mockups/leonida-ocean";
-import { captureException, trackEvent } from "../lib/analytics";
+import { trackEvent } from "../lib/analytics";
 import {
   getSeascapeWaveSignal,
   publishSeascapeSceneFrame,
@@ -659,8 +659,9 @@ export function LaptopByTheSeaStage() {
           alpha: false,
           powerPreference: "high-performance",
         });
-      } catch (err) {
-        captureException(err, { source: "LaptopByTheSeaStage:webgl-init", handled: true });
+      } catch {
+        // Expected on browsers/WebViews with WebGL disabled; degrade cleanly without
+        // polluting uncaught exception telemetry (still tracked via landing_stage_error).
         void trackEvent("landing_stage_error", { stage_type: "laptop-by-sea", reason: "webgl-unavailable" });
         setWebglFallback(true);
         return;
