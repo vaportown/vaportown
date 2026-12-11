@@ -6,6 +6,7 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
+import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
 import { POST_POST_QUANTUM_READINESS } from "./post-post-quantum-readiness";
 import { POST_REALTIME_OCEAN_SIMULATION } from "./post-realtime-ocean-simulation";
 import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
@@ -16,6 +17,7 @@ import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 import type { BlogPostDocument } from "./types";
 
 export const BLOG_POSTS: readonly BlogPostDocument[] = [
+  POST_MULTI_FORGE_PR_SHEPHERD,
   POST_DARK_MODE_CONTRAST,
   POST_WORKTREE_RUST_DISK_SPACE,
   POST_POST_QUANTUM_READINESS,

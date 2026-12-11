@@ -34,9 +34,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/harness": {
     path: "/harness",
-    title: "Vapor CLI · Pool and rotate coding agent subscriptions",
+    title: "Vapor CLI · Multi-forge PR shepherd, /btw messaging & rotation",
     description:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor selects your least-used login and swaps rate-limited sessions in place.",
+      "Wrap claude, codex, or agy across subscriptions, land and shepherd PRs across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps, and message via /btw.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
     ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",

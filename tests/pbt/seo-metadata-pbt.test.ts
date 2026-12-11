@@ -360,6 +360,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/ra/docs/findings",
           "/blog/visual-linting-without-screenshots",
           "/blog/dark-mode-contrast-linting",
+          "/blog/multi-forge-pr-shepherd-and-btw-messaging",
           "/blog/formal-verification-and-testing",
           "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
           "/models",

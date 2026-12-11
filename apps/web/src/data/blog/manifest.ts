@@ -13,6 +13,15 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "multi-forge-pr-shepherd-and-btw-messaging",
+    title: "Multi-forge PR shepherd and /btw messaging for coding agents",
+    dek: "Track, land, and revive pull requests across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps with vapord and non-interrupting /btw agent messaging.",
+    category: "Systems",
+    publishedAt: "2026-12-11",
+    readingMinutes: 12,
+    indexable: true,
+  },
+  {
     slug: "dark-mode-contrast-linting",
     title: "Why dark mode contrast checkers miss black-on-black SVG text",
     dek: "Dark SVG labels on charcoal passed Playwright accessibility testing. Why pixel-diff and axe-core miss dark mode, APCA vs WCAG 2.2, and a 2 ms token gate.",

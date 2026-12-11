@@ -64,9 +64,64 @@ const COMMANDS = [
     "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
   ],
   [
+    "vapor land [<url> | --no-merge | --list | --cancel]",
+    "Hand a pushed PR or MR on any supported forge to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
+  ],
+  [
+    "vapor prs track · list · sweep · revivals · ack",
+    "Shepherd internal and external upstream PRs or MRs across days and restarts with post-merge follow-ups and ground-truth revival packets.",
+  ],
+  [
+    "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
+    "Send non-interrupting /btw side-chat messages and correlated replies between live sessions without hijacking active turns.",
+  ],
+  [
     "vapor doctor",
     "Verify vapord, Rex, Vapor Browser, and account sign-ins. Pass --json for automation.",
   ],
+] as const;
+
+const FORGE_COVERAGE = [
+  {
+    forge: "GitHub / Enterprise",
+    term: "Pull request",
+    auth: "gh CLI (GH_HOST for Enterprise)",
+    prs: "Full (owner & author discovery, revivals, follow-ups)",
+    land: "Full (Actions job log tails, native auto-merge + recall)",
+    selfHosted: "Full (GHE)",
+  },
+  {
+    forge: "GitLab",
+    term: "Merge request",
+    auth: "glab CLI or GITLAB_TOKEN / GL_TOKEN",
+    prs: "Full (nested subgroups, group & author discovery, revivals)",
+    land: "Full (CI job trace logs, MWPS auto-merge + recall)",
+    selfHosted: "Full (self-managed)",
+  },
+  {
+    forge: "Bitbucket",
+    term: "Pull request",
+    auth: "BITBUCKET_TOKEN or username + app password",
+    prs: "Full (workspace & author discovery, revivals, follow-ups)",
+    land: "Full (commit statuses, check link, squash merge on green)",
+    selfHosted: "Full (Data Center)",
+  },
+  {
+    forge: "Forgejo / Gitea / Codeberg",
+    term: "Pull request",
+    auth: "FORGEJO_TOKEN / GITEA_TOKEN (optional for public repos)",
+    prs: "Full (owner & author discovery, revivals, follow-ups)",
+    land: "Full (commit statuses, check link, squash merge on green)",
+    selfHosted: "Full (any instance)",
+  },
+  {
+    forge: "Azure DevOps Repos",
+    term: "Pull request",
+    auth: "az CLI or AZURE_DEVOPS_EXT_PAT / AZDO_PAT",
+    prs: "Full (org/project & author discovery, revivals, follow-ups)",
+    land: "Full (PR statuses, check link, native auto-complete + recall)",
+    selfHosted: "Full (Azure DevOps Server)",
+  },
 ] as const;
 
 const SETUPS = [
@@ -295,6 +350,103 @@ export function HarnessPage() {
                 view them in Vapor.app.
               </p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 2b. Multi-forge PR Shepherd, landing, and /btw messaging */}
+      <section className="panel t-light" id="forges">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Multi-forge PR shepherd &amp; /btw messaging</div>
+          <div className="section-head">
+            <h2 className="section-title">
+              Ship pull requests across every major Git forge, not just GitHub
+            </h2>
+            <p className="section-lead">
+              Both <code>vapor prs</code> (durable PR Shepherd) and <code>vapor land</code>{" "}
+              (short-lived CI watcher and merge automation) share one multi-forge core in{" "}
+              <code>vapord</code> across GitHub, GitLab (including self-hosted nested subgroups),
+              Bitbucket, Forgejo / Gitea, and Azure DevOps Repos.
+            </p>
+          </div>
+
+          <div className="cols-3" style={{ marginBottom: 28 }}>
+            <article className="col-card">
+              <h3>PR Shepherd (<code>vapor prs</code>)</h3>
+              <p>
+                Tracks internal and external upstream PRs or MRs across days and daemon restarts.
+                Persists SQLite ground-truth revival packets (which verify current <code>main</code>{" "}
+                before writing code) and triggers post-merge follow-up work once an upstream fix lands.
+              </p>
+            </article>
+            <article className="col-card">
+              <h3>CI Landing (<code>vapor land</code>)</h3>
+              <p>
+                Lets coding sessions end their turn right after pushing instead of polling CI.
+                Reports failing checks and merge conflicts, merges on exact head-commit matches when
+                required checks pass, and recalls queued merges on <code>--cancel</code>.
+              </p>
+            </article>
+            <article className="col-card">
+              <h3>Courteous <code>/btw</code> (<code>vapor msg</code>)</h3>
+              <p>
+                Sends reviewer alerts and correlated agent-to-agent questions over{" "}
+                <code>/btw</code> side chat so live sessions answer without losing their active plan.
+                Pauses all delivery while a person is typing and never interpolates raw reviewer text.
+              </p>
+            </article>
+          </div>
+
+          <div className="doc-table-wrap" style={{ marginBottom: 24 }}>
+            <table className="doc-table">
+              <thead>
+                <tr>
+                  <th>Forge</th>
+                  <th>Item</th>
+                  <th>Auth / CLI</th>
+                  <th>PR Shepherd (<code>vapor prs</code>)</th>
+                  <th>Landing (<code>vapor land</code>)</th>
+                  <th>Self-hosted</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FORGE_COVERAGE.map((row) => (
+                  <tr key={row.forge}>
+                    <td>
+                      <strong>{row.forge}</strong>
+                    </td>
+                    <td>{row.term}</td>
+                    <td>
+                      <code>{row.auth}</code>
+                    </td>
+                    <td>{row.prs}</td>
+                    <td>{row.land}</td>
+                    <td>{row.selfHosted}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <TerminalFrame
+            title="Track any forge URL, hand off CI, and message another live session via /btw"
+            commands={[
+              "vapor prs track https://gitlab.com/acme/core/-/merge_requests/88 --external --followup-repo acme/app",
+              "vapor land https://dev.azure.com/contoso/payments/_git/ledger/pullrequest/903",
+              "vapor prs revivals   # inspect durable ground-truth revival packets",
+              "vapor msg send <session-id> \"Did the forge parser suite pass?\" --mode btw --expect-reply",
+            ]}
+          />
+
+          <div className="cta-row" style={{ marginTop: 22 }}>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "multi-forge-pr-shepherd-and-btw-messaging" }}
+              className="btn btn-primary"
+            >
+              <span>Read the multi-forge PR shepherd guide</span>
+              <NerdGlyph name="arrowRight" size="sm" />
+            </Link>
           </div>
         </div>
       </section>
