@@ -157,8 +157,20 @@ function cmdScanPrompts(args) {
   const home = homedir();
   const candidates = [];
 
+  const stripImageBlocks = (input) => {
+    let out = input;
+    for (;;) {
+      const start = out.indexOf("<image ");
+      if (start === -1) break;
+      const close = out.indexOf("</image>", start + 7);
+      if (close === -1) break;
+      out = out.slice(0, start) + out.slice(close + 8);
+    }
+    return out.trim();
+  };
+
   const consider = (provider, sessionAlias, timestampIso, rawText) => {
-    const clean = rawText.replace(/<image [\s\S]*?<\/image>/g, "").trim();
+    const clean = stripImageBlocks(rawText);
     if (!clean || SKIP_PROMPT_RE.test(clean)) return;
     const tsMs = Date.parse(timestampIso);
     if (!Number.isFinite(tsMs) || tsMs < minMs) return;
