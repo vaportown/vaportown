@@ -65,8 +65,10 @@ import { POST_REX_AND_VAPOR } from "./post-rex-and-vapor";
 import { POST_VAPOR_TRAIL } from "./post-vapor-trail";
 import { POST_VERIFICATION } from "./post-verification";
 import { POST_VISUAL_LINTING } from "./post-visual-linting";
+import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_WORKTREE_RUST_DISK_SPACE,
   POST_POST_QUANTUM_READINESS,
   POST_VAPOR_TRAIL,
   POST_VERIFICATION,
