@@ -67,8 +67,8 @@ export const DIRECTORY_CORE_ROUTES: readonly {
   {
     path: "/buildlog",
     mdPath: "/buildlog.md",
-    label: "32-Hour Multi-Agent Buildlog",
-    summary: "Verified multi-repo commits, formal verification ratchets, and Vapor Trail cost receipts.",
+    label: "Vapor Velocity Buildlog",
+    summary: "Daily tokens, lines of code, per-project PR traffic, and 24-hour activity grids across Vapor.",
   },
 ];
 

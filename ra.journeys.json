@@ -2,98 +2,38 @@
   "version": 1,
   "journeys": {
     "inspect-buildlog": {
-      "title": "Trace a day of commits, decisions and agent work",
-      "start": "Serve a fresh loopback build and set VAPOR_URL. Install its pinned Chromium with npx --no-install playwright-core install chromium. It opens the real capture at desktop and phone sizes, then exercises the same view with synthetic records.",
+      "title": "Inspect daily engineering velocity, project traffic, and 24-hour grids",
+      "start": "Serve a fresh loopback build and set VAPOR_URL. Install its pinned Chromium with npx --no-install playwright-core install chromium. It opens the real capture at desktop and 320 px phone sizes, then exercises recovery and the same views with synthetic records.",
       "steps": [
         {
-          "action": "Read the desktop opening and trace the indexed commits across repositories.",
-          "expect": "One mark represents each indexed commit on a common clock.",
-          "image": "01-desktop-essay.png"
+          "action": "Open /buildlog on desktop, check topline velocity totals, and switch through daily velocity slices (Tokens & lines, Commits & PRs, Lines + / −, Prompts & API fuel).",
+          "expect": "All slices update the daily chart and reconcile with the daily summary table. Duplicated verification ratchet panels are absent and the page links cleanly to /blog/formal-verification-and-testing.",
+          "image": "01-desktop-velocity.png"
         },
         {
-          "action": "Select a wave on the timeline, focus the busiest hour, then return to a wave and open its instruction.",
-          "expect": "A wave highlights its commits and updates all lane counts on the full-day clock. Zoom shows a peak 60-minute interval. Selecting a wave restores the day and its instruction link moves keyboard focus into the chronicle.",
-          "image": "01a-busiest-hour.png"
+          "action": "Inspect Traffic by project and day, switch metrics across Changed lines, Commits, Merged PRs, and Files, filter to one project, then clear the filter.",
+          "expect": "Daily project share bars and the project matrix reconcile with overall totals. Selecting a project filters the daily views below and displays an active filter control.",
+          "image": "02-project-matrix.png"
         },
         {
-          "action": "Select a wave, read its instruction and inspect the full account and public receipts.",
-          "expect": "The selected wave presents its strategy and prompt. Opening the notes reveals the narrative. Previous and next controls move across the filtered waves.",
-          "image": "01b-strategic-chronicle.png"
+          "action": "Scroll through Work by day from beginning to now, switch 24-hour grid metrics and day order, and click a peak hour to inspect its commits.",
+          "expect": "Every day displays a complete 24-hour grid (00 to 23) alongside its shipped waves. Selecting an hour opens its exact per-project breakdown and GitHub commit links.",
+          "image": "03-daily-hourly-grid.png"
         },
         {
-          "action": "Select a repository in the work record, then follow a prompting pattern to its wave from a restrictive or empty chronicle search.",
-          "expect": "Opening the instruction clears the chronicle search and restores the full wave picker. The work record keeps its selected repository.",
-          "image": "01c-prompting-patterns.png"
+          "action": "Inspect the token census, expand parent/worker counters, and step through Antigravity, Codex, and Claude provider distributions.",
+          "expect": "Observed parent and worker token ledgers agree with the headline, and provider distributions update on shared axes without overflow.",
+          "image": "04-tokens-and-sources.png"
         },
         {
-          "action": "Step through the five verification layers, follow a recorded payoff to its wave, and compare the six ceiling and floor ratchets with their public receipts.",
-          "expect": "All five layers expose their toolchain, boundaries, and indexed payoffs; six real CI ceiling and throughput-floor ratchets link to their PRs and CI clocks, while synthetic captures borrow none.",
-          "image": "01d-ratchets.png"
+          "action": "Open /buildlog on a 320 px dark touch phone, switch velocity slices, and tap an hour inside the 6x4 hourly grid.",
+          "expect": "Charts, scrollable tables, 24-hour grid cells, and expanded hour receipts remain readable without horizontal overflow.",
+          "image": "05-phone-velocity.png"
         },
         {
-          "action": "Inspect a delivery from request through merge, report and the next recorded human request. Change pull requests using the keyboard.",
-          "expect": "Stage counts and timings agree with observed PR and conversation records. An already-open PR retains its earlier timestamp, and absent feedback stays unmeasured.",
-          "image": "10-delivery-cycle.png"
-        },
-        {
-          "action": "Read the delivery clock on a phone and inspect the recorded check jobs for a qualifying pull request.",
-          "expect": "Parallel jobs retain their own start and finish times. The chart and case controls fit the viewport, including when a trace has no CI sample.",
-          "image": "10b-phone-cycle.png"
-        },
-        {
-          "action": "Filter repositories by a few letters. Try an absent repository, dismiss the search, then choose a match with the keyboard or touch.",
-          "expect": "An empty search result leaves the chart intact. Escape returns to the selector. Choosing a match updates the hourly changes.",
-          "image": "02-phone-repository-search.png"
-        },
-        {
-          "action": "Read the busiest clock hour, select another hour with the keyboard and follow the largest change to its commit.",
-          "expect": "Hourly counts reconcile with the indexed commits. Each selected hour shows its additions, removals, four quarter-hours and source links. Empty hours retain their place in the record.",
-          "image": "02-hourly-code-volume.png"
-        },
-        {
-          "action": "Expand delivery metrics and compare Antigravity, Codex, and the prepared Claude source.",
-          "expect": "Six measurements match each selected source; an empty source shows unavailable estimates while every provider keeps the same comparison axes.",
-          "image": "03-provider-distributions.png"
-        },
-        {
-          "action": "Choose a prompt return and replay its request, merge, report, and last observation.",
-          "expect": "The selected prompt facts and public PR link match the recorded evidence; keyboard scrubbing and landmark controls update the same trace.",
-          "image": "04-observed-delivery-trace.png"
-        },
-        {
-          "action": "Search the chronicle for an absent phrase, then choose Show all work and open the first ledger.",
-          "expect": "Clearing the search restores all strategic waves. Their links match the indexed commits, and the work record keeps its selected repository.",
-          "image": "05-empty-chronicle-filter.png"
-        },
-        {
-          "action": "Open the essay on a 320 px phone, focus its busiest hour and follow a wave before exploring source and code volume controls.",
-          "expect": "The phone opening shows the repository timeline. Keyboard and touch controls fit the viewport and reuse the same capture.",
-          "image": "06a-phone-opening.png"
-        },
-        {
-          "action": "Tap an hour on a 320 px phone, then return to the repository’s busiest hour.",
-          "expect": "Each hour opens in place. The numbers, type and receipt controls stay readable within the screen width.",
-          "image": "06-phone-code-volume.png"
-        },
-        {
-          "action": "Open the real page with a malformed synthetic capture, then retry it.",
-          "expect": "A readable recovery message appears; retry opens a deterministic three-provider fixture without changing the public cache.",
-          "image": "07-synthetic-capture-recovery.png"
-        },
-        {
-          "action": "Inspect synthetic Claude returns and a prompt with multiple delivered PRs.",
-          "expect": "The same page supports future Claude measurements, UTC timestamps, individual PR traces and public receipts. Changing the capture date at local midnight selects the busiest hour for that day.",
-          "image": "08-synthetic-claude-trace.png"
-        },
-        {
-          "action": "Read the token breakdown and inspect the separate parent and worker records.",
-          "expect": "Input plus output agrees with the headline. Cache reads count once inside input. Measured parents and discovered workers have distinct coverage, and the fixture preserves unavailable counters.",
-          "image": "09-token-ledger.png"
-        },
-        {
-          "action": "Read the Trail fuel total and open its delivery-wave breakdown.",
-          "expect": "Priced records sum to the reference fuel total. Every matched turn appears in one group. A capture without Trail measurements preserves its existing token record.",
-          "image": "10-trail-fuel.png"
+          "action": "Load /buildlog with a malformed capture response, then click Try the capture again to load the synthetic three-provider fixture.",
+          "expect": "A readable recovery message and Markdown fallback appear; retry loads the synthetic dataset cleanly across all velocity charts, project matrix rows, and 24-hour grids.",
+          "image": "06-recovery.png"
         }
       ],
       "run": [
@@ -104,21 +44,15 @@
       ],
       "sources": [
         "apps/web/src/routes/BuildlogPage.tsx",
-        "apps/web/src/components/buildlog/EssayAtlas.tsx",
-        "packages/ui/src/SearchSelect.tsx",
-        "packages/ui/src/search-select.ts",
-        "apps/web/src/components/buildlog/EssayMethod.tsx",
-        "apps/web/src/components/buildlog/EssayCycle.tsx",
-        "packages/domain/src/buildlog-cycle.ts",
-        "packages/domain/src/buildlog-foundations.ts",
+        "apps/web/src/components/buildlog/VelocityDailyChart.tsx",
+        "apps/web/src/components/buildlog/VelocityProjectMatrix.tsx",
+        "apps/web/src/components/buildlog/VelocityDailyLog.tsx",
         "apps/web/src/components/buildlog/EssayTokens.tsx",
         "apps/web/src/components/buildlog/EssayTrail.tsx",
-        "packages/domain/src/buildlog-trail.ts",
-        "apps/web/src/components/buildlog/EssayChronicle.tsx",
-        "apps/web/src/components/buildlog/EssayVolume.tsx",
         "apps/web/src/components/buildlog/EssayDistributions.tsx",
-        "apps/web/src/components/buildlog/EssayPrompt.tsx",
-        "packages/domain/src/buildlog-essay.ts",
+        "apps/web/src/styles/buildlog-velocity.css",
+        "packages/domain/src/buildlog-velocity.ts",
+        "packages/domain/src/buildlog.ts",
         "scripts/buildlog-journey.cjs",
         "scripts/fixtures/buildlog-essay-fixture.cjs"
       ]

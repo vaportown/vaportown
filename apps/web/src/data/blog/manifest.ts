@@ -32,11 +32,11 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   },
   {
     slug: "formal-verification-and-testing",
-    title: "How we verify seven agent commits an hour in 40 seconds of CI",
-    dek: "At seven merges an hour across eight repositories, manual diff review misses race conditions. A five-layer funnel from types to TLA+ catches them in 40 seconds.",
+    title: "How we verify agent-written code across five layers",
+    dek: "Parallel coding agents break example-based testing. Vapor pairs strict zero-I/O cores, property tests, seeded simulation, TLA+, Tamarin, Lean 4, and Kani.",
     category: "Verification",
     publishedAt: "2026-12-06",
-    readingMinutes: 19,
+    readingMinutes: 18,
     indexable: true,
   },
   {
@@ -116,7 +116,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [ra Visual Linter](${base}/ra.md): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
     `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
     `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
-    `- [Building Vapor (Buildlog)](${base}/buildlog.md): 32-hour multi-repository commit chronicle, CI verification ratchets, and measured Vapor Trail token receipts.`,
+    `- [Building Vapor (Buildlog)](${base}/buildlog.md): Multi-slice daily velocity log covering tokens, lines of code, per-project PR traffic, and 24-hour activity grids.`,
     `- [Plans and Pricing](${base}/pricing.md): Free local Missions and subscription switching on macOS and Linux. Vapor Pro ($10/mo) connects hosts and paired devices over Cloud Relay.`,
     `- [Download and Install](${base}/download.md): Installers for Apple silicon macOS 14+, Linux x86_64 and ARM64, Vapor Browser, and Vapor Trail.`,
     `- [Full LLM Reference](${base}/llms-full.txt): Single-file Markdown bundle of all Vapor product specs, documentation guides, and engineering essays.`,
