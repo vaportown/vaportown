@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@hraness/ra";
-import { assertReadableOverlay, assertViewport } from "./navigation-assertions.mjs";
+import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport } from "./navigation-assertions.mjs";
 import { verifySiteTypography } from "./navigation-typography.mjs";
 
 const base = process.env.VAPOR_URL;
@@ -276,6 +276,7 @@ async function desktopDocs(page, size) {
   await page.keyboard.press("Enter");
   await page.waitForURL("**/docs/getting-started");
   await page.getByRole("heading", { level: 1 }).waitFor();
+  await assertSyntaxHighlighting(page, "/docs/getting-started");
   await trigger.click();
   await menu.waitFor();
   await page.mouse.click(2, size.height - 2);
