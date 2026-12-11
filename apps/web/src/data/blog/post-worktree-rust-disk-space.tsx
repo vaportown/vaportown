@@ -37,7 +37,7 @@ const sections = [
 
 | Source on disk | Measured size | Cause | Structural fix |
 | --- | ---: | --- | --- |
-| Temporary Rust and Swift worktree builds | 565 GiB | Parallel agents created per-task worktrees and target folders without teardown | Lean Cargo dev profile, sandbox-safe \`sccache\`, hourly \`lsof\` janitor |
+| Temporary Rust and Swift worktree builds | 565 GiB | Parallel agents created per-session worktrees and target folders without teardown | Lean Cargo dev profile, sandbox-safe \`sccache\`, hourly \`lsof\` janitor |
 | Idle branch checkouts (Cargo, SwiftPM, Xcode) | 242 GiB | Full DWARF debuginfo on dependencies and per-worktree \`SourcePackages\` clones | Strip dep debuginfo, shared Xcode package cache, 24h to 48h janitor sweep |
 | System temp, Clang, and locked \`node_modules\` | 79 GiB | Abandoned webpack bundles, test scratchpads, and lockfile-reproducible installs | Hourly janitor covering temp prefixes and lockfile-backed \`node_modules\` |
 | Dormant models, datasets, and old research trees | 310 GiB | Months of unused GGUF/MLX weights, trial runs, and dated worktrees on internal SSD | 2 to 3x/week Vapor Mission archiving to external SSD with SHA-256 and symlinks |
@@ -207,7 +207,7 @@ On its first live run, the janitor reclaimed 49 GB of newly idle overnight targe
 
 That is where **Vapor** and **Vapor Missions** close the loop across the whole workflow:
 
-1. **During active work ([Vapor CLI](/harness)):** Vapor pools your Claude Code, Codex, and Antigravity accounts, swaps rate-limited sessions live in the same terminal pane, and hands finished PRs to \`vapor land\` so task worktrees get removed once merged instead of rotting on disk.
+1. **During active work ([Vapor CLI](/harness)):** Vapor pools your Claude Code, Codex, and Antigravity accounts, swaps rate-limited sessions live in the same terminal pane, and hands finished PRs to \`vapor land\` so session worktrees get removed once merged instead of rotting on disk.
 2. **Every hour (Layer 2 LaunchAgent):** The deterministic janitor sweeps idle Rust, Swift, Xcode, and Node build artifacts with dual \`lsof\` checks and writes a JSON status file.
 3. **Two to three times a week ([Vapor Missions](/app#missions)):** A routine Mission inspects Layer 1 and Layer 2 health, compares top-level directory growth against its last checkpoint, proposes new cache patterns to fold into the janitor, and archives dormant assets (14+ days idle, 2+ GiB, zero open handles) to an external volume with full SHA-256 readback verification and local symlinks.
 
