@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useState } from "react";
+import { trackEvent } from "../lib/analytics";
 import {
   cleanLangTag,
   escapeFallbackHtml,
@@ -19,6 +20,8 @@ export interface CodeBlockProps {
   readonly title?: string | undefined;
   readonly lineNumbers?: boolean | undefined;
   readonly className?: string | undefined;
+  /** Optional allowlisted telemetry target name reported on successful copy. */
+  readonly copyEventTarget?: string | undefined;
 }
 
 const SHELL_LIKE = new Set(["bash", "text"]);
@@ -33,6 +36,7 @@ export function CodeBlock({
   title,
   lineNumbers,
   className,
+  copyEventTarget,
 }: CodeBlockProps) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -80,6 +84,12 @@ export function CodeBlock({
     try {
       await navigator.clipboard.writeText(trimmed);
       setCopyState("copied");
+      if (copyEventTarget) {
+        void trackEvent("install_command_copied", {
+          install_target: copyEventTarget,
+          lang: resolvedLang,
+        });
+      }
     } catch {
       // Clipboard access can be refused (permissions, insecure context); say
       // so, and the reader can still select the text by hand.

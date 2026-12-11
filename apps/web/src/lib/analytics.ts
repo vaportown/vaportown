@@ -38,7 +38,9 @@ export type AnalyticsEventName =
   | "$exception"
   | "landing_stage_loaded"
   | "$pageview"
-  | "page_load_vitals";
+  | "page_load_vitals"
+  | "install_command_copied"
+  | "download_cta_clicked";
 
 type PropValue = string | number | boolean | null | undefined;
 

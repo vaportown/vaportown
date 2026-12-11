@@ -5,12 +5,14 @@ import { Link } from "@tanstack/react-router";
 import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { INSTALL } from "../data/product";
+import { trackEvent } from "../lib/analytics";
 import "../styles/download.css";
 
 const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
 
 const OPTIONS = [
   {
+    target: "mac",
     title: "Mac app and CLI",
     cmd: INSTALL.mac,
     body: (
@@ -18,13 +20,20 @@ const OPTIONS = [
         Vapor.app (with its <Kbd keys="cmd+o" platform="mac" /> window and Vapor Browser), <code>vapor</code>{" "}
         and <code>vapord</code> for Apple silicon Macs on macOS 14 or later.
         Developer ID signed, Apple notarized and updated through Sparkle 2.{" "}
-        <a href={RELEASES} target="_blank" rel="noreferrer" className="sl-link">
+        <a
+          href={RELEASES}
+          target="_blank"
+          rel="noreferrer"
+          className="sl-link"
+          onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_releases" })}
+        >
           Releases
         </a>
       </>
     ),
   },
   {
+    target: "cli",
     title: "CLI only",
     cmd: INSTALL.cli,
     body: (
@@ -35,6 +44,7 @@ const OPTIONS = [
     ),
   },
   {
+    target: "browser",
     title: "Vapor Browser",
     cmd: INSTALL.browser,
     body: (
@@ -46,6 +56,7 @@ const OPTIONS = [
     ),
   },
   {
+    target: "cargo",
     title: "From source",
     cmd: INSTALL.cargo,
     body: (
@@ -87,7 +98,12 @@ export function DownloadPage() {
                 <h3>{option.title}</h3>
                 <p>{option.body}</p>
               </div>
-              <CodeBlock code={option.cmd} lang="bash" className="install-cmd" />
+              <CodeBlock
+                code={option.cmd}
+                lang="bash"
+                className="install-cmd"
+                copyEventTarget={option.target}
+              />
             </article>
           ))}
         </div>
@@ -111,7 +127,12 @@ export function DownloadPage() {
                 .
               </p>
             </div>
-            <CodeBlock code={START} lang="bash" className="install-cmd" />
+            <CodeBlock
+              code={START}
+              lang="bash"
+              className="install-cmd"
+              copyEventTarget="start"
+            />
           </article>
 
           <article className="install-row">
@@ -123,7 +144,12 @@ export function DownloadPage() {
                 window, apart from your browser.
               </p>
             </div>
-            <CodeBlock code={INSTALL.claudeReset} lang="bash" className="install-cmd" />
+            <CodeBlock
+              code={INSTALL.claudeReset}
+              lang="bash"
+              className="install-cmd"
+              copyEventTarget="reset"
+            />
           </article>
 
           <article className="install-row">
@@ -141,7 +167,12 @@ export function DownloadPage() {
                 .
               </p>
             </div>
-            <CodeBlock code="vapor login" lang="bash" className="install-cmd" />
+            <CodeBlock
+              code="vapor login"
+              lang="bash"
+              className="install-cmd"
+              copyEventTarget="login"
+            />
           </article>
         </div>
 

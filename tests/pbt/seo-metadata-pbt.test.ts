@@ -828,4 +828,96 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       { numRuns: 60 },
     );
   });
+
+  it("includes Ahrefs ownership verification meta tag in index.html and built landing HTML", () => {
+    const expectedToken = "0b2f1724647b28877981e5fc6c95941684105959e8d6a489d5a1b71fb3656b2c";
+    const sourceIndex = readFileSync(path.join(ROOT, "apps/web/index.html"), "utf8");
+    assert.match(
+      sourceIndex,
+      new RegExp(`<meta\\s+name="ahrefs-site-verification"\\s+content="${expectedToken}"\\s*/>`),
+      "apps/web/index.html must include the Ahrefs site verification meta tag",
+    );
+
+    if (existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) {
+      for (const route of ["/", "/harness", "/download", "/browser", "/pricing"]) {
+        const htmlPath =
+          route === "/"
+            ? path.join(DIST_CLIENT_DIR, "index.html")
+            : path.join(DIST_CLIENT_DIR, route.slice(1), "index.html");
+        const html = readFileSync(htmlPath, "utf8");
+        assert.ok(
+          html.includes(`name="ahrefs-site-verification"`) && html.includes(expectedToken),
+          `Built HTML for ${route} must preserve ahrefs-site-verification meta tag`,
+        );
+      }
+    }
+  });
+
+  it("pre-renders rich semantic HTML for the top 5 landing routes without duplicate H1s", async () => {
+    const { INSTALL, REPOS } = await import("../../apps/web/src/data/product.ts");
+    const { PRERENDERED_LANDING_ROUTES, renderLandingRouteHtml } = await import(
+      "../../apps/web/blog/landing-prerender.mjs"
+    );
+
+    const expectations: ReadonlyArray<{
+      readonly route: string;
+      readonly heading: string;
+      readonly mustInclude: readonly string[];
+    }> = [
+      {
+        route: "/",
+        heading: "Run your swarm. Open-source. Local-first. Malleable.",
+        mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"'],
+      },
+      {
+        route: "/harness",
+        heading: "Rotate rate-limited agents live in the same pane",
+        mustInclude: [INSTALL.cli, "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
+      },
+      {
+        route: "/download",
+        heading: "Install Vapor and import your signed-in accounts",
+        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor pool import"],
+      },
+      {
+        route: "/browser",
+        heading: "Share one web sign-in across every coding agent",
+        mustInclude: [INSTALL.browser, "WKWebsiteDataStore", "--epoch", 'href="/docs/vapor-browser"'],
+      },
+      {
+        route: "/pricing",
+        heading: "Run free locally or connect your devices with Vapor Pro",
+        mustInclude: ["$0", "$10 / month", "Cloud Relay", 'href="/download"'],
+      },
+    ];
+
+    assert.equal(PRERENDERED_LANDING_ROUTES.size, 5);
+    assert.equal(renderLandingRouteHtml("/auth", { INSTALL, REPOS }), null);
+
+    for (const spec of expectations) {
+      assert.ok(PRERENDERED_LANDING_ROUTES.has(spec.route), `Missing ${spec.route} in PRERENDERED_LANDING_ROUTES`);
+      const fragment = renderLandingRouteHtml(spec.route, { INSTALL, REPOS });
+      assert.ok(fragment && fragment.length > 400, `Expected non-empty prerendered HTML for ${spec.route}`);
+      const h1s = fragment.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g) ?? [];
+      assert.equal(h1s.length, 1, `Expected exactly 1 <h1> in prerendered ${spec.route}, got ${h1s.length}`);
+      assert.ok(h1s[0]!.includes(spec.heading), `Expected heading "${spec.heading}" on ${spec.route}`);
+      assert.ok(!fragment.includes("\u2014"), `Em dash in prerendered HTML for ${spec.route}`);
+      for (const needle of spec.mustInclude) {
+        assert.ok(fragment.includes(needle), `Prerendered ${spec.route} missing "${needle}"`);
+      }
+
+      if (existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) {
+        const htmlPath =
+          spec.route === "/"
+            ? path.join(DIST_CLIENT_DIR, "index.html")
+            : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
+        const builtHtml = readFileSync(htmlPath, "utf8");
+        assert.ok(!builtHtml.includes('<div id="root"></div>'), `Built ${spec.route} must not ship an empty root`);
+        assert.ok(builtHtml.includes(`<div id="root"><main data-prerendered-route="${spec.route}">`), `Built ${spec.route} missing prerendered main`);
+        const builtH1s = builtHtml.match(/<h1\b[^>]*>/g) ?? [];
+        assert.equal(builtH1s.length, 1, `Built ${spec.route} must have exactly 1 <h1>`);
+        assert.ok(builtHtml.includes(spec.heading), `Built ${spec.route} missing heading`);
+      }
+    }
+  });
 });

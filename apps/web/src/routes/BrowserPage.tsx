@@ -8,6 +8,7 @@ import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { INSTALL, REPOS } from "../data/product";
+import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
 const WorkflowDemo = lazy(() => import("../components/WorkflowDemo"));
@@ -80,7 +81,11 @@ export function BrowserPage() {
                 and skip Chrome.
               </p>
               <div className="cta-row">
-                <a href="#install" className="btn btn-primary">
+                <a
+                  href="#install"
+                  className="btn btn-primary"
+                  onClick={() => void trackEvent("download_cta_clicked", { cta_location: "browser_hero", cta_target: "browser_install" })}
+                >
                   <span>Install Vapor Browser</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </a>
@@ -112,6 +117,7 @@ export function BrowserPage() {
                     content: (
                       <TerminalFrame
                         title="One time per site and profile"
+                        copyEventTarget="browser_signin"
                         commands={[
                           "vapor-browser login work https://console.example.com --message \"Sign in to the work console\"",
                           "# a window opens; sign in; click Return to agent",
@@ -125,6 +131,7 @@ export function BrowserPage() {
                     content: (
                       <TerminalFrame
                         title="Any agent, any subscription"
+                        copyEventTarget="browser_agent"
                         commands={[
                           "vapor-browser open https://console.example.com --profile work",
                           "vapor-browser snapshot tab_1        # compact @e1, @e2 refs + epoch",
@@ -140,6 +147,7 @@ export function BrowserPage() {
                     content: (
                       <TerminalFrame
                         title="Handoff a prompt or record a reusable workflow"
+                        copyEventTarget="browser_handoff"
                         commands={[
                           'vapor-browser show tab_1 --wait --message "Enter the code from your authenticator"',
                           "vapor-browser teach tab_1 --as check-staging",
@@ -473,6 +481,7 @@ export function BrowserPage() {
 
           <TerminalFrame
             title="Apple silicon, macOS 14+"
+            copyEventTarget="browser"
             commands={[
               INSTALL.browser,
               "vapor-browser service install   # run daemon in the background",
@@ -514,7 +523,11 @@ export function BrowserPage() {
               <span>Read browser guide</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
-            <Link to="/download" className="btn">
+            <Link
+              to="/download"
+              className="btn"
+              onClick={() => void trackEvent("download_cta_clicked", { cta_location: "browser_footer_cta", cta_target: "download" })}
+            >
               <span>Download Vapor</span>
             </Link>
             <Link

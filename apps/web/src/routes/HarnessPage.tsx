@@ -7,6 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { INSTALL, REPOS } from "../data/product";
+import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
   import("../components/LiveMockupFrame").then((m) => ({
@@ -240,6 +241,7 @@ export function HarnessPage() {
                     content: (
                       <TerminalFrame
                         title="macOS and Linux"
+                        copyEventTarget="cli"
                         commands={[
                           INSTALL.cli,
                           '[ "$(uname -s)" = "Darwin" ] && vapor daemon install || (vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &)',
@@ -255,6 +257,7 @@ export function HarnessPage() {
                     content: (
                       <TerminalFrame
                         title="Inspect, add, pause, or claim a reset"
+                        copyEventTarget="harness_accounts"
                         commands={[
                           "vapor   # full-screen TUI: usage and resets per account",
                           "vapor pool add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",
@@ -270,6 +273,7 @@ export function HarnessPage() {
                     content: (
                       <TerminalFrame
                         title="Share one account pool over an SSH tunnel"
+                        copyEventTarget="harness_fleet"
                         commands={[
                           "# Replace pool-host with the machine running vapord",
                           "ssh -fN -L 17845:127.0.0.1:7845 user@pool-host",
@@ -470,6 +474,7 @@ export function HarnessPage() {
 
           <TerminalFrame
             title="Track any forge URL, hand off CI, and message another live session via /btw"
+            copyEventTarget="harness_forges"
             commands={[
               "vapor prs forges     # print the 10-forge coverage matrix (--json supported)",
               "vapor prs track https://lists.sr.ht/~sircmpwn/sr.ht-dev/patches/54321 --external",
@@ -621,6 +626,7 @@ export function HarnessPage() {
               to="/download"
               className="sl-link"
               style={{ alignSelf: "center", marginLeft: 6 }}
+              onClick={() => void trackEvent("download_cta_clicked", { cta_location: "harness_footer_cta", cta_target: "download" })}
             >
               Download Vapor →
             </Link>

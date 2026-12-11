@@ -12,6 +12,7 @@ import {
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
 import { INSTALL } from "../data/product";
+import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
 const LiveMockupFrame = lazyWithRetry(
@@ -96,7 +97,11 @@ export function HomePage() {
                 and iPhone, and malleable by conversation.
               </p>
               <div className="cta-row">
-                <Link to="/download" className="btn btn-primary">
+                <Link
+                  to="/download"
+                  className="btn btn-primary"
+                  onClick={() => void trackEvent("download_cta_clicked", { cta_location: "home_hero", cta_target: "download" })}
+                >
                   <span>Download Vapor</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </Link>
@@ -125,6 +130,7 @@ export function HomePage() {
                     content: (
                       <TerminalFrame
                         title="Apple silicon, macOS 14+"
+                        copyEventTarget="mac"
                         commands={[
                           INSTALL.mac,
                           "vapor daemon install",
@@ -139,6 +145,7 @@ export function HomePage() {
                     content: (
                       <TerminalFrame
                         title="macOS (Apple silicon)"
+                        copyEventTarget="cli-macos"
                         commands={[
                           INSTALL.cli,
                           "vapor daemon install",
@@ -154,6 +161,7 @@ export function HomePage() {
                     content: (
                       <TerminalFrame
                         title="Linux x86_64 and ARM64"
+                        copyEventTarget="cli-linux"
                         commands={[
                           INSTALL.cli,
                           "nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &",
@@ -169,6 +177,7 @@ export function HomePage() {
                     content: (
                       <TerminalFrame
                         title="From source (stable Rust)"
+                        copyEventTarget="cargo"
                         commands={[INSTALL.cargo, "vapor pool import", "vapor"]}
                       />
                     ),
@@ -688,7 +697,11 @@ export function HomePage() {
             </p>
           </div>
           <div className="cta-row">
-            <Link to="/download" className="btn btn-primary">
+            <Link
+              to="/download"
+              className="btn btn-primary"
+              onClick={() => void trackEvent("download_cta_clicked", { cta_location: "home_footer_cta", cta_target: "download" })}
+            >
               <span>Download Vapor</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>

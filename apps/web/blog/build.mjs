@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -1279,8 +1280,9 @@ export function emitStaticBlogHtmlPlugin() {
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
-        if (routePath === "/") {
-          html = html.replace('<div id="root"></div>', '<div id="root"><nav aria-label="Resources"><a href="/workflows">Workflows</a></nav></div>');
+        const landingBody = renderLandingRouteHtml(routePath, bundle);
+        if (landingBody) {
+          html = html.replace('<div id="root"></div>', () => `<div id="root">${landingBody}</div>`);
         } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
           if (routePath !== "/workflows") {
             if (routePath === "/workflows/editorial-missions") {
