@@ -242,12 +242,14 @@ const WEB_CLIENT: TelemetryClient = {
     },
     webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: NAME } },
     page_load_vitals: {
-      summary: "Page load timings from the browser's Navigation Timing API.",
+      summary: "Page load timings from the browser's Navigation Timing, Paint Timing, LCP, and CLS APIs.",
       props: {
         ttfb_ms: MS,
         dom_content_loaded_ms: MS,
         load_ms: MS,
         fcp_ms: MS,
+        lcp_ms: MS,
+        cls: { kind: "number", min: 0, max: 100 },
         transfer_kb: { kind: "int", min: 0, max: 1_000_000 },
         nav_type: enumOf("navigate", "reload", "back_forward", "prerender"),
       },

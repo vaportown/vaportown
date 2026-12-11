@@ -537,16 +537,24 @@ interface AuthenticatedActor {
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
     const url = new URL(request.url);
-    if (url.hostname === "www.vapor.town") {
+    if (
+      url.hostname === "www.vapor.town" ||
+      (url.hostname === "vapor.town" && url.protocol === "http:")
+    ) {
       const canonical = new URL(request.url);
       canonical.protocol = "https:";
       canonical.hostname = "vapor.town";
+      canonical.port = "";
       return Response.redirect(canonical.toString(), 301);
     }
-    if (url.hostname === "www.vaportown.co") {
+    if (
+      url.hostname === "www.vaportown.co" ||
+      (url.hostname === "vaportown.co" && url.protocol === "http:")
+    ) {
       const mirror = new URL(request.url);
       mirror.protocol = "https:";
       mirror.hostname = "vaportown.co";
+      mirror.port = "";
       return Response.redirect(mirror.toString(), 301);
     }
     const mirrorHost = isMirrorHost(url.hostname);

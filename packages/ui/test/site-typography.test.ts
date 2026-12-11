@@ -74,16 +74,42 @@ test("every HTML entry loads the shared foundation and all four local faces reso
   }
   assert.equal(postcss.list.comma(VAPOR_FONT_FAMILY)[0], '"OpenMono Nerd"');
   const sources: string[] = [];
+  const rangesByFace = new Map<string, Array<[number, number]>>();
   sheet.walkAtRules("font-face", face => {
+    let weight = "400";
+    let style = "normal";
+    let rangeValue = "";
+    face.walkDecls("font-weight", d => { weight = d.value.trim(); });
+    face.walkDecls("font-style", d => { style = d.value.trim(); });
+    face.walkDecls("unicode-range", d => { rangeValue = d.value.trim(); });
     face.walkDecls("src", declaration => {
-      const match = /^url\("\/fonts\/(OpenMonoNerd-[A-Za-z]+\.woff2)"\) format\("woff2"\)$/.exec(declaration.value);
+      const match = /^url\("\/fonts\/(OpenMonoNerd-[A-Za-z]+(?:-latin)?\.woff2)"\) format\("woff2"\)$/.exec(declaration.value);
       assert.ok(match, declaration.value);
       const filename = match[1]!;
       assert.equal(read(fontDirectory + filename).subarray(0, 4).toString(), "wOF2");
       sources.push(filename);
     });
+    if (rangeValue) {
+      const key = `${weight}:${style}`;
+      const existing = rangesByFace.get(key) ?? [];
+      for (const token of rangeValue.split(",")) {
+        const m = /^U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?$/.exec(token.trim());
+        assert.ok(m, `Invalid unicode-range token: ${token}`);
+        const start = Number.parseInt(m[1]!, 16);
+        const end = m[2] ? Number.parseInt(m[2], 16) : start;
+        for (const [prevStart, prevEnd] of existing) {
+          assert.ok(end < prevStart || start > prevEnd, `Overlapping unicode-range in ${key}: ${token}`);
+        }
+        existing.push([start, end]);
+      }
+      rangesByFace.set(key, existing);
+    }
   });
-  assert.deepEqual(sources.sort(), ["Bold", "BoldItalic", "Italic", "Regular"].map(style => `OpenMonoNerd-${style}.woff2`));
+  const expectedFaces = ["Bold", "BoldItalic", "Italic", "Regular"].flatMap(style => [
+    `OpenMonoNerd-${style}.woff2`,
+    `OpenMonoNerd-${style}-latin.woff2`,
+  ]).sort();
+  assert.deepEqual(sources.sort(), expectedFaces);
   assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-mono:[^}]*font-family:\s*var\(--font-mono\)/);
 });
 
