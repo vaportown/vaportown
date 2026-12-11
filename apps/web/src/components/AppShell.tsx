@@ -26,9 +26,9 @@ import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
-const SeascapeWaveBackdrop = lazyWithRetry(
+const SeascapeWaveField = lazyWithRetry(
   () => import("./SeascapeWaveBackdrop"),
-  "SeascapeWaveBackdrop",
+  "SeascapeWaveField",
 );
 
 const CommandMenu = lazyWithRetry(
@@ -716,13 +716,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       <footer className="sl-footer-wrap" data-world={showCoastalWorld || undefined}>
         <div className="sl-footer-content" ref={footerContent}>
           <div className="sl-footer-bar">
-            {showCoastalWorld && (
-              <StageErrorBoundary name="SeascapeWaveBackdrop:footer" fallback={null}>
-                <Suspense fallback={null}>
-                  <SeascapeWaveBackdrop variant="footer" />
-                </Suspense>
-              </StageErrorBoundary>
-            )}
             <span className="sl-footer-brand">
               <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={20} />
               <span>Vapor · © 2026 XTE Industries LLC</span>
@@ -794,6 +787,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
   });
   return (
     <ToastProvider>
+      <StageErrorBoundary name="SeascapeWaveField" fallback={null}>
+        <Suspense fallback={null}>
+          <SeascapeWaveField />
+        </Suspense>
+      </StageErrorBoundary>
       {storefrontSafe ? <main>{children}</main> : <AppShellInner>{children}</AppShellInner>}
     </ToastProvider>
   );

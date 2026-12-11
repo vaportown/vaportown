@@ -95,8 +95,6 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
   padding: 0 var(--gutter) var(--gutter);
 }
 .sl-footer-wrap[data-world] .sl-footer-bar {
-  position: relative;
-  overflow: hidden;
   max-width: none;
   margin-inline: 0;
   background: var(--light);
@@ -116,6 +114,7 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
   background: linear-gradient(180deg, #b88b76, #e6b88e 58%, #c79a74);
 }
 .sl-footer-bar {
+  position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   padding: 20px var(--pad-x); border-radius: var(--radius); background: var(--black); color: var(--ink-light-muted);
   font-size: 12.5px;

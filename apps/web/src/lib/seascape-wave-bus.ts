@@ -65,20 +65,136 @@ export interface SeascapeWaveFrameInput {
   readonly nowMs?: number;
 }
 
+export type WaveSurfaceKind = "hero" | "footer" | "dark" | "black" | "paper" | "light";
+
 /**
- * Maximum wave-trough overlay alpha by polarity and surface slot.
- * Mathematically verified across all 5 palettes x 2 polarities in
- * `tests/pbt/theme-contrast-pbt.test.ts` to keep muted text >= 4.5:1 WCAG AA.
+ * Maximum wave-trough overlay alpha by polarity and surface kind.
+ * Mathematically verified across all 5 palettes x 2 polarities x all surface tokens
+ * in `tests/pbt/theme-contrast-pbt.test.ts` to keep muted text >= 4.5:1 WCAG AA
+ * (and paper accent ink >= 4.5:1 WCAG AA).
  */
-export const SEASCAPE_BACKDROP_MAX_ALPHA = {
-  hero: { light: 0.12, dark: 0.62 },
-  footer: { light: 0.13, dark: 0.58 },
+export const SEASCAPE_BACKDROP_MAX_ALPHA: Record<
+  WaveSurfaceKind,
+  { readonly light: number; readonly dark: number }
+> = {
+  hero: { light: 0.16, dark: 0.62 },
+  footer: { light: 0.16, dark: 0.58 },
+  dark: { light: 0.13, dark: 0.62 },
+  black: { light: 0.14, dark: 0.7 },
+  paper: { light: 0.15, dark: 0.62 },
+  light: { light: 0.14, dark: 0.58 },
 } as const;
 
 export const SEASCAPE_BACKDROP_TINT_RGB = {
-  light: [8, 16, 26] as const,
+  light: [42, 92, 142] as const,
   dark: [2, 4, 8] as const,
 } as const;
+
+/** Classifies a surface element's CSS classes into its calibrated wave-alpha profile. */
+export function classifyWaveSurface(
+  classes: { contains(token: string): boolean },
+  isWorldFooter = false,
+): WaveSurfaceKind {
+  if (classes.contains("hero-panel")) return "hero";
+  if (classes.contains("sl-footer-bar")) return isWorldFooter ? "footer" : "black";
+  if (classes.contains("t-paper")) return "paper";
+  if (classes.contains("t-light")) return "light";
+  if (classes.contains("t-black") || classes.contains("ui-banner")) return "black";
+  return "dark";
+}
+
+export interface WaveSliceRect {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface WaveSurfaceSlice {
+  /** Offset in CSS pixels from the surface's top edge where the visible slice starts. */
+  readonly sliceTopPx: number;
+  /** Height in CSS pixels of the visible slice inside the surface. */
+  readonly sliceHeightPx: number;
+  /** True when the slice covers the full surface height (no vertical transform needed). */
+  readonly coversFullHeight: boolean;
+  /** Horizontal destination offset ratio [0..1] inside the surface canvas. */
+  readonly dxRatio: number;
+  /** Horizontal destination width ratio (0..1] inside the surface canvas. */
+  readonly dwRatio: number;
+  /** Source rectangle in the offscreen viewport wave buffer (in buffer pixels). */
+  readonly sx: number;
+  readonly sy: number;
+  readonly sw: number;
+  readonly sh: number;
+}
+
+/**
+ * Computes the visible overscanned slice of a surface element and its exact
+ * source sub-rectangle inside the shared viewport wave buffer. Returns `null`
+ * when the surface lies completely outside the overscanned viewport.
+ */
+export function computeWaveSlice(
+  rect: WaveSliceRect,
+  vpW: number,
+  vpH: number,
+  glW: number,
+  glH: number,
+  overscanPx = 180,
+): WaveSurfaceSlice | null {
+  if (
+    rect.width <= 0 ||
+    rect.height <= 0 ||
+    vpW <= 0 ||
+    vpH <= 0 ||
+    glW <= 0 ||
+    glH <= 0
+  ) {
+    return null;
+  }
+  const safeOverscan = Math.max(0, overscanPx);
+  const winTop = -safeOverscan;
+  const winBottom = vpH + safeOverscan;
+  const winH = vpH + 2 * safeOverscan;
+
+  const rectBottom = rect.top + rect.height;
+  const rectRight = rect.left + rect.width;
+
+  if (rectBottom <= winTop || rect.top >= winBottom || rectRight <= 0 || rect.left >= vpW) {
+    return null;
+  }
+
+  const visTop = Math.max(rect.top, winTop);
+  const visBottom = Math.min(rectBottom, winBottom);
+  const visLeft = Math.max(rect.left, 0);
+  const visRight = Math.min(rectRight, vpW);
+  const sliceHeightPx = visBottom - visTop;
+  const visW = visRight - visLeft;
+  if (sliceHeightPx <= 0 || visW <= 0) return null;
+
+  const sliceTopPx = Math.max(0, visTop - rect.top);
+  const coversFullHeight = sliceTopPx < 0.5 && Math.abs(sliceHeightPx - rect.height) < 0.5;
+
+  const sx = clamp((visLeft / vpW) * glW, 0, Math.max(0, glW - 1e-3));
+  const sy = clamp(((visTop - winTop) / winH) * glH, 0, Math.max(0, glH - 1e-3));
+  const sw = clamp((visW / vpW) * glW, 0, glW - sx);
+  const sh = clamp((sliceHeightPx / winH) * glH, 0, glH - sy);
+  if (sw <= 0 || sh <= 0) return null;
+
+  const dxRatio = clamp((visLeft - rect.left) / rect.width, 0, 1);
+  const dwRatio = clamp(visW / rect.width, 0, 1 - dxRatio);
+
+  return {
+    sliceTopPx,
+    sliceHeightPx,
+    coversFullHeight,
+    dxRatio,
+    dwRatio,
+    sx,
+    sy,
+    sw,
+    sh,
+  };
+}
 
 function clamp(v: number, lo: number, hi: number): number {
   if (!Number.isFinite(v)) return lo;

@@ -18,11 +18,14 @@ import {
   SEASCAPE_BACKDROP_MAX_ALPHA,
   SEASCAPE_BACKDROP_TINT_RGB,
   advanceSeascapeWaveSignal,
+  classifyWaveSurface,
   computeSeascapeWavePace,
+  computeWaveSlice,
   createDefaultSeascapeWaveSignal,
   normalizeSeascapeFrame,
   publishSeascapeSceneFrame,
   subscribeSeascapeWaveSignal,
+  type WaveSurfaceKind,
 } from "../../apps/web/src/lib/seascape-wave-bus.ts";
 
 type Rgb = readonly [number, number, number];
@@ -350,10 +353,26 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("tokyo-night"));
   });
 
-  it("keeps hero and lighter footer text >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 10 themes", () => {
+  it("keeps text >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 6 surface kinds and all 10 themes", () => {
     const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
     const palettes = ["paper", "catppuccin", "gruvbox", "rose-pine", "tokyo-night"] as const;
     const polarities: readonly Polarity[] = ["light", "dark"];
+    const surfaces: readonly {
+      kind: WaveSurfaceKind;
+      bgToken: string;
+      fgTokens: readonly string[];
+    }[] = [
+      { kind: "hero", bgToken: "--dark", fgTokens: ["--ink-light", "--ink-light-muted"] },
+      { kind: "footer", bgToken: "--light", fgTokens: ["--ink-dark", "--ink-dark-muted"] },
+      { kind: "dark", bgToken: "--dark", fgTokens: ["--ink-light", "--ink-light-muted"] },
+      { kind: "black", bgToken: "--black", fgTokens: ["--ink-light", "--ink-light-muted"] },
+      {
+        kind: "paper",
+        bgToken: "--paper",
+        fgTokens: ["--ink-dark", "--ink-dark-muted", "--accent"],
+      },
+      { kind: "light", bgToken: "--light", fgTokens: ["--ink-dark", "--ink-dark-muted"] },
+    ];
 
     for (const palette of palettes) {
       const paletteVars =
@@ -367,36 +386,94 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
       for (const polarity of polarities) {
         const [tr, tg, tb] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
 
-        // Hero: --ink-light & --ink-light-muted over --dark composited with max hero wave trough
-        const heroBase = resolveColor("var(--dark)", paletteVars, polarity);
-        const heroAlpha = SEASCAPE_BACKDROP_MAX_ALPHA.hero[polarity];
-        const heroBg = compositeOver([tr, tg, tb, heroAlpha], [heroBase[0], heroBase[1], heroBase[2]]);
-        for (const fgToken of ["--ink-light", "--ink-light-muted"] as const) {
-          const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
-          const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], heroBg);
-          assert.ok(
-            ratio >= 4.5,
-            `${palette}/${polarity} hero ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
-          );
-        }
-
-        // Footer above Seascape: --ink-dark & --ink-dark-muted over --light composited with max footer wave trough
-        const footerBase = resolveColor("var(--light)", paletteVars, polarity);
-        const footerAlpha = SEASCAPE_BACKDROP_MAX_ALPHA.footer[polarity];
-        const footerBg = compositeOver(
-          [tr, tg, tb, footerAlpha],
-          [footerBase[0], footerBase[1], footerBase[2]],
-        );
-        for (const fgToken of ["--ink-dark", "--ink-dark-muted"] as const) {
-          const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
-          const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], footerBg);
-          assert.ok(
-            ratio >= 4.5,
-            `${palette}/${polarity} footer ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
-          );
+        for (const surface of surfaces) {
+          const base = resolveColor(`var(${surface.bgToken})`, paletteVars, polarity);
+          const alpha = SEASCAPE_BACKDROP_MAX_ALPHA[surface.kind][polarity];
+          const worstBg = compositeOver([tr, tg, tb, alpha], [base[0], base[1], base[2]]);
+          if (polarity === "light") {
+            const delta = rgbEuclideanDelta([base[0], base[1], base[2]], worstBg);
+            assert.ok(
+              delta >= 28,
+              `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 28 visibility floor)`,
+            );
+            // Also verify 9% --surface-hover interactive chips over darkest wave troughs on dark & light bands.
+            if (surface.kind === "dark" || surface.kind === "light") {
+              const primToken = surface.kind === "dark" ? "--ink-light" : "--ink-dark";
+              const mutedToken = surface.kind === "dark" ? "--ink-light-muted" : "--ink-dark-muted";
+              const prim = resolveColor(`var(${primToken})`, paletteVars, polarity);
+              const muted = resolveColor(`var(${mutedToken})`, paletteVars, polarity);
+              const hoverBg = compositeOver([prim[0], prim[1], prim[2], 0.09], worstBg);
+              const hoverRatio = wcagContrastRatio([muted[0], muted[1], muted[2]], hoverBg);
+              assert.ok(
+                hoverRatio >= 4.5,
+                `${palette}/light ${surface.kind} --surface-hover ${mutedToken} over darkest trough = ${hoverRatio.toFixed(2)}:1 (< 4.5:1)`,
+              );
+            }
+          }
+          for (const fgToken of surface.fgTokens) {
+            const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
+            const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], worstBg);
+            assert.ok(
+              ratio >= 4.5,
+              `${palette}/${polarity} ${surface.kind} (${surface.bgToken}) ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
+            );
+          }
         }
       }
     }
+  });
+
+  it("classifies all site surface kinds and bounds viewport wave slices for arbitrary panel geometries", () => {
+    const classListOf = (...tokens: string[]) => ({
+      contains: (t: string) => tokens.includes(t),
+    });
+
+    assert.equal(classifyWaveSurface(classListOf("panel", "t-dark", "hero-panel")), "hero");
+    assert.equal(classifyWaveSurface(classListOf("sl-footer-bar"), true), "footer");
+    assert.equal(classifyWaveSurface(classListOf("sl-footer-bar"), false), "black");
+    assert.equal(classifyWaveSurface(classListOf("panel", "t-paper", "vb-page")), "paper");
+    assert.equal(classifyWaveSurface(classListOf("panel", "t-light")), "light");
+    assert.equal(classifyWaveSurface(classListOf("panel", "t-black", "nav-panel")), "black");
+    assert.equal(classifyWaveSurface(classListOf("panel", "t-dark")), "dark");
+
+    fc.assert(
+      fc.property(
+        fc.double({ min: -25000, max: 25000, noNaN: true }),
+        fc.double({ min: -400, max: 2000, noNaN: true }),
+        fc.double({ min: 1, max: 2400, noNaN: true }),
+        fc.double({ min: 1, max: 24000, noNaN: true }),
+        fc.integer({ min: 320, max: 2560 }),
+        fc.integer({ min: 480, max: 1600 }),
+        fc.integer({ min: 0, max: 240 }),
+        (top, left, width, height, vpW, vpH, overscan) => {
+          const glW = Math.min(960, Math.max(128, Math.round(vpW * 0.68)));
+          const glH = Math.min(680, Math.max(128, Math.round((vpH + 2 * overscan) * 0.68)));
+          const slice = computeWaveSlice({ left, top, width, height }, vpW, vpH, glW, glH, overscan);
+          const outside =
+            top + height <= -overscan ||
+            top >= vpH + overscan ||
+            left + width <= 0 ||
+            left >= vpW;
+          if (outside) {
+            assert.equal(slice, null);
+            return;
+          }
+          assert.ok(slice !== null);
+          assert.ok(slice.sliceTopPx >= 0 && slice.sliceTopPx <= height + 1e-6);
+          assert.ok(slice.sliceHeightPx > 0 && slice.sliceHeightPx <= vpH + 2 * overscan + 1e-6);
+          assert.ok(slice.sliceTopPx + slice.sliceHeightPx <= height + 1e-6);
+          assert.ok(slice.sx >= 0 && slice.sx <= glW);
+          assert.ok(slice.sy >= 0 && slice.sy <= glH);
+          assert.ok(slice.sx + slice.sw <= glW + 1e-6);
+          assert.ok(slice.sy + slice.sh <= glH + 1e-6);
+          assert.ok(slice.dxRatio >= 0 && slice.dwRatio > 0 && slice.dxRatio + slice.dwRatio <= 1 + 1e-6);
+          if (top >= -overscan && top + height <= vpH + overscan) {
+            assert.equal(slice.coversFullHeight, true);
+          }
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 
   it("clamps and phase-locks Seascape wave bus signals under arbitrary scene frames", () => {
