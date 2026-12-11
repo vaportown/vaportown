@@ -32,6 +32,9 @@ import {
   isModelDispatch,
   hostCapabilities,
   validTaskHistoryPage,
+  pairedSessionRead,
+  pairedSessionSubscriptions,
+  sessionViewRead,
   SYNC_D1_MAX_BYTES,
   isValidSha256Hex,
   normalizeTaskWireRecord,
@@ -43,6 +46,8 @@ import {
   type SyncPushResponse,
   type UserBlobStorePort,
 } from "@vaportown/contracts";
+
+import { PairedSessionViews, pairedResponse } from "./paired-session-views";
 import type { D1DatabaseLike } from "@vaportown/db";
 import {
   blankStoredSessionEnvelope,
@@ -86,6 +91,7 @@ import {
 } from "./app-review";
 
 export interface WebSocketLike {
+  readonly bufferedAmount?: number;
   serializeAttachment?(value: unknown): void;
   deserializeAttachment?(): unknown;
   accept?(): void;
@@ -147,6 +153,7 @@ export interface UserPoolEnv {
 }
 
 interface HostConnection {
+  sessionViewFeatures?: string[];
   version: string;
   connectedAtSecs: number;
   readonly hostId: string;
@@ -289,6 +296,17 @@ export class UserPoolDO {
   private readonly ctx: DurableObjectStateLike;
   private readonly env: UserPoolEnv;
   private readonly hosts = new Map<string, HostConnection>();
+  private readonly pairedViews = new PairedSessionViews({
+    host: id => {
+      const host = this.hosts.get(id);
+      return host && !this.isDemoHost(host) ? host : undefined;
+    },
+    device: async (account, id) => {
+      const row = await this.resolveStore()?.getDeviceById(id);
+      return row?.accountId === account && isDeviceTokenLive(row, this.nowMs()) ? row : null;
+    },
+    entitled: async account => !this.accountDeleted && await this.syncAuthorized(account),
+  });
   private readonly clients = new Set<WebSocketLike>();
   private readonly clientDeviceIds = new Map<WebSocketLike, string>();
   private readonly pendingRpcs = new Map<string, PendingRpc>();
@@ -1121,6 +1139,9 @@ export class UserPoolDO {
     }
 
     if (type === "host_hello") {
+      const features = msg["sessionViewFeatures"];
+      host.sessionViewFeatures = Array.isArray(features)
+        ? [pairedSessionRead, pairedSessionSubscriptions].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1150,6 +1171,7 @@ export class UserPoolDO {
     }
 
     if (type === "pool_event") {
+      this.pairedViews.wake(host);
       const event = asObj(msg["event"]) ?? msg;
       this.applyPoolEventToHost(host, event);
 
@@ -1211,6 +1233,7 @@ export class UserPoolDO {
   private removeHost(hostId: string, ws: WebSocketLike): void {
     const existing = this.hosts.get(hostId);
     if (!existing || existing.ws !== ws) return;
+    this.pairedViews.disconnected(existing);
     this.hosts.delete(hostId);
 
     for (const [reqId, pending] of Array.from(this.pendingRpcs.entries())) {
@@ -1357,6 +1380,7 @@ export class UserPoolDO {
     const syncSockets = this.ctx.getWebSockets?.("sync") ?? [];
     if (!this.clients.size && !this.hosts.size && !syncSockets.length) return;
     const attached = new Set<string>();
+    this.pairedViews.addDevices(attached);
     for (const client of this.clients) attached.add(this.clientDeviceIds.get(client) ?? "");
     for (const host of this.hosts.values()) if (!this.isDemoHost(host)) attached.add(host.deviceId);
     for (const ws of syncSockets) attached.add(asStr(asObj(ws.deserializeAttachment?.())?.["deviceId"]) ?? "");
@@ -1366,6 +1390,7 @@ export class UserPoolDO {
     const devices = active ? await Promise.all([...attached].map(id => store.getDeviceById(id))) : [];
     const live = devices.flatMap(device => device && device.accountId === this.accountId && isDeviceTokenLive(device, nowMs) ? [device] : []);
     const deviceIds = new Set(live.map(device => device.id));
+    this.pairedViews.revalidate(deviceIds, active);
     // An open socket is authenticated use: keep its token's idle clock fresh (at most hourly).
     await Promise.all(live.filter(device => shouldRefreshLastSeen(device, nowMs)).map(device => store.touchDeviceLastSeen(device.id, nowMs)));
     for (const ws of this.ctx.getWebSockets?.("sync") ?? []) {
@@ -1406,6 +1431,40 @@ export class UserPoolDO {
     }
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
+    if (pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"
+        || pathname === "/api/relay/v2/session-views/recipient") {
+      const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
+      const device = request.headers.get("x-vapor-device-id");
+      if (!headerAccountId || !device || this.accountDeleted || request.headers.has("origin")) return denied(403);
+      if (pathname.endsWith("/subscriptions")) {
+        if (method !== "GET") return denied(405);
+        if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return denied(426);
+        const target = url.searchParams.get("host_id");
+        if (url.searchParams.size !== 1 || !target || new TextEncoder().encode(target).byteLength > 256
+            || /\p{Cc}/u.test(target)) return denied(400);
+        return this.pairedViews.upgrade(headerAccountId, device, target,
+          this.env.__createWebSocketPair ?? defaultCreateWebSocketPair,
+          this.env.__createUpgradeResponse ?? defaultCreateUpgradeResponse);
+      }
+      if (pathname.endsWith("/recipient")) {
+        if (method !== "GET") return denied(405);
+        const target = url.searchParams.get("device_id");
+        if (url.searchParams.size !== 1 || !target || !/^[A-Za-z0-9_-]{1,128}$/.test(target)) return denied(400);
+        return this.pairedViews.recipient(headerAccountId, device, target);
+      }
+      if (method !== "POST") return denied(405);
+      const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+      if (url.search || mediaType !== "application/json") return denied(400);
+      const bytes = await readLimitedBody(request, 4096);
+      if (!bytes) return denied(413);
+      let query: unknown;
+      try {
+        query = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      } catch {
+        return denied(400);
+      }
+      return sessionViewRead(query) ? this.pairedViews.read(headerAccountId, device, query, request.signal) : denied(400);
+    }
     if (!syncRoute) await this.revalidateConnections();
     if (pathname.startsWith("/api/relay/") && !syncRoute) await this.ensureDemoHost();
     if (pathname === "/internal/revalidate" && method === "POST") return jsonResponse({ ok: true });
@@ -1568,6 +1627,7 @@ export class UserPoolDO {
 
       const previous = this.hosts.get(hostId);
       if (previous) {
+        this.pairedViews.disconnected(previous);
         try {
           previous.ws.close(1000, "Replaced by newer connection");
         } catch {
@@ -1593,6 +1653,9 @@ export class UserPoolDO {
 
       server.addEventListener("message", (event) => {
         hostConn.pendingMessages = hostConn.pendingMessages.then(async () => {
+          // Paired results have their own two-endpoint authorization before any
+          // content egress. Body-free cursor checks share that one audience per socket.
+          if (this.pairedViews.acceptWire(hostConn, event.data)) return;
           await this.revalidateConnections();
           await this.handleAgentMessage(hostConn, event.data);
         }).catch(() => { server.close(1011, "Authorization unavailable"); this.removeHost(hostId, server); });

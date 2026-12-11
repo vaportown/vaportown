@@ -90,9 +90,17 @@ npm run dev
 - [**vapor-trail**](https://github.com/vaportown/vapor-trail): local SQLite transcript ledger pricing token usage in cents (`fuel`) and forecasting quota resets
 - [**vapor-music**](https://github.com/vaportown/vapor-music): generative ensemble, WebGL 2 score desk, Web Audio synth, and MIDI engine
 - [**vapor-forum**](https://github.com/vaportown/vapor-forum): design notes for Vapor’s built-in project threads, task claims, and kept decisions
-- [**vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset): optional macOS helper that clicks Claude's `Reset for free` button inside a dedicated sign-in window
+- [**Reset claiming guide**](https://vapor.town/docs/reset-claiming): how Vapor redeems earned quota resets safely across providers
 - [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): deterministic SVG architecture diagram renderer
 
 ## License
 
 [FSL-1.1-MIT](LICENSE) (Functional Source License, MIT future license). Each release converts to MIT two years after publication.
+
+## Reviewed Sessions on paired iOS devices
+
+A signed-in iOS client can open a Sessions locator issued by its host. The Worker authenticates the device and selects its account’s relay. The relay sends a typed query to the selected signed-in host, which checks the separately reviewed grant. Each returned row contains the approved label, project, status, live or saved mode, opaque ID and revision. The relay holds these replies only while serving the request.
+
+The timed read is `POST /api/relay/v2/queries/read`. The subscription uses `GET /api/relay/v2/subscriptions?host_id=…` with a WebSocket upgrade. Both routes use the phone’s device bearer. Host capability flags identify read and subscription support separately. A socket can carry up to eight interests. Each second, unchanged interests share one authorization check and one host cursor check. Ordinary host events bring the check forward. A busy socket discards pending projections and must pass fresh authorization before delivering another page.
+
+A person creates the grant on the host. The host confirms the recipient using `GET /api/relay/v2/session-views/recipient?device_id=…` with its own credential. The returned authority binds the issuing account, host connection and receiving device. Grant membership, local reader credentials and reviewed labels stay out of cloud sync.

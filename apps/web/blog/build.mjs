@@ -1168,7 +1168,7 @@ export async function prepareBlog() {
       "/llms.txt",
       "/llms-full.txt",
     ],
-    "2026-12-08",
+    "2026-12-11",
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 

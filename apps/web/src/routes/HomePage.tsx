@@ -458,12 +458,14 @@ export function HomePage() {
               Track, land, and revive pull requests across every Git forge
             </h2>
             <p className="section-lead">
-              Built directly into <code>vapor</code> and <code>vapord</code> for{" "}
-              <strong>GitHub &amp; Enterprise</strong>,{" "}
-              <strong>GitLab (Cloud &amp; self-managed with nested subgroups)</strong>,{" "}
+              Built directly into <code>vapor</code> and <code>vapord</code> across{" "}
+              <strong>10 Git forge families</strong>: <strong>GitHub &amp; Enterprise</strong>,{" "}
+              <strong>GitLab (nested subgroups)</strong>,{" "}
               <strong>Bitbucket (Cloud &amp; Data Center)</strong>,{" "}
-              <strong>Forgejo / Gitea / Codeberg</strong>, and{" "}
-              <strong>Azure DevOps Repos</strong>. Not GitHub-only.
+              <strong>Forgejo / Gitea / Codeberg</strong>,{" "}
+              <strong>Azure DevOps Repos</strong>, <strong>SourceHut (<code>sr.ht</code>)</strong>,{" "}
+              <strong>Gerrit Code Review</strong>, <strong>Phabricator / Phorge</strong>,{" "}
+              <strong>Tangled</strong>, and <strong>AWS CodeCommit</strong>. Not GitHub-only.
             </p>
           </div>
 

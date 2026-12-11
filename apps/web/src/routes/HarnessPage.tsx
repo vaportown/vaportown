@@ -64,12 +64,12 @@ const COMMANDS = [
     "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
   ],
   [
-    "vapor land [<url>] [--no-merge] · --list · --cancel",
-    "Hand a pushed PR or MR on any supported forge to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
+    "vapor land [<url>] [--no-merge] · --list · --cancel · --forges",
+    "Hand a pushed change request on any of the 10 supported forges to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
   ],
   [
-    "vapor prs track · list · sweep · revivals · ack",
-    "Shepherd internal and external upstream PRs or MRs across days and restarts with post-merge follow-ups and ground-truth revival packets.",
+    "vapor prs track · list · forges · sweep · revivals · ack",
+    "Shepherd internal and external upstream change requests across days and restarts with post-merge follow-ups and ground-truth revival packets.",
   ],
   [
     "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
@@ -95,22 +95,22 @@ const FORGE_COVERAGE = [
     term: "Merge request",
     auth: "glab CLI or GITLAB_TOKEN / GL_TOKEN",
     prs: "Full (nested subgroups, group & author discovery, revivals)",
-    land: "Full (CI job trace logs, MWPS auto-merge + recall)",
+    land: "Full (CI pipelines, job trace link, MWPS auto-merge + recall)",
     selfHosted: "Full (self-managed)",
   },
   {
     forge: "Bitbucket",
     term: "Pull request",
-    auth: "BITBUCKET_TOKEN or username + app password",
-    prs: "Full (workspace & author discovery, revivals, follow-ups)",
-    land: "Full (commit statuses, check link, squash merge on green)",
+    auth: "BITBUCKET_TOKEN or BITBUCKET_USERNAME + BITBUCKET_APP_PASSWORD",
+    prs: "Full (Cloud REST 2.0 + DC REST 1.0, explicit track, revivals)",
+    land: "Full (commit statuses, SHA check, squash merge on green)",
     selfHosted: "Full (Data Center)",
   },
   {
     forge: "Forgejo / Gitea / Codeberg",
     term: "Pull request",
     auth: "FORGEJO_TOKEN / GITEA_TOKEN (optional for public repos)",
-    prs: "Full (owner & author discovery, revivals, follow-ups)",
+    prs: "Full (explicit track, revivals, follow-ups)",
     land: "Full (commit statuses, check link, squash merge on green)",
     selfHosted: "Full (any instance)",
   },
@@ -118,9 +118,49 @@ const FORGE_COVERAGE = [
     forge: "Azure DevOps Repos",
     term: "Pull request",
     auth: "az CLI or AZURE_DEVOPS_EXT_PAT / AZDO_PAT",
-    prs: "Full (org/project & author discovery, revivals, follow-ups)",
+    prs: "Full (explicit track, revivals, follow-ups)",
     land: "Full (PR statuses, check link, native auto-complete + recall)",
     selfHosted: "Full (Azure DevOps Server)",
+  },
+  {
+    forge: "SourceHut (sr.ht)",
+    term: "Patchset",
+    auth: "SRHT_TOKEN / SOURCEHUT_TOKEN or hut CLI",
+    prs: "Full (lists.sr.ht GraphQL, explicit track, revivals)",
+    land: "Watch patchset status (--no-merge); patch apply via hut/git am",
+    selfHosted: "Full (custom sr.ht)",
+  },
+  {
+    forge: "Gerrit Code Review",
+    term: "Change",
+    auth: "GERRIT_TOKEN or GERRIT_USER + GERRIT_PASSWORD (optional for public)",
+    prs: "Full (REST + XSSI guard, owner & project discovery, revivals)",
+    land: "Full (Checks API + Verified label, revision-pinned Submit API)",
+    selfHosted: "Full (GoogleSource / any host)",
+  },
+  {
+    forge: "Phabricator / Phorge",
+    term: "Revision",
+    auth: "CONDUIT_TOKEN / PHABRICATOR_TOKEN",
+    prs: "Full (Conduit Differential, explicit track, revivals)",
+    land: "Full (Harbormaster buildables); local arc land",
+    selfHosted: "Full (any instance)",
+  },
+  {
+    forge: "Tangled (ATProto)",
+    term: "Pull request",
+    auth: "TANGLED_TOKEN (optional for public repos)",
+    prs: "Full (XRPC / appview, explicit track, revivals)",
+    land: "Spindle checks (watch-only); manual / knot merge",
+    selfHosted: "Full (custom knot/appview)",
+  },
+  {
+    forge: "AWS CodeCommit",
+    term: "Pull request",
+    auth: "aws CLI (IAM / AWS_PROFILE)",
+    prs: "Full (aws codecommit, explicit track, revivals)",
+    land: "Approval rule evaluation, squash merge via aws CLI",
+    selfHosted: "AWS commercial & GovCloud regions",
   },
 ] as const;
 
@@ -360,13 +400,16 @@ export function HarnessPage() {
           <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
           <div className="section-head">
             <h2 className="section-title">
-              Ship pull requests across every major Git forge
+              Ship change requests across 10 Git forge families
             </h2>
             <p className="section-lead">
               Both <code>vapor prs</code> (durable PR Shepherd) and <code>vapor land</code>{" "}
               (short-lived CI watcher and merge automation) share one multi-forge core in{" "}
-              <code>vapord</code> across GitHub, GitLab (including self-hosted nested subgroups),
-              Bitbucket, Forgejo / Gitea, and Azure DevOps Repos.
+              <code>vapord</code> across GitHub/GHE, GitLab (nested subgroups), Bitbucket
+              (Cloud &amp; Data Center), Forgejo / Gitea / Codeberg, Azure DevOps Repos,
+              SourceHut (<code>sr.ht</code>), Gerrit Code Review, Phabricator / Phorge, Tangled,
+              and AWS CodeCommit. Run <code>vapor prs forges</code> or{" "}
+              <code>vapor land --forges</code> in your terminal to inspect the same matrix.
             </p>
           </div>
 
@@ -428,9 +471,9 @@ export function HarnessPage() {
           <TerminalFrame
             title="Track any forge URL, hand off CI, and message another live session via /btw"
             commands={[
-              "vapor prs track https://gitlab.com/acme/core/-/merge_requests/88 --external",
-              "vapor land https://dev.azure.com/contoso/payments/_git/ledger/pullrequest/903",
-              "vapor prs revivals   # inspect durable ground-truth revival packets",
+              "vapor prs forges     # print the 10-forge coverage matrix (--json supported)",
+              "vapor prs track https://lists.sr.ht/~sircmpwn/sr.ht-dev/patches/54321 --external",
+              "vapor land https://go-review.googlesource.com/c/go/+/612345 --no-merge",
               "vapor msg send <session-id> \"Did the forge parser suite pass?\" --mode btw --expect-reply",
             ]}
           />
