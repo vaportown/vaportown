@@ -206,6 +206,41 @@ ${WATER_NOISE_AND_TONEMAP_GLSL}
 ${HILLAIRE_SKY_LOOKUP_GLSL}
 ${VOLUMETRIC_FOG_GLSL}
 
+// Seam-free 3D quintic value noise on S^2 for continuous galactic star clouds (no atan ±π cut)
+float hash31Mw(vec3 p) {
+  vec3 p3 = fract(p * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float noise3Mw(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(
+    mix(
+      mix(hash31Mw(i + vec3(0.0, 0.0, 0.0)), hash31Mw(i + vec3(1.0, 0.0, 0.0)), w.x),
+      mix(hash31Mw(i + vec3(0.0, 1.0, 0.0)), hash31Mw(i + vec3(1.0, 1.0, 0.0)), w.x),
+      w.y
+    ),
+    mix(
+      mix(hash31Mw(i + vec3(0.0, 0.0, 1.0)), hash31Mw(i + vec3(1.0, 0.0, 1.0)), w.x),
+      mix(hash31Mw(i + vec3(0.0, 1.0, 1.0)), hash31Mw(i + vec3(1.0, 1.0, 1.0)), w.x),
+      w.y
+    ),
+    w.z
+  );
+}
+
+float fbm3Mw(vec3 p) {
+  float s = 0.5714 * noise3Mw(p);
+  p = vec3(p.x * 0.80 - p.y * 0.48 + p.z * 0.36, p.x * 0.60 + p.y * 0.64 - p.z * 0.48, p.y * 0.60 + p.z * 0.80) * 2.03 + vec3(13.7, 7.3, 21.1);
+  s += 0.2857 * noise3Mw(p);
+  p = vec3(p.x * 0.80 - p.y * 0.48 + p.z * 0.36, p.x * 0.60 + p.y * 0.64 - p.z * 0.48, p.y * 0.60 + p.z * 0.80) * 2.05 + vec3(7.1, 19.3, 11.7);
+  s += 0.1429 * noise3Mw(p);
+  return s;
+}
+
 // True J2000 Galactic-Plane Milky Way + Sagittarius Galactic Core + dark Great Rift dust lanes!
 // Accurately oriented for ANY (lat, lon, dayOfYear, timeOfDay) on Earth!
 vec3 sampleGalacticMilkyWay(vec3 localDir) {
@@ -217,21 +252,24 @@ vec3 sampleGalacticMilkyWay(vec3 localDir) {
   const vec3 galCenter = vec3(${GALACTIC_CENTER_EQ[0].toFixed(6)}, ${GALACTIC_CENTER_EQ[1].toFixed(6)}, ${GALACTIC_CENTER_EQ[2].toFixed(6)});
   vec3 galEast = normalize(cross(galNorth, galCenter));
 
-  // Galactic latitude b (-pi/2 .. +pi/2) & longitude l (-pi .. +pi, 0 = Sagittarius Core!)
-  float sinB = clamp(dot(eq, galNorth), -1.0, 1.0);
-  float galB = asin(sinB);
-  float galL = atan(dot(eq, galEast), dot(eq, galCenter));
+  // Galactic unit vector in (Center, East, North) basis — C^∞ everywhere on S^2 (zero atan branch-cut seam!)
+  float gx = dot(eq, galCenter);
+  float gy = dot(eq, galEast);
+  float gz = clamp(dot(eq, galNorth), -1.0, 1.0);
+  float galB = asin(gz);
 
   // Main galactic disc band + sculpted central Sagittarius star-cloud bulge
   float band = exp(-sq(galB / 0.16));
-  float coreBulge = exp(-sq(galB / 0.20)) * exp(-sq(galL / 0.46));
+  float coreLon2 = 2.0 * max(0.0, 1.0 - gx);
+  float coreBulge = exp(-sq(galB / 0.20)) * exp(-coreLon2 / (0.46 * 0.46));
 
   // High-contrast star-cloud mottling & dark interstellar Great Rift dust lane along the galactic equator
-  vec2 gUv = vec2(galL * 2.6, galB * 5.6);
-  float w = fbm2(gUv * 0.95 + vec2(3.1, 1.7));
-  float starClouds = pow(clamp(fbm2(gUv * 2.1 + vec2(w * 1.4, -w * 1.1)), 0.0, 1.0), 1.35);
-  float fineDust = fbm2(gUv * 4.8 - vec2(w * 0.9, w * 1.2));
-  float rift = smoothstep(0.28, 0.68, fineDust) * exp(-sq((galB - 0.018 * sin(galL * 3.4)) / 0.068));
+  vec3 gPos = vec3(gx * 2.6, gy * 2.6, gz * 5.6);
+  float w = fbm3Mw(gPos * 0.95 + vec3(3.1, 1.7, -1.3));
+  float starClouds = pow(clamp(fbm3Mw(gPos * 2.1 + vec3(w * 1.4, -w * 1.1, w * 0.7)), 0.0, 1.0), 1.35);
+  float fineDust = fbm3Mw(gPos * 4.8 - vec3(w * 0.9, w * 1.2, -w * 0.8));
+  float sin3L = 3.0 * gy * gx * gx - gy * gy * gy;
+  float rift = smoothstep(0.28, 0.68, fineDust) * exp(-sq((galB - 0.018 * sin3L) / 0.068));
 
   float brightness = (band * (0.36 + 1.25 * starClouds) + coreBulge * (1.05 + 1.35 * starClouds)) * (1.0 - rift * 0.84);
 
