@@ -15,10 +15,10 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "multi-forge-pr-shepherd-and-btw-messaging",
     title: "Multi-forge PR shepherd and /btw messaging for coding agents",
-    dek: "Track, land, and revive pull requests across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps with vapord and non-interrupting /btw agent messaging.",
+    dek: "Track, land, and revive change requests across 10 Git forges (GitHub, GitLab, Bitbucket, Forgejo, Azure DevOps, SourceHut, Gerrit, Phorge, Tangled, CodeCommit).",
     category: "Systems",
     publishedAt: "2026-12-11",
-    readingMinutes: 12,
+    readingMinutes: 13,
     indexable: true,
   },
   {
@@ -136,7 +136,7 @@ export function suiteLlmsSection(origin: string): string {
     "## Products and Comparisons",
     "",
     `- [Vapor Suite Overview](${base}/index.md): Pool Claude Code, Codex, and Antigravity subscriptions, swap stalled sessions live in the same terminal pane, and isolate agent web profiles.`,
-    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with native per-account credential isolation.`,
+    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with multi-subscription rotation, 10-forge PR shepherding (vapor prs / vapor land), and courteous /btw messaging (vapor msg).`,
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,

@@ -34,9 +34,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/harness": {
     path: "/harness",
-    title: "Vapor CLI · Multi-forge PR shepherd, /btw messaging & rotation",
+    title: "Vapor CLI · 10-forge PR shepherd, /btw messaging & rotation",
     description:
-      "Wrap claude, codex, or agy across subscriptions, land and shepherd PRs across GitHub, GitLab, Bitbucket, Forgejo, and Azure DevOps, and message via /btw.",
+      "Wrap claude, codex, or agy across subscriptions, land and shepherd PRs across 10 Git forges (GitHub, GitLab, Gerrit, sr.ht, CodeCommit), and use /btw.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
     ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
