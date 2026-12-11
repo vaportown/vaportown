@@ -33,7 +33,7 @@ const faqs: readonly BlogFaqItem[] = [
   {
     question: "How does Vapor handle email-patch, Gerrit, Phabricator, and non-numeric forges like Radicle?",
     answer:
-      "SourceHut (lists.sr.ht GraphQL) and Phabricator / Phorge (Conduit Differential + Harbormaster buildables) track status, CI builds, and revivals natively while honestly reporting that final landing stays local via hut / git am or arc land. Gerrit uses REST with XSSI prefix stripping, Checks API or Verified labels, and revision-pinned Submit API. Non-numeric or local-only forges such as Radicle (40-hex OID peer-to-peer patches) and Fossil are documented explicitly as outside the numeric change-request schema.",
+      "SourceHut (lists.sr.ht GraphQL) tracks patchset status and revivals, while Phabricator / Phorge (Conduit Differential + Harbormaster buildables) tracks revision state and CI builds; final landing stays local via hut / git am or arc land. Gerrit uses REST with XSSI prefix stripping, Checks API or Verified labels, and revision-pinned Submit API. Non-numeric or local-only forges such as Radicle (40-hex OID peer-to-peer patches) and Fossil are documented explicitly as outside the numeric change-request schema.",
   },
   {
     question: "What is the difference between vapor land and vapor prs?",
@@ -95,7 +95,7 @@ Vapor addresses all three inside \`vapord\` with one shared multi-forge engine p
 | **Forgejo / Gitea / Codeberg** | Pull request | \`FORGEJO_TOKEN\` / \`GITEA_TOKEN\` (optional for public repos) | Full | Explicit URL / track | Full | Full (commit statuses) | Check status link | Squash merge when checks pass | Full (any instance) |
 | **Azure DevOps Repos** | Pull request | \`az\` CLI or \`AZURE_DEVOPS_EXT_PAT\` / \`AZDO_PAT\` | Full | Explicit URL / track | Full | Full (PR statuses) | Check status link | Native auto-complete + recall | Full (Azure DevOps Server) |
 | **SourceHut (\`sr.ht\`)** | Patchset | \`SRHT_TOKEN\` / \`SOURCEHUT_TOKEN\` or \`hut\` CLI | Full (\`lists.sr.ht\` GraphQL) | Explicit URL / track | Full | Watch patchset status (\`--no-merge\`) | Patchset URL link | Patch apply via \`hut\`/\`git am\` (email workflow) | Full (custom \`sr.ht\`) |
-| **Gerrit Code Review** | Change | \`GERRIT_TOKEN\` or \`GERRIT_USER\` + \`GERRIT_PASSWORD\` | Full (REST + XSSI guard) | Owner & project query | Full | Full (Checks API + \`Verified\` label) | Check run link | Revision-pinned Submit API | Full (GoogleSource / any host) |
+| **Gerrit Code Review** | Change | \`GERRIT_TOKEN\` or \`GERRIT_USER\` + \`GERRIT_PASSWORD\` (optional for public) | Full (REST + XSSI guard) | Owner & project query | Full | Full (Checks API + \`Verified\` label) | Check run link | Revision-pinned Submit API | Full (GoogleSource / any host) |
 | **Phabricator / Phorge** | Revision | \`CONDUIT_TOKEN\` / \`PHABRICATOR_TOKEN\` | Full (Conduit Differential) | Explicit URL / track | Full | Full (Harbormaster buildables) | Harbormaster build link | Local \`arc land\` (no server merge API) | Full (any instance) |
 | **Tangled (ATProto)** | Pull request | \`TANGLED_TOKEN\` (optional for public repos) | Full (XRPC / appview) | Explicit URL / track | Full | Spindle checks (watch-only) | Pull request link | Manual / knot merge | Full (custom knot/appview) |
 | **AWS CodeCommit** | Pull request | \`aws\` CLI (IAM / \`AWS_PROFILE\`) | Full (\`aws codecommit\`) | Explicit URL / track | Full | Approval rule evaluation | Console PR link | Squash merge via \`aws\` CLI | AWS commercial & GovCloud regions |
@@ -141,7 +141,7 @@ vapor prs track https://us-east-1.console.aws.amazon.com/codesuite/codecommit/re
 ### Host-scoped credentials and non-numeric forges
 
 - **Zero ambient-token leakage:** \`vapord\` validates DNS hostnames (port 443 only, no IP literals or \`localhost\`), rejects loopback/private/link-local resolved IPs before TCP connect, and sends ambient environment tokens only to each forge's canonical SaaS host or self-hosted domains explicitly allowlisted via \`VAPOR_FORGE_HOSTS\` or the forge's \`*_HOST\` variable.
-- **Compatible ecosystems & honest boundaries:** Gogs and Codeberg share the \`forgejo\` adapter; Phorge shares \`phabricator\`; \`src.ht\` aliases \`sourcehut\`. Peer-to-peer and local-only non-numeric forges such as **Radicle** (40-hex OID patches) and **Fossil** are explicitly outside the numeric change-request schema.`,
+- **Compatible ecosystems and coverage limits:** Gogs and Codeberg share the \`forgejo\` adapter; Phorge shares \`phabricator\`; \`src.ht\` aliases \`sourcehut\`. Peer-to-peer and local-only non-numeric forges such as **Radicle** (40-hex OID patches) and **Fossil** are explicitly outside the numeric change-request schema.`,
   },
   {
     id: "durable-pr-shepherd",
@@ -177,7 +177,7 @@ On each sweep, \`vapord\` inspects active tracked PRs and MRs in bounded paralle
 
 - **Live owning session:** Reviewer activity and staleness reminders arrive over courteous \`/btw\` side chat so the agent can inspect them without losing its active plan. Merge conflicts, failing checks, and post-merge follow-ups queue as \`main_turn\` instructions at the next idle prompt.
 - **Ended owning session (ground-truth revival):** If the original session exited or disappeared mid-sweep, \`vapord\` writes a durable \`RevivalPacket\` to SQLite. Every revival packet explicitly instructs the revived or fresh session to **inspect current \`main\` first** to verify whether the work is still relevant or already superseded before touching code.
-- **Untrusted reviewer data boundary:** Raw GitHub, GitLab, Bitbucket, Forgejo, or Azure DevOps comment text is never interpolated into typed prompts. Reviewer notifications tell the session which PR or MR changed and instruct it to read comments as untrusted data through the forge CLI or canonical URL.`,
+- **Untrusted reviewer data boundary:** Raw comment or review text from any supported forge is never interpolated into typed prompts. Reviewer notifications tell the session which change request updated and instruct it to read comments as untrusted data through the forge CLI or canonical URL.`,
   },
   {
     id: "multi-forge-vapor-land",
@@ -200,7 +200,7 @@ vapor land --cancel            # stop watching and recall queued auto-merge
 
 ### Guardrails built into every landing
 
-1. **Exact head-commit verification:** \`vapord\` verifies that the head commit did not move between its pre-check and post-check reads on every forge, and sends the exact head SHA in the forge merge API on GitHub (\`--match-head-commit\`), GitLab (\`sha\`), and Forgejo (\`head_commit_id\`). If a new commit is pushed mid-read, nothing merges on that read and watching restarts from the new commit.
+1. **Exact head-commit verification:** \`vapord\` verifies that the head commit did not move between its pre-check and post-check reads on every forge, and pins the exact head SHA in the forge merge API on GitHub (\`--match-head-commit\`), GitLab (\`sha\`), Forgejo (\`head_commit_id\`), Gerrit (\`/changes/{pr}/revisions/{sha}/submit\`), and AWS CodeCommit (\`--source-commit-id\`). If a new commit is pushed mid-read, nothing merges on that read and watching restarts from the new commit.
 2. **Conflict detection without silent hangs:** Forges often skip starting CI pipelines when a branch conflicts with \`main\`. Vapor detects conflicting or dirty states once per head commit and notifies the session instead of waiting silently for checks that never start.
 3. **Verified merge recall on cancel:** Running \`vapor land --cancel\` withdraws a merge that \`vapord\` queued on GitHub, GitLab, or Azure DevOps and re-reads the forge to verify whether the merge was recalled or already landed. A stored cancel survives daemon restarts.
 4. **Refuses unverified commits:** Draft PRs/MRs, items carrying a \`hold\` label, and commits with zero CI checks are never auto-merged.`,

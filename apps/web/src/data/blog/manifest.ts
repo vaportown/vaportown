@@ -136,7 +136,7 @@ export function suiteLlmsSection(origin: string): string {
     "## Products and Comparisons",
     "",
     `- [Vapor Suite Overview](${base}/index.md): Pool Claude Code, Codex, and Antigravity subscriptions, swap stalled sessions live in the same terminal pane, and isolate agent web profiles.`,
-    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with multi-account rotation, 10-forge PR shepherding (vapor prs / vapor land), and courteous /btw messaging (vapor msg).`,
+    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with multi-subscription rotation, 10-forge PR shepherding (vapor prs / vapor land), and courteous /btw messaging (vapor msg).`,
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,

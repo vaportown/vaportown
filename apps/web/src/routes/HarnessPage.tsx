@@ -64,12 +64,12 @@ const COMMANDS = [
     "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
   ],
   [
-    "vapor land [<url>] [--no-merge] · --list · --cancel",
-    "Hand a pushed PR or MR on any supported forge to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
+    "vapor land [<url>] [--no-merge] · --list · --cancel · --forges",
+    "Hand a pushed change request on any of the 10 supported forges to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
   ],
   [
-    "vapor prs track · list · sweep · revivals · ack",
-    "Shepherd internal and external upstream PRs or MRs across days and restarts with post-merge follow-ups and ground-truth revival packets.",
+    "vapor prs track · list · forges · sweep · revivals · ack",
+    "Shepherd internal and external upstream change requests across days and restarts with post-merge follow-ups and ground-truth revival packets.",
   ],
   [
     "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
@@ -101,7 +101,7 @@ const FORGE_COVERAGE = [
   {
     forge: "Bitbucket",
     term: "Pull request",
-    auth: "BITBUCKET_TOKEN or username + app password",
+    auth: "BITBUCKET_TOKEN or BITBUCKET_USERNAME + BITBUCKET_APP_PASSWORD",
     prs: "Full (Cloud REST 2.0 + DC REST 1.0, explicit track, revivals)",
     land: "Full (commit statuses, SHA check, squash merge on green)",
     selfHosted: "Full (Data Center)",
@@ -127,13 +127,13 @@ const FORGE_COVERAGE = [
     term: "Patchset",
     auth: "SRHT_TOKEN / SOURCEHUT_TOKEN or hut CLI",
     prs: "Full (lists.sr.ht GraphQL, explicit track, revivals)",
-    land: "Watch patchset status (--no-merge); email patch apply via hut/git am",
+    land: "Watch patchset status (--no-merge); patch apply via hut/git am",
     selfHosted: "Full (custom sr.ht)",
   },
   {
     forge: "Gerrit Code Review",
     term: "Change",
-    auth: "GERRIT_TOKEN or GERRIT_USER + GERRIT_PASSWORD",
+    auth: "GERRIT_TOKEN or GERRIT_USER + GERRIT_PASSWORD (optional for public)",
     prs: "Full (REST + XSSI guard, owner & project discovery, revivals)",
     land: "Full (Checks API + Verified label, revision-pinned Submit API)",
     selfHosted: "Full (GoogleSource / any host)",
