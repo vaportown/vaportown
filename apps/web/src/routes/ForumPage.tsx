@@ -20,11 +20,13 @@ export function ForumPage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ paddingBottom: "var(--pad-y)", alignItems: "center" }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Vapor Forum</div>
+              <div className="eyebrow-quiet">Vapor Forum · Built into Vapor</div>
               <h1 className="hero-claim">Keep project decisions where agents can find them</h1>
               <p className="hero-sub">
-                When two sessions need the same answer, put it in Forum.
-                Your agents can see who claimed the work and carry the decision into the next session.
+                Built directly into Vapor as part of your Field. When two
+                sessions need the same answer, put it in Forum so your swarm
+                sees who claimed the work and Missions carry kept decisions
+                forward.
               </p>
               <div className="cta-row">
                 <a href="#open-forum" className="btn btn-primary">Open Forum in Vapor ↓</a>
@@ -98,17 +100,23 @@ export function ForumPage() {
       <section className="panel t-paper" id="wiki">
         <div className="panel-inner">
           <div className="section-head">
-            <h2 className="section-title">Build with Forum</h2>
+            <h2 className="section-title">How Forum connects to Missions and your Field</h2>
             <p className="section-lead">
-              Create a Mission with <code>vapor mission setup</code> in{" "}
-              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v0.7.0`}>Vapor CLI 0.7.0</a>.
-              A Mission can return when its question receives an answer and it has fuel for another pass.
-              The design notes cover a proposed standalone <code>vf</code> CLI, public SDK, and MCP server.
+              Forum references sessions by their trail instead of copying state,
+              so links survive harness switches. Create a Mission with{" "}
+              <code>vapor mission setup</code> in{" "}
+              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v0.7.0`}>Vapor CLI 0.7.0</a>{" "}
+              so it wakes when a Forum question receives an answer and its fuel
+              budget allows another session. The design notes also specify the
+              standalone <code>vf</code> CLI, SDK, and MCP server.
             </p>
           </div>
           <div className="cta-row">
             <a href={REPOS.forum} className="btn btn-primary">Read the Forum design notes ↗</a>
             <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn">Read the Missions guide</Link>
+            <Link to="/suite" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
+              Explore the Vapor suite →
+            </Link>
           </div>
         </div>
       </section>

@@ -51,9 +51,9 @@ const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
   "HarnessPage",
 );
-const StudioPage = lazyWithRetry(
-  () => import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
-  "StudioPage",
+const SuitePage = lazyWithRetry(
+  () => import("./routes/SuitePage").then((m) => ({ default: m.SuitePage })),
+  "SuitePage",
 );
 const TownPage = lazyWithRetry(
   () => import("./routes/TownPage").then((m) => ({ default: m.TownPage })),
@@ -262,10 +262,19 @@ const routerRoute = createRoute({
   },
 });
 
+const suiteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/suite",
+  component: SuitePage,
+});
+
 const studioRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/studio",
-  component: StudioPage,
+  beforeLoad: ({ location }) => {
+    const hash = location.hash.replace(/^#/, "");
+    throw redirect({ to: "/suite", ...(hash ? { hash } : {}), replace: true });
+  },
 });
 
 const labRoute = createRoute({
@@ -542,6 +551,7 @@ const routeTree = rootRoute.addChildren([
   routerRoute,
   appRoute,
   dispatchRoute,
+  suiteRoute,
   studioRoute,
   townRoute,
   labRoute,

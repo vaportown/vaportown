@@ -36,6 +36,7 @@
       "/templates",
       "/templates/*",
       "/directory",
+      "/suite",
       "/studio",
       "/forum",
       "/forum/*",

@@ -65,7 +65,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
-  await page.getByRole("heading", { level: 1, name: "Keep coding agents running across every subscription" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Agent swarms for everyone" }).waitFor();
   const demo = page.locator(".ps-coastal-demo");
   await demo.getByRole("button", { name: "Sign in", exact: true }).click();
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
@@ -137,14 +137,14 @@ try {
   }
   await page.goto(origin);
 
-  // The CLI page: any terminal, accounts, two machines.
+  // The CLI page: any terminal, harnesses, two machines.
   await page.getByRole("link", { name: "Explore the CLI", exact: true }).first().click();
   await page.waitForURL("**/harness");
-  await page.getByRole("heading", { level: 1, name: "Rotate rate-limited agents live in the same pane" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "The open-source engine for parallel coding agents" }).waitFor();
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   await start.focus();
   await page.keyboard.press("ArrowRight");
-  assert.equal(await page.getByRole("tab", { name: "Your accounts", exact: true }).getAttribute("aria-selected"), "true");
+  assert.equal(await page.getByRole("tab", { name: "Your harnesses", exact: true }).getAttribute("aria-selected"), "true");
   assert.match(await page.getByRole("tabpanel").innerText(), /vapor pool claim-reset codex:team/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
@@ -160,7 +160,7 @@ try {
   // The App page: real Mac + iOS screenshots, routing rules, a routing plugin.
   await page.getByRole("link", { name: "Explore the app", exact: true }).first().click();
   await page.waitForURL("**/app");
-  await page.getByRole("heading", { level: 1, name: "Dispatch and unblock agents from Mac and iPhone" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Control your agent swarm from Mac and iPhone" }).waitFor();
   await roundedMenuBars(page);
   const shots = page.locator("img.ps-panel");
   assert.ok(await shots.count() >= 8, "The Mac app tour must show every screen of the menu.");
@@ -190,11 +190,11 @@ try {
   await checkpoint(page, "03-recovery.png");
   await page.getByRole("link", { name: "Back to Index", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.getByRole("heading", { level: 1, name: "Keep coding agents running across every subscription" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Agent swarms for everyone" }).waitFor();
 
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
-  await page.getByRole("heading", { level: 1, name: "Share one web sign-in across every coding agent" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Share one web sign-in across every agent in your swarm" }).waitFor();
   const example = page.getByRole("region", { name: "Browser sign-in example" });
   const clickHandoff = (name) => example.getByRole("button", { name, exact: true }).click();
   await clickHandoff("Continue");
@@ -251,11 +251,14 @@ try {
   }
   assert.match(await workflow.getByRole("status").innerText(), /2 verified actions/);
   await page.goto(`${origin}/studio`);
-  await page.getByRole("heading", { level: 1, name: "Every app, CLI, and instrument in Vapor" }).waitFor();
+  await page.waitForURL("**/suite");
+  await page.getByRole("heading", { level: 1, name: "One open-source suite for agent swarms" }).waitFor();
   await fits(page);
+  assert.equal(await page.locator(".studio-grid .studio-card").count(), 6, "Vapor Suite shows its six core pieces (App, CLI, Browser, Field, Forum, Trail)");
+  assert.equal(await page.locator(".studio-tag").count(), 0, "Vapor Suite cards omit Shipping/status badges");
   const trail = page.locator("#trail");
   assert.equal(await trail.getByRole("link", { name: "Explore Trail" }).getAttribute("href"), "https://github.com/vaportown/vapor-trail");
-  assert.equal(await page.locator(".studio-family-strip .studio-family-item").count(), 2, "Studio app strip shows only native apps (Vapor and Vapor Browser)");
+  assert.equal(await page.locator(".studio-family-strip .studio-family-item").count(), 2, "Suite app strip shows only native apps (Vapor and Vapor Browser)");
   assert.equal(await page.locator(".studio-family-strip svg[aria-label*='Vapor Browser'] linearGradient, .studio-family-strip svg[aria-label*='Vapor Browser'] radialGradient").count(), 0, "Vapor Browser icon uses solid black sky with no gradients");
   await checkpoint(page, "studio-family.png");
   await page.getByRole("link", { name: "Explore Vapor Forum", exact: true }).first().click();
@@ -280,14 +283,14 @@ try {
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
-    ["/", "Keep coding agents running across every subscription"],
-    ["/harness", "Rotate rate-limited agents live in the same pane"],
-    ["/app", "Dispatch and unblock agents from Mac and iPhone"],
-    ["/studio", "Every app, CLI, and instrument in Vapor"],
+    ["/", "Agent swarms for everyone"],
+    ["/harness", "The open-source engine for parallel coding agents"],
+    ["/app", "Control your agent swarm from Mac and iPhone"],
+    ["/suite", "One open-source suite for agent swarms"],
     ["/forum", "Keep project decisions where agents can find them"],
-    ["/browser", "Share one web sign-in across every coding agent"],
+    ["/browser", "Share one web sign-in across every agent in your swarm"],
     ["/compare", "Where Vapor fits in your coding agent stack"],
-    ["/download", "Install Vapor and import your signed-in accounts"],
+    ["/download", "Install Vapor and import your harnesses"],
   ]) {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();

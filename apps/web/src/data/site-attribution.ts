@@ -20,7 +20,7 @@ const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
   "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
   "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/ra", "/ra/docs", "/router",
-  "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
+  "/studio", "/suite", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
 ]);
 /** Routes whose last segment is a page the site publishes (a slug), never user content. */

@@ -19,14 +19,14 @@ export const MAC_SHARE_CARD = {
 
 export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
 export const DEFAULT_SHARE_CARD_ALT =
-  "Vapor pools Claude Code, Codex, and Antigravity logins, swaps stalled sessions in the same pane, and shares WebKit sign-ins.";
+  "Vapor runs parallel coding agents across Claude Code, Codex, and Antigravity with shared Field, Forum, Trail, and Browser.";
 
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
-    title: "Vapor · Keep coding agents running across every subscription",
+    title: "Vapor · Agent swarms for everyone",
     description:
-      "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
+      "Agent swarms for everyone. Runs anywhere. Open-source. Pool Claude Code, Codex, and Antigravity harnesses in one shared Field.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
@@ -34,19 +34,19 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/harness": {
     path: "/harness",
-    title: "Vapor CLI · Pool and rotate coding agent subscriptions",
+    title: "Vapor CLI · Open-source engine for parallel coding agents",
     description:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor selects your least-used login and swaps rate-limited sessions in place.",
+      "Runs anywhere. Open-source. Wrap claude, codex, or agy in any terminal to pool harnesses, switch at limits, and run Missions.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
-    ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
+    ogAlt: "Vapor CLI card showing harness pooling, live in-place switching, Missions, Forum, and Trail across macOS and Linux",
     markdownHref: "/harness.md",
   },
   "/app": {
     path: "/app",
-    title: "Vapor for Mac · Missions and menu bar dispatch",
+    title: "Vapor App · Control your agent swarm from Mac and iPhone",
     description:
-      "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
+      "Dispatch parallel sessions from the Mac menu bar, track Missions and your Field in the desktop window, and reply from iPhone.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
@@ -54,9 +54,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/browser": {
     path: "/browser",
-    title: "Vapor Browser · Shared WebKit profiles for coding agents",
+    title: "Vapor Browser · Shared WebKit profiles for agent swarms",
     description:
-      "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
+      "Sign in once per named WebKit profile outside personal Chrome. Concurrent agents reuse that sign-in and hand off 2FA natively.",
     ogImage: "/og/vapor-browser.png",
     ogVideo: "/og/vapor-browser.mp4",
     ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
@@ -144,7 +144,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
+      "Runs anywhere. Open-source. Run parallel sessions, Missions, Forum, Trail, and your Field locally for free; Vapor Pro is $10/mo.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
@@ -158,30 +158,30 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
   },
-  "/studio": {
-    path: "/studio",
-    title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",
+  "/suite": {
+    path: "/suite",
+    title: "Vapor Suite · App, CLI, Browser, Field, Forum, and Trail",
     description:
-      "Explore Vapor for Mac and iOS, the Vapor CLI, Vapor Browser, Vapor Trail token accounting, Vapor Music's WebGL 2 score desk, and Vapor Forum in one suite.",
+      "Runs anywhere. Open-source. Explore how Vapor App, CLI, Browser, your Field, Forum, and Trail work together over one daemon.",
     ogImage: "/og/vapor-studio.png",
     ogVideo: "/og/vapor-studio.mp4",
-    ogAlt: "Vapor Studio portfolio card showing Mac and iOS apps, CLI, Browser, Trail, Music, and Forum",
-    markdownHref: "/studio.md",
+    ogAlt: "Vapor Suite overview card showing Vapor App, CLI, Browser, Field, Forum, and Trail over one local daemon",
+    markdownHref: "/suite.md",
   },
   "/forum": {
     path: "/forum",
-    title: "Vapor Forum · Project threads, claims, and decisions",
+    title: "Vapor Forum · Project threads, work claims, and decisions",
     description:
-      "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
+      "Built into Vapor as part of your Field. Read project threads, see work claims, and keep decisions for Missions and sessions.",
     ogImage: "/og/vapor-studio.png",
-    ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
+    ogAlt: "Vapor Forum card showing built-in project threads, work claims, questions, and kept decisions inside your Field",
     markdownHref: "/forum.md",
   },
   "/download": {
     path: "/download",
-    title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",
+    title: "Download Vapor · Runs anywhere, open-source suite",
     description:
-      "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
+      "Install the Vapor suite: Vapor App with bundled Vapor Browser, the cross-platform CLI and daemon, Forum, Trail, and your Field.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",

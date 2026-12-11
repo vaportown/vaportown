@@ -330,7 +330,7 @@
         "apps/web/src/routes/HomePage.tsx",
         "apps/web/src/routes/HarnessPage.tsx",
         "apps/web/src/routes/AppPage.tsx",
-        "apps/web/src/routes/StudioPage.tsx",
+        "apps/web/src/routes/SuitePage.tsx",
         "apps/web/src/routes/ForumPage.tsx",
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/ComparePage.tsx",

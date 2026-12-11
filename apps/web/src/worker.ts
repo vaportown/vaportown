@@ -201,7 +201,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/models",
   "/templates",
   "/directory",
-  "/studio",
+  "/suite",
   "/forum",
   "/pricing",
   "/privacy",
@@ -221,7 +221,7 @@ const ROOT_MD_FILES = new Set([
   "/models.md",
   "/templates.md",
   "/directory.md",
-  "/studio.md",
+  "/suite.md",
   "/forum.md",
   "/pricing.md",
   "/privacy.md",
@@ -548,6 +548,16 @@ export default {
     }
     const mirrorHost = isMirrorHost(url.hostname);
     const { pathname } = url;
+    if (pathname === "/studio" || pathname === "/studio/") {
+      const target = new URL(request.url);
+      target.pathname = "/suite";
+      return Response.redirect(target.toString(), 301);
+    }
+    if (pathname === "/studio.md") {
+      const target = new URL(request.url);
+      target.pathname = "/suite.md";
+      return Response.redirect(target.toString(), 301);
+    }
     const method = request.method.toUpperCase();
     const isHttps = url.protocol === "https:";
     const siteForOrigin = {
@@ -794,8 +804,8 @@ export default {
             "/harness.md",
             "/app",
             "/app.md",
-            "/studio",
-            "/studio.md",
+            "/suite",
+            "/suite.md",
             "/forum",
             "/forum.md",
             ...forumSitemapPaths(),

@@ -169,8 +169,8 @@ async function run() {
     page.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
 
     // 1. Music from the site's navigation: a new piece, written here, with its link in the address bar.
-    await page.goto(base + '/studio');
-    const musicLink = page.locator('a[href="/music"]').filter({hasText: 'Open Vapor Music'}).first();
+    await page.goto(base + '/suite');
+    const musicLink = page.locator('a[href="/music"]').filter({hasText: 'Vapor Music'}).first();
     try { await musicLink.click({timeout: 15000}); }
     catch (error) {
       throw new Error('Studio entry unavailable: ' + (await page.locator('body').innerText()).slice(0, 500), {cause: error});

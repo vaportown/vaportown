@@ -10,7 +10,7 @@ import { assertVerticalAlignment } from "./navigation-assertions.mjs";
 export async function verifySiteTypography(page, origin) {
   const routes = new Map([
     ["/docs", ".docs-nav-list"], ["/harness", ".hero-claim"],
-    ["/app", ".hero-claim"], ["/studio", ".hero-claim"], ["/forum", ".hero-claim"],
+    ["/app", ".hero-claim"], ["/suite", ".hero-claim"], ["/forum", ".hero-claim"],
     ["/browser", ".hero-claim"], ["/download", "h1"], ["/compare", "h1"],
     ["/buildlog", ".bv-day-card"], ["/blog", ".vb-title"], ["/blog/no-such-essay", ".vb-title"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
