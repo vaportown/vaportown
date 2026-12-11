@@ -447,16 +447,21 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
           const glW = Math.min(960, Math.max(128, Math.round(vpW * 0.68)));
           const glH = Math.min(680, Math.max(128, Math.round((vpH + 2 * overscan) * 0.68)));
           const slice = computeWaveSlice({ left, top, width, height }, vpW, vpH, glW, glH, overscan);
+          const visTop = Math.max(top, -overscan);
+          const visBottom = Math.min(top + height, vpH + overscan);
           const outside =
-            top + height <= -overscan ||
-            top >= vpH + overscan ||
+            visBottom <= visTop ||
             left + width <= 0 ||
             left >= vpW;
           if (outside) {
             assert.equal(slice, null);
             return;
           }
-          assert.ok(slice !== null);
+          if (slice === null) {
+            // Sub-pixel edge sliver (< 2px) that floors to 0 after integer pixel snapping.
+            assert.ok(visBottom - visTop < 2);
+            return;
+          }
           assert.ok(slice.sliceTopPx >= 0 && slice.sliceTopPx <= height + 1e-6);
           assert.ok(slice.sliceHeightPx > 0 && slice.sliceHeightPx <= vpH + 2 * overscan + 1e-6);
           assert.ok(slice.sliceTopPx + slice.sliceHeightPx <= height + 1e-6);
@@ -468,6 +473,65 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
           if (top >= -overscan && top + height <= vpH + overscan) {
             assert.equal(slice.coversFullHeight, true);
           }
+        },
+      ),
+      { numRuns: 200 },
+    );
+
+    // Scroll-lock invariance: for any panel at (docTop, height) and any two scroll positions
+    // where a document point docY lies inside both slices, the document Y sampled from the
+    // viewport wave buffer must equal docY exactly (zero viewport-fixed parallax drift).
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 12000 }),
+        fc.integer({ min: 80, max: 18000 }),
+        fc.integer({ min: 0, max: 12000 }),
+        fc.integer({ min: 0, max: 12000 }),
+        fc.integer({ min: 480, max: 1440 }),
+        (docTop, height, scrollA, scrollB, vpH) => {
+          const vpW = 1440;
+          const overscan = 180;
+          const winH = vpH + 2 * overscan;
+          const glW = 960;
+          const glH = Math.min(680, Math.round(winH * 0.68));
+          const sliceA = computeWaveSlice(
+            { left: 10, top: docTop - scrollA, width: vpW - 20, height },
+            vpW,
+            vpH,
+            glW,
+            glH,
+            overscan,
+          );
+          const sliceB = computeWaveSlice(
+            { left: 10, top: docTop - scrollB, width: vpW - 20, height },
+            vpW,
+            vpH,
+            glW,
+            glH,
+            overscan,
+          );
+          if (!sliceA || !sliceB) return;
+
+          const overlapTop = Math.max(docTop + sliceA.sliceTopPx, docTop + sliceB.sliceTopPx);
+          const overlapBot = Math.min(
+            docTop + sliceA.sliceTopPx + sliceA.sliceHeightPx,
+            docTop + sliceB.sliceTopPx + sliceB.sliceHeightPx,
+          );
+          if (overlapBot - overlapTop < 2) return;
+
+          const sampleDocY = (overlapTop + overlapBot) * 0.5;
+          const sampledAt = (slice: NonNullable<typeof sliceA>, scroll: number) => {
+            const frac = (sampleDocY - (docTop + slice.sliceTopPx)) / slice.sliceHeightPx;
+            const bufY = slice.sy + frac * slice.sh;
+            const vUvY = 1 - bufY / glH;
+            const vpY = (1 - vUvY) * winH - overscan;
+            return vpY + scroll;
+          };
+
+          const docYA = sampledAt(sliceA, scrollA);
+          const docYB = sampledAt(sliceB, scrollB);
+          assert.ok(Math.abs(docYA - sampleDocY) < 1e-6, `scrollA drift: ${docYA} vs ${sampleDocY}`);
+          assert.ok(Math.abs(docYB - sampleDocY) < 1e-6, `scrollB drift: ${docYB} vs ${sampleDocY}`);
         },
       ),
       { numRuns: 200 },

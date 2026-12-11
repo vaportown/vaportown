@@ -23,9 +23,9 @@ import {
 
 const SURFACE_SELECTOR = ".panel, .sl-footer-bar";
 const OVERSCAN_PX = 180;
-const PIXEL_DENSITY = 0.68;
-const MAX_GL_W = 960;
-const MAX_GL_H = 680;
+const PIXEL_DENSITY = 0.78;
+const MAX_GL_W = 1120;
+const MAX_GL_H = 760;
 
 const VERT_SRC = `#version 300 es
 in vec2 aPos;
@@ -42,7 +42,8 @@ precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
 
-uniform vec2 uRes;
+uniform vec2 uVpSize;
+uniform float uOverscanPx;
 uniform float uTime;
 uniform float uScrollPx;
 uniform vec2 uWindDir;
@@ -65,23 +66,25 @@ ${RAIN_RINGS_GLSL}
 ${WATER_OPTICS_GLSL}
 
 void main() {
-  // vUv.y = 0 at bottom edge of overscanned viewport, 1 at top edge.
-  float aspect = uRes.x / max(uRes.y, 1.0);
-  float yFromBottom = clamp(vUv.y, 0.0, 1.0);
+  // Map fragment UV into exact document-space CSS pixels (docX, docY) so the
+  // ocean wave field scrolls 1:1 with every panel and never feels viewport-fixed.
+  // vUv.y = 1 at top of overscan window (vpY = -uOverscanPx),
+  // vUv.y = 0 at bottom of overscan window (vpY = uVpSize.y + uOverscanPx).
+  float winH = uVpSize.y + 2.0 * uOverscanPx;
+  float vpX = vUv.x * uVpSize.x;
+  float vpY = (1.0 - vUv.y) * winH - uOverscanPx;
+  float docX = vpX - uVpSize.x * 0.5;
+  float docY = vpY + uScrollPx;
 
-  // Oblique grazing view over the canonical @vaportown/seascape ocean plane:
-  // foreground swells roll cleanly across lower panels & footer while distant
-  // wave trains foreshorten naturally upward toward the hero and top bar.
-  float pitchScale = mix(0.86, 1.24, clamp((uPitchRad - 0.07) / 0.35, 0.0, 1.0));
-  float nearZ = 10.5;
-  float farZ = 108.0 * pitchScale;
-  float depth = mix(nearZ, farZ, pow(yFromBottom, 1.38));
-
-  float xCenter = (vUv.x - 0.5) * aspect * 1.48;
-  float yawShift = sin(uYawRad) * depth * 0.42;
-  // Glide smoothly across the continuous ocean field as the visitor scrolls.
-  float scrollDrift = uScrollPx * 0.028;
-  vec2 xz = vec2(xCenter * depth * 0.52 + yawShift, -depth - scrollDrift);
+  // Linear grazing-angle projection (~2.25x vertical foreshortening) with fine
+  // coastal ripple scale and zero viewport-Y dependence so wave troughs stay
+  // rigidly anchored to each surface as you scroll.
+  float pitchScale = mix(0.84, 1.24, clamp((uPitchRad - 0.07) / 0.35, 0.0, 1.0));
+  float yawShift = sin(uYawRad) * 18.0;
+  vec2 xz = vec2(
+    docX * 0.082 + yawShift,
+    docY * 0.185 * pitchScale
+  );
 
   // Couple gentle azimuthal rotation to live 3D Seascape camera yaw.
   float cy = cos(uYawRad * 0.55);
@@ -89,35 +92,37 @@ void main() {
   xz = mat2(cy, -sy, sy, cy) * xz;
 
   vec2 wDir = normalize(uWindDir + vec2(1e-5, 0.0));
-  float detailAtten = clamp(1.18 - yFromBottom * 0.58, 0.28, 1.0);
+  float detailAtten = 0.88;
+  // Calm meditative drift pace so finer ripples stay ambient and never distract while reading.
+  float calmTime = uTime * 0.42;
 
   // Evaluate canonical Pacific swells + Beaufort chop + micro-capillary ripples.
   float swellAmp = clamp(uSwell, 0.22, 2.2);
   float turb = clamp(uTurb, 0.14, 2.0);
-  float h0 = oceanWaveHeight(xz, uTime, detailAtten, wDir, swellAmp, turb);
-  float eps = mix(0.32, 0.85, yFromBottom);
-  float hx = oceanWaveHeight(xz + vec2(eps, 0.0), uTime, detailAtten, wDir, swellAmp, turb);
-  float hz = oceanWaveHeight(xz + vec2(0.0, eps), uTime, detailAtten, wDir, swellAmp, turb);
+  float h0 = oceanWaveHeight(xz, calmTime, detailAtten, wDir, swellAmp, turb);
+  float eps = 0.28;
+  float hx = oceanWaveHeight(xz + vec2(eps, 0.0), calmTime, detailAtten, wDir, swellAmp, turb);
+  float hz = oceanWaveHeight(xz + vec2(0.0, eps), calmTime, detailAtten, wDir, swellAmp, turb);
 
   vec2 slope = vec2((hx - h0) / eps, (hz - h0) / eps);
 
   // Concentric raindrop capillary impact ripples when the 3D scene has drizzle/rain.
   float rainCrest = 0.0;
   if (uRain > 0.02) {
-    vec3 r1 = rainRings(xz * 0.32, uTime * 1.15);
-    vec3 r2 = rainRings(xz * 0.56 + vec2(11.3, 4.7), uTime * 1.45 + 3.1);
+    vec3 r1 = rainRings(xz * 0.38, calmTime * 1.15);
+    vec3 r2 = rainRings(xz * 0.64 + vec2(11.3, 4.7), calmTime * 1.45 + 3.1);
     slope += (r1.xy * 0.28 + r2.xy * 0.18) * uRain * detailAtten;
     rainCrest = (r1.z * 0.65 + r2.z * 0.35) * uRain;
   }
 
-  // Fine wind-driven capillary cat's-paws so every surface shimmers like liquid water.
-  vec2 capUv = xz * 0.42 - wDir * (uTime * (0.52 + uWindSpeed * 0.055));
+  // Fine wind-driven capillary cat's-paws so every surface shimmers calmly like water.
+  vec2 capUv = xz * 0.56 - wDir * (calmTime * (0.34 + uWindSpeed * 0.032));
   float capA = noise2D(capUv * 1.65);
   float capB = noise2D(capUv * 3.1 + vec2(capA * 0.85, -capA * 0.65));
   slope += vec2(capA - 0.5, capB - 0.5) * (0.18 + 0.14 * turb) * detailAtten;
 
   vec3 N = normalize(vec3(-slope.x * 1.85, 1.0, -slope.y * 1.85));
-  vec3 V = normalize(vec3(-xCenter * 0.26, mix(0.24, 0.40, 1.0 - yFromBottom), 1.0));
+  vec3 V = normalize(vec3(0.0, 0.34, 1.0));
 
   // Diurnal directional light vector synced to the 3D scene's real sun/moon azimuth & elevation.
   float effElev = mix(max(uSunElev, 0.14), 0.34, uNight);
@@ -127,10 +132,7 @@ void main() {
     -cos(uSunAzimuth) * cos(effElev)
   ));
 
-  // Extract strictly the dark part of the ocean:
-  // 1. Wave troughs (lower water elevation)
-  // 2. Leeward wave-back self-shadowing (slopes turned away from sun/moon)
-  // 3. Deep-water body absorption (inverse rough-sea Fresnel where glare drops away)
+  // Extract the wave troughs, leeward wave-backs, and deep-water body facets.
   float meanH = 0.72 * swellAmp + 0.18 * turb;
   float trough = smoothstep(meanH + 0.34 * swellAmp, meanH - 0.38 * swellAmp, h0);
 
@@ -156,8 +158,6 @@ void main() {
 
   // Carve crisp ocean ribbons so crests open cleanly to each surface's native tone
   // while troughs and wave-backs form unmistakable rippling water bands.
-  // In light mode, sharpen the wave-ribbon transfer curve so troughs reach full calibrated
-  // alpha while keeping crests pure surface background.
   float loEdge = mix(0.26, 0.22, uIsLight);
   float hiEdge = mix(0.80, 0.62, uIsLight);
   darkOcean = smoothstep(loEdge, hiEdge, darkOcean);
@@ -165,12 +165,10 @@ void main() {
 
   float seaEnergy = clamp(0.88 + 0.12 * (turb - 0.5) + 0.10 * uNight, 0.82, 1.0);
   seaEnergy = mix(seaEnergy, clamp(seaEnergy * 1.10, 0.94, 1.0), uIsLight);
-  float edgeX = 1.0 - mix(0.06, 0.03, uIsLight) * pow(abs(vUv.x - 0.5) * 2.0, 2.4);
-  float vertMask = mix(1.00, mix(0.78, 0.92, uIsLight), smoothstep(0.04, 0.98, yFromBottom));
 
   // Output premultiplied normalized alpha in [0, 1]; each surface applies its calibrated
   // WCAG-verified maxAlpha via Canvas2D globalAlpha during the sub-rect blit.
-  float alpha = clamp(darkOcean * seaEnergy * edgeX * vertMask, 0.0, 1.0);
+  float alpha = clamp(darkOcean * seaEnergy, 0.0, 1.0);
   fragColor = vec4(uTintRgb * alpha, alpha);
 }
 `;
@@ -180,7 +178,8 @@ interface GlPipeline {
   readonly vao: WebGLVertexArrayObject;
   readonly vbo: WebGLBuffer;
   readonly uniforms: {
-    readonly uRes: WebGLUniformLocation | null;
+    readonly uVpSize: WebGLUniformLocation | null;
+    readonly uOverscanPx: WebGLUniformLocation | null;
     readonly uTime: WebGLUniformLocation | null;
     readonly uScrollPx: WebGLUniformLocation | null;
     readonly uWindDir: WebGLUniformLocation | null;
@@ -286,7 +285,8 @@ function createGlPipeline(gl: WebGL2RenderingContext): GlPipeline | null {
     vao,
     vbo,
     uniforms: {
-      uRes: gl.getUniformLocation(program, "uRes"),
+      uVpSize: gl.getUniformLocation(program, "uVpSize"),
+      uOverscanPx: gl.getUniformLocation(program, "uOverscanPx"),
       uTime: gl.getUniformLocation(program, "uTime"),
       uScrollPx: gl.getUniformLocation(program, "uScrollPx"),
       uWindDir: gl.getUniformLocation(program, "uWindDir"),
@@ -314,33 +314,38 @@ function disposeGlPipeline(gl: WebGL2RenderingContext, pipe: GlPipeline | null):
 }
 
 /**
- * Draws discrete non-overlapping wave ribbons onto the fallback 2D buffer so
- * lower rows never saturate or wash out when WebGL2 is unavailable or lost.
+ * Draws discrete non-overlapping document-locked wave ribbons onto the fallback
+ * 2D buffer so waves scroll 1:1 with content when WebGL2 is unavailable or lost.
  */
 function drawCanvas2dFallbackField(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
+  vpH: number,
   signal: SeascapeWaveSignal,
   scrollY: number,
   polarity: "light" | "dark",
 ): void {
   ctx.clearRect(0, 0, w, h);
   const [r, g, b] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
-  const rows = 16;
-  const bandHeight = h / rows;
+  const winH = vpH + 2 * OVERSCAN_PX;
+  const pxToBufY = h / Math.max(1, winH);
+  const spacingCss = 32;
+  const docTop = scrollY - OVERSCAN_PX;
+  const docBottom = scrollY + vpH + OVERSCAN_PX;
+  const firstBand = Math.floor(docTop / spacingCss) - 1;
+  const lastBand = Math.ceil(docBottom / spacingCss) + 1;
   const yawShift = Math.sin((signal.cameraYawDeg * Math.PI) / 180) * w * 0.08;
-  const scrollPhase = scrollY * 0.004;
-  const t = signal.simTimeSec;
+  const t = signal.simTimeSec * 0.42;
 
-  for (let i = 0; i < rows; i += 1) {
-    const frac = i / Math.max(1, rows - 1);
-    const baseY = (i + 0.2) * bandHeight;
-    const thickness = bandHeight * (0.38 + 0.24 * frac);
-    const amp = 8.5 * (0.45 + 0.55 * frac) * Math.min(1.6, signal.swell);
-    const freq = (0.008 + 0.004 * (1 - frac)) * (0.8 + 0.25 * signal.turbulence);
-    const phase = t * (0.95 + 0.06 * i) * signal.windDirX + i * 1.45 + scrollPhase;
-    const bandAlpha = polarity === "light" ? 0.52 + 0.34 * frac : 0.42 + 0.36 * frac;
+  for (let band = firstBand; band <= lastBand; band += 1) {
+    const bandDocY = band * spacingCss;
+    const baseY = (bandDocY - docTop) * pxToBufY;
+    const thickness = spacingCss * 0.44 * pxToBufY;
+    const amp = 4.2 * pxToBufY * Math.min(1.6, signal.swell);
+    const freq = 0.017 * (0.8 + 0.25 * signal.turbulence);
+    const phase = t * 0.9 * signal.windDirX + band * 1.45;
+    const bandAlpha = polarity === "light" ? 0.68 : 0.6;
 
     const steps = 32;
     const topPts: number[] = new Array(steps + 1);
@@ -517,6 +522,8 @@ export function SeascapeWaveField() {
     const drawSourceField = (
       signal: SeascapeWaveSignal,
       scrollY: number,
+      vpW: number,
+      vpH: number,
       glW: number,
       glH: number,
     ): HTMLCanvasElement | null => {
@@ -534,7 +541,8 @@ export function SeascapeWaveField() {
         gl.bindVertexArray(vao);
 
         const [tr, tg, tb] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
-        gl.uniform2f(uniforms.uRes, glW, glH);
+        gl.uniform2f(uniforms.uVpSize, vpW, vpH);
+        gl.uniform1f(uniforms.uOverscanPx, OVERSCAN_PX);
         gl.uniform1f(uniforms.uTime, signal.simTimeSec);
         gl.uniform1f(uniforms.uScrollPx, scrollY);
         gl.uniform2f(uniforms.uWindDir, signal.windDirX, signal.windDirZ);
@@ -562,7 +570,7 @@ export function SeascapeWaveField() {
         fb.canvas.width = glW;
         fb.canvas.height = glH;
       }
-      drawCanvas2dFallbackField(fb.ctx, glW, glH, signal, scrollY, polarity);
+      drawCanvas2dFallbackField(fb.ctx, glW, glH, vpH, signal, scrollY, polarity);
       return fb.canvas;
     };
 
@@ -581,7 +589,6 @@ export function SeascapeWaveField() {
       const visible: Array<{
         entry: SurfaceEntry;
         rectW: number;
-        rectH: number;
         slice: WaveSurfaceSlice;
       }> = [];
 
@@ -593,33 +600,30 @@ export function SeascapeWaveField() {
         const rect = entry.el.getBoundingClientRect();
         const slice = computeWaveSlice(rect, vpW, vpH, glW, glH, OVERSCAN_PX);
         if (slice) {
-          visible.push({ entry, rectW: rect.width, rectH: rect.height, slice });
+          visible.push({ entry, rectW: rect.width, slice });
         }
       }
 
       if (visible.length === 0) return;
 
       // Single WebGL2 draw call (or 2D fallback pass) for the entire viewport.
-      const activeSource = drawSourceField(signal, scrollY, glW, glH);
+      const activeSource = drawSourceField(signal, scrollY, vpW, vpH, glW, glH);
       if (!activeSource) return;
 
       // Blit each visible surface's exact sub-rectangle.
       for (let i = 0; i < visible.length; i += 1) {
-        const { entry, rectW, rectH, slice } = visible[i]!;
+        const { entry, rectW, slice } = visible[i]!;
         const { canvas, ctx } = entry;
 
-        const topPx = slice.coversFullHeight ? 0 : Math.floor(slice.sliceTopPx);
-        const clampedHeightPx = slice.coversFullHeight
-          ? 0
-          : Math.max(1, Math.min(Math.ceil(slice.sliceHeightPx), Math.max(1, Math.floor(rectH - topPx))));
-
-        const nextTransform = slice.coversFullHeight ? "" : `translate3d(0,${topPx}px,0)`;
+        const nextTransform = slice.coversFullHeight
+          ? ""
+          : `translate3d(0,${slice.sliceTopPx}px,0)`;
         if (entry.lastTransform !== nextTransform) {
           canvas.style.transform = nextTransform;
           entry.lastTransform = nextTransform;
         }
 
-        const nextHeight = slice.coversFullHeight ? "100%" : `${clampedHeightPx}px`;
+        const nextHeight = slice.coversFullHeight ? "100%" : `${slice.sliceHeightPx}px`;
         if (entry.lastHeightStyle !== nextHeight) {
           canvas.style.height = nextHeight;
           entry.lastHeightStyle = nextHeight;
