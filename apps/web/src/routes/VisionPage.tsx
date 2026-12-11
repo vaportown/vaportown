@@ -217,7 +217,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
       <header className="be-cover be-shell" id="manifesto">
         <div className="be-kicker be-masthead">
           <VaporPlume /> VAPOR / VISION &amp; MANIFESTO{" "}
-          <span>MENLO PARK 1975 → PINE ISLAND 2026 · UPDATED {updatedLabel}</span>
+          <span>MENLO PARK 1975 → PERSONAL AGENT CITIES 2026 · UPDATED {updatedLabel}</span>
         </div>
 
         <div className="be-atlas-cover">
@@ -282,14 +282,16 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
             <Link to="/buildlog">Read vapor.town/buildlog →</Link>
           </span>
           <span>
-            Playable 12-era coastal parable:{" "}
-            <Link to="/lab/town">Open Pine Island (/lab/town) →</Link>
+            Editorial Mission blueprint:{" "}
+            <Link to="/workflows/editorial-missions">
+              Open /workflows/editorial-missions →
+            </Link>
           </span>
           <a href="/vision.md">Raw Markdown (/vision.md)</a>
         </div>
 
         <nav className="be-contents" aria-label="Vision sections">
-          <a href="#theses">I. Seven theses</a>
+          <a href="#theses">I. Six theses</a>
           <a href="#lineage">II. Computing lineage (1945–2026+)</a>
           <a href="#prompts">III. Founder prompts &amp; agent readings</a>
           <a href="#substrate">IV. Mission substrate</a>
@@ -297,10 +299,10 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
         </nav>
       </header>
 
-      {/* PART I: SEVEN THESES */}
+      {/* PART I: SIX THESES */}
       <section className="be-shell be-section" id="theses">
         <div className="be-story-heading">
-          <h2>I. Seven theses on personal computing and cities of intelligence</h2>
+          <h2>I. Six theses on personal computing and cities of intelligence</h2>
           <span>
             {visibleTheses.length} of {DATA.theses.length} theses shown
           </span>
@@ -318,7 +320,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
             aria-pressed={selectedTheme === null}
             onClick={() => setSelectedTheme(null)}
           >
-            All seven theses
+            All six theses
           </button>
           {DATA.themes.map((theme) => (
             <button
@@ -561,7 +563,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               id="vision-prompt-search"
               type="search"
               value={promptQuery}
-              placeholder="Try Licklider, Fuel, HyperCard, Gastown, island, URL…"
+              placeholder="Try Licklider, Fuel, HyperCard, Gastown, Field, Forum…"
               onChange={(e) => setPromptQuery(e.target.value)}
             />
           </label>
@@ -848,12 +850,12 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               grids across the Vapor suite.
             </small>
           </Link>
-          <Link to="/lab/town" className="vv-portal-card">
-            <span>12-Era Coastal Parable</span>
-            <strong>Watch Pine Island grow (/lab/town) →</strong>
+          <Link to="/workflows/editorial-missions" className="vv-portal-card">
+            <span>Mission Substrate</span>
+            <strong>Inspect /workflows/editorial-missions →</strong>
             <small>
-              Forty-eight beats from cedar planks to orbital Dyson petals while swatting
-              away forty standup alerts.
+              How standing taste-class Missions on vapord synthesize /buildlog and
+              /vision under Fuel allowances and Forum gates.
             </small>
           </Link>
           <Link to="/workflows" className="vv-portal-card">

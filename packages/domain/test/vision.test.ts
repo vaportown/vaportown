@@ -31,9 +31,9 @@ describe("vision domain compiler & editorial gates", () => {
     const { dataset, errors } = compileVisionDataset(manifesto, prompts, sources, lineage);
     assert.deepEqual(errors, []);
     assert.ok(isVisionDataset(dataset));
-    assert.equal(dataset.stats.totalTheses, 7);
+    assert.equal(dataset.stats.totalTheses, 6);
     assert.ok(dataset.stats.totalPrompts >= 16);
-    assert.ok(dataset.stats.totalSources >= 18);
+    assert.ok(dataset.stats.totalSources >= 16);
     assert.ok(dataset.stats.totalLineageNodes >= 15);
     assert.equal(dataset.stats.totalMissions, 2);
   });

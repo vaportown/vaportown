@@ -84,15 +84,16 @@ export function HomePage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Mac app and CLI</div>
+              <div className="eyebrow-quiet">Mac, iOS, and CLI</div>
               <h1 className="hero-claim">
-                Keep coding agents running across every subscription
+                Run your swarm. Open-source. Local-first. Malleable.
               </h1>
               <p className="hero-sub">
-                Leave a coding session running overnight. When Claude Code or
-                Codex reaches a usage limit, Vapor can move the work to your
-                next ready subscription in the same terminal pane. A banked
-                Codex reset can keep the session on its current account.
+                Pool Claude Code, Codex, and Antigravity on hardware you own,
+                rotate rate-limited panes in place, and run Fuel-paced Missions
+                overnight. Everything you and your agents know and build lives
+                in local SQLite as your Field: browsable across Mac, terminal,
+                and iPhone, and malleable by conversation.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -107,7 +108,10 @@ export function HomePage() {
                 </Link>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Free on macOS 14+ (Apple silicon) and Linux · FSL-1.1-MIT
+                Free on macOS 14+ (Apple silicon) and Linux · FSL-1.1-MIT ·{" "}
+                <Link to="/vision" className="sl-link">
+                  Read the manifesto →
+                </Link>
               </p>
             </div>
 

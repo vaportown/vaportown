@@ -133,10 +133,10 @@ function buildCardOverlaySvg({ eyebrow, title, subtitle, pathLabel, footerRight 
 const CARDS = [
   {
     file: "vapor-default.png",
-    eyebrow: "Mac app, Linux CLI, & WebKit browser",
-    title: "Keep coding agents running across every subscription",
+    eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
+    title: "Run your swarm. Open-source. Local-first. Malleable.",
     subtitle:
-      "Pool Claude Code, Codex, and Antigravity logins, swap stalled sessions in the same pane, and share WebKit sign-ins.",
+      "Pool Claude Code, Codex, and Antigravity in local SQLite, pace standing Missions in Fuel, and reshape views live.",
     pathLabel: "vapor.town",
     footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
   },

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Suspense } from "react";
-import { Link } from "@tanstack/react-router";
 import { LabNav } from "../components/lab/LabNav";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 import "../styles/lab.css";
@@ -90,16 +89,6 @@ export function TownPage() {
               />
             </Suspense>
           </StageErrorBoundary>
-        </div>
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Link
-            to="/vision"
-            hash="thesis-07-play"
-            className="sl-link"
-            style={{ fontSize: 12 }}
-          >
-            Forty-eight beats from cedar planks to GSV No More Standups · Read Thesis 07 →
-          </Link>
         </div>
         </div>
       </section>

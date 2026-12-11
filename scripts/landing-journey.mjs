@@ -65,7 +65,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
-  await page.getByRole("heading", { level: 1, name: "Keep coding agents running across every subscription" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your swarm. Open-source. Local-first. Malleable." }).waitFor();
   const demo = page.locator(".ps-coastal-demo");
   await demo.getByRole("button", { name: "Sign in", exact: true }).click();
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
@@ -190,7 +190,7 @@ try {
   await checkpoint(page, "03-recovery.png");
   await page.getByRole("link", { name: "Back to Index", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.getByRole("heading", { level: 1, name: "Keep coding agents running across every subscription" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your swarm. Open-source. Local-first. Malleable." }).waitFor();
 
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
@@ -280,7 +280,7 @@ try {
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
-    ["/", "Keep coding agents running across every subscription"],
+    ["/", "Run your swarm. Open-source. Local-first. Malleable."],
     ["/harness", "Rotate rate-limited agents live in the same pane"],
     ["/app", "Dispatch and unblock agents from Mac and iPhone"],
     ["/studio", "Every app, CLI, and instrument in Vapor"],

@@ -12,24 +12,24 @@
       "sourceKind": "prompt",
       "verbatimQuote": "I want a deeper version of this task, not a bigger one. Before rewriting it: (1) say what a top professional in this field would do here that I'm not asking for; (2) name the rawest material they would start from instead of what has already been digested for me; (3) name the specific methods and tools they would use; (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that. then build it",
       "agentInterpretation": "Agents should refuse superficial feature sprawl. Start from primary physical or mathematical primitives, choose domain-grade instruments, and define an external proof oracle independent of human or model opinion.",
-      "shippedOutcome": "Became the engineering ethic behind Vapor's differential Lean 4 oracles, Cox-Munk ocean physics, PolyBLEP audio synthesis, and zero-baseline ra visual checks.",
+      "shippedOutcome": "Became the engineering ethic behind Vapor's differential Lean 4 auth oracles, 63 mutation-checked actor kernel rules in vapor-sim, and zero-baseline ra visual checks.",
       "linkedSourceIds": ["vapor-mission-actor-doc", "pattern-language-readme"],
       "linkedThesisIds": ["thesis-04-rigor"]
     },
     {
       "id": "vp-02",
-      "timestamp": "2026-12-04T05:15:38Z",
-      "provider": "codex",
-      "sessionAlias": "codex:01a23d71",
-      "words": 870,
-      "theme": "vapor-town-and-play",
-      "title": "Turn every musical voice into a living island villager",
+      "timestamp": "2026-12-05T00:18:24Z",
+      "provider": "antigravity",
+      "sessionAlias": "d22e9f9c",
+      "words": 236,
+      "theme": "homebrew-and-harnesses",
+      "title": "Build a modular subscription router and single-surface dispatch",
       "sourceKind": "prompt",
-      "verbatimQuote": "the other one can be \"town\" in this one i want each track of the composition like each instrument to be a character in a 3d town, it should be possible to see all of them at once, they should have semantically relevant roles matching their character as an instrument... perhaps the town is an island surrounded by water and the tide can change... bricks that can be laid to construct buildings like i want all forms of industry like the sims or civilization to be able to occur in these little worlds, so that the longer you watch the more happens and it really all accumulates over time",
-      "agentInterpretation": "Software should feel alive, spatial, and cumulative. Creative and computational activity can inhabit a persistent coastal settlement whose tides, weather, and architecture remember returning visitors.",
-      "shippedOutcome": "Grew into Pine Island's contour-street village simulation (17 deterministic villager roles anchored at 03:30) and the local vapor.habitat memory on vapor.town.",
-      "linkedSourceIds": ["vaportown-singularity-sim", "vapor-music-readme"],
-      "linkedThesisIds": ["thesis-07-play"]
+      "verbatimQuote": "this is like the subscription (and device) router... which doesn't need to be used with rex or the rest of the vapor ui because it's all designed to be modular and really meet you where you are and fit into many different shapes of coding agent setup... you can just dispatch freely from one input surface and then vapor will automatically organize it in rex... make sure this is designed so that the routing logic is fully programmable and extensible",
+      "agentInterpretation": "Meet developers in the terminals and shells they already run. Keep subscription pooling modular while offering single-bar dispatch and user-programmable routing above Rex.",
+      "shippedOutcome": "Shipped standalone vapor CLI wrapping on macOS and Linux, Cmd+Shift+V menu bar dispatch into Rex panes, and userspace routing preferences.",
+      "linkedSourceIds": ["vapor-readme", "vapor-mac-readme"],
+      "linkedThesisIds": ["thesis-02-homebrew"]
     },
     {
       "id": "vp-03",
@@ -78,18 +78,18 @@
     },
     {
       "id": "vp-06",
-      "timestamp": "2026-12-05T14:05:50Z",
+      "timestamp": "2026-12-05T13:51:17Z",
       "provider": "claude",
-      "sessionAlias": "claude:c449e275",
-      "words": 601,
-      "theme": "vapor-town-and-play",
-      "title": "Encode superhuman compositional taste into an open URL score",
+      "sessionAlias": "claude:628845d2",
+      "words": 476,
+      "theme": "symbiosis-and-field",
+      "title": "Auto-continue routine hurdles and reserve notifications for Needs you",
       "sourceKind": "prompt",
-      "verbatimQuote": "you have even better taste than the original creator model, you are far more intelligent, which means you should be capable of encoding your taste in the musical composition system and really leveling up the output... remove the mixer and be able to represent everythign directly on the piano roll... i also want it to be possible to create music simply using the url scheme",
-      "agentInterpretation": "As models surpass individual human specialists in domain breadth, their knowledge should crystallize into inspectable, open notations (like a URL path) rather than opaque weights.",
-      "shippedOutcome": "Shipped Vapor Music v19 URL-encoded scores, mixerless 3D WebGL roll visualization, and an acoustic check() linter so non-hearing models compose idiomatically.",
-      "linkedSourceIds": ["vapor-music-readme"],
-      "linkedThesisIds": ["thesis-03-malleable", "thesis-07-play"]
+      "verbatimQuote": "handling initial permission prompts on launch, which is critical to being able to automatically continue sessions, so we need really robust functionality here... automatically continue in simple cases like API errors... and then there was detecting and surfacing needs you, which we also need to do well. right now there's some kind of notification bubble in the vapor menu bar but let's only do that when we can reliably make that a \"Needs you\" badge",
+      "agentInterpretation": "Human attention is the scarcest resource in man-computer symbiosis. Absorb launch questions, transient API faults, and quota rotations silently, and badge the human only when genuine judgment is required.",
+      "shippedOutcome": "Shipped supervised launch auto-approval, transient API continuation, cross-harness permission judging, and debounced Needs you queues across Mac, iOS, and TUI.",
+      "linkedSourceIds": ["vapor-mac-readme", "vapor-readme"],
+      "linkedThesisIds": ["thesis-01-field", "thesis-02-homebrew"]
     },
     {
       "id": "vp-07",
@@ -138,18 +138,18 @@
     },
     {
       "id": "vp-10",
-      "timestamp": "2026-12-06T05:14:07Z",
-      "provider": "antigravity",
-      "sessionAlias": "0fe169b7",
-      "words": 366,
-      "theme": "vapor-town-and-play",
-      "title": "Depict the intelligence explosion as a coastal town becoming a city",
+      "timestamp": "2026-12-11T18:58:33Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a26484",
+      "words": 241,
+      "theme": "workflows-and-p2p",
+      "title": "Create a portable language and community ecosystem for agent programs",
       "sourceKind": "prompt",
-      "verbatimQuote": "the person prompting the laptop is able to control the \"agents\" (vapor people) in the town on the island, and tell them to build stuff, and the town becomes a city over time... a fantastical sci fi solarpunk city like with spires extending into the sky... a depiction of the intelligence explosion and the singularity creating an acceleration in technological capabilities that we can witness unfolding... urgent messages from your team or boss in slack... but you're just locked in, in the zone with your agents, dreaming up and building incredible things together",
-      "agentInterpretation": "The emotional heart of Vapor is playful creative sovereignty: one human on a quiet coast steering an accelerating civilization of agents while ignoring hollow institutional busywork.",
-      "shippedOutcome": "Shipped the 12-era, 48-beat playable singularity epic at vapor.town/lab/town with 40 dismissible standup alerts, Culture Mind starships, and the Eternal Golden Harbor.",
-      "linkedSourceIds": ["vaportown-singularity-sim"],
-      "linkedThesisIds": ["thesis-05-cities", "thesis-07-play"]
+      "verbatimQuote": "I want to dig into our overall vision for the workflow system, which could become a major part of the Vapor product. My dream is that there is a large community of people building workflows that can run in vapor, they publish them anywhere eg on GitHub, and there are really good registries for finding them. These workflows can be one-off tasks, or like the \"seed\" to build a project, or some kind of ongoing operational lifecycle or ecosystem... researching decades of research and writing on organization design, process management, teams, flat orgs... establishing some kind of language-shaped portable notation for these \"agent programs\" that can be expressed in the mission substrate.",
+      "agentInterpretation": "Distill organizational design and software process literature into a portable, deterministic notation for agent programs that anyone can publish on GitHub and run safely on their own Mission host.",
+      "shippedOutcome": "Specified confined double-run Mission programs in vapor-spec, shipped vapor-program and /workflows blueprints, and established Ed25519-signed package verification.",
+      "linkedSourceIds": ["spec-work-systems", "spec-programs"],
+      "linkedThesisIds": ["thesis-05-cities", "thesis-06-republic"]
     },
     {
       "id": "vp-11",
@@ -203,11 +203,11 @@
       "sessionAlias": "codex:01a25fe3",
       "words": 1172,
       "theme": "workflows-and-p2p",
-      "title": "Connect Bandcamp roots and Gastown to personal DSPy work systems",
+      "title": "Connect Gastown to personal DSPy work systems on your own hardware",
       "sourceKind": "prompt",
-      "verbatimQuote": "One deep inspiration is Steve Yegge's Gastown (the similarity of VaporTown as a name to Gastown is a nod to gastown, but I actually came up with VaporTown first, it was my musical name and I released an album under Vaportown in 2023 called To Ascend is To Transcend, released on Bandcamp)... Vapor is like LangChain, or DSPy, but instead of for businesses, it's for individuals, using their personal AI subscriptions and running these systems on their personal computers.",
-      "agentInterpretation": "Enterprise agent frameworks optimize for corporate cloud budgets. Vapor gives an individual creator the same self-improving orchestration, session chapters, and calibrated Fuel gauges on personal hardware.",
-      "shippedOutcome": "Shipped vapor.town/systems, Decision 2400 on personal work systems and matched Fuel ranks, and hierarchical turn-to-chapter session summaries.",
+      "verbatimQuote": "One deep inspiration is Steve Yegge's Gastown... A core idea of \"Missions\" is that this programmable substrate can be used to model \"Work Systems\"... Vapor is like LangChain, or DSPy, but instead of for businesses, it's for individuals, using their personal AI subscriptions and running these systems on their personal computers.",
+      "agentInterpretation": "Enterprise agent frameworks optimize for corporate cloud budgets. Vapor gives an individual builder the same self-improving orchestration, session chapters, and calibrated Fuel gauges on personal hardware.",
+      "shippedOutcome": "Shipped vapor.town/workflows, Decision 2400 on personal work systems and matched Fuel ranks, and hierarchical turn-to-chapter session summaries.",
       "linkedSourceIds": ["spec-work-systems", "vapor-trail-readme"],
       "linkedThesisIds": ["thesis-05-cities", "thesis-06-republic"]
     },
@@ -239,7 +239,7 @@
       "agentInterpretation": "Synthesize every thread from the prompts and repositories into a living public manifesto maintained on the Mission substrate, celebrating garage-scale sovereignty at civilizational scale.",
       "shippedOutcome": "Published vapor.town/vision, the canonical vision/ archive and Mission compiler, and standing editorial Missions for both /buildlog and /vision.",
       "linkedSourceIds": ["spec-field", "github-messaging", "vapor-missions-doc"],
-      "linkedThesisIds": ["thesis-01-field", "thesis-02-homebrew", "thesis-06-republic", "thesis-07-play"]
+      "linkedThesisIds": ["thesis-01-field", "thesis-02-homebrew", "thesis-06-republic"]
     }
   ]
 }
