@@ -929,7 +929,7 @@
       "role": "constitution",
       "status": "shipped",
       "summary": "Defines vapor as the union of human and machine intelligence, names the shared body of work the Field, and bounds what ships today versus what remains planned.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "spec-decisions-field",
@@ -942,7 +942,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Establishes the federated Field store, universal <kind>/<id> references, six shared verbs, passkey-gated web Forum copies, and invisible personal drafts.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "spec-malleable-ui",
@@ -955,7 +955,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Specifies JSON view descriptions rendered natively across Mac, iOS, and TUI, token-fenced agent edit proposals, and the rule that a person's layout always wins.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "spec-mission-actors",
@@ -968,7 +968,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Models every session inside a Mission actor with an ordered mailbox, person-priority control queue, append-only effect journal, and self-change within held authority.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "spec-programs",
@@ -981,7 +981,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Specifies pure JavaScript step functions running inside an OS-sandboxed QuickJS-NG worker with zero ambient I/O, executed twice per step to refuse non-determinism.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "spec-work-systems",
@@ -994,7 +994,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Separates reusable work systems from person-owned Missions and specifies how Fuel percentiles compare like work on one price basis.",
-      "lastSeenSha": "6369962833475e065308b9a18b44af720abd1f9d"
+      "lastSeenSha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
     },
     {
       "id": "vapor-missions-doc",
@@ -1007,7 +1007,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Documents shipped standing Missions on vapord: continuous Fuel allowances, event and Forum wakes, taste/complex/routine model routing, and pass checkpoints.",
-      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+      "lastSeenSha": "9c8069c105f5b6110027ec431da441ce176bca55"
     },
     {
       "id": "vapor-mission-actor-doc",
@@ -1020,7 +1020,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Explains the crash-recoverable actor loop, awake versus calendar clocks, Decision escalation stages, and seeded deterministic simulation in vapor-sim.",
-      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+      "lastSeenSha": "9c8069c105f5b6110027ec431da441ce176bca55"
     },
     {
       "id": "vapor-readme",
@@ -1033,7 +1033,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Pools personal Claude Code, Codex, and Antigravity logins on macOS and Linux, rotates rate-limited panes in place, and shepherds pull requests across five Git forges.",
-      "lastSeenSha": "61d9761d1ef3acb6be08f668740635957485bf1d"
+      "lastSeenSha": "9c8069c105f5b6110027ec431da441ce176bca55"
     },
     {
       "id": "vapor-trail-readme",
@@ -1137,7 +1137,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Defines watermark-cached multi-repo commit, prompt, PR, and Trail Fuel synthesis without leaking private transcripts.",
-      "lastSeenSha": "60a17fa05f794a80f19ab963c032c632f02b66e1"
+      "lastSeenSha": "4ef2f1335eaff4b1c81550b681e07814ff0fbb53"
     },
     {
       "id": "vaportown-singularity-sim",
@@ -1150,7 +1150,7 @@
       "role": "simulation",
       "status": "shipped",
       "summary": "Drives the deterministic 48-beat coastal town simulation from cedar pier to orbital arcologies while the founder dismisses 40 standup alerts.",
-      "lastSeenSha": "60a17fa05f794a80f19ab963c032c632f02b66e1"
+      "lastSeenSha": "4ef2f1335eaff4b1c81550b681e07814ff0fbb53"
     }
   ],
   "ledger": [

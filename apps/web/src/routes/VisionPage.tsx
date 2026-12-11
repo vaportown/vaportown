@@ -954,7 +954,7 @@ function LineageArcChart({
           const labelAbove = idx % 2 === 0;
           const shortName =
             node.thinker
-              .replace(/\s*\([^)]*\)/g, "")
+              .split("(")[0]!
               .split(/[&,]/)[0]!
               .trim()
               .split(" ")
