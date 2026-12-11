@@ -3,10 +3,10 @@
   "ratchetHeadroomRatio": 0.2,
   "budgets": {
     "client_index_gzip_kb": {
-      "max": 136,
+      "max": 138,
       "unit": "kB",
       "goal": 100,
-      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB; raised 130 -> 132 kB for lazy /vocab splat route registration; raised 132 -> 136 kB for the top-nav AppearanceMenu, appearance preference store, and theme/mode command palette actions."
+      "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB; raised 130 -> 132 kB for lazy /vocab splat route registration; raised 132 -> 136 kB for the top-nav AppearanceMenu, appearance preference store, and theme/mode command palette actions; raised 136 -> 138 kB for the new BLOG_NAV_ITEMS command-palette entry (measured 135.55 kB on arm64 macOS, 136.03 kB on Linux CI)."
     },
     "webgl_chunk_gzip_kb": {
       "max": 240,
