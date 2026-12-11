@@ -15,6 +15,13 @@ export default {
       const mode = await env.DB!.prepare("SELECT timed_only FROM fixture_control").first<{ timed_only: number }>();
       if (mode?.timed_only) return Response.json({ kind: "unavailable" }, { status: 404 });
     }
+    let financial = false;
+    if (reader && request.method === "POST" && path === "/api/relay/v2/queries/read") {
+      try {
+        const shape = await request.clone().json<{query?: string}>();
+        financial = shape.query === "fuel.window";
+      } catch { /* the actual handler classifies malformed input */ }
+    }
     const response = await worker.fetch(...args);
     if (
       reader &&
@@ -22,7 +29,7 @@ export default {
     ) {
       await env
         .DB!.prepare("INSERT INTO fixture_trace(kind) VALUES (?)")
-        .bind(socket ? "socket" : "timed")
+        .bind(socket ? "socket" : financial ? "fuel" : "timed")
         .run();
     }
     return response;

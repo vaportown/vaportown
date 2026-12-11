@@ -10,11 +10,13 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { startRelayFixture } from "../../fixtures/relay-runtime.ts";
 import WebSocket from "ws";
+import { prepareFuel } from "./fuel.mjs";
 
 let cancelled = false;
 process.once("SIGTERM", () => { cancelled = true; });
 process.once("SIGINT", () => { cancelled = true; });
-const [base, binary] = process.argv.slice(2);
+const [base, binary, mode] = process.argv.slice(2);
+const fuel = mode === "--fuel";
 assert.ok(base && binary, "provide a new private run directory and the test-only daemon binary");
 await mkdir(base, { recursive: true, mode: 0o700 });
 const root = await mkdtemp(join(base, "pair-"));
@@ -76,21 +78,22 @@ const remote = (req, bearer = token) =>
     body: JSON.stringify(req),
     signal: AbortSignal.timeout(6000),
   });
-const local = (path, body) =>
+const local = (path, body, credential = person) =>
   new Promise((resolve, reject) => {
     const req = http.request(
       {
         socketPath: join(home, "host.sock"),
         path,
         method: body ? "POST" : "GET",
-        headers: { Host: "localhost", authorization: "Bearer " + person, "content-type": "application/json" },
+        headers: { Host: "localhost", authorization: "Bearer " + credential, "content-type": "application/json" },
       },
       (res) => {
         const bytes = [];
         res.on("data", (b) => bytes.push(b));
         res.on("end", () => {
           try {
-            resolve({ status: res.statusCode, body: JSON.parse(Buffer.concat(bytes).toString()) });
+            const raw = Buffer.concat(bytes);
+            resolve({ status: res.statusCode, body: raw.length ? JSON.parse(raw.toString()) : null });
           } catch {
             reject(new Error("non-JSON local response on " + path));
           }
@@ -191,11 +194,12 @@ try {
   console.log(
     "Verified isolated real host and workerd, one saved row, different iOS device and local grant denied, positive cursor socket.",
   );
+  const chart = fuel ? await prepareFuel(home, local, remote, peerToken) : undefined;
   const ready = join(root, "ready.json");
-  await writeFile(ready, JSON.stringify({ origin, locator, query: q, row: prep.row }), { mode: 0o600 });
+  await writeFile(ready, JSON.stringify({ origin, locator, query: q, row: prep.row, chart }), { mode: 0o600 });
   await writeFile(join(base, "control-path"), ready, { mode: 0o600 });
   console.log("READY " + ready);
-  const commands = ["subscribe", "disconnect", "reconnect", "remove", "readmit", "revoke", "done"];
+  const commands = fuel ? ["layout-offline", "layout-online", "fuel-read", "fuel-disconnect", "fuel-reconnect", "fuel-revoke", "done"] : ["subscribe", "disconnect", "reconnect", "remove", "readmit", "revoke", "done"];
   const until = Date.now() + 15 * 60_000;
   for (const command of commands) {
     for (;;) {
@@ -206,6 +210,26 @@ try {
       } catch {
         await delay(100);
       }
+    }
+    if (command === "fuel-read") {
+      const count = await db.prepare("SELECT count(*) AS n FROM fixture_trace WHERE kind='fuel'").first("n");
+      assert.ok(count > 0, "the iOS SDK loaded the financial series through workerd");
+    }
+    if (command === "layout-offline" || command === "fuel-disconnect") await stopHost();
+    if (command === "layout-online" || command === "fuel-reconnect") {
+      bootHost();
+      const read = {query: "fuel.window", host_id: "mac1", grant_id: chart.locator.grant_id};
+      for (let i=0;i<100;i++) {
+        if ((await remote(read)).status === 200) break;
+        await delay(100);
+      }
+      assert.equal((await remote(read)).status, 200);
+    }
+    if (command === "fuel-revoke") {
+      const status=await local("/v2/fuel-views/revoke", {host_id: "mac1",grant_id: chart.locator.grant_id});
+      assert.equal(status.status, 200);
+      assert.equal(status.body.applied, true);
+      assert.equal((await remote({query:"fuel.window",host_id:"mac1",grant_id:chart.locator.grant_id})).status,403);
     }
     if (command === "subscribe") {
       const fallback = await db.prepare("SELECT count(*) AS n FROM fixture_trace WHERE kind='timed'").first("n");

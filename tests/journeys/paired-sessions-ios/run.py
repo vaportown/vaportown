@@ -56,15 +56,27 @@ def stage(args, work):
     # Repeat the locked install against committed package manifests inside the private checkout.
     run(["npm", "ci", "--offline"], cwd=cloud)
     with (bridge / "crates/vapord/src/command.rs").open("a") as module:
-        module.write("\n" + (fixture / "synthetic-host.rs").read_text())
+        host_fixture = (fixture / "synthetic-host.rs").read_text()
+        if args.fuel:
+            anchor = '    let sock = home.join("host.sock");'
+            if host_fixture.count(anchor) != 1:
+                raise ValueError("update the private Fuel seeding point")
+            host_fixture = host_fixture.replace(anchor, '    seed_paired_fuel_fixture(&home);\n' + anchor)
+            module.write("\n" + (fixture / "seed-fuel.rs.inc").read_text())
+        module.write("\n" + host_fixture)
     source = sdk / "crates/vapor-app-core/src/network_session/session_views.rs"
     target = ("        let target =\n            transport::Endpoint::new(PAIRED_ISSUER, true, "
               "Some(device_bearer)).map_err(invalid)?;")
     replace(source, target, (fixture / "simulator-origin.rs.inc").read_text())
+    if args.fuel:
+        source = sdk / "crates/vapor-app-core/src/network_session/fuel_views.rs"
+        target = "    let target = Endpoint::new(PAIRED_ISSUER, true, Some(device_credential)).map_err(invalid)?;"
+        injection = (fixture / "simulator-origin.rs.inc").read_text()
+        replace(source, target, injection.replace("device_bearer", "device_credential").replace("transport::Endpoint", "Endpoint"))
     app_main = app / "Sources/VaporIOS/VaporIOSApp.swift"
     anchor = "        let restricted = IOSReviewedSessions.isSelected"
     replace(app_main, anchor, (fixture / "seed-identity.swift.inc").read_text() + anchor)
-    shutil.copy(fixture / "PairedSessionsJourney.swift", app / "ios/UITests")
+    shutil.copy(fixture / ("PairedFuelJourney.swift" if args.fuel else "PairedSessionsJourney.swift"), app / "ios/UITests")
     archive = args.sdk_artifacts / "VaporAppCore.xcframework.zip"
     expected = archive.with_suffix(".zip.sha256").read_text().split()[0]
     with archive.open("rb") as file:
@@ -93,6 +105,7 @@ def main():
         parser.add_argument("--" + name, required=True, type=lambda p: Path(p).resolve())
     parser.add_argument("--cargo-target", type=Path, help="A scratch-only Cargo target directory, never a release cache")
     parser.add_argument("--swift-packages", type=Path, help="Optional clone of the pinned public Xcode source packages")
+    parser.add_argument("--fuel", action="store_true", help="exercise the paired financial display and offline personal layout")
     parser.add_argument("--device", default="com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro")
     parser.add_argument("--runtime", required=True, help="An installed iOS simulator runtime identifier")
     args = parser.parse_args()
@@ -132,10 +145,12 @@ def main():
         try:
             run(["xcrun", "simctl", "boot", device])
             run(["xcrun", "simctl", "bootstatus", device, "-b"])
+            test_case = ("PairedFuelJourney/testPairedFuelThroughLocalWorkerd" if args.fuel
+                         else "PairedSessionsJourney/testPairedSessionsThroughLocalWorkerd")
             xcode = ["xcodebuild", "-quiet", "-onlyUsePackageVersionsFromResolvedFile", "-project", "ios/VaporIOS.xcodeproj",
                      "-scheme", "VaporIOS", "-configuration", "Debug", "-destination", f"id={device}",
                      "-parallel-testing-enabled", "NO", "-derivedDataPath", str(work / "derived"),
-                     "-only-testing:VaporIOSUITests/PairedSessionsJourney/testPairedSessionsThroughLocalWorkerd",
+                     f"-only-testing:VaporIOSUITests/{test_case}",
                      "ARCHS=arm64", "CODE_SIGN_IDENTITY=-", "CODE_SIGNING_REQUIRED=NO"]
             if args.swift_packages:
                 xcode += ["-clonedSourcePackagesDirPath", str(args.swift_packages.resolve())]
@@ -143,7 +158,7 @@ def main():
                 run([*xcode, "build-for-testing"], cwd=app, env=env, stdout=log, stderr=subprocess.STDOUT)
             control = work / "control"
             with (args.output / "controller.log").open("w") as log:
-                controller = subprocess.Popen(["node", "--import", "tsx", str(fixture / "runtime.mjs"), control, binaries[0]],
+                controller = subprocess.Popen(["node", "--import", "tsx", str(fixture / "runtime.mjs"), control, binaries[0], *(["--fuel"] if args.fuel else [])],
                                               cwd=cloud, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             pointer = control / "control-path"
             deadline = time.monotonic() + 60
@@ -152,7 +167,16 @@ def main():
                     raise RuntimeError("synthetic controller failed to initialize")
                 time.sleep(0.1)
             env["TEST_RUNNER_VAPOR_SIM_READY"] = pointer.read_text().strip()
-            xcresult = args.output / "paired-sessions.xcresult"
+            if args.fuel:
+                run(["xcrun", "simctl", "launch", device, "com.apple.DocumentsApp"])
+                groups = output(["xcrun","simctl","get_app_container",device,"com.apple.DocumentsApp","groups"])
+                containers = dict(line.split("\t",1) for line in groups.splitlines())
+                storage = Path(containers["group.com.apple.FileProvider.LocalStorage"]) / "File Provider Storage"
+                if not storage.is_dir() or device not in str(storage): raise RuntimeError("fixture Files storage unavailable")
+                data = json.loads(Path(env["TEST_RUNNER_VAPOR_SIM_READY"]).read_text())
+                (storage / "Fuel-review-qa.json").write_text(json.dumps(data["chart"]["locator"]))
+                shutil.copyfile(fixture / "sessions-personal-0.1.4.json", storage / "Prior-sessions-qa.json")
+            xcresult = args.output / ("paired-fuel.xcresult" if args.fuel else "paired-sessions.xcresult")
             with (args.output / "test.log").open("w") as log:
                 run([*xcode, "-resultBundlePath", xcresult, "test-without-building"], cwd=app, env=env,
                     stdout=log, stderr=subprocess.STDOUT, timeout=300)
