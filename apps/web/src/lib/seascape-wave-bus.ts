@@ -168,15 +168,34 @@ export function computeWaveSlice(
   const visBottom = Math.min(rectBottom, winBottom);
   const visLeft = Math.max(rect.left, 0);
   const visRight = Math.min(rectRight, vpW);
-  const sliceHeightPx = visBottom - visTop;
+  const rawSliceHeight = visBottom - visTop;
   const visW = visRight - visLeft;
-  if (sliceHeightPx <= 0 || visW <= 0) return null;
+  if (rawSliceHeight <= 0 || visW <= 0) return null;
 
-  const sliceTopPx = Math.max(0, visTop - rect.top);
-  const coversFullHeight = sliceTopPx < 0.5 && Math.abs(sliceHeightPx - rect.height) < 0.5;
+  const rawSliceTop = Math.max(0, visTop - rect.top);
+  const coversFullHeight = rawSliceTop < 0.5 && Math.abs(rawSliceHeight - rect.height) < 0.5;
 
+  // When slicing a tall or clipped surface, snap to integer CSS pixels inside the
+  // overscanned buffer and derive (sy, sh) from the exact snapped region so scrolled
+  // document-space wave coordinates stay locked with 0px sub-pixel drift.
+  let sliceTopPx: number;
+  let sliceHeightPx: number;
+  if (coversFullHeight) {
+    sliceTopPx = 0;
+    sliceHeightPx = rect.height;
+  } else {
+    sliceTopPx = Math.max(0, Math.ceil(rawSliceTop));
+    const actualVisTop = rect.top + sliceTopPx;
+    const maxBottom = Math.min(rectBottom, winBottom);
+    const maxWithinRect = rect.height - sliceTopPx;
+    const snappedH = Math.floor(Math.min(maxBottom - actualVisTop, maxWithinRect));
+    if (snappedH <= 0) return null;
+    sliceHeightPx = snappedH;
+  }
+
+  const actualVisTop = rect.top + sliceTopPx;
   const sx = clamp((visLeft / vpW) * glW, 0, Math.max(0, glW - 1e-3));
-  const sy = clamp(((visTop - winTop) / winH) * glH, 0, Math.max(0, glH - 1e-3));
+  const sy = clamp(((actualVisTop - winTop) / winH) * glH, 0, Math.max(0, glH - 1e-3));
   const sw = clamp((visW / vpW) * glW, 0, glW - sx);
   const sh = clamp((sliceHeightPx / winH) * glH, 0, glH - sy);
   if (sw <= 0 || sh <= 0) return null;
