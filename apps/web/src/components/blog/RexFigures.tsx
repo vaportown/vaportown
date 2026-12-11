@@ -37,37 +37,37 @@ const LAYER_META: Readonly<
   L1: {
     code: "L1",
     label: "L1 · Terminal & multiplexer layer",
-    stroke: "#1f5662",
-    fill: "#e3eef0",
-    ink: "#1f5662",
+    stroke: "var(--vb-slate-ink)",
+    fill: "var(--vb-tint-slate)",
+    ink: "var(--vb-slate-ink)",
   },
   L2: {
     code: "L2",
     label: "L2 · Inner harnesses",
-    stroke: "#245c4f",
-    fill: "#e3efe9",
-    ink: "#245c4f",
+    stroke: "var(--vb-teal-ink)",
+    fill: "var(--vb-tint-teal)",
+    ink: "var(--vb-teal-ink)",
   },
   L3: {
     code: "L3",
     label: "L3 · Worktree GUIs & relays",
-    stroke: "#3f3f3c",
-    fill: "#e8e7e2",
-    ink: "#3f3f3c",
+    stroke: "var(--vb-muted)",
+    fill: "var(--vb-tint-neutral)",
+    ink: "var(--vb-muted)",
   },
   L4: {
     code: "L4",
     label: "L4 · Cloud VMs & HTTP gateways",
-    stroke: "#6b4c35",
-    fill: "#efe8df",
-    ink: "#141414",
+    stroke: "var(--vb-amber-ink)",
+    fill: "var(--vb-tint-amber)",
+    ink: "var(--vb-ink)",
   },
   L5: {
     code: "L5",
     label: "L5 · Continuity control plane",
-    stroke: "#9e3814",
-    fill: "#f7e6df",
-    ink: "#9e3814",
+    stroke: "var(--vb-rust-ink)",
+    fill: "var(--vb-tint-rust)",
+    ink: "var(--vb-rust-ink)",
   },
 };
 
@@ -418,8 +418,8 @@ export function RexEcosystemMapFigure() {
               width="820"
               height="462"
               rx="6"
-              fill="#f6f6f3"
-              stroke="#d4d3cd"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-hairline)"
               strokeWidth="1"
             />
 
@@ -429,7 +429,7 @@ export function RexEcosystemMapFigure() {
               y={plotTop}
               width={seamX - plotLeft}
               height={mapY(7.0) - plotTop}
-              fill="#efe6e0"
+              fill="var(--vb-tint-rust)"
               opacity="0.55"
             />
             <text
@@ -438,7 +438,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.8"
               fontWeight="700"
-              fill="#9e3814"
+              fill="var(--vb-rust-ink)"
             >
               Unoccupied zone:
             </text>
@@ -448,7 +448,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.4"
               fontWeight="600"
-              fill="#9e3814"
+              fill="var(--vb-rust-ink)"
             >
               local PTY + pooled seats
             </text>
@@ -464,7 +464,7 @@ export function RexEcosystemMapFigure() {
                     y1={plotTop}
                     x2={gx}
                     y2={plotBottom}
-                    stroke="#deddd7"
+                    stroke="var(--vb-hairline)"
                     strokeWidth="1"
                   />
                   <line
@@ -472,7 +472,7 @@ export function RexEcosystemMapFigure() {
                     y1={gy}
                     x2={plotRight}
                     y2={gy}
-                    stroke="#deddd7"
+                    stroke="var(--vb-hairline)"
                     strokeWidth="1"
                   />
                   <text
@@ -481,7 +481,7 @@ export function RexEcosystemMapFigure() {
                     textAnchor="middle"
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize="10"
-                    fill="#3f3f3c"
+                    fill="var(--vb-muted)"
                   >
                     {tick.toFixed(1)}
                   </text>
@@ -491,7 +491,7 @@ export function RexEcosystemMapFigure() {
                     textAnchor="end"
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize="10"
-                    fill="#3f3f3c"
+                    fill="var(--vb-muted)"
                   >
                     {tick.toFixed(1)}
                   </text>
@@ -505,7 +505,7 @@ export function RexEcosystemMapFigure() {
               y1={plotTop}
               x2={seamX}
               y2={plotBottom}
-              stroke="#9e3814"
+              stroke="var(--vb-rust-ink)"
               strokeWidth="1"
               strokeDasharray="4 4"
             />
@@ -514,7 +514,7 @@ export function RexEcosystemMapFigure() {
               y={plotTop + 16}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.5"
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Leaves unmodified local CLI boundary →
             </text>
@@ -524,7 +524,7 @@ export function RexEcosystemMapFigure() {
               y1={mapY(7.0)}
               x2={plotRight}
               y2={mapY(7.0)}
-              stroke="#1f5662"
+              stroke="var(--vb-slate-ink)"
               strokeWidth="1"
               strokeDasharray="4 4"
             />
@@ -534,7 +534,7 @@ export function RexEcosystemMapFigure() {
               textAnchor="end"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.5"
-              fill="#1f5662"
+              fill="var(--vb-slate-ink)"
             >
               ↑ Survives single-account quota exhaustion
             </text>
@@ -545,7 +545,7 @@ export function RexEcosystemMapFigure() {
               y1={mapY(rexPoint.y) - 10}
               x2={mapX(vaporPoint.x)}
               y2={mapY(vaporPoint.y) + 12}
-              stroke="#9e3814"
+              stroke="var(--vb-rust-ink)"
               strokeWidth="1.5"
               strokeDasharray="3 3"
             />
@@ -555,7 +555,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.3"
               fontWeight="600"
-              fill="#9e3814"
+              fill="var(--vb-rust-ink)"
             >
               trait RexClient
             </text>
@@ -564,7 +564,7 @@ export function RexEcosystemMapFigure() {
               y={mapY(5.78)}
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.3"
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               + POSIX PTYs
             </text>
@@ -575,7 +575,7 @@ export function RexEcosystemMapFigure() {
               y1={plotBottom}
               x2={plotRight}
               y2={plotBottom}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeWidth="1.25"
             />
             <line
@@ -583,7 +583,7 @@ export function RexEcosystemMapFigure() {
               y1={plotTop}
               x2={plotLeft}
               y2={plotBottom}
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeWidth="1.25"
             />
 
@@ -595,7 +595,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="10"
               fontWeight="600"
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               ← Local PTY + vendor keychain
             </text>
@@ -605,7 +605,7 @@ export function RexEcosystemMapFigure() {
               textAnchor="middle"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="10"
-              fill="#3f3f3c"
+              fill="var(--vb-muted)"
             >
               Execution &amp; credential locus
             </text>
@@ -616,7 +616,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="10"
               fontWeight="600"
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Cloud VM / HTTP gateway →
             </text>
@@ -630,7 +630,7 @@ export function RexEcosystemMapFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="10.5"
               fontWeight="600"
-              fill="#141414"
+              fill="var(--vb-ink)"
             >
               Quota-blind single login → Pooled multi-vendor continuity
             </text>
@@ -658,7 +658,7 @@ export function RexEcosystemMapFigure() {
                       cy={cy}
                       r={radius + 4.5}
                       fill="none"
-                      stroke="#141414"
+                      stroke="var(--vb-ink)"
                       strokeWidth="1.5"
                     />
                   )}
@@ -666,15 +666,15 @@ export function RexEcosystemMapFigure() {
                     cx={cx}
                     cy={cy}
                     r={radius}
-                    fill={isVisible ? meta.fill : "#eae9e4"}
-                    stroke={isVisible ? meta.stroke : "#6e6d68"}
+                    fill={isVisible ? meta.fill : "var(--vb-tint-neutral)"}
+                    stroke={isVisible ? meta.stroke : "var(--vb-muted)"}
                     strokeWidth={isSelected ? "2.2" : "1.6"}
                   />
                   <circle
                     cx={cx}
                     cy={cy}
                     r="2.2"
-                    fill={isVisible ? meta.stroke : "#6e6d68"}
+                    fill={isVisible ? meta.stroke : "var(--vb-muted)"}
                   />
                   <text
                     x={cx + tool.labelOffset[0]}
@@ -685,10 +685,10 @@ export function RexEcosystemMapFigure() {
                     fontWeight={isSelected || tool.id === "vapor" ? "700" : "500"}
                     fill={
                       !isVisible
-                        ? "#3f3f3c"
+                        ? "var(--vb-muted)"
                         : tool.id === "vapor"
-                          ? "#9e3814"
-                          : "#141414"
+                          ? "var(--vb-rust-ink)"
+                          : "var(--vb-ink)"
                     }
                   >
                     {tool.shortLabel}
@@ -863,8 +863,8 @@ export function RexHourglassStackFigure() {
               width="820"
               height="496"
               rx="6"
-              fill="#f6f6f3"
-              stroke="#d4d3cd"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-hairline)"
               strokeWidth="1"
             />
 
@@ -876,7 +876,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10"
                 fontWeight="700"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 Optional client views
               </text>
@@ -887,8 +887,8 @@ export function RexHourglassStackFigure() {
                 width="174"
                 height="50"
                 rx="4"
-                fill="#fafaf8"
-                stroke="#b9b8b0"
+                fill="var(--vb-surface-elevated)"
+                stroke="var(--vb-border-strong)"
               />
               <text
                 x="35"
@@ -896,7 +896,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="11.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 Vapor.app (macOS)
               </text>
@@ -905,7 +905,7 @@ export function RexHourglassStackFigure() {
                 y="74"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.4"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 Quota HUD · click-to-focus
               </text>
@@ -916,8 +916,8 @@ export function RexHourglassStackFigure() {
                 width="176"
                 height="50"
                 rx="4"
-                fill="#fafaf8"
-                stroke="#b9b8b0"
+                fill="var(--vb-surface-elevated)"
+                stroke="var(--vb-border-strong)"
               />
               <text
                 x="219"
@@ -925,7 +925,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="11.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 vapor TUI
               </text>
@@ -934,7 +934,7 @@ export function RexHourglassStackFigure() {
                 y="74"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.4"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 Fleet monitor · pool table
               </text>
@@ -945,8 +945,8 @@ export function RexHourglassStackFigure() {
                 width="202"
                 height="50"
                 rx="4"
-                fill="#fafaf8"
-                stroke="#b9b8b0"
+                fill="var(--vb-surface-elevated)"
+                stroke="var(--vb-border-strong)"
               />
               <text
                 x="405"
@@ -954,7 +954,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="11.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 vapor CLI
               </text>
@@ -963,7 +963,7 @@ export function RexHourglassStackFigure() {
                 y="74"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 dispatch · claude · codex · agy
               </text>
@@ -973,7 +973,7 @@ export function RexHourglassStackFigure() {
                 y1="86"
                 x2="180"
                 y2="114"
-                stroke="#3f3f3c"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.2"
               />
               <line
@@ -981,7 +981,7 @@ export function RexHourglassStackFigure() {
                 y1="86"
                 x2="291"
                 y2="114"
-                stroke="#3f3f3c"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.2"
               />
               <line
@@ -989,7 +989,7 @@ export function RexHourglassStackFigure() {
                 y1="86"
                 x2="412"
                 y2="114"
-                stroke="#3f3f3c"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.2"
               />
             </g>
@@ -1002,8 +1002,8 @@ export function RexHourglassStackFigure() {
                 width="396"
                 height="68"
                 rx="5"
-                fill="#e4eff1"
-                stroke="#1f5662"
+                fill="var(--vb-tint-slate)"
+                stroke="var(--vb-slate-ink)"
                 strokeWidth="1.5"
               />
               <text
@@ -1012,7 +1012,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="11.5"
                 fontWeight="700"
-                fill="#1f5662"
+                fill="var(--vb-slate-ink)"
               >
                 vapord · Loopback daemon (127.0.0.1)
               </text>
@@ -1021,7 +1021,7 @@ export function RexHourglassStackFigure() {
                 y="153"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.6"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 PoolLedger (6-field RankKey) · TaskStore · 8s JoinSet probes
               </text>
@@ -1030,7 +1030,7 @@ export function RexHourglassStackFigure() {
                 y="169"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.4"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 routing.toml + $VAPOR_HOME/plugins/*/plugin.toml (1.5s cap)
               </text>
@@ -1044,8 +1044,8 @@ export function RexHourglassStackFigure() {
                 width="124"
                 height="68"
                 rx="5"
-                fill="#ecebe6"
-                stroke="#3f3f3c"
+                fill="var(--vb-tint-neutral)"
+                stroke="var(--vb-muted)"
                 strokeDasharray="4 3"
               />
               <text
@@ -1054,7 +1054,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 LocalPoolStore
               </text>
@@ -1063,7 +1063,7 @@ export function RexHourglassStackFigure() {
                 y="152"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.2"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 ~/.vapor/pool.json
               </text>
@@ -1072,7 +1072,7 @@ export function RexHourglassStackFigure() {
                 y="167"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.2"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 atomic snapshot
               </text>
@@ -1081,7 +1081,7 @@ export function RexHourglassStackFigure() {
                 y1="182"
                 x2="446"
                 y2="212"
-                stroke="#3f3f3c"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.2"
                 strokeDasharray="4 3"
               />
@@ -1093,7 +1093,7 @@ export function RexHourglassStackFigure() {
               y1="182"
               x2="262"
               y2="212"
-              stroke="#1f5662"
+              stroke="var(--vb-slate-ink)"
               strokeWidth="1.6"
               opacity={focus === "auth" ? 0.56 : 1}
             />
@@ -1102,7 +1102,7 @@ export function RexHourglassStackFigure() {
               y="201"
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="9.4"
-              fill="#1f5662"
+              fill="var(--vb-slate-ink)"
               opacity={focus === "auth" ? 0.56 : 1}
             >
               LeaseToken + /v1/sessions/adopt
@@ -1116,8 +1116,8 @@ export function RexHourglassStackFigure() {
                 width="416"
                 height="82"
                 rx="6"
-                fill="#f7e6df"
-                stroke="#9e3814"
+                fill="var(--vb-tint-rust)"
+                stroke="var(--vb-rust-ink)"
                 strokeWidth="2"
               />
               <text
@@ -1126,7 +1126,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="12"
                 fontWeight="700"
-                fill="#9e3814"
+                fill="var(--vb-rust-ink)"
               >
                 Narrow waist · PtySessionRunner + vapor-vt
               </text>
@@ -1135,7 +1135,7 @@ export function RexHourglassStackFigure() {
                 y="253"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.6"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 VtScreen (256-line 2D grid · DEC 2026 · resize_epoch gate)
               </text>
@@ -1144,7 +1144,7 @@ export function RexHourglassStackFigure() {
                 y="269"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.6"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 InputRouter (is_terminal_report) · 1-key FolderAnswerer servo
               </text>
@@ -1153,7 +1153,7 @@ export function RexHourglassStackFigure() {
                 y="285"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.6"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 InPlaceRotation (off-screen pending_pty · NoStaleOriginalStop)
               </text>
@@ -1165,7 +1165,7 @@ export function RexHourglassStackFigure() {
               y1="294"
               x2="300"
               y2="324"
-              stroke="#9e3814"
+              stroke="var(--vb-rust-ink)"
               strokeWidth="1.6"
             />
             <g>
@@ -1175,8 +1175,8 @@ export function RexHourglassStackFigure() {
                 width="500"
                 height="58"
                 rx="5"
-                fill="#e3efe9"
-                stroke="#245c4f"
+                fill="var(--vb-tint-teal)"
+                stroke="var(--vb-teal-ink)"
                 strokeWidth="1.5"
               />
               <text
@@ -1185,7 +1185,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="11.2"
                 fontWeight="700"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 Unmodified vendor inner harnesses (portable-pty child)
               </text>
@@ -1194,7 +1194,7 @@ export function RexHourglassStackFigure() {
                 y="365"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.5"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 claude (CLAUDE_CONFIG_DIR) · codex (CODEX_HOME) · agy (Google)
               </text>
@@ -1208,8 +1208,8 @@ export function RexHourglassStackFigure() {
                 width="188"
                 height="346"
                 rx="5"
-                fill="#fafaf8"
-                stroke="#245c4f"
+                fill="var(--vb-surface-elevated)"
+                stroke="var(--vb-teal-ink)"
                 strokeWidth="1.6"
               />
               <text
@@ -1218,7 +1218,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.2"
                 fontWeight="700"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 Direct vendor HTTPS
               </text>
@@ -1227,7 +1227,7 @@ export function RexHourglassStackFigure() {
                 y="80"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.4"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 0 model bytes in Vapor
               </text>
@@ -1238,8 +1238,8 @@ export function RexHourglassStackFigure() {
                 width="160"
                 height="48"
                 rx="4"
-                fill="#e3efe9"
-                stroke="#245c4f"
+                fill="var(--vb-tint-teal)"
+                stroke="var(--vb-teal-ink)"
               />
               <text
                 x="636"
@@ -1247,7 +1247,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 Anthropic API
               </text>
@@ -1256,7 +1256,7 @@ export function RexHourglassStackFigure() {
                 y="135"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 Native Claude OAuth
               </text>
@@ -1267,8 +1267,8 @@ export function RexHourglassStackFigure() {
                 width="160"
                 height="48"
                 rx="4"
-                fill="#e3efe9"
-                stroke="#245c4f"
+                fill="var(--vb-tint-teal)"
+                stroke="var(--vb-teal-ink)"
               />
               <text
                 x="636"
@@ -1276,7 +1276,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 OpenAI / ChatGPT
               </text>
@@ -1285,7 +1285,7 @@ export function RexHourglassStackFigure() {
                 y="199"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 Native Codex auth.json
               </text>
@@ -1296,8 +1296,8 @@ export function RexHourglassStackFigure() {
                 width="160"
                 height="48"
                 rx="4"
-                fill="#e3efe9"
-                stroke="#245c4f"
+                fill="var(--vb-tint-teal)"
+                stroke="var(--vb-teal-ink)"
               />
               <text
                 x="636"
@@ -1305,7 +1305,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.2"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 Google / Gemini API
               </text>
@@ -1314,7 +1314,7 @@ export function RexHourglassStackFigure() {
                 y="263"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 Native agy keychain
               </text>
@@ -1325,7 +1325,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.5"
                 fontWeight="600"
-                fill="#9e3814"
+                fill="var(--vb-rust-ink)"
               >
                 No proxy · no token copy
               </text>
@@ -1334,7 +1334,7 @@ export function RexHourglassStackFigure() {
                 y="322"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 Vendor ToS preserved;
               </text>
@@ -1343,7 +1343,7 @@ export function RexHourglassStackFigure() {
                 y="338"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 isolated per config_dir
               </text>
@@ -1353,7 +1353,7 @@ export function RexHourglassStackFigure() {
                 y1="353"
                 x2="612"
                 y2="353"
-                stroke="#245c4f"
+                stroke="var(--vb-teal-ink)"
                 strokeWidth="2"
               />
               <text
@@ -1363,7 +1363,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.5"
                 fontWeight="700"
-                fill="#245c4f"
+                fill="var(--vb-teal-ink)"
               >
                 TLS
               </text>
@@ -1376,7 +1376,7 @@ export function RexHourglassStackFigure() {
                 y1="382"
                 x2="168"
                 y2="412"
-                stroke="#3f3f3c"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.5"
               />
               <rect
@@ -1385,8 +1385,8 @@ export function RexHourglassStackFigure() {
                 width="292"
                 height="68"
                 rx="5"
-                fill="#ecebe6"
-                stroke="#3f3f3c"
+                fill="var(--vb-tint-neutral)"
+                stroke="var(--vb-muted)"
                 strokeWidth="1.4"
               />
               <text
@@ -1395,7 +1395,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.6"
                 fontWeight="700"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 Any POSIX terminal (zero Rex dependency)
               </text>
@@ -1404,7 +1404,7 @@ export function RexHourglassStackFigure() {
                 y="450"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 Ghostty · iTerm2 · Kitty · tmux · SSH
               </text>
@@ -1413,7 +1413,7 @@ export function RexHourglassStackFigure() {
                 y="466"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#9e3814"
+                fill="var(--vb-rust-ink)"
               >
                 Spoofs OSC 7501 reply (!is_inside_rex)
               </text>
@@ -1425,14 +1425,14 @@ export function RexHourglassStackFigure() {
                 y1="382"
                 x2="458"
                 y2="412"
-                stroke="#1f5662"
+                stroke="var(--vb-slate-ink)"
                 strokeWidth="1.6"
               />
               {/* Direct layout/focus arrow from vapord to Rex */}
               <path
                 d="M 460 132 L 602 132 L 602 412"
                 fill="none"
-                stroke="#1f5662"
+                stroke="var(--vb-slate-ink)"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
               />
@@ -1443,7 +1443,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.2"
                 fontWeight="600"
-                fill="#1f5662"
+                fill="var(--vb-slate-ink)"
               >
                 trait RexClient (layout &amp; focus)
               </text>
@@ -1454,8 +1454,8 @@ export function RexHourglassStackFigure() {
                 width="470"
                 height="68"
                 rx="5"
-                fill="#e3eef0"
-                stroke="#1f5662"
+                fill="var(--vb-tint-slate)"
+                stroke="var(--vb-slate-ink)"
                 strokeWidth="1.6"
               />
               <text
@@ -1464,7 +1464,7 @@ export function RexHourglassStackFigure() {
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="10.6"
                 fontWeight="700"
-                fill="#1f5662"
+                fill="var(--vb-slate-ink)"
               >
                 Superlogical Rex (libghostty + persistent Rex Server)
               </text>
@@ -1473,7 +1473,7 @@ export function RexHourglassStackFigure() {
                 y="450"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#141414"
+                fill="var(--vb-ink)"
               >
                 2x2 tiled splits (cap = 4) · tracked Exited block reuse
               </text>
@@ -1482,7 +1482,7 @@ export function RexHourglassStackFigure() {
                 y="466"
                 fontFamily={VAPOR_FONT_FAMILY}
                 fontSize="9.3"
-                fill="#3f3f3c"
+                fill="var(--vb-muted)"
               >
                 PATH-first skew guard · VAPOR_TASK_ID · --autostart=false
               </text>
@@ -1620,25 +1620,25 @@ export function RexSwapTimelineFigure() {
           s: 0.0,
           e: 0.22,
           label: "5h cap",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
         {
           s: 0.22,
           e: 1.65,
           label: "Steady pane · OSC 7501 working (zero blank flash)",
-          fill: "#ecebe6",
-          stroke: "#3f3f3c",
-          ink: "#141414",
+          fill: "var(--vb-tint-neutral)",
+          stroke: "var(--vb-muted)",
+          ink: "var(--vb-ink)",
         },
         {
           s: 1.65,
           e: 2.0,
           label: "Banner + live B",
-          fill: "#e3efe9",
-          stroke: "#245c4f",
-          ink: "#245c4f",
+          fill: "var(--vb-tint-teal)",
+          stroke: "var(--vb-teal-ink)",
+          ink: "var(--vb-teal-ink)",
         },
       ],
     },
@@ -1651,17 +1651,17 @@ export function RexSwapTimelineFigure() {
           s: 0.0,
           e: 1.65,
           label: "Filters DA1/OSC chatter · buffers typed prompts",
-          fill: "#e3eef0",
-          stroke: "#1f5662",
-          ink: "#1f5662",
+          fill: "var(--vb-tint-slate)",
+          stroke: "var(--vb-slate-ink)",
+          ink: "var(--vb-slate-ink)",
         },
         {
           s: 1.65,
           e: 2.0,
           label: "Retarget + replay",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
       ],
     },
@@ -1674,25 +1674,25 @@ export function RexSwapTimelineFigure() {
           s: 0.0,
           e: 0.24,
           label: "LimitWait",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
         {
           s: 0.24,
           e: 1.52,
           label: "Held on screen while replacement boots",
-          fill: "#ecebe6",
-          stroke: "#3f3f3c",
-          ink: "#3f3f3c",
+          fill: "var(--vb-tint-neutral)",
+          stroke: "var(--vb-muted)",
+          ink: "var(--vb-muted)",
         },
         {
           s: 1.52,
           e: 1.65,
           label: "Drain",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
       ],
     },
@@ -1705,33 +1705,33 @@ export function RexSwapTimelineFigure() {
           s: 0.22,
           e: 0.56,
           label: "Spawn @ TermSize",
-          fill: "#e3eef0",
-          stroke: "#1f5662",
-          ink: "#1f5662",
+          fill: "var(--vb-tint-slate)",
+          stroke: "var(--vb-slate-ink)",
+          ink: "var(--vb-slate-ink)",
         },
         {
           s: 0.56,
           e: 1.46,
           label: "Servo: \\x1b[B -> \\r (2 settled epochs)",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
         {
           s: 1.46,
           e: 1.65,
           label: "Admitted",
-          fill: "#e3efe9",
-          stroke: "#245c4f",
-          ink: "#245c4f",
+          fill: "var(--vb-tint-teal)",
+          stroke: "var(--vb-teal-ink)",
+          ink: "var(--vb-teal-ink)",
         },
         {
           s: 1.65,
           e: 2.0,
           label: "Active PTY",
-          fill: "#e3efe9",
-          stroke: "#245c4f",
-          ink: "#245c4f",
+          fill: "var(--vb-tint-teal)",
+          stroke: "var(--vb-teal-ink)",
+          ink: "var(--vb-teal-ink)",
         },
       ],
     },
@@ -1744,25 +1744,25 @@ export function RexSwapTimelineFigure() {
           s: 0.04,
           e: 0.38,
           label: "RankKey + 0600",
-          fill: "#e3eef0",
-          stroke: "#1f5662",
-          ink: "#1f5662",
+          fill: "var(--vb-tint-slate)",
+          stroke: "var(--vb-slate-ink)",
+          ink: "var(--vb-slate-ink)",
         },
         {
           s: 1.52,
           e: 1.65,
           label: "Fence",
-          fill: "#f7e6df",
-          stroke: "#9e3814",
-          ink: "#9e3814",
+          fill: "var(--vb-tint-rust)",
+          stroke: "var(--vb-rust-ink)",
+          ink: "var(--vb-rust-ink)",
         },
         {
           s: 1.65,
           e: 2.0,
           label: "SwapEpoch+1",
-          fill: "#e3efe9",
-          stroke: "#245c4f",
-          ink: "#245c4f",
+          fill: "var(--vb-tint-teal)",
+          stroke: "var(--vb-teal-ink)",
+          ink: "var(--vb-teal-ink)",
         },
       ],
     },
@@ -1826,8 +1826,8 @@ export function RexSwapTimelineFigure() {
               width="832"
               height="436"
               rx="6"
-              fill="#f6f6f3"
-              stroke="#d4d3cd"
+              fill="var(--vb-surface-elevated)"
+              stroke="var(--vb-hairline)"
               strokeWidth="1"
             />
 
@@ -1838,8 +1838,8 @@ export function RexSwapTimelineFigure() {
                 y="34"
                 width={Math.max(8, tx(activePhase.endS) - tx(activePhase.startS))}
                 height="368"
-                fill="#efe4dc"
-                stroke="#9e3814"
+                fill="var(--vb-tint-rust)"
+                stroke="var(--vb-rust-ink)"
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -1851,7 +1851,7 @@ export function RexSwapTimelineFigure() {
               y1="38"
               x2={timeRight}
               y2="38"
-              stroke="#141414"
+              stroke="var(--vb-ink)"
               strokeWidth="1.2"
             />
             {timeTicks.map((tick) => {
@@ -1863,7 +1863,7 @@ export function RexSwapTimelineFigure() {
                     y1="34"
                     x2={x}
                     y2="402"
-                    stroke="#deddd7"
+                    stroke="var(--vb-hairline)"
                     strokeWidth="1"
                   />
                   <text
@@ -1873,7 +1873,7 @@ export function RexSwapTimelineFigure() {
                     fontFamily={VAPOR_FONT_FAMILY}
                     fontSize="9.6"
                     fontWeight={tick === 1.65 || tick === 0.0 ? "700" : "500"}
-                    fill={tick === 1.65 ? "#9e3814" : "#3f3f3c"}
+                    fill={tick === 1.65 ? "var(--vb-rust-ink)" : "var(--vb-muted)"}
                   >
                     {tick.toFixed(2)}s
                   </text>
@@ -1890,7 +1890,7 @@ export function RexSwapTimelineFigure() {
                   fontFamily={VAPOR_FONT_FAMILY}
                   fontSize="11"
                   fontWeight="700"
-                  fill="#141414"
+                  fill="var(--vb-ink)"
                 >
                   {track.title}
                 </text>
@@ -1899,7 +1899,7 @@ export function RexSwapTimelineFigure() {
                   y={track.y + 31}
                   fontFamily={VAPOR_FONT_FAMILY}
                   fontSize="9.5"
-                  fill="#3f3f3c"
+                  fill="var(--vb-muted)"
                 >
                   {track.sub}
                 </text>
@@ -1909,7 +1909,7 @@ export function RexSwapTimelineFigure() {
                   y1={track.y + 20}
                   x2={timeRight}
                   y2={track.y + 20}
-                  stroke="#cfcec7"
+                  stroke="var(--vb-border-strong)"
                   strokeWidth="1"
                 />
 
@@ -1958,7 +1958,7 @@ export function RexSwapTimelineFigure() {
               y1="34"
               x2={tx(1.65)}
               y2="404"
-              stroke="#9e3814"
+              stroke="var(--vb-rust-ink)"
               strokeWidth="1.8"
             />
             <text
@@ -1968,7 +1968,7 @@ export function RexSwapTimelineFigure() {
               fontFamily={VAPOR_FONT_FAMILY}
               fontSize="10"
               fontWeight="700"
-              fill="#9e3814"
+              fill="var(--vb-rust-ink)"
             >
               Atomic CommitInPlaceSwap fence (t = 1.65s) →
             </text>

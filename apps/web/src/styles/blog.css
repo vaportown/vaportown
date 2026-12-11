@@ -8,13 +8,27 @@
    ========================================================================== */
 
 .vb-page {
+  --vb-ink: var(--ink-dark);
+  --vb-ink-inverse: var(--paper);
+  --vb-ink-inverse-muted: color-mix(in srgb, var(--paper) 78%, transparent);
   --vb-muted: var(--ink-dark-muted);
   --vb-rust-ink: var(--accent);
   --vb-teal-ink: var(--ok);
   --vb-amber-ink: var(--warn);
+  --vb-slate-ink: light-dark(#1f5662, #7dc4d8);
   --vb-border-strong: color-mix(in srgb, var(--ink-dark) 26%, transparent);
+  --vb-hairline: var(--rule-on-light);
+  --vb-track: color-mix(in srgb, var(--ink-dark) 9%, transparent);
   --vb-surface: var(--surface-sub);
   --vb-surface-elevated: color-mix(in srgb, var(--light) 65%, var(--paper));
+  --vb-tint-neutral: color-mix(in srgb, var(--ink-dark) 6%, var(--paper));
+  --vb-tint-rust: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --vb-tint-teal: color-mix(in srgb, var(--ok) 10%, var(--paper));
+  --vb-tint-slate: color-mix(in srgb, var(--vb-slate-ink) 10%, var(--paper));
+  --vb-tint-amber: color-mix(in srgb, var(--warn) 10%, var(--paper));
+  --vb-range-teal: color-mix(in srgb, var(--ok) 56%, var(--paper));
+  --vb-range-rust: color-mix(in srgb, var(--accent) 56%, var(--paper));
+  --vb-code-ink: #f2f2f0;
   overflow-x: clip;
   color: var(--ink-dark);
 }
