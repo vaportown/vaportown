@@ -265,11 +265,18 @@ const TECHNIQUE_CHEAT_SHEET: readonly TechniqueCheatRow[] = [
     bestFor: "Webhooks, pairing codes, small queue state machines",
   },
   {
-    technique: "TLA+ & trace validation",
-    checks: "Protocol interleavings, safety & step properties",
-    coverage: "Exhaustive (bounded) + runtime traces",
-    runsOn: "Formal spec + JSONL logs (2–4s)",
-    bestFor: "Multi-phase handoffs, fencing, crash fences",
+    technique: "TLA+, Everystate & Tamarin",
+    checks: "Protocol interleavings, direct traces, Dolev-Yao crypto",
+    coverage: "Exhaustive (bounded) + symbolic crypto + mutants",
+    runsOn: "Formal specs + JSONL traces (2s to 9m CI)",
+    bestFor: "Multi-phase handoffs, sync/group crypto, crash fences",
+  },
+  {
+    technique: "Real-process stateful MBT (evaluated: Tear)",
+    checks: "Cross-process races, live DB and browser interleavings",
+    coverage: "Seeded concurrent walks + step-framed shrinking",
+    runsOn: "Live processes under native OS shims (Rings 0–3)",
+    bestFor: "Adapter seams between pure-core DST and scripted L4 tests",
   },
   {
     technique: "Lean 4 (zero Mathlib)",
@@ -307,7 +314,7 @@ Vapor treats verification as a strict wall-clock budget where every check pays f
 > **Why this matters if you ship with AI:** Catch agent bugs before merge without a 40-minute CI pipeline.
 > - Strong types and zero-I/O cores catch illegal states in under a second and let parallel agents work without stepping on each other.
 > - Property tests and seeded simulations turn flaky edge cases into shrunk reproducers and single-seed replays agents can fix in one turn.
-> - Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5% critical core keeps formal CI jobs under four seconds and bridges every spec back to real code.
+> - Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5% critical core keeps fast formal CI jobs under four seconds and bridges every spec back to real code.
 
 ## Why agent velocity breaks example-based testing
 
@@ -328,10 +335,10 @@ Instead of running one heavy tool everywhere, we route changes through a five-la
 | Layer | Target & surface share | Warm clock | Primary toolchains | Explicitly banned scope |
 | --- | --- | ---: | --- | --- |
 | L1. Strict types & zero-I/O cores | 100% (30/30 targets) | <1s | \`tsc -b\`, \`clippy -D warnings\`, \`cargo-deny\`, \`verify-repo.sh\` | Nightly-only Rust proof compilers (Verus, Flux) |
-| L2. Property tests & CLI oracles | ~68% (20/30 targets) | 2-4s | \`proptest\` (14 blocks / 10 modules), \`fast-check\` (26 suites), \`vaportown-oracle\` | Unmapped IEEE-754 float bit generators on periodic math |
-| L3. Deterministic simulation (DST) | ~44% (13/30 targets) | <2s local / 19s CI | \`vapor-sim\` (\`ChaCha8Rng\`), \`tests/dst\` (4 shards), Swift \`SplitMix64\` | Real \`sleep()\` timers, OS thread races, system RNGs |
-| L4. Real runtimes & \`ra\` journeys | 30% (9/30 targets) | 3.3s-17s | \`workerd\`, \`node:sqlite\`, \`ra check\`, \`ra walk\`, \`vapor doctor\` | Mocked SQL dialects; HTTP-only UI tests |
-| L5. Bounded formal models & proofs | ~5% LOC (5/30 kernels) | 2s TLA+ / 3s Lean | 6 TLA+ specs, 63-state DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses | UI rendering crates (\`vapor-tui\`) and Lean's Mathlib |
+| L2. Property tests & CLI oracles | ~68% (20/30 targets) | 2-4s | \`proptest\` (49 blocks / 41 files), \`fast-check\` (49 suites), \`vaportown-oracle\`, vapor-trail parity fuzzer | Unmapped IEEE-754 float bit generators on periodic math |
+| L3. Deterministic simulation (DST) | ~44% (13/30 targets) | <2s local / 19s CI | \`vapor-sim\` (\`ChaCha8Rng\`), \`tests/dst\` (4 shards), Swift \`SplitMix64\`, vapor-kernel rule mutants | Real \`sleep()\` timers, OS thread races, system RNGs |
+| L4. Real runtimes & \`ra\` journeys | 30% (9/30 targets) | 3.3s-17s | \`workerd\`, \`node:sqlite\`, \`ra check\`, \`ra walk\`, \`vapor doctor\`, vapor-spec | Mocked SQL dialects; HTTP-only UI tests |
+| L5. Bounded formal models & proofs | ~5% LOC (5/30 kernels) | 2s–4s fast / 8–9m sync+mission | 31 TLA+ specs (TLC + Everystate, 402 liar/witness configs), Tamarin Prover, 63-state DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses | UI rendering crates (\`vapor-tui\`) and Lean's Mathlib |
 
 ### How the verification tools differ at a glance
 
@@ -344,7 +351,8 @@ Engineers who have not worked with formal methods often hear PBT, DST, DFS, TLA+
 | Differential testing & oracles | Production outputs match a simple or proven model | Random or recorded histories | Prod vs. reference binary (<2s) | Auth/state kernels, cross-language parity |
 | Deterministic simulation (DST) | Multi-host races, skewed clocks, packet drops | 100s of seeds × 1,000s of ticks | Real core + virtual world (<2s local) | Distributed leases, PTY swaps, offline sync, chaos TUI |
 | Explicit-state DFS explorer | Every reachable state of a small bounded protocol | Exhaustive (10s–100s of states) | Short host-language script (<50ms) | Webhooks, pairing codes, small queue state machines |
-| TLA+ & trace validation | Protocol interleavings, safety & step properties | Exhaustive (bounded) + runtime traces | Formal spec + JSONL logs (2–4s) | Multi-phase handoffs, fencing, crash fences |
+| TLA+, Everystate & Tamarin | Protocol interleavings, direct traces, Dolev-Yao crypto | Exhaustive (bounded) + symbolic crypto + mutants | Formal specs + JSONL traces (2s to 9m CI) | Multi-phase handoffs, sync/group crypto, crash fences |
+| Real-process stateful MBT (evaluated: Tear) | Cross-process races, live DB and browser interleavings | Seeded concurrent walks + step-framed shrinking | Live processes under native OS shims (Rings 0–3) | Adapter seams between pure-core DST and scripted L4 tests |
 | Lean 4 (zero Mathlib) | Algebraic laws, total orders, conservation | Unbounded (all possible inputs) | Formal proof + compiled oracle (3s) | Ranking comparators, lease counts, auth kernels |
 | Kani (Rust BMC) | Panics, slice bounds, overflows, memory caps | Exhaustive bit patterns (bounded) | Actual Rust code (10–30s CI) | Untrusted byte parsers, index & ring-buffer kernels |
 | Real runtimes, \`ra\` & budgets | SQL seams, 320px contrast/layout, p99 & size | Live DBs, browsers, PR metrics | Built app & binaries (3–36s) | Migrations, open overlays, latency & bundle ratchets |
@@ -375,9 +383,9 @@ Keeping runtime crates on stable Rust lets coding agents refactor structs at ful
 
 Property-Based Testing (PBT) replaces hand-picked input examples with universal laws paired with an automated adversary.
 
-Example tests couple *what must be true* to *which inputs the author remembered to test*. PBT decouples the two: instead of asserting \`parse("hello") == "hello"\`, you write a rule that holds for **every** valid input. For a terminal parser, chopping a byte stream into arbitrary slices must yield the same screen as feeding the whole buffer. Across 14 proptest blocks in 10 Rust modules and 26 fast-check suites in TypeScript, generators synthesize empty slices, emoji, control codes, \`u16::MAX\` coordinates, and 400-row SQL batches. When a generated input breaks an assertion, a **shrinker** deletes bytes and lowers integers until it isolates the smallest counterexample, giving an agent a minimal reproducer it can fix in a single turn.
+Example tests couple *what must be true* to *which inputs the author remembered to test*. PBT decouples the two: instead of asserting \`parse("hello") == "hello"\`, you write a rule that holds for **every** valid input. For a terminal parser, chopping a byte stream into arbitrary slices must yield the same screen as feeding the whole buffer. Across 49 proptest blocks in 41 Rust files and 49 fast-check suites in TypeScript, generators synthesize empty slices, emoji, control codes, \`u16::MAX\` coordinates, and 400-row SQL batches. When a generated input breaks an assertion, a **shrinker** deletes bytes and lowers integers until it isolates the smallest counterexample, giving an agent a minimal reproducer it can fix in a single turn.
 
-Where a simple reference model or compiled formal specification exists, PBT also powers **differential testing**: feeding the exact same randomized inputs to both the production code and the independent oracle, and asserting identical outputs on every step (shown with \`vaportown-oracle\` below).
+Where a simple reference model or compiled formal specification exists, PBT also powers **differential testing**: feeding identical randomized inputs to both the production code and the independent oracle, and asserting identical outputs on every step. Beyond \`vaportown-oracle\` below, the vapor-trail parity fuzzer runs synthetic and mutated coding transcripts step by step against both the Rust \`trail\` binary and the Python Trail reference, comparing every SQLite table and CLI exit code.
 
 ### Byte-chunk invariance and false-swap resistance in vapor-vt
 
@@ -453,14 +461,17 @@ ${CODE_DFS_RELAY}
 
 When a protocol spans multiple interacting actors, queues, and temporal step properties, **TLA+ (Temporal Logic of Actions)** and its model checker, **TLC**, act like a chess endgame tablebase for concurrent state machines. You declare state variables, atomic transitions, **safety invariants** that hold in every reachable state, and **temporal step properties** governing allowed \`x\` to \`x'\` transitions. Within small finite bounds (2 queued prompts, 3 swap epochs, and 4 lease tokens), TLC checks **every reachable interleaving** and prints the shortest counterexample trace.
 
-Across the Vapor suite, six TLA+ specifications pair with the 63-state relay DFS explorer and run in 50ms to 4s:
+Across the Vapor suite, the original six TLA+ specifications have grown to **31 TLA+ specs** paired with the 63-state relay DFS explorer and **Tamarin Prover** cryptographic proofs:
 
-1. **In-place rotation:** Checks in-place PTY account rotation across seven phases (running through swapping_in_place and withdrawing).
+1. **In-place rotation:** Checks in-place PTY harness rotation across seven phases (running through swapping_in_place and withdrawing).
 2. **Pool leases:** Checks \`NoDoubleLease\` and \`FencingMonotonic\` so a laptop waking from sleep with stale token 1 cannot overwrite or decrement a session owned by token 2.
 3. **Authentication protocol and relay admission:** Checks that magic links are single-use, revoked sessions never rotate, and passkey counters only increase, paired with the 63-state DFS relay explorer above.
 4. **Browser session:** Checks that a stale reference is never acted on (an agent click targeting element \`@e1\` from page snapshot version 2, passed as \`--epoch 2\`, fails closed once navigation advances the tab to epoch 3) and that profiles stay isolated.
 5. **Engram execution:** Checks that confirmed writes are safe and that no write is dispatched twice (\`sends <= 1\`), holding an indeterminate crash fence until DOM or API read-back verifies whether an interrupted write landed.
 6. **Reset claim:** Checks that the journal is written before the click, proving every clicked reset was logged to disk first (\`clicked \\subseteq journal\`), alongside at-most-once reset per window.
+7. **Mission actors, device sync, notifications, DJ sessions, and Tamarin crypto:** Thirteen mission specs cover actor claims, batching, and carries. Nine sync specs cover group chains, recovery, clock repair, and file garbage collection. One notification spec and two Everystate DJ session specs (DJ session ownership and dual-deck transitions) complete the 31 TLA+ models. Three Tamarin Prover models verify device join MACs, group epoch sealing, and recovery key domain separation against a symbolic Dolev-Yao network adversary.
+
+Every formal model also runs **mutation checks ("liars" and witnesses)**: across vapor, 402 TLA+ config files pair reachability witnesses with intentionally broken guard mutants that must fail TLC. Tamarin's check script and the vapor-kernel and vapor-device rule-disable tests apply the same rule: if turning off a guard leaves CI green, the test suite is not checking that rule.
 
 ### Anatomy of NoStaleOriginalStop and KeepTypedReplacement
 
@@ -478,7 +489,7 @@ ${CODE_TLA_ROTATION}
 
 The classic failure mode of TLA+ in production is the **disconnected spec**. An author checks a TLA+ model in January, and in March a refactor changes the Rust \`match\` arms without updating the spec. Both CI jobs stay green while live sessions break.
 
-We close that gap with trace validation. Production Rust (the in-place rotation step function in vapor-core) and production Swift (the browser session ledger in vapor-browser) emit structured JSONL trace events recording the step, phase before and after, swap epoch, active and pending leases, queued count, and input during simulation runs. Inside \`cargo test\` and \`swift test\`, a Python trace validator replays every emitted step against the TLA+ transition guards and safety invariants. Skipping \`confirming_original\` or retiring a typed replacement in Rust fails trace validation before the PR can merge.
+We close that gap with two trace-checking mechanisms. Production Rust (the in-place rotation step function in vapor-core) and production Swift (the browser session ledger in vapor-browser) emit structured JSONL trace events recording the step, phase before and after, swap epoch, active and pending leases, queued count, and input during simulation runs. Inside \`cargo test\` and \`swift test\`, Python trace validators replay every emitted step against the transition guards and safety invariants. Hand-maintained Python validators can still drift from the TLA+ file. For our newer DJ session specs (DJ session ownership and dual-deck transitions), we switched to **Everystate**, which verifies recorded JavaScript traces directly against the TLA+ specification alongside \`Without*.cfg\` guard mutants.
 
 ## Proving unbounded laws in Lean 4 without Mathlib
 
@@ -540,7 +551,8 @@ The practical rule for coding agents is simple: **if a standard lives only in a 
 
 - **Code-enforced hygiene & supply-chain gates:** Across Vapor, \`scripts/verify-repo.sh\` fails CI if any pure crate imports async/network/PTY runtimes, if any GitHub Action is not pinned to a 40-hex commit SHA, or if a workflow omits top-level \`permissions:\`. \`cargo-deny\` (\`deny.toml\`) blocks vulnerability advisories, disallowed licenses, yanked crates, and wildcard dependencies, while integration tests invoke runtime self-checks such as \`PoolLedger::verify_invariants()\`.
 - **Rendered visual journeys with ra:** \`ra check\` and \`ra walk\` boot browser viewports from 1440px desktops down to 320px phones, open menus, and measure WCAG contrast and horizontal overflow (scrollWidth <= innerWidth). In [vaportown commit dbeecddf](https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad), \`ra check\` caught narrow-screen glyph overlap and low-contrast code comments after unit tests passed. On macOS, [vapor-mac commit c540614f](https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94) pairs \`vapor doctor --json\` with offscreen native scenarios, and CI runs \`--legacy-menu-buttons\` as a negative control.
-- **Parallel CI clocks under 40 seconds:** On [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335), ten Linux x86_64 jobs run concurrently and finish in 40s wall-clock (28s on [vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082)). TLA+ (2s) and Lean 4 (3s) finish inside the four DST shards (17s to 21s) and static build (36s). Unrelated PRs skip formal and macOS runners via path gating in 4s ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)).
+- **Parallel CI clocks under 40 seconds (and path-gating heavier specs):** On [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335), ten Linux x86_64 jobs run concurrently and finish in 40s wall-clock (28s on [vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082)). TLA+ (2s) and Lean 4 (3s) finish inside the four DST shards (17s to 21s) and static build (36s). Unrelated PRs skip formal and macOS runners via path gating in 4s ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)). As vapor's TLA+ suite grew to 25 files and 402 configs, its required mission and sync legs grew to 8 to 9 minutes when touched. Another 24 non-required deep state-space sets take 4 to 38 minutes, confirming why path gating and splitting PR-blocking models from deep suites are mandatory.
+- **Specification and naming ratchets with vapor-spec:** Six Vapor repositories pin vapor-spec in CI (131 glossary terms and 1,249 behavioral statements in vaportown's pinned snapshot). It blocks retired-name regressions and validates \`spec[impl/verify/ref]\` citations on every pull request.
 - **Enforced budget ratchets:** Latency, throughput, and binary limits in \`budgets.json\` fail CI on regression. The 6 µs p99 ceiling on route dispatch ratcheted down three times from 50 µs ([vapor commit b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57)). When headroom exceeds 20%, the runner prints a ratchet hint so the bound tightens and performance gains lock in permanently.
 
 ### Enforced budget ratchets across Vapor CI
@@ -553,6 +565,42 @@ The practical rule for coding agents is simple: **if a standard lives only in a 
 | Stripped \`vapor\` CLI binary | Linux x86_64 thin-LTO (2.31 MB macOS) | ceiling | 5.0 MB | <= 3.5 MB | 2.64 MB | [vapor b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57) |
 | \`VaporMacCore\` reducer p99 | Linux x86_64 Swift · n = 1,000 events | ceiling | 250 µs | <= 35 µs | 7.29 µs | [vapor-mac 2fc84676](https://github.com/vaportown/vapor-mac/commit/2fc846769d7a69f321737716b8e20523f93ccafa) |
 | \`vapor-browser\` warm XCTest | macOS arm64 CI · Foundation core suite | ceiling | 15.0 s | <= 6.0 s | 3.34 s | [vapor-browser 8283ba14](https://github.com/vaportown/vapor-browser/commit/8283ba141cfe80db5538fa92c42b488200029de8) |
+
+## Real-process simulation at the Layer 3 and Layer 4 seam
+
+In December 2026 we reassessed our five-layer funnel by auditing [Tear](https://github.com/anomalyco/tear) (v0.3.1, MIT), Anomaly's multi-language toolkit for stateful model-based testing and property testing across TypeScript, Rust, and Swift. The audit exposed a concrete seam inside our own stack.
+
+Our Layer 3 simulators run 20,000 multi-host ticks in under two seconds because they execute **zero-I/O pure cores** wired to hand-built virtual clocks and networks. Our Layer 4 integration tests run live workerd, \`node:sqlite\`, and PTYs, yet they execute **fixed scripted scenarios**. Between those two layers sits a distinct bug class: concurrent action interleavings across adapters, Unix sockets, SQLite transactions, and browser-to-Worker boundaries. Pure-core simulations never touch adapter glue, and scripted Layer 4 tests never explore arbitrary concurrent orderings.
+
+Tear attacks that seam from the opposite architectural direction. Instead of isolating state machines from I/O, Tear runs unmodified applications across live processes and pushes ambient determinism below the process boundary using a **four-ring model**:
+
+> **Note (Tear's four rings & TEAR_SHM):** Rings 0 to 2 handle ambient physics natively below the process through a shared 4 KiB \`TEAR_SHM\` page holding virtual time, PRNG counters, and virtual PIDs. Linux uses unshare namespaces, LD_PRELOAD, vDSO patching, seccomp traps, and RDTSC trapping. macOS uses DYLD_INSERT_LIBRARIES, Objective-C swizzling, and Seatbelt; Windows uses Detours, paired with stock V8, JavaScriptCore, Swift, and Chromium CDP flags. Ring 3 stays inside the host runtime solely for active scheduling, fault injection, and engine internals that bypass syscalls.
+
+- **Active concurrency scheduling (PCT) and wire proxies:** Inside Ring 3, Tear drives concurrent rounds with uniform random or **Burckhardt PCT** (\`pct:depth\`) scheduling across fiber queues and its in-band network switch. For MySQL 8.4.3+, a wire proxy probes \`performance_schema\` locks to interleave SQL statements across live connections.
+- **Step-framed choice tapes and multi-bug shrinking:** Our integer-seed simulators replay a 200-tick failure verbatim, leaving an engineer or agent to read the trace and isolate the trigger. Tear frames each step's choices and schedule deviations separately, then runs a 6-pass shrinker to collapse a long race into a 3-step reproducer. It also harvests up to four distinct secondary failures mid-shrink, serializes the counterexample into a \`tpbt1_\` replay token, and exports a standalone regression test.
+- **One PBT core across three languages:** Tear compiles one I/O-free Rust PBT engine (tear-pbt-core) natively for Rust, to WebAssembly for TypeScript, and as a static C-ABI library for Swift (TearPBT), verified against 1,727 conformance fixtures.
+
+> **Note (Burckhardt PCT scheduling):** Probabilistic Concurrency Testing picks \`d - 1\` random priority change points across concurrent threads or async fibers. For bugs of low scheduling depth \`d\`, PCT finds the failing interleaving with a mathematical lower bound on probability instead of waiting on uniform random coin flips.
+
+Despite its repository summary mentioning code verification, Tear contains zero formal proofs, symbolic execution, SMT solvers, or exhaustive model checking. It is dynamic randomized and guided testing, so it complements TLA+, Everystate, Tamarin, Lean 4, and Kani rather than replacing them.
+
+### Why we kept Tear as a reference design instead of a dependency
+
+As with our earlier evaluation of Google's Anneal, we decided not to add Tear as a core dependency across Vapor repositories for four technical reasons:
+
+1. **Pre-1.0 churn and narrow upstream CI:** Tear is at v0.3.1 and changes APIs directly without compatibility shims by design. Its GitHub Actions workflow runs only TypeScript host checks and Rust clippy on two Linux crates, leaving \`cargo test\`, Swift, macOS, Windows, and PBT conformance to local runs. Taking a required CI dependency on it across eight repositories would destabilize our merge pipeline.
+2. **Runtime and storage mismatches:** Tear's TypeScript stateful tests require Bun on \`PATH\`, and its Cloudflare adapter emulates Workers and Durable Objects over \`bun:sqlite\` instead of running workerd. Its wire-level database gating targets MySQL 8.4.3+ rather than SQLite or Cloudflare D1.
+3. **macOS platform asymmetry:** Vapor's desktop app, browser, and local daemon rely on Darwin, where native interposition is weaker than on Linux. macOS lacks Linux namespaces and seccomp, and SIP strips \`DYLD_INSERT_LIBRARIES\` from system and hardened-runtime binaries. Seatbelt relies on Apple's deprecated private \`sandbox_init()\`, and macOS Chromium rejects \`HeadlessExperimental.beginFrame\`.
+4. **Zero-I/O cores stay non-negotiable:** Native OS shims pay off most when retrofitting I/O-coupled services without refactoring them. Vapor's pure cores already give us 20,000-tick simulations in under two seconds without OS-shim fragility, and they are the prerequisite for Lean 4, TLA+, Tamarin, and Kani.
+
+### Four upgrades from our reassessment
+
+Auditing Tear alongside our own repositories surfaced four upgrades we are folding into Vapor's verification stack:
+
+1. **Step-framed shrinking for Layer 3 DST:** Add choice-tape framing and failure-identity shrinking onto vapor-sim and our TypeScript and Swift simulators so a failing multi-hundred-tick seed reduces to a minimal sequence and writes a pinned regression test.
+2. **PCT scheduling alongside random seeds:** Add bounded-depth PCT scheduling to our multi-actor and async concurrency harnesses so low-depth races surface reliably in fewer trials.
+3. **Closing remaining Layer 5 spec-to-code bridges:** Compile a Lean 4 differential oracle for vapor's Rust ranking and lease proofs (matching \`vaportown-oracle\` in vaportown) and migrate our remaining Python-restated TLA+ trace validators onto direct TLA+ checking like Everystate.
+4. **Extending planted-bug checks to Layers 2 to 4:** Carry the mutation discipline we already enforce on TLA+, Tamarin, vapor-kernel, and our ra navigation journey (\`--legacy-menu-buttons\`) into simulation and property harnesses so every check is seen to fail. We are also tracking TearPBT as a candidate shrinking PBT engine for Swift once Tear stabilizes.
 
 ### Where these five layers stop
 
@@ -574,8 +622,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
   dek: "At seven merges an hour across eight repositories, manual diff review misses race conditions. A five-layer funnel from types to TLA+ catches them in 40 seconds.",
   category: "Verification",
   publishedAt: "2026-12-06",
-  updatedAt: "2026-12-09",
-  readingMinutes: 16,
+  updatedAt: "2026-12-10",
+  readingMinutes: 19,
   indexable: true,
   headings: [
     {
@@ -610,18 +658,22 @@ export const POST_VERIFICATION: BlogPostDocument = {
       id: "ratchets-and-visual-journeys",
       label: "Code-enforced hygiene, visual journeys, and CI ratchets",
     },
+    {
+      id: "real-process-simulation-and-tear",
+      label: "Real-process simulation at the Layer 3 and Layer 4 seam",
+    },
   ],
   highlights: [
-    "6 TLA+ specs, a 63-state DFS explorer, and JSONL trace validation",
+    "31 TLA+ specs (TLC + Everystate), 402 liar/witness configs, and Tamarin crypto proofs",
     "25 zero-sorry, zero-Mathlib Lean 4 theorems + CLI differential oracle",
-    "20,000-tick 3-host deterministic simulation in under 2 seconds",
-    "28–40s full Linux CI clock with enforced latency and size ratchets",
+    "49 Rust proptest blocks, 49 fast-check suites, and 20,000-tick DST in under 2 seconds",
+    "Reassessment of anomalyco/tear: 4-ring determinism, step-framed shrinking, and PCT scheduling",
   ],
   review: {
     author: "Vapor Engineering",
-    reviewer: "Gemini 4 Carbon adversarial verification review",
+    reviewer: "Gemini 4 Neon adversarial verification audit",
     reviewerType: "AI editorial review",
-    sourceCheckedAt: "2026-12-09",
+    sourceCheckedAt: "2026-12-10",
   },
   markdownBody: VERIFICATION_MARKDOWN_BODY,
   renderBody: () => (
@@ -703,8 +755,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
           </>,
           <>
             Saving explicit-state DFS, TLA+, Lean 4, and Kani for the ~5%
-            critical core keeps formal CI jobs under four seconds and bridges
-            every spec back to real code.
+            critical core keeps fast formal CI jobs under four seconds and
+            bridges every spec back to real code.
           </>,
         ]}
       />
@@ -970,8 +1022,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
         two: instead of asserting <code>parse("hello") == "hello"</code>, you
         write a rule that holds for <strong>every</strong> valid input. For a
         terminal parser, chopping a byte stream into arbitrary slices must yield
-        the same screen as feeding the whole buffer. Across 14 proptest blocks
-        in 10 Rust modules and 26 fast-check suites in TypeScript, generators
+        the same screen as feeding the whole buffer. Across 49 proptest blocks
+        in 41 Rust files and 49 fast-check suites in TypeScript, generators
         synthesize empty slices, emoji, control codes, <code>u16::MAX</code>{" "}
         coordinates, and 400-row SQL batches. When a generated input breaks an
         assertion, a <strong>shrinker</strong> deletes bytes and lowers integers
@@ -980,10 +1032,13 @@ export const POST_VERIFICATION: BlogPostDocument = {
       </p>
       <p>
         Where a simple reference model or compiled formal specification exists,
-        PBT also powers <strong>differential testing</strong>: feeding the exact
-        same randomized inputs to both the production code and the independent
-        oracle, and asserting identical outputs on every step (shown with{" "}
-        <code>vaportown-oracle</code> below).
+        PBT also powers <strong>differential testing</strong>: feeding identical
+        randomized inputs to both the production code and the independent
+        oracle, and asserting identical outputs on every step. Beyond{" "}
+        <code>vaportown-oracle</code> below, the vapor-trail parity fuzzer runs
+        synthetic and mutated coding transcripts step by step against both the
+        Rust <code>trail</code> binary and the Python Trail reference, comparing
+        every SQLite table and CLI exit code.
       </p>
 
       <h3>Byte-chunk invariance and false-swap resistance in vapor-vt</h3>
@@ -1299,12 +1354,13 @@ export const POST_VERIFICATION: BlogPostDocument = {
         prints the shortest counterexample trace.
       </p>
       <p>
-        Across the Vapor suite, six TLA+ specifications pair with the 63-state
-        relay DFS explorer and run in 50ms to 4s:
+        Across the Vapor suite, the original six TLA+ specifications have grown
+        to <strong>31 TLA+ specs</strong> paired with the 63-state relay DFS
+        explorer and <strong>Tamarin Prover</strong> cryptographic proofs:
       </p>
       <ol>
         <li>
-          <strong>In-place rotation:</strong> Checks in-place PTY account
+          <strong>In-place rotation:</strong> Checks in-place PTY harness
           rotation across seven phases (running through swapping_in_place and
           withdrawing).
         </li>
@@ -1339,7 +1395,29 @@ export const POST_VERIFICATION: BlogPostDocument = {
           (<code>clicked \subseteq journal</code>), alongside at-most-once
           reset per window.
         </li>
+        <li>
+          <strong>
+            Mission actors, device sync, notifications, DJ sessions, and Tamarin
+            crypto:
+          </strong>{" "}
+          Thirteen mission specs cover actor claims, batching, and carries. Nine
+          sync specs cover group chains, recovery, clock repair, and file
+          garbage collection. One notification spec and two Everystate DJ
+          session specs (DJ session ownership and dual-deck transitions)
+          complete the 31 TLA+ models. Three Tamarin Prover models verify device
+          join MACs, group epoch sealing, and recovery key domain separation
+          against a symbolic Dolev-Yao network adversary.
+        </li>
       </ol>
+      <p>
+        Every formal model also runs{" "}
+        <strong>mutation checks ("liars" and witnesses)</strong>: across vapor,
+        402 TLA+ config files pair reachability witnesses with intentionally
+        broken guard mutants that must fail TLC. Tamarin's check script and the
+        vapor-kernel and vapor-device rule-disable tests apply the same rule: if
+        turning off a guard leaves CI green, the test suite is not checking that
+        rule.
+      </p>
 
       <h3>Anatomy of NoStaleOriginalStop and KeepTypedReplacement</h3>
       <p>
@@ -1401,16 +1479,18 @@ export const POST_VERIFICATION: BlogPostDocument = {
         sessions break.
       </p>
       <p>
-        We close that gap with trace validation. Production Rust (the in-place
-        rotation step function in vapor-core) and production Swift (the browser
-        session ledger in vapor-browser) emit structured JSONL trace events
-        recording the step, phase before and after, swap epoch, active and
-        pending leases, queued count, and input during simulation runs. Inside{" "}
-        <code>cargo test</code> and <code>swift test</code>, a Python trace
-        validator replays every emitted step against the TLA+ transition guards
-        and safety invariants. Skipping <code>confirming_original</code> or
-        retiring a typed replacement in Rust fails trace validation before the
-        PR can merge.
+        We close that gap with two trace-checking mechanisms. Production Rust
+        (the in-place rotation step function in vapor-core) and production Swift
+        (the browser session ledger in vapor-browser) emit structured JSONL
+        trace events recording the step, phase before and after, swap epoch,
+        active and pending leases, queued count, and input during simulation
+        runs. Inside <code>cargo test</code> and <code>swift test</code>, Python
+        trace validators replay every emitted step against the transition guards
+        and safety invariants. Hand-maintained Python validators can still drift
+        from the TLA+ file. For our newer DJ session specs (DJ session ownership
+        and dual-deck transitions), we switched to <strong>Everystate</strong>,
+        which verifies recorded JavaScript traces directly against the TLA+
+        specification alongside <code>Without*.cfg</code> guard mutants.
       </p>
 
       <SectionHeading id="lean-proofs-and-oracles">
@@ -1677,7 +1757,10 @@ export const POST_VERIFICATION: BlogPostDocument = {
           negative control.
         </li>
         <li>
-          <strong>Parallel CI clocks under 40 seconds:</strong> On{" "}
+          <strong>
+            Parallel CI clocks under 40 seconds (and path-gating heavier specs):
+          </strong>{" "}
+          On{" "}
           <a
             href="https://github.com/vaportown/vaportown/actions/runs/47447096335"
             target="_blank"
@@ -1704,7 +1787,18 @@ export const POST_VERIFICATION: BlogPostDocument = {
           >
             vapor-browser #20
           </a>
-          ).
+          ). As vapor's TLA+ suite grew to 25 files and 402 configs, its
+          required mission and sync legs grew to 8 to 9 minutes when touched.
+          Another 24 non-required deep state-space sets take 4 to 38 minutes,
+          confirming why path gating and splitting PR-blocking models from deep
+          suites are mandatory.
+        </li>
+        <li>
+          <strong>Specification and naming ratchets with vapor-spec:</strong>{" "}
+          Six Vapor repositories pin vapor-spec in CI (131 glossary terms and
+          1,249 behavioral statements in vaportown's pinned snapshot). It blocks
+          retired-name regressions and validates{" "}
+          <code>spec[impl/verify/ref]</code> citations on every pull request.
         </li>
         <li>
           <strong>Enforced budget ratchets:</strong> Latency, throughput, and
@@ -1724,6 +1818,197 @@ export const POST_VERIFICATION: BlogPostDocument = {
       </ul>
 
       <CiClockAndRatchetLedger />
+
+      <SectionHeading id="real-process-simulation-and-tear">
+        Real-process simulation at the Layer 3 and Layer 4 seam
+      </SectionHeading>
+      <p>
+        In December 2026 we reassessed our five-layer funnel by auditing{" "}
+        <a
+          href="https://github.com/anomalyco/tear"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Tear
+        </a>{" "}
+        (v0.3.1, MIT), Anomaly's multi-language toolkit for stateful model-based
+        testing and property testing across TypeScript, Rust, and Swift. The
+        audit exposed a concrete seam inside our own stack.
+      </p>
+      <p>
+        Our Layer 3 simulators run 20,000 multi-host ticks in under two seconds
+        because they execute <strong>zero-I/O pure cores</strong> wired to
+        hand-built virtual clocks and networks. Our Layer 4 integration tests
+        run live workerd, <code>node:sqlite</code>, and PTYs, yet they execute{" "}
+        <strong>fixed scripted scenarios</strong>. Between those two layers sits
+        a distinct bug class: concurrent action interleavings across adapters,
+        Unix sockets, SQLite transactions, and browser-to-Worker boundaries.
+        Pure-core simulations never touch adapter glue, and scripted Layer 4
+        tests never explore arbitrary concurrent orderings.
+      </p>
+
+      <ProseWithNote
+        note={
+          <MarginNote
+            id="mn-tear-rings"
+            term="Tear's four rings & TEAR_SHM"
+            number={13}
+          >
+            Rings 0 to 2 handle ambient physics natively below the process
+            through a shared 4 KiB <code>TEAR_SHM</code> page holding virtual
+            time, PRNG counters, and virtual PIDs. Linux uses unshare
+            namespaces, LD_PRELOAD, vDSO patching, seccomp traps, and RDTSC
+            trapping. macOS uses DYLD_INSERT_LIBRARIES, Objective-C swizzling,
+            and Seatbelt; Windows uses Detours, paired with stock V8,
+            JavaScriptCore, Swift, and Chromium CDP flags. Ring 3 stays inside
+            the host runtime solely for active scheduling, fault injection, and
+            engine internals that bypass syscalls.
+          </MarginNote>
+        }
+      >
+        <p>
+          Tear attacks that seam from the opposite architectural direction.
+          Instead of isolating state machines from I/O, Tear runs unmodified
+          applications across live processes and pushes ambient determinism
+          below the process boundary using a{" "}
+          <MarginTerm noteId="mn-tear-rings" number={13}>
+            four-ring model
+          </MarginTerm>
+          :
+        </p>
+      </ProseWithNote>
+
+      <ProseWithNote
+        note={
+          <MarginNote
+            id="mn-pct-scheduling"
+            term="Burckhardt PCT scheduling"
+            number={14}
+          >
+            Probabilistic Concurrency Testing picks <code>d - 1</code> random
+            priority change points across concurrent threads or async fibers.
+            For bugs of low scheduling depth <code>d</code>, PCT finds the
+            failing interleaving with a mathematical lower bound on probability
+            instead of waiting on uniform random coin flips.
+          </MarginNote>
+        }
+      >
+        <ul>
+          <li>
+            <strong>Active concurrency scheduling (PCT) and wire proxies:</strong>{" "}
+            Inside Ring 3, Tear drives concurrent rounds with uniform random or{" "}
+            <MarginTerm noteId="mn-pct-scheduling" number={14}>
+              Burckhardt PCT
+            </MarginTerm>{" "}
+            (<code>pct:depth</code>) scheduling across fiber queues and its
+            in-band network switch. For MySQL 8.4.3+, a wire proxy probes{" "}
+            <code>performance_schema</code> locks to interleave SQL statements
+            across live connections.
+          </li>
+          <li>
+            <strong>Step-framed choice tapes and multi-bug shrinking:</strong>{" "}
+            Our integer-seed simulators replay a 200-tick failure verbatim,
+            leaving an engineer or agent to read the trace and isolate the
+            trigger. Tear frames each step's choices and schedule deviations
+            separately, then runs a 6-pass shrinker to collapse a long race into
+            a 3-step reproducer. It also harvests up to four distinct secondary
+            failures mid-shrink, serializes the counterexample into a{" "}
+            <code>tpbt1_</code> replay token, and exports a standalone
+            regression test.
+          </li>
+          <li>
+            <strong>One PBT core across three languages:</strong> Tear compiles
+            one I/O-free Rust PBT engine (tear-pbt-core) natively for Rust, to
+            WebAssembly for TypeScript, and as a static C-ABI library for Swift
+            (TearPBT), verified against 1,727 conformance fixtures.
+          </li>
+        </ul>
+      </ProseWithNote>
+
+      <p>
+        Despite its repository summary mentioning code verification, Tear
+        contains zero formal proofs, symbolic execution, SMT solvers, or
+        exhaustive model checking. It is dynamic randomized and guided testing,
+        so it complements TLA+, Everystate, Tamarin, Lean 4, and Kani rather
+        than replacing them.
+      </p>
+
+      <h3>Why we kept Tear as a reference design instead of a dependency</h3>
+      <p>
+        As with our earlier evaluation of Google's Anneal, we decided not to add
+        Tear as a core dependency across Vapor repositories for four technical
+        reasons:
+      </p>
+      <ol>
+        <li>
+          <strong>Pre-1.0 churn and narrow upstream CI:</strong> Tear is at
+          v0.3.1 and changes APIs directly without compatibility shims by
+          design. Its GitHub Actions workflow runs only TypeScript host checks
+          and Rust clippy on two Linux crates, leaving <code>cargo test</code>,
+          Swift, macOS, Windows, and PBT conformance to local runs. Taking a
+          required CI dependency on it across eight repositories would
+          destabilize our merge pipeline.
+        </li>
+        <li>
+          <strong>Runtime and storage mismatches:</strong> Tear's TypeScript
+          stateful tests require Bun on <code>PATH</code>, and its Cloudflare
+          adapter emulates Workers and Durable Objects over{" "}
+          <code>bun:sqlite</code> instead of running workerd. Its wire-level
+          database gating targets MySQL 8.4.3+ rather than SQLite or Cloudflare
+          D1.
+        </li>
+        <li>
+          <strong>macOS platform asymmetry:</strong> Vapor's desktop app,
+          browser, and local daemon rely on Darwin, where native interposition
+          is weaker than on Linux. macOS lacks Linux namespaces and seccomp, and
+          SIP strips <code>DYLD_INSERT_LIBRARIES</code> from system and
+          hardened-runtime binaries. Seatbelt relies on Apple's deprecated
+          private <code>sandbox_init()</code>, and macOS Chromium rejects{" "}
+          <code>HeadlessExperimental.beginFrame</code>.
+        </li>
+        <li>
+          <strong>Zero-I/O cores stay non-negotiable:</strong> Native OS shims
+          pay off most when retrofitting I/O-coupled services without
+          refactoring them. Vapor's pure cores already give us 20,000-tick
+          simulations in under two seconds without OS-shim fragility, and they
+          are the prerequisite for Lean 4, TLA+, Tamarin, and Kani.
+        </li>
+      </ol>
+
+      <h3>Four upgrades from our reassessment</h3>
+      <p>
+        Auditing Tear alongside our own repositories surfaced four upgrades we
+        are folding into Vapor's verification stack:
+      </p>
+      <ol>
+        <li>
+          <strong>Step-framed shrinking for Layer 3 DST:</strong> Add
+          choice-tape framing and failure-identity shrinking onto vapor-sim and
+          our TypeScript and Swift simulators so a failing multi-hundred-tick
+          seed reduces to a minimal sequence and writes a pinned regression
+          test.
+        </li>
+        <li>
+          <strong>PCT scheduling alongside random seeds:</strong> Add
+          bounded-depth PCT scheduling to our multi-actor and async concurrency
+          harnesses so low-depth races surface reliably in fewer trials.
+        </li>
+        <li>
+          <strong>Closing remaining Layer 5 spec-to-code bridges:</strong>{" "}
+          Compile a Lean 4 differential oracle for vapor's Rust ranking and
+          lease proofs (matching <code>vaportown-oracle</code> in vaportown) and
+          migrate our remaining Python-restated TLA+ trace validators onto
+          direct TLA+ checking like Everystate.
+        </li>
+        <li>
+          <strong>Extending planted-bug checks to Layers 2 to 4:</strong> Carry
+          the mutation discipline we already enforce on TLA+, Tamarin,
+          vapor-kernel, and our ra navigation journey (
+          <code>--legacy-menu-buttons</code>) into simulation and property
+          harnesses so every check is seen to fail. We are also tracking TearPBT
+          as a candidate shrinking PBT engine for Swift once Tear stabilizes.
+        </li>
+      </ol>
 
       <h3 id="where-these-layers-stop">Where these five layers stop</h3>
       <p>
