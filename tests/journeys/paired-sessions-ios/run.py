@@ -87,6 +87,25 @@ def stage(args, work):
     return bridge, sdk, app, cloud, fixture, frameworks, expected, commits
 
 
+def simulator_files_storage(device):
+    """Wait for Files to initialize the local provider on this newly created simulator."""
+    run(["xcrun", "simctl", "launch", device, "com.apple.DocumentsApp"])
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        groups = output(["xcrun", "simctl", "get_app_container", device, "com.apple.DocumentsApp", "groups"])
+        containers = dict(line.split("\t", 1) for line in groups.splitlines() if "\t" in line)
+        group = containers.get("group.com.apple.FileProvider.LocalStorage")
+        if group:
+            root = Path(group).resolve()
+            if device.casefold() not in (part.casefold() for part in root.parts):
+                raise RuntimeError("Files returned a container outside the disposable simulator")
+            storage = root / "File Provider Storage"
+            if storage.is_dir() and not storage.is_symlink():
+                return storage
+        time.sleep(0.25)
+    raise RuntimeError("Files did not initialize its local File Provider storage in 45 seconds")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("bridge", "sdk-source", "mac", "sdk-artifacts", "output"):
@@ -132,6 +151,8 @@ def main():
         try:
             run(["xcrun", "simctl", "boot", device])
             run(["xcrun", "simctl", "bootstatus", device, "-b"])
+            storage = simulator_files_storage(device)
+            shutil.copyfile(fixture / "sessions-personal-0.1.4.json", storage / "Prior-sessions-qa.json")
             xcode = ["xcodebuild", "-quiet", "-onlyUsePackageVersionsFromResolvedFile", "-project", "ios/VaporIOS.xcodeproj",
                      "-scheme", "VaporIOS", "-configuration", "Debug", "-destination", f"id={device}",
                      "-parallel-testing-enabled", "NO", "-derivedDataPath", str(work / "derived"),
