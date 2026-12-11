@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
+import {
+  THEME_CONTRAST_PRESETS,
+  evaluateThemeContrast,
+  generateContrastNodeTest,
+} from "../../lib/theme-contrast";
 
 export interface AgentRateModel {
   readonly id: string;
@@ -2334,6 +2339,28 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       },
     ],
   },
+  {
+    ...TOOL_NAV_ITEMS[11]!,
+    eyebrow: "Visual linting · WCAG 2.1 + APCA W3 0.0.98G-4g evaluator",
+    lead: "Paste CSS tokens using light-dark() and color-mix(in srgb, ...), audit every palette and dark polarity live in your browser, catch hardcoded hex or rgba literals and delta < 12 invisible-text traps, and export a 2 ms zero-browser node --test CI gate.",
+    faqs: [
+      {
+        question: "Why do pixel-diff contrast checkers miss black-on-black SVG text in dark mode?",
+        answer:
+          "Two-picture painted contrast scanners diff a normal screenshot against a transparent-text screenshot and skip glyphs whose RGB Euclidean delta falls below 12 to avoid anti-aliasing noise. Hardcoded #141414 ink on a #191916 dark surface produces a delta of 7.3 (1.05:1 WCAG, 0.0 Lc APCA), so the scanner assumes no text was drawn and stays silent.",
+      },
+      {
+        question: "How does APCA W3 0.0.98G-4g differ from WCAG 2.1 in dark mode?",
+        answer:
+          "WCAG 2.1 uses a symmetric luminance ratio that treats dark-on-light and light-on-dark identically, often over-scoring grey text on dark backgrounds. For example, #888888 on #000000 passes WCAG AA at 5.92:1 while scoring -38.6 Lc in APCA (below the 60 Lc content threshold). Pairing WCAG 2.1 AA with APCA Lc catches both compliance gaps and dark-mode readability regressions.",
+      },
+      {
+        question: "Can this token evaluator replace a headless Chromium visual linter like ra?",
+        answer:
+          "No. Build-time CSS token evaluation runs in about 2 milliseconds with zero browser startup and covers every palette x polarity combination, while ra verifies final rendered geometry, gradients, photos, translucent scrims, and cascade bugs in Chromium. Running both catches token errors before a browser boots and catches layout collisions after rendering.",
+      },
+    ],
+  },
 ];
 
 export function getToolBySlug(slug: string): ToolPageSpec | undefined {
@@ -2628,6 +2655,47 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "## Multi-surface migration checklist",
       "",
       ...samplePlan.actions.map((act) => `- ${act}`),
+      "",
+    );
+  } else if (tool.slug === "theme-contrast-checker") {
+    const vaporPreset = THEME_CONTRAST_PRESETS[0]!;
+    const audit = evaluateThemeContrast({
+      css: vaporPreset.css,
+      pairs: vaporPreset.pairs,
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    const modeSummaryLines: string[] = [];
+    for (const palette of audit.palettes) {
+      for (const polarity of audit.polarities) {
+        const subset = audit.rows.filter(
+          (r) => r.palette === palette && r.polarity === polarity,
+        );
+        const minWcagRow = subset.reduce((a, b) => (b.wcagRatio < a.wcagRatio ? b : a));
+        const minApcaRow = subset.reduce((a, b) => (b.apcaAbs < a.apcaAbs ? b : a));
+        modeSummaryLines.push(
+          `| **${palette}/${polarity}** | ${subset.length} | ${minWcagRow.wcagRatio.toFixed(2)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
+        );
+      }
+    }
+    const sampleTest = generateContrastNodeTest({
+      palettes: audit.palettes,
+      pairs: vaporPreset.pairs.slice(0, 6),
+      minWcag: 4.5,
+      minApca: 45,
+    });
+    header.push(
+      "## Vapor 5-palette x 2-polarity contrast matrix",
+      "",
+      "| Theme mode | Evaluated pairs | Tightest WCAG 2.1 ratio | Tightest APCA W3 0.0.98G-4g Lc |",
+      "| --- | ---: | --- | --- |",
+      ...modeSummaryLines,
+      "",
+      "## Drop-in zero-browser `node --test` CI gate",
+      "",
+      "```js",
+      sampleTest,
+      "```",
       "",
     );
   }

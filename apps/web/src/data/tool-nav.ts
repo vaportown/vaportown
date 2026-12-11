@@ -107,6 +107,13 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Post-quantum cryptography wire-budget and migration calculator",
     "Compare NIST FIPS 203 (ML-KEM-768, X25519MLKEM768, X-Wing) and FIPS 204 (ML-DSA-65) wire budgets and build a post-quantum migration plan.",
   ),
+  toolItem(
+    "theme-contrast-checker",
+    "Multi-theme contrast checker",
+    "Visual linting",
+    "Multi-theme CSS light-dark() and APCA contrast checker",
+    "Evaluate CSS light-dark() and color-mix() tokens across every palette and dark mode with WCAG 2.1, APCA Lc, and a zero-browser Node test.",
+  ),
 ];
 
 export function toolsLlmsSection(origin: string): string {

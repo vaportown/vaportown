@@ -15,11 +15,17 @@ export interface BlogReviewRecord {
   readonly reviewer: string;
 }
 
+export interface BlogFaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
 export interface BlogPostMeta {
   readonly updatedAt?: string;
   readonly dek: string;
   readonly highlights: readonly string[];
   readonly headings: readonly BlogHeading[];
+  readonly faqs?: readonly BlogFaqItem[];
   readonly review: BlogReviewRecord;
   readonly category: string;
   readonly title: string;

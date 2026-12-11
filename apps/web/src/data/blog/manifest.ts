@@ -13,6 +13,15 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "dark-mode-contrast-linting",
+    title: "Why contrast checkers miss black-on-black text in dark mode",
+    dek: "Dark SVG labels on charcoal slipped past visual lint. Why painted scanners skip invisible text, where WCAG mis-scores dark mode, and a 2 ms token gate.",
+    category: "Visual linting",
+    publishedAt: "2026-12-11",
+    readingMinutes: 11,
+    indexable: true,
+  },
+  {
     slug: "post-quantum-readiness",
     title: "Post-quantum readiness across a Rust, Swift, and Cloudflare stack",
     dek: "Why AES-256-GCM stayed untouched, how rustls with ring misses X25519MLKEM768 behind Cloudflare, and the 512-byte E2EE cap we caught early.",

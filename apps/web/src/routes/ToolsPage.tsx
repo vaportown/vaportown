@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { ThemeContrastCheckerBody } from "../components/tools/ThemeContrastChecker";
 import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
@@ -1397,6 +1398,9 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   }
   if (tool.slug === "post-quantum-readiness-calculator") {
     return <PostQuantumReadinessBody tool={tool} />;
+  }
+  if (tool.slug === "theme-contrast-checker") {
+    return <ThemeContrastCheckerBody tool={tool} />;
   }
   return <McpTokenEstimatorBody tool={tool} />;
 }
