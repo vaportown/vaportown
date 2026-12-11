@@ -169,7 +169,11 @@ it(
       sockets.push(ws);
       return ws;
     }
-    function until(ws: WebSocket, kind: string) {
+    function until(
+      ws: WebSocket,
+      kind: string,
+      accepts: (value: Record<string, unknown>) => boolean = () => true,
+    ) {
       return new Promise<Record<string, unknown>>((resolve, reject) => {
         const timer = setTimeout(() => {
           ws.removeEventListener("message", receive);
@@ -177,7 +181,7 @@ it(
         }, 4500);
         const receive = (event: MessageEvent) => {
           const value = JSON.parse(String(event.data));
-          if (value.type === kind || value.subscription === kind) {
+          if ((value.type === kind || value.subscription === kind) && accepts(value)) {
             clearTimeout(timer);
             ws.removeEventListener("message", receive);
             resolve(value);
@@ -226,7 +230,7 @@ it(
           );
         } else if (m.type === "sessions_view_check") {
           checks++;
-          assert.equal(m.watches.length, 2);
+          assert.ok(m.watches.length >= 1 && m.watches.length <= 2);
           host.send(
             JSON.stringify({
               type: "sessions_view_changes",
@@ -244,11 +248,16 @@ it(
         offset: 0,
         cursor: null,
       };
-      const start = [until(phone, "one"), until(phone, "two")];
-      for (const name of ["one", "two"])
-        phone.send(JSON.stringify({ op: "subscribe", subscription: name, request: q }));
-      const received = await Promise.all(start);
-      assert.equal(reads, 2);
+      const firstPoll = until(host, "sessions_view_check");
+      const first = until(phone, "one");
+      phone.send(JSON.stringify({ op: "subscribe", subscription: "one", request: q }));
+      const one = await first;
+      assert.equal(((await firstPoll).watches as unknown[]).length, 1);
+      const second = until(phone, "two");
+      phone.send(JSON.stringify({ op: "subscribe", subscription: "two", request: q }));
+      const received = [one, await second];
+      await until(host, "sessions_view_check", (message) => Array.isArray(message.watches) && message.watches.length === 2);
+      assert.equal(reads, 2, "both idle interests share a cursor check without reading either view again");
       assert.ok(received.every((v) => (v.result as { previous: unknown }).previous === null));
       // No generic event accompanies this update. The next batched cursor check must recover it.
       const old = cursor();

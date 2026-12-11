@@ -14,6 +14,16 @@ import {
   rgbEuclideanDelta,
   wcagContrastRatio,
 } from "../../apps/web/src/lib/theme-contrast.ts";
+import {
+  SEASCAPE_BACKDROP_MAX_ALPHA,
+  SEASCAPE_BACKDROP_TINT_RGB,
+  advanceSeascapeWaveSignal,
+  computeSeascapeWavePace,
+  createDefaultSeascapeWaveSignal,
+  normalizeSeascapeFrame,
+  publishSeascapeSceneFrame,
+  subscribeSeascapeWaveSignal,
+} from "../../apps/web/src/lib/seascape-wave-bus.ts";
 
 type Rgb = readonly [number, number, number];
 type Rgba = readonly [number, number, number, number];
@@ -338,5 +348,135 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("node:test"));
     assert.ok(generated.includes("catppuccin"));
     assert.ok(generated.includes("tokyo-night"));
+  });
+
+  it("keeps hero and lighter footer text >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 10 themes", () => {
+    const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
+    const palettes = ["paper", "catppuccin", "gruvbox", "rose-pine", "tokyo-night"] as const;
+    const polarities: readonly Polarity[] = ["light", "dark"];
+
+    for (const palette of palettes) {
+      const paletteVars =
+        palette === "paper"
+          ? baseVars
+          : {
+              ...baseVars,
+              ...parseBlockVars(FOUNDATION_CSS, `:root[data-theme][data-palette="${palette}"]`),
+            };
+
+      for (const polarity of polarities) {
+        const [tr, tg, tb] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
+
+        // Hero: --ink-light & --ink-light-muted over --dark composited with max hero wave trough
+        const heroBase = resolveColor("var(--dark)", paletteVars, polarity);
+        const heroAlpha = SEASCAPE_BACKDROP_MAX_ALPHA.hero[polarity];
+        const heroBg = compositeOver([tr, tg, tb, heroAlpha], [heroBase[0], heroBase[1], heroBase[2]]);
+        for (const fgToken of ["--ink-light", "--ink-light-muted"] as const) {
+          const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
+          const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], heroBg);
+          assert.ok(
+            ratio >= 4.5,
+            `${palette}/${polarity} hero ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
+          );
+        }
+
+        // Footer above Seascape: --ink-dark & --ink-dark-muted over --light composited with max footer wave trough
+        const footerBase = resolveColor("var(--light)", paletteVars, polarity);
+        const footerAlpha = SEASCAPE_BACKDROP_MAX_ALPHA.footer[polarity];
+        const footerBg = compositeOver(
+          [tr, tg, tb, footerAlpha],
+          [footerBase[0], footerBase[1], footerBase[2]],
+        );
+        for (const fgToken of ["--ink-dark", "--ink-dark-muted"] as const) {
+          const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
+          const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], footerBg);
+          assert.ok(
+            ratio >= 4.5,
+            `${palette}/${polarity} footer ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
+          );
+        }
+      }
+    }
+  });
+
+  it("clamps and phase-locks Seascape wave bus signals under arbitrary scene frames", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: -100, max: 10000, noNaN: true }),
+        fc.double({ min: -10, max: 60, noNaN: true }),
+        fc.double({ min: -720, max: 720, noNaN: true }),
+        fc.double({ min: -2, max: 5, noNaN: true }),
+        fc.double({ min: -2, max: 5, noNaN: true }),
+        fc.double({ min: -1, max: 2, noNaN: true }),
+        fc.double({ min: -60, max: 60, noNaN: true }),
+        fc.double({ min: -10, max: 50, noNaN: true }),
+        (simTimeSec, windSpeedMps, windDirectionDeg, swell, turbulence, rainAmount, yaw, pitch) => {
+          const sig = normalizeSeascapeFrame({
+            simTimeSec,
+            windSpeedMps,
+            windDirectionDeg,
+            swell,
+            turbulence,
+            choppiness: swell,
+            rainAmount,
+            cloudCoverage: rainAmount,
+            sunElevationDeg: pitch,
+            sunAzimuthRad: 0.4,
+            nightFactor: rainAmount,
+            cameraYawDeg: yaw,
+            cameraPitchDeg: pitch,
+            nowMs: 1000,
+          });
+          assert.equal(sig.drivenByScene, true);
+          assert.ok(sig.windSpeedMps >= 0.8 && sig.windSpeedMps <= 26);
+          assert.ok(sig.swell >= 0.18 && sig.swell <= 2.2);
+          assert.ok(sig.turbulence >= 0.1 && sig.turbulence <= 2.0);
+          assert.ok(sig.rainAmount >= 0 && sig.rainAmount <= 1);
+          assert.ok(Math.abs(Math.hypot(sig.windDirX, sig.windDirZ) - 1) < 1e-9);
+          assert.ok(sig.cameraYawDeg >= -35 && sig.cameraYawDeg <= 35);
+          assert.ok(sig.cameraPitchDeg >= 2 && sig.cameraPitchDeg <= 32);
+
+          // While 3D scene is fresh, clock stays phase-locked to scene frame
+          const locked = advanceSeascapeWaveSignal(sig, 16, 1050);
+          assert.equal(locked.simTimeSec, sig.simTimeSec);
+
+          // Once 3D scene is paused off-screen, clock advances monotonically at wavePace
+          const stepped = advanceSeascapeWaveSignal(sig, 20, 1500);
+          const expected = sig.simTimeSec + 0.02 * computeSeascapeWavePace(sig.windSpeedMps);
+          assert.ok(Math.abs(stepped.simTimeSec - expected) < 1e-12);
+        },
+      ),
+      { numRuns: 100 },
+    );
+
+    const def = createDefaultSeascapeWaveSignal(new Date("2026-06-15T12:00:00Z"));
+    assert.equal(def.drivenByScene, false);
+    assert.ok(Number.isFinite(def.sunElevationDeg));
+
+    let notified = 0;
+    const unsub = subscribeSeascapeWaveSignal(() => {
+      notified += 1;
+    });
+    publishSeascapeSceneFrame(
+      {
+        simTimeSec: 12.5,
+        windSpeedMps: 14.2,
+        windDirectionDeg: 210,
+        swell: 1.6,
+        turbulence: 1.4,
+        choppiness: 1.3,
+        rainAmount: 0.7,
+        cloudCoverage: 0.85,
+        sunElevationDeg: -8,
+        sunAzimuthRad: 1.2,
+        nightFactor: 0.8,
+        cameraYawDeg: 14,
+        cameraPitchDeg: 12,
+        revision: 99,
+      },
+      true,
+    );
+    unsub();
+    assert.equal(notified, 1);
   });
 });

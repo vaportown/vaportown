@@ -19,6 +19,7 @@ import {
 } from "@vaportown/domain";
 import { NerdGlyph, ShortcutText, useToast } from "@vaportown/ui";
 import "@vaportown/ui/primitives.css";
+import { CodeBlock } from "../components/CodeBlock";
 import { VocabCardGlyph } from "../components/vocab/VocabCardGlyph";
 import { VocabSpecimenLab } from "../components/vocab/VocabSpecimenLab";
 import {
@@ -990,37 +991,17 @@ export function VocabSkillPage() {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">One-line install</div>
-          <pre
-            style={{
-              padding: 16,
-              borderRadius: "var(--radius)",
-              background: "var(--black)",
-              color: "var(--ink-light)",
-              overflowX: "auto",
-              fontSize: 12.5,
-            }}
-          >
-            <code>{installCmd}</code>
-          </pre>
+          <CodeBlock code={installCmd} lang="bash" />
 
           <div className="eyebrow-quiet" style={{ marginTop: 24 }}>
             SKILL.md preview
           </div>
-          <pre
-            style={{
-              padding: 16,
-              borderRadius: "var(--radius)",
-              background: "var(--light)",
-              color: "var(--ink-dark)",
-              border: "1px solid var(--rule-on-light)",
-              overflowX: "auto",
-              fontSize: 12,
-              lineHeight: 1.55,
-              maxHeight: 540,
-            }}
-          >
-            <code>{skillText}</code>
-          </pre>
+          <CodeBlock
+            code={skillText}
+            lang="markdown"
+            title="SKILL.md"
+            className="vv-skill-preview"
+          />
         </div>
       </section>
     </>
