@@ -527,6 +527,13 @@ export function AppPage() {
             >
               See Vapor Pro pricing →
             </Link>
+            <Link
+              to="/vision"
+              className="sl-link"
+              style={{ alignSelf: "center", marginLeft: 6 }}
+            >
+              Read the Vapor Manifesto →
+            </Link>
           </div>
         </div>
       </section>

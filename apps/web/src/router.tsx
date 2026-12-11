@@ -23,6 +23,10 @@ const BuildlogPage = lazyWithRetry(
   () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
   "BuildlogPage",
 );
+const VisionPage = lazyWithRetry(
+  () => import("./routes/VisionPage").then((m) => ({ default: m.VisionPage })),
+  "VisionPage",
+);
 const BlogIndexPage = lazyWithRetry(
   () => import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
   "BlogIndexPage",
@@ -339,9 +343,7 @@ const updatesRoute = createRoute({
 const visionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vision",
-  beforeLoad: () => {
-    throw redirect({ to: "/", replace: true });
-  },
+  component: VisionPage,
 });
 
 const changelogRoute = createRoute({
@@ -457,6 +459,11 @@ const guideSystemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/systems/check-a-guide",
   component: () => <SystemsPage path="/systems/check-a-guide" />,
+});
+const editorialSystemRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/systems/editorial-missions",
+  component: () => <SystemsPage path="/systems/editorial-missions" />,
 });
 
 const templatesIndexRoute = createRoute({
@@ -577,6 +584,7 @@ const routeTree = rootRoute.addChildren([
   modelsSlugRoute,
   systemsRoute,
   guideSystemRoute,
+  editorialSystemRoute,
   templatesIndexRoute,
   templatesSlugRoute,
   directoryRoute,

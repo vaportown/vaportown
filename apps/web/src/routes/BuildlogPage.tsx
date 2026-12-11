@@ -271,6 +271,10 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
         <div className="bv-cover-links">
           <span>
+            Why we build Vapor (interpreted on the same Mission substrate):{" "}
+            <a href="/vision">Read the Vapor Manifesto (/vision) →</a>
+          </span>
+          <span>
             Verification stack and CI ratchets live in{" "}
             <a href="/blog/formal-verification-and-testing">
               How we verify agent-written code across five layers
@@ -549,6 +553,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
               : `Updated · ${timezone}`}
           </span>
           <div>
+            <a href="/vision">Vision manifesto</a>
             <a href="/blog/formal-verification-and-testing">Verification architecture</a>
             <a href="/buildlog.json">Data JSON</a>
             <a href="/buildlog.md">Markdown edition</a>

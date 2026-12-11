@@ -43,6 +43,7 @@
       "/privacy",
       "/download",
       "/buildlog",
+      "/vision",
       "/docs",
       "/docs/*",
       "/blog",

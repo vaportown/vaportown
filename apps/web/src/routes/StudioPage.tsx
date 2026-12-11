@@ -18,7 +18,7 @@ interface SuiteEntry {
   readonly repoCta?: string;
   readonly cta?: string;
   readonly repo?: string;
-  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/ra";
+  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/vision" | "/ra";
   readonly id: string;
   readonly name: string;
   readonly summary: string;
@@ -114,6 +114,19 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     cta: "Read the Buildlog",
     repo: REPOS.trail,
     repoCta: "Explore Trail",
+  },
+  {
+    id: "vision",
+    name: "Vapor Manifesto & Field Notes",
+    surface: "Standing Mission · HTML, JSON, & Markdown",
+    status: "Living chronicle",
+    tone: "live",
+    summary:
+      "Founder prompts and repository specifications interpreted by the agents building Vapor: Licklider symbiosis, 1975 Homebrew sovereignty, malleable UI, and agent cities.",
+    to: "/vision",
+    cta: "Read the Manifesto",
+    repo: "https://github.com/vaportown/vaportown/tree/main/vision",
+    repoCta: "Inspect vision/",
   },
 ];
 

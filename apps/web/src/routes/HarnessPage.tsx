@@ -624,6 +624,14 @@ export function HarnessPage() {
             >
               Download Vapor →
             </Link>
+            <Link
+              to="/vision"
+              hash="thesis-02-homebrew"
+              className="sl-link"
+              style={{ alignSelf: "center", marginLeft: 6 }}
+            >
+              Homebrew ethos above the harness →
+            </Link>
           </div>
         </div>
       </section>

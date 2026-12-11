@@ -20,4 +20,5 @@ export * from "./buildlog-trail.js";
 export * from "./buildlog-effort.js";
 export * from "./buildlog-velocity.js";
 export * from "./storage-report.js";
+export * from "./vision.js";
 export * from "./vocab-render.js";
