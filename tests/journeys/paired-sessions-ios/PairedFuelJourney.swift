@@ -70,6 +70,12 @@ final class PairedFuelJourney: XCTestCase {
         app.launchEnvironment.removeValue(forKey: "VAPOR_SIM_REVIEWED_LOCATOR")
         XCTAssertTrue(sourceRow.waitForExistence(timeout: 30))
         try command("layout-offline")
+        let status = app.staticTexts["scoped-sessions-state"]
+        let offline = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            status.exists && ["Disconnected", "Sessions view unavailable"].contains(status.label) && !sourceRow.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [offline], timeout: 25), .completed)
+        XCTAssertTrue(app.buttons["scoped-sessions-open-layout"].isHittable)
         tap("scoped-sessions-open-layout")
         pick("Prior-sessions-qa")
         XCTAssertTrue(app.buttons["scoped-sessions-restore-layout"].waitForExistence(timeout: 10))
