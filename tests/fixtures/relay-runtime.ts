@@ -9,13 +9,13 @@ const wrangler = createRequire(require.resolve("wrangler/package.json"));
 const { Miniflare, convertV4MiniflareOptions } = wrangler("miniflare");
 const { build } = wrangler("esbuild") as typeof import("esbuild");
 
-export async function startRelayFixture(entryPoint = 'apps/web/src/worker.ts') {
+export async function startRelayFixture(entryPoint = 'apps/web/src/worker.ts', pairedMailbox = false) {
   const script = entryPoint === "apps/web/src/worker.ts" && process.env.VAPOR_TEST_BUILT_WORKER === "1"
     ? readFileSync("apps/web/dist/vaportown/worker.js", "utf8")
     : (await build({ entryPoints: [entryPoint], bundle: true, format: "esm", platform: "browser", write: false, logLevel: "silent" })).outputFiles[0]!.text;
   const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script, host: "127.0.0.1",
     compatibilityDate: "2026-04-01", compatibilityFlags: ["nodejs_compat"],
-    bindings: { APP_ORIGIN: "https://vapor.town", AUTH_MODE: "live", RELAY_REQUIRE_SUBSCRIPTION: "true" },
+    bindings: { APP_ORIGIN: "https://vapor.town", AUTH_MODE: "live", RELAY_REQUIRE_SUBSCRIPTION: "true", ...(pairedMailbox ? { PAIRED_NOTIFICATION_ANSWERS_ENABLED: "true" } : {}) },
     d1Databases: ["DB"], durableObjects: { USER_POOL_DO: { className: "UserPoolDO", useSQLite: true } },
   }));
   try {

@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { PairedNotifications } from "./paired-notifications";
+import { notificationFeature } from "./paired-notification-wire";
 import { SyncAdmission, type SyncBudgetSql } from "./sync-admission";
 import {
   cancelAllStripeSubscriptions,
@@ -124,6 +126,7 @@ export interface DurableObjectNamespaceLike {
 }
 
 export interface UserPoolEnv {
+  readonly PAIRED_NOTIFICATION_ANSWERS_ENABLED?: string;
   readonly DB?: D1DatabaseLike;
   readonly USER_BLOBS?: R2BucketLike;
   readonly CF_ACCOUNT_ID?: string;
@@ -306,6 +309,13 @@ export class UserPoolDO {
       return row?.accountId === account && isDeviceTokenLive(row, this.nowMs()) ? row : null;
     },
     entitled: async account => !this.accountDeleted && await this.syncAuthorized(account),
+  });
+  private readonly mailbox = new PairedNotifications({
+    host: id => {
+      const host = this.hosts.get(id);
+      return host && !this.isDemoHost(host) ? host : undefined;
+    },
+    pair: (account, host, phone) => this.pairedViews.notificationPair(account, host, phone),
   });
   private readonly clients = new Set<WebSocketLike>();
   private readonly clientDeviceIds = new Map<WebSocketLike, string>();
@@ -1141,7 +1151,7 @@ export class UserPoolDO {
     if (type === "host_hello") {
       const features = msg["sessionViewFeatures"];
       host.sessionViewFeatures = Array.isArray(features)
-        ? [pairedSessionRead, pairedSessionSubscriptions].filter(feature => features.includes(feature)) : [];
+        ? [pairedSessionRead, pairedSessionSubscriptions, notificationFeature].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1234,6 +1244,7 @@ export class UserPoolDO {
     const existing = this.hosts.get(hostId);
     if (!existing || existing.ws !== ws) return;
     this.pairedViews.disconnected(existing);
+    this.mailbox.disconnect(existing);
     this.hosts.delete(hostId);
 
     for (const [reqId, pending] of Array.from(this.pendingRpcs.entries())) {
@@ -1431,6 +1442,43 @@ export class UserPoolDO {
     }
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
+    const mailboxPrefix = "/api/relay/v2/paired-notifications/";
+    if (pathname.startsWith(mailboxPrefix)) {
+      const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
+      if (this.env.PAIRED_NOTIFICATION_ANSWERS_ENABLED !== "true") return denied(404);
+      const caller = request.headers.get("x-vapor-device-id");
+      if (!headerAccountId || !caller || this.accountDeleted || request.headers.has("origin"))
+        return denied(403);
+      const operation = pathname.slice(mailboxPrefix.length);
+      if (operation === "recipient") {
+        if (method !== "GET" || url.searchParams.size !== 2) return denied(400);
+        return this.mailbox.recipient(
+          headerAccountId,
+          caller,
+          url.searchParams.get("host_id") ?? "",
+          url.searchParams.get("device_id") ?? "",
+        );
+      }
+      if (operation !== "show" && operation !== "answer" && operation !== "receipt" && operation !== "claim")
+        return denied(404);
+      if (
+        method !== "POST" ||
+        url.search ||
+        request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
+      )
+        return denied(400);
+      const bytes = await readLimitedBody(request, operation === "answer" ? 28 * 1024 : 4096);
+      if (!bytes) return denied(413);
+      let body: unknown;
+      try {
+        body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      } catch {
+        return denied(400);
+      }
+      return operation === "claim"
+        ? this.mailbox.claim(headerAccountId, caller, body)
+        : this.mailbox.request(headerAccountId, caller, operation, body, request.signal);
+    }
     if (pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"
         || pathname === "/api/relay/v2/session-views/recipient") {
       const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
@@ -1628,6 +1676,7 @@ export class UserPoolDO {
       const previous = this.hosts.get(hostId);
       if (previous) {
         this.pairedViews.disconnected(previous);
+        this.mailbox.disconnect(previous);
         try {
           previous.ws.close(1000, "Replaced by newer connection");
         } catch {
@@ -1656,6 +1705,7 @@ export class UserPoolDO {
           // Paired results have their own two-endpoint authorization before any
           // content egress. Body-free cursor checks share that one audience per socket.
           if (this.pairedViews.acceptWire(hostConn, event.data)) return;
+          if (this.env.PAIRED_NOTIFICATION_ANSWERS_ENABLED === "true" && this.mailbox.accept(hostConn,event.data)) return;
           await this.revalidateConnections();
           await this.handleAgentMessage(hostConn, event.data);
         }).catch(() => { server.close(1011, "Authorization unavailable"); this.removeHost(hostId, server); });

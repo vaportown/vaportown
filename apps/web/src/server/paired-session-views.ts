@@ -88,6 +88,11 @@ export class PairedSessionViews {
     };
   }
 
+  /** The current signed-in device pair, independent of any host-granted feature or rows. */
+  async notificationPair(account: string, host: Host, phone: string) {
+    return this.authorize(account, phone, host);
+  }
+
   async recipient(account: string, caller: string, target: string): Promise<Response> {
     const host = await this.sources.device(account, caller);
     if (!host?.hostId || !hostKinds.has(host.kind)) return unavailable(403);
