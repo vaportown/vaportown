@@ -37,7 +37,7 @@ it("sends a device-specific Sessions read only to its exact paired host", async 
     const link = await call("/agent/ws?hostId=mac1", "host-token", { headers: { upgrade: "websocket" } });
     host = link.webSocket as unknown as WebSocket;
     (host as WebSocket & { accept(): void }).accept();
-    const awaiting = () =>
+    const awaiting = (type = "sessions_view_read") =>
       new Promise<Record<string, unknown>>((resolve, reject) => {
         const timer = setTimeout(() => {
           host?.removeEventListener("message", receive);
@@ -45,7 +45,7 @@ it("sends a device-specific Sessions read only to its exact paired host", async 
         }, 5000);
         const receive = (event: MessageEvent) => {
           const value = JSON.parse(String(event.data));
-          if (value.type === "sessions_view_read") {
+          if (value.type === type) {
             clearTimeout(timer);
             host!.removeEventListener("message", receive);
             resolve(value);
@@ -109,7 +109,9 @@ it("sends a device-specific Sessions read only to its exact paired host", async 
         },
       ],
     };
-    host.send(JSON.stringify({ type: "sessions_view_result", request_id: wire.request_id, result: snapshot }));
+    host.send(
+      JSON.stringify({ type: "sessions_view_result", request_id: wire.request_id, result: snapshot }),
+    );
     const response = await reply;
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
@@ -136,11 +138,77 @@ it("sends a device-specific Sessions read only to its exact paired host", async 
       }),
     );
     assert.deepEqual(await (await other).json(), { kind: "unavailable" });
+    const fuel = { query: "fuel.window", host_id: "mac1", grant_id: "f-" + "d".repeat(32) };
+    const fuelTarget = "/v2/fuel-views/recipient?device_id=phone-token";
+    assert.equal((await call(fuelTarget, "phone-token")).status, 403);
+    const fuelAuthority = { ...authority, audience: "vapor.fuel.paired.v1" };
+    assert.deepEqual(await (await call(fuelTarget, "host-token")).json(), fuelAuthority);
+    // The host only advertised Sessions. A signed-in phone still cannot request Fuel.
+    assert.equal((await send("phone-token", fuel)).status, 404);
+    assert.equal((await send("phone-token", { ...fuel, grant_id: read.grant_id })).status, 400);
+    const hello = new Promise<void>((resolve) => {
+      const pong = (e: MessageEvent) => {
+        if (JSON.parse(String(e.data)).type === "pong") {
+          host!.removeEventListener("message", pong);
+          resolve();
+        }
+      };
+      host!.addEventListener("message", pong);
+    });
+    host.send(
+      JSON.stringify({
+        type: "host_hello",
+        hostId: "mac1",
+        sessionViewFeatures: ["sessions-list-paired-read-v1", "fuel-window-paired-read-v1"],
+      }),
+    );
+    host.send(JSON.stringify({ type: "ping" }));
+    await hello;
+    const series = {
+      window: { start_secs: 100, bucket_secs: 60, buckets: 1 },
+      marks: [
+        {
+          id: "m-" + "7".repeat(32),
+          revision: "v-" + "a".repeat(32),
+          start_secs: 100,
+          measured_microfuel: "9007199254740993",
+          measured_passes: 2,
+          unpriced_passes: 1,
+        },
+      ],
+    };
+    const fuelResponse = async (token: string, result: unknown, expectedDevice: string) => {
+      const pending = awaiting("fuel_view_read"),
+        reply = send(token, fuel);
+      const wire = await pending;
+      assert.deepEqual(wire.authority, { ...fuelAuthority, device_id: expectedDevice });
+      assert.deepEqual(wire.request, fuel);
+      host!.send(JSON.stringify({ type: "fuel_view_result", request_id: wire.request_id, series: result }));
+      return reply;
+    };
+    const accepted = await fuelResponse("phone-token", series, "phone-token");
+    assert.equal(accepted.status, 200);
+    assert.deepEqual(await accepted.json(), series);
+    assert.equal(accepted.headers.get("cache-control"), "no-store");
+    assert.equal((await fuelResponse(secondToken, null, "device-b")).status, 403);
+    assert.equal(
+      (await fuelResponse("phone-token", { ...series, source: "withheld" }, "phone-token")).status,
+      403,
+    );
+    const lateFuel = awaiting("fuel_view_read"),
+      delayedFuel = send("phone-token", fuel);
+    const pendingFuel = await lateFuel;
     const next = awaiting(),
       delayed = send();
     const pending = await next;
     await db.prepare("UPDATE devices SET revoked_at_ms=1 WHERE id='phone-token'").run();
-    host.send(JSON.stringify({ type: "sessions_view_result", request_id: pending.request_id, result: snapshot }));
+    host.send(
+      JSON.stringify({ type: "sessions_view_result", request_id: pending.request_id, result: snapshot }),
+    );
+    host.send(JSON.stringify({ type: "fuel_view_result", request_id: pendingFuel.request_id, series }));
+    const closedFuel = await delayedFuel;
+    assert.equal(closedFuel.status, 403);
+    assert.deepEqual(await closedFuel.json(), { kind: "unavailable" });
     const revoked = await delayed;
     assert.equal(revoked.status, 403);
     assert.doesNotMatch(await revoked.text(), /Reviewed/);
@@ -231,7 +299,9 @@ it(
             JSON.stringify({
               type: "sessions_view_changes",
               request_id: m.request_id,
-              dirty: m.watches.flatMap((w: { cursor: string }, i: number) => (w.cursor === cursor() ? [] : [i])),
+              dirty: m.watches.flatMap((w: { cursor: string }, i: number) =>
+                w.cursor === cursor() ? [] : [i],
+              ),
             }),
           );
         }

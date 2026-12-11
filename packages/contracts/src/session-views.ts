@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { object, keys, number, id, hostId } from "./view-fields.js";
+
 /** The wire shared with vapor-proto::session_views. Device identity never comes from a query. */
 export const pairedSessionIssuer = "https://vapor.town";
 export const pairedSessionAudience = "vapor.sessions.paired.v1";
@@ -42,25 +44,12 @@ export type SessionViewResult =
       rows: Row[];
       reset: boolean;
     };
-const object = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === "object" && !Array.isArray(v);
-const keys = (v: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(v).every((k) => allowed.includes(k));
-const number = (v: unknown, maximum: number): v is number =>
-  Number.isInteger(v) && Number(v) >= 0 && Number(v) <= maximum;
-const hex = /^[a-f0-9]{32}$/;
-function id(v: unknown, prefix: string): v is string {
-  return typeof v === "string" && v.length === 34 && v.startsWith(prefix) && hex.test(v.slice(2));
-}
 export function sessionViewRead(v: unknown): v is SessionViewRead {
   if (
     !object(v) ||
     !keys(v, ["query", "host_id", "grant_id", "offset", "cursor", "locate"]) ||
     v.query !== "sessions.list" ||
-    typeof v.host_id !== "string" ||
-    !v.host_id ||
-    /\p{Cc}/u.test(v.host_id) ||
-    new TextEncoder().encode(v.host_id).byteLength > 256 ||
+    !hostId(v.host_id) ||
     !id(v.grant_id, "g-")
   )
     return false;

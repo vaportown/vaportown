@@ -104,3 +104,9 @@ A signed-in iOS client can open a Sessions locator issued by its host. The Worke
 The timed read is `POST /api/relay/v2/queries/read`. The subscription uses `GET /api/relay/v2/subscriptions?host_id=…` with a WebSocket upgrade. Both routes use the phone’s device bearer. Host capability flags identify read and subscription support separately. A socket can carry up to eight interests. Each second, unchanged interests share one authorization check and one host cursor check. Ordinary host events bring the check forward. A busy socket discards pending projections and must pass fresh authorization before delivering another page.
 
 A person creates the grant on the host. The host confirms the recipient using `GET /api/relay/v2/session-views/recipient?device_id=…` with its own credential. The returned authority binds the issuing account, host connection and receiving device. Grant membership, local reader credentials and reviewed labels stay out of cloud sync.
+
+## Reviewed Fuel on a paired iOS device
+
+The host can show a phone the measured Fuel and unpriced pass counts for a separately reviewed set of Mission passes in a fixed UTC window. The person selects the device and reviews the bins before admission. The host verifies the recipient at `GET /api/relay/v2/fuel-views/recipient?device_id=…`. A Fuel locator names that grant and the issuing host. Its audience is `vapor.fuel.paired.v1`.
+
+The signed-in device submits `{"query":"fuel.window","host_id":"…","grant_id":"f-…"}` to `POST /api/relay/v2/queries/read`. A host advertising `fuel-window-paired-read-v1` returns up to 64 bins. Each contains an opaque mark and revision, UTC start, exact decimal microfuel, and measured and unpriced pass counts. The relay rechecks the current phone, signed-in host, and entitlement before releasing the result. Removing the device or grant withdraws subsequent reads. The relay keeps no financial series in durable storage.
