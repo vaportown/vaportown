@@ -205,6 +205,20 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Google Gemini CLI and Antigravity vs. Claude Code and Codex",
     "Compare open-source Gemini CLI, Google Antigravity, Claude Code, and Codex CLI across 1M context, free tiers, AI Ultra ceilings, and Vapor pools.",
   ),
+  compareItem(
+    "forgejo-vs-gitea",
+    "Forgejo vs. Gitea",
+    "Git forges",
+    "Forgejo vs. Gitea: governance, API, and Actions",
+    "Compare Forgejo (Codeberg e.V., GPLv3+) and Gitea (Gitea Ltd., MIT) across governance, /api/v1, Actions, and Vapor PR tools.",
+  ),
+  compareItem(
+    "aws-codecommit-alternatives",
+    "AWS CodeCommit alternatives",
+    "Git forges",
+    "AWS CodeCommit alternatives and migration paths",
+    "Compare AWS CodeCommit migration paths to GitHub, GitLab, Forgejo, Gerrit, and SourceHut with 10-forge PR shepherding.",
+  ),
 ];
 
 export function compareLlmsSection(origin: string): string {

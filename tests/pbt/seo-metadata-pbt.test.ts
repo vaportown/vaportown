@@ -248,6 +248,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/docs/portable-agents-md-and-claude-md",
       "/docs/hooks-and-cross-agent-lifecycle",
       "/docs/quota-errors-and-limit-troubleshooting",
+      "/docs/llms-txt-guide",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
       ...RA_NAV_ITEMS.map((d) => d.path),
       ...TOOL_NAV_ITEMS.map((t) => t.path),

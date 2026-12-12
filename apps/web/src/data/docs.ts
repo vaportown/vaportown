@@ -2683,6 +2683,187 @@ cargo test -p vapor-tls`,
     ],
   },
   {
+    slug: "llms-txt-guide",
+    path: "/docs/llms-txt-guide",
+    mdPath: "/docs/llms-txt-guide.md",
+    navLabel: "llms.txt & Markdown twins",
+    group: "Operations",
+    eyebrow: "How-to guide & reference",
+    title: "Implementing /llms.txt and Markdown negotiation",
+    description:
+      "Implement /llms.txt, /llms-full.txt, Accept: text/markdown negotiation, Link alternate headers, and Content-Signal.",
+    sections: [
+      {
+        id: "llms-txt-specification",
+        heading: "Structure of /llms.txt and /llms-full.txt",
+        paragraphs: [
+          "The /llms.txt convention (proposed by Jeremy Howard at llmstxt.org) gives coding agents and AI search crawlers a single, deterministic Markdown index at the root of a documentation site. Instead of parsing megabytes of client-side navigation chrome, scripts, and footer HTML, an agent fetches /llms.txt to discover clean .md URLs for every guide, API reference, and comparison page.",
+          "Pair /llms.txt (a compact directory of links with one-sentence descriptions) with /llms-full.txt (a single concatenated Markdown document containing the full text of your core pages) so both selective tool fetchers and large-context ingestion pipelines read identical source content.",
+        ],
+        table: {
+          headers: [
+            "Endpoint",
+            "Content-Type",
+            "Purpose",
+            "Live Vapor reference",
+          ],
+          rows: [
+            [
+              "/llms.txt",
+              "text/plain; charset=utf-8",
+              "Root Markdown directory: # Title, > Summary, and ## Section link lists pointing to .md twins",
+              "https://vapor.town/llms.txt",
+            ],
+            [
+              "/llms-full.txt",
+              "text/plain; charset=utf-8",
+              "Single-file Markdown bundle of product specs, docs, and engineering essays",
+              "https://vapor.town/llms-full.txt",
+            ],
+            [
+              "/<route>.md",
+              "text/markdown; charset=utf-8",
+              "Per-page Markdown twin built from the same TypeScript data source as the HTML route",
+              "https://vapor.town/docs/llms-txt-guide.md",
+            ],
+            [
+              "/robots.txt",
+              "text/plain; charset=utf-8",
+              "Explicit Allow/Disallow policy for AI search, user-fetch, and training crawlers plus Sitemap URL",
+              "https://vapor.town/robots.txt",
+            ],
+          ],
+        },
+        codeBlocks: [
+          {
+            title: "Minimal /llms.txt format following llmstxt.org",
+            lang: "markdown",
+            code: `# VAPOR.TOWN
+
+> Pool AI subscriptions, rotate stalled coding agents in place, and share isolated WebKit sign-ins.
+
+## Documentation
+
+- [Getting started with Vapor](https://vapor.town/docs/getting-started.md): Install Vapor for Mac or Linux CLI and import subscriptions.
+- [Implementing /llms.txt](https://vapor.town/docs/llms-txt-guide.md): Serve /llms.txt, /llms-full.txt, and Accept: text/markdown twins.
+
+## Products and Comparisons
+
+- [Vapor CLI](https://vapor.town/harness.md): Wrap claude, codex, or agy with 10-forge PR shepherding and /btw messaging.
+- [Full LLM Reference](https://vapor.town/llms-full.txt): Single-file Markdown bundle of core docs and essays.`,
+          },
+        ],
+        callout:
+          "Generate and validate your robots.txt AI crawler rules and llms.txt headers interactively at /tools/llms-txt-and-ai-crawler-validator.",
+      },
+      {
+        id: "accept-markdown-negotiation",
+        heading: "HTTP Accept: text/markdown negotiation and Link headers",
+        paragraphs: [
+          "Serving .md files at explicit URLs (/docs/getting-started.md) works when an agent starts from /llms.txt. When a user pastes a standard HTML link (/docs/getting-started) into Claude Code, Codex, or a web-fetch tool, HTTP content negotiation lets the same canonical URL return Markdown automatically when the request sends Accept: text/markdown.",
+          "Parse RFC 9110 quality weights (q-values) rather than doing a naive substring check on the Accept header: a browser sending Accept: */*, text/markdown;q=0.1 must still receive HTML, whereas an agent sending Accept: text/markdown, */*;q=0.8 receives Markdown. Always attach Vary: Accept on negotiated HTML and Markdown responses so CDN caches never serve Markdown to a browser tab.",
+        ],
+        codeBlocks: [
+          {
+            title: "Deterministic RFC 9110 Accept: text/markdown negotiation (Cloudflare Worker)",
+            lang: "typescript",
+            code: `function prefersMarkdown(request: Request): boolean {
+  const accept = request.headers.get("accept");
+  if (!accept || !accept.toLowerCase().includes("text/markdown")) return false;
+  let mdQ = 0;
+  let htmlQ = 0;
+  let wildcardQ = 0;
+  for (const raw of accept.split(",")) {
+    const parts = raw.trim().toLowerCase().split(";");
+    const mime = parts[0]?.trim() ?? "";
+    let q = 1;
+    for (let i = 1; i < parts.length; i++) {
+      const m = parts[i]?.trim().match(/^q=([0-9.]+)$/);
+      if (m) q = Number.parseFloat(m[1]!);
+    }
+    if (mime === "text/markdown") mdQ = Math.max(mdQ, q);
+    else if (mime === "text/html" || mime === "application/xhtml+xml") htmlQ = Math.max(htmlQ, q);
+    else if (mime === "*/*" || mime === "text/*") wildcardQ = Math.max(wildcardQ, q);
+  }
+  const effectiveHtmlQ = htmlQ > 0 ? htmlQ : wildcardQ;
+  return mdQ > 0 && mdQ >= effectiveHtmlQ;
+}`,
+          },
+        ],
+        bullets: [
+          "Advertise the Markdown twin on every HTML response with an HTTP Link header: Link: </docs/llms-txt-guide.md>; rel=\"alternate\"; type=\"text/markdown\".",
+          "Mirror the same alternate relation inside <head> as <link rel=\"alternate\" type=\"text/markdown\" href=\"/docs/llms-txt-guide.md\" />.",
+          "Include Vary: Accept on both HTML and negotiated Markdown responses so edge caches partition variants properly.",
+        ],
+      },
+      {
+        id: "content-signal-and-crawlers",
+        heading: "Content-Signal headers and AI crawler robots.txt rules",
+        paragraphs: [
+          "In addition to Markdown twins, declare machine-readable usage preferences with the Content-Signal HTTP response header and robots.txt directive. Separate AI search indexing bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot), on-demand user fetchers (ChatGPT-User, Claude-User, Perplexity-User), and model-training crawlers (GPTBot, ClaudeBot, Google-Extended) so your policy reflects what you intend to allow.",
+        ],
+        table: {
+          headers: [
+            "Header or directive",
+            "Example value",
+            "What it communicates",
+          ],
+          rows: [
+            [
+              "Content-Signal (HTTP & robots.txt)",
+              "search=yes, ai-input=yes, ai-train=yes",
+              "Declares search indexing, RAG/answer grounding (ai-input), and training permissions explicitly",
+            ],
+            [
+              "Link (alternate Markdown)",
+              "</docs/llms-txt-guide.md>; rel=\"alternate\"; type=\"text/markdown\"",
+              "Points HTTP clients and crawlers from any HTML route to its exact Markdown twin",
+            ],
+            [
+              "Vary",
+              "Accept",
+              "Prevents shared proxies and CDN caches from mixing HTML and Markdown payloads",
+            ],
+            [
+              "X-Robots-Tag (private routes)",
+              "noindex, nofollow",
+              "Keeps auth, billing, and preview endpoints out of both classic and AI search indexes",
+            ],
+          ],
+        },
+      },
+      {
+        id: "live-walkthrough-vapor-town",
+        heading: "Live reference walkthrough on vapor.town/llms.txt",
+        paragraphs: [
+          "Every route on vapor.town generates its HTML page, JSON-LD structured data, and static .md twin from one shared TypeScript data registry at Vite build time, while apps/web/src/worker.ts renders /llms.txt dynamically from the same nav registries and handles Accept: text/markdown negotiation at the Cloudflare edge. Verify each response against live vapor.town with four curl commands:",
+        ],
+        codeBlocks: [
+          {
+            title: "Verify /llms.txt, Markdown negotiation, Link alternate, and Content-Signal",
+            lang: "bash",
+            code: `# 1. Inspect the root /llms.txt directory and Content-Signal header
+curl -i https://vapor.town/llms.txt | head -n 30
+
+# 2. Request the same route with Accept: text/markdown negotiation
+curl -sI -H 'Accept: text/markdown, */*;q=0.8' https://vapor.town/docs/llms-txt-guide
+
+# 3. Verify browser HTML responses advertise the alternate .md link and Vary: Accept
+curl -sI -H 'Accept: text/html,application/xhtml+xml,*/*;q=0.8' https://vapor.town/docs/llms-txt-guide | grep -iE 'content-type|link:|vary:|content-signal'
+
+# 4. Fetch the full single-file Markdown bundle
+curl -sI https://vapor.town/llms-full.txt`,
+          },
+        ],
+        bullets: [
+          "Zero drift between HTML and Markdown: updating one entry in doc-nav.ts, compare-nav.ts, or blog/manifest.ts updates /llms.txt, /llms-full.txt, /sitemap.xml, HTML prerenders, and .md twins in a single build.",
+          "Property-based CI tests in tests/pbt/seo-metadata-pbt.test.ts fuzz arbitrary Accept q-weight combinations across routes to guarantee deterministic negotiation.",
+          "Test your own domain's robots.txt and llms.txt output with the interactive validator at /tools/llms-txt-and-ai-crawler-validator.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "faq",
     path: "/docs/faq",
     mdPath: "/docs/faq.md",

@@ -59,6 +59,8 @@ import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { BLOG_NAV_ITEMS, blogLlmsSection, suiteLlmsSection } from "./manifest";
 import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
+import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
+import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
@@ -71,6 +73,8 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_CLAUDE_CODE_PRICING,
+  POST_CLAUDE_CODE_SKILLS,
   POST_MULTI_FORGE_PR_SHEPHERD,
   POST_DARK_MODE_CONTRAST,
   POST_WORKTREE_RUST_DISK_SPACE,
