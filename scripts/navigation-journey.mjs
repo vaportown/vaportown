@@ -417,11 +417,11 @@ async function mobileDrawer(page, size) {
 
 async function recovery(page) {
   activeState = "destination-recovery";
-  await page.goto(`${origin}/docs/no-such-guide`);
-  await page.getByRole("heading", { name: "Guide not found.", exact: true }).waitFor();
-  const recover = page.getByRole("link", { name: "Browse documentation", exact: true });
-  await recover.click();
-  await page.waitForURL("**/docs/getting-started");
+  const mixedCase = await page.request.get(`${origin}/MUSIC?mix=AbC`, { maxRedirects: 0 });
+  assert.equal(mixedCase.status(), 308);
+  assert.equal(mixedCase.headers().location, `${origin}/music?mix=AbC`);
+  await page.goto(`${origin}/Docs/Getting-Started`);
+  await page.waitForURL(`${origin}/docs/getting-started`);
   for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/town", "/lab/town"]]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
@@ -439,9 +439,50 @@ async function recovery(page) {
   await page.getByRole("link", { name: "Nanite", exact: true }).click();
   await page.waitForURL("**/lab/nanite");
   await page.getByRole("heading", { level: 1, name: "Nanite 4×4×4 Sparse Voxel Brickmap & Compute Visibility Buffer" }).waitFor();
-  await page.goto(`${origin}/no-such-coordinate`);
-  await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
-  await page.getByRole("link", { name: "Back to Index", exact: true }).click();
+  await notFound(page);
+}
+
+async function notFound(page) {
+  activeState = "not-found";
+  const desktop = page.viewportSize();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  if (softwareWebGL) await page.setViewportSize({ width: 900, height: 650 });
+  const response = await page.goto(`${origin}/docs/no-such-guide`);
+  assert.equal(response?.status(), 404);
+  const heading = page.getByRole("heading", { name: "404 Page not found", exact: true });
+  await heading.waitFor();
+  const home = page.getByRole("link", { name: "Vapor home", exact: true });
+  const stage = page.locator(".not-found-ocean");
+  const canvas = stage.locator("canvas");
+  await canvas.waitFor({ timeout: canvasReadyBudget });
+  await page.waitForFunction(() => document.querySelector(".not-found-ocean")?.getAttribute("aria-busy") === "false",
+    undefined, { timeout: canvasReadyBudget });
+  const bounds = await canvas.boundingBox();
+  assert.equal(bounds?.width, page.viewportSize().width);
+  assert.equal(bounds?.height, page.viewportSize().height);
+  await page.mouse.move(bounds.width * 0.30, bounds.height * 0.67);
+  await page.mouse.down();
+  await page.mouse.move(bounds.width * 0.58, bounds.height * 0.70);
+  assert.equal(await canvas.getAttribute("data-dragging"), "true");
+  await page.mouse.up();
+  assert.equal(await canvas.getAttribute("data-dragging"), "false");
+
+  const atmosphere = stage.getByRole("button", { expanded: false }).first();
+  await atmosphere.click();
+  await stage.getByRole("region").waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await atmosphere.getAttribute("aria-expanded"), "false");
+  await assertViewport(page, heading);
+  await assertViewport(page, home);
+  await checkpoint(page.locator(".not-found-page"), "not-found.png", canvasReadyBudget);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await assertViewport(page, heading);
+  await assertViewport(page, home);
+  await assertViewport(page, atmosphere);
+  await checkpoint(page.locator(".not-found-page"), "not-found-phone.png", canvasReadyBudget);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(desktop);
+  await home.click();
   await page.waitForURL(`${origin}/`);
 }
 

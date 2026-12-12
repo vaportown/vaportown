@@ -242,6 +242,56 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/lab/town",
 ]);
 
+// These client routes have no prerendered document.
+const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/town", "/updates", "/vapor-browser"]);
+const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|music-assets)(?:\/|$)/i;
+
+async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<string | null> {
+  const { pathname } = url;
+  const lowercase = pathname.toLowerCase();
+  if (lowercase === pathname || PROTOCOL_OR_ASSET_PATH.test(pathname)) return null;
+
+  if (lowercase === "/music" || lowercase.startsWith("/music/")) {
+    // Score paths contain case-sensitive notes, scene names, and signed payloads.
+    const document = musicDocument(lowercase);
+    const clean = lowercase.replace(/\/$/, "");
+    const isScore = !document ||
+      (document === "/music/" && clean !== "/music") ||
+      (document === "/music/legacy/" && clean !== "/music/legacy");
+    const canonical = isScore ? "/music" + pathname.slice("/music".length) : lowercase;
+    return canonical === pathname ? null : canonical;
+  }
+
+  if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.(?:md|txt|xml))?\/?$/.test(lowercase)) return null;
+  const clean = lowercase.replace(/\/$/, "");
+  if (SPA_SHELL_PATHS.has(clean) || PRERENDERED_NOINDEX_ROUTES.has(clean) || resolveMarkdownTwin(clean) ||
+    /^\/systems(?:\/|\.md$|$)/.test(clean) || ["/robots.txt", "/ra/llms.txt"].includes(clean)) {
+    return lowercase;
+  }
+
+  // Prerendered pages and published text documents also register as assets.
+  const candidate = clean.includes(".") ? clean : clean + "/";
+  const asset = await assets?.fetch(new URL(candidate, url.origin), { method: "HEAD" });
+  return asset?.ok ? lowercase : null;
+}
+
+function isPageRequest(request: Request, pathname: string): boolean {
+  return !PROTOCOL_OR_ASSET_PATH.test(pathname) &&
+    (request.headers.get("sec-fetch-mode") === "navigate" ||
+      request.headers.get("accept")?.includes("text/html") ||
+      !pathname.split("/").filter(Boolean).at(-1)?.includes("."));
+}
+
+async function servePageNotFound(url: URL, method: string, assets?: AssetsBinding): Promise<Response> {
+  const page = await assets?.fetch(new URL("/404/", url.origin), { method });
+  const headers = new Headers(page?.ok ? page.headers : undefined);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "no-cache, must-revalidate");
+  headers.set("x-robots-tag", "noindex");
+  const fallback = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Page not found | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>404 · Page not found</h1><a href="/">Vapor home</a></main></html>';
+  return new Response(method === "HEAD" ? null : page?.ok ? page.body : fallback, { status: 404, headers });
+}
+
 function prefersMarkdown(request: Request): boolean {
   const accept = request.headers.get("accept");
   if (!accept || !accept.toLowerCase().includes("text/markdown")) return false;
@@ -558,6 +608,18 @@ export default {
     const mirrorHost = isMirrorHost(url.hostname);
     const { pathname } = url;
     const method = request.method.toUpperCase();
+    const isRead = method === "GET" || method === "HEAD";
+    if (isRead) {
+      if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
+        return servePageNotFound(url, method, env.ASSETS);
+      }
+      const canonicalPath = await canonicalPagePath(url, env.ASSETS);
+      if (canonicalPath) {
+        url.pathname = canonicalPath;
+        return Response.redirect(url, 308);
+      }
+    }
+
     const isHttps = url.protocol === "https:";
     const siteForOrigin = {
       ...SITE_META,
@@ -575,10 +637,10 @@ export default {
       const known = SYSTEM_PATHS.some(path => path === documentPath || path + ".md" === documentPath);
       const item = WORKFLOWS.find(entry => workflowPath(entry) === documentPath.replace(/\.md$/, ""));
       const revision = url.searchParams.get("rev");
-      if (!known || (revision !== null && revision !== item?.revision)) {
-        const message = known ? "This workflow revision is unavailable." : "This workflow could not be found.";
+      if (!known) return servePageNotFound(url, method, env.ASSETS);
+      if (revision !== null && revision !== item?.revision) {
         return new Response(method === "HEAD" ? null :
-          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>Workflow unavailable</h1><p>${message}</p><a href="/workflows">Browse Workflows</a></main></html>`,
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>Workflow unavailable</h1><p>This workflow revision is unavailable.</p><a href="/workflows">Browse Workflows</a></main></html>`,
           { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
       }
       if (item && documentPath === workflowPath(item) && url.searchParams.get("view") === "embed") {
@@ -600,7 +662,11 @@ export default {
       const studioRoute = getMusicStudioRoute(pathname);
       const negotiatedMusicMd = Boolean(studioRoute && !pathname.endsWith(".md") && prefersMarkdown(request));
       const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname);
-      if (!documentPath) return new Response("Not found", { status: 404 });
+      if (!documentPath) {
+        return isPageRequest(request, pathname)
+          ? servePageNotFound(url, method, env.ASSETS)
+          : new Response(method === "HEAD" ? null : "Not found", { status: 404 });
+      }
       if (!env.ASSETS) return new Response("Music assets unavailable", { status: 503 });
       const transfer = documentPath === "/music/transfer/";
       const page = await env.ASSETS.fetch(new URL(documentPath, url.origin));
@@ -2128,11 +2194,14 @@ export default {
       const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
       const isPrerenderedHtml =
         (method === "GET" || method === "HEAD") &&
-        (mdTwin !== null || isNoindexHtml || cleanPath === "/town");
+        (mdTwin !== null || isNoindexHtml);
       const assetTarget = isPrerenderedHtml
         ? new URL(cleanPath === "/" ? "/" : `${cleanPath}/`, url.origin)
-        : request;
+        : isRead && SPA_SHELL_PATHS.has(cleanPath) ? new URL("/", url.origin) : request;
       const assetRes = await env.ASSETS.fetch(assetTarget);
+      if (isRead && assetRes.status === 404 && isPageRequest(request, pathname)) {
+        return servePageNotFound(url, method, env.ASSETS);
+      }
       const contentType = assetRes.headers.get("content-type") ?? "";
       // Never serve an HTML SPA fallback for a missing hashed JS/CSS chunk — return a clean uncached 404.
       if (isHashedAsset && (!assetRes.ok || contentType.includes("text/html"))) {
@@ -2175,7 +2244,8 @@ export default {
       });
     }
 
-    return new Response("Not Found", { status: 404 });
+    if (isRead && isPageRequest(request, pathname)) return servePageNotFound(url, method);
+    return new Response(method === "HEAD" ? null : "Not Found", { status: 404 });
   },
 
   async scheduled(controller: { readonly cron: string; readonly scheduledTime: number }, env: WorkerEnv): Promise<void> {

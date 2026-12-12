@@ -3,15 +3,14 @@
 
 import { Suspense } from "react";
 import {
-  Link,
   Outlet,
   createRootRoute,
   createRoute,
   createRouter,
   redirect,
+  useRouterState,
 } from "@tanstack/react-router";
 import { AppShell } from "./components/AppShell";
-import { Guides } from "./components/Guides";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
 import { HomePage } from "./routes/HomePage";
 
@@ -162,52 +161,16 @@ const DevicePage = lazyWithRetry(
   "DevicePage",
 );
 
+const NotFoundPage = lazyWithRetry(() => import("./routes/NotFoundPage"), "NotFoundPage");
+
 function RootLayout() {
-  return (
-    <AppShell>
-      <Suspense fallback={null}>
-        <Outlet />
-      </Suspense>
-    </AppShell>
-  );
+  const notFound = useRouterState({ select: (state) => state.matches[0]?.globalNotFound });
+  const outlet = <Suspense fallback={null}><Outlet /></Suspense>;
+  return notFound ? outlet : <AppShell>{outlet}</AppShell>;
 }
 
 function NotFoundView() {
-  return (
-    <section className="panel t-paper">
-      <Guides />
-      <div className="panel-inner">
-        <div className="meta bottom-rule">
-          <span>
-            <strong>404 · Page not found</strong>
-          </span>
-          <span>VAPOR.TOWN</span>
-        </div>
-        <h1 className="docs-title" style={{ marginTop: 20 }}>
-          Nothing at this coordinate.
-        </h1>
-        <p className="docs-desc">
-          Return to the index, browse the documentation, or explore Vapor
-          Browser.
-        </p>
-        <div className="cta-row">
-          <Link to="/" className="btn btn-primary">
-            Back to Index
-          </Link>
-          <Link
-            to="/docs/$slug"
-            params={{ slug: "getting-started" }}
-            className="btn"
-          >
-            Read Docs
-          </Link>
-          <Link to="/browser" className="btn">
-            Vapor Browser
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  return <Suspense fallback={null}><NotFoundPage /></Suspense>;
 }
 
 const rootRoute = createRootRoute({

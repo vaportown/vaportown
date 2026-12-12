@@ -30,6 +30,58 @@ function createPublicAssetsShim(): AssetsBinding {
   };
 }
 
+it("canonicalizes page names and serves the ocean page only for missing documents", async () => {
+  const origin = "https://vapor.town";
+  const assets = new Map([
+    ["/404/", "404 · Page not found"],
+    ["/vocab/cursor/", "Cursor"],
+    ["/styles/QR.svg", "Exact asset"],
+  ]);
+  const env: WorkerEnv = {
+    ASSETS: {
+      async fetch(input, init) {
+        const req = new Request(input, init);
+        const path = new URL(req.url).pathname;
+        const asset = assets.get(path);
+        return new Response(req.method === "HEAD" ? null : asset, { status: asset ? 200 : 404 });
+      },
+    },
+  };
+  for (const [from, to] of [
+    ["/MUSIC?mix=AbC", "/music?mix=AbC"],
+    ["/Music/Piano-Roll.MD", "/music/piano-roll.md"],
+    ["/Music/Legacy", "/music/legacy"],
+    ["/MuSic/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC", "/music/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC"],
+    ["/MUSIC/v18.AbCd.EfGh", "/music/v18.AbCd.EfGh"],
+    ["/Docs/Getting-Started", "/docs/getting-started"],
+    ["/VoCaB/CuRsOr", "/vocab/cursor"],
+    ["/RoUtEr", "/router"],
+  ]) {
+    const redirect = await worker.fetch(new Request(origin + from), env);
+    assert.equal(redirect.status, 308, from);
+    assert.equal(redirect.headers.get("location"), origin + to);
+  }
+  const headRedirect = await worker.fetch(new Request(origin + "/MUSIC", { method: "HEAD" }), env);
+  assert.equal(headRedirect.status, 308);
+  assert.equal(await headRedirect.text(), "");
+
+  for (const path of ["/Missing-Page", "/docs/absent", "/404"]) {
+    const page = await worker.fetch(new Request(origin + path), env);
+    assert.equal(page.status, 404);
+    assert.equal(page.headers.get("x-robots-tag"), "noindex");
+    assert.match(await page.text(), /404 · Page not found/);
+    const head = await worker.fetch(new Request(origin + path, { method: "HEAD" }), env);
+    assert.equal(head.status, 404);
+    assert.equal(await head.text(), "");
+  }
+  for (const [method, path] of [["GET", "/API/HEALTH"], ["GET", "/assets/Gone.js"], ["POST", "/MUSIC"]]) {
+    const response = await worker.fetch(new Request(origin + path, { method }), env);
+    assert.equal(response.status, 404);
+    assert.doesNotMatch(await response.text(), /Page not found/);
+  }
+  assert.equal(await (await worker.fetch(new Request(origin + "/styles/QR.svg"), env)).text(), "Exact asset");
+});
+
 function createSqliteD1Shim(): { db: DatabaseSync; d1: D1DatabaseLike } {
   const db = new DatabaseSync(":memory:");
   for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql"]) {

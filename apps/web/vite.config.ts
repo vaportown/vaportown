@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -44,7 +45,19 @@ export default defineConfig(async () => {
       dedupe: ["three", "react", "react-dom"],
     },
     // The Worker is a deployed ES module. Vite otherwise leaves SSR output uncompressed.
-    environments: { vaportown: { build: { minify: true } } },
+    environments: {
+      client: {
+        build: {
+          rollupOptions: {
+            input: {
+              index: fileURLToPath(new URL("./index.html", import.meta.url)),
+              "not-found": fileURLToPath(new URL("./404/index.html", import.meta.url)),
+            },
+          },
+        },
+      },
+      vaportown: { build: { minify: true } },
+    },
     // The standalone music templates have their own hashed module graph.
     optimizeDeps: { entries: ["index.html"] },
   };
