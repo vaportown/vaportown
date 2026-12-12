@@ -464,7 +464,7 @@ vapor codex`,
     ...navMeta("vapor-browser-vs-playwright-mcp"),
     eyebrow: "Agent browsers · Technical comparison",
     summary:
-      "Playwright MCP, Chrome DevTools MCP, and Vercel agent-browser drive Chromium over CDP or Playwright refs, making them ideal for Linux CI and Chromium DevTools traces, whereas Vapor Browser runs a 7.3 MB native macOS WebKit daemon that shares named signed-in profiles across concurrent agents, enforces --epoch DOM version checks, and hands off 2FA in a 120 Hz window outside your personal Chrome.",
+      "Playwright MCP, Chrome DevTools MCP, and Vercel agent-browser drive Chromium over CDP or Playwright refs for Linux CI and Blink DevTools traces, while Vapor Browser runs a 7.3 MB native macOS WebKit daemon that shares UUIDv5 WKWebsiteDataStore profiles across concurrent Claude Code, Codex, and Antigravity panes, cuts per-observation tokens from 3,800 to 100,000+ down to 200 to 800, and enforces --epoch click checks with 120 Hz 2FA handoff.",
     matrixHeaders: [
       "Capability",
       "Vapor Browser",
@@ -475,70 +475,76 @@ vapor codex`,
     matrixRows: [
       [
         "Browser engine & footprint",
-        "Native macOS WKWebView (7.3 MB app + CLI daemon)",
-        "Bundled Chromium via Node Playwright",
-        "Attaches to local Chrome/Chromium over CDP",
-        "Rust CLI + Node Playwright Chromium daemon",
+        "Native macOS WKWebView (7.3 MB app, ~130 MB idle RAM)",
+        "Bundled Chromium via Node Playwright (~450 to 730 MB)",
+        "Attaches to local Chrome/Chromium over CDP (~450 MB+)",
+        "Rust CLI + Node Playwright Chromium daemon (~450 to 730 MB)",
+      ],
+      [
+        "Turn-1 tool schema tax",
+        "~65 idle CLI skill tokens (or 18-tool stdio/HTTP MCP)",
+        "3,000 to 8,000+ JSON-Schema tokens on every turn",
+        "3,000 to 8,000+ JSON-Schema tokens on every turn",
+        "~65 idle CLI skill tokens (0 MCP schemas)",
+      ],
+      [
+        "Tokens per page snapshot",
+        "200 to 800 tokens (@e1..@e150 refs + 1,000-char preview)",
+        "3,800 to 100,000+ tokens (unpruned ARIA DOM dumps)",
+        "3,800 to 50,000+ tokens (raw CDP accessibility/DOM tree)",
+        "300 to 950 tokens (compact @eN ref list)",
       ],
       [
         "Concurrent multi-agent profile sharing",
         "Yes (UUIDv5 WKWebsiteDataStore shared across panes)",
-        "Single-process Chromium user-data-dir lock",
-        "Shares live Chrome instance (risks personal tabs)",
+        "Single-process Chromium --user-data-dir lock",
+        "Shares live Chrome instance (exposes personal cookies)",
         "Isolated sessions; per-dir Chromium lock",
-      ],
-      [
-        "Isolated from personal Chrome cookies",
-        "Always (dedicated WebKit data stores)",
-        "Yes when launched with separate profile dir",
-        "No when attached to daily-driver Chrome",
-        "Yes in default isolated daemon mode",
-      ],
-      [
-        "Context overhead per turn",
-        "~65 idle tokens via CLI SKILL.md (or stdio/HTTP MCP)",
-        "~4,800+ JSON-Schema tool tokens on every turn",
-        "~5,200+ JSON-Schema tool tokens on every turn",
-        "Compact CLI ref snapshots (@e1, @e2)",
       ],
       [
         "Stale-DOM misclick protection",
         "Monotonic --epoch CAS check rejects outdated clicks",
         "Ref/locator retry without CAS epoch counter",
-        "UID snapshot refs without CAS epoch gate",
-        "Ref snapshots (@eN) without CAS epoch gate",
+        "UID snapshot refs without CAS epoch counter",
+        "Ref snapshots (@eN) without CAS epoch counter",
       ],
       [
-        "Human 2FA / SSO handoff & workflows",
-        "120 Hz show --wait banner + vapor-browser teach replay",
-        "Manual headed launch flags; no structured return footer",
-        "Manual interaction in attached Chrome window",
+        "Auth, 2FA, passkey & SSO handoff",
+        "120 Hz login/show --wait footer; saved WebKit passkeys; logs webauthn_blocked",
+        "Manual headed launch flags; no structured return bar",
+        "Uses personal Chrome session; no isolation or return signal",
         "Headed mode; no native macOS handoff footer",
       ],
     ],
     sections: [
       {
-        id: "where-chromium-tools-win",
-        heading: "Where Playwright MCP, Chrome DevTools MCP, and agent-browser win",
+        id: "token-overhead-math",
+        heading: "Token overhead: compact accessibility refs versus Playwright MCP DOM dumps",
         paragraphs: [
-          "Vapor Browser uses macOS WebKit (WKWebView) on Apple silicon (macOS 14+), so it intentionally leaves three jobs to Chromium tooling: Linux and Windows execution, Chrome-specific extension testing, and Chromium DevTools performance flamegraphs or network HAR tracing.",
-          "If you run headless browser checks inside Linux GitHub Actions containers, Playwright or Vercel's agent-browser CLI is the right tool. If you are debugging a Chromium-only layout bug or inspecting V8 CPU profiles, Google's chrome-devtools-mcp is purpose-built for that job.",
+          "Running Playwright MCP as your default Claude Code browser creates a two-layer token drain. First, registering 20 to 60 MCP browser tools injects 3,000 to 8,000+ JSON-Schema tokens into turn 1 on every coding step, even when the agent is editing backend Rust or SQL. Second, unpruned ARIA accessibility trees emit 3,800 tokens on small forms and 50,000 to 100,000+ tokens on dense cloud consoles (documented in microsoft/playwright-mcp issue #889).",
+          "Three Playwright MCP snapshots on a staging admin console can consume half of a 200,000-token Claude Code window and trigger the 2x long-context pricing cliff. Vapor Browser's CLI SKILL.md costs ~65 idle tokens on turn 1 and returns 200 to 800 tokens per snapshot (capped at @e1..@e150 interactive elements plus a 1,000-character text preview), reducing monthly browser context overhead by more than 10x in a 120-turn daily workflow.",
         ],
         bullets: [
-          "Linux and Windows OS compatibility (Playwright MCP, Chrome DevTools MCP, and agent-browser).",
-          "Hardware USB/NFC WebAuthn security keys on sites without OTP fallback (WKWebView blocks navigator.credentials.get()).",
-          "Low-level CDP network throttling, coverage, and V8 CPU trace inspection (Chrome DevTools MCP).",
+          "Vapor Browser CLI: ~65 idle frontmatter tokens + 200 to 800 tokens per snapshot + 35 to 110 ms loopback call time.",
+          "Playwright MCP: 3,000 to 8,000+ fixed turn-1 schema tokens + 3,800 to 100,000+ tokens per ARIA snapshot + 180 to 450 ms per step.",
+          "Chrome DevTools MCP: 3,000 to 8,000+ turn-1 schema tokens, suited for V8 CPU profiles and network HAR inspection rather than routine clicks.",
+          "Need MCP for a GUI IDE like Cursor or Windsurf? Run vapor-browser mcp to expose the same 18-tool interface over stdio or HTTP.",
         ],
       },
       {
-        id: "where-vapor-browser-wins",
-        heading: "Where Vapor Browser wins on a multi-agent Mac",
+        id: "wkwebsitedatastore-and-auth-handoff",
+        heading: "macOS WKWebsiteDataStore profile isolation and 2FA/passkey handoffs",
         paragraphs: [
-          "On a developer workstation running three or four coding agents concurrently against localhost, staging dashboards, and SaaS admin consoles, Chromium's single-process profile lock forces an ugly trade-off: either attach agents to your personal Chrome (exposing banking, email, and session cookies to prompt injection) or maintain N separate Chromium folders and repeat SSO + 2FA N times.",
-          "Vapor Browser maps each named profile (work, staging, docs) to an isolated macOS WKWebsiteDataStore. You sign in once via vapor-browser login work <url> --message '...', click Return to agent, and every Claude Code, Codex, and Antigravity pane reuses that authenticated session simultaneously.",
+          "Chromium locks each --user-data-dir to a single browser process. On a Mac running three concurrent Claude Code or Codex panes, Playwright MCP forces a choice between repeating SSO and 2FA across separate Chromium directories or attaching to personal Chrome via --autoConnect and exposing banking, email, and production cloud cookies to prompt injection.",
+          "Vapor Browser maps every named profile (work, staging, docs) to a deterministic UUIDv5 WKWebsiteDataStore inside macOS WebKit. Cookies, localStorage, IndexedDB, and saved WebKit passkeys persist per profile with zero access to personal Safari or Chrome data, and multiple terminal agents open tabs inside the same named profile simultaneously.",
+        ],
+        bullets: [
+          "SSO and TOTP 2FA: vapor-browser login <profile> <url> --message '...' or show <tabId> --wait opens a native 120 Hz window with a Return to agent (⌘↩) bar so credentials stay out of agent prompts.",
+          "Saved passkeys: A passkey stored inside a Vapor Browser profile signs in on the originating page; creating a new passkey or using one cross-origin hands off to the visible window.",
+          "Explicit WebKit auth boundaries: Hardware USB/NFC WebAuthn security keys (YubiKey) without TOTP fallback trigger NotAllowedError in WKWebView (logged as webauthn_blocked with an Open in Browser button), and Google OAuth clients that reject embedded web-views (disallowed_useragent) require desktop Chrome or Safari.",
         ],
         codeBlock: {
-          title: "Sign in once, share across agents, and guard clicks with --epoch",
+          title: "Sign in once, share across Claude Code and Codex, and guard clicks with --epoch",
           lang: "bash",
           code: `vapor-browser login work https://staging.example.com \\
   --message "Sign in to staging, then click Return to agent"
@@ -548,25 +554,44 @@ vapor-browser open https://staging.example.com/deploys --profile work
 vapor-browser snapshot tab_1 --selector "main"
 # -> epoch 4 · @e7 button "Promote build #184"
 vapor-browser click tab_1 @e7 --epoch 4
+vapor-browser logs tab_1
 vapor-browser close tab_1`,
         },
+      },
+      {
+        id: "where-chromium-tools-win",
+        heading: "Where Playwright MCP, Chrome DevTools MCP, and agent-browser win",
+        paragraphs: [
+          "Vapor Browser links macOS WebKit.framework on Apple silicon (macOS 14+), leaving three workloads to Chromium drivers: Linux and Windows execution, Chrome Manifest V3 extension testing, and Blink DevTools performance flamegraphs or network HAR tracing.",
+          "In Linux GitHub Actions containers or Windows workstations without a Mac host, Playwright or Vercel agent-browser is the direct fit. For Blink-only CSS regressions or V8 heap snapshots, Chrome DevTools MCP gives direct protocol access.",
+        ],
+        bullets: [
+          "Linux and Windows OS execution or headless Docker CI (Playwright MCP, Chrome DevTools MCP, and agent-browser).",
+          "Hardware USB/NFC WebAuthn keys without OTP fallback and Google OAuth clients enforcing disallowed_useragent.",
+          "Low-level CDP network throttling, coverage, and V8 CPU trace inspection (Chrome DevTools MCP).",
+        ],
       },
     ],
     faqs: [
       {
-        question: "Why prefer the vapor-browser CLI skill over raw browser MCP in terminal agents?",
+        question: "What is the best Claude Code browser setup on macOS?",
         answer:
-          "Raw browser MCP servers inject 20+ tool JSON schemas (~5,000 tokens) into every turn of your coding session, even when you are editing backend Rust or SQL. The vapor-browser CLI skill costs ~65 idle tokens and still exposes an identical stdio/HTTP MCP endpoint for GUI clients like Cursor or Windsurf.",
+          "For daily local development in Claude Code on macOS 14+ (Apple silicon), vapor-browser CLI paired with its SKILL.md costs ~65 idle tokens per turn, returns 200 to 800 tokens per snapshot, isolates named WKWebsiteDataStore profiles from personal Chrome, and hands off SSO or 2FA in a native 120 Hz window. Reach for Playwright MCP or Chrome DevTools MCP only when you need Linux execution, Chrome extensions, or Blink DevTools profiling.",
+      },
+      {
+        question: "How does Playwright MCP compare vs. Vapor Browser on token usage?",
+        answer:
+          "Playwright MCP registers 20+ tool schemas (3,000 to 8,000+ tokens on turn 1 of every prompt) and returns unpruned ARIA DOM trees ranging from 3,800 to 100,000+ tokens on complex dashboards. Vapor Browser's CLI skill adds ~65 idle tokens and emits 200 to 800 tokens per compact @eN snapshot, avoiding premature context compaction and the 200K 2x token pricing cliff.",
       },
       {
         question: "What does --epoch prevent during agent browser automation?",
         answer:
-          "Modern SPAs re-render asynchronously after hydration or network polls. Vapor Browser increments a monotonic epoch counter whenever navigations or snapshots observe DOM changes; passing --epoch N turns every click or type into a Compare-And-Swap operation that fails closed rather than clicking a shifted destructive button.",
+          "Single-page apps re-render asynchronously after hydration or background polls. Vapor Browser increments a monotonic epoch counter on every navigation or DOM change; passing --epoch N turns each click or type command into a Compare-And-Swap check that fails closed rather than clicking a shifted destructive control.",
       },
       {
         question: "Can Linux SSH agents drive a signed-in Mac Vapor Browser profile?",
         answer:
-          "Yes. Forward 127.0.0.1:7846 over an authenticated SSH tunnel with --auth-token-file and set VAPOR_BROWSER_URL on the remote Linux host so remote agents reuse your Mac's isolated WebKit sign-ins and 2FA handoff window.",
+          "Yes. Forward 127.0.0.1:7846 over an authenticated SSH tunnel or rex forward with --auth-token-file and export VAPOR_BROWSER_URL on the Linux host so remote Claude Code or Codex sessions reuse your Mac's isolated WebKit sign-ins and 2FA handoff window.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
@@ -1162,7 +1187,7 @@ vapor pool status`,
     ...navMeta("vapor-browser-vs-agent-browser-and-browser-use"),
     eyebrow: "Agent browsers · CLI, LLM wrapper, and cloud comparison",
     summary:
-      "Vercel agent-browser wraps Playwright Chromium in a compact CLI, Browser Use and Stagehand add internal LLM planning loops over DOM/vision snapshots, and Browserbase hosts headless fleets in the cloud. Vapor Browser runs a native macOS WKWebView daemon (~130 MB idle) with persistent named profiles, @eN --epoch stale-ref protection, and a 120 Hz native window for human 2FA handoffs.",
+      "Browser Use and Stagehand wrap Playwright inside an inner LLM planner loop (5,000 to 25,000+ tokens and 1.5 to 5 s per action), Vercel agent-browser exposes compact Playwright CLI refs (300 to 950 tokens), and Browserbase hosts remote Chromium fleets. Vapor Browser runs a 7.3 MB native macOS WKWebView daemon (~130 MB idle RAM) emitting 200 to 800 tokens per @eN snapshot with UUIDv5 WKWebsiteDataStore isolation, --epoch click guards, and 120 Hz 2FA handoffs.",
     matrixHeaders: [
       "Dimension",
       "Vapor Browser (macOS CLI)",
@@ -1172,60 +1197,68 @@ vapor pool status`,
     ],
     matrixRows: [
       [
-        "Browser engine & RAM",
-        "macOS WKWebView (~130 MB idle, zero bundled browser download)",
-        "Playwright Chromium (~450 MB+ per active profile)",
-        "Playwright Chromium + Python/TS SDK runtime",
-        "Remote cloud Chromium fleet (billed per browser-hour)",
+        "Browser engine & footprint",
+        "macOS WKWebView (7.3 MB app, ~130 MB idle RAM)",
+        "Playwright Chromium (~450 to 730 MB on disk, ~450 MB+ RAM)",
+        "Playwright Chromium + Python/TS SDK (500+ MB stack)",
+        "Remote cloud Chromium fleet ($0.10/hr + $8 to $10/GB proxies)",
       ],
       [
-        "Token model",
-        "External CLI skill; compact @eN accessibility refs + --epoch guard",
-        "External CLI skill; compact @eN accessibility refs",
-        "Nested inner LLM calls per step (compounds token & latency cost)",
-        "Depends on client driver (Playwright, Stagehand, or MCP)",
+        "Tokens & latency per action",
+        "200 to 800 tokens/snapshot; 35 to 110 ms loopback HTTP",
+        "300 to 950 tokens/snapshot; 120 to 320 ms local CDP",
+        "5,000 to 25,000+ tokens/step; 1,500 to 5,000 ms inner LLM",
+        "1,200 to 25,000 tokens; 2,500 to 3,600 ms cold start + WAN RTT",
       ],
       [
-        "Human login & 2FA handoff",
-        "First-class vapor-browser login / show --wait with ⌘↩ return bar",
-        "Manual headed launch; no dedicated handoff lifecycle bar",
-        "Programmatic cookie injection or custom pause hooks",
+        "Concurrent profile isolation",
+        "Named UUIDv5 WKWebsiteDataStore shared across parallel panes",
+        "Isolated Chromium user-data-dir (single-process lock)",
+        "Single-process Chromium profile lock per script",
+        "Separate cloud contexts; cookies stored in third-party cloud",
+      ],
+      [
+        "Auth, 2FA & passkey handoff",
+        "120 Hz login / show --wait with ⌘↩ bar; saved WebKit passkeys",
+        "Manual headed launch; no dedicated handoff return bar",
+        "Cookie injection or custom terminal pause hooks",
         "Remote Live View iframe over WebRTC",
       ],
       [
-        "Cookie isolation",
-        "Per-profile persistent WKWebsiteDataStore apart from personal Chrome",
-        "Isolated Chromium user-data-dir on disk",
-        "Chromium user-data-dir or ephemeral context",
-        "Ephemeral or persisted remote cloud context",
+        "Stale-DOM safety & diagnostics",
+        "Monotonic --epoch CAS + 100-entry console/5xx ring buffer",
+        "@eN ref list without monotonic --epoch CAS",
+        "Inner LLM retries hide raw HTTP 4xx/5xx traces",
+        "Playwright selector timeouts; no direct localhost access",
       ],
       [
-        "OS support",
-        "macOS 14+ (Apple silicon)",
+        "OS support & boundaries",
+        "macOS 14+ Apple silicon (no Chrome extensions or USB WebAuthn)",
         "macOS, Linux, Windows",
         "macOS, Linux, Windows",
-        "Any OS (cloud API)",
+        "Any OS (cloud API; requires tunnel for localhost)",
       ],
     ],
     sections: [
       {
-        id: "where-alternatives-win",
-        heading: "Where agent-browser, Browser Use, and Browserbase fit best",
+        id: "browser-use-vs-playwright-and-cli-refs",
+        heading: "Browser Use vs. raw Playwright vs. compact CLI refs in coding agents",
         paragraphs: [
-          "On Linux CI containers or Windows workstations where Apple's WKWebView does not exist, Vercel agent-browser gives coding agents a clean CLI ref workflow without MCP schema bloat. When you need 500 concurrent scraping sessions from a serverless worker, Browserbase avoids local memory limits. And when building a standalone Python product without an outer coding agent, Browser Use bundles its own agent loop.",
+          "Choosing between Browser Use, raw Playwright, and a CLI accessibility-ref browser depends on whether an outer coding model is already driving the workflow. In a standalone Python cron script with no outer LLM, Browser Use's inner planner loop turns natural-language steps into Playwright actions without hand-written CSS selectors.",
+          "Inside Claude Code, Codex CLI, or Antigravity, the outer coding agent already holds your repository diff, API schemas, and failing test traces. Calling Browser Use or Stagehand from a coding agent introduces a second nested LLM that burns 5,000 to 25,000+ extra tokens and 1.5 to 5 seconds per click while summarizing away raw HTTP 422 responses and console.error traces. Direct Playwright scripts avoid nested LLM latency but emit 3,800 to 100,000+ tokens when serialized through ARIA MCP servers, whereas compact CLI ref tools (Vapor Browser at 200 to 800 tokens and agent-browser at 300 to 950 tokens) keep the outer coding model directly in control.",
         ],
         bullets: [
-          "Linux and Windows developer machines or headless Docker CI containers (agent-browser / Playwright).",
-          "High-concurrency remote scraping and residential proxy pools (Browserbase).",
-          "Chrome-specific extension testing or WebAuthn hardware USB key flows.",
+          "Browser Use / Stagehand: best for standalone backend automations that have no outer reasoning agent.",
+          "Playwright / agent-browser: best for Linux CI, Windows workstations, and cross-browser E2E suites.",
+          "Vapor Browser: best for daily macOS Claude Code, Codex, and Antigravity workflows needing concurrent signed-in profiles and low token overhead.",
         ],
       },
       {
-        id: "where-vapor-browser-wins",
-        heading: "Why macOS coding agents run leaner on Vapor Browser",
+        id: "wkwebsitedatastore-and-handoff",
+        heading: "WKWebsiteDataStore isolation, 2FA handoff, and --epoch safety on macOS",
         paragraphs: [
-          "Inside Claude Code, Codex, or Antigravity, the outer coding agent is already a frontier reasoning model. Wrapping the browser in a second inner LLM loop (Stagehand or Browser Use) pays double token and latency tax on every click.",
-          "Vapor Browser keeps the outer coding agent directly in control via fast CLI calls against a local macOS daemon, rejects stale clicks whenever a navigation increments --epoch, and brings forward a native 120 Hz window whenever SSO, passkeys, or 2FA need a human touch.",
+          "Vapor Browser binds each named profile (staging, billing, docs) to its own persistent UUIDv5 WKWebsiteDataStore outside personal Safari and Chrome. Multiple terminal panes share that signed-in profile concurrently without triggering Chromium's single-process user-data-dir lock, and every click passes --epoch N so asynchronous SPA re-renders fail closed instead of clicking a shifted button.",
+          "When staging requires SSO, a 6-digit TOTP code, or a saved passkey, vapor-browser login or show --wait opens a 120 Hz macOS window with a Return to agent (⌘↩) footer. Sites enforcing physical USB/NFC WebAuthn hardware keys without TOTP fallback log webauthn_blocked and offer an Open in Browser escape hatch, while Google OAuth flows that reject embedded web-views require desktop Chrome or Safari.",
         ],
         codeBlock: {
           title: "Sign in once per named WebKit profile and drive with --epoch refs",
@@ -1235,20 +1268,38 @@ vapor pool status`,
 
 vapor-browser snapshot tab_1
 vapor-browser click tab_1 @e14 --epoch 3
+vapor-browser logs tab_1
 vapor-browser close tab_1`,
         },
+      },
+      {
+        id: "where-alternatives-win",
+        heading: "Where agent-browser, Browser Use, and Browserbase fit best",
+        paragraphs: [
+          "On Linux CI containers or Windows workstations where Apple's WKWebView does not exist, Vercel agent-browser gives coding agents a compact CLI ref loop without MCP schema bloat. When a backend service needs 500 concurrent headless browsers for parallel scraping, Browserbase removes local RAM ceilings. And when automating a web flow from Python without an outer coding agent, Browser Use provides its own planner loop.",
+        ],
+        bullets: [
+          "Linux and Windows developer machines or headless Docker CI containers (agent-browser / Playwright).",
+          "High-concurrency remote scraping and residential proxy pools (Browserbase).",
+          "Chrome-specific extension testing, Blink DevTools traces, or USB hardware WebAuthn keys.",
+        ],
       },
     ],
     faqs: [
       {
-        question: "How does Vapor Browser differ from Vercel agent-browser?",
+        question: "Browser Use vs. Playwright: which should a coding agent call?",
         answer:
-          "Both favor a token-lean CLI ref loop over verbose Playwright MCP schemas. Vapor Browser uses macOS's native WKWebView instead of bundling Chromium, cutting idle RAM by roughly 3x, and adds built-in --epoch navigation safety plus a native macOS human handoff bar (⌘↩) that protects human-held tabs from background eviction.",
+          "Use Browser Use when building a standalone Python automation that has no outer coding agent. When running inside Claude Code, Codex CLI, or Antigravity, avoid nested inner-LLM loops (which add 5,000 to 25,000+ tokens and 1.5 to 5 seconds per step); prefer direct Playwright/agent-browser on Linux CI or Vapor Browser's compact CLI refs (200 to 800 tokens/snapshot) on macOS.",
       },
       {
-        question: "Why avoid attaching coding agents to my personal Chrome browser?",
+        question: "How does Vapor Browser differ from Vercel agent-browser?",
         answer:
-          "Attaching CDP or automation extensions to your Default Chrome profile exposes banking, email, and production cloud sessions to any prompt-injection text rendered on an untrusted page. Named Vapor Browser profiles isolate cookies per task domain.",
+          "Both favor a token-lean CLI ref loop over verbose Playwright MCP schemas. Vapor Browser links macOS's native WKWebView instead of bundling Chromium, cutting idle RAM by roughly 3x, shares named UUIDv5 WKWebsiteDataStore profiles concurrently across panes, and adds monotonic --epoch navigation safety plus a native macOS 2FA handoff footer (⌘↩).",
+      },
+      {
+        question: "Why avoid attaching a Claude Code browser to personal Chrome?",
+        answer:
+          "Attaching CDP or automation extensions to your personal Default Chrome profile exposes banking, email, and production cloud sessions to prompt-injection text rendered on any untrusted page. Named Vapor Browser profiles isolate cookies per project domain while letting multiple agents share one authorized staging login.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
@@ -2443,6 +2494,233 @@ vapor agy`,
     relatedToolSlug: "agent-cost-calculator",
     relatedDocSlug: "portable-agents-md-and-claude-md",
     relatedBlogSlug: "measuring-ai-subscription-subsidies",
+  },
+  {
+    ...navMeta("forgejo-vs-gitea"),
+    eyebrow: "Git forges · Governance & automation comparison",
+    summary:
+      "Forgejo is a community-governed hard fork of Gitea stewarded by non-profit Codeberg e.V. under GPLv3+, while Gitea is maintained by for-profit Gitea Ltd. under MIT with commercial Enterprise add-ons. Both expose Gitea-compatible /api/v1 endpoints and GitHub-style Actions runners, and Vapor's 10-forge PR shepherd (vapor prs and vapor land) drives both through one shared forgejo adapter with head-commit SHA pinning.",
+    matrixHeaders: [
+      "Dimension",
+      "Forgejo",
+      "Gitea",
+      "Vapor PR automation (both)",
+    ],
+    matrixRows: [
+      [
+        "Governance & stewardship",
+        "Codeberg e.V. (German non-profit) + community steering",
+        "Gitea Ltd. (for-profit company founded by core maintainers)",
+        "Independent FSL-1.1-MIT client; zero vendor lock-in",
+      ],
+      [
+        "Software license",
+        "GPLv3+ (from Forgejo v9.0 onward; MIT for earlier releases)",
+        "MIT for core; commercial license for Gitea Enterprise tiers",
+        "FSL-1.1-MIT (converts to MIT after two years)",
+      ],
+      [
+        "Release cadence & fork status",
+        "Hard fork (Feb 2024); quarterly releases + 1-year LTS branches",
+        "Independent upstream releases; Gitea Cloud & Enterprise editions",
+        "Supports Codeberg, self-hosted Forgejo, Gitea, and Gogs",
+      ],
+      [
+        "REST API compatibility",
+        "/api/v1 (Gitea-compatible plus Forgejo-specific extensions)",
+        "/api/v1 (upstream Gitea REST API)",
+        "Shared forgejo adapter with FORGEJO_TOKEN or GITEA_TOKEN",
+      ],
+      [
+        "CI / Actions runner",
+        "forgejo-runner (Forgejo Actions, compatible workflow YAML)",
+        "act_runner (Gitea Actions, GitHub Actions YAML subset)",
+        "vapor land watches commit statuses and squash-merges on green",
+      ],
+      [
+        "Federation & flagship host",
+        "Active ForgeFed / ActivityPub roadmap; powers codeberg.org",
+        "Limited federation priority; powers gitea.com SaaS",
+        "Auto-detects codeberg.org and allowlisted self-hosted domains",
+      ],
+    ],
+    sections: [
+      {
+        id: "governance-and-license-split",
+        heading: "Governance and license divergence after the 2024 hard fork",
+        paragraphs: [
+          "Forgejo began in late 2022 as a community-governed soft fork of Gitea after Gitea Ltd. incorporated and transferred Gitea trademarks and domains to the for-profit entity. In February 2024, Forgejo transitioned to a hard fork under Codeberg e.V. (a registered German non-profit association) and moved new versions (v9.0+) from MIT to GPLv3+ to prevent closed-source proprietary re-licensing.",
+          "Gitea remains permissively licensed under MIT for its core binary while offering paid Gitea Enterprise features (such as advanced compliance, support SLAs, and hosted Cloud tiers) through Gitea Ltd. Engineering teams pick Forgejo when non-profit governance, copyleft guarantees, and zero paywalled features matter; teams pick Gitea when an MIT license for proprietary forks or a commercial vendor SLA is required.",
+        ],
+        bullets: [
+          "Forgejo powers Codeberg.org (one of the largest free-software Git hosts) and ships predictable quarterly releases alongside Long-Term Support (LTS) branches.",
+          "Gitea maintains commercial enterprise support contracts, official Docker images, and hosted SaaS at gitea.com.",
+          "Database migrations from older Gitea versions to Forgejo are supported up to matching schema checkpoints, though the two schemas diverge further with every major release.",
+        ],
+      },
+      {
+        id: "api-and-actions-parity",
+        heading: "REST /api/v1 compatibility and Actions runner parity",
+        paragraphs: [
+          "Both forges preserve the /api/v1/repos/{owner}/{repo}/pulls REST API, personal access token authentication, and commit-status reporting, so CLI tools and CI integrations built for Gitea usually work against Forgejo with zero path changes.",
+          "For built-in CI, both projects run GitHub-Actions-style YAML workflows under .forgejo/workflows/ or .gitea/workflows/ (and .github/workflows/ fallback) using Go runner binaries derived from nektos/act: forgejo-runner on Forgejo and act_runner on Gitea. Forgejo Actions adds security hardening around untrusted pull-request triggers and runner isolation, while Gitea Actions tracks upstream act_runner compatibility.",
+        ],
+        bullets: [
+          "Both expose commit status checks and pull-request merge endpoints accepting an exact head_commit_id guard.",
+          "Public repositories on Codeberg and self-hosted Forgejo or Gitea instances can be inspected over /api/v1 without a token; write operations and private repos require FORGEJO_TOKEN or GITEA_TOKEN.",
+          "Keep self-hosted Forgejo/Gitea domains explicitly allowlisted via VAPOR_FORGE_HOSTS so ambient tokens never leave approved hosts.",
+        ],
+      },
+      {
+        id: "vapor-multi-forge-shepherd",
+        heading: "Driving Forgejo, Gitea, and Codeberg PRs with Vapor",
+        paragraphs: [
+          "Vapor's 10-forge PR engine handles Forgejo, Gitea, Gogs, and Codeberg through one shared forgejo adapter inside vapord. Both vapor land (short-lived CI landing up to 24 hours) and vapor prs (durable multi-day PR shepherding with SQLite revival packets) auto-detect codeberg.org URLs and self-hosted /pulls/<n> paths, check commit statuses, and pin head_commit_id when squash-merging so a late push never lands unverified code.",
+        ],
+        codeBlock: {
+          title: "Track and land Forgejo, Codeberg, and self-hosted Gitea pull requests",
+          lang: "bash",
+          code: `# Allowlist your self-hosted Forgejo or Gitea domain for ambient token auth
+export VAPOR_FORGE_HOSTS="git.internal.example"
+export FORGEJO_TOKEN="..."   # or GITEA_TOKEN
+
+# Track an upstream Codeberg PR with an automatic post-merge follow-up
+vapor prs track https://codeberg.org/forgejo/forgejo/pulls/5120 \\
+  --external \\
+  --followup-repo acme/infra \\
+  --followup-goal "Upgrade Forgejo Helm chart once upstream fix releases"
+
+# Watch CI checks on a self-hosted Gitea/Forgejo PR and squash-merge on green
+vapor land https://git.internal.example/platform/api/pulls/84`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Should a new self-hosted team choose Forgejo or Gitea?",
+        answer:
+          "Choose Forgejo if you want non-profit Codeberg e.V. governance, GPLv3+ licensing with no commercial feature gating, LTS branches, and active ForgeFed federation work. Choose Gitea if your organization requires a permissive MIT core license for proprietary modifications or wants a commercial support contract from Gitea Ltd.",
+      },
+      {
+        question: "Are Forgejo and Gitea APIs still compatible?",
+        answer:
+          "Yes for core repository, pull-request, issue, and commit-status workflows under /api/v1. Newer Forgejo-specific features (such as quota management and ForgeFed endpoints) and newer Gitea Enterprise endpoints diverge, so standard Git and PR automation tools work across both while admin scripts should target one forge.",
+      },
+      {
+        question: "How does Vapor support both Forgejo and Gitea in coding agent workflows?",
+        answer:
+          "Vapor's Rust multi-forge core routes Forgejo, Gitea, Gogs, and Codeberg through one forgejo adapter supporting FORGEJO_TOKEN and GITEA_TOKEN, DNS-validated SSRF checks, host-scoped tokens via VAPOR_FORGE_HOSTS, commit-status polling, head_commit_id pinned squash merges in vapor land, and multi-day revival packets in vapor prs.",
+      },
+    ],
+    relatedToolSlug: "routing-toml-simulator",
+    relatedDocSlug: "git-worktrees-for-coding-agents",
+    relatedBlogSlug: "multi-forge-pr-shepherd-and-btw-messaging",
+  },
+  {
+    ...navMeta("aws-codecommit-alternatives"),
+    eyebrow: "Git forges · Migration & multi-forge comparison",
+    summary:
+      "AWS closed CodeCommit to new AWS customer accounts in July 2024 while continuing to support existing accounts, prompting engineering teams to evaluate GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Because Vapor's 10-forge PR shepherd supports AWS CodeCommit via the aws CLI alongside all five replacement forges, coding agents can keep landing and tracking pull requests across both old and new repositories during a phased migration.",
+    matrixHeaders: [
+      "Dimension",
+      "AWS CodeCommit (existing)",
+      "GitHub / Enterprise",
+      "GitLab (Cloud / Self-Managed)",
+      "Forgejo (Self-Hosted)",
+      "Gerrit & SourceHut",
+    ],
+    matrixRows: [
+      [
+        "Account availability & hosting",
+        "Existing AWS accounts only (closed to new accounts July 2024)",
+        "SaaS (github.com) or self-hosted GitHub Enterprise Server",
+        "SaaS (gitlab.com) or self-managed inside your own AWS VPC",
+        "Single Go binary on EC2/EKS/RDS inside your private AWS VPC",
+        "Self-hosted JVM (Gerrit) or sr.ht / custom mailing-list forge",
+      ],
+      [
+        "AWS IAM & CodeBuild integration",
+        "Native IAM SigV4 Git credentials & direct CodePipeline trigger",
+        "AWS CodeConnections (OIDC / GitHub App) + OIDC role assume",
+        "AWS CodeConnections + GitLab Runner IAM roles on EC2/EKS",
+        "Webhooks + forgejo-runner on EC2/EKS with IAM instance profiles",
+        "Custom webhooks, Zuul/Jenkins, or sr.ht builds with AWS OIDC",
+      ],
+      [
+        "Review & merge model",
+        "Pull requests + IAM approval rule templates (no built-in CI UI)",
+        "Pull requests, Actions, native auto-merge, code owners",
+        "Merge requests, nested subgroups, Merge When Pipeline Succeeds",
+        "Pull requests, Forgejo Actions, zero per-seat SaaS fees",
+        "Patchset/CL review (Gerrit Submit API; SourceHut git send-email)",
+      ],
+      [
+        "Vapor PR shepherd & landing",
+        "Full via aws codecommit CLI (--source-commit-id squash merge)",
+        "Full via gh CLI (native auto-merge + cancel recall)",
+        "Full via glab / GITLAB_TOKEN (nested subgroups + MWPS recall)",
+        "Full via FORGEJO_TOKEN (head_commit_id pinned squash merge)",
+        "Full tracking (Gerrit revision Submit API; sr.ht watch-only)",
+      ],
+    ],
+    sections: [
+      {
+        id: "codecommit-status-and-aws-guidance",
+        heading: "AWS CodeCommit current status and why teams migrate",
+        paragraphs: [
+          "In July 2024, Amazon Web Services discontinued AWS CodeCommit onboarding for new AWS customer accounts while keeping existing repositories operational for current customers. AWS's own migration guidance points teams toward third-party Git providers integrated via AWS CodeConnections (formerly CodeStar Connections) for CodePipeline and CodeBuild.",
+          "Even for existing accounts still running CodeCommit, two operational limits push teams toward a replacement forge: CodeCommit lacks native pull-request CI pipelines and modern code-review UX, and onboarding newly provisioned AWS Organization accounts into CodeCommit is blocked.",
+        ],
+        bullets: [
+          "GitHub or GitHub Enterprise: fastest path for teams already using GitHub Actions, Dependabot, and OIDC federation into AWS IAM roles.",
+          "Self-managed GitLab inside an AWS VPC: strongest fit for regulated enterprises needing nested subgroup hierarchies, built-in container registries, and strict private-network residency.",
+          "Self-hosted Forgejo on EC2 or EKS: lowest operational footprint (single Go binary + PostgreSQL/RDS) with zero per-seat SaaS cost inside private AWS VPCs.",
+          "Gerrit Code Review or SourceHut (sr.ht): suited to monorepo patch-series review (AOSP/Go style) or email-patch open-source teams.",
+        ],
+      },
+      {
+        id: "phased-migration-without-breaking-agents",
+        heading: "Running phased CodeCommit migrations with Vapor's 10-forge shepherd",
+        paragraphs: [
+          "Large AWS organizations rarely cut over 200 repositories in one weekend. For months, billing services stay in AWS CodeCommit while platform services move to GitLab, GitHub, or self-hosted Forgejo. GitHub-only agent scripts break mid-migration whenever an engineer opens a branch in an unmigrated CodeCommit repo.",
+          "Vapor's multi-forge engine supports AWS CodeCommit directly via the local aws CLI (using your active AWS_PROFILE or IAM role credentials) alongside GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Coding agents run the exact same vapor prs track and vapor land commands on both legacy CodeCommit URLs and target-forge URLs, pinning --source-commit-id on CodeCommit squash merges and evaluating CodeCommit approval rules automatically.",
+        ],
+        codeBlock: {
+          title: "Mirror a CodeCommit repository and track PRs on both forges during cutover",
+          lang: "bash",
+          code: `# 1. Mirror full refs and tags from CodeCommit to your destination forge
+git clone --mirror https://git-codecommit.us-east-1.amazonaws.com/v1/repos/billing-api
+cd billing-api.git
+git push --mirror git@gitlab.com:acme/platform/billing-api.git
+
+# 2. Keep tracking active AWS CodeCommit PRs during staged migration
+vapor prs track https://us-east-1.console.aws.amazon.com/codesuite/codecommit/repositories/billing-api/pull-requests/91
+
+# 3. Land pull requests on the destination forge using the same workflow
+vapor land https://gitlab.com/acme/platform/billing-api/-/merge_requests/12`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Is AWS CodeCommit shut down for existing customers?",
+        answer:
+          "No. AWS closed CodeCommit to new AWS customer accounts in July 2024, while continuing to support existing customers who already have CodeCommit repositories. Teams still migrate to avoid onboarding blocks on new AWS accounts and to gain integrated CI and modern pull-request tooling.",
+      },
+      {
+        question: "What is the closest self-hosted AWS VPC replacement for AWS CodeCommit?",
+        answer:
+          "For minimal infrastructure overhead inside a private AWS VPC with zero per-seat licensing, self-hosted Forgejo on EC2 or EKS backed by Amazon RDS is the leanest option. For enterprises requiring built-in DevSecOps scanning, nested subgroups, and commercial SLAs inside their VPC, self-managed GitLab is the primary alternative.",
+      },
+      {
+        question: "How does Vapor interact with AWS CodeCommit pull requests?",
+        answer:
+          "Vapor invokes the local aws codecommit CLI using your existing IAM profile (AWS_PROFILE) with zero separate API proxy. vapor prs tracks CodeCommit PR status, comments, and revivals across daemon restarts, while vapor land evaluates CodeCommit approval rules and performs --source-commit-id pinned squash merges once approved.",
+      },
+    ],
+    relatedToolSlug: "routing-toml-simulator",
+    relatedDocSlug: "git-worktrees-for-coding-agents",
+    relatedBlogSlug: "multi-forge-pr-shepherd-and-btw-messaging",
   },
 ];
 

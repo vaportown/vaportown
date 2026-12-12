@@ -124,6 +124,14 @@ function parseHexOrAlphaHex(hex: string): [number, number, number, number] | nul
       1,
     ];
   }
+  if (clean.length === 4) {
+    return [
+      parseInt(clean[0]! + clean[0]!, 16),
+      parseInt(clean[1]! + clean[1]!, 16),
+      parseInt(clean[2]! + clean[2]!, 16),
+      parseInt(clean[3]! + clean[3]!, 16) / 255,
+    ];
+  }
   if (clean.length === 6) {
     return [
       parseInt(clean.slice(0, 2), 16),

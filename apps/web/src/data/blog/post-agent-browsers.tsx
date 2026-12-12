@@ -364,7 +364,7 @@ Fourth, sites requiring hardware-key WebAuthn in WebKit without an OTP fallback 
 
 > **Note (Hardware WebAuthn in WebKit):** Physical USB or NFC security keys such as YubiKeys authenticate through the browser's WebAuthn API (\`navigator.credentials.get\`). Embedded macOS WKWebView instances reject hardware-key prompts with \`NotAllowedError\` when a site offers no six-digit TOTP fallback.
 
-Install the signed Vapor Browser app bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands:
+Install the signed Vapor Browser app bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands. For side-by-side token math, auth handoff matrices, and FAQ answers, see [Vapor Browser vs. Playwright MCP and agent-browser](/compare/vapor-browser-vs-playwright-mcp) and [Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand](/compare/vapor-browser-vs-agent-browser-and-browser-use):
 
 \`\`\`bash
 # Install VaporBrowser.app (7.3 MB .app, 2.7 MB .zip) + ~/.local/bin/vapor-browser on Apple silicon macOS 14+
@@ -962,7 +962,15 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
       </ProseWithNote>
 
       <p>
-        Install the signed Vapor Browser app bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands:
+        Install the signed Vapor Browser app bundle, register the LaunchAgent, and configure Claude Code, Codex, and Antigravity in three commands. For side-by-side token math, auth handoff matrices, and FAQ answers, see{" "}
+        <a href="/compare/vapor-browser-vs-playwright-mcp">
+          Vapor Browser vs. Playwright MCP and agent-browser
+        </a>{" "}
+        and{" "}
+        <a href="/compare/vapor-browser-vs-agent-browser-and-browser-use">
+          Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand
+        </a>
+        :
       </p>
 
       <CodeBlock

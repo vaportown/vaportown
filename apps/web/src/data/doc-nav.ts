@@ -283,6 +283,13 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Vapor's post-quantum CBOM: hybrid X25519MLKEM768 TLS 1.3, X-Wing device boxes, Ed25519 + ML-DSA-65 signing agility, and verification steps.",
   ),
   item(
+    "llms-txt-guide",
+    "llms.txt & Markdown twins",
+    "Operations",
+    "Implementing /llms.txt and Markdown negotiation",
+    "Implement /llms.txt, /llms-full.txt, Accept: text/markdown negotiation, Link alternate headers, and Content-Signal.",
+  ),
+  item(
     "faq",
     "Common questions",
     "Operations",

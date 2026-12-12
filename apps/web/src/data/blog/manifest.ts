@@ -13,6 +13,24 @@ export interface BlogNavItem {
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
+    slug: "claude-code-pricing-and-real-session-costs",
+    title: "Claude Code pricing and session costs measured locally",
+    dek: "Compare Claude Pro ($20), Max 5x ($100), Max 20x ($200), and API prompt-cache rates against local Vapor Trail JSONL costs.",
+    category: "Token economics",
+    publishedAt: "2026-12-11",
+    readingMinutes: 14,
+    indexable: true,
+  },
+  {
+    slug: "claude-code-skills-and-skill-md",
+    title: "Claude Code skills and SKILL.md: progressive context",
+    dek: "Replace bloated CLAUDE.md files with progressive SKILL.md modules across Claude Code, Codex, and Antigravity using 3 recipes.",
+    category: "Agent architecture",
+    publishedAt: "2026-12-11",
+    readingMinutes: 13,
+    indexable: true,
+  },
+  {
     slug: "multi-forge-pr-shepherd-and-btw-messaging",
     title: "Multi-forge PR shepherd and /btw messaging for coding agents",
     dek: "Track, land, and revive change requests across 10 Git forges (GitHub, GitLab, Bitbucket, Forgejo, Azure DevOps, SourceHut, Gerrit, Phorge, Tangled, CodeCommit).",
