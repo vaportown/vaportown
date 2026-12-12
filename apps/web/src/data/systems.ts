@@ -5,6 +5,7 @@ import { marked } from "marked";
 import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
 import { DIAGRAM_REVISION, SYSTEM_PATHS, WORKFLOWS, workflowPath, workflowStepHref, type SystemPath, type Workflow } from "./system-nav";
 import { workflowCatalogHtml, workflowCatalogMarkdown, workflowIntro } from "./workflow-catalog";
+import { stepRehearsalMarkdown } from "./workflow-rehearsal";
 import { packageSource, workflowPreview } from "./workflow-preview";
 import guideDiagram from "./workflow-diagrams/release-guide.json";
 import reviewDiagram from "./workflow-diagrams/dependency-gate.json";
@@ -87,7 +88,7 @@ export function systemMarkdown(path: SystemPath): string {
   return [item.slug === "check-a-guide" ? guide : `# ${item.title}\n\n${item.summary}`, "## Steps", ...steps,
     `![${graph.ariaLabel}](/system-diagrams/${item.diagram}-light.svg)`, `[Diagram definition](${source(item)})`,
     ...(packageSource(item) ? [`[Portable definition and manifest](${packageSource(item)})`] : []),
-    ...(item.slug === "check-a-guide" ? ["[Text diagram](/system-diagrams/release-guide.txt)"] : []), evidence(item), ""].join("\n\n");
+    ...(item.slug === "check-a-guide" ? ["[Text diagram](/system-diagrams/release-guide.txt)"] : []), ...stepRehearsalMarkdown(item), evidence(item), ""].join("\n\n");
 }
 
 export function workflowEmbedHtml(path: SystemPath): string {

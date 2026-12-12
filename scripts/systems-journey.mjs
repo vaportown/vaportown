@@ -57,6 +57,21 @@ try {
       await page.goto(step.href);
       assert.equal(new URL(page.url()).hash, "#step-check");
       await page.locator('#step-check:is(:target,[aria-current="location"])').waitFor();
+      const rehearse = async target => {
+        const section = target.locator("#step-check .workflow-rehearsal");
+        const toggle = section.locator("summary").first();
+        await toggle.focus();
+        await toggle.press("Enter");
+        await section.getByText("15 Fuel", { exact: true }).waitFor();
+        const lines = section.locator("ol").first().locator("li");
+        assert.deepEqual(await lines.evaluateAll(items => items.map(row => row.value)), [1, 2, 6]);
+        await section.getByText("Read all 6 source lines", { exact: true }).click();
+        const original = section.locator("details ol li");
+        assert.equal(await original.count(), 6);
+        assert.match(await original.last().innerText(), /Failed check.*Missing preset/);
+        assert.equal(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      };
+      await rehearse(page);
       if (output) {
         await mkdir(output, { recursive: true });
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -66,6 +81,9 @@ try {
       const preview = await context.newPage();
       await preview.goto(new URL(open, origin).href);
       // The static journey fixture serves the identical embedded document.
+      await preview.getByRole("link", { name: "Inspect Check the guide", exact: true }).click();
+      await rehearse(preview);
+      if (output) await preview.locator("#step-check .workflow-rehearsal").screenshot({ path: join(output, name + "-rehearsal.png") });
       await preview.getByRole("link", { name: "Inspect Wait for answer", exact: true }).click();
       assert.equal(new URL(preview.url()).searchParams.get("rev"), step.searchParams.get("rev"));
       assert.equal(new URL(preview.url()).hash, "#step-ask");

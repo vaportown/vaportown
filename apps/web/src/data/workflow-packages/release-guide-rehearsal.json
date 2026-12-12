@@ -1,0 +1,87 @@
+{
+  "spec_commit": "abfb3d78d87aea9a1ea1219818cf7d78ee2ec844",
+  "preview": {
+    "mode": "synthetic_preview",
+    "package": "vapor-examples/release-guide",
+    "revision": "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626",
+    "step": "check",
+    "status": "preview",
+    "recipient": "synthetic-review-session",
+    "profile": "review",
+    "profile_revision": 3,
+    "candidates": [
+      {
+        "model": "review-primary",
+        "available": false
+      },
+      {
+        "model": "review-alternate",
+        "available": true
+      }
+    ],
+    "proposed_model": "review-alternate",
+    "observed_model": null,
+    "fuel": {
+      "would_reserve": 15,
+      "measured": null,
+      "cash_charge": null
+    },
+    "inputs": {
+      "source.release.id": "guide-8",
+      "source.guide.exercise": {
+        "source": "source.guide.exercise",
+        "revision": "533dc0b66c7d47713b4ce3a8e9a89748574611971d7b1593223925ba312d6168",
+        "omitted_lines": 3,
+        "lines": [
+          {
+            "line": 1,
+            "kind": "context",
+            "text": "--- a/guide.md"
+          },
+          {
+            "line": 2,
+            "kind": "context",
+            "text": "+++ b/guide.md"
+          },
+          {
+            "line": 6,
+            "kind": "failed_check",
+            "text": "Example on macOS: exit 1. Missing preset."
+          }
+        ]
+      }
+    }
+  },
+  "original": [
+    {
+      "line": 1,
+      "kind": "context",
+      "text": "--- a/guide.md"
+    },
+    {
+      "line": 2,
+      "kind": "context",
+      "text": "+++ b/guide.md"
+    },
+    {
+      "line": 3,
+      "kind": "context",
+      "text": "@@ -1 +1 @@"
+    },
+    {
+      "line": 4,
+      "kind": "context",
+      "text": "-Run the old example."
+    },
+    {
+      "line": 5,
+      "kind": "context",
+      "text": "+Run the new example."
+    },
+    {
+      "line": 6,
+      "kind": "failed_check",
+      "text": "Example on macOS: exit 1. Missing preset."
+    }
+  ]
+}
