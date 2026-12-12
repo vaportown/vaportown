@@ -274,7 +274,7 @@ export function PricingPage() {
           <p className="section-lead">
             Explore <a className="sl-link" href="#enterprise">Vapor Enterprise</a> for team support
             or <a className="sl-link" href="#licensing">commercial licensing</a> for your product.{" "}
-            Have a subscription? <Link className="sl-link" to="/account">Open your account</Link>.
+            <Link className="sl-link" to="/account">Open your account</Link> to manage billing and devices.
           </p>
         </div>
 
