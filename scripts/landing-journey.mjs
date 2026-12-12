@@ -203,10 +203,11 @@ try {
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();
 
   // Recovery: an unknown address leads back to the index.
-  await page.goto(`${origin}/no-such-coordinate`);
-  await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
+  const missing = await page.goto(`${origin}/no-such-coordinate`);
+  assert.equal(missing.status(), 404);
+  await page.getByRole("heading", { name: "404 Page not found", exact: true, level: 1 }).waitFor();
   await checkpoint(page, "03-recovery.png");
-  await page.getByRole("link", { name: "Back to Index", exact: true }).click();
+  await page.getByRole("link", { name: "Vapor home", exact: true }).click();
   await page.waitForURL(`${origin}/`);
   await page.getByRole("heading", { level: 1, name: "Run your swarm. Open-source. Local-first. Malleable." }).waitFor();
 
