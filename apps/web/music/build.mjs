@@ -225,13 +225,17 @@ export async function prepareMusic() {
   // Keep every hand-written melody in the guide, including scores originally
   // written with vowel patches. Use the browser instruments for those parts.
   const {tracks} = await import(pathToFileURL(path.join(root, 'examples/tracks.mjs')));
-  const {check, formatTrack} = await import(pathToFileURL(path.join(root, 'index.mjs')));
+  const {check, formatTrack, instrument} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const synths = new Map([['oohs', 'shimmer'], ['voice', 'filament'], ['chop', 'pluck']]);
   const examples = tracks.map(({name, text}) => {
-    const {track} = check(text);
+    const {track, performance: original} = check(text);
     for (const part of track.parts) {
       const synth = synths.get(part.inst);
       if (!synth) continue;
+      // Patches have different default registers. Pin the original centre
+      // so scale degrees resolve to the same octave after substitution.
+      if (!part.params.some(p => p.name === 'reg'))
+        part.params.push({name: 'reg', args: [String(instrument(part.inst).center)]});
       part.inst = synth;
       part.params = part.params.filter(p => p.name !== 'vowel');
     }
@@ -239,6 +243,9 @@ export async function prepareMusic() {
     const {warnings, performance} = check(score);
     if (warnings.length || performance.parts.some(p => p.family === 'voice' || p.inst === 'choirpad'))
       throw Error('Expected an instrumental example without warnings in ' + name);
+    if (original.events.length !== performance.events.length || original.events.some((e, i) =>
+      e.pitch !== performance.events[i].pitch || e.beat !== performance.events[i].beat))
+      throw Error('Instrument change moved notes in ' + name);
     return {name, text: score};
   });
   files.set('examples/tracks.mjs', Buffer.from('export const tracks = ' + JSON.stringify(examples) + ';\n'));
