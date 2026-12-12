@@ -67,7 +67,8 @@ describe("Vapor editorial & copy hygiene", () => {
     const slopRe =
       /\b(delve|delves|delving|tapestry|testament|seamlessly|supercharge|supercharging|game-changer|cutting-edge|battle-tested)\b/i;
     const legacyOrgRe = /https?:\/\/(?:raw\.)?github(?:usercontent)?\.com\/hraness\//i;
-    const internalLeakRe = /\b(oh board|OH daily meter|AUTH SANDBOX \(PLACEHOLDER\)|VaporTown(?![./]Auth))\b/;
+    const retiredForumNameRe = /\boh[ -]?board\b/i;
+    const internalLeakRe = /\b(OH daily meter|AUTH SANDBOX \(PLACEHOLDER\)|VaporTown(?![./]Auth))\b/;
     const cyberSlashRe = /["'`]\d{2}\s*\/\/\s*[A-Z]/;
 
     const violations: string[] = [];
@@ -77,7 +78,7 @@ describe("Vapor editorial & copy hygiene", () => {
       const mSlop = slopRe.exec(text);
       if (mSlop) violations.push(`${rel}: banned AI-slop word "${mSlop[0]}"`);
       if (legacyOrgRe.test(text)) violations.push(`${rel}: stale hraness GitHub URL`);
-      const mLeak = internalLeakRe.exec(text);
+      const mLeak = retiredForumNameRe.exec(text) ?? internalLeakRe.exec(text);
       if (mLeak) violations.push(`${rel}: internal leak or non-canonical brand "${mLeak[0]}"`);
       if (cyberSlashRe.test(text)) violations.push(`${rel}: legacy "01 //" cyber-slash eyebrow`);
     }
