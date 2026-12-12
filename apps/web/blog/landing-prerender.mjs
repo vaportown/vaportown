@@ -13,7 +13,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { HOME } from "../src/data/product.ts";
+import { BROWSER_COMMANDS, HOME } from "../src/data/product.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -272,7 +272,7 @@ function renderBrowser(INSTALL, REPOS) {
     `<section class="panel t-paper"><div class="panel-inner">`,
     `<div class="eyebrow-quiet">Profile isolation, CLI and MCP</div>`,
     `<div class="section-head"><h2 class="section-title">One local WebKit daemon, named profiles, concurrent agents</h2>`,
-    `<p class="section-lead">Each named profile (work, staging, docs) keeps isolated cookies in macOS WKWebsiteDataStore on 127.0.0.1:7846, separated from Safari and Chrome. All 18 actions ship identically on the CLI and over MCP with --epoch Compare-And-Swap DOM refs.</p></div>`,
+    `<p class="section-lead">Each named profile keeps its own cookies in a WKWebsiteDataStore on your Mac. ${esc(BROWSER_COMMANDS)} Pass --epoch to reject a click after the page changes.</p></div>`,
     renderCards([
       {
         title: "Named isolated WebKit profiles",

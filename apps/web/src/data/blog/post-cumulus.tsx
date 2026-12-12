@@ -4,6 +4,7 @@
 import { Fragment } from "react";
 import { MarkdownView } from "../../components/MarkdownView";
 import { SectionHeading, TakeawayCard } from "../../components/blog/TuftePrimitives";
+import { CUMULUS_RUST, CUMULUS_VERSION, REPOS } from "../product";
 import { CUMULUS_ARTICLE } from "./manifest";
 import type { BlogPostDocument } from "./types";
 
@@ -64,15 +65,16 @@ The search term has a different job. It gives a reviewer a way to find other pas
   {
     id: "replay-the-change-locally",
     label: "Replay the change locally",
-    body: `With Python 3.11 or later and Git, clone both repositories into an empty directory and run the replay.
+    // claim[tools.cumulus.replay,tools.cumulus.install]
+    body: `With Rust ${CUMULUS_RUST} or later and Git, clone both repositories into an empty directory and run the replay.
 
 \`\`\`sh
-git clone https://github.com/vaportown/cumulus.git
-git clone https://github.com/vaportown/vapor.git
-python3 cumulus/tests/replay.py vapor
+git clone --branch v${CUMULUS_VERSION} ${REPOS.cumulus}.git
+git clone ${REPOS.vapor}.git
+cargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor
 \`\`\`
 
-The script copies three files into a temporary repository. It starts one commit before support for additional hosts arrived. At that point, \`cumulus affected --since HEAD\` reports no changes. Then the script replaces the files with copies from the feature commit.
+The replay reads three files from Git into memory. It starts one commit before support for additional hosts arrived. Comparing that snapshot with itself reports no changes. Then the replay compares it with the feature commit.
 
 | Check | Result | Review decision |
 | --- | --- | --- |
@@ -82,7 +84,7 @@ The script copies three files into a temporary repository. It starts one commit 
 
 The last check matters. A missing quote can mean that someone fixed the manual, removed the instruction, or changed two words. If the tool silently dropped that target, the next change would skip the passage.
 
-The replay finishes by checking that the CLI source contains \`vapor land --forges\`. That supports a narrow statement about the help text. To establish which hosts accept a merge, you’d need evidence from each host.`,
+The replay checks that the CLI source contains \`vapor land --forges\`. That supports a narrow statement about the help text. To establish which hosts accept a merge, you’d need evidence from each host.`,
   },
   {
     id: "decide-what-deserves-a-recurring-check",

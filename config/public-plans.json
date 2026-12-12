@@ -1,0 +1,3 @@
+{
+  "monthly": { "interval": "month", "amountCents": 1000, "currency": "usd" }
+}

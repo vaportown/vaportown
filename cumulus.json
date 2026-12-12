@@ -2,26 +2,132 @@
   "version": 1,
   "documents": [
     "apps/web/src/*.tsx",
-    "apps/web/src/data/*.ts"
+    "apps/web/src/data/*.ts",
+    "apps/web/blog/landing-prerender.mjs",
+    "apps/web/music/player.html"
   ],
   "claims": {
     "tools.cumulus": {
       "statement": "Cumulus finds passages affected by a source change.",
-      "review": "Run ./cumulus demo and compare the displayed lines and JSON pointer with the example.",
+      "review": "Run cumulus demo and compare both guides with the rendered example. Edit the color alone to confirm that the /os selector ignores it.",
       "sources": [
         {
           "repository": "cumulus",
-          "path": "cumulus"
+          "path": "src/main.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/lib.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/source.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/document.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/registry.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/history.rs"
         }
       ],
       "terms": [
+        "documentation drift",
+        "stale docs",
+        "stale documentation",
+        "cumulus demo",
+        "cumulus check",
         "cumulus affected",
-        "./cumulus demo"
+        "claim[cli.platforms]",
+        "platforms.json"
       ],
-      "targets": [],
       "mentions": [
+        "cumulus demo",
+        "cumulus affected",
+        "cumulus check --since",
+        "Cumulus links",
+        "Cumulus maps",
+        "Cumulus follows",
+        "Find stale documentation",
+        "claim[cli.platforms]",
+        "platforms.json",
+        "documentation drift",
+        "cumulus check",
+        "Find stale docs with Cumulus",
+        "with Cumulus, vapor-spec",
+        "[Cumulus]",
+        "Use Cumulus to flag",
+        "Use a Git diff to find passages",
+        "demo removes Linux"
+      ]
+    },
+    "tools.cumulus.install": {
+      "statement": "Cumulus ships native binaries for Apple silicon Macs and Linux. Cargo can build the tagged source.",
+      "review": "Match the signed assets and Homebrew formula to the Git tag. Check the minimum Rust version and run ./cumulus demo from that checkout.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "Cargo.toml"
+        },
+        {
+          "repository": "cumulus",
+          "path": "cumulus"
+        },
+        {
+          "repository": "cumulus",
+          "path": "packaging/release.sh"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "export const CUMULUS_VERSION"
+        }
+      ],
+      "terms": [
+        "vaportown/tap/cumulus",
+        "cumulus/releases/tag",
+        "vaportown/cumulus.git"
+      ],
+      "mentions": [
+        "vaportown/tap/cumulus",
+        "vaportown/cumulus.git",
+        "Apple silicon Macs and Linux",
+        "Homebrew on Apple silicon Macs",
+        "With Rust ",
+        "use Git and Rust ",
         "./cumulus demo",
-        "cumulus affected --since"
+        "git clone --branch v${CUMULUS_VERSION}"
+      ]
+    },
+    "tools.cumulus.replay": {
+      "statement": "The article replays the GitLab support change and the subsequent documentation fix.",
+      "review": "Run the article commands in an empty directory. Compare the reported manual and guide lines, then verify that the old quote fails after the fix.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "examples/replay.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "Cargo.toml"
+        }
+      ],
+      "terms": [
+        "land.forges",
+        "--example replay"
+      ],
+      "mentions": [
+        "cumulus/Cargo.toml",
+        "land.forges",
+        "The replay reads",
+        "The replay checks",
+        "replay uses a known failure"
       ]
     },
     "tools.spec": {
@@ -38,7 +144,9 @@
       ],
       "targets": [],
       "mentions": [
-        "vapor_spec show"
+        "vapor_spec show",
+        "Trace requirements to tests",
+        "vapor-spec to link requirements"
       ]
     },
     "tools.vlint": {
@@ -52,11 +160,18 @@
         {
           "repository": "vlint",
           "path": "package.json",
-          "pointer": "/bin/vlint"
+          "pointer": "/bin/vlint",
+          "equals": "./dist/cli.js"
         }
       ],
       "terms": [
-        "finding kinds"
+        "vlint look --",
+        "vlint look <",
+        "vlint check --",
+        "vlint walk ",
+        "npx vlint check",
+        "npx vlint snap",
+        "npx vlint diff"
       ],
       "targets": [
         {
@@ -71,7 +186,19 @@
       "mentions": [
         "vlint look http",
         "vlint check ",
-        "VLINT_RELEASE"
+        "VLINT_RELEASE",
+        "vaportown/vlint/releases/download/",
+        "Install vlint",
+        "vlint snap",
+        "vlint diff",
+        "vlint walk ",
+        "How vlint measures it",
+        "Open-source Chromium visual linter",
+        "npx vlint check",
+        "vlint look --",
+        "vlint look <",
+        "npx vlint look",
+        "vlint check`"
       ]
     },
     "cli.platforms": {
@@ -105,7 +232,10 @@
         "Linux x86_64 and ARM64",
         "Linux (x86_64",
         "macOS and Linux CLI",
-        "on macOS and Linux. Vapor Pro"
+        "on macOS and Linux. Vapor Pro",
+        "vapor/main/scripts/install.sh",
+        "VAPOR_VERSION=",
+        "Install Vapor for Mac or the Linux CLI"
       ]
     },
     "cli.license": {
@@ -130,7 +260,14 @@
       "statement": "Compare mentions of the monthly price with the active Vapor Pro plan.",
       "sources": [
         {
-          "path": "apps/web/src/routes/PricingPage.tsx"
+          "path": "config/public-plans.json",
+          "pointer": "/monthly",
+          "url": "https://vapor.town/api/billing/plans",
+          "equals": {
+            "interval": "month",
+            "amountCents": 1000,
+            "currency": "usd"
+          }
         }
       ],
       "mentions": [
@@ -139,7 +276,7 @@
       "terms": [
         "$10 per month"
       ],
-      "review": "Confirm the amount and currency against the active monthly plan before publishing. Pricing page edits trigger review but cannot establish the amount."
+      "review": "After building the site, run npm run content:plans. Compare the amount, interval, and currency with the public billing API. If the plan changed, update the snapshot, watch phrases, and affected passages together."
     },
     "cli.landing": {
       "statement": "Check command examples against the supported syntax for vapor land.",
@@ -230,6 +367,423 @@
         "Pool Claude Code, Codex, and Antigravity subscriptions."
       ],
       "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "browser.install": {
+      "statement": "Vapor Browser installs on Apple silicon Macs with macOS 14 or later.",
+      "review": "Compare the package minimum and release architectures with the installer. Check the standalone and bundled instructions separately.",
+      "sources": [
+        {
+          "repository": "browser",
+          "path": "Package.swift",
+          "line": ".macOS(.v14),"
+        },
+        {
+          "repository": "browser",
+          "path": "scripts/install.sh"
+        },
+        {
+          "repository": "browser",
+          "path": "README.md",
+          "contains": "Apple silicon, macOS 14+"
+        },
+        {
+          "repository": "browser",
+          "path": "README.md",
+          "contains": "vapor-browser service install"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "vapor-browser/main/scripts/install.sh"
+        }
+      ],
+      "mentions": [
+        "vapor-browser/main/scripts/install.sh",
+        "VaporBrowser.app",
+        "Vapor Browser runs on Apple silicon",
+        "Vapor Browser links macOS WebKit",
+        "Vapor for Mac, Vapor Browser, and vapor-plugin-claude-reset",
+        "Bundled in Vapor.app or standalone",
+        "vapor-browser service install",
+        "vapor-browser setup-agents",
+        "npx skills add vaportown/vapor-browser"
+      ],
+      "terms": [
+        "VaporBrowser.app",
+        "vapor-browser/main/scripts/install",
+        "vapor-browser setup-agents"
+      ]
+    },
+    "browser.archive": {
+      "statement": "The comparison tables report the sum of uncompressed file sizes in the signed Vapor Browser archive.",
+      "review": "Run npm run content:browser for the named release. Compare unpacked bytes with the snapshot. Keep historical measurements dated.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/browser-archive.json",
+          "pointer": "/unpackedBytes",
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.0/VaporBrowser-0.9.0-macos.zip"
+        },
+        {
+          "repository": "browser",
+          "path": "scripts/bundle-app.sh"
+        }
+      ],
+      "mentions": [
+        " MB unpacked)",
+        "7.3 MB"
+      ],
+      "terms": [
+        "MB unpacked",
+        "7.3 MB"
+      ]
+    },
+    "browser.commands": {
+      "statement": "Vapor Browser accepts snapshot references with an epoch check and exposes page, handoff, and workflow commands through the CLI and MCP.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references.",
+      "sources": [
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/Protocol.swift",
+          "contains": "name: \"browser_snapshot\""
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/SessionState.swift",
+          "contains": "action_rejected_stale"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/BrowserReadCommand.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/SessionCommands.swift",
+          "contains": "vapor-browser handoff request"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/WorkflowCommands.swift",
+          "contains": "case teach, capabilities, run"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/Protocol.swift"
+        }
+      ],
+      "mentions": [
+        "vapor-browser snapshot",
+        "vapor-browser click",
+        "vapor-browser type",
+        "--epoch",
+        "vapor-browser show",
+        "vapor-browser login",
+        "vapor-browser mcp",
+        "vapor-browser teach",
+        "vapor-browser run",
+        "vapor-browser history",
+        "handoff request",
+        "Vapor Browser with CLI and MCP tools",
+        "Vapor Browser runs a local WebKit service",
+        "BROWSER_COMMANDS",
+        "Use the CLI or an MCP client to inspect a page",
+        "vapor-browser open ",
+        "vapor-browser wait ",
+        "vapor-browser close ",
+        "vapor-browser logs ",
+        "vapor-browser capabilities",
+        "vapor-browser screenshot ",
+        "vapor-browser read "
+      ],
+      "terms": [
+        "vapor-browser click",
+        "vapor-browser type",
+        "vapor-browser snapshot",
+        "--epoch"
+      ]
+    },
+    "mac.install": {
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon.",
+      "review": "Compare the package deployment target and release architectures. Inspect how the installer picks the matching Vapor release.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Package.swift",
+          "line": ".macOS(.v14),"
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "line": "--with-vapor)"
+        },
+        {
+          "repository": "mac",
+          "path": "README.md",
+          "contains": "macOS 14+, Apple silicon"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "vapor-mac/main/scripts/install.sh"
+        }
+      ],
+      "mentions": [
+        "vapor-mac/main/scripts/install.sh",
+        "--with-vapor",
+        "Vapor.app runs on Apple silicon",
+        "Vapor.app (Apple silicon",
+        "Vapor for Mac, Vapor Browser, and vapor-plugin-claude-reset"
+      ],
+      "terms": [
+        "vapor-mac/main/scripts/install",
+        "--with-vapor"
+      ]
+    },
+    "mac.launcher": {
+      "statement": "The default shortcut for the Vapor menu bar launcher is Command-Shift-V.",
+      "review": "Check the default binding and its registration. Verify the instructions describe the default and allow a user-selected shortcut.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/PanelShortcut.swift",
+          "contains": "ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/GlobalHotkey.swift"
+        }
+      ],
+      "mentions": [
+        "⌘⇧V",
+        "Command-Shift-V",
+        "⌘ Shift V"
+      ],
+      "terms": [
+        "⌘⇧V",
+        "Command-Shift-V"
+      ]
+    },
+    "trail.install": {
+      "statement": "Vapor Trail ships a standalone trail executable under the MIT license.",
+      "review": "Check the binary name and license against Cargo.toml, then match the documented targets, checksums, and tap formula with the release.",
+      "sources": [
+        {
+          "repository": "trail",
+          "path": "Cargo.toml",
+          "contains": "name = \"trail\""
+        },
+        {
+          "repository": "trail",
+          "path": "Cargo.toml",
+          "contains": "license = \"MIT\""
+        },
+        {
+          "repository": "trail",
+          "path": "README.md",
+          "contains": "brew install vaportown/tap/vapor-trail"
+        }
+      ],
+      "mentions": [
+        "vaportown/tap/vapor-trail",
+        "trail-$target",
+        "vapor-trail/releases/",
+        "Vapor Trail (MIT",
+        "vaportown/vapor-trail, MIT",
+        "Vapor Trail token & quota ledger",
+        "Self-contained `trail` binary"
+      ]
+    },
+    "trail.fuel": {
+      "statement": "Vapor Trail prices one fuel at one US cent using its reference rates.",
+      "review": "Check the token classes, denomination, and fuel options against the pricing module and trail fuel --help. Preserve the prices used in dated examples.",
+      "sources": [
+        {
+          "repository": "trail",
+          "path": "src/pricing.rs",
+          "line": "let scaled = cost * 100;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/pricing.rs",
+          "line": "pub const SCALE: i64 = 1_000_000;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "sub(\"fuel\","
+        }
+      ],
+      "mentions": [
+        "1 fuel =",
+        "one fuel =",
+        "1,000,000 microfuel",
+        "trail fuel",
+        "one cent of",
+        "fuel at pinned",
+        "fuel is one",
+        "1 FUEL ="
+      ],
+      "terms": [
+        "1 fuel =",
+        "one fuel equals",
+        "trail fuel --"
+      ]
+    },
+    "trail.privacy": {
+      "statement": "The default Vapor Trail index omits prompt text.",
+      "review": "Inspect the indexer, stored columns, and default flags. Compare opt-in content capture separately before reusing this claim.",
+      "sources": [
+        {
+          "repository": "trail",
+          "path": "src/db.rs"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs"
+        },
+        {
+          "repository": "trail",
+          "path": "README.md",
+          "contains": "never uploads transcripts or saves prompt text to disk by default"
+        }
+      ],
+      "mentions": [
+        "0 prompt bytes",
+        "zero prompt bytes",
+        "0 B prompt",
+        "never stores prompt",
+        "without storing prompt",
+        "does not store prompt",
+        "never writes prompt",
+        "no prompt text"
+      ],
+      "terms": [
+        "prompt bytes stored",
+        "without storing prompts"
+      ]
+    },
+    "pro.trial": {
+      "statement": "Eligible first-time Vapor Pro subscribers get a 30-day trial. Checkout collects a card.",
+      "review": "Compare trial duration and eligibility with Stripe Checkout. Test an eligible subscriber and a returning subscriber who already had a trial, including the confirmation before starting a paid plan.",
+      "sources": [
+        {
+          "path": "apps/web/src/server/billing-store.ts",
+          "line": "export const TRIAL_PERIOD_DAYS = 30;"
+        },
+        {
+          "path": "apps/web/src/server/stripe.ts",
+          "contains": "\"subscription_data[trial_period_days]\": String(TRIAL_PERIOD_DAYS)"
+        }
+      ],
+      "mentions": [
+        "free month",
+        "first 30 days free",
+        "30-day free trial",
+        "after 30 days unless you cancel",
+        "First 30 days free"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/components/PlanOptions.tsx",
+          "quote": "after 30 days unless you cancel"
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "quote": "Start your free month"
+        }
+      ],
+      "terms": [
+        "30-day free trial",
+        "free month",
+        "30 days free"
+      ]
+    },
+    "pro.enterprise": {
+      "statement": "Vapor Enterprise starts at $5,000 per month for small teams. Sending a booking link requires an active Pro entitlement.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/enterprise.ts",
+          "line": "export const ENTERPRISE_PRICE = \"From $5,000/month for small teams\";"
+        },
+        {
+          "path": "apps/web/src/server/enterprise.ts",
+          "line": "if (!isEntitled(subscription, nowMs)) return status;"
+        }
+      ],
+      "mentions": [
+        "$5,000/month for small teams",
+        "Booking requires Vapor Pro",
+        "Ben emails you his calendar link",
+        "ENTERPRISE_PRICE",
+        "BOOKING_REQUIREMENT"
+      ],
+      "review": "Match the starting price and eligibility with the offer and entitlement gate. Run the enterprise-booking journey with synthetic checkout and delivery responses.",
+      "terms": [
+        "$5,000/month",
+        "booking requires Vapor Pro"
+      ]
+    },
+    "trail.commands": {
+      "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway.",
+      "sources": [
+        {
+          "repository": "trail",
+          "path": "src/cli.rs"
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "sub(\"sync\","
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "sub(\"status\","
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "sub(\"forecast\","
+        }
+      ],
+      "mentions": [
+        "trail sync",
+        "trail status",
+        "trail forecast"
+      ],
+      "review": "Run trail sync --help, trail status --help, and trail forecast --help on the named release. Check available flags and prerequisites for choosing a harness, and keep dated examples with their own version.",
+      "terms": [
+        "trail sync",
+        "trail status",
+        "trail forecast"
+      ]
+    },
+    "music.smart": {
+      "statement": "The smart composer preview describes a local GPU model download. The default player hides it.",
+      "sources": [
+        {
+          "path": "apps/web/music/open/smart.mjs",
+          "line": "export const TUNED = false;"
+        },
+        {
+          "path": "apps/web/music/open/smart.mjs",
+          "line": "id: 'Qwen3-1.7B-q4f16_1-MLC',"
+        },
+        {
+          "path": "apps/web/music/open/smart.mjs"
+        }
+      ],
+      "mentions": [
+        "downloads about 1 GB",
+        "about 1 GB, your GPU",
+        "Smart composer download"
+      ],
+      "review": "Compare the model weights and GPU requirements with the player tooltip and both labels. Check whether the default player offers it before describing this preview as available.",
+      "terms": [
+        "downloads about 1 GB",
+        "smart composer download"
+      ]
     }
   }
 }

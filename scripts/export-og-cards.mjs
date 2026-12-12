@@ -160,7 +160,7 @@ const CARDS = [
     eyebrow: "Agent browser for Mac",
     title: "Share one web sign-in across every coding agent",
     subtitle:
-      "7.3 MB WebKit daemon with UUIDv5 profiles, --epoch DOM checks, and 120 Hz native 2FA handoff windows.",
+      "Share signed-in WebKit profiles across agents and use --epoch to reject clicks on a changed page.",
     pathLabel: "vapor.town/browser",
     footerRight: "Apple silicon, macOS 14+",
   },
@@ -170,7 +170,7 @@ const CARDS = [
     title: "Find stale documentation in your Git diff",
     subtitle: "Trace a change in a source file or a JSON field to the passages that need review.",
     pathLabel: "vapor.town/cumulus",
-    footerRight: "Python 3.11+ · Git",
+    footerRight: "Rust CLI · macOS and Linux",
   },
   {
     file: "vapor-developers.png",

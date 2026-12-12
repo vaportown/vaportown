@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { INSTALL, REPOS } from "../data/product";
+import { BROWSER_COMMANDS, INSTALL, REPOS } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
@@ -385,13 +385,7 @@ export function BrowserPage() {
             <h2 className="section-title">
               Prevent misclicks on changing pages and replay saved workflows
             </h2>
-            <p className="section-lead">
-              All 18 page and workflow actions ship identically on the CLI and
-              over MCP:{" "}
-              tabs, open, navigate, snapshot, click, type, press, wait, back,
-              reload, logs, eval, screenshot, show, close, teach,
-              capabilities, and run.
-            </p>
+            <p className="section-lead">{BROWSER_COMMANDS}</p>
           </div>
 
           <div className="sl-cli-layout">

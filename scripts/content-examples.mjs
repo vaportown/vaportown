@@ -1,0 +1,76 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parse } from "parse5";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "../apps/web/src/data/product.ts";
+
+function samples(html) {
+  const results = [];
+  function content(node) {
+    if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
+    const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
+    if (["pre", "samp"].includes(node.tagName)) results.push(value);
+    return value;
+  }
+  content(parse(html));
+  return results;
+}
+
+// Test the code a reader copies. Treat every block as data and invoke only
+// known arguments, even if a pull request changes the published commands.
+export function verifyExamples(build, run, source) {
+  const read = (path) => readFileSync(join(build, path), "utf8");
+  const manifest = readFileSync(join(source, "Cargo.toml"), "utf8");
+  assert.equal(manifest.match(/^version\s*=\s*"([^"]+)"$/m)?.[1], CUMULUS_VERSION);
+  assert.equal(manifest.match(/^rust-version\s*=\s*"([^"]+)"$/m)?.[1], CUMULUS_RUST);
+  const html = read("cumulus/index.html");
+  const markdown = read("cumulus.md");
+  const blocks = samples(html);
+  const install = INSTALL.cumulus + "\ncumulus demo";
+  const clone = "git clone --branch v" + CUMULUS_VERSION + " " + REPOS.cumulus + ".git";
+  assert.ok(html.includes(CUMULUS_RELEASE) && markdown.includes(CUMULUS_RELEASE));
+  assert.ok(samples(read("developers/index.html")).includes(install) && read("developers.md").includes(install));
+  assert.ok(read("blog/documentation-drift.md").includes(clone + "\ngit clone " + REPOS.vapor +
+    ".git\ncargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor"));
+
+  const registry = blocks.find((block) => block.startsWith("{") && block.includes('"claims"'));
+  const platforms = blocks.find((block) => block.startsWith("{") && block.includes('"os"'));
+  const readme = blocks.find((block) => block.startsWith("<!-- claim[cli.platforms] -->"));
+  const guide = blocks.find((block) => block.startsWith("# Install"));
+  const output = run(build, "demo").trimEnd();
+  for (const code of [install, output, registry, readme, guide, platforms, "cumulus affected --since origin/main",
+    "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
+    assert.ok(code && blocks.includes(code) && markdown.includes(code), "Missing Cumulus example in HTML or Markdown: " + code);
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
+  try {
+    const git = (...args) => execFileSync("git", args, { cwd: dir });
+    const initial = JSON.parse(platforms);
+    const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
+    const affected = () => run(dir, "affected", "--since", "origin/main").trimEnd();
+    const check = () => run(dir, "check", "--since", "origin/main", "--summary");
+    git("init", "-q");
+    writeFileSync(join(dir, "cumulus.json"), registry);
+    writeFileSync(join(dir, "README.md"), readme);
+    writeFileSync(join(dir, "install.md"), guide);
+    writeFileSync(join(dir, "platforms.json"), platforms);
+    git("add", ".");
+    git("-c", "user.name=Example", "-c", "user.email=example@example.org", "-c", "commit.gpgsign=false", "commit", "-qm", "Sample release");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    assert.deepEqual(initial, { os: ["macOS", "Linux"], color: "clay" });
+    change({ color: "sand" });
+    assert.equal(affected(), "", "Editing the color must leave the /os claim alone.");
+    assert.equal(check(), "");
+    change({ os: ["macOS"] });
+    assert.equal(affected(), output, "Removing Linux must flag both displayed passages.");
+    assert.throws(check, (error) => error.status === 1 && /cli\.platforms .*occurrences=2/.test(error.stdout));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}

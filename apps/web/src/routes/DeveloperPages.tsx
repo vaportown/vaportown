@@ -4,10 +4,10 @@
 import { useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import {
-  CUMULUS_LEAD, CUMULUS_TITLE, DEMO_COMMAND, DEMO_OUTPUT, DEMO_STEPS,
+  CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE,
 } from "../data/developer-tools";
-import { REPOS } from "../data/product";
+import { CUMULUS_RELEASE, REPOS } from "../data/product";
 
 export function DeveloperPage() {
   return (
@@ -80,7 +80,7 @@ export function CumulusPage() {
               <a href="#example" className="btn btn-primary">Run the example</a>
               <a href={REPOS.cumulus} className="btn">View on GitHub</a>
             </div>
-            <p className="ps-note">Python 3.11+ and Git · <a className="sl-link" href="/cumulus.md">Markdown</a></p>
+            <p className="ps-note">{CUMULUS_PLATFORMS} · <a className="sl-link" href={CUMULUS_RELEASE}>Download binaries</a> · <a className="sl-link" href="/cumulus.md">Markdown</a></p>
           </div>
           <div className="hero-term-col"><ChangeExample /></div>
         </div>
@@ -90,12 +90,9 @@ export function CumulusPage() {
           <div className="dev-row">
             <div>
               <h2 className="section-title">Try a change that affects two guides</h2>
-              <p className="section-lead">
-                Run the example in a temporary project. Both passages refer to Linux support, even though they use different words.
-                A change prompts a review. You decide whether the text needs an edit.
-              </p>
+              <p className="section-lead">{DEMO_LEAD}</p>
             </div>
-            <CodeBlock title="Run the demo" code={DEMO_COMMAND} lang="bash" />
+            <CodeBlock title="Install with Homebrew" code={DEMO_COMMAND} lang="bash" />
           </div>
           {DEMO_STEPS.map(step => (
             <div className="dev-row" key={step.filename}>
@@ -103,7 +100,17 @@ export function CumulusPage() {
                 <h2 className="section-title">{step.title}</h2>
                 <p className="section-lead">{step.body}</p>
               </div>
-              <CodeBlock title={step.filename} code={step.code} lang={step.language} />
+              <div>
+                <CodeBlock title={step.filename} code={step.code} lang={step.language} />
+                {"files" in step && (
+                  <details className="dev-files">
+                    <summary>View install.md and platforms.json</summary>
+                    {step.files.map(file => (
+                      <CodeBlock key={file.filename} title={file.filename} code={file.code} lang={file.language} />
+                    ))}
+                  </details>
+                )}
+              </div>
             </div>
           ))}
           <div className="cta-row">

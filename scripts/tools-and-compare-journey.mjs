@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
+import browserArchive from "../apps/web/src/data/browser-archive.json" with { type: "json" };
 import { assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
@@ -52,6 +53,20 @@ try {
 
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
+
+  // The Worker answers a direct visit with the site 404. A stale link
+  // followed inside the app takes the router's section-specific path.
+  async function checkMissing(path) {
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 404, path);
+    await page.getByRole("heading", { level: 1, name: "404 Page not found", exact: true }).waitFor();
+    await page.getByRole("link", { name: "Vapor home", exact: true }).click();
+    await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
+    await page.evaluate((path) => {
+      history.pushState({}, "", path);
+      dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    }, path);
+  }
 
   // 1. Open /tools index and launch the interactive agent cost calculator.
   await page.goto(`${origin}/tools`);
@@ -225,7 +240,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
 
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
-  await page.goto(`${origin}/tools/no-such-tool`);
+  await checkMissing("/tools/no-such-tool");
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
   await page.getByRole("link", { name: "Browse all tools", exact: true }).click();
   await page.waitForURL(`${origin}/tools`);
@@ -247,7 +262,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "04-compare-codex-claude.png");
 
-  await page.goto(`${origin}/compare/no-such-comparison`);
+  await checkMissing("/compare/no-such-comparison");
   await page
     .getByRole("heading", { level: 1, name: "Comparison not found.", exact: true })
     .waitFor();
@@ -319,7 +334,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "04b-forum-thread.png");
 
-  await page.goto(`${origin}/forum/no-such-thread`);
+  await checkMissing("/forum/no-such-thread");
   await page
     .getByRole("heading", { level: 1, name: "Forum thread not found." })
     .waitFor();
@@ -343,7 +358,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/models/:slug desktop");
-  await page.goto(`${origin}/models/no-such-model`);
+  await checkMissing("/models/no-such-model");
   await page
     .getByRole("heading", { level: 1, name: "Model pricing guide not found." })
     .waitFor();
@@ -366,7 +381,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/templates/:slug desktop");
-  await page.goto(`${origin}/templates/no-such-template`);
+  await checkMissing("/templates/no-such-template");
   await page
     .getByRole("heading", { level: 1, name: "Stack blueprint not found." })
     .waitFor();
@@ -403,6 +418,9 @@ try {
     "/compare/local-subscription-routing-vs-api-gateways",
     "/docs/coding-agent-sandboxing-and-permissions",
     "/docs/authenticated-browser-workflows-and-human-handoff",
+    "/docs/vapor-browser",
+    "/compare/vapor-browser-vs-playwright-mcp",
+    "/compare/vapor-browser-vs-agent-browser-and-browser-use",
     "/compare/vapor-music-vs-strudel-and-sonic-pi",
     "/compare/user-journey-verification-vs-visual-regression",
     "/docs/git-worktrees-for-coding-agents",
@@ -420,6 +438,13 @@ try {
   ]) {
     await page.goto(`${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    if (route.startsWith("/compare/vapor-browser-")) {
+      const mb = (browserArchive.unpackedBytes / 1_000_000).toFixed(1);
+      await page.getByText(`Vapor Browser ${browserArchive.version}, ${mb} MB unpacked`, { exact: false }).first().waitFor();
+    }
+    if (route === "/docs/vapor-browser") {
+      await page.getByText("handoff request, handoff status", { exact: false }).first().waitFor();
+    }
     await assertNoOverflow(page, `${route} 320px phone`);
   }
   await page.goto(`${origin}/tools/agent-cost-calculator`);

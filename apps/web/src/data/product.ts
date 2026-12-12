@@ -3,6 +3,7 @@
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
+  cumulus: "brew install vaportown/tap/cumulus",
   mac: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/main/scripts/install.sh | sh -s -- --with-vapor",
   cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
@@ -26,6 +27,14 @@ export const REPOS = {
   diagrams: "https://github.com/vaportown/vapor-diagrams",
 } as const;
 
+// claim[browser.commands]
+export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
+
+export const CUMULUS_VERSION = "0.2.0";
+// claim[tools.cumulus.install]
+export const CUMULUS_RUST = "1.90";
+// claim[tools.cumulus.install]
+export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
 export const VLINT_VERSION = "0.8.0";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 

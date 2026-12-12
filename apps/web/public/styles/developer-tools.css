@@ -15,6 +15,9 @@
 .dev-row .section-lead { margin: 14px 0; }
 .dev-row .eyebrow-quiet { margin-bottom: 10px; }
 .dev-row .code-caption { overflow-wrap: anywhere; }
+.dev-files { margin-top: 14px; }
+.dev-files summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
+.dev-files .code-frame { margin: 14px 0 0; }
 .dev-example {
   margin: 0;
   padding: clamp(14px, 2vw, 24px);

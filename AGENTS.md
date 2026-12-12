@@ -146,28 +146,37 @@ Paired Pro devices select a host for `GET /api/relay/v1/registry` or `POST /api/
 
 ## Review claims when products change
 
-Run Cumulus with local checkouts of the tools and Vapor. Stage new documents before checking tracked file patterns.
+Install the [native Cumulus CLI](https://github.com/vaportown/cumulus) and keep sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, and `vapor-trail`. Stage new documents before checking tracked file patterns. The site command supplies these repository paths to Cumulus.
 
 ```sh
-../cumulus/cumulus affected --since origin/main --repo cumulus=../cumulus --repo spec=../vapor-spec --repo vlint=../vlint --repo vapor=../vapor
+npm run content:review -- affected --since origin/main --summary
+npm run content:review -- candidates
+npm run content:review -- check --summary
 ```
 
-Add `--in vlint` to compare vlint with its own base revision. Use `check` for broken references and `candidates` for unmarked lines. Read the review instructions in `cumulus.json` before editing. A matching phrase identifies a passage to inspect. Verify each assertion against the applicable release or service.
+Add `--in vlint` to compare vlint with its own base revision. Omit `--summary` for passages. Review unmarked candidates and follow the instructions in `cumulus.json` against the applicable release or service.
 
 Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for generated text. Add a watch for repeated instructions. Check HTML, Markdown, and metadata together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
 
 ### Inspect published passages
 
-Run `npm run build` and `python3 scripts/content-review.py`. The script reads the HTML and Markdown in the client build. It writes a separate inventory outside the public directory. Each nonempty passage in `apps/web/dist/cumulus/passages.jsonl` has its document, extracted line, text, matching watches, and review signals. A signal suggests a question about compatibility, numbers, commands, or another changeable detail. It cannot establish accuracy.
+Run `npm run build` and `npm run content:review`. Both run offline after dependency installation. To test a local Rust build, set `CUMULUS_BIN` to its executable path. The review checks the source registry, replays the published example in a temporary Git repository, and runs Cumulus over the built HTML, Markdown, public text files, and feeds.
 
-From the repository root with sibling checkouts, inspect the impact of a Vapor change on the published pages.
+Read `apps/web/dist/cumulus/passages.jsonl` outside the public directory. Each record gives the document, text, watches, and signals for a passage. `extractedLine` counts HTML passages or Markdown lines. `line` addresses the generated text file. Blank lines keep unrelated edits out of a passage’s fingerprint.
+
+`coverage.json` lists the documents for each claim and counts unassigned signals. `config/public-claims.json` names the routes where each topic must appear. A missing sitemap document or a dropped watch on one of these routes fails review. Rebuild after copy edits and rerun the review when you change sources or watches.
+
+CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/verify-content.mjs` when upgrading a release. For Cumulus, update the action pin and product version together, verify the Homebrew formula, and run the article’s Cargo replay.
+
+Before publishing a monthly price, run `npm run content:plans` after the build. This separate live check reads the public billing endpoint. If the amount, currency, or interval differs from `config/public-plans.json`, review every listed passage. Update the snapshot and watch phrases with the copy. An unavailable plan leaves the review open.
+
+Before updating the browser comparison, run `npm run content:browser`. It verifies the immutable ZIP against GitHub’s signed release and compares its digest and unpacked byte count with `apps/web/src/data/browser-archive.json`. Update the release URL in `cumulus.json` with the snapshot and source pin.
+
+From the site root, query published passages for a change in Vapor Browser or export a claim for retrieval.
 
 ```sh
-site=$PWD
-(
-  cd apps/web/dist/cumulus
-  cumulus affected --in vapor --since origin/main --repo site="$site" --repo vapor="$site/../vapor" --repo spec="$site/../vapor-spec" --repo vlint="$site/../vlint" --repo cumulus="$site/../cumulus"
-)
+npm run content:review -- --published affected --in browser --since origin/main
+npm run --silent content:review -- --published chunks browser.commands
 ```
 
-The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.
+The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. A watch without any published match fails review. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.

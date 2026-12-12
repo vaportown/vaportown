@@ -884,6 +884,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "../../apps/web/blog/landing-prerender.mjs"
     );
 
+    const { BROWSER_COMMANDS } = await import("../../apps/web/src/data/product.ts");
     const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
       readonly route: string;
@@ -918,7 +919,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/browser",
         heading: "Share one web sign-in across every coding agent",
-        mustInclude: [INSTALL.browser, "WKWebsiteDataStore", "--epoch", 'href="/docs/vapor-browser"'],
+        mustInclude: [INSTALL.browser, BROWSER_COMMANDS, "WKWebsiteDataStore", "--epoch", 'href="/docs/vapor-browser"'],
       },
       {
         route: "/pricing",

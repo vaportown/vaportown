@@ -96,6 +96,7 @@ function PublicProTerms() {
           </button>
         </div>
       )}
+      {/* claim[pro.trial] */}
       <p>Eligible accounts get the first 30 days free.</p>
     </div>
   );

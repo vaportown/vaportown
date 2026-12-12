@@ -127,7 +127,7 @@ vapor pool ls`,
             ["vapor & vapord", "CLI wrapper, TUI dashboard, pool commands, and plugins", "macOS (Apple silicon) or Linux (x86_64, ARM64); any terminal"],
             ["Vapor for Mac", "⌘⇧V menu bar popover and ⌘O desktop session window", "Apple silicon Mac, macOS 14+; pane dispatch uses Rex"],
             ["vapor dispatch", "Place tasks into tiled 2×2 terminal panes from the shell", "Rex terminal and local vapord"],
-            ["Vapor Browser", "Shared web sign-ins, 18 CLI/MCP tools, and standalone desktop browsing", "Apple silicon Mac, macOS 14+; bundled in Vapor.app or standalone"],
+            ["Vapor Browser", "Share web sign-ins across the CLI, MCP clients, and desktop browser", "Apple silicon Mac, macOS 14+; bundled in Vapor.app or standalone"],
             ["Claude reset helper", "One-click claude.ai Reset for free automation", "Apple silicon Mac, macOS 14+; optional standalone plugin"],
             ["Vapor Pro (monthly or yearly; see vapor.town/pricing)", "Multi-machine Cloud Relay, Vapor for iOS, and cross-device workspace sync", "Vapor account; outbound HTTPS only"],
           ],
@@ -502,17 +502,18 @@ vapor-browser profiles   # list named profiles and open tabs`,
       },
       {
         id: "commands",
-        heading: "18 CLI commands and MCP tools",
+        heading: "Use the CLI and MCP tools",
         paragraphs: [
-          "All 18 page and workflow commands are exposed identically on the CLI and over MCP.",
-          "Running snapshot lists clickable elements with short @eN labels and a page version number (--epoch). Every click or type checks `--epoch <N>` so actions stop safely if the page changed.",
+          "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands.",
+          "Run `vapor-browser snapshot` to get element references like @e7 and a page version. Pass that version with `--epoch` when you click or type. Take another snapshot after the page changes and use the new references and version.",
         ],
         table: {
-          headers: ["Group", "Commands / MCP tools"],
+          headers: ["Group", "CLI commands"],
           rows: [
             ["Navigation & tabs", "tabs, open, navigate, back, reload, wait, close"],
             ["Page interaction", "snapshot, click, type, press, eval"],
-            ["Inspection & handoff", "logs, screenshot, show"],
+            ["Inspection", "read, logs, screenshot, history search"],
+            ["Sign-in and handoff", "login, show, handoff request, handoff status"],
             ["Workflows", "teach, capabilities, run"],
           ],
         },
@@ -523,6 +524,7 @@ vapor-browser profiles   # list named profiles and open tabs`,
             code: `vapor-browser open https://console.example.com --profile work
 vapor-browser snapshot tab_1
 vapor-browser click tab_1 @e7 --epoch 1
+vapor-browser snapshot tab_1    # Use the ref and epoch in this result.
 vapor-browser type tab_1 @e3 "atlas-api" --epoch 2 --submit
 vapor-browser wait tab_1 --text "Deployed"
 vapor-browser screenshot tab_1 --out deploy.png
@@ -1845,7 +1847,7 @@ args = ["mcp"]`,
         id: "sync-and-teach",
         heading: "Syncing skills and recording browser workflows",
         paragraphs: [
-          "Vapor Browser ships both a low-token CLI skill and an identical MCP server. Run `setup-agents` once to sync SKILL.md instructions across Claude Code, Codex CLI, and Antigravity, or record a multi-step browser action once with `teach` so agents can replay it as a named capability.",
+          "Run `vapor-browser setup-agents` to install the CLI skill for Claude Code, Codex, and Antigravity. Record a workflow with `teach` and replay it by name from the CLI or an MCP client.",
         ],
         codeBlocks: [
           {
@@ -2272,7 +2274,7 @@ trail sync && trail status`,
         heading: "Why always-on skill agents need isolated WebKit profiles",
         paragraphs: [
           "OpenClaw skills and portable SKILL.md workflows routinely inspect dashboards, documentation portals, staging previews, and issue trackers. Driving personal Chrome via remote debugging exposes personal cookies to prompt injection and hits SingletonLock errors as soon as two agents browse concurrently.",
-          "Vapor Browser runs a 7.3 MB macOS WKWebView daemon on 127.0.0.1:7846 where each named profile (--profile staging, --profile bot-github) maps to its own UUIDv5 website data store. Multiple agents across OpenClaw, Claude Code, Codex CLI, and Antigravity can open tabs in the same signed-in profile simultaneously.",
+          "Vapor Browser runs a local WebKit service on 127.0.0.1:7846. Each named profile has its own website data store. Open tabs with `--profile staging` in OpenClaw, Claude Code, Codex, or Antigravity to share one sign-in.",
         ],
       },
       {

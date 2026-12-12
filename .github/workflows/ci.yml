@@ -79,8 +79,14 @@ jobs:
         run: npm run buildlog:check
       - name: Build web app
         run: npm run build
-      - name: Index published passages and check the Vapor license description
-        run: python3 scripts/content-review.py
+      - name: Install the verified Cumulus release
+        id: cumulus
+        uses: vaportown/cumulus@b698067ba6b4e47f7c8be0d29ef7161b4a8dd7c2 # v0.2.0
+      - name: Check source and rendered claims
+        env:
+          CUMULUS_COMMIT: ${{ steps.cumulus.outputs.commit }}
+          CUMULUS_TAG: ${{ steps.cumulus.outputs.tag }}
+        run: npm run content:verify
       - name: Exercise the deployable Worker and Durable Object in workerd
         env:
           VAPOR_TEST_BUILT_WORKER: "1"

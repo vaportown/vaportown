@@ -324,12 +324,15 @@ try {
   const drift = "/blog/documentation-drift";
   await page.goto(origin + drift);
   await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
-  assert.match(await page.locator(".vb-prose").innerText(), /python3 cumulus\/tests\/replay.py vapor/);
+  const replay = "cargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor";
+  assert.ok((await page.locator(".vb-prose").innerText()).includes(replay));
   await assertSyntaxHighlighting(page, "Cumulus replay");
   await assertNoOverflow(page, "Cumulus desktop");
   const markdown = await page.request.get(origin + drift + ".md");
   assert.equal(markdown.status(), 200);
-  assert.ok((await markdown.text()).includes("<!-- claim[land.forges] -->"));
+  const article = await markdown.text();
+  assert.ok(article.includes("<!-- claim[land.forges] -->"));
+  assert.ok(article.includes(replay));
   assert.ok(rssText.includes(drift));
   assert.ok(llmsText.includes(drift + ".md"));
 
