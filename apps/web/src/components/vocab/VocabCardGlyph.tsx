@@ -560,7 +560,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <path d="M 45 52 L 41 56 L 45 60" fill="none" stroke={INK} strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           {/* [1] */}
           <rect x="65" y="40" width="30" height="32" rx="5" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="80" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.55">
+          <text x="80" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.75">
             1
           </text>
           {/* [2*] active */}
@@ -570,7 +570,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           </text>
           {/* [3] */}
           <rect x="145" y="40" width="30" height="32" rx="5" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="160" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.55">
+          <text x="160" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.75">
             3
           </text>
           {/* [>] */}
@@ -590,7 +590,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           {/* Right avatar */}
           <circle cx="156" cy="56" r="22" fill={LIGHT} stroke={PAPER} strokeWidth="3" />
           <circle cx="156" cy="56" r="20.5" fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="1.25" />
-          <text x="156" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fontWeight="700" fill={INK} fillOpacity="0.55">
+          <text x="156" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fontWeight="700" fill={INK} fillOpacity="0.75">
             +3
           </text>
           {/* Center focal avatar with status ring */}
@@ -1054,7 +1054,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <text x="120" y="38" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.85" letterSpacing="4">
             1042.80
           </text>
-          <text x="120" y="61" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.55" letterSpacing="4">
+          <text x="120" y="61" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.75" letterSpacing="4">
             0811.15
           </text>
           <text x="120" y="84" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={ACCENT} letterSpacing="4">
@@ -1399,11 +1399,10 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
     case "defect-contrast":
       return (
         <g>
-          {/* Pale washed-out text on paper */}
-          <rect x="28" y="16" width="106" height="80" rx="6" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="81" y="69" textAnchor="middle" fontFamily={MONO} fontSize="34" fontWeight="700" fill={INK} fillOpacity="0.16">
-            Aa
-          </text>
+          {/* Show the failing pair as adjacent swatches so every label stays legible. */}
+          <rect x="28" y="16" width="106" height="80" rx="6" fill="#ffffff" />
+          <path d="M 81 16 H 128 Q 134 16 134 22 V 90 Q 134 96 128 96 H 81 Z" fill="#b3b3b3" />
+          <rect x="28" y="16" width="106" height="80" rx="6" fill="none" stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
           {/* Red 2.1:1 fail bar */}
           <text x="148" y="38" fontFamily={MONO} fontSize="13" fontWeight="700" fill={ERR}>
             2.1:1
@@ -1411,7 +1410,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <rect x="148" y="48" width="64" height="8" rx="4" fill={INK} fillOpacity="0.12" />
           <rect x="148" y="48" width="22" height="8" rx="4" fill={ERR} />
           <rect x="148" y="66" width="50" height="22" rx="4" fill={ERR} fillOpacity="0.14" stroke={ERR} strokeWidth="1.25" />
-          <text x="173" y="81" textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={ERR}>
+          <text x="173" y="81" textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={INK}>
             FAIL
           </text>
         </g>

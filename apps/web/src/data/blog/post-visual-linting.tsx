@@ -254,7 +254,7 @@ function GutterGeometryDiagram() {
         </text>
         {/* 20px red callout */}
         <rect x="28" y="86" width="316" height="20" fill="rgba(232, 93, 42, 0.24)" />
-        <text x="186" y="100" textAnchor="middle" fill="#9c2f0c" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)">
+        <text x="186" y="100" textAnchor="middle" fill="#681b04" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)">
           10px margin + 10px grid padding = 20px
         </text>
         <rect x="28" y="106" width="316" height="34" rx="8" fill="#141414" />
@@ -263,7 +263,7 @@ function GutterGeometryDiagram() {
         </text>
         {/* 10px bottom gap */}
         <rect x="28" y="140" width="316" height="10" fill="rgba(56, 189, 248, 0.28)" />
-        <text x="336" y="149" textAnchor="end" fill="#0b4f6c" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
+        <text x="336" y="149" textAnchor="end" fill="#062c3c" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
           10px
         </text>
         <rect x="16" y="150" width="340" height="52" rx="4" fill="#0c1624" />
@@ -281,7 +281,7 @@ function GutterGeometryDiagram() {
           section.panel (margin-bottom: 10px)
         </text>
         <rect x="416" y="86" width="316" height="10" fill="rgba(16, 185, 129, 0.28)" />
-        <text x="724" y="95" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
+        <text x="724" y="95" textAnchor="end" fill="#022e20" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
           10px
         </text>
         <rect x="416" y="96" width="316" height="34" rx="8" fill="#141414" />
@@ -289,7 +289,7 @@ function GutterGeometryDiagram() {
           .sl-footer-bar (padding-top: 0)
         </text>
         <rect x="416" y="130" width="316" height="10" fill="rgba(16, 185, 129, 0.28)" />
-        <text x="724" y="139" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
+        <text x="724" y="139" textAnchor="end" fill="#022e20" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)">
           10px
         </text>
         <rect x="404" y="140" width="340" height="62" rx="4" fill="#0c1624" />
