@@ -327,6 +327,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     const wranglerRaw = readFileSync(path.join(ROOT, "apps/web/wrangler.jsonc"), "utf8");
     assert.ok(wranglerRaw.includes('"/ra"'), "wrangler.jsonc run_worker_first must include /ra");
     assert.ok(wranglerRaw.includes('"/ra/*"'), "wrangler.jsonc run_worker_first must include /ra/*");
+    assert.ok(wranglerRaw.includes('"/vocab"'), "wrangler.jsonc run_worker_first must include /vocab");
+    assert.ok(wranglerRaw.includes('"/vocab/*"'), "wrangler.jsonc run_worker_first must include /vocab/*");
   });
 
   it("negotiates Accept: text/markdown vs text/html deterministically across arbitrary q-weights", async () => {

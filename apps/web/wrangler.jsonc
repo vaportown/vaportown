@@ -25,6 +25,8 @@
       "/browser",
       "/ra",
       "/ra/*",
+      "/vocab",
+      "/vocab/*",
       "/compare",
       "/compare/*",
       "/tools",
