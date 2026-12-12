@@ -12,11 +12,10 @@ export async function verifySiteTypography(page, origin) {
     ["/docs", ".docs-nav-list"], ["/harness", ".hero-claim"],
     ["/app", ".hero-claim"], ["/studio", ".hero-claim"], ["/forum", ".hero-claim"],
     ["/browser", ".hero-claim"], ["/download", "h1"], ["/compare", "h1"],
-    ["/buildlog", ".bv-day-card"], ["/vision", ".vv-thesis-card"], ["/blog", ".vb-title"], ["/blog/no-such-essay", ".vb-title"],
+    ["/buildlog", ".bv-day-card"], ["/vision", ".vv-thesis-card"], ["/blog", ".vb-title"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
     ["/music/transfer", "#file"],
-    ["/docs/no-such-guide", ".docs-title"], ["/no-such-route", ".docs-title"],
   ]);
   const webglRoutes = [
     ["/music", "#field"],
@@ -24,8 +23,9 @@ export async function verifySiteTypography(page, origin) {
   ];
   const readings = [];
 
-  async function checkRoute(path, marker, navTimeout) {
-    await page.goto(origin + path, navTimeout ? { timeout: navTimeout } : undefined);
+  async function checkRoute(path, marker, { navTimeout, status = 200 } = {}) {
+    const response = await page.goto(origin + path, navTimeout ? { timeout: navTimeout } : undefined);
+    assert.equal(response?.status(), status, path);
     await page.locator(marker).first().waitFor({ state: "attached" });
     if (path === "/docs") {
       const guides = await page.locator(".docs-nav-list a").evaluateAll(links => links.map(a => a.pathname));
@@ -64,6 +64,10 @@ export async function verifySiteTypography(page, origin) {
 
   for (const [path, marker] of routes) {
     await checkRoute(path, marker);
+  }
+
+  for (const path of ["/blog/no-such-essay", "/docs/no-such-guide", "/no-such-route"]) {
+    await checkRoute(path, ".not-found-heading", { status: 404 });
   }
 
   // Verify signed-in Account & Cloud Relay banners (active Pro + empty devices) and negative control before WebGL pages.
@@ -128,7 +132,7 @@ export async function verifySiteTypography(page, origin) {
 
   // Check WebGL documents last and release their renderer state before compact navigation runs.
   for (const [path, marker] of webglRoutes) {
-    await checkRoute(path, marker, 30_000);
+    await checkRoute(path, marker, { navTimeout: 30_000 });
   }
   await page.goto("about:blank", { timeout: 30_000 });
   return readings;

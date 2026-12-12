@@ -198,7 +198,7 @@ export default defineConfig({
       expect: (page) => assertSyntaxHighlighting(page, "vocab-skill"),
     },
     auth: "/auth",
-    "not-found": { url: "/no-such-coordinate", status: 200 },
+    "not-found": { url: "/no-such-coordinate", status: 404 },
     "docs-menu": {
       url: "/harness",
       views: ["desktop", "901x640", "901x420"],

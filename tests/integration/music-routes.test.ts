@@ -90,7 +90,7 @@ it("resolves text scores, signed scores, the guide and history transfer to their
   assert.equal((await worker.fetch(new Request(origin + "/music/v18.payload/extra"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music/docs/more"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music", { method: "POST" }), env)).status, 405);
-  assert.equal(requested.length, hits);
+  assert.deepEqual(requested.slice(hits), [origin + "/404/", origin + "/404/", origin + "/404/"]);
 });
 
 it("tells agents where the music skill is", async () => {
