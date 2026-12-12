@@ -55,11 +55,36 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     agent.send(JSON.stringify({ type: "rpc_response", request_id: close.request_id, status: 200, body: { outcome: "closed" } }));
     assert.deepEqual(await (await archiving).json(), { outcome: "closed" });
     const incomingForum = messageWhere(agent, event => event.type === "rpc_request");
-    const loadingForum = request("/api/relay/v1/forum/snapshot?host_id=mac1&project=Project%20A");
+    const loadingForum = request("/api/relay/v1/forum/snapshot?host_id=mac1&project=Project%20A&post=hidden&offset=4");
     const forum = await incomingForum;
     assert.equal(forum.path, "/v1/forum/snapshot?project=Project+A");
     agent.send(JSON.stringify({ type:"rpc_response", request_id:forum.request_id, status:200, body:{ threads:[] } }));
     assert.deepEqual(await (await loadingForum).json(), { threads:[] });
+    // spec[verify forum.view.documents]
+    const thread = "/api/relay/v1/forum?host_id=mac1&project=C%2B%2B%20%26%20D&thread=t-1";
+    for (const offset of ["", "&offset=0", "&offset=16384", "&offset=9007199254740993"]) {
+      const incoming = messageWhere(agent, event => event.type === "rpc_request");
+      const loading = request(thread + "&post=p_2" + offset + "&ignored=1");
+      const rpc = await incoming;
+      const oversized = offset === "&offset=9007199254740993";
+      const page = oversized ? { error: "Invalid post offset" } : {
+        kind: "thread_view", thread_id: "t-1", next: { post: "p_3", offset: 0 },
+        start: { post: "p_2", offset: offset === "&offset=16384" ? 16384 : 0 },
+        posts: [{ id: "p_2", author: "A", body: offset === "&offset=16384" ? "🍃".repeat(31_000) : "Reply" }],
+      };
+      agent.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: oversized ? 400 : 200, body: page }));
+      const response = await loading;
+      assert.equal(response.status, oversized ? 400 : 200);
+      assert.deepEqual(await response.json(), page);
+      assert.equal(rpc.method, "GET");
+      assert.equal(rpc.path, "/v1/forum?project=C%2B%2B+%26+D&thread=t-1&post=p_2" + offset);
+    }
+    for (const invalid of ["&offset=1", "&post=", "&post=p&offset=", "&post=p&offset=-1", "&post=p&offset=1&offset=2", "&post=p&post=q",
+      "&post=p&thread=other", "&post=p&project=other", "&post=p&host_id=mac1", "&post=p&hostId=mac1"]) {
+      assert.equal((await request(thread + invalid)).status, 400);
+    }
+    assert.equal((await request("/api/relay/v1/forum?host_id=mac1&project=demo&post=p")).status, 400);
+    assert.equal((await request("/api/relay/v1/forum?host_id=offline&project=demo&thread=t&post=p")).status, 503);
     const bytes = new Uint8Array([137,80,78,71,13,10,26,10]);
     const digest = Buffer.from(await crypto.subtle.digest("SHA-256",bytes)).toString("hex");
     const incomingIcon = messageWhere(agent, event => event.type === "rpc_request");

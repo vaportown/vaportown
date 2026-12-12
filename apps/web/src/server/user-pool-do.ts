@@ -261,6 +261,27 @@ function asStr(val: unknown): string | null {
   return typeof val === "string" && val.trim().length > 0 ? val.trim() : null;
 }
 
+// spec[impl forum.view.documents]
+/** Scope cursors to thread reads. Forward decimal offsets as text for the host to
+ * check against the post without rounding them through a JavaScript number. */
+export function forumHostQuery(params: URLSearchParams, threadRead: boolean): URLSearchParams | null {
+  const query = new URLSearchParams();
+  for (const key of ["project", "thread"]) {
+    const value = params.get(key);
+    if (value) query.set(key, value);
+  }
+  if (!threadRead || (!params.has("post") && !params.has("offset"))) return query;
+  const post = params.get("post");
+  const offset = params.get("offset");
+  if (!query.has("thread") || !post || !/^[A-Za-z0-9_-]{1,128}$/.test(post) ||
+      (offset !== null && !/^[0-9]{1,20}$/.test(offset)) ||
+      params.getAll("host_id").length + params.getAll("hostId").length > 1 ||
+      ["project", "thread", "post", "offset"].some(key => params.getAll(key).length > 1)) return null;
+  query.set("post", post);
+  if (offset !== null) query.set("offset", offset);
+  return query;
+}
+
 /** Credentials and machine-local auth paths never cross the cloud relay boundary. */
 export function redactRelayValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redactRelayValue);
@@ -2424,11 +2445,8 @@ export class UserPoolDO {
       if (!explicitHostId && this.hosts.size > 1) return jsonResponse({ error: "Select a Forum host" }, 409);
       const host = this.selectTargetHost({ explicitHostId });
       if (!host) return jsonResponse({ error: "Forum host is offline" }, 503);
-      const query = new URLSearchParams();
-      for (const key of ["project", "thread"]) {
-        const value = url.searchParams.get(key);
-        if (value) query.set(key, value);
-      }
+      const query = forumHostQuery(url.searchParams, forumRead && relaySubPath === "/v1/forum");
+      if (!query) return jsonResponse({ error: "Select one Forum thread and post for this page" }, 400);
       return this.dispatchRpcToHost(host, method, query.size ? `${relaySubPath}?${query}` : relaySubPath, body);
     }
 
