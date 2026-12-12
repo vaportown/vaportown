@@ -131,7 +131,7 @@ it("the deploy workflow passes billing and PostHog settings from the right GitHu
 it("checks the private calendar binding at deployment without sending mail or exposing its URL", async () => {
   const url = "https://calendar.app.google/fixtureOnly";
   const deployed = buildDeployWranglerConfig(base, { ...env, secrets: { ENTERPRISE_BOOKING_URL: url } }, sha);
-  assert.equal(JSON.stringify(deployed).includes(url), false);
+  assert.deepEqual(deployed, buildDeployWranglerConfig(base, env, sha), "the secret cannot affect public config");
   const { db, d1 } = createSqliteD1Shim();
   let sends = 0;
   try {
@@ -143,7 +143,13 @@ it("checks the private calendar binding at deployment without sending mail or ex
           USER_POOL_DO: { idFromName: (id) => id, get() { throw new Error("Health must not call a live account"); } },
           SEND_EMAIL: { async send() { sends++; } },
         });
-        assert.equal((await res.clone().text()).includes(url), false);
+        const { timestamp, ...health } = await res.clone().json() as { timestamp: string };
+        assert.equal(new Date(timestamp).toISOString(), timestamp);
+        assert.deepEqual(health, {
+          status: "ok", service: "vaportown", commitSha: sha,
+          auth: { mode: "live", emailBindingReady: true },
+          enterpriseBookingReady: value === url,
+        });
         return res;
       },
     });

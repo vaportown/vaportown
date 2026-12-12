@@ -17,7 +17,17 @@ const WEBHOOK_SECRET = "whsec_lifecycle_test";
 
 interface Call { readonly url: string; readonly method: string; readonly body: string }
 
-const CALENDAR = "https://calendar.app.google/syntheticOnly";
+const CALENDAR = new URL("https://calendar.app.google/syntheticOnly");
+
+function assertNoBookingLink(payload: unknown) {
+  const serialized = JSON.stringify(payload);
+  // Catch the fixture's booking ID even in encoded Stripe form fields or nested links.
+  assert.doesNotMatch(serialized, /syntheticOnly/);
+  for (const [href] of serialized.matchAll(/https?:\/\/[^"<>\s\\]+/gu)) {
+    assert.notEqual(new URL(href).hostname, CALENDAR.hostname);
+  }
+}
+
 interface Mail {
   from: string | { name: string; email: string };
   to: string;
@@ -151,7 +161,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
   const emails: Mail[] = [];
   let failBooking = false;
   const booking = opts.enterprise ? {
-    ENTERPRISE_BOOKING_URL: CALENDAR,
+    ENTERPRISE_BOOKING_URL: CALENDAR.href,
     EMAIL_FROM: "auth@vapor.town",
     SEND_EMAIL: { async send(input: unknown) {
       const message = input as Mail;
@@ -647,7 +657,7 @@ describe("Enterprise booking on the verified account", () => {
       })).json() as { devPreview: { token: string } };
       assert.equal(t.emails.length, 1);
       assert.match(t.emails[0]!.subject, /request a Vapor Enterprise call/);
-      assert.ok(!JSON.stringify([magic, t.emails]).includes(CALENDAR));
+      assertNoBookingLink([magic, t.emails]);
       assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
       assert.equal((await t.request(route)).status, 401);
       const verify = () => t.request("/api/auth/verify", {
@@ -669,13 +679,16 @@ describe("Enterprise booking on the verified account", () => {
       const message = t.bookings()[0]!;
       assert.deepEqual(message.from, { email: "auth@vapor.town", name: "Ben Guo" });
       assert.equal(message.to, email);
-      assert.ok(message.text.includes(CALENDAR));
-      assert.ok(message.html.includes(`href="${CALENDAR}"`));
+      const textLinks = message.text.split(/\s+/u).filter((word) => URL.canParse(word));
+      const htmlLinks = Array.from(message.html.matchAll(/\shref="([^"]+)"/gu), (match) => match[1]!);
+      for (const links of [textLinks, htmlLinks]) {
+        assert.deepEqual(links.map((link) => new URL(link).href), [CALENDAR.href]);
+      }
       const sent = await (await t.request(route, { headers: { cookie } })).json();
       assert.deepEqual(sent, { state: "sent", attemptedAtMs: t.now, canResend: false });
       const health = await (await t.request("/api/health")).json() as { enterpriseBookingReady: boolean };
       assert.equal(health.enterpriseBookingReady, true);
-      assert.ok(!JSON.stringify([waiting, body, sent, health, t.events(), t.calls]).includes(CALENDAR));
+      assertNoBookingLink([waiting, body, sent, health, t.events(), t.calls]);
       const deletion = await t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }) });
       assert.equal(deletion.status, 200);
       await t.flush();
