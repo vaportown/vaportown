@@ -16,6 +16,11 @@ console.log(JSON.stringify(owned.receipt));
 async function checkpoint(page, name) {
   if (!output) return;
   await mkdir(output, { recursive: true });
+  // A full-page screenshot does not scroll past lazy product shots.
+  await page.locator('img[loading="lazy"][src^="/product/"]').evaluateAll(images => Promise.all(images.map(image => {
+    image.loading = "eager";
+    return image.decode();
+  })));
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: join(output, name), fullPage: true });
 }
@@ -162,8 +167,21 @@ try {
   await page.waitForURL("**/app");
   await page.getByRole("heading", { level: 1, name: "Dispatch and unblock agents from Mac and iPhone" }).waitFor();
   await roundedMenuBars(page);
-  const shots = page.locator("img.ps-panel");
-  assert.ok(await shots.count() >= 8, "The Mac app tour must show every screen of the menu.");
+  const shots = await page.locator("img.ps-panel").evaluateAll(images => Promise.all(images.map(async image => {
+    image.loading = "eager";
+    await image.decode();
+    return {
+      src: image.getAttribute("src"),
+      alt: image.alt.trim(),
+      declared: [Number(image.getAttribute("width")), Number(image.getAttribute("height"))],
+      source: [image.naturalWidth, image.naturalHeight],
+    };
+  })));
+  assert.ok(new Set(shots.map(shot => shot.src)).size >= 8, "Show all eight Mac screens.");
+  for (const { src, alt, declared, source } of shots) {
+    assert.ok(alt, `Describe the screen in ${src}.`);
+    assert.deepEqual(source, declared.map(n => n * 2), `Match the native 2× capture in ${src}.`);
+  }
   assert.ok(await page.locator("img.ps-phone-img").count() >= 3, "The App page must showcase both the hero and tour iOS screens.");
   await page.getByRole("tab", { name: "routing.toml", exact: true }).click();
   assert.match(await page.getByRole("tabpanel").innerText(), /network = \["WS", "backoff", "socket"\]/);

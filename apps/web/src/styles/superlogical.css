@@ -128,6 +128,7 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
 
 /* Product shots: screenshots of the shipping UI, hung from a menu bar, framed on iPhone, or set in a window. */
 .ps-panel { display: block; width: 100%; max-width: 396px; height: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.42)); }
+.ps-settings { max-width: 960px; border-radius: 11px; }
 .ps-phone { max-width: 248px; }
 .ps-coastal-placeholder { aspect-ratio: 2 / 1; }
 .ps-duo, .ps-solo { margin: 0; padding-top: 29px; }

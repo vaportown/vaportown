@@ -314,7 +314,7 @@
         },
         {
           "action": "Follow The app, inspect the Mac and iOS screens plus the routing and plugin examples, and copy both.",
-          "expect": "The page opens at /app showing both Mac and iOS views. The copied rules are valid TOML and the plugin imports node:fs.",
+          "expect": "All eight Mac captures decode at twice their declared dimensions with text alternatives. The iOS views appear, the copied rules are valid TOML, and the plugin imports node:fs.",
           "image": "02-mac-app.png"
         },
         {
@@ -402,8 +402,13 @@
           "image": "01-offer.png"
         },
         {
-          "action": "Open Book a call at 320 px and enter an email.",
-          "expect": "Verification, Pro eligibility, and the emailed calendar link are explained before submission.",
+          "action": "Open Book a call at 320 px when pricing is unavailable. Enter an email and retry after a failed response.",
+          "expect": "Sign-in stays available. Reloading prices preserves the email and shows only the returned billing period.",
+          "image": "02-unavailable.png"
+        },
+        {
+          "action": "Reload with monthly and yearly pricing.",
+          "expect": "The phone shows Pro prices and the trial terms above the email field, separately from the Enterprise starting price.",
           "image": "02-verify.png"
         },
         {
@@ -442,6 +447,7 @@
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",
+        "apps/web/src/lib/billing-plans.ts",
         "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/AccountPage.tsx"
       ]

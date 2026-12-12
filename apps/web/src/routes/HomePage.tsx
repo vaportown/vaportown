@@ -265,20 +265,21 @@ export function HomePage() {
           <FeatureRow
             title={
               <>
-                Type a task and press <Kbd keys="cmd+return" platform="mac" />
+                Enter a prompt and press <Kbd keys="cmd+return" platform="mac" />
               </>
             }
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu's Home tab. One session is under Needs you, asking for permission to run a migration. Three more are under Working, each with its project and model."
+                alt="The Vapor menu lists one session waiting for permission under Needs you and three sessions under Working."
               />
             }
           >
             <p>
-              Pick a repository, or leave it on Auto so Vapor infers it from
-              your prompt, and choose Claude Code, Codex, or Antigravity. Vapor selects your
-              highest-remaining 5h/7d window, tiles up to four panes per tab in{" "}
+              Start with <code>@project</code> to name the repository, or let
+              Vapor infer it from your prompt. Choose a model or leave it on{" "}
+              <strong>Auto</strong>. Vapor picks a harness with quota, tiles up
+              to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
                 target="_blank"
@@ -319,13 +320,13 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four accounts in the Vapor menu, one line each. One Claude account is at its 5-hour limit and resets in 44 minutes, two show green meters, and the Codex account has a Claim Reset button."
+                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim Reset button."
               />
             }
           >
             <p>
               Every row shows 5-hour and weekly usage, remaining reset
-              countdowns when an account is depleted, and active session counts.
+              countdowns when a harness reaches its limit, and active session counts.
               The local <code>vapord</code> service queries Claude Code, Codex,
               and Antigravity directly instead of guessing from prompt length.
             </p>
@@ -336,7 +337,7 @@ export function HomePage() {
                 credentials in their native directory or Keychain slot.
               </li>
               <li>
-                Pause routing to any account when you want to reserve its quota
+                Pause routing to any harness when you want to reserve its quota
                 for later.
               </li>
             </ul>
