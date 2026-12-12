@@ -306,7 +306,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
       | some sess =>
           match sess.revokedAtMs with
           | some _ =>
-              { state := state, outcome := .ok (.sessionRevoked sessionId true) }
+              { state := state, outcome := .error .SESSION_REVOKED }
           | none =>
               let revoked : SessionRecord := { sess with revokedAtMs := some nowMs }
               let nextState : AuthMachineState :=
@@ -351,8 +351,8 @@ theorem passkey_replay_rejected
       { state := state, outcome := .error .PASSKEY_COUNTER_REPLAY } := by
   simp [step, hLookup, hReplay]
 
-/-- Revoking an already-revoked session is idempotent: it leaves the state unchanged
-    and preserves the revoked timestamp. -/
+/-- Repeating a revocation returns SESSION_REVOKED and preserves the state
+    and the original timestamp. -/
 theorem revoke_session_idempotent
     (policy : AuthPolicy) (state : AuthMachineState)
     (sessionId : String) (nowMs : Nat)
@@ -360,7 +360,7 @@ theorem revoke_session_idempotent
     (hLookup : lookup state.sessionsById sessionId = some sess)
     (hRevoked : sess.revokedAtMs = some revokedAt) :
     let res := step policy state (.revokeSession sessionId nowMs)
-    res.state = state ∧
+    res.outcome = .error .SESSION_REVOKED ∧ res.state = state ∧
       ∃ s', lookup res.state.sessionsById sessionId = some s' ∧
             s'.revokedAtMs = some revokedAt := by
   simp [step, hLookup, hRevoked]
@@ -375,7 +375,8 @@ theorem revoke_active_then_revoke_preserves_revoked
     (hActive : sess.revokedAtMs = none) :
     let r1 := step policy state (.revokeSession sessionId t1)
     let r2 := step policy r1.state (.revokeSession sessionId t2)
-    r2.state = r1.state ∧
+    r1.outcome = .ok (.sessionRevoked sessionId false) ∧
+      r2.outcome = .error .SESSION_REVOKED ∧ r2.state = r1.state ∧
       ∃ s', lookup r2.state.sessionsById sessionId = some s' ∧
             s'.revokedAtMs = some t1 := by
   dsimp only
