@@ -42,13 +42,21 @@ const BrowserPage = lazyWithRetry(
   () => import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
   "BrowserPage",
 );
-const RaLandingPage = lazyWithRetry(
-  () => import("./routes/RaPage").then((m) => ({ default: m.RaLandingPage })),
-  "RaLandingPage",
+const DeveloperPage = lazyWithRetry(
+  () => import("./routes/DeveloperPages").then((m) => ({ default: m.DeveloperPage })),
+  "DeveloperPage",
 );
-const RaDocPage = lazyWithRetry(
-  () => import("./routes/RaPage").then((m) => ({ default: m.RaDocPage })),
-  "RaDocPage",
+const CumulusPage = lazyWithRetry(
+  () => import("./routes/DeveloperPages").then((m) => ({ default: m.CumulusPage })),
+  "CumulusPage",
+);
+const VlintLandingPage = lazyWithRetry(
+  () => import("./routes/VlintPage").then((m) => ({ default: m.VlintLandingPage })),
+  "VlintLandingPage",
+);
+const VlintDocPage = lazyWithRetry(
+  () => import("./routes/VlintPage").then((m) => ({ default: m.VlintDocPage })),
+  "VlintDocPage",
 );
 const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
@@ -481,24 +489,36 @@ const townRoute = createRoute({
   },
 });
 
-const raRoute = createRoute({
+const developerRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra",
-  component: RaLandingPage,
+  path: "/developers",
+  component: DeveloperPage,
 });
 
-const raDocsIndexRoute = createRoute({
+const cumulusRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra/docs",
-  component: () => <RaDocPage slug="quickstart" />,
+  path: "/cumulus",
+  component: CumulusPage,
 });
 
-const raDocsSlugRoute = createRoute({
+const vlintRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra/docs/$slug",
-  component: function RaDocSlugView() {
-    const { slug } = raDocsSlugRoute.useParams();
-    return <RaDocPage slug={slug} />;
+  path: "/vlint",
+  component: VlintLandingPage,
+});
+
+const vlintDocsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vlint/docs",
+  component: () => <VlintDocPage slug="quickstart" />,
+});
+
+const vlintDocsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vlint/docs/$slug",
+  component: function VlintDocSlugView() {
+    const { slug } = vlintDocsSlugRoute.useParams();
+    return <VlintDocPage slug={slug} />;
   },
 });
 
@@ -534,9 +554,11 @@ const routeTree = rootRoute.addChildren([
   forumSlugRoute,
   browserRoute,
   vaporBrowserRoute,
-  raRoute,
-  raDocsIndexRoute,
-  raDocsSlugRoute,
+  developerRoute,
+  cumulusRoute,
+  vlintRoute,
+  vlintDocsIndexRoute,
+  vlintDocsSlugRoute,
   vocabIndexRoute,
   vocabSplatRoute,
   docsIndexRoute,

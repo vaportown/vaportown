@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { VLINT_RELEASE } from "../product";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../../components/CodeBlock";
 import {
@@ -13,10 +14,10 @@ import {
 } from "../../components/blog/TuftePrimitives";
 import type { BlogPostDocument, BlogPostMeta } from "./types";
 
-const CODE_FIRST_LOOK = `# Install ra and run a zero-config visual lint against any running URL
-npm install -D https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
+const CODE_FIRST_LOOK = `# Install vlint and run a zero-config visual lint against any running URL
+npm install -D ${VLINT_RELEASE} playwright-core
 npx playwright-core install chromium
-npx ra look http://127.0.0.1:4173/ --at desktop,phone
+npx vlint look http://127.0.0.1:4173/ --at desktop,phone
 
 # Example output (one actionable sentence per bug, zero baseline screenshots):
 #   uneven-gutter  div.sl-footer-bar "Vapor · vaportown © 2026" has uneven vertical gutters:
@@ -41,7 +42,7 @@ const CODE_GUTTER_BUG = `/* Before: why a 10px design token turned into 20px abo
   padding: 0 var(--gutter) var(--gutter);
 }`;
 
-const CODE_RA_CONFIG = `import { defineConfig } from "@hraness/ra";
+const CODE_VLINT_CONFIG = `import { defineConfig } from "@vaportown/vlint";
 
 export default defineConfig({
   app: { command: "npm run preview -- --port {port}" },
@@ -61,13 +62,13 @@ export default defineConfig({
 });`;
 
 const CODE_AGENT_WORKFLOW = `# 1. Snapshot structural positions & outline before a CSS refactor
-npx ra snap
+npx vlint snap
 
 # 2. Make edits, then inspect exact structural deltas and newly introduced findings
-npx ra diff
+npx vlint diff
 
 # 3. Gate every PR in GitHub Actions without storing or approving PNG baselines
-npx ra check`;
+npx vlint check`;
 
 interface ComparisonRow {
   readonly fontFlake: string;
@@ -81,9 +82,9 @@ interface ComparisonRow {
 const VISUAL_TESTING_ROWS: readonly ComparisonRow[] = [
   {
     approach: "Deterministic visual linter",
-    examples: "ra (MIT)",
+    examples: "vlint (MIT)",
     baselines: "None",
-    firstRunBugs: "Yes: checks 21 layout, gutter, sliver, hit-test, and painted WCAG rules",
+    firstRunBugs: "Yes: checks layout, gutter, sliver, hit-test, and painted WCAG rules",
     fontFlake: "Zero (measures real layout geometry & painted pixels)",
     bestFor: "PR CI gates, coding agent loops, catching overflow, clipping, uneven gutters, and contrast",
   },
@@ -120,9 +121,9 @@ const VISUAL_LINTING_MARKDOWN_BODY = `A passing unit test and a green Playwright
 
 Every human looking at the screenshot spotted both bugs in half a second. Neither bug tripped a unit test, a TypeScript check, or a traditional accessibility audit. And when we shipped a subtle range slider in the same PR, Linux Chrome's default light user-agent colors turned an unreadable grey value (\`2.92:1\` contrast) into a failure that never appeared on macOS.
 
-This is the gap **visual linting** closes. Unlike screenshot-based visual regression testing (Playwright \`toHaveScreenshot\`, Percy, Chromatic, Applitools, Argos CI, or Lost Pixel) and unlike passing screenshots to vision LLMs, **ra** ([vapor.town/ra](https://vapor.town/ra)) renders your real web app in headless Chromium and measures layout geometry, hit targets, vertical gutters, full-bleed edges, and painted pixels deterministically on the very first run, with zero baseline images.
+This is the gap **visual linting** closes. Unlike screenshot-based visual regression testing (Playwright \`toHaveScreenshot\`, Percy, Chromatic, Applitools, Argos CI, or Lost Pixel) and unlike passing screenshots to vision LLMs, **vlint** ([vapor.town/vlint](https://vapor.town/vlint)) renders your real web app in headless Chromium and measures layout geometry, hit targets, vertical gutters, full-bleed edges, and painted pixels deterministically on the very first run, with zero baseline images.
 
-> **Note (ra):** Open-source (MIT) visual linter now at [vapor.town/ra](https://vapor.town/ra), with every guide mirrored as Markdown and indexed at [/ra/llms.txt](https://vapor.town/ra/llms.txt).
+> **Note (vlint):** Open-source (MIT) visual linter now at [vapor.town/vlint](https://vapor.town/vlint), with every guide mirrored as Markdown and indexed at [/vlint/llms.txt](https://vapor.town/vlint/llms.txt).
 
 ## Why screenshot diffing and vision models break down for coding agents
 
@@ -135,14 +136,14 @@ When coding agents open multiple UI pull requests an hour, existing visual testi
 
 | Approach | Representative tools | Baselines needed | Catches first-run bugs? | Cross-OS font flake | Best for |
 | --- | --- | --- | --- | --- | --- |
-| Deterministic visual linter | ra (MIT) | None | Yes: 21 layout, gutter, sliver, hit-test & painted WCAG rules | Zero (measures layout tree & painted pixels) | PR CI gates, coding agent loops, overflow, clipping, uneven gutters, contrast |
+| Deterministic visual linter | vlint (MIT) | None | Yes: layout, gutter, sliver, hit-test & painted WCAG rules | Zero (measures layout tree & painted pixels) | PR CI gates, coding agent loops, overflow, clipping, uneven gutters, contrast |
 | Screenshot diffing | Playwright toHaveScreenshot, Percy, Chromatic, Applitools, Argos CI, Lost Pixel | Approved PNG per route & view | No: only diffs against prior approved image | High across macOS CoreText vs Linux FreeType | Design-system component libraries with human review queues |
 | Multimodal vision LLMs | GPT-4o / Claude / Gemini on screenshots | None | Unreliable (UI-Lens CVPR 2026: 50.04% overflow, 54.14% overlap) | Non-deterministic; downscales tall pages | Subjective hierarchy, illustration feel, and copy tone |
 | Static & DOM a11y linters | axe-core, Stylelint, eslint-plugin-jsx-a11y | None | ARIA & static CSS only (skips gradients, photos, cascade overflow) | Zero | Semantic accessibility roles and CSS syntax hygiene |
 
-## How ra lints rendered Chromium output in five readings
+## How vlint lints rendered Chromium output in five readings
 
-\`ra\` has two halves: **the world** (a fail-closed network sandbox that mocks browser replies, SSR upstreams, storage, cookies, and clocks, flagging any unexpected external request as \`outside\`) and **the look** (a deterministic visual linter that runs zero AI models).
+\`vlint\` has two halves: **the world** (a fail-closed network sandbox that mocks browser replies, SSR upstreams, storage, cookies, and clocks, flagging any unexpected external request as \`outside\`) and **the look** (a deterministic visual linter that runs zero AI models).
 
 1. **Layout boxes & text runs:** Compares Chromium's real post-cascade rectangles against the layout viewport, clipping ancestors, sibling text runs, icon glyphs, and natural image dimensions (\`page-scroll\`, \`cut-off\`, \`spill\`, \`overlap\`, \`off-center\`, \`uneven-gutter\`, \`edge-sliver\`, \`small-target\`, \`image\`, \`blank\`).
 2. **Scroll-stepped hit-testing:** Scrolls down the page in half-screen increments and calls \`elementFromPoint\` at the centre of every interactive control (\`covered\`), while ignoring open popovers, dialogs, and controls that scroll clear of a sticky bar.
@@ -152,7 +153,7 @@ When coding agents open multiple UI pull requests an hour, existing visual testi
 
 ## Designing uneven-gutter and edge-sliver with zero false positives
 
-The hardest part of visual linting is not detecting bugs; it is **staying completely quiet on valid designs**. A single false alarm sends a coding agent off to break a page that was right. In \`ra\`, every rule must pass two tests: it must fire on a planted bug in \`broken.html\` (or a dedicated fixture), and it must stay 100% silent across all deliberate tricky patterns in \`tricky.html\` and across all 18 pages of \`ra\`'s own documentation site.
+The hardest part of visual linting is not detecting bugs; it is **staying completely quiet on valid designs**. A single false alarm sends a coding agent off to break a page that was right. In \`vlint\`, every rule must pass two tests: it must fire on a planted bug in \`broken.html\` (or a dedicated fixture), and it must stay 100% silent across all deliberate tricky patterns in \`tricky.html\` and across all 18 pages of \`vlint\`'s own documentation site.
 
 ### Catching doubled non-collapsing gutters (\`uneven-gutter\`)
 
@@ -174,31 +175,31 @@ To catch that bug without flagging intentional asymmetric editorial whitespace, 
 
 An inset card with \`10px\` side gutters naturally wants \`10px\` of breathing room below it; that is valid design, never a bug. A **full-bleed** surface (\`left <= 1px\` and \`right >= viewportWidth - 1px\`, at least \`80px\` tall) stopping \`2px..32px\` short of the bottom of the document because of \`body { padding-bottom: 10px }\` is almost always an accidental gutter leak. \`edge-sliver\` verifies there is no text or control beneath the full-bleed surface and confirms the trailing sliver comes from padding or margin before reporting it.
 
-## Running ra locally, in CI, and inside coding agent loops
+## Running vlint locally, in CI, and inside coding agent loops
 
 \`\`\`bash
 ${CODE_FIRST_LOOK}
 \`\`\`
 
-For multi-state coverage across desktop, phone, and dark mode without touching live external APIs, add a \`ra.config.ts\` file:
+For multi-state coverage across desktop, phone, and dark mode without touching live external APIs, add a \`vlint.config.ts\` file:
 
 \`\`\`ts
-${CODE_RA_CONFIG}
+${CODE_VLINT_CONFIG}
 \`\`\`
 
-During a risky CSS or design-token refactor, pair \`ra snap\` and \`ra diff\` to see in plain English which elements moved, resized, appeared, or introduced new findings, then gate the pull request with \`ra check\`:
+During a risky CSS or design-token refactor, pair \`vlint snap\` and \`vlint diff\` to see in plain English which elements moved, resized, appeared, or introduced new findings, then gate the pull request with \`vlint check\`:
 
 \`\`\`bash
 ${CODE_AGENT_WORKFLOW}
 \`\`\`
 
-Read the full documentation, all 21 finding rules, and the coding-agent skill at [vapor.town/ra](https://vapor.town/ra) (or fetch the Markdown index at [vapor.town/ra/llms.txt](https://vapor.town/ra/llms.txt)). For tool-by-tool breakdowns, see [Playwright toHaveScreenshot vs. visual linting](https://vapor.town/compare/playwright-tohavescreenshot-vs-visual-linting) and [Applitools, Percy, Chromatic, and Argos CI alternatives](https://vapor.town/compare/applitools-percy-chromatic-alternatives).
+Read the full documentation, the finding rules, and the coding-agent skill at [vapor.town/vlint](https://vapor.town/vlint) (or fetch the Markdown index at [vapor.town/vlint/llms.txt](https://vapor.town/vlint/llms.txt)). For tool-by-tool breakdowns, see [Playwright toHaveScreenshot vs. visual linting](https://vapor.town/compare/playwright-tohavescreenshot-vs-visual-linting) and [Applitools, Percy, Chromatic, and Argos CI alternatives](https://vapor.town/compare/applitools-percy-chromatic-alternatives).
 `;
 
 const META: BlogPostMeta = {
   slug: "visual-linting-without-screenshots",
   title: "Visual linting without screenshots: catching CSS bugs in Chromium",
-  dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How ra lints rendered Chromium geometry and painted pixels directly.",
+  dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How vlint lints rendered Chromium geometry and painted pixels directly.",
   category: "Visual linting",
   publishedAt: "2026-12-08",
   readingMinutes: 12,
@@ -207,14 +208,14 @@ const META: BlogPostMeta = {
     { id: "two-real-bugs", label: "Two real bugs that slipped past tests" },
     { id: "why-screenshots-and-vlms-fail", label: "Why screenshot diffs and vision models fall short" },
     { id: "tool-comparison", label: "Comparing visual testing approaches" },
-    { id: "five-readings", label: "Inside ra's five deterministic Chromium readings" },
+    { id: "five-readings", label: "Inside vlint's five deterministic Chromium readings" },
     { id: "uneven-gutter-and-edge-sliver", label: "Designing uneven-gutter & edge-sliver with zero false positives" },
-    { id: "agent-and-ci-loop", label: "Running ra in local dev, CI, and coding agent loops" },
+    { id: "agent-and-ci-loop", label: "Running vlint in local dev, CI, and coding agent loops" },
   ],
   highlights: [
-    "Why non-collapsing margin + grid padding doubled our footer gutter from 10px to 20px, and how ra's uneven-gutter and edge-sliver rules catch both automatically.",
+    "Why non-collapsing margin + grid padding doubled our footer gutter from 10px to 20px, and how vlint's uneven-gutter and edge-sliver rules catch both automatically.",
     "Why pixel-diff tools (toHaveScreenshot, Percy, Chromatic, Applitools) cannot verify first-run screens and why vision LLMs averaged 50.04% on text overflow in CVPR 2026 UI-Lens.",
-    "How ra combines a fail-closed Chromium network sandbox with 21 zero-baseline layout, hit-test, and two-picture painted WCAG contrast checks.",
+    "How vlint combines a fail-closed Chromium network sandbox with zero-baseline layout, hit-test, and two-picture painted WCAG contrast checks.",
   ],
   review: {
     author: "Vapor Engineering",
@@ -299,7 +300,7 @@ function GutterGeometryDiagram() {
       <figcaption style={{ marginTop: 10, fontSize: 12.5, color: "var(--muted)" }}>
         CSS grid containers establish a new formatting context, preventing the final{" "}
         <code>.panel</code> bottom margin (10px) from collapsing into{" "}
-        <code>.sl-footer-content</code> top padding (10px). <code>ra</code>&apos;s{" "}
+        <code>.sl-footer-content</code> top padding (10px). <code>vlint</code>&apos;s{" "}
         <code>uneven-gutter</code> rule detects the resulting 20px vs 10px asymmetry and
         identifies the double-source boundary.
       </figcaption>
@@ -314,10 +315,10 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
     <>
       <ProseWithNote
         note={
-          <MarginNote id="note-ra-home" term="ra" number={1}>
+          <MarginNote id="note-ra-home" term="vlint" number={1}>
             Open-source (MIT) visual linter now at{" "}
-            <Link to="/ra">vapor.town/ra</Link>, with every guide mirrored as Markdown
-            and indexed at <a href="/ra/llms.txt">/ra/llms.txt</a>.
+            <Link to="/vlint">vapor.town/vlint</Link>, with every guide mirrored as Markdown
+            and indexed at <a href="/vlint/llms.txt">/vlint/llms.txt</a>.
           </MarginNote>
         }
       >
@@ -326,7 +327,7 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
           broken screen. While polishing the 3D seaside footer on{" "}
           <strong>vapor.town</strong> with{" "}
           <MarginTerm noteId="note-ra-home" number={1}>
-            ra
+            vlint
           </MarginTerm>
           , two subtle CSS layout regressions slipped past TypeScript, Vite, and our
           functional assertions: a stray{" "}
@@ -478,7 +479,7 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       </TufteScrollTable>
 
       <SectionHeading id="five-readings">
-        4. Inside ra&apos;s five deterministic Chromium readings
+        4. Inside vlint&apos;s five deterministic Chromium readings
       </SectionHeading>
 
       <ProseWithNote
@@ -491,7 +492,7 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
         }
       >
         <p>
-          <Link to="/ra">ra</Link> splits visual QA into two deterministic halves: a{" "}
+          <Link to="/vlint">vlint</Link> splits visual QA into two deterministic halves: a{" "}
           <strong>fail-closed network world</strong> (replaying browser replies, SSR
           upstreams, cookies, storage, and frozen clocks per state while flagging any
           leaked host as <code>outside</code>) and a <strong>five-reading visual linter</strong>{" "}
@@ -546,15 +547,15 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       <ProseWithNote
         note={
           <MarginNote id="note-tricky-fixture" term="Zero-false-positive gate" number={5}>
-            Every rule in ra is tested against both planted regressions in broken.html
-            and intentional edge cases in tricky.html plus all 18 pages of ra&apos;s
+            Every rule in vlint is tested against both planted regressions in broken.html
+            and intentional edge cases in tricky.html plus all 18 pages of vlint&apos;s
             own documentation site.
           </MarginNote>
         }
       >
         <p>
           A visual linter lives or dies on precision. One noisy false alarm sends a
-          coding agent to break a page that was right. In <code>ra</code>, every new rule
+          coding agent to break a page that was right. In <code>vlint</code>, every new rule
           must fire on a planted case in <code>broken.html</code> (or its own fixture)
           and pass our{" "}
           <MarginTerm noteId="note-tricky-fixture" number={5}>
@@ -562,7 +563,7 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
           </MarginTerm>{" "}
           on <code>tricky.html</code> (which packs deliberate ellipses, line clamps,
           scrollers, off-screen drawers, wide section breaks, and inset bottom cards),
-          plus all 18 pages of <code>ra</code>&apos;s own documentation site.
+          plus all 18 pages of <code>vlint</code>&apos;s own documentation site.
         </p>
       </ProseWithNote>
 
@@ -598,13 +599,13 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       </ul>
 
       <SectionHeading id="agent-and-ci-loop">
-        6. Running ra in local dev, CI, and coding agent loops
+        6. Running vlint in local dev, CI, and coding agent loops
       </SectionHeading>
 
       <p>
         Start with zero configuration against any running local server, then lock in
-        named visual-risk states in <code>ra.config.ts</code> and run{" "}
-        <code>ra check</code> in GitHub Actions without storing a single baseline PNG:
+        named visual-risk states in <code>vlint.config.ts</code> and run{" "}
+        <code>vlint check</code> in GitHub Actions without storing a single baseline PNG:
       </p>
 
       <CodeBlock
@@ -614,9 +615,9 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       />
 
       <CodeBlock
-        code={CODE_RA_CONFIG}
+        code={CODE_VLINT_CONFIG}
         lang="ts"
-        title="Name high-risk empty, error, and overflow states in ra.config.ts"
+        title="Name high-risk empty, error, and overflow states in vlint.config.ts"
       />
 
       <CodeBlock
@@ -626,9 +627,9 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       />
 
       <p>
-        Explore all 21 lint rules, worked recipes, and the coding-agent skill on the{" "}
-        <Link to="/ra">ra documentation hub</Link>, or inspect the source on{" "}
-        <a href="https://github.com/vaportown/ra" target="_blank" rel="noreferrer">
+        Explore the lint rules, worked recipes, and the coding-agent skill on the{" "}
+        <Link to="/vlint">vlint documentation hub</Link>, or inspect the source on{" "}
+        <a href="https://github.com/vaportown/vlint" target="_blank" rel="noreferrer">
           GitHub
         </a>
         .

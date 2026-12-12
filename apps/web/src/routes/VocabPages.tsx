@@ -77,7 +77,7 @@ function VocabHeroDemo() {
       </div>
       <div className="vv-hero-demo-foot">
         <span>
-          ra: <code>{primaryRa?.finding ?? "expect"}</code>
+          vlint: <code>{primaryRa?.finding ?? "expect"}</code>
         </span>
         <Link to={vocabTermPath(term)} className="sl-link">
           Inspect specimen →
@@ -168,7 +168,7 @@ export function VocabIndexPage() {
               <p className="hero-sub">
                 Exact names for UI primitives, layout geometry, motion physics, surface craft, and
                 visual defects. Each entry pairs a live @vaportown/ui specimen with copyable agent
-                prompts and deterministic ra visual lint rules.
+                prompts and deterministic vlint visual lint rules.
               </p>
 
               <div className="cta-row">
@@ -180,13 +180,13 @@ export function VocabIndexPage() {
                   <span>Install SKILL.md</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </Link>
-                <Link to="/ra" className="btn">
-                  <span>Explore ra linter</span>
+                <Link to="/vlint" className="btn">
+                  <span>Explore vlint linter</span>
                 </Link>
               </div>
               <p className="ps-note" style={{ marginTop: 12 }}>
                 {VOCAB_TERMS.length} terms · {VOCAB_COMPARISONS.length} comparisons ·{" "}
-                {enforcedCount} enforced ra rules ·{" "}
+                {enforcedCount} enforced vlint rules ·{" "}
                 <a href="/vocab.md" className="sl-link">
                   Markdown
                 </a>{" "}
@@ -212,12 +212,12 @@ export function VocabIndexPage() {
           <div className="section-head">
             <h2 className="section-title">
               {discipline === "design"
-                ? "Browse by pillar, alias, or ra finding"
+                ? "Browse by pillar, alias, or vlint finding"
                 : "Software engineering vocabulary track"}
             </h2>
             <p className="section-lead">
               {discipline === "design"
-                ? "Every card opens an interactive Fixed-vs-Broken workbench, exact coding-agent prompt grammar, and mapped ra findings."
+                ? "Every card opens an interactive Fixed-vs-Broken workbench, exact coding-agent prompt grammar, and mapped vlint findings."
                 : "The /vocab schema, DefinedTermSet JSON-LD, Markdown compiler, and llms.txt index support multiple disciplines without changing routes."}
             </p>
           </div>
@@ -277,7 +277,7 @@ export function VocabIndexPage() {
                     type="search"
                     className="vv-search"
                     aria-label="Filter vocabulary terms"
-                    placeholder="Filter by term, alias (pill tabs, min-width: 0), or ra rule..."
+                    placeholder="Filter by term, alias (pill tabs, min-width: 0), or vlint rule..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
@@ -350,7 +350,7 @@ export function VocabIndexPage() {
                             {primaryRa ? (
                               <span className="vv-ra-pill">
                                 <span className="vv-dot" data-status={primaryRa.status} />
-                                <span>ra:{primaryRa.finding}</span>
+                                <span>vlint:{primaryRa.finding}</span>
                               </span>
                             ) : null}
                           </div>
@@ -395,9 +395,9 @@ export function VocabIndexPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Executable Visual QA</div>
           <div className="section-head">
-            <h2 className="section-title">ra visual lint coverage matrix</h2>
+            <h2 className="section-title">vlint visual lint coverage matrix</h2>
             <p className="section-lead">
-              Every vocabulary entry maps to real ra v0.5.0 findings or tracked roadmap checks so
+              Every vocabulary entry maps to real vlint findings or tracked roadmap checks so
               documentation, components, and visual linting stay aligned.
             </p>
           </div>
@@ -405,7 +405,7 @@ export function VocabIndexPage() {
             <table className="vv-table">
               <thead>
                 <tr>
-                  <th>ra finding</th>
+                  <th>vlint finding</th>
                   <th>Coverage status</th>
                   <th>Mapped terms</th>
                   <th>Sample entries</th>
@@ -539,12 +539,12 @@ export function VocabTermPage({
         }
       >
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Interactive Specimen and ra Visual Linter</div>
+          <div className="eyebrow-quiet">Interactive Specimen and vlint Visual Linter</div>
           <div className="section-head">
             <h2 className="section-title">Live specimen: Fixed vs. Broken</h2>
             <p className="section-lead">
               Compare the passing @vaportown/ui implementation against the broken state, resize the
-              viewport, and inspect the exact ra finding.
+              viewport, and inspect the exact vlint finding.
             </p>
           </div>
           <VocabSpecimenLab term={term} initialBroken={initialBroken} />
@@ -611,9 +611,9 @@ export function VocabTermPage({
         <div className="panel-inner">
           <div className="eyebrow-quiet">Structural Specification</div>
           <div className="section-head">
-            <h2 className="section-title">Anatomy and ra visual lint rules</h2>
+            <h2 className="section-title">Anatomy and vlint visual lint rules</h2>
             <p className="section-lead">
-              Named structural parts, foundation tokens, and the deterministic checks ra runs to
+              Named structural parts, foundation tokens, and the deterministic checks vlint runs to
               verify rendered geometry and contrast.
             </p>
           </div>
@@ -633,10 +633,10 @@ export function VocabTermPage({
             <table className="vv-table">
               <thead>
                 <tr>
-                  <th>ra finding</th>
+                  <th>vlint finding</th>
                   <th>Coverage</th>
                   <th>Failure mode</th>
-                  <th>Expected ra diagnostic</th>
+                  <th>Expected vlint diagnostic</th>
                 </tr>
               </thead>
               <tbody>
@@ -810,7 +810,7 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           <div className="section-head">
             <h2 className="section-title">Side-by-side differences</h2>
             <p className="section-lead">
-              Compare trigger semantics, keyboard behavior, viewport risks, and ra checks before
+              Compare trigger semantics, keyboard behavior, viewport risks, and vlint checks before
               choosing a primitive.
             </p>
           </div>
@@ -882,7 +882,7 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
           <div className="section-head">
             <h2 className="section-title">Specify the exact choice to a coding agent</h2>
             <p className="section-lead">
-              Anchor the agent on one named primitive and verify the rendered result with ra.
+              Anchor the agent on one named primitive and verify the rendered result with vlint.
             </p>
           </div>
           <div className="vv-prompt-grid">
@@ -963,7 +963,7 @@ export function VocabSkillPage() {
           <h1 className="vv-term-title">Installable Design Engineering Vocabulary Skill</h1>
           <p className="vv-term-summary">
             Drop SKILL.md into Claude Code, Codex CLI, Antigravity, or Cursor so your agent uses
-            exact UI terminology, @vaportown/ui primitives, and ra visual lint verification.
+            exact UI terminology, @vaportown/ui primitives, and vlint visual lint verification.
           </p>
 
           <div className="cta-row">

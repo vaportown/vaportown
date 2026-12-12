@@ -133,8 +133,8 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
   {
     id: "journeys",
     index: "L4",
-    name: "Real runtimes and ra visual journeys",
-    shortSvgLabel: "L4 · Runtimes & ra UI",
+    name: "Real runtimes and vlint visual journeys",
+    shortSvgLabel: "L4 · Runtimes & vlint UI",
     surfacePct: 30,
     surfaceLabel: "30% (9/30 targets)",
     targetCountLabel: "9 of 30 storage adapter & rendered UI targets",
@@ -142,13 +142,13 @@ const FUNNEL_LAYERS: readonly FunnelLayer[] = [
     model:
       "Run Cloudflare Workers, SQLite migrations, and shared wire fixtures (cloud-contract-v1.json) without mocks. Drive rendered screens from 1440px desktops down to 320px phones to check contrast, overflow, and recovery.",
     tools:
-      "workerd + node:sqlite, cloud-contract-v1.json, ra check & ra walk, vapor doctor --json, vapor-spec",
+      "workerd + node:sqlite, cloud-contract-v1.json, vlint check & vlint walk, vapor doctor --json, vapor-spec",
     bannedScope:
       "Mocking SQL dialects in storage adapter tests, or treating HTTP 200 JSON responses as proof that a rendered screen is readable.",
     receipts: [
       {
         badge: "vaportown · dbeecddf",
-        title: "ra check caught 320px glyph overlap and muted comment contrast",
+        title: "vlint check caught 320px glyph overlap and muted comment contrast",
         detail:
           "Rendered viewport audits flagged narrow-phone icon collisions and low-contrast syntax tokens after unit tests passed.",
         url: "https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad",

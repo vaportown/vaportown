@@ -128,8 +128,8 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             >
               <span>Read the engineering essay</span>
             </Link>
-            <Link to="/ra" className="btn">
-              <span>ra visual linter</span>
+            <Link to="/vlint" className="btn">
+              <span>vlint visual linter</span>
             </Link>
           </div>
 
@@ -504,7 +504,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             <p className="section-lead">
               Static token evaluation runs in 2 milliseconds per PR and tests
               every dark mode color palette before Chromium boots, complementing{" "}
-              <Link to="/ra">ra</Link> and Playwright accessibility testing.
+              <Link to="/vlint">vlint</Link> and Playwright accessibility testing.
             </p>
           </div>
 
@@ -526,8 +526,8 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               <span>Read why contrast checkers miss black-on-black text</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
-            <Link to="/ra" className="btn">
-              <span>Inspect rendered pages with ra</span>
+            <Link to="/vlint" className="btn">
+              <span>Inspect rendered pages with vlint</span>
             </Link>
           </div>
         </div>

@@ -50,12 +50,12 @@ import {
 } from "./data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
 import {
-  RA_NAV_ITEMS,
-  getRaNavItemBySlug,
-  raLlmsSection,
-  raSitemapPaths,
-  renderRaStandaloneLlmsTxt,
-} from "./data/ra-nav";
+  VLINT_NAV_ITEMS,
+  getVlintNavItemBySlug,
+  vlintLlmsSection,
+  vlintSitemapPaths,
+  renderVlintStandaloneLlmsTxt,
+} from "./data/vlint-nav";
 import {
   FORUM_NAV_ITEMS,
   forumLlmsSection,
@@ -194,7 +194,9 @@ const MARKETING_MD_ROUTES = new Set([
   "/harness",
   "/app",
   "/browser",
-  "/ra",
+  "/developers",
+  "/cumulus",
+  "/vlint",
   "/compare",
   "/tools",
   "/models",
@@ -215,7 +217,9 @@ const ROOT_MD_FILES = new Set([
   "/harness.md",
   "/app.md",
   "/browser.md",
-  "/ra.md",
+  "/developers.md",
+  "/cumulus.md",
+  "/vlint.md",
   "/compare.md",
   "/tools.md",
   "/models.md",
@@ -268,7 +272,7 @@ async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<stri
   if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.(?:md|txt|xml))?\/?$/.test(lowercase)) return null;
   const clean = lowercase.replace(/\/$/, "");
   if (SPA_SHELL_PATHS.has(clean) || PRERENDERED_NOINDEX_ROUTES.has(clean) || resolveMarkdownTwin(clean) ||
-    /^\/systems(?:\/|\.md$|$)/.test(clean) || ["/robots.txt", "/ra/llms.txt"].includes(clean)) {
+    /^\/systems(?:\/|\.md$|$)/.test(clean) || ["/robots.txt", "/vlint/llms.txt"].includes(clean)) {
     return lowercase;
   }
 
@@ -321,10 +325,10 @@ function resolveMarkdownTwin(pathname: string): string | null {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (clean === "/") return "/index.md";
   if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;
-  if (clean === "/ra/docs") return "/ra/docs/quickstart.md";
-  if (clean.startsWith("/ra/docs/")) {
-    const slug = clean.slice("/ra/docs/".length);
-    const doc = getRaNavItemBySlug(slug);
+  if (clean === "/vlint/docs") return "/vlint/docs/quickstart.md";
+  if (clean.startsWith("/vlint/docs/")) {
+    const slug = clean.slice("/vlint/docs/".length);
+    const doc = getVlintNavItemBySlug(slug);
     return doc ? doc.mdPath : null;
   }
   if (clean === "/docs") return "/docs/getting-started.md";
@@ -616,6 +620,13 @@ export default {
       if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
         return servePageNotFound(url, method, env.ASSETS);
       }
+      if (/^\/ra(?:\/|\.md$|$)/i.test(pathname)) {
+        const target = pathname.toLowerCase().replace(/^\/ra/, "/vlint").replace(/\/+$/, "");
+        const guide = /^\/vlint\/docs\/([a-z0-9-]+)(\.md)?$/.exec(target);
+        const doc = guide && getVlintNavItemBySlug(guide[1]!);
+        url.pathname = doc ? (guide[2] ? doc.mdPath : doc.path) : target;
+        return Response.redirect(url, 308);
+      }
       const canonicalPath = await canonicalPagePath(url, env.ASSETS);
       if (canonicalPath) {
         url.pathname = canonicalPath;
@@ -771,8 +782,8 @@ export default {
       });
     }
 
-    if (pathname === "/ra/llms.txt" && (method === "GET" || method === "HEAD")) {
-      const body = renderRaStandaloneLlmsTxt(siteForOrigin.url);
+    if (pathname === "/vlint/llms.txt" && (method === "GET" || method === "HEAD")) {
+      const body = renderVlintStandaloneLlmsTxt(siteForOrigin.url);
       return new Response(method === "HEAD" ? null : body, {
         status: 200,
         headers: {
@@ -807,7 +818,7 @@ export default {
       const vocabSection = [
         "## Engineering Vocabulary",
         "",
-        `- [Vapor Engineering Vocabulary](${siteForOrigin.url}/vocab.md): 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.`,
+        `- [Vapor Engineering Vocabulary](${siteForOrigin.url}/vocab.md): 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and vlint visual lint rules.`,
         `- [Vocabulary dedicated llms.txt](${siteForOrigin.url}/vocab/llms.txt): Complete Markdown index of all vocabulary entries.`,
         `- [Installable Vocabulary Skill (SKILL.md)](${siteForOrigin.url}/vocab/skill.md): Coding-agent skill for Claude Code, Codex, and Antigravity.`,
       ].join("\n");
@@ -816,7 +827,7 @@ export default {
         "",
         suiteLlmsSection(siteForOrigin.url).trimEnd(),
         "",
-        raLlmsSection(siteForOrigin.url).trimEnd(),
+        vlintLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         vocabSection,
         "",
@@ -910,7 +921,8 @@ export default {
             ...musicSitemapPaths(),
             "/browser",
             "/browser.md",
-            ...raSitemapPaths(),
+            "/developers", "/developers.md", "/cumulus", "/cumulus.md",
+            ...vlintSitemapPaths(),
             "/vocab",
             "/vocab.md",
             "/vocab/skill",
@@ -1039,9 +1051,9 @@ export default {
       if (!validMd && pathname.startsWith("/blog/")) {
         const slug = pathname.slice("/blog/".length, -".md".length);
         validMd = BLOG_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/ra/docs/")) {
-        const slug = pathname.slice("/ra/docs/".length, -".md".length);
-        validMd = RA_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/vlint/docs/")) {
+        const slug = pathname.slice("/vlint/docs/".length, -".md".length);
+        validMd = VLINT_NAV_ITEMS.some((item) => item.slug === slug);
       } else if (!validMd && pathname.startsWith("/docs/")) {
         const slug = pathname.slice("/docs/".length, -".md".length);
         validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);

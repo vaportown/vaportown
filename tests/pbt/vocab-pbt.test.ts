@@ -37,7 +37,7 @@ describe("Vocabulary catalog integrity and PBT", () => {
       const md = renderVocabTermMarkdown(term, origin, VOCAB_TERM_MAP);
       assert.ok(md.startsWith(`# ${term.term}\n`), `missing H1 for ${term.slug}`);
       assert.ok(md.includes("## How to tell a coding agent"));
-      assert.ok(md.includes("## Visual lint rules in ra"));
+      assert.ok(md.includes("## Visual lint rules in vlint"));
 
       const svg = renderVocabDiagramSvg(term);
       assert.ok(svg.startsWith("<svg "));

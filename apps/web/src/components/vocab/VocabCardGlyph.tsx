@@ -1265,7 +1265,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
       );
 
     /* =====================================================================
-     * Visual Defects & ra Lint Taxonomy (14): Failure in var(--err)
+     * Visual Defects & vlint Lint Taxonomy (14): Failure in var(--err)
      * ===================================================================== */
     case "defect-page-scroll":
       return (

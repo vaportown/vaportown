@@ -163,24 +163,24 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           });
         }
       });
-    } else if (cleanPath === "/ra/docs" || cleanPath.startsWith("/ra/docs/")) {
-      const slug = cleanPath === "/ra/docs" ? "quickstart" : cleanPath.slice("/ra/docs/".length);
-      void import("../data/ra-nav").then(({ getRaNavItemBySlug }) => {
-        const doc = getRaNavItemBySlug(slug);
+    } else if (cleanPath === "/vlint/docs" || cleanPath.startsWith("/vlint/docs/")) {
+      const slug = cleanPath === "/vlint/docs" ? "quickstart" : cleanPath.slice("/vlint/docs/".length);
+      void import("../data/vlint-nav").then(({ getVlintNavItemBySlug }) => {
+        const doc = getVlintNavItemBySlug(slug);
         if (doc) {
           commitMeta({
             title: `${doc.searchTitle} · Vapor`,
             description: doc.description,
             canonicalPath: doc.path,
-            ogImage: "/og/vapor-ra.png",
-            ogAlt: `${doc.title} — ra visual linter documentation on Vapor`,
+            ogImage: "/og/vapor-vlint.png",
+            ogAlt: `${doc.title} · vlint visual linter documentation on Vapor`,
             ogType: "article",
             markdownHref: doc.mdPath,
           });
         } else {
           commitMeta({
-            title: "ra guide not found · Vapor",
-            description: "Browse ra visual linter guides, findings, recipes, and CLI reference.",
+            title: "vlint guide not found · Vapor",
+            description: "Browse vlint visual linter guides, findings, recipes, and CLI reference.",
           });
         }
       });
@@ -577,7 +577,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
                 ["Studio", "/studio"],
-                ["ra", "/ra"],
+                ["Developer tools", "/developers"],
                 ["Vocab", "/vocab"],
                 ["Blog", "/blog"],
                 ["Docs", "/docs/getting-started"],

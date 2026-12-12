@@ -213,7 +213,7 @@ export function renderVocabTermMarkdown(
   lines.push("", "## How to tell a coding agent", "");
   lines.push(`- **Avoid vague prompt:** "${term.agentPrompts.vague}"`);
   lines.push(`- **Use exact prompt:** "${term.agentPrompts.precise}"`);
-  lines.push(`- **Verify with ra:** \`${term.agentPrompts.verifyCmd}\``, "");
+  lines.push(`- **Verify with vlint:** \`${term.agentPrompts.verifyCmd}\``, "");
 
   lines.push("## When to use", "");
   for (const item of term.whenToUse) {
@@ -231,7 +231,7 @@ export function renderVocabTermMarkdown(
     lines.push(`| ${escapeMdCell(part.label)} | ${escapeMdCell(part.role)} |`);
   }
 
-  lines.push("", "## Visual lint rules in ra", "", "| Finding | Coverage | Failure mode | Expected signal |", "| --- | --- | --- | --- |");
+  lines.push("", "## Visual lint rules in vlint", "", "| Finding | Coverage | Failure mode | Expected signal |", "| --- | --- | --- | --- |");
   for (const rule of term.raRules) {
     lines.push(
       `| \`${rule.finding}\` | ${rule.status} | ${escapeMdCell(rule.defectLabel)} | ${escapeMdCell(rule.expectedSignal)} |`,
@@ -306,7 +306,7 @@ export function renderVocabComparisonMarkdown(
   lines.push("", "## Prompting a coding agent", "");
   lines.push(`- **Avoid vague prompt:** "${cmp.agentPrompt.vague}"`);
   lines.push(`- **Use exact prompt:** "${cmp.agentPrompt.precise}"`);
-  lines.push(`- **Verify with ra:** \`${cmp.agentPrompt.verifyCmd}\``, "");
+  lines.push(`- **Verify with vlint:** \`${cmp.agentPrompt.verifyCmd}\``, "");
 
   lines.push("## Questions and answers", "");
   for (const item of cmp.faq) {
@@ -326,12 +326,12 @@ export function renderVocabIndexMarkdown(
   const lines: string[] = [
     "# Vapor Engineering Vocabulary",
     "",
-    "> Shared visual and technical vocabulary for humans and coding agents: live @vaportown/ui components, CSS layout geometry, motion physics, exact prompt grammar, and deterministic ra visual lint rules.",
+    "> Shared visual and technical vocabulary for humans and coding agents: live @vaportown/ui components, CSS layout geometry, motion physics, exact prompt grammar, and deterministic vlint visual lint rules.",
     "",
     `- **Canonical URL:** ${joinUrl(origin, "/vocab")}`,
     `- **Dedicated llms.txt:** ${joinUrl(origin, "/vocab/llms.txt")}`,
     `- **Installable coding-agent skill:** ${joinUrl(origin, "/vocab/skill.md")}`,
-    `- **Entries:** ${terms.length} canonical terms, ${comparisons.length} side-by-side disambiguations, ${enforced} enforced ra rule classes`,
+    `- **Entries:** ${terms.length} canonical terms, ${comparisons.length} side-by-side disambiguations, ${enforced} enforced vlint rule classes`,
     "",
   ];
 
@@ -359,7 +359,7 @@ export function renderVocabIndexMarkdown(
     lines.push("");
   }
 
-  lines.push("## ra Visual Linter coverage", "", "| Finding | Status | Mapped terms |", "| --- | --- | ---: |");
+  lines.push("## vlint Visual Linter coverage", "", "| Finding | Status | Mapped terms |", "| --- | --- | ---: |");
   for (const row of coverage) {
     lines.push(`| \`${row.finding}\` | ${row.status} | ${row.termCount} |`);
   }
@@ -375,12 +375,12 @@ export function renderVocabLlmsTxt(
   const lines: string[] = [
     "# Vapor Engineering Vocabulary (vapor.town/vocab)",
     "",
-    "> Canonical design engineering and software engineering vocabulary with live @vaportown/ui primitives, exact prompts for Claude Code, Codex, and Antigravity, and deterministic ra visual lint rules.",
+    "> Canonical design engineering and software engineering vocabulary with live @vaportown/ui primitives, exact prompts for Claude Code, Codex, and Antigravity, and deterministic vlint visual lint rules.",
     "",
     `- Hub: ${joinUrl(origin, "/vocab")}`,
     `- Full index (Markdown): ${joinUrl(origin, "/vocab.md")}`,
     `- Coding-agent skill (SKILL.md): ${joinUrl(origin, "/vocab/skill.md")}`,
-    `- ra Visual Linter: ${joinUrl(origin, "/ra")}`,
+    `- vlint Visual Linter: ${joinUrl(origin, "/vlint")}`,
     "",
   ];
 
@@ -417,7 +417,7 @@ export function renderVocabSkillMarkdown(
   const lines: string[] = [
     "---",
     "name: vapor-design-vocab",
-    "description: Use exact design engineering vocabulary, @vaportown/ui primitives, and deterministic ra visual lint checks when building or reviewing web UI.",
+    "description: Use exact design engineering vocabulary, @vaportown/ui primitives, and deterministic vlint visual lint checks when building or reviewing web UI.",
     "---",
     "",
     "# Vapor Design Engineering Vocabulary Skill",
@@ -429,7 +429,7 @@ export function renderVocabSkillMarkdown(
     "1. Translate vague visual requests into exact browser, layout, and component terms before editing code.",
     "2. Prefer zero-dependency WAI-ARIA primitives from `@vaportown/ui` and semantic foundation tokens over ad-hoc divs and hardcoded RGBA ink.",
     "3. Treat overlays as first-class states: check viewport collision, focus trapping, Escape dismissal, and painted contrast.",
-    "4. After editing layout or components, verify rendered geometry with `ra look` or `ra check` across desktop, phone, dark, and narrow viewports.",
+    "4. After editing layout or components, verify rendered geometry with `vlint look` or `vlint check` across desktop, phone, dark, and narrow viewports.",
     "",
     "## Fast disambiguation table",
     "",
@@ -455,7 +455,7 @@ export function renderVocabSkillMarkdown(
       .join(" · "),
   );
 
-  lines.push("", "## Visual defect verification loop with ra", "", "| Defect | ra finding | Command |", "| --- | --- | --- |");
+  lines.push("", "## Visual defect verification loop with vlint", "", "| Defect | vlint finding | Command |", "| --- | --- | --- |");
   for (const defect of defectTerms) {
     const primary = defect.raRules[0];
     lines.push(
@@ -532,7 +532,7 @@ export function renderVocabDiagramSvg(term: VocabTerm): string {
     '  <rect x="24" y="24" width="1152" height="582" rx="16" fill="#181818" stroke="rgba(242,242,240,0.14)" />',
     '  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">',
     `  <text x="64" y="84" fill="#e85d2a" font-size="16" font-weight="700" letter-spacing="1.2">VAPOR.TOWN/VOCAB · ${escapeXml((pillar?.shortLabel ?? term.pillar).toUpperCase())}</text>`,
-    `  <text x="1136" y="84" fill="#a3a39e" font-size="15" text-anchor="end">${escapeXml(primaryRa ? `ra:${primaryRa.finding} (${primaryRa.status})` : "ra visual lint")}</text>`,
+    `  <text x="1136" y="84" fill="#a3a39e" font-size="15" text-anchor="end">${escapeXml(primaryRa ? `vlint:${primaryRa.finding} (${primaryRa.status})` : "vlint visual lint")}</text>`,
     '  <line x1="64" y1="104" x2="1136" y2="104" stroke="rgba(242,242,240,0.14)" />',
     `  <text x="64" y="168" fill="#f2f2f0" font-size="46" font-weight="700">${escapeXml(term.term)}</text>`,
     summarySvg,

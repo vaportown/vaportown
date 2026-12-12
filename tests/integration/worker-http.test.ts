@@ -269,9 +269,26 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/docs/findings</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/ra/llms.txt</loc>"));
+      for (const route of ["/developers", "/cumulus", "/vlint"]) {
+        assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}</loc>`));
+        assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}.md</loc>`));
+      }
+      assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/ra(?:<|\/|\.)/);
+      for (const method of ["GET", "HEAD"]) {
+        for (const [before, after] of [
+          ["/ra", "/vlint"], ["/ra/", "/vlint"], ["/ra.md", "/vlint.md"],
+          ["/ra/llms.txt", "/vlint/llms.txt"], ["/ra/docs", "/vlint/docs"],
+          ["/RA/docs/what-it-finds/", "/vlint/docs/findings"],
+          ["/ra/docs/skill.md", "/vlint/docs/for-coding-agents.md"],
+          ["/ra/docs/findings.md", "/vlint/docs/findings.md"],
+        ]) {
+          const old = await worker.fetch(new Request(`https://vapor.town${before}?ref=test`, { method }), env);
+          assert.equal(old.status, 308);
+          assert.equal(old.headers.get("location"), `https://vapor.town${after}?ref=test`);
+        }
+      }
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vlint/docs/findings</loc>"));
+      assert.ok(sitemapXml.includes("<loc>https://vapor.town/vlint/llms.txt</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/segmented-control</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/vocab/compare/popover-vs-tooltip</loc>"));
@@ -418,11 +435,13 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshots: catching CSS bugs in Chromium"],
-        ["/ra", "Visual linter for web UI"],
-        ["/ra/docs/findings", "uneven-gutter"],
+        ["/developers", "python3 tool/vapor_spec show"],
+        ["/cumulus", "cumulus affected --since origin/main"],
+        ["/vlint", "Visual linter for web UI"],
+        ["/vlint/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
-        ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. deterministic visual linting (ra)"],
-        ["/compare/applitools-percy-chromatic-alternatives", "# Applitools, Percy, Chromatic & Argos CI vs. visual linting (ra)"],
+        ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. deterministic visual linting (vlint)"],
+        ["/compare/applitools-percy-chromatic-alternatives", "# Applitools, Percy, Chromatic & Argos CI vs. visual linting (vlint)"],
         ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
       ] as const) {
         const negotiated = await worker.fetch(
@@ -439,19 +458,19 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.ok((await negotiated.text()).includes(expectedSnippet), `Missing snippet on ${routePath}`);
       }
 
-      const raLlmsRes = await worker.fetch(new Request("https://vapor.town/ra/llms.txt"), env);
-      assert.equal(raLlmsRes.status, 200);
-      assert.match(raLlmsRes.headers.get("content-type") ?? "", /text\/plain/);
-      const raLlmsBody = await raLlmsRes.text();
-      assert.ok(raLlmsBody.includes("# ra: Visual linter for coding agents"));
-      assert.ok(raLlmsBody.includes("https://vapor.town/ra/docs/findings.md"));
+      const vlintLlmsRes = await worker.fetch(new Request("https://vapor.town/vlint/llms.txt"), env);
+      assert.equal(vlintLlmsRes.status, 200);
+      assert.match(vlintLlmsRes.headers.get("content-type") ?? "", /text\/plain/);
+      const vlintLlmsBody = await vlintLlmsRes.text();
+      assert.ok(vlintLlmsBody.includes("# vlint: Visual linter for coding agents"));
+      assert.ok(vlintLlmsBody.includes("https://vapor.town/vlint/docs/findings.md"));
 
-      const raFindingsMdRes = await worker.fetch(new Request("https://vapor.town/ra/docs/findings.md"), env);
-      assert.equal(raFindingsMdRes.status, 200);
-      assert.match(raFindingsMdRes.headers.get("content-type") ?? "", /text\/markdown/);
-      const raFindingsBody = await raFindingsMdRes.text();
-      assert.ok(raFindingsBody.includes("uneven-gutter"));
-      assert.ok(raFindingsBody.includes("edge-sliver"));
+      const vlintFindingsMdRes = await worker.fetch(new Request("https://vapor.town/vlint/docs/findings.md"), env);
+      assert.equal(vlintFindingsMdRes.status, 200);
+      assert.match(vlintFindingsMdRes.headers.get("content-type") ?? "", /text\/markdown/);
+      const vlintFindingsBody = await vlintFindingsMdRes.text();
+      assert.ok(vlintFindingsBody.includes("uneven-gutter"));
+      assert.ok(vlintFindingsBody.includes("edge-sliver"));
 
       const blogRssRes = await worker.fetch(new Request("https://vapor.town/blog/rss.xml"), env);
       assert.equal(blogRssRes.status, 200);

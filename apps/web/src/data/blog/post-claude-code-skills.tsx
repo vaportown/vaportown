@@ -21,7 +21,7 @@ const takeawayTitle = "Progressive SKILL.md design across Claude Code, Codex, an
 const takeaways = [
   "Keep root AGENTS.md under 800 tokens (bridged to Claude Code with a one-line @AGENTS.md inside CLAUDE.md) and move workflow-specific runbooks into SKILL.md folders.",
   "Each SKILL.md exposes a short YAML frontmatter block (~55 to 70 tokens) in the system prompt; the full Markdown body, scripts, and reference files load only when triggered.",
-  "Install audited skills from github.com/vaportown/product-skills or skills.sh/hraness/skillpack, or author custom project skills for PR preflight, ra visual linting, and vapor-browser.",
+  "Install audited skills from github.com/vaportown/product-skills or skills.sh/hraness/skillpack, or author custom project skills for PR preflight, vlint visual linting, and vapor-browser.",
 ];
 
 const faqs: readonly BlogFaqItem[] = [
@@ -118,7 +118,7 @@ Avoid repeating repository-wide rules inside individual skills. Keep shared buil
 1. **Keep root \`AGENTS.md\` between 300 and 800 tokens.** Include only repository layout, exact typecheck and test commands, and branch delivery rules needed on almost every edit.
 2. **Bridge \`CLAUDE.md\` in one line.** Write \`@AGENTS.md\` inside \`CLAUDE.md\` so Claude Code reads the exact same root instructions as Codex CLI and Antigravity with zero duplication.
 3. **Extract domain procedures into \`SKILL.md\`.** Move visual testing, browser logins, database migrations, release packaging, and infrastructure runbooks into skill directories.
-4. **Prefer CLI binaries plus \`SKILL.md\` over persistent MCP servers.** When a tool already exposes a fast CLI binary (\`gh\`, \`glab\`, \`ra\`, \`vapor-browser\`, \`trail\`), a 60-token skill costs up to 80x less idle context than exporting 30 JSON-Schema tools over MCP.`,
+4. **Prefer CLI binaries plus \`SKILL.md\` over persistent MCP servers.** When a tool already exposes a fast CLI binary (\`gh\`, \`glab\`, \`vlint\`, \`vapor-browser\`, \`trail\`), a 60-token skill costs up to 80x less idle context than exporting 30 JSON-Schema tools over MCP.`,
   },
   {
     id: "cross-harness-discovery",
@@ -204,32 +204,32 @@ Run these steps in order before opening or updating a pull request.
    \`\`\`
 \`\`\`\`
 
-### Recipe 2: Visual UI linting with \`ra\` (\`visual-lint-ra/SKILL.md\`)
+### Recipe 2: Visual UI linting with \`vlint\` (\`visual-lint-vlint/SKILL.md\`)
 
-Use this skill whenever an edit modifies CSS, layout templates, dark mode tokens, or interactive components. Rather than comparing flaky baseline screenshots, [\`ra\`](/ra) checks 21 rendered Chromium layout, uneven-gutter, edge-sliver, hit-target, and painted WCAG contrast rules directly:
+Use this skill whenever an edit modifies CSS, layout templates, dark mode tokens, or interactive components. Rather than comparing flaky baseline screenshots, [\`vlint\`](/vlint) checks rendered Chromium layout, uneven-gutter, edge-sliver, hit-target, and painted WCAG contrast rules directly:
 
 \`\`\`\`markdown
 ---
-name: visual-lint-ra
-description: Audit rendered web pages in headless Chromium with ra for CSS overflow, clipped text, uneven gutters, covered controls, and painted WCAG contrast defects.
+name: visual-lint-vlint
+description: Audit rendered web pages in headless Chromium with vlint for CSS overflow, clipped text, uneven gutters, covered controls, and painted WCAG contrast defects.
 ---
 
-# Visual UI linting with ra
+# Visual UI linting with vlint
 
 Run after editing layouts, stylesheets, SVG graphics, or dark-mode themes.
 
 1. Start the local preview server on loopback (for example \`http://127.0.0.1:4173\`).
 
-2. Run \`ra\` across desktop and phone viewports in both light and dark modes:
+2. Run \`vlint\` across desktop and phone viewports in both light and dark modes:
    \`\`\`sh
-   npx ra look http://127.0.0.1:4173 --at desktop,desktop.dark,phone,phone.dark
-   # Or, when ra.config.ts is present in the repository:
-   npx ra check --url http://127.0.0.1:4173
+   npx vlint look http://127.0.0.1:4173 --at desktop,desktop.dark,phone,phone.dark
+   # Or, when vlint.config.ts is present in the repository:
+   npx vlint check --url http://127.0.0.1:4173
    \`\`\`
 
 3. Inspect any reported rule violations (horizontal overflow, text clipping, edge slivers, overlapping controls, or contrast below 4.5:1).
 
-4. Fix the CSS or markup cause, re-run the same \`ra\` command until zero errors remain, and include the audited routes in the PR description.
+4. Fix the CSS or markup cause, re-run the same \`vlint\` command until zero errors remain, and include the audited routes in the PR description.
 \`\`\`\`
 
 ### Recipe 3: Isolated web browsing with \`vapor-browser\` (\`vapor-browser/SKILL.md\`)
@@ -311,7 +311,7 @@ export const POST_CLAUDE_CODE_SKILLS: BlogPostDocument = {
   highlights: [
     "Progressive three-tier SKILL.md anatomy keeps idle overhead near 60 tokens per skill instead of pinning 3,500+ tokens in CLAUDE.md on every turn.",
     "Cross-harness discovery table and symlink pattern sharing one .agents/skills/ folder across Claude Code, OpenAI Codex CLI, and Google Antigravity.",
-    "Three copyable SKILL.md recipes for PR preflight, ra Chromium visual linting, and isolated vapor-browser workflows.",
+    "Three copyable SKILL.md recipes for PR preflight, vlint Chromium visual linting, and isolated vapor-browser workflows.",
   ],
   review: {
     author: "Vapor engineering",

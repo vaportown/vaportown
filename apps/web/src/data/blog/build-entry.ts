@@ -23,7 +23,8 @@ import {
 import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
-import { raSitemapPaths } from "../ra-nav";
+export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
+import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
 import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
@@ -42,12 +43,12 @@ import { INSTALL, REPOS } from "../product";
 import { MODEL_NAV_ITEMS, modelsLlmsSection } from "../model-nav";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import {
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
-  raLlmsSection,
-  renderRaDocMarkdown,
-  renderRaStandaloneLlmsTxt,
-} from "../ra-docs";
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
+  vlintLlmsSection,
+  renderVlintDocMarkdown,
+  renderVlintStandaloneLlmsTxt,
+} from "../vlint-docs";
 import { ROUTE_PAGE_META as baseRouteMeta } from "../route-meta";
 
 const ROUTE_PAGE_META = { ...baseRouteMeta, ...SYSTEM_PAGE_META };
@@ -61,6 +62,7 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
 import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
+import { POST_CUMULUS } from "./post-cumulus";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
@@ -73,6 +75,7 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_CUMULUS,
   POST_CLAUDE_CODE_PRICING,
   POST_CLAUDE_CODE_SKILLS,
   POST_MULTI_FORGE_PR_SHEPHERD,
@@ -100,8 +103,8 @@ export {
   INSTALL,
   MODEL_NAV_ITEMS,
   MODEL_PAGES,
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
   REPOS,
   ROUTE_PAGE_META,
   pickOgSceneVideoPath,
@@ -126,14 +129,14 @@ export {
   modelsSitemapPaths,
   musicLlmsSection,
   musicSitemapPaths,
-  raLlmsSection,
-  raSitemapPaths,
+  vlintLlmsSection,
+  vlintSitemapPaths,
   renderComparisonMarkdown,
   renderDocMarkdown,
   renderForumThreadMarkdown,
   renderLlmsTxt,
-  renderRaDocMarkdown,
-  renderRaStandaloneLlmsTxt,
+  renderVlintDocMarkdown,
+  renderVlintStandaloneLlmsTxt,
   renderSitemapXml,
   renderToolMarkdown,
   renderVocabComparisonDiagramSvg,

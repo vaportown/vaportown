@@ -966,8 +966,8 @@ export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
   {
     id: "loopback-server",
     label: "Bind 127.0.0.1 loopback servers for local UI verification",
-    detail: "Permits local build servers and ra walk visual journey runners.",
-    claudeAllowRules: ["Bash(npx --no-install ra *)", "Bash(node scripts/*)"],
+    detail: "Permits local build servers and vlint walk visual journey runners.",
+    claudeAllowRules: ["Bash(npx --no-install vlint *)", "Bash(node scripts/*)"],
   },
   {
     id: "git-push-pr",
@@ -2357,7 +2357,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How does this checker complement Playwright accessibility testing and axe-core?",
         answer:
-          "DOM-only axe-core rules inside Playwright accessibility testing often mark SVG text fills and layered color-mix() backgrounds as incomplete, and Playwright visual regression testing locks broken dark-mode SVGs into initial baselines. Running this 2 ms zero-browser Node token gate covers every palette and polarity before Chromium boots, while ra verifies final painted pixels, SVG fills, and layout geometry in Chromium.",
+          "DOM-only axe-core rules inside Playwright accessibility testing often mark SVG text fills and layered color-mix() backgrounds as incomplete, and Playwright visual regression testing locks broken dark-mode SVGs into initial baselines. Running this 2 ms zero-browser Node token gate covers every palette and polarity before Chromium boots, while vlint verifies final painted pixels, SVG fills, and layout geometry in Chromium.",
       },
     ],
   },

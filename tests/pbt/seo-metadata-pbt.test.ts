@@ -12,7 +12,7 @@ import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
-import { RA_NAV_ITEMS } from "../../apps/web/src/data/ra-nav.ts";
+import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
@@ -97,14 +97,14 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       seenDescriptions.add(doc.description);
     }
 
-    for (const raDoc of RA_NAV_ITEMS) {
+    for (const vlintDoc of VLINT_NAV_ITEMS) {
       assert.ok(
-        raDoc.description.length >= 110 && raDoc.description.length <= 160,
-        `ra doc ${raDoc.slug} description length ${raDoc.description.length} outside [110, 160]`,
+        vlintDoc.description.length >= 110 && vlintDoc.description.length <= 160,
+        `vlint doc ${vlintDoc.slug} description length ${vlintDoc.description.length} outside [110, 160]`,
       );
-      assert.ok(!raDoc.description.includes("\u2014"), `Em dash in ra doc description: ${raDoc.slug}`);
-      assert.ok(!seenDescriptions.has(raDoc.description), `Duplicate ra doc description: ${raDoc.slug}`);
-      seenDescriptions.add(raDoc.description);
+      assert.ok(!vlintDoc.description.includes("\u2014"), `Em dash in vlint doc description: ${vlintDoc.slug}`);
+      assert.ok(!seenDescriptions.has(vlintDoc.description), `Duplicate vlint doc description: ${vlintDoc.slug}`);
+      seenDescriptions.add(vlintDoc.description);
     }
 
     for (const post of BLOG_NAV_ITEMS) {
@@ -225,7 +225,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/harness",
       "/app",
       "/browser",
-      "/ra",
+      "/cumulus",
+      "/developers",
+      "/vlint",
       "/compare",
       "/studio",
       "/forum",
@@ -250,7 +252,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/docs/quota-errors-and-limit-troubleshooting",
       "/docs/llms-txt-guide",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
-      ...RA_NAV_ITEMS.map((d) => d.path),
+      ...VLINT_NAV_ITEMS.map((d) => d.path),
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
       ...FORUM_NAV_ITEMS.map((f) => f.path),
@@ -325,8 +327,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
 
     const wranglerRaw = readFileSync(path.join(ROOT, "apps/web/wrangler.jsonc"), "utf8");
-    assert.ok(wranglerRaw.includes('"/ra"'), "wrangler.jsonc run_worker_first must include /ra");
-    assert.ok(wranglerRaw.includes('"/ra/*"'), "wrangler.jsonc run_worker_first must include /ra/*");
+    assert.ok(wranglerRaw.includes('"/vlint"'), "wrangler.jsonc run_worker_first must include /vlint");
+    assert.ok(wranglerRaw.includes('"/vlint/*"'), "wrangler.jsonc run_worker_first must include /vlint/*");
     assert.ok(wranglerRaw.includes('"/vocab"'), "wrangler.jsonc run_worker_first must include /vocab");
     assert.ok(wranglerRaw.includes('"/vocab/*"'), "wrangler.jsonc run_worker_first must include /vocab/*");
   });
@@ -360,8 +362,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/harness",
           "/docs/getting-started",
           "/docs/git-worktrees-for-coding-agents",
-          "/ra",
-          "/ra/docs/findings",
+          "/vlint",
+          "/vlint/docs/findings",
           "/blog/visual-linting-without-screenshots",
           "/blog/dark-mode-contrast-linting",
           "/blog/multi-forge-pr-shepherd-and-btw-messaging",
@@ -876,12 +878,13 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
   });
 
-  it("pre-renders rich semantic HTML for the top 5 landing routes without duplicate H1s", async () => {
+  it("pre-renders rich semantic HTML for landing routes without duplicate H1s", async () => {
     const { INSTALL, REPOS } = await import("../../apps/web/src/data/product.ts");
     const { PRERENDERED_LANDING_ROUTES, renderLandingRouteHtml } = await import(
       "../../apps/web/blog/landing-prerender.mjs"
     );
 
+    const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
       readonly route: string;
       readonly heading: string;
@@ -891,6 +894,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         route: "/",
         heading: "Run your swarm. Open-source. Local-first. Malleable.",
         mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"'],
+      },
+      {
+        route: "/developers",
+        heading: TOOLS_TITLE,
+        mustInclude: ['href="/vlint"', 'href="/cumulus"', REPOS.spec, "python3 tool/vapor_spec show"],
+      },
+      {
+        route: "/cumulus",
+        heading: CUMULUS_TITLE,
+        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4"],
       },
       {
         route: "/harness",
@@ -914,12 +927,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
     ];
 
-    assert.equal(PRERENDERED_LANDING_ROUTES.size, 5);
+    const { loadBlogBundle } = await import("../../apps/web/blog/build.mjs");
+    const bundle = await loadBlogBundle();
+    assert.equal(PRERENDERED_LANDING_ROUTES.size, expectations.length);
+
     assert.equal(renderLandingRouteHtml("/auth", { INSTALL, REPOS }), null);
 
     for (const spec of expectations) {
       assert.ok(PRERENDERED_LANDING_ROUTES.has(spec.route), `Missing ${spec.route} in PRERENDERED_LANDING_ROUTES`);
-      const fragment = renderLandingRouteHtml(spec.route, { INSTALL, REPOS });
+      const fragment = renderLandingRouteHtml(spec.route, bundle);
       assert.ok(fragment && fragment.length > 400, `Expected non-empty prerendered HTML for ${spec.route}`);
       const h1s = fragment.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g) ?? [];
       assert.equal(h1s.length, 1, `Expected exactly 1 <h1> in prerendered ${spec.route}, got ${h1s.length}`);

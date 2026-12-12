@@ -18,7 +18,7 @@ interface SuiteEntry {
   readonly repoCta?: string;
   readonly cta?: string;
   readonly repo?: string;
-  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/vision" | "/ra";
+  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/vision" | "/developers";
   readonly id: string;
   readonly name: string;
   readonly summary: string;
@@ -90,17 +90,15 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     repo: REPOS.forum,
   },
   {
-    id: "ra",
-    name: "ra Visual Linter",
-    surface: "Chromium CLI · zero baselines",
-    status: "Open source",
+    id: "developers",
+    name: "Developer tools",
+    surface: "Cumulus · vapor-spec · vlint",
+    status: "CLI",
     tone: "live",
     summary:
-      "Deterministic visual linter for web UI and coding agents: catches CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast without baseline screenshots.",
-    to: "/ra",
-    cta: "Explore ra",
-    repo: REPOS.ra,
-    repoCta: "View on GitHub",
+      "Use Cumulus to flag stale docs, vapor-spec to link requirements to tests, and vlint to inspect the rendered page in Chromium.",
+    to: "/developers",
+    cta: "Explore developer tools",
   },
   {
     id: "trail",

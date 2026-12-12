@@ -41,7 +41,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a little popup box when you click the filter icon.",
       precise:
         "Implement an anchored Popover portaled to document.body with position: fixed, automatic viewport flip when bottom clearance is under 240px, Escape-to-dismiss returning focus to the trigger, and outside-click dismissal without trapping page scroll.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -115,7 +115,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show a tooltip on hover over the icon buttons.",
       precise:
         "Wrap each icon-only button in Tooltip with role='tooltip', aria-describedby binding, 400ms open delay, instant subsequent warmup across sibling triggers, Escape dismissal, and viewport-clamped fixed positioning.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop",
     },
     raRules: [
       {
@@ -187,7 +187,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Make a confirmation modal when the user clicks Delete.",
       precise:
         "Use ModalSheet with role='dialog', aria-modal='true', aria-labelledby pointing to the title, body scroll lock, Tab/Shift+Tab focus trap, Escape dismissal, focus restoration to the trigger button, and an explicit destructive primary label.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -259,7 +259,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Slide in a side panel when someone clicks a row.",
       precise:
         "Render a right-anchored Drawer at max-width 480px (100vw on viewports under 640px), translating along translateX on the compositor, with overscroll-behavior: contain, sticky header and footer, Escape dismissal, and focus restoration to the triggering table row.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -329,7 +329,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Make the filter popup a mobile bottom sheet on phones.",
       precise:
         "Implement BottomSheet below 640px anchored to bottom: 0 with rounded top corners (16px), a visible close button plus 36x4px grabber handle, snap detents at 50% and 90% dvh, overscroll-behavior: contain, and padding-bottom: max(16px, env(safe-area-inset-bottom)).",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone",
     },
     raRules: [
       {
@@ -399,7 +399,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a Cmd+K search modal for the site.",
       precise:
         "Implement CommandMenu bound to Cmd+K and Ctrl+K (ignoring inputs unless Escape is pressed), backed by role='combobox' and role='listbox', fuzzy filtering across grouped actions, Up/Down cycling with scrollIntoView, Enter execution, and focus restoration on close.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -470,7 +470,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a toggle between Day, Week, and Month view.",
       precise:
         "Build a SegmentedControl with role='radiogroup' and three role='radio' buttons (Day, Week, Month), roving arrow-key navigation, minimum 36px touch height on mobile, equal flex sizing or min-width constraints without text wrapping, and a 4.5:1 contrast active pill.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -541,7 +541,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Build a searchable dropdown for selecting a timezone.",
       precise:
         "Use SearchSelect implementing the ARIA 1.2 combobox pattern: visible label bound via htmlFor, portaled role='listbox' matching trigger width, Up/Down highlight tracked via aria-activedescendant, Enter commit, Escape restore, and an explicit zero-results message.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -613,7 +613,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Make the FAQ questions expandable.",
       precise:
         "Use Accordion with semantic <h3><button aria-expanded aria-controls> headers, 44px minimum trigger height, optional allowMultiple mode, CSS grid-template-rows height animation respecting prefers-reduced-motion, and hidden content excluded from tab order when collapsed.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -685,7 +685,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Put the install commands in tabs for npm and bun.",
       precise:
         "Render Tabs with role='tablist', aria-label='Install commands', roving ArrowLeft/ArrowRight/Home/End focus across role='tab' buttons, aria-controls binding to role='tabpanel', horizontal scroll without wrapping on narrow screens, and 2px focus-visible outlines.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -756,7 +756,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show a notification when the user saves settings.",
       precise:
         "Use ToastProvider rendering a fixed bottom-right live region (role='status', aria-live='polite'), capping visible toasts at 3, pausing auto-dismiss (5000ms) on hover or focus-within, reserving 44px touch targets on Undo/Close buttons, and respecting safe-area-inset-bottom.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -826,7 +826,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Put a warning bar at the top when the API is degraded.",
       precise:
         "Render AnnouncementBanner in normal document flow above the main container using role='alert' for outages (or role='status' for releases), flex-wrap layout so copy and CTA never overflow on 375px screens, 4.5:1 contrast, and an aria-label on the dismiss button.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -897,7 +897,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show a loading state while the cards fetch.",
       precise:
         "Render Skeleton placeholders matching exact card aspect-ratio, heading line-height, and padding, set aria-hidden='true' on decorative bones with aria-busy='true' on the parent container, and fall back to static opacity under prefers-reduced-motion: reduce.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -967,7 +967,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show a message if the list is empty.",
       precise:
         "Render EmptyState distinguishing first-run zero items (CTA: 'Create project') from zero filter matches (CTA: 'Clear filters'), vertically centered inside the content region with max-width 42ch, 4.5:1 contrast copy, and zero dead-end screens.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1038,7 +1038,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add breadcrumbs at the top of the docs pages.",
       precise:
         "Render Breadcrumb inside <nav aria-label='Breadcrumb'><ol>, mark decorative '/' separators with aria-hidden='true', apply aria-current='page' on the current item, collapse middle levels into an ellipsis menu above 4 segments on mobile, and prevent horizontal overflow.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1110,7 +1110,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a 4-step indicator at the top of the onboarding flow.",
       precise:
         "Implement Stepper as an <ol> with four steps using tabular-nums indices, aria-current='step' on the active step, clickable buttons only for completed prior steps, icons plus text (never color alone) for completion, and compact 'Step 2 of 4' collapse below 600px.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1180,7 +1180,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show removable filter pills above the table.",
       precise:
         "Render interactive Chip elements with aria-pressed for toggle chips and separate aria-label='Remove <value>' buttons for active filter chips, 32px minimum height on touch screens, flex-wrap with 8px gap, and no nested interactive buttons inside buttons.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1249,7 +1249,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add colored status badges to the job list.",
       precise:
         "Use StatusBadge as a non-interactive <span> with explicit status text plus leading glyph (not color alone), font-variant-numeric: tabular-nums for counts, 4.5:1 WCAG AA contrast on both light and dark surfaces, and vertical alignment centered against adjacent text.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1319,7 +1319,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add category tags under each article card.",
       precise:
         "Render up to 3 semantic taxonomy tags per card inside a <ul> with flex-wrap and 6px gap, using <a> elements only when tags navigate to a topic archive (otherwise plain <span>), 4.5:1 contrast, and a '+N' indicator for additional tags.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1388,7 +1388,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Make a two-column split pane with a draggable divider.",
       precise:
         "Implement SplitView using CSS grid with minmax(240px, var(--split-width)) 8px minmax(0, 1fr), keyboard-accessible role='separator' supporting Left/Right 24px resize steps and Home/End presets, independent overflow-y: auto per pane, and single-pane collapse below 768px.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1458,7 +1458,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Build a file explorer tree in the sidebar.",
       precise:
         "Implement a TreeView with role='tree', nested role='group' containers, roving tabindex across role='treeitem' rows, Up/Down linear traversal, Right to expand or move to first child, Left to collapse or jump to parent, 16px depth guides, and middle-truncation or horizontal scroll for deep paths.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1527,7 +1527,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show the API runs in a sortable table.",
       precise:
         "Build a semantic <table> wrapped in an overflow-x: auto container with sticky <thead>, <th scope='col' aria-sort>, button triggers inside sortable headers, right-aligned font-variant-numeric: tabular-nums on numeric columns, explicit empty/loading states, and zero document horizontal scroll on 375px screens.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1596,7 +1596,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a right-click menu to each file row.",
       precise:
         "Implement a scoped ContextMenu triggered via onContextMenu and Shift+F10 on file rows (preserving native context menu elsewhere), portaled with position: fixed clamped 8px inside all viewport edges, role='menu' arrow-key roving, typeahead search, destructive actions grouped at bottom, and a visible '...' DropdownMenu mirroring the same actions.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1667,7 +1667,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add an actions dropdown on each project card.",
       precise:
         "Use DropdownMenu with aria-haspopup='menu' and aria-expanded on the trigger, portaled floating surface flipping upward near the bottom edge, Up/Down/Home/End roving focus across role='menuitem', typeahead character matching, Escape returning focus to the trigger, and a separator above destructive Delete.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1738,7 +1738,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add a toggle switch for dark mode and email alerts.",
       precise:
         "Use Switch rendered as <button role='switch' aria-checked={checked}> paired with a visible label and helper text, 44x24px minimum track with >= 3:1 border/fill contrast in both off and on states, Space and Enter toggle support, compositor translateX thumb motion honoring prefers-reduced-motion, and immediate persistence.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1808,7 +1808,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add checkboxes for selecting notification channels and table rows.",
       precise:
         "Use native <input type='checkbox'> wrapped in a <fieldset><legend> with clickable <label> targets, 20x20px visible indicator inside a 44px touch hit target, explicit aria-checked='mixed' / DOM indeterminate support for Select All headers, and >= 3:1 unchecked border contrast.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1878,7 +1878,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Let users choose between Starter, Pro, and Enterprise plans with radio buttons.",
       precise:
         "Implement a semantic <fieldset><legend> RadioGroup with three native <input type='radio' name='plan'> cards, full-card clickable <label> areas, one preselected recommended default, arrow-key navigation across options, tabular-nums pricing, and 2px focus-visible outlines.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1946,7 +1946,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show a progress bar while the archive uploads.",
       precise:
         "Render ProgressBar with role='progressbar', aria-labelledby, aria-valuemin=0, aria-valuemax=100, aria-valuenow={pct}, visible tabular-nums label ('42% · 12.4 MB of 29.5 MB'), transform: scaleX() fill at >= 3:1 track contrast, and static indeterminate fallback under prefers-reduced-motion.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2016,7 +2016,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Add pagination to the bottom of the search results.",
       precise:
         "Render Pagination inside <nav aria-label='Pagination'> with Previous/Next links, tabular-nums page buttons capped at 7 visible slots via ellipses, aria-current='page' on the active page, URL query sync (?page=2), 36px+ touch targets, and compact 'Page 2 of 14' layout on mobile.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2085,7 +2085,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Show user profile pictures next to each comment.",
       precise:
         "Build an Avatar component sized at 32x32px with explicit width/height attributes, aspect-ratio: 1, object-fit: cover, flex-shrink: 0, deterministic high-contrast initials fallback on image error, and alt='' whenever the user's full name renders beside it.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2154,7 +2154,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Build a drag and drop file uploader for CSV imports.",
       precise:
         "Implement a FileDropzone backed by a keyboard-focusable <input type='file' accept='.csv'> and visible 'Choose file' button, explicit upfront copy ('CSV up to 10 MB'), distinct drag-over border/tint highlight, inline per-file size/type rejection messages in an aria-live region, and removable queued file rows.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2224,7 +2224,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       vague: "Make a grid of cards for the vocabulary terms.",
       precise:
         "Build a Card grid using grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)), hairline 1px border (--rule), outer radius 12px with inner media radius matching outer minus padding, a single stretched heading <a> link (no nested interactive buttons inside <a>), line-clamp: 3 on descriptions, and margin-top: auto on card footers.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {

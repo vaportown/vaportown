@@ -45,7 +45,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Use our site colors and fonts on this new panel.",
       precise:
         "Style the panel strictly with foundation tokens from vapor-foundation.css: background var(--paper), ink var(--ink-dark), muted copy var(--ink-dark-muted), border 1px solid var(--rule-on-light), radius var(--radius), and typography var(--font-mono) with zero hardcoded hex colors.",
-      verifyCmd: "ra look http://localhost:5173/vocab/design-tokens --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/design-tokens --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -103,7 +103,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
     confusedWith: [
       {
         slug: "off-center-alignment",
-        difference: "Off-center alignment is an unintentional layout defect caught by ra; optical alignment is a deliberate 1px to 2px perceptual correction on asymmetric shapes like triangles.",
+        difference: "Off-center alignment is an unintentional layout defect caught by vlint; optical alignment is a deliberate 1px to 2px perceptual correction on asymmetric shapes like triangles.",
       },
       {
         slug: "baseline-grid",
@@ -118,7 +118,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "The play button icon and label look slightly crooked.",
       precise:
         "Shift the play SVG polygon 1.5px right along the X axis to match its visual centroid inside the 44px circular button, and give the icon-plus-label button 12px leading padding and 16px trailing padding.",
-      verifyCmd: "ra look http://localhost:5173/vocab/optical-alignment --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/optical-alignment --at desktop",
     },
     raRules: [
       {
@@ -191,7 +191,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Stop the latency numbers and table columns from jumping around.",
       precise:
         "Apply font-variant-numeric: tabular-nums and text-align: right to every numeric table cell, timer readout, and metric badge, paired with a min-width in ch units so live updates never shift adjacent labels.",
-      verifyCmd: "ra look http://localhost:5173/vocab/tabular-numerals --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/tabular-numerals --at desktop",
     },
     raRules: [
       {
@@ -264,7 +264,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Fix the awkward single word dangling on the second line of the heading.",
       precise:
         "Add text-wrap: balance and max-width: 24ch to the hero H1 and card headings, and apply text-wrap: pretty to body paragraphs instead of inserting manual <br> tags.",
-      verifyCmd: "ra look http://localhost:5173/vocab/text-wrap-balance --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/text-wrap-balance --at desktop,phone",
     },
     raRules: [
       {
@@ -337,7 +337,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Give the cards a subtle border.",
       precise:
         "Use 1px solid var(--rule-on-light) on light surfaces and 1px solid var(--rule-on-dark) on dark surfaces rather than opaque gray hex borders, and upgrade text input borders to meet 3:1 WCAG non-text contrast.",
-      verifyCmd: "ra look http://localhost:5173/vocab/hairline-border --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/hairline-border --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -410,7 +410,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Add a nice drop shadow to the dropdown menu.",
       precise:
         "Lift the floating dropdown menu with a 1px solid var(--rule-on-light) border plus a two-layer shadow (0 1px 2px rgba(20, 20, 20, 0.08), 0 10px 28px -6px rgba(20, 20, 20, 0.16)); on dark themes swap to var(--dark) background with 1px solid var(--rule-on-dark).",
-      verifyCmd: "ra look http://localhost:5173/vocab/elevation-and-shadow --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/elevation-and-shadow --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -457,7 +457,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
     ],
     whenNotToUse: [
       "Specifying ultra-high chroma values (> 0.25) without testing sRGB gamut clipping on standard non-P3 monitors.",
-      "Assuming equal OKLCH lightness equals exact WCAG 2.x luminance without verifying painted contrast via `ra` `contrast`.",
+      "Assuming equal OKLCH lightness equals exact WCAG 2.x luminance without verifying painted contrast via `vlint` `contrast`.",
     ],
     anatomy: [
       { id: "lightness", label: "Lightness (L)", role: "Perceived brightness from 0% (black) to 100% (white), stable across hues." },
@@ -483,7 +483,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Generate matching hover and muted shades for our orange accent and status colors.",
       precise:
         "Derive hover states from foundation tokens using CSS relative color syntax in OKLCH (oklch(from var(--accent) calc(l - 0.06) c h)) and keep semantic status colors aligned in perceived lightness with an sRGB fallback.",
-      verifyCmd: "ra look http://localhost:5173/vocab/oklch-color --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/oklch-color --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -516,7 +516,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
     discipline: "design",
     pillar: "surface",
     summary:
-      "WCAG contrast ratio measures relative luminance difference `(L1 + 0.05) / (L2 + 0.05)` between foreground and background pixels, from 1:1 to 21:1. WCAG 2.1 Level AA requires at least 4.5:1 for normal text and 3:1 for large text (18pt or 14pt bold) and non-text UI boundaries, verified on actual painted pixels by `ra` `contrast`.",
+      "WCAG contrast ratio measures relative luminance difference `(L1 + 0.05) / (L2 + 0.05)` between foreground and background pixels, from 1:1 to 21:1. WCAG 2.1 Level AA requires at least 4.5:1 for normal text and 3:1 for large text (18pt or 14pt bold) and non-text UI boundaries, verified on actual painted pixels by `vlint` `contrast`.",
     whenToUse: [
       "Auditing every text, icon, placeholder, focus ring, and badge across resting, hover, active, selected, and dark-mode states.",
       "Choosing foreground ink on saturated accents: Vapor pairs `--accent` (`#e85d2a`) with dark `--accent-ink` (`#121212`) instead of white text so contrast passes AA reliably on bright orange.",
@@ -530,12 +530,12 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       { id: "fg-lum", label: "Foreground luminance", role: "Linearized sRGB relative luminance of painted glyph or icon pixels." },
       { id: "bg-lum", label: "Composited surface", role: "Effective background color after flattening alpha layers and gradients." },
       { id: "aa-floor", label: "4.5:1 / 3:1 floors", role: "WCAG AA thresholds for body text (4.5:1) and large text or UI parts (3:1)." },
-      { id: "ra-check", label: "ra painted check", role: "Deterministic ra contrast finding measuring rendered pixels across views." },
+      { id: "ra-check", label: "vlint painted check", role: "Deterministic vlint contrast finding measuring rendered pixels across views." },
     ],
     confusedWith: [
       {
         slug: "low-contrast-surface",
-        difference: "Low-contrast surface is the visual defect reported by ra when luminance separation fails; WCAG contrast ratio is the mathematical standard and threshold scale.",
+        difference: "Low-contrast surface is the visual defect reported by vlint when luminance separation fails; WCAG contrast ratio is the mathematical standard and threshold scale.",
       },
       {
         slug: "oklch-color",
@@ -549,15 +549,15 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "Make sure the button and muted text are easy to read.",
       precise:
-        "Pair --accent (#e85d2a) with --accent-ink (#121212) rather than white text, keep all body and muted text at >= 4.5:1 painted contrast on both --paper and --dark surfaces, and verify zero contrast findings with ra.",
-      verifyCmd: "ra look http://localhost:5173/vocab/wcag-contrast-ratio --view desktop --view dark",
+        "Pair --accent (#e85d2a) with --accent-ink (#121212) rather than white text, keep all body and muted text at >= 4.5:1 painted contrast on both --paper and --dark surfaces, and verify zero contrast findings with vlint.",
+      verifyCmd: "vlint look http://localhost:5173/vocab/wcag-contrast-ratio --at desktop,desktop.dark",
     },
     raRules: [
       {
         finding: "contrast",
         status: "enforced",
         defectLabel: "Rendered foreground text falls below 4.5:1 AA contrast against composited background",
-        expectedSignal: "Zero ra contrast findings across desktop, phone, and dark views including hover and selected states.",
+        expectedSignal: "Zero vlint contrast findings across desktop, phone, and dark views including hover and selected states.",
       },
     ],
     specimenKind: "contrast-surface",
@@ -570,11 +570,11 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
       {
         q: "Why must contrast be verified on painted pixels instead of static CSS tokens?",
-        a: "Translucent surfaces, `opacity: 0.6` wrappers, backdrop blur, and parent backgrounds compound at render time. `ra` measures the effective painted contrast that reaches the user's eye.",
+        a: "Translucent surfaces, `opacity: 0.6` wrappers, backdrop blur, and parent backgrounds compound at render time. `vlint` measures the effective painted contrast that reaches the user's eye.",
       },
     ],
     primaryKeyword: "WCAG contrast ratio 4.5:1 painted contrast",
-    secondaryKeywords: ["WCAG AA vs AAA contrast", "dark text on orange accent", "ra contrast visual lint"],
+    secondaryKeywords: ["WCAG AA vs AAA contrast", "dark text on orange accent", "vlint contrast visual lint"],
   },
   {
     slug: "surface-hierarchy",
@@ -617,7 +617,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Give the sidebar, page background, and cards better visual separation.",
       precise:
         "Establish a three-step surface hierarchy using vapor-foundation.css: outer canvas var(--page), secondary rail var(--light), and primary reading cards var(--paper) separated by 1px solid var(--rule-on-light); in dark sections step from var(--black) to var(--dark).",
-      verifyCmd: "ra look http://localhost:5173/vocab/surface-hierarchy --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/surface-hierarchy --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -684,7 +684,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Style the technical docs in our monospace font.",
       precise:
         "Inherit var(--font-mono) across body and form controls, cap prose containers at max-width: 66ch with line-height: 1.6, and style inline <code> strictly with color: var(--code-ink-on-light) (var(--code-ink-on-dark) on dark surfaces) with zero background chip or padding.",
-      verifyCmd: "ra look http://localhost:5173/vocab/monospace-rhythm --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/monospace-rhythm --at desktop,phone",
     },
     raRules: [
       {
@@ -758,7 +758,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Cut off the card descriptions after three lines.",
       precise:
         "Clamp card descriptions to 3 lines using display: -webkit-box, -webkit-box-orient: vertical, -webkit-line-clamp: 3, and overflow: hidden; do not set a conflicting fixed pixel height or vertical padding on the clamped paragraph itself.",
-      verifyCmd: "ra look http://localhost:5173/vocab/line-clamp --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/line-clamp --at desktop,phone",
     },
     raRules: [
       {
@@ -825,7 +825,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Improve the spacing on the headings, labels, and body paragraphs.",
       precise:
         "Use unitless line-height everywhere: 1.15 with letter-spacing: -0.02em on H1 headings, 1.55 with 0 tracking on body copy, and 1.2 with letter-spacing: 0.08em on 12px uppercase eyebrow labels.",
-      verifyCmd: "ra look http://localhost:5173/vocab/tracking-and-leading --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/tracking-and-leading --at desktop",
     },
     raRules: [
       {
@@ -899,7 +899,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Give the sticky top bar a frosted glass effect.",
       precise:
         "Apply backdrop-filter: blur(16px) saturate(140%) with background: color-mix(in srgb, var(--paper) 82%, transparent) and a 1px solid var(--rule-on-light) bottom border, falling back to opaque var(--paper) when backdrop-filter is unsupported or prefers-reduced-transparency: reduce matches.",
-      verifyCmd: "ra look http://localhost:5173/vocab/glassmorphism --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/glassmorphism --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -966,7 +966,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Remove the ugly default browser outline on buttons.",
       precise:
         "Never write bare outline: none; style :focus-visible with outline: 2px solid var(--accent) and outline-offset: 2px (plus an inset 1px contrast gap on accent-filled buttons) so every focusable control stays visible inside overflow containers and Forced Colors mode.",
-      verifyCmd: "ra look http://localhost:5173/vocab/focus-ring --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/focus-ring --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -1039,7 +1039,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Color the status badges green, yellow, and red.",
       precise:
         "Map status badges strictly to semantic tokens (--ok, --warn, --err) paired with an explicit status word and icon glyph so color is never the sole signifier, and keep --accent reserved for primary actions rather than errors.",
-      verifyCmd: "ra look http://localhost:5173/vocab/color-semantic-roles --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/color-semantic-roles --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -1105,15 +1105,15 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "Add dark mode to this page.",
       precise:
-        "Declare color-scheme: dark on dark containers, remap backgrounds to var(--black) and var(--dark), ink to var(--ink-light) and var(--ink-light-muted), borders to var(--rule-on-dark), and inline code to var(--code-ink-on-dark), then verify zero contrast regressions in ra --view dark.",
-      verifyCmd: "ra look http://localhost:5173/vocab/dark-mode-inversion --view desktop --view dark",
+        "Declare color-scheme: dark on dark containers, remap backgrounds to var(--black) and var(--dark), ink to var(--ink-light) and var(--ink-light-muted), borders to var(--rule-on-dark), and inline code to var(--code-ink-on-dark), then verify zero contrast regressions in vlint --view dark.",
+      verifyCmd: "vlint look http://localhost:5173/vocab/dark-mode-inversion --at desktop,desktop.dark",
     },
     raRules: [
       {
         finding: "contrast",
         status: "enforced",
         defectLabel: "Unconverted light-mode ink or code tint renders dark-on-dark in dark view",
-        expectedSignal: "Running ra with --view dark reports zero contrast failures across prose, code spans, and controls.",
+        expectedSignal: "Running vlint with --view dark reports zero contrast failures across prose, code spans, and controls.",
       },
     ],
     specimenKind: "contrast-surface",
@@ -1173,7 +1173,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "The rounded image inside the rounded card looks off at the corners.",
       precise:
         "Enforce concentric border-radius nesting: set the outer card to border-radius: var(--radius) (12px) with padding: 6px, and compute the inner media box radius with border-radius: calc(var(--radius) - 6px) (6px).",
-      verifyCmd: "ra look http://localhost:5173/vocab/border-radius-nesting --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/border-radius-nesting --at desktop",
     },
     raRules: [
       {
@@ -1213,7 +1213,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       "Tightening desktop chrome under `@media (pointer: fine)` while expanding interactive controls to >= 44px under `@media (pointer: coarse)`.",
     ],
     whenNotToUse: [
-      "Shrinking touch targets below 44x44px or body text below 14px on phones in the name of density, which triggers `ra` `small-target` failures.",
+      "Shrinking touch targets below 44x44px or body text below 14px on phones in the name of density, which triggers `vlint` `small-target` failures.",
       "Removing structural negative space between unrelated groups so headers, labels, and adjacent cards blur into one undifferentiated wall of text.",
     ],
     anatomy: [
@@ -1240,7 +1240,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       vague: "Make the dashboard more compact so more rows fit on screen.",
       precise:
         "Tighten table row padding to 6px 10px and card gaps to var(--gutter) (10px) under @media (pointer: fine), keeping inner item gaps smaller than outer section gaps and preserving >= 44px tap targets on @media (pointer: coarse) mobile viewports.",
-      verifyCmd: "ra look http://localhost:5173/vocab/visual-density --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/visual-density --at desktop,phone",
     },
     raRules: [
       {

@@ -36,7 +36,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Obscures adjacent controls when offset is too tight",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks open popover for cut-off, contrast, and covered",
         right: "Checks focused trigger for spill, overlap, and contrast",
       },
@@ -46,7 +46,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Use a click-triggered Popover anchored to the Filter button with aria-expanded, viewport collision clamping, Escape and outside-click dismissal, checkboxes, and a Reset button.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filter\' }).click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filter\' }).click()"',
     },
     faq: [
       {
@@ -96,7 +96,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Fixed widths exceed 320px and cause page-scroll",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks cut-off, contrast, and focus-trap at 901x420",
         right: "Checks page-scroll, cut-off, and small-target at narrow",
       },
@@ -106,7 +106,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Render the 14 repository filters in a right-anchored Drawer (width: min(380px, 100vw)) with an internal scrolling body, sticky Apply footer, focus trap on mobile, and Escape dismissal.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filters\' }).click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filters\' }).click()"',
     },
     faq: [
       {
@@ -152,7 +152,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Home bar covers primary CTA without safe-area inset",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks cut-off, covered, and contrast at desktop",
         right: "Checks safe-area, small-target, and cut-off at phone",
       },
@@ -162,7 +162,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Use ModalSheet so desktop renders a centered role='dialog' modal and viewports under 640px render a bottom sheet with max-height 85dvh, drag handle, and padding-bottom: env(safe-area-inset-bottom).",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Sort\' }).click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Sort\' }).click()"',
     },
     faq: [
       {
@@ -208,7 +208,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Footer buttons collide with env(safe-area-inset-bottom)",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks page-scroll, cut-off, and contrast at narrow",
         right: "Checks safe-area, cut-off, and small-target at phone",
       },
@@ -218,7 +218,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Open a bottom sheet on touch viewports for Share actions (height capped at 60dvh with safe-area padding) and keep the primary site navigation inside a full-height left drawer.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at phone,narrow --then "await page.getByRole(\'button\', { name: \'Share\' }).click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at phone,narrow --then "await page.getByRole(\'button\', { name: \'Share\' }).click()"',
     },
     faq: [
       {
@@ -264,7 +264,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Tiny close icons inside chips trigger small-target",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks painted contrast and text spill",
         right: "Checks small-target, no-name, and contrast",
       },
@@ -273,7 +273,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Render status pills and clickable filter pills with the same Badge component.",
       precise:
         "Use StatusBadge (non-interactive <span>) for build state labels and dedicated <button aria-pressed> filter chips with minimum 32px touch height and explicit aria-label on any dismiss icon.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
     },
     faq: [
       {
@@ -319,7 +319,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Card footers, article headers, and issue metadata rows",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks small-target, no-name, and contrast",
         right: "Checks contrast, spill, and wrap overlap at narrow",
       },
@@ -328,7 +328,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Add tags at the top of the catalog to filter results and tags on each card.",
       precise:
         "Render the top filter bar as toggle chips (<button aria-pressed>) with 8px gap and 32px height, and render each card's topic labels as read-only tags (<span>) or archive links (<a>).",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -374,7 +374,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Too many segments crush hit targets below 24px",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks cut-off, page-scroll, and active contrast",
         right: "Checks small-target, spill, and off-center labels",
       },
@@ -383,7 +383,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Add tabs to toggle between Monthly and Annual pricing and tabs for Overview, Spec, and FAQ.",
       precise:
         "Use a two-option segmented control (role='radiogroup') for the Monthly/Annual billing toggle, and use @vaportown/ui Tabs (role='tablist' with arrow-key roving) for Overview, Spec, and FAQ panels.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -429,7 +429,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Independent system preferences in Settings views",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks no-name, small-target, and label contrast",
         right: "Checks no-name, track contrast, and small-target",
       },
@@ -438,7 +438,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Use toggle switches for all checkboxes in the signup form and settings panel.",
       precise:
         "Use native <input type='checkbox'> controls inside the deferred signup form, and use <button role='switch' aria-checked> controls only for instant-apply toggles in the Settings drawer.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
     },
     faq: [
       {
@@ -484,7 +484,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Corner stack covers bottom-right buttons on phones",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks contrast, cut-off, and spill across themes",
         right: "Checks covered controls, overlap, and contrast",
       },
@@ -493,7 +493,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Show a toast when payment fails and another toast when the user copies an API key.",
       precise:
         "Render the payment failure in a persistent inline AnnouncementBanner (role='alert') with a Retry payment button, and use ToastProvider (role='status', 4s timeout) only for the 'Copied API key' confirmation.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -502,7 +502,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       },
       {
         q: "How can a toast avoid covering mobile footer actions?",
-        a: "Anchor mobile toasts above sticky footers or at the top safe-area edge, limit the visible stack to two items, and verify with ra that no underlying button reports a covered finding.",
+        a: "Anchor mobile toasts above sticky footers or at the top safe-area edge, limit the visible stack to two items, and verify with vlint that no underlying button reports a covered finding.",
       },
     ],
     primaryKeyword: "alert banner vs toast notification",
@@ -539,7 +539,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Typing filters live; aria-activedescendant tracks row",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks cut-off, covered, and contrast on open menu",
         right: "Checks combobox semantics, no-name, and cut-off",
       },
@@ -549,7 +549,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Implement the 180-timezone picker as an accessible Combobox (role='combobox' + aria-autocomplete='list' + role='listbox' with empty-state recovery) and implement account actions with @vaportown/ui DropdownMenu.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'combobox\').click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'combobox\').click()"',
     },
     faq: [
       {
@@ -595,7 +595,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Needs body padding offset plus scroll-margin-top",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks covered findings across half-screen scroll steps",
         right: "Checks covered, overlap, and safe-area on phone",
       },
@@ -604,7 +604,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Make the table of contents sidebar and top navbar stay fixed while scrolling.",
       precise:
         "Use position: sticky with top: var(--header-h) on the table of contents sidebar (verifying no ancestor sets overflow: hidden; use overflow: clip if needed) and reserve position: fixed only for global overlays, adding scroll-margin-top on all section headings.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -612,8 +612,8 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         a: "Any ancestor with overflow: hidden, auto, or scroll creates a new scroll container that traps the sticky element. Replace overflow: hidden with overflow: clip when you only want visual clipping.",
       },
       {
-        q: "How does ra detect broken fixed headers or cookie bars?",
-        a: "ra scrolls through the document in half-screen steps and hit-tests the center of every interactive control; if a fixed bar intercepts pointer hits, ra reports a covered finding naming both elements.",
+        q: "How does vlint detect broken fixed headers or cookie bars?",
+        a: "vlint scrolls through the document in half-screen steps and hit-tests the center of every interactive control; if a fixed bar intercepts pointer hits, vlint reports a covered finding naming both elements.",
       },
     ],
     primaryKeyword: "sticky vs fixed positioning",
@@ -650,7 +650,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Unsized images trigger layout-shift during load",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks uneven-gutter, page-scroll, and cut-off",
         right: "Checks image aspect ratio, overlap, and layout-shift",
       },
@@ -659,7 +659,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Arrange the six product overview cards in a cool masonry bento layout.",
       precise:
         "Use a 12-column CSS Bento Grid on desktop with explicit grid-column and grid-row spans that collapse to a single-column stack below 720px, preserving DOM reading order and uniform 16px gaps.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,tablet,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,tablet,phone,narrow",
     },
     faq: [
       {
@@ -705,7 +705,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Never clamp error text or legal disclosures",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks spill, cut-off, and page-scroll at narrow",
         right: "Checks cut-off and line overlap across viewports",
       },
@@ -714,7 +714,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Truncate the repo name in the header row and shorten the card description so cards match.",
       precise:
         "Apply flex truncation (min-width: 0, flex: 1, white-space: nowrap, overflow: hidden, text-overflow: ellipsis) to the repo name beside its status badge, and apply a 3-line -webkit-line-clamp with overflow: hidden on card descriptions.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -722,8 +722,8 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         a: "Flex items default to min-width: auto, which refuses to shrink below the intrinsic width of unbroken text. Setting min-width: 0 on the truncating flex item and its intermediate flex parents enables shrinking.",
       },
       {
-        q: "Does ra flag intentional ellipsis truncation as a cut-off bug?",
-        a: "No. ra distinguishes deliberate text-overflow: ellipsis and -webkit-line-clamp rules from accidental overflow clipping, so intentional truncation stays quiet while unstyled overflow still fails.",
+        q: "Does vlint flag intentional ellipsis truncation as a cut-off bug?",
+        a: "No. vlint distinguishes deliberate text-overflow: ellipsis and -webkit-line-clamp rules from accidental overflow clipping, so intentional truncation stays quiet while unstyled overflow still fails.",
       },
     ],
     primaryKeyword: "flex truncation vs line clamp",
@@ -760,7 +760,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Snap directly to resting coordinates without bounce",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks settled layout and reduced-motion compliance",
         right: "Checks resting geometry, overlap, and reduced-motion",
       },
@@ -769,7 +769,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Make the card hover and draggable sheet animations feel bouncier and smoother.",
       precise:
         "Use a 160ms ease-out cubic-bezier(0.2, 0.8, 0.2, 1) CSS transition for hover borders and color shifts, drive the draggable mobile sheet with critically damped spring physics preserving release velocity, and disable spatial motion under prefers-reduced-motion: reduce.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.motion",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.motion",
     },
     faq: [
       {
@@ -815,7 +815,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Accessible name, contrast ratio, and state indicator",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks covered controls and small-target reachability",
         right: "Checks contrast, no-name, and focus-ring visibility",
       },
@@ -824,7 +824,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Improve the affordances on the pricing table and split pane divider.",
       precise:
         "Add a visible drag-grip signifier, 16px hit area, and col-resize cursor to the resizable split-view divider, and remove button-like border hover styles from non-interactive plan badges so they do not act as false signifiers.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
     },
     faq: [
       {
@@ -870,7 +870,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Hardcoded RGBA rules vanish across light/dark flips",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks contrast and cut-off in light and dark views",
         right: "Checks contrast and uneven-gutter across themes",
       },
@@ -879,7 +879,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Add heavy drop shadows around every card and sidebar panel so they pop.",
       precise:
         "Separate co-planar cards and sidebars with a 1px var(--rule) hairline border and tonal var(--surface-sub) fill; reserve layered box-shadow plus 1px border strictly for floating popovers, menus, and modals.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
     },
     faq: [
       {
@@ -925,7 +925,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Global outline: none disables focus visibility",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks focus-ring visibility and painted contrast",
         right: "Checks keyboard focus states with --then Tab steps",
       },
@@ -935,7 +935,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Never set outline: none globally; instead reset :focus:not(:focus-visible) and paint a 2px solid var(--accent) outline with 2px outline-offset on :focus-visible so keyboard navigation meets WCAG 2.2 contrast.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone.dark --then "await page.keyboard.press(\'Tab\')"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone.dark --then "await page.keyboard.press(\'Tab\')"',
     },
     faq: [
       {
@@ -981,7 +981,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Arbitrary margins drift baselines across columns",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks off-center on icons and single-line buttons",
         right: "Checks uneven-gutter and vertical alignment rhythm",
       },
@@ -990,7 +990,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Nudge the icons and card spacing around until the page looks balanced.",
       precise:
         "Lock card padding, vertical margins, and line heights to the 4px spacing scale so adjacent columns share a baseline grid, and apply a +1px optical x-offset only to the triangular Play glyph inside its circular button.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone",
     },
     faq: [
       {
@@ -998,8 +998,8 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         a: "A right-pointing triangle concentrates more pixel area near its left base than its right tip. Shifting it 1 to 2px toward the tip aligns its visual center of mass with a circular button.",
       },
       {
-        q: "How does ra catch misaligned icons beside button labels?",
-        a: "ra compares the vertical midpoint of inline icons against the rendered line box of adjacent text and reports an off-center finding when the offset exceeds tolerance.",
+        q: "How does vlint catch misaligned icons beside button labels?",
+        a: "vlint compares the vertical midpoint of inline icons against the rendered line box of adjacent text and reports an off-center finding when the offset exceeds tolerance.",
       },
     ],
     primaryKeyword: "optical alignment vs baseline grid",
@@ -1036,7 +1036,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "role='progressbar' with aria-valuenow, min, and max",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks layout-shift and reduced-motion shimmer",
         right: "Checks no-name, contrast, and cut-off on meter text",
       },
@@ -1045,7 +1045,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Show a loading bar while the dashboard cards load and a spinner during CSV export.",
       precise:
         "Render dimension-matched skeleton cards (aria-busy='true', static fill under prefers-reduced-motion) while dashboard rows fetch, and render a determinate role='progressbar' with tabular numerals for the CSV export.",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
     },
     faq: [
       {
@@ -1091,7 +1091,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "role='tablist', role='tab', and role='tabpanel'",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks small-target, contrast, and cut-off on headers",
         right: "Checks page-scroll, cut-off, and spill at 320px",
       },
@@ -1100,7 +1100,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       vague: "Put the 10 FAQ items in tabs and put the three code examples in an accordion.",
       precise:
         "Render the 10 FAQ items with @vaportown/ui Accordion (vertical disclosure buttons with aria-expanded) and render the three short code-language examples with @vaportown/ui Tabs (role='tablist').",
-      verifyCmd: "npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
     },
     faq: [
       {
@@ -1146,7 +1146,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Anchored to trigger rect with flip and collision shift",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks viewport clamp, contrast, and cut-off on open",
         right: "Checks small-target, no-name, and covered trigger",
       },
@@ -1156,7 +1156,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Add a visible row actions DropdownMenu button (aria-label='Actions for <row>', 32x32px minimum target) exposing Rename, Duplicate, and Delete, and optionally mirror the same menu items on right-click with viewport edge clamping.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'button\', { name: /Actions/ }).first().click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'button\', { name: /Actions/ }).first().click()"',
     },
     faq: [
       {
@@ -1202,7 +1202,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
         right: "Generic 'Are you sure?' prompt hides what gets deleted",
       },
       {
-        criterion: "ra verification",
+        criterion: "vlint verification",
         left: "Checks toast covered, contrast, and small-target",
         right: "Checks modal focus-trap, contrast, and cut-off",
       },
@@ -1212,7 +1212,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       precise:
         "Archive items immediately with an 8-second Undo toast button (pausing timer on hover/focus), and guard irreversible workspace deletion with a destructive modal that names the workspace, lists dependent records, focuses Cancel by default, and requires typing the workspace slug.",
       verifyCmd:
-        'npx ra look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Delete workspace\' }).click()"',
+        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Delete workspace\' }).click()"',
     },
     faq: [
       {

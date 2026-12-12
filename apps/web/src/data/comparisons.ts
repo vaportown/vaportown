@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 
 export interface ComparisonSection {
@@ -903,10 +904,10 @@ open https://vapor.town/music`,
     ...navMeta("user-journey-verification-vs-visual-regression"),
     eyebrow: "UI verification · Technical comparison",
     summary:
-      "Pixel-diff visual regression tools (Playwright toHaveScreenshot, Percy, Chromatic) compare bitmaps against golden baselines that break on subpixel font hinting or intentional copy edits, whereas deterministic user-journey verification (ra) replays complete task and recovery flows while asserting WCAG AA composited text contrast, 320px viewport fit, and reviewable checkpoint images.",
+      "Pixel-diff visual regression tools (Playwright toHaveScreenshot, Percy, Chromatic) compare bitmaps against golden baselines that break on subpixel font hinting or intentional copy edits, whereas deterministic user-journey verification (vlint) replays complete task and recovery flows while asserting WCAG AA composited text contrast, 320px viewport fit, and reviewable checkpoint images.",
     matrixHeaders: [
       "Capability",
-      "ra user journeys (ra.journeys.json)",
+      "vlint user journeys (vlint.journeys.json)",
       "Playwright toHaveScreenshot",
       "Cloud visual diff SaaS (Percy / Chromatic)",
     ],
@@ -931,7 +932,7 @@ open https://vapor.town/music`,
       ],
       [
         "Agent debugging ergonomics",
-        "ra map -> ra walk -> structured actions, expects, & PNG checkpoints",
+        "vlint map -> vlint walk -> structured actions, expects, & PNG checkpoints",
         "Diff mask PNGs stored in git or LFS",
         "External SaaS dashboard login required",
       ],
@@ -958,15 +959,15 @@ open https://vapor.town/music`,
       },
       {
         id: "journey-first-verification",
-        heading: "Combining ra user journeys with composited contrast invariants",
+        heading: "Combining vlint user journeys with composited contrast invariants",
         paragraphs: [
-          "In Vapor's verification stack, ra.journeys.json maps each real user goal (happy path plus explicit broken-state recovery) to deterministic Playwright steps against a pinned Chromium revision, asserts zero horizontal overflow down to 320px, measures actual composited WCAG AA text contrast on open menus and cards, and writes numbered PNG checkpoints for visual inspection.",
+          "In Vapor's verification stack, vlint.journeys.json maps each real user goal (happy path plus explicit broken-state recovery) to deterministic Playwright steps against a pinned Chromium revision, asserts zero horizontal overflow down to 320px, measures actual composited WCAG AA text contrast on open menus and cards, and writes numbered PNG checkpoints for visual inspection.",
         ],
         codeBlock: {
           title: "Map and replay a deterministic user journey locally",
           lang: "bash",
-          code: `npx --no-install ra map
-VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and-comparisons`,
+          code: `npx --no-install vlint map
+VAPOR_URL=http://127.0.0.1:5173 npx --no-install vlint walk explore-vapor-tools-and-comparisons`,
         },
       },
     ],
@@ -982,9 +983,9 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install ra walk explore-vapor-tools-and
           "Monospace code blocks, comparison tables, and flex toolbars that look clean at 1440px frequently cause horizontal scrollbars on narrow phones. Asserting documentElement.scrollWidth <= window.innerWidth + 1 at 320px catches layout overflow deterministically.",
       },
       {
-        question: "Can coding agents inspect ra walk checkpoints directly?",
+        question: "Can coding agents inspect vlint walk checkpoints directly?",
         answer:
-          "Yes. Multimodal coding agents read the numbered checkpoint PNGs emitted by ra walk in order alongside the journey's expected outcomes, catching visual clutter or awkward wrapping that even passing DOM assertions allow.",
+          "Yes. Multimodal coding agents read the numbered checkpoint PNGs emitted by vlint walk in order alongside the journey's expected outcomes, catching visual clutter or awkward wrapping that even passing DOM assertions allow.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
@@ -1310,7 +1311,7 @@ vapor-browser close tab_1`,
     ...navMeta("adversarial-agent-review-vs-ai-code-review-bots"),
     eyebrow: "Verification & review · Engineering workflow comparison",
     summary:
-      "SaaS AI code review bots (CodeRabbit, Greptile, GitHub Copilot Review) post asynchronous PR comments after a branch is pushed, without executing your state machines or visual UI journeys. Pairing cross-vendor local coding agents (Codex reviewing Claude diffs and vice versa) with fast-check property-based tests, deterministic simulation, and ra browser journeys blocks bugs before merge.",
+      "SaaS AI code review bots (CodeRabbit, Greptile, GitHub Copilot Review) post asynchronous PR comments after a branch is pushed, without executing your state machines or visual UI journeys. Pairing cross-vendor local coding agents (Codex reviewing Claude diffs and vice versa) with fast-check property-based tests, deterministic simulation, and vlint browser journeys blocks bugs before merge.",
     matrixHeaders: [
       "Dimension",
       "Cross-vendor Vapor review + 5-layer gates",
@@ -1326,7 +1327,7 @@ vapor-browser close tab_1`,
       ],
       [
         "Execution authority",
-        "Runs typecheck, fast-check PBT counterexamples, DST seeds, & ra screenshots",
+        "Runs typecheck, fast-check PBT counterexamples, DST seeds, & vlint screenshots",
         "Static AST/RAG graph reading; does not execute local browser or DB invariants",
         "Runs whichever unit tests the authoring prompt remembered",
       ],
@@ -1360,7 +1361,7 @@ vapor-browser close tab_1`,
         heading: "Why cross-vendor adversarial review + executable proofs catch deeper bugs",
         paragraphs: [
           "At seven agent commits an hour, line-by-line comment bots produce noise on style while missing race conditions, cache-math edge cases, and light-on-light CSS regressions. Routing implementation to one model family and adversarial review to a second vendor inside Vapor breaks correlated reasoning blind spots.",
-          "Coupling that adversarial pass with fast-check shrinking, deterministic simulation testing, and ra walk composited WCAG contrast assertions turns subjective review comments into deterministic CI gates.",
+          "Coupling that adversarial pass with fast-check shrinking, deterministic simulation testing, and vlint walk composited WCAG contrast assertions turns subjective review comments into deterministic CI gates.",
         ],
         codeBlock: {
           title: "Run cross-vendor diff review and executable verification gates",
@@ -1369,7 +1370,7 @@ vapor-browser close tab_1`,
 vapor codex exec "Review git diff origin/main...HEAD for state, auth, and edge-case bugs."
 
 # Back the review with executable property and journey proofs:
-npm run test:pbt && npx --no-install ra walk explore-vapor-tools-and-comparisons`,
+npm run test:pbt && npx --no-install vlint walk explore-vapor-tools-and-comparisons`,
         },
       },
     ],
@@ -1587,7 +1588,7 @@ vapor tui
       ],
       [
         "Verification depth",
-        "TypeScript/Rust compilers, fast-check PBT, DST seeds, Lean/TLA+, & ra WCAG walks",
+        "TypeScript/Rust compilers, fast-check PBT, DST seeds, Lean/TLA+, & vlint WCAG walks",
         "Visual iframe preview + basic build check",
       ],
       [
@@ -1618,7 +1619,7 @@ vapor tui
         heading: "Graduating from prompt-and-pray sandboxes to verified multi-agent engineering",
         paragraphs: [
           "Hosted app builders hit a wall around 5,000 to 15,000 lines of code: unverified edits regress existing flows, credit packs drain on fix-the-fix loops, and custom native binaries or strict security boundaries cannot run inside the browser container.",
-          "Exporting the repository to Git and running Claude Code, Codex CLI, and Antigravity locally under Vapor lets you enforce fast-check property tests, ra visual journeys, and cross-vendor diff reviews while paying flat subscription rates.",
+          "Exporting the repository to Git and running Claude Code, Codex CLI, and Antigravity locally under Vapor lets you enforce fast-check property tests, vlint visual journeys, and cross-vendor diff reviews while paying flat subscription rates.",
         ],
         codeBlock: {
           title: "Clone an exported prototype and run verified local agents",
@@ -2030,7 +2031,7 @@ trail sync && trail status # price agy, claude, and codex logs in cents`,
       [
         "Specification medium",
         "Generated Markdown prose (EARS requirements.md, design.md, tasks.md)",
-        "Executable TLA+ models, Lean 4 proofs, fast-check PBTs, & ra journeys",
+        "Executable TLA+ models, Lean 4 proofs, fast-check PBTs, & vlint journeys",
       ],
       [
         "What catches a bug",
@@ -2067,7 +2068,7 @@ trail sync && trail status # price agy, claude, and codex logs in cents`,
         heading: "Why Markdown specs drift while executable invariants compound",
         paragraphs: [
           "At seven or more agent commits an hour, three prose Markdown files per feature quickly turn into ceremony that humans skim and future commits silently invalidate. A prose paragraph saying 'sessions never double-claim a task or lose messages during relay reconnects' cannot explore interleavings.",
-          "In the Vapor engineering stack, planning artifacts stay lightweight (Vapor Forum decisions, plan reviews, and concise AGENTS.md rules), while invariants live as machine-checked TLA+ state specifications, Lean 4 theorems, fast-check property suites, deterministic fault-injected simulations, and pinned ra UI journeys.",
+          "In the Vapor engineering stack, planning artifacts stay lightweight (Vapor Forum decisions, plan reviews, and concise AGENTS.md rules), while invariants live as machine-checked TLA+ state specifications, Lean 4 theorems, fast-check property suites, deterministic fault-injected simulations, and pinned vlint UI journeys.",
         ],
         codeBlock: {
           title: "verify-in-40s.sh",
@@ -2193,19 +2194,19 @@ vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
     ...navMeta("playwright-tohavescreenshot-vs-visual-linting"),
     eyebrow: "UI verification · Playwright visual testing",
     summary:
-      "Playwright's built-in toHaveScreenshot() compares rendered PNGs against committed golden baselines, while @axe-core/playwright audits static DOM accessibility roles. Deterministic visual linting with ra (MIT) inspects Chromium's real post-cascade boxes, scroll-stepped hit targets, vertical gutters, full-bleed edges, and two-picture painted WCAG contrast on the first run with zero stored baseline screenshots and zero macOS-versus-Linux font flake.",
+      "Playwright's built-in toHaveScreenshot() compares rendered PNGs against committed golden baselines, while @axe-core/playwright audits static DOM accessibility roles. Deterministic visual linting with vlint (MIT) inspects Chromium's real post-cascade boxes, scroll-stepped hit targets, vertical gutters, full-bleed edges, and two-picture painted WCAG contrast on the first run with zero stored baseline screenshots and zero macOS-versus-Linux font flake.",
     matrixHeaders: [
       "Dimension",
       "Playwright toHaveScreenshot()",
       "@axe-core/playwright",
-      "ra visual linter (MIT)",
+      "vlint visual linter (MIT)",
     ],
     matrixRows: [
       [
         "Oracle & detection method",
         "Pixel-by-pixel PNG diff against committed baseline images",
         "DOM & computed CSS rules (ARIA, labels, solid-color contrast)",
-        "21 deterministic layout, gutter, sliver, hit-test, and painted pixel rules",
+        "Deterministic layout, gutter, sliver, hit-test, and painted pixel rules",
       ],
       [
         "Catches first-run bugs on new UI",
@@ -2252,44 +2253,45 @@ vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
         heading: "Where @axe-core/playwright stops and visual linting begins",
         paragraphs: [
           "axe-core excels at semantic accessibility: missing form labels, broken landmark hierarchy, invalid ARIA attributes, and contrast on flat solid background colors. It intentionally does not judge visual layout geometry, and it marks text sitting over CSS gradients, hero photographs, translucent scrims, or WebGL canvases as incomplete.",
-          "ra complements axe-core by inspecting what Chromium actually laid out and painted: horizontal page overflow (page-scroll), overflow: hidden clipping (cut-off), colliding text runs (overlap), sticky headers covering buttons halfway down a scrolled page (covered), uneven vertical gutters across grid/flex boundaries (uneven-gutter), stray bottom slivers on full-bleed sections (edge-sliver), and two-picture painted WCAG AA contrast.",
+          "vlint complements axe-core by inspecting what Chromium actually laid out and painted: horizontal page overflow (page-scroll), overflow: hidden clipping (cut-off), colliding text runs (overlap), sticky headers covering buttons halfway down a scrolled page (covered), uneven vertical gutters across grid/flex boundaries (uneven-gutter), stray bottom slivers on full-bleed sections (edge-sliver), and two-picture painted WCAG AA contrast.",
         ],
         bullets: [
           "Keep @axe-core/playwright for full WCAG semantic ARIA, keyboard order, and form-role audits.",
           "Keep toHaveScreenshot() only for frozen design-system primitives where any 1px aesthetic shift must be human-reviewed.",
-          "Run ra check on every app pull request to catch first-run CSS layout, responsive overflow, and painted contrast bugs without maintaining baseline PNGs.",
+          "Run vlint check on every app pull request to catch first-run CSS layout, responsive overflow, and painted contrast bugs without maintaining baseline PNGs.",
         ],
       },
       {
         id: "drop-in-playwright-workflow",
-        heading: "Running ra alongside an existing Playwright suite",
+        heading: "Running vlint alongside an existing Playwright suite",
         paragraphs: [
-          "Because ra builds on playwright-core and reuses Playwright's installed Chromium binary, teams already running Playwright tests can add zero-baseline visual linting in two minutes without signing up for a hosted SaaS dashboard or committing binary snapshot folders to Git.",
+          "Because vlint builds on playwright-core and reuses Playwright's installed Chromium binary, teams already running Playwright tests can add zero-baseline visual linting in two minutes without signing up for a hosted SaaS dashboard or committing binary snapshot folders to Git.",
         ],
         codeBlock: {
           title: "Lint any running Playwright dev or preview server with zero baselines",
           lang: "bash",
-          code: `npm install -D https://github.com/vaportown/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
-npx ra look http://127.0.0.1:4173/ --at desktop,phone
-npx ra snap && npx ra diff   # plain-English structural diff during CSS refactors`,
+          code: `npm install -D ${VLINT_RELEASE} playwright-core
+npx playwright-core install chromium
+npx vlint look http://127.0.0.1:4173/ --at desktop,phone
+npx vlint snap && npx vlint diff   # plain-English structural diff during CSS refactors`,
         },
       },
     ],
     faqs: [
       {
-        question: "Does ra replace Playwright end-to-end functional tests?",
+        question: "Does vlint replace Playwright end-to-end functional tests?",
         answer:
-          "No. Keep Playwright for multi-step functional assertions and business logic. Pair it with ra look and ra check so every route and visual-risk state (empty, loading, overflowing, dark mode, 390px phone) is checked deterministically for CSS layout and painted contrast regressions with zero golden PNGs.",
+          "No. Keep Playwright for multi-step functional assertions and business logic. Pair it with vlint look and vlint check so every route and visual-risk state (empty, loading, overflowing, dark mode, 390px phone) is checked deterministically for CSS layout and painted contrast regressions with zero golden PNGs.",
       },
       {
-        question: "How does ra avoid false alarms on valid CSS patterns like text-overflow: ellipsis?",
+        question: "How does vlint avoid false alarms on valid CSS patterns like text-overflow: ellipsis?",
         answer:
-          "Every rule in ra is gated against a tricky.html fixture containing deliberate ellipses, multi-line clamps, horizontal scrollers, off-screen drawers, wide section breaks, and inset cards. Rules prefer silence over guessing so coding agents never receive noisy false positives.",
+          "Every rule in vlint is gated against a tricky.html fixture containing deliberate ellipses, multi-line clamps, horizontal scrollers, off-screen drawers, wide section breaks, and inset cards. Rules prefer silence over guessing so coding agents never receive noisy false positives.",
       },
       {
         question: "Can I still see what changed visually during a big CSS refactor without golden PNGs?",
         answer:
-          "Yes. Run ra snap before editing and ra diff afterward to print exact structural deltas (elements that moved, resized, appeared, disappeared, or triggered new findings) without committing PNG snapshots to Git.",
+          "Yes. Run vlint snap before editing and vlint diff afterward to print exact structural deltas (elements that moved, resized, appeared, disappeared, or triggered new findings) without committing PNG snapshots to Git.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
@@ -2300,12 +2302,12 @@ npx ra snap && npx ra diff   # plain-English structural diff during CSS refactor
     ...navMeta("applitools-percy-chromatic-alternatives"),
     eyebrow: "UI verification · Visual regression testing tools",
     summary:
-      "Hosted visual regression platforms (Applitools Eyes, BrowserStack Percy, Chromatic) and open-core screenshot-diff tools (Argos CI, Lost Pixel) bill per snapshot or require human baseline approval queues on every PR. Open-source visual linting with ra (MIT) runs locally in headless Chromium with zero per-snapshot billing and zero baseline images, catching 21 objective layout, gutter, hit-test, and painted WCAG contrast bugs automatically.",
+      "Hosted visual regression platforms (Applitools Eyes, BrowserStack Percy, Chromatic) and open-core screenshot-diff tools (Argos CI, Lost Pixel) bill per snapshot or require human baseline approval queues on every PR. Open-source visual linting with vlint (MIT) runs locally in headless Chromium with zero per-snapshot billing and zero baseline images, catching objective layout, gutter, hit-test, and painted WCAG contrast bugs automatically.",
     matrixHeaders: [
       "Dimension",
       "Applitools Eyes / Percy / Chromatic",
       "Argos CI / Lost Pixel",
-      "ra visual linter (MIT)",
+      "vlint visual linter (MIT)",
     ],
     matrixRows: [
       [
@@ -2336,7 +2338,7 @@ npx ra snap && npx ra diff   # plain-English structural diff during CSS refactor
         "Cross-browser Storybook matrix",
         "Strong (Safari, Firefox, Chrome, Edge cloud rendering grids)",
         "Good for Storybook & Playwright screenshot uploads",
-        "Focused on deterministic Chromium web QA + native macOS ra walk journeys",
+        "Focused on deterministic Chromium web QA + native macOS vlint walk journeys",
       ],
       [
         "Fit for autonomous coding agents",
@@ -2358,44 +2360,44 @@ npx ra snap && npx ra diff   # plain-English structural diff during CSS refactor
         id: "visual-linting-vs-screenshot-platforms",
         heading: "Choosing between deterministic visual linting and screenshot diff platforms",
         paragraphs: [
-          "Think of visual linting the same way you think of TypeScript or ESLint: an objective, zero-baseline gate that runs on every local edit and pull request without human sign-off. Whenever a pull request introduces horizontal overflow on a 390px phone, clips a heading inside overflow: hidden, doubles a vertical gutter across a CSS grid boundary, leaves a 10px sliver under a full-bleed canvas, covers a button under a sticky header, or drops text contrast below WCAG AA, ra exits 1 with the exact selector and measurement.",
+          "Think of visual linting the same way you think of TypeScript or ESLint: an objective, zero-baseline gate that runs on every local edit and pull request without human sign-off. Whenever a pull request introduces horizontal overflow on a 390px phone, clips a heading inside overflow: hidden, doubles a vertical gutter across a CSS grid boundary, leaves a 10px sliver under a full-bleed canvas, covers a button under a sticky header, or drops text contrast below WCAG AA, vlint exits 1 with the exact selector and measurement.",
         ],
         bullets: [
-          "Use ra (MIT) as your default zero-cost CI gate and coding-agent self-check across every app route, empty state, error state, and responsive viewport.",
+          "Use vlint (MIT) as your default zero-cost CI gate and coding-agent self-check across every app route, empty state, error state, and responsive viewport.",
           "Use Chromatic or Percy if you maintain a multi-team Storybook design system that specifically requires human designer sign-off on cross-engine Safari/Firefox/Chrome aesthetics.",
           "Use Argos CI or Lost Pixel if you want open-core hosted screenshot history alongside Playwright or Storybook without enterprise Applitools seat pricing.",
         ],
       },
       {
         id: "ci-migration-quickstart",
-        heading: "Adding a zero-baseline ra check gate in GitHub Actions",
+        heading: "Adding a zero-baseline vlint check gate in GitHub Actions",
         paragraphs: [
           "Migrating your PR visual gate from paid screenshot diffing to deterministic visual linting takes one config file and one CI step, with no external API tokens, no cloud upload of pre-release UI screenshots, and zero monthly snapshot quotas.",
         ],
         codeBlock: {
-          title: "Zero-baseline GitHub Actions visual lint gate with ra",
+          title: "Zero-baseline GitHub Actions visual lint gate with vlint",
           lang: "yaml",
           code: `- run: npm ci
 - run: npx playwright-core install --with-deps chromium
-- run: npx ra check`,
+- run: npx vlint check`,
         },
       },
     ],
     faqs: [
       {
-        question: "Is ra completely free and open source for commercial repositories?",
+        question: "Is vlint completely free and open source for commercial repositories?",
         answer:
-          "Yes. ra is MIT-licensed, runs locally on macOS and Linux CI runners with zero external services, and never uploads screenshots or page DOMs to a third-party SaaS.",
+          "Yes. vlint is MIT-licensed, runs locally on macOS and Linux CI runners with zero external services, and never uploads screenshots or page DOMs to a third-party SaaS.",
       },
       {
-        question: "How is ra different from Applitools Visual AI?",
+        question: "How is vlint different from Applitools Visual AI?",
         answer:
-          "Applitools Visual AI uses proprietary cloud computer-vision models to compare a new screenshot against a stored baseline screenshot. ra runs zero AI models, stores zero baseline images, and measures Chromium's actual layout tree, scroll-stepped hit targets, and painted background pixels deterministically.",
+          "Applitools Visual AI uses proprietary cloud computer-vision models to compare a new screenshot against a stored baseline screenshot. vlint runs zero AI models, stores zero baseline images, and measures Chromium's actual layout tree, scroll-stepped hit targets, and painted background pixels deterministically.",
       },
       {
-        question: "Can I pair ra with Storybook, Argos CI, or Chromatic?",
+        question: "Can I pair vlint with Storybook, Argos CI, or Chromatic?",
         answer:
-          "Yes. Many teams run ra check on every full-app pull request to block objective layout, responsive, and WCAG contrast bugs automatically, while keeping Storybook screenshot diffs only on core design-system token packages.",
+          "Yes. Many teams run vlint check on every full-app pull request to block objective layout, responsive, and WCAG contrast bugs automatically, while keeping Storybook screenshot diffs only on core design-system token packages.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",

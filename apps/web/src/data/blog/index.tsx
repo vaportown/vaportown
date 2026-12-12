@@ -6,6 +6,7 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
 import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
+import { POST_CUMULUS } from "./post-cumulus";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
@@ -19,6 +20,7 @@ import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 import type { BlogPostDocument } from "./types";
 
 export const BLOG_POSTS: readonly BlogPostDocument[] = [
+  POST_CUMULUS,
   POST_CLAUDE_CODE_PRICING,
   POST_CLAUDE_CODE_SKILLS,
   POST_MULTI_FORGE_PR_SHEPHERD,

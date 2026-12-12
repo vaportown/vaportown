@@ -13,11 +13,15 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
 
 export const PRERENDERED_LANDING_ROUTES = new Set([
   "/",
   "/harness",
+  "/developers",
+  "/cumulus",
   "/download",
   "/browser",
   "/pricing",
@@ -137,7 +141,9 @@ function renderHome(INSTALL) {
       ["Tools", "/tools"],
       ["Models", "/models"],
       ["Templates", "/templates"],
-      ["ra", "/ra"],
+      ["Developer tools", "/developers"],
+      ["Cumulus", "/cumulus"],
+      ["vlint", "/vlint"],
       ["Vocab", "/vocab"],
       ["Manifesto", "/vision"],
       ["Buildlog", "/buildlog"],
@@ -347,6 +353,11 @@ export function renderLandingRouteHtml(routePath, bundle) {
   switch (routePath) {
     case "/":
       return renderHome(INSTALL);
+    case "/developers":
+    case "/cumulus": {
+      const Page = routePath === "/cumulus" ? bundle.CumulusPage : bundle.DeveloperPage;
+      return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(Page)));
+    }
     case "/harness":
       return renderHarness(INSTALL, REPOS);
     case "/download":

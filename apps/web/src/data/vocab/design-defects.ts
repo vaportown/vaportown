@@ -24,7 +24,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     anatomy: [
       { id: "culprit", label: "Overflowing Element", role: "Box protruding past the viewport right edge" },
       { id: "viewport", label: "Layout Viewport", role: "Reference width measured before touch zoom-out" },
-      { id: "overhang", label: "Pixel Overhang", role: "Exact horizontal protrusion reported by ra" },
+      { id: "overhang", label: "Pixel Overhang", role: "Exact horizontal protrusion reported by vlint" },
       { id: "containment", label: "Bounded Track", role: "minmax(0, 1fr) or inner overflow-x scroller fix" },
     ],
     confusedWith: [
@@ -45,14 +45,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "Fix the sideways scrolling on mobile.",
       precise:
         "Eliminate horizontal overflow at 390px phone width by replacing fixed widths with max-width: 100%, setting minmax(0, 1fr) on CSS Grid columns, and wrapping wide tables or code blocks in overflow-x: auto without adding overflow-x: hidden to body.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "page-scroll",
         status: "enforced",
         defectLabel: "Document scrolls sideways past the layout viewport right edge",
-        expectedSignal: "Zero page-scroll findings; ra measures against the layout viewport so zoomed-out touch views are caught and names up to three protruding elements with pixel overhang.",
+        expectedSignal: "Zero page-scroll findings; vlint measures against the layout viewport so zoomed-out touch views are caught and names up to three protruding elements with pixel overhang.",
       },
     ],
     specimenKind: "defect-page-scroll",
@@ -60,8 +60,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["max-width: 100%", "minmax(0, 1fr)", "overflow-x: auto", "overflow-x: clip"],
     faq: [
       {
-        q: "How does ra detect horizontal overflow on mobile viewports?",
-        a: "ra checks the rendered document against the layout viewport rather than the zoomed visual viewport, catching pages that mobile browsers silently zoom out to fit. Its page-scroll finding names up to three elements protruding past the right edge and reports the overhang in pixels while excluding fixed-position elements.",
+        q: "How does vlint detect horizontal overflow on mobile viewports?",
+        a: "vlint checks the rendered document against the layout viewport rather than the zoomed visual viewport, catching pages that mobile browsers silently zoom out to fit. Its page-scroll finding names up to three elements protruding past the right edge and reports the overhang in pixels while excluding fixed-position elements.",
       },
       {
         q: "Why is body { overflow-x: hidden } a bad fix for horizontal overflow?",
@@ -82,7 +82,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Audit dense cards, pricing rows, stat badges, and responsive headers across desktop and phone views to catch line-box collisions after text wraps.",
       "Replace absolute positioning inside text cards with CSS Grid or Flexbox tracks so multi-line strings push neighboring elements apart automatically.",
-      "Verify localized or 80-character fixture names in ra to expose collisions that short placeholder copy hides.",
+      "Verify localized or 80-character fixture names in vlint to expose collisions that short placeholder copy hides.",
     ],
     whenNotToUse: [
       "Do not treat intentional layered surfaces such as floating popovers, fixed headers with opaque backgrounds, or avatar stacks as same-layer text overlap.",
@@ -112,14 +112,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "The labels in the card header are colliding on small screens.",
       precise:
         "Prevent element overlap in the card header by removing absolute positioning and fixed heights, using a flex-wrap row with 8px gap and min-width: 0 on the title so wrapped lines push metadata badges onto the next track.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Two pieces of text are painted on top of each other in the same layer",
-        expectedSignal: "Zero overlap findings; ra compares visible line boxes in the same layer, ignores separate backgrounds, transforms, or clipped ellipsis tails, and reports up to five pairs per look.",
+        expectedSignal: "Zero overlap findings; vlint compares visible line boxes in the same layer, ignores separate backgrounds, transforms, or clipped ellipsis tails, and reports up to five pairs per look.",
       },
     ],
     specimenKind: "defect-overlap",
@@ -127,8 +127,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["display: flex", "flex-wrap: wrap", "gap", "min-height"],
     faq: [
       {
-        q: "How does ra distinguish element overlap from intentional overlays?",
-        a: "ra's overlap check compares visible text line boxes painted in the same surface layer. It deliberately excludes text inside an absolutely positioned, fixed, or transformed box, text on its own background surface, nested text, and hidden ellipsis tails.",
+        q: "How does vlint distinguish element overlap from intentional overlays?",
+        a: "vlint's overlap check compares visible text line boxes painted in the same surface layer. It deliberately excludes text inside an absolutely positioned, fixed, or transformed box, text on its own background surface, nested text, and hidden ellipsis tails.",
       },
       {
         q: "Why do vision models often miss subtle text overlap in screenshots?",
@@ -136,7 +136,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     primaryKeyword: "overlapping text css bug",
-    secondaryKeywords: ["element overlap visual testing", "visual regression testing", "ra overlap finding"],
+    secondaryKeywords: ["element overlap visual testing", "visual regression testing", "vlint overlap finding"],
   },
   {
     slug: "flex-blowout",
@@ -168,7 +168,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
       {
         slug: "text-clipping",
-        difference: "Flex blowout spills text outside an unclipped box (ra spill), whereas text clipping slices text inside an overflow: hidden box (ra cut-off).",
+        difference: "Flex blowout spills text outside an unclipped box (vlint spill), whereas text clipping slices text inside an overflow: hidden box (vlint cut-off).",
       },
       {
         slug: "horizontal-overflow",
@@ -179,14 +179,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "This long URL is breaking out of the card.",
       precise:
         "Fix flex blowout on the metadata row by setting min-width: 0 on the flex text container, flex-shrink: 0 on the leading icon, and overflow-wrap: anywhere on the URL span so zero text spills outside its box.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "spill",
         status: "enforced",
         defectLabel: "Text runs past the right, left, or bottom edge of its box without being clipped",
-        expectedSignal: "Zero spill findings; ra flags unclipped text extending outside its container while leaving scrolling or hidden-overflow boxes to cut-off and ignoring trailing pre-wrap spaces.",
+        expectedSignal: "Zero spill findings; vlint flags unclipped text extending outside its container while leaving scrolling or hidden-overflow boxes to cut-off and ignoring trailing pre-wrap spaces.",
       },
     ],
     specimenKind: "defect-spill",
@@ -198,8 +198,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
         a: "By CSS specification, flex items default to min-width: auto, which floors their minimum size at their intrinsic content width. Setting min-width: 0 overrides that floor so the browser can wrap or ellipsize long content inside the flex track.",
       },
       {
-        q: "What is the difference between ra's spill and cut-off findings?",
-        a: "ra reports spill when text paints outside its container box without being clipped, such as a flex child missing min-width: 0 or a fixed-height card. It reports cut-off when an overflow: hidden or overflow: clip box slices the text or control.",
+        q: "What is the difference between vlint's spill and cut-off findings?",
+        a: "vlint reports spill when text paints outside its container box without being clipped, such as a flex child missing min-width: 0 or a fixed-height card. It reports cut-off when an overflow: hidden or overflow: clip box slices the text or control.",
       },
     ],
     primaryKeyword: "flexbox overflow blowout",
@@ -216,7 +216,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Audit every sticky header, dropdown menu, popover, and modal against a centralized z-index scale or move overlays to the browser top layer via dialog.showModal() and the Popover API.",
       "Portal floating menus and tooltips to document.body when an ancestor uses transform, opacity, or overflow: hidden.",
-      "Run ra check on states where dropdowns, drawers, and sticky bars coexist so accidental bleed over interactive triggers fails immediately.",
+      "Run vlint check on states where dropdowns, drawers, and sticky bars coexist so accidental bleed over interactive triggers fails immediately.",
     ],
     whenNotToUse: [
       "Do not escalate z-index to arbitrary values like 999999 to fight stacking context bleed; inspect which ancestor created an isolated stacking context instead.",
@@ -246,7 +246,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "The dropdown menu is going behind the sticky header and cards.",
       precise:
         "Fix stacking context bleed by portalling the DropdownMenu popup outside the transformed card container (or using the native Popover API top layer) and assigning explicit z-index tiers: sticky header 40, dropdown 50, modal 60, toast 70.",
-      verifyCmd: "ra check --state dropdown-open",
+      verifyCmd: "vlint check dropdown-open",
     },
     raRules: [
       {
@@ -283,7 +283,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Remove fixed widths and fixed heights from buttons, pills, and cards so wrapped or longer copy expands naturally instead of clipping.",
       "If single-line or multi-line truncation is intentional, declare text-overflow: ellipsis or -webkit-line-clamp explicitly and expose the full text via expansion or detail view.",
-      "Test narrow phone views and long strings with ra look to catch accidental clipping before shipping.",
+      "Test narrow phone views and long strings with vlint look to catch accidental clipping before shipping.",
     ],
     whenNotToUse: [
       "Do not flag deliberate text-overflow: ellipsis, -webkit-line-clamp, or visually hidden screen-reader-only utilities (.ui-sr-only) as defects.",
@@ -306,21 +306,21 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
       {
         slug: "flex-blowout",
-        difference: "Flex blowout spills unclipped text past a box edge (ra spill), whereas text clipping hides overflowing text inside an overflow: hidden box (ra cut-off).",
+        difference: "Flex blowout spills unclipped text past a box edge (vlint spill), whereas text clipping hides overflowing text inside an overflow: hidden box (vlint cut-off).",
       },
     ],
     agentPrompts: {
       vague: "The button label is getting cut off on the right.",
       precise:
-        "Fix text clipping on the action button by removing the fixed width and overflow: hidden, allowing padding-inline and wrapping (or applying text-overflow: ellipsis only on non-action metadata rows) so ra reports zero cut-off findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Fix text clipping on the action button by removing the fixed width and overflow: hidden, allowing padding-inline and wrapping (or applying text-overflow: ellipsis only on non-action metadata rows) so vlint reports zero cut-off findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "cut-off",
         status: "enforced",
         defectLabel: "Text or a control is clipped by an overflow: hidden or clip ancestor",
-        expectedSignal: "Zero cut-off findings; ra measures drawn coordinates including CSS transforms while intentionally leaving alone ellipses, -webkit-line-clamp, scrollable edges, trailing pre-wrap spaces, and sr-only text.",
+        expectedSignal: "Zero cut-off findings; vlint measures drawn coordinates including CSS transforms while intentionally leaving alone ellipses, -webkit-line-clamp, scrollable edges, trailing pre-wrap spaces, and sr-only text.",
       },
     ],
     specimenKind: "defect-cut-off",
@@ -328,11 +328,11 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["overflow: visible", "text-overflow: ellipsis", "-webkit-line-clamp", "min-height"],
     faq: [
       {
-        q: "Does ra report false alarms on intentional ellipses or skip links?",
-        a: "No. ra's cut-off check deliberately leaves alone elements with text-overflow other than clip, -webkit-line-clamp, items past a scrollable edge, trailing pre-wrap spaces, screen-reader-only clipped nodes like unfocused skip links, and text inside non-tabbable role=\"img\" graphics.",
+        q: "Does vlint report false alarms on intentional ellipses or skip links?",
+        a: "No. vlint's cut-off check deliberately leaves alone elements with text-overflow other than clip, -webkit-line-clamp, items past a scrollable edge, trailing pre-wrap spaces, screen-reader-only clipped nodes like unfocused skip links, and text inside non-tabbable role=\"img\" graphics.",
       },
       {
-        q: "How does ra handle a button pushed mostly off a non-scrolling edge?",
+        q: "How does vlint handle a button pushed mostly off a non-scrolling edge?",
         a: "A control pushed past a non-scrolling edge is reported as cut-off however few pixels still show, such as an icon button with only its trailing border left inside the box.",
       },
     ],
@@ -380,7 +380,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "Stop the page from jumping around while it loads.",
       precise:
         "Eliminate cumulative layout shift (target CLS <= 0.1) by adding explicit width/height and CSS aspect-ratio to all images and embeds, preloading OpenMono Nerd WOFF2 with matched fallback metrics, and reserving fixed heights for async banners and skeleton slots.",
-      verifyCmd: "ra check --state hydrated-layout",
+      verifyCmd: "vlint check hydrated-layout",
     },
     raRules: [
       {
@@ -392,7 +392,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       {
         finding: "expect",
         status: "journey-expect",
-        defectLabel: "Post-load bounding box check or ra diff reports unexpected geometry jump",
+        defectLabel: "Post-load bounding box check or vlint diff reports unexpected geometry jump",
         expectedSignal: "Primary headings and CTAs maintain identical y-coordinates before and after async data settles.",
       },
     ],
@@ -406,7 +406,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
       {
         q: "How can coding agents detect layout shifts during local UI refactors?",
-        a: "Use explicit bounding-box assertions in ra state expectations or compare pre- and post-hydration renders with ra snap and ra diff, which report in words which elements moved or resized.",
+        a: "Use explicit bounding-box assertions in vlint state expectations or compare pre- and post-hydration renders with vlint snap and vlint diff, which report in words which elements moved or resized.",
       },
     ],
     primaryKeyword: "layout shift",
@@ -423,10 +423,10 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Increase button dimensions to at least 44x44px on coarse-pointer viewports, or expand clickable area with padding or hit-slop while maintaining at least 8px gap between neighbors.",
       "Wrap or collapse dense desktop action clusters into a DropdownMenu on phone breakpoints instead of shrinking buttons below 24px.",
-      "Verify rendered touch target boxes and neighbor clearance with ra look --at phone.",
+      "Verify rendered touch target boxes and neighbor clearance with vlint look --at phone.",
     ],
     whenNotToUse: [
-      "Do not inflate inline sentence links inside prose paragraphs; WCAG 2.5.8 and ra both exempt inline text links inside running copy.",
+      "Do not inflate inline sentence links inside prose paragraphs; WCAG 2.5.8 and vlint both exempt inline text links inside running copy.",
       "Do not expand a button's hit box so aggressively that its invisible area overlaps a neighboring control's center.",
     ],
     anatomy: [
@@ -452,15 +452,15 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "The toolbar icons on mobile are too tiny and close together.",
       precise:
-        "Resolve cramped touch targets on phone viewports by sizing toolbar icon buttons to 44x44px (or at least 24x24px with >= 8px gap) under @media (pointer: coarse) and moving secondary actions into a DropdownMenu so ra reports zero small-target findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Resolve cramped touch targets on phone viewports by sizing toolbar icon buttons to 44x44px (or at least 24x24px with >= 8px gap) under @media (pointer: coarse) and moving secondary actions into a DropdownMenu so vlint reports zero small-target findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "small-target",
         status: "enforced",
         defectLabel: "Control on a touch view is smaller than 24px and another control sits close enough to hit by mistake",
-        expectedSignal: "Zero small-target findings on touch views; ra leaves alone isolated small controls with room around them and inline links inside a sentence.",
+        expectedSignal: "Zero small-target findings on touch views; vlint leaves alone isolated small controls with room around them and inline links inside a sentence.",
       },
     ],
     specimenKind: "defect-small-target",
@@ -468,11 +468,11 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["min-width: 44px", "min-height: 44px", "gap: 8px", "@media (pointer: coarse)"],
     faq: [
       {
-        q: "When does ra leave a small control alone without firing small-target?",
-        a: "ra leaves alone any small control that has ample empty room around it, inline links inside running text, and off-screen controls on fixed layers (like hidden skip links) unless a scroller on that layer can bring them on screen.",
+        q: "When does vlint leave a small control alone without firing small-target?",
+        a: "vlint leaves alone any small control that has ample empty room around it, inline links inside running text, and off-screen controls on fixed layers (like hidden skip links) unless a scroller on that layer can bring them on screen.",
       },
       {
-        q: "How does ra measure a custom checkbox or label-wrapped input for small-target?",
+        q: "How does vlint measure a custom checkbox or label-wrapped input for small-target?",
         a: "A control's measured area includes what it holds, such as a transparent input laid over a larger label, while excluding screen-reader-only text, regions clipped by an inner box, and floating tooltips.",
       },
     ],
@@ -490,7 +490,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Audit stacked bands, sticky bars, and framed footer strips so top and bottom gutters follow one spacing owner (typically parent flex or grid gap).",
       "Eliminate double-counted vertical spacing where an upper section adds margin-bottom while a lower flex or grid container also adds margin-top or padding-top.",
-      "Verify stacked editorial sections with ra look across desktop and phone views.",
+      "Verify stacked editorial sections with vlint look across desktop and phone views.",
     ],
     whenNotToUse: [
       "Do not force equal gutters where a bar intentionally sits flush (< 4px) against one edge or separates major chapters with wide (> 48px) section breaks.",
@@ -520,14 +520,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "The spacing above and below the footer bar looks lopsided.",
       precise:
         "Fix the uneven gutter around the framed bar by removing duplicate bottom margin on the upper section and top padding on the flex wrapper, letting the parent stack control vertical spacing with a single gap: var(--gutter) rule.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
         finding: "uneven-gutter",
         status: "enforced",
         defectLabel: "Compact framed bar (28px to 120px tall) sits between painted surfaces with asymmetric vertical gutters",
-        expectedSignal: "Zero uneven-gutter findings; ra fires when gaps are 4px to 48px, differ by >= 4px and >= 1.35x ratio, and either stack spacing across a non-collapsing boundary or break an established rhythm of three or more gutters.",
+        expectedSignal: "Zero uneven-gutter findings; vlint fires when gaps are 4px to 48px, differ by >= 4px and >= 1.35x ratio, and either stack spacing across a non-collapsing boundary or break an established rhythm of three or more gutters.",
       },
     ],
     specimenKind: "defect-uneven-gutter",
@@ -539,8 +539,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
         a: "In standard block flow, adjacent vertical margins collapse into the larger of the two. Inside Flexbox and CSS Grid containers, child margins never collapse with each other or with parent padding, so margin-bottom plus margin-top stack additively and create an uneven gutter.",
       },
       {
-        q: "What thresholds keep ra's uneven-gutter check from firing false alarms?",
-        a: "ra checks only compact framed bars (28px to 120px tall) between two painted surfaces with 4px to 48px gaps and no text inside either gap. It requires at least a 4px difference and 1.35x ratio plus evidence of dual-source spacing or a broken three-gutter stack rhythm.",
+        q: "What thresholds keep vlint's uneven-gutter check from firing false alarms?",
+        a: "vlint checks only compact framed bars (28px to 120px tall) between two painted surfaces with 4px to 48px gaps and no text inside either gap. It requires at least a 4px difference and 1.35x ratio plus evidence of dual-source spacing or a broken three-gutter stack rhythm.",
       },
     ],
     primaryKeyword: "uneven vertical spacing css",
@@ -557,7 +557,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Zero out body padding-bottom (for example with body:has(.full-bleed-stage) { padding-bottom: 0; }) whenever a page ends with a full-bleed dark or tinted canvas.",
       "Remove trailing margin-bottom on the final child inside a full-bleed section so the painted band meets the document bottom flush at 0px.",
-      "Verify full-page renders with ra look (without --in) so bottom edge slivers are caught across desktop and phone views.",
+      "Verify full-page renders with vlint look (without --in) so bottom edge slivers are caught across desktop and phone views.",
     ],
     whenNotToUse: [
       "Do not flag inset cards with intentional side gutters or pages that display visible footer text and wide breathing room beneath the last card.",
@@ -587,14 +587,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "There is a thin grey stripe showing under the bottom dark section.",
       precise:
         "Eliminate the bottom edge sliver by resetting body { padding-bottom: 0 } when the full-bleed footer stage is present (via body:has(...)) and zeroing trailing margins so the bottom band sits flush at 0px against the document edge.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
         finding: "edge-sliver",
         status: "enforced",
         defectLabel: "Full-bleed bottom surface stops 2px to 32px short of the document edge, exposing body background",
-        expectedSignal: "Zero edge-sliver findings on full-page looks; ra checks full-width bottom bands >= 80px tall with no text beneath them and ignores inset cards or flush bands.",
+        expectedSignal: "Zero edge-sliver findings on full-page looks; vlint checks full-width bottom bands >= 80px tall with no text beneath them and ignores inset cards or flush bands.",
       },
     ],
     specimenKind: "defect-edge-sliver",
@@ -602,8 +602,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["body:has(...)", "padding-bottom: 0", "margin-bottom: 0", "min-height: 100vh"],
     faq: [
       {
-        q: "Why does ra's edge-sliver check run only on full-page looks?",
-        a: "edge-sliver measures the gap between the bottom-most full-bleed painted surface and the end of the document. Narrowing the look with ra look --in inspects a subtree where document bottom edges do not apply.",
+        q: "Why does vlint's edge-sliver check run only on full-page looks?",
+        a: "edge-sliver measures the gap between the bottom-most full-bleed painted surface and the end of the document. Narrowing the look with vlint look --in inspects a subtree where document bottom edges do not apply.",
       },
       {
         q: "How does Vapor prevent edge slivers on full-bleed footer stages?",
@@ -624,7 +624,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Set pointer-events: none on purely decorative overlays, scanline veils, gradient fades, and non-interactive corner badges.",
       "Add scroll-margin-top (such as --anchor-offset) and bottom padding equal to any fixed bar height so scrolled controls stay unobstructed by sticky headers and fixed dock bars.",
-      "Hit-test every interactive control across scroll positions using ra look and ra check.",
+      "Hit-test every interactive control across scroll positions using vlint look and vlint check.",
     ],
     whenNotToUse: [
       "Do not flag controls underneath an intentionally open modal dialog, floating popover, or expanded dropdown menu that exists specifically to cover the page.",
@@ -653,15 +653,15 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "Users cannot click the submit button at the bottom of the page.",
       precise:
-        "Fix the occluded control by setting pointer-events: none on decorative gradient overlays, adding bottom padding equal to the fixed dock height, and confirming a fixed chat trigger never collides with the cookie bar so ra reports zero covered findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Fix the occluded control by setting pointer-events: none on decorative gradient overlays, adding bottom padding equal to the fixed dock height, and confirming a fixed chat trigger never collides with the cookie bar so vlint reports zero covered findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "covered",
         status: "enforced",
         defectLabel: "Another element sits over the center of a control so clicks land on that element instead",
-        expectedSignal: "Zero covered findings; ra scrolls in half-screen steps (up to 40 screens), hit-tests each control center, names the covering overlay as a whole, and leaves alone open modals, popovers, labels over inputs, and custom form inputs.",
+        expectedSignal: "Zero covered findings; vlint scrolls in half-screen steps (up to 40 screens), hit-tests each control center, names the covering overlay as a whole, and leaves alone open modals, popovers, labels over inputs, and custom form inputs.",
       },
     ],
     specimenKind: "defect-covered",
@@ -669,12 +669,12 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["pointer-events: none", "scroll-margin-top", "padding-bottom", "z-index"],
     faq: [
       {
-        q: "How does ra detect a covered button mid-scroll without false positives?",
-        a: "ra scrolls through the page in half-screen steps up to 40 screens and checks which element the browser reports on top at the center of each visible control. It deliberately excludes labels over their own inputs, custom checkbox/radio/file/range inputs, nearly transparent controls, controls beneath open floating popups, and scrolled items that normal scrolling brings into view.",
+        q: "How does vlint detect a covered button mid-scroll without false positives?",
+        a: "vlint scrolls through the page in half-screen steps up to 40 screens and checks which element the browser reports on top at the center of each visible control. It deliberately excludes labels over their own inputs, custom checkbox/radio/file/range inputs, nearly transparent controls, controls beneath open floating popups, and scrolled items that normal scrolling brings into view.",
       },
       {
-        q: "Why does ra still report a fixed button sitting behind a fixed cookie bar?",
-        a: "Because both layers stay fixed during scrolling, scrolling the page can never move the fixed button away from the cookie bar. ra detects that permanently blocked state and reports the covering bar as a whole.",
+        q: "Why does vlint still report a fixed button sitting behind a fixed cookie bar?",
+        a: "Because both layers stay fixed during scrolling, scrolling the page can never move the fixed button away from the cookie bar. vlint detects that permanently blocked state and reports the covering bar as a whole.",
       },
     ],
     primaryKeyword: "button covered by sticky header",
@@ -691,7 +691,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Pair semantic foreground and background tokens deliberately (--ink-dark on --paper or --page; --ink-light on --dark or --black; --accent-ink on --accent) and verify rendered ratios in both light and dark modes.",
       "Place an opaque scrim or dark gradient backdrop behind text laid over photography or animated canvases.",
-      "Verify contrast from painted pixels with ra look across default, dark, hover, and disabled-exempt states.",
+      "Verify contrast from painted pixels with vlint look across default, dark, hover, and disabled-exempt states.",
     ],
     whenNotToUse: [
       "Do not assume white text passes contrast on an orange or amber brand accent; Vapor sets --accent-ink to #121212 on --accent (#e85d2a) specifically for AA legibility.",
@@ -720,15 +720,15 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "The muted grey text on the card is hard to read.",
       precise:
-        "Fix low-contrast text by switching secondary copy to --ink-dark-muted on --paper and --ink-light-muted on --dark, adding a dark scrim behind hero photo captions, and verifying every text line meets >= 4.5:1 painted WCAG AA contrast in ra.",
-      verifyCmd: "ra check",
+        "Fix low-contrast text by switching secondary copy to --ink-dark-muted on --paper and --ink-light-muted on --dark, adding a dark scrim behind hero photo captions, and verifying every text line meets >= 4.5:1 painted WCAG AA contrast in vlint.",
+      verifyCmd: "vlint check",
     },
     raRules: [
       {
         finding: "contrast",
         status: "enforced",
         defectLabel: "Text falls below WCAG AA ratio (4.5:1 normal, 3:1 large) against true painted background pixels",
-        expectedSignal: "Zero contrast findings; ra photographs the page twice (normal and with glyphs made transparent via a CSP-safe stylesheet) to measure exact pixel contrast over gradients, photos, overlays, and blends.",
+        expectedSignal: "Zero contrast findings; vlint photographs the page twice (normal and with glyphs made transparent via a CSP-safe stylesheet) to measure exact pixel contrast over gradients, photos, overlays, and blends.",
       },
     ],
     specimenKind: "defect-contrast",
@@ -736,11 +736,11 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["color", "background-color", "backdrop-filter", "linear-gradient"],
     faq: [
       {
-        q: "How does ra measure contrast over gradients, photos, and translucent veils?",
-        a: "ra captures two screenshots of the rendered page: one normal and one with every text glyph made transparent by a stylesheet that bypasses Content-Security-Policy restrictions. Comparing the glyph color against the second image reveals the exact painted background pixels under every line of text.",
+        q: "How does vlint measure contrast over gradients, photos, and translucent veils?",
+        a: "vlint captures two screenshots of the rendered page: one normal and one with every text glyph made transparent by a stylesheet that bypasses Content-Security-Policy restrictions. Comparing the glyph color against the second image reveals the exact painted background pixels under every line of text.",
       },
       {
-        q: "How does ra report a single faint token reused across 40 elements?",
+        q: "How does vlint report a single faint token reused across 40 elements?",
         a: "Each failing text element is counted in the exit status and --json output, while the printed terminal summary lists the first ten elements sharing the same color pair and counts the rest so one bad muted token never buries other findings.",
       },
     ],
@@ -758,7 +758,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Center icon-and-label rows using inline-flex with align-items: center and explicit icon line-height: 1 rather than default inline baseline alignment.",
       "Use symmetrical vertical padding on compact single-line pills, badges, and buttons, checking both font layout box and cap-height visual centering.",
-      "Verify icon alignment and pill centering automatically with ra look.",
+      "Verify icon alignment and pill centering automatically with vlint look.",
     ],
     whenNotToUse: [
       "Do not force middle alignment on an icon intentionally pinned to the top line of a multi-line callout box.",
@@ -787,15 +787,15 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "The icons next to the button labels look slightly shifted up.",
       precise:
-        "Fix off-center alignment on buttons and badges by using display: inline-flex with align-items: center, setting icon display: block and line-height: 1, and balancing top and bottom padding so ra reports zero off-center findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+        "Fix off-center alignment on buttons and badges by using display: inline-flex with align-items: center, setting icon display: block and line-height: 1, and balancing top and bottom padding so vlint reports zero off-center findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
         finding: "off-center",
         status: "enforced",
         defectLabel: "Icon sits high or low beside text, or single-line framed box holds text off vertical center",
-        expectedSignal: "Zero off-center findings; ra accepts both font-box and cap-height optical centering, measures painted icon-font glyphs, and leaves alone wrapped multi-line rows, shared baselines, superscripts, and deliberate vertical-align.",
+        expectedSignal: "Zero off-center findings; vlint accepts both font-box and cap-height optical centering, measures painted icon-font glyphs, and leaves alone wrapped multi-line rows, shared baselines, superscripts, and deliberate vertical-align.",
       },
     ],
     specimenKind: "defect-off-center",
@@ -803,11 +803,11 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["display: inline-flex", "align-items: center", "line-height: 1", "padding-block"],
     faq: [
       {
-        q: "Does ra's off-center rule accept optical alignment as well as flex centering?",
-        a: "Yes. ra accepts both the font's layout box middle and the capital letters' optical middle above the baseline, so both standard flex centering and cap-height optical nudges pass without false alarms.",
+        q: "Does vlint's off-center rule accept optical alignment as well as flex centering?",
+        a: "Yes. vlint accepts both the font's layout box middle and the capital letters' optical middle above the baseline, so both standard flex centering and cap-height optical nudges pass without false alarms.",
       },
       {
-        q: "Which boxes does ra evaluate for single-line vertical centering?",
+        q: "Which boxes does vlint evaluate for single-line vertical centering?",
         a: "Single-line box centering applies strictly to compact closed boxes (elements with a painted background or both top and bottom borders) holding one horizontal line of text. Underlined headings, tables, lists, and multi-line cards are left alone.",
       },
     ],
@@ -855,14 +855,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "Fix the accessibility labels on the header icon buttons and images.",
       precise:
         "Eliminate every missing accessible name by adding descriptive aria-label attributes to icon-only buttons, pairing all form inputs with <label>, setting alt=\"\" on decorative graphics, and adding tabindex=-1 to any focusable child inside aria-hidden=true.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
         finding: "no-name",
         status: "enforced",
         defectLabel: "Interactive control has no accessible name, or an image has no alt attribute",
-        expectedSignal: "Zero no-name findings; ra exempts decorative images (alt=\"\", role=presentation, aria-hidden), untabbable hidden controls, and shadow-root controls while flagging tabbable controls inside aria-hidden=true.",
+        expectedSignal: "Zero no-name findings; vlint exempts decorative images (alt=\"\", role=presentation, aria-hidden), untabbable hidden controls, and shadow-root controls while flagging tabbable controls inside aria-hidden=true.",
       },
     ],
     specimenKind: "defect-no-name",
@@ -870,11 +870,11 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: [".ui-sr-only", "[aria-label]", "[aria-labelledby]", "[alt]"],
     faq: [
       {
-        q: "How should decorative images and icons be marked so ra's no-name rule stays quiet?",
-        a: "Set alt=\"\" on decorative img elements and aria-hidden=\"true\" (or role=\"presentation\") on decorative inline SVGs or icon glyphs paired with visible button text. ra recognizes all three as intentional decoration.",
+        q: "How should decorative images and icons be marked so vlint's no-name rule stays quiet?",
+        a: "Set alt=\"\" on decorative img elements and aria-hidden=\"true\" (or role=\"presentation\") on decorative inline SVGs or icon glyphs paired with visible button text. vlint recognizes all three as intentional decoration.",
       },
       {
-        q: "Why does ra flag a link inside aria-hidden=\"true\" if it is still tabbable?",
+        q: "Why does vlint flag a link inside aria-hidden=\"true\" if it is still tabbable?",
         a: "aria-hidden=\"true\" hides the node from the accessibility tree without removing it from keyboard Tab order. A keyboard screen-reader user still lands on it and hears nothing. Adding tabindex=\"-1\" or using inert fixes both.",
       },
     ],
@@ -892,16 +892,16 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Pair explicit container aspect-ratio or fixed dimensions with object-fit: cover (for photos and avatars) or object-fit: contain (for diagrams and screenshots).",
       "Match img width and height attributes to the source image's intrinsic aspect ratio and set height: auto when width scales fluidly.",
-      "Verify every image loads and maintains its natural aspect ratio across desktop and mobile breakpoints with ra check.",
+      "Verify every image loads and maintains its natural aspect ratio across desktop and mobile breakpoints with vlint check.",
     ],
     whenNotToUse: [
       "Do not use object-fit: cover on technical diagrams, UI screenshots, or logos where cropping edges destroys labels; use object-fit: contain instead.",
-      "Do not test tiny decorative spacers or SVGs under the raster stretching rule; ra intentionally exempts SVGs and images under 24px.",
+      "Do not test tiny decorative spacers or SVGs under the raster stretching rule; vlint intentionally exempts SVGs and images under 24px.",
     ],
     anatomy: [
       { id: "intrinsic", label: "Intrinsic Ratio", role: "Source naturalWidth divided by naturalHeight" },
       { id: "rendered", label: "Rendered Ratio", role: "Layout box width divided by height on screen" },
-      { id: "drift", label: "8% Distortion Gate", role: "Threshold where object-fit: fill triggers ra image" },
+      { id: "drift", label: "8% Distortion Gate", role: "Threshold where object-fit: fill triggers vlint image" },
       { id: "fit-rule", label: "Object-Fit Fix", role: "object-fit: cover or contain preserving proportions" },
     ],
     confusedWith: [
@@ -921,15 +921,15 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "The avatar and preview photos look squished on mobile.",
       precise:
-        "Fix stretched images by applying object-fit: cover on avatar and hero thumbnails, object-fit: contain on product screenshots, and matching container aspect-ratio to natural dimensions so ra reports zero image findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Fix stretched images by applying object-fit: cover on avatar and hero thumbnails, object-fit: contain on product screenshots, and matching container aspect-ratio to natural dimensions so vlint reports zero image findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
         finding: "image",
         status: "enforced",
         defectLabel: "Image failed to load or renders > 8% off its natural aspect ratio with object-fit: fill",
-        expectedSignal: "Zero image findings; ra catches broken image loads and raster stretching over 8% under object-fit: fill while exempting SVGs and images smaller than 24px.",
+        expectedSignal: "Zero image findings; vlint catches broken image loads and raster stretching over 8% under object-fit: fill while exempting SVGs and images smaller than 24px.",
       },
     ],
     specimenKind: "defect-image",
@@ -937,8 +937,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["object-fit: cover", "object-fit: contain", "aspect-ratio", "height: auto"],
     faq: [
       {
-        q: "How much aspect-ratio distortion triggers ra's image finding?",
-        a: "ra reports an image finding when an image fails to load or when a raster image at least 24px wide renders with an aspect ratio more than 8% off from its natural dimensions while using object-fit: fill.",
+        q: "How much aspect-ratio distortion triggers vlint's image finding?",
+        a: "vlint reports an image finding when an image fails to load or when a raster image at least 24px wide renders with an aspect ratio more than 8% off from its natural dimensions while using object-fit: fill.",
       },
       {
         q: "When should you pick object-fit: cover versus object-fit: contain?",
@@ -959,7 +959,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Keep aria-controls pointing to the mounted listbox ID whenever aria-expanded=\"true\", including when the popup renders through a React portal.",
       "Recompute or remove aria-activedescendant on every filter keystroke so it never points to an unmounted or aria-hidden option.",
-      "Add a ra state that types a query and presses ArrowDown so keyboard selection after filtering is verified on every build.",
+      "Add a vlint state that types a query and presses ArrowDown so keyboard selection after filtering is verified on every build.",
     ],
     whenNotToUse: [
       "Do not force a fake highlighted option when filter results are empty; an expanded combobox with zero matching rows or no highlighted option is valid when the popup itself stays accessible.",
@@ -974,7 +974,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     confusedWith: [
       {
         slug: "combobox",
-        difference: "Combobox is the interactive autocomplete widget pattern; broken combobox popup is the accessibility and keyboard defect caught by ra's combobox finding.",
+        difference: "Combobox is the interactive autocomplete widget pattern; broken combobox popup is the accessibility and keyboard defect caught by vlint's combobox finding.",
       },
       {
         slug: "command-palette",
@@ -989,14 +989,14 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       vague: "The autocomplete dropdown breaks keyboard selection after typing.",
       precise:
         "Fix the broken combobox popup by wiring aria-controls to the portalled role=listbox ID whenever aria-expanded=true, keeping the popup outside aria-hidden containers, and resetting aria-activedescendant to a visible matching option (or removing it on empty results) on every filter update.",
-      verifyCmd: "ra check --state combobox-filtered",
+      verifyCmd: "vlint check combobox-filtered",
     },
     raRules: [
       {
         finding: "combobox",
         status: "enforced",
         defectLabel: "Expanded listbox picker references a missing popup or an active option outside the accessible popup",
-        expectedSignal: "Zero combobox findings; ra follows portalled lists and aria-owns groups, permits empty results or no active option, and validates highlighted option membership after typing and ArrowDown.",
+        expectedSignal: "Zero combobox findings; vlint follows portalled lists and aria-owns groups, permits empty results or no active option, and validates highlighted option membership after typing and ArrowDown.",
       },
     ],
     specimenKind: "defect-combobox",
@@ -1005,12 +1005,12 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     cssPrimitives: ["role=\"combobox\"", "role=\"listbox\"", "aria-controls", "aria-activedescendant"],
     faq: [
       {
-        q: "How should you test a combobox popup in ra after filtering?",
-        a: "Define a named state in ra.config.ts with steps that focus the combobox, type a filter string, and press ArrowDown while leaving the list open. ra checks that the expanded picker resolves to an accessible popup and that the highlighted option belongs to it.",
+        q: "How should you test a combobox popup in vlint after filtering?",
+        a: "Define a named state in vlint.config.ts with steps that focus the combobox, type a filter string, and press ArrowDown while leaving the list open. vlint checks that the expanded picker resolves to an accessible popup and that the highlighted option belongs to it.",
       },
       {
-        q: "Does ra support portalled combobox popups rendered at document.body?",
-        a: "Yes. ra's combobox check follows portalled lists and option groups linked through aria-controls or aria-owns, flagging a finding only when the popup is missing, hidden from assistive tech, or disconnected from the highlighted option.",
+        q: "Does vlint support portalled combobox popups rendered at document.body?",
+        a: "Yes. vlint's combobox check follows portalled lists and option groups linked through aria-controls or aria-owns, flagging a finding only when the popup is missing, hidden from assistive tech, or disconnected from the highlighted option.",
       },
     ],
     primaryKeyword: "broken combobox aria-controls",

@@ -366,6 +366,26 @@
           "action": "Start teaching in the sample browser on a 320px phone and filter deployments.",
           "expect": "The website, handoff footer and action list fit and the captured click is visible.",
           "image": "08-workflow-phone.png"
+        },
+        {
+          "action": "Open developer tools and select Cumulus.",
+          "expect": "Each tool links to its source and shows an example command.",
+          "image": "developers-1440.png"
+        },
+        {
+          "action": "Switch between editing the color and removing Linux.",
+          "expect": "Only the platform change flags both passages.",
+          "image": "cumulus-1440.png"
+        },
+        {
+          "action": "Open developer tools on a 320px phone.",
+          "expect": "The tool list fits the viewport.",
+          "image": "developers-320.png"
+        },
+        {
+          "action": "Repeat the sample change on the phone and follow a legacy linter guide link.",
+          "expect": "The sample fits and the link opens the vlint finding reference.",
+          "image": "cumulus-320.png"
         }
       ],
       "run": [
@@ -377,6 +397,8 @@
         "apps/web/src/routes/HarnessPage.tsx",
         "apps/web/src/routes/AppPage.tsx",
         "apps/web/src/routes/StudioPage.tsx",
+        "apps/web/src/routes/DeveloperPages.tsx",
+        "apps/web/src/routes/VlintPage.tsx",
         "apps/web/src/routes/ForumPage.tsx",
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/ComparePage.tsx",

@@ -98,9 +98,9 @@ export function vocabLlmsSection(origin: string): string {
   return [
     "## Engineering Vocabulary",
     "",
-    `- [Vapor Engineering Vocabulary Index](${base}/vocab.md): ${designCount} canonical design engineering terms, ${VOCAB_COMPARISONS.length} side-by-side disambiguations, live @vaportown/ui primitives, exact agent prompts, and deterministic ra visual lint rules.`,
+    `- [Vapor Engineering Vocabulary Index](${base}/vocab.md): ${designCount} canonical design engineering terms, ${VOCAB_COMPARISONS.length} side-by-side disambiguations, live @vaportown/ui primitives, exact agent prompts, and deterministic vlint visual lint rules.`,
     `- [Vocabulary dedicated llms.txt](${base}/vocab/llms.txt): Complete Markdown index of every term, comparison, and visual defect page.`,
-    `- [Installable Vocabulary Skill (SKILL.md)](${base}/vocab/skill.md): Drop-in coding-agent skill teaching Claude Code, Codex, and Antigravity exact UI terminology and ra verification commands.`,
+    `- [Installable Vocabulary Skill (SKILL.md)](${base}/vocab/skill.md): Drop-in coding-agent skill teaching Claude Code, Codex, and Antigravity exact UI terminology and vlint verification commands.`,
     "",
   ].join("\n");
 }
