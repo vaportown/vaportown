@@ -115,7 +115,7 @@
         <div class="transport-caption">
           <p id="now" role="status" aria-live="polite"></p>
           <p id="next"></p>
-          <button id="hook-open" type="button" aria-haspopup="dialog" aria-controls="hook-editor" title="Write a vocal hook (V)">Vocal chops</button>
+          <button id="hook-open" type="button" aria-haspopup="dialog" aria-controls="hook-editor" title="Write a synth hook (H)">Synth hook</button>
           <button id="dj-open" type="button" aria-haspopup="dialog" aria-controls="dj-set">DJ set<span id="dj-state"></span></button>
         </div>
         <div id="timeline" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
@@ -145,10 +145,10 @@
       <dialog id="hook-editor" aria-labelledby="hook-title">
         <header class="hook-head">
           <div>
-            <h2 id="hook-title">Vocal chops</h2>
-            <p>Emma · British English · Kokoro</p>
+            <h2 id="hook-title">Synth hook</h2>
+            <p>One bar · Three synths · 16 steps</p>
           </div>
-          <button id="hook-close" type="button" aria-label="Close vocal chops">Close</button>
+          <button id="hook-close" type="button" aria-label="Close synth hook">Close</button>
         </header>
         <div class="hook-setup">
           <label id="hook-layer-label" hidden>Layer <select id="hook-layer"></select></label>
@@ -157,7 +157,7 @@
           <label>Pattern
             <select id="hook-preset">
               <option value="lift">Lift</option>
-              <option value="chase">Stutter</option>
+              <option value="chase">Pinwheel</option>
               <option value="fall">Low reply</option>
               <option value="mist">Afterglow</option>
               <option value="custom" disabled>Edited</option>
@@ -175,25 +175,26 @@
           <button id="hook-undo" type="button">Undo</button>
           <button id="hook-clear" type="button">Clear</button>
         </div>
-        <p id="hook-help">Pick a step, then choose a word and pitch. A new note ends the previous one.</p>
+        <p id="hook-help">Pick a step, a synth, and a pitch. A new note ends the previous one. Glides connect notes on the same synth.</p>
         <div class="hook-body">
           <section aria-label="Edit step">
             <div class="hook-line"><h3 id="hook-selection">Step 1</h3><button id="hook-remove" type="button">Remove</button></div>
-            <div id="hook-words" role="group" aria-label="Syllable"></div>
+            <div id="hook-tones" role="group" aria-label="Synth"></div>
             <div id="hook-degrees" role="group" aria-label="Pitch"></div>
             <div class="hook-line">
               <label>Length <select id="hook-length" aria-label="Note length in steps"></select></label>
               <label><input type="checkbox" id="hook-glide"> Glide in</label>
             </div>
+            <div id="hook-slides" class="hook-sliders"></div>
           </section>
-          <section aria-label="Shape the voice">
-            <h3>Voice</h3>
+          <section aria-label="Shape the layer">
+            <h3>Layer sound</h3>
             <div id="hook-register" role="group" aria-label="Register">
-              <button type="button" data-register="tenor">Tenor</button>
-              <button type="button" data-register="alto">Alto</button>
-              <button type="button" data-register="soprano">Soprano</button>
+              <button type="button" data-register="low">Low</button>
+              <button type="button" data-register="mid">Mid</button>
+              <button type="button" data-register="high">High</button>
             </div>
-            <div id="hook-controls"></div>
+            <div id="hook-controls" class="hook-sliders"></div>
           </section>
         </div>
         <footer><p id="hook-status" role="status"></p><button type="button" class="primary" id="hook-add">Add and play</button></footer>

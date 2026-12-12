@@ -16,15 +16,16 @@ const base = document.querySelector('script[data-base]')?.dataset.base ?? new UR
 const $ = id => document.getElementById(id);
 const escape = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const pages = ['language', 'composing', 'vocals', 'stems', 'reference'];
+const pages = ['language', 'composing', 'stems', 'reference'];
 const scoreIn = text => /^(?:https:\/\/vapor\.town\/music\/)?(v19\.[A-Za-z0-9\-._~,;:=+/*]+)$/.exec(text)?.[1];
 
 function link(href, page) {
   const score = scoreIn(href);
   if (score) return '/music/' + score;
-  if (href === '../voice/words.json' || href === '../THIRD_PARTY.md') return base + '/' + href.slice(3);
+  if (href === '../THIRD_PARTY.md') return base + '/' + href.slice(3);
   if (/^https?:/.test(href)) return href;
   const [file, hash] = href.split('#'), name = /([a-z]+)\.md$/.exec(file)?.[1];
+  if (name === 'vocals') return 'https://github.com/vaportown/vapor-music/blob/main/docs/' + href;
   if (pages.includes(name)) return '#' + (hash ? name + '-' + hash : name);
   if (!file && hash) return '#' + page + '-' + hash;
   return 'https://github.com/vaportown/vapor-music/blob/main/' + file.replace(/^(\.\.\/)+/, '');
@@ -103,19 +104,21 @@ const examples = [
     name: 'High Wire',
     text: [
       'v19.High-Wire', 'tempo=168', 'key=Fm', 'human=0', 'auto=off',
-      'drums:kimpact', 'bass:fuse.port65', 'vox:emma.words=go,go,high,low.port85', 'lead:filament.port100.dly22',
-      'A=chords:i,bVI;drums:~digicore;bass:~sprint;vox:K1-1.pu1-p1-,.;lead:K.,..5-pu1-p7-',
-      'B=A;drums:~hyperpop;vox.words:stay,stay,oh,ee;vox.bend:-2;into:cut',
+      'drums:kimpact', 'bass:fuse.port65', 'left:glasspluck.pan-40.lift26', 'right:pluck.pan40.warp58.port80',
+      'lead:filament.port95.warp39.dly25',
+      'A=chords:i,bVI;drums:~digicore;bass:~sprint;left:~relay;right:~reply;lead:K.,..5-pu1-p7-',
+      'B=A;drums:~hyperpop;left:~coil;right:~spring;lead:K5-pu1-p7---,.;into:cut',
     ].join('/'),
   },
   {
     name: 'Cold Press',
     text: [
       'v19.Cold-Press', 'tempo=152', 'key=E.phr', 'human=0', 'auto=off', 'master=glue38.pump60.recover120',
-      'drums:kimpact.comp60', 'bass:fuse.gate80.port60', 'vox:emma.words=light,night.reg56.formant-3', 'lead:shard.port90.vol-4',
-      'A=chords:i,bII;drums:~industrial;bass:~piston;vox:~order;into:brake',
-      'Break=chords:i,i;drums:~overrun;vox:~hocket;into:cut',
-      'B=A;drums:~hardtechno;lead:K1-1.pu1--.,.p5-.p1---;into:chop8.cut',
+      'drums:kimpact.comp60', 'bass:fuse.gate80.port60.fold24', 'a:blip.pan-38.warp77', 'b:pluck.reg56.pan38.port62',
+      'lead:shard.port90.vol-4',
+      'A=chords:i,bII;drums:~industrial;bass:~piston;a:~relay;b:~reply;into:brake',
+      'Break=chords:i,i;drums:~overrun;b:~upcut;b.disp:86_170~900;into:cut',
+      'B=A;drums:~hardtechno;a:~coil;b:~spring;lead:K1-1.pu1--.,.p5-.p1---;lead.lp:650~7400;into:chop8.cut',
     ].join('/'),
   },
   ...tracks,
@@ -203,7 +206,7 @@ const texts = await Promise.all(pages.map(name => fetch(`${base}/docs/${name}.md
 if (!texts) $('pages').innerHTML = '<p role="alert">The guide could not be loaded. Reload to try again, or read it on <a href="https://github.com/vaportown/vapor-music/tree/main/docs">GitHub</a>.</p>';
 else {
   $('pages').innerHTML = pages.map((name, i) => `<section class="page">${markdown(texts[i], name)}</section>`).join('');
-  const contents = [['', 'Music as a link', 1], ['hooks', 'Vocal chops and breaks', 1], ['export', 'Save stems', 1], ['agents', 'For AI agents', 1], ['dj', 'Live DJ sets', 1]];
+  const contents = [['', 'Music as a link', 1], ['hooks', 'Synth hooks and breaks', 1], ['export', 'Save stems', 1], ['agents', 'For AI agents', 1], ['dj', 'Live DJ sets', 1]];
   for (const heading of $('pages').querySelectorAll('h2, h3')) contents.push([heading.id, heading.textContent, heading.tagName === 'H2' ? 1 : 2]);
   $('contents').innerHTML = '<ul>' + contents.map(([id, label, level]) => `<li class="l${level}"><a href="#${id}">${escape(label)}</a></li>`).join('') + '</ul>';
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();

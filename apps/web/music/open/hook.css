@@ -72,7 +72,7 @@
 #hook-editor #hook-steps button:focus-visible { outline-offset: -4px; }
 #hook-steps small { color: var(--mute); font-size: 10px; font-weight: 500; }
 #hook-steps button[data-hit=true] small { color: var(--ink-light); }
-#hook-steps strong { font-size: 11px; font-weight: 650; }
+#hook-steps strong { font-size: 11px; font-weight: 650; color: var(--tone, var(--mute)); }
 #hook-beat {
   display: none; position: absolute; pointer-events: none; height: calc(100% * var(--step-columns) / 16); width: 2px; left: 0;
   background: var(--ink-light); z-index: 2; box-shadow: 0 0 9px var(--accent);
@@ -81,18 +81,23 @@
 .hook-actions { margin: 10px 0 14px; gap: 7px; }
 #hook-editor #hook-preview { min-width: 13ch; border-color: var(--accent); }
 #hook-notes { margin: 0 auto 0 4px; color: var(--orange); font: 650 14px/1 var(--font-mono); letter-spacing: .07em; }
-.hook-body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; margin: 13px 0 20px; }
+.hook-body { display: grid; grid-template-columns: 1.18fr 1fr; gap: 26px; margin: 13px 0 20px; }
 .hook-body section { min-width: 0; container-type: inline-size; }
 #hook-editor #hook-remove { min-height: 28px; color: var(--mute); background: none; }
-#hook-register, #hook-words, #hook-degrees { display: grid; gap: 4px; margin: 9px 0 12px; }
-#hook-words { grid-template-columns: repeat(7,minmax(0,1fr)); }
+#hook-register, #hook-tones, #hook-degrees { display: grid; gap: 4px; margin: 9px 0 12px; }
+#hook-tones { grid-template-columns: repeat(3,minmax(0,1fr)); }
+#hook-editor [data-tone=Pluck] { --tone: var(--orange); }
+#hook-editor [data-tone=Sine] { --tone: var(--ink-light); }
+#hook-editor [data-tone=Saw] { --tone: color-mix(in srgb, var(--ink-light) 16%, skyblue); }
+#hook-editor #hook-tones button:not([aria-pressed=true]) { color: var(--tone); }
+#hook-slides { margin-top: 14px; }
 #hook-degrees { grid-template-columns: repeat(8,minmax(0,1fr)); }
 #hook-register { grid-template-columns: repeat(3,minmax(0,1fr)); }
-#hook-editor :is(#hook-words,#hook-register,#hook-degrees) button { padding: 0 2px; }
+#hook-editor :is(#hook-tones,#hook-register,#hook-degrees) button { padding: 0 2px; }
 #hook-editor #hook-degrees button:not([aria-pressed=true]) { background: transparent; }
-#hook-editor #hook-controls label { display: grid; grid-template-columns: 10ch minmax(0,1fr) 6ch; min-height: 46px; border-top: 1px solid var(--edge); }
-#hook-controls input { width: 100%; min-width: 0; height: 27px; }
-#hook-controls output { justify-self: end; color: var(--ink-light); font-size: 12px; }
+#hook-editor .hook-sliders label { display: grid; grid-template-columns: 10ch minmax(0,1fr) 6ch; min-height: 39px; border-top: 1px solid var(--edge); }
+.hook-sliders input { width: 100%; min-width: 0; height: 27px; }
+.hook-sliders output { justify-self: end; color: var(--ink-light); font-size: 12px; }
 #hook-editor footer { position: sticky; bottom: 0; padding: 12px 0 18px; border-top: 1px solid var(--edge); background: var(--panel); z-index: 4; }
 #hook-editor footer p { overflow-wrap: anywhere; }
 #hook-editor #hook-add { flex: none; min-height: 38px; padding: 0 18px; }
@@ -100,7 +105,7 @@
   #hook-editor { padding: 16px 14px 0; width: min(560px,calc(100% - 16px)); max-height: calc(100dvh - 16px); }
   #hook-editor h2 { font-size: 19px; }
   .hook-body { grid-template-columns: 1fr; gap: 18px; }
-  #hook-editor #hook-controls label { min-height: 38px; }
+  #hook-editor .hook-sliders label { min-height: 38px; }
   .hook-setup { flex-wrap: wrap; margin: 14px 0 9px; gap: 7px; }
   #hook-editor #hook-key { order: 1; width: 100%; }
   #hook-editor .hook-setup label { gap: 4px; font-size: 11px; }
@@ -110,7 +115,7 @@
   #hook-editor #hook-scene { max-width: 10ch; }
   #hook-notes { display: none; }
   #hook-editor #hook-preview { margin-right: auto; }
-  #hook-editor #hook-words button { font-size: 11px; min-height: 34px; }
+  #hook-editor #hook-tones button { font-size: 11px; min-height: 34px; }
   #hook-editor footer { padding: 10px 0 max(10px, env(safe-area-inset-bottom)); }
   #hook-editor #hook-add { padding: 0 12px; }
   .transport-caption { gap: 6px; }
@@ -123,20 +128,14 @@
   #hook-editor .hook-setup select { font-size: 11px; }
   #hook-editor #hook-scene { max-width: 8ch; }
   #hook-editor .hook-head p { font-size: 10px; }
-  #hook-editor :is(#hook-words,#hook-degrees) button { font-size: 10px; }
+  #hook-editor :is(#hook-tones,#hook-degrees) button { font-size: 10px; }
   #hook-editor #hook-status { font-size: 11px; }
 }
-/* Leave room for the longest syllable in every pad. Wrap on whole beats. */
+/* Wrap the synth labels and waveform on whole beats. */
 @container (width < 820px) {
   .hook-display { --step-columns: 8; height: 166px; }
   #hook-editor #hook-steps button { padding: 5px 0; border-bottom: 1px solid var(--edge); }
 }
 @container (width < 410px) {
   .hook-display { --step-columns: 4; height: 264px; }
-}
-@container (width < 426px) {
-  #hook-words { grid-template-columns: repeat(6,minmax(0,1fr)); }
-}
-@container (width < 338px) {
-  #hook-words { gap: 3px; grid-template-columns: repeat(5,minmax(0,1fr)); }
 }

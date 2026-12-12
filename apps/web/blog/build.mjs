@@ -65,6 +65,15 @@ async function loadBlogBundle() {
     format: "cjs",
     write: false,
     jsx: "automatic",
+    // Pre-render the synth lab with the same entry as the browser. The Node
+    // entry also loads the optional recording tools through import.meta.url.
+    plugins: [{
+      name: "music-browser-entry",
+      setup(builder) {
+        const root = path.dirname(require.resolve("vapor-music/package.json"));
+        builder.onResolve({ filter: /^vapor-music$/ }, () => ({ path: path.join(root, "index.mjs") }));
+      },
+    }],
     external: [
       "react",
       "react-dom",
