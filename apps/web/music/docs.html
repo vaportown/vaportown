@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#232323" />
-    <meta name="description" content="Learn the Vapor Music text score language, WebAudio synth instruments, chord scenes, Auto-DJ mixing protocol, and SKILL.md for AI coding agents." />
-    <title>Vapor Music Guide · Live score language and AI agent skill</title>
+    <meta name="description" content="Edit a Vapor Music score, pitch Kokoro syllables, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
+    <title>Vapor Music guide · Scores, vocal chops, and the agent skill</title>
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
@@ -13,8 +13,8 @@
     <link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />
     <meta property="og:site_name" content="Vapor" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="Vapor Music Guide · Live score language and AI agent skill" />
-    <meta property="og:description" content="Learn the Vapor Music text score language, WebAudio synth instruments, chord scenes, Auto-DJ mixing protocol, and SKILL.md for AI coding agents." />
+    <meta property="og:title" content="Vapor Music guide · Scores, vocal chops, and the agent skill" />
+    <meta property="og:description" content="Edit a Vapor Music score, pitch Kokoro syllables, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
     <meta property="og:url" content="https://vapor.town/music/docs" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
     <meta property="og:image:width" content="1200" />
@@ -26,11 +26,11 @@
     <meta property="og:video:width" content="1200" />
     <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vapor Music Guide · Live score language and AI agent skill" />
-    <meta name="twitter:description" content="Learn the Vapor Music text score language, WebAudio synth instruments, chord scenes, Auto-DJ mixing protocol, and SKILL.md for AI coding agents." />
+    <meta name="twitter:title" content="Vapor Music guide · Scores, vocal chops, and the agent skill" />
+    <meta name="twitter:description" content="Edit a Vapor Music score, pitch Kokoro syllables, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
     <meta name="twitter:image" content="https://vapor.town/og/vapor-music.png" />
     <meta name="twitter:image:alt" content="Vapor Music score language documentation and AI agent composition guide" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music Guide · Live score language and AI agent skill","description":"Learn the Vapor Music text score language, WebAudio synth instruments, chord scenes, Auto-DJ mixing protocol, and SKILL.md for AI coding agents.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music guide · Scores, vocal chops, and the agent skill","description":"Edit a Vapor Music score, pitch Kokoro syllables, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/docs.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
   </head>
@@ -46,7 +46,7 @@
       <article id="doc">
         <header class="lede">
           <h1>Music as a link</h1>
-          <p>A Vapor Music piece is a line of text. Put it after <code>vapor.town/music/</code> and it plays. Anyone can write one, and so can any AI: there is nothing to upload and nothing to install.</p>
+          <p>Write a score, play it here, and share it as a link. The text after <code>vapor.town/music/</code> holds every part and scene.</p>
           <div class="try">
             <p class="try-caption">Edit the example and press Play. Ctrl-Space completes names.</p>
             <div class="score-source"><textarea id="try-text" aria-label="Example score" spellcheck="false" autocapitalize="off" rows="7"></textarea></div>
@@ -59,17 +59,41 @@
             <p id="try-status" role="status" hidden></p>
           </div>
         </header>
+        <section id="hooks">
+          <h2>Vocal chops and breaks</h2>
+          <p>Choose <strong>High Wire</strong> above to hear a hyperpop hook. Emma sings “go, go, high, low” and a sine lead answers. Find the <code>vox</code> line in scene A. Change <code>pu1</code> to <code>p5</code> to shorten the octave slide to a fifth.</p>
+          <p>Choose <strong>Cold Press</strong> for industrial techno. The mix returns to full volume 120 ms after each kick. Replace <code>into:brake</code> with <code>into:chop6</code> to repeat the first sixth of the last beat before the break.</p>
+          <h3>Write a one-bar answer</h3>
+          <ol>
+            <li>Choose <strong>Open in the player</strong> above, then <strong>Vocal chops</strong>.</li>
+            <li>Pick a scene and a tenor, alto, or soprano register.</li>
+            <li>Select a step to set its syllable, pitch, and length. Turn on <strong>Glide in</strong> to slide from the previous note.</li>
+            <li>Use <strong>Preview loop</strong> to hear the bar alone. <strong>Add and play</strong> repeats the hook throughout the chosen scene, including each return.</li>
+            <li>Reopen <strong>Vocal chops</strong> with <kbd>V</kbd>. To double the phrase, set <strong>Layer</strong> to <strong>New layer</strong> and choose another register. To edit a voice, choose its layer and use <strong>Update and play</strong>.</li>
+          </ol>
+          <p>The player includes <a href="#vocals">syllables from Kokoro’s British voice, Emma</a>. For a studio take, <a href="#vocals-record-a-connected-line">render a connected line</a> locally and align it with the <a href="#stems">stems</a>.</p>
+        </section>
+        <section id="export">
+          <h2>Move a score into your music software</h2>
+          <p>Open <strong>Edit score</strong> and choose <strong>Save stems</strong>. The browser renders the text in the editor into a ZIP. You can keep writing while it works. Choose <strong>Cancel export</strong> to stop.</p>
+          <p>Import the numbered WAV files together at time zero. Each part has its own inserts and level. <code>00-returns.wav</code> holds the shared effects. Use <code>mix.wav</code> as the mastered reference and mute it while mixing the parts. The ZIP includes <code>score.v19</code> and <code>score.mid</code>.</p>
+          <p>For a single file, use <strong>Save WAV</strong> or <strong>Save MIDI</strong>. For longer arrangements or a different sample rate, <a href="#stems">export from the command line</a>.</p>
+        </section>
         <section id="agents">
           <h2>For AI agents</h2>
-          <p>Give an agent the skill and ask it for a song. It answers with a link. The skill is the whole language and a compact guide to composing well in it, small enough for a small model.</p>
-          <p>The shortest way, with any agent that can read a web page:</p>
-          <pre><code>Read https://vapor.town/music/skill.md and write me a song about the last warm day of autumn.</code></pre>
+          <p>Give a coding agent the score language and a prompt. Ask for a link you can play and edit.</p>
+          <pre><code>Read https://vapor.town/music/skill.md and write a hyperpop track at 168 bpm in F minor.
+Give Emma the first bar and let a synth answer in the second.
+Return a playable link.</code></pre>
+          <p>For Claude Code, save the skill as <code>~/.claude/skills/vapor-music/SKILL.md</code>. For an agent without web access, paste the skill into the conversation.</p>
           <p class="row">
             <button id="copy-skill" type="button" class="primary">Copy the skill</button>
             <a id="skill-link" href="/music/skill.md" download="SKILL.md">Download SKILL.md</a>
           </p>
-          <p>With Claude Code: save it as <code>~/.claude/skills/vapor-music/SKILL.md</code>. With any other agent or chat: paste it in, then say what you want to hear. To check a link from a shell: <code id="check-command">npx -y __MUSIC_PACKAGE__ check "&lt;link&gt;"</code>.</p>
-          <p>Inspect an editor buffer with <code>npx -y __MUSIC_PACKAGE__ inspect - &lt; piece.txt</code>. The JSON includes syntax tokens, scene and part declarations, and diagnostic ranges in the original text. The browser uses the same ranges to underline errors and select them when you click a warning.</p>
+          <p>Use Node.js 20 or later to check a link or inspect a score saved as <code>piece.txt</code>.</p>
+          <pre><code id="check-command">npx -y __MUSIC_PACKAGE__ check "&lt;link&gt;"
+npx -y __MUSIC_PACKAGE__ inspect - &lt; piece.txt</code></pre>
+          <p>The inspection JSON includes syntax tokens, scene and part declarations, and diagnostic ranges. The editor uses those ranges to select the source of a warning when you click it.</p>
         </section>
         <section id="dj">
           <h2>Write the next track for a live DJ set</h2>

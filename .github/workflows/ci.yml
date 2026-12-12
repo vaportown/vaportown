@@ -356,7 +356,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      TLA2TOOLS_VERSION: v1.8.0
+      # The rolling v1.8.0 release asset changes between builds. The dated
+      # TLA+ extension ships the exact checker used by the music CI gate.
+      TLC_EXTENSION: "2026.12.31944"
+      TLC_EXTENSION_SHA256: 815687776582ef36657d17b93bde5d5ac7975e28c7b867cc036f6815e9fa9702
       TLA2TOOLS_SHA256: 05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e
     steps:
       - name: Skip TLA+ when formal scope unchanged
@@ -375,15 +378,18 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/tla2tools
-          key: tla2tools-${{ env.TLA2TOOLS_VERSION }}-${{ env.TLA2TOOLS_SHA256 }}
+          key: tla2tools-${{ env.TLA2TOOLS_SHA256 }}
       - name: Download and verify pinned tla2tools.jar
         if: needs.changes.outputs.formal == 'true'
         run: |
           mkdir -p "$HOME/.cache/tla2tools"
           TLA_JAR="$HOME/.cache/tla2tools/tla2tools.jar"
           if [ ! -f "$TLA_JAR" ]; then
-            curl -fsSL -o "$TLA_JAR" \
-              "https://github.com/tlaplus/tlaplus/releases/download/${TLA2TOOLS_VERSION}/tla2tools.jar"
+            package="$RUNNER_TEMP/tlaplus.vsix"
+            curl -fsSL --retry 2 -o "$package" \
+              "https://open-vsx.org/api/tlaplus/vscode-ide/${TLC_EXTENSION}/file/tlaplus.vscode-ide-${TLC_EXTENSION}.vsix"
+            echo "${TLC_EXTENSION_SHA256}  ${package}" | sha256sum -c -
+            unzip -p "$package" extension/tools/tla2tools.jar > "$TLA_JAR"
           fi
           echo "${TLA2TOOLS_SHA256}  ${TLA_JAR}" | sha256sum -c -
           echo "TLA2TOOLS_JAR=${TLA_JAR}" >> "$GITHUB_ENV"

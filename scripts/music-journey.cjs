@@ -71,7 +71,7 @@ async function handPickers(page, touch = false) {
   if (!await hand.evaluate(el => el.open)) { const summary = hand.locator('summary'); if (touch) await summary.tap(); else await summary.click(); }
 }
 async function pick(page, id, query, label, touch = false) {
-  await handPickers(page, touch);
+  if (id !== 'try-example') await handPickers(page, touch);
   const trigger = page.locator('[data-select-for="' + id + '"]');
   if (touch) await trigger.tap(); else await trigger.click();
   const input = page.getByRole('combobox');
@@ -150,6 +150,228 @@ async function launchMusicBrowser() {
   return browser;
 }
 
+async function verifyHooks(browser) {
+  for (const width of [1280, 390, 320]) {
+    const touch = width < 720, errors = [], foreign = [];
+    const context = await browser.newContext({viewport: {width, height: touch ? 844 : 840}, hasTouch: touch, isMobile: touch});
+    await observe(context);
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (/^https?:$/.test(url.protocol) && url.origin !== new URL(base).origin) { foreign.push(url.href); return route.abort(); }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await page.addInitScript(() => {
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+          if (this.loop) {
+            window.loopPeak = this.buffer.getChannelData(0).reduce((p, sample) => Math.max(p, Math.abs(sample)), 0);
+            window.loopClock = this.context;
+            window.loopCount = (window.loopCount ?? 0) + 1;
+            window.loopStarted = args[0];
+            window.loopOffset = args[1];
+            window.loopDuration = this.buffer.duration;
+          }
+          return start.apply(this, args);
+        };
+      });
+      const first = short + '/auto=off';
+      await page.goto(base + first);
+      await ready(page);
+      const original = await score(page);
+      const activate = async locator => touch ? locator.tap() : locator.click();
+      const editor = page.locator('#hook-editor');
+      if (touch) await tap(page, 'hook-open');
+      else await page.keyboard.press('v');
+      await page.locator('#hook-editor[open][data-ready=true]').waitFor();
+      assert.equal(await page.locator('#hook-steps button').count(), 16);
+      assert.equal(await page.locator('#hook-words button').count(), 42);
+      assert.ok(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The vocal editor fits ' + width);
+      await image(page, 'vocal-' + width + '.png');
+      await page.locator('#hook-scene').selectOption('B');
+      await page.locator('#hook-preset').selectOption('chase');
+      await activate(page.locator('#hook-register [data-register=soprano]'));
+      await activate(page.locator('#hook-steps button').first());
+      if (!touch) await page.keyboard.press('ArrowRight');
+      else await activate(page.locator('#hook-steps button').nth(1));
+      await activate(page.locator('#hook-words button').filter({hasText: /^stay$/}));
+      await activate(page.locator('#hook-degrees button').nth(4));
+      await activate(page.locator('#hook-glide'));
+      await activate(page.locator('#hook-clear'));
+      assert.ok(await page.locator('#hook-add').isDisabled());
+      await activate(page.locator('#hook-undo'));
+      await activate(page.locator('#hook-preview'));
+      await page.waitForFunction(() => window.loopPeak > .001 && document.querySelector('#hook-editor').dataset.playing === 'true');
+      await page.waitForFunction(() => window.loopClock.currentTime > window.loopStarted + .065);
+      const before = await page.evaluate(() => ({started: window.loopStarted, count: window.loopCount, peak: window.loopPeak}));
+      await page.locator('#hook-flip').press('ArrowRight');
+      await page.waitForFunction(n => window.loopCount > n, before.count);
+      const drift = await page.evaluate(t => Math.abs(window.loopOffset - (window.loopStarted - t) % window.loopDuration), before.started);
+      assert.ok(drift < .001, 'Editing preserves the position in the bar');
+      await image(page, 'vocal-loop-' + width + '.png');
+      assert.equal(await score(page), original, 'Auditioning leaves the score intact');
+      await activate(page.locator('#hook-add'));
+      await editor.waitFor({state: 'hidden'});
+      await page.waitForFunction(() => document.querySelector('#field').dataset.scene === 'B');
+      const written = await score(page);
+      assert.ok(written.includes('/hook:emma.words=let,stay,me,go,oh,oh,oh,go.reg74.human0'), written);
+      assert.match(written, /;hook:3p55/);
+      assert.match(written, /\.flip1\./);
+      await sounding(page);
+      await page.locator('#parts [aria-pressed]').filter({hasText: 'hook'}).first().waitFor();
+      await image(page, 'vocal-score-' + width + '.png');
+      await tap(page, 'hook-open');
+      await editor.waitFor();
+      assert.equal(await page.locator('#hook-add').textContent(), 'Update and play');
+      await activate(page.locator('#hook-register [data-register=tenor]'));
+      await activate(page.locator('#hook-add'));
+      assert.match(await score(page), /\.reg50\./);
+      assert.doesNotMatch(await score(page), /hook2/);
+      const tenor = await score(page);
+      if (!touch) {
+        await page.reload();
+        await ready(page);
+        await tap(page, 'hook-open');
+        await editor.waitFor();
+        await page.locator('#hook-layer').selectOption('hook');
+        assert.equal(await page.locator('#hook-scene').inputValue(), 'B');
+        assert.ok(await page.locator('#hook-scene').isDisabled());
+        assert.match(await page.locator('#hook-register [aria-pressed=true]').textContent(), /Tenor/);
+        await page.locator('#hook-layer').selectOption('');
+        await activate(page.locator('#hook-register [data-register=soprano]'));
+        await activate(page.locator('#hook-add'));
+        await page.waitForFunction(() => document.querySelector('#field').dataset.score.includes('/hook2:emma'));
+        const layered = await score(page);
+        assert.ok(layered.includes('.reg50.') && layered.includes('.reg74.'));
+        await image(page, 'vocal-layers.png');
+        await page.goBack();
+        await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, tenor);
+      }
+      await page.goBack();
+      await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, written);
+      await page.goBack();
+      await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, original);
+      await tap(page, 'hook-open');
+      await editor.waitFor();
+      await page.keyboard.press('Escape');
+      await editor.waitFor({state: 'hidden'});
+      assert.equal(await score(page), original);
+      if (!touch) {
+        await verifyExport(page);
+        assert.equal(await score(page), original, 'Exporting a draft leaves the address untouched');
+        await page.reload();
+        await ready(page);
+        await verifyHookTakesOver(page);
+      }
+      assert.deepEqual(errors, []);
+      assert.deepEqual(foreign, []);
+      console.log(JSON.stringify({vocalChops: width, previewPeak: before.peak}));
+    } catch (error) {
+      await image(page, 'vocal-failure-' + width + '.png').catch(() => {});
+      console.error({width, errors, foreign, preview: await page.evaluate(() => ({
+        count: window.loopCount, time: window.loopClock?.currentTime, state: window.loopClock?.state,
+        reverse: document.querySelector('#hook-flip')?.value, ready: document.querySelector('#hook-editor')?.dataset.ready,
+      })).catch(() => null), status: await page.locator('#hook-status').textContent({timeout: 1000}).catch(() => null)});
+      throw error;
+    } finally {
+      await context.close();
+    }
+  }
+}
+
+// A superseded prompt can resolve after the dialog opens or after Add and play.
+// This stand-in ignores cancellation, as a slow provider can do.
+async function verifyHookTakesOver(page) {
+  const original = await score(page);
+  await page.evaluate(() => {
+    window.LanguageModel = {
+      availability: async () => 'available',
+      create: async () => ({
+        prompt: (words, {signal}) => new Promise(resolve => {
+          window.pendingPrompt = {words, signal, answer: () => resolve('{}')};
+        }),
+        destroy() {},
+      }),
+    };
+  });
+  const words = 'warm piano, industrial techno';
+  for (const apply of [false, true]) {
+    await page.locator('#prompt').fill(words);
+    await tap(page, 'newscore');
+    await page.waitForFunction(() => window.pendingPrompt, undefined, {timeout: 5000});
+    assert.ok(await page.locator('#newscore').isDisabled());
+    await tap(page, 'hook-open');
+    await page.locator('#hook-editor[open]').waitFor();
+    if (apply) await tap(page, 'hook-add');
+    const aborted = await page.evaluate(() => {
+      const late = window.pendingPrompt;
+      delete window.pendingPrompt;
+      late.answer();
+      return late.signal.aborted;
+    });
+    const current = await score(page);
+    if (apply) assert.match(current, /\/hook:emma/);
+    else {
+      assert.equal(current, original, 'An earlier prompt must not replace the score under the vocal editor');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#prompt').inputValue(), words);
+    }
+    assert.ok(aborted, 'Opening the vocal editor cancels a pending prompt');
+    assert.equal(await page.locator('#newscore:disabled, #ideas button:disabled').count(), 0);
+  }
+}
+
+async function verifyExport(page) {
+  // The export belongs to the draft at the moment the listener clicks.
+  // Check a real browser download, including its embedded text and MIDI.
+  await tap(page, 'edit');
+  await editorAtTitle(page);
+  const source = page.getByRole('textbox', {name: 'Score text, one line per part or scene'});
+  const draft = 'v19.Draft/tempo=178/v:emma.words=go,night/d:kimpact/A=chords:Am;v:1-5-;d.k:x.xx';
+  await source.fill(draft);
+  const cancelled = await page.evaluate(() => {
+    const button = document.querySelector('#stems');
+    button.click();
+    const busy = document.querySelector('#wav').disabled;
+    button.click();
+    return busy && !document.querySelector('#wav').disabled && document.querySelector('#export-status').textContent;
+  });
+  assert.match(cancelled, /cancelled/);
+  const receive = async id => {
+    const pending = page.waitForEvent('download', {timeout: 60000});
+    await tap(page, id);
+    const download = await pending;
+    const bytes = await fs.readFile(await download.path());
+    assert.equal(download.suggestedFilename(), id === 'wav' ? 'draft.wav' : 'draft-stems.zip');
+    return bytes;
+  };
+  const zip = await receive('stems');
+  const entries = new Map();
+  let pos = 0;
+  while (zip.readUInt32LE(pos) === 0x04034b50) {
+    const size = zip.readUInt32LE(pos + 18), end = pos + 30 + zip.readUInt16LE(pos + 26);
+    const name = zip.toString('ascii', pos + 30, end);
+    const start = end + zip.readUInt16LE(pos + 28);
+    entries.set(name, zip.subarray(start, start + size));
+    pos = start + size;
+  }
+  assert.equal(zip.readUInt32LE(pos), 0x02014b50);
+  assert.equal(entries.get('score.v19').toString(), draft);
+  assert.equal(entries.get('score.mid').toString('ascii', 0, 4), 'MThd');
+  for (const name of ['00-returns.wav', '01-v.wav', '02-d.wav']) {
+    const wav = entries.get(name);
+    assert.ok(wav, `Missing ${name} in ${[...entries.keys()]}`);
+    assert.equal(wav.readUInt16LE(20), 3);
+    assert.equal(wav.readUInt32LE(46), (entries.get('mix.wav').length - 44) / 4);
+  }
+  assert.ok((await receive('wav')).equals(entries.get('mix.wav')));
+  await image(page, 'stems.png');
+  console.log(JSON.stringify({exportFiles: [...entries.keys()], zipBytes: zip.length}));
+  await tap(page, 'close');
+}
+
 async function run() {
   const browser = await launchMusicBrowser();
   const exceptions = [], foreign = [];
@@ -162,6 +384,8 @@ async function run() {
     });
   };
   try {
+    await verifyHooks(browser);
+    if (process.argv.includes('--vocals')) return;
     const context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: true});
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(base).origin});
     await watch(context);
@@ -239,6 +463,7 @@ async function run() {
     await page.waitForSelector('#field[data-playing="true"]');
     await until(page, 1);
     const mix = await score(page);
+    assert.equal(await page.locator('#by-hand').evaluate(el => el.open), false, 'Compose dismisses the style controls');
     assert.match(await page.locator('.live-write summary').innerText(), /Engine wrote Lo-fi × City pop/);
     assert.notEqual(mix, first);
     assert.match(mix, /drums:klofi/);
@@ -282,8 +507,9 @@ async function run() {
     await page.waitForURL(url => url.searchParams.get('mix')?.endsWith('.citypop') && !decodeURI(url.pathname).endsWith(first));
     assert.equal(await page.locator('#style').inputValue(), '');
 
-    // 2. Default Autoplay ('fade') prepares the next track ahead of time on deck and crossfades without a gap.
-    await page.goto(base + short);
+    // 2. Default Autoplay ('fade') prepares the next track on deck. Use a sustained
+    // opening under the vocal cuts so a written rest cannot masquerade as a dropout.
+    await page.goto(base + short + '?mix=hyperpop');
     await ready(page);
     assert.equal(await score(page), short.slice('/music/'.length));
     assert.equal(await field(page, 'autoplay'), 'true');
@@ -315,6 +541,8 @@ async function run() {
     assert.ok(fadeMeter.count >= 6 && fadeMeter.minimum > 0.00005 && fadeMeter.maximum < 1.05, 'Continuous master output across Auto-DJ crossfade: ' + JSON.stringify(fadeMeter));
     assert.equal(await field(page, 'playing'), 'true');
     assert.equal((await page.locator('#title').textContent()).trim(), queuedNextTitle);
+    assert.equal(new URL(page.url()).searchParams.get('mix'), 'hyperpop');
+    assert.match(await score(page), /:emma\.words=/);
 
     // 2b. Extend score mode in DJ set: the piece writes new scenes onto the current score before it runs out.
     await tap(page, 'dj-open');
@@ -487,6 +715,10 @@ async function run() {
     await page.locator('#try-play').click();
     await page.waitForFunction(() => document.querySelector('#try-play').textContent === 'Stop');
     await page.locator('#try-play').click();
+    await pick(page, 'try-example', 'highwire', 'High Wire');
+    assert.match(await page.locator('#try-open').getAttribute('href'), /High-Wire/);
+    await page.locator('.cm-content').filter({hasText: 'emma.words'}).waitFor();
+    assert.equal(await page.locator('#vocals-record-a-connected-line, #stems').count(), 2);
     await pick(page, 'try-example', 'glss', 'Glass Hours');
     assert.match(await page.locator('#try-open').getAttribute('href'), /Glass-Hours/);
     await page.locator('.cm-content .score-title').filter({hasText:'Glass-Hours'}).waitFor();

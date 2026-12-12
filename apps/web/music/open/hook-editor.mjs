@@ -1,0 +1,338 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import {check, emmaWords, formatTrack, perform, theory} from '../index.mjs';
+import {editableHooks, hookClip, hookTrack, previewTrack, updateHook} from './hook-score.mjs';
+
+const $ = id => document.getElementById('hook-' + id);
+const presets = {
+  lift: ['alto', 0, 12, 0, 23, 95, [[0, 'go', 1, 3], [3, 'go', 1, 1], [6, 'high', 8, 5, true], [12, 'low', 3, 3, true]]],
+  chase: ['alto', -2, 38, 0, 12, 50, [[0, 'let', 3, 2], [2, 'me', 5, 2], [5, 'go', 8, 2, true], [8, 'oh', 5, 1], [9, 'oh', 5, 1], [10, 'oh', 3, 2], [13, 'go', 1, 3, true]]],
+  fall: ['tenor', -5, 54, 0, 9, 145, [[1, 'hold', 5, 4], [6, 'on', 3, 3, true], [10, 'tight', 1, 5, true]]],
+  mist: ['soprano', 2, 4, 45, 62, 180, [[0, 'through', 3, 5], [6, 'you', 5, 5, true], [12, 'oo', 2, 4, true]]],
+};
+function preset(name) {
+  const [register, bend, drive, flip, space, port, hits] = presets[name], steps = Array(16).fill(null);
+  for (const [i, word, degree, span, glide = false] of hits) steps[i] = {word, degree, span, glide};
+  return {register, bend, drive, flip, space, port, steps};
+}
+
+function button(parent, text, onClick) {
+  const el = Object.assign(document.createElement('button'), {type: 'button', textContent: text, onclick: onClick});
+  parent.append(el);
+  return el;
+}
+function pressed(b, value) { b.setAttribute('aria-pressed', String(value)); }
+
+// Each column shows the greatest absolute sample in either channel. On a
+// phone the second half folds down to the second row of eight pads.
+function waveform(canvas, audio) {
+  const scale = Math.min(2, devicePixelRatio || 1);
+  const w = canvas.width = Math.round(canvas.clientWidth * scale), h = canvas.height = Math.round(canvas.clientHeight * scale);
+  if (!w || !h) return;
+  const ctx = canvas.getContext('2d'), rows = $('steps').children[8].offsetTop > 0 ? 2 : 1;
+  const style = getComputedStyle(canvas);
+  ctx.fillStyle = style.getPropertyValue('--accent');
+  const points = rows * w;
+  const step = Math.max(1, Math.round(scale));
+  if (!audio) return;
+  const {left, right} = audio;
+  for (let x = 0; x < points; x += step) {
+    let peak = 0;
+    const until = Math.min(left.length, Math.floor((x + step) * left.length / points));
+    for (let i = Math.floor(x * left.length / points); i < until; i++)
+      peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
+    const y = h * (Math.floor(x / w) + .5) / rows;
+    const radius = Math.max(.5 * scale, Math.min(1, Math.sqrt(1.5 * peak)) * (h / rows - 44 * scale) * .5);
+    ctx.fillRect(x % w, y - radius, step, radius * 2);
+  }
+}
+
+export function createHookEditor({playback, session, apply}) {
+  const dialog = $('editor'), select = $('scene'), canvas = $('wave'), toggle = $('preview');
+  const tell = message => { $('status').textContent = message; };
+  const settings = [
+    ['bend', 'Bend', -12, 12, ' st'], ['port', 'Glide', 0, 240, ' ms'],
+    ['drive', 'Drive', 0, 100, '%'], ['flip', 'Reverse', 0, 100, '%'], ['space', 'Space', 0, 100, '%'],
+  ];
+  const undo = [];
+  const layer = $('layer');
+  let pattern = preset('lift'), name = 'lift', step = 0, score, original, layers, volume;
+  let worker, revision = 0, timer, take, source, started = 0, anim, running = false, token = 0, context;
+  const current = () => pattern.steps[step];
+  const section = () => score.performance.sections.find(s => s.name === select.value);
+  const message = () => {
+    if (!pattern.steps.some(Boolean)) return 'Choose a word to start a phrase.';
+    const repeats = score.performance.sections.filter(s => s.name === select.value).length;
+    return 'Loops in ' + select.value + (repeats > 1 ? ' · ' + repeats + ' appearances' : '') + '. Back restores the score.';
+  };
+  const resize = new ResizeObserver(() => waveform(canvas, take));
+
+  function paint() {
+    if (!source || !running) return;
+    const rows = $('steps').children[8].offsetTop > 0 ? 2 : 1;
+    const progress = Math.max(0, context.currentTime - started) / source.buffer.duration % 1 * rows;
+    $('beat').style.left = progress % 1 * 100 + '%';
+    $('beat').style.top = Math.floor(progress) * 100 / rows + '%';
+    anim = requestAnimationFrame(paint);
+  }
+
+  function stopSource(fade = 0) {
+    cancelAnimationFrame(anim);
+    if (source) {
+      const old = source, level = volume, now = context.currentTime;
+      if (fade) {
+        level.gain.setValueAtTime(level.gain.value, now);
+        level.gain.linearRampToValueAtTime(0, now + fade);
+      }
+      old.onended = () => { old.disconnect(); level.disconnect(); };
+      old.stop(now + fade);
+      source = null;
+    }
+    dialog.dataset.playing = 'false';
+  }
+  function stop() {
+    stopSource();
+    token++;
+    if (running && !playback.playing) session.release();
+    running = false; context = null;
+    toggle.textContent = 'Preview loop'; pressed(toggle, false);
+  }
+  function playLoop() {
+    if (!running || !context || !take || !dialog.open) return;
+    const buffer = context.createBuffer(2, take.left.length, take.rate);
+    buffer.copyToChannel(take.left, 0);
+    buffer.copyToChannel(take.right, 1);
+    // Keep the playhead at the same fraction of the bar across edits.
+    // A short crossfade avoids a discontinuity when a slider moves mid-vowel.
+    const now = context.currentTime, fade = .008;
+    const phase = source ? Math.max(0, now - started) / source.buffer.duration % 1 : 0;
+    stopSource(fade);
+    source = context.createBufferSource();
+    source.buffer = buffer; source.loop = true;
+    volume = context.createGain();
+    volume.gain.setValueAtTime(0, now);
+    volume.gain.linearRampToValueAtTime(1, now + fade);
+    source.connect(volume).connect(context.destination);
+    const offset = phase * buffer.duration;
+    started = now - offset;
+    source.start(now, offset);
+    dialog.dataset.playing = 'true';
+    paint();
+  }
+  toggle.onclick = async () => {
+    if (running) { stop(); return; }
+    const request = ++token;
+    running = true;
+    try {
+      const [claim] = await Promise.all([session.claim(), playback.unlock()]);
+      if (request !== token || !dialog.open) return;
+      if (claim.status !== 'owner') throw new Error('Pause music in the other tab to preview here.');
+      context = playback.context;
+      toggle.textContent = 'Stop loop'; pressed(toggle, true);
+      tell(message());
+      playLoop();
+    } catch (error) {
+      if (request === token) { stop(); tell(error.message); }
+    }
+  };
+
+  function render() {
+    const id = ++revision;
+    clearTimeout(timer);
+    take = null;
+    delete dialog.dataset.ready;
+    if (!pattern.steps.some(Boolean)) { stop(); waveform(canvas, null); return; }
+    timer = setTimeout(() => {
+      const text = formatTrack(previewTrack(score, select.value, pattern));
+      worker.postMessage({revision: id, text});
+    }, 55);
+  }
+  function fail(reason) {
+    stop(); waveform(canvas, null);
+    tell('Preview unavailable. ' + reason);
+  }
+  function previewWorker() {
+    const instance = new Worker(new URL('./hook-worker.mjs', import.meta.url), {type: 'module'});
+    instance.onmessage = ({data}) => {
+      if (data.revision !== revision || !dialog.open) return;
+      if (data.error) { fail(data.error); return; }
+      take = data;
+      waveform(canvas, data);
+      dialog.dataset.ready = 'true';
+      playLoop();
+    };
+    instance.onerror = () => { if (worker === instance) fail('Try reloading the player.'); };
+    return instance;
+  }
+
+  function change(update, nextName = 'custom', remember = true) {
+    if (remember) {
+      undo.push({pattern: structuredClone(pattern), step, name});
+      if (undo.length > 64) undo.shift();
+    }
+    update();
+    name = nextName;
+    refresh(); render();
+  }
+  function edit(key, value) {
+    change(() => {
+      pattern.steps[step] = {...(current() ?? {word: 'oh', degree: 1, span: 1, glide: false}), [key]: value};
+    });
+  }
+  function selectStep(i, focus = false) {
+    step = i;
+    refresh();
+    if (focus) pads[step].focus();
+  }
+  const pads = Array.from({length: 16}, (_, i) => {
+    const b = button($('steps'), '', () => selectStep(i));
+    b.append(document.createElement('small'), document.createElement('strong'));
+    b.onkeydown = event => {
+      const offset = {ArrowLeft: -1, ArrowRight: 1, ArrowDown: 8, ArrowUp: -8}[event.key];
+      if (offset) { event.preventDefault(); selectStep((step + offset + 16) % 16, true); }
+      if (event.key === 'Backspace' || event.key === 'Delete') { event.preventDefault(); $('remove').click(); }
+    };
+    return b;
+  });
+  const words = emmaWords.map(word => button($('words'), word, () => edit('word', word)));
+  const pitches = Array.from({length: 8}, (_, i) => button($('degrees'), '', () => edit('degree', i + 1)));
+  const registers = Array.from($('register').children);
+  for (const b of registers) b.onclick = () => change(() => { pattern.register = b.dataset.register; });
+  for (let n = 1; n <= 16; n++) $('length').add(new Option(String(n), String(n)));
+  $('length').onchange = event => edit('span', Number(event.target.value));
+  $('glide').onchange = event => edit('glide', event.target.checked);
+  $('remove').onclick = () => change(() => { pattern.steps[step] = null; });
+  $('clear').onclick = () => change(() => { pattern.steps.fill(null); step = 0; });
+  $('undo').onclick = () => {
+    if (!undo.length) return;
+    ({pattern, step, name} = undo.pop());
+    refresh(); render();
+  };
+  $('preset').onchange = ({target}) => change(() => {
+    pattern = preset(target.value);
+    step = pattern.steps.findIndex(Boolean);
+  }, target.value);
+  select.onchange = () => { refresh(); render(); };
+  function chooseLayer() {
+    const current = layers.find(item => item.id === layer.value);
+    select.disabled = Boolean(current);
+    if (current) {
+      pattern = structuredClone(current.pattern);
+      select.value = current.scene;
+      step = pattern.steps.findIndex(Boolean);
+      name = 'custom';
+    }
+    // A new layer starts from the phrase on screen so it can double the lead.
+    $('add').textContent = current ? 'Update and play' : 'Add and play';
+    undo.length = 0;
+    refresh(); render();
+  }
+  layer.onchange = chooseLayer;
+  const controls = settings.map(([key, title, min, max, unit]) => {
+    const label = document.createElement('label');
+    const input = Object.assign(document.createElement('input'), {type: 'range', min, max, id: 'hook-' + key});
+    const output = document.createElement('output');
+    input.setAttribute('aria-label', title);
+    let dragging = false;
+    input.oninput = () => {
+      change(() => { pattern[key] = input.valueAsNumber; }, 'custom', !dragging);
+      dragging = true;
+    };
+    input.onchange = input.onblur = () => { dragging = false; };
+    label.append(title, input, output);
+    $('controls').append(label);
+    return () => {
+      input.value = String(pattern[key]);
+      output.textContent = pattern[key] + unit;
+      input.setAttribute('aria-valuetext', output.textContent);
+    };
+  });
+
+  function refresh() {
+    const active = current(), hits = pattern.steps.some(Boolean);
+    const example = {...pattern, steps: Array.from({length: 16}, (_, i) => i < 8
+      ? {degree: i + 1, word: 'oh', span: 1, glide: false} : null)};
+    const notes = perform(previewTrack(score, select.value, example)).events.map(e =>
+      theory.displayPitchClass(e.pitch) + (Math.floor(e.pitch / 12) - 1));
+    const scene = section();
+    $('key').textContent = scene.keyLabel + ' · ' + scene.tempo + ' bpm';
+    $('preset').value = name;
+    $('selection').textContent = 'Step ' + (step + 1) + (active ? ' · ' + active.word + ' ' + notes[active.degree - 1] : ' · rest');
+    let end = 0;
+    pads.forEach((b, i) => {
+      const hit = pattern.steps[i];
+      const held = i < end;
+      if (hit) end = i + hit.span;
+      b.tabIndex = step === i ? 0 : -1;
+      b.dataset.hit = String(Boolean(hit));
+      pressed(b, step === i);
+      b.children[0].textContent = hit ? notes[hit.degree - 1] : String(i + 1);
+      b.children[1].textContent = hit ? hit.word : held ? '–' : '·';
+      b.setAttribute('aria-label', 'Step ' + (i + 1) + ', ' +
+        (hit ? hit.word + ' ' + notes[hit.degree - 1] : held ? 'hold' : 'rest'));
+    });
+    words.forEach(b => pressed(b, active?.word === b.textContent));
+    pitches.forEach((b, i) => {
+      b.textContent = notes[i]; pressed(b, active?.degree === i + 1);
+      b.setAttribute('aria-label', 'Degree ' + (i + 1) + ', ' + notes[i]);
+    });
+    for (const b of registers) pressed(b, b.dataset.register === pattern.register);
+    for (const sync of controls) sync();
+    for (const option of $('length').options) option.disabled = Number(option.value) > 16 - step;
+    $('length').value = String(active?.span ?? 1);
+    $('glide').checked = Boolean(active?.glide);
+    $('notes').textContent = hookClip(pattern);
+    $('remove').disabled = !active;
+    $('undo').disabled = !undo.length;
+    $('clear').disabled = toggle.disabled = $('add').disabled = !hits;
+    tell(message());
+  }
+
+  function cleanup() {
+    revision++;
+    clearTimeout(timer); resize.disconnect(); stop();
+    worker?.terminate(); worker = null; take = null;
+  }
+  function close() {
+    cleanup();
+    dialog.close();
+  }
+  $('close').onclick = close;
+  dialog.oncancel = cleanup;
+  $('add').onclick = () => {
+    const track = layer.value ? updateHook(score, layer.value, select.value, pattern)
+      : hookTrack(score, select.value, pattern);
+    const result = check(formatTrack(track));
+    if (result.warnings.length) { tell(result.warnings[0]); return; }
+    const next = formatTrack(result.track);
+    const at = section().start;
+    stop();
+    if (!apply(original, next, at)) { tell('The score changed. Close this window and reopen it.'); return; }
+    close();
+  };
+
+  return {
+    show(text, sceneIndex) {
+      original = text;
+      score = check(text);
+      const sections = score.performance.sections;
+      if (!sections.length || score.warnings.length) return false;
+      const options = [...new Set(sections.map(s => s.name))].map(s => new Option(s, s));
+      select.replaceChildren(...options);
+      select.value = (sections[sceneIndex] ?? sections[0]).name;
+      layers = editableHooks(score, emmaWords);
+      layer.replaceChildren(new Option('New layer', ''), ...layers.map(item =>
+        new Option(item.id + ' · ' + item.pattern.register, item.id)));
+      $('layer-label').hidden = !layers.length;
+      layer.value = layers.findLast(item => item.scene === select.value)?.id ?? '';
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      worker = previewWorker();
+      resize.observe(canvas);
+      chooseLayer();
+      return true;
+    },
+    stop, close,
+  };
+}

@@ -108,3 +108,35 @@ it("tells agents where the music skill is", async () => {
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/synth<\/loc>/);
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/chord-generator<\/loc>/);
 });
+
+it("serves only the packaged guide at its content-addressed music URLs", async () => {
+  const root = "/music-assets/2.8.0-0123456789abcdef/";
+  const body = "[Listen](https://vapor.town/music/v19.First)";
+  const seen: string[] = [];
+  const env: WorkerEnv = {
+    ASSETS: {
+      async fetch(input) {
+        seen.push(new URL(String(input)).pathname);
+        return new Response(body);
+      },
+    },
+  };
+  for (const host of ["vapor.town", "vaportown.co"]) {
+    for (const file of ["docs/language", "docs/composing", "docs/vocals", "docs/stems", "docs/reference", "docs/dj", "skill/SKILL", "THIRD_PARTY"]) {
+      const path = root + file + ".md";
+      for (const method of ["GET", "HEAD"]) {
+        const response = await worker.fetch(new Request("https://" + host + path, { method }), env);
+        assert.equal(response.status, 200, path);
+        assert.equal(seen.at(-1), path);
+        assert.match(response.headers.get("content-type") ?? "", /^text\/markdown/);
+        assert.match(response.headers.get("cache-control") ?? "", /immutable/);
+        assert.equal(await response.text(), method === "GET" ? body : "");
+      }
+    }
+  }
+  seen.length = 0;
+  for (const path of [root + "private.md", root + "docs/drafts.md", "/music-assets/dev/docs/language.md", "/docs/vocals.md"]) {
+    assert.equal((await worker.fetch(new Request("https://vapor.town" + path), env)).status, 404, path);
+  }
+  assert.deepEqual(seen, []);
+});

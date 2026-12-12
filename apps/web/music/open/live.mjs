@@ -4,7 +4,7 @@
 // A view of the score that shares the roll's transport and part colours.
 import {sceneFields, instrument, expandIdiom, lane, lanes, limits, formatTrack} from '../index.mjs';
 import {asLines} from './text.mjs';
-import {clipBars, scoreEdits, writtenBar, transitionCues} from './live-lines.mjs';
+import {clipBars, scoreEdits, writtenBar, transitionCues, sungChord} from './live-lines.mjs';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
 const pitches = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -45,6 +45,13 @@ function makeRow(clip, colours) {
   const code = make('code', 'live-code'), phrase = make('span', 'live-phrase');
   const prefix = make('span', 'live-prefix'), before = make('span', ''), mark = make('mark', ''), after = make('span', '');
   const heard = make('span', 'live-heard');
+  const lyric = clip.part.inst === 'emma' ? make('strong', 'live-word') : null;
+  const tones = lyric ? make('span', 'live-pitches') : heard;
+  if (lyric) {
+    el.classList.add('live-vocal');
+    heard.hidden = true;
+    heard.append(lyric, ' ', tones);
+  }
   const pattern = clip.pattern ? clipBars(clip.pattern, clip.kit) : null;
   if (clip.value.startsWith('~')) {
     code.classList.toggle('live-expanded', Boolean(pattern));
@@ -55,7 +62,7 @@ function makeRow(clip, colours) {
   code.append(prefix, phrase);
   el.title = clip.value ? clip.key + ':' + clip.value : clip.key + ' rests';
   el.append(key, code, heard);
-  return {...clip, el, phrase, before, mark, after, heard, pattern, token: null};
+  return {...clip, el, phrase, before, mark, after, heard, lyric, tones, pattern, token: null};
 }
 
 function drawRow(row, pos, notes, playing) {
@@ -77,13 +84,22 @@ function drawRow(row, pos, notes, playing) {
     row.token = token;
   }
   const labels = new Set();
-  if (playing) for (const event of notes) {
+  if (row.lyric) {
+    // Leave the word under the cursor visible while paused for editing.
+    const {word, pitches} = sungChord(notes, row.part.index);
+    if (row.lyric.textContent !== word) {
+      row.lyric.textContent = word;
+      row.lyric.title = word;
+      row.heard.hidden = !word;
+    }
+    for (const pitch of pitches) labels.add(pitchName(pitch));
+  } else if (playing) for (const event of notes) {
     if (event.part !== row.part.index || (row.lane && row.lane !== event.lane)) continue;
     labels.add(event.lane ? (lanes[event.lane]?.name ?? event.lane) : pitchName(event.pitch));
   }
   const names = [...labels];
-  put(row.heard, names.slice(0, 3).join('·') + (names.length > 3 ? '…' : ''));
-  row.el.classList.toggle('live-sounding', names.length > 0);
+  put(row.tones, names.slice(0, 3).join('·') + (names.length > 3 ? '…' : ''));
+  row.el.classList.toggle('live-sounding', playing && names.length > 0);
 }
 
 export function createLiveScore(root) {

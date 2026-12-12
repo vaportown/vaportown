@@ -244,6 +244,9 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
 
 // These client routes have no prerendered document.
 const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/town", "/updates", "/vapor-browser"]);
+// The worker handles /*.md before static assets. Only admit Markdown from the
+// same immutable directory as the player modules built by music/build.mjs.
+const MUSIC_MARKDOWN_ASSET = /^\/music-assets\/\d+\.\d+\.\d+-[a-f0-9]{16}\/(?:docs\/(?:language|composing|vocals|stems|reference|dj)|skill\/SKILL|THIRD_PARTY)\.md$/;
 const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|music-assets)(?:\/|$)/i;
 
 async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<string | null> {
@@ -962,12 +965,13 @@ export default {
       }
       let text = assetPath === "/workflows.md" && FACETS.some(([field]) => url.searchParams.has(field))
         ? workflowCatalogMarkdown(url.searchParams) : await assetRes.text();
-      if (siteForOrigin.url !== SITE_META.url) {
+      const packaged = MUSIC_MARKDOWN_ASSET.test(assetPath);
+      if (!packaged && siteForOrigin.url !== SITE_META.url) {
         text = text.replaceAll(SITE_META.url, siteForOrigin.url);
       }
       const headers = new Headers({
         "content-type": "text/markdown; charset=utf-8",
-        "cache-control": "public, max-age=300",
+        "cache-control": packaged ? "public, max-age=31536000, immutable" : "public, max-age=300",
         "access-control-allow-origin": "*",
         "content-signal": CONTENT_SIGNAL,
         "x-markdown-tokens": String(Math.max(1, Math.ceil(text.length / 4))),
@@ -1031,7 +1035,7 @@ export default {
     }
 
     if (pathname.endsWith(".md") && (method === "GET" || method === "HEAD")) {
-      let validMd = ROOT_MD_FILES.has(pathname);
+      let validMd = ROOT_MD_FILES.has(pathname) || MUSIC_MARKDOWN_ASSET.test(pathname);
       if (!validMd && pathname.startsWith("/blog/")) {
         const slug = pathname.slice("/blog/".length, -".md".length);
         validMd = BLOG_NAV_ITEMS.some((item) => item.slug === slug);

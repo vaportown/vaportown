@@ -117,7 +117,7 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
     ogAlt:
       "Vapor Music random chord progression generator with Camelot key mixing, WebAudio playback, and MIDI",
     summary:
-      "Generate multi-section harmonic progressions with voice-led extensions, modal interchange, and Camelot-compatible key transitions across 20+ musical styles, audition them live in WebAudio, and export multi-track MIDI.",
+      "Generate multi-section harmonic progressions with voice-led extensions, modal interchange, and Camelot-compatible key transitions across 34 musical styles, audition them live in WebAudio, and export multi-track MIDI.",
     highlights: [
       "Cross any Rhythm & tempo style with a separate Harmony & voices style (for example, Drum & Bass rhythm with Jazz or City Pop harmony).",
       "Inspect exact chord symbols per scene on the interactive timeline bar and edit voicings directly in the score drawer.",
@@ -127,7 +127,7 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       {
         question: "How do I generate a random chord progression in a specific style or key?",
         answer:
-          "Choose a Harmony & voices style (or leave it on Random) and a Rhythm & tempo feel at the bottom bar, then click Reroll & play (or press N). Open Edit score (E) to pin or change the key= header and chord symbols for any section, then click Save MIDI.",
+          "Open Styles by hand and choose a rhythm and a harmony. Click Compose or press N. Open Edit score (E) to pin or change the key= header and chord symbols for any section, then click Save MIDI.",
       },
       {
         question: "Can I export generated chord progressions to my DAW?",
@@ -400,7 +400,7 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       "Audition, remix, and export the foundational chord progressions behind modern pop, electronic, indie, R&B, and film music in a zero-login WebAudio synthesizer with real voice leading on a 3D piano roll.",
     highlights: [
       "See exact chord symbols light up on the section timeline bar as each bar plays in WebAudio.",
-      "Swap between 20+ harmonic and rhythmic styles at the bottom bar to hear how voicing and groove transform the same Roman numerals.",
+      "Swap between 34 harmonic and rhythmic styles at the bottom bar to hear how voicing and groove transform the same Roman numerals.",
       "Export clean multi-track MIDI (.mid) voicings directly to your DAW with zero sign-up.",
     ],
     faqs: [

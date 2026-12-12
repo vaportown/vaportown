@@ -3,7 +3,7 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {cssColour} from './roll.mjs';
@@ -13,6 +13,7 @@ import {generateForContext, djContext} from '../track/dj.mjs';
 import {randomSource} from '../compose/generate.mjs';
 import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
+import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
@@ -38,19 +39,19 @@ function say(message, onScore = false) {
 
 let sourceEditor, dj, playAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
-let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
+let roll, playback, hookEditor, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
 let wanted = {prompt: '', intent: null, label: ''};
-let promptRequest = 0, stuckText = null;
+let promptRequest = 0, activeRead = null, stuckText = null;
 // The smart composer, once the listener opts in, and the plans behind the tracks it made, by score.
 let smart = null, asking = 0;                         // asking: listener requests in flight, which background growth never interrupts
 const plans = new Map();
 const planned = () => plans.get(text);
 const smartReady = () => smart?.state === 'ready';
 const pathName = {smart: 'Smart composer', nano: 'Browser model', words: 'Word list'};
-const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
+const ideas = ['hyperpop, vocal chops and sliding synths', 'industrial techno, fast drums and distorted bass', 'rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow'];
 const mainEl = document.querySelector('main');
 const studioMode = mainEl?.dataset.studioMode || '';
 const studioPrompt = mainEl?.dataset.studioPrompt || '';
@@ -216,7 +217,7 @@ function showTitle() {
 }
 
 /** Load a score: read it, draw it, hand it to the audio. Returns false (and says why) if it is not a score. */
-function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null} = {}) {
+function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null, startAt = 0} = {}) {
   const keepDraft = mixed && $('text').value !== asLines(text);
   let result;
   try { result = mixed ?? check(next); } catch (error) { say(error.message); return false; }
@@ -272,7 +273,7 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   }
   playback.text = text;
   if (!mixed) {
-    playback.load(text, 0);
+    playback.load(text, startAt);
     if (play || wasPlaying) void playOwned();
   }
   dj.refresh(true);
@@ -619,33 +620,44 @@ function newPiece(related = false) {
 const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
 const readings = new Map(), readBy = new WeakMap();
 /** Read the words: the vocabulary always, and this browser's own language model when it has one. */
-async function readPrompt(words) {
+async function readPrompt(words, stop = new AbortController()) {
   const base = interpret(words);
   if (readings.has(words)) return readings.get(words);
   const api = globalThis.LanguageModel;
   if (!api?.availability) { readings.set(words, base); return base; }
   // One deadline over the whole exchange: availability, session and answer.
-  const stop = new AbortController();
-  let session = null, timedOut = false;
+  const timer = setTimeout(() => stop.abort(), 4000);
+  const cancelled = new Promise(resolve => stop.signal.addEventListener('abort', () => resolve(base), {once: true}));
+  let session;
   const ask = (async () => {
-    if (await api.availability() !== 'available') return base;
+    if (await api.availability() !== 'available' || stop.signal.aborted) return base;
     session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
+    if (stop.signal.aborted) { session.destroy?.(); session = null; return base; }
     const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
     const merged = mergeIntent(base, JSON.parse(String(answer)));
     readBy.set(merged, 'nano');
     return merged;
   })();
-  const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
   let intent;
-  try { intent = await Promise.race([ask, deadline]); } catch { intent = base; }
-  finally { session?.destroy?.(); ask.then(() => session?.destroy?.(), () => {}); }
-  // A slow model may answer next time; only a real answer (or a clear no) is remembered.
-  if (!timedOut) readings.set(words, intent);
+  try { intent = await Promise.race([ask, cancelled]); } catch { intent = base; }
+  finally { clearTimeout(timer); session?.destroy?.(); }
+  if (!stop.signal.aborted) readings.set(words, intent);
   return intent;
 }
-function forgetPrompt() {
+function setPromptRead(controller) {
+  activeRead = controller;
+  for (const control of [$('newscore'), ...$('ideas').querySelectorAll('button')]) control.disabled = !!controller;
+}
+// The listener can leave the editor without applying. Keep both the words
+// and the last recipe, but never let an earlier response start a new track.
+function cancelComposition() {
   promptRequest++;
+  activeRead?.abort();
+  setPromptRead(null);
   smart?.cancel();
+}
+function forgetPrompt() {
+  cancelComposition();
   wanted = {prompt: '', intent: null, label: ''};
   $('prompt').value = ''; delete $('prompt').dataset.composed;
   relabel(); previewRecipe();
@@ -662,6 +674,7 @@ function takePromptFromAddress() {
 }
 /** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
 async function composeFromPrompt() {
+  $('by-hand').open = false;
   if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
   const words = $('prompt').value.trim().replace(/\s+/g, ' ');
   if (!words) { forgetPrompt(); newPiece(); return; }
@@ -673,10 +686,11 @@ async function composeFromPrompt() {
     fallback = true;
   }
   if (fallback || words !== wanted.prompt || !wanted.intent) {
-    const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
-    for (const control of controls) control.disabled = true;
+    const id = ++promptRequest, stop = new AbortController();
+    setPromptRead(stop);
     let intent;
-    try { intent = fallback ? interpret(words) : await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    try { intent = fallback ? interpret(words) : await readPrompt(words, stop); }
+    finally { if (activeRead === stop) setPromptRead(null); }
     // Newer words (or a hand-picked style) arrived while this was being read.
     if (id !== promptRequest) return;
     wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', by: readBy.get(intent) ?? 'words'};
@@ -814,10 +828,52 @@ async function copy() {
   catch { say('Copy the address from the address bar'); }
 }
 function save(name, bytes, type) {
-  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([bytes], {type})), download: name});
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
+  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 }
-const fileName = () => (track.title || 'vapor-music').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
+// Keep one export in flight. Capture both the title and the score at the
+// click so a new edit or a DJ handoff cannot rename a download midway.
+let exporting;
+function finishExport(message) {
+  if (exporting) {
+    exporting.worker.terminate();
+    $(exporting.kind).textContent = exporting.label;
+    exporting = null;
+  }
+  $('wav').disabled = $('stems').disabled = false;
+  $('export-status').textContent = message;
+}
+function downloadScore(kind) {
+  if (exporting?.kind === kind) { finishExport('Export cancelled.'); return; }
+  if (exporting && kind !== 'midi') return;
+  try {
+    const score = asScore($('text').value);
+    const result = check(score);
+    if (!result.performance.sections.length) throw new Error('Add a scene before exporting.');
+    const title = (result.track.title || 'vapor-music').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
+    if (kind === 'midi') { save(title + '.mid', trackMidi(result.performance), 'audio/midi'); return; }
+    const filename = title + (kind === 'stems' ? '-stems.zip' : '.wav');
+    const worker = new Worker(new URL('./export-worker.mjs', import.meta.url), {type: 'module'});
+    exporting = {worker, kind, label: $(kind).textContent};
+    $(kind).textContent = 'Cancel export';
+    $(kind === 'wav' ? 'stems' : 'wav').disabled = true;
+    $('export-status').textContent = 'Rendering ' + filename + ' in this browser…';
+    worker.onmessage = ({data}) => {
+      if (worker !== exporting?.worker) return;
+      if (data.error) { finishExport(data.error); return; }
+      try { save(filename, data.blob); finishExport('Download started for ' + filename); }
+      catch (error) { finishExport(error.message); }
+    };
+    worker.onerror = worker.onmessageerror = () => {
+      if (worker === exporting?.worker) finishExport('Audio export failed. Try a shorter score.');
+    };
+    worker.postMessage({text: score, kind, mobile: matchMedia('(max-width: 720px), (pointer: coarse)').matches});
+  } catch (error) {
+    if (kind === 'midi') say(error.message);
+    else finishExport(error.message);
+  }
+}
 /** Tell the roll which of its edges are covered, so the stage sits in what is left. */
 function fit() {
   const box = canvas.getBoundingClientRect(), phone = innerWidth <= 720, legend = $('parts').getBoundingClientRect();
@@ -886,10 +942,12 @@ function start() {
     worker: createWorker(), createWorker,
     onTransition: event => { dj.changed(event); fit(); },
     onInterrupt: () => {
+      hookEditor?.stop();
       dj?.session.release();
       dj?.refresh(true);
     },
     onError: error => {
+      hookEditor?.stop();
       if (playback?.playing) void pauseOwned();
       else dj?.session.release();
       say(error.message);
@@ -923,6 +981,7 @@ function start() {
     modeControl: {sync: syncModeButtons},
     onCancel: wasAuto => { if (wasAuto) autoDismissedForPiece = true; fit(); },
     onEvict: () => {
+      hookEditor?.stop();
       playAttempt++;
       void playback.pause();
       dj.refresh(true);
@@ -935,6 +994,28 @@ function start() {
       if (next.author === 'Generator') live.generated(track, performance_, planned()?.label ?? mixLabel(mix));
     },
   });
+  hookEditor = createHookEditor({
+    playback, session: dj.session,
+    apply: (before, next, startAt) => {
+      if (text !== before || $('text').value !== asLines(text)) return false;
+      releaseLandingUrl(false);
+      forgetPrompt();
+      if (!open(next, {push: true, play: true, recipe: mix, startAt})) return false;
+      live.edited(before, text);
+      return true;
+    },
+  });
+  $('hook-open').onclick = () => {
+    if (dj.phase === 'mixing') { say('Finish the crossfade before editing the score.'); return; }
+    if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
+    if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a vocal.'); return; }
+    if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a vocal.'); return; }
+    cancelComposition();
+    previewRecipe();
+    clearTimeout(restartTimer);
+    growing = null;
+    void pauseOwned();
+  };
   for (const select of [$('style'), $('cross')]) {
     select.onchange = () => {
       forgetPrompt();
@@ -1037,8 +1118,8 @@ function start() {
       if (!silent) say('Playing your score');
     }
   };
-  $('wav').onclick = () => { say('Rendering…'); setTimeout(() => { const mix = render(text); save(fileName() + '.wav', encodeWav(mix.left, mix.right, mix.rate), 'audio/wav'); say('Saved'); }, 30); };
-  $('midi').onclick = () => save(fileName() + '.mid', trackMidi(performance_), 'audio/midi');
+  for (const kind of ['wav', 'midi', 'stems']) $(kind).onclick = () => downloadScore(kind);
+  addEventListener('pagehide', () => finishExport(''));
   $('key').onclick = () => { const box = $('keybox'); box.hidden = !box.hidden; $('key').setAttribute('aria-expanded', String(!box.hidden)); };
   $('timeline').onkeydown = event => {
     const i = Math.max(0, shownSection + (event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0));
@@ -1051,7 +1132,12 @@ function start() {
     else if (event.key === 'f' && dj.pending) { dj.fadeNow(); event.preventDefault(); }
     else if (event.key === 'a') { setAuto(!$('autoplay').checked); }
     else if (event.key === 'e') { editor($('editor').hidden); event.preventDefault(); }
+    else if (event.key === 'v') { $('hook-open').click(); event.preventDefault(); }
     else if (event.key === 't' && studioMode === 'tap-tempo') { registerTempoTap(); event.preventDefault(); }
+    else if (event.key === 'Escape' && $('by-hand').open) {
+      $('by-hand').open = false;
+      $('by-hand').querySelector('summary').focus();
+    }
     else if (event.key === 'Escape') editor(false);
     else if (event.key === 'Home') roll.home();
   });
@@ -1061,13 +1147,13 @@ function start() {
       if (playback.playing) maintainContinuity(playback.time);
     }
   });
-  addEventListener('popstate', () => { if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
+  addEventListener('popstate', () => { hookEditor.close(); if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
   let drag = null;
   canvas.onpointerdown = event => { drag = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
   canvas.onpointermove = event => { if (!drag) return; roll.turn((event.clientX - drag[0]) * -.004, (event.clientY - drag[1]) * .006); drag = [event.clientX, event.clientY]; };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
   canvas.ondblclick = () => roll.home();
-  addEventListener('pagehide', event => { playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; void smart?.dispose(); smart = null; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
+  addEventListener('pagehide', event => { hookEditor.close(); playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; void smart?.dispose(); smart = null; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
   frame();
   // The smart composer is never in the way of the first paint: it is offered once the page is idle.
   (globalThis.requestIdleCallback ?? (fn => setTimeout(fn, 1200)))(() => { void offerSmart(); }, {timeout: 5000});
