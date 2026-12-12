@@ -1596,6 +1596,35 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         ],
       },
       {
+        id: "phone-context",
+        heading: "Send a file or phone context",
+        paragraphs: [
+          "If New session shows Attach, you can send one file and one reading with a prompt. For example, attach a screenshot and ask the session to explain the error.",
+          "1. Write a prompt and choose a paired host. File transfers require a host that supports attachments.",
+          "2. Choose Photos, Camera, or Files, or open Phone context to preview a reading. For a location, choose approximate or precise coordinates. For availability, set a status or check busy time on your calendar.",
+          "3. Review the selection and tap Dispatch. Check the host and the AI providers that may receive the content, then choose Share and dispatch. Check Sessions before retrying an unanswered request.",
+        ],
+        bullets: [
+          "Photos become JPEG copies without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent must fit in 256 KiB.",
+          "To start in another app, choose Vapor from Share and tap Save to Vapor. Open a prompt to review the selection. Shared links and text go into the prompt. One image or PDF becomes an attachment.",
+          "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. Review the attachment in New session before sending it.",
+          "The host stores the copy in Vapor files even if the session fails to start. Other sessions on that host can read it. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+        ],
+      },
+      {
+        id: "phone-actions",
+        heading: "Choose when your phone requests a Mission",
+        paragraphs: [
+          "If Settings shows Mission actions, choose Allow an action and select a host and Mission. Review the brief and daily fuel, give the action a label, and allow Wake, Pause, or Resume. Resume applies only to the pause you reviewed.",
+          "Permission lasts up to 30 days. Each action can request a command once per minute. Check Missions on the selected host for the result. Choose Revoke action to stop future requests on this phone.",
+        ],
+        bullets: [
+          "In Shortcuts, add Request a Mission action and select the label. For example, use an automation to wake a briefing Mission when Work Focus ends. The device requires authentication.",
+          "For a reminder, open Places in Vapor Settings at the location you want. Choose arrival or departure. When you cross the boundary 200 metres from that spot, iOS can show your label. Choose Send saved command and authenticate within five minutes of delivery. The command omits your coordinates.",
+          "For fewer interruptions, open When to interrupt me in Settings. Choose a quiet hour or enable Quiet during car trips. Questions stay in Sessions. Use iOS Focus for background alerts.",
+        ],
+      },
+      {
         id: "what-is-sent",
         heading: "Data transmitted over Cloud Relay",
         paragraphs: [

@@ -161,6 +161,33 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
   },
   {
+    id: "phone-context",
+    heading: "What you share from your iPhone",
+    paragraphs: [
+      "In versions of Vapor for iOS with Phone context or attachments, you can review a reading or file before sending it. An iOS permission lets Vapor use that feature. You decide separately whether to share the result.",
+      "When you confirm Share and dispatch, Cloud Relay carries your prompt, including any phone context, and the attached copy to the selected host. The session can share this content with Anthropic, OpenAI, or Google when it starts or switches providers. Their retention policies apply. Usage telemetry excludes these readings and files.",
+    ],
+    bullets: [
+      "Location. Choose a single reading rounded to a tenth of a degree or allow precise coordinates. You can type a place instead.",
+      "Contacts and calendars. Vapor uses only the name of the contact you select. Checking busy time requires full calendar access. Vapor checks timed events on the phone and previews availability without titles, attendees, or locations. The event editor saves events directly to your calendar.",
+      "Other readings. You can preview your time zone, battery and charging state, network connection type, or a status you choose. The Phone context control keeps readings out of saved drafts.",
+      "Photos and files. Choose a photo or document with the system picker, or allow the camera to take a photo. Vapor creates a JPEG and strips the original metadata, including GPS tags. Visible details remain in the picture. PDFs keep their metadata, and text files include the entire file even when the preview shows only the start.",
+      "Share. Save to Vapor keeps the selection on the phone until you discard it or add it to a draft. Shared links and text become prompt text. The Prepare context for Vapor shortcut saves text on your phone as an attachment for review. Draft recovery can keep copies of attachments.",
+    ],
+  },
+  {
+    id: "phone-automations",
+    heading: "Phone reminders and Mission actions",
+    paragraphs: [
+      "If your version offers Mission actions, you can allow a specific command for one Mission on a paired host. Vapor keeps the permission and a copy of the approved brief on your phone. Shortcuts can see the action label. Cloud Relay carries the command to the host without the phone trigger details. The Mission can use fuel and send work to its configured AI providers.",
+    ],
+    bullets: [
+      "Places. With precise location and notification access, iOS can remind you when you arrive or leave. The region stays on the phone. The lock screen can show your action label. Sending the saved command requires your confirmation.",
+      "Quiet during car trips. If you enable motion access, Vapor uses the phone’s activity estimate to silence ordinary banners and sounds while the app is open. The estimate stays on the phone.",
+      "In Vapor Settings, revoke a Mission action, remove a place reminder, or turn off Quiet during car trips. You can also withdraw device permissions in iOS Settings. Revocation cannot undo commands already sent.",
+    ],
+  },
+  {
     id: "opt-out",
     heading: "Turn telemetry off",
     paragraphs: [
@@ -177,11 +204,14 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     codeBlocks: [{ title: "Turn telemetry off", lang: "bash", code: TELEMETRY_OPT_OUT_COMMANDS }],
   },
   {
+    // spec[ref telemetry.privacy.deletion]
     id: "retention",
     heading: "Retention and deletion",
     paragraphs: [
       "PostHog keeps events for the default retention period of our PostHog plan. Events sent under an install id that was never linked to an account are not tied to a person.",
       "Delete your vapor.town account from account settings on vapor.town or in Vapor for iOS; both call `DELETE /api/account`. Deletion first cancels any Vapor Pro subscription in Stripe immediately and closes any open checkout. Then it revokes every paired device, closes their relay connections, deletes your synced data (your sync database and stored files), and deletes your account with its sessions, passkeys, sign-in links, billing records, and devices from vapor.town. If any step fails, nothing after it runs, and trying again finishes the deletion.",
+      "Deleting your data on vapor.town cannot recall content sent to AI providers. Local drafts, shared items, session history, trails, and files on your devices can outlast deletion.",
+      "The selected host saves an imported attachment in Vapor files before starting the session. Other sessions there can read it, even if launch fails. On that host, use `vapor files ls` to find the copy and `vapor files rm <id>` to move it to the trash.",
       "When vapor.town rejects a paired machine's sign-in, `vapord` discards queued usage events. New CLI and daemon events use a fresh install id instead of your former account id.",
       "If a Vapor Pro subscription still starts after your account is deleted (a checkout that completes at that moment), vapor.town cancels it and refunds what it charged.",
       "When PostHog deletion is configured, vapor.town asks PostHog to delete the person for your account id, then records one `account_deleted` event under that id without a person profile. Events never linked to your account stay in PostHog until its retention period ends.",
