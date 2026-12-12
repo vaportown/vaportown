@@ -261,6 +261,9 @@ async function verifyHooks(browser) {
       if (!touch) {
         await verifyExport(page);
         assert.equal(await score(page), original, 'Exporting a draft leaves the address untouched');
+        await page.reload();
+        await ready(page);
+        await verifyHookTakesOver(page);
       }
       assert.deepEqual(errors, []);
       assert.deepEqual(foreign, []);
@@ -275,6 +278,48 @@ async function verifyHooks(browser) {
     } finally {
       await context.close();
     }
+  }
+}
+
+// A superseded prompt can resolve after the dialog opens or after Add and play.
+// This stand-in ignores cancellation, as a slow provider can do.
+async function verifyHookTakesOver(page) {
+  const original = await score(page);
+  await page.evaluate(() => {
+    window.LanguageModel = {
+      availability: async () => 'available',
+      create: async () => ({
+        prompt: (words, {signal}) => new Promise(resolve => {
+          window.pendingPrompt = {words, signal, answer: () => resolve('{}')};
+        }),
+        destroy() {},
+      }),
+    };
+  });
+  const words = 'warm piano, industrial techno';
+  for (const apply of [false, true]) {
+    await page.locator('#prompt').fill(words);
+    await tap(page, 'newscore');
+    await page.waitForFunction(() => window.pendingPrompt, undefined, {timeout: 5000});
+    assert.ok(await page.locator('#newscore').isDisabled());
+    await tap(page, 'hook-open');
+    await page.locator('#hook-editor[open]').waitFor();
+    if (apply) await tap(page, 'hook-add');
+    const aborted = await page.evaluate(() => {
+      const late = window.pendingPrompt;
+      delete window.pendingPrompt;
+      late.answer();
+      return late.signal.aborted;
+    });
+    const current = await score(page);
+    if (apply) assert.match(current, /\/hook:emma/);
+    else {
+      assert.equal(current, original, 'An earlier prompt must not replace the score under the vocal editor');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#prompt').inputValue(), words);
+    }
+    assert.ok(aborted, 'Opening the vocal editor cancels a pending prompt');
+    assert.equal(await page.locator('#newscore:disabled, #ideas button:disabled').count(), 0);
   }
 }
 

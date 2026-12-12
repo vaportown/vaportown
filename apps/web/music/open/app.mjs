@@ -44,7 +44,7 @@ let focus = null, growing = null, grownAt = Infinity, disposed = false, silent =
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
 let wanted = {prompt: '', intent: null, label: ''};
-let promptRequest = 0, stuckText = null;
+let promptRequest = 0, activeRead = null, stuckText = null;
 // The smart composer, once the listener opts in, and the plans behind the tracks it made, by score.
 let smart = null, asking = 0;                         // asking: listener requests in flight, which background growth never interrupts
 const plans = new Map();
@@ -620,33 +620,44 @@ function newPiece(related = false) {
 const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
 const readings = new Map(), readBy = new WeakMap();
 /** Read the words: the vocabulary always, and this browser's own language model when it has one. */
-async function readPrompt(words) {
+async function readPrompt(words, stop = new AbortController()) {
   const base = interpret(words);
   if (readings.has(words)) return readings.get(words);
   const api = globalThis.LanguageModel;
   if (!api?.availability) { readings.set(words, base); return base; }
   // One deadline over the whole exchange: availability, session and answer.
-  const stop = new AbortController();
-  let session = null, timedOut = false;
+  const timer = setTimeout(() => stop.abort(), 4000);
+  const cancelled = new Promise(resolve => stop.signal.addEventListener('abort', () => resolve(base), {once: true}));
+  let session;
   const ask = (async () => {
-    if (await api.availability() !== 'available') return base;
+    if (await api.availability() !== 'available' || stop.signal.aborted) return base;
     session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
+    if (stop.signal.aborted) { session.destroy?.(); session = null; return base; }
     const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
     const merged = mergeIntent(base, JSON.parse(String(answer)));
     readBy.set(merged, 'nano');
     return merged;
   })();
-  const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
   let intent;
-  try { intent = await Promise.race([ask, deadline]); } catch { intent = base; }
-  finally { session?.destroy?.(); ask.then(() => session?.destroy?.(), () => {}); }
-  // A slow model may answer next time; only a real answer (or a clear no) is remembered.
-  if (!timedOut) readings.set(words, intent);
+  try { intent = await Promise.race([ask, cancelled]); } catch { intent = base; }
+  finally { clearTimeout(timer); session?.destroy?.(); }
+  if (!stop.signal.aborted) readings.set(words, intent);
   return intent;
 }
-function forgetPrompt() {
+function setPromptRead(controller) {
+  activeRead = controller;
+  for (const control of [$('newscore'), ...$('ideas').querySelectorAll('button')]) control.disabled = !!controller;
+}
+// The listener can leave the editor without applying. Keep both the words
+// and the last recipe, but never let an earlier response start a new track.
+function cancelComposition() {
   promptRequest++;
+  activeRead?.abort();
+  setPromptRead(null);
   smart?.cancel();
+}
+function forgetPrompt() {
+  cancelComposition();
   wanted = {prompt: '', intent: null, label: ''};
   $('prompt').value = ''; delete $('prompt').dataset.composed;
   relabel(); previewRecipe();
@@ -675,10 +686,11 @@ async function composeFromPrompt() {
     fallback = true;
   }
   if (fallback || words !== wanted.prompt || !wanted.intent) {
-    const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
-    for (const control of controls) control.disabled = true;
+    const id = ++promptRequest, stop = new AbortController();
+    setPromptRead(stop);
     let intent;
-    try { intent = fallback ? interpret(words) : await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    try { intent = fallback ? interpret(words) : await readPrompt(words, stop); }
+    finally { if (activeRead === stop) setPromptRead(null); }
     // Newer words (or a hand-picked style) arrived while this was being read.
     if (id !== promptRequest) return;
     wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', by: readBy.get(intent) ?? 'words'};
@@ -998,6 +1010,8 @@ function start() {
     if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
     if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a vocal.'); return; }
     if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a vocal.'); return; }
+    cancelComposition();
+    previewRecipe();
     clearTimeout(restartTimer);
     growing = null;
     void pauseOwned();
