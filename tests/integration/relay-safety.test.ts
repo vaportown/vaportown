@@ -107,41 +107,43 @@ it("keeps failed and malformed host diagnostics off the paired capability route"
   }
 });
 
-it("forwards one model selection to the named host and returns its refusal intact", async t => {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
-  const relay = await relayHarness();
-  const body = { host_id: "mac1", prompt: "    code\n", route: { choice: "sonnet", ultra: true } };
-  const [first, second] = relay.sockets;
-  const seen = Promise.withResolvers<void>();
-  const received: Array<{ request_id: string; method: string; path: string; body: unknown }> = [];
-  let sentToOther = false;
-  second!.addEventListener("message", event => {
-    if (JSON.parse(String(event.data)).type === "rpc_request") sentToOther = true;
+for (const capture of [undefined, { kind: "text", data: "YWJj" }]) {
+  it("forwards one model selection " + (capture ? "with a file" : "without a file") + " only to the named host", async t => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const relay = await relayHarness();
+    const body = { ...(capture ? { capture } : {}), host_id: "mac1", prompt: "    code\n", route: { choice: "sonnet", ultra: true } };
+    const [first, second] = relay.sockets;
+    const seen = Promise.withResolvers<void>();
+    const received: Array<{ request_id: string; method: string; path: string; body: unknown }> = [];
+    let sentToOther = false;
+    second!.addEventListener("message", event => {
+      if (JSON.parse(String(event.data)).type === "rpc_request") sentToOther = true;
+    });
+    first!.addEventListener("message", event => {
+      const rpc = JSON.parse(String(event.data));
+      if (rpc.type === "rpc_request") {
+        received.push(rpc);
+        seen.resolve();
+      }
+    });
+    const pending = relay.request("/api/relay/v2/dispatch?host_id=mac1", "phone", {
+      method: "POST", body: JSON.stringify(body),
+    });
+    await seen.promise;
+    const rpc = received[0]!;
+    assert.equal(rpc.method, "POST");
+    assert.equal(rpc.path, "/v2/dispatch");
+    assert.deepEqual(rpc.body, body);
+    t.mock.timers.tick(16_000);
+    const refusal = { error: "This host cannot start Ultra." };
+    first!.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 422, body: refusal }));
+    const response = await pending;
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), refusal);
+    assert.equal(received.length, 1);
+    assert.equal(sentToOther, false);
   });
-  first!.addEventListener("message", event => {
-    const rpc = JSON.parse(String(event.data));
-    if (rpc.type === "rpc_request") {
-      received.push(rpc);
-      seen.resolve();
-    }
-  });
-  const pending = relay.request("/api/relay/v2/dispatch?host_id=mac1", "phone", {
-    method: "POST", body: JSON.stringify(body),
-  });
-  await seen.promise;
-  const rpc = received[0]!;
-  assert.equal(rpc.method, "POST");
-  assert.equal(rpc.path, "/v2/dispatch");
-  assert.deepEqual(rpc.body, body);
-  t.mock.timers.tick(16_000);
-  const refusal = { error: "This host cannot start Ultra." };
-  first!.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 422, body: refusal }));
-  const response = await pending;
-  assert.equal(response.status, 422);
-  assert.deepEqual(await response.json(), refusal);
-  assert.equal(received.length, 1);
-  assert.equal(sentToOther, false);
-});
+}
 
 it("requires a current host version before forwarding a pool replacement", async () => {
   const relay = await relayHarness();
