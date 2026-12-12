@@ -4,13 +4,13 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 import { assertSyntaxHighlighting } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
 const origin = new URL(base).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 

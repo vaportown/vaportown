@@ -9,7 +9,7 @@ const {resolvePinnedBrowserPath, pinnedChromiumLaunchOptions} = require('./build
 const pw = require(process.env.VAPOR_PLAYWRIGHT || 'playwright-core');
 const engine = process.env.VAPOR_BROWSER || 'chromium';
 const base = (process.env.VAPOR_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const oldTake = '/music/v1.ATEAAAAEAAAEJMhyzgAgfgx0AiDeaJkB.yoWSDc52dZLK_QUbVQRQQWyUMT8a7WnWC7CzYXX2Tkk';
 // Seed 8 with the recorded conductor decisions that resolve the minor ii–V to G.
 const minorTake = '/music/v18.EggAAAAEBCsAAAAAAAAABAQrJAQrx_wcAAECASQEK1mJEQAfAAIkBCuz3zMAEQAMJAQrKCJXAAUAAyQEK6IdKAADAws.tNzNfl0s9zcvSxYgKGF1bH4mbxeKv_1CLvXLUhWa1j0';

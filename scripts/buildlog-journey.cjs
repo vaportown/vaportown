@@ -14,7 +14,7 @@ const {
 } = require('../packages/domain/src/index.ts');
 
 const base = (process.env.VAPOR_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const contexts = [];
 const captures = new WeakMap();
 const exceptions = [];

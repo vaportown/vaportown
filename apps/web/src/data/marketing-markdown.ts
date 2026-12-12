@@ -10,7 +10,7 @@ import { formatDirectoryMarkdown } from "./directory-markdown";
 import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
-import { INSTALL, REPOS } from "./product";
+import { HOME, INSTALL, REPOS } from "./product";
 import {
   VLINT_COMPARISON_ROWS,
   VLINT_DOC_PAGES,
@@ -59,9 +59,11 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/") +
         [
-          "## Run your swarm. Open-source. Local-first. Malleable.",
+          `## ${HOME.title}`,
           "",
-          "Pool Claude Code, Codex, and Antigravity on hardware you own, rotate rate-limited panes in place, and run Fuel-paced Missions overnight. Everything you and your agents know and build lives in local SQLite as your Field: browsable across Mac, terminal, and iPhone, and malleable by conversation.",
+          HOME.summary,
+          "",
+          HOME.terms,
           "",
           "### The Field",
           "",

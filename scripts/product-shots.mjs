@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site's origin.");

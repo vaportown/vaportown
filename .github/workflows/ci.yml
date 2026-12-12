@@ -79,6 +79,8 @@ jobs:
         run: npm run buildlog:check
       - name: Build web app
         run: npm run build
+      - name: Index published passages and check the Vapor license description
+        run: python3 scripts/content-review.py
       - name: Exercise the deployable Worker and Durable Object in workerd
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
@@ -149,7 +151,7 @@ jobs:
       - name: Verify ${{ matrix.label }} navigation shard
         env:
           VAPOR_URL: http://127.0.0.1:4173
-          RA_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
+          VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
         run: |
           PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/navigation-server.log" 2>&1 &
           navigation_server_pid=$!
@@ -180,7 +182,7 @@ jobs:
       - run: echo "All static, unit, build, Mission runtime, and navigation shards passed."
 
   visual-lint:
-    name: Visual lint (ra check ${{ matrix.shard }})
+    name: Visual lint (vlint check ${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -212,21 +214,21 @@ jobs:
           else
             npx --no-install playwright-core install --with-deps chromium
           fi
-      - name: Run ra visual linter shard ${{ matrix.shard }}
+      - name: Run vlint visual linter shard ${{ matrix.shard }}
         env:
           VAPOR_URL: http://127.0.0.1:4173
         run: |
-          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/ra-server.log" 2>&1 &
-          ra_server_pid=$!
-          trap 'kill "$ra_server_pid"; wait "$ra_server_pid" || true' EXIT
+          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/vlint-server.log" 2>&1 &
+          vlint_server_pid=$!
+          trap 'kill "$vlint_server_pid"; wait "$vlint_server_pid" || true' EXIT
           node --input-type=module -e '
             for (let attempt = 0; ; attempt += 1) {
               try { const response = await fetch(process.env.VAPOR_URL); if (response.ok) break; } catch {}
-              if (attempt >= 50) throw new Error("ra fixture server did not start.");
+              if (attempt >= 50) throw new Error("vlint fixture server did not start.");
               await new Promise(resolve => setTimeout(resolve, 100));
             }
           '
-          node --import tsx scripts/ra-shard.mjs --shard=${{ matrix.shard }} --jobs=4 --url="$VAPOR_URL"
+          node --import tsx scripts/vlint-shard.mjs --shard=${{ matrix.shard }} --jobs=4 --url="$VAPOR_URL"
 
   earlier-mission-hosts:
     name: Earlier Mission hosts on Ubuntu 26.04

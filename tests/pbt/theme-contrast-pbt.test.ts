@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import fc from "fast-check";
+import { VAPOR_THEMES } from "../../apps/web/src/lib/vapor-diagrams/tokens.ts";
 import {
   THEME_CONTRAST_PRESETS,
   apcaContrastLc,
@@ -618,4 +619,19 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     unsub();
     assert.equal(notified, 1);
   });
+});
+
+it("diagram metadata and status labels meet AA on cards and subcards", () => {
+  function rgb(hex: string): [number, number, number] {
+    const [r, g, b] = parseHex(hex);
+    return [r, g, b];
+  }
+  for (const [name, theme] of Object.entries(VAPOR_THEMES)) {
+    for (const surface of ["card", "subcard"] as const) {
+      for (const tone of ["accent", "ok", "warn", "err", "muted", "text"] as const) {
+        const ratio = wcagContrastRatio(rgb(theme[tone]), rgb(theme[surface]));
+        assert.ok(ratio >= 4.5, `${name} ${tone} on ${surface}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+  }
 });

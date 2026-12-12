@@ -97,7 +97,7 @@
           "quote": "Linux x86_64 and ARM64"
         },
         {
-          "path": "apps/web/src/routes/HomePage.tsx",
+          "path": "apps/web/src/data/product.ts",
           "quote": "Free on macOS 14+ (Apple silicon) and Linux"
         }
       ],
@@ -119,9 +119,10 @@
       ],
       "mentions": [
         "under FSL-1.1-MIT",
-        "\u00b7 FSL-1.1-MIT",
+        "· FSL-1.1-MIT",
         "FSL-1.1-MIT with no",
-        "FSL-1.1-MIT on GitHub"
+        "FSL-1.1-MIT on GitHub",
+        "Source available under"
       ],
       "review": "Read the license and check the scope of each product reference."
     },
@@ -139,6 +140,96 @@
         "$10 per month"
       ],
       "review": "Confirm the amount and currency against the active monthly plan before publishing. Pricing page edits trigger review but cannot establish the amount."
+    },
+    "cli.landing": {
+      "statement": "Check command examples against the supported syntax for vapor land.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/land_cli.rs"
+        }
+      ],
+      "mentions": [
+        "vapor land"
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "cli.tracking": {
+      "statement": "Check command examples against the supported syntax for vapor prs.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/prs_cli.rs"
+        }
+      ],
+      "mentions": [
+        "vapor prs"
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "cli.missions": {
+      "statement": "Check command examples against the supported syntax for vapor mission.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs"
+        }
+      ],
+      "mentions": [
+        "vapor mission",
+        "Schedule Missions overnight"
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "cli.updates": {
+      "statement": "Check command examples against the supported syntax for vapor update.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/update_cli.rs"
+        }
+      ],
+      "mentions": [
+        "vapor update"
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "cli.messaging": {
+      "statement": "Check command examples against the supported syntax for vapor msg.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/msg_cli.rs"
+        }
+      ],
+      "mentions": [
+        "vapor msg"
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+    },
+    "cli.commands": {
+      "statement": "Check command examples against the supported syntax for vapor pool, vapor dispatch, vapor claude, vapor codex, vapor agy, vapor plugin, vapor doctor, vapor tui, vapor daemon, vapor ask, vapor login.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs"
+        }
+      ],
+      "mentions": [
+        "vapor pool",
+        "vapor dispatch",
+        "vapor claude",
+        "vapor codex",
+        "vapor agy",
+        "vapor plugin",
+        "vapor doctor",
+        "vapor tui",
+        "vapor daemon",
+        "vapor ask",
+        "vapor login",
+        "Pool Claude Code, Codex, and Antigravity subscriptions."
+      ],
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
     }
   }
 }

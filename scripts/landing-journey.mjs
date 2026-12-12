@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
 const origin = new URL(base).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
@@ -70,7 +70,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
-  await page.getByRole("heading", { level: 1, name: "Run your swarm. Open-source. Local-first. Malleable." }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
   const demo = page.locator(".ps-coastal-demo");
   await demo.getByRole("button", { name: "Sign in", exact: true }).click();
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
@@ -209,7 +209,7 @@ try {
   await checkpoint(page, "03-recovery.png");
   await page.getByRole("link", { name: "Vapor home", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.getByRole("heading", { level: 1, name: "Run your swarm. Open-source. Local-first. Malleable." }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
 
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
@@ -323,7 +323,7 @@ try {
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
-    ["/", "Run your swarm. Open-source. Local-first. Malleable."],
+    ["/", "Run your coding agents on your own hardware"],
     ["/harness", "Rotate rate-limited agents live in the same pane"],
     ["/app", "Dispatch and unblock agents from Mac and iPhone"],
     ["/studio", "Every app, CLI, and instrument in Vapor"],
