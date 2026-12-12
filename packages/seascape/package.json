@@ -4,7 +4,9 @@
   "description": "Decoupled WebGPU-Metal and WebGL2 open-ocean seascape engine with real J2000 stars, volumetric clouds, diurnal atmosphere, and sea-state presets.",
   "license": "FSL-1.1-MIT",
   "type": "module",
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -32,6 +34,6 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "peerDependencies": {
-    "three": ">=0.170.0"
+    "three": "^0.187.0"
   }
 }
