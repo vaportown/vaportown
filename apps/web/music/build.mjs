@@ -210,9 +210,10 @@ export function assertSynthAssets(files) {
   }
 }
 
-export async function prepareMusic() {
+// The player build and the offline renderer use the same modules. A video
+// render reads this map in memory and never writes to the site's public tree.
+export async function musicAssets() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
-  const {version} = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   const files = new Map();
   await addTree(files, path.join(root, 'runtime'), 'runtime');
   for (const name of ['score.mjs', 'sound.mjs', 'LICENSE', 'THIRD_PARTY.md'])
@@ -297,7 +298,12 @@ export async function prepareMusic() {
     return name + '\n' + await readFile(path.join(directory, 'LICENSE'), 'utf8');
   }));
   files.set('open/editor-licenses.txt', licenses.join('\n'));
+  return files;
+}
 
+export async function prepareMusic() {
+  const {version} = require('vapor-music/package.json');
+  const files = await musicAssets();
   // The complete module graph, including both worker entry points, shares one immutable URL.
   const fingerprint = createHash('sha256');
   for (const name of [...files.keys()].sort()) fingerprint.update(name + '\0' + sha(files.get(name)) + '\n');

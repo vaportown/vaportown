@@ -16,41 +16,13 @@
 //   white rim            new or changed here       dashed outline            what just dropped out
 import * as T from '../runtime/three.mjs';
 import {describeSound, describeBuses, sceneChanges, lanes as laneNames} from '../index.mjs';
+import {partColours, cssColour as css, closed, opened} from './part-art.mjs';
+import {batch} from './stage.mjs';
 import {lyricLines, lyricWindow, placeLyrics} from './live-lines.mjs';
 
 const padDepth = 1.75;                               // drum pads are long enough to carry their names
 const speed = 4;                                     // world units per second of music
 const laneOrder = ['k', 's', 'c', 'r', 'h', 'o', 'p', 'lt', 'mt', 'ht', 'rd', 'rb', 'cr', 'sh', 'tb', 'cb', 'cl', 'wb', 'tr', 'cgl', 'cgh', 'bgl', 'bgh', 'gu', 'sn', 'tk'];
-const familyHue = {drums: [.86, .86, .88], bass: [.36, .55, 1], keys: [1, .71, .33], pad: [.71, .55, 1], pluck: [.37, .92, .83], lead: [1, .42, .55],
-  mallets: [.99, .88, .28], voice: [.94, .67, .99], winds: [.53, .94, .67], brass: [.98, .57, .24], bowed: [.77, .71, .99], plucked: [.99, .8, .55], field: [.55, .62, .68]};
-
-/** A colour for each part: by family, shifted when a family appears twice so no two parts share one. */
-export function partColours(parts) {
-  const chosen = familyColours(parts);
-  // Neighbouring families can land close together (keys and plucked are both amber): turn the later one round the wheel.
-  chosen.forEach((colour, i) => {
-    for (let turn = 0; turn < 6 && chosen.slice(0, i).some((other, j) => !parts[j].hidden && Math.hypot(...colour.map((v, k) => v - other[k])) < .28); turn++) colour = chosen[i] = rotateHue(colour, 47);
-  });
-  return chosen;
-}
-function rotateHue([r, g, b], degrees) {
-  // Rodrigues rotation about the grey axis keeps lightness roughly where it was.
-  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sqrt(1 / 3) * Math.sin(a), k = (1 - c) / 3;
-  const clamp = v => Math.min(1, Math.max(0, v));
-  return [clamp(r * (c + k) + g * (k - s) + b * (k + s)), clamp(r * (k + s) + g * (c + k) + b * (k - s)), clamp(r * (k - s) + g * (k + s) + b * (c + k))];
-}
-function familyColours(parts) {
-  const seen = new Map();
-  return parts.map(part => {
-    const base = familyHue[part.family] ?? [.8, .8, .8], n = seen.get(part.family) ?? 0;
-    seen.set(part.family, n + 1);
-    if (!n) return base;
-    const [r, g, b] = base, k = n % 2 ? .22 : -.18;      // rotate toward a neighbour hue and change lightness
-    return [Math.min(1, Math.max(0, r * (1 - k) + g * k + .08 * n)), Math.min(1, Math.max(0, g * (1 - k) + b * k)), Math.min(1, Math.max(0, b * (1 - k) + r * k + .05))];
-  });
-}
-const css = ([r, g, b]) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`;
-export const cssColour = ([r, g, b]) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`;
 
 const head = `precision highp float;
 uniform mat4 projectionMatrix, modelViewMatrix;
@@ -180,46 +152,8 @@ void main() {
   gl_FragColor = vec4(vInk.rgb, alpha);
 }`;
 
-const unit = {vertices: [-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], indices: [0, 1, 2, 0, 2, 3]};
-function batch(scene, count, vertexShader, fragmentShader, uniforms, order, additive = false) {
-  const material = new T.RawShaderMaterial({vertexShader, fragmentShader, uniforms, transparent: true, depthTest: false, depthWrite: false,
-    side: T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending});
-  // A geometry is made for a fixed number of instances: the renderer remembers that number, so more room means a new geometry.
-  const room = capacity => {
-    const geometry = new T.InstancedBufferGeometry();
-    geometry.setIndex(unit.indices);
-    geometry.setAttribute('position', new T.Float32BufferAttribute(unit.vertices, 3));
-    for (let i = 0; i < count; i++) geometry.setAttribute('a' + i, new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4).setUsage(T.DynamicDrawUsage));
-    geometry.instanceCount = 0;
-    return geometry;
-  };
-  let capacity = 16;
-  const mesh = new T.Mesh(room(capacity), material);
-  mesh.frustumCulled = false; mesh.renderOrder = order;
-  scene.add(mesh);
-  const set = rows => {
-    const n = rows.length / (4 * count);
-    if (n > capacity) {
-      capacity = 2 ** Math.ceil(Math.log2(n));
-      mesh.geometry.dispose(); mesh.geometry = room(capacity);
-    }
-    const geometry = mesh.geometry;
-    for (let i = 0; i < count; i++) {
-      const attribute = geometry.getAttribute('a' + i), array = attribute.array;
-      for (let j = 0; j < n; j++) for (let k = 0; k < 4; k++) array[4 * j + k] = rows[(j * count + i) * 4 + k];
-      attribute.needsUpdate = true;
-    }
-    geometry.instanceCount = n;
-  };
-  return {set, mesh, dispose() { mesh.geometry.dispose(); material.dispose(); }};
-}
-
-const closed = hz => hz ? Math.min(1, Math.max(0, 1 - Math.log2(hz / 220) / Math.log2(11000 / 220))) : 0;
-const opened = hz => hz ? Math.min(1, Math.max(0, Math.log2(hz / 60) / Math.log2(2500 / 60))) : 0;
-
-export function createRoll(canvas) {
-  const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: 'high-performance'});
-  renderer.setClearColor(0x121212, 1);
+export function createRoll(canvas, stage3d) {
+  const {renderer} = stage3d;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .1, 600);
   const uniforms = {uNow: {value: 0}, uSpeed: {value: speed}, uClock: {value: 0}, uFocus: {value: -1}, uFar: {value: 60}, uPixel: {value: .002}};
   const floor = batch(scene, 4, rectVS, rectFS, uniforms, 0);
@@ -257,11 +191,9 @@ export function createRoll(canvas) {
     const ratio = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     width = w; height = h;
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    stage3d.resize(w, h, ratio);
     frameCamera();
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
 
   // Words are DOM text pinned to points on the floor: sharp at any size, and they shrink with distance like everything else.
   const point = new T.Vector3(), shown = new Map();
@@ -511,10 +443,8 @@ export function createRoll(canvas) {
     colours: () => colours,
     resize,
     dispose() {
-      observer.disconnect();
       for (const item of [floor, notes, board, plumes]) item.dispose();
-      clearWords(); layer.remove(); renderer.dispose();
-      renderer.getContext().getExtension('WEBGL_lose_context')?.loseContext();
+      clearWords(); layer.remove();
     }
   };
 }
