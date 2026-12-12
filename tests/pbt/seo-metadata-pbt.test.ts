@@ -890,7 +890,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/pricing",
         heading: "Run free locally or connect your devices with Vapor Pro",
-        mustInclude: ["$0", "$10 / month", "Cloud Relay", 'href="/download"'],
+        mustInclude: ["$0", "Vapor Pro", "Cloud Relay", 'href="/download"', "Vapor Enterprise", "$5,000/month", 'href="/account?enterprise=1"', "Ben Guo"],
       },
     ];
 

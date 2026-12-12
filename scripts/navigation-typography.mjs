@@ -14,7 +14,7 @@ export async function verifySiteTypography(page, origin) {
     ["/browser", ".hero-claim"], ["/download", "h1"], ["/compare", "h1"],
     ["/buildlog", ".bv-day-card"], ["/vision", ".vv-thesis-card"], ["/blog", ".vb-title"], ["/blog/no-such-essay", ".vb-title"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
-    ["/account", "h1"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
+    ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
     ["/music/transfer", "#file"],
     ["/docs/no-such-guide", ".docs-title"], ["/no-such-route", ".docs-title"],
   ]);
@@ -93,6 +93,7 @@ export async function verifySiteTypography(page, origin) {
         },
       });
     }
+    if (pathname === "/api/account/enterprise") return route.fulfill({ json: { state: "idle" } });
     if (pathname === "/api/devices") {
       return route.fulfill({ json: { devices: [] } });
     }

@@ -20,7 +20,7 @@ export async function startRelayFixture(entryPoint = 'apps/web/src/worker.ts') {
   }));
   try {
     const db = await mf.getD1Database("DB");
-    for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql"]) {
+    for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql"]) {
       const statements = readFileSync(`packages/db/migrations/${file}`, "utf8").replace(/^\s*--.*$/gm, "").split(";").map((sql) => sql.trim()).filter(Boolean);
       await db.batch(statements.map((sql) => db.prepare(sql)));
     }

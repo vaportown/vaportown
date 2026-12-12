@@ -41,8 +41,13 @@ export async function verifyHealth(appOrigin, sourceSha, options = {}) {
       if (res.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
         throw new Error('Health response must have an application/json content type');
       }
-      const metadata = validateDeploymentHealth(await res.json(), sourceSha);
-      return { url: healthUrl, status: res.status, attempt, ...metadata };
+      const payload = await res.json();
+      const metadata = validateDeploymentHealth(payload, sourceSha);
+      if (options.requireBooking && payload.enterpriseBookingReady !== true) {
+        throw new Error('Health response does not confirm Enterprise booking readiness');
+      }
+      return { url: healthUrl, status: res.status, attempt, ...metadata,
+        ...(options.requireBooking ? { enterpriseBookingReady: true } : {}) };
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
     }

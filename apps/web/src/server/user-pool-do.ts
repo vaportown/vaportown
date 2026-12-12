@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { SyncAdmission, type SyncBudgetSql } from "./sync-admission";
+import { enterpriseReady, updateEnterpriseCall, type EnterpriseEnv } from "./enterprise";
 import {
   cancelAllStripeSubscriptions,
   expireCheckoutSession,
@@ -28,6 +29,7 @@ import {
 } from "@vaportown/adapters";
 import {
   wireFieldClocks,
+  parseEnterpriseAction,
   parseTaskHistoryTarget,
   isModelDispatch,
   hostCapabilities,
@@ -48,7 +50,6 @@ import {
 } from "@vaportown/contracts";
 
 import { PairedSessionViews, pairedResponse } from "./paired-session-views";
-import type { D1DatabaseLike } from "@vaportown/db";
 import {
   blankStoredSessionEnvelope,
   computeWatermarkSeq,
@@ -123,8 +124,7 @@ export interface DurableObjectNamespaceLike {
   get(id: unknown): DurableObjectStubLike;
 }
 
-export interface UserPoolEnv {
-  readonly DB?: D1DatabaseLike;
+export interface UserPoolEnv extends EnterpriseEnv {
   readonly USER_BLOBS?: R2BucketLike;
   readonly CF_ACCOUNT_ID?: string;
   readonly CF_D1_API_TOKEN?: string;
@@ -138,8 +138,6 @@ export interface UserPoolEnv {
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
-  readonly APP_REVIEW_EMAIL?: string;
-  readonly APP_REVIEW_CODE_SHA256?: string;
   /** Test-only overrides (not set in Cloudflare runtime). */
   readonly __billingStore?: BillingDeviceStore;
   readonly __d1Provisioner?: D1ProvisionerPort;
@@ -1414,6 +1412,22 @@ export class UserPoolDO {
     }
   }
 
+  /** Keep email delivery ordered with billing and deletion without making
+   * Stripe wait for the email provider. Checkout can itself reconcile a plan. */
+  private afterBilling(operation: Promise<Response>): Promise<Response> {
+    const accountId = this.accountId;
+    const mail = operation.then(async (response) => {
+      if (response.ok && accountId && !this.accountDeleted && enterpriseReady(this.env)) {
+        await updateEnterpriseCall(this.env, accountId, null, this.nowMs());
+      }
+    }, () => undefined).catch(() => {
+      console.warn(JSON.stringify({ event: "enterprise_call_check_failed" }));
+    });
+    this.reconciliationQueue = mail;
+    this.ctx.waitUntil?.(mail);
+    return operation;
+  }
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
@@ -1468,6 +1482,18 @@ export class UserPoolDO {
     if (!syncRoute) await this.revalidateConnections();
     if (pathname.startsWith("/api/relay/") && !syncRoute) await this.ensureDemoHost();
     if (pathname === "/internal/revalidate" && method === "POST") return jsonResponse({ ok: true });
+    if (pathname === "/internal/enterprise" && method === "POST") {
+      const action = parseEnterpriseAction(await request.json() as Record<string, unknown> | null);
+      if (!headerAccountId || !action) return jsonResponse({ state: "unavailable" }, 400);
+      const operation = this.reconciliationQueue.then(async () => {
+        if (this.accountDeleted || await this.isAppReviewAccount(headerAccountId)) {
+          return jsonResponse({ state: "unavailable" }, 403);
+        }
+        return jsonResponse(await updateEnterpriseCall(this.env, headerAccountId, action, this.nowMs()));
+      });
+      this.reconciliationQueue = operation.catch(() => undefined);
+      return operation;
+    }
     if (pathname === "/internal/checkout" && method === "POST") {
       const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");
       const body = await request.json() as { email: string; plan?: BillingPlanId };
@@ -1486,8 +1512,7 @@ export class UserPoolDO {
           ...(this.env.__fetchImpl ? { fetchImpl: this.env.__fetchImpl } : {}),
         });
       });
-      this.reconciliationQueue = operation.catch(() => undefined);
-      return operation;
+      return this.afterBilling(operation);
     }
     if (pathname === "/internal/reconcile" && method === "POST") {
       const event = await request.json() as StripeWebhookEvent;
@@ -1505,8 +1530,7 @@ export class UserPoolDO {
         await this.revalidateConnections();
         return jsonResponse({ ok: true, received: true, handled: result.handled });
       });
-      this.reconciliationQueue = operation.catch(() => undefined);
-      return operation;
+      return this.afterBilling(operation);
     }
 
 

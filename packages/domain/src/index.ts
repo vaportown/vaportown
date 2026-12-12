@@ -12,6 +12,7 @@ export * from "./buildlog-transcript.js";
 export * from "./buildlog-providers.js";
 export * from "./buildlog-tokens.js";
 export * from "./email-templates.js";
+export * from "./enterprise.js";
 export * from "./docs-render.js";
 export * from "./hlc.js";
 export * from "./sync-engine.js";

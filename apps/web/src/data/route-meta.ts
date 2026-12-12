@@ -144,7 +144,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
+      "Run Missions locally for free, connect devices with Vapor Pro, or book a call about Vapor Enterprise for your team.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
@@ -237,7 +237,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/account",
     title: "Account and devices · Vapor",
     description:
-      "Manage your Vapor Pro billing status, paired macOS and Linux workstations, and connected iOS companion devices in one place.",
+      "Start Vapor Pro, manage billing in Stripe, request an Enterprise call, or pair your Mac, Linux host, and iPhone.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor account and paired device management card",
     noindex: true,

@@ -1,7 +1,13 @@
 {
   "names": {
-    "account": 420,
-    "task": 272
+    "account": 416,
+    "task": 270
   },
-  "verified": []
+  "verified": [
+    "sync.facets.relay-same",
+    "vapor-pro.active.grace",
+    "vapor-pro.enforce.server",
+    "vapor-pro.ios.us-link-switch",
+    "vapor-pro.price.from-billing"
+  ]
 }

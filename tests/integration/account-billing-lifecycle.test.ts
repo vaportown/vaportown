@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createInMemoryUserBlobStore } from "@vaportown/adapters";
-import type { D1ProvisionerPort } from "@vaportown/contracts";
+import type { D1ProvisionerPort, MagicLinkIntent } from "@vaportown/contracts";
+import { ENTERPRISE_REQUEST_TTL_MS, ENTERPRISE_RESEND_DELAY_MS } from "@vaportown/domain";
 import worker, { UserPoolDO, type WorkerEnv } from "../../apps/web/src/worker.ts";
 import { computeStripeSignatureHmac, resetStripePriceCache, resetTrialHistoryCache } from "../../apps/web/src/server/stripe.ts";
 import { createMockWebSocketPair, createSqliteD1Shim, type MockWebSocket } from "../support/relay-runtime.ts";
@@ -16,7 +17,16 @@ const WEBHOOK_SECRET = "whsec_lifecycle_test";
 
 interface Call { readonly url: string; readonly method: string; readonly body: string }
 
-function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
+const CALENDAR = "https://calendar.app.google/syntheticOnly";
+interface Mail {
+  from: string | { name: string; email: string };
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterprise?: boolean } = {}) {
   resetStripePriceCache();
   resetTrialHistoryCache();
   const { db, d1 } = createSqliteD1Shim();
@@ -138,8 +148,19 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   const ctx = { waitUntil(p: Promise<unknown>) { pending.push(p); } };
   const sockets: MockWebSocket[] = [];
   const objects = new Map<string, UserPoolDO>();
+  const emails: Mail[] = [];
+  let failBooking = false;
+  const booking = opts.enterprise ? {
+    ENTERPRISE_BOOKING_URL: CALENDAR,
+    EMAIL_FROM: "auth@vapor.town",
+    SEND_EMAIL: { async send(input: unknown) {
+      const message = input as Mail;
+      emails.push(message);
+      if (failBooking && typeof message.from === "object") throw new Error(`Provider failed to deliver ${CALENDAR}`);
+    } },
+  } : {};
   const env: WorkerEnv = {
-    DB: d1, APP_ORIGIN: ORIGIN, EMAIL_FROM: "auth@vapor.town", AUTH_MODE: "dev",
+    DB: d1, APP_ORIGIN: ORIGIN, EMAIL_FROM: "auth@vapor.town", AUTH_MODE: "dev", ...booking,
     STRIPE_SECRET_KEY: "sk_test_life", STRIPE_PRICE_ID: MONTHLY, STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     ...(opts.annual === false ? {} : { STRIPE_PRICE_ID_ANNUAL: ANNUAL }),
     POSTHOG_TOKEN: "phc_test",
@@ -150,7 +171,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
       get(id) {
         const key = String(id);
         if (!objects.has(key)) objects.set(key, new UserPoolDO(ctx, {
-          DB: d1, STRIPE_SECRET_KEY: "sk_test_life", STRIPE_PRICE_ID: MONTHLY,
+          DB: d1, STRIPE_SECRET_KEY: "sk_test_life", STRIPE_PRICE_ID: MONTHLY, ...booking,
           ...(opts.annual === false ? {} : { STRIPE_PRICE_ID_ANNUAL: ANNUAL }),
           APP_ORIGIN: ORIGIN, POSTHOG_TOKEN: "phc_test", __fetchImpl: fetchImpl, __nowMs: () => now,
           __blobStore: blobs, __d1Provisioner: provisioner,
@@ -170,8 +191,8 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
     }
     return worker.fetch(new Request(`${ORIGIN}${path}`, { ...init, headers }), env, ctx);
   };
-  const signIn = async (email: string) => {
-    const magic = await (await request("/api/auth/magic-link", { method: "POST", body: JSON.stringify({ email }) })).json() as { devPreview: { token: string } };
+  const signIn = async (email: string, intent?: MagicLinkIntent) => {
+    const magic = await (await request("/api/auth/magic-link", { method: "POST", body: JSON.stringify({ email, intent }) })).json() as { devPreview: { token: string } };
     const res = await request("/api/auth/verify", { method: "POST", body: JSON.stringify({ token: magic.devPreview.token }) });
     return { cookie: res.headers.get("set-cookie")!.split(";")[0]!, userId: ((await res.json()) as { user: { id: string } }).user.id };
   };
@@ -184,6 +205,9 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
   const events = () => posthog.flatMap((b) => (b["batch"] as Array<Record<string, unknown>>));
   return {
     db, env, calls, sockets, stripeSubs, blobs, deprovisioned, request, signIn, webhook, flush, events,
+    emails,
+    bookings: () => emails.filter((mail) => typeof mail.from === "object"),
+    failBookingEmail(value: boolean) { failBooking = value; },
     advance(ms: number) { now += ms; }, get now() { return now; },
     failNextCancels(n: number) { failCancels = n; },
     priorCustomers,
@@ -204,6 +228,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean } = {}) {
 }
 
 describe("annual plans, trials, server events and account deletion", () => {
+  // spec[verify vapor-pro.price.from-billing]
   it("offers the annual plan only when its price is configured, and switches open checkouts between plans", async () => {
     const off = harness({ annual: false });
     try {
@@ -590,5 +615,160 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.ok(warnings.some((w) => w.includes("stripe_trial_history_unavailable")));
       assert.ok(!warnings.some((w) => w.includes("no-read@")), "no email in logs");
     } finally { console.warn = warn; t.db.close(); }
+  });
+});
+
+describe("Enterprise booking on the verified account", () => {
+  const route = "/api/account/enterprise";
+  const email = "owner@example.test";
+  const post = (cookie: string, accountId: string, fields: Record<string, unknown> = {}) => ({
+    method: "POST", headers: { cookie }, body: JSON.stringify({ accountId, action: "request", ...fields }),
+  });
+  const subscribe = async (t: ReturnType<typeof harness>, cookie: string, userId: string, trial = false) => {
+    const checkout = await t.request("/api/billing/checkout", {
+      method: "POST", headers: { cookie }, body: JSON.stringify({ plan: trial ? "annual" : "monthly" }),
+    });
+    assert.equal(checkout.status, 200);
+    assert.equal(t.bookings().length, 0, "creating a checkout is not proof of a subscription");
+    t.stripeSubs.set("sub_call", {
+      id: "sub_call", customer: "cus_life", status: trial ? "trialing" : "active",
+      items: { data: [{ price: { id: trial ? ANNUAL : MONTHLY } }] }, metadata: { account_id: userId },
+    });
+    assert.equal((await t.webhook("customer.subscription.created", { id: "sub_call", customer: "cus_life" })).status, 200);
+    await t.flush();
+  };
+
+  // spec[verify vapor-pro.enforce.server]
+  it("resumes the chosen intent after one-use verification, then sends once on a reconciled annual trial", async () => {
+    const t = harness({ enterprise: true });
+    try {
+      const magic = await (await t.request("/api/auth/magic-link", {
+        method: "POST", body: JSON.stringify({ email, intent: "enterprise" }),
+      })).json() as { devPreview: { token: string } };
+      assert.equal(t.emails.length, 1);
+      assert.match(t.emails[0]!.subject, /request a Vapor Enterprise call/);
+      assert.ok(!JSON.stringify([magic, t.emails]).includes(CALENDAR));
+      assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+      assert.equal((await t.request(route)).status, 401);
+      const verify = () => t.request("/api/auth/verify", {
+        method: "POST", body: JSON.stringify({ token: magic.devPreview.token, intent: "account" }),
+      });
+      const verified = await verify();
+      const cookie = verified.headers.get("set-cookie")!.split(";")[0]!;
+      const body = await verified.json() as { user: { id: string }; intent: string };
+      assert.equal(body.intent, "enterprise");
+      assert.equal((await verify()).ok, false);
+      assert.equal(t.bookings().length, 0);
+      const waiting = await (await t.request(route, { headers: { cookie } })).json();
+      assert.deepEqual(waiting, { state: "waiting", requestedAtMs: t.now, expiresAtMs: t.now + ENTERPRISE_REQUEST_TTL_MS });
+      await subscribe(t, cookie, body.user.id, true);
+      await t.webhook("customer.subscription.updated", { id: "sub_call", customer: "cus_life" });
+      await t.request(route, post(cookie, body.user.id));
+      await t.flush();
+      assert.equal(t.bookings().length, 1);
+      const message = t.bookings()[0]!;
+      assert.deepEqual(message.from, { email: "auth@vapor.town", name: "Ben Guo" });
+      assert.equal(message.to, email);
+      assert.ok(message.text.includes(CALENDAR));
+      assert.ok(message.html.includes(`href="${CALENDAR}"`));
+      const sent = await (await t.request(route, { headers: { cookie } })).json();
+      assert.deepEqual(sent, { state: "sent", attemptedAtMs: t.now, canResend: false });
+      const health = await (await t.request("/api/health")).json() as { enterpriseBookingReady: boolean };
+      assert.equal(health.enterpriseBookingReady, true);
+      assert.ok(!JSON.stringify([waiting, body, sent, health, t.events(), t.calls]).includes(CALENDAR));
+      const deletion = await t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }) });
+      assert.equal(deletion.status, 200);
+      await t.flush();
+      assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+    } finally { t.db.close(); }
+  });
+
+  it("only a matching authenticated account can opt in, even after a paid checkout", async () => {
+    const t = harness({ enterprise: true });
+    try {
+      const { cookie, userId } = await t.signIn(email, "account");
+      await subscribe(t, cookie, userId);
+      assert.equal(t.bookings().length, 0);
+      const readonly = await t.request(route + "?action=request&checkout=success", { headers: { cookie } });
+      assert.deepEqual(await readonly.json(), { state: "idle" });
+      const other = await t.signIn("other@example.test");
+      assert.equal((await t.request(route, post(other.cookie, userId))).status, 400);
+      const forged = { ...post(cookie, userId), headers: { cookie, origin: "https://other.example", authorization: "Bearer ignored" } };
+      assert.equal((await t.request(route, forged)).status, 403);
+      assert.equal((await t.request(route, post(cookie, userId, { action: "send" }))).status, 400);
+      assert.equal(t.bookings().length, 0);
+      await Promise.all(Array.from({ length: 3 }, () => t.request(route, post(cookie, userId, { email: "other@example.test" }))));
+      assert.deepEqual(t.bookings().map((message) => message.to), [email]);
+      assert.deepEqual(await (await t.request(route, { headers: { cookie: other.cookie } })).json(), { state: "idle" });
+    } finally { t.db.close(); }
+  });
+
+  it("lets returning subscribers skip checkout and explicitly retry a failed delivery once after cooldown", async () => {
+    const t = harness({ enterprise: true });
+    try {
+      const { cookie, userId } = await t.signIn(email);
+      await subscribe(t, cookie, userId);
+      const checkoutCount = t.sessions.size;
+      t.failBookingEmail(true);
+      await t.signIn(email, "enterprise");
+      assert.equal(t.sessions.size, checkoutCount);
+      const failed = await (await t.request(route, { headers: { cookie } })).json();
+      const attemptedAtMs = t.now;
+      assert.deepEqual(failed, { state: "failed", attemptedAtMs, canResend: false });
+      const retry = () => t.request(route, post(cookie, userId, { action: "resend", attemptedAtMs }));
+      await retry();
+      await t.request(route, post(cookie, userId));
+      t.advance(ENTERPRISE_RESEND_DELAY_MS);
+      await t.webhook("customer.subscription.updated", { id: "sub_call", customer: "cus_life" });
+      await t.flush();
+      assert.equal(t.bookings().length, 1);
+      t.failBookingEmail(false);
+      await Promise.all([retry(), retry()]);
+      t.advance(ENTERPRISE_RESEND_DELAY_MS);
+      assert.deepEqual(await (await retry()).json(), {
+        state: "sent", attemptedAtMs: attemptedAtMs + ENTERPRISE_RESEND_DELAY_MS, canResend: true,
+      });
+      assert.equal(t.bookings().length, 2);
+    } finally { t.db.close(); }
+  });
+
+  it("never accepts a client-supplied intent at verification, or applies an expired or canceled request", async () => {
+    const t = harness({ enterprise: true });
+    try {
+      const magic = await (await t.request("/api/auth/magic-link", {
+        method: "POST", body: JSON.stringify({ email }),
+      })).json() as { devPreview: { token: string } };
+      const verified = await t.request("/api/auth/verify", {
+        method: "POST", body: JSON.stringify({ token: magic.devPreview.token, intent: "enterprise" }),
+      });
+      const cookie = verified.headers.get("set-cookie")!.split(";")[0]!;
+      const userId = ((await verified.json()) as { user: { id: string } }).user.id;
+      assert.deepEqual(await (await t.request(route, { headers: { cookie } })).json(), { state: "idle" });
+      await t.request(route, post(cookie, userId));
+      const cancel = post(cookie, userId, { action: "cancel", requestedAtMs: t.now });
+      assert.deepEqual(await (await t.request(route, cancel)).json(), { state: "idle" });
+      t.advance(1);
+      await t.request(route, post(cookie, userId));
+      const stale = await (await t.request(route, cancel)).json() as { state: string };
+      assert.equal(stale.state, "waiting");
+      t.advance(ENTERPRISE_REQUEST_TTL_MS);
+      assert.deepEqual(await (await t.request(route, { headers: { cookie } })).json(), { state: "idle" });
+      await subscribe(t, cookie, userId);
+      assert.equal(t.bookings().length, 0);
+      await t.request(route, post(cookie, userId));
+      assert.equal(t.bookings().length, 1);
+    } finally { t.db.close(); }
+  });
+
+  it("fails closed without the private URL and keeps ordinary account sign-in available", async () => {
+    const t = harness();
+    try {
+      assert.equal((await t.request("/api/auth/magic-link", {
+        method: "POST", body: JSON.stringify({ email, intent: "enterprise" }),
+      })).status, 503);
+      const { cookie, userId } = await t.signIn(email, "account");
+      assert.equal((await t.request(route, post(cookie, userId))).status, 503);
+      assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+    } finally { t.db.close(); }
   });
 });

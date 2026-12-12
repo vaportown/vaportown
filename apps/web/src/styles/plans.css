@@ -1,0 +1,193 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.plans {
+  overflow-wrap: anywhere;
+}
+
+.plans .section-head {
+  margin-bottom: 22px;
+}
+
+.plans .status-banner + .plan-grid,
+.plans .status-banner + .status-banner {
+  margin-top: 14px;
+}
+
+.plans :is(.auth-col-6, .auth-col-12, .plan) {
+  min-width: 0;
+  gap: 14px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+.plans :is(.auth-grid, .section-head) {
+  gap: 16px;
+}
+
+.plans h2,
+.plans p {
+  margin: 0;
+}
+
+.plans h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.plans p,
+.plan-features,
+.plan-steps {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.plans p.plan-price {
+  color: var(--ink-light);
+  font-weight: 700;
+}
+
+.plans .plan-note {
+  font-size: 13px;
+}
+
+.plans .btn,
+.plans .field label {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.plans :is(.btn, .input) {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.plans .input {
+  font-size: 16px;
+}
+
+.plans .kv-key {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.plans :is(a, button):focus-visible,
+.plan-options label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface-sub);
+}
+
+.plan-pro {
+  border-top: 3px solid var(--accent);
+}
+
+.plan-features,
+.plan-steps {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 12px;
+}
+
+.plan-features {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.plan-features li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+
+.plan-features strong {
+  display: block;
+  color: var(--ink-light);
+}
+
+.plan-steps {
+  padding-inline-start: 24px;
+}
+
+.plan-steps li::marker {
+  font-weight: 700;
+  color: var(--ink-light);
+}
+
+.plan-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 32rem;
+}
+
+.plan-options legend {
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.plan-options label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  min-height: 44px;
+}
+
+.plan-options label:has(input:checked) {
+  border-color: currentColor;
+  background: var(--surface-sub);
+}
+
+.plan-options input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink-light);
+}
+
+.plan-options strong {
+  margin-left: auto;
+}
+
+@media (max-width: 980px) {
+  .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plans .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plans :is(.auth-col-6, .auth-col-12) {
+    grid-column: 1;
+  }
+}

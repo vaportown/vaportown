@@ -31,6 +31,7 @@ import {
 } from "@vaportown/db";
 
 interface MagicLinkSqlRow {
+  readonly intent: string | null;
   readonly created_at_ms: number;
   readonly consumed_at_ms: number | null;
   readonly email: string;
@@ -40,6 +41,7 @@ interface MagicLinkSqlRow {
 
 function mapMagicLinkSqlRow(row: MagicLinkSqlRow): MagicLinkRecord {
   return {
+    ...(row.intent === "account" || row.intent === "enterprise" ? { intent: row.intent } : {}),
     tokenHash: row.token_hash,
     email: row.email,
     createdAtMs: Number(row.created_at_ms),
@@ -127,7 +129,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
            WHERE token_hash = ?
              AND consumed_at_ms IS NULL
              AND expires_at_ms >= ?
-           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms`,
+           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,
         )
         .bind(nowMs, tokenHash, nowMs)
         .first<MagicLinkSqlRow>();
@@ -375,7 +377,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
       // explicitly in the same transaction does not depend on that pragma.
       const children = [
         "sessions", "passkeys", "webauthn_challenges", "subscriptions", "checkout_attempts",
-        "device_auth_codes", "devices", "user_sync_databases",
+        "device_auth_codes", "devices", "user_sync_databases", "enterprise_calls",
       ];
       const results = await d1.batch([
         d1.prepare("DELETE FROM magic_links WHERE email = ?").bind(email),

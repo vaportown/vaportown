@@ -34,6 +34,11 @@ export default defineConfig({
         json: { status: "ok", service: "vaportown", timestamp: "2026-12-04T00:00:00.000Z" },
       },
       "GET /api/auth/session": { json: { authenticated: false, authMode: "live", user: null, session: null, passkeys: [] } },
+      "GET /api/billing/plans": { json: { plans: [
+        { id: "monthly", amountCents: 1000, interval: "month", currency: "usd" },
+        { id: "annual", amountCents: 9600, interval: "year", currency: "usd" },
+      ] } },
+      "GET /api/account/enterprise": { json: { state: "idle" } },
       "GET /api/auth/me": {
         status: 401,
         json: { ok: false, error: "UNAUTHORIZED" },
@@ -58,9 +63,10 @@ export default defineConfig({
     pricing: "/pricing",
     "pricing-canceled": "/pricing?checkout=canceled",
     account: "/account",
+    "enterprise-signup": { url: "/account?enterprise=1", ready: "#account-email" },
     "account-active": {
       url: "/account?checkout=success",
-      ready: ".status-banner-icon",
+      ready: ".status-ok",
       world: {
         replies: {
           "GET /api/auth/session": {

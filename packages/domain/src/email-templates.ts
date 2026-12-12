@@ -4,6 +4,7 @@
 import type { EmailMessage } from "@vaportown/contracts";
 
 export interface MagicLinkEmailInput {
+  readonly enterprise?: boolean;
   readonly appOrigin: string;
   readonly expiresInMinutes: number;
   readonly from: string;
@@ -22,19 +23,24 @@ function escapeHtml(value: string): string {
 }
 
 export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
-  const appName = input.appName ?? "VaporTown";
+  const appName = input.appName ?? "Vapor";
   const minutes = Math.max(1, Math.round(input.expiresInMinutes));
   const safeAppName = escapeHtml(appName);
   const safeVerifyUrl = escapeHtml(input.verifyUrl);
   const safeOrigin = escapeHtml(input.appOrigin);
-  const subject = `Sign in to ${appName}`;
+  const subject = input.enterprise ? "Verify your email to request a Vapor Enterprise call" : `Sign in to ${appName}`;
+  const action = input.enterprise ? "Sign in and request a call" : `Sign in to ${appName}`;
+  const detail = input.enterprise
+    ? "This link verifies your email and requests a call with Ben Guo. Ben will email his calendar link when your Vapor Pro subscription is active."
+    : `Use this link to sign in to ${appName}.`;
+  const expiry = `The link works once and expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 
   const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${safeAppName} — Sign in</title>
+    <title>${escapeHtml(subject)}</title>
   </head>
   <body style="margin:0;padding:0;background-color:#ededeb;color:#232323;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ededeb;padding:40px 16px;">
@@ -44,23 +50,23 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
             <tr>
               <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #e5e5e1;">
                 <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#666662;font-weight:600;">
-                  ${safeAppName} &middot; Magic Link
+                  ${safeAppName} &middot; Email verification
                 </p>
                 <h1 style="margin:10px 0 0 0;font-size:22px;line-height:1.25;font-weight:600;color:#232323;letter-spacing:-0.01em;">
-                  Sign in to your account
+                  ${escapeHtml(subject)}
                 </h1>
               </td>
             </tr>
             <tr>
               <td style="padding:28px 32px;">
                 <p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:#232323;">
-                  Use the single-use link below to sign in to <strong>${safeAppName}</strong>. This link expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"} and can only be used once.
+                  ${escapeHtml(detail)} ${expiry}
                 </p>
                 <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
                   <tr>
                     <td style="background-color:#232323;">
                       <a href="${safeVerifyUrl}" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:600;color:#ededeb;text-decoration:none;letter-spacing:0.01em;">
-                        Sign in to ${safeAppName} &rarr;
+                        ${escapeHtml(action)} &rarr;
                       </a>
                     </td>
                   </tr>
@@ -89,9 +95,9 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
 </html>`;
 
   const text = [
-    `${appName} — Sign in`,
+    subject,
     "",
-    `Use this single-use magic link to sign in to ${appName} (expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"}):`,
+    detail, expiry,
     "",
     input.verifyUrl,
     "",
@@ -105,5 +111,18 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
     subject,
     html,
     text,
+  };
+}
+
+export function renderEnterpriseEmail(input: { from: string; to: string; bookingUrl: string }): EmailMessage {
+  const subject = "Your Vapor Enterprise booking link";
+  const intro = "Thanks for requesting a call about Vapor Enterprise. Choose a time to talk about how your team works with agents.";
+  return {
+    from: input.from,
+    fromName: "Ben Guo",
+    to: input.to,
+    subject,
+    text: [intro, "", input.bookingUrl, "", "Ben Guo", "Creator of Vapor"].join("\n"),
+    html: `<p>${intro}</p><p><a href="${escapeHtml(input.bookingUrl)}">Book a call with Ben</a></p><p>Ben Guo<br>Creator of Vapor</p>`,
   };
 }

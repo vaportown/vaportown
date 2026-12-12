@@ -14,7 +14,18 @@ import {
   sanitizeValue,
   scrubText,
 } from "../../apps/web/src/server/telemetry-proxy.ts";
-import { compareSemver } from "../../apps/web/src/server/update-check.ts";
+import { compareSemver, iosPurchaseLinkEnabled } from "../../apps/web/src/server/update-check.ts";
+
+it("fails closed for unsupported iOS clients and absent or disabled purchase policies", () => {
+  fc.assert(fc.property(fc.integer({ min: 0, max: 2 }), fc.nat(20), fc.nat(50), (major, minor, patch) => {
+    const version = [major, minor, patch].join(".");
+    assert.equal(iosPurchaseLinkEnabled(false, version), false);
+    assert.equal(iosPurchaseLinkEnabled(undefined, version), false);
+    assert.equal(iosPurchaseLinkEnabled(true, version), major > 0 || minor > 14 || (minor === 14 && patch >= 24));
+    assert.equal(iosPurchaseLinkEnabled(true, version + "-preview"), false);
+    assert.equal(iosPurchaseLinkEnabled(true, "0" + version), false);
+  }));
+});
 
 const ALL_APPS = TELEMETRY_CLIENTS.flatMap((client) => client.apps);
 const ALL_EVENTS = [...new Set(TELEMETRY_CLIENTS.flatMap((client) => Object.keys(client.events)))];
