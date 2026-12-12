@@ -150,6 +150,44 @@ async function launchMusicBrowser() {
   return browser;
 }
 
+// A long word has to fit both its picker and its step. Keep the keyboard,
+// waveform, and playhead on the same row when a bar wraps on a phone.
+async function verifyHookGrid(page, width) {
+  await page.locator('#hook-words button').filter({hasText: /^through$/}).click();
+  await page.locator('#hook-editor[data-ready=true]').waitFor();
+  const pads = page.locator('#hook-steps button');
+  const {clipped, across, rows, painted} = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const clipped = [], steps = [...document.querySelectorAll('#hook-steps button')];
+    for (const button of [steps[0], ...document.querySelectorAll('#hook-words button')]) {
+      const range = document.createRange();
+      range.selectNodeContents(button.querySelector('strong') ?? button);
+      const text = range.getBoundingClientRect(), pad = button.getBoundingClientRect();
+      if (text.left < pad.left || text.right > pad.right) clipped.push(button.textContent);
+    }
+    const across = steps.filter(b => b.offsetTop === steps[0].offsetTop).length;
+    const canvas = document.querySelector('#hook-wave'), {width, height} = canvas;
+    const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+    const rows = 16 / across;
+    const painted = Array.from({length: rows}, (_, i) => {
+      const middle = Math.floor(height * (i + .5) / rows);
+      return pixels.subarray(middle * width * 4, (middle + 1) * width * 4).some(n => n > 0);
+    });
+    return {clipped, across, rows, painted};
+  });
+  assert.deepEqual(clipped, [], 'Clipped words at ' + width);
+  assert.ok(painted.every(Boolean), 'Each pad row has a waveform at ' + width);
+  assert.equal(across, width === 1280 ? 16 : width === 800 ? 8 : 4);
+  if (rows > 1) {
+    await pads.first().press('ArrowDown');
+    assert.equal(await pads.nth(across).getAttribute('aria-pressed'), 'true');
+    await pads.nth(across).press('ArrowUp');
+    assert.equal(await pads.first().getAttribute('aria-pressed'), 'true');
+  }
+  await image(page, 'vocal-grid-' + width + '.png');
+  await page.locator('#hook-undo').click();
+}
+
 async function verifyHooks(browser) {
   for (const width of [1280, 390, 320]) {
     const touch = width < 720, errors = [], foreign = [];
@@ -190,6 +228,12 @@ async function verifyHooks(browser) {
       assert.equal(await page.locator('#hook-words button').count(), 42);
       assert.ok(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The vocal editor fits ' + width);
       await image(page, 'vocal-' + width + '.png');
+      await verifyHookGrid(page, width);
+      if (!touch) {
+        await page.setViewportSize({width: 800, height: 840});
+        await verifyHookGrid(page, 800);
+        await page.setViewportSize({width, height: 840});
+      }
       await page.locator('#hook-scene').selectOption('B');
       await page.locator('#hook-preset').selectOption('chase');
       await activate(page.locator('#hook-register [data-register=soprano]'));
@@ -210,6 +254,8 @@ async function verifyHooks(browser) {
       await page.waitForFunction(n => window.loopCount > n, before.count);
       const drift = await page.evaluate(t => Math.abs(window.loopOffset - (window.loopStarted - t) % window.loopDuration), before.started);
       assert.ok(drift < .001, 'Editing preserves the position in the bar');
+      const beatHeight = await page.locator('#hook-beat').evaluate(el => el.getBoundingClientRect().height);
+      assert.ok(Math.abs(beatHeight - (await page.locator('#hook-steps button').first().boundingBox()).height) < 1);
       await image(page, 'vocal-loop-' + width + '.png');
       assert.equal(await score(page), original, 'Auditioning leaves the score intact');
       await activate(page.locator('#hook-add'));

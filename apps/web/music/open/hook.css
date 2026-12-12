@@ -14,6 +14,7 @@
   --edge: var(--rule-on-dark);
   --mute: var(--ink-light-muted);
   --orange: color-mix(in srgb, var(--accent) 80%, var(--ink-light));
+  container-type: inline-size;
   box-sizing: border-box; width: min(870px, calc(100% - 32px)); max-width: none;
   max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
   padding: 22px 24px 0; margin: auto; color: var(--ink-light); background: var(--panel);
@@ -45,11 +46,15 @@
 #hook-editor #hook-scene:disabled { opacity: .8; }
 .hook-setup label:last-child { margin-left: auto; }
 .hook-display {
+  --step-columns: 16;
   position: relative; isolation: isolate; overflow: hidden; border-radius: 7px;
   box-shadow: inset 0 0 0 1px var(--edge); background: var(--black); height: 136px;
 }
 #hook-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#hook-steps { display: grid; grid-template-columns: repeat(16,minmax(0,1fr)); width: 100%; height: 100%; }
+#hook-steps {
+  display: grid; grid-template-columns: repeat(var(--step-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr); width: 100%; height: 100%;
+}
 #hook-editor #hook-steps button {
   display: flex; position: relative; flex-direction: column; justify-content: space-between; align-items: center;
   width: 100%; padding: 9px 0; border-radius: 0; border: 0; border-left: 1px solid var(--edge);
@@ -67,9 +72,9 @@
 #hook-editor #hook-steps button:focus-visible { outline-offset: -4px; }
 #hook-steps small { color: var(--mute); font-size: 10px; font-weight: 500; }
 #hook-steps button[data-hit=true] small { color: var(--ink-light); }
-#hook-steps strong { font-size: 12px; font-weight: 650; }
+#hook-steps strong { font-size: 11px; font-weight: 650; }
 #hook-beat {
-  display: none; position: absolute; pointer-events: none; height: 100%; width: 2px; left: 0;
+  display: none; position: absolute; pointer-events: none; height: calc(100% * var(--step-columns) / 16); width: 2px; left: 0;
   background: var(--ink-light); z-index: 2; box-shadow: 0 0 9px var(--accent);
 }
 #hook-editor[data-playing=true] #hook-beat { display: block; }
@@ -77,7 +82,7 @@
 #hook-editor #hook-preview { min-width: 13ch; border-color: var(--accent); }
 #hook-notes { margin: 0 auto 0 4px; color: var(--orange); font: 650 14px/1 var(--font-mono); letter-spacing: .07em; }
 .hook-body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; margin: 13px 0 20px; }
-.hook-body section { min-width: 0; }
+.hook-body section { min-width: 0; container-type: inline-size; }
 #hook-editor #hook-remove { min-height: 28px; color: var(--mute); background: none; }
 #hook-register, #hook-words, #hook-degrees { display: grid; gap: 4px; margin: 9px 0 12px; }
 #hook-words { grid-template-columns: repeat(7,minmax(0,1fr)); }
@@ -103,11 +108,6 @@
   #hook-editor #hook-layer-label { order: 1; }
   #hook-editor #hook-layer-label:not([hidden]) ~ #hook-key { width: auto; margin-left: auto; }
   #hook-editor #hook-scene { max-width: 10ch; }
-  .hook-display { height: 166px; }
-  #hook-steps { grid-template-columns: repeat(8,minmax(0,1fr)); grid-template-rows: 1fr 1fr; }
-  #hook-editor #hook-steps button { padding: 5px 0; border-bottom: 1px solid var(--edge); }
-  #hook-steps strong { font-size: 11px; }
-  #hook-beat { height: 50%; }
   #hook-notes { display: none; }
   #hook-editor #hook-preview { margin-right: auto; }
   #hook-editor #hook-words button { font-size: 11px; min-height: 34px; }
@@ -123,7 +123,20 @@
   #hook-editor .hook-setup select { font-size: 11px; }
   #hook-editor #hook-scene { max-width: 8ch; }
   #hook-editor .hook-head p { font-size: 10px; }
-  #hook-editor :is(#hook-words,#hook-degrees) button, #hook-steps strong { font-size: 10px; }
+  #hook-editor :is(#hook-words,#hook-degrees) button { font-size: 10px; }
   #hook-editor #hook-status { font-size: 11px; }
+}
+/* Leave room for the longest syllable in every pad. Wrap on whole beats. */
+@container (width < 820px) {
+  .hook-display { --step-columns: 8; height: 166px; }
+  #hook-editor #hook-steps button { padding: 5px 0; border-bottom: 1px solid var(--edge); }
+}
+@container (width < 410px) {
+  .hook-display { --step-columns: 4; height: 264px; }
+}
+@container (width < 426px) {
+  #hook-words { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@container (width < 338px) {
   #hook-words { gap: 3px; grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
