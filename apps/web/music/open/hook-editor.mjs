@@ -24,13 +24,17 @@ function button(parent, text, onClick) {
 }
 function pressed(b, value) { b.setAttribute('aria-pressed', String(value)); }
 
-// Each column shows the greatest absolute sample in either channel. On a
-// phone the second half folds down to the second row of eight pads.
-function waveform(canvas, audio) {
+// The grid can fit one, two, or four beats across. Draw the samples and
+// move the playhead on the same rows the listener can select.
+function stepColumns() {
+  const columns = Number(getComputedStyle($('steps')).getPropertyValue('--step-columns'));
+  return columns === 4 || columns === 8 ? columns : 16;
+}
+function waveform(canvas, audio, rows) {
   const scale = Math.min(2, devicePixelRatio || 1);
   const w = canvas.width = Math.round(canvas.clientWidth * scale), h = canvas.height = Math.round(canvas.clientHeight * scale);
   if (!w || !h) return;
-  const ctx = canvas.getContext('2d'), rows = $('steps').children[8].offsetTop > 0 ? 2 : 1;
+  const ctx = canvas.getContext('2d');
   const style = getComputedStyle(canvas);
   ctx.fillStyle = style.getPropertyValue('--accent');
   const points = rows * w;
@@ -66,11 +70,15 @@ export function createHookEditor({playback, session, apply}) {
     const repeats = score.performance.sections.filter(s => s.name === select.value).length;
     return 'Loops in ' + select.value + (repeats > 1 ? ' · ' + repeats + ' appearances' : '') + '. Back restores the score.';
   };
-  const resize = new ResizeObserver(() => waveform(canvas, take));
+  let rows = 1;
+  function redraw(audio) {
+    rows = 16 / stepColumns();
+    waveform(canvas, audio, rows);
+  }
+  const resize = new ResizeObserver(() => redraw(take));
 
   function paint() {
     if (!source || !running) return;
-    const rows = $('steps').children[8].offsetTop > 0 ? 2 : 1;
     const progress = Math.max(0, context.currentTime - started) / source.buffer.duration % 1 * rows;
     $('beat').style.left = progress % 1 * 100 + '%';
     $('beat').style.top = Math.floor(progress) * 100 / rows + '%';
@@ -142,14 +150,14 @@ export function createHookEditor({playback, session, apply}) {
     clearTimeout(timer);
     take = null;
     delete dialog.dataset.ready;
-    if (!pattern.steps.some(Boolean)) { stop(); waveform(canvas, null); return; }
+    if (!pattern.steps.some(Boolean)) { stop(); redraw(null); return; }
     timer = setTimeout(() => {
       const text = formatTrack(previewTrack(score, select.value, pattern));
       worker.postMessage({revision: id, text});
     }, 55);
   }
   function fail(reason) {
-    stop(); waveform(canvas, null);
+    stop(); redraw(null);
     tell('Preview unavailable. ' + reason);
   }
   function previewWorker() {
@@ -158,7 +166,7 @@ export function createHookEditor({playback, session, apply}) {
       if (data.revision !== revision || !dialog.open) return;
       if (data.error) { fail(data.error); return; }
       take = data;
-      waveform(canvas, data);
+      redraw(data);
       dialog.dataset.ready = 'true';
       playLoop();
     };
@@ -189,7 +197,8 @@ export function createHookEditor({playback, session, apply}) {
     const b = button($('steps'), '', () => selectStep(i));
     b.append(document.createElement('small'), document.createElement('strong'));
     b.onkeydown = event => {
-      const offset = {ArrowLeft: -1, ArrowRight: 1, ArrowDown: 8, ArrowUp: -8}[event.key];
+      const stride = Math.min(8, stepColumns());
+      const offset = {ArrowLeft: -1, ArrowRight: 1, ArrowDown: stride, ArrowUp: -stride}[event.key];
       if (offset) { event.preventDefault(); selectStep((step + offset + 16) % 16, true); }
       if (event.key === 'Backspace' || event.key === 'Delete') { event.preventDefault(); $('remove').click(); }
     };
