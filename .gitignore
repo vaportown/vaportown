@@ -30,6 +30,7 @@ apps/web/public/workflows/
 apps/web/public/compare/
 apps/web/public/forum/
 apps/web/public/ra/
+apps/web/public/vlint/
 apps/web/public/vocab/
 apps/web/public/vocab.md
 apps/web/public/sitemap.xml
@@ -41,6 +42,9 @@ apps/web/public/harness.md
 apps/web/public/app.md
 apps/web/public/browser.md
 apps/web/public/ra.md
+apps/web/public/vlint.md
+apps/web/public/cumulus.md
+apps/web/public/developers.md
 apps/web/public/compare.md
 apps/web/public/tools.md
 apps/web/public/models.md

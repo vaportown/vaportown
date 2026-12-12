@@ -19,7 +19,12 @@ export const REPOS = {
   music: "https://github.com/vaportown/vapor-music",
   forum: "https://github.com/vaportown/vapor-forum",
   trail: "https://github.com/vaportown/vapor-trail",
-  ra: "https://github.com/vaportown/ra",
+  cumulus: "https://github.com/vaportown/cumulus",
+  spec: "https://github.com/vaportown/vapor-spec",
+  vlint: "https://github.com/vaportown/vlint",
   reset: "https://github.com/vaportown/vapor-plugin-claude-reset",
   diagrams: "https://github.com/vaportown/vapor-diagrams",
 } as const;
+
+export const VLINT_VERSION = "0.8.0";
+export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;

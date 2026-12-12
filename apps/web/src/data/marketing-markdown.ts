@@ -7,16 +7,17 @@ import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
+import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
 import { INSTALL, REPOS } from "./product";
 import {
-  RA_COMPARISON_ROWS,
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
-  RA_FINDINGS_GROUPS,
-  RA_INSTALL,
-} from "./ra-docs";
+  VLINT_COMPARISON_ROWS,
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
+  VLINT_FINDINGS_GROUPS,
+  VLINT_INSTALL,
+} from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
 import { formatTemplatesIndexMarkdown } from "./templates";
@@ -49,6 +50,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   };
 
   return [
+    { fileName: "developers.md", routePath: "/developers", content: header("/developers") + developerMarkdown(base) },
+    { fileName: "cumulus.md", routePath: "/cumulus", content: header("/cumulus") + cumulusMarkdown(base) },
     ...SYSTEM_PATHS.map((path) => ({ fileName: path.slice(1) + ".md", routePath: path, content: systemMarkdown(path) })),
     {
       fileName: "index.md",
@@ -74,7 +77,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
           `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
           `- **Vapor Forum** (${base}/forum, ${REPOS.forum}): Read project threads, answer questions, and keep decisions.`,
-          `- **ra Visual Linter** (${base}/ra, ${REPOS.ra}): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and two-picture painted WCAG contrast rules with zero baseline screenshots.`,
+          `- [Developer tools](${base}/developers): Trace requirements with [vapor-spec](${REPOS.spec}) and check documentation changes with [Cumulus](${base}/cumulus).`,
+          `- **vlint Visual Linter** (${base}/vlint, ${REPOS.vlint}): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and two-picture painted WCAG contrast rules with zero baseline screenshots.`,
           "",
           "### Multi-forge PR Shepherd, CI landing, and /btw session messaging",
           "",
@@ -424,28 +428,28 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         ].join("\n"),
     },
     {
-      fileName: "ra.md",
-      routePath: "/ra",
+      fileName: "vlint.md",
+      routePath: "/vlint",
       content:
-        header("/ra") +
+        header("/vlint") +
         [
           "## Visual linting for web UI without baseline screenshots",
           "",
-          "ra is an open-source visual linter for web UI (MIT): it runs your real app in headless Chromium inside a fail-closed network sandbox and measures layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast, reporting one actionable sentence per bug on the first run.",
+          "vlint is an open-source visual linter for web UI (MIT): it runs your real app in headless Chromium inside a fail-closed network sandbox and measures layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast, reporting one actionable sentence per bug on the first run.",
           "",
-          `- Source repository: ${REPOS.ra}`,
-          `- Dedicated LLM index: ${base}/ra/llms.txt`,
+          `- Source repository: ${REPOS.vlint}`,
+          `- Dedicated LLM index: ${base}/vlint/llms.txt`,
           `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
           "",
           "### Quick install",
           "",
           "```sh",
-          RA_INSTALL.npm,
+          VLINT_INSTALL.npm,
           "```",
           "",
-          "### All 21 visual lint rules",
+          "### Visual lint rules",
           "",
-          ...RA_FINDINGS_GROUPS.flatMap((grp) => [
+          ...VLINT_FINDINGS_GROUPS.flatMap((grp) => [
             `#### ${grp.group}`,
             "",
             ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
@@ -455,17 +459,17 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "| Tool | Baselines | What it catches | State & mocks | Output |",
           "| --- | --- | --- | --- | --- |",
-          ...RA_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
+          ...VLINT_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
           "",
           "### Documentation guides",
           "",
-          ...RA_DOC_PAGES.map(
+          ...VLINT_DOC_PAGES.map(
             (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
           ),
           "",
           "### FAQ",
           "",
-          ...RA_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
+          ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
         ].join("\n"),
     },
     {

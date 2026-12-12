@@ -65,7 +65,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make a modern bento box layout for the feature cards.",
       precise:
         "Build a 12-column CSS Grid bento layout with grid-template-columns: repeat(12, minmax(0, 1fr)), gap: var(--gutter), and explicit grid-column spans (span 7, span 5, span 4). Give every tile min-width: 0, shared border-radius: var(--radius), and collapse all tiles to grid-column: 1 / -1 below 768px.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -73,14 +73,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Unequal vertical or horizontal spacing between bento tiles",
         expectedSignal:
-          "ra flags framed tiles whose adjacent margins and grid gaps produce unequal gutters.",
+          "vlint flags framed tiles whose adjacent margins and grid gaps produce unequal gutters.",
       },
       {
         finding: "page-scroll",
         status: "enforced",
         defectLabel: "Wide tile span or intrinsic content widens the page past viewport width",
         expectedSignal:
-          "ra reports horizontal overflow when a grid track lacks minmax(0, 1fr) on phone viewports.",
+          "vlint reports horizontal overflow when a grid track lacks minmax(0, 1fr) on phone viewports.",
       },
     ],
     specimenKind: "bento-grid",
@@ -174,7 +174,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Add a header, left sidebar, main area, right sidebar, and footer.",
       precise:
         "Implement the page shell with CSS Grid: min-height: 100dvh, grid-template-rows: auto 1fr auto, and grid-template-columns: 240px minmax(0, 1fr) 220px above 1024px. Collapse the right rail below 1200px and move the left rail into a Drawer below 768px so main always occupies minmax(0, 1fr).",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/docs --at desktop,phone",
     },
     raRules: [
       {
@@ -182,14 +182,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Uncollapsed sidebar or wide main content triggers horizontal scroll",
         expectedSignal:
-          "ra catches horizontal overflow when fixed-width rails exceed narrow viewports.",
+          "vlint catches horizontal overflow when fixed-width rails exceed narrow viewports.",
       },
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Sidebar text collides with main column text",
         expectedSignal:
-          "ra detects overlapping text boxes when absolute positioning is misused for side rails.",
+          "vlint detects overlapping text boxes when absolute positioning is misused for side rails.",
       },
     ],
     specimenKind: "holy-grail",
@@ -274,7 +274,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Lay out these variable-height cards like Pinterest.",
       precise:
         "Render a responsive masonry wall using balanced column buckets (1 column below 640px, 2 below 1024px, 3 above 1024px) with gap: var(--gutter). Declare explicit width, height, and aspect-ratio on every media element so column heights never jump during image decode, and preserve left-to-right item distribution.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/gallery --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/gallery --at desktop,phone",
     },
     raRules: [
       {
@@ -282,14 +282,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Distorted or broken media brick inside masonry column",
         expectedSignal:
-          "ra reports any masonry image stretched more than 8% off its natural aspect ratio or failing to load.",
+          "vlint reports any masonry image stretched more than 8% off its natural aspect ratio or failing to load.",
       },
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Miscalculated JS masonry coordinates stack cards on top of each other",
         expectedSignal:
-          "ra flags overlapping text nodes when absolute-positioned masonry items collide after font load.",
+          "vlint flags overlapping text nodes when absolute-positioned masonry items collide after font load.",
       },
     ],
     specimenKind: "masonry",
@@ -378,7 +378,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the sidebar and table header stay stuck when scrolling.",
       precise:
         "Apply position: sticky, top: var(--anchor-offset), and align-self: start on the grid sidebar so it does not stretch to full row height. Audit every ancestor up to html and replace overflow: hidden with overflow: clip so sticking stays active, and add scroll-margin-top: var(--anchor-offset) to anchored headings.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/docs --at desktop,phone",
     },
     raRules: [
       {
@@ -386,14 +386,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Sticky bar covers interactive controls mid-scroll",
         expectedSignal:
-          "ra hit-tests control centers across half-screen scroll steps and flags buttons hidden beneath sticky chrome.",
+          "vlint hit-tests control centers across half-screen scroll steps and flags buttons hidden beneath sticky chrome.",
       },
       {
         finding: "uneven-gutter",
         status: "enforced",
         defectLabel: "Sticky header or bar creates asymmetric vertical spacing",
         expectedSignal:
-          "ra flags unequal top and bottom gutters around a framed sticky bar between painted sections.",
+          "vlint flags unequal top and bottom gutters around a framed sticky bar between painted sections.",
       },
     ],
     specimenKind: "sticky-fixed",
@@ -477,7 +477,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Pin the action bar to the bottom of the screen.",
       precise:
         "Mount the bottom action bar with position: fixed, inset-inline: 0, bottom: 0, z-index: 40, and padding-bottom: max(12px, env(safe-area-inset-bottom)). Add matching padding-bottom on the main scroll container so the last controls scroll above the fixed bar, and ensure no ancestor sets transform or filter.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone,desktop",
     },
     raRules: [
       {
@@ -485,14 +485,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Fixed header or bottom bar occludes buttons underneath",
         expectedSignal:
-          "ra hit-tests interactive centers across scroll positions and reports any control covered by fixed chrome.",
+          "vlint hit-tests interactive centers across scroll positions and reports any control covered by fixed chrome.",
       },
       {
         finding: "edge-sliver",
         status: "enforced",
         defectLabel: "Fixed bottom surface stops short of the viewport edge",
         expectedSignal:
-          "ra flags stray gaps exposing body background beneath full-bleed bottom chrome.",
+          "vlint flags stray gaps exposing body background beneath full-bleed bottom chrome.",
       },
     ],
     specimenKind: "sticky-fixed",
@@ -576,7 +576,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Fix the dropdown going behind the card next to it.",
       precise:
         "Add isolation: isolate to the application root so internal z-indexes stay scoped, remove accidental transform or opacity stacking contexts on ancestor wrappers around the popover trigger, and portal the menu into a top-level layer above sticky headers (z-index: 50).",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -584,14 +584,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Control or menu option buried behind a higher stacking context",
         expectedSignal:
-          "ra hit-tests control centers and reports the exact overlapping element intercepting pointer events.",
+          "vlint hit-tests control centers and reports the exact overlapping element intercepting pointer events.",
       },
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Two layers paint readable text across the same coordinates",
         expectedSignal:
-          "ra detects overlapping text nodes when z-index isolation fails between sticky bars and popups.",
+          "vlint detects overlapping text nodes when z-index isolation fails between sticky bars and popups.",
       },
     ],
     specimenKind: "stacking-context",
@@ -676,7 +676,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Line up the card titles, bodies, and buttons across all three pricing cards.",
       precise:
         "Make each pricing card span three parent rows with grid-row: span 3, display: grid, and grid-template-rows: subgrid on the 3-column parent grid. Keep gap: var(--gutter) on the parent and override row-gap: 12px inside the card so headings, copy, and footers align horizontally across unequal text lengths.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/pricing --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/pricing --at desktop,phone",
     },
     raRules: [
       {
@@ -684,14 +684,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Misaligned internal card gaps or mismatched row spacing",
         expectedSignal:
-          "ra catches uneven vertical gutters around framed cards when manual margins replace subgrid tracks.",
+          "vlint catches uneven vertical gutters around framed cards when manual margins replace subgrid tracks.",
       },
       {
         finding: "spill",
         status: "enforced",
         defectLabel: "Long heading overflows fixed min-height hack",
         expectedSignal:
-          "ra flags spilled text when brittle fixed row heights are used instead of intrinsic subgrid rows.",
+          "vlint flags spilled text when brittle fixed row heights are used instead of intrinsic subgrid rows.",
       },
     ],
     specimenKind: "subgrid",
@@ -780,7 +780,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make this card switch from vertical to horizontal when it has enough room.",
       precise:
         "Wrap the card in a host with container-type: inline-size and container-name: card-slot. Style the default narrow layout as a vertical flex stack, then add @container card-slot (min-width: 28rem) to switch to a two-column grid (160px minmax(0, 1fr)) so it adapts in both sidebars and wide grids without viewport media queries.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -788,14 +788,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Card stays horizontal inside a narrow sidebar and clips text",
         expectedSignal:
-          "ra detects clipped text or controls when viewport media queries fail to collapse a sidebar-mounted card.",
+          "vlint detects clipped text or controls when viewport media queries fail to collapse a sidebar-mounted card.",
       },
       {
         finding: "spill",
         status: "enforced",
         defectLabel: "Component content spills past narrow container bounds",
         expectedSignal:
-          "ra reports text spilling past its painted container edge on narrow slots.",
+          "vlint reports text spilling past its painted container edge on narrow slots.",
       },
     ],
     specimenKind: "container-query",
@@ -885,7 +885,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Truncate the long repo name so the copy button stays visible.",
       precise:
         "Put min-width: 0 and flex: 1 1 0% on the text container (and any intermediate flex wrappers), then apply overflow: hidden, white-space: nowrap, and text-overflow: ellipsis on the filename span. Set flex-shrink: 0 on the sibling icon and action button, and expose the full string via title or Tooltip.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone,desktop",
     },
     raRules: [
       {
@@ -893,14 +893,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Missing min-width: 0 causes flex row to overflow viewport horizontally",
         expectedSignal:
-          "ra reports horizontal page scroll naming the blown-out flex child.",
+          "vlint reports horizontal page scroll naming the blown-out flex child.",
       },
       {
         finding: "cut-off",
         status: "enforced",
         defectLabel: "Text clipped abruptly without text-overflow: ellipsis",
         expectedSignal:
-          "ra ignores deliberate ellipses and flags accidental hard clipping on labels or buttons.",
+          "vlint ignores deliberate ellipses and flags accidental hard clipping on labels or buttons.",
       },
     ],
     specimenKind: "flex-truncation",
@@ -985,7 +985,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make sure the mobile footer does not hit the iPhone home bar.",
       precise:
         "Add viewport-fit=cover to the viewport meta tag. Keep the fixed bottom bar background full-bleed to bottom: 0, and set padding-bottom: calc(12px + env(safe-area-inset-bottom)) and padding-inline: max(var(--pad-x), env(safe-area-inset-left)) so controls clear the home indicator and horizontal side cutouts without collapsing on desktop.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone",
     },
     raRules: [
       {
@@ -993,14 +993,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "planned",
         defectLabel: "Interactive control overlaps hardware cutout or home indicator zone",
         expectedSignal:
-          "Planned ra check verifying bottom-pinned and edge-pinned controls reserve env(safe-area-inset-*) clearance.",
+          "Planned vlint check verifying bottom-pinned and edge-pinned controls reserve env(safe-area-inset-*) clearance.",
       },
       {
         finding: "edge-sliver",
         status: "enforced",
         defectLabel: "Bottom bar or full-bleed stage stops short of the bottom document edge",
         expectedSignal:
-          "ra reports full-bleed bottom surfaces exposing 2px to 32px of body background.",
+          "vlint reports full-bleed bottom surfaces exposing 2px to 32px of body background.",
       },
     ],
     specimenKind: "safe-area",
@@ -1085,7 +1085,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Give the page more breathing room so it does not look cramped.",
       precise:
         "Enforce proximity spacing using design tokens: set section padding to var(--pad-y) var(--pad-x), inter-card gap to var(--gutter), and heading spacing to margin-top: 2em and margin-bottom: 0.5em so headings sit closer to their own body copy than to the previous section. Remove redundant horizontal rules where spacing separates groups.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1093,14 +1093,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Conflicting margins and paddings create asymmetric vertical gutters",
         expectedSignal:
-          "ra detects framed bars with unequal top and bottom spacing between painted sections.",
+          "vlint detects framed bars with unequal top and bottom spacing between painted sections.",
       },
       {
         finding: "off-center",
         status: "enforced",
         defectLabel: "Asymmetric internal padding shifts text off vertical center",
         expectedSignal:
-          "ra reports single-line framed boxes whose text sits noticeably off vertical middle.",
+          "vlint reports single-line framed boxes whose text sits noticeably off vertical middle.",
       },
     ],
     specimenKind: "negative-space",
@@ -1178,7 +1178,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the page hierarchy stronger so the important stuff pops.",
       precise:
         "Establish three distinct hierarchy tiers inside the panel: an uppercase 11px eyebrow in --ink-dark-muted, a bold 28px headline in --ink-dark with tight -0.02em tracking, and 14px body text at 1.6 line-height. Limit the action row to one --accent primary button and downgrade secondary links to ghost border buttons.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1186,14 +1186,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Muted tertiary metadata drops below WCAG AA contrast floor",
         expectedSignal:
-          "ra measures painted pixel luminance and reports muted labels failing 4.5:1 contrast.",
+          "vlint measures painted pixel luminance and reports muted labels failing 4.5:1 contrast.",
       },
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Oversized display heading collides with adjacent metadata",
         expectedSignal:
-          "ra flags overlapping text rects when tight line-height causes wrapped display lines to collide.",
+          "vlint flags overlapping text rects when tight line-height causes wrapped display lines to collide.",
       },
     ],
     specimenKind: "negative-space",
@@ -1285,7 +1285,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make all the blog thumbnails the same rectangle without distorting photos.",
       precise:
         "Wrap or style each thumbnail image with width: 100%, height: auto, aspect-ratio: 16 / 9, object-fit: cover, and object-position: center. Include explicit width and height HTML attributes on every <img> tag so Chromium reserves space before decode and never stretches the natural ratio.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/blog --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/blog --at desktop,phone",
     },
     raRules: [
       {
@@ -1293,14 +1293,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Image rendered more than 8% off its natural aspect ratio",
         expectedSignal:
-          "ra compares rendered box proportions against naturalWidth/naturalHeight and flags distortion above 8%.",
+          "vlint compares rendered box proportions against naturalWidth/naturalHeight and flags distortion above 8%.",
       },
       {
         finding: "layout-shift",
         status: "planned",
         defectLabel: "Media frame expands from 0px after image decode",
         expectedSignal:
-          "Planned ra check tracking unexpected vertical box shifts when aspect-ratio is omitted.",
+          "Planned vlint check tracking unexpected vertical box shifts when aspect-ratio is omitted.",
       },
     ],
     specimenKind: "aspect-ratio",
@@ -1384,7 +1384,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the screenshot carousel snap to each card on swipe.",
       precise:
         "Configure the horizontal strip with display: flex, overflow-x: auto, scroll-snap-type: x mandatory, scroll-padding-inline: var(--pad-x), overscroll-behavior-x: contain, and gap: var(--gutter). Give each slide flex: 0 0 min(82%, 420px) and scroll-snap-align: start, plus Previous and Next keyboard buttons for desktop users.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone,desktop",
     },
     raRules: [
       {
@@ -1392,14 +1392,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Uncontained horizontal strip widens the entire document viewport",
         expectedSignal:
-          "ra allows intentional overflow-x: auto strips and flags only document-level sideways scroll.",
+          "vlint allows intentional overflow-x: auto strips and flags only document-level sideways scroll.",
       },
       {
         finding: "cut-off",
         status: "enforced",
         defectLabel: "Overflow: hidden replaces overflow-x: auto and traps off-screen cards",
         expectedSignal:
-          "ra detects controls clipped by overflow: hidden instead of a scrollable snap container.",
+          "vlint detects controls clipped by overflow: hidden instead of a scrollable snap container.",
       },
     ],
     specimenKind: "scroll-snap",
@@ -1483,7 +1483,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Stop the background page from scrolling when I reach the end of the drawer.",
       precise:
         "Add overscroll-behavior: contain to the drawer body, modal scroll container, and sticky sidebar nav. For horizontal code blocks and swipe strips, set overscroll-behavior-x: contain so reaching the left edge never triggers browser history back navigation.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at phone,desktop",
     },
     raRules: [
       {
@@ -1491,14 +1491,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "journey-expect",
         defectLabel: "Background document scrollY drifts after scrolling inside a modal or drawer",
         expectedSignal:
-          "ra expectation step verifies window.scrollY remains unchanged after wheel scrolling inside an open dialog.",
+          "vlint expectation step verifies window.scrollY remains unchanged after wheel scrolling inside an open dialog.",
       },
       {
         finding: "covered",
         status: "enforced",
         defectLabel: "Accidental background scroll shifts controls under fixed overlays",
         expectedSignal:
-          "ra hit-tests interactive targets to confirm controls remain reachable after scroll steps.",
+          "vlint hit-tests interactive targets to confirm controls remain reachable after scroll steps.",
       },
     ],
     specimenKind: "scroll-snap",
@@ -1586,7 +1586,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Give the modal a higher z-index so nothing appears over it.",
       precise:
         "Define semantic z-index custom properties in :root (--z-sticky: 20, --z-header: 40, --z-dropdown: 50, --z-modal: 60, --z-toast: 70, --z-tooltip: 80) and replace every hardcoded z-index literal across the app with those tokens. Isolate the app root with isolation: isolate and portal modal, dropdown, and toast layers above it.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1594,14 +1594,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Higher z-index chrome covers active menu or dialog button",
         expectedSignal:
-          "ra hit-tests control centers and names the exact covering layer when z-index tiers collide.",
+          "vlint hit-tests control centers and names the exact covering layer when z-index tiers collide.",
       },
       {
         finding: "overlap",
         status: "enforced",
         defectLabel: "Competing overlay tiers paint readable text on top of each other",
         expectedSignal:
-          "ra reports overlapping text nodes across conflicting z-index layers.",
+          "vlint reports overlapping text nodes across conflicting z-index layers.",
       },
     ],
     specimenKind: "stacking-context",
@@ -1686,7 +1686,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the sidebar dates, icons, and titles line up neatly.",
       precise:
         "Align the multi-column row with align-items: baseline so differently sized dates, headings, and inline tags share one typographic baseline. Standardize toolbar button and input heights to 36px on a 4px spacing scale, and set vertical-align on inline icons so they sit centered on the x-height.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/changelog --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/changelog --at desktop,phone",
     },
     raRules: [
       {
@@ -1694,14 +1694,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Inline icon or framed pill text sits high or low off vertical center",
         expectedSignal:
-          "ra measures icon-to-text vertical midpoints and flags misaligned controls or pills.",
+          "vlint measures icon-to-text vertical midpoints and flags misaligned controls or pills.",
       },
       {
         finding: "uneven-gutter",
         status: "enforced",
         defectLabel: "Ad-hoc vertical margins break rhythmic gutters between adjacent blocks",
         expectedSignal:
-          "ra catches uneven vertical spacing around framed bars between painted surfaces.",
+          "vlint catches uneven vertical spacing around framed bars between painted surfaces.",
       },
     ],
     specimenKind: "baseline-grid",
@@ -1785,7 +1785,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the card grid responsive on mobile and desktop.",
       precise:
         "Use display: grid, gap: var(--gutter), and grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)). Give every grid child min-width: 0 so code blocks or long tokens wrap instead of forcing horizontal scroll on 360px phone viewports.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/vocab --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/vocab --at desktop,phone",
     },
     raRules: [
       {
@@ -1793,14 +1793,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Fixed minmax floor wider than phone content box triggers sideways scroll",
         expectedSignal:
-          "ra reports horizontal overflow on phone viewports when minmax omits min(100%, ...).",
+          "vlint reports horizontal overflow on phone viewports when minmax omits min(100%, ...).",
       },
       {
         finding: "uneven-gutter",
         status: "enforced",
         defectLabel: "Mixed margin hacks and grid gaps break uniform cell gutters",
         expectedSignal:
-          "ra flags unequal vertical spacing between framed rows.",
+          "vlint flags unequal vertical spacing between framed rows.",
       },
     ],
     specimenKind: "bento-grid",
@@ -1884,7 +1884,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Adjust the section padding so it looks good on both phones and large monitors.",
       precise:
         "Replace breakpoint-specific section padding with root tokens --pad-x: clamp(20px, 4.2vw, 56px) and --pad-y: clamp(32px, 4.6vw, 64px). Keep internal button, badge, and toolbar gaps fixed on 4px/8px steps so interactive hit targets never shrink below 44px on mobile.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -1892,14 +1892,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Mixing fixed px and fluid clamp() margins creates mismatched gutters",
         expectedSignal:
-          "ra detects unequal vertical gutters when one section uses fluid padding and its neighbor hardcodes pixels.",
+          "vlint detects unequal vertical gutters when one section uses fluid padding and its neighbor hardcodes pixels.",
       },
       {
         finding: "page-scroll",
         status: "enforced",
         defectLabel: "Excessive horizontal padding combined with fixed child widths forces overflow",
         expectedSignal:
-          "ra reports horizontal scroll on phone viewports when padding floors leave too little inner width.",
+          "vlint reports horizontal scroll on phone viewports when padding floors leave too little inner width.",
       },
     ],
     specimenKind: "negative-space",
@@ -1983,7 +1983,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Keep the footer at the bottom of the page when there is not much content.",
       precise:
         "Style the app root container with display: grid, grid-template-rows: auto 1fr auto, and min-height: 100dvh so <main> expands into any unused height and <footer> sits flush at the bottom on short routes while flowing normally on tall routes. Remove stray body padding-bottom beneath full-bleed footer stages.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/404 --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/404 --at desktop,phone",
     },
     raRules: [
       {
@@ -1991,14 +1991,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Full-bleed footer stops 2px to 32px short of the document bottom edge",
         expectedSignal:
-          "ra reports an edge-sliver finding when body padding exposes background below a full-bleed footer.",
+          "vlint reports an edge-sliver finding when body padding exposes background below a full-bleed footer.",
       },
       {
         finding: "uneven-gutter",
         status: "enforced",
         defectLabel: "Doubled margin and padding above the footer bar",
         expectedSignal:
-          "ra catches uneven vertical gutters between the last page panel and a framed footer bar.",
+          "vlint catches uneven vertical gutters between the last page panel and a framed footer bar.",
       },
     ],
     specimenKind: "holy-grail",
@@ -2081,7 +2081,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Clip the background graphic inside the rounded section without breaking the sticky nav.",
       precise:
         "Apply overflow: clip (never overflow: hidden) on the decorative section wrapper so the angled background trims to var(--radius) while descendant position: sticky elements still bind to the viewport. Add overflow-clip-margin: 4px where inner controls render 2px focus outlines.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2089,14 +2089,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Readable text or button clipped by overflow: hidden or clip",
         expectedSignal:
-          "ra reports cut-off text and controls with exact hidden pixel counts while ignoring deliberate ellipses.",
+          "vlint reports cut-off text and controls with exact hidden pixel counts while ignoring deliberate ellipses.",
       },
       {
         finding: "spill",
         status: "enforced",
         defectLabel: "Unclipped text overflows past its painted box boundary",
         expectedSignal:
-          "ra flags text nodes extending past their painted surface when wrapping and clipping are both missing.",
+          "vlint flags text nodes extending past their painted surface when wrapping and clipping are both missing.",
       },
     ],
     specimenKind: "flex-truncation",
@@ -2180,7 +2180,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "When I click a table-of-contents link, the heading gets hidden under the navbar.",
       precise:
         "Define --anchor-offset: 92px in :root (equal to sticky header height plus 20px breathing room) and apply [id] { scroll-margin-top: var(--anchor-offset); } globally. Also set scroll-padding-top: var(--anchor-offset) on html so keyboard Tab focus scrolling clears the sticky header.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs#architecture --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/docs#architecture --at desktop,phone",
     },
     raRules: [
       {
@@ -2188,14 +2188,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Anchored link or focusable control hidden beneath sticky header",
         expectedSignal:
-          "ra hit-tests interactive targets after scroll and flags controls covered by sticky navigation.",
+          "vlint hit-tests interactive targets after scroll and flags controls covered by sticky navigation.",
       },
       {
         finding: "expect",
         status: "journey-expect",
         defectLabel: "Hash-linked heading top rect sits below sticky header bottom rect",
         expectedSignal:
-          "ra expectation assertion checks target.getBoundingClientRect().top >= header.getBoundingClientRect().bottom.",
+          "vlint expectation assertion checks target.getBoundingClientRect().top >= header.getBoundingClientRect().bottom.",
       },
     ],
     specimenKind: "sticky-fixed",
@@ -2278,7 +2278,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the login screen fill the full height on mobile without cutting off the submit button.",
       precise:
         "Replace height: 100vh with min-height: 100dvh on the app shell and modal sheet so bottom controls stay visible above iOS Safari's address bar. Replace width: 100vw with width: 100% everywhere to eliminate classic-scrollbar horizontal overflow.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/login --at phone,desktop",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/login --at phone,desktop",
     },
     raRules: [
       {
@@ -2286,14 +2286,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "width: 100vw exceeds layout viewport width when a vertical scrollbar appears",
         expectedSignal:
-          "ra reports horizontal page scroll naming the 100vw element sticking out past the right edge.",
+          "vlint reports horizontal page scroll naming the 100vw element sticking out past the right edge.",
       },
       {
         finding: "cut-off",
         status: "enforced",
         defectLabel: "Fixed 100vh clips bottom actions when content exceeds mobile height",
         expectedSignal:
-          "ra detects controls cut off at the bottom when height: 100vh prevents scrolling instead of min-height: 100dvh.",
+          "vlint detects controls cut off at the bottom when height: 100vh prevents scrolling instead of min-height: 100dvh.",
       },
     ],
     specimenKind: "safe-area",
@@ -2377,7 +2377,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       vague: "Make the label column wide enough for the longest label without wrapping.",
       precise:
         "Size the key-value specification grid with grid-template-columns: minmax(min-content, fit-content(180px)) minmax(0, 1fr) and gap: 12px 20px. Use width: fit-content on standalone badges and pills instead of fixed pixel widths so translated copy never clips.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      verifyCmd: "npx vlint look http://127.0.0.1:3000/ --at desktop,phone",
     },
     raRules: [
       {
@@ -2385,14 +2385,14 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Hardcoded pixel width clips expanded or translated button label",
         expectedSignal:
-          "ra reports cut-off text when fixed widths replace fit-content on controls.",
+          "vlint reports cut-off text when fixed widths replace fit-content on controls.",
       },
       {
         finding: "page-scroll",
         status: "enforced",
         defectLabel: "Unbounded max-content track pushes layout wider than phone viewport",
         expectedSignal:
-          "ra flags horizontal overflow when max-content is not bounded by fit-content() or minmax().",
+          "vlint flags horizontal overflow when max-content is not bounded by fit-content() or minmax().",
       },
     ],
     specimenKind: "container-query",

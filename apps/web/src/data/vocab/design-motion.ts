@@ -46,7 +46,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Make the buttons and toggles feel nicer when clicked.",
       precise:
         "Add a 140ms cubic-bezier(0.2, 0, 0, 1) microinteraction to the toggle thumb using transform: translateX() and a 120ms opacity crossfade on the copy checkmark, disabled under prefers-reduced-motion: reduce.",
-      verifyCmd: "ra look http://localhost:5173/vocab/microinteractions --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/microinteractions --at desktop,phone",
     },
     raRules: [
       {
@@ -120,7 +120,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Give the drawer a responsive animation curve.",
       precise:
         "Animate the drawer entrance with transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1) and its dismissal with 150ms cubic-bezier(0.4, 0, 1, 1); never use CSS linear for UI panel entrances.",
-      verifyCmd: "ra look http://localhost:5173/vocab/easing-functions --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/easing-functions --at desktop",
     },
     raRules: [
       {
@@ -194,7 +194,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Use a spring so the indicator bounces nicely.",
       precise:
         "Drive the segmented-control thumb with a critically damped spring (stiffness: 420, damping: 34, mass: 1, restDelta: 0.5px) animating only transform: translateX(), passing current velocity on mid-flight clicks.",
-      verifyCmd: "ra look http://localhost:5173/vocab/spring-physics --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/spring-physics --at desktop,phone",
     },
     raRules: [
       {
@@ -268,7 +268,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Make the card expand into the detail page.",
       precise:
         "Assign a unique view-transition-name to the clicked card image and its detail header image so clicking triggers a 260ms cubic-bezier(0.2, 0, 0, 1) shared element transition while crossfading surrounding text.",
-      verifyCmd: "ra look http://localhost:5173/vocab/shared-element-transition --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/shared-element-transition --at desktop",
     },
     raRules: [
       {
@@ -342,7 +342,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Use native browser transitions when changing routes.",
       precise:
         "Wrap the state switch in document.startViewTransition with a feature-detection fallback, assign unique view-transition-name identifiers to persistent elements, and disable animations inside @media (prefers-reduced-motion: reduce).",
-      verifyCmd: "ra look http://localhost:5173/vocab/view-transitions-api --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/view-transitions-api --at desktop",
     },
     raRules: [
       {
@@ -416,7 +416,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Animate the cards in one after another.",
       precise:
         "Stagger the visible cards with transition-delay: calc(min(var(--index), 6) * 35ms), animating opacity and translateY(8px) over 220ms cubic-bezier(0.16, 1, 0.3, 1), and zero out delays under prefers-reduced-motion: reduce.",
-      verifyCmd: "ra look http://localhost:5173/vocab/stagger-animation --view desktop --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/stagger-animation --at desktop,phone",
     },
     raRules: [
       {
@@ -490,7 +490,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Animate the grid items when the sort order changes.",
       precise:
         "Implement a FLIP transition on grid reorder: capture each item's getBoundingClientRect() before state update, compute deltaX and deltaY after commit, apply transform: translate3d(dx, dy, 0) with transition: none, force a frame, and animate to translate3d(0, 0, 0) over 240ms cubic-bezier(0.2, 0, 0, 1).",
-      verifyCmd: "ra look http://localhost:5173/vocab/flip-animation --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/flip-animation --at desktop",
     },
     raRules: [
       {
@@ -563,7 +563,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Support reduced motion accessibility.",
       precise:
         "Wrap spatial transforms, parallax, and spring transitions in @media (prefers-reduced-motion: no-preference), add a reduce fallback with instant opacity feedback, and read window.matchMedia('(prefers-reduced-motion: reduce)') in JS animation loops.",
-      verifyCmd: "ra look http://localhost:5173/vocab/prefers-reduced-motion --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/prefers-reduced-motion --at desktop",
     },
     raRules: [
       {
@@ -637,7 +637,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Add a scroll animation to the reading bar and section headers.",
       precise:
         "Bind the top reading progress bar to animation-timeline: scroll(root block) scaling scaleX(0) to scaleX(1) with transform-origin: left, guarded by @supports (animation-timeline: scroll()) and @media (prefers-reduced-motion: no-preference).",
-      verifyCmd: "ra look http://localhost:5173/vocab/scroll-driven-animations --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/scroll-driven-animations --at desktop",
     },
     raRules: [
       {
@@ -710,7 +710,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Make sure clicking fast does not break the drawer animation.",
       precise:
         "Use CSS transitions or a stateful spring instead of restartable @keyframes, keep pointer-events active during motion, and guard unmount timers with a monotonic transition token so re-opening mid-exit cancels removal without flicker.",
-      verifyCmd: "ra look http://localhost:5173/vocab/interruptible-animation --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/interruptible-animation --at desktop",
     },
     raRules: [
       {
@@ -784,7 +784,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Expand the card into a larger panel without stretching the text inside.",
       precise:
         "Animate the container expansion with layout projection: interpolate the outer transform delta while applying inverse scale correction to inner text nodes and scaling border-radius by 1 / scaleX and 1 / scaleY.",
-      verifyCmd: "ra look http://localhost:5173/vocab/layout-projection --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/layout-projection --at desktop",
     },
     raRules: [
       {
@@ -858,7 +858,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Make dragging the sheet feel physical and responsive.",
       precise:
         "Track pointer velocity over the final 50ms of drag, apply rubber-band resistance (offset * 0.25) past the top detent, and launch a critically damped spring using the release velocity to commit or return.",
-      verifyCmd: "ra look http://localhost:5173/vocab/kinetic-feedback --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/kinetic-feedback --at phone",
     },
     raRules: [
       {
@@ -932,7 +932,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Add a loading shimmer to the cards.",
       precise:
         "Render skeleton bones matching the card title and metric row heights, animate a ::after gradient sheen with transform: translateX(-100%) to translateX(100%) over 1.4s ease-in-out infinite, and freeze it to a static surface under prefers-reduced-motion: reduce.",
-      verifyCmd: "ra look http://localhost:5173/vocab/skeleton-shimmer --view desktop --view dark",
+      verifyCmd: "vlint look http://localhost:5173/vocab/skeleton-shimmer --at desktop,desktop.dark",
     },
     raRules: [
       {
@@ -1006,7 +1006,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Let the user drag the bottom sheet to half or full height.",
       precise:
         "Configure bottom-sheet drag detents at [0.25, 0.55, 0.9] of dynamic viewport height (dvh), project release velocity to pick the nearest detent, hand off to a critically damped spring, and expose a 44px handle button that cycles detents on keyboard activation.",
-      verifyCmd: "ra look http://localhost:5173/vocab/drag-detents --view phone",
+      verifyCmd: "vlint look http://localhost:5173/vocab/drag-detents --at phone",
     },
     raRules: [
       {
@@ -1080,7 +1080,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Fade out the popover when it closes.",
       precise:
         "Animate popover dismissal over 130ms cubic-bezier(0.4, 0, 1, 1) using opacity and translateY(-4px) with transition-behavior: allow-discrete on display and overlay, setting pointer-events: none immediately on close.",
-      verifyCmd: "ra look http://localhost:5173/vocab/exit-animation --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/exit-animation --at desktop",
     },
     raRules: [
       {
@@ -1153,7 +1153,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       vague: "Optimize the animations so they do not lag.",
       precise:
         "Replace animated width, top, left, and box-shadow transitions with transform: translate3d(), transform: scaleX(), and opacity on a pseudo-element, and restrict will-change to the active animating element only.",
-      verifyCmd: "ra look http://localhost:5173/vocab/compositor-properties --view desktop",
+      verifyCmd: "vlint look http://localhost:5173/vocab/compositor-properties --at desktop",
     },
     raRules: [
       {

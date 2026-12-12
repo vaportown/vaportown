@@ -143,3 +143,15 @@ Run `node --import tsx scripts/test-released-mission-relay.mjs 0.7.0 /path/to/ex
 The scheduled Worker in `apps/registry/` reconciles the public `vaportown/vapor` registry every 15 minutes. It verifies each package against the official Ed25519 key at an exact commit, checks the detached Minisign file signature and signed identity comment, stages immutable digest-addressed bundles and `.vpkg.minisig` files alongside `publisher.minisign.pub`, then conditionally replaces `index.json`. Cloudflare serves the public bucket at `https://registry.vapor.town`. The publisher has only the `PUBLIC_REGISTRY` R2 binding. Replay publication and concurrent-safe R2 conditions with `node --import tsx --test tests/integration/plugin-registry.test.ts`. Publisher key rotation requires a reviewed update here and in the native client.
 
 Paired Pro devices select a host for `GET /api/relay/v1/registry` or `POST /api/relay/v1/registry/preview` and `/install`. The daemon verifies the package digest, signature and permission approval token. Relay workerd coverage is in `tests/integration/relay-runtime.test.ts`.
+
+## Review claims when products change
+
+Run Cumulus with local checkouts of the tools and Vapor. Stage new documents before checking tracked file patterns.
+
+```sh
+../cumulus/cumulus affected --since origin/main --repo cumulus=../cumulus --repo spec=../vapor-spec --repo vlint=../vlint --repo vapor=../vapor
+```
+
+Add `--in vlint` to compare vlint with its own base revision. Use `check` for broken references and `candidates` for unmarked lines. Read the review instructions in `cumulus.json` before editing. A matching phrase identifies a passage to inspect. Verify each assertion against the applicable release or service.
+
+Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for generated text. Add a watch for repeated instructions. Check HTML, Markdown, and metadata together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.

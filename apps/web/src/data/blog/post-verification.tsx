@@ -293,7 +293,7 @@ const TECHNIQUE_CHEAT_SHEET: readonly TechniqueCheatRow[] = [
     bestFor: "Untrusted byte parsers, index & ring-buffer kernels",
   },
   {
-    technique: "Real runtimes, ra & budgets",
+    technique: "Real runtimes, vlint & budgets",
     checks: "SQL seams, 320px contrast/layout, p99 & size",
     coverage: "Live DBs, browsers, PR metrics",
     runsOn: "Built app & binaries (3–36s)",
@@ -337,7 +337,7 @@ Instead of running one heavy tool everywhere, we route changes through a five-la
 | L1. Strict types & zero-I/O cores | 100% (30/30 targets) | <1s | \`tsc -b\`, \`clippy -D warnings\`, \`cargo-deny\`, \`verify-repo.sh\` | Nightly-only Rust proof compilers (Verus, Flux) |
 | L2. Property tests & CLI oracles | ~68% (20/30 targets) | 2-4s | \`proptest\` (51 blocks / 43 files), \`fast-check\` (50 suites), \`vaportown-oracle\`, vapor-trail parity fuzzer | Unmapped IEEE-754 float bit generators on periodic math |
 | L3. Deterministic simulation (DST) | ~44% (13/30 targets) | <2s local / 19s CI | \`vapor-sim\` (\`ChaCha8Rng\`), \`tests/dst\` (4 shards), Swift \`SplitMix64\`, vapor-kernel rule mutants | Real \`sleep()\` timers, OS thread races, system RNGs |
-| L4. Real runtimes & \`ra\` journeys | 30% (9/30 targets) | 3.3s-17s | \`workerd\`, \`node:sqlite\`, \`ra check\`, \`ra walk\`, \`vapor doctor\`, vapor-spec | Mocked SQL dialects; HTTP-only UI tests |
+| L4. Real runtimes & \`vlint\` journeys | 30% (9/30 targets) | 3.3s-17s | \`workerd\`, \`node:sqlite\`, \`vlint check\`, \`vlint walk\`, \`vapor doctor\`, vapor-spec | Mocked SQL dialects; HTTP-only UI tests |
 | L5. Bounded formal models & proofs | ~5% LOC (5/30 kernels) | 2s–4s fast / 8–9m sync+mission | 31 TLA+ specs (TLC + Everystate, 402 liar/witness configs), Tamarin Prover, 431-state DFS, 25 Lean 4 theorems (zero Mathlib), 3 Kani harnesses | UI rendering crates (\`vapor-tui\`) and Lean's Mathlib |
 
 ### How the verification tools differ at a glance
@@ -355,7 +355,7 @@ Engineers who have not worked with formal methods often hear PBT, DST, DFS, TLA+
 | Real-process stateful MBT (reference: Tear) | Cross-process races, live DB and browser interleavings | Seeded concurrent walks + step-framed shrinking | Live processes under native OS shims (Rings 0–3) | Adapter seams between pure-core DST and scripted L4 tests |
 | Lean 4 (zero Mathlib) | Algebraic laws, total orders, conservation | Unbounded (all possible inputs) | Formal proof + compiled oracle (3s) | Ranking comparators, lease counts, auth kernels |
 | Kani (Rust BMC) | Panics, slice bounds, overflows, memory caps | Exhaustive bit patterns (bounded) | Actual Rust code (10–30s CI) | Untrusted byte parsers, index & ring-buffer kernels |
-| Real runtimes, \`ra\` & budgets | SQL seams, 320px contrast/layout, p99 & size | Live DBs, browsers, PR metrics | Built app & binaries (3–36s) | Migrations, open overlays, latency & bundle ratchets |
+| Real runtimes, \`vlint\` & budgets | SQL seams, 320px contrast/layout, p99 & size | Live DBs, browsers, PR metrics | Built app & binaries (3–36s) | Migrations, open overlays, latency & bundle ratchets |
 
 ## Strong types and zero-I/O state cores
 
@@ -575,7 +575,7 @@ Passing every state invariant leaves open visual, performance, supply-chain, and
 The practical rule for coding agents is simple: **if a standard lives only in a markdown prompt or review checklist, a fast agent will eventually violate it.** Layer 4 and repository-wide automated gates turn those rules into code:
 
 - **Code-enforced hygiene & supply-chain gates:** Across Vapor, \`scripts/verify-repo.sh\` fails CI if any pure crate imports async/network/PTY runtimes, if any GitHub Action is not pinned to a 40-hex commit SHA, or if a workflow omits top-level \`permissions:\`. \`cargo-deny\` blocks vulnerability advisories, disallowed licenses, yanked crates, and wildcard dependencies via deny.toml, while integration tests invoke runtime self-checks such as \`PoolLedger::verify_invariants()\`.
-- **Rendered visual journeys with ra:** \`ra check\` and \`ra walk\` boot browser viewports from 1440px desktops down to 320px phones, open menus, and measure WCAG contrast and horizontal overflow (scrollWidth <= innerWidth). In [vaportown commit dbeecddf](https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad), \`ra check\` caught narrow-screen glyph overlap and low-contrast code comments after unit tests passed. On macOS, [vapor-mac commit c540614f](https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94) pairs \`vapor doctor --json\` with offscreen native scenarios, and CI runs \`--legacy-menu-buttons\` as a negative control.
+- **Rendered visual journeys with vlint:** \`vlint check\` and \`vlint walk\` boot browser viewports from 1440px desktops down to 320px phones, open menus, and measure WCAG contrast and horizontal overflow (scrollWidth <= innerWidth). In [vaportown commit dbeecddf](https://github.com/vaportown/vaportown/commit/dbeecddf8869b6dff5c255c53eada06a60041cad), \`vlint check\` caught narrow-screen glyph overlap and low-contrast code comments after unit tests passed. On macOS, [vapor-mac commit c540614f](https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94) pairs \`vapor doctor --json\` with offscreen native scenarios, and CI runs \`--legacy-menu-buttons\` as a negative control.
 - **Parallel CI clocks under 40 seconds and path-gated deep specs:** On [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335), ten Linux x86_64 jobs run concurrently and finish in 40s wall-clock (28s on [vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082)). Fast TLA+ (2s) and Lean 4 (3s) jobs finish inside the four DST shards (17s to 21s) and static build (36s). Unrelated PRs skip formal and macOS runners via path gating in 4s ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)). In vapor, the 25-file / 402-config TLA+ suite runs path-gated: required mission and sync legs take 8 to 9 minutes when touched, and 24 non-required deep state-space sets take 4 to 38 minutes.
 - **Specification and naming ratchets with vapor-spec:** Six Vapor repositories pin vapor-spec in CI (131 glossary terms and 1,249 behavioral statements in vaportown's pinned snapshot). It blocks retired-name regressions and validates \`spec[impl/verify/ref]\` citations on every pull request.
 - **Enforced budget ratchets:** Latency, throughput, and binary limits in \`budgets.json\` fail CI on regression. The 6 µs p99 ceiling on route dispatch ratcheted down three times from 50 µs ([vapor commit b6d2dabc](https://github.com/vaportown/vapor/commit/b6d2dabc8f5a07959c0beb0eaf1c84ee5104bf57)). When headroom exceeds 20%, the runner prints a ratchet hint so the bound tightens and performance gains lock in permanently.
@@ -1873,8 +1873,8 @@ export const POST_VERIFICATION: BlogPostDocument = {
           <code>PoolLedger::verify_invariants()</code>.
         </li>
         <li>
-          <strong>Rendered visual journeys with ra:</strong>{" "}
-          <code>ra check</code> and <code>ra walk</code> boot browser viewports
+          <strong>Rendered visual journeys with vlint:</strong>{" "}
+          <code>vlint check</code> and <code>vlint walk</code> boot browser viewports
           from 1440px desktops down to 320px phones, open menus, and measure
           WCAG contrast and horizontal overflow (scrollWidth &lt;= innerWidth).
           In{" "}
@@ -1885,7 +1885,7 @@ export const POST_VERIFICATION: BlogPostDocument = {
           >
             vaportown commit dbeecddf
           </a>
-          , <code>ra check</code> caught narrow-screen glyph overlap and
+          , <code>vlint check</code> caught narrow-screen glyph overlap and
           low-contrast code comments after unit tests passed. On macOS,{" "}
           <a
             href="https://github.com/vaportown/vapor-mac/commit/c540614f5ed7d567da78522bf82fb76533d0dd94"

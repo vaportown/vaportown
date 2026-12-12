@@ -9,20 +9,20 @@ import { MarkdownView } from "../components/MarkdownView";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { REPOS } from "../data/product";
 import {
-  RA_COMPARISON_ROWS,
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
-  RA_FINDINGS_GROUPS,
-  RA_INSTALL,
-  getAdjacentRaDocs,
-  getRaDocBySlug,
-  renderRaDocMarkdown,
-} from "../data/ra-docs";
+  VLINT_COMPARISON_ROWS,
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
+  VLINT_FINDINGS_GROUPS,
+  VLINT_INSTALL,
+  getAdjacentVlintDocs,
+  getVlintDocBySlug,
+  renderVlintDocMarkdown,
+} from "../data/vlint-docs";
 import { SITE_META } from "../data/docs";
 
-const RA_DOC_GROUPS = ["Overview", "Guides", "Reference"] as const;
+const VLINT_DOC_GROUPS = ["Overview", "Guides", "Reference"] as const;
 
-export function RaLandingPage() {
+export function VlintLandingPage() {
   return (
     <>
       {/* 1. Hero */}
@@ -30,19 +30,17 @@ export function RaLandingPage() {
         <div className="panel-inner">
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
-              <div className="eyebrow-quiet">Open-source visual linter · MIT</div>
+              <div className="eyebrow-quiet"><a className="sl-link" href="/developers">Developer tools</a> · vlint</div>
               <h1 className="hero-claim">
                 Visual linting for web UI without baseline screenshots
               </h1>
               <p className="hero-sub">
-                ra renders your app in Chromium inside a closed network fixture and
-                measures layout geometry, vertical gutters, full-bleed edge slivers,
-                hit targets, and painted WCAG contrast, reporting one plain-English
-                sentence per bug on the first run.
+                Find clipped labels, overlapping controls, and low contrast on a new page.
+                vlint measures the rendered layout and painted pixels in Chromium.
               </p>
               <div className="cta-row">
                 <Link
-                  to="/ra/docs/$slug"
+                  to="/vlint/docs/$slug"
                   params={{ slug: "quickstart" }}
                   className="btn btn-primary"
                 >
@@ -57,7 +55,7 @@ export function RaLandingPage() {
                   <span>Engineering deep dive</span>
                 </Link>
                 <a
-                  href={REPOS.ra}
+                  href={REPOS.vlint}
                   target="_blank"
                   rel="noreferrer"
                   className="sl-link"
@@ -68,11 +66,11 @@ export function RaLandingPage() {
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
                 Node 22.18+ · macOS &amp; Linux · Zero runtime dependencies ·{" "}
-                <a href="/ra.md" className="sl-link">
+                <a href="/vlint.md" className="sl-link">
                   Markdown
                 </a>{" "}
                 ·{" "}
-                <a href="/ra/llms.txt" className="sl-link">
+                <a href="/vlint/llms.txt" className="sl-link">
                   llms.txt
                 </a>
               </p>
@@ -80,7 +78,7 @@ export function RaLandingPage() {
 
             <div className="hero-term-col">
               <Tabs
-                ariaLabel="Install and run ra"
+                ariaLabel="Install and run vlint"
                 items={[
                   {
                     id: "npm",
@@ -88,7 +86,7 @@ export function RaLandingPage() {
                     content: (
                       <TerminalFrame
                         title="Zero-config first look"
-                        commands={RA_INSTALL.npm.split("\n")}
+                        commands={VLINT_INSTALL.npm.split("\n")}
                       />
                     ),
                   },
@@ -98,7 +96,7 @@ export function RaLandingPage() {
                     content: (
                       <TerminalFrame
                         title="With Bun package install"
-                        commands={RA_INSTALL.bun.split("\n")}
+                        commands={VLINT_INSTALL.bun.split("\n")}
                       />
                     ),
                   },
@@ -107,7 +105,7 @@ export function RaLandingPage() {
                     label: "Example output",
                     content: (
                       <TerminalFrame
-                        title="ra look / --at desktop,phone"
+                        title="vlint look / --at desktop,phone"
                         commands={[
                           'uneven-gutter  div.sl-footer-bar has uneven vertical gutters: 20px below section.panel and 10px above section.home-showcase-stage.',
                           'edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bottom of the page.',
@@ -130,16 +128,12 @@ export function RaLandingPage() {
           <div className="eyebrow-quiet">Why visual linting</div>
           <div className="section-head">
             <h2 className="section-title">
-              Catch real CSS layout bugs on the first run, with zero baseline flake
+              Add visual testing to a new page
             </h2>
             <p className="section-lead">
-              Traditional visual regression testing (Playwright{" "}
-              <code>toHaveScreenshot</code>, Percy, Chromatic, Applitools) diffs pixels
-              against an approved baseline: it breaks across macOS and Linux fonts and
-              cannot tell if a brand-new screen is broken. Vision LLMs average{" "}
-              <strong>50.04% accuracy on text overflow</strong> and{" "}
-              <strong>54.14% on container overlap</strong> (UI-Lens, CVPR 2026). ra
-              measures Chromium&apos;s layout engine and painted pixels directly.
+              Screenshot comparisons tell you when a page changes. Visual linting checks
+              whether the page has a defect, even on its first render. Run both when
+              you need to catch regressions and inspect new layouts.
             </p>
           </div>
 
@@ -170,14 +164,14 @@ export function RaLandingPage() {
         </div>
       </section>
 
-      {/* 3. All 21 finding kinds */}
+      {/* 3. Finding kinds */}
       <section className="panel t-light" id="findings">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">21 deterministic rules</div>
+          <div className="eyebrow-quiet">Visual lint rules</div>
           <div className="section-head">
-            <h2 className="section-title">What ra catches, and what it leaves alone</h2>
+            <h2 className="section-title">What vlint catches, and what it leaves alone</h2>
             <p className="section-lead">
-              Every rule prefers silence over a guess. ra&apos;s test suite fails if any
+              Every rule prefers silence over a guess. vlint&apos;s test suite fails if any
               check triggers a false alarm on <code>tricky.html</code> (deliberate
               ellipses, line clamps, scrollers, off-screen drawers, wide section breaks,
               and inset bottom cards).
@@ -185,7 +179,7 @@ export function RaLandingPage() {
           </div>
 
           <div className="studio-grid" style={{ marginTop: 22 }}>
-            {RA_FINDINGS_GROUPS.map((grp) => (
+            {VLINT_FINDINGS_GROUPS.map((grp) => (
               <div key={grp.group} className="studio-card">
                 <div>
                   <div className="studio-meta">
@@ -206,7 +200,7 @@ export function RaLandingPage() {
 
           <div className="cta-row" style={{ marginTop: 20 }}>
             <Link
-              to="/ra/docs/$slug"
+              to="/vlint/docs/$slug"
               params={{ slug: "findings" }}
               className="btn btn-primary"
             >
@@ -223,10 +217,10 @@ export function RaLandingPage() {
           <div className="eyebrow-quiet">Tool comparison</div>
           <div className="section-head">
             <h2 className="section-title">
-              How ra compares to screenshot diffing, vision models, and axe-core
+              How vlint compares to screenshot diffing, vision models, and axe-core
             </h2>
             <p className="section-lead">
-              Use ra alongside Playwright, axe-core, and human screenshot review where
+              Use vlint alongside Playwright, axe-core, and human screenshot review where
               each tool is strongest.
             </p>
           </div>
@@ -243,7 +237,7 @@ export function RaLandingPage() {
                 </tr>
               </thead>
               <tbody>
-                {RA_COMPARISON_ROWS.map((row) => (
+                {VLINT_COMPARISON_ROWS.map((row) => (
                   <tr key={row[0]}>
                     {row.map((cell, idx) => (
                       <td
@@ -270,7 +264,7 @@ export function RaLandingPage() {
               params={{ slug: "playwright-tohavescreenshot-vs-visual-linting" }}
               className="sl-link"
             >
-              Playwright toHaveScreenshot vs. ra →
+              Playwright toHaveScreenshot vs. vlint →
             </Link>
             <Link
               to="/compare/$slug"
@@ -298,12 +292,12 @@ export function RaLandingPage() {
             <h2 className="section-title">Guides, recipes, and CLI reference</h2>
             <p className="section-lead">
               Every page is also published as clean Markdown for coding agents and
-              indexed at <code>/ra/llms.txt</code>.
+              indexed at <code>/vlint/llms.txt</code>.
             </p>
           </div>
 
           <div className="studio-grid" style={{ marginTop: 22 }}>
-            {RA_DOC_PAGES.map((doc) => (
+            {VLINT_DOC_PAGES.map((doc) => (
               <div key={doc.slug} className="studio-card">
                 <div>
                   <div className="studio-meta">
@@ -319,7 +313,7 @@ export function RaLandingPage() {
                 </div>
                 <div className="cta-row" style={{ marginTop: 6 }}>
                   <Link
-                    to="/ra/docs/$slug"
+                    to="/vlint/docs/$slug"
                     params={{ slug: doc.slug }}
                     className="sl-link"
                   >
@@ -341,7 +335,7 @@ export function RaLandingPage() {
           </div>
 
           <div style={{ display: "grid", gap: 16, marginTop: 20 }}>
-            {RA_FAQ_ITEMS.map((item) => (
+            {VLINT_FAQ_ITEMS.map((item) => (
               <article
                 key={item.q}
                 style={{
@@ -364,45 +358,45 @@ export function RaLandingPage() {
   );
 }
 
-export function RaDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
-  const doc = getRaDocBySlug(slug);
+export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
+  const doc = getVlintDocBySlug(slug);
   const [viewMode, setViewMode] = useState<"editorial" | "markdown">("editorial");
 
   if (!doc) {
     return (
       <section className="panel t-paper">
         <div className="panel-inner">
-          <h1 className="docs-title">ra guide not found.</h1>
-          <p className="docs-desc">Choose a guide from the ra documentation hub.</p>
-          <Link to="/ra" className="btn btn-primary">
-            Back to ra
+          <h1 className="docs-title">vlint guide not found.</h1>
+          <p className="docs-desc">Choose a guide from the vlint documentation hub.</p>
+          <Link to="/vlint" className="btn btn-primary">
+            Back to vlint
           </Link>
         </div>
       </section>
     );
   }
 
-  const { prev, next } = getAdjacentRaDocs(doc.slug);
-  const fullMarkdown = renderRaDocMarkdown(doc, SITE_META.url);
+  const { prev, next } = getAdjacentVlintDocs(doc.slug);
+  const fullMarkdown = renderVlintDocMarkdown(doc, SITE_META.url);
 
   return (
     <section className="panel t-paper">
       <div className="panel-inner">
         <div className="docs-shell" style={{ marginTop: 0 }}>
-          <aside className="docs-sidebar" aria-label="ra documentation navigation">
+          <aside className="docs-sidebar" aria-label="vlint documentation navigation">
             <div className="docs-group">
-              <div className="docs-group-label">ra Visual Linter</div>
-              <Link to="/ra" className="docs-nav-link">
+              <div className="docs-group-label">vlint Visual Linter</div>
+              <Link to="/vlint" className="docs-nav-link">
                 ← Overview
               </Link>
             </div>
-            {RA_DOC_GROUPS.map((group) => (
+            {VLINT_DOC_GROUPS.map((group) => (
               <div key={group} className="docs-group">
                 <div className="docs-group-label">{group}</div>
-                {RA_DOC_PAGES.filter((d) => d.group === group).map((item) => (
+                {VLINT_DOC_PAGES.filter((d) => d.group === group).map((item) => (
                   <Link
                     key={item.slug}
-                    to="/ra/docs/$slug"
+                    to="/vlint/docs/$slug"
                     params={{ slug: item.slug }}
                     className={`docs-nav-link${item.slug === doc.slug ? " active" : ""}`}
                   >
@@ -415,7 +409,7 @@ export function RaDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
 
           <article className="docs-article">
             <div className="docs-header">
-              <div className="eyebrow-quiet">ra · {doc.group}</div>
+              <div className="eyebrow-quiet">vlint · {doc.group}</div>
               <h1 className="docs-title">{doc.title}</h1>
               <p className="docs-desc">{doc.lead}</p>
               <div className="docs-meta-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
@@ -519,7 +513,7 @@ export function RaDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
             )}
 
             <nav
-              aria-label="Adjacent ra guides"
+              aria-label="Adjacent vlint guides"
               style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -532,7 +526,7 @@ export function RaDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
               <div>
                 {prev && (
                   <Link
-                    to="/ra/docs/$slug"
+                    to="/vlint/docs/$slug"
                     params={{ slug: prev.slug }}
                     className="sl-link"
                   >
@@ -543,7 +537,7 @@ export function RaDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
               <div>
                 {next && (
                   <Link
-                    to="/ra/docs/$slug"
+                    to="/vlint/docs/$slug"
                     params={{ slug: next.slug }}
                     className="sl-link"
                   >

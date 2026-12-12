@@ -125,7 +125,7 @@ function MiniAppChrome({
   );
 }
 
-/** Decorative non-text skeleton bars so background app chrome never triggers false overlap/covered findings in ra. */
+/** Decorative non-text skeleton bars so background app chrome never triggers false overlap/covered findings in vlint. */
 function WireframeLines({
   count = 4,
   dimmed = false,
@@ -1443,8 +1443,8 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
   const [portalOpen, setPortalOpen] = useState(false);
 
   const items = [
-    { id: "look", group: "Verify", label: "Run ra look", shortcut: "mod+l" },
-    { id: "check", group: "Verify", label: "Run ra check", shortcut: "mod+enter" },
+    { id: "look", group: "Verify", label: "Run vlint look", shortcut: "mod+l" },
+    { id: "check", group: "Verify", label: "Run vlint check", shortcut: "mod+enter" },
     { id: "rotate", group: "Session", label: "Rotate active lease", shortcut: "mod+r" },
   ] as const;
 
@@ -1511,8 +1511,8 @@ function CommandPaletteSpecimen({ broken, surface }: SpecimenProps) {
               <div style={{ color: palette.errInk, fontWeight: 700, fontSize: 11 }}>
                 Flat unsearchable dump (missing combobox + kbd hints)
               </div>
-              <div>Run ra look</div>
-              <div>Run ra check</div>
+              <div>Run vlint look</div>
+              <div>Run vlint check</div>
               <div>Rotate active lease</div>
               <div>Open settings</div>
             </div>
@@ -1669,15 +1669,15 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
               items: [
                 {
                   id: "look",
-                  label: "ra look",
+                  label: "vlint look",
                   shortcut: "mod+l",
-                  onAction: () => toast.push({ title: "Selected ra look", tone: "ok" }),
+                  onAction: () => toast.push({ title: "Selected vlint look", tone: "ok" }),
                 },
                 {
                   id: "check",
-                  label: "ra check",
+                  label: "vlint check",
                   shortcut: "mod+enter",
-                  onAction: () => toast.push({ title: "Selected ra check", tone: "ok" }),
+                  onAction: () => toast.push({ title: "Selected vlint check", tone: "ok" }),
                 },
               ],
             },
@@ -1747,7 +1747,7 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
               </div>
               <button
                 type="button"
-                onClick={() => toast.push({ title: "Ran ra look", tone: "ok" })}
+                onClick={() => toast.push({ title: "Ran vlint look", tone: "ok" })}
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -1763,12 +1763,12 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                   cursor: "pointer",
                 }}
               >
-                <span>ra look</span>
+                <span>vlint look</span>
                 <Kbd keys="mod+l" />
               </button>
               <button
                 type="button"
-                onClick={() => toast.push({ title: "Ran ra check", tone: "ok" })}
+                onClick={() => toast.push({ title: "Ran vlint check", tone: "ok" })}
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -1783,7 +1783,7 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                   cursor: "pointer",
                 }}
               >
-                <span>ra check</span>
+                <span>vlint check</span>
                 <Kbd keys="mod+enter" />
               </button>
               <div style={{ height: 1, background: palette.rule, margin: "2px 4px" }} />
@@ -1825,9 +1825,9 @@ function DropdownMenuSpecimen({ broken, surface }: SpecimenProps) {
                 gap: 4,
               }}
             >
-              <div>ra look</div>
+              <div>vlint look</div>
               <div style={{ color: palette.errInk, fontWeight: 700 }}>Delete all sessions!</div>
-              <div>ra check</div>
+              <div>vlint check</div>
               <div>Clipped fourth option</div>
             </div>
           ) : null}
@@ -2058,7 +2058,7 @@ function ComboboxSpecimen({ broken, surface }: SpecimenProps) {
   const [selectedModel, setSelectedModel] = useState("claude");
   const [query, setQuery] = useState("claude");
 
-  // EXACT ra `combobox` broken proof fixture (must preserve!)
+  // EXACT vlint `combobox` broken proof fixture (must preserve!)
   if (broken) {
     return (
       <div>
@@ -3262,7 +3262,7 @@ function SpecimenContent(props: SpecimenProps) {
 
   const [stepIdx, setStepIdx] = useState(1);
   const [switchOn, setSwitchOn] = useState(true);
-  const [chips, setChips] = useState<string[]>(["components", "layout", "ra"]);
+  const [chips, setChips] = useState<string[]>(["components", "layout", "vlint"]);
   const [checkA, setCheckA] = useState(true);
   const [checkB, setCheckB] = useState(true);
   const [radioVal, setRadioVal] = useState("auto");
@@ -3366,7 +3366,7 @@ function SpecimenContent(props: SpecimenProps) {
           }}
         >
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, fontSize: 11.5 }}>
-            {["Overview", "PBT", "DST", "ra Lint", "Tokens", "Accessibility"].map((t) => (
+            {["Overview", "PBT", "DST", "vlint Lint", "Tokens", "Accessibility"].map((t) => (
               <span
                 key={t}
                 style={{
@@ -3407,8 +3407,8 @@ function SpecimenContent(props: SpecimenProps) {
               ),
             },
             {
-              id: "ra",
-              label: "ra lint",
+              id: "vlint",
+              label: "vlint lint",
               content: (
                 <p style={{ margin: 0, fontSize: 13 }}>
                   Rendered Chromium layout and painted contrast checks.
@@ -3527,8 +3527,8 @@ function SpecimenContent(props: SpecimenProps) {
         </div>
       ) : (
         <EmptyState
-          title="No failed ra findings"
-          description="Run ra look against a route to populate geometry and contrast diagnostics."
+          title="No failed vlint findings"
+          description="Run vlint look against a route to populate geometry and contrast diagnostics."
           primaryAction={{
             label: "Run sample check",
             onClick: () => toast.push({ title: "Sample check passed (0 findings)", tone: "ok" }),
@@ -3595,14 +3595,14 @@ function SpecimenContent(props: SpecimenProps) {
         <Stepper
           currentIndex={stepIdx}
           onStepSelect={setStepIdx}
-          steps={[{ label: "Snap baseline" }, { label: "Edit CSS" }, { label: "ra check" }]}
+          steps={[{ label: "Snap baseline" }, { label: "Edit CSS" }, { label: "vlint check" }]}
         />
       );
 
     case "chip":
       return broken ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-          {["components", "layout", "ra"].map((item) => (
+          {["components", "layout", "vlint"].map((item) => (
             <span
               key={item}
               style={{
@@ -3634,7 +3634,7 @@ function SpecimenContent(props: SpecimenProps) {
           {chips.length === 0 ? (
             <MiniActionBtn
               palette={palette}
-              onClick={() => setChips(["components", "layout", "ra"])}
+              onClick={() => setChips(["components", "layout", "vlint"])}
             >
               Restore chips
             </MiniActionBtn>
@@ -3655,7 +3655,7 @@ function SpecimenContent(props: SpecimenProps) {
               fontSize: 12,
             }}
           >
-            Click here to view all 17 enforced visual verification findings in ra v0.5.0
+            Click here to view all 17 enforced visual verification findings in vlint
           </span>
           <SpecimenCue tone="err" palette={palette}>
             Paragraph stuffed into a status badge
@@ -3818,7 +3818,7 @@ function SpecimenContent(props: SpecimenProps) {
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%" }}>
-          <ProgressBar label="ra check states verified" value={progressVal} max={20} showValue />
+          <ProgressBar label="vlint check states verified" value={progressVal} max={20} showValue />
           <div style={{ display: "flex", gap: 6 }}>
             <MiniActionBtn
               palette={palette}
@@ -3990,7 +3990,7 @@ function SpecimenContent(props: SpecimenProps) {
                 ? `Attached: ${attachedFile}`
                 : dragActive
                   ? "Release to inspect trace"
-                  : "Drop ra JSON report or browse files"}
+                  : "Drop vlint JSON report or browse files"}
             </strong>
             <span style={{ fontSize: 11.5, color: palette.muted }}>
               Accepts .json, .har · max 5 MB
@@ -4005,7 +4005,7 @@ function SpecimenContent(props: SpecimenProps) {
               </MiniActionBtn>
               <MiniActionBtn
                 palette={palette}
-                onClick={() => setAttachedFile((f) => (f ? null : "ra-report-04.json"))}
+                onClick={() => setAttachedFile((f) => (f ? null : "vlint-report-04.json"))}
               >
                 {attachedFile ? "Clear file" : "Attach sample"}
               </MiniActionBtn>
@@ -4295,7 +4295,7 @@ function SpecimenContent(props: SpecimenProps) {
         >
           {[
             { title: "Starter", desc: "Core CLI", cta: "Free" },
-            { title: "Team Verification Pro", desc: "Full ra visual lint + multi-viewport CI checks", cta: "Run" },
+            { title: "Team Verification Pro", desc: "Full vlint visual lint + multi-viewport CI checks", cta: "Run" },
             { title: "Custom", desc: "Dedicated pool", cta: "Talk" },
           ].map((card) => (
             <div
@@ -4386,7 +4386,7 @@ function SpecimenContent(props: SpecimenProps) {
 
     case "flex-truncation":
     case "defect-spill":
-      // EXACT ra `spill` broken proof fixture (must preserve!)
+      // EXACT vlint `spill` broken proof fixture (must preserve!)
       return broken ? (
         <div
           style={{
@@ -4456,7 +4456,7 @@ function SpecimenContent(props: SpecimenProps) {
 
     case "stacking-context":
     case "defect-covered":
-      // EXACT ra `covered` broken proof fixture (must preserve!)
+      // EXACT vlint `covered` broken proof fixture (must preserve!)
       return broken ? (
         <div style={{ position: "relative", display: "inline-block" }}>
           <button type="button" className="btn btn-primary">
@@ -4647,7 +4647,7 @@ function SpecimenContent(props: SpecimenProps) {
 
     case "contrast-surface":
     case "defect-contrast":
-      // EXACT ra `contrast` broken proof fixture (must preserve!)
+      // EXACT vlint `contrast` broken proof fixture (must preserve!)
       return broken ? (
         <div style={{ padding: 14, borderRadius: 8, background: "#ededeb", color: "#c9c9c5" }}>
           Low-contrast caption fails WCAG AA 4.5:1 painted pixel ratio
@@ -4734,7 +4734,7 @@ function SpecimenContent(props: SpecimenProps) {
 
     case "touch-target":
     case "defect-small-target":
-      // EXACT ra `small-target` broken proof fixture (must preserve!)
+      // EXACT vlint `small-target` broken proof fixture (must preserve!)
       return broken ? (
         <div style={{ display: "flex", gap: 2 }}>
           <button type="button" style={{ width: 16, height: 16, padding: 0, fontSize: 10 }}>
@@ -4799,9 +4799,9 @@ function SpecimenContent(props: SpecimenProps) {
         </div>
       );
 
-    /* --- Visual Defects & Exact ra Proof Fixtures --- */
+    /* --- Visual Defects & Exact vlint Proof Fixtures --- */
     case "defect-page-scroll":
-      // EXACT ra `page-scroll` broken proof fixture (must preserve!)
+      // EXACT vlint `page-scroll` broken proof fixture (must preserve!)
       return broken ? (
         <div
           style={{
@@ -4831,7 +4831,7 @@ function SpecimenContent(props: SpecimenProps) {
       );
 
     case "defect-cut-off":
-      // EXACT ra `cut-off` broken proof fixture (must preserve!)
+      // EXACT vlint `cut-off` broken proof fixture (must preserve!)
       return broken ? (
         <div
           style={{
@@ -4864,7 +4864,7 @@ function SpecimenContent(props: SpecimenProps) {
       );
 
     case "defect-overlap":
-      // EXACT ra `overlap` broken proof fixture (must preserve!)
+      // EXACT vlint `overlap` broken proof fixture (must preserve!)
       return broken ? (
         <div style={{ position: "relative", height: 48 }}>
           <div style={{ lineHeight: "10px", fontSize: 15 }}>
@@ -4882,7 +4882,7 @@ function SpecimenContent(props: SpecimenProps) {
       );
 
     case "defect-no-name":
-      // EXACT ra `no-name` broken proof fixture (must preserve!)
+      // EXACT vlint `no-name` broken proof fixture (must preserve!)
       return broken ? (
         <button type="button" className="btn" style={{ minWidth: 44, minHeight: 44 }}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -5335,7 +5335,7 @@ export function VocabSpecimenLab({
                   flexShrink: 0,
                 }}
               />
-              <span>ra check ·</span>
+              <span>vlint check ·</span>
               <code
                 style={{
                   color: "#f2f2f0",

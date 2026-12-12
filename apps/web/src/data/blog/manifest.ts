@@ -11,7 +11,18 @@ export interface BlogNavItem {
   readonly title: string;
 }
 
+export const CUMULUS_ARTICLE: BlogNavItem = {
+  slug: "documentation-drift",
+  title: "How to catch documentation drift in a docs as code workflow",
+  dek: "A command learned to accept GitLab URLs. Its manual said it would refuse them. Replaying the change shows where a code review can catch the mismatch.",
+  category: "Documentation",
+  publishedAt: "2026-12-12",
+  readingMinutes: 4,
+  indexable: true,
+};
+
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
+  CUMULUS_ARTICLE,
   {
     slug: "claude-code-pricing-and-real-session-costs",
     title: "Claude Code pricing and session costs measured locally",
@@ -114,7 +125,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "visual-linting-without-screenshots",
     title: "Visual linting without screenshots: catching CSS bugs in Chromium",
-    dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How ra lints rendered Chromium geometry and painted pixels directly.",
+    dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How vlint lints rendered Chromium geometry and painted pixels directly.",
     category: "Visual linting",
     publishedAt: "2026-12-08",
     readingMinutes: 12,
@@ -158,7 +169,10 @@ export function suiteLlmsSection(origin: string): string {
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
-    `- [ra Visual Linter](${base}/ra.md): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
+    `- [Developer tools](${base}/developers.md): Check documentation, requirements, and web UI changes.`,
+    `- [Cumulus](${base}/cumulus.md): Trace source changes to passages in your documentation.`,
+    `- [vapor-spec](https://github.com/vaportown/vapor-spec): Trace Vapor requirements to code and tests.`,
+    `- [vlint Visual Linter](${base}/vlint.md): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
     `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
     `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
     `- [Building Vapor (Buildlog)](${base}/buildlog.md): Multi-slice daily velocity log covering tokens, lines of code, per-project PR traffic, and 24-hour activity grids.`,

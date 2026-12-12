@@ -41,9 +41,21 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Shared macOS WebKit profiles, Compare-And-Swap DOM epochs, and native 2FA handoff.",
   },
   {
-    path: "/ra",
-    mdPath: "/ra.md",
-    label: "ra Visual Linter & User Journeys",
+    path: "/developers",
+    mdPath: "/developers.md",
+    label: "Developer tools",
+    summary: "Check documentation, requirement references, and rendered UI with Cumulus, vapor-spec, and vlint.",
+  },
+  {
+    path: "/cumulus",
+    mdPath: "/cumulus.md",
+    label: "Cumulus",
+    summary: "Use a Git diff to find passages that need review.",
+  },
+  {
+    path: "/vlint",
+    mdPath: "/vlint.md",
+    label: "vlint Visual Linter & User Journeys",
     summary: "Deterministic WCAG AA visual linting and user-journey verification for coding agents.",
   },
   {

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "documents": [
+    "apps/web/src/*.tsx",
+    "apps/web/src/data/*.ts"
+  ],
+  "claims": {
+    "tools.cumulus": {
+      "statement": "Cumulus finds passages affected by a source change.",
+      "review": "Run ./cumulus demo and compare the displayed lines and JSON pointer with the example.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "cumulus"
+        }
+      ],
+      "terms": [
+        "cumulus affected",
+        "./cumulus demo"
+      ],
+      "targets": [],
+      "mentions": [
+        "./cumulus demo",
+        "cumulus affected --since"
+      ]
+    },
+    "tools.spec": {
+      "statement": "vapor-spec checks citations to requirements.",
+      "review": "Run the example statement lookup and check the marker syntax in the spec guide.",
+      "sources": [
+        {
+          "repository": "spec",
+          "path": "README.md"
+        }
+      ],
+      "terms": [
+        "vapor_spec show"
+      ],
+      "targets": [],
+      "mentions": [
+        "vapor_spec show"
+      ]
+    },
+    "tools.vlint": {
+      "statement": "vlint checks rendered pages in Chromium.",
+      "review": "Install the linked release in a temporary project and run the page example.",
+      "sources": [
+        {
+          "repository": "vlint",
+          "path": "src/cli.ts"
+        },
+        {
+          "repository": "vlint",
+          "path": "package.json",
+          "pointer": "/bin/vlint"
+        }
+      ],
+      "terms": [
+        "finding kinds"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "export const VLINT_INSTALL"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "export const VLINT_VERSION"
+        }
+      ],
+      "mentions": [
+        "vlint look http",
+        "vlint check ",
+        "VLINT_RELEASE"
+      ]
+    },
+    "cli.platforms": {
+      "statement": "The CLI installer offers Linux x86_64 and ARM64 builds and Apple silicon macOS builds.",
+      "review": "Compare the installer cases with assets on the latest stable release. Check app requirements separately.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh"
+        }
+      ],
+      "terms": [
+        "macOS (Apple silicon) and Linux",
+        "Linux (x86_64"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/routes/HomePage.tsx",
+          "quote": "macOS (Apple silicon) and Linux (x86_64, ARM64)"
+        },
+        {
+          "path": "apps/web/src/routes/HomePage.tsx",
+          "quote": "Linux x86_64 and ARM64"
+        },
+        {
+          "path": "apps/web/src/routes/HomePage.tsx",
+          "quote": "Free on macOS 14+ (Apple silicon) and Linux"
+        }
+      ],
+      "mentions": [
+        "Linux x86_64 and ARM64",
+        "Linux (x86_64",
+        "macOS and Linux CLI",
+        "on macOS and Linux. Vapor Pro"
+      ]
+    },
+    "cli.license": {
+      "statement": "Vapor CLI uses FSL-1.1-MIT.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "LICENSE",
+          "contains": "FSL-1.1-MIT"
+        }
+      ],
+      "mentions": [
+        "under FSL-1.1-MIT",
+        "\u00b7 FSL-1.1-MIT",
+        "FSL-1.1-MIT with no",
+        "FSL-1.1-MIT on GitHub"
+      ],
+      "review": "Read the license and check the scope of each product reference."
+    },
+    "pro.monthly": {
+      "statement": "Compare mentions of the monthly price with the active Vapor Pro plan.",
+      "sources": [
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx"
+        }
+      ],
+      "mentions": [
+        "$10/mo"
+      ],
+      "terms": [
+        "$10 per month"
+      ],
+      "review": "Confirm the amount and currency against the active monthly plan before publishing. Pricing page edits trigger review but cannot establish the amount."
+    }
+  }
+}

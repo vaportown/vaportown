@@ -56,8 +56,8 @@ const CODE_TOKEN_GATE = `/* Dark mode color palette tokens evaluated across 5 pa
   --vb-tint-teal: color-mix(in srgb, var(--ok) 10%, var(--paper));
 }`;
 
-const CODE_RA_THEME_VIEWS = `// ra.config.ts: built-in scheme + attrs theme views (vaportown/ra#41)
-import { defineConfig } from "@hraness/ra";
+const CODE_RA_THEME_VIEWS = `// vlint.config.ts: built-in scheme + attrs theme views (vaportown/vlint#41)
+import { defineConfig } from "@vaportown/vlint";
 
 export default defineConfig({
   views: [
@@ -84,7 +84,7 @@ node --import tsx --test tests/pbt/theme-contrast-pbt.test.ts
 
 # 2. Pair it with Chromium rendered geometry, SVG fill, and painted contrast checks
 npm run build
-npx ra check --url http://127.0.0.1:4173`;
+npx vlint check --url http://127.0.0.1:4173`;
 
 interface ApproachComparisonRow {
   readonly approach: string;
@@ -104,11 +104,11 @@ const APPROACH_ROWS: readonly ApproachComparisonRow[] = [
     betterThanTokenGateAt: "Baseline",
   },
   {
-    approach: "Deterministic Chromium linter (ra)",
+    approach: "Deterministic Chromium linter (vlint)",
     runtime: "3 to 15 s in Chromium",
     multiPaletteCoverage: "Built-in scheme + attrs views (data-theme, data-palette)",
     catchesInvisibleSvg:
-      "Yes (vaportown/ra#41): handles dRGB < 12 fallback and SVG text/tspan fills",
+      "Yes (vaportown/vlint#41): handles dRGB < 12 fallback and SVG text/tspan fills",
     betterThanTokenGateAt:
       "Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs",
   },
@@ -136,7 +136,7 @@ const FAQS: readonly BlogFaqItem[] = [
   {
     question: "How do you check and test color contrast for accessibility in dark mode?",
     answer:
-      "Pair two complementary checks: run a build-time CSS token evaluator in Node (~2 ms) that resolves CSS light-dark() and color-mix() across every palette and polarity against WCAG 2.1 and 2.2 (4.5:1 normal text) plus APCA Lc, and run a rendered Chromium visual linter such as ra across dark scheme and data-palette views to verify painted pixels over gradients, translucent layers, and SVG elements.",
+      "Pair two complementary checks: run a build-time CSS token evaluator in Node (~2 ms) that resolves CSS light-dark() and color-mix() across every palette and polarity against WCAG 2.1 and 2.2 (4.5:1 normal text) plus APCA Lc, and run a rendered Chromium visual linter such as vlint across dark scheme and data-palette views to verify painted pixels over gradients, translucent layers, and SVG elements.",
   },
   {
     question: "What is the minimum WCAG 2.1 and 2.2 contrast ratio for normal text?",
@@ -169,7 +169,7 @@ const DARK_MODE_CONTRAST_MARKDOWN = `Switching a developer site to dark mode sho
 
 To a reader in dark mode, the text vanished. The WCAG 2.1 and 2.2 contrast ratio was **1.05:1**, the APCA W3 0.0.98G-4g contrast score was **0.0 Lc**, and the Euclidean sRGB distance between ink and surface was **7.3**. Yet our Playwright accessibility testing and browser visual checks stayed green.
 
-That miss exposed three structural blind spots across pixel-diff scanners, DOM-only \`axe-core\` rules, and single-theme visual regression testing, plus a polarity flaw in relying on WCAG 2.1 and 2.2 alone for dark mode UI design. Fixing the defect led us to upgrade [ra](https://vapor.town/ra) in [vaportown/ra#41](https://github.com/vaportown/ra/pull/41), pair it with a **2 ms zero-browser CSS token evaluator**, and publish our interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](https://vapor.town/tools/theme-contrast-checker).
+That miss exposed three structural blind spots across pixel-diff scanners, DOM-only \`axe-core\` rules, and single-theme visual regression testing, plus a polarity flaw in relying on WCAG 2.1 and 2.2 alone for dark mode UI design. Fixing the defect led us to upgrade [vlint](https://vapor.town/vlint) in [vaportown/vlint#41](https://github.com/vaportown/vlint/pull/41), pair it with a **2 ms zero-browser CSS token evaluator**, and publish our interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](https://vapor.town/tools/theme-contrast-checker).
 
 ## The production bug: invisible dark mode SVG labels on charcoal
 
@@ -207,7 +207,7 @@ ${CODE_BARE_SCREENSHOT_TRAP}
 
 Running Chromium visual lint in default light mode covers one of ten shipped theme states. Even adding \`phone.dark\` tests two of ten states across five palettes (Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night).
 
-In [vaportown/ra#41](https://github.com/vaportown/ra/pull/41), \`ra\` ships all three fixes directly in Chromium: near-zero-contrast \`delta < 12\` computed-style detection, SVG \`<text>\` and \`<tspan>\` \`fill\` measurement during bare-screenshot capture, and built-in \`scheme\` and \`attrs\` theme views so any \`data-theme\` + \`data-palette\` + \`prefers-color-scheme\` combination runs in CI without custom harness glue.
+In [vaportown/vlint#41](https://github.com/vaportown/vlint/pull/41), \`vlint\` ships all three fixes directly in Chromium: near-zero-contrast \`delta < 12\` computed-style detection, SVG \`<text>\` and \`<tspan>\` \`fill\` measurement during bare-screenshot capture, and built-in \`scheme\` and \`attrs\` theme views so any \`data-theme\` + \`data-palette\` + \`prefers-color-scheme\` combination runs in CI without custom harness glue.
 
 \`\`\`ts
 ${CODE_RA_THEME_VIEWS}
@@ -239,12 +239,12 @@ ${CODE_TOKEN_GATE}
 
 ## Closing the gap in 2 ms before Chromium boots
 
-Zero-browser CSS token evaluation, rendered Chromium linting in \`ra\`, DOM-only \`axe-core\` audits, and Playwright visual regression testing solve different layers of dark mode accessibility:
+Zero-browser CSS token evaluation, rendered Chromium linting in \`vlint\`, DOM-only \`axe-core\` audits, and Playwright visual regression testing solve different layers of dark mode accessibility:
 
 | Approach | Runtime | Multi-palette coverage | Catches invisible dark SVG? | Better than build-time token gating at |
 | --- | --- | --- | --- | --- |
 | **Build-time CSS token evaluator** | ~2 ms (zero browser) | All 5 palettes x 2 polarities (110 pairs per PR) | Yes: evaluates CSS \`light-dark()\`, \`color-mix()\`, and bans raw hex/rgba literals | Baseline |
-| **Deterministic Chromium linter (ra)** | 3 to 15 s in Chromium | Built-in \`scheme\` + \`attrs\` views (\`data-theme\`, \`data-palette\`) | Yes (\`vaportown/ra#41\`): handles \`dRGB < 12\` fallback and SVG \`text\`/\`tspan\` fills | Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs |
+| **Deterministic Chromium linter (vlint)** | 3 to 15 s in Chromium | Built-in \`scheme\` + \`attrs\` views (\`data-theme\`, \`data-palette\`) | Yes (\`vaportown/vlint#41\`): handles \`dRGB < 12\` fallback and SVG \`text\`/\`tspan\` fills | Gradients, photos, WebGL canvases, translucent overlays, and cascade bugs |
 | **Playwright accessibility testing (axe-core)** | 1 to 4 s in browser | Single active theme unless looped per palette and scheme | Partial: marks SVG graphics and layered \`color-mix()\` backgrounds incomplete | ARIA semantics, landmark hierarchy, form labels, and keyboard focus order |
 | **Playwright visual regression testing (toHaveScreenshot, Percy)** | 10 to 45 s per suite | Requires approved baseline PNGs per palette and polarity | No: approves broken dark text whenever it enters the initial baseline | Catching unintended visual drift in locked component libraries |
 
@@ -257,7 +257,7 @@ In our repository, the zero-browser gate runs two checks inside \`node --test\` 
 ${CODE_RUN_GATE}
 \`\`\`
 
-Paste your own \`:root\`, \`[data-theme]\`, and \`[data-palette]\` CSS into the interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](/tools/theme-contrast-checker) to audit every palette and polarity live in your browser and copy a zero-dependency \`node --test\` file into your CI pipeline. Pair it with [ra](/ra) for rendered Chromium geometry, SVG fill, and painted pixel verification.
+Paste your own \`:root\`, \`[data-theme]\`, and \`[data-palette]\` CSS into the interactive [Dark Mode Color Palette, WCAG 2.2, and APCA Contrast Checker](/tools/theme-contrast-checker) to audit every palette and polarity live in your browser and copy a zero-dependency \`node --test\` file into your CI pipeline. Pair it with [vlint](/vlint) for rendered Chromium geometry, SVG fill, and painted pixel verification.
 
 ## Frequently asked questions
 
@@ -283,7 +283,7 @@ const META: BlogPostMeta = {
   highlights: [
     "Why #141414 dark mode SVG labels on #191916 charcoal (1.05:1 WCAG, 0.0 Lc APCA, dRGB 7.3) pass Playwright accessibility testing (axe-core) and trigger a delta < 12 skip.",
     "Why all 19 pairs in Vapor's 110-pair audit that pass WCAG 2.1 and 2.2 AA (4.5:1) while scoring below 60 Lc APCA appear exclusively in dark mode.",
-    "How ra (vaportown/ra#41) plus a 2 ms CSS light-dark() and color-mix() token gate verifies 5 palettes x 2 polarities before Chromium boots.",
+    "How vlint (vaportown/vlint#41) plus a 2 ms CSS light-dark() and color-mix() token gate verifies 5 palettes x 2 polarities before Chromium boots.",
   ],
   faqs: FAQS,
   review: {
@@ -330,11 +330,11 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
         testing and painted browser checks passed with zero findings. Diagnosing
         that miss led us to ship all three Chromium fixes in{" "}
         <a
-          href="https://github.com/vaportown/ra/pull/41"
+          href="https://github.com/vaportown/vlint/pull/41"
           target="_blank"
           rel="noreferrer"
         >
-          vaportown/ra#41
+          vaportown/vlint#41
         </a>{" "}
         and build a 2 ms zero-browser token gate alongside our{" "}
         <MarginTerm noteId="note-contrast-tool" number={1}>
@@ -349,7 +349,7 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
         dark panel, the pixel delta drops below the noise floor (
         <code>dRGB &lt; 12</code>) and the scanner assumes no text was drawn,
         while DOM-only <code>axe-core</code> rules skip inline SVG fills. Pairing{" "}
-        <Link to="/ra">ra</Link> in Chromium with a 2 ms build-time CSS{" "}
+        <Link to="/vlint">vlint</Link> in Chromium with a 2 ms build-time CSS{" "}
         <code>light-dark()</code> and <code>color-mix()</code> token gate stops
         dark-mode regressions across every palette before a browser starts.
       </TakeawayCard>
@@ -444,13 +444,13 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       <p>
         In{" "}
         <a
-          href="https://github.com/vaportown/ra/pull/41"
+          href="https://github.com/vaportown/vlint/pull/41"
           target="_blank"
           rel="noreferrer"
         >
-          vaportown/ra#41
+          vaportown/vlint#41
         </a>
-        , <Link to="/ra">ra</Link> ships all three Chromium fixes: near-zero
+        , <Link to="/vlint">vlint</Link> ships all three Chromium fixes: near-zero
         contrast <code>delta &lt; 12</code> computed-style detection, inline SVG{" "}
         <code>&lt;text&gt;</code> and <code>&lt;tspan&gt;</code> fill
         measurement, and built-in <code>scheme</code> and <code>attrs</code>{" "}
@@ -460,7 +460,7 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       <CodeBlock
         code={CODE_RA_THEME_VIEWS}
         lang="ts"
-        title="Declaring dark scheme and data-palette views in ra.config.ts (vaportown/ra#41)"
+        title="Declaring dark scheme and data-palette views in vlint.config.ts (vaportown/vlint#41)"
       />
 
       <SectionHeading id="wcag-vs-apca">
@@ -600,7 +600,7 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
       <CodeBlock
         code={CODE_RUN_GATE}
         lang="bash"
-        title="Run the 2 ms token gate alongside ra Chromium visual checks"
+        title="Run the 2 ms token gate alongside vlint Chromium visual checks"
       />
 
       <p>
@@ -612,7 +612,7 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
         zero-dependency <code>node --test</code> gate for your repository. For
         rendered Chromium geometry, SVG fill measurement, and painted contrast
         checks without PNG baselines, read the{" "}
-        <Link to="/ra">ra visual linter guide</Link>.
+        <Link to="/vlint">vlint visual linter guide</Link>.
       </p>
 
       <SectionHeading id="faq">6. Common questions</SectionHeading>

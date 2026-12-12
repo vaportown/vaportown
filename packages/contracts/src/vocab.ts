@@ -44,7 +44,7 @@ export interface VocabPillarMeta {
   readonly description: string;
 }
 
-/** Real ra v0.5.0 finding kinds plus tracked roadmap checks for coverage accounting. */
+/** Real vlint finding kinds plus tracked roadmap checks for coverage accounting. */
 export type RaFindingId =
   | "reduced-motion"
   | "small-target"
@@ -237,7 +237,7 @@ export const VOCAB_DISCIPLINES: readonly VocabDisciplineMeta[] = [
     label: "Design Engineering",
     shortLabel: "Design",
     description:
-      "UI primitives, layout geometry, motion physics, surface craft, interaction accessibility, and deterministic ra visual defects.",
+      "UI primitives, layout geometry, motion physics, surface craft, interaction accessibility, and deterministic vlint visual defects.",
     pillars: ["components", "layout", "motion", "surface", "interaction", "defects"],
   },
   {
@@ -289,9 +289,9 @@ export const VOCAB_PILLARS: readonly VocabPillarMeta[] = [
   {
     id: "defects",
     discipline: "design",
-    label: "Visual Defects and ra Lint Taxonomy",
-    shortLabel: "Defects & ra",
-    description: "Failure modes coding agents introduce in CSS and DOM layout, mapped directly to deterministic ra findings.",
+    label: "Visual Defects and vlint Lint Taxonomy",
+    shortLabel: "Defects & vlint",
+    description: "Failure modes coding agents introduce in CSS and DOM layout, mapped directly to deterministic vlint findings.",
   },
   {
     id: "concurrency",

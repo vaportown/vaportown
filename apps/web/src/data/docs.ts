@@ -936,7 +936,7 @@ export CARGO_TARGET_DIR="$HOME/.cache/cargo-targets/myapp"`,
         bullets: [
           "Keep sibling worktrees outside the parent repository (for example ../myapp-<task>) so file watchers and glob searches never traverse nested checkouts.",
           "Git forbids checking out the exact same branch name in two worktrees simultaneously, preventing accidental concurrent commits to one ref.",
-          "Bind ephemeral dev servers to port 0 (or pass `PORT=0`) so concurrent Playwright or ra walk browser journeys across worktrees never collide on localhost.",
+          "Bind ephemeral dev servers to port 0 (or pass `PORT=0`) so concurrent Playwright or vlint walk browser journeys across worktrees never collide on localhost.",
         ],
       },
       {
@@ -2122,7 +2122,7 @@ vapor-browser snapshot tab_1`,
             lang: "markdown",
             code: `---
 name: verify-and-ship
-description: Run strict typecheck, fast-check property tests, and ra browser journeys before opening an auto-merge PR.
+description: Run strict typecheck, fast-check property tests, and vlint browser journeys before opening an auto-merge PR.
 ---
 
 # Verify and Ship
@@ -2130,7 +2130,7 @@ description: Run strict typecheck, fast-check property tests, and ra browser jou
 1. Create an isolated branch worktree from origin/main.
 2. Pair every pure parser, pricing, or state-machine change with a fast-check property in tests/pbt/.
 3. Run npm run typecheck && npm run test:unit && npm run test:pbt && npm run budgets.
-4. For UI changes, replay npx --no-install ra walk <journey> and inspect checkpoint PNGs.`,
+4. For UI changes, replay npx --no-install vlint walk <journey> and inspect checkpoint PNGs.`,
           },
         ],
       },
@@ -2295,7 +2295,7 @@ npx clawhub@latest install ra-ui
 npx skills add vaportown/vapor-browser
 npx skills add vaportown/vaportown
 npx skills add vaportown/vapor-trail
-npx skills add vaportown/ra`,
+npx skills add vaportown/vlint`,
           },
         ],
         table: {
@@ -2304,7 +2304,7 @@ npx skills add vaportown/ra`,
             ["Vapor Browser", "vapor-browser", "vaportown/vapor-browser", "UUIDv5 macOS WebKit profiles, --epoch snapshots, 120 Hz 2FA handoff"],
             ["Vapor CLI & Missions", "vapor", "vaportown/vaportown", "Subscription pooling, live pane rotation, Missions, and Forum"],
             ["Vapor Trail", "vapor-trail", "vaportown/vapor-trail", "4-bucket cache pricing in cents and P10-P90 quota runway"],
-            ["ra UI journeys", "ra-ui", "vaportown/ra", "Deterministic user-journey replay and WCAG contrast verification"],
+            ["vlint UI journeys", "ra-ui", "vaportown/vlint", "Deterministic user-journey replay and WCAG contrast verification"],
           ],
         },
       },

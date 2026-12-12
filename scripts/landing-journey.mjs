@@ -296,6 +296,30 @@ try {
   await page.waitForURL("**/browser#compare");
   await fits(page);
 
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${origin}/developers`);
+    await page.locator(".sl-footer-links a[href='/developers']").waitFor({ state: "attached" });
+    await page.locator(".dev-row a[href='/cumulus']").waitFor();
+    await fits(page);
+    await checkpoint(page, `developers-${width}.png`);
+    await page.locator(".dev-row a[href='/cumulus']").click();
+    await page.locator(".sl-footer-wrap").waitFor({ state: "attached" });
+    const result = page.locator(".dev-result");
+    await result.getByText(/README.md:2/).waitFor();
+    await fits(page);
+    await checkpoint(page, `cumulus-${width}.png`);
+    await page.getByRole("button", { name: "Edit color" }).click();
+    await result.getByText("/os", { exact: true }).waitFor();
+    await fits(page);
+    await page.getByRole("button", { name: "Remove Linux" }).click();
+    await result.getByText(/install.md:4/).waitFor();
+    await page.goto(`${origin}/ra/docs/what-it-finds?ref=test`);
+    await page.waitForURL("**/vlint/docs/findings?ref=test");
+    await page.getByText(/sticky-gap/).first().waitFor();
+    await fits(page);
+  }
+
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [

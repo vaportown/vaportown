@@ -366,6 +366,26 @@
           "action": "Start teaching in the sample browser on a 320px phone and filter deployments.",
           "expect": "The website, handoff footer and action list fit and the captured click is visible.",
           "image": "08-workflow-phone.png"
+        },
+        {
+          "action": "Open developer tools and select Cumulus.",
+          "expect": "Each tool links to its source and shows an example command.",
+          "image": "developers-1440.png"
+        },
+        {
+          "action": "Switch between editing the color and removing Linux.",
+          "expect": "Only the platform change flags both passages.",
+          "image": "cumulus-1440.png"
+        },
+        {
+          "action": "Open developer tools on a 320px phone.",
+          "expect": "The tool list fits the viewport.",
+          "image": "developers-320.png"
+        },
+        {
+          "action": "Repeat the sample change on the phone and follow a legacy linter guide link.",
+          "expect": "The sample fits and the link opens the vlint finding reference.",
+          "image": "cumulus-320.png"
         }
       ],
       "run": [
@@ -377,6 +397,8 @@
         "apps/web/src/routes/HarnessPage.tsx",
         "apps/web/src/routes/AppPage.tsx",
         "apps/web/src/routes/StudioPage.tsx",
+        "apps/web/src/routes/DeveloperPages.tsx",
+        "apps/web/src/routes/VlintPage.tsx",
         "apps/web/src/routes/ForumPage.tsx",
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/ComparePage.tsx",
@@ -725,8 +747,8 @@
       "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs and pass its loopback address as VAPOR_URL. Run with the pinned Playwright Chromium.",
       "steps": [
         {
-          "action": "Open /blog on desktop and inspect all four published engineering essays.",
-          "expect": "The index lists all four published essays with categories, reading times, key findings, Raw .md links, and RSS.",
+          "action": "Open /blog on desktop and inspect the published engineering essays.",
+          "expect": "The index lists published essays with categories, reading times, key findings, Raw .md links, and RSS.",
           "image": "01-blog-index.png"
         },
         {
@@ -746,12 +768,12 @@
         },
         {
           "action": "Open the agent browser essay, exercise the architecture map, and fetch /blog/<slug>.md, /blog/rss.xml, and /llms.txt.",
-          "expect": "All three figures render cleanly; Markdown twins include margin-note blockquotes, and RSS 2.0 and /llms.txt list all four essays.",
+          "expect": "The browser essay shows its figures. The Cumulus article links to the product and includes its example marker in Markdown. RSS and /llms.txt list the article.",
           "image": "05-post-browsers.png"
         },
         {
-          "action": "Visit an unknown essay URL (/blog/no-such-essay), follow Browse all essays, and inspect /blog and all four essays on a 320px phone.",
-          "expect": "Unknown slugs show a recovery view returning to /blog, and on a 320px phone margin notes stack directly below their anchor paragraphs with zero horizontal overflow.",
+          "action": "Visit an unknown essay URL (/blog/no-such-essay), follow Vapor home and Blog, and inspect the index and selected essays on a 320px phone.",
+          "expect": "Unknown slugs return 404 with a link home. On a 320px phone margin notes stack below their paragraphs and each essay fits the screen.",
           "image": "06-blog-phone.png"
         }
       ],
@@ -764,6 +786,7 @@
         "apps/web/src/styles/blog.css",
         "apps/web/src/data/blog/manifest.ts",
         "apps/web/src/data/blog/index.tsx",
+        "apps/web/src/data/blog/post-cumulus.tsx",
         "apps/web/src/data/blog/post-vapor-trail.tsx",
         "apps/web/src/data/blog/post-verification.tsx",
         "apps/web/src/data/blog/post-rex-and-vapor.tsx",

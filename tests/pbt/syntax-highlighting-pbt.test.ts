@@ -21,7 +21,7 @@ import * as docsMod from "../../apps/web/src/data/docs.ts";
 import * as compMod from "../../apps/web/src/data/comparisons.ts";
 import * as forumMod from "../../apps/web/src/data/forum-threads.ts";
 import * as privacyMod from "../../apps/web/src/data/privacy.ts";
-import * as raMod from "../../apps/web/src/data/ra-docs.ts";
+import * as vlintMod from "../../apps/web/src/data/vlint-docs.ts";
 import * as tmplMod from "../../apps/web/src/data/templates.ts";
 import * as modelMod from "../../apps/web/src/data/models.ts";
 import * as marketingMod from "../../apps/web/src/data/marketing-markdown.ts";
@@ -247,7 +247,7 @@ function collectPublishedCodeBlocks(): ExtractedBlock[] {
   walkObj("comparisons", compMod);
   walkObj("forum", forumMod);
   walkObj("privacy", privacyMod);
-  walkObj("ra", raMod);
+  walkObj("vlint", vlintMod);
   walkObj("templates", tmplMod);
   walkObj("models", modelMod);
   walkObj("marketing", marketingMod);
@@ -319,7 +319,7 @@ describe("Site-wide syntax highlighting invariants", () => {
     assert.deepEqual(violations, [], `Syntax-highlighting source lint failures:\n${violations.join("\n")}`);
   });
 
-  it("highlights every published code block across blog, docs, ra, templates, models, forum, compare, and privacy", async () => {
+  it("highlights every published code block across blog, docs, vlint, templates, models, forum, compare, and privacy", async () => {
     const blocks = collectPublishedCodeBlocks();
     assert.ok(blocks.length >= 150, `Expected >= 150 published code blocks, scanned ${blocks.length}`);
 

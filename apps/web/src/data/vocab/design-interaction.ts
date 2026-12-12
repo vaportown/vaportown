@@ -45,7 +45,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make these cards feel clickable and interactive.",
       precise:
         "Implement each action item as a native button or anchor with native keyboard activation, visible hover and focus-visible states, an accessible name, and an unobstructed hit area instead of attaching onClick to a div.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
@@ -118,7 +118,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make it more obvious that users can drag or click this row.",
       precise:
         "Add a resting grip-dot signifier on the left edge, a 1px hairline border shift on hover, a focus-visible outline using --accent, and a descriptive aria-label so interactive rows read differently from static rows.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
@@ -191,7 +191,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Keep keyboard focus inside the modal when it opens.",
       precise:
         "Render the modal with native dialog.showModal() or ModalSheet from @vaportown/ui so Tab and Shift+Tab cycle strictly inside the dialog, Escape closes it, background siblings are inert, and focus returns to the opening trigger on unmount.",
-      verifyCmd: "ra check --state modal-open",
+      verifyCmd: "vlint check modal-open",
     },
     raRules: [
       {
@@ -265,7 +265,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make the tabs and toolbar work better with the keyboard.",
       precise:
         "Implement roving tabindex on the tablist so only the active tab has tabindex=0 and sibling tabs have tabindex=-1; bind ArrowLeft, ArrowRight, Home, and End to move focus and wrap across enabled tabs while keeping Tab as a single stop.",
-      verifyCmd: "ra check --state tabs-keyboard",
+      verifyCmd: "vlint check tabs-keyboard",
     },
     raRules: [
       {
@@ -309,7 +309,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
     whenToUse: [
       "Size primary touch buttons, nav triggers, and icon controls to at least 44x44 CSS pixels on phone and coarse-pointer viewports.",
       "Keep dense desktop toolbar icons at or above 24x24 CSS pixels with visible separation, or expand their hit box on touch breakpoints.",
-      "Verify rendered bounding boxes and neighbor spacing in headless Chromium at phone widths with ra.",
+      "Verify rendered bounding boxes and neighbor spacing in headless Chromium at phone widths with vlint.",
     ],
     whenNotToUse: [
       "Do not inflate inline text links inside body paragraphs with forced 44px heights, which breaks line rhythm and is exempted by WCAG 2.5.8.",
@@ -328,7 +328,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
       {
         slug: "cramped-touch-target",
-        difference: "Touch target size is the interaction guideline, whereas cramped-touch-target is the visual defect reported by ra's small-target finding.",
+        difference: "Touch target size is the interaction guideline, whereas cramped-touch-target is the visual defect reported by vlint's small-target finding.",
       },
       {
         slug: "affordance",
@@ -338,8 +338,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "Make the mobile buttons easier to tap.",
       precise:
-        "Enforce a minimum 44x44px hit box on coarse-pointer viewports and at least 24x24px with 8px gap between adjacent icon buttons on desktop so no touch control triggers ra small-target.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Enforce a minimum 44x44px hit box on coarse-pointer viewports and at least 24x24px with 8px gap between adjacent icon buttons on desktop so no touch control triggers vlint small-target.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
@@ -364,8 +364,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         a: "WCAG 2.2 Success Criterion 2.5.8 (Level AA) requires targets to be at least 24 by 24 CSS pixels unless a 24px diameter circle centered on the target does not intersect any other target. Level AAA (2.5.5) requires 44 by 44 CSS pixels.",
       },
       {
-        q: "How does ra decide whether to report a small-target finding?",
-        a: "On touch views, ra flags a control only when it is smaller than tapTarget (24px by default) and another interactive control sits close enough to hit by mistake. Isolated small controls and inline paragraph links are left alone.",
+        q: "How does vlint decide whether to report a small-target finding?",
+        a: "On touch views, vlint flags a control only when it is smaller than tapTarget (24px by default) and another interactive control sits close enough to hit by mistake. Isolated small controls and inline paragraph links are left alone.",
       },
     ],
     primaryKeyword: "touch target size",
@@ -412,7 +412,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make sure the page works with the keyboard.",
       precise:
         "Keep DOM source order aligned with visual order using zero positive tabindex attributes, add a skip link that becomes visible on focus, support Enter and Space activation on all custom triggers, and wire Escape plus arrow keys inside menus and comboboxes.",
-      verifyCmd: "ra check",
+      verifyCmd: "vlint check",
     },
     raRules: [
       {
@@ -431,7 +431,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         finding: "expect",
         status: "journey-expect",
         defectLabel: "Keyboard walkthrough step failed to focus or activate target control",
-        expectedSignal: "Every workflow in ra.journeys.json completes via keyboard steps without pointer fallback.",
+        expectedSignal: "Every workflow in vlint.journeys.json completes via keyboard steps without pointer fallback.",
       },
     ],
     specimenKind: "keyboard-roving",
@@ -444,8 +444,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         a: "Elements with tabindex greater than zero jump ahead of the entire document's natural Tab order. Maintaining source order with CSS layout and reserving tabindex for 0 and -1 keeps keyboard traversal predictable.",
       },
       {
-        q: "How does ra treat a focusable control inside aria-hidden=\"true\"?",
-        a: "ra reports a no-name finding if a control inside aria-hidden=\"true\" remains in the Tab order, because a keyboard and screen-reader user can land on it with nothing announced. Controls removed from Tab order with tabindex=\"-1\" are left alone.",
+        q: "How does vlint treat a focusable control inside aria-hidden=\"true\"?",
+        a: "vlint reports a no-name finding if a control inside aria-hidden=\"true\" remains in the Tab order, because a keyboard and screen-reader user can land on it with nothing announced. Controls removed from Tab order with tabindex=\"-1\" are left alone.",
       },
     ],
     primaryKeyword: "keyboard navigation accessibility",
@@ -492,7 +492,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make screen readers announce when filters or saves finish.",
       precise:
         "Mount a persistent role=status container with aria-live=polite and aria-atomic=true on initial render, update its text with the filtered count or save result, and use role=alert only for blocking errors.",
-      verifyCmd: "ra check --state filter-updated",
+      verifyCmd: "vlint check filter-updated",
     },
     raRules: [
       {
@@ -566,14 +566,14 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Make toggling the bookmark feel instant.",
       precise:
         "Implement optimistic UI for the toggle mutation: flip the local pressed state immediately with aria-pressed, keep the previous value for rollback, reconcile with the server response, and surface a polite error toast with retry if the request returns 4xx or 5xx.",
-      verifyCmd: "ra check --state mutation-failed",
+      verifyCmd: "vlint check mutation-failed",
     },
     raRules: [
       {
         finding: "expect",
         status: "journey-expect",
         defectLabel: "Failed mutation leaves stale optimistic state or omits error feedback",
-        expectedSignal: "Under a 500 world reply in ra.config.ts, UI reverts to the prior value and shows a retry notice.",
+        expectedSignal: "Under a 500 world reply in vlint.config.ts, UI reverts to the prior value and shows a retry notice.",
       },
       {
         finding: "console",
@@ -588,7 +588,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
     faq: [
       {
         q: "How do you test optimistic UI rollbacks deterministically?",
-        a: "Configure a named state in ra.config.ts whose world reply returns a 500 status for the mutation endpoint, trigger the control in state steps, and assert that the UI reverts to its original state without console errors.",
+        a: "Configure a named state in vlint.config.ts whose world reply returns a 500 status for the mutation endpoint, trigger the control in state steps, and assert that the UI reverts to its original state without console errors.",
       },
       {
         q: "What causes flicker when reconciling an optimistic update?",
@@ -639,7 +639,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "This settings form is too overwhelming, hide the advanced stuff.",
       precise:
         "Apply progressive disclosure by keeping the three required fields visible at top level and moving optional headers and timeout overrides into an Accordion or native details block with aria-expanded, showing a count badge when any hidden field has a non-default value.",
-      verifyCmd: "ra check --state advanced-expanded",
+      verifyCmd: "vlint check advanced-expanded",
     },
     raRules: [
       {
@@ -713,7 +713,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Ask the user if they are sure before removing an item from the list.",
       precise:
         "Use the Undo pattern instead of a confirmation modal for soft-deleting list items: remove the row immediately, queue a 7-second ToastProvider banner with a focusable Undo button, and commit the server delete after the window expires.",
-      verifyCmd: "ra check --state item-undo-toast",
+      verifyCmd: "vlint check item-undo-toast",
     },
     raRules: [
       {
@@ -787,7 +787,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Add a delete confirmation popup for removing a project.",
       precise:
         "Wrap project deletion in a ModalSheet destructive action guard: name the exact project slug and affected records, place initial focus on Cancel or the type-to-confirm input, disable the Delete project button until the slug matches, and style the danger button with --err at >= 4.5:1 text contrast.",
-      verifyCmd: "ra check --state delete-guard-open",
+      verifyCmd: "vlint check delete-guard-open",
     },
     raRules: [
       {
@@ -867,7 +867,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Remove the ugly blue outline when clicking buttons.",
       precise:
         "Never remove focus outlines with :focus { outline: none }; instead style :focus-visible and [data-focus-visible=\"true\"] with outline: 2px solid var(--accent) and outline-offset: 2px so pointer clicks stay quiet while keyboard focus stays high-contrast.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at desktop",
     },
     raRules: [
       {
@@ -940,14 +940,14 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Disable the rest of the page while the modal is open.",
       precise:
         "Use native dialog.showModal() or set the HTML inert attribute on the background app container while the modal portal is mounted, keeping the modal itself in a sibling portal so pointer, Tab, and screen-reader traversal stay isolated.",
-      verifyCmd: "ra check --state modal-open",
+      verifyCmd: "vlint check modal-open",
     },
     raRules: [
       {
         finding: "covered",
         status: "enforced",
         defectLabel: "Un-inert background controls behind a custom overlay trigger false or broken hit-test coverage",
-        expectedSignal: "Behind showModal(), aria-modal=true, or inert, ra ignores shut-out background controls and checks only the active modal and open toasts.",
+        expectedSignal: "Behind showModal(), aria-modal=true, or inert, vlint ignores shut-out background controls and checks only the active modal and open toasts.",
       },
       {
         finding: "focus-trap",
@@ -966,8 +966,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         a: "aria-hidden=\"true\" hides content from screen readers but leaves links and buttons clickable and Tab-focusable. The HTML inert attribute disables pointer events, text selection, Find-in-Page, focus, and accessibility tree exposure all at once.",
       },
       {
-        q: "How does ra behave when a modal uses inert on the background?",
-        a: "Per ra's findings contract, nothing behind an open modal opened with showModal() or marked aria-modal=\"true\" is judged, and when a library shuts out the page with inert or aria-hidden=\"true\", shut-out elements are left alone while open siblings like toasts are still checked.",
+        q: "How does vlint behave when a modal uses inert on the background?",
+        a: "Per vlint's findings contract, nothing behind an open modal opened with showModal() or marked aria-modal=\"true\" is judged, and when a library shuts out the page with inert or aria-hidden=\"true\", shut-out elements are left alone while open siblings like toasts are still checked.",
       },
     ],
     primaryKeyword: "html inert attribute",
@@ -1014,7 +1014,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       vague: "Let users hit Escape to close menus and popups.",
       precise:
         "Implement layered Escape-to-dismiss across dialogs, popovers, and DropdownMenu instances: ignore events when event.isComposing is true, close only the topmost open layer, call stopPropagation(), and restore focus to the invoker button.",
-      verifyCmd: "ra check --state dropdown-dismiss",
+      verifyCmd: "vlint check dropdown-dismiss",
     },
     raRules: [
       {
@@ -1087,8 +1087,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
     agentPrompts: {
       vague: "Make the small close icon easier to click without making the icon bigger.",
       precise:
-        "Keep the close glyph at 16px inside a position: relative button and add a ::after hit-slop layer with inset: -10px (or 44x44px min-size on coarse pointers) while confirming adjacent header controls stay separated so ra reports zero small-target or covered findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
+        "Keep the close glyph at 16px inside a position: relative button and add a ::after hit-slop layer with inset: -10px (or 44x44px min-size on coarse pointers) while confirming adjacent header controls stay separated so vlint reports zero small-target or covered findings.",
+      verifyCmd: "vlint look http://127.0.0.1:4173/ --at phone",
     },
     raRules: [
       {
@@ -1113,8 +1113,8 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
         a: "Set position: relative on the button and render an empty ::after pseudo-element with position: absolute and negative inset (for example inset: -10px). Because ::after is out of flow, the visual grid alignment stays unchanged while click events bubble to the button.",
       },
       {
-        q: "Does ra recognize a pseudo-element or overlay input as part of a control's tap area?",
-        a: "ra includes what a control holds in its measurable area, such as an input covering a label, while checking hit-testing at each neighbor's center so an oversized hit box that steals a neighbor's tap is caught as a covered finding.",
+        q: "Does vlint recognize a pseudo-element or overlay input as part of a control's tap area?",
+        a: "vlint includes what a control holds in its measurable area, such as an input covering a label, while checking hit-testing at each neighbor's center so an oversized hit box that steals a neighbor's tap is caught as a covered finding.",
       },
     ],
     primaryKeyword: "hit slop ui",

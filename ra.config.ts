@@ -136,6 +136,9 @@ export default defineConfig({
     harness: "/harness",
     app: "/app",
     studio: "/studio",
+    developers: "/developers",
+    cumulus: "/cumulus",
+    vlint: "/vlint",
     forum: "/forum",
     "forum-detail": {
       url: "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
