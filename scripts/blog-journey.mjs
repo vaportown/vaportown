@@ -129,7 +129,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
 
-  // 1. Open /blog index and verify all four foundational engineering essays.
+  // 1. Open the blog index and check the published essays.
   await page.goto(`${origin}/blog`);
   await page
     .getByRole("heading", { level: 1, name: "Systems engineering behind coding agents" })
@@ -320,20 +320,40 @@ try {
   assert.match(llmsText, /## Engineering Blog/);
   assert.ok(llmsText.includes("measuring-ai-subscription-subsidies.md"));
 
-  // 7. Unknown essay recovery path (/blog/no-such-essay -> Browse all essays -> /blog).
-  await page.goto(`${origin}/blog/no-such-essay`);
-  await page.getByRole("heading", { level: 1, name: "Essay not found.", exact: true }).waitFor();
-  await page.getByRole("link", { name: "Browse all essays", exact: true }).click();
+  // Trace the replay from the article to its Markdown twin and product page.
+  const drift = "/blog/documentation-drift";
+  await page.goto(origin + drift);
+  await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
+  assert.match(await page.locator(".vb-prose").innerText(), /python3 cumulus\/tests\/replay.py vapor/);
+  await assertSyntaxHighlighting(page, "Cumulus replay");
+  await assertNoOverflow(page, "Cumulus desktop");
+  const markdown = await page.request.get(origin + drift + ".md");
+  assert.equal(markdown.status(), 200);
+  assert.ok((await markdown.text()).includes("<!-- claim[land.forges] -->"));
+  assert.ok(rssText.includes(drift));
+  assert.ok(llmsText.includes(drift + ".md"));
+
+  // 7. The Worker serves the shared 404 page for unknown blog slugs.
+  const missing = await page.goto(`${origin}/blog/no-such-essay`);
+  assert.equal(missing?.status(), 404);
+  await page.locator(".not-found-heading").waitFor();
+  await page.getByRole("link", { name: "Vapor home", exact: true }).click();
+  await page.waitForURL(`${origin}/`);
+  await page.locator('a[href="/blog"]:visible').first().click();
   await page.waitForURL(`${origin}/blog`);
   await page
     .getByRole("heading", { level: 1, name: "Systems engineering behind coding agents" })
     .waitFor();
 
-  // 8. 320px narrow phone check across /blog and all four posts (verifying stacked margin notes & zero overflow).
+  // 8. 320px narrow phone check across the index and selected posts (verifying stacked margin notes & zero overflow).
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto(`${origin}/blog`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await assertNoOverflow(page, "/blog 320px phone");
+
+  await page.goto(origin + drift);
+  await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
+  await assertNoOverflow(page, "Cumulus 320px phone");
 
   for (const path of [
     "/blog/measuring-ai-subscription-subsidies",
