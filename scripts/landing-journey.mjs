@@ -305,6 +305,9 @@ try {
     await checkpoint(page, `developers-${width}.png`);
     await page.locator(".dev-row a[href='/cumulus']").click();
     await page.locator(".sl-footer-wrap").waitFor({ state: "attached" });
+    const release = await page.getByRole("link", { name: "Download binaries" }).getAttribute("href");
+    assert.match(release, /^https:\/\/github\.com\/vaportown\/cumulus\/releases\/tag\/v\d+\.\d+\.\d+$/);
+    assert.ok((await page.locator("#example pre").first().textContent()).includes("brew install vaportown/tap/cumulus\ncumulus demo"));
     const result = page.locator(".dev-result");
     await result.getByText(/README.md:2/).waitFor();
     await fits(page);
@@ -313,6 +316,10 @@ try {
     await result.getByText("/os", { exact: true }).waitFor();
     await fits(page);
     await page.getByRole("button", { name: "Remove Linux" }).click();
+    await page.locator(".dev-files summary").click();
+    await page.locator(".dev-files pre").last().waitFor();
+    assert.match(await page.locator(".dev-files").innerText(), /Download the Linux build/);
+    await fits(page);
     await result.getByText(/install.md:4/).waitFor();
     await page.goto(`${origin}/ra/docs/what-it-finds?ref=test`);
     await page.waitForURL("**/vlint/docs/findings?ref=test");

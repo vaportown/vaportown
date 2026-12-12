@@ -3,6 +3,10 @@
 
 import { VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
+import browserArchive from "./browser-archive.json";
+
+// claim[browser.archive]
+const browserFootprint = `macOS WebKit (Vapor Browser ${browserArchive.version}, ${(browserArchive.unpackedBytes / 1_000_000).toFixed(1)} MB unpacked)`;
 
 export interface ComparisonSection {
   readonly codeBlock?: {
@@ -465,7 +469,7 @@ vapor codex`,
     ...navMeta("vapor-browser-vs-playwright-mcp"),
     eyebrow: "Agent browsers · Technical comparison",
     summary:
-      "Playwright MCP, Chrome DevTools MCP, and Vercel agent-browser drive Chromium over CDP or Playwright refs for Linux CI and Blink DevTools traces, while Vapor Browser runs a 7.3 MB native macOS WebKit daemon that shares UUIDv5 WKWebsiteDataStore profiles across concurrent Claude Code, Codex, and Antigravity panes, cuts per-observation tokens from 3,800 to 100,000+ down to 200 to 800, and enforces --epoch click checks with 120 Hz 2FA handoff.",
+      "Use Playwright MCP for Chromium runs on Linux and Chrome DevTools MCP for performance traces. On a Mac, Vapor Browser shares a signed-in WebKit profile across Claude Code, Codex, and Antigravity. Pass --epoch to reject clicks after the page changes.",
     matrixHeaders: [
       "Capability",
       "Vapor Browser",
@@ -476,14 +480,14 @@ vapor codex`,
     matrixRows: [
       [
         "Browser engine & footprint",
-        "Native macOS WKWebView (7.3 MB app, ~130 MB idle RAM)",
+        browserFootprint,
         "Bundled Chromium via Node Playwright (~450 to 730 MB)",
         "Attaches to local Chrome/Chromium over CDP (~450 MB+)",
         "Rust CLI + Node Playwright Chromium daemon (~450 to 730 MB)",
       ],
       [
         "Turn-1 tool schema tax",
-        "~65 idle CLI skill tokens (or 18-tool stdio/HTTP MCP)",
+        "CLI skill or MCP tools over stdio or HTTP",
         "3,000 to 8,000+ JSON-Schema tokens on every turn",
         "3,000 to 8,000+ JSON-Schema tokens on every turn",
         "~65 idle CLI skill tokens (0 MCP schemas)",
@@ -529,7 +533,7 @@ vapor codex`,
           "Vapor Browser CLI: ~65 idle frontmatter tokens + 200 to 800 tokens per snapshot + 35 to 110 ms loopback call time.",
           "Playwright MCP: 3,000 to 8,000+ fixed turn-1 schema tokens + 3,800 to 100,000+ tokens per ARIA snapshot + 180 to 450 ms per step.",
           "Chrome DevTools MCP: 3,000 to 8,000+ turn-1 schema tokens, suited for V8 CPU profiles and network HAR inspection rather than routine clicks.",
-          "Need MCP for a GUI IDE like Cursor or Windsurf? Run vapor-browser mcp to expose the same 18-tool interface over stdio or HTTP.",
+          "Run vapor-browser mcp-config --agent cursor to generate an MCP configuration for Cursor. Use --agent windsurf for Windsurf.",
         ],
       },
       {
@@ -1188,7 +1192,7 @@ vapor pool status`,
     ...navMeta("vapor-browser-vs-agent-browser-and-browser-use"),
     eyebrow: "Agent browsers · CLI, LLM wrapper, and cloud comparison",
     summary:
-      "Browser Use and Stagehand wrap Playwright inside an inner LLM planner loop (5,000 to 25,000+ tokens and 1.5 to 5 s per action), Vercel agent-browser exposes compact Playwright CLI refs (300 to 950 tokens), and Browserbase hosts remote Chromium fleets. Vapor Browser runs a 7.3 MB native macOS WKWebView daemon (~130 MB idle RAM) emitting 200 to 800 tokens per @eN snapshot with UUIDv5 WKWebsiteDataStore isolation, --epoch click guards, and 120 Hz 2FA handoffs.",
+      "Vercel agent-browser exposes element references on the command line. Browser Use and Stagehand can choose actions with a model. Browserbase hosts browsers remotely. Vapor Browser runs WebKit on your Mac so agents can share a signed-in profile and hand you the tab for two-factor authentication.",
     matrixHeaders: [
       "Dimension",
       "Vapor Browser (macOS CLI)",
@@ -1199,7 +1203,7 @@ vapor pool status`,
     matrixRows: [
       [
         "Browser engine & footprint",
-        "macOS WKWebView (7.3 MB app, ~130 MB idle RAM)",
+        browserFootprint,
         "Playwright Chromium (~450 to 730 MB on disk, ~450 MB+ RAM)",
         "Playwright Chromium + Python/TS SDK (500+ MB stack)",
         "Remote cloud Chromium fleet ($0.10/hr + $8 to $10/GB proxies)",
@@ -1687,7 +1691,7 @@ vapor claude`,
         "Browser automation",
         "Chrome CDP or community browser skills",
         "Headless browser or MCP web tools",
-        "Vapor Browser (7.3 MB macOS WebKit, --epoch refs, 120 Hz 2FA handoff)",
+        "Vapor Browser (macOS WebKit, --epoch checks, and sign-in handoff)",
       ],
       [
         "Budget & human Q&A",
@@ -1962,7 +1966,7 @@ vapor codex   # launches on least-used Codex login & claims banked resets`,
         "Browser verification",
         "Built-in browser subagent (Chrome-based) or Vapor Browser skill",
         "MCP browser servers or simple embedded preview",
-        "Shared 7.3 MB macOS WebKit profiles across agy, claude, and codex",
+        "Shared WebKit profiles on macOS for Antigravity, Claude Code, and Codex",
       ],
       [
         "Cost & transcript audit",

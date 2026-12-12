@@ -1,0 +1,149 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { it } from "node:test";
+import fc from "fast-check";
+import { attachWatches, extractHtml, inventory, passages, serialize, sitemapFiles, verifyPublishedRegistry } from "../../scripts/content-review.mjs";
+import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
+import { CUMULUS_VERSION } from "../../apps/web/src/data/product.ts";
+import { verifyRelease } from "../../scripts/verify-content.mjs";
+import { monthlyPlan } from "../../scripts/content-plans.mjs";
+
+it("isolates the monthly amount, currency, and interval from annual changes and response order", () => {
+  fc.assert(fc.property(fc.nat(), fc.nat(), fc.boolean(), (amountCents, annualCents, reverse) => {
+    const monthly = { id: "monthly", amountCents, interval: "month", currency: "USD", untracked: annualCents };
+    const plans = [monthly, { id: "annual", amountCents: annualCents }];
+    assert.deepEqual(monthlyPlan({ ok: true, plans: reverse ? plans.reverse() : plans }),
+      { amountCents, currency: "usd", interval: "month" });
+    assert.throws(() => monthlyPlan({ ok: true, plans: [monthly, monthly] }));
+    assert.throws(() => monthlyPlan({ ok: true, plans: [{ ...monthly, amountCents: -1 }] }));
+  }));
+  assert.throws(() => monthlyPlan({ ok: true, plans: [] }));
+  assert.throws(() => monthlyPlan({ ok: false }));
+});
+
+it("keeps visible text, accessible labels, and search metadata together across inline markup", () => {
+  const word = fc.stringMatching(/^[a-zA-Z0-9]{1,16}$/);
+  fc.assert(fc.property(word, word, fc.constantFrom("b", "i", "span", "code"), (a, b, tag) => {
+    const body = "<meta name=description content='" + a + "'><meta property='og:title' content='" + b +
+      "'><p>" + a + " &amp; <" + tag + ">" + b + "</" + tag + ">.</p><img alt='alt'>" +
+      "<button aria-label='button' title='title'>Use</button>" +
+      "<script>hidden()</script><style>hidden</style><template>hidden</template><svg><text>hidden</text></svg>";
+    assert.deepEqual(extractHtml(body), [a, b, a + " & " + b + ".", "alt", "button", "title", "Use"]);
+  }));
+});
+
+it("preserves inert examples, line addresses, and single-passage contexts through serialization", () => {
+  const fragment = fc.oneof(fc.string(), fc.constantFrom("\n", "\r", "\u001c", "\u001d", "\u001e", "\u0085",
+    "\u2028", "\u2029", "# watch[bad]", "<!-- claim[example] -->", "// claim[example]"));
+  fc.assert(fc.property(fc.array(fragment, { minLength: 1 }), (parts) => {
+    const rows = passages("article.md", parts.join("\n"));
+    const lines = serialize(rows).split(/[\n\r\v\f\u001c-\u001e\u0085\u2028\u2029]/);
+    for (const row of rows) {
+      assert.equal(lines[row.line - 1], "> " + row.text);
+      assert.equal(lines[row.line], "");
+      assert.ok(row.text.trim());
+    }
+  }));
+});
+
+it("binds the installed CLI and signed commit to the site's release tag", () => {
+  fc.assert(fc.property(fc.stringMatching(/^[a-f0-9]{40}$/), (commit) => {
+    const version = CUMULUS_VERSION;
+    const release = { commit, tag: "v" + version, version };
+    assert.equal(verifyRelease(release), commit);
+    assert.throws(() => verifyRelease({ ...release, tag: release.tag + "0" }));
+    assert.throws(() => verifyRelease({ ...release, version: version + "-dev" }));
+    assert.throws(() => verifyRelease({ ...release, commit: commit.slice(1) }));
+  }));
+});
+
+it("measures the named release by unpacked bytes and rejects an unrelated archive", () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 2 ** 31 }), fc.nat(), (bytes, patch) => {
+    const version = "0.9." + patch;
+    const asset = "VaporBrowser-" + version + "-macos.zip";
+    const url = "https://github.com/vaportown/vapor-browser/releases/download/v" + version + "/" + asset;
+    const registry = { claims: { "browser.archive": { sources: [{ url }] } } };
+    assert.equal(archiveRelease(registry, { version }).asset, asset);
+    assert.throws(() => archiveRelease(registry, { version: version + "-preview" }));
+    assert.throws(() => archiveRelease(registry, { version: "0.10." + patch }));
+    assert.equal(unpackedBytes("Archive: zip\n---------                     -------\n " + bytes + "     239 files\n"), bytes);
+    assert.throws(() => unpackedBytes("partial archive " + bytes));
+  }));
+});
+
+it("indexes every configured watch and fails on a missing final occurrence", () => {
+  const temp = mkdtempSync(join(tmpdir(), "content-review-"));
+  try {
+    const build = join(temp, "client");
+    mkdirSync(build);
+    writeFileSync(join(build, "sitemap.xml"), "<urlset><loc>https://vapor.town/</loc><loc>https://vapor.town/index.md</loc></urlset>");
+    writeFileSync(join(build, "index.html"), "<p>Use Linux.</p><script>Linux</script>");
+    writeFileSync(join(build, "index.md"), "<!-- claim[example] -->\n\nCosts $50");
+    const config = { claims: {
+      cli: { sources: [{ path: "release" }, { repository: "vapor", path: "install" }], mentions: ["Linux"], targets: [{ quote: "Use" }] },
+    } };
+    const occurrences = [{ path: "index.html.txt", line: 1, kind: "watch", text: "> Use Linux." }];
+    const row = { id: "cli", status: "ok", reasons: [], mentions: ["Linux"], occurrences };
+    const stats = inventory(build, temp, config, () => [row]);
+    assert.deepEqual(stats, { files: 2, sitemap: 2, alternates: 0, claims: 1, passages: 3, watched: 1, unmapped_signals: 1 });
+    const published = JSON.parse(readFileSync(join(temp, "cumulus.json"), "utf8"));
+    verifyPublishedRegistry(published, config);
+    const claim = published.claims.cli;
+    assert.deepEqual(claim.targets, []);
+    assert.deepEqual(claim.sources, [{ repository: "site", path: "release" }, { repository: "vapor", path: "install" }]);
+    claim.sources[0].line = "an obsolete value";
+    assert.throws(() => verifyPublishedRegistry(published, config), /published watches have changed/);
+    const rows = readFileSync(join(temp, "passages.jsonl"), "utf8").trim().split("\n").map((s) => JSON.parse(s));
+    assert.deepEqual(rows[0].watches, ["cli"]);
+    assert.equal(rows[2].line, 3);
+    assert.deepEqual(rows[2].signals, ["amount"]);
+    assert.throws(() => inventory(build, temp, config, () => [{ ...row, occurrences: [] }]), /missing published watch/);
+    assert.throws(() => inventory(build, temp, config, () => [row], { cli: ["index.md"] }), /missing watch on index.md/);
+    assert.throws(() => inventory(build, temp, config, () => [row], { cli: [] }), /no required routes/);
+    assert.throws(() => inventory(build, temp, config, () => [row], { missing: ["index.md"] }), /Assign each/);
+    assert.throws(() => inventory(build, temp, config, () => [row], {}), /Assign each/);
+    const linked = { claims: {
+      cli: { ...config.claims.cli, dependsOn: ["source"] },
+      source: { sources: [{ path: "release" }] },
+    } };
+    const dependency = { id: "source", status: "ok", reasons: [], occurrences: [] };
+    assert.equal(inventory(build, temp, linked, () => [row, dependency], { cli: ["index.html"] }).claims, 2);
+    const html = '<link rel="alternate" type="text/markdown" href="/alternate.md"><p>Use Linux.</p>';
+    writeFileSync(join(build, "index.html"), html);
+    assert.throws(() => inventory(build, temp, config, () => [row]), /missing Markdown twin alternate.md/);
+    writeFileSync(join(build, "alternate.md"), "Related instructions");
+    assert.equal(inventory(build, temp, config, () => [row]).alternates, 1);
+    writeFileSync(join(build, "sitemap.xml"), "<urlset><loc>https://vapor.town/docs/example.md</loc></urlset>");
+    assert.throws(() => inventory(build, temp, config, () => [row]), /missing sitemap document/);
+    assert.throws(() => attachWatches(new Map(), [row]), /passage mismatch/);
+    assert.throws(() => attachWatches(new Map(), [{ ...row, status: "failed", reasons: ["source missing"] }]), /source missing/);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+it("indexes page twins and feeds without interpreting script text or unrelated XML", () => {
+  fc.assert(fc.property(fc.stringMatching(/^[a-z]{1,12}$/), (slug) => {
+    const url = "https://vapor.town/" + slug;
+    const sitemap = "<urlset><loc>" + url + "/</loc><loc>" + url + ".md</loc></urlset>";
+    assert.deepEqual([...sitemapFiles(sitemap)], [slug + "/index.html", slug + ".md"]);
+    const feed = "<feed><title>" + slug + "</title><content><![CDATA[<p>Use <em>" + slug +
+      "</em>.</p><script>hidden()</script>]]></content></feed>";
+    assert.deepEqual(passages("atom.xml", feed).map((row: { text: string }) => row.text), [slug, "Use " + slug + "."]);
+  }));
+  assert.throws(() => sitemapFiles("<urlset><loc>https://elsewhere.example/</loc></urlset>"));
+  assert.throws(() => sitemapFiles("<!DOCTYPE urlset><urlset/>"), /document type/);
+  assert.deepEqual(passages("vocab.md", "A vlint visual lint reference")[0].signals, []);
+  assert.deepEqual(passages("vocab.md", "Run vlint check")[0].signals, ["procedure"]);
+});
+
+it("guards the Vapor license on both homepage representations without blocking other products", () => {
+  assert.throws(() => passages("index.md", "Vapor is open source."), /license/);
+  assert.throws(() => passages("index.html", "<h1>Run your swarm. Open-<b>source</b>.</h1>"), /license/);
+  assert.doesNotThrow(() => passages("index.md", "vlint is open source."));
+});

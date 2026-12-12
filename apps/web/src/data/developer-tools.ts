@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { REPOS } from "./product";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "./product";
 
 // spec[ref spec.describe.only-shipped]
 export const DEVELOPER_TOOLS = [
@@ -12,8 +12,8 @@ export const DEVELOPER_TOOLS = [
     summary: "Cumulus follows a Git change back to the passages that cite it. Mark a claim once in each document and share the check across them.",
     href: "/cumulus",
     source: REPOS.cumulus,
-    setup: "In the Cumulus checkout",
-    command: "./cumulus demo",
+    setup: "Homebrew on Apple silicon Macs or Linux",
+    command: `${INSTALL.cumulus}\ncumulus demo`,
     result: "Removing Linux from a sample release list flags two passages for review.",
   },
   {
@@ -46,7 +46,9 @@ export const TOOLS_LEAD = "A release can change what the docs promise, how a fea
 export const CUMULUS_TITLE = "Find stale documentation in your Git diff";
 // claim[tools.cumulus]
 export const CUMULUS_LEAD = "See which passages to review before you ship. Cumulus links a claim in your docs to the source files or JSON fields that support it.";
-export const DEMO_COMMAND = [`git clone ${REPOS.cumulus}.git`, "cd cumulus", "./cumulus demo"].join("\n");
+export const DEMO_COMMAND = DEVELOPER_TOOLS[0].command;
+export const CUMULUS_PLATFORMS = "Apple silicon Macs and Linux";
+export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Two guides mention Linux support in different words. You decide whether either passage needs an edit.";
 export const DEMO_OUTPUT = `review  cli.platforms  platforms.json changed
   README.md:2  The CLI runs on macOS and Linux.
   install.md:4  Download the Linux build.`;
@@ -71,6 +73,18 @@ export const DEMO_STEPS = [
     filename: "README.md",
     language: "markdown",
     code: DEMO_MARKDOWN,
+    files: [
+      {
+        filename: "install.md",
+        language: "markdown",
+        code: "# Install\n\n<!-- claim[cli.platforms] -->\nDownload the Linux build.",
+      },
+      {
+        filename: "platforms.json",
+        language: "json",
+        code: JSON.stringify({ os: ["macOS", "Linux"], color: "clay" }, null, 2),
+      },
+    ],
   },
   {
     title: "Name the source",
@@ -81,10 +95,25 @@ export const DEMO_STEPS = [
   },
   {
     title: "Review the change",
-    body: "Run the check in a project with Cumulus on your path and a local origin/main reference. Compare the release targets with both passages before you edit either one.",
+    body: "Start a branch from origin/main with the four sample files in place. Remove Linux from the list, then compare the release targets with both passages.",
     filename: "From the project root",
     language: "bash",
     code: "cumulus affected --since origin/main",
+  },
+  {
+    title: "Require review in CI",
+    body: "Fetch origin/main before running this check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
+    filename: "In a pull request",
+    language: "bash",
+    code: "cumulus check --since origin/main --summary",
+  },
+  {
+    title: "Run the demo from source",
+    // claim[tools.cumulus.install]
+    body: `To inspect the code behind the example, use Git and Rust ${CUMULUS_RUST} or later. Cargo builds the CLI on the first run.`,
+    filename: "In an empty directory",
+    language: "bash",
+    code: [`git clone --branch v${CUMULUS_VERSION} ${REPOS.cumulus}.git`, "cd cumulus", "./cumulus demo"].join("\n"),
   },
 ] as const;
 
@@ -96,10 +125,13 @@ export function developerMarkdown(base: string) {
 }
 
 export function cumulusMarkdown(base: string) {
-  return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", "Python 3.11+ and Git", "",
+  return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
     "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
     ...DEMO_STEPS.flatMap((step) => [
-      `## ${step.title}`, "", step.body, "", step.filename, "", "```".concat(step.language), step.code, "```", "",
+      `## ${step.title}`, "", step.body, "",
+      ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [
+        file.filename, "", "```".concat(file.language), file.code, "```", "",
+      ]),
     ]), `[Source](${REPOS.cumulus}) · [Read the GitLab example](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
   ].join("\n");
 }

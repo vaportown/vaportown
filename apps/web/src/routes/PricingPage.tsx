@@ -46,7 +46,7 @@ const FREE_FEATURES = [
   "In-place harness rotation at 5-hour and weekly limits",
   "Automatic Codex reset claiming and one-click Claude reset helper",
   "Vapor for Mac (⌘⇧V menu bar + ⌘O session window) and cross-platform CLI",
-  "Vapor Browser with 18 CLI/MCP commands, workflow teaching, and desktop mode",
+  "Vapor Browser with CLI and MCP tools, saved workflows, and desktop mode",
   "Hot-reloaded lifecycle hooks and routing plugins in ~/.config/vapor/plugins/",
 ] as const;
 
