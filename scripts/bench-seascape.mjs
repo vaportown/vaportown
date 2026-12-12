@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 
 
 /** The showcase sits below the fold and starts only once it is on screen. */

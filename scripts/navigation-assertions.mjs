@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { inspectPage } from "@hraness/ra";
+import { inspectPage } from "@vaportown/vlint";
 
 // This runs in the browser. Measure every visible text node, including text whose
 // ink is indistinguishable from its background; painted-delta checks can miss it.
@@ -104,11 +104,11 @@ export async function assertViewport(page, locator) {
   const selector = await locator.evaluate((el, attr) => {
     el.setAttribute(attr, "1");
     return `[${attr}="1"]`;
-  }, "data-ra-viewport-scope");
+  }, "data-vlint-viewport-scope");
   try {
     await assertVerticalAlignment(page, selector);
   } finally {
-    await locator.evaluate((el, attr) => el.removeAttribute(attr), "data-ra-viewport-scope").catch(() => {});
+    await locator.evaluate((el, attr) => el.removeAttribute(attr), "data-vlint-viewport-scope").catch(() => {});
   }
   const problems = await locator.evaluate(root => {
     const box = root.getBoundingClientRect();

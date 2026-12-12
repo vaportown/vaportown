@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
 const origin = new URL(base).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 

@@ -8,7 +8,7 @@ const pw = require("playwright-core");
 const { resolvePinnedBrowserPath, pinnedChromiumLaunchOptions } = require("./buildlog-browser.cjs");
 
 const base = (process.env.VAPOR_URL || "http://127.0.0.1:5173").replace(/\/$/, "");
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const contexts = [];
 
 function isVisionCaptureRequest(request) {
