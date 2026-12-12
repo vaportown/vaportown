@@ -17,12 +17,8 @@ import {
   type HeaderNavDropdown,
   type ShortcutHandlerBinding,
 } from "@vaportown/ui";
-import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
-import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
-import { getRaNavItemBySlug } from "../data/ra-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
-import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
@@ -68,123 +64,156 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
     trackPageView(cleanPath);
-    let title: string | undefined;
-    let description: string | undefined;
-    let canonicalPath = cleanPath;
-    let ogImage = "/og/vapor-default.png";
-    let ogVideo: string | undefined;
-    let ogAlt = DEFAULT_SHARE_CARD_ALT;
-    let ogType = "website";
-    let markdownHref: string | undefined;
+
+    const commitMeta = (opts: {
+      title?: string | undefined;
+      description?: string | undefined;
+      canonicalPath?: string | undefined;
+      ogImage?: string | undefined;
+      ogVideo?: string | undefined;
+      ogAlt?: string | undefined;
+      ogType?: string | undefined;
+      markdownHref?: string | undefined;
+    }) => {
+      if (cancelled || !opts.title || !opts.description) return;
+      applyDocumentMeta({
+        title: opts.title,
+        description: opts.description,
+        canonicalPath: opts.canonicalPath ?? cleanPath,
+        ogImage: opts.ogImage ?? "/og/vapor-default.png",
+        ...(opts.ogVideo ? { ogVideo: opts.ogVideo } : {}),
+        ogAlt: opts.ogAlt ?? DEFAULT_SHARE_CARD_ALT,
+        ogType: opts.ogType ?? "website",
+        ...(opts.markdownHref ? { markdownHref: opts.markdownHref } : {}),
+      });
+    };
 
     const routeMeta = ROUTE_PAGE_META[cleanPath];
     if (routeMeta) {
-      title = routeMeta.title;
-      description = routeMeta.description;
-      ogImage = routeMeta.ogImage;
-      ogVideo = routeMeta.ogVideo;
-      ogAlt = routeMeta.ogAlt;
-      ogType = cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website";
-      markdownHref = routeMeta.markdownHref;
+      commitMeta({
+        title: routeMeta.title,
+        description: routeMeta.description,
+        ogImage: routeMeta.ogImage,
+        ogVideo: routeMeta.ogVideo,
+        ogAlt: routeMeta.ogAlt,
+        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website",
+        markdownHref: routeMeta.markdownHref,
+      });
     } else if (cleanPath.startsWith("/blog/")) {
       const slug = cleanPath.slice("/blog/".length);
-      const post = BLOG_NAV_ITEMS.find((item) => item.slug === slug);
-      if (post) {
-        title = `${post.title} · Vapor`;
-        description = post.dek;
-        ogImage = `/og/blog-${post.slug}.png`;
-        if (
-          post.slug === "realtime-ocean-simulation" ||
-          post.slug === "electronic-music-synthesis"
-        ) {
-          ogVideo = `/og/blog-${post.slug}.mp4`;
-        }
-        ogAlt = `${post.title} (${post.category} essay on Vapor)`;
-        ogType = "article";
-        markdownHref = `/blog/${post.slug}.md`;
-      }
+      void import("../data/blog/manifest").then(({ BLOG_NAV_ITEMS }) => {
+        const post = BLOG_NAV_ITEMS.find((item) => item.slug === slug);
+        if (!post) return;
+        commitMeta({
+          title: `${post.title} · Vapor`,
+          description: post.dek,
+          ogImage: `/og/blog-${post.slug}.png`,
+          ogVideo:
+            post.slug === "realtime-ocean-simulation" ||
+            post.slug === "electronic-music-synthesis"
+              ? `/og/blog-${post.slug}.mp4`
+              : undefined,
+          ogAlt: `${post.title} (${post.category} essay on Vapor)`,
+          ogType: "article",
+          markdownHref: `/blog/${post.slug}.md`,
+        });
+      });
     } else if (cleanPath.startsWith("/compare/")) {
       const slug = cleanPath.slice("/compare/".length);
-      const cmp = COMPARE_NAV_ITEMS.find((item) => item.slug === slug);
-      if (cmp) {
-        title = `${cmp.title} · Vapor`;
-        description = cmp.description;
-        canonicalPath = cmp.path;
-        ogImage = `/og/compare-${cmp.slug}.png`;
-        ogAlt = `${cmp.title} comparison card on Vapor`;
-        ogType = "article";
-        markdownHref = cmp.mdPath;
-      } else {
-        title = "Comparison not found · Vapor";
-        description = "Browse technical comparisons across coding agents, browsers, and terminals.";
-      }
+      void import("../data/compare-nav").then(({ COMPARE_NAV_ITEMS }) => {
+        const cmp = COMPARE_NAV_ITEMS.find((item) => item.slug === slug);
+        if (cmp) {
+          commitMeta({
+            title: `${cmp.title} · Vapor`,
+            description: cmp.description,
+            canonicalPath: cmp.path,
+            ogImage: `/og/compare-${cmp.slug}.png`,
+            ogAlt: `${cmp.title} comparison card on Vapor`,
+            ogType: "article",
+            markdownHref: cmp.mdPath,
+          });
+        } else {
+          commitMeta({
+            title: "Comparison not found · Vapor",
+            description: "Browse technical comparisons across coding agents, browsers, and terminals.",
+          });
+        }
+      });
     } else if (cleanPath.startsWith("/tools/")) {
       const slug = cleanPath.slice("/tools/".length);
-      const tool = TOOL_NAV_ITEMS.find((item) => item.slug === slug);
-      if (tool) {
-        title = `${tool.title} · Vapor`;
-        description = tool.description;
-        canonicalPath = tool.path;
-        ogImage = `/og/tool-${tool.slug}.png`;
-        ogAlt = `${tool.title} interactive calculator card on Vapor`;
-        ogType = "website";
-        markdownHref = tool.mdPath;
-      } else {
-        title = "Tool not found · Vapor";
-        description = "Browse interactive coding agent calculators and tools on Vapor.";
-      }
+      void import("../data/tool-nav").then(({ TOOL_NAV_ITEMS }) => {
+        const tool = TOOL_NAV_ITEMS.find((item) => item.slug === slug);
+        if (tool) {
+          commitMeta({
+            title: `${tool.title} · Vapor`,
+            description: tool.description,
+            canonicalPath: tool.path,
+            ogImage: `/og/tool-${tool.slug}.png`,
+            ogAlt: `${tool.title} interactive calculator card on Vapor`,
+            ogType: "website",
+            markdownHref: tool.mdPath,
+          });
+        } else {
+          commitMeta({
+            title: "Tool not found · Vapor",
+            description: "Browse interactive coding agent calculators and tools on Vapor.",
+          });
+        }
+      });
     } else if (cleanPath === "/ra/docs" || cleanPath.startsWith("/ra/docs/")) {
       const slug = cleanPath === "/ra/docs" ? "quickstart" : cleanPath.slice("/ra/docs/".length);
-      const doc = getRaNavItemBySlug(slug);
-      if (doc) {
-        title = `${doc.searchTitle} · Vapor`;
-        description = doc.description;
-        canonicalPath = doc.path;
-        ogImage = "/og/vapor-ra.png";
-        ogAlt = `${doc.title} — ra visual linter documentation on Vapor`;
-        ogType = "article";
-        markdownHref = doc.mdPath;
-      } else {
-        title = "ra guide not found · Vapor";
-        description = "Browse ra visual linter guides, findings, recipes, and CLI reference.";
-      }
+      void import("../data/ra-nav").then(({ getRaNavItemBySlug }) => {
+        const doc = getRaNavItemBySlug(slug);
+        if (doc) {
+          commitMeta({
+            title: `${doc.searchTitle} · Vapor`,
+            description: doc.description,
+            canonicalPath: doc.path,
+            ogImage: "/og/vapor-ra.png",
+            ogAlt: `${doc.title} — ra visual linter documentation on Vapor`,
+            ogType: "article",
+            markdownHref: doc.mdPath,
+          });
+        } else {
+          commitMeta({
+            title: "ra guide not found · Vapor",
+            description: "Browse ra visual linter guides, findings, recipes, and CLI reference.",
+          });
+        }
+      });
     } else if (cleanPath === "/docs" || cleanPath.startsWith("/docs/")) {
       const slug =
         cleanPath === "/docs" ? "getting-started" : cleanPath.slice("/docs/".length);
       const doc = DOC_NAV_ITEMS.find((item) => item.slug === slug);
       if (doc) {
-        title = `${doc.title} · Vapor`;
-        description = doc.description;
-        canonicalPath = doc.path;
-        ogImage =
-          doc.slug === "vapor-browser"
-            ? "/og/vapor-browser.png"
-            : doc.slug === "mac-app"
-              ? "/og/vapor-app.png"
-              : "/og/vapor-default.png";
-        ogAlt = doc.slug === "mac-app" ? MAC_SHARE_CARD_ALT : `${doc.title} documentation guide on Vapor`;
-        ogType = "article";
-        markdownHref = doc.mdPath;
+        commitMeta({
+          title: `${doc.title} · Vapor`,
+          description: doc.description,
+          canonicalPath: doc.path,
+          ogImage:
+            doc.slug === "vapor-browser"
+              ? "/og/vapor-browser.png"
+              : doc.slug === "mac-app"
+                ? "/og/vapor-app.png"
+                : "/og/vapor-default.png",
+          ogAlt: doc.slug === "mac-app" ? MAC_SHARE_CARD_ALT : `${doc.title} documentation guide on Vapor`,
+          ogType: "article",
+          markdownHref: doc.mdPath,
+        });
       } else {
-        title = "Guide not found · Vapor";
-        description = "Browse Vapor documentation and guides.";
+        commitMeta({
+          title: "Guide not found · Vapor",
+          description: "Browse Vapor documentation and guides.",
+        });
       }
     }
 
-    if (title && description) {
-      applyDocumentMeta({
-        title,
-        description,
-        canonicalPath,
-        ogImage,
-        ...(ogVideo ? { ogVideo } : {}),
-        ogAlt,
-        ogType,
-        ...(markdownHref ? { markdownHref } : {}),
-      });
-    }
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   // Site-wide anchor autoscroll convention:
