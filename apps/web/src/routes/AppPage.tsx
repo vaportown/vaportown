@@ -7,6 +7,7 @@ import { MissionPreview } from "../components/MissionPreview";
 import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
+import { PORTAL_PATH } from "../data/enterprise";
 import { INSTALL, REPOS } from "../data/product";
 
 const NEEDS = [
@@ -151,19 +152,19 @@ export function AppPage() {
           <FeatureRow
             title={
               <>
-                Dispatch a task in <Kbd keys="cmd+return" platform="mac" />
+                Start a session with <Kbd keys="cmd+return" platform="mac" />
               </>
             }
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu's Home tab. One session is under Needs you, asking for permission to run a migration. Three more are under Working, each with its project and model."
+                alt="The Vapor menu offers a microphone for dictation. One session needs permission to run a command, and three are working."
               />
             }
           >
             <p>
-              Type a prompt, pick a project (or leave it on Auto so Vapor infers
-              the repository from your prompt), choose Claude Code or Codex, and
+              Type a prompt or click the microphone to dictate. Pick a project
+              or leave it on Auto so Vapor can infer the repository, then
               press <Kbd keys="cmd+return" platform="mac" />.
             </p>
             <ul>
@@ -195,14 +196,14 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four accounts, one line each, with 5-hour and weekly usage meters. One Claude account is at its 5-hour limit and resets in 44 minutes."
+                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim Reset button."
               />
             }
           >
             <p>
               Each row displays 5-hour and weekly usage alongside active session
-              counts. Usage percentages turn red at 90%, and depleted accounts
-              show an amber dot with the remaining reset countdown.
+              counts. When a harness reaches its limit, the row shows the time
+              until its quota resets.
             </p>
             <p>
               Vapor queries Claude Code, Codex, and Antigravity directly, so the
@@ -215,20 +216,18 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="add-account"
-                alt="The add-account form inside the menu: a choice of Claude or Codex, an optional nickname, and a Sign In button."
+                alt="The Add harness form offers Claude, Codex, or Antigravity, an optional nickname, and a Sign In button."
               />
             }
           >
             <p>
-              <strong>Sync local</strong> imports accounts already signed in on
-              your Mac. <strong>Add account</strong> creates an isolated
-              configuration directory for an additional Claude or Codex
-              subscription and launches the vendor&apos;s native sign-in flow.
+              <strong>Sync harnesses</strong> finds subscriptions you use on
+              this Mac. Choose <strong>Add harness</strong> to sign in to
+              another Claude, Codex, or Antigravity subscription.
             </p>
             <p>
               Credentials stay inside each CLI&apos;s own directory or macOS
-              Keychain entry. Vapor reads only the account email to label the
-              row.
+              Keychain entry. Use a nickname to distinguish subscriptions.
             </p>
           </FeatureRow>
 
@@ -238,32 +237,30 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="account-menu"
-                alt="An account's menu open in Vapor, with Connect Reset Browser, Pause Routing, and Remove Account. Another account shows a Claim Reset button."
+                alt="A Claude harness menu offers Sign in to claude.ai, Pause routing, and Remove harness."
               />
             }
           >
             <p>
-              When a Codex account has a banked reset or a Claude account meets
-              reset eligibility criteria, the row shows{" "}
+              When a Codex harness has a banked reset or a Claude harness
+              qualifies for one, the row shows{" "}
               <strong>Claim Reset</strong>. Banked Codex resets also redeem
               automatically the moment an active session hits a limit.
             </p>
             <ul>
               <li>
-                <strong>Connect Reset Browser</strong> appears when the{" "}
+                Choose <strong>Sign in to claude.ai</strong> to connect the{" "}
                 <Link
                   to="/docs/$slug"
                   params={{ slug: "reset-claiming" }}
                   className="sl-link"
                 >
                   Claude reset helper
-                </Link>{" "}
-                is installed. Sign in to claude.ai once per account in a
-                dedicated sign-in window (WebKit) so Vapor can click
+                </Link>. Sign in once per harness so Vapor can click
                 Claude&apos;s <strong>Reset for free</strong> button on request.
               </li>
               <li>
-                <strong>Pause Routing</strong> holds an account out of automatic
+                <strong>Pause routing</strong> holds a harness out of automatic
                 rotation without deleting its configuration.
               </li>
             </ul>
@@ -292,20 +289,24 @@ export function AppPage() {
 
           <FeatureRow
             flip
-            title="Settings and diagnostics"
+            wide
+            title="Manage Vapor Pro from Settings"
             figure={
               <PanelShot
                 name="settings"
-                alt="Vapor settings: a Local Daemon and Cloud Relay switch with a Sign in to vapor.town button, the daemon endpoint, Launch at Login, Notifications, Import Local Accounts, Copy Diagnostics, Check for Updates, and Quit."
+                alt="Vapor Settings on Mac with Explore Vapor Pro above setup status, appearance, and typeface choices."
               />
             }
           >
             <p>
-              Configure launch at login, notifications, and Sparkle updates, or
-              copy a redacted diagnostics bundle in one click. Sign in to{" "}
-              vapor.town here with Vapor Pro to switch between
-              paired Macs and Linux hosts, or point the daemon URL at an SSH
-              tunnel.
+              In Settings, choose <strong>Explore Vapor Pro</strong> to{" "}
+              <Link to={PORTAL_PATH} className="sl-link">compare plans on vapor.town</Link>.
+              If you have Pro, choose <strong>Manage plan</strong> to review
+              devices, invoices, and billing.
+            </p>
+            <p>
+              In General, check which harnesses are ready, set Vapor to
+              launch at login, check for updates, or copy redacted diagnostics.
             </p>
           </FeatureRow>
         </div>
@@ -503,7 +504,7 @@ export function AppPage() {
             <div>
               <PanelShot
                 name="first-run"
-                alt="Vapor before any account is added: Sync Local Logins and Add Account buttons, and Vapor Browser shown as stopped with a button to start it."
+                alt="Vapor setup has two of three steps complete. Choose Find on This Mac or Add harness to finish."
               />
             </div>
           </div>

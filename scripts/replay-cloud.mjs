@@ -28,6 +28,7 @@ try {
     { id: 'monthly', amountCents: 1000, interval: 'month', currency: 'usd' },
     { id: 'annual', amountCents: 9600, interval: 'year', currency: 'usd' },
   ];
+  let publicPlans = plans;
   let devices = [{ id: 'fixture-phone', name: 'Fixture iPhone', kind: 'ios', hostId: null, hasPushToken: true, apnsEnvironment: 'sandbox', createdAtMs: 1765000120000, lastSeenAtMs: 1765000120000 }];
   const user = { id: 'fixture-user', email: 'fixture@example.test' };
   const errors = [];
@@ -55,7 +56,7 @@ try {
         }
         return respond(call);
       }
-      case '/api/billing/plans': return respond({ ok: true, plans });
+      case '/api/billing/plans': return publicPlans ? respond({ ok: true, plans: publicPlans }) : respond({ ok: false }, 503);
       case '/api/billing/status': return respond({ plan: active ? 'pro' : 'free', status: active ? 'active' : 'inactive', active, currentPeriodEndMs: null, cancelAtPeriodEnd: false, configured: true, trialEligible: !active, plans });
       case '/api/billing/portal':
         portalCalls++;
@@ -117,9 +118,42 @@ try {
     await page.getByText('From $5,000/month for small teams').waitFor();
     assert.equal(await page.getByRole('link', { name: 'Ben Guo' }).getAttribute('href'), 'https://www.linkedin.com/in/hraness');
     await shot('01-offer.png');
-    await page.getByRole('link', { name: 'Book a call', exact: true }).click();
+    // spec[verify vapor-pro.price.from-billing]
+    publicPlans = [];
     await page.setViewportSize({ width: 320, height: 740 });
-    await page.getByLabel('Email address').fill(user.email);
+    await page.getByRole('link', { name: 'Book a call', exact: true }).click();
+    const hero = page.locator('.plans .section-head');
+    const email = page.getByLabel('Email address');
+    await hero.getByText('Pro pricing is unavailable.').waitFor();
+    assert.equal(await hero.getByText(/\$/).count(), 0, 'Never reuse the previous prices when the plan list is empty');
+    await email.fill(user.email);
+    await shot('02-unavailable.png');
+    publicPlans = null;
+    const failed = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/billing/plans' && response.status() === 503);
+    await button('Reload pricing').click();
+    await failed;
+    await button('Reload pricing').waitFor();
+    publicPlans = [{ ...plans[0], amountCents: 1250 }];
+    await button('Reload pricing').click();
+    await hero.getByText('$12.50/month', { exact: true }).waitFor();
+    assert.equal(await email.inputValue(), user.email, 'Reloading prices preserves the sign-in form');
+    assert.equal(intent, undefined);
+    assert.equal(checkoutCalls, 0);
+    publicPlans = plans;
+    await page.reload();
+    const prices = hero.getByText('$10/month or $96/year', { exact: true });
+    const trial = hero.getByText('Eligible accounts get the first 30 days free.', { exact: true });
+    await prices.waitFor();
+    await trial.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const input = await email.boundingBox();
+    for (const offer of [prices, trial]) {
+      const bounds = await offer.boundingBox();
+      assert.ok(bounds && input && bounds.y >= 0 && bounds.y + bounds.height <= Math.min(input.y, 740),
+        'Show the Pro price and trial before email entry in the initial phone viewport');
+    }
+    await page.getByText('From $5,000/month for small teams').waitFor();
+    await email.fill(user.email);
     await shot('02-verify.png');
     await button('Send verification link').click();
     await page.getByText(/for a one-time verification link/).waitFor();
@@ -132,6 +166,7 @@ try {
     await page.getByText('Email verified · Call requested').waitFor();
     await page.getByRole('radio', { name: /Yearly/ }).check();
     await page.getByText(/charges \$96\/year/).waitFor();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await shot('03-subscribe.png');
     await cta().click();
     await page.waitForURL('**/account?checkout=success');

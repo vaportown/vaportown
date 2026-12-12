@@ -63,7 +63,12 @@ export default defineConfig({
     pricing: "/pricing",
     "pricing-canceled": "/pricing?checkout=canceled",
     account: "/account",
-    "enterprise-signup": { url: "/account?enterprise=1", ready: "#account-email" },
+    "enterprise-signup": { url: "/account?enterprise=1", ready: ".section-head .plan-price" },
+    "enterprise-no-prices": {
+      url: "/account?enterprise=1",
+      ready: ".section-head button",
+      world: { replies: { "GET /api/billing/plans": { json: { plans: [] } } } },
+    },
     "account-active": {
       url: "/account?checkout=success",
       ready: ".status-ok",

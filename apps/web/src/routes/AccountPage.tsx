@@ -71,10 +71,39 @@ async function readAccount<T>(path: string, signal?: AbortSignal): Promise<T | n
   }
 }
 
+// spec[impl vapor-pro.price.from-billing]
+function PublicProTerms() {
+  const [plans, setPlans] = useState<readonly BillingPlan[] | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetchBillingPlans({ cache: "no-store", signal }).then((items) => {
+      if (!signal.aborted) setPlans(items);
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  return (
+    <div aria-live="polite">
+      {!plans ? <p>Loading Pro prices…</p> : plans.length ? (
+        <p className="plan-price">{plans.map(formatPlanPrice).join(" or ")}</p>
+      ) : (
+        <div className="cta-row">
+          <p>Pro pricing is unavailable.</p>
+          <button className="btn" type="button" onClick={() => { setPlans(null); setAttempt((n) => n + 1); }}>
+            Reload pricing
+          </button>
+        </div>
+      )}
+      <p>Eligible accounts get the first 30 days free.</p>
+    </div>
+  );
+}
+
 export function AccountPage() {
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
-  const [publicPlans, setPublicPlans] = useState<readonly BillingPlan[]>([]);
   const [devices, setDevices] = useState<readonly PublicDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -116,9 +145,6 @@ export function AccountPage() {
   }
 
   useEffect(() => { void refreshAll(); }, []);
-  useEffect(() => {
-    if (session && !session.authenticated && !bookingPage) void fetchBillingPlans().then(setPublicPlans);
-  }, [session, bookingPage]);
 
   // A return from Stripe is a reason to check. Only the server can establish Pro.
   const awaitingPro = Boolean(checkoutSuccess && billing && !billing.active);
@@ -368,11 +394,13 @@ export function AccountPage() {
                 Sign out
               </button>
             </div>
+          ) : bookingPage ? (
+            <div className="section-lead">
+              <p>Booking requires Vapor Pro.</p>
+              {session && <PublicProTerms />}
+            </div>
           ) : (
-            <p className="section-lead">
-              {bookingPage ? "You need a verified email and Vapor Pro to book. The call does not start an Enterprise subscription."
-                : "Start Vapor Pro, manage your Stripe billing, or connect your Mac, Linux host, and iPhone."}
-            </p>
+            <p className="section-lead">Start Vapor Pro, manage your Stripe billing, or connect your Mac, Linux host, and iPhone.</p>
           )}
         </div>
 
@@ -437,14 +465,15 @@ export function AccountPage() {
                 <>
                   <h2>Vapor Enterprise</h2>
                   <EnterpriseOffer />
+                  <p className="plan-note">Booking a call does not start an Enterprise subscription.</p>
                   <BookingSteps />
                 </>
               ) : (
                 <>
                   <h2>Connect your devices with Vapor Pro</h2>
                   <p>Start a session on your Mac or Linux host. Check progress, send a task, or answer a Forum question from your iPhone over Cloud Relay.</p>
-                  {publicPlans.length > 0 && <p className="plan-price">{publicPlans.map(formatPlanPrice).join(" or ")}</p>}
-                  <p>Choose your plan after sign-in. Eligible accounts get the first 30 days free.</p>
+                  <PublicProTerms />
+                  <p>Choose your plan after sign-in.</p>
                   <div className="cta-row">
                     <Link to="/pricing" className="btn">Compare plans</Link>
                     <a href={BOOKING_PATH} className="sl-link">Book an Enterprise call</a>

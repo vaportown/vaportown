@@ -26,12 +26,12 @@ export function formatPlanPrice(plan: BillingPlan): string {
   return `${formatPlanAmount(plan)}/${plan.interval}`;
 }
 
-export async function fetchBillingPlans(): Promise<readonly BillingPlan[]> {
+export async function fetchBillingPlans(options?: Pick<RequestInit, "signal" | "cache">): Promise<readonly BillingPlan[]> {
   try {
-    const res = await fetch("/api/billing/plans");
+    const res = await fetch("/api/billing/plans", options);
     if (!res.ok) return [];
     const data = (await res.json()) as { plans?: BillingPlan[] };
-    return data.plans ?? [];
+    return Array.isArray(data.plans) ? data.plans : [];
   } catch {
     return [];
   }

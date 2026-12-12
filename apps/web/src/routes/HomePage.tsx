@@ -271,7 +271,7 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu's Home tab. One session is under Needs you, asking for permission to run a migration. Three more are under Working, each with its project and model."
+                alt="The Vapor menu lists one session waiting for permission under Needs you and three sessions under Working."
               />
             }
           >
@@ -319,13 +319,13 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four accounts in the Vapor menu, one line each. One Claude account is at its 5-hour limit and resets in 44 minutes, two show green meters, and the Codex account has a Claim Reset button."
+                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim Reset button."
               />
             }
           >
             <p>
               Every row shows 5-hour and weekly usage, remaining reset
-              countdowns when an account is depleted, and active session counts.
+              countdowns when a harness reaches its limit, and active session counts.
               The local <code>vapord</code> service queries Claude Code, Codex,
               and Antigravity directly instead of guessing from prompt length.
             </p>
@@ -336,7 +336,7 @@ export function HomePage() {
                 credentials in their native directory or Keychain slot.
               </li>
               <li>
-                Pause routing to any account when you want to reserve its quota
+                Pause routing to any harness when you want to reserve its quota
                 for later.
               </li>
             </ul>

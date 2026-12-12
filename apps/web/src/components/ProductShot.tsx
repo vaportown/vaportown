@@ -33,13 +33,14 @@ export function PanelShot({
   readonly alt: string;
   readonly eager?: boolean;
 }) {
+  const isWindow = name === "settings";
   return (
     <img
-      className="ps-panel"
+      className={isWindow ? "ps-panel ps-settings" : "ps-panel"}
       src={`/product/app-${name}.webp`}
       alt={alt}
-      width={396}
-      height={516}
+      width={isWindow ? 960 : 396}
+      height={isWindow ? 620 : 516}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
     />
@@ -112,7 +113,7 @@ export function AppDevicesHero({
         <PanelShot
           name="dispatch"
           eager
-          alt="The Vapor macOS menu hanging from the menu bar: a task typed into the prompt, project and agent pickers, one session under Needs you asking for a permission, three under Working, and four subscriptions with usage meters."
+          alt="The Vapor menu with a prompt to add retries to a webhook sender, one session waiting for permission, three working sessions, and four usage meters."
         />
         <PhoneShot
           name="tasks"
