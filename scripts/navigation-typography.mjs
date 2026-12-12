@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { inspectPage } from "@hraness/ra";
+import { inspectPage } from "@vaportown/vlint";
 import { assertVerticalAlignment } from "./navigation-assertions.mjs";
 
 // Crawl each document family and every guide linked by the real documentation index.
@@ -120,7 +120,7 @@ export async function verifySiteTypography(page, origin) {
         scripts: false,
       });
       const offCenter = sentinel.findings.filter(f => f.kind === "off-center");
-      assert.ok(offCenter.length >= 2, "ra off-center check must reject baseline-drifted status-banner icons.");
+      assert.ok(offCenter.length >= 2, "vlint off-center check must reject baseline-drifted status-banner icons.");
     } finally {
       await brokenStyle.evaluate(el => el.remove());
     }

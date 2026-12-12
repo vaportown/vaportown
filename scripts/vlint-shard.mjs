@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Dynamically shards `ra check` states from `ra.config.ts` across parallel CI runners.
+ * Dynamically shards `vlint check` states from `vlint.config.ts` across parallel CI runners.
  *
  * Usage:
- *   node --import tsx scripts/ra-shard.mjs --shard=1/4 --jobs=4 --url=http://127.0.0.1:4173
+ *   node --import tsx scripts/vlint-shard.mjs --shard=1/4 --jobs=4 --url=http://127.0.0.1:4173
  */
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -27,17 +27,17 @@ if (!url) {
   process.exit(1);
 }
 
-const configMod = await import(pathToFileURL(resolve("ra.config.ts")).href);
+const configMod = await import(pathToFileURL(resolve("vlint.config.ts")).href);
 const config = configMod.default ?? configMod;
 const allStates = Object.keys(config.states ?? {});
 if (allStates.length === 0) {
-  console.error("No states found in ra.config.ts.");
+  console.error("No states found in vlint.config.ts.");
   process.exit(1);
 }
 
 // Round-robin assignment balances heavy/interactive states evenly across shards.
 const selected = allStates.filter((_, idx) => idx % shardTotal === shardIdx - 1);
-console.log(`ra shard ${shardIdx}/${shardTotal}: checking ${selected.length}/${allStates.length} states (${selected.join(", ")})`);
+console.log(`vlint shard ${shardIdx}/${shardTotal}: checking ${selected.length}/${allStates.length} states (${selected.join(", ")})`);
 if (selected.length === 0) {
   process.exit(0);
 }
@@ -53,7 +53,7 @@ if (otherStates.length) batches.push({ states: otherStates, jobs });
 for (const batch of batches) {
   const result = spawnSync(
     "npx",
-    ["--no-install", "ra", "check", "--jobs", batch.jobs, "--url", url, ...batch.states],
+    ["--no-install", "vlint", "check", "--jobs", batch.jobs, "--url", url, ...batch.states],
     { stdio: "inherit", env: process.env },
   );
   if (result.status !== 0) process.exit(result.status ?? 1);

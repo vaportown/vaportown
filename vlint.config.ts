@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * ra visual & user-journey configuration for https://vapor.town.
+ * vlint visual & user-journey configuration for https://vapor.town.
  *
  * Build, then start the fixture server:
  *   npm run build
  *   node scripts/serve-cloud-journeys.mjs
  * Check its printed loopback address:
- *   ra check --url http://127.0.0.1:PORT
+ *   vlint check --url http://127.0.0.1:PORT
  * VAPOR_URL may also point to that externally owned server.
  *
  * Or against the live production deployment:
- *   ra check --url https://vapor.town
+ *   vlint check --url https://vapor.town
  */
 import {
   assertReadableOverlay,
   assertSyntaxHighlighting,
   assertViewport,
 } from "./scripts/navigation-assertions.mjs";
-import { defineConfig } from "@hraness/ra";
+import { defineConfig } from "@vaportown/vlint";
 
 const appOrigin = process.env.VAPOR_URL;
 
@@ -171,10 +171,10 @@ export default defineConfig({
       expect: (page) => assertSyntaxHighlighting(page, "template-detail"),
     },
     directory: "/directory",
-    ra: "/ra",
-    "ra-doc": {
-      url: "/ra/docs/findings",
-      expect: (page) => assertSyntaxHighlighting(page, "ra-doc"),
+    "legacy-vlint-redirect": "/ra",
+    "vlint-doc": {
+      url: "/vlint/docs/findings",
+      expect: (page) => assertSyntaxHighlighting(page, "vlint-doc"),
     },
     buildlog: "/buildlog",
     music: "/music",

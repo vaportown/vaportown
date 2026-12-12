@@ -3,19 +3,19 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Executable ra visual-lint proof harness for vapor.town/vocab.
+ * Executable vlint visual-lint proof harness for vapor.town/vocab.
  *
  * Against a built loopback server (`VAPOR_URL=http://127.0.0.1:PORT`):
- *   1. Verifies canonical /vocab pages pass `ra look` with zero findings in Fixed mode.
+ *   1. Verifies canonical /vocab pages pass `vlint look` with zero findings in Fixed mode.
  *   2. Verifies /vocab/defects/*?state=broken live specimens actually trigger the
- *      documented ra v0.5.0 finding kinds in Chromium (`page-scroll`, `cut-off`,
+ *      documented vlint finding kinds in Chromium (`page-scroll`, `cut-off`,
  *      `spill`, `overlap`, `contrast`, `small-target`, `covered`, `no-name`, `combobox`).
  */
 import { execFileSync } from "node:child_process";
 
 const baseUrl = (process.env.VAPOR_URL ?? "").replace(/\/+$/, "");
 if (!baseUrl) {
-  console.error("vocab-ra-verify: set VAPOR_URL=http://127.0.0.1:PORT");
+  console.error("vocab-vlint-verify: set VAPOR_URL=http://127.0.0.1:PORT");
   process.exit(2);
 }
 
@@ -43,7 +43,7 @@ function runRaLook(url, views) {
   try {
     const out = execFileSync(
       "npx",
-      ["--no-install", "ra", "look", url, "--at", views, "--json"],
+      ["--no-install", "vlint", "look", url, "--at", views, "--json"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     return { status: 0, json: JSON.parse(out) };
@@ -88,7 +88,7 @@ for (const check of FIXED_CHECKS) {
   }
 }
 
-console.log("\n=== 2. Broken /vocab/defects/* specimens (must trigger documented ra findings) ===");
+console.log("\n=== 2. Broken /vocab/defects/* specimens (must trigger documented vlint findings) ===");
 for (const tc of BROKEN_PROOF_CASES) {
   const res = runRaLook(`${baseUrl}${tc.path}`, tc.view);
   const kinds = collectFindingKinds(res.json);
@@ -101,7 +101,7 @@ for (const tc of BROKEN_PROOF_CASES) {
 }
 
 if (failures > 0) {
-  console.error(`\nvocab-ra-verify: ${failures} check(s) failed.`);
+  console.error(`\nvocab-vlint-verify: ${failures} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nvocab-ra-verify: all fixed and broken ra checks passed.");
+console.log("\nvocab-vlint-verify: all fixed and broken vlint checks passed.");

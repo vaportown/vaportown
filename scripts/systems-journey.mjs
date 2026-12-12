@@ -4,10 +4,10 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 
 const origin = new URL(process.env.VAPOR_URL).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 try {

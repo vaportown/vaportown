@@ -4,13 +4,13 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
+import { openBrowser } from "@vaportown/vlint";
 import { assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
 const origin = new URL(base).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
@@ -275,7 +275,7 @@ try {
     ["/docs/coding-agent-sandboxing-and-permissions.md", "# Sandboxing Claude Code, Codex, and Antigravity without skip-permissions"],
     ["/docs/authenticated-browser-workflows-and-human-handoff.md", "# Driving authenticated web workflows and human 2FA handoffs in Vapor Browser"],
     ["/compare/vapor-music-vs-strudel-and-sonic-pi.md", "# Vapor Music vs. Strudel, Sonic Pi, and browser synths"],
-    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (ra) vs. pixel-diff tools"],
+    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (vlint) vs. pixel-diff tools"],
     ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
     ["/docs/portable-agents-md-and-claude-md.md", "# Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity"],
     ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshooting Claude Code, Codex, and Antigravity quota and session limits"],

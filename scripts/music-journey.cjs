@@ -7,7 +7,7 @@
 //   VAPOR_URL=http://127.0.0.1:PORT node scripts/music-journey.cjs
 //
 // Runs the project's pinned Playwright Chromium with real WebGL and real audio
-// synthesis (output muted). Checkpoint pictures go to RA_WALK_DIR.
+// synthesis (output muted). Checkpoint pictures go to VLINT_WALK_DIR.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -15,7 +15,7 @@ const pw = require(process.env.VAPOR_PLAYWRIGHT || 'playwright-core');
 const {resolvePinnedBrowserPath, pinnedChromiumLaunchOptions} = require('./buildlog-browser.cjs');
 
 const base = (process.env.VAPOR_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const software = process.platform === 'linux' || process.env.VAPOR_SOFTWARE_WEBGL === '1';
 // Twelve seconds: long enough to hear, short enough that autoplay has to act at once.
 const short = '/music/v19.Short-Walk/tempo=120/keys:epiano/bass:sub/A=chords:C,Am,F,G;keys:x---;bass:1---/B=A;chords:F,G;keys:x-x-';
