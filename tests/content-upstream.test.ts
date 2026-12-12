@@ -1,0 +1,66 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+// Runs after the verified CLI is installed in the static site job.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { join } from "node:path";
+import { it } from "node:test";
+import fc from "fast-check";
+import { compare } from "../scripts/content-upstream.mjs";
+
+it("keeps version leads for unrelated edits and follows a changed selector to published passages", async () => {
+  const root = mkdtempSync(join(tmpdir(), "upstream-replay-"));
+  try {
+    const write = (file: string, text: string) => writeFileSync(join(root, file), text);
+    write("sitemap.xml", "<urlset><loc>https://vapor.town/</loc></urlset>");
+    write("index.html", "<p>Run trail.</p><p>Review usage.</p>");
+    write("index.md", "Run trail.\n\nVapor Trail 1.2.3 is the example version.\n");
+    const git = (...args: string[]) => execFileSync("git", args, {
+      cwd: root, encoding: "utf8", stdio: "pipe",
+      env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+    }).trim();
+    git("init", "--quiet", "--template=");
+    const release = (tag: string, enabled: boolean, color: number) => {
+      write("settings.json", JSON.stringify({ enabled, color }));
+      git("add", "settings.json");
+      git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", tag);
+      return { tag, commit: git("rev-parse", "HEAD") };
+    };
+    const [color] = fc.sample(fc.integer({ min: 1 }), { seed: 20261212, numRuns: 1 });
+    const base = release("v1.2.3", true, 0);
+    const control = release("v1.2.4", true, color);
+    const changed = release("v1.2.5", false, color);
+    git("rm", "-q", "settings.json");
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "Remove settings");
+    const removed = { tag: "v1.2.6", commit: git("rev-parse", "HEAD") };
+    const open = async () => {
+      const select = ({ commit }: { commit: string }) => git("checkout", "--quiet", "--detach", commit);
+      select(base);
+      return { path: root, select };
+    };
+    const config = { claims: {
+      flag: { statement: "Enabled", review: "Read settings", mentions: ["Run trail."],
+        sources: [{ repository: "trail", path: "settings.json", pointer: "/enabled" }] },
+      child: { statement: "Usage", review: "Read the guide", dependsOn: ["flag"], mentions: ["Review usage."] },
+    } };
+    const options = { config, build: root, open, routes: { flag: ["index.md"], child: ["index.html"] } };
+    const quiet = await compare("trail", base, control, options);
+    assert.deepEqual(quiet, { claims: [], versionLeads: [{ document: "index.md", extractedLine: 3 }] });
+    const impact = await compare("trail", base, changed, options);
+    assert.deepEqual(impact.claims.map((c) => [c.id, c.reasons]), [
+      ["flag", ["settings.json changed"]], ["child", ["review flag"]],
+    ]);
+    assert.deepEqual(impact.claims[0].passages, [
+      { document: "index.html", extractedLine: 1 }, { document: "index.md", extractedLine: 1 },
+    ]);
+    assert.deepEqual(impact.claims[1].passages, [{ document: "index.html", extractedLine: 2 }]);
+    const failed = await compare("trail", base, removed, options);
+    assert.equal(failed.claims[0].status, "failed");
+    assert.deepEqual(failed.claims.map((c) => c.passages), impact.claims.map((c) => c.passages));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
