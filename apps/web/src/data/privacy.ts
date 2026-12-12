@@ -74,6 +74,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
     bullets: [
       "Your email address, used to sign you in with emailed links and to identify your subscription.",
+      "If you request a Vapor Enterprise call, the request time, the latest email attempt, and its delivery status. Pending requests expire after seven days. Deleting your account removes the record.",
       "Your passkeys' public keys, if you add passkeys.",
       "Your paired devices and their names. `vapor login` uses the machine's host name, Vapor for Mac uses the computer's name, and Vapor for iOS uses the iPhone's name. Each device also keeps its last-seen time, and an iPhone keeps its push notification token.",
       "Your Vapor Pro subscription. Stripe holds your card and billing details; vapor.town keeps the Stripe customer and subscription ids, the plan, its status, and its dates.",
@@ -85,7 +86,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "Services that process your data",
     paragraphs: [],
     bullets: [
-      "Cloudflare runs vapor.town: the site, its database and file storage, Cloud Relay, and sign-in email.",
+      "Cloudflare runs the site, its database and file storage, Cloud Relay, sign-in email, and Enterprise booking email.",
+      "Google Calendar handles scheduling when you open an Enterprise booking link.",
       "Stripe handles Vapor Pro checkout, payments, and billing.",
       "PostHog stores usage events and crash reports, after vapor.town has filtered them.",
       "Apple delivers push alerts to Vapor for iOS.",

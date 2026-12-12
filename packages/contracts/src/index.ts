@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export * from "./auth.js";
+export * from "./enterprise.js";
 export * from "./buildlog.js";
 export * from "./docs.js";
 export * from "./env.js";

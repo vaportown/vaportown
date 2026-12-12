@@ -639,7 +639,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
         "0002_billing_relay_push.sql",
         "0003_checkout_attempts.sql",
         "0004_user_d1_and_sync_quotas.sql",
-        "0005_passkey_verification.sql", "0006_billing_trial_grace.sql",
+        "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql",
       ]) {
         const stmts = readFileSync(`packages/db/migrations/${file}`, "utf8")
           .replace(/^\s*--.*$/gm, "")

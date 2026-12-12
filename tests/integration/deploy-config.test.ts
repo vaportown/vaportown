@@ -120,9 +120,42 @@ it("production config forwards the annual price and PostHog project id only when
 it("the deploy workflow passes billing and PostHog settings from the right GitHub store", () => {
   const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
   const script = readFileSync("scripts/deploy.mjs", "utf8");
-  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"]]) {
+  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"], ["ENTERPRISE_BOOKING_URL", "secrets"]]) {
     assert.match(workflow, new RegExp(`\\n\\s+${name}: \\$\\{\\{ ${store}\\.${name} \\}\\}\\n`), `${name} comes from ${store}`);
     assert.match(script, new RegExp(`process\\.env\\.${name}\\?`), `deploy.mjs reads ${name}`);
   }
   assert.match(script, /POSTHOG_PERSONAL_API_KEY: posthogPersonalApiKey/, "the personal API key is forwarded in the secrets bundle");
+  assert.match(script, /ENTERPRISE_BOOKING_URL: enterpriseBookingUrl/);
+});
+
+it("checks the private calendar binding at deployment without sending mail or exposing its URL", async () => {
+  const url = "https://calendar.app.google/fixtureOnly";
+  const deployed = buildDeployWranglerConfig(base, { ...env, secrets: { ENTERPRISE_BOOKING_URL: url } }, sha);
+  assert.deepEqual(deployed, buildDeployWranglerConfig(base, env, sha), "the secret cannot affect public config");
+  const { db, d1 } = createSqliteD1Shim();
+  let sends = 0;
+  try {
+    const check = (value: string) => verifyHealth(env.appOrigin, sha, {
+      requireBooking: true, maxAttempts: 1,
+      fetchImpl: async (healthUrl: string) => {
+        const res = await worker.fetch(new Request(healthUrl), {
+          DB: d1, AUTH_MODE: "live", COMMIT_SHA: sha, EMAIL_FROM: env.emailFrom, ENTERPRISE_BOOKING_URL: value,
+          USER_POOL_DO: { idFromName: (id) => id, get() { throw new Error("Health must not call a live account"); } },
+          SEND_EMAIL: { async send() { sends++; } },
+        });
+        const { timestamp, ...health } = await res.clone().json() as { timestamp: string };
+        assert.equal(new Date(timestamp).toISOString(), timestamp);
+        assert.deepEqual(health, {
+          status: "ok", service: "vaportown", commitSha: sha,
+          auth: { mode: "live", emailBindingReady: true },
+          enterpriseBookingReady: value === url,
+        });
+        return res;
+      },
+    });
+    await assert.rejects(check(""), /booking readiness/);
+    await assert.rejects(check("https://example.test/fixtureOnly"), /booking readiness/);
+    assert.equal((await check(url)).commitSha, sha);
+    assert.equal(sends, 0);
+  } finally { db.close(); }
 });

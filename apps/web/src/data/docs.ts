@@ -3,6 +3,7 @@
 
 import type { DocPage } from "@vaportown/contracts";
 import { INSTALL } from "./product";
+import { PORTAL_PATH } from "./enterprise";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
@@ -1546,7 +1547,7 @@ command = ["/usr/local/bin/notify-slack"]`,
         heading: "Pair Macs, Linux hosts, and iPhone",
         paragraphs: [
           "Subscribe at vapor.town/pricing, then run `vapor login` on each workstation or tap Sign in with vapor.town in Vapor for iOS.",
-          "Vapor for iOS is free. It needs a vapor.town account with Vapor Pro access, and it sells nothing: there is no in-app purchase and no purchase link in the app.",
+          `Vapor for iOS is free and requires a vapor.town account with Vapor Pro. For the United States App Store storefront, Settings can open vapor.town${PORTAL_PATH} in a browser to subscribe when Vapor enables the link.`,
           "Approve each 8-character device code at vapor.town/device.",
           "On a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
         ],

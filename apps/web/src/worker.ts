@@ -13,14 +13,16 @@ import {
 } from "./server/request-guards";
 import {
   createCloudflareEmailAdapter,
+  enterpriseCalls,
   createD1AuthStore,
   createSystemClock,
   createWebCryptoAdapter,
   createWebAuthnCryptoAdapter,
   createWebRng,
-  type CloudflareEmailBinding,
   type R2BucketLike,
 } from "@vaportown/adapters";
+import { parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
+import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
 import type {
   AuthErrorCode,
   AuthStorePort,
@@ -29,9 +31,9 @@ import type {
   RngPort,
   UserRecord,
 } from "@vaportown/contracts";
-import type { D1DatabaseLike } from "@vaportown/db";
 import {
   createAuthService,
+  enterpriseStatus,
   renderLlmsTxt,
   renderSitemapXml,
 } from "@vaportown/domain";
@@ -117,7 +119,6 @@ import {
   normalizeReviewEmail,
   resolveAppReviewConfig,
   verifyAppReviewCode,
-  type AppReviewEnv,
 } from "./server/app-review";
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
@@ -136,19 +137,16 @@ export interface AssetsBinding {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export interface WorkerEnv extends TelemetryRoutesEnv, AppReviewEnv {
+export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   /** Optional Workers rate limiting binding for the passkey routes (per client IP). */
   readonly PASSKEY_RATE_LIMITER?: RateLimitBinding;
   readonly ASSETS?: AssetsBinding;
-  readonly DB?: D1DatabaseLike;
   readonly USER_BLOBS?: R2BucketLike;
-  readonly SEND_EMAIL?: CloudflareEmailBinding;
   readonly USER_POOL_DO?: DurableObjectNamespaceLike;
   readonly RELAY_BUILD?: string;
   readonly CF_ACCOUNT_ID?: string;
   readonly CF_D1_API_TOKEN?: string;
   readonly APP_ORIGIN?: string;
-  readonly EMAIL_FROM?: string;
   readonly AUTH_MODE?: string;
   readonly COMMIT_SHA?: string;
   readonly POSTHOG_TOKEN?: string;
@@ -657,6 +655,7 @@ export default {
         commitSha: env.COMMIT_SHA ?? "dev",
         ...(env.RELAY_BUILD ? { relayBuild: env.RELAY_BUILD } : {}),
         auth: { mode: authMode, emailBindingReady },
+        enterpriseBookingReady: Boolean(env.USER_POOL_DO && enterpriseReady(env)),
       }, healthy ? 200 : 503);
     }
 
@@ -1186,6 +1185,18 @@ export default {
       }
     }
 
+    const updateBooking = async (user: UserRecord, action: EnterpriseAction): Promise<Response> => {
+      if (!env.USER_POOL_DO || !enterpriseReady(env) || isAppReviewEmail(appReview, user.email)) {
+        return jsonResponse({ state: "unavailable" }, 503);
+      }
+      const stub = env.USER_POOL_DO.get(env.USER_POOL_DO.idFromName(user.id));
+      return stub.fetch(new Request("https://relay.internal/internal/enterprise", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-vapor-account-id": user.id },
+        body: JSON.stringify(action),
+      }));
+    };
+
     // 3. Auth API Routes
     if (pathname.startsWith("/api/auth/")) {
       const { config, authStore: store, authService, clock, rng, cryptoAdapter } = await createApiContext();
@@ -1250,7 +1261,12 @@ export default {
       if (pathname === "/api/auth/magic-link" && method === "POST") {
         const body = await parseJsonObject(request);
         const email = typeof body?.["email"] === "string" ? body["email"] : "";
-        const result = await authService.requestMagicLink(email);
+        const intent = body?.intent === "account" || body?.intent === "enterprise" ? body.intent : undefined;
+        if (intent === "enterprise" && (!env.USER_POOL_DO || !enterpriseReady(env))) {
+          return jsonResponse({ ok: false, error: { code: "BOOKING_UNAVAILABLE",
+            message: "Booking email is unavailable. Try again later or sign in from your account." } }, 503);
+        }
+        const result = await authService.requestMagicLink(email, intent);
         if (!result.ok) {
           return jsonResponse(
             { ok: false, error: result.error },
@@ -1300,6 +1316,18 @@ export default {
         if (result.value.createdUser) emit("account_created", result.value.user.id);
         emit("auth_signed_in", result.value.user.id, { method: "magic_link" });
 
+        // Only the consumed token can carry a request through verification.
+        // Preserve the session if booking fails. The account page offers a retry.
+        const { intent } = result.value;
+        if (intent === "enterprise") {
+          try {
+            const response = await updateBooking(result.value.user, { action: "request" });
+            await response.body?.cancel();
+          } catch {
+            console.warn(JSON.stringify({ event: "enterprise_call_request_failed" }));
+          }
+        }
+
         const maxAgeSeconds = Math.max(
           60,
           Math.floor((result.value.session.expiresAtMs - Date.now()) / 1000),
@@ -1316,6 +1344,7 @@ export default {
             user: result.value.user,
             session: result.value.session,
             createdUser: result.value.createdUser,
+            ...(intent ? { intent } : {}),
           },
           200,
           headers,
@@ -1701,6 +1730,25 @@ export default {
         { ok: false, error: { code: "NOT_FOUND", message: "Unknown billing endpoint." } },
         404,
       );
+    }
+
+    if (pathname === "/api/account/enterprise" && (method === "GET" || method === "POST")) {
+      const { getSessionUser, unauthorized, clock } = await createApiContext();
+      const user = await getSessionUser();
+      if (!user) return unauthorized();
+      if (method === "GET") {
+        if (!env.USER_POOL_DO || !enterpriseReady(env) || isAppReviewEmail(appReview, user.email)) {
+          return jsonResponse({ state: "unavailable" });
+        }
+        const row = await enterpriseCalls(env.DB, user.id).read();
+        return jsonResponse(enterpriseStatus(row, clock.nowMs()));
+      }
+      const body = await parseJsonObject(request);
+      const action = parseEnterpriseAction(body);
+      if (!action || body?.accountId !== user.id) {
+        return jsonResponse({ state: "unavailable" }, 400);
+      }
+      return updateBooking(user, action);
     }
 
     // 4b. Account deletion (session cookie or device bearer token)

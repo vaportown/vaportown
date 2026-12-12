@@ -19,7 +19,7 @@ function hasCookie(request: Request, name: string): boolean {
 
 /**
  * True when a state-changing API request must come from the vapor.town page:
- * every POST under /api/auth/ (sign-in included, against login CSRF), and any
+ * every POST under /api/auth/ and the browser-only booking route, and any
  * other state-changing /api/ request that carries the session cookie without
  * an Authorization header. Bearer clients (CLI, iOS, hosts) are unaffected:
  * a cross-site page cannot attach an Authorization header without a CORS
@@ -30,7 +30,7 @@ export function requiresSameOriginJson(request: Request, pathname: string, sessi
   if (SAFE_METHODS.has(method)) return false;
   if (!pathname.startsWith("/api/")) return false;
   if (CSRF_EXEMPT_PATHS.has(pathname)) return false;
-  if (pathname.startsWith("/api/auth/")) return true;
+  if (pathname.startsWith("/api/auth/") || pathname === "/api/account/enterprise") return true;
   return hasCookie(request, sessionCookieName) && !request.headers.has("authorization");
 }
 

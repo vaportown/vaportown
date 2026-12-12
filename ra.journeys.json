@@ -392,6 +392,60 @@
         "apps/web/src/components/WorkflowDemo.tsx"
       ]
     },
+    "enterprise-booking": {
+      "title": "Book a Vapor Enterprise call",
+      "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
+      "steps": [
+        {
+          "action": "Open Pricing on desktop.",
+          "expect": "The team offer lists the starting price, Ben Guo, and a booking action.",
+          "image": "01-offer.png"
+        },
+        {
+          "action": "Open Book a call at 320 px and enter an email.",
+          "expect": "Verification, Pro eligibility, and the emailed calendar link are explained before submission.",
+          "image": "02-verify.png"
+        },
+        {
+          "action": "Verify the email with browser storage cleared and select yearly billing.",
+          "expect": "The request survives the browser change and the selected Stripe price appears.",
+          "image": "03-subscribe.png"
+        },
+        {
+          "action": "Return from checkout before Stripe confirms the subscription.",
+          "expect": "The page waits for confirmation and offers no second checkout.",
+          "image": "04-confirming.png"
+        },
+        {
+          "action": "Let the server confirm Pro and email delivery.",
+          "expect": "The page indicates delivery to the signed-in address and offers Stripe billing management.",
+          "image": "05-booking-sent.png"
+        },
+        {
+          "action": "Open billing, return as a subscriber, and request a call after a simulated email failure.",
+          "expect": "The page offers a retry and skips checkout.",
+          "image": "06-delivery-recovery.png"
+        },
+        {
+          "action": "Request a new copy.",
+          "expect": "Only the recorded delivery attempt is retried. The page confirms delivery.",
+          "image": "07-recovered.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/replay-cloud.mjs",
+        "enterprise-booking"
+      ],
+      "sources": [
+        "scripts/replay-cloud.mjs",
+        "apps/web/src/routes/PricingPage.tsx",
+        "apps/web/src/routes/AuthPage.tsx",
+        "apps/web/src/components/EnterpriseCall.tsx",
+        "apps/web/src/components/PlanOptions.tsx",
+        "apps/web/src/routes/AccountPage.tsx"
+      ]
+    },
     "billing-signin": {
       "title": "Subscribe to Vapor Pro after signing in",
       "start": "Signed out; real pricing and auth/account views, synthetic email and Stripe responses. Build first and run scripts/serve-cloud-journeys.mjs; pass its VAPOR_JOURNEY_URL to the replay.",

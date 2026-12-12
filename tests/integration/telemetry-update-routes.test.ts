@@ -243,10 +243,19 @@ describe("update check through the Worker", () => {
     assert.equal(body.latest.version, "0.9.0-beta.1");
   });
 
-  it("includes the iOS purchase-link switch, off, for vapor-ios only, with no manifest", async () => {
+  // spec[verify vapor-pro.ios.us-link-switch]
+  it("offers the storefront-aware account link only to supported iOS builds, with no manifest", async () => {
     const h = env(ok);
-    const ios = (await (await check("product=vapor-ios&version=0.14.0&os=ios&install=appstore", h.env)).json()) as Record<string, unknown>;
-    assert.equal(ios.iosPurchaseLinkEnabled, false, "Vapor for iOS shows no purchase link");
+    const read = async (version: string, product = "vapor-ios") =>
+      (await (await check(`product=${product}&version=${version}&os=ios&install=appstore`, h.env)).json()) as Record<string, unknown>;
+    for (const version of ["", "garbage", "0.14.23", "0.14.24-beta.1", "1.0.0<script>", "0.014.024", "9999999999.1.0"]) {
+      assert.equal((await read(version)).iosPurchaseLinkEnabled, false, version);
+    }
+    const ios = await read("0.14.24");
+    assert.equal(ios.iosPurchaseLinkEnabled, true);
+    assert.equal(ios.minSupported, null);
+    assert.equal((await read("0.15.0")).iosPurchaseLinkEnabled, true);
+    assert.equal((await read("0.15.0", "vapor-mac")).iosPurchaseLinkEnabled, undefined);
     const latest = ios.latest as { notesUrl: string; manifestUrl: string | null; appcastUrl?: string };
     assert.match(latest.notesUrl, /vaportown\/vapor-mac\/releases/);
     assert.equal(latest.manifestUrl, null);

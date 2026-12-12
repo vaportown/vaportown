@@ -1,12 +1,15 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { BOOKING_PATH, PORTAL_PATH } from "../data/enterprise";
+
 const KEY = "vapor.auth.return";
 const TTL_MS = 10 * 60 * 1000;
 
 export function validAuthReturn(value: unknown): string | null {
-  if (value === "/pricing?checkout=resume" || value === "/account") return value;
-  if (typeof value === "string" && /^\/device\?code=[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(value)) return value;
+  if (value === PORTAL_PATH || value === BOOKING_PATH || value === "/pricing?checkout=resume" ||
+      value === "/pricing?checkout=resume&plan=monthly" || value === "/pricing?checkout=resume&plan=annual") return value;
+  if (typeof value === "string" && /^\/device\?code=[A-Z2-9]{4}-[A-Z2-9]{4}(?:&client=ios)?$/.test(value)) return value;
   return null;
 }
 

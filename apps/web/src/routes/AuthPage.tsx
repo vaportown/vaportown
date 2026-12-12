@@ -5,7 +5,8 @@ import { consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import type { SessionRecord, UserRecord } from "@vaportown/contracts";
+import type { MagicLinkIntent, SessionRecord, UserRecord } from "@vaportown/contracts";
+import { BOOKING_PATH } from "../data/enterprise";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { passkeysSupported, registerPasskey, signInWithPasskey } from "../lib/passkey-client";
@@ -39,6 +40,7 @@ interface MagicLinkResponse {
 }
 
 interface GenericAuthResponse {
+  readonly intent?: MagicLinkIntent;
   readonly session?: SessionRecord;
   readonly user?: UserRecord;
   readonly error?: { readonly code: string; readonly message: string };
@@ -133,9 +135,12 @@ export function AuthPage() {
         refreshAnalyticsIdentity("signed-in");
         setMagicLinkStatus("Sign-in link verified. Your session is active.");
         setDevPreview(undefined);
-        await refreshSession();
         const returnTo = consumeAuthReturn();
-        if (returnTo) window.location.assign(returnTo);
+        // The verified link can open on a different browser or device.
+        if (data.intent === "enterprise") window.location.assign(BOOKING_PATH);
+        else if (data.intent === "account") window.location.assign("/account");
+        else if (returnTo) window.location.assign(returnTo);
+        else await refreshSession();
       }
     } catch {
       setMagicLinkError("Network error while verifying sign-in link.");

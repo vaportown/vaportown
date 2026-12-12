@@ -35,8 +35,13 @@ function harness(config: { email?: string; sha?: string } = { email: REVIEW_EMAI
     ...(config.email ? { APP_REVIEW_EMAIL: config.email } : {}),
     ...(config.sha ? { APP_REVIEW_CODE_SHA256: config.sha } : {}),
   };
+  const booking = {
+    EMAIL_FROM: "auth@vapor.town", ENTERPRISE_BOOKING_URL: "https://calendar.app.google/syntheticOnly",
+    SEND_EMAIL: { async send(message: unknown) { if (typeof (message as { from: unknown }).from === "object") bookings++; } },
+  };
+  let bookings = 0;
   const env: WorkerEnv = {
-    DB: d1, AUTH_MODE: "dev", APP_ORIGIN: ORIGIN, RELAY_REQUIRE_SUBSCRIPTION: "true", ...reviewVars,
+    DB: d1, AUTH_MODE: "dev", APP_ORIGIN: ORIGIN, RELAY_REQUIRE_SUBSCRIPTION: "true", ...reviewVars, ...booking,
     POSTHOG_TOKEN: "phc_test",
     __fetchImpl: async (input, init) => {
       if (String(input) === "https://us.i.posthog.com/batch/") posthog.push(JSON.parse(String(init?.body)) as Json);
@@ -49,7 +54,7 @@ function harness(config: { email?: string; sha?: string } = { email: REVIEW_EMAI
         let relay = relays.get(String(id));
         if (!relay) {
           relay = new UserPoolDO({ waitUntil(p) { pending.push(p); } }, {
-            DB: d1, ...reviewVars, __nowMs: () => now, __rpcTimeoutMs: 2000,
+            DB: d1, ...reviewVars, ...booking, __nowMs: () => now, __rpcTimeoutMs: 2000,
             __blobStore: createInMemoryUserBlobStore(),
             __d1Provisioner: {
               async provision() { throw new Error("not used"); },
@@ -107,10 +112,28 @@ function harness(config: { email?: string; sha?: string } = { email: REVIEW_EMAI
   };
   /** Event names and methods PostHog received. */
   const events = () => posthog.flatMap((b) => (b["batch"] as Json[]).map((e) => `${String(e["event"])}:${String((e["properties"] as Json)["method"] ?? "")}`));
-  return { db, d1, env, now, sockets, request, reviewSignIn, cookieOf, magicSignIn, pair, getJson, settle, connectHost, events };
+  return { db, d1, env, now, sockets, request, reviewSignIn, cookieOf, magicSignIn, pair, getJson, settle, connectHost, events,
+    get bookings() { return bookings; } };
 }
 
 describe("App Review demo account", () => {
+  it("excludes the demo identity from bookings, even with an active Stripe record", async () => {
+    const h = harness();
+    try {
+      const auth = await h.reviewSignIn(REVIEW_EMAIL, REVIEW_CODE);
+      const cookie = h.cookieOf(auth);
+      const { user } = await auth.json() as { user: { id: string } };
+      await createD1BillingStore(h.d1).upsertSubscription({ accountId: user.id, plan: "pro", status: "active", updatedAtMs: h.now });
+      const route = "/api/account/enterprise";
+      assert.deepEqual((await h.getJson(route, { cookie })).body, { state: "unavailable" });
+      const action = await h.request(route, { method: "POST", headers: { cookie },
+        body: JSON.stringify({ accountId: user.id, action: "request" }) });
+      assert.equal(action.ok, false);
+      assert.equal(h.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+      assert.equal(h.bookings, 0);
+    } finally { h.db.close(); }
+  });
+
   it("is off unless both the email and the code digest are configured", async () => {
     for (const config of [{}, { email: REVIEW_EMAIL }, { sha: REVIEW_SHA }, { email: REVIEW_EMAIL, sha: "not-a-digest" }]) {
       const h = harness(config);

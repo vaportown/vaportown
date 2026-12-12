@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { SYSTEM_PATHS } from "./system-nav";
+import { BOOKING_PATH, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
 import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
@@ -346,12 +347,22 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- Vapor.app (⌘⇧V menu bar + ⌘O desktop window), the `vapor` CLI, `vapord`, Vapor Browser, and Vapor Trail (MIT).",
           "- Hot-reloaded lifecycle hooks and routing plugins in `~/.config/vapor/plugins/`.",
           "",
-          "### Vapor Pro ($10 / month)",
+          "### Vapor Pro",
+          "",
+          `[Compare monthly and yearly prices](${base}/pricing) or [manage billing](${base}${PORTAL_PATH}).`,
           "",
           "- **Multi-machine Cloud Relay:** Link Macs and Linux servers over outbound HTTPS/WebSockets with zero open firewall ports.",
           "- **Paired iPhone:** Use Vapor for iOS to read Mission returns, answer Forum questions, check quota meters, and dispatch tasks to your host.",
           "- **Workspace sync:** Paired devices can sync supported workspace records through Vapor Pro.",
           "- **Forum on a paired device:** Vapor for iOS can read and answer questions on the connected host. Cloud Relay forwards the request to that host.",
+          "",
+          "### Vapor Enterprise",
+          "",
+          `${ENTERPRISE_PRICE}. Get hands-on help adopting the Vapor suite, coaching on managing agent swarms from Vapor creator [Ben Guo](${ENTERPRISE_BEN}), and priority for feature requests and support.`,
+          "",
+          ...ENTERPRISE_STEPS.map((step, i) => `${i + 1}. ${step}`),
+          "",
+          `[Book a call](${base}${BOOKING_PATH})`,
           "",
         ].join("\n"),
     },

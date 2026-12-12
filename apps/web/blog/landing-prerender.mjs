@@ -13,6 +13,8 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
+import { BOOKING_PATH, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
+
 export const PRERENDERED_LANDING_ROUTES = new Set([
   "/",
   "/harness",
@@ -306,7 +308,7 @@ function renderPricing() {
     `<h1 class="section-title">Run free locally or connect your devices with Vapor Pro</h1>`,
     `<p class="section-lead">Run Missions and switch between your own subscriptions for free on one machine. With Vapor Pro, you can follow that work or answer a Forum question from another paired device.</p>`,
     `</div>`,
-    `<div class="cols-2">`,
+    `<div class="cols-3">`,
     `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. Source available under FSL-1.1-MIT.</p><ul>`,
     `<li>Unlimited local Claude Code, Codex, and Antigravity subscriptions</li>`,
     `<li>Project Missions with editable briefs, fuel allowances, and session history</li>`,
@@ -314,12 +316,14 @@ function renderPricing() {
     `<li>Automatic Codex reset claiming and one-click Claude reset helper</li>`,
     `<li>Vapor for Mac, cross-platform CLI, Vapor Browser, and hot-reloaded plugins</li>`,
     `</ul><div class="cta-row"><a href="/download" class="btn">Download Vapor</a></div></article>`,
-    `<article class="col-card"><h2>Vapor Pro · $10 / month</h2><p>First 30 days free for eligible subscribers. Billed through Stripe; cancel anytime.</p><ul>`,
+    `<article class="col-card"><h2>Vapor Pro</h2><p>First 30 days free for eligible subscribers. <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
     `<li>Multi-machine Cloud Relay connecting Macs and Linux hosts over outbound HTTPS with zero open ports</li>`,
     `<li>Paired iPhone companion (Vapor for iOS) to check sessions, quota resets, Missions, and dispatch sessions</li>`,
     `<li>Project Forum on iPhone to read questions and send answers over Cloud Relay</li>`,
     `<li>Vendor credentials stay local in native directories and Keychain on your machines</li>`,
     `</ul><div class="cta-row"><a href="/docs/cloud-relay" class="btn btn-primary">Read Cloud Relay guide</a><a href="/app" class="sl-link">See Mac and iOS apps</a></div></article>`,
+    `<article class="col-card" id="enterprise"><h2>Vapor Enterprise</h2><p>${esc(ENTERPRISE_PRICE)}. Get hands-on help adopting the Vapor suite, coaching on managing agent swarms from Vapor creator <a href="${esc(ENTERPRISE_BEN)}">Ben Guo</a>, and priority for feature requests and support.</p>`,
+    `<p>${esc(ENTERPRISE_STEPS.join(" "))}</p><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a></article>`,
     `</div>`,
     renderLinksNav("Pricing links", [
       ["Download", "/download"],

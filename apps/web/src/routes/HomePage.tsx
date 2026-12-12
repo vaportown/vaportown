@@ -12,6 +12,7 @@ import {
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
 import { INSTALL } from "../data/product";
+import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
@@ -637,7 +638,7 @@ export function HomePage() {
           <div className="eyebrow-quiet">Plans and credentials</div>
           <div className="section-head">
             <h2 className="section-title">
-              Run free locally or connect devices for $10/month
+              Run free locally or connect devices with Vapor Pro
             </h2>
             <p className="section-lead">
               Local account switching, Vapor for Mac, the CLI, and Vapor Browser
@@ -645,7 +646,7 @@ export function HomePage() {
               Macs, Linux machines, and iPhone.
             </p>
           </div>
-          <div className="cols-3">
+          <div className="cols-4">
             <article className="col-card">
               <h3>Free locally</h3>
               <p>
@@ -654,7 +655,7 @@ export function HomePage() {
               </p>
             </article>
             <article className="col-card">
-              <h3>Vapor Pro · $10/month</h3>
+              <h3>Vapor Pro</h3>
               <p>
                 Check a session on another machine, answer a project question,
                 or pause a Mission from a paired device.{" "}
@@ -662,6 +663,14 @@ export function HomePage() {
                   See pricing
                 </Link>
                 .
+              </p>
+            </article>
+            <article className="col-card">
+              <h3>Vapor Enterprise</h3>
+              <p>
+                {ENTERPRISE_PRICE}. Work with Vapor creator Ben Guo on adoption
+                and managing agent swarms.{" "}
+                <a className="sl-link" href={BOOKING_PATH}>Book a call</a>.
               </p>
             </article>
             <article className="col-card">
