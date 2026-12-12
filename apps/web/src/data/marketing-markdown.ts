@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { SYSTEM_PATHS } from "./system-nav";
-import { BOOKING_PATH, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
 import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
@@ -363,6 +363,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           ...ENTERPRISE_STEPS.map((step, i) => `${i + 1}. ${step}`),
           "",
           `[Book a call](${base}${BOOKING_PATH})`,
+          "",
+          `### ${COMMERCIAL_LICENSING.title}`,
+          "",
+          `${COMMERCIAL_LICENSING.description} [${COMMERCIAL_LICENSING.source}](${REPOS.vapor}/blob/main/LICENSE).`,
+          "",
+          `[${COMMERCIAL_LICENSING.action}](${base}${BOOKING_PATH}). ${BOOKING_REQUIREMENT}`,
           "",
         ].join("\n"),
     },

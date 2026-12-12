@@ -99,6 +99,20 @@
   border-top: 3px solid var(--accent);
 }
 
+.plan-licensing {
+  grid-column: 1 / -1;
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.plan-licensing > :first-child {
+  flex: 1 1 34rem;
+}
+
+.plan-licensing p {
+  margin-top: 8px;
+}
+
 .plan-features,
 .plan-steps {
   border-top: 1px solid var(--rule);

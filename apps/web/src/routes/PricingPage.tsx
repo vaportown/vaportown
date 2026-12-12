@@ -10,7 +10,8 @@ import { NerdGlyph } from "../components/NerdGlyph";
 import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
 import { BillingTerms, BookingSteps, EnterpriseOffer, PlanOptions } from "../components/PlanOptions";
-import { BOOKING_PATH } from "../data/enterprise";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING } from "../data/enterprise";
+import { REPOS } from "../data/product";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -118,6 +119,13 @@ export function PricingPage() {
   }
 
   useEffect(() => {
+    // Pricing can mount after the browser and app shell look for the fragment.
+    const { hash } = window.location;
+    if (hash === "#enterprise" || hash === "#licensing") {
+      const offer = document.getElementById(hash.slice(1));
+      offer?.focus({ preventScroll: true });
+      offer?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     void fetchBillingPlans().then((plans) => { setPlans(plans); setPlansLoaded(true); });
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("plan");
@@ -264,8 +272,8 @@ export function PricingPage() {
             Run free locally or connect your devices with Vapor Pro
           </h1>
           <p className="section-lead">
-            For help adopting Vapor with your team, see{" "}
-            <a className="sl-link" href="#enterprise">Vapor Enterprise</a>.{" "}
+            Explore <a className="sl-link" href="#enterprise">Vapor Enterprise</a> for team support
+            or <a className="sl-link" href="#licensing">commercial licensing</a> for your product.{" "}
             Have a subscription? <Link className="sl-link" to="/account">Open your account</Link>.
           </p>
         </div>
@@ -336,7 +344,7 @@ export function PricingPage() {
             </ul>
           </article>
 
-          <article className="plan" id="enterprise">
+          <article className="plan" id="enterprise" tabIndex={-1}>
             <h2>Vapor Enterprise</h2>
             <EnterpriseOffer />
             <a className="btn" href={BOOKING_PATH}>
@@ -365,6 +373,23 @@ export function PricingPage() {
               ))}
             </ul>
             <p className="plan-note">Source available under FSL-1.1-MIT.</p>
+          </article>
+
+          <article className="plan plan-licensing" id="licensing" tabIndex={-1}>
+            <div>
+              <h2>{COMMERCIAL_LICENSING.title}</h2>
+              <p>
+                {COMMERCIAL_LICENSING.description}{" "}
+                <a className="sl-link" href={`${REPOS.vapor}/blob/main/LICENSE`}>{COMMERCIAL_LICENSING.source}</a>.
+              </p>
+            </div>
+            <div>
+              <a className="btn" href={BOOKING_PATH} aria-describedby="licensing-requirement">
+                <span>{COMMERCIAL_LICENSING.action}</span>
+                <NerdGlyph name="arrowRight" />
+              </a>
+              <p className="plan-note" id="licensing-requirement">{BOOKING_REQUIREMENT}</p>
+            </div>
           </article>
         </div>
       </div>

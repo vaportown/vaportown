@@ -656,7 +656,12 @@ describe("Enterprise booking on the verified account", () => {
         method: "POST", body: JSON.stringify({ email, intent: "enterprise" }),
       })).json() as { devPreview: { token: string } };
       assert.equal(t.emails.length, 1);
-      assert.match(t.emails[0]!.subject, /request a Vapor Enterprise call/);
+      const verification = t.emails[0]!;
+      assert.match(verification.subject, /request a call/i);
+      for (const body of [verification.text, verification.html]) {
+        assert.match(body, /Vapor Enterprise or commercial licensing/i);
+        assert.match(body, /Vapor Pro/);
+      }
       assertNoBookingLink([magic, t.emails]);
       assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
       assert.equal((await t.request(route)).status, 401);
@@ -679,6 +684,9 @@ describe("Enterprise booking on the verified account", () => {
       const message = t.bookings()[0]!;
       assert.deepEqual(message.from, { email: "auth@vapor.town", name: "Ben Guo" });
       assert.equal(message.to, email);
+      for (const body of [message.text, message.html]) {
+        assert.match(body, /Vapor Enterprise or commercial licensing/i);
+      }
       const textLinks = message.text.split(/\s+/u).filter((word) => URL.canParse(word));
       const htmlLinks = Array.from(message.html.matchAll(/\shref="([^"]+)"/gu), (match) => match[1]!);
       for (const links of [textLinks, htmlLinks]) {
