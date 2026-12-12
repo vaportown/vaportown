@@ -144,7 +144,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Run Missions locally for free, connect devices with Vapor Pro, or book a call about Vapor Enterprise for your team.",
+      "Run Missions locally for free, connect devices with Vapor Pro, or book a call about Vapor Enterprise or commercial licensing.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",

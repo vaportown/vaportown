@@ -9,7 +9,7 @@ import { NerdGlyph } from "../components/NerdGlyph";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
 import { BillingTerms, BookingSteps, EnterpriseOffer, PlanOptions } from "../components/PlanOptions";
 import { EnterpriseCall } from "../components/EnterpriseCall";
-import { BOOKING_PATH } from "../data/enterprise";
+import { BOOKING_PATH, BOOKING_REQUIREMENT } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
 import { refreshAnalyticsIdentity } from "../lib/analytics";
 
@@ -384,7 +384,7 @@ export function AccountPage() {
         <div className="eyebrow-quiet">Vapor account</div>
         <div className="section-head">
           <h1 className="section-title">
-            {bookingPage ? "Book a call about Vapor Enterprise"
+            {bookingPage ? "Book a call about Vapor Enterprise or commercial licensing"
               : session?.authenticated ? "Plan and devices" : "Sign in or create an account"}
           </h1>
           {session?.user ? (
@@ -396,7 +396,7 @@ export function AccountPage() {
             </div>
           ) : bookingPage ? (
             <div className="section-lead">
-              <p>Booking requires Vapor Pro.</p>
+              <p>{BOOKING_REQUIREMENT}</p>
               {session && <PublicProTerms />}
             </div>
           ) : (

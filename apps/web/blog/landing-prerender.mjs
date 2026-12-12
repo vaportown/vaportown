@@ -13,7 +13,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BOOKING_PATH, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
 
 export const PRERENDERED_LANDING_ROUTES = new Set([
   "/",
@@ -299,7 +299,7 @@ function renderBrowser(INSTALL, REPOS) {
   ].join("");
 }
 
-function renderPricing() {
+function renderPricing(REPOS) {
   return [
     `<main data-prerendered-route="/pricing">`,
     `<section class="panel t-dark"><div class="panel-inner">`,
@@ -325,6 +325,9 @@ function renderPricing() {
     `<article class="col-card" id="enterprise"><h2>Vapor Enterprise</h2><p>${esc(ENTERPRISE_PRICE)}. Get hands-on help adopting the Vapor suite, coaching on managing agent swarms from Vapor creator <a href="${esc(ENTERPRISE_BEN)}">Ben Guo</a>, and priority for feature requests and support.</p>`,
     `<p>${esc(ENTERPRISE_STEPS.join(" "))}</p><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a></article>`,
     `</div>`,
+    `<article class="col-card" id="licensing"><h2>${esc(COMMERCIAL_LICENSING.title)}</h2>`,
+    `<p>${esc(COMMERCIAL_LICENSING.description)} <a href="${esc(REPOS.vapor)}/blob/main/LICENSE">${esc(COMMERCIAL_LICENSING.source)}</a>.</p>`,
+    `<p>${esc(BOOKING_REQUIREMENT)}</p><a class="btn" href="${esc(BOOKING_PATH)}">${esc(COMMERCIAL_LICENSING.action)}</a></article>`,
     renderLinksNav("Pricing links", [
       ["Download", "/download"],
       ["Vapor for Mac", "/app"],
@@ -351,7 +354,7 @@ export function renderLandingRouteHtml(routePath, bundle) {
     case "/browser":
       return renderBrowser(INSTALL, REPOS);
     case "/pricing":
-      return renderPricing();
+      return renderPricing(REPOS);
     default:
       return null;
   }

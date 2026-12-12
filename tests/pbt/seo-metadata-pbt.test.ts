@@ -856,6 +856,26 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
   });
 
+  it("links commercial licensing to the source license and Enterprise call in both pricing formats", async () => {
+    const { INSTALL, REPOS } = await import("../../apps/web/src/data/product.ts");
+    const { renderLandingRouteHtml } = await import("../../apps/web/blog/landing-prerender.mjs");
+    const { buildMarketingMarkdownDocs } = await import("../../apps/web/src/data/marketing-markdown.ts");
+    const origin = "https://vapor.town";
+    const html = renderLandingRouteHtml("/pricing", { INSTALL, REPOS });
+    const markdown = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/pricing")?.content;
+    const section = html?.match(/<article[^>]*id="licensing"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    const text = markdown?.split("### Commercial licensing\n")[1]?.split("\n### ")[0];
+    assert.ok(section && text, "Missing commercial licensing on the pricing page");
+    for (const target of [`${REPOS.vapor}/blob/main/LICENSE`, "/account?enterprise=1"]) {
+      assert.ok(section.includes(`href="${target}"`));
+      assert.ok(text.includes(`](${new URL(target, origin).href})`));
+    }
+    for (const offer of [section, text]) {
+      assert.match(offer, /Vapor Pro/);
+      assert.doesNotMatch(offer, /\$|calendar\.app\.google|checkout/i);
+    }
+  });
+
   it("pre-renders rich semantic HTML for the top 5 landing routes without duplicate H1s", async () => {
     const { INSTALL, REPOS } = await import("../../apps/web/src/data/product.ts");
     const { PRERENDERED_LANDING_ROUTES, renderLandingRouteHtml } = await import(

@@ -393,7 +393,7 @@
       ]
     },
     "enterprise-booking": {
-      "title": "Book a Vapor Enterprise call",
+      "title": "Book a call about Vapor Enterprise or commercial licensing",
       "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
       "steps": [
         {
@@ -402,7 +402,12 @@
           "image": "01-offer.png"
         },
         {
-          "action": "Open Book a call at 320 px when pricing is unavailable. Enter an email and retry after a failed response.",
+          "action": "Open Book a call, then visit the licensing section at 320 px by direct link and from the top of Pricing.",
+          "expect": "The licensing section explains the Vapor Pro requirement and offers a call to negotiate terms.",
+          "image": "01-licensing.png"
+        },
+        {
+          "action": "Choose Discuss licensing when pricing is unavailable. Enter an email and retry after a failed response.",
           "expect": "Sign-in stays available. Reloading prices preserves the email and shows only the returned billing period.",
           "image": "02-unavailable.png"
         },
@@ -447,6 +452,8 @@
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",
+        "apps/web/src/data/enterprise.ts",
+        "apps/web/src/styles/plans.css",
         "apps/web/src/lib/billing-plans.ts",
         "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/AccountPage.tsx"

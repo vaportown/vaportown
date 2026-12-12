@@ -28,10 +28,10 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
   const safeAppName = escapeHtml(appName);
   const safeVerifyUrl = escapeHtml(input.verifyUrl);
   const safeOrigin = escapeHtml(input.appOrigin);
-  const subject = input.enterprise ? "Verify your email to request a Vapor Enterprise call" : `Sign in to ${appName}`;
+  const subject = input.enterprise ? "Verify your email to request a call about Vapor" : `Sign in to ${appName}`;
   const action = input.enterprise ? "Sign in and request a call" : `Sign in to ${appName}`;
   const detail = input.enterprise
-    ? "This link verifies your email and requests a call with Ben Guo. Ben will email his calendar link when your Vapor Pro subscription is active."
+    ? "This link verifies your email and requests a call about Vapor Enterprise or commercial licensing. Ben Guo will email his calendar link when your Vapor Pro subscription is active."
     : `Use this link to sign in to ${appName}.`;
   const expiry = `The link works once and expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 
@@ -115,8 +115,8 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
 }
 
 export function renderEnterpriseEmail(input: { from: string; to: string; bookingUrl: string }): EmailMessage {
-  const subject = "Your Vapor Enterprise booking link";
-  const intro = "Thanks for requesting a call about Vapor Enterprise. Choose a time to talk about how your team works with agents.";
+  const subject = "Your Vapor booking link";
+  const intro = "Thanks for requesting a call. Choose a time to discuss Vapor Enterprise or commercial licensing with me.";
   return {
     from: input.from,
     fromName: "Ben Guo",

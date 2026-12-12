@@ -118,11 +118,34 @@ try {
     await page.getByText('From $5,000/month for small teams').waitFor();
     assert.equal(await page.getByRole('link', { name: 'Ben Guo' }).getAttribute('href'), 'https://www.linkedin.com/in/hraness');
     await shot('01-offer.png');
+    await page.getByRole('link', { name: 'Book a call', exact: true }).click();
+    await page.waitForURL('**/account?enterprise=1');
+    const hero = page.locator('.plans .section-head');
+    await hero.getByText(/Booking requires Vapor Pro/).waitFor();
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(`${base}/pricing#licensing`);
+    await cta().waitFor();
+    // A direct link must reach the offer before Playwright scrolls to click it.
+    await page.waitForFunction(() => {
+      const link = document.querySelector('.plans #licensing .btn');
+      if (!link) return false;
+      const { top, bottom } = link.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    }, null, { timeout: 5000 });
+    await page.goto(`${base}/pricing`);
+    await cta().waitFor();
+    await page.locator('.plans a[href="#licensing"]').click();
+    await page.waitForURL('**/pricing#licensing');
+    const licensing = page.locator('#licensing');
+    const discuss = licensing.getByRole('link', { name: 'Discuss licensing' });
+    await licensing.getByText(/Booking requires Vapor Pro/).waitFor();
+    assert.doesNotMatch(await licensing.innerText(), /\$|checkout/i);
+    await shot('01-licensing.png');
     // spec[verify vapor-pro.price.from-billing]
     publicPlans = [];
-    await page.setViewportSize({ width: 320, height: 740 });
-    await page.getByRole('link', { name: 'Book a call', exact: true }).click();
-    const hero = page.locator('.plans .section-head');
+    await discuss.click();
+    await page.waitForURL('**/account?enterprise=1');
+    await hero.getByText(/commercial licensing/i).waitFor();
     const email = page.getByLabel('Email address');
     await hero.getByText('Pro pricing is unavailable.').waitFor();
     assert.equal(await hero.getByText(/\$/).count(), 0, 'Never reuse the previous prices when the plan list is empty');
