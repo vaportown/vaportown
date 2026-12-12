@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="__MUSIC_BASE__/open/live.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/library.css" />
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/hook.css" />
   </head>
   <body>
     <nav class="product-bar" aria-label="Vapor Town">
@@ -114,6 +115,7 @@
         <div class="transport-caption">
           <p id="now" role="status" aria-live="polite"></p>
           <p id="next"></p>
+          <button id="hook-open" type="button" aria-haspopup="dialog" aria-controls="hook-editor" title="Write a vocal hook (V)">Vocal chops</button>
           <button id="dj-open" type="button" aria-haspopup="dialog" aria-controls="dj-set">DJ set<span id="dj-state"></span></button>
         </div>
         <div id="timeline" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
@@ -140,6 +142,62 @@
         </form>
       </footer>
 
+      <dialog id="hook-editor" aria-labelledby="hook-title">
+        <header class="hook-head">
+          <div>
+            <h2 id="hook-title">Vocal chops</h2>
+            <p>Emma · British English · Kokoro</p>
+          </div>
+          <button id="hook-close" type="button" aria-label="Close vocal chops">Close</button>
+        </header>
+        <div class="hook-setup">
+          <label id="hook-layer-label" hidden>Layer <select id="hook-layer"></select></label>
+          <label>Scene <select id="hook-scene"></select></label>
+          <span id="hook-key"></span>
+          <label>Pattern
+            <select id="hook-preset">
+              <option value="lift">Lift</option>
+              <option value="chase">Stutter</option>
+              <option value="fall">Low reply</option>
+              <option value="mist">Afterglow</option>
+              <option value="custom" disabled>Edited</option>
+            </select>
+          </label>
+        </div>
+        <div class="hook-display">
+          <canvas id="hook-wave" aria-hidden="true"></canvas>
+          <div id="hook-beat" aria-hidden="true"></div>
+          <div id="hook-steps" role="group" aria-label="Sixteen steps" aria-describedby="hook-help"></div>
+        </div>
+        <div class="hook-actions">
+          <button id="hook-preview" type="button" aria-pressed="false">Preview loop</button>
+          <code id="hook-notes"></code>
+          <button id="hook-undo" type="button">Undo</button>
+          <button id="hook-clear" type="button">Clear</button>
+        </div>
+        <p id="hook-help">Pick a step, then choose a word and pitch. A new note ends the previous one.</p>
+        <div class="hook-body">
+          <section aria-label="Edit step">
+            <div class="hook-line"><h3 id="hook-selection">Step 1</h3><button id="hook-remove" type="button">Remove</button></div>
+            <div id="hook-words" role="group" aria-label="Syllable"></div>
+            <div id="hook-degrees" role="group" aria-label="Pitch"></div>
+            <div class="hook-line">
+              <label>Length <select id="hook-length" aria-label="Note length in steps"></select></label>
+              <label><input type="checkbox" id="hook-glide"> Glide in</label>
+            </div>
+          </section>
+          <section aria-label="Shape the voice">
+            <h3>Voice</h3>
+            <div id="hook-register" role="group" aria-label="Register">
+              <button type="button" data-register="tenor">Tenor</button>
+              <button type="button" data-register="alto">Alto</button>
+              <button type="button" data-register="soprano">Soprano</button>
+            </div>
+            <div id="hook-controls"></div>
+          </section>
+        </div>
+        <footer><p id="hook-status" role="status"></p><button type="button" class="primary" id="hook-add">Add and play</button></footer>
+      </dialog>
       <dialog id="dj-set" class="library-dialog" aria-labelledby="dj-heading">
         <header><h2 id="dj-heading">DJ set</h2><button id="dj-close" type="button">Close</button></header>
         <div class="dj-mode-row" role="group" aria-label="Autoplay behavior">
@@ -177,6 +235,8 @@
           <button id="copytext" type="button">Copy link</button>
           <button id="wav" type="button">Save WAV</button>
           <button id="midi" type="button">Save MIDI</button>
+          <button id="stems" type="button" title="Download separate tracks, effects, the mix, score, and MIDI in one ZIP">Save stems</button>
+          <p id="export-status" role="status"></p>
         </footer>
       </section>
 

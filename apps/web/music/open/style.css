@@ -127,6 +127,9 @@ button.warned::after { content: ' •'; color: var(--warn); }
 #warnings { list-style: none; margin: 0; padding: 0; max-height: 22vh; overflow: auto; color: var(--warn); }
 #warnings li::before { content: '! '; }
 .panel footer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.panel footer button { padding-inline: 11px; }
+.panel footer #export-status { margin: 0; width: 100%; overflow-wrap: anywhere; color: var(--ink-light-muted); }
+.panel footer #export-status:empty { display: none; }
 .panel footer label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-light-muted); }
 select { padding: 0 8px; border-radius: 8px; }
 
@@ -188,7 +191,7 @@ select { padding: 0 8px; border-radius: 8px; }
 .transport-caption { display: flex; align-items: baseline; gap: 12px; min-height: 24px; }
 #now { flex: none; }
 #next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
-#reroll { display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-on-dark); }
+#reroll { position: relative; display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-on-dark); }
 #reroll .recipe-field { display: grid; gap: 4px; min-width: 0; }
 #reroll label { color: var(--ink-light-muted); font-size: 11px; }
 #reroll :is(select, .ui-select-trigger) { min-width: 124px; min-height: 34px; color: var(--ink-light); background: var(--dark); }
@@ -218,7 +221,7 @@ select { padding: 0 8px; border-radius: 8px; }
   .smart-chip .smart-detail { display: none; }
   .smart-chip .smart-short { display: inline; }
 }
-.by-hand { flex: none; position: relative; }
+.by-hand { flex: none; }
 .by-hand summary { cursor: pointer; color: var(--ink-light-muted); font-size: 11px; list-style: none; white-space: nowrap; }
 .by-hand summary::-webkit-details-marker { display: none; }
 .by-hand summary::after { content: ' ▾'; }

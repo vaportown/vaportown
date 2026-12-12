@@ -7,6 +7,7 @@
 //   form ribbon      scenes, repeats (a scene name keeps its colour), key and tempo changes, how busy it is
 //   bar ruler        bar numbers
 //   chord track      each chord with its name and numeral, coloured by what it does in the key
+//   words            vocal attacks in the part's colour, with the sung word held at the playhead
 //   lanes            melody, harmony, bass, drums and texture; each part has its own colour
 //                    rows in the key are lighter, rows of the sounding chord tinted; keys on the left light up
 //   notes            brightness is how hard; a white dot is a colour tone, an outline a passing or
@@ -22,6 +23,7 @@
 // site's own font at the screen's pixel density, so labels move with the music at no cost.
 import {describeSound, theory} from '../index.mjs';
 import {partColours} from './roll.mjs';
+import {lyricLines, scoreLyrics} from './live-lines.mjs';
 import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
 // ---- palette
@@ -347,8 +349,9 @@ export function createScoreView(canvas, {onSeek} = {}) {
   }
   const L = {
     back: layer(shapes, 5), frame: layer(shapes, 5), notes: layer(shapes, 5), curves: layer(segs, 3),
-    text: layer(glyphs, 4), fixedText: layer(glyphs, 4), overlay: layer(shapes, 5, 640),
+    text: layer(glyphs, 4), fixedText: layer(glyphs, 4), overlay: layer(shapes, 5, 640), lyrics: layer(glyphs, 4),
   };
+  const lyricRows = new Rows(16);
 
   // ---- the glyph atlas: the site's monospace face at this screen's pixel density
   const charset = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~♭♯°ø·–→↗↘′×♩−↑↓';
@@ -388,6 +391,18 @@ export function createScoreView(canvas, {onSeek} = {}) {
     atlas = {dpr, metrics, width: paper.width, height: paper.height, cells: new Float32Array(metrics.flatMap(m => [m.cellW, m.cellH, m.y, m.cols]))};
   }
   const textWidth = (text, size) => [...text].length * atlas.metrics[size].advance;
+  // A label: one glyph row per character. Sticky labels ride the left edge while their span shows.
+  const label = (rows, str, t0, t1, y, size, colour, {sticky = false, roomy = false, lead = 0, part = -1, b = 0, mode = 0, align = 0} = {}) => {
+    const w = textWidth(str, size), m = atlas.metrics[size];
+    const offset = align === 1 ? -w / 2 : align === 2 ? -w : 0;
+    let i = 0;
+    for (const ch of str) {
+      if (ch !== ' ') rows.push(mode === 0 ? t0 : 0, mode === 0 ? t1 - t0 : 0, t0, t1, w, i * m.advance, y, charIndex.get(ch) ?? charIndex.get('?'), size, (sticky ? 1 : 0) + (roomy ? 2 : 0), colour[0], colour[1], colour[2], colour[3] ?? 1, part, b, mode, lead + offset);
+      i++;
+    }
+    return w;
+  };
+  const cy = (size) => -atlas.metrics[size].cellH / dpr / 2;             // offset to centre a line of type on y
 
   // ---- state
   let performance = null, colours = [], analysis = null, sound = [], built = null;
@@ -438,8 +453,13 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const ruler = {y: ribbon.y + ribbon.h + 1, h: 13};
     const chords = {y: ruler.y + ruler.h + 1, h: phone ? 26 : 30};
     const minimap = {h: phone ? 14 : 18}; minimap.y = bottom - minimap.h;
-    const lanesTop = chords.y + chords.h + (phone ? 6 : 8), lanesBottom = minimap.y - (phone ? 8 : 10);
-    return {phone, left, right, top, bottom, gutter, plotL, plotR, plotW: plotR - plotL, ribbon, ruler, chords, minimap, lanesTop, lanesBottom,
+    const lanesBottom = minimap.y - (phone ? 8 : 10);
+    // On short screens keep chord names and give the numeral row to the words.
+    const vocal = analysis.lyrics.length > 0 && lanesBottom - chords.y >= 52;
+    if (vocal && lanesBottom - chords.y < 180) chords.h = 15;
+    const lyrics = vocal ? {y: chords.y + chords.h + 2, h: 18} : null;
+    const lanesTop = (lyrics ? lyrics.y + lyrics.h : chords.y + chords.h) + (phone ? 6 : 8);
+    return {phone, left, right, top, bottom, gutter, plotL, plotR, plotW: plotR - plotL, ribbon, ruler, chords, lyrics, minimap, lanesTop, lanesBottom,
       kbW: phone ? 7 : 9, header: phone ? 0 : 13, strip: phone ? 11 : 22, playhead: phone ? .24 : .27};
   }
 
@@ -515,18 +535,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const shape = (rows, mode, t, d, y, h, rgba, kind = K.rect, p = [0, 0, 0, 0], extra = [0, 0, 0], part = -1, b = 0) =>
       rows.push(mode === 0 ? t : 0, mode === 0 ? d : 0, t, d, y, h, rgba[0], rgba[1], rgba[2], rgba[3], kind, extra[0], extra[1], extra[2], p[0], p[1], p[2], p[3], part, b, mode, t);
     const rgba = (c, a) => [c[0], c[1], c[2], a];
-    // A label: one glyph row per character. Sticky labels ride the left edge while their span shows.
-    const label = (rows, str, t0, t1, y, size, colour, {sticky = false, roomy = false, lead = 0, part = -1, b = 0, mode = 0, align = 0} = {}) => {
-      const w = textWidth(str, size), m = atlas.metrics[size];
-      const offset = align === 1 ? -w / 2 : align === 2 ? -w : 0;
-      let i = 0;
-      for (const ch of str) {
-        if (ch !== ' ') rows.push(mode === 0 ? t0 : 0, mode === 0 ? t1 - t0 : 0, t0, t1, w, i * m.advance, y, charIndex.get(ch) ?? charIndex.get('?'), size, (sticky ? 1 : 0) + (roomy ? 2 : 0), colour[0], colour[1], colour[2], colour[3] ?? 1, part, b, mode, lead + offset);
-        i++;
-      }
-      return w;
-    };
-    const cy = (size) => -atlas.metrics[size].cellH / dpr / 2;             // offset to centre a line of type on y
 
     // Frame: the gutter, the keyboards, lane titles, the minimap.
     shape(frame, 2, box.left, box.gutter - 2, box.lanesTop - 4, box.lanesBottom - box.lanesTop + 8, rgba(bg, 1));
@@ -582,6 +590,11 @@ export function createScoreView(canvas, {onSeek} = {}) {
       label(text, ch.name, ch.start, ch.end, nameY, 1, rgba(c.map(v => v * .45 + .55), 1), {sticky: true, lead: 4, b});
       if (two && ch.roman) label(text, ch.roman, ch.start, ch.end, box.chords.y + 21 + cy(0), 0, rgba(c.map(v => v * .5 + .3), 1), {sticky: true, lead: 4, b});
     });
+    if (box.lyrics) {
+      const {y, h} = box.lyrics;
+      shape(frame, 2, box.plotL, box.plotW, y, h, rgba(ink, .035));
+      if (!box.phone) label(fixedText, 'Words', box.plotL - 4, 0, y + h / 2 + cy(0), 0, rgba(muted, 1), {mode: 2, align: 2});
+    }
 
     // Lanes.
     const laneOfPart = new Map(), rowOfLane = [];
@@ -783,7 +796,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
       if (group) for (const j of group) following[j] = i;
       cluster.set(e.part, [i]);
     });
-    analysis = {next: following, chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next)};
+    analysis = {next: following, chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next), lyrics: lyricLines(next)};
     canvas.dataset.notes = String(next.events.length);
     dirty = true;
   }
@@ -846,7 +859,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     }
     const ch = analysis.chords[chordAt(analysis.chords, e.t)], cls = analysis.classes[best];
     const degree = ch ? degreeNames[((e.pitch - ch.root) % 12 + 12) % 12] : '';
-    return `${theory.displayNote(e.pitch)} · ${part.id}\n${cls ? toneNames[cls] + ' · ' : ''}${degree} of ${ch?.name ?? ''}\nvelocity ${e.vel.toFixed(2)}${e.glideFrom != null ? ' · glide from ' + theory.displayNote(e.glideFrom) : ''}${e.ring ? ' · rings' : ''}`;
+    return `${e.word ? e.word + ' · ' : ''}${theory.displayNote(e.pitch)} · ${part.id}\n${cls ? toneNames[cls] + ' · ' : ''}${degree} of ${ch?.name ?? ''}\nvelocity ${e.vel.toFixed(2)}${e.glideFrom != null ? ' · glide from ' + theory.displayNote(e.glideFrom) : ''}${e.ring ? ' · rings' : ''}`;
   }
   function hover(event) {
     if (gesture || event.pointerType === 'touch' || !active) { tip.hidden = true; return; }
@@ -969,7 +982,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     view.x0 = box.plotL + (now - view.tLeft) * view.pps;
   }
 
-  // The overlay is rewritten every frame into one preallocated array, without making garbage.
+  // The playhead, key lights, and word backgrounds share a preallocated overlay.
   let overlayCount = 0;
   function put(mode, t, d, y, h, r, g, b, a, kind = K.rect, p0 = 0, flags = 0, p3 = 0) {
     if (overlayCount >= 640) return;
@@ -983,6 +996,18 @@ export function createScoreView(canvas, {onSeek} = {}) {
     if (keyY[i] < 0 || e.t > now || e.t + e.d < now || (focus >= 0 && e.part !== focus)) return;
     const c = colours[e.part], black = (0b10101001010 >> (e.pitch % 12)) & 1;
     put(2, box.plotL - box.kbW - 1, box.kbW * (black ? .62 : 1), keyY[i] - keyH[i] / 2 + .25, keyH[i] - .5, Math.min(1, c[0] * 1.1 + .1), Math.min(1, c[1] * 1.1 + .1), Math.min(1, c[2] * 1.1 + .1), 1, K.rect, 1);
+  }
+  function writeLyrics(now) {
+    const {box} = built;
+    lyricRows.n = 0;
+    if (!box.lyrics) return;
+    const {y, h} = box.lyrics, size = box.phone ? 1 : 2;
+    for (const {cue, x, w, current} of scoreLyrics(analysis.lyrics, now, focus, box, view, atlas.metrics[size].advance)) {
+      const colour = colours[cue.part];
+      if (current) put(2, x, w, y + 1, h - 2, ...colour, 1, K.rect, 2);
+      label(lyricRows, cue.word, x + 4, 0, y + h / 2 + cy(size), size,
+        current ? bg : [...colour, cue.t > now ? .85 : .55], {mode: 2, part: cue.part});
+    }
   }
   function writeOverlay(now) {
     const box = built.box, data = L.overlay.data;
@@ -1008,6 +1033,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     put(1, Math.max(0, view.tLeft), Math.max(0, Math.min(performance.seconds, view.tLeft + view.span) - Math.max(0, view.tLeft)), mm.y - 1, mm.h + 2, 1, 1, 1, .75, K.rect, 2, 2, 1);
     put(1, now, 0, mm.y - 2, mm.h + 4, 1, .97, .92, .9, K.grid, 1e3);
     data[(overlayCount - 1) * 20 + 12] = 1e3;
+    writeLyrics(now);
     return overlayCount;
   }
   let cursor = 0;
@@ -1047,6 +1073,8 @@ export function createScoreView(canvas, {onSeek} = {}) {
     L.overlay.flush(writeOverlay(now));
     uniforms(glyphs, now, clock);
     L.fixedText.draw(0, 0, false);
+    L.lyrics.data = lyricRows.data;
+    L.lyrics.flush(lyricRows.n);
     const spent = globalThis.performance.now() - started;
     stats.frames++; stats.cpu += (spent - stats.cpu) * .05; stats.worst = Math.max(stats.worst * .995, spent);
   }

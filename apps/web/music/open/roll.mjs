@@ -16,6 +16,7 @@
 //   white rim            new or changed here       dashed outline            what just dropped out
 import * as T from '../runtime/three.mjs';
 import {describeSound, describeBuses, sceneChanges, lanes as laneNames} from '../index.mjs';
+import {lyricLines, lyricWindow, placeLyrics} from './live-lines.mjs';
 
 const padDepth = 1.75;                               // drum pads are long enough to carry their names
 const speed = 4;                                     // world units per second of music
@@ -264,15 +265,37 @@ export function createRoll(canvas) {
 
   // Words are DOM text pinned to points on the floor: sharp at any size, and they shrink with distance like everything else.
   const point = new T.Vector3(), shown = new Map();
-  let labels = [];
+  let labels = [], lyrics = [];
+  const captions = [];
   function place(x, z) {
     point.set(x, 0, z).applyMatrix4(camera.matrixWorldInverse);
     const depth = -point.z;
     point.applyMatrix4(camera.projectionMatrix);
     return [(point.x * .5 + .5) * width, (.5 - point.y * .5) * height, depth];
   }
+  function paintLyrics(cues, now, reserved) {
+    const bounds = {left: inset.left + 6, right: width - inset.right - 6, top: Math.max(64, height * .36), bottom: height - inset.bottom};
+    const boxes = placeLyrics(cues, now, (pitch, ahead) => place(stage.pitchX(pitch), -ahead * speed), bounds, reserved);
+    // Reuse a small set of labels. A long performance only adds data to the seek index.
+    while (captions.length > boxes.length) captions.pop().remove();
+    for (const [i, box] of boxes.entries()) {
+      if (!captions[i]) {
+        const span = document.createElement('span');
+        span.className = 'lyric';
+        layer.append(span); captions.push(span);
+      }
+      const span = captions[i], {cue, left, right, top} = box;
+      if (span.textContent !== cue.word) span.textContent = cue.word;
+      span.classList.toggle('sung', box.current);
+      span.style.setProperty('--voice', css(colours[cue.part]));
+      span.style.width = (right - left) + 'px';
+      span.style.transform = `translate(${left}px,${top}px)`;
+    }
+  }
   function paintWords(now) {
     const far = uniforms.uFar.value, near = place(stage.right, 0)[2];
+    const cues = lyrics.length ? lyricWindow(lyrics, now, uniforms.uFocus.value) : null;
+    const reserved = cues?.length ? [] : null;
     for (const label of labels) {
       const heldScene = label.end != null && now > label.t && now < label.end - .6;
       const rawZ = -(label.t - now) * speed - label.lift;
@@ -299,9 +322,22 @@ export function createRoll(canvas) {
       const fade = label.kind === 'change' ? 1 : rawFade;
       element.style.opacity = fade.toFixed(2);
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)}) ` + (label.fixed ? 'rotate(-90deg) translate(-50%,-50%)' : label.centre ? 'translate(-50%,-100%)' : 'translate(0,-100%)');
+      if (reserved) {
+        // Bound the mono text in screen pixels without forcing layout on every animation frame.
+        const scene = label.kind.startsWith('scene'), chars = Math.max(label.text.length, label.sub?.length ?? 0);
+        const w = ((scene ? 16 : 10) * chars + (label.kind === 'scene written' ? 32 : 14)) * scale;
+        const left = label.centre ? x - w / 2 : x;
+        reserved.push(label.fixed ? {left: x - 7, right: x + 7, top: y - w / 2, bottom: y + w / 2}
+          : {left, right: left + w, top: y - (scene ? 50 : 21) * scale, bottom: y});
+      }
     }
+    if (cues) paintLyrics(cues, now, reserved);
   }
-  function clearWords() { for (const element of shown.values()) element.remove(); shown.clear(); }
+  function clearWords() {
+    for (const element of shown.values()) element.remove();
+    shown.clear();
+    while (captions.length) captions.pop().remove();
+  }
 
   /** Lay out a performance. Notes that begin at or after `bornFrom` seconds fade in from outlines. */
   function show(next, {bornFrom = Infinity, clock = 0} = {}) {
@@ -325,6 +361,7 @@ export function createRoll(canvas) {
 
     const N = [], P = [], F = [];
     labels = []; clearWords();
+    lyrics = lyricLines(next);
     const sectionAt = events.map(e => e.section);
     const firstBar = sec => sec.start + (sec.end - sec.start) / Math.max(1, sec.bars);
     // What each part plays in the first bar of each section, to see what changes at a boundary.

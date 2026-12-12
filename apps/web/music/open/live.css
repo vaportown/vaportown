@@ -57,6 +57,12 @@
 }
 .live-heard { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 11px; color: var(--voice); }
 .live-heard:not(:empty)::before { content: '→ '; color: var(--ink-light-muted); }
+.live-line.live-vocal { grid-template-columns: min(var(--live-name-width), 34%) minmax(0, max-content) minmax(min(44%, 11ch), 1fr); }
+.live-vocal .live-heard { display: flex; gap: .65ch; align-items: center; max-width: 100%; }
+.live-vocal .live-heard::before { content: none; }
+.live-word, .live-pitches { overflow: hidden; text-overflow: ellipsis; }
+.live-word { min-width: 0; font-size: 12px; }
+.live-pitches { min-width: 3ch; max-width: 52%; color: var(--ink-light-muted); }
 .live-sounding .live-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--voice); }
 .live-sounding .live-prefix { color: var(--ink-light); }
 .live-write { margin: 5px 0 0; padding: 4px 0 0; border-top: 1px solid var(--rule-on-dark); pointer-events: auto; }
@@ -72,6 +78,12 @@
 .live-added { color: color-mix(in srgb, var(--ok) 45%, var(--ink-light)); }
 .live-removed { color: color-mix(in srgb, var(--err) 45%, var(--ink-light)); }
 .live-sign { user-select: none; }
+.words .lyric {
+  height: 20px; padding: 0 4px; border-radius: 3px; text-align: center; line-height: 20px;
+  overflow: hidden; text-overflow: ellipsis; text-shadow: none;
+  background: color-mix(in srgb, var(--black) 86%, transparent); color: var(--voice);
+}
+.words .lyric.sung { background: var(--voice); color: var(--black); }
 @media (max-width: 720px) {
   #live-score { left: max(14px, env(safe-area-inset-left)); width: min(calc(100% - 28px), 22rem); max-width: calc(100% - 28px); font-size: 12px; }
   .live-body { min-width: min(14rem, 100%); }
@@ -85,4 +97,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #live-score[data-playing=true] .live-code mark { color: var(--voice); text-decoration: underline; background: none; }
+  .words .lyric.sung { color: var(--voice); background: var(--black); text-decoration: underline; }
 }

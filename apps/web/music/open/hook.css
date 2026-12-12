@@ -1,0 +1,129 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.transport-caption #hook-open {
+  margin-left: auto; flex: none; min-height: 28px; padding: 0 11px; font-size: 11px;
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--rule-on-dark));
+  background: color-mix(in srgb, var(--accent) 9%, var(--black));
+}
+.transport-caption #hook-open:hover { border-color: var(--accent); }
+.transport-caption #dj-open { margin-left: 0; max-width: min(180px, 33%); }
+.transport-caption #now { min-width: 0; max-width: 42%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#hook-editor {
+  --panel: color-mix(in srgb, var(--black) 65%, var(--dark));
+  --edge: var(--rule-on-dark);
+  --mute: var(--ink-light-muted);
+  --orange: color-mix(in srgb, var(--accent) 80%, var(--ink-light));
+  box-sizing: border-box; width: min(870px, calc(100% - 32px)); max-width: none;
+  max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
+  padding: 22px 24px 0; margin: auto; color: var(--ink-light); background: var(--panel);
+  border: 1px solid var(--edge); border-radius: var(--radius);
+  font: 500 13px/1.4 var(--font-mono); box-shadow: 0 24px 120px #0009;
+}
+#hook-editor::backdrop { background: rgb(0 0 0 / .65); backdrop-filter: blur(6px); }
+#hook-editor :is(h2,h3,p) { margin: 0; }
+#hook-editor h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+#hook-editor h3 { font-size: 14px; line-height: 28px; }
+#hook-editor :is(.hook-head p, #hook-key, #hook-help, #hook-status) { font-size: 12px; color: var(--mute); }
+#hook-editor label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mute); }
+#hook-editor button, #hook-editor select {
+  color: inherit; min-height: 32px; border: 1px solid var(--edge); border-radius: 6px;
+  font: 500 12px/1.2 var(--font-mono); padding: 0 10px; background: var(--dark); backdrop-filter: none;
+}
+#hook-editor select { max-width: 20ch; color: var(--ink-light); text-overflow: ellipsis; }
+#hook-editor button:hover:not(:disabled) { border-color: var(--mute); }
+#hook-editor button:disabled { cursor: default; opacity: .5; }
+#hook-editor button:is([aria-pressed=true],.primary) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+#hook-editor input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+#hook-editor input[type=checkbox] { width: 16px; height: 16px; }
+#hook-editor :focus-visible { outline: 2px solid var(--ink-light); outline-offset: 2px; z-index: 3; }
+.hook-head, .hook-setup, .hook-actions, .hook-line, #hook-editor footer { display: flex; align-items: center; gap: 10px; }
+.hook-head, .hook-line, #hook-editor footer { justify-content: space-between; }
+.hook-setup { margin: 18px 0 10px; gap: 14px; flex-wrap: wrap; }
+#hook-editor #hook-layer-label[hidden] { display: none; }
+#hook-editor #hook-layer { max-width: 15ch; }
+#hook-editor #hook-scene:disabled { opacity: .8; }
+.hook-setup label:last-child { margin-left: auto; }
+.hook-display {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--edge); background: var(--black); height: 136px;
+}
+#hook-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#hook-steps { display: grid; grid-template-columns: repeat(16,minmax(0,1fr)); width: 100%; height: 100%; }
+#hook-editor #hook-steps button {
+  display: flex; position: relative; flex-direction: column; justify-content: space-between; align-items: center;
+  width: 100%; padding: 9px 0; border-radius: 0; border: 0; border-left: 1px solid var(--edge);
+  font-weight: 650; background: transparent; color: var(--ink-light);
+}
+#hook-editor #hook-steps button:nth-child(8n+1), #hook-editor #hook-steps button:nth-child(8n+2),
+#hook-editor #hook-steps button:nth-child(8n+3), #hook-editor #hook-steps button:nth-child(8n+4) {
+  background: color-mix(in srgb, var(--ink-light) 3%, transparent);
+}
+#hook-editor #hook-steps button:nth-child(4n+1) { border-left-color: color-mix(in srgb, var(--ink-light) 30%, transparent); }
+#hook-editor #hook-steps button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+#hook-editor #hook-steps button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#hook-editor #hook-steps button:focus-visible { outline-offset: -4px; }
+#hook-steps small { color: var(--mute); font-size: 10px; font-weight: 500; }
+#hook-steps button[data-hit=true] small { color: var(--ink-light); }
+#hook-steps strong { font-size: 12px; font-weight: 650; }
+#hook-beat {
+  display: none; position: absolute; pointer-events: none; height: 100%; width: 2px; left: 0;
+  background: var(--ink-light); z-index: 2; box-shadow: 0 0 9px var(--accent);
+}
+#hook-editor[data-playing=true] #hook-beat { display: block; }
+.hook-actions { margin: 10px 0 14px; gap: 7px; }
+#hook-editor #hook-preview { min-width: 13ch; border-color: var(--accent); }
+#hook-notes { margin: 0 auto 0 4px; color: var(--orange); font: 650 14px/1 var(--font-mono); letter-spacing: .07em; }
+.hook-body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; margin: 13px 0 20px; }
+.hook-body section { min-width: 0; }
+#hook-editor #hook-remove { min-height: 28px; color: var(--mute); background: none; }
+#hook-register, #hook-words, #hook-degrees { display: grid; gap: 4px; margin: 9px 0 12px; }
+#hook-words { grid-template-columns: repeat(7,minmax(0,1fr)); }
+#hook-degrees { grid-template-columns: repeat(8,minmax(0,1fr)); }
+#hook-register { grid-template-columns: repeat(3,minmax(0,1fr)); }
+#hook-editor :is(#hook-words,#hook-register,#hook-degrees) button { padding: 0 2px; }
+#hook-editor #hook-degrees button:not([aria-pressed=true]) { background: transparent; }
+#hook-editor #hook-controls label { display: grid; grid-template-columns: 10ch minmax(0,1fr) 6ch; min-height: 46px; border-top: 1px solid var(--edge); }
+#hook-controls input { width: 100%; min-width: 0; height: 27px; }
+#hook-controls output { justify-self: end; color: var(--ink-light); font-size: 12px; }
+#hook-editor footer { position: sticky; bottom: 0; padding: 12px 0 18px; border-top: 1px solid var(--edge); background: var(--panel); z-index: 4; }
+#hook-editor footer p { overflow-wrap: anywhere; }
+#hook-editor #hook-add { flex: none; min-height: 38px; padding: 0 18px; }
+@media (max-width: 760px) {
+  #hook-editor { padding: 16px 14px 0; width: min(560px,calc(100% - 16px)); max-height: calc(100dvh - 16px); }
+  #hook-editor h2 { font-size: 19px; }
+  .hook-body { grid-template-columns: 1fr; gap: 18px; }
+  #hook-editor #hook-controls label { min-height: 38px; }
+  .hook-setup { flex-wrap: wrap; margin: 14px 0 9px; gap: 7px; }
+  #hook-editor #hook-key { order: 1; width: 100%; }
+  #hook-editor .hook-setup label { gap: 4px; font-size: 11px; }
+  #hook-editor .hook-setup select { max-width: 17ch; padding: 0 3px; }
+  #hook-editor #hook-layer-label { order: 1; }
+  #hook-editor #hook-layer-label:not([hidden]) ~ #hook-key { width: auto; margin-left: auto; }
+  #hook-editor #hook-scene { max-width: 10ch; }
+  .hook-display { height: 166px; }
+  #hook-steps { grid-template-columns: repeat(8,minmax(0,1fr)); grid-template-rows: 1fr 1fr; }
+  #hook-editor #hook-steps button { padding: 5px 0; border-bottom: 1px solid var(--edge); }
+  #hook-steps strong { font-size: 11px; }
+  #hook-beat { height: 50%; }
+  #hook-notes { display: none; }
+  #hook-editor #hook-preview { margin-right: auto; }
+  #hook-editor #hook-words button { font-size: 11px; min-height: 34px; }
+  #hook-editor footer { padding: 10px 0 max(10px, env(safe-area-inset-bottom)); }
+  #hook-editor #hook-add { padding: 0 12px; }
+  .transport-caption { gap: 6px; }
+  .transport-caption #now { flex: 0 1 auto; max-width: 42%; }
+  .transport-caption #next { flex: 0 2 auto; }
+  .transport-caption #dj-open { max-width: 27%; }
+}
+@media (max-width: 360px) {
+  #hook-editor { padding-inline: 9px; }
+  #hook-editor .hook-setup select { font-size: 11px; }
+  #hook-editor #hook-scene { max-width: 8ch; }
+  #hook-editor .hook-head p { font-size: 10px; }
+  #hook-editor :is(#hook-words,#hook-degrees) button, #hook-steps strong { font-size: 10px; }
+  #hook-editor #hook-status { font-size: 11px; }
+  #hook-words { gap: 3px; grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
