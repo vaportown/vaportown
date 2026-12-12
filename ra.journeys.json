@@ -318,8 +318,8 @@
           "image": "02-mac-app.png"
         },
         {
-          "action": "Open the dispatch and routing guide, visit an unknown address, and follow Back to Index.",
-          "expect": "Docs open; the recovery page returns to a usable homepage.",
+          "action": "Open the dispatch and routing guide, visit an unknown address, and follow Vapor home.",
+          "expect": "The guide opens. The unknown address returns HTTP 404 and shows Page not found. Vapor home returns to the home page.",
           "image": "03-recovery.png"
         },
         {
