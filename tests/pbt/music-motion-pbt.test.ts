@@ -97,6 +97,39 @@ test('pan, tremolo, stutter, and dotted echo follow the beat at any tempo', () =
   }));
 });
 
+test('echo and room tails remember the send at the strike across scene changes', () => {
+  const response = (send: string, after: number) => play(
+    'tempo=120/echo=4.fb0.rev0/p:filament.dly0.rev0.gate20.rel50/' +
+    `A=chords:C;p:......C4.;p.dly:${send};p.rev:${send}/B=chords:G;p:....;p.dly:${after};p.rev:${after}`,
+  ).at(2.02).players[0];
+  const wet = response('100', 0), dry = response('0', 100);
+  assert.ok(wet.echo > .4 && wet.room > .1);
+  assert.equal(dry.echo, 0);
+  assert.equal(dry.room, 0);
+  const ramp = response('0~100', 0);
+  near(ramp.echo, wet.echo * .75);
+  near(ramp.room, wet.room * .75);
+});
+
+test('a delayed strike picks up the sends of the scene where it sounds', () => {
+  const {at} = play('tempo=120/echo=4.fb0.rev0/p:filament.gate20.rel50/' +
+    'A=chords:C;p:.......C4;p.lag:300;p.dly:0;p.grain:0/B=chords:G;p:....;p.dly:100;p.grain:100~0');
+  assert.equal(at(2).players[0].strikes.length, 0);
+  near(at(2.2).players[0].strikes[0].cloud, .975);
+  assert.ok(at(2.56).players[0].echo > .4);
+});
+
+test('ping-pong echoes start left, and stereo echoes keep the pan at the attack', () => {
+  const taps = (ping: number) => play(`tempo=120/echo=4.ping${ping}.fb50/p:filament.dly80.pan-100~100/` +
+    'A=chords:C;p:..C4...../B=chords:G;p:....');
+  const cross = taps(1), stereo = taps(0);
+  for (const beat of [1, 2, 3, 4]) {
+    const t = .51 + .5 * beat;
+    assert.equal(cross.at(t).players[0].echoSide, beat % 2 === 1 ? -1 : 1);
+    near(stereo.at(t).players[0].echoSide, -.75);
+  }
+});
+
 test('chop repeats the first slice of the last beat, cut mutes half, and brake slows to a stop', () => {
   const {at} = play('tempo=120/p:filament/A=chords:C;p:C4.D4.E4.F4.;into:chop6.cut/' +
     'B=chords:F;p:E4.F4.;into:brake/C=chords:G;p:G4;into:fade');
@@ -127,6 +160,17 @@ test('a strike lights up before the body moves and every pitch in a held chord s
   const pitches = (t: number) => at(t).players[0].strikes.map((s: {pitch: number}) => Math.round(s.pitch));
   assert.ok(new Set(pitches(.7)).size >= 3);
   assert.deepEqual(pitches(.7), pitches(.03));
+});
+
+test('a score cannot request more particles than a fully dense cloud', () => {
+  const sample = (density: number) => play(`tempo=120/cloud=dens${density}.spread135/p:filament.grain100/A=chords:C;p:C4`).at(0);
+  const max = sample(100);
+  fc.assert(fc.property(fc.integer({min: 101, max: 10000}), n => {
+    assert.equal(sample(n).buses.cloud.dens, max.buses.cloud.dens);
+  }));
+  assert.equal(max.buses.cloud.dens, 100);
+  assert.equal(max.buses.cloud.spread, 100);
+  assert.equal(sample(0).buses.cloud.dens, 1);
 });
 
 test('reduced motion holds the cast in place through scene and focus changes', () => {

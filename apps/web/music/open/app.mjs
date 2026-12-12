@@ -543,7 +543,7 @@ function frame() {
   if (silent || !sections.length) return;
   let i = sections.findIndex(sec => now < sec.end);
   if (i < 0) i = sections.length - 1;
-  live.paint(now, i, playback.playing, focus);
+  if (roll.view !== 'avatars') live.paint(now, i, playback.playing, focus);
   if (playback.playing && now > lastTime) library.heard();
   lastTime = now;
   const sec = sections[i], chord = sec.chords.find(c => now < c.end) ?? sec.chords.at(-1);

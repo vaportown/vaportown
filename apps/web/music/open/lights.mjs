@@ -106,8 +106,11 @@ export function lights(scene, uniforms) {
   const points = batch(scene, 3, spriteVertex, spriteFragment, uniforms, 4, true, {...unit, depth: true});
   const ribbons = batch(scene, 5, ribbonVertex, ribbonFragment, uniforms, 3, true, strip());
   const sparks = [], lines = [];
+  // Bound the decoration even if a score stacks thousands of attacks in
+  // one frame. Every note contributes to the part's light and motion.
+  const sparkLimit = 16384 * 12, ribbonLimit = 1024 * 20;
   const dot = (x, y, z, width, height, angle, c, alpha, kind = 0) => {
-    if (alpha > .001) sparks.push(x, y, z, width, ...c, Math.min(1, alpha), height, angle, kind, 0);
+    if (alpha > .001 && sparks.length < sparkLimit) sparks.push(x, y, z, width, ...c, Math.min(1, alpha), height, angle, kind, 0);
   };
 
   // Perspective dust. Travelling along the Z axis stretches nearby sparks
@@ -182,6 +185,7 @@ export function lights(scene, uniforms) {
     // angle, register sets the orbit, and slides travel between positions.
     const tonic = f.chord?.root;
     for (const s of strikes) {
+      if (sparks.length >= sparkLimit || lines.length >= ribbonLimit) break;
       const percussion = s.lane != null;
       const root = (s.pitch / 12) * tau + phase;
       if (!percussion && s.held > .01) {
@@ -204,14 +208,14 @@ export function lights(scene, uniforms) {
           drum ? .83 : .92, root, p.roll, ...c, flash * .89, 0, 0, tau, .5, 2, fx.ring, phase, 1.1);
       }
       const cloud = f.buses.cloud;
-      const n = (drum ? 19 : percussion ? 5 : primary ? 17 : 7) + Math.floor(fx.cloud * (9 + (cloud?.dens ?? 50) * .19));
+      const n = (drum ? 19 : percussion ? 5 : primary ? 17 : 7) + Math.floor(s.cloud * (9 + cloud.dens * .19));
       for (let j = 0; j < n; j++) {
         const index = (s.index * 32 + j) * 3 + icon.seed;
         const a = seed(index), b = seed(index + 1), r = seed(index + 2);
         const theta = root + tau * a, drift = Math.sin(phase + r * tau + 4 * age);
         const distance = span * (.76 + ease * (.52 + b * 1.36));
-        const x = u + Math.cos(theta) * distance + age * age * drift * size * fx.cloud * (.5 + (cloud?.spread ?? 50) * .01);
-        const py = y + Math.sin(theta) * distance + age * (.38 * fx.lift - .21 * age + fx.cloud * (cloud?.pitch ?? 0) * .05) * span;
+        const x = u + Math.cos(theta) * distance + age * age * drift * size * s.cloud * (.5 + cloud.spread * .01);
+        const py = y + Math.sin(theta) * distance + age * (.38 * fx.lift - .21 * age + s.cloud * cloud.pitch * .05) * span;
         const z = depth * (.91 + (r - .5) * age * .33);
         const width = .0013 + (.015 + .018 * fx.crush) * size * b;
         const stretch = (percussion ? .009 : .004) * b * (1 - ease);
@@ -229,7 +233,7 @@ export function lights(scene, uniforms) {
       for (const s of p.player.strikes) if (s.age < .38) notes.push({p, s});
     }
     notes.sort((a, b) => b.s.age - a.s.age);
-    for (let i = 1; i < notes.length; i++) {
+    for (let i = 1; i < notes.length && lines.length < ribbonLimit; i++) {
       const a = notes[i - 1], b = notes[i], gap = a.s.age - b.s.age;
       if (a.p === b.p || gap < .009 || gap > f.spb * .6) continue;
       const t = b.s.age / .27;
@@ -248,6 +252,7 @@ export function lights(scene, uniforms) {
       air(frame, shot, aspect, motion);
       for (const p of places) illuminate(p, frame, shot, motion);
       if (motion) relay(places, frame);
+      if (lines.length > ribbonLimit) lines.length = ribbonLimit;
       points.set(sparks); ribbons.set(lines);
     },
     dispose() { points.dispose(); ribbons.dispose(); },

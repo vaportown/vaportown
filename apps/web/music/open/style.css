@@ -254,7 +254,8 @@ select { padding: 0 8px; border-radius: 8px; }
 
 
 /* The visible score already names each write. Its announcement still reaches screen readers. */
-main:has(.live-toggle[aria-expanded=true]) #status[data-on-score=true] {
+main:not([data-view=avatars]):has(.live-toggle[aria-expanded=true]) #status[data-on-score=true],
+main.watching #status[data-on-score=true] {
   clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; padding: 0; border: 0;
 }
 @media (max-width: 420px) {
