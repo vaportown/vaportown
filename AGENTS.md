@@ -146,7 +146,23 @@ Paired Pro devices select a host for `GET /api/relay/v1/registry` or `POST /api/
 
 ## Review claims when products change
 
-Install the [native Cumulus CLI](https://github.com/vaportown/cumulus) and keep sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, and `vapor-trail`. Stage new documents before checking tracked file patterns. The site command supplies these repository paths to Cumulus.
+### Find releases since the last review
+
+Run this manual check from the site checkout after installing dependencies. It compares each product's latest immutable GitHub release with the tag and commit in `scripts/verify-content.mjs`. It needs no credentials or sibling checkouts.
+
+```sh
+npm run content:upstream
+npm run build
+npm run --silent content:upstream -- --in trail --json
+```
+
+Matching releases need no build. For a different release, install the [verified native Cumulus CLI](https://github.com/vaportown/cumulus) at the site's pinned version, build the site, and rerun the check. Choose `vapor`, `browser`, `mac`, `trail`, `vlint`, or `cumulus` to inspect one product. Vapor Spec uses its lockfile and reports `locked` separately.
+
+Cumulus compares the registered files at both commits in a temporary directory. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means all selected releases match or are locked. Exit 1 means a release differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
+
+### Review a local change
+
+Keep sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, and `vapor-trail`. Stage new documents before checking tracked file patterns. The site command supplies these repository paths to Cumulus.
 
 ```sh
 npm run content:review -- affected --since origin/main --summary
@@ -166,7 +182,7 @@ Read `apps/web/dist/cumulus/passages.jsonl` outside the public directory. Each r
 
 `coverage.json` lists the documents for each claim and counts unassigned signals. `config/public-claims.json` names the routes where each topic must appear. A missing sitemap document or a dropped watch on one of these routes fails review. Rebuild after copy edits and rerun the review when you change sources or watches.
 
-CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/verify-content.mjs` when upgrading a release. For Cumulus, update the action pin and product version together, verify the Homebrew formula, and run the article’s Cargo replay.
+CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/verify-content.mjs` when upgrading a release. For Cumulus, update the action pin, source commit, and product version together, verify the Homebrew formula, and run the article’s Cargo replay.
 
 Before publishing a monthly price, run `npm run content:plans` after the build. This separate live check reads the public billing endpoint. If the amount, currency, or interval differs from `config/public-plans.json`, review every listed passage. Update the snapshot and watch phrases with the copy. An unavailable plan leaves the review open.
 

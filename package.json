@@ -13,10 +13,11 @@
   "scripts": {
     "dev": "npm --workspace @vaportown/web run dev",
     "build": "npm --workspace @vaportown/web run build",
+    "content:upstream": "node --import tsx scripts/content-upstream.mjs",
     "content:review": "node --import tsx scripts/content-review.mjs",
     "content:browser": "node scripts/content-browser.mjs",
     "content:plans": "node --import tsx scripts/content-plans.mjs",
-    "content:verify": "node --import tsx scripts/verify-content.mjs",
+    "content:verify": "node --import tsx scripts/verify-content.mjs && node --import tsx --test tests/content-upstream.test.ts",
     "typecheck": "tsc -b",
     "test:unit": "node --import tsx --test packages/*/test/*.test.ts",
     "test:pbt": "node --import tsx --test tests/pbt/*.test.ts",
