@@ -133,7 +133,7 @@ const CARDS = [
   {
     file: "vapor-default.png",
     eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
-    title: "Run your swarm. Open-source. Local-first. Malleable.",
+    title: "Run your coding agents on your own hardware",
     subtitle:
       "Pool Claude Code, Codex, and Antigravity in local SQLite, pace standing Missions in Fuel, and reshape views live.",
     pathLabel: "vapor.town",

@@ -28,3 +28,9 @@ export const REPOS = {
 
 export const VLINT_VERSION = "0.8.0";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
+
+export const HOME = {
+  title: "Run your coding agents on your own hardware",
+  summary: "Pool Claude Code, Codex, and Antigravity subscriptions. When one reaches its limit, Vapor can continue the session in the same terminal pane. Schedule Missions overnight and follow their progress from your phone.",
+  terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
+} as const;

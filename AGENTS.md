@@ -155,3 +155,19 @@ Run Cumulus with local checkouts of the tools and Vapor. Stage new documents bef
 Add `--in vlint` to compare vlint with its own base revision. Use `check` for broken references and `candidates` for unmarked lines. Read the review instructions in `cumulus.json` before editing. A matching phrase identifies a passage to inspect. Verify each assertion against the applicable release or service.
 
 Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for generated text. Add a watch for repeated instructions. Check HTML, Markdown, and metadata together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
+
+### Inspect published passages
+
+Run `npm run build` and `python3 scripts/content-review.py`. The script reads the HTML and Markdown in the client build. It writes a separate inventory outside the public directory. Each nonempty passage in `apps/web/dist/cumulus/passages.jsonl` has its document, extracted line, text, matching watches, and review signals. A signal suggests a question about compatibility, numbers, commands, or another changeable detail. It cannot establish accuracy.
+
+From the repository root with sibling checkouts, inspect the impact of a Vapor change on the published pages.
+
+```sh
+site=$PWD
+(
+  cd apps/web/dist/cumulus
+  cumulus affected --in vapor --since origin/main --repo site="$site" --repo vapor="$site/../vapor" --repo spec="$site/../vapor-spec" --repo vlint="$site/../vlint" --repo cumulus="$site/../cumulus"
+)
+```
+
+The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.

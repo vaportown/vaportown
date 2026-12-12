@@ -892,7 +892,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }> = [
       {
         route: "/",
-        heading: "Run your swarm. Open-source. Local-first. Malleable.",
+        heading: "Run your coding agents on your own hardware",
         mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"'],
       },
       {

@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { INSTALL } from "../data/product";
+import { INSTALL, HOME } from "../data/product";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
@@ -88,14 +88,10 @@ export function HomePage() {
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Mac, iOS, and CLI</div>
               <h1 className="hero-claim">
-                Run your swarm. Open-source. Local-first. Malleable.
+                {HOME.title}
               </h1>
               <p className="hero-sub">
-                Pool Claude Code, Codex, and Antigravity on hardware you own,
-                rotate rate-limited panes in place, and run Fuel-paced Missions
-                overnight. Everything you and your agents know and build lives
-                in local SQLite as your Field: browsable across Mac, terminal,
-                and iPhone, and malleable by conversation.
+                {HOME.summary}
               </p>
               <div className="cta-row">
                 <Link
@@ -114,7 +110,7 @@ export function HomePage() {
                 </Link>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Free on macOS 14+ (Apple silicon) and Linux · FSL-1.1-MIT ·{" "}
+                {HOME.terms} ·{" "}
                 <Link to="/vision" className="sl-link">
                   Read the manifesto →
                 </Link>

@@ -79,6 +79,8 @@ jobs:
         run: npm run buildlog:check
       - name: Build web app
         run: npm run build
+      - name: Index published passages and check the Vapor license description
+        run: python3 scripts/content-review.py
       - name: Exercise the deployable Worker and Durable Object in workerd
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
