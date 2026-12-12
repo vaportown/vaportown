@@ -2620,7 +2620,7 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
     ...navMeta("aws-codecommit-alternatives"),
     eyebrow: "Git forges · Migration & multi-forge comparison",
     summary:
-      "AWS closed CodeCommit to new AWS customer accounts in July 2024 while continuing to support existing accounts, prompting engineering teams to evaluate GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Because Vapor's 10-forge PR shepherd supports AWS CodeCommit via the aws CLI alongside all five replacement forges, coding agents can keep landing and tracking pull requests across both old and new repositories during a phased migration.",
+      "AWS closed CodeCommit to new AWS customers in July 2024 while continuing to support existing customers, prompting engineering teams to evaluate GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Because Vapor's 10-forge PR shepherd supports AWS CodeCommit via the aws CLI alongside all five replacement forges, coding agents can keep landing and tracking pull requests across both old and new repositories during a phased migration.",
     matrixHeaders: [
       "Dimension",
       "AWS CodeCommit (existing)",
@@ -2631,8 +2631,8 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
     ],
     matrixRows: [
       [
-        "Account availability & hosting",
-        "Existing AWS accounts only (closed to new accounts July 2024)",
+        "Availability & hosting",
+        "Existing AWS customers only (closed to new signups July 2024)",
         "SaaS (github.com) or self-hosted GitHub Enterprise Server",
         "SaaS (gitlab.com) or self-managed inside your own AWS VPC",
         "Single Go binary on EC2/EKS/RDS inside your private AWS VPC",
@@ -2668,8 +2668,8 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
         id: "codecommit-status-and-aws-guidance",
         heading: "AWS CodeCommit current status and why teams migrate",
         paragraphs: [
-          "In July 2024, Amazon Web Services discontinued AWS CodeCommit onboarding for new AWS customer accounts while keeping existing repositories operational for current customers. AWS's own migration guidance points teams toward third-party Git providers integrated via AWS CodeConnections (formerly CodeStar Connections) for CodePipeline and CodeBuild.",
-          "Even for existing accounts still running CodeCommit, two operational limits push teams toward a replacement forge: CodeCommit lacks native pull-request CI pipelines and modern code-review UX, and onboarding newly provisioned AWS Organization accounts into CodeCommit is blocked.",
+          "In July 2024, Amazon Web Services discontinued AWS CodeCommit onboarding for new AWS customers while keeping existing repositories operational for current customers. AWS's own migration guidance points teams toward third-party Git providers integrated via AWS CodeConnections (formerly CodeStar Connections) for CodePipeline and CodeBuild.",
+          "Even for existing customers still running CodeCommit, two operational limits push teams toward a replacement forge: CodeCommit lacks native pull-request CI pipelines and modern code-review UX, and onboarding newly provisioned AWS Organization tenants into CodeCommit is blocked.",
         ],
         bullets: [
           "GitHub or GitHub Enterprise: fastest path for teams already using GitHub Actions, Dependabot, and OIDC federation into AWS IAM roles.",
@@ -2705,7 +2705,7 @@ vapor land https://gitlab.com/acme/platform/billing-api/-/merge_requests/12`,
       {
         question: "Is AWS CodeCommit shut down for existing customers?",
         answer:
-          "No. AWS closed CodeCommit to new AWS customer accounts in July 2024, while continuing to support existing customers who already have CodeCommit repositories. Teams still migrate to avoid onboarding blocks on new AWS accounts and to gain integrated CI and modern pull-request tooling.",
+          "No. AWS closed CodeCommit to new AWS customers in July 2024, while continuing to support existing customers who already have CodeCommit repositories. Teams still migrate to avoid onboarding blocks on new AWS tenants and to gain integrated CI and modern pull-request tooling.",
       },
       {
         question: "What is the closest self-hosted AWS VPC replacement for AWS CodeCommit?",

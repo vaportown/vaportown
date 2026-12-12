@@ -158,16 +158,16 @@ trail sync
 trail status
 
 # 3. Compare monthly API-equivalent fuel against your $100 or $200 plan fee
-trail fuel --account work-claude --month 2026-12 --fee 200
+trail fuel --month 2026-12 --fee 200
 
-# 4. Inspect recent sessions or forecast whether a 100-fuel ($1.00) job fits your remaining quota
+# 4. Inspect recent sessions or estimate a feature fuel budget locally
 trail list --limit 10
-trail forecast --account work-claude --model claude-opus-5-5 --fuel 100
+trail estimate --kind feature --budget 400
 \`\`\`
 
 ### Turning quota stops into zero-downtime rotation
 
-Once your local \`trail fuel\` report confirms you consistently saturate a single $200 subscription's 5-hour bar, falling back to unsubsidized API overage is the most expensive recovery path. Enrolling a second $100 or $200 subscription inside Vapor lets \`vapor claude\` rotate to a fresh account in the same terminal pane when a 5-hour or weekly quota hits, preserving the 12x to 58x flat-rate subsidy without losing terminal context.
+Once your local \`trail fuel\` report confirms you consistently saturate a single $200 subscription's 5-hour bar, falling back to unsubsidized API overage is the most expensive recovery path. Enrolling a second $100 or $200 subscription inside Vapor lets \`vapor claude\` rotate to a fresh subscription in the same terminal pane when a 5-hour or weekly quota hits, preserving the 12x to 58x flat-rate subsidy without losing terminal context.
 
 Next steps:
 - Plug your daily turn count and cache hit rate into the [Agent Cost Calculator](/tools/agent-cost-calculator).

@@ -19,7 +19,7 @@ Moving domain procedures into portable \`SKILL.md\` directories fixes both token
 
 const takeawayTitle = "Progressive SKILL.md design across Claude Code, Codex, and Antigravity";
 const takeaways = [
-  "Keep root AGENTS.md under 800 tokens (bridged to Claude Code with a one-line @AGENTS.md inside CLAUDE.md) and move task-specific runbooks into SKILL.md folders.",
+  "Keep root AGENTS.md under 800 tokens (bridged to Claude Code with a one-line @AGENTS.md inside CLAUDE.md) and move workflow-specific runbooks into SKILL.md folders.",
   "Each SKILL.md exposes a short YAML frontmatter block (~55 to 70 tokens) in the system prompt; the full Markdown body, scripts, and reference files load only when triggered.",
   "Install audited skills from github.com/vaportown/product-skills or skills.sh/hraness/skillpack, or author custom project skills for PR preflight, ra visual linting, and vapor-browser.",
 ];
@@ -28,7 +28,7 @@ const faqs: readonly BlogFaqItem[] = [
   {
     question: "What is a SKILL.md file in Claude Code?",
     answer:
-      "A SKILL.md file is a Markdown document with a required YAML frontmatter header (name and description) placed inside a named skill directory such as .claude/skills/pr-preflight/SKILL.md. Claude Code indexes the short frontmatter at session start and reads the full Markdown instructions only when the current task matches that description or you invoke the skill explicitly.",
+      "A SKILL.md file is a Markdown document with a required YAML frontmatter header (name and description) placed inside a named skill directory such as .claude/skills/pr-preflight/SKILL.md. Claude Code indexes the short frontmatter at session start and reads the full Markdown instructions only when the current request matches that description or you invoke the skill explicitly.",
   },
   {
     question: "When should instructions live in CLAUDE.md versus a custom SKILL.md?",
@@ -63,7 +63,7 @@ const sections = [
     label: "Anatomy of a SKILL.md package and frontmatter specification",
     note: {
       term: "Three-tier progressive loading",
-      anchor: `A well-structured \`SKILL.md\` package separates discovery metadata from execution instructions and static reference artifacts. The harness reads those three tiers in strict order only as the task requires them.`,
+      anchor: `A well-structured \`SKILL.md\` package separates discovery metadata from execution instructions and static reference artifacts. The harness reads those three tiers in strict order only as the work requires them.`,
       text: "Tier 1 (frontmatter name + description) costs ~55 to 70 tokens on every turn. Tier 2 (SKILL.md body) loads on trigger. Tier 3 (scripts/ and references/) loads only when the skill body points to a specific file.",
     },
     body: `Every portable skill lives in its own directory named with lowercase ASCII letters, digits, and hyphens:
@@ -132,7 +132,7 @@ Avoid repeating repository-wide rules inside individual skills. Keep shared buil
 | --- | --- | --- | --- | --- |
 | **Claude Code** | \`.claude/skills/<name>/SKILL.md\` | \`~/.claude/skills/<name>/SKILL.md\` | \`CLAUDE.md\` (\`@AGENTS.md\`) | Automatic description match or \`/<name>\` slash command |
 | **OpenAI Codex CLI** | \`.agents/skills/<name>/SKILL.md\` | \`~/.agents/skills/<name>/SKILL.md\` | \`AGENTS.md\` | Automatic description match or \`$<name>\` mention |
-| **Google Antigravity** | \`.gemini/antigravity/skills/<name>/SKILL.md\` | \`~/.gemini/antigravity-cli/skills/<name>/SKILL.md\` | \`AGENTS.md\` | Automatic description match on task start |
+| **Google Antigravity** | \`.gemini/antigravity/skills/<name>/SKILL.md\` | \`~/.gemini/antigravity-cli/skills/<name>/SKILL.md\` | \`AGENTS.md\` | Automatic description match on session start |
 
 ### Sharing one project skill directory without drift
 
@@ -206,7 +206,7 @@ Run these steps in order before opening or updating a pull request.
 
 ### Recipe 2: Visual UI linting with \`ra\` (\`visual-lint-ra/SKILL.md\`)
 
-Use this skill whenever a task modifies CSS, layout templates, dark mode tokens, or interactive components. Rather than comparing flaky baseline screenshots, [\`ra\`](/ra) checks 21 rendered Chromium layout, uneven-gutter, edge-sliver, hit-target, and painted WCAG contrast rules directly:
+Use this skill whenever an edit modifies CSS, layout templates, dark mode tokens, or interactive components. Rather than comparing flaky baseline screenshots, [\`ra\`](/ra) checks 21 rendered Chromium layout, uneven-gutter, edge-sliver, hit-target, and painted WCAG contrast rules directly:
 
 \`\`\`\`markdown
 ---
