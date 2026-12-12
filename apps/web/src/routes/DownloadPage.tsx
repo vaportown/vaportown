@@ -4,7 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { INSTALL } from "../data/product";
+import { DOWNLOAD, INSTALL } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 import "../styles/download.css";
 
@@ -82,13 +82,8 @@ export function DownloadPage() {
       <div className="panel-inner">
         <div className="eyebrow-quiet">macOS and Linux</div>
         <div className="section-head">
-          <h1 className="section-title">
-            Install Vapor and import your signed-in accounts
-          </h1>
-          <p className="section-lead">
-            Choose the Mac app or the CLI. CLI downloads include Trail, which
-            measures the work your Missions do.
-          </p>
+          <h1 className="section-title">{DOWNLOAD.title}</h1>
+          <p className="section-lead">{DOWNLOAD.summary}</p>
         </div>
 
         <div className="install-list">

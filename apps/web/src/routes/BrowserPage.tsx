@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { BROWSER_COMMANDS, INSTALL, REPOS } from "../data/product";
+import { BROWSER, BROWSER_COMMANDS, INSTALL, REPOS } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
@@ -72,14 +72,8 @@ export function BrowserPage() {
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Agent browser for Mac</div>
-              <h1 className="hero-claim">
-                Share one web sign-in across every coding agent
-              </h1>
-              <p className="hero-sub">
-                Sign in once per named WebKit profile on your Mac. Claude Code,
-                Codex, and Antigravity reuse that session, hand you 2FA prompts,
-                and skip Chrome.
-              </p>
+              <h1 className="hero-claim">{BROWSER.title}</h1>
+              <p className="hero-sub">{BROWSER.summary}</p>
               <div className="cta-row">
                 <a
                   href="#install"

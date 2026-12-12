@@ -21,7 +21,7 @@ export const DEVELOPER_TOOLS = [
     job: "Trace requirements to tests",
     // claim[tools.spec]
     summary: "Vapor gives each requirement an ID. Cite it in code and tests so the checker can find outdated references across projects.",
-    href: REPOS.spec + "#readme",
+    href: "/blog/spec-driven-development-tools",
     source: REPOS.spec,
     setup: "In the vapor-spec checkout",
     command: "python3 tool/vapor_spec show trail.identity.one-per-session",
@@ -61,7 +61,8 @@ export const DEMO_CONFIG = {
     "cli.platforms": {
       statement: "The CLI ships for Linux.",
       sources: [{ path: "platforms.json", pointer: "/os" }],
-      review: "Check the release targets.",
+      review: "Check the release targets and the files available to download.",
+      terms: ["Linux", "Ubuntu"],
     },
   },
 };
@@ -132,6 +133,6 @@ export function cumulusMarkdown(base: string) {
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [
         file.filename, "", "```".concat(file.language), file.code, "```", "",
       ]),
-    ]), `[Source](${REPOS.cumulus}) · [Read the GitLab example](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
+    ]), `[Source](${REPOS.cumulus}) · [Review a sample release](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
   ].join("\n");
 }

@@ -151,7 +151,7 @@ const OPTIMIZATION_ROWS: readonly OptimizationRow[] = [
 export const POST_REALTIME_OCEAN_SIMULATION_META: BlogPostMeta = {
   slug: "realtime-ocean-simulation",
   title: "How we simulate a live Pacific ocean in WebGL 2 and WebGPU",
-  dek: "From Gerstner trochoids and Cox-Munk glitter to @vaportown/seascape: multi-octave swells, adaptive normals, rough-sea Fresnel, and 60 fps LOD.",
+  dek: "Change the wind and watch sunlight scatter across a simulated ocean. Follow the calculation from wave height to the color of one pixel.",
   category: "Graphics",
   publishedAt: "2026-12-09",
   readingMinutes: 14,
@@ -204,11 +204,7 @@ export const POST_REALTIME_OCEAN_SIMULATION: BlogPostDocument = {
             and physical water optics.
           </p>
           <p>
-            Before we unpack the equations, start by dragging the controls below. Switch from
-            Vapor&apos;s signature <strong>Blue Hour with cumulus</strong> to Golden Hour, a
-            rain-lashed Storm Squall, or Moonlit Bioluminescence, and watch how the exact same
-            height field transforms as the sun elevation, cloud deck, and wind roughness change.
-          </p>
+            Watch the sun’s reflection as you change the wind. Small ripples tilt the water toward and away from the light. The bright streak across the ocean comes from the patches that reflect sunlight toward the camera.</p>
         </ProseWithNote>
 
         <DiurnalOceanLab />
@@ -505,9 +501,7 @@ export const POST_REALTIME_OCEAN_SIMULATION: BlogPostDocument = {
       </section>
     </>
   ),
-  markdownBody: `# How we simulate a live Pacific ocean in WebGL 2 and WebGPU
-
-Scroll to the bottom of vapor.town and you will find a live Pacific seascape matching the local sky, cloud cover, and sea state. There are no pre-rendered video loops or baked normal maps behind that water: every frame is synthesized live on the GPU from trigonometric swells, fractal noise, and physical water optics.
+  markdownBody: `Watch the sun’s reflection as you change the wind. Small ripples tilt the water toward and away from the light. The bright streak across the ocean comes from the patches that reflect sunlight toward the camera.
 
 ## Two centuries of wave math
 

@@ -135,16 +135,16 @@ const CARDS = [
     eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
     title: "Run your coding agents on your own hardware",
     subtitle:
-      "Pool Claude Code, Codex, and Antigravity in local SQLite, pace standing Missions in Fuel, and reshape views live.",
+      "Launch Claude Code, Codex, and Antigravity on a Mac or Linux host. Follow the work across sessions.",
     pathLabel: "vapor.town",
     footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
   },
   {
     file: "vapor-cli.png",
     eyebrow: "Cross-platform CLI",
-    title: "Rotate rate-limited agents live in the same pane",
+    title: "Keep working in the same terminal pane",
     subtitle:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH with zero HTTP proxying.",
+      "At a Claude Code or Codex limit, Vapor can pass recent turns to a fresh session in the same pane.",
     pathLabel: "vapor.town/harness",
     footerRight: "macOS & Linux · vapor & vapord",
   },
@@ -158,7 +158,7 @@ const CARDS = [
   {
     file: "vapor-browser.png",
     eyebrow: "Agent browser for Mac",
-    title: "Share one web sign-in across every coding agent",
+    title: "Share a staging sign-in across coding agents",
     subtitle:
       "Share signed-in WebKit profiles across agents and use --epoch to reject clicks on a changed page.",
     pathLabel: "vapor.town/browser",

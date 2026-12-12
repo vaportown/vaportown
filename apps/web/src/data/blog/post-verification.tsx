@@ -301,13 +301,11 @@ const TECHNIQUE_CHEAT_SHEET: readonly TechniqueCheatRow[] = [
   },
 ];
 
-const VERIFICATION_MARKDOWN_BODY = `When a coding agent writes both a feature and its three example unit tests, both share the model's blind spots. The pull request turns green, and the bug ships anyway. A double-clicked button charges twice, a mobile tab drops offline edits on wake, or a batch insert crashes on row 101.
+const VERIFICATION_MARKDOWN_BODY = `An agent writes a parser and tests it with a complete line of terminal output. The tests pass. A terminal can deliver that same line in two reads, even splitting a character between them.
 
-That risk multiplies when parallel agents merge across Rust, Swift, TypeScript, and SQLite all day (tracked live in /buildlog). At that merge rate, manual diff review misses rare harness-handoff races and multi-byte characters split across kernel reads.
+A useful test asks whether every split produces the same result as reading the line once. If it fails, give the agent the shortest failing input and the split position. It can reproduce the problem without replaying an entire terminal session.
 
-Most engineering teams skip formal verification for sound practical reasons. Heavy theorem provers stall everyday refactors, stretch CI from two minutes to forty, and leave behind academic specifications that drift away from production code within months.
-
-The flip side is what makes agent velocity work: coding agents iterate effectively against crisp, automated, adversarial feedback. Give an agent a compile error, a 3-byte shrunk counterexample, a single simulation seed, or a shortest TLA+ trace, and it lands the fix in one turn. Strong verification is not a speed bump for agents; it is what makes high velocity safe.
+Different failures call for different tests. A parser needs varied inputs. A handoff between two running processes needs varied event order. For a requirement shared across clients, start by [tracing the rule to each implementation](/blog/spec-driven-development-tools).
 
 Vapor treats verification as a strict wall-clock budget where every check pays for its runtime. The architecture draws on FoundationDB and TigerBeetle for single-seed simulation, Hypothesis for shrinking, Lamport's TLA+, Everystate, Tamarin Prover, Lean 4, and Kani for formal invariants, and [Anomaly's Tear](https://github.com/anomalyco/tear) as a reference for process-boundary determinism and concurrent schedule shrinking. Local Rust workspace tests finish in under five seconds, ten-job Linux CI on vaportown runs in 28 to 40 seconds ([vaportown #40](https://github.com/vaportown/vaportown/actions/runs/47438293082) and [vaportown #45](https://github.com/vaportown/vaportown/actions/runs/47447096335)), and path-gated UI or docs pull requests finish in 4 to 7 seconds ([vapor-browser #20](https://github.com/vaportown/vapor-browser/actions/runs/47450894611)).
 
@@ -609,7 +607,7 @@ ${CODE_RUN_LOCALLY}
 export const POST_VERIFICATION: BlogPostDocument = {
   slug: "formal-verification-and-testing",
   title: "How we verify agent-written code across five layers",
-  dek: "Parallel coding agents break example-based testing. Vapor pairs strict zero-I/O cores, property tests, seeded simulation, TLA+, Tamarin, Lean 4, and Kani.",
+  dek: "Split a terminal character across two reads, replay a failed handoff, and see which kinds of testing catch each failure.",
   category: "Verification",
   publishedAt: "2026-12-06",
   updatedAt: "2026-12-11",
@@ -664,34 +662,9 @@ export const POST_VERIFICATION: BlogPostDocument = {
   markdownBody: VERIFICATION_MARKDOWN_BODY,
   renderBody: () => (
     <>
-      <p>
-        When a coding agent writes both a feature and its three example unit
-        tests, both share the model's blind spots. The pull request turns green,
-        and the bug ships anyway. A double-clicked button charges twice, a
-        mobile tab drops offline edits on wake, or a batch insert crashes on row
-        101.
-      </p>
-      <p>
-        That risk multiplies when parallel agents merge across Rust, Swift,
-        TypeScript, and SQLite all day (tracked live in{" "}
-        <a href="/buildlog">/buildlog</a>). At that merge rate, manual diff
-        review misses rare harness-handoff races and multi-byte characters split
-        across kernel reads.
-      </p>
-      <p>
-        Most engineering teams skip formal verification for sound practical
-        reasons. Heavy theorem provers stall everyday refactors, stretch CI from
-        two minutes to forty, and leave behind academic specifications that
-        drift away from production code within months.
-      </p>
-      <p>
-        The flip side is what makes agent velocity work: coding agents iterate
-        effectively against crisp, automated, adversarial feedback. Give an
-        agent a compile error, a 3-byte shrunk counterexample, a single
-        simulation seed, or a shortest TLA+ trace, and it lands the fix in one
-        turn. Strong verification is not a speed bump for agents; it is what
-        makes high velocity safe.
-      </p>
+      <p>An agent writes a parser and tests it with a complete line of terminal output. The tests pass. A terminal can deliver that same line in two reads, even splitting a character between them.</p>
+      <p>A useful test asks whether every split produces the same result as reading the line once. If it fails, give the agent the shortest failing input and the split position. It can reproduce the problem without replaying an entire terminal session.</p>
+      <p>Different failures call for different tests. A parser needs varied inputs. A handoff between two running processes needs varied event order. For a requirement shared across clients, start by <a href="/blog/spec-driven-development-tools">tracing the rule to each implementation</a>.</p>
       <p>
         Vapor treats verification as a strict wall-clock budget where every
         check pays for its runtime. The architecture draws on FoundationDB and

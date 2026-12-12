@@ -11,13 +11,18 @@ import {
 } from "../../components/blog/TuftePrimitives";
 import type { BlogPostDocument } from "./types";
 
-const opening = `Running parallel Claude Code, Codex, and Cursor sessions in Git worktrees turns a 2 TB Mac into a full disk in 48 hours. On our main development Mac, overnight agent builds pushed free space down to 268 GiB while 565 GiB sat inside temporary worktree directories alone. Reclaiming the drive and installing structural guardrails brought free space back to 1,064 GiB (1.14 TB).
+const opening = `Git worktrees share repository history. A default Cargo build writes its own output for each checkout. Give six agents six worktrees and the same dependency can occupy disk space six times.
 
-Most guides on Claude Code worktrees stop once \`git worktree add\` succeeds. They skip what happens when six parallel agents compile the same Rust workspace, Swift package, and Xcode iOS target at the same time. Git shares commit history across worktrees, while every untracked build directory multiplies on disk.
+On one Apple silicon build machine, temporary Rust and Swift builds accounted for 565 GiB. Before changing compiler settings or deleting anything, measure the checkout you’re in.
 
-You cannot solve that with one tool. Sharing \`CARGO_TARGET_DIR\` deadlocks concurrent agents on Cargo file locks. Enabling \`sccache\` globally breaks sandboxed agents with \`Operation not permitted\`, and \`sccache\` saves CPU time rather than disk space on its own. Stopping accumulation permanently takes three layers: lean Cargo profiles with a sandbox-safe \`sccache\` wrapper, an hourly \`lsof\`-gated \`launchd\` janitor, and a scheduled Vapor Mission for judgment and verified archival.`;
+\`\`\`sh
+git worktree list
+du -sh target .build 2>/dev/null
+\`\`\`
 
-const takeawayTitle = "Three layers that keep parallel agent machines above 1 TB free";
+The second command measures those two directories if present. A custom build directory can put the largest files elsewhere. Check the build configuration before using these numbers to decide what to keep.`;
+
+const takeawayTitle = "Where to look before reclaiming disk space";
 const takeaways = [
   "Layer 1 (Build config): Strip dependency debuginfo in ~/.cargo/config.toml and route rustc through a 40-line C wrapper that uses a launchd sccache daemon when reachable and falls back to rustc inside strict sandboxes.",
   "Layer 2 (Hourly janitor): Reap idle worktree target/, .build/, and Xcode intermediate folders with a zero-LLM launchd script gated by pre- and post-staging lsof checks.",
@@ -251,8 +256,8 @@ Never run blind \`rm -rf\` sweeps against active workspaces. Check directory mod
 
 export const POST_WORKTREE_RUST_DISK_SPACE: BlogPostDocument = {
   slug: "claude-code-worktree-rust-disk-space",
-  title: "Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
-  dek: "Parallel Claude Code and Codex worktrees multiply Rust target/ folders past 500 GB overnight. How sccache, an lsof janitor, and Vapor Missions stop the bleed.",
+  title: "Why Rust builds fill the disk in Claude Code worktrees",
+  dek: "Separate Git checkouts can each build the same Rust dependencies. Measure where the space goes before choosing what to share or remove.",
   category: "Systems",
   publishedAt: "2026-12-11",
   readingMinutes: 13,

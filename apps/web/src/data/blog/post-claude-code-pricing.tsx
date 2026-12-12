@@ -11,17 +11,17 @@ import {
 } from "../../components/blog/TuftePrimitives";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
 
-const opening = `Claude Code runs on three flat-rate Anthropic subscription tiers (Pro at $20/month, Max 5x at $100/month, and Max 20x at $200/month) or against pay-as-you-go API billing on Sonnet and Opus. For sustained daily engineering, flat-rate Max subscriptions deliver 12x to 58x more token volume than pay-per-token API keys, while prompt-cache hit rates above 90% decide whether a warm coding turn costs 7 to 22 cents or spikes past 70 cents.
+const opening = `A monthly Claude subscription and an API invoice answer different questions. The subscription tells you what you paid for access. The invoice would depend on which models you used and how often they could reuse earlier input.
 
-Published API rate cards hide how coding agents spend tokens in practice. An interactive terminal loop does not send isolated 2,000-token prompts: it re-reads 80,000 to 160,000 tokens of system prompt, repository files, and conversation history on every step. Multiplying raw input tokens by the base API rate overstates spend by up to 10x when the 5-minute prompt cache stays warm, yet understates spend whenever a coffee break expires the cache or a session crosses the 200,000-token long-context cliff.
+Take a repository review that sends the same files with each follow-up question. Pricing the whole conversation as fresh input overstates its cost whenever a cache read costs less. We’ll separate the token classes, price a sample session, and compare it with a monthly plan.
 
-Measuring local JSONL transcripts with [Vapor Trail](https://github.com/vaportown/vapor-trail) turns opaque percentage bars into exact cents (1 fuel = $0.01 USD) across all four API pricing buckets without routing traffic through a third-party proxy. Model your own daily turn count in the [Agent Cost Calculator](/tools/agent-cost-calculator) or inspect full plan tables in [Claude Code, Codex, and Antigravity pricing and quotas](/docs/coding-agent-pricing-and-quotas).`;
+Use the [calculator](/tools/agent-cost-calculator) to change the assumptions. The result estimates the API alternative. It cannot predict the time of your next quota reset.`;
 
 const takeawayTitle = "Claude Code pricing, prompt-cache math, and local spend tracking";
 const takeaways = [
   "Flat-rate break-even: sustained single-agent work (180 turns/day, 96% cache hit) totals $602/month at Opus 5.5 reference API rates, making Claude Max 5x ($100) or Max 20x ($200) 3x to 6x cheaper at that workload (and up to 58x at published plan ceilings).",
   "Four disjoint API buckets control token cost: cache reads cost 0.1x fresh input, 5-minute cache writes cost 1.25x, 1-hour cache writes cost 2.0x, and crossing 200,000 input tokens doubles input and cache-read rates.",
-  "Track exact local spend in cents with Vapor Trail (trail sync, trail status, trail fuel) reading ~/.claude/projects/**/*.jsonl with zero prompt text written to disk and zero HTTP proxying.",
+  "Estimate API costs in cents with Vapor Trail (trail sync, trail status, trail fuel) reading ~/.claude/projects/**/*.jsonl with zero prompt text written to disk and zero HTTP proxying.",
 ];
 
 const faqs: readonly BlogFaqItem[] = [
@@ -191,7 +191,7 @@ Next steps:
 export const POST_CLAUDE_CODE_PRICING: BlogPostDocument = {
   slug: "claude-code-pricing-and-real-session-costs",
   title: "Claude Code pricing and session costs measured locally",
-  dek: "Compare Claude Pro ($20), Max 5x ($100), Max 20x ($200), and API prompt-cache rates against local Vapor Trail JSONL costs.",
+  dek: "Claude Code subscriptions and API billing count usage differently. Price a sample session with fresh input, cache reads, and output.",
   category: "Token economics",
   publishedAt: "2026-12-11",
   readingMinutes: 14,

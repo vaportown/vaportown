@@ -26,7 +26,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/",
     title: "Vapor · Run your coding agents on your own hardware",
     description:
-      "Run Claude Code, Codex, and Antigravity on your hardware. Vapor switches subscriptions in the same terminal pane and schedules work overnight.",
+      "Run Claude Code, Codex, and Antigravity on your Mac or Linux host. Vapor chooses a subscription with quota available and tracks the work across sessions.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
@@ -34,9 +34,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/harness": {
     path: "/harness",
-    title: "Vapor CLI · 10-forge PR shepherd, /btw messaging & rotation",
+    title: "Vapor CLI · Keep working in the same terminal pane",
     description:
-      "Wrap claude, codex, or agy across subscriptions, land and shepherd PRs across 10 Git forges (GitHub, GitLab, Gerrit, sr.ht, CodeCommit), and use /btw.",
+      "Run coding agents on macOS or Linux. Vapor can hand off Claude Code and Codex sessions at quota limits and track reviews across 10 Git forge families.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
     ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
@@ -224,7 +224,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/blog",
     title: "Engineering Blog · Vapor",
     description:
-      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.",
+      "Read Vapor engineering articles on coding agent handoffs, cross-platform Rust, and code review, or try a Web Audio example in your browser.",
     ogImage: "/og/vapor-blog.png",
     ogVideo: "/og/vapor-blog.mp4",
     ogAlt: "Vapor Engineering Blog index card covering verification, terminal handoffs, agent browsers, and token economics",

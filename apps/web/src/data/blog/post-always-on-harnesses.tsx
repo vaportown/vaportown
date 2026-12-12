@@ -105,7 +105,7 @@ const HARNESS_MARKET_MAP_ROWS: readonly HarnessCategoryRow[] = [
   },
 ];
 
-const ALWAYS_ON_MARKDOWN_BODY = `Interactive coding sessions stop the moment you close your laptop lid, hit a five-hour subscription bar, or wait on an architectural question. That friction sparked a second wave of developer tooling in 2026: always-on agent harnesses that keep running on a desk Mac mini or Linux box, listen on chat channels or cron schedules, and resume work autonomously.
+const ALWAYS_ON_MARKDOWN_BODY = `A build takes an hour. Ten minutes after you leave, the agent needs permission to proceed. Keeping a computer awake solves the first problem. Getting the question to you and returning your answer solves the second.
 
 Projects such as **OpenClaw**, **Nous Research's Hermes Agent**, **Claude Code Channels**, and hosted background VMs are often lumped together as interchangeable autonomous agents. In practice, they sit on opposite sides of three architectural divides: **how tokens are paid for**, **how credentials and browsers are isolated**, and **how parallel sessions coordinate without trampling the same repository**.
 
@@ -190,7 +190,7 @@ ${CODE_MAC_MINI_HOST}
 const ALWAYS_ON_META: BlogPostMeta = {
   slug: "always-on-agent-harnesses-market-map",
   title: "Always-on agent harnesses, from OpenClaw and Hermes to Vapor",
-  dek: "Compare OpenClaw, Nous Hermes Agent, Claude Code Channels, and Vapor Missions across daemon security, ClawHub skills, Mac mini hosts, and subscription pools.",
+  dek: "A remote agent can keep running after you disconnect. Compare how OpenClaw, Hermes Agent, Claude Code Channels, and Vapor Missions get your reply.",
   category: "Agent architecture",
   publishedAt: "2026-12-07",
   readingMinutes: 15,
@@ -222,14 +222,7 @@ export const POST_ALWAYS_ON_HARNESSES: BlogPostDocument = {
   markdownBody: ALWAYS_ON_MARKDOWN_BODY,
   renderBody: () => (
     <>
-      <p>
-        Interactive coding sessions stop the moment you close your laptop lid,
-        hit a five-hour subscription bar, or wait on an architectural question.
-        That operational ceiling sparked a second wave of developer tooling in
-        2026: always-on agent harnesses that stay awake on a desk Mac mini or
-        Linux workstation, listen on chat channels or schedules, and resume work
-        without a human babysitting an open terminal tab.
-      </p>
+      <p>A build takes an hour. Ten minutes after you leave, the agent needs permission to proceed. Keeping a computer awake solves the first problem. Getting the question to you and returning your answer solves the second.</p>
 
       <p>
         Projects such as <strong>OpenClaw</strong>,{" "}

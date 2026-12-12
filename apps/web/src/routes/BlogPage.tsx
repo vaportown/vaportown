@@ -52,9 +52,8 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
           </div>
           <h1 className="vb-title">Systems engineering behind coding agents</h1>
           <p className="vb-dek">
-            Deep dives on formal verification, live terminal handoffs, isolated
-            agent browsers, and token economics, linked to shipped Rust, Swift,
-            and TypeScript.
+            Follow a coding session through a quota limit, compare tools for reviewing agent work,
+            or try the browser experiments behind Vapor Music.
           </p>
           <div className="vb-meta-bar">
             <div className="vb-meta-group">

@@ -9,9 +9,9 @@ export const SITE_META: SiteMeta = {
   url: "https://vapor.town",
   repoUrl: "https://github.com/vaportown/vapor",
   tagline:
-    "Pool AI subscriptions, rotate stalled agents in place, and share web sign-ins",
+    "Run coding agents across your subscriptions on macOS and Linux",
   description:
-    "Vapor pools Claude Code, Codex, and Antigravity across your subscriptions, rotates live in the same terminal pane at quota limits, and isolates agent browsing.",
+    "Vapor chooses a subscription for each coding session. Claude Code and Codex can hand off work in the same terminal pane at a quota limit.",
   licenseLabel: "FSL-1.1-MIT",
 };
 
@@ -56,7 +56,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Getting started",
     "Overview",
     "Getting started with Vapor",
-    "Install Vapor for Mac or the Linux CLI, import your Claude Code, Codex, and Antigravity accounts, and launch an agent that rotates at a limit.",
+    "Install Vapor on a Mac or Linux host, import your coding agent sign-ins, and start your first session from the terminal.",
   ),
   item(
     "install-and-update-claude-code-codex-and-antigravity",
@@ -98,7 +98,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Switching at a limit",
     "Architecture",
     "What happens at a 5-hour or weekly limit",
-    "See how Vapor detects a 5-hour or weekly quota stop, selects your healthiest backup subscription, and swaps sessions live in the same terminal pane.",
+    "See when Vapor can redeem a reset or start a fresh Claude Code or Codex session, and which parts of the conversation carry over.",
   ),
   item(
     "rex-task-dispatch",

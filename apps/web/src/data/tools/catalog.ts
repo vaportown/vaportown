@@ -1345,7 +1345,7 @@ export function buildWorkstationBootstrap(
   if (activeHarnesses.includes("codex")) {
     updateLines.push("npm install --prefix ~/.local -g @openai/codex@latest");
   }
-  updateLines.push("vapor update");
+  updateLines.push("vapor update --check");
 
   return {
     totalConfiguredSeats: activeHarnesses.length * seats,

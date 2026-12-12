@@ -203,7 +203,7 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Gemini CLI vs. Claude Code & Codex",
     "Coding harnesses",
     "Google Gemini CLI and Antigravity vs. Claude Code and Codex",
-    "Compare open-source Gemini CLI, Google Antigravity, Claude Code, and Codex CLI across 1M context, free tiers, AI Ultra ceilings, and Vapor pools.",
+    "Compare Gemini CLI with Antigravity, Claude Code, and Codex. Check which Google sign-in you can use and which agents Vapor launches.",
   ),
   compareItem(
     "forgejo-vs-gitea",

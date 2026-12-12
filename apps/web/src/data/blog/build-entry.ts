@@ -62,6 +62,12 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
 import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
+import { POST_ABOVE } from "./post-above";
+import { POST_PLATFORMS } from "./post-platforms";
+import { POST_SPECS } from "./post-specs";
+import { POST_TRACES } from "./post-traces";
+import { POST_SCORE } from "./post-score";
+import { POST_AUDIO } from "./post-audio";
 import { POST_CUMULUS } from "./post-cumulus";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
@@ -75,6 +81,12 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_ABOVE,
+  POST_PLATFORMS,
+  POST_SPECS,
+  POST_TRACES,
+  POST_SCORE,
+  POST_AUDIO,
   POST_CUMULUS,
   POST_CLAUDE_CODE_PRICING,
   POST_CLAUDE_CODE_SKILLS,

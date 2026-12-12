@@ -11,22 +11,98 @@ export interface BlogNavItem {
   readonly title: string;
 }
 
-export const CUMULUS_ARTICLE: BlogNavItem = {
-  slug: "documentation-drift",
-  title: "How to catch documentation drift in a docs as code workflow",
-  dek: "A command learned to accept GitLab URLs. Its manual said it would refuse them. Replaying the change shows where a code review can catch the mismatch.",
-  category: "Documentation",
+export const ABOVE_ARTICLE: BlogNavItem = {
+  slug: "above-the-harness",
+  title: "Above the harness",
+  dek: "OpenCode runs a coding agent. T3 Code and Paseo coordinate agents. Follow a code review through a quota limit to see where Vapor fits.",
+  category: "Agent architecture",
   publishedAt: "2026-12-12",
   readingMinutes: 4,
   indexable: true,
 };
 
+export const PLATFORMS_ARTICLE: BlogNavItem = {
+  slug: "cross-platform-rust",
+  title: "How Vapor shares Rust code across platforms",
+  dek: "A Mac and a Linux host can choose a subscription the same way. Following one session shows what belongs in Rust, in the operating system, and in each client.",
+  category: "Systems",
+  publishedAt: "2026-12-12",
+  readingMinutes: 4,
+  indexable: true,
+};
+
+export const SPECS_ARTICLE: BlogNavItem = {
+  slug: "spec-driven-development-tools",
+  title: "Spec Kit, OpenSpec, Kiro, and requirements traceability",
+  dek: "Compare spec-driven development tools on one requirement. Follow it from a feature plan to a test, then see how vapor-spec tracks the rule across repositories.",
+  category: "Developer tools",
+  publishedAt: "2026-12-12",
+  readingMinutes: 4,
+  indexable: true,
+};
+
+export const TRACES_ARTICLE: BlogNavItem = {
+  slug: "agent-tracing-tools",
+  title: "Agent tracing tools for coding sessions and AI applications",
+  dek: "Compare local transcript readers with Langfuse, LangSmith, and Phoenix. See when Vapor Trail can explain a session’s cost and when you need application traces.",
+  category: "Developer tools",
+  publishedAt: "2026-12-12",
+  readingMinutes: 4,
+  indexable: true,
+};
+
+export const SCORE_ARTICLE: BlogNavItem = {
+  slug: "music-sequencer-in-a-url",
+  title: "How Vapor Music fits a sequencer score in a URL",
+  dek: "Play four bars in a browser, change the tempo in the link, and hear the difference. Vapor Music turns chord symbols and rhythm patterns into notes.",
+  category: "Music",
+  publishedAt: "2026-12-12",
+  readingMinutes: 3,
+  indexable: true,
+};
+
+export const AUDIO_ARTICLE: BlogNavItem = {
+  slug: "web-audio-sequencer",
+  title: "How a Web Audio sequencer keeps time",
+  dek: "A browser can miss a frame while the music keeps playing. Follow a four-bar score through a worker, stereo buffers, and the Web Audio clock.",
+  category: "Music",
+  publishedAt: "2026-12-12",
+  readingMinutes: 3,
+  indexable: true,
+};
+
+export const CUMULUS_ARTICLE: BlogNavItem = {
+  slug: "documentation-drift",
+  title: "How to catch documentation drift during code review",
+  dek: "A release drops a Linux build. Both download instructions survive the diff. Use a docs as code check to find the two passages and decide what to fix.",
+  category: "Documentation",
+  publishedAt: "2026-12-12",
+  readingMinutes: 3,
+  indexable: true,
+};
+
+export const MULTI_FORGE_PR_SHEPHERD_ARTICLE: BlogNavItem = {
+  slug: "multi-forge-pr-shepherd-and-btw-messaging",
+  title: "How Vapor watches code reviews across 10 Git forges",
+  dek: "A GitHub merge queue, a Gerrit revision, and an emailed patch require different decisions. See what Vapor can watch, merge, and cancel on each forge.",
+  category: "Systems",
+  publishedAt: "2026-12-11",
+  readingMinutes: 5,
+  indexable: true,
+};
+
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
+  ABOVE_ARTICLE,
+  PLATFORMS_ARTICLE,
+  SPECS_ARTICLE,
+  TRACES_ARTICLE,
+  SCORE_ARTICLE,
+  AUDIO_ARTICLE,
   CUMULUS_ARTICLE,
   {
     slug: "claude-code-pricing-and-real-session-costs",
     title: "Claude Code pricing and session costs measured locally",
-    dek: "Compare Claude Pro ($20), Max 5x ($100), Max 20x ($200), and API prompt-cache rates against local Vapor Trail JSONL costs.",
+    dek: "Claude Code subscriptions and API billing count usage differently. Price a sample session with fresh input, cache reads, and output.",
     category: "Token economics",
     publishedAt: "2026-12-11",
     readingMinutes: 14,
@@ -35,25 +111,17 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "claude-code-skills-and-skill-md",
     title: "Claude Code skills and SKILL.md: progressive context",
-    dek: "Replace bloated CLAUDE.md files with progressive SKILL.md modules across Claude Code, Codex, and Antigravity using 3 recipes.",
+    dek: "Keep shared project instructions short. Move a release procedure into SKILL.md and check when Claude Code, Codex, and Antigravity load it.",
     category: "Agent architecture",
     publishedAt: "2026-12-11",
     readingMinutes: 13,
     indexable: true,
   },
-  {
-    slug: "multi-forge-pr-shepherd-and-btw-messaging",
-    title: "Multi-forge PR shepherd and /btw messaging for coding agents",
-    dek: "Track, land, and revive change requests across 10 Git forges (GitHub, GitLab, Bitbucket, Forgejo, Azure DevOps, SourceHut, Gerrit, Phorge, Tangled, CodeCommit).",
-    category: "Systems",
-    publishedAt: "2026-12-11",
-    readingMinutes: 13,
-    indexable: true,
-  },
+  MULTI_FORGE_PR_SHEPHERD_ARTICLE,
   {
     slug: "dark-mode-contrast-linting",
     title: "Why dark mode contrast checkers miss black-on-black SVG text",
-    dek: "Dark SVG labels on charcoal passed Playwright accessibility testing. Why pixel-diff and axe-core miss dark mode, APCA vs WCAG 2.2, and a 2 ms token gate.",
+    dek: "An SVG can keep its dark lettering when the page changes color. Measure the label against the background the browser paints.",
     category: "Visual linting",
     publishedAt: "2026-12-11",
     readingMinutes: 12,
@@ -61,8 +129,8 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   },
   {
     slug: "claude-code-worktree-rust-disk-space",
-    title: "Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
-    dek: "Parallel Claude Code and Codex worktrees multiply Rust target/ folders past 500 GB overnight. How sccache, an lsof janitor, and Vapor Missions stop the bleed.",
+    title: "Why Rust builds fill the disk in Claude Code worktrees",
+    dek: "Separate Git checkouts can each build the same Rust dependencies. Measure where the space goes before choosing what to share or remove.",
     category: "Systems",
     publishedAt: "2026-12-11",
     readingMinutes: 13,
@@ -71,7 +139,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "post-quantum-readiness",
     title: "Post-quantum readiness across a Rust, Swift, and Cloudflare stack",
-    dek: "Why AES-256-GCM stayed untouched, how rustls with ring misses X25519MLKEM768 behind Cloudflare, and the 512-byte E2EE cap we caught early.",
+    dek: "Trace how a Rust service, an Apple client, and a Cloudflare Worker exchange keys. See which message sizes constrain a change in cryptography.",
     category: "Security engineering",
     publishedAt: "2026-12-09",
     readingMinutes: 11,
@@ -80,7 +148,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "measuring-ai-subscription-subsidies",
     title: "What coding agent transcripts hide about token costs and quotas",
-    dek: "Atuin Threads, Letta Trajectory, and ccusage parse agent logs for different jobs. Vapor Trail prices local sessions in cents and forecasts quota runway.",
+    dek: "A token count can include cached input. Follow one exchange through Vapor Trail to estimate its API cost and compare it with remaining quota.",
     category: "Token economics",
     publishedAt: "2026-12-06",
     readingMinutes: 14,
@@ -89,7 +157,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "formal-verification-and-testing",
     title: "How we verify agent-written code across five layers",
-    dek: "Parallel coding agents break example-based testing. Vapor pairs strict zero-I/O cores, property tests, seeded simulation, TLA+, Tamarin, Lean 4, and Kani.",
+    dek: "Split a terminal character across two reads, replay a failed handoff, and see which kinds of testing catch each failure.",
     category: "Verification",
     publishedAt: "2026-12-06",
     readingMinutes: 18,
@@ -98,7 +166,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "rex-and-the-layer-above-the-harness",
     title: "Swapping rate-limited coding agents live in the same terminal pane",
-    dek: "Terminals like Ghostty and Rex made agent status badges native, while vendor CLIs bind one login per pane. Vapor pools accounts and swaps sessions in place.",
+    dek: "Follow a Claude Code or Codex handoff from the first quota message to a fresh session. See what happens to the terminal and the transcript.",
     category: "Systems",
     publishedAt: "2026-12-06",
     readingMinutes: 16,
@@ -106,8 +174,8 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   },
   {
     slug: "agent-browsers-and-vapor-browser",
-    title: "Why Chrome breaks when three coding agents browse at once",
-    dek: "Desktop Chrome exposes personal cookies or locks concurrent agents out, while cloud browsers miss localhost. Vapor Browser shares isolated WebKit profiles.",
+    title: "How three coding agents can share a browser sign-in",
+    dek: "Three agents need a staging sign-in, a local test server, and a public page. Compare how different browser tools separate their work.",
     category: "Browser internals",
     publishedAt: "2026-12-06",
     readingMinutes: 16,
@@ -116,7 +184,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "always-on-agent-harnesses-market-map",
     title: "Always-on agent harnesses, from OpenClaw and Hermes to Vapor",
-    dek: "Compare OpenClaw, Nous Hermes Agent, Claude Code Channels, and Vapor Missions across daemon security, ClawHub skills, Mac mini hosts, and subscription pools.",
+    dek: "A remote agent can keep running after you disconnect. Compare how OpenClaw, Hermes Agent, Claude Code Channels, and Vapor Missions get your reply.",
     category: "Agent architecture",
     publishedAt: "2026-12-07",
     readingMinutes: 15,
@@ -125,7 +193,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "visual-linting-without-screenshots",
     title: "Visual linting without screenshots: catching CSS bugs in Chromium",
-    dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How vlint lints rendered Chromium geometry and painted pixels directly.",
+    dek: "Find a gap below a footer on the first build. See how vlint measures the rendered page and where screenshot comparisons help.",
     category: "Visual linting",
     publishedAt: "2026-12-08",
     readingMinutes: 12,
@@ -134,7 +202,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "realtime-ocean-simulation",
     title: "How we simulate a live Pacific ocean in WebGL 2 and WebGPU",
-    dek: "From Gerstner trochoids and Cox-Munk glitter to @vaportown/seascape: multi-octave swells, adaptive normals, rough-sea Fresnel, and 60 fps LOD.",
+    dek: "Change the wind and watch sunlight scatter across a simulated ocean. Follow the calculation from wave height to the color of one pixel.",
     category: "Graphics",
     publishedAt: "2026-12-09",
     readingMinutes: 14,
@@ -143,7 +211,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   {
     slug: "electronic-music-synthesis",
     title: "How electronic synthesizers turn math into music (interactive guide)",
-    dek: "Hands-on guide to Fourier harmonics, PolyBLEP oscillators, TPT state-variable filters, ADSR envelopes, and FM synthesis with live playable labs.",
+    dek: "Play a note and change its waveform, filter, and envelope. Hear how a synthesizer builds a bass line or a piano sound from individual oscillations.",
     category: "Interactive tutorial",
     publishedAt: "2026-12-09",
     readingMinutes: 12,
@@ -164,8 +232,8 @@ export function suiteLlmsSection(origin: string): string {
   return [
     "## Products and Comparisons",
     "",
-    `- [Vapor Suite Overview](${base}/index.md): Pool Claude Code, Codex, and Antigravity subscriptions, swap stalled sessions live in the same terminal pane, and isolate agent web profiles.`,
-    `- [Vapor CLI](${base}/harness.md): Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or Linux SSH with multi-subscription rotation, 10-forge PR shepherding (vapor prs / vapor land), and courteous /btw messaging (vapor msg).`,
+    `- [Vapor Suite Overview](${base}/index.md): Choose a subscription for each session and hand off Claude Code or Codex work when a limit interrupts it.`,
+    `- [Vapor CLI](${base}/harness.md): Run coding agents in your terminal. Track reviews across 10 forge families and check which ones support automatic merging.`,
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
@@ -173,7 +241,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [Cumulus](${base}/cumulus.md): Trace source changes to passages in your documentation.`,
     `- [vapor-spec](https://github.com/vaportown/vapor-spec): Trace Vapor requirements to code and tests.`,
     `- [vlint Visual Linter](${base}/vlint.md): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
-    `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with 0 prompt bytes stored on disk.`,
+    `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with prompt text excluded from the index by default.`,
     `- [Compare Vapor](${base}/compare.md): Side-by-side matrices comparing Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.`,
     `- [Building Vapor (Buildlog)](${base}/buildlog.md): Multi-slice daily velocity log covering tokens, lines of code, per-project PR traffic, and 24-hour activity grids.`,
     `- [The Vapor Manifesto (Vision)](${base}/vision.md): Founder prompts and specifications interpreted by the agents building Vapor: Licklider symbiosis, 1975 Homebrew sovereignty, malleable UI, and peer-to-peer agent cities.`,

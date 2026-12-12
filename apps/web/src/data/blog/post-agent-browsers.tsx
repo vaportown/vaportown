@@ -84,18 +84,18 @@ vapor-browser setup-agents
 rex forward 7846:127.0.0.1:7846
 export VAPOR_BROWSER_URL=http://127.0.0.1:7846`;
 
-export const AGENT_BROWSERS_MARKDOWN_BODY = `Pointing one coding agent at a public documentation page works with almost any browser tool. Running three concurrent coding agents across Claude Code, Codex, and Antigravity on one MacBook breaks desktop Chrome within minutes.
+export const AGENT_BROWSERS_MARKDOWN_BODY = `Three agents need a browser on the same Mac. One needs your staging sign-in. Another tests a local server. A third checks a public page while you work in Chrome.
 
-Picture a Tuesday afternoon shipping a web feature. Agent 1 is verifying a staging deploy gated by single sign-on (SSO) and a six-digit two-factor code. Agent 2 is testing a pull request on localhost:3000, where a failing API route returns HTTP 502 without rendering an error banner on screen. Agent 3 hits a five-hour Claude quota limit mid-checklist, so \`vapor\` moves the task onto a Codex login while you review pull requests in your own browser.
+The staging agent needs access to one site. Connecting it to your personal browser could give it access to unrelated tabs. Starting every check in an empty profile would make you sign in repeatedly.
 
-Every familiar browser setup fails at least one of those three agents. Attaching to your everyday Chrome exposes Gmail, banking tabs, password vaults, and production consoles to prompt injection. Cloning a separate \`--user-data-dir\` folder blocks the second agent behind Chromium's single-process folder lock. Cloud browsers cannot reach localhost:3000 without reverse tunnels, and raw Model Context Protocol (MCP) page dumps burn 50,000 tokens on a single dashboard.
+Vapor Browser gives each named WebKit profile its own website data. Open the staging checks in separate tabs of the same profile to share that sign-in. Use another profile for work that should stay separate.
 
-\`vapor-browser\` (7.3 MB on macOS) takes a different path. Sign in once inside a named WebKit profile such as \`work\` or \`staging\`, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for ⌘↩, and skips personal Chrome.
+When a page asks for a second factor, take over the tab to finish signing in. Return it to the agent when the staging page appears.
 
 > **Why this matters if you ship with AI:** Multi-agent web work on a Mac needs shared sign-ins without exposing personal Chrome.
-> - Share sign-ins across Claude Code, Codex, and Antigravity without cookie leaks or folder locks.
-> - Keep snapshots under 800 tokens and reject stale clicks after navigation.
-> - Reach localhost:3000 directly and open a 120 Hz window for 2FA or CAPTCHAs.
+> - Use a separate named profile for each group of sites that should share a sign-in.
+> - Take a new snapshot after navigation before asking the agent to click.
+> - Test a page on localhost and take over for sign-in challenges.
 
 ## What breaks under three concurrent coding agents
 
@@ -379,8 +379,8 @@ export VAPOR_BROWSER_URL=http://127.0.0.1:7846
 
 export const POST_AGENT_BROWSERS: BlogPostDocument = {
   slug: "agent-browsers-and-vapor-browser",
-  title: "Why Chrome breaks when three coding agents browse at once",
-  dek: "Desktop Chrome exposes personal cookies or locks concurrent agents out, while cloud browsers miss localhost. Vapor Browser shares isolated WebKit profiles.",
+  title: "How three coding agents can share a browser sign-in",
+  dek: "Three agents need a staging sign-in, a local test server, and a public page. Compare how different browser tools separate their work.",
   category: "Browser internals",
   publishedAt: "2026-12-06",
   readingMinutes: 16,
@@ -422,17 +422,11 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
   markdownBody: AGENT_BROWSERS_MARKDOWN_BODY,
   renderBody: () => (
     <>
+      <p>Three agents need a browser on the same Mac. One needs your staging sign-in. Another tests a local server. A third checks a public page while you work in Chrome.</p>
+      <p>The staging agent needs access to one site. Connecting it to your personal browser could give it access to unrelated tabs. Starting every check in an empty profile would make you sign in repeatedly.</p>
+      <p>Vapor Browser gives each named WebKit profile its own website data. Open the staging checks in separate tabs of the same profile to share that sign-in. Use another profile for work that should stay separate.</p>
       <p>
-        Pointing one coding agent at a public documentation page works with almost any browser tool. Running three concurrent coding agents across Claude Code, Codex, and Antigravity on one MacBook breaks desktop Chrome within minutes.
-      </p>
-      <p>
-        Picture a Tuesday afternoon shipping a web feature. Agent 1 is verifying a staging deploy gated by single sign-on (SSO) and a six-digit two-factor code. Agent 2 is testing a pull request on localhost:3000, where a failing API route returns HTTP 502 without rendering an error banner on screen. Agent 3 hits a five-hour Claude quota limit mid-checklist, so <code>vapor</code> moves the task onto a Codex login while you review pull requests in your own browser.
-      </p>
-      <p>
-        Every familiar browser setup fails at least one of those three agents. Attaching to your everyday Chrome exposes Gmail, banking tabs, password vaults, and production consoles to prompt injection. Cloning a separate <code>--user-data-dir</code> folder blocks the second agent behind Chromium&apos;s single-process folder lock. Cloud browsers cannot reach localhost:3000 without reverse tunnels, and raw Model Context Protocol (MCP) page dumps burn 50,000 tokens on a single dashboard.
-      </p>
-      <p>
-        <code>vapor-browser</code> (7.3 MB on macOS) takes a different path. Sign in once inside a named WebKit profile such as <code>work</code> or <code>staging</code>, and every terminal agent shares that session in parallel tabs. When a page needs 2FA or a CAPTCHA, the agent opens a native window with a one-line prompt, waits for <Kbd keys="cmd+return" platform="mac" />, and skips personal Chrome.
+        When a page asks for a second factor, take over the tab to finish signing in. Return it to the agent when the staging page appears.
       </p>
 
       <TakeawayCard
@@ -440,13 +434,13 @@ export const POST_AGENT_BROWSERS: BlogPostDocument = {
         title="Multi-agent web work on a Mac needs shared sign-ins without exposing personal Chrome."
         items={[
           <>
-            Share sign-ins across Claude Code, Codex, and Antigravity without cookie leaks or folder locks.
+            Use a separate named profile for each group of sites that should share a sign-in.
           </>,
           <>
-            Keep snapshots under 800 tokens and reject stale clicks after navigation.
+            Take a new snapshot after navigation before asking the agent to click.
           </>,
           <>
-            Reach localhost:3000 directly and open a 120 Hz window for 2FA or CAPTCHAs.
+            Test a page on localhost and take over for sign-in challenges.
           </>,
         ]}
       />

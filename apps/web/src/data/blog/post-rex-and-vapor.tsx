@@ -218,22 +218,18 @@ vapor rex status
 vapor dispatch "@vaportown tighten the PTY resize_epoch property tests"
 vapor claude`;
 
-export const REX_VAPOR_MARKDOWN_BODY = `Thursday evening is where single-account coding agent setups break. Your primary Claude Max login hits 96% weekly usage while three active tasks compete for the last 4%. Meanwhile, a second paid Claude Team seat and an untouched five-hour Codex Pro window sit idle in separate configuration folders on the same machine.
+export const REX_VAPOR_MARKDOWN_BODY = `A terminal can keep a pane open after a coding agent reaches its quota. Continuing the work takes another step. Something has to choose a subscription with room left and pass the conversation to a new process.
 
-Hitting 100% stops your active pane mid-edit. Each vendor CLI binds one login per terminal process. You have to kill the stalled agent, switch folders or environment variables, start a fresh session, and re-explain twenty turns of repository context by hand.
+Vapor wraps the coding client in your terminal. When Claude Code or Codex reaches a limit, the wrapper can start a fresh session in the same pane. It passes recent turns and a path to the transcript.
 
-Both common workarounds trade one problem for another. Third-party HTTP proxies either replace flat-rate $20 to $200 monthly plans with per-token bills or expose extracted OAuth tokens to account bans. Wrapping the terminal in a naive output-grep script misfires whenever an agent quotes a rate-limit error from a log file. Worse, a crashed wrapper leaves your terminal stuck in unbuffered input mode.
-
-Running \`vapor\` in front of Claude Code, Codex, or Antigravity (\`vapor claude\`, for example) inside **Superlogical Rex** or any Mac or Linux terminal keeps your unmodified vendor CLIs and native logins intact. When an account hits a quota ceiling, Vapor boots your healthiest backup login off-screen and answers its startup folder prompt automatically. It swaps the new session into the same pane in 1.65 seconds with a 20-turn handoff file.
-
-> **Note (Superlogical Rex):** Rex is a programmable terminal app and persistent session server built on libghostty for macOS, Linux, and iOS. Vapor tiles dispatched tasks into 2x2 Rex panes when present, and runs identically inside Ghostty, iTerm2, Kitty, tmux, and SSH.
+> **Note (Superlogical Rex):** Rex supplies managed terminal panes for dispatch. You can also launch the agent in your own terminal.
 
 > **Why this matters if you ship with AI:** Keep your flat-rate CLI plans, editor, and terminal without single-account quota stalls.
 > - Pool Claude Code, Codex, and Antigravity logins locally with zero HTTP proxy or token extraction.
-> - Swap stalled sessions in the same pane in 1.65s, carrying 20 turns and buffered keystrokes.
+> - Pass up to 20 recent turns to the replacement session in the same pane.
 > - Tile 2x2 task splits in Superlogical Rex, or run inside Ghostty, iTerm2, Kitty, tmux, and SSH.
 
-## Why waiting badges stopped being a product moat
+## What a terminal status badge can tell you
 
 Across 2026, more than 300 open-source and commercial wrappers appeared on awesome-agent-orchestrators trying to tame terminal coding agents. Mitchell Hashimoto and OpenAI popularized the "harness engineering" vocabulary in February 2026. Birgitta Böckeler on martinfowler.com then named this wrapper category the **outer harness**: everything around a vendor's inner CLI loop managing sessions, attention, branches, and credentials.
 
@@ -249,10 +245,7 @@ On October 27, 2026, Mitchell Hashimoto closed the terminal-badge gap as well, s
 ${OSC_WIRE_FRAME_CODE}
 \`\`\`
 
-Other wrapper strategies hit structural trade-offs of their own:
-
-1. **Dedicated outer-harness workspaces and relays** solved branch review and remote reachability while stopping short of subscription continuity. Native macOS Swift tools like Conductor and WebSocket workspaces like T3 Code (\`npx t3\`) deliver dedicated Git-worktree isolation and PR diff views. cmux embeds libghostty inside a native Swift/AppKit shell with Unix-socket JSON-RPC. Paseo pairs local inner CLIs with an open-source end-to-end encrypted (E2EE) relay to mobile, web, and @getpaseo/cli. Yet each spawned agent subprocess remains bound to a single signed-in account.
-2. **Metered API gateways and consumer OAuth proxies** split along a sharp compliance line. Gateways like LiteLLM and OpenRouter route across ToS-compliant API keys at per-token API prices, forfeiting flat-rate CLI subscription economics. Meanwhile, proxies like Auto extracted consumer OAuth tokens into server-held stores. Those proxies ran into Anthropic's January 9 and spring 2026 enforcement waves, while hosted wrappers like Terragon shut down.
+T3 Code lets you review a diff and change agents in a thread. Paseo lets agents create worktrees and direct other agents through a local daemon. Vapor can start a fresh session on another subscription when a limit interrupts a review. See [Above the harness](/blog/above-the-harness) for a worked example.
 
 ## Five layers where agent state can live
 
@@ -419,7 +412,7 @@ If draining the active output clears the limit (or if a tracked transcript water
 Outer harnesses bloat when they try to become your IDE, your Git client, your terminal emulator, and your cloud billing middleman at once. Vapor refuses four jobs by design:
 
 - **Not a code editor or diff viewer.** Write code and inspect diffs in Zed, Cursor, Neovim, or GitHub pull requests where language servers and review tools belong.
-- **Not a Git-worktree GUI.** If you want visual branch cards and diff panels in Conductor or T3 Code, set their agent command to \`vapor claude\` or \`vapor codex\` for pooled rotation. If you prefer tiled terminal splits, dispatch directly into Rex.
+- **Worktree review.** Use Conductor or T3 Code to review diffs. Use Rex to manage terminal panes.
 - **Not a forked terminal binary.** Vapor pairs with Superlogical Rex for libghostty GPU rendering, persistent remote sessions, \`rex forward\`, and 2x2 task splits. It runs with identical continuity guarantees inside Ghostty, iTerm2, Kitty, Alacritty, tmux, and SSH.
 - **Not an HTTP model proxy.** Prompts, tool outputs, and OAuth credentials travel directly from unmodified claude, codex, and agy binaries to Anthropic, OpenAI, and Google over TLS.
 - **Two rotation boundaries.** Antigravity lacks a machine-readable quota stop, so \`vapor agy\` selects your healthiest login at launch without mid-session swapping. On Claude Code and Codex, an interrupted stream restarts on the replacement account from the last saved turn.
@@ -433,7 +426,7 @@ ${RECEIPT_COMMANDS}
 export const POST_REX_AND_VAPOR: BlogPostDocument = {
   slug: "rex-and-the-layer-above-the-harness",
   title: "Swapping rate-limited coding agents live in the same terminal pane",
-  dek: "Terminals like Ghostty and Rex made agent status badges native, while vendor CLIs bind one login per pane. Vapor pools accounts and swaps sessions in place.",
+  dek: "Follow a Claude Code or Codex handoff from the first quota message to a fresh session. See what happens to the terminal and the transcript.",
   category: "Systems",
   publishedAt: "2026-12-06",
   readingMinutes: 16,
@@ -441,7 +434,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
   headings: [
     {
       id: "thursday-night-scar",
-      label: "Why waiting badges stopped being a product moat",
+      label: "What a terminal status badge can tell you",
     },
     {
       id: "five-layers",
@@ -479,53 +472,17 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
   markdownBody: REX_VAPOR_MARKDOWN_BODY,
   renderBody: () => (
     <>
-      <p>
-        Thursday evening is where single-account coding agent setups break. Your
-        primary Claude Max login hits 96% weekly usage while three active tasks
-        compete for the last 4%. Meanwhile, a second paid Claude Team seat and
-        an untouched five-hour Codex Pro window sit idle in separate
-        configuration folders on the same machine.
-      </p>
-
-      <p>
-        Hitting 100% stops your active pane mid-edit. Each vendor CLI binds one
-        login per terminal process. You have to kill the stalled agent, switch
-        folders or environment variables, start a fresh session, and re-explain
-        twenty turns of repository context by hand.
-      </p>
-
-      <p>
-        Both common workarounds trade one problem for another. Third-party HTTP
-        proxies either replace flat-rate $20 to $200 monthly plans with
-        per-token bills or expose extracted OAuth tokens to account bans.
-        Wrapping the terminal in a naive output-grep script misfires whenever an
-        agent quotes a rate-limit error from a log file. Worse, a crashed
-        wrapper leaves your terminal stuck in unbuffered input mode.
-      </p>
+      <p>A terminal can keep a pane open after a coding agent reaches its quota. Continuing the work takes another step. Something has to choose a subscription with room left and pass the conversation to a new process.</p>
+      <p>Vapor wraps the coding client in your terminal. When Claude Code or Codex reaches a limit, the wrapper can start a fresh session in the same pane. It passes recent turns and a path to the transcript.</p>
 
       <ProseWithNote
         note={
           <MarginNote id="mn-rex" term="Superlogical Rex" number={1}>
-            Rex is a programmable terminal app and persistent session server
-            built on libghostty for macOS, Linux, and iOS. Vapor
-            tiles dispatched tasks into 2x2 Rex panes when present,
-            and runs identically inside Ghostty, iTerm2, Kitty,{" "}
-            tmux, and SSH.
-          </MarginNote>
+            Rex supplies managed terminal panes for dispatch. You can also launch the agent in your own terminal.</MarginNote>
         }
       >
         <p>
-          Running <code>vapor</code> in front of Claude Code, Codex, or Antigravity
-          (<code>vapor claude</code>, for example) inside{" "}
-          <MarginTerm noteId="mn-rex" number={1}>
-            Superlogical Rex
-          </MarginTerm>{" "}
-          or any Mac or Linux terminal keeps your unmodified vendor CLIs and
-          native logins intact. When an account hits a quota ceiling, Vapor
-          boots your healthiest backup login off-screen and answers its startup
-          folder prompt automatically. It swaps the new session into the same
-          pane in 1.65 seconds with a 20-turn handoff file.
-        </p>
+          Use <MarginTerm noteId="mn-rex" number={1}>Superlogical Rex</MarginTerm> for managed panes. See <a href="/blog/cross-platform-rust">platform support</a> for the difference between a Rex client and a host.</p>
       </ProseWithNote>
 
       <TakeawayCard
@@ -533,13 +490,13 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
         title="Keep your flat-rate CLI plans, editor, and terminal without single-account quota stalls."
         items={[
           "Pool Claude Code, Codex, and Antigravity logins locally with zero HTTP proxy or token extraction.",
-          "Swap stalled sessions in the same pane in 1.65s, carrying 20 turns and buffered keystrokes.",
+          "Pass up to 20 recent turns to the replacement session in the same pane.",
           "Tile 2x2 task splits in Superlogical Rex, or run inside Ghostty, iTerm2, Kitty, tmux, and SSH.",
         ]}
       />
 
       <SectionHeading id="thursday-night-scar">
-        Why waiting badges stopped being a product moat
+        What a terminal status badge can tell you
       </SectionHeading>
 
       <ProseWithNote
@@ -615,21 +572,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
       />
 
       <p>
-        Other wrapper strategies hit structural trade-offs of their own.
-        Dedicated outer-harness GUIs and relays solved branch review and remote
-        reachability while stopping short of subscription continuity. Native
-        macOS Swift tools like Conductor and WebSocket workspaces
-        like T3 Code (<code>npx t3</code>) offer dedicated
-        Git-worktree diff panels. cmux embeds{" "}
-        libghostty inside a native Swift/AppKit app with
-        Unix-socket JSON-RPC. Paseo pairs local inner CLIs with an
-        open-source end-to-end encrypted (E2EE) relay to mobile, web, and{" "}
-        @getpaseo/cli, yet every spawned agent process remains tied
-        to one signed-in account. Meanwhile, ToS-compliant API gateways (LiteLLM, OpenRouter) bill per token instead of
-        pooling flat-rate CLI seats. Proxies like Auto that
-        extracted consumer OAuth tokens into server stores ran into
-        Anthropic&rsquo;s January 9 and spring 2026 enforcement waves, alongside
-        hosted shutdowns like Terragon.
+        T3 Code lets you review a diff and change agents in a thread. Paseo lets agents create worktrees and direct other agents through a local daemon. Vapor can start a fresh session on another subscription when a limit interrupts a review. See <a href="/blog/above-the-harness">Above the harness</a> for a worked example.
       </p>
 
       <SectionHeading id="five-layers">
@@ -1390,12 +1333,7 @@ export const POST_REX_AND_VAPOR: BlogPostDocument = {
           language servers and review tools belong.
         </li>
         <li>
-          <strong>Not a Git-worktree GUI.</strong> If you want visual branch
-          cards and diff panels in Conductor or{" "}
-          T3 Code, set their agent command to{" "}
-          <code>vapor claude</code> or <code>vapor codex</code> for pooled
-          rotation. If you prefer tiled terminal splits, dispatch directly into
-          Rex.
+          <strong>Worktree review.</strong> Use Conductor or T3 Code to review diffs. Use Rex to manage terminal panes.
         </li>
         <li>
           <strong>Not a forked terminal binary.</strong> Vapor pairs with

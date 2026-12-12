@@ -26,6 +26,7 @@ export interface ComparisonFaq {
 }
 
 export interface ComparisonPageSpec extends CompareNavItem {
+  readonly source?: { label: string; href: string };
   readonly eyebrow: string;
   /** Concise 2-3 sentence answer-first summary right below H1 for AEO/GEO extraction */
   readonly summary: string;
@@ -49,7 +50,7 @@ export const COMPARE_PAGES: readonly ComparisonPageSpec[] = [
     ...navMeta("codex-vs-claude-code"),
     eyebrow: "Coding harnesses · Technical comparison",
     summary:
-      "OpenAI Codex CLI favors OS-level kernel sandboxing (macOS Seatbelt and Linux Landlock), concise repository edits, and banked quota resets, while Claude Code offers richer lifecycle hooks, subagent orchestration, and higher $200/month API token ceilings ($11,726 on Opus 5.5 versus $4,484 on GPT-6.2 Sol). Most high-throughput builders run both side by side in Vapor rather than relying on one vendor's 5-hour quota bar.",
+      "Run the same small change in Codex and Claude Code. Compare how each asks for permission, shows edits, and runs a test before choosing which one to use for a larger change.",
     matrixHeaders: [
       "Dimension",
       "OpenAI Codex CLI",
@@ -167,7 +168,7 @@ vapor trail sync && vapor trail status`,
     ...navMeta("claude-code-vs-cursor"),
     eyebrow: "IDE vs. terminal · Technical comparison",
     summary:
-      "Cursor integrates low-latency tab autocomplete, inline diff hunk review, and multi-model Composer chat inside a VS Code fork, whereas Claude Code runs directly in your terminal, SSH session, or Git worktree grid with full shell autonomy and subsidized 5-hour/weekly Anthropic Max quotas. Many engineers keep Cursor or Zed for manual edits while running autonomous Claude Code and Codex waves in Vapor.",
+      "Cursor puts suggestions and review beside the code you’re editing. Claude Code can work through a repository from the terminal while you keep your editor open.",
     matrixHeaders: [
       "Dimension",
       "Cursor (IDE & Composer)",
@@ -272,7 +273,7 @@ cd ../app-auth-fix && vapor claude`,
     ...navMeta("antigravity-vs-claude-code"),
     eyebrow: "Coding harnesses · Technical comparison",
     summary:
-      "Google Antigravity (agy CLI and IDE) pairs high-context Gemini 4 Neon and Carbon models with structured brain/ planning artifacts, parallel subagents, and generous Google AI Ultra 20x ceilings ($10,436/month on Neon), while Claude Code and Cursor lead on shell hook ecosystems and inline IDE ergonomics. Vapor treats Antigravity as a first-class pooled provider alongside Claude Code and Codex.",
+      "Compare how Antigravity and Claude Code present a proposed change. Try the same review in the Antigravity workspace and in a terminal where you can inspect the diff yourself.",
     matrixHeaders: [
       "Dimension",
       "Google Antigravity (agy)",
@@ -378,7 +379,7 @@ vapor trail sync && vapor trail status`,
     ...navMeta("opencode-vs-claude-code"),
     eyebrow: "Open-source harnesses · Technical comparison",
     summary:
-      "OpenCode provides an open-source, provider-agnostic terminal and desktop coding agent that connects to 75+ LLM providers, local models, and OpenCode Zen/Go API gateways, whereas Claude Code locks to Anthropic models while unlocking 12x to 58x subscription subsidies on flat-rate Claude Max plans. Vapor complements both by pooling flat-rate vendor CLIs without an HTTP proxy.",
+      "OpenCode lets you choose the model provider for a coding client. Claude Code gives you Anthropic’s coding workflow. Vapor Browser can supply web tools to either.",
     matrixHeaders: [
       "Dimension",
       "OpenCode",
@@ -463,7 +464,7 @@ vapor codex`,
     ],
     relatedToolSlug: "agent-cost-calculator",
     relatedDocSlug: "coding-agent-pricing-and-quotas",
-    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+    relatedBlogSlug: "above-the-harness",
   },
   {
     ...navMeta("vapor-browser-vs-playwright-mcp"),
@@ -607,7 +608,7 @@ vapor-browser close tab_1`,
     ...navMeta("terminals-for-coding-agents"),
     eyebrow: "Terminals & multiplexers · Technical comparison",
     summary:
-      "Ghostty, Kitty, and Alacritty provide fast GPU-accelerated terminal rendering without built-in session persistence, while tmux and Zellij persist headless PTYs across SSH drops at the cost of nested VT translation, and cmux or Superlogical Rex add native macOS agent workspace awareness. Vapor runs inside any POSIX terminal and adds optional 2x2 pane dispatch when paired with Rex.",
+      "If you disconnect during a build, will the session be there when you return? Compare terminal windows, persistent panes, and the separate job of choosing a subscription.",
     matrixHeaders: [
       "Terminal / Mux",
       "Architecture",
@@ -719,7 +720,7 @@ vapor dispatch "Add fast-check shrink tests for token quota parser"`,
     ...navMeta("coding-agent-memory-and-coordination"),
     eyebrow: "Memory & swarms · Technical comparison",
     summary:
-      "CLAUDE.md and AGENTS.md store static repository instructions, Letta manages long-term LLM self-editing memory blocks, and Entire links transcripts to Git commits, whereas Vapor Forum coordinates live parallel agents on one host via SQLite task claims, overlapping-path warnings, and human-answered decision threads.",
+      "Put repository instructions in a file the agent reads at launch. Use a project thread for a decision that needs a reply and a checkpoint for the history of a code change.",
     matrixHeaders: [
       "System",
       "State storage",
@@ -807,13 +808,13 @@ vapor tui
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "portable-agents-md-and-claude-md",
-    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+    relatedBlogSlug: "agent-tracing-tools",
   },
   {
     ...navMeta("vapor-music-vs-strudel-and-sonic-pi"),
     eyebrow: "Live-coding & WebAudio · Technical comparison",
     summary:
-      "Strudel (TidalCycles in JavaScript) and Sonic Pi excel at live-coded algorithmic cycle patterns and classroom synthesis, whereas Vapor Music encodes an entire multi-instrument arrangement, chord progression, synth patch, and effect chain directly inside a shareable URL with a 3D WebGL 2 piano roll, Auto-DJ beat-matched crossfading, WAV/MIDI export, and a one-file SKILL.md for AI agents.",
+      "Choose Strudel to edit patterns in a browser or Sonic Pi to perform with code. Choose Vapor Music when another musician should be able to edit the score from a link.",
     matrixHeaders: [
       "Dimension",
       "Vapor Music (vapor.town/music)",
@@ -902,13 +903,13 @@ open https://vapor.town/music`,
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "cli-skills-and-mcp-setup",
-    relatedBlogSlug: "formal-verification-and-testing",
+    relatedBlogSlug: "music-sequencer-in-a-url",
   },
   {
     ...navMeta("user-journey-verification-vs-visual-regression"),
     eyebrow: "UI verification · Technical comparison",
     summary:
-      "Pixel-diff visual regression tools (Playwright toHaveScreenshot, Percy, Chromatic) compare bitmaps against golden baselines that break on subpixel font hinting or intentional copy edits, whereas deterministic user-journey verification (vlint) replays complete task and recovery flows while asserting WCAG AA composited text contrast, 320px viewport fit, and reviewable checkpoint images.",
+      "A screenshot comparison shows how a page changed. A rendered layout check can flag a clipped button on the first build. Use a browser walkthrough to verify that the button works.",
     matrixHeaders: [
       "Capability",
       "vlint user journeys (vlint.journeys.json)",
@@ -946,7 +947,7 @@ open https://vapor.town/music`,
         id: "why-pixel-diffs-fail-agents",
         heading: "Why golden bitmap diffs fail high-velocity agentic UI work",
         paragraphs: [
-          "When coding agents merge seven pull requests an hour, golden pixel-diff snapshots create two opposite failure modes. First, harmless copy improvements or macOS-versus-Linux font rasterization differences trigger false-positive CI failures that train developers to rubber-stamp snapshot updates.",
+          "A screenshot baseline can change when a new font loads or when the test uses another operating system. Reproduce the difference under the same conditions before accepting it.",
           "Second, when an agent builds a brand-new screen (such as an interactive calculator or mobile drawer), no prior baseline exists. If the agent accidentally places light ink on a paper card, generating the initial snapshot passes CI without complaint.",
         ],
       },
@@ -1000,7 +1001,7 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install vlint walk explore-vapor-tools-
     ...navMeta("claude-max-vs-chatgpt-pro-vs-google-ai-ultra"),
     eyebrow: "Token economics · Flagship coding subscriptions",
     summary:
-      "Claude Max ($100 5x and $200 20x), ChatGPT Pro ($200), and Google AI Ultra ($250) each subsidize thousands of dollars in monthly cached API tokens behind opaque 5-hour and weekly meters. Pooling cross-vendor plans inside Vapor eliminates single-vendor weekly lockouts and unlocks cross-model adversarial review.",
+      "Start with a week of your own sessions. Compare when you ran into limits, what you paid, and what the same mix of fresh and cached tokens would cost at API rates.",
     matrixHeaders: [
       "Dimension",
       "Claude Pro / Max ($20, $100, $200)",
@@ -1100,7 +1101,7 @@ ${TRAIL_MONTH}`,
     ...navMeta("local-subscription-routing-vs-api-gateways"),
     eyebrow: "Multi-agent routing · Architecture comparison",
     summary:
-      "API proxy routers (claude-code-router, LiteLLM, OpenRouter) override ANTHROPIC_BASE_URL to translate Claude Code requests into pay-per-token API calls, forfeiting flat-rate $200 subscription subsidies and first-party prompt caches. Vapor routes native claude, codex, and agy CLIs directly over their official OAuth logins.",
+      "An API gateway routes model requests. Vapor selects a subscription when it launches a coding agent. Which one fits depends on how you pay and where you want routing to happen.",
     matrixHeaders: [
       "Dimension",
       "Vapor (routing.toml + native CLIs)",
@@ -1313,7 +1314,7 @@ vapor-browser close tab_1`,
     ...navMeta("adversarial-agent-review-vs-ai-code-review-bots"),
     eyebrow: "Verification & review · Engineering workflow comparison",
     summary:
-      "SaaS AI code review bots (CodeRabbit, Greptile, GitHub Copilot Review) post asynchronous PR comments after a branch is pushed, without executing your state machines or visual UI journeys. Pairing cross-vendor local coding agents (Codex reviewing Claude diffs and vice versa) with fast-check property-based tests, deterministic simulation, and vlint browser journeys blocks bugs before merge.",
+      "Use a review bot for repeatable feedback on each pull request. Ask a second agent to reproduce a suspected failure when the reviewer needs to run code or inspect a checkout.",
     matrixHeaders: [
       "Dimension",
       "Cross-vendor Vapor review + 5-layer gates",
@@ -1362,7 +1363,7 @@ vapor-browser close tab_1`,
         id: "adversarial-funnel",
         heading: "Why cross-vendor adversarial review + executable proofs catch deeper bugs",
         paragraphs: [
-          "At seven agent commits an hour, line-by-line comment bots produce noise on style while missing race conditions, cache-math edge cases, and light-on-light CSS regressions. Routing implementation to one model family and adversarial review to a second vendor inside Vapor breaks correlated reasoning blind spots.",
+          "A reviewer who suspects a race can run a test with two competing writes. Ask for the failing interleaving and the observed state so the author can repeat it.",
           "Coupling that adversarial pass with fast-check shrinking, deterministic simulation testing, and vlint walk composited WCAG contrast assertions turns subjective review comments into deterministic CI gates.",
         ],
         codeBlock: {
@@ -1396,7 +1397,7 @@ npm run test:pbt && npx --no-install vlint walk explore-vapor-tools-and-comparis
     ...navMeta("cline-windsurf-and-copilot-cli-vs-terminal-agents"),
     eyebrow: "Coding agents · IDE extensions & forks vs. terminal harnesses",
     summary:
-      "Cline and Roo Code run inside VS Code with bring-your-own API keys, Windsurf embeds an agentic Cascade sidebar inside a VS Code fork, and GitHub Copilot CLI extends Copilot seats to the shell. Standalone terminal harnesses (Claude Code, Codex CLI, Antigravity) pooled in Vapor avoid per-token API bills, survive editor restarts, and tile across parallel Git worktrees and SSH hosts.",
+      "Compare where you read the diff and who bills for the work. An editor extension, a dedicated workspace, and a terminal agent can all edit the same repository.",
     matrixHeaders: [
       "Dimension",
       "Claude Code + Codex + Antigravity in Vapor",
@@ -1451,7 +1452,7 @@ npm run test:pbt && npx --no-install vlint walk explore-vapor-tools-and-comparis
         id: "why-terminal-harnesses-scale",
         heading: "Why full-time multi-agent builders move to terminal harnesses + Vapor",
         paragraphs: [
-          "BYOK extensions like Cline charge raw API rates on every 120K-token turn, turning a heavy week of parallel refactors into hundreds of dollars in metered invoices. Editor-bound forks tie every agent loop to a heavy Electron window that cannot persist on a remote Linux server or rotate across vendors mid-task.",
+          "If you supply an API key, check the rates for the model you select. A long session can reuse cached context, so pricing every input token at the fresh rate overstates the cost.",
           "Running Claude Code, Codex CLI, and Antigravity inside your terminal with Vapor lets you keep your favorite editor (Zed, Neovim, VS Code, JetBrains) purely for reading and editing while pooled flat-rate subscriptions handle parallel background execution.",
         ],
         codeBlock: {
@@ -1484,7 +1485,7 @@ vapor codex`,
     ...navMeta("claude-agent-teams-and-cowork-vs-vapor"),
     eyebrow: "Memory & swarms · Single-vendor vs. cross-vendor coordination",
     summary:
-      "Claude Code experimental Agent Teams spawn peer Claude processes tied to one Anthropic login, and Claude Desktop Cowork runs local document and folder tasks inside Anthropic's desktop GUI. Vapor can run Claude Code, OpenAI Codex CLI, and Google Antigravity side by side in Rex panes. Forum lets agents on the same host see who owns a task and where planned edits overlap.",
+      "Claude Code teams coordinate work among Claude sessions. Cowork handles work with files in a desktop environment. Vapor can choose among subscriptions when you launch coding agents.",
     matrixHeaders: [
       "Dimension",
       "Vapor Forum + Rex + Missions",
@@ -1571,7 +1572,7 @@ vapor tui
     ...navMeta("agentic-coding-vs-vibe-coding-platforms"),
     eyebrow: "Coding agents · Hosted prompt-to-app builders vs. repository engineering",
     summary:
-      "Hosted vibe-coding platforms (Lovable, Bolt, Replit, v0) spin up browser previews from a natural-language prompt in seconds, making them ideal for throwaway prototypes and landing-page mockups. Production codebases require local Git worktrees, strict type/property/simulation gates, isolated authenticated browsers, and pooled terminal harnesses (Claude Code, Codex CLI, Antigravity) orchestrated in Vapor.",
+      "Start in a hosted builder if you need a working preview. Before moving the project into a repository, check how to reproduce its build, data, and deployment.",
     matrixHeaders: [
       "Dimension",
       "Agentic repo stack (Claude + Codex + Vapor)",
@@ -1618,10 +1619,10 @@ vapor tui
       },
       {
         id: "graduating-to-verified-agentic-engineering",
-        heading: "Graduating from prompt-and-pray sandboxes to verified multi-agent engineering",
+        heading: "Check the exported project locally",
         paragraphs: [
-          "Hosted app builders hit a wall around 5,000 to 15,000 lines of code: unverified edits regress existing flows, credit packs drain on fix-the-fix loops, and custom native binaries or strict security boundaries cannot run inside the browser container.",
-          "Exporting the repository to Git and running Claude Code, Codex CLI, and Antigravity locally under Vapor lets you enforce fast-check property tests, vlint visual journeys, and cross-vendor diff reviews while paying flat subscription rates.",
+          "Before exporting a project, check whether a new checkout can build without the hosted preview. Identify the environment variables, database migrations, and deployment steps it relies on.",
+          "Ask the agent to make one small change and run the project’s tests from that checkout. Review the diff before transferring deployment responsibilities.",
         ],
         codeBlock: {
           title: "Clone an exported prototype and run verified local agents",
@@ -1653,7 +1654,7 @@ vapor claude`,
     ...navMeta("openclaw-vs-hermes-agent-vs-vapor"),
     eyebrow: "Always-on agents · Architectural comparison",
     summary:
-      "OpenClaw is a self-hosted personal messaging gateway connecting WhatsApp, Telegram, Slack, Discord, and iMessage to ClawHub skills over API keys. Nous Research's Hermes Agent is a self-improving trajectory loop that synthesizes skills from past runs across SSH, Docker, and Modal sandboxes. Vapor sits above unmodified Claude Code, Codex CLI, and Antigravity binaries to run repository Missions with daily fuel allowances across subsidized flat-rate coding subscriptions.",
+      "Choose a personal assistant by how you reach it and what it remembers. For recurring repository work, compare how a Vapor Mission keeps a brief and limits spending.",
     matrixHeaders: [
       "Dimension",
       "OpenClaw",
@@ -1716,7 +1717,7 @@ vapor claude`,
         id: "why-vapor-missions-win-for-repos",
         heading: "Why repository engineering favors Vapor Missions over API gateways",
         paragraphs: [
-          "Sustained multi-repository engineering burns tens of millions of cached input tokens per day. Running 100,000-token heartbeat turns over raw API keys forfeits the 10x to 58x subsidy built into $200 flat-rate coding plans (Claude Max, ChatGPT Pro, and Google AI Ultra), especially when 15-minute idle intervals expire 5-minute prompt caches.",
+          "For recurring work, compare the cost of one pass with the budget you can sustain over a week. Measure both busy and quiet runs.",
           "Vapor runs Claude Code, Codex, and Antigravity in Git worktrees. Set a daily fuel allowance for a Mission and estimate each pass. When a decision needs your input, the agent can ask in Vapor Forum.",
         ],
         codeBlock: {
@@ -1756,7 +1757,7 @@ vapor mission setup`,
     ...navMeta("openclaw-vs-claude-code"),
     eyebrow: "Always-on agents · Harness comparison",
     summary:
-      "OpenClaw runs an always-on personal assistant daemon across WhatsApp, Telegram, Discord, and Slack using pay-per-token API keys, while Claude Code (paired with Claude Code Channels or Claude Desktop Cowork) is Anthropic's repository-focused coding harness backed by subsidized Pro and Max plans. Wrapping Claude Code inside Vapor adds 24/7 Mission scheduling, multi-account quota rotation, and cross-vendor Codex and Antigravity failover.",
+      "OpenClaw can receive requests through messaging channels. Claude Code works from a project directory. Decide where requests should arrive and which files the agent may change.",
     matrixHeaders: [
       "Dimension",
       "OpenClaw",
@@ -1845,7 +1846,7 @@ vapor mission setup          # standing background passes with a fuel budget`,
     ...navMeta("codex-vs-cursor"),
     eyebrow: "IDE vs. terminal · Workflow comparison",
     summary:
-      "Cursor embeds fast tab autocomplete, inline cmd+K edits, and visual multi-file Composer diffs inside a VS Code fork, while OpenAI Codex CLI runs as an open-source (Apache-2.0) terminal harness enforced by macOS Seatbelt and Linux Landlock sandboxes on subsidized ChatGPT Plus and Pro plans. Many engineers keep Cursor or Zed open for manual inspection while running parallel Codex CLI and Claude Code worktrees in Vapor.",
+      "Use Cursor to refine a change while you type. Use Codex CLI to give an agent a change to make and review the resulting diff in your preferred editor.",
     matrixHeaders: [
       "Dimension",
       "OpenAI Codex CLI",
@@ -1934,7 +1935,7 @@ vapor codex   # launches on least-used Codex login & claims banked resets`,
     ...navMeta("antigravity-vs-cursor"),
     eyebrow: "IDE vs. terminal · Multi-agent comparison",
     summary:
-      "Google Antigravity combines an agent-first IDE mission control view, structured plan and walkthrough artifacts, and the terminal agy CLI backed by Gemini 4 and Claude models on Google AI Pro and AI Ultra plans. Cursor focuses on fast inline tab prediction, Composer hunks, and model-agnostic IDE editing. Vapor pools Antigravity's agy CLI alongside Claude Code and Codex CLI so multi-agent teams are never bottlenecked on one vendor.",
+      "Compare a change that needs both an edit and a browser check. Watch how Cursor and Antigravity let you intervene and inspect the result before accepting it.",
     matrixHeaders: [
       "Dimension",
       "Google Antigravity (IDE + agy CLI)",
@@ -2021,9 +2022,10 @@ vapor trail sync && vapor trail status`,
   },
   {
     ...navMeta("aws-kiro-spec-driven-ide-vs-vapor"),
+    source: { label: "Kiro’s guide to specs", href: "https://kiro.dev/docs/specs/" },
     eyebrow: "Verification & review · Spec-driven engineering",
     summary:
-      "Amazon's AWS Kiro IDE structures AI coding around three generated Markdown files (requirements.md in EARS notation, design.md, and tasks.md) plus file-save agent hooks. While prose specs clarify intent before coding, Markdown checklists cannot prove absence of race conditions or state-machine deadlocks. Vapor pairs multi-vendor terminal agents with executable five-layer formal verification (TypeScript/Rust types, fast-check PBT, deterministic simulation, Lean 4, and TLA+) running in 40 seconds of CI.",
+      "Kiro helps turn a feature request into a design and implementation steps. A shared spec can keep the requirement connected to tests after the feature ships.",
     matrixHeaders: [
       "Dimension",
       "AWS Kiro (IDE & CLI)",
@@ -2059,21 +2061,21 @@ vapor trail sync && vapor trail status`,
     sections: [
       {
         id: "what-aws-kiro-gets-right",
-        heading: "What AWS Kiro gets right about upfront planning",
+        heading: "Decide what a duplicate means",
         paragraphs: [
-          "AWS Kiro rightly pushes back against blind prompt-and-pray coding. Translating a vague feature request into EARS (Easy Approach to Requirements Syntax) acceptance criteria, an explicit data-flow design, and ordered implementation tasks prevents many avoidable misunderstandings on greenfield CRUD features.",
+          "Consider an importer that receives the same record twice. Writing down the expected outcome before implementation forces a choice between rejecting the second copy and updating the first.",
           "Kiro's IDE hooks also automate routine chores when files change, such as refreshing documentation stubs or running unit tests on save.",
         ],
       },
       {
         id: "why-prose-specs-are-not-verification",
-        heading: "Why Markdown specs drift while executable invariants compound",
+        heading: "Connect a requirement to a test",
         paragraphs: [
-          "At seven or more agent commits an hour, three prose Markdown files per feature quickly turn into ceremony that humans skim and future commits silently invalidate. A prose paragraph saying 'sessions never double-claim a task or lose messages during relay reconnects' cannot explore interleavings.",
-          "In the Vapor engineering stack, planning artifacts stay lightweight (Vapor Forum decisions, plan reviews, and concise AGENTS.md rules), while invariants live as machine-checked TLA+ state specifications, Lean 4 theorems, fast-check property suites, deterministic fault-injected simulations, and pinned vlint UI journeys.",
+          "A design can specify how to handle a duplicate. A test can send the same record twice and count how many records remain. Keep both when the choice affects other clients.",
+          "Vapor gives shared requirements stable identifiers in vapor-spec. A reference connects a requirement to a test. To verify that the test catches a duplicate, run it against a version that accepts both copies.",
         ],
         codeBlock: {
-          title: "verify-in-40s.sh",
+          title: "verify-site.sh",
           lang: "bash",
           code: `npm run typecheck          # Layer 1: strict static contracts
 npm run test:pbt           # Layer 2: fast-check property invariants
@@ -2101,13 +2103,13 @@ npm run test:dst           # Layer 3: deterministic fault simulation
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "structured-agent-skills-and-tdd-workflows",
-    relatedBlogSlug: "formal-verification-and-testing",
+    relatedBlogSlug: "spec-driven-development-tools",
   },
   {
     ...navMeta("claude-code-ui-wrappers-vs-vapor"),
     eyebrow: "IDE vs. terminal · Desktop & GUI orchestration",
     summary:
-      "Standard Claude web/desktop chat cannot directly edit local Git worktrees or run test suites, which led developers to adopt third-party web and Electron wrappers ('Claude Code UI' dashboards) around the claude CLI. While browser wrappers render markdown chats nicely, they struggle with interactive TUI prompts, multi-vendor Codex and Antigravity sessions, and 5-hour quota stops. Vapor for Mac pairs native 120 Hz AppKit menus (⌘⇧V / ⌘O) and 2x2 GPU terminal panes with live subscription rotation.",
+      "Start with where the code lives. A chat window, a remote client for Claude Code, and a local terminal give you different ways to inspect files and approve changes.",
     matrixHeaders: [
       "Dimension",
       "Claude chat (web / desktop)",
@@ -2190,13 +2192,13 @@ vapor`,
     ],
     relatedToolSlug: "routing-toml-simulator",
     relatedDocSlug: "mac-app",
-    relatedBlogSlug: "rex-and-the-layer-above-the-harness",
+    relatedBlogSlug: "above-the-harness",
   },
   {
     ...navMeta("playwright-tohavescreenshot-vs-visual-linting"),
     eyebrow: "UI verification · Playwright visual testing",
     summary:
-      "Playwright's built-in toHaveScreenshot() compares rendered PNGs against committed golden baselines, while @axe-core/playwright audits static DOM accessibility roles. Deterministic visual linting with vlint (MIT) inspects Chromium's real post-cascade boxes, scroll-stepped hit targets, vertical gutters, full-bleed edges, and two-picture painted WCAG contrast on the first run with zero stored baseline screenshots and zero macOS-versus-Linux font flake.",
+      "Use a screenshot assertion when the intended appearance is known. Run a layout check when you need to catch overflow or unreadable text before approving a baseline.",
     matrixHeaders: [
       "Dimension",
       "Playwright toHaveScreenshot()",
@@ -2304,7 +2306,7 @@ npx vlint snap && npx vlint diff   # plain-English structural diff during CSS re
     ...navMeta("applitools-percy-chromatic-alternatives"),
     eyebrow: "UI verification · Visual regression testing tools",
     summary:
-      "Hosted visual regression platforms (Applitools Eyes, BrowserStack Percy, Chromatic) and open-core screenshot-diff tools (Argos CI, Lost Pixel) bill per snapshot or require human baseline approval queues on every PR. Open-source visual linting with vlint (MIT) runs locally in headless Chromium with zero per-snapshot billing and zero baseline images, catching objective layout, gutter, hit-test, and painted WCAG contrast bugs automatically.",
+      "A hosted visual review service helps a team approve intended changes. A local check can catch an overlap before the first screenshot goes up for review.",
     matrixHeaders: [
       "Dimension",
       "Applitools Eyes / Percy / Chromatic",
@@ -2408,9 +2410,10 @@ npx vlint snap && npx vlint diff   # plain-English structural diff during CSS re
   },
   {
     ...navMeta("gemini-cli-vs-claude-code-and-codex"),
+    source: { label: "Google’s Gemini CLI access changes", href: "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/" },
     eyebrow: "Coding harnesses · Gemini CLI vs. Antigravity vs. Claude & Codex",
     summary:
-      "Google ships two terminal-capable agent harnesses: open-source Gemini CLI (Apache-2.0, npm @google/gemini-cli) and Google Antigravity (agy CLI + desktop IDE backed by Google AI Pro and AI Ultra subscriptions). Teams frequently run Gemini CLI or Antigravity for 1M-context repo reconnaissance alongside Claude Code and Codex CLI inside a shared Vapor subscription pool.",
+      "Check how you sign in before choosing a Google CLI. Personal subscriptions and organization licenses have different access rules. Vapor launches Antigravity through agy.",
     matrixHeaders: [
       "Dimension",
       "Gemini CLI (@google/gemini-cli)",
@@ -2432,7 +2435,7 @@ npx vlint snap && npx vlint diff   # plain-English structural diff during CSS re
       ],
       [
         "Subscription & free tier",
-        "Generous Google sign-in free tier + API key",
+        "Check organization license or API billing",
         "Google AI Pro ($20) & AI Ultra ($250)",
         "Pool $20 to $250 plans across all 3 vendors",
       ],
@@ -2444,7 +2447,7 @@ npx vlint snap && npx vlint diff   # plain-English structural diff during CSS re
       ],
       [
         "Quota limit recovery",
-        "Falls back to Flash or paid Vertex/AI Studio key",
+        "Depends on authentication and billing",
         "Per-login AI Pro / AI Ultra rolling quota",
         "Live in-place rotation in the same terminal pane",
       ],
@@ -2454,23 +2457,23 @@ npx vlint snap && npx vlint diff   # plain-English structural diff during CSS re
         id: "gemini-cli-vs-antigravity",
         heading: "How Gemini CLI differs from Google Antigravity",
         paragraphs: [
-          "Gemini CLI (@google/gemini-cli) is Google's open-source terminal agent focused on Gemini 3.1 Pro and Gemini 3.1 Flash with a 1,000,000-token context window, built-in Google Search grounding, and a generous free personal Google login tier.",
-          "Google Antigravity (invoked via agy in the terminal or the Antigravity desktop environment) adds structured subagent execution, verification artifacts, isolated sandboxes, and access to Google AI Ultra 20x model quotas ($3,477 to $10,436/month in published API-equivalent throughput).",
+          "Google ended personal Gemini CLI access through Gemini Code Assist for individuals and Google AI Pro and Ultra on June 18, 2026. Its announcement distinguishes organization licenses.",
+          "For personal use, Google directs developers to Antigravity CLI. Verify that agy opens from the terminal before importing the subscription into Vapor.",
         ],
       },
       {
         id: "1m-context-reconnaissance-and-pooling",
-        heading: "Combining 1M-token Gemini sweeps with Claude and Codex edits",
+        heading: "Pass a review between coding agents",
         paragraphs: [
-          "Because Gemini 3.1 Pro holds up to 1,000,000 tokens in a single window while charging $0.20/1M on cache reads below the 200K cliff, it excels at whole-monorepo dependency mapping, large log triage, and multimodal UI verification.",
-          "Rather than choosing one vendor CLI, Vapor lets you run Gemini/Antigravity alongside Claude Code and OpenAI Codex CLI in 2x2 Superlogical Rex panes, sharing one portable AGENTS.md and rotating stalled sessions in place when a 5-hour or weekly quota bar fills.",
+          "A review can begin in one client and finish in another. Save the files under review, the test command, and the decision you want checked in the project.",
+          "Vapor can start Antigravity, Claude Code, and Codex. Use vapor agy for Antigravity. That command does not launch Gemini CLI.",
         ],
         codeBlock: {
           title: "bridge-gemini-claude-codex.sh",
           lang: "bash",
-          code: `# Keep one canonical AGENTS.md for Codex CLI & Antigravity, bridged to Claude & Gemini CLI:
+          code: `# Check instruction files for edits before changing them.
 printf '@AGENTS.md\\n' > CLAUDE.md
-ln -s AGENTS.md GEMINI.md
+git status --short -- AGENTS.md CLAUDE.md GEMINI.md
 
 # Pool Claude, Codex, and Antigravity logins locally:
 vapor pool import
@@ -2482,7 +2485,7 @@ vapor agy`,
       {
         question: "Is Google Gemini CLI free to use in the terminal?",
         answer:
-          "Yes. Signing into @google/gemini-cli with a personal Google login grants a daily free-tier request allowance against Gemini models, while production workloads can attach a Gemini API key, Vertex AI project, or switch to Google Antigravity on an AI Pro ($20/month) or AI Ultra ($250/month) plan.",
+          "The personal Google sign-in allowance ended on June 18, 2026. Check your organization’s Gemini Code Assist license or use Antigravity CLI for personal access.",
       },
       {
         question: "Can Gemini CLI, Claude Code, and Codex CLI share one instruction file?",
@@ -2503,7 +2506,7 @@ vapor agy`,
     ...navMeta("forgejo-vs-gitea"),
     eyebrow: "Git forges · Governance & automation comparison",
     summary:
-      "Forgejo is a community-governed hard fork of Gitea stewarded by non-profit Codeberg e.V. under GPLv3+, while Gitea is maintained by for-profit Gitea Ltd. under MIT with commercial Enterprise add-ons. Both expose Gitea-compatible /api/v1 endpoints and GitHub-style Actions runners, and Vapor's 10-forge PR shepherd (vapor prs and vapor land) drives both through one shared forgejo adapter with head-commit SHA pinning.",
+      "Compare who maintains each forge, which license applies, and whether your workflows run on the target installation. Test a pull request before moving a repository.",
     matrixHeaders: [
       "Dimension",
       "Forgejo",
@@ -2582,20 +2585,10 @@ vapor agy`,
           "Vapor's 10-forge PR engine handles Forgejo, Gitea, Gogs, and Codeberg through one shared forgejo adapter inside vapord. Both vapor land (short-lived CI landing up to 24 hours) and vapor prs (durable multi-day PR shepherding with SQLite revival packets) auto-detect codeberg.org URLs and self-hosted /pulls/<n> paths, check commit statuses, and pin head_commit_id when squash-merging so a late push never lands unverified code.",
         ],
         codeBlock: {
-          title: "Track and land Forgejo, Codeberg, and self-hosted Gitea pull requests",
+          title: "Check which forges your installation supports",
           lang: "bash",
-          code: `# Allowlist your self-hosted Forgejo or Gitea domain for ambient token auth
-export VAPOR_FORGE_HOSTS="git.internal.example"
-export FORGEJO_TOKEN="..."   # or GITEA_TOKEN
-
-# Track an upstream Codeberg PR with an automatic post-merge follow-up
-vapor prs track https://codeberg.org/forgejo/forgejo/pulls/5120 \\
-  --external \\
-  --followup-repo acme/infra \\
-  --followup-goal "Upgrade Forgejo Helm chart once upstream fix releases"
-
-# Watch CI checks on a self-hosted Gitea/Forgejo PR and squash-merge on green
-vapor land https://git.internal.example/platform/api/pulls/84`,
+          code: `vapor prs forges
+vapor land --list`,
         },
       },
     ],
@@ -2622,9 +2615,10 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
   },
   {
     ...navMeta("aws-codecommit-alternatives"),
+    source: { label: "AWS CodeCommit availability history", href: "https://docs.aws.amazon.com/codecommit/latest/userguide/history.html" },
     eyebrow: "Git forges · Migration & multi-forge comparison",
     summary:
-      "AWS closed CodeCommit to new AWS customers in July 2024 while continuing to support existing customers, prompting engineering teams to evaluate GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Because Vapor's 10-forge PR shepherd supports AWS CodeCommit via the aws CLI alongside all five replacement forges, coding agents can keep landing and tracking pull requests across both old and new repositories during a phased migration.",
+      "AWS accepts new CodeCommit customers. If you’re comparing alternatives, start with your review process and how you’ll move open pull requests alongside Git history.",
     matrixHeaders: [
       "Dimension",
       "AWS CodeCommit (existing)",
@@ -2636,7 +2630,7 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
     matrixRows: [
       [
         "Availability & hosting",
-        "Existing AWS customers only (closed to new signups July 2024)",
+        "Available to new and returning customers",
         "SaaS (github.com) or self-hosted GitHub Enterprise Server",
         "SaaS (gitlab.com) or self-managed inside your own AWS VPC",
         "Single Go binary on EC2/EKS/RDS inside your private AWS VPC",
@@ -2672,8 +2666,8 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
         id: "codecommit-status-and-aws-guidance",
         heading: "AWS CodeCommit current status and why teams migrate",
         paragraphs: [
-          "In July 2024, Amazon Web Services discontinued AWS CodeCommit onboarding for new AWS customers while keeping existing repositories operational for current customers. AWS's own migration guidance points teams toward third-party Git providers integrated via AWS CodeConnections (formerly CodeStar Connections) for CodePipeline and CodeBuild.",
-          "Even for existing customers still running CodeCommit, two operational limits push teams toward a replacement forge: CodeCommit lacks native pull-request CI pipelines and modern code-review UX, and onboarding newly provisioned AWS Organization tenants into CodeCommit is blocked.",
+          "AWS reopened CodeCommit to new customers in November 2025. Teams evaluating it can decide on the merits of its review workflow and integration with AWS Identity and Access Management.",
+          "A Git mirror carries commits and refs. Review conversations, branch policies, and approval rules need their own migration plan. Test one repository and compare permissions before switching the default remote.",
         ],
         bullets: [
           "GitHub or GitHub Enterprise: fastest path for teams already using GitHub Actions, Dependabot, and OIDC federation into AWS IAM roles.",
@@ -2684,24 +2678,17 @@ vapor land https://git.internal.example/platform/api/pulls/84`,
       },
       {
         id: "phased-migration-without-breaking-agents",
-        heading: "Running phased CodeCommit migrations with Vapor's 10-forge shepherd",
+        heading: "Track reviews during a migration",
         paragraphs: [
-          "Large AWS organizations rarely cut over 200 repositories in one weekend. For months, billing services stay in AWS CodeCommit while platform services move to GitLab, GitHub, or self-hosted Forgejo. GitHub-only agent scripts break mid-migration whenever an engineer opens a branch in an unmigrated CodeCommit repo.",
+          "Choose a repository with open reviews. Decide which reviews will finish on CodeCommit and which will reopen on the destination. Keep links between the two records.",
           "Vapor's multi-forge engine supports AWS CodeCommit directly via the local aws CLI (using your active AWS_PROFILE or IAM role credentials) alongside GitHub, GitLab, Forgejo, Gerrit, and SourceHut. Coding agents run the exact same vapor prs track and vapor land commands on both legacy CodeCommit URLs and target-forge URLs, pinning --source-commit-id on CodeCommit squash merges and evaluating CodeCommit approval rules automatically.",
         ],
         codeBlock: {
-          title: "Mirror a CodeCommit repository and track PRs on both forges during cutover",
+          title: "Inspect remote branches and tags before choosing a destination",
           lang: "bash",
-          code: `# 1. Mirror full refs and tags from CodeCommit to your destination forge
-git clone --mirror https://git-codecommit.us-east-1.amazonaws.com/v1/repos/billing-api
-cd billing-api.git
-git push --mirror git@gitlab.com:acme/platform/billing-api.git
-
-# 2. Keep tracking active AWS CodeCommit PRs during staged migration
-vapor prs track https://us-east-1.console.aws.amazon.com/codesuite/codecommit/repositories/billing-api/pull-requests/91
-
-# 3. Land pull requests on the destination forge using the same workflow
-vapor land https://gitlab.com/acme/platform/billing-api/-/merge_requests/12`,
+          code: `# In a clone with the CodeCommit repository configured as origin
+git ls-remote --heads --tags origin
+vapor land --forges`,
         },
       },
     ],
@@ -2709,7 +2696,7 @@ vapor land https://gitlab.com/acme/platform/billing-api/-/merge_requests/12`,
       {
         question: "Is AWS CodeCommit shut down for existing customers?",
         answer:
-          "No. AWS closed CodeCommit to new AWS customers in July 2024, while continuing to support existing customers who already have CodeCommit repositories. Teams still migrate to avoid onboarding blocks on new AWS tenants and to gain integrated CI and modern pull-request tooling.",
+          "AWS supports CodeCommit for new and returning customers. Check service availability in your target region before planning a migration.",
       },
       {
         question: "What is the closest self-hosted AWS VPC replacement for AWS CodeCommit?",
@@ -2749,6 +2736,7 @@ export function renderComparisonMarkdown(
     "---",
     "",
     page.summary,
+    ...(page.source ? ["", `[${page.source.label}](${page.source.href})`] : []),
     "",
     "## Side-by-side comparison",
     "",

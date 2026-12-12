@@ -58,9 +58,7 @@ export function verifyExamples(build, run, source) {
   const clone = "git clone --branch v" + CUMULUS_VERSION + " " + REPOS.cumulus + ".git";
   assert.ok(html.includes(CUMULUS_RELEASE) && markdown.includes(CUMULUS_RELEASE));
   assert.ok(samples(read("developers/index.html")).includes(install) && read("developers.md").includes(install));
-  assert.ok(read("blog/documentation-drift.md").includes(clone + "\ngit clone " + REPOS.vapor +
-    ".git\ncargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor"));
-
+  const article = read("blog/documentation-drift.md");
   const registry = blocks.find((block) => block.startsWith("{") && block.includes('"claims"'));
   const platforms = blocks.find((block) => block.startsWith("{") && block.includes('"os"'));
   const readme = blocks.find((block) => block.startsWith("<!-- claim[cli.platforms] -->"));
@@ -69,6 +67,11 @@ export function verifyExamples(build, run, source) {
   for (const code of [install, output, registry, readme, guide, platforms, "cumulus affected --since origin/main",
     "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
     assert.ok(code && blocks.includes(code) && markdown.includes(code), "Missing Cumulus example in HTML or Markdown: " + code);
+  }
+
+  for (const code of [install, output, registry, readme, guide, platforms, "cumulus affected --since HEAD",
+    "cumulus candidates\ncumulus check", 'base=$(git merge-base origin/main HEAD) && cumulus affected --since "$base"']) {
+    assert.ok(article.includes("\n" + code + "\n"), "Missing Cumulus example in the article: " + code);
   }
 
   const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
@@ -90,9 +93,14 @@ export function verifyExamples(build, run, source) {
     change({ color: "sand" });
     assert.equal(affected(), "", "Editing the color must leave the /os claim alone.");
     assert.equal(check(), "");
+    assert.equal(run(dir, "affected", "--since", "HEAD"), "");
     change({ os: ["macOS"] });
     assert.equal(affected(), output, "Removing Linux must flag both displayed passages.");
+    assert.equal(run(dir, "affected", "--since", "HEAD").trimEnd(), output);
     assert.throws(check, (error) => error.status === 1 && /cli\.platforms .*occurrences=2/.test(error.stdout));
+    writeFileSync(join(dir, "install.md"), guide + "\n\nBuild from source on Ubuntu.\n");
+    assert.match(run(dir, "candidates"), /Ubuntu/);
+    run(dir, "check");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

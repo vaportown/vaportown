@@ -55,6 +55,21 @@ export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}
 
 export const HOME = {
   title: "Run your coding agents on your own hardware",
-  summary: "Pool Claude Code, Codex, and Antigravity subscriptions. When one reaches its limit, Vapor can continue the session in the same terminal pane. Schedule Missions overnight and follow their progress from your phone.",
+  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a limit, Vapor can start a fresh session in the same pane with the last 20 turns.",
   terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
+} as const;
+
+export const CLI = {
+  title: "Keep working in the same terminal pane",
+  summary: "Vapor starts Claude Code, Codex, or Antigravity on an eligible subscription. At a Claude Code or Codex limit, a replacement session can pick up the work in your terminal.",
+} as const;
+
+export const BROWSER = {
+  title: "Share a staging sign-in across coding agents",
+  summary: "Sign in to a named WebKit profile on your Mac. Agents can share that sign-in across tabs, and you can take over for two-factor authentication.",
+} as const;
+
+export const DOWNLOAD = {
+  title: "Install Vapor and import your sign-ins",
+  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. The CLI includes Vapor Trail for measuring session usage.",
 } as const;

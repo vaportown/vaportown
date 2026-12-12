@@ -156,8 +156,7 @@ export function StudioPage() {
               Every app, CLI, and instrument in Vapor
             </h1>
             <p className="hero-sub">
-              Browse the macOS and iOS apps, terminal router, agent browser,
-              usage ledger, and generative music desk in one place.
+              Start with the Mac app or CLI to run coding agents. Choose Vapor Browser for signed-in web work or Vapor Trail to measure usage.
             </p>
             <div className="cta-row">
               <a href="#suite" className="btn btn-primary">

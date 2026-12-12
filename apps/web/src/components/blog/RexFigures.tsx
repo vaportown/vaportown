@@ -213,13 +213,13 @@ const ECOSYSTEM_TOOLS: readonly EcosystemTool[] = [
     labelOffset: [12, 4],
     labelAnchor: "start",
     stateLives:
-      "Local host daemon running native inner CLIs, paired with an E2EE relay to mobile, web, and @getpaseo/cli.",
+      "A daemon manages coding agents on the host. Desktop, mobile, web, and CLI clients connect to it.",
     credentialPath:
       "Native local vendor CLI authentication on your own machine.",
     continuityModel:
-      "Streams approvals and turns to your phone or browser while keeping one login per spawned local agent process.",
+      "Agents can create worktrees, start other agents, and send messages across providers.",
     vaporRelation:
-      "Stays inside the local credential boundary; solves remote reachability instead of multi-subscription pooling.",
+      "Both use a daemon. Paseo connects Android clients to agents including OpenCode. Vapor routes by available quota.",
   },
   {
     id: "conductor",
@@ -242,7 +242,7 @@ const ECOSYSTEM_TOOLS: readonly EcosystemTool[] = [
   },
   {
     id: "t3-code",
-    name: "T3 Code (npx t3)",
+    name: "T3 Code",
     shortLabel: "T3 Code",
     layer: "L3",
     layerTitle: "Structured WebSocket thread and Git diff workspace",
@@ -252,11 +252,11 @@ const ECOSYSTEM_TOOLS: readonly EcosystemTool[] = [
     labelAnchor: "start",
     stateLives:
       "Local Node/WebSocket server driving structured thread views, branch diffs, and desktop or browser panels.",
-    credentialPath: "Local vendor CLI subprocesses with one active login each.",
+    credentialPath: "Uses the coding agents configured on the host.",
     continuityModel:
-      "Organizes parallel threads and code review diffs in one place, without multi-account quota tracking or live PTY swaps.",
+      "A thread can move between agents. Clients connect to the same server to review the work.",
     vaporRelation:
-      "Orthogonal: T3 Code can invoke vapor claude or vapor codex when you want its diff UI backed by a seat pool.",
+      "T3 Code keeps work together in a thread. Vapor can hand off work inside a terminal pane at a quota limit.",
   },
   {
     id: "cmux",

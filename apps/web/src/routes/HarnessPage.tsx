@@ -6,7 +6,8 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { INSTALL, REPOS } from "../data/product";
+import { FORGE_COVERAGE } from "../data/forges";
+import { CLI, INSTALL, REPOS } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -18,7 +19,7 @@ const LiveMockupFrame = lazy(() =>
 const COMMANDS = [
   [
     "vapor claude · vapor codex · vapor agy",
-    "Launch an agent on your least-used subscription. Claude Code and Codex rotate in place when a limit hits.",
+    "Start an agent on an eligible subscription with room in its quota windows.",
   ],
   [
     "vapor",
@@ -62,107 +63,24 @@ const COMMANDS = [
   ],
   [
     "vapor daemon install · start · stop · status",
-    "Manage the macOS LaunchAgent. On Linux, run vapord --state ~/.config/vapor/pool.json under systemd.",
+    "Manage the LaunchAgent on macOS or the systemd user service on Linux.",
   ],
   [
     "vapor land [<url>] [--no-merge] · --list · --cancel · --forges",
-    "Hand a pushed change request on any of the 10 supported forges to vapord to watch CI, report failures, merge when checks pass, or recall a queued merge.",
+    "Watch a pushed change. Use --no-merge to keep the merge decision with you. Support varies by forge.",
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
-    "Shepherd internal and external upstream change requests across days and restarts with post-merge follow-ups and ground-truth revival packets.",
+    "Track reviews across restarts and inspect follow-ups after the original session closes.",
   ],
   [
     "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
-    "Send non-interrupting /btw side-chat messages and correlated replies between live sessions without hijacking active turns.",
+    "Ask another session a question. If side chat is unavailable, delivery waits for an idle prompt.",
   ],
   [
     "vapor doctor",
     "Verify vapord, Rex, Vapor Browser, and account sign-ins. Pass --json for automation.",
   ],
-] as const;
-
-const FORGE_COVERAGE = [
-  {
-    forge: "GitHub / Enterprise",
-    term: "Pull request",
-    auth: "gh CLI (GH_HOST for Enterprise)",
-    prs: "Full (owner & author discovery, revivals, follow-ups)",
-    land: "Full (Actions job log tails, native auto-merge + recall)",
-    selfHosted: "Full (GHE)",
-  },
-  {
-    forge: "GitLab",
-    term: "Merge request",
-    auth: "glab CLI or GITLAB_TOKEN / GL_TOKEN",
-    prs: "Full (nested subgroups, group & author discovery, revivals)",
-    land: "Full (CI pipelines, job trace link, MWPS auto-merge + recall)",
-    selfHosted: "Full (self-managed)",
-  },
-  {
-    forge: "Bitbucket",
-    term: "Pull request",
-    auth: "BITBUCKET_TOKEN or BITBUCKET_USERNAME + BITBUCKET_APP_PASSWORD",
-    prs: "Full (Cloud REST 2.0 + DC REST 1.0, explicit track, revivals)",
-    land: "Full (commit statuses, SHA check, squash merge on green)",
-    selfHosted: "Full (Data Center)",
-  },
-  {
-    forge: "Forgejo / Gitea / Codeberg",
-    term: "Pull request",
-    auth: "FORGEJO_TOKEN / GITEA_TOKEN (optional for public repos)",
-    prs: "Full (explicit track, revivals, follow-ups)",
-    land: "Full (commit statuses, check link, squash merge on green)",
-    selfHosted: "Full (any instance)",
-  },
-  {
-    forge: "Azure DevOps Repos",
-    term: "Pull request",
-    auth: "az CLI or AZURE_DEVOPS_EXT_PAT / AZDO_PAT",
-    prs: "Full (explicit track, revivals, follow-ups)",
-    land: "Full (PR statuses, check link, native auto-complete + recall)",
-    selfHosted: "Full (Azure DevOps Server)",
-  },
-  {
-    forge: "SourceHut (sr.ht)",
-    term: "Patchset",
-    auth: "SRHT_TOKEN / SOURCEHUT_TOKEN or hut CLI",
-    prs: "Full (lists.sr.ht GraphQL, explicit track, revivals)",
-    land: "Watch patchset status (--no-merge); patch apply via hut/git am",
-    selfHosted: "Full (custom sr.ht)",
-  },
-  {
-    forge: "Gerrit Code Review",
-    term: "Change",
-    auth: "GERRIT_TOKEN or GERRIT_USER + GERRIT_PASSWORD (optional for public)",
-    prs: "Full (REST + XSSI guard, owner & project discovery, revivals)",
-    land: "Full (Checks API + Verified label, revision-pinned Submit API)",
-    selfHosted: "Full (GoogleSource / any host)",
-  },
-  {
-    forge: "Phabricator / Phorge",
-    term: "Revision",
-    auth: "CONDUIT_TOKEN / PHABRICATOR_TOKEN",
-    prs: "Full (Conduit Differential, explicit track, revivals)",
-    land: "Full (Harbormaster buildables); local arc land",
-    selfHosted: "Full (any instance)",
-  },
-  {
-    forge: "Tangled (ATProto)",
-    term: "Pull request",
-    auth: "TANGLED_TOKEN (optional for public repos)",
-    prs: "Full (XRPC / appview, explicit track, revivals)",
-    land: "Spindle checks (watch-only); manual / knot merge",
-    selfHosted: "Full (custom knot/appview)",
-  },
-  {
-    forge: "AWS CodeCommit",
-    term: "Pull request",
-    auth: "aws CLI (IAM / AWS_PROFILE)",
-    prs: "Full (aws codecommit, explicit track, revivals)",
-    land: "Approval rule evaluation, squash merge via aws CLI",
-    selfHosted: "AWS commercial & GovCloud regions",
-  },
 ] as const;
 
 const SETUPS = [
@@ -197,13 +115,8 @@ export function HarnessPage() {
           <div className="hero-grid" style={{ marginTop: 8, paddingBottom: "var(--pad-y)" }}>
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Cross-platform CLI</div>
-              <h1 className="hero-claim">
-                Rotate rate-limited agents live in the same pane
-              </h1>
-              <p className="hero-sub">
-                Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex,
-                iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.
-              </p>
+              <h1 className="hero-claim">{CLI.title}</h1>
+              <p className="hero-sub">{CLI.summary}</p>
               <div className="cta-row">
                 <Link
                   to="/docs/$slug"
@@ -401,43 +314,27 @@ export function HarnessPage() {
       {/* 2b. Multi-forge PR Shepherd, landing, and /btw messaging */}
       <section className="panel t-light" id="forges">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
+          <div className="eyebrow-quiet">Code review</div>
           <div className="section-head">
-            <h2 className="section-title">
-              Ship change requests across 10 Git forge families
-            </h2>
+            <h2 className="section-title">Check support across 10 Git forge families</h2>
             <p className="section-lead">
-              Both <code>vapor prs</code> (durable PR Shepherd) and <code>vapor land</code>{" "}
-              (short-lived CI watcher and merge automation) share one multi-forge core in{" "}
-              <code>vapord</code> across GitHub/GHE, GitLab (nested subgroups), Bitbucket
-              (Cloud &amp; Data Center), Forgejo / Gitea / Codeberg, Azure DevOps Repos,
-              SourceHut (<code>sr.ht</code>), Gerrit Code Review, Phabricator / Phorge, Tangled,
-              and AWS CodeCommit. Run <code>vapor prs forges</code> or{" "}
-              <code>vapor land --forges</code> in your terminal to inspect the same matrix.
+              A GitHub pull request can merge automatically. A SourceHut patch needs a maintainer.
+              Check the row for your host before you give Vapor permission to merge.
             </p>
           </div>
 
           <div className="cols-3" style={{ marginBottom: 28 }}>
             <article className="col-card">
-              <h3>PR Shepherd (<code>vapor prs</code>)</h3>
-              <p>
-                Tracks internal and upstream PRs or MRs across restarts, saves SQLite ground-truth
-                revival packets, and triggers post-merge follow-up work.
-              </p>
+              <h3>Track an upstream fix</h3>
+              <p>Use <code>vapor prs</code> to follow a review across restarts. Check pending work when you return to the project.</p>
             </article>
             <article className="col-card">
-              <h3>CI Landing (<code>vapor land</code>)</h3>
-              <p>
-                Ends your turn after pushing instead of polling CI. Reports failed checks and
-                conflicts, merges on green, and recalls queued merges on <code>--cancel</code>.
-              </p>
+              <h3>Watch a build</h3>
+              <p>Run <code>vapor land --no-merge</code> in a Vapor session to hear about failed checks without authorizing a merge.</p>
             </article>
             <article className="col-card">
-              <h3>Courteous <code>/btw</code> (<code>vapor msg</code>)</h3>
-              <p>
-                Delivers reviewer alerts and correlated replies over <code>/btw</code> side chat
-                without hijacking active turns or typing raw reviewer text.
-              </p>
+              <h3>Ask another session</h3>
+              <p>Send a question with <code>vapor msg</code>. Vapor uses <code>/btw</code> where supported and waits if someone is typing.</p>
             </article>
           </div>
 
@@ -473,14 +370,9 @@ export function HarnessPage() {
           </div>
 
           <TerminalFrame
-            title="Track any forge URL, hand off CI, and message another live session via /btw"
+            title="Inspect forge support and active watches"
             copyEventTarget="harness_forges"
-            commands={[
-              "vapor prs forges     # print the 10-forge coverage matrix (--json supported)",
-              "vapor prs track https://lists.sr.ht/~sircmpwn/sr.ht-dev/patches/54321 --external",
-              "vapor land https://go-review.googlesource.com/c/go/+/612345 --no-merge",
-              "vapor msg send <session-id> \"Did the forge parser suite pass?\" --mode btw --expect-reply",
-            ]}
+            commands={["vapor land --forges", "vapor land --list"]}
           />
 
           <div className="cta-row" style={{ marginTop: 22 }}>
@@ -489,7 +381,7 @@ export function HarnessPage() {
               params={{ slug: "multi-forge-pr-shepherd-and-btw-messaging" }}
               className="btn btn-primary"
             >
-              <span>Read the multi-forge PR shepherd guide</span>
+              <span>Read how checks work</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
           </div>
@@ -505,7 +397,7 @@ export function HarnessPage() {
               Automate every pool and task action from the shell
             </h2>
             <p className="section-lead">
-              Every action in Vapor.app is also a shell command backed by the
+              The Mac app and CLI read session information from the
               same local <code>vapord</code> service (<code>127.0.0.1:7845</code>
               ), so scripts and agents can automate accounts, tasks, and
               plugins.

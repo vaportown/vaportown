@@ -17,7 +17,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-home",
       label: "Home",
-      description: "Pool AI subscriptions, rotate stalled agents in place, and share web sign-ins",
+      description: "Run coding agents across your subscriptions on macOS or Linux.",
       group: "Pages",
       shortcut: "g h",
       keywords: ["home", "landing", "vapor"],
@@ -26,7 +26,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-harness",
       label: "Vapor CLI (/harness)",
-      description: "Rotate rate-limited agents live in the same terminal pane on Mac and Linux",
+      description: "Continue a Claude Code or Codex review in the same terminal pane at a limit.",
       group: "Pages",
       shortcut: "g r",
       keywords: ["cli", "harness", "router", "subscriptions", "accounts", "limit", "terminal", "linux", "vapord"],

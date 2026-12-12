@@ -912,17 +912,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
       {
         route: "/harness",
-        heading: "Rotate rate-limited agents live in the same pane",
+        heading: "Keep working in the same terminal pane",
         mustInclude: [INSTALL.cli, "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
       },
       {
         route: "/download",
-        heading: "Install Vapor and import your signed-in logins",
+        heading: "Install Vapor and import your sign-ins",
         mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor pool import"],
       },
       {
         route: "/browser",
-        heading: "Share one web sign-in across every coding agent",
+        heading: "Share a staging sign-in across coding agents",
         mustInclude: [INSTALL.browser, BROWSER_COMMANDS, "WKWebsiteDataStore", "--epoch", 'href="/docs/vapor-browser"'],
       },
       {

@@ -122,7 +122,7 @@ const WAVEFORM_ROWS: readonly WaveformRow[] = [
 const META: BlogPostMeta = {
   slug: "electronic-music-synthesis",
   title: "How electronic synthesizers turn math into music (interactive guide)",
-  dek: "Hands-on guide to Fourier harmonics, PolyBLEP oscillators, TPT state-variable filters, ADSR envelopes, and FM synthesis with live playable labs.",
+  dek: "Play a note and change its waveform, filter, and envelope. Hear how a synthesizer builds a bass line or a piano sound from individual oscillations.",
   category: "Interactive tutorial",
   publishedAt: "2026-12-09",
   readingMinutes: 12,
@@ -154,7 +154,7 @@ const MARKDOWN_BODY = `## What this guide covers
 
 An electronic synthesizer produces pads, resonant acid basses, electric pianos, and drums without a single recorded audio sample. Every note is computed live from floating-point arithmetic.
 
-This tutorial breaks down the complete synthesis signal chain in four parts:
+To hear these parts together, [edit a four-bar score](/blog/music-sequencer-in-a-url). To isolate one sound, use the controls below.
 
 1. **Sound and harmonics**: how Fourier series give Sine, Triangle, Square, and Sawtooth waves their color.
 2. **Subtractive synthesis**: band-limited PolyBLEP oscillators sculpted by a zero-delay trapezoidal state-variable filter (TPT SVF).
@@ -257,9 +257,7 @@ export const POST_ELECTRONIC_MUSIC_SYNTHESIS: BlogPostDocument = {
       <SectionHeading id="roadmap">01. What this guide covers</SectionHeading>
 
       <p>
-        Rather than treating synthesizers as mysterious walls of knobs, you can
-        understand nearly every classic and modern electronic sound as four
-        connected stages:
+        To hear these parts together, <a href="/blog/music-sequencer-in-a-url">edit a four-bar score</a>. To isolate one sound, use the controls below.
       </p>
 
       <TakeawayCard kicker="Roadmap" title="Four-part mental model">

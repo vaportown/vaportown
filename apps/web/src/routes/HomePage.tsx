@@ -474,50 +474,33 @@ export function HomePage() {
       {/* 4b. Multi-forge PR Shepherd & /btw messaging */}
       <section className="panel t-dark" id="pr-shepherd">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
+          <div className="eyebrow-quiet">Code review</div>
           <div className="section-head">
-            <h2 className="section-title">
-              Track, land, and revive pull requests across every Git forge
-            </h2>
+            <h2 className="section-title">Follow a review after the session ends</h2>
             <p className="section-lead">
-              Built directly into <code>vapor</code> and <code>vapord</code> across{" "}
-              <strong>10 Git forge families</strong>: <strong>GitHub &amp; Enterprise</strong>,{" "}
-              <strong>GitLab (nested subgroups)</strong>,{" "}
-              <strong>Bitbucket (Cloud &amp; Data Center)</strong>,{" "}
-              <strong>Forgejo / Gitea / Codeberg</strong>,{" "}
-              <strong>Azure DevOps Repos</strong>, <strong>SourceHut (<code>sr.ht</code>)</strong>,{" "}
-              <strong>Gerrit Code Review</strong>, <strong>Phabricator / Phorge</strong>,{" "}
-              <strong>Tangled</strong>, and <strong>AWS CodeCommit</strong>. Not GitHub-only.
+              Vapor tracks pull requests, merge requests, and patches across 10 Git forge families.
+              If an upstream fix lands after you close the terminal, you can pick up the follow-up on the same host.
             </p>
           </div>
 
           <div className="cols-3">
             <article className="col-card">
-              <h3>Durable PR Shepherd (<code>vapor prs</code>)</h3>
-              <p>
-                Watches internal and upstream PRs or MRs across restarts, saves SQLite ground-truth
-                revival packets, and triggers post-merge follow-up work.
-              </p>
+              <h3>Track an upstream fix</h3>
+              <p>Use <code>vapor prs</code> to follow a review across restarts. Check pending work when you return to the project.</p>
             </article>
             <article className="col-card">
-              <h3>Multi-forge landing (<code>vapor land</code>)</h3>
-              <p>
-                Hands pushed commits to <code>vapord</code> so sessions stop polling CI. Reports
-                conflicts and failed checks, merges on green, and recalls queued merges.
-              </p>
+              <h3>Watch a build</h3>
+              <p>Run <code>vapor land --no-merge</code> in a Vapor session to hear about failed checks without authorizing a merge.</p>
             </article>
             <article className="col-card">
-              <h3>Courteous <code>/btw</code> messaging (<code>vapor msg</code>)</h3>
-              <p>
-                Delivers reviewer alerts and bidirectional replies over <code>/btw</code> side chat
-                without hijacking active turns or typing untrusted comment text.
-              </p>
+              <h3>Ask another session</h3>
+              <p>Send a question with <code>vapor msg</code>. Vapor uses <code>/btw</code> where supported and waits if someone is typing.</p>
             </article>
           </div>
 
           <div className="cta-row" style={{ marginTop: 22 }}>
             <Link to="/harness" hash="forges" className="btn btn-primary">
-              <span>Inspect the forge coverage matrix</span>
+              <span>Check forge support</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link

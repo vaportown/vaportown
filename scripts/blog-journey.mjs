@@ -216,7 +216,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Why Chrome breaks when three coding agents browse at once/,
+      name: /How three coding agents can share a browser sign-in/,
     })
     .waitFor();
   const browserMap = page.locator("#fig-agent-browser-market-map");
@@ -248,7 +248,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Claude Code worktrees and Rust: stopping target\/ from eating 1 TB/,
+      name: /Why Rust builds fill the disk in Claude Code worktrees/,
     })
     .waitFor();
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
@@ -262,7 +262,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Multi-forge PR shepherd and \/btw messaging for coding agents/,
+      name: /How Vapor watches code reviews across 10 Git forges/,
     })
     .waitFor();
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
@@ -285,7 +285,7 @@ try {
     ],
     [
       "agent-browsers-and-vapor-browser",
-      "# Why Chrome breaks when three coding agents browse at once",
+      "# How three coding agents can share a browser sign-in",
     ],
     [
       "visual-linting-without-screenshots",
@@ -293,11 +293,11 @@ try {
     ],
     [
       "claude-code-worktree-rust-disk-space",
-      "# Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
+      "# Why Rust builds fill the disk in Claude Code worktrees",
     ],
     [
       "multi-forge-pr-shepherd-and-btw-messaging",
-      "# Multi-forge PR shepherd and /btw messaging for coding agents",
+      "# How Vapor watches code reviews across 10 Git forges",
     ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);
@@ -320,21 +320,39 @@ try {
   assert.match(llmsText, /## Engineering Blog/);
   assert.ok(llmsText.includes("measuring-ai-subscription-subsidies.md"));
 
-  // Trace the replay from the article to its Markdown twin and product page.
+  // Trace the demo from the article to its Markdown twin and product page.
   const drift = "/blog/documentation-drift";
   await page.goto(origin + drift);
   await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
-  const replay = "cargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor";
-  assert.ok((await page.locator(".vb-prose").innerText()).includes(replay));
-  await assertSyntaxHighlighting(page, "Cumulus replay");
+  assert.match(await page.locator(".vb-prose").innerText(), /brew install vaportown\/tap\/cumulus\s+cumulus demo/);
+  await assertSyntaxHighlighting(page, "Cumulus demo");
   await assertNoOverflow(page, "Cumulus desktop");
   const markdown = await page.request.get(origin + drift + ".md");
   assert.equal(markdown.status(), 200);
-  const article = await markdown.text();
-  assert.ok(article.includes("<!-- claim[land.forges] -->"));
-  assert.ok(article.includes(replay));
+  assert.ok((await markdown.text()).includes("<!-- claim[cli.platforms] -->"));
   assert.ok(rssText.includes(drift));
   assert.ok(llmsText.includes(drift + ".md"));
+
+  const essays = [
+    ["above-the-harness", "/docs/in-place-rotation"],
+    ["cross-platform-rust", "/download"],
+    ["spec-driven-development-tools", "/blog/documentation-drift"],
+    ["agent-tracing-tools", "/tools/agent-cost-calculator"],
+    ["music-sequencer-in-a-url", "/blog/web-audio-sequencer"],
+    ["web-audio-sequencer", "/blog/electronic-music-synthesis"],
+  ];
+  for (const [slug, link] of essays) {
+    const path = `/blog/${slug}`;
+    await page.goto(origin + path);
+    await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
+    const title = await page.getByRole("heading", { level: 1 }).innerText();
+    const response = await page.request.get(origin + path + ".md");
+    assert.equal(response.status(), 200);
+    const text = await response.text();
+    assert.ok(text.includes(`# ${title}`) && text.includes(`](${link})`), path);
+    assert.ok(rssText.includes(path) && llmsText.includes(path + ".md"), path);
+    await assertNoOverflow(page, path);
+  }
 
   // 7. The Worker serves the shared 404 page for unknown blog slugs.
   const missing = await page.goto(`${origin}/blog/no-such-essay`);
@@ -358,6 +376,11 @@ try {
   await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
   await assertNoOverflow(page, "Cumulus 320px phone");
 
+  for (const [slug, link] of essays) {
+    await page.goto(`${origin}/blog/${slug}`);
+    await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
+    await assertNoOverflow(page, `${slug} 320px phone`);
+  }
   for (const path of [
     "/blog/measuring-ai-subscription-subsidies",
     "/blog/formal-verification-and-testing",

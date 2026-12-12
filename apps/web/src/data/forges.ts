@@ -1,0 +1,86 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+// spec[ref spec.describe.only-shipped]
+export const FORGE_COVERAGE = [
+  {
+    forge: "GitHub / Enterprise",
+    term: "Pull request",
+    auth: "gh CLI (GH_HOST for Enterprise)",
+    prs: "owner & author discovery, revivals, follow-ups",
+    land: "Actions job log tails, native auto-merge + recall",
+    selfHosted: "GHE",
+  },
+  {
+    forge: "GitLab",
+    term: "Merge request",
+    auth: "glab CLI or GITLAB_TOKEN / GL_TOKEN",
+    prs: "nested subgroups, group & author discovery, revivals",
+    land: "CI pipelines, job trace link, auto-merge and recall",
+    selfHosted: "self-managed",
+  },
+  {
+    forge: "Bitbucket",
+    term: "Pull request",
+    auth: "BITBUCKET_TOKEN or BITBUCKET_USERNAME + BITBUCKET_APP_PASSWORD",
+    prs: "Cloud REST 2.0 + DC REST 1.0, explicit track, revivals",
+    land: "commit statuses, head recheck, merge request",
+    selfHosted: "Data Center",
+  },
+  {
+    forge: "Forgejo / Gitea / Codeberg",
+    term: "Pull request",
+    auth: "FORGEJO_TOKEN / GITEA_TOKEN (optional for public repos)",
+    prs: "explicit track, revivals, follow-ups",
+    land: "commit statuses, check link, squash request",
+    selfHosted: "Self-hosted",
+  },
+  {
+    forge: "Azure DevOps Repos",
+    term: "Pull request",
+    auth: "az CLI or AZURE_DEVOPS_EXT_PAT / AZDO_PAT",
+    prs: "explicit track, revivals, follow-ups",
+    land: "PR statuses, check link, native auto-complete + recall",
+    selfHosted: "Azure DevOps Server",
+  },
+  {
+    forge: "SourceHut (sr.ht)",
+    term: "Patchset",
+    auth: "SRHT_TOKEN / SOURCEHUT_TOKEN or hut CLI",
+    prs: "lists.sr.ht GraphQL, explicit track, revivals",
+    land: "Watch only. Apply patches separately.",
+    selfHosted: "custom sr.ht",
+  },
+  {
+    forge: "Gerrit Code Review",
+    term: "Change",
+    auth: "GERRIT_TOKEN or GERRIT_USER + GERRIT_PASSWORD (optional for public)",
+    prs: "REST + XSSI guard, owner & project discovery, revivals",
+    land: "Checks API + Verified label, revision-pinned Submit API",
+    selfHosted: "GoogleSource / any host",
+  },
+  {
+    forge: "Phabricator / Phorge",
+    term: "Revision",
+    auth: "CONDUIT_TOKEN / PHABRICATOR_TOKEN",
+    prs: "Conduit Differential, explicit track, revivals",
+    land: "Watch Harbormaster builds only. Land locally.",
+    selfHosted: "Self-hosted",
+  },
+  {
+    forge: "Tangled (ATProto)",
+    term: "Pull request",
+    auth: "TANGLED_TOKEN (optional for public repos)",
+    prs: "XRPC / appview, explicit track, revivals",
+    land: "Watch Spindle checks only. Merge manually.",
+    selfHosted: "custom knot/appview",
+  },
+  {
+    forge: "AWS CodeCommit",
+    term: "Pull request",
+    auth: "aws CLI (IAM / AWS_PROFILE)",
+    prs: "aws codecommit, explicit track, revivals",
+    land: "Approval rule evaluation, squash merge via aws CLI",
+    selfHosted: "AWS commercial & GovCloud regions",
+  },
+] as const;

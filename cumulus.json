@@ -4,7 +4,9 @@
     "apps/web/src/*.tsx",
     "apps/web/src/data/*.ts",
     "apps/web/blog/landing-prerender.mjs",
-    "apps/web/music/player.html"
+    "apps/web/music/player.html",
+    "apps/web/src/data/blog/post-*.tsx",
+    "apps/web/src/routes/*Page.tsx"
   ],
   "claims": {
     "tools.cumulus": {
@@ -106,28 +108,33 @@
       ]
     },
     "tools.cumulus.replay": {
-      "statement": "The article replays the GitLab support change and the subsequent documentation fix.",
-      "review": "Run the article commands in an empty directory. Compare the reported manual and guide lines, then verify that the old quote fails after the fix.",
+      "statement": "Changing only the color leaves both instructions alone. Dropping Linux flags two passages in the sample project.",
+      "review": "Run npm run content:review. Compare the sample files, commands, and output in the article with the demo on the Cumulus page. Verify that a color edit gives no output and deleting Linux flags both passages.",
       "sources": [
         {
           "repository": "cumulus",
-          "path": "examples/replay.rs"
+          "path": "src/source.rs"
         },
         {
           "repository": "cumulus",
-          "path": "Cargo.toml"
+          "path": "src/main.rs"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts"
+        },
+        {
+          "path": "scripts/content-examples.mjs"
         }
       ],
       "terms": [
-        "land.forges",
-        "--example replay"
+        "cli.platforms",
+        "cumulus affected --since HEAD"
       ],
       "mentions": [
-        "cumulus/Cargo.toml",
-        "land.forges",
-        "The replay reads",
-        "The replay checks",
-        "replay uses a known failure"
+        "cli.platforms",
+        "cumulus affected --since HEAD",
+        "Test the change and a control",
+        "cumulus candidates"
       ]
     },
     "tools.spec": {
@@ -284,6 +291,10 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/land_cli.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs"
         }
       ],
       "mentions": [

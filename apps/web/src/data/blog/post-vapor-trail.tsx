@@ -205,18 +205,14 @@ const SEMIANALYSIS_TABLE_ROWS: readonly SemiAnalysisTableRow[] = [
   },
 ];
 
-export const VAPOR_TRAIL_MARKDOWN_BODY = `Thursday afternoon arrives, and your active coding agent stops on a 100% weekly limit banner. On disk, the Claude Code, Codex, and Antigravity session folders hold gigabytes of raw JSONL logs totaling hundreds of millions of tokens. Multiplied by fresh API list prices, that folder looks like a four-thousand-dollar bill.
+export const VAPOR_TRAIL_MARKDOWN_BODY = `Two coding sessions can report the same input token count and cost different amounts at API rates. A model may reuse most of the first conversation from cache while processing the second from scratch. A subscription meter won’t tell you how much of either session came from cache.
 
-Both numbers mislead in opposite directions. Roughly 95% to 99% of input tokens in coding loops are cached prefix reads billed at 2.5% to 10% of fresh input. Those logs also repeat streaming snapshots and copy parent histories into subagent files. Meanwhile, flat-rate $200 plans hide dollar capacity behind a 0 to 100% bar that vendors re-meter without UI changes.
-
-Across 2026, an active open-source ecosystem grew around those local session folders. Tools such as **Atuin Threads**, **Letta's \`@letta-ai/trajectory\`**, **Entire**, **SpecStory**, **claude-code-transcripts**, **ccusage**, and **CodexBar** each serve a distinct job. They span cross-machine session resumption, memory formation, Git provenance, and daily cost tables.
-
-We built [Vapor Trail](https://github.com/vaportown/vapor-trail) (MIT) for the missing operational slice: a ledger shipped as one self-contained \`trail\` binary for macOS and Linux. By default, Trail indexes Claude Code, Codex, and Antigravity logs into local SQLite with **zero prompt bytes stored on disk**. It prices four cache classes in cents (1 fuel = $0.01) and calibrates quota bars into remaining hours inside [Vapor](https://github.com/vaportown/vapor) and [Vapor.app](https://github.com/vaportown/vapor-mac).
+Vapor Trail reads local Claude Code, Codex, and Antigravity histories. It separates fresh input, cache reads, cache writes, and output before pricing the work in cents. By default, the SQLite index stores usage metadata and leaves prompts in the source logs. To investigate a slow request inside an application, [compare agent tracing tools](/blog/agent-tracing-tools).
 
 > **Why this matters if you ship with AI:** Raw token totals and percentage bars hide agent spend and remaining capacity.
 > - **Six categories:** Know when to pick Atuin Threads, Letta Trajectory, Entire, ccusage, or Vapor Trail.
 > - **12.7x cache spread:** One 110k-token coding step costs $0.11 warm versus $1.40 seeding cache.
-> - **Zero-text runway:** Price local sessions in cents and forecast hours left with 0 prompt bytes stored.
+> - **Default indexing:** Price local sessions in cents and forecast hours left with prompt text excluded by default.
 
 ## Why raw token counters and percentage bars mislead
 
@@ -388,7 +384,7 @@ ${CODE_QUICKSTART}
 const VAPOR_TRAIL_META: BlogPostMeta = {
   slug: "measuring-ai-subscription-subsidies",
   title: "What coding agent transcripts hide about token costs and quotas",
-  dek: "Atuin Threads, Letta Trajectory, and ccusage parse agent logs for different jobs. Vapor Trail prices local sessions in cents and forecasts quota runway.",
+  dek: "A token count can include cached input. Follow one exchange through Vapor Trail to estimate its API cost and compare it with remaining quota.",
   category: "Token economics",
   publishedAt: "2026-12-06",
   readingMinutes: 14,
@@ -439,68 +435,10 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
   renderBody: () => (
     <>
       <p>
-        Thursday afternoon arrives, and your active coding agent stops on a{" "}
-        100% weekly limit banner. On disk, the Claude Code, Codex, and
-        Antigravity session folders hold gigabytes of raw JSONL logs
-        totaling hundreds of millions of tokens. Multiplied by fresh API list
-        prices, that folder looks like a four-thousand-dollar bill.
+        Two coding sessions can report the same input token count and cost different amounts at API rates. A model may reuse most of the first conversation from cache while processing the second from scratch. A subscription meter won’t tell you how much of either session came from cache.
       </p>
-
       <p>
-        Both numbers mislead in opposite directions. Roughly 95% to{" "}
-        99% of input tokens in coding loops are cached prefix reads
-        billed at 2.5% to 10% of fresh input. Those
-        logs also repeat streaming snapshots and copy parent histories into
-        subagent files. Meanwhile, flat-rate $200 plans hide dollar
-        capacity behind a 0 to 100% bar that vendors
-        re-meter without UI changes.
-      </p>
-
-      <p>
-        Across 2026, an active open-source ecosystem grew around those local
-        session folders. Tools such as <strong>Atuin Threads</strong>,{" "}
-        <strong>
-          Letta&apos;s <code>@letta-ai/trajectory</code>
-        </strong>
-        , <strong>Entire</strong>, <strong>SpecStory</strong>,{" "}
-        <strong>claude-code-transcripts</strong>,{" "}
-        <strong>ccusage</strong>, and <strong>CodexBar</strong> each serve a distinct job. They span
-        cross-machine session resumption, memory formation, Git provenance, and
-        daily cost tables.
-      </p>
-
-      <p>
-        We built{" "}
-        <a
-          href="https://github.com/vaportown/vapor-trail"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor Trail
-        </a>{" "}
-        (MIT) for the missing operational
-        slice: a ledger shipped as one self-contained{" "}
-        <code>trail</code> binary for macOS and Linux. By
-        default, Trail indexes Claude Code, Codex, and Antigravity logs into
-        local SQLite with <strong>zero prompt bytes stored on disk</strong>. It
-        prices four cache classes in cents (1 fuel = $0.01) and
-        calibrates quota bars into remaining hours inside{" "}
-        <a
-          href="https://github.com/vaportown/vapor"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor
-        </a>{" "}
-        and{" "}
-        <a
-          href="https://github.com/vaportown/vapor-mac"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor.app
-        </a>
-        .
+        Vapor Trail reads local Claude Code, Codex, and Antigravity histories. It separates fresh input, cache reads, cache writes, and output before pricing the work in cents. By default, the SQLite index stores usage metadata and leaves prompts in the source logs. To investigate a slow request inside an application, <a href="/blog/agent-tracing-tools">compare agent tracing tools</a>.
       </p>
 
       <TakeawayCard
@@ -517,8 +455,8 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
             seeding cache.
           </>,
           <>
-            <strong>Zero-text runway:</strong> Price local sessions in cents and
-            forecast hours left with 0 prompt bytes stored.
+            <strong>Default indexing:</strong> Price local sessions in cents and
+            forecast hours left with prompt text excluded by default.
           </>,
         ]}
       />
