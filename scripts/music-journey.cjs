@@ -150,16 +150,31 @@ async function launchMusicBrowser() {
   return browser;
 }
 
-// A long word has to fit both its picker and its step. Keep the keyboard,
+async function synthOnly(context, foreign) {
+  await context.addInitScript(() => {
+    BaseAudioContext.prototype.decodeAudioData = () => { throw Error('Unexpected audio decoding'); };
+  });
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (/^https?:$/.test(url.protocol) && (url.origin !== new URL(base).origin ||
+        /\/(?:voice\/|emma-bank\.)|\.(?:wav|mp3|ogg|flac|m4a|aac|pcm)$/i.test(url.pathname))) {
+      foreign.push(url.href);
+      return route.abort();
+    }
+    return route.continue();
+  });
+}
+
+// Each synth name has to fit both its picker and its step. Keep the keyboard,
 // waveform, and playhead on the same row when a bar wraps on a phone.
 async function verifyHookGrid(page, width) {
-  await page.locator('#hook-words button').filter({hasText: /^through$/}).click();
+  await page.locator('#hook-tones button').filter({hasText: /^Pluck$/}).click();
   await page.locator('#hook-editor[data-ready=true]').waitFor();
   const pads = page.locator('#hook-steps button');
   const {clipped, across, rows, painted} = await page.evaluate(async () => {
     await document.fonts.ready;
     const clipped = [], steps = [...document.querySelectorAll('#hook-steps button')];
-    for (const button of [steps[0], ...document.querySelectorAll('#hook-words button')]) {
+    for (const button of [steps[0], ...document.querySelectorAll('#hook-tones button')]) {
       const range = document.createRange();
       range.selectNodeContents(button.querySelector('strong') ?? button);
       const text = range.getBoundingClientRect(), pad = button.getBoundingClientRect();
@@ -175,7 +190,7 @@ async function verifyHookGrid(page, width) {
     });
     return {clipped, across, rows, painted};
   });
-  assert.deepEqual(clipped, [], 'Clipped words at ' + width);
+  assert.deepEqual(clipped, [], 'Clipped synth names at ' + width);
   assert.ok(painted.every(Boolean), 'Each pad row has a waveform at ' + width);
   assert.equal(across, width === 1280 ? 16 : width === 800 ? 8 : 4);
   if (rows > 1) {
@@ -184,7 +199,7 @@ async function verifyHookGrid(page, width) {
     await pads.nth(across).press('ArrowUp');
     assert.equal(await pads.first().getAttribute('aria-pressed'), 'true');
   }
-  await image(page, 'vocal-grid-' + width + '.png');
+  await image(page, 'synth-grid-' + width + '.png');
   await page.locator('#hook-undo').click();
 }
 
@@ -193,11 +208,7 @@ async function verifyHooks(browser) {
     const touch = width < 720, errors = [], foreign = [];
     const context = await browser.newContext({viewport: {width, height: touch ? 844 : 840}, hasTouch: touch, isMobile: touch});
     await observe(context);
-    await context.route('**/*', route => {
-      const url = new URL(route.request().url());
-      if (/^https?:$/.test(url.protocol) && url.origin !== new URL(base).origin) { foreign.push(url.href); return route.abort(); }
-      return route.continue();
-    });
+    await synthOnly(context, foreign);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     try {
@@ -222,12 +233,12 @@ async function verifyHooks(browser) {
       const activate = async locator => touch ? locator.tap() : locator.click();
       const editor = page.locator('#hook-editor');
       if (touch) await tap(page, 'hook-open');
-      else await page.keyboard.press('v');
+      else await page.keyboard.press('h');
       await page.locator('#hook-editor[open][data-ready=true]').waitFor();
       assert.equal(await page.locator('#hook-steps button').count(), 16);
-      assert.equal(await page.locator('#hook-words button').count(), 42);
-      assert.ok(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The vocal editor fits ' + width);
-      await image(page, 'vocal-' + width + '.png');
+      assert.equal(await page.locator('#hook-tones button').count(), 3);
+      assert.ok(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The synth editor fits ' + width);
+      await image(page, 'synth-' + width + '.png');
       await verifyHookGrid(page, width);
       if (!touch) {
         await page.setViewportSize({width: 800, height: 840});
@@ -236,11 +247,11 @@ async function verifyHooks(browser) {
       }
       await page.locator('#hook-scene').selectOption('B');
       await page.locator('#hook-preset').selectOption('chase');
-      await activate(page.locator('#hook-register [data-register=soprano]'));
+      await activate(page.locator('#hook-register [data-register=high]'));
       await activate(page.locator('#hook-steps button').first());
       if (!touch) await page.keyboard.press('ArrowRight');
       else await activate(page.locator('#hook-steps button').nth(1));
-      await activate(page.locator('#hook-words button').filter({hasText: /^stay$/}));
+      await activate(page.locator('#hook-tones button').filter({hasText: /^Pluck$/}));
       await activate(page.locator('#hook-degrees button').nth(4));
       await activate(page.locator('#hook-glide'));
       await activate(page.locator('#hook-clear'));
@@ -250,32 +261,35 @@ async function verifyHooks(browser) {
       await page.waitForFunction(() => window.loopPeak > .001 && document.querySelector('#hook-editor').dataset.playing === 'true');
       await page.waitForFunction(() => window.loopClock.currentTime > window.loopStarted + .065);
       const before = await page.evaluate(() => ({started: window.loopStarted, count: window.loopCount, peak: window.loopPeak}));
-      await page.locator('#hook-flip').press('ArrowRight');
+      await page.locator('#hook-warp').press('ArrowRight');
       await page.waitForFunction(n => window.loopCount > n, before.count);
       const drift = await page.evaluate(t => Math.abs(window.loopOffset - (window.loopStarted - t) % window.loopDuration), before.started);
       assert.ok(drift < .001, 'Editing preserves the position in the bar');
       const beatHeight = await page.locator('#hook-beat').evaluate(el => el.getBoundingClientRect().height);
       assert.ok(Math.abs(beatHeight - (await page.locator('#hook-steps button').first().boundingBox()).height) < 1);
-      await image(page, 'vocal-loop-' + width + '.png');
+      await image(page, 'synth-loop-' + width + '.png');
       assert.equal(await score(page), original, 'Auditioning leaves the score intact');
       await activate(page.locator('#hook-add'));
       await editor.waitFor({state: 'hidden'});
       await page.waitForFunction(() => document.querySelector('#field').dataset.scene === 'B');
       const written = await score(page);
-      assert.ok(written.includes('/hook:emma.words=let,stay,me,go,oh,oh,oh,go.reg74.human0'), written);
-      assert.match(written, /;hook:3p55/);
-      assert.match(written, /\.flip1\./);
+      assert.ok(written.includes('/hookp:pluck.frame=k.reg74.human0'), written);
+      assert.match(written, /;hookp:3p5\.\./);
+      assert.match(written, /\/hooki:filament\./);
+      assert.match(written, /\/hooks:shard\./);
+      assert.doesNotMatch(written, /:emma|\.words=/);
+      assert.match(written, /\.warp68\./);
       await sounding(page);
       await page.locator('#parts [aria-pressed]').filter({hasText: 'hook'}).first().waitFor();
-      await image(page, 'vocal-score-' + width + '.png');
+      await image(page, 'synth-score-' + width + '.png');
       await tap(page, 'hook-open');
       await editor.waitFor();
       assert.equal(await page.locator('#hook-add').textContent(), 'Update and play');
-      await activate(page.locator('#hook-register [data-register=tenor]'));
+      await activate(page.locator('#hook-register [data-register=low]'));
       await activate(page.locator('#hook-add'));
       assert.match(await score(page), /\.reg50\./);
       assert.doesNotMatch(await score(page), /hook2/);
-      const tenor = await score(page);
+      const low = await score(page);
       if (!touch) {
         await page.reload();
         await ready(page);
@@ -284,16 +298,16 @@ async function verifyHooks(browser) {
         await page.locator('#hook-layer').selectOption('hook');
         assert.equal(await page.locator('#hook-scene').inputValue(), 'B');
         assert.ok(await page.locator('#hook-scene').isDisabled());
-        assert.match(await page.locator('#hook-register [aria-pressed=true]').textContent(), /Tenor/);
+        assert.match(await page.locator('#hook-register [aria-pressed=true]').textContent(), /Low/);
         await page.locator('#hook-layer').selectOption('');
-        await activate(page.locator('#hook-register [data-register=soprano]'));
+        await activate(page.locator('#hook-register [data-register=high]'));
         await activate(page.locator('#hook-add'));
-        await page.waitForFunction(() => document.querySelector('#field').dataset.score.includes('/hook2:emma'));
+        await page.waitForFunction(() => document.querySelector('#field').dataset.score.includes('/hook2p:pluck'));
         const layered = await score(page);
         assert.ok(layered.includes('.reg50.') && layered.includes('.reg74.'));
-        await image(page, 'vocal-layers.png');
+        await image(page, 'synth-layers.png');
         await page.goBack();
-        await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, tenor);
+        await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, low);
       }
       await page.goBack();
       await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, written);
@@ -313,12 +327,12 @@ async function verifyHooks(browser) {
       }
       assert.deepEqual(errors, []);
       assert.deepEqual(foreign, []);
-      console.log(JSON.stringify({vocalChops: width, previewPeak: before.peak}));
+      console.log(JSON.stringify({synthHooks: width, previewPeak: before.peak}));
     } catch (error) {
-      await image(page, 'vocal-failure-' + width + '.png').catch(() => {});
+      await image(page, 'synth-failure-' + width + '.png').catch(() => {});
       console.error({width, errors, foreign, preview: await page.evaluate(() => ({
         count: window.loopCount, time: window.loopClock?.currentTime, state: window.loopClock?.state,
-        reverse: document.querySelector('#hook-flip')?.value, ready: document.querySelector('#hook-editor')?.dataset.ready,
+        warp: document.querySelector('#hook-warp')?.value, ready: document.querySelector('#hook-editor')?.dataset.ready,
       })).catch(() => null), status: await page.locator('#hook-status').textContent({timeout: 1000}).catch(() => null)});
       throw error;
     } finally {
@@ -358,13 +372,13 @@ async function verifyHookTakesOver(page) {
       return late.signal.aborted;
     });
     const current = await score(page);
-    if (apply) assert.match(current, /\/hook:emma/);
+    if (apply) assert.match(current, /\/hookp:pluck/);
     else {
-      assert.equal(current, original, 'An earlier prompt must not replace the score under the vocal editor');
+      assert.equal(current, original, 'An earlier prompt must not replace the score under the synth editor');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#prompt').inputValue(), words);
     }
-    assert.ok(aborted, 'Opening the vocal editor cancels a pending prompt');
+    assert.ok(aborted, 'Opening the synth editor cancels a pending prompt');
     assert.equal(await page.locator('#newscore:disabled, #ideas button:disabled').count(), 0);
   }
 }
@@ -375,6 +389,7 @@ async function verifyExport(page) {
   await tap(page, 'edit');
   await editorAtTitle(page);
   const source = page.getByRole('textbox', {name: 'Score text, one line per part or scene'});
+  // Old links with lyric labels must also export offline with their synthesized lead.
   const draft = 'v19.Draft/tempo=178/v:emma.words=go,night/d:kimpact/A=chords:Am;v:1-5-;d.k:x.xx';
   await source.fill(draft);
   const cancelled = await page.evaluate(() => {
@@ -423,15 +438,11 @@ async function run() {
   const exceptions = [], foreign = [];
   const watch = async context => {
     await observe(context);
-    await context.route('**/*', route => {
-      const url = new URL(route.request().url());
-      if (/^https?:$/.test(url.protocol) && url.origin !== new URL(base).origin) { foreign.push(url.href); return route.abort(); }
-      return route.continue();
-    });
+    await synthOnly(context, foreign);
   };
   try {
     await verifyHooks(browser);
-    if (process.argv.includes('--vocals')) return;
+    if (process.argv.includes('--hooks')) return;
     const context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: true});
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(base).origin});
     await watch(context);
@@ -513,7 +524,7 @@ async function run() {
     assert.match(await page.locator('.live-write summary').innerText(), /Engine wrote Lo-fi × City pop/);
     assert.notEqual(mix, first);
     assert.match(mix, /drums:klofi/);
-    assert.match(mix, /lead:(glide|sax|saw|voice)/);
+    assert.match(mix, /lead:(glide|sax|saw|filament)/);
     assert.equal(await page.locator('#recipe').textContent(), 'Lo-fi × City pop');
     assert.equal(new URL(page.url()).searchParams.get('mix'), 'lofi.citypop');
     await tap(page, 'rename');
@@ -554,7 +565,7 @@ async function run() {
     assert.equal(await page.locator('#style').inputValue(), '');
 
     // 2. Default Autoplay ('fade') prepares the next track on deck. Use a sustained
-    // opening under the vocal cuts so a written rest cannot masquerade as a dropout.
+    // opening under the arpeggios so a written rest cannot masquerade as a dropout.
     await page.goto(base + short + '?mix=hyperpop');
     await ready(page);
     assert.equal(await score(page), short.slice('/music/'.length));
@@ -588,7 +599,8 @@ async function run() {
     assert.equal(await field(page, 'playing'), 'true');
     assert.equal((await page.locator('#title').textContent()).trim(), queuedNextTitle);
     assert.equal(new URL(page.url()).searchParams.get('mix'), 'hyperpop');
-    assert.match(await score(page), /:emma\.words=/);
+    assert.doesNotMatch(await score(page), /:emma|\.words=/);
+    assert.match(await score(page), /;arp:~(?:relay|coil)/);
 
     // 2b. Extend score mode in DJ set: the piece writes new scenes onto the current score before it runs out.
     await tap(page, 'dj-open');
@@ -755,6 +767,7 @@ async function run() {
     const skill = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(skill, /^---\nname: vapor-music\n/);
     assert.match(skill, /v19\./);
+    assert.match(skill, /Write instrumental scores for the browser/);
     await page.locator('.cm-content').fill(pasted);
     assert.equal(await page.locator('#try-open').getAttribute('href'), short.replace('keys:epiano', 'keys:epianoo'));
     await page.locator('#try-warnings button').filter({hasText: 'epianoo'}).waitFor();
@@ -763,8 +776,16 @@ async function run() {
     await page.locator('#try-play').click();
     await pick(page, 'try-example', 'highwire', 'High Wire');
     assert.match(await page.locator('#try-open').getAttribute('href'), /High-Wire/);
-    await page.locator('.cm-content').filter({hasText: 'emma.words'}).waitFor();
-    assert.equal(await page.locator('#vocals-record-a-connected-line, #stems').count(), 2);
+    await page.locator('.cm-content').filter({hasText: '~relay'}).waitFor();
+    assert.equal(await page.locator('#hooks, #stems').count(), 2);
+    for (const name of ['High Wire', 'Cold Press']) {
+      if (name === 'Cold Press') await pick(page, 'try-example', 'coldpress', name);
+      await page.locator('.cm-content').filter({hasText: '~relay'}).waitFor();
+      assert.equal(await page.locator('#try-warnings li').count(), 0);
+      await page.locator('#try-play').click();
+      await page.waitForFunction(() => document.querySelector('#try-play').textContent === 'Stop');
+      await page.locator('#try-play').click();
+    }
     await pick(page, 'try-example', 'glss', 'Glass Hours');
     assert.match(await page.locator('#try-open').getAttribute('href'), /Glass-Hours/);
     await page.locator('.cm-content .score-title').filter({hasText:'Glass-Hours'}).waitFor();

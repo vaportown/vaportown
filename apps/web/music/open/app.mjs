@@ -51,7 +51,7 @@ const plans = new Map();
 const planned = () => plans.get(text);
 const smartReady = () => smart?.state === 'ready';
 const pathName = {smart: 'Smart composer', nano: 'Browser model', words: 'Word list'};
-const ideas = ['hyperpop, vocal chops and sliding synths', 'industrial techno, fast drums and distorted bass', 'rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow'];
+const ideas = ['hyperpop, interlocking arpeggios and sliding synths', 'industrial techno, fast drums and distorted bass', 'rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow'];
 const mainEl = document.querySelector('main');
 const studioMode = mainEl?.dataset.studioMode || '';
 const studioPrompt = mainEl?.dataset.studioPrompt || '';
@@ -134,8 +134,8 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
   if (wanted.intent && (!initial || wanted.fromAddress)) {
     const seed = randomSeed();
     const score = activeCtx
-      ? generateForContext(activeCtx, {intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
-      : generate({intent: wanted.intent, seed, drafts: 3});
+      ? generateForContext(activeCtx, {instrumental: true, intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
+      : generate({instrumental: true, intent: wanted.intent, seed, drafts: 3});
     return {score, recipe: ''};
   }
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -162,19 +162,20 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
     }
     const score = activeCtx
       ? generateForContext(activeCtx, {
+          instrumental: true,
           style,
           with: cross || undefined,
           seed,
           follow: camelot ? 'camelot' : 'exact',
         })
-      : generate({style, with: cross || undefined, seed});
+      : generate({instrumental: true, style, with: cross || undefined, seed});
     const recipe = [style, cross && style !== cross && cross].filter(Boolean).join('.');
     if (attempt === 2 || !track?.title || !score.startsWith('v19.' + track.title.replace(/\s+/g, '-') + '/')) {
       return {score, recipe};
     }
   }
   const seed = randomSeed(), picked = surprise(seed);
-  return {score: generate({style: picked.style, seed}), recipe: picked.style};
+  return {score: generate({instrumental: true, style: picked.style, seed}), recipe: picked.style};
 }
 
 function fresh({initial = false, play = false, push = false, related = false} = {}) {
@@ -479,7 +480,7 @@ async function growFromPlan(made, seam) {
     if (plan.sections.length <= made.plan.sections.length) throw new Error('The plan has no room for more sections');
     if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing || playback.time > seam - .8) return;
     // One draft from the seed the piece was written with: every note before the seam stays as it was.
-    const score = smart.music.composeFromPlan(plan, {seed: made.seed, drafts: 1}).text;
+    const score = smart.music.composeFromPlan(plan, {instrumental: true, seed: made.seed, drafts: 1}).text;
     if (score.length > budget + 400) { queueAutoTrack(); return; }
     const after = check(score).performance.sections, kept = performance_.sections.length - 1;
     // Everything before the seam must stay where it was (a plan near the length cap is shortened as a whole).
@@ -745,7 +746,7 @@ async function changeSmart() {
 }
 /** Compose a plan into a score and play it, or fade into it while something plays. */
 function playPlan(plan, {prompt, seed, change = ''}) {
-  const piece = smart.music.composeFromPlan(plan, {seed, drafts: 3});
+  const piece = smart.music.composeFromPlan(plan, {instrumental: true, seed, drafts: 3});
   const blend = blendLabel({blend: plan.styles}), label = 'Smart composer: ' + blend;
   plans.set(piece.text, {plan, score: piece.text, seed: scoreSeed(piece.text) ?? seed, prompt, label, change});
   while (plans.size > 12) plans.delete(plans.keys().next().value);
@@ -1008,8 +1009,8 @@ function start() {
   $('hook-open').onclick = () => {
     if (dj.phase === 'mixing') { say('Finish the crossfade before editing the score.'); return; }
     if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
-    if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a vocal.'); return; }
-    if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a vocal.'); return; }
+    if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a synth hook.'); return; }
+    if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a synth hook.'); return; }
     cancelComposition();
     previewRecipe();
     clearTimeout(restartTimer);
@@ -1132,7 +1133,7 @@ function start() {
     else if (event.key === 'f' && dj.pending) { dj.fadeNow(); event.preventDefault(); }
     else if (event.key === 'a') { setAuto(!$('autoplay').checked); }
     else if (event.key === 'e') { editor($('editor').hidden); event.preventDefault(); }
-    else if (event.key === 'v') { $('hook-open').click(); event.preventDefault(); }
+    else if (event.key === 'h' || event.key === 'v') { $('hook-open').click(); event.preventDefault(); }
     else if (event.key === 't' && studioMode === 'tap-tempo') { registerTempoTap(); event.preventDefault(); }
     else if (event.key === 'Escape' && $('by-hand').open) {
       $('by-hand').open = false;

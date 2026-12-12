@@ -1,20 +1,27 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import {check, emmaWords, formatTrack, perform, theory} from '../index.mjs';
-import {editableHooks, hookClip, hookTrack, previewTrack, updateHook} from './hook-score.mjs';
+import {check, formatTrack, perform, theory} from '../index.mjs';
+import {editableHooks, hookClip, hookTrack, previewTrack, tones, updateHook} from './hook-score.mjs';
 
 const $ = id => document.getElementById('hook-' + id);
 const presets = {
-  lift: ['alto', 0, 12, 0, 23, 95, [[0, 'go', 1, 3], [3, 'go', 1, 1], [6, 'high', 8, 5, true], [12, 'low', 3, 3, true]]],
-  chase: ['alto', -2, 38, 0, 12, 50, [[0, 'let', 3, 2], [2, 'me', 5, 2], [5, 'go', 8, 2, true], [8, 'oh', 5, 1], [9, 'oh', 5, 1], [10, 'oh', 3, 2], [13, 'go', 1, 3, true]]],
-  fall: ['tenor', -5, 54, 0, 9, 145, [[1, 'hold', 5, 4], [6, 'on', 3, 3, true], [10, 'tight', 1, 5, true]]],
-  mist: ['soprano', 2, 4, 45, 62, 180, [[0, 'through', 3, 5], [6, 'you', 5, 5, true], [12, 'oo', 2, 4, true]]],
+  lift: {register: 'mid', port: 75, bend: 0, drive: 13, warp: 43, fold: 12, ring: 0, lift: 26, space: 23, hits: [
+    [0, 'Sine', 1, 2], [2, 'Pluck', 5], [3, 'Saw', 3], [5, 'Pluck', 8, 2, true], [7, 'Saw', 5],
+    [8, 'Sine', 8, 3, true], [11, 'Pluck', 3], [12, 'Saw', 5, 2], [14, 'Pluck', 2], [15, 'Sine', 3, 1, true]]},
+  chase: {register: 'mid', port: 50, bend: -2, drive: 33, warp: 67, fold: 36, ring: 6, lift: 37, space: 13, hits: [
+    [0, 'Pluck', 3, 2], [2, 'Saw', 5], [3, 'Sine', 8], [4, 'Pluck', 3], [5, 'Saw', 7], [6, 'Sine', 5, 1, true],
+    [7, 'Saw', 3], [8, 'Pluck', 1], [9, 'Sine', 5], [10, 'Pluck', 3], [11, 'Saw', 8],
+    [12, 'Sine', 5], [13, 'Pluck', 7], [14, 'Saw', 3, 1, true], [15, 'Sine', 2]]},
+  fall: {register: 'low', port: 128, bend: -4, drive: 39, warp: 73, fold: 54, ring: 12, lift: 35, space: 11, hits: [
+    [1, 'Saw', 5, 3], [5, 'Pluck', 8], [6, 'Saw', 3, 3, true], [10, 'Sine', 5, 2], [13, 'Saw', 1, 3, true]]},
+  mist: {register: 'high', port: 170, bend: 0, drive: 6, warp: 24, fold: 4, ring: 0, lift: 20, space: 50, hits: [
+    [0, 'Sine', 3, 5], [5, 'Pluck', 2], [7, 'Sine', 5, 4, true], [11, 'Pluck', 8], [12, 'Sine', 2, 4, true]]},
 };
 function preset(name) {
-  const [register, bend, drive, flip, space, port, hits] = presets[name], steps = Array(16).fill(null);
-  for (const [i, word, degree, span, glide = false] of hits) steps[i] = {word, degree, span, glide};
-  return {register, bend, drive, flip, space, port, steps};
+  const {hits, ...settings} = presets[name], steps = Array(16).fill(null);
+  for (const [i, tone, degree, span = 1, glide = false] of hits) steps[i] = {tone, degree, span, glide};
+  return {...settings, steps};
 }
 
 function button(parent, text, onClick) {
@@ -24,7 +31,7 @@ function button(parent, text, onClick) {
 }
 function pressed(b, value) { b.setAttribute('aria-pressed', String(value)); }
 
-// The grid can fit one, two, or four beats across. Draw the samples and
+// The grid can fit one, two, or four beats across. Draw the waveform and
 // move the playhead on the same rows the listener can select.
 function stepColumns() {
   const columns = Number(getComputedStyle($('steps')).getPropertyValue('--step-columns'));
@@ -56,8 +63,14 @@ export function createHookEditor({playback, session, apply}) {
   const dialog = $('editor'), select = $('scene'), canvas = $('wave'), toggle = $('preview');
   const tell = message => { $('status').textContent = message; };
   const settings = [
-    ['bend', 'Bend', -12, 12, ' st'], ['port', 'Glide', 0, 240, ' ms'],
-    ['drive', 'Drive', 0, 100, '%'], ['flip', 'Reverse', 0, 100, '%'], ['space', 'Space', 0, 100, '%'],
+    ['bend', 'Bend', -12, 12, ' st', 'Bend the tail of each note'],
+    ['port', 'Glide', 0, 240, ' ms', 'Slide between notes on the same synth'],
+    ['warp', 'Warp', 0, 100, '%', 'Add phase modulation to the attack'],
+    ['drive', 'Drive', 0, 100, '%', 'Saturate the synth'],
+    ['fold', 'Fold', 0, 100, '%', 'Fold loud peaks for a hollow buzz'],
+    ['ring', 'Ring', 0, 100, '%', 'Mix in metallic sidebands'],
+    ['lift', 'Lift', 0, 100, '%', 'Bring out quiet detail in three frequency bands'],
+    ['space', 'Space', 0, 100, '%', 'Send the hook to the room and echo'],
   ];
   const undo = [];
   const layer = $('layer');
@@ -66,7 +79,7 @@ export function createHookEditor({playback, session, apply}) {
   const current = () => pattern.steps[step];
   const section = () => score.performance.sections.find(s => s.name === select.value);
   const message = () => {
-    if (!pattern.steps.some(Boolean)) return 'Choose a word to start a phrase.';
+    if (!pattern.steps.some(Boolean)) return 'Choose a synth to start a phrase.';
     const repeats = score.performance.sections.filter(s => s.name === select.value).length;
     return 'Loops in ' + select.value + (repeats > 1 ? ' · ' + repeats + ' appearances' : '') + '. Back restores the score.';
   };
@@ -112,7 +125,7 @@ export function createHookEditor({playback, session, apply}) {
     buffer.copyToChannel(take.left, 0);
     buffer.copyToChannel(take.right, 1);
     // Keep the playhead at the same fraction of the bar across edits.
-    // A short crossfade avoids a discontinuity when a slider moves mid-vowel.
+    // A short crossfade avoids a discontinuity when a slider moves mid-note.
     const now = context.currentTime, fade = .008;
     const phase = source ? Math.max(0, now - started) / source.buffer.duration % 1 : 0;
     stopSource(fade);
@@ -185,7 +198,7 @@ export function createHookEditor({playback, session, apply}) {
   }
   function edit(key, value) {
     change(() => {
-      pattern.steps[step] = {...(current() ?? {word: 'oh', degree: 1, span: 1, glide: false}), [key]: value};
+      pattern.steps[step] = {...(current() ?? {tone: 'Pluck', degree: 1, span: 1, glide: false}), [key]: value};
     });
   }
   function selectStep(i, focus = false) {
@@ -204,7 +217,11 @@ export function createHookEditor({playback, session, apply}) {
     };
     return b;
   });
-  const words = emmaWords.map(word => button($('words'), word, () => edit('word', word)));
+  const pickers = tones.map(tone => {
+    const b = button($('tones'), tone, () => edit('tone', tone));
+    b.dataset.tone = tone;
+    return b;
+  });
   const pitches = Array.from({length: 8}, (_, i) => button($('degrees'), '', () => edit('degree', i + 1)));
   const registers = Array.from($('register').children);
   for (const b of registers) b.onclick = () => change(() => { pattern.register = b.dataset.register; });
@@ -238,11 +255,13 @@ export function createHookEditor({playback, session, apply}) {
     refresh(); render();
   }
   layer.onchange = chooseLayer;
-  const controls = settings.map(([key, title, min, max, unit]) => {
+  const controls = settings.map(([key, title, min, max, unit, hint]) => {
     const label = document.createElement('label');
     const input = Object.assign(document.createElement('input'), {type: 'range', min, max, id: 'hook-' + key});
     const output = document.createElement('output');
     input.setAttribute('aria-label', title);
+    label.title = hint;
+    input.setAttribute('aria-description', hint);
     let dragging = false;
     input.oninput = () => {
       change(() => { pattern[key] = input.valueAsNumber; }, 'custom', !dragging);
@@ -250,7 +269,7 @@ export function createHookEditor({playback, session, apply}) {
     };
     input.onchange = input.onblur = () => { dragging = false; };
     label.append(title, input, output);
-    $('controls').append(label);
+    $(key === 'bend' || key === 'port' ? 'slides' : 'controls').append(label);
     return () => {
       input.value = String(pattern[key]);
       output.textContent = pattern[key] + unit;
@@ -261,13 +280,13 @@ export function createHookEditor({playback, session, apply}) {
   function refresh() {
     const active = current(), hits = pattern.steps.some(Boolean);
     const example = {...pattern, steps: Array.from({length: 16}, (_, i) => i < 8
-      ? {degree: i + 1, word: 'oh', span: 1, glide: false} : null)};
+      ? {degree: i + 1, tone: 'Pluck', span: 1, glide: false} : null)};
     const notes = perform(previewTrack(score, select.value, example)).events.map(e =>
       theory.displayPitchClass(e.pitch) + (Math.floor(e.pitch / 12) - 1));
     const scene = section();
     $('key').textContent = scene.keyLabel + ' · ' + scene.tempo + ' bpm';
     $('preset').value = name;
-    $('selection').textContent = 'Step ' + (step + 1) + (active ? ' · ' + active.word + ' ' + notes[active.degree - 1] : ' · rest');
+    $('selection').textContent = 'Step ' + (step + 1) + (active ? ' · ' + active.tone + ' ' + notes[active.degree - 1] : ' · rest');
     let end = 0;
     pads.forEach((b, i) => {
       const hit = pattern.steps[i];
@@ -275,21 +294,24 @@ export function createHookEditor({playback, session, apply}) {
       if (hit) end = i + hit.span;
       b.tabIndex = step === i ? 0 : -1;
       b.dataset.hit = String(Boolean(hit));
+      b.dataset.tone = hit?.tone ?? '';
       pressed(b, step === i);
       b.children[0].textContent = hit ? notes[hit.degree - 1] : String(i + 1);
-      b.children[1].textContent = hit ? hit.word : held ? '–' : '·';
+      b.children[1].textContent = hit ? hit.tone : held ? '–' : '·';
       b.setAttribute('aria-label', 'Step ' + (i + 1) + ', ' +
-        (hit ? hit.word + ' ' + notes[hit.degree - 1] : held ? 'hold' : 'rest'));
+        (hit ? hit.tone + ' ' + notes[hit.degree - 1] : held ? 'hold' : 'rest'));
     });
-    words.forEach(b => pressed(b, active?.word === b.textContent));
+    pickers.forEach(b => pressed(b, active?.tone === b.textContent));
     pitches.forEach((b, i) => {
       b.textContent = notes[i]; pressed(b, active?.degree === i + 1);
       b.setAttribute('aria-label', 'Degree ' + (i + 1) + ', ' + notes[i]);
     });
     for (const b of registers) pressed(b, b.dataset.register === pattern.register);
     for (const sync of controls) sync();
-    for (const option of $('length').options) option.disabled = Number(option.value) > 16 - step;
-    $('length').value = String(active?.span ?? 1);
+    const next = pattern.steps.findIndex((note, i) => i > step && note);
+    const available = (next < 0 ? 16 : next) - step;
+    for (const option of $('length').options) option.disabled = Number(option.value) > available;
+    $('length').value = String(Math.min(active?.span ?? 1, available));
     $('glide').checked = Boolean(active?.glide);
     $('notes').textContent = hookClip(pattern);
     $('remove').disabled = !active;
@@ -330,7 +352,7 @@ export function createHookEditor({playback, session, apply}) {
       const options = [...new Set(sections.map(s => s.name))].map(s => new Option(s, s));
       select.replaceChildren(...options);
       select.value = (sections[sceneIndex] ?? sections[0]).name;
-      layers = editableHooks(score, emmaWords);
+      layers = editableHooks(score);
       layer.replaceChildren(new Option('New layer', ''), ...layers.map(item =>
         new Option(item.id + ' · ' + item.pattern.register, item.id)));
       $('layer-label').hidden = !layers.length;

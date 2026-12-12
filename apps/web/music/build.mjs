@@ -198,6 +198,18 @@ async function addTree(files, directory, prefix) {
   }
 }
 
+// Keep recordings, decoders, and embedded banks out of the open score renderer.
+export function assertSynthAssets(files) {
+  for (const [name, contents] of files) {
+    if (/^voice\/|(?:^|\/)emma-bank\.|\.(?:wav|aiff?|flac|mp[34]|m4a|ogg|opus|aac|pcm|sf[23])$/i.test(name))
+      throw Error('Unexpected sample asset ' + name);
+    if (!/^(?:audio\/|track\/|compose\/|open\/|index\.|check\.)/.test(name) || !/\.m?js$/.test(name)) continue;
+    const source = Buffer.from(contents).toString('utf8');
+    if (/\batob\s*\(|\bdecodeAudioData\b|data:audio\/[^,'"\s]+,[A-Za-z0-9+/]|[A-Za-z0-9+/]{1024}/.test(source))
+      throw Error('Unexpected sample decoder or embedded sound bank in ' + name);
+  }
+}
+
 export async function prepareMusic() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const {version} = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
@@ -208,8 +220,35 @@ export async function prepareMusic() {
   await addTree(files, path.join(root, 'licenses'), 'licenses');
   // The open score (edition 19 on): the language, the synthesizer and the composer, with the player that draws them.
   for (const tree of ['track', 'audio', 'compose']) await addTree(files, path.join(root, tree), tree);
-  for (const name of ['index.mjs', 'check.mjs', 'examples/tracks.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/vocals.md', 'docs/stems.md', 'voice/words.json'])
+  for (const name of ['index.mjs', 'check.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/stems.md'])
     files.set(name, await readFile(path.join(root, name)));
+  // Keep every hand-written melody in the guide, including scores originally
+  // written with vowel patches. Use the browser instruments for those parts.
+  const {tracks} = await import(pathToFileURL(path.join(root, 'examples/tracks.mjs')));
+  const {check, formatTrack, instrument} = await import(pathToFileURL(path.join(root, 'index.mjs')));
+  const synths = new Map([['oohs', 'shimmer'], ['voice', 'filament'], ['chop', 'pluck']]);
+  const examples = tracks.map(({name, text}) => {
+    const {track, performance: original} = check(text);
+    for (const part of track.parts) {
+      const synth = synths.get(part.inst);
+      if (!synth) continue;
+      // Patches have different default registers. Pin the original centre
+      // so scale degrees resolve to the same octave after substitution.
+      if (!part.params.some(p => p.name === 'reg'))
+        part.params.push({name: 'reg', args: [String(instrument(part.inst).center)]});
+      part.inst = synth;
+      part.params = part.params.filter(p => p.name !== 'vowel');
+    }
+    const score = formatTrack(track);
+    const {warnings, performance} = check(score);
+    if (warnings.length || performance.parts.some(p => p.family === 'voice' || p.inst === 'choirpad'))
+      throw Error('Expected an instrumental example without warnings in ' + name);
+    if (original.events.length !== performance.events.length || original.events.some((e, i) =>
+      e.pitch !== performance.events[i].pitch || e.beat !== performance.events[i].beat))
+      throw Error('Instrument change moved notes in ' + name);
+    return {name, text: score};
+  });
+  files.set('examples/tracks.mjs', Buffer.from('export const tracks = ' + JSON.stringify(examples) + ';\n'));
   await addTree(files, path.join(source, 'open'), 'open');
   const selector = await build({
     entryPoints: [require.resolve('@vaportown/ui/search-select')], platform: 'browser', format: 'esm',
@@ -222,6 +261,7 @@ export async function prepareMusic() {
   await addTree(files, path.join(source, 'transfer'), 'runtime/transfer');
   files.delete('runtime/transfer/index.html');
 
+  assertSynthAssets(files);
   const {manifest} = await import(pathToFileURL(path.join(root, 'runtime/painter/tiny-assets.mjs')));
   for (const [name, checksum] of manifest) {
     if (sha(files.get('runtime/models/' + name)) !== checksum) throw Error('Invalid music model ' + name);

@@ -864,7 +864,7 @@ vapor tui
         id: "where-vapor-music-wins",
         heading: "Where Vapor Music wins: URL scores, chord rerolling, and agent DJ sets",
         paragraphs: [
-          "A Vapor Music link carries the score, including chords, voicings, drum patterns, vocal syllables, filter sweeps, and ducking. The player renders the track on your device and draws its notes and effects on a 3D piano roll.",
+          "A Vapor Music link carries the score, including chords, voicings, drum patterns, synth hooks, filter sweeps, and ducking. The player renders the track on your device and draws its notes and effects on a 3D piano roll.",
           "You can reroll rhythm and harmony palettes (Lo-fi, City pop, Ambient, Club) as an instant chord progression and arrangement generator, export clean standard MIDI or WAV files, or hand your active DJ brief to any coding agent via https://vapor.town/music/skill.md so the agent composes and beat-mixes the incoming track.",
         ],
         codeBlock: {
@@ -892,7 +892,7 @@ open https://vapor.town/music`,
       {
         question: "Does Vapor Music require WebGL 2 or external sample downloads?",
         answer:
-          "The player includes its instruments and 42 British English vocal syllables. It processes the score locally with Web Audio. The 3D piano roll uses WebGL 2. You can also check a score and render audio from the command line.",
+          "The browser synthesizes instruments and drum hits from the score. Playback needs no audio samples. The 3D piano roll uses WebGL 2. You can also check a score and render audio from the command line.",
       },
     ],
     relatedToolSlug: "agents-md-token-auditor",
