@@ -73,6 +73,20 @@ cp .env.example apps/web/.dev.vars
 npm run dev
 ```
 
+### Render a music video
+
+Choose [Avatars](https://vapor.town/music?view=avatars) in Vapor Music to watch the parts play. The command below draws the same scene at each frame time and writes an MP4 with stereo audio. Run it from the repository root with FFmpeg (`libx264`) and `ffprobe` on your path.
+
+```sh
+npx --no-install playwright-core install chromium
+node scripts/render-music-video.mjs score.v19 movie.mp4 --fps 60 --shutter 144
+node scripts/render-music-video.mjs score.v19 frame.png --stills 0,2.5,5
+```
+
+Use the text from **Edit score** or the `score.v19` file from **Save stems**. The command renders the mix locally. Pass `--audio master.wav` for a mix that starts at the same time as the score. The audio sets the duration, including the release tail. Use `--start` and `--duration` in seconds for a clip. Pick a new output name for each run.
+
+The default size is 1920 × 1080. Pass `--width 3840 --height 2160` for 4K. A nonzero shutter angle averages four samples per frame. The PNG command writes `frame-001.png`, `frame-002.png`, and `frame-003.png` in the order you give the times.
+
 ## Verification
 
 | Command | Description |

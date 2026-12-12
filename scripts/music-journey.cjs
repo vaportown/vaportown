@@ -109,8 +109,8 @@ async function sounding(page) {
 const time = page => field(page, 'time').then(Number);
 const until = (page, seconds, timeout = 40000) => page.waitForFunction(t => Number(document.getElementById('field').dataset.time) >= t, seconds, {timeout});
 /** The roll has drawn something other than its background. */
-async function drawn(page) {
-  const shot = await page.locator('#field').screenshot(), {width, height, colours} = await page.evaluate(async bytes => {
+async function drawn(page, selector = '#field') {
+  const shot = await page.locator(selector).screenshot(), {width, height, colours} = await page.evaluate(async bytes => {
     const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], {type: 'image/png'}));
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d');
     context.drawImage(bitmap, 0, 0);
@@ -488,6 +488,34 @@ async function run() {
     await page.locator('.view-switch [data-view=roll]').click();
     await page.locator('.words .scene').first().waitFor();
     assert.ok(await page.locator('.words .pad').count() + await page.locator('.words .chord').count() >= 1);
+    const rollSurface = await page.locator('.roll-3d').elementHandle();
+    // A slow first load cannot switch away from the listener's later choice.
+    const modules = '**/open/visualizer.mjs';
+    const held = Promise.withResolvers();
+    await page.route(modules, route => held.resolve(route), {times: 1});
+    await page.locator('.view-switch [data-view=avatars]').click();
+    const request = await held.promise;
+    await page.locator('.view-switch [data-view=score]').click();
+    await request.continue();
+    await page.evaluate(async src => { await import(src); }, request.request().url());
+    assert.equal(await field(page, 'view'), 'score');
+    await page.locator('.view-switch [data-view=avatars]').click();
+    await page.waitForSelector('main[data-view=avatars]');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'avatars');
+    assert.equal(await page.locator('#parts button svg:visible').count(), parts);
+    assert.equal(await page.locator('.words:visible, #live-score:visible').count(), 0);
+    await page.locator('#parts button').first().click();
+    await image(page, '01-avatars.png');
+    await tap(page, 'watch');
+    assert.equal(await page.locator('.hud.bottom').isVisible(), false);
+    assert.ok(await drawn(page, '.roll-3d') > 60, 'The film fills the stage');
+    await image(page, '01-full-view.png');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#watch').getAttribute('aria-pressed'), 'false');
+    await page.locator('.view-switch [data-view=roll]').click();
+    assert.ok(await rollSurface.evaluate(el => el === document.querySelector('.roll-3d')), 'The two views share their context');
+    assert.equal(await field(page, 'playing'), 'true');
+    await page.locator('#parts button').first().click();
     await page.locator('.view-switch [data-view=score]').click();
     await page.waitForSelector('main[data-view=score]');
     await image(page, '01-playing.png');
@@ -830,7 +858,17 @@ async function run() {
     await drawn(mobile);
     assert.equal(await mobile.locator('#recipe').textContent(), 'Ambient');
     await image(mobile, '07-phone.png');
+    await mobile.locator('.view-switch [data-view=avatars]').tap();
+    await mobile.waitForSelector('main[data-view=avatars]');
+    await image(mobile, '07-avatars.png');
     await mobile.setViewportSize({width: 320, height: 640});
+    await mobile.waitForFunction(() => document.querySelector('.roll-3d')?.width === 640);
+    await image(mobile, '07-avatars-narrow.png');
+    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 320);
+    await tap(mobile, 'watch');
+    await mobile.waitForSelector('main.watching');
+    await tap(mobile, 'watch');
+    await mobile.locator('.view-switch [data-view=score]').tap();
     const fit = await mobile.locator('#reroll').evaluate(form => Array.from(form.elements).every(control => {
       const box = control.getBoundingClientRect();
       return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
@@ -870,6 +908,17 @@ async function run() {
     await mobile.getByRole('button', {name: 'Reload score'}).click();
     await ready(mobile);
     assert.equal(new URL(mobile.url()).pathname, kept);
+    // Only the optional film fails to arrive. The score stays playable.
+    await mobile.route('**/open/visualizer.mjs', route => route.abort(), {times: 1});
+    await mobile.goto(base + short + '?view=avatars');
+    await ready(mobile);
+    await mobile.locator('#status').filter({hasText: '3D view could not load'}).waitFor();
+    assert.equal(await field(mobile, 'view'), 'score');
+    await tap(mobile, 'play');
+    await sounding(mobile);
+    await mobile.goto(base + short + '?view=avatars');
+    await mobile.waitForSelector('main[data-view=avatars]');
+    assert.equal(new URL(mobile.url()).searchParams.get('view'), 'avatars');
 
     // 7. A signed link from an earlier edition still opens the desk it was made on.
     await page.goto(base + signed);

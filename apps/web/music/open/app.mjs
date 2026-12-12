@@ -6,7 +6,7 @@
 import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {cssColour} from './roll.mjs';
+import {avatar, cssColour} from './part-art.mjs';
 import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
@@ -202,6 +202,7 @@ function queueAutoTrack({replace = false} = {}) {
 
 function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
+  if (roll?.view === 'avatars') url.searchParams.set('view', 'avatars');
   if (mix) url.searchParams.set('mix', mix);
   if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
@@ -288,6 +289,14 @@ function drawParts() {
     button.type = 'button'; button.dataset.part = String(part.index); button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--part', cssColour(colours[part.index]));
     button.innerHTML = '<b></b><span></span><small></small>';
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    mark.setAttribute('viewBox', '0 0 5 5');
+    mark.setAttribute('aria-hidden', 'true');
+    const face = document.createElementNS(mark.namespaceURI, 'path');
+    const cells = avatar(part).cells.filter(cell => cell.front);
+    face.setAttribute('d', cells.map(({x, y}) => 'M' + (2 + x) + ' ' + (2 - y) + 'h1v1h-1z').join(''));
+    mark.append(face);
+    button.firstChild.append(mark);
     button.children[1].textContent = part.id; button.title = part.name;
     button.onclick = () => {
       focus = focus === part.index ? null : part.index;
@@ -310,7 +319,10 @@ function describeParts(sectionIndex, playing) {
     const on = playing.has(part.id);
     button.classList.toggle('resting', !on);
     const line = on ? words.join(' · ') || part.name : 'resting';
-    if (button.children[2].textContent !== line) button.children[2].textContent = line;
+    if (button.children[2].textContent !== line) {
+      button.children[2].textContent = line;
+      button.title = line === part.name ? line : part.name + ' · ' + line;
+    }
   }
 }
 
@@ -875,8 +887,29 @@ function downloadScore(kind) {
     else finishExport(error.message);
   }
 }
+/** Keep the same transport and drawing surface when the controls recede. */
+function watch(on) {
+  clearTimeout(reveal.timer);
+  mainEl.classList.remove('hide-controls');
+  mainEl.classList.toggle('watching', on);
+  $('watch').setAttribute('aria-pressed', String(on));
+  $('watch').textContent = on ? 'Exit full view' : 'Full view';
+  fit();
+  roll.resize();
+  if (on) canvas.focus({preventScroll: true});
+  else if (roll.view === 'avatars') $('watch').focus({preventScroll: true});
+  reveal();
+}
+function reveal() {
+  if (!mainEl.classList.contains('watching')) return;
+  mainEl.classList.remove('hide-controls');
+  clearTimeout(reveal.timer);
+  reveal.timer = setTimeout(() => mainEl.classList.add('hide-controls'), 2000);
+}
+
 /** Tell the roll which of its edges are covered, so the stage sits in what is left. */
 function fit() {
+  if (mainEl.classList.contains('watching')) { roll.inset({}); return; }
   const box = canvas.getBoundingClientRect(), phone = innerWidth <= 720, legend = $('parts').getBoundingClientRect();
   const header = document.querySelector('.hud.top');
   const top = Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom)) - box.top + 10;
@@ -886,8 +919,10 @@ function fit() {
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
     $('editor').style.setProperty('--editor-visible', Math.min(box.bottom, bottom) - Math.max(box.top, viewport.offsetTop) + 'px');
   }
-  const bottomEdge = phone ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
+  const bottomEdge = phone && legend.height ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
+  mainEl.style.setProperty('--parts-bottom', Math.round(box.bottom - bottomEdge + 6) + 'px');
   roll.inset({
+    top,
     left: phone ? 0 : Math.round(legend.right - box.left + 14),
     right: phone || $('editor').hidden ? 0 : Math.round($('editor').getBoundingClientRect().width),
     bottom: Math.round(box.bottom - bottomEdge + 6)
@@ -911,7 +946,13 @@ function start() {
     onWarnings: diagnostics => $('edit').classList.toggle('warned', diagnostics.length > 0),
     onPlay: () => $('apply').click(), onClose: () => editor(false),
   });
-  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds)});
+  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds), onError: say, onView: mode => {
+    if (mode !== 'avatars' && mainEl.classList.contains('watching')) watch(false);
+    if (text) address(text);
+    fit();
+  }});
+  $('watch').onclick = () => watch(!mainEl.classList.contains('watching'));
+  for (const event of ['pointermove', 'pointerdown', 'focusin']) mainEl.addEventListener(event, reveal);
   live = createLiveScore($('live-score'));
   library = createLibrary({
     onReplay: (score, label) => {
@@ -1128,6 +1169,10 @@ function start() {
   };
   addEventListener('keydown', event => {
     if (event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest?.('textarea, input, select, [contenteditable=true], .cm-editor') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (mainEl.classList.contains('watching')) {
+      if (event.key === 'Escape') { watch(false); event.preventDefault(); return; }
+      if (event.key !== ' ' && event.key !== 'Home') return;
+    }
     if (event.key === ' ' && !event.target.closest?.('button, a, summary, label')) { toggle(); event.preventDefault(); }
     else if (event.key === 'n') newPiece();
     else if (event.key === 'f' && dj.pending) { dj.fadeNow(); event.preventDefault(); }

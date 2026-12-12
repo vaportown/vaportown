@@ -22,7 +22,7 @@
 // by binary search, and writes a small overlay buffer. Text is drawn from a glyph atlas made from the
 // site's own font at the screen's pixel density, so labels move with the music at no cost.
 import {describeSound, theory} from '../index.mjs';
-import {partColours} from './roll.mjs';
+import {partColours} from './part-art.mjs';
 import {lyricLines, scoreLyrics} from './live-lines.mjs';
 import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
