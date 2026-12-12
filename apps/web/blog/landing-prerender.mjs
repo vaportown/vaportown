@@ -13,6 +13,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
+import { HOME } from "../src/data/product.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -78,14 +79,14 @@ function renderHome(INSTALL) {
     `<section class="panel t-dark hero-panel"><div class="panel-inner"><div class="hero-grid" style="margin-top:8px">`,
     `<div class="hero-claim-col">`,
     `<div class="eyebrow-quiet">Mac, iOS, and CLI</div>`,
-    `<h1 class="hero-claim">Run your swarm. Open-source. Local-first. Malleable.</h1>`,
-    `<p class="hero-sub">Pool Claude Code, Codex, and Antigravity on hardware you own, rotate rate-limited panes in place, and run Fuel-paced Missions overnight. Everything you and your agents know and build lives in local SQLite as your Field: browsable across Mac, terminal, and iPhone, and malleable by conversation.</p>`,
+    `<h1 class="hero-claim">${esc(HOME.title)}</h1>`,
+    `<p class="hero-sub">${esc(HOME.summary)}</p>`,
     `<div class="cta-row">`,
     `<a href="/download" class="btn btn-primary">Download Vapor</a>`,
     `<a href="/harness" class="btn">Explore the CLI</a>`,
     `<a href="/app" class="sl-link">See the Mac app</a>`,
     `</div>`,
-    `<p class="ps-note" style="margin-top:10px">Free on macOS 14+ (Apple silicon) and Linux · FSL-1.1-MIT · <a href="/vision" class="sl-link">Read the manifesto</a></p>`,
+    `<p class="ps-note" style="margin-top:10px">${esc(HOME.terms)} · <a href="/vision" class="sl-link">Read the manifesto</a></p>`,
     `</div>`,
     `<div class="hero-term-col">`,
     renderTerminal("Apple silicon, macOS 14+", [

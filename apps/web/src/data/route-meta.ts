@@ -19,14 +19,14 @@ export const MAC_SHARE_CARD = {
 
 export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
 export const DEFAULT_SHARE_CARD_ALT =
-  "Vapor card: run open-source, local-first, malleable agent swarms across Claude Code, Codex, and Antigravity on your Mac.";
+  "Vapor runs Claude Code, Codex, and Antigravity on your Mac.";
 
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
-    title: "Vapor · Run your swarm. Open-source. Local-first. Malleable.",
+    title: "Vapor · Run your coding agents on your own hardware",
     description:
-      "Run Claude Code, Codex, and Antigravity swarms in local SQLite: rotate rate-limited panes in place, pace standing Missions in Fuel, and reshape views live.",
+      "Run Claude Code, Codex, and Antigravity on your hardware. Vapor switches subscriptions in the same terminal pane and schedules work overnight.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
