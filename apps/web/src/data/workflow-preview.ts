@@ -4,6 +4,7 @@
 import { diagramLayout, escapeXml as esc } from "../lib/vapor-diagrams/render";
 import type { DiagramSpec } from "../lib/vapor-diagrams/types";
 import { PACKAGE_SOURCE, workflowStepHref, type Workflow } from "./system-nav";
+import { stepRehearsalHtml } from "./workflow-rehearsal";
 import guide from "./workflow-packages/release-guide.json";
 import handoff from "./workflow-packages/software-handoff.json";
 
@@ -63,7 +64,7 @@ export function workflowPreview(item: Workflow, graph: DiagramSpec, embedded = f
     const next = (graph.arrows ?? []).filter(edge => edge.from === card.id);
     const facts = projection ? requirements(projection, card.id).filter(([,value]) => value) : [];
     return `<li tabindex="-1" id="step-${esc(card.id)}"><a href="${href(card.id)}">${esc(card.title)}</a><p>${esc(card.subtitle ?? "")}</p>${facts.length
-      ? "<dl>" + facts.map(([key,value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("") + "</dl>" : ""}${next.length
+      ? "<dl>" + facts.map(([key,value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("") + "</dl>" : ""}${stepRehearsalHtml(item, card.id)}${next.length
       ? "<small>Next · " + next.map(edge => `<a href="${href(edge.to)}">${esc(cardPlacements.find(p => p.card.id === edge.to)!.card.title)}</a>`).join(" · ") + "</small>" : ""}</li>`;
   }).join("");
   const declaration = projection?.mission.program?.possible_effects;

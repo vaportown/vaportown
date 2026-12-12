@@ -8,7 +8,7 @@ import test from "node:test";
 import fc from "fast-check";
 import { diagramLayout } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { FACETS, WORKFLOWS, matchingWorkflows, workflowStepHref } from "../../apps/web/src/data/system-nav.ts";
-import { systemArticleHtml, systemMarkdown } from "../../apps/web/src/data/systems.ts";
+import { systemArticleHtml, systemMarkdown, workflowEmbedHtml } from "../../apps/web/src/data/systems.ts";
 import { workflowPath } from "../../apps/web/src/data/system-nav.ts";
 
 const site = new URL("../../apps/web/", import.meta.url);
@@ -55,4 +55,34 @@ test("GET facets intersect in catalog order across URL round trips", () => {
     const expected = WORKFLOWS.filter(row => FACETS.every(([key]) => !fields[key] || row[key] === fields[key]));
     assert.deepEqual(matchingWorkflows(new URLSearchParams(query.toString())), expected);
   }));
+});
+
+test("the public rehearsal stays on its pinned step and retains the failed check at its source line", () => {
+  const pack = JSON.parse(read("src/data/workflow-packages/release-guide-rehearsal.json"));
+  const check = WORKFLOWS.find(item => item.slug === "check-a-guide")!;
+  const page = workflowPath(check);
+  assert.equal(pack.preview.revision, check.revision);
+  assert.equal(pack.preview.package, "vapor-examples/" + check.packageName);
+  assert.equal(pack.preview.status, "preview");
+  assert.equal(pack.preview.observed_model, null);
+  assert.equal(pack.preview.fuel.measured, null);
+  const passage = pack.preview.inputs["source.guide.exercise"];
+  const source = pack.original.map(({kind, text}: {kind: string; text: string}) => ({kind, text}));
+  assert.equal(createHash("sha256").update(JSON.stringify(source)).digest("hex"), passage.revision);
+  assert.equal(passage.omitted_lines, pack.original.length - passage.lines.length);
+  assert.deepEqual(passage.lines.map((row: {line: number}) => pack.original[row.line - 1]), passage.lines);
+  for (const html of [systemArticleHtml(page), workflowEmbedHtml(page)]) {
+    const start = html.indexOf('id="step-check"');
+    const end = html.indexOf('<li tabindex="-1"', start + 1);
+    assert.equal(html.split("Rehearse this step").length, 2);
+    assert.ok(html.slice(start, end).includes("Rehearse this step"));
+    assert.ok(html.includes('value="6"><strong>Failed check</strong>'));
+    assert.ok(html.includes("Read all 6 source lines") && html.includes(passage.revision));
+  }
+  const [compact, original] = systemMarkdown(page).split("### Original exercise");
+  assert.ok(compact?.includes("L6  [Failed check]") && !compact.includes("L4  -Run"));
+  for (const row of pack.original)
+    assert.ok(original?.includes(`    L${row.line}  ${row.kind === "failed_check" ? "[Failed check] " : ""}${row.text}`));
+  for (const other of WORKFLOWS.filter(item => item !== check))
+    assert.ok(!systemArticleHtml(workflowPath(other)).includes("Rehearse this step"));
 });
