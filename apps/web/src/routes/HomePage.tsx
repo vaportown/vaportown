@@ -265,7 +265,7 @@ export function HomePage() {
           <FeatureRow
             title={
               <>
-                Type a task and press <Kbd keys="cmd+return" platform="mac" />
+                Enter a prompt and press <Kbd keys="cmd+return" platform="mac" />
               </>
             }
             figure={
@@ -276,9 +276,10 @@ export function HomePage() {
             }
           >
             <p>
-              Pick a repository, or leave it on Auto so Vapor infers it from
-              your prompt, and choose Claude Code, Codex, or Antigravity. Vapor selects your
-              highest-remaining 5h/7d window, tiles up to four panes per tab in{" "}
+              Start with <code>@project</code> to name the repository, or let
+              Vapor infer it from your prompt. Choose a model or leave it on{" "}
+              <strong>Auto</strong>. Vapor picks a harness with quota, tiles up
+              to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
                 target="_blank"

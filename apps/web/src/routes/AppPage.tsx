@@ -163,15 +163,15 @@ export function AppPage() {
             }
           >
             <p>
-              Type a prompt or click the microphone to dictate. Pick a project
-              or leave it on Auto so Vapor can infer the repository, then
-              press <Kbd keys="cmd+return" platform="mac" />.
+              Type a prompt or click the microphone to dictate. Start with{" "}
+              <code>@project</code> to name the repository, or let Vapor infer
+              it from your prompt. Choose a model or leave it on{" "}
+              <strong>Auto</strong>, then press <Kbd keys="cmd+return" platform="mac" />.
             </p>
             <ul>
               <li>
-                Groups related tasks automatically into Rex tabs by topic (ci,
-                ui, auth, or main), tiling up to four panes per tab in a 2×2
-                grid.
+                Vapor groups related sessions into Rex tabs by topic (ci,
+                ui, auth, or main) and tiles up to four panes per tab in a 2×2 grid.
               </li>
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
@@ -180,12 +180,11 @@ export function AppPage() {
               </li>
               <li>
                 Paste or drop files and images to pass their paths into the
-                prompt. <Kbd>↩</Kbd> inserts a newline; <Kbd keys="cmd+return" platform="mac" /> dispatches.
+                prompt. Press <Kbd>↩</Kbd> to insert a newline.
               </li>
               <li>
-                Prefix a prompt with <code>@api</code> to target a project
-                inline, rename tasks with <Kbd keys="cmd+r" platform="mac" />, or click × to dismiss
-                finished runs.
+                Rename a session with <Kbd keys="cmd+r" platform="mac" /> or
+                click × to dismiss a finished session.
               </li>
             </ul>
           </FeatureRow>
