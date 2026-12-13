@@ -1880,7 +1880,7 @@
     },
     "trail.fuel": {
       "statement": "Vapor Trail uses four token classes and reference rates to estimate API-equivalent cost. One fuel is one US cent, or 1,000,000 microfuel. A call can be unpriced.",
-      "review": "Check the rate basis and token classes. Compare helper receipts with a known cost and an unknown model. Verify the conversion to microfuel. Compare the calculator and model tiers with dated rates and benchmarks.",
+      "review": "Check the rate basis and token classes. Compare helper receipts with a known cost and an unknown model. Verify the conversion to microfuel. Compare the calculator and model tiers with dated rates and benchmarks. In the buildlog, compare both unit labels with the conversion. Refresh the capture totals without changing the unit.",
       "sources": [
         {
           "repository": "trail",
@@ -1938,6 +1938,18 @@
             "start": "pub(crate) fn report_fuel(microfuel: i128) -> f64 {",
             "end": "py::round_to(scaled, 6)"
           }
+        },
+        {
+          "path": "packages/domain/src/buildlog-trail.ts",
+          "line": "export const BUILDLOG_FUEL_UNIT = \"One fuel equals one cent of standard API token usage.\";"
+        },
+        {
+          "path": "packages/domain/src/buildlog-trail.ts",
+          "contains": "microfuel / 1_000_000"
+        },
+        {
+          "path": "apps/web/src/components/buildlog/EssayTrail.tsx",
+          "line": "<p>{BUILDLOG_FUEL_UNIT}</p>"
         }
       ],
       "mentions": [

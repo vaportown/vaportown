@@ -7661,6 +7661,55 @@
         "cli.trigger-test"
       ],
       "expectBroken": []
+    },
+    "buildlog.unit": {
+      "path": "packages/domain/src/buildlog-trail.ts",
+      "before": "One fuel equals one cent",
+      "after": "One fuel equals ten cents",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": [
+        "trail.fuel"
+      ]
+    },
+    "buildlog.divisor": {
+      "path": "packages/domain/src/buildlog-trail.ts",
+      "before": "microfuel / 1_000_000",
+      "after": "microfuel / 1_000",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": [
+        "trail.fuel"
+      ]
+    },
+    "buildlog.hydrated-unit": {
+      "path": "apps/web/src/components/buildlog/EssayTrail.tsx",
+      "before": "<p>{BUILDLOG_FUEL_UNIT}</p>",
+      "after": "<p>One fuel equals ten cents.</p>",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": [
+        "trail.fuel"
+      ]
+    },
+    "buildlog.group-label": {
+      "path": "packages/domain/src/buildlog-trail.ts",
+      "before": "const other = makeGroup(\"Other captured work\");",
+      "after": "const other = makeGroup(\"Other work\");",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

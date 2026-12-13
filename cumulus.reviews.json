@@ -896,14 +896,14 @@
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks.",
-    "fingerprint": "d1a03d9ae4f5e1b42cf9c3151216add5622dee0101e331c6a4daaa8a0da7ef85"
+    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh.",
+    "fingerprint": "33bb4295890754b79fcc129116de5bd8a26d765ab23ab68388d82ee540c25360"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On both 0.6.6 and 0.6.7 the sample priced 5,000 fresh, 36,000 cached, zero written, and 600 output tokens at 3.92 cents. The receipt gave 3,920,000 microfuel and the last exchange cost 1.96. Four unknown calls left the priced amount unchanged. A UTC month boundary split the fixture 1 and 7 under Honolulu local time. A one-cent fee gave a 3.92 ratio. One fuel corresponds to one US cent at the reference API rates in the guide.",
-    "fingerprint": "766928abe6084200adbedf620411a69325abd47b00cd1dc9a663a94f1903f31b"
+    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Its 941 receipts contain 117,914 records with 114,173 priced. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format.",
+    "fingerprint": "e8622126ab011c13b7fa3a5e8dcbe576affa562510927fa782b4bdd5323b7e97"
   },
   "trail.install": {
     "assessment": "supported",
@@ -914,8 +914,8 @@
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs.",
-    "fingerprint": "fa38505e7c9cb16181823ffeefd186d6e60f9b83c88515ad4a52c816d7c29859"
+    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim.",
+    "fingerprint": "ddedc824b3ee0bb9d8800043bdcff44f34328c5d8ef0436717aa16191fe3beb6"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -926,8 +926,8 @@
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel.",
-    "fingerprint": "808cc4e329548c6fb5cdb4a3b172eaf7fad0736632d21ba1c9e4527e632e062d"
+    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh.",
+    "fingerprint": "7fb41a0d4747deae0cdc8a509a0baef375643f8ca5860554a8dc13930eddf1f9"
   },
   "trail.tiers": {
     "assessment": "supported",

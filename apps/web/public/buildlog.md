@@ -54,13 +54,13 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 | Day 1 (2026-12-04) | 168 | 154 | 263,651 (+223,016 / -40,635) | 161 | 1,231,590,451 | $339.33 | 12/24 |
 | Day 2 (2026-12-05) | 72 | 71 | 228,975 (+207,452 / -21,523) | 68 | 1,346,576,549 | $677.23 | 12/24 |
 | Day 3 (2026-12-06) | 95 | 94 | 879,982 (+855,664 / -24,318) | 29 | 2,893,321,612 | $1411.56 | 11/24 |
-| Day 4 (2026-12-07) | 87 | 87 | 222,294 (+181,836 / -40,458) | 58 | 1,270,458,947 | $494.99 | 21/24 |
-| Day 5 (2026-12-08) | 90 | 90 | 153,281 (+140,532 / -12,749) | 83 | 645,692,235 | $255.07 | 22/24 |
-| Day 6 (2026-12-09) | 149 | 149 | 243,466 (+217,270 / -26,196) | 222 | 1,189,425,949 | $380.00 | 23/24 |
-| Day 7 (2026-12-10) | 151 | 151 | 220,981 (+188,633 / -32,348) | 121 | 1,645,440,465 | $627.25 | 20/24 |
-| Day 8 (2026-12-11) | 143 | 143 | 259,874 (+210,662 / -49,212) | 67 | 1,046,748,779 | $383.00 | 22/24 |
-| Day 9 (2026-12-12) | 92 | 92 | 148,941 (+114,345 / -34,596) | 691 | 9,881,890,790 | $67.58 | 18/24 |
-| Day 10 (2026-12-13) | 71 | 71 | 128,183 (+86,173 / -42,010) | 92 | 663,654 | $0.00 | 10/24 |
+| Day 4 (2026-12-07) | 87 | 87 | 222,294 (+181,836 / -40,458) | 58 | 1,270,458,947 | $583.08 | 21/24 |
+| Day 5 (2026-12-08) | 90 | 90 | 153,281 (+140,532 / -12,749) | 83 | 645,692,235 | $277.58 | 22/24 |
+| Day 6 (2026-12-09) | 149 | 149 | 243,466 (+217,270 / -26,196) | 222 | 1,189,425,949 | $477.88 | 23/24 |
+| Day 7 (2026-12-10) | 151 | 151 | 220,981 (+188,633 / -32,348) | 121 | 1,645,440,465 | $640.37 | 20/24 |
+| Day 8 (2026-12-11) | 143 | 143 | 259,874 (+210,662 / -49,212) | 65 | 1,046,725,142 | $485.91 | 22/24 |
+| Day 9 (2026-12-12) | 92 | 92 | 148,941 (+114,345 / -34,596) | 119 | 8,177,840,820 | $4261.02 | 18/24 |
+| Day 10 (2026-12-13) | 71 | 71 | 128,183 (+86,173 / -42,010) | 15 | 94,046,180 | $45.76 | 11/24 |
 
 ## Traffic by Project and Day
 
@@ -251,7 +251,7 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 | 11:00 | 4 | 4 | 6,705 | 0 | 0 |
 | 12:00 | 1 | 1 | 2,208 | 0 | 0 |
 | 13:00 | 4 | 4 | 4,071 | 7 | 169,745,188 |
-| 14:00 | 7 | 7 | 2,837 | 8 | 50,446,304 |
+| 14:00 | 7 | 7 | 2,837 | 6 | 50,422,667 |
 | 15:00 | 5 | 5 | 10,239 | 3 | 51,838,891 |
 | 16:00 | 15 | 15 | 12,337 | 1 | 67,147,462 |
 | 17:00 | 6 | 6 | 6,571 | 3 | 253,291,145 |
@@ -265,39 +265,40 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 0 | 0 | 0 | 49 | 71,857,087 |
-| 01:00 | 7 | 7 | 6,207 | 12 | 895,024,021 |
+| 00:00 | 0 | 0 | 0 | 9 | 71,595,687 |
+| 01:00 | 7 | 7 | 6,207 | 9 | 894,998,815 |
 | 02:00 | 8 | 8 | 2,024 | 17 | 341,498,974 |
 | 03:00 | 8 | 8 | 6,535 | 4 | 20,039,131 |
 | 04:00 | 6 | 6 | 4,318 | 2 | 8,816,796 |
 | 05:00 | 3 | 3 | 540 | 2 | 12,811,025 |
-| 06:00 | 5 | 5 | 7,562 | 16 | 8,829,059 |
-| 09:00 | 2 | 2 | 580 | 144 | 766,518,084 |
-| 10:00 | 8 | 8 | 7,128 | 33 | 41,106,898 |
-| 13:00 | 1 | 1 | 348 | 141 | 127,493,054 |
-| 14:00 | 10 | 10 | 4,687 | 30 | 77,105,127 |
+| 06:00 | 5 | 5 | 7,562 | 3 | 8,726,746 |
+| 09:00 | 2 | 2 | 580 | 25 | 765,682,630 |
+| 10:00 | 8 | 8 | 7,128 | 6 | 40,914,112 |
+| 13:00 | 1 | 1 | 348 | 10 | 126,979,093 |
+| 14:00 | 10 | 10 | 4,687 | 4 | 76,938,218 |
 | 15:00 | 2 | 2 | 2,589 | 0 | 0 |
-| 18:00 | 1 | 1 | 2,874 | 31 | 5,536,411,735 |
-| 19:00 | 5 | 5 | 7,719 | 55 | 285,987,369 |
-| 20:00 | 8 | 8 | 35,026 | 24 | 97,849,866 |
-| 21:00 | 6 | 6 | 12,163 | 59 | 679,401,875 |
-| 22:00 | 7 | 7 | 9,955 | 51 | 911,000,929 |
-| 23:00 | 5 | 5 | 38,686 | 21 | 139,760 |
+| 18:00 | 1 | 1 | 2,874 | 8 | 3,724,919,763 |
+| 19:00 | 5 | 5 | 7,719 | 9 | 285,620,830 |
+| 20:00 | 8 | 8 | 35,026 | 2 | 97,672,080 |
+| 21:00 | 6 | 6 | 12,163 | 5 | 744,025,432 |
+| 22:00 | 7 | 7 | 9,955 | 4 | 956,601,488 |
+| 23:00 | 5 | 5 | 38,686 | 0 | 0 |
 
 ### Day 10 (2026-12-13)
 
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 6 | 6 | 2,414 | 2 | 12,809 |
-| 01:00 | 7 | 7 | 31,594 | 24 | 165,643 |
-| 02:00 | 5 | 5 | 8,445 | 49 | 369,937 |
+| 00:00 | 6 | 6 | 2,414 | 0 | 0 |
+| 01:00 | 7 | 7 | 31,594 | 0 | 0 |
+| 02:00 | 5 | 5 | 8,445 | 0 | 0 |
 | 03:00 | 8 | 8 | 7,582 | 0 | 0 |
 | 04:00 | 7 | 7 | 24,016 | 0 | 0 |
-| 05:00 | 6 | 6 | 3,847 | 2 | 12,672 |
+| 05:00 | 6 | 6 | 3,847 | 0 | 0 |
 | 06:00 | 8 | 8 | 31,331 | 0 | 0 |
-| 07:00 | 11 | 11 | 13,511 | 5 | 25,766 |
+| 07:00 | 11 | 11 | 13,511 | 0 | 0 |
 | 08:00 | 10 | 10 | 5,068 | 0 | 0 |
-| 09:00 | 3 | 3 | 375 | 10 | 76,827 |
+| 09:00 | 3 | 3 | 375 | 7 | 47,154,137 |
+| 10:00 | 0 | 0 | 0 | 8 | 46,892,043 |
 
 ## 01. Start with a session that survives a swap
 
@@ -2390,9 +2391,9 @@ The latest wave added automated claim tests across vapor-browser, vapor-mac, vap
 - **Prompt to merged PR, median**: 27.3 min (middle 50% 11.63 min–87.06 min; p90 311.33 min)
 - **Attribution coverage**: 416/1102 verified merged PRs linked to one human turn; 12 ambiguous; 674 unlinked
 - **Lines changed per linked prompt, median**: 1,696 across 206 linked prompts; additions plus deletions, summed once per prompt
-- **Prompt length**: 163.4 words on average; 32 median; 1592 human prompts across 562 scoped parent sessions
-- **Observed session span, average**: 111.9 min; includes idle gaps and CI waits
-- **Observed turn span, median**: 1.13 min across 1244 observed turns
+- **Prompt length**: 67.8 words on average; 25 median; 941 human prompts across 166 scoped parent sessions
+- **Observed session span, average**: 380.63 min; includes idle gaps and CI waits
+- **Observed turn span, median**: 6.29 min across 916 observed turns
 
 Delivery times use GitHub mergedAt and an exact indexed merge commit, with a delivery report in the same observed human turn. Ambiguous or historical mentions are excluded. Session and turn spans are elapsed observations, including waits. Diff volume includes generated and vendored text. Percentiles use linear interpolation.
 
@@ -2404,19 +2405,19 @@ Delivery times use GitHub mergedAt and an exact indexed merge commit, with a del
 | PR opened → merged | 347 PRs | 6.02 min | 49 min |
 | Merge → first assistant report | 347 PRs | 1.58 min | 16.81 min |
 | Request → first assistant report | 347 PRs | 35.57 min | 332.53 min |
-| Last linked report → next captured request | 163 turns | 9.4 min | 194.83 min |
-| Request → next captured request after feedback | 163 turns | 44.84 min | 320.17 min |
+| Last linked report → next captured request | 165 turns | 9.5 min | 193.64 min |
+| Request → next captured request after feedback | 165 turns | 45.01 min | 331.22 min |
 
 Across 347 PRs opened during their linked turns, the longest interval was before opening for 253, open to merge for 56, and merge to report for 38. The remaining counts are 0 tied, 69 already open and 0 incomplete.
 
-Of 206 linked turns, 163 had a subsequent captured request in the same conversation after all linked PRs were reported. 43 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
+Of 206 linked turns, 165 had a subsequent captured request in the same conversation after all linked PRs were reported. 41 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
 
 ### Captured Sources
 
 | Source | Human prompts | Sessions | Capture state |
 | :--- | ---: | ---: | :--- |
-| Antigravity | 1017 | 455 | Captured |
-| Codex | 282 | 50 | Captured |
+| Antigravity | 360 | 59 | Captured |
+| Codex | 288 | 50 | Captured |
 | Claude | 293 | 57 | Captured |
 
 Empty sources have no estimated delivery or change-size measurements. Source populations differ in task mix and capture coverage. Native user-event mirrors, forked histories, system input, and tool results are excluded from human prompt counts.
@@ -2425,8 +2426,8 @@ Empty sources have no estimated delivery or change-size measurements. Source pop
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Antigravity | 2,689,765,616 | 2,579,549,945 | 10,232,750 | 690 | 396 |
-| Codex | 9,284,664,897 | 9,218,452,864 | 17,515,272 | 268 | 42 |
+| Antigravity | 2,702,040,621 | 2,595,552,433 | 10,228,797 | 356 | 58 |
+| Codex | 9,551,000,696 | 9,482,821,632 | 17,946,808 | 274 | 42 |
 | Claude | 2,223,381,239 | 2,191,398,627 | 9,053,018 | 274 | 55 |
 
 Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.
@@ -2435,19 +2436,21 @@ Parent counts follow measured human turns. Identified Codex responses can arrive
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |
 | :--- | ---: | ---: | ---: | ---: |
-| Antigravity | 492,097,959 | 458,954,689 | 6,929,489 | 229 / 230 |
-| Codex | 14,648,360,356 | 14,518,061,824 | 29,491,943 | 251 / 251 |
+| Antigravity | 497,057,345 | 463,297,603 | 7,003,976 | 234 / 235 |
+| Codex | 15,019,851,761 | 14,884,581,760 | 30,200,174 | 259 / 259 |
 | Claude | 7,581,678,255 | 7,315,309,063 | 38,310,918 | 493 / 493 |
 
 Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude sidechain transcripts rooted in a measured parent turn. A worker can finish after its parent replies. The cutoff is the last observation in the capture. Independent projects, approval reviewers and system compaction fall outside the measurement.
 
 ### Fuel for captured work
 
-Trail matched 1592 of 1592 reviewed turns. The matched receipts contain 128824 model usage records and 55784 have a reference price. One fuel equals one cent of standard API token usage. Price basis: `models.dev/2026-12-06/standard-text-v1`.
+Trail matched 941 of 941 reviewed turns. The matched receipts contain 117914 model usage records and 114173 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
+
+One fuel equals one cent of standard API token usage.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |
-| All captured work | 1592 | 55784 / 128824 | 463,602.17 | 66126 / 83699 |
+| All captured work | 941 | 114173 / 117914 | 919,973.23 | 67909 / 85665 |
 | Wave 01 · Start with a session that survives a swap | 2 | 36 / 36 | 218.21 | 0 / 55 |
 | Wave 02 · Give the browser its own home | 9 | 204 / 204 | 1,444.45 | 0 / 353 |
 | Wave 03 · Make the native tools installable | 13 | 261 / 261 | 1,899 | 0 / 368 |
@@ -2464,34 +2467,34 @@ Trail matched 1592 of 1592 reviewed turns. The matched receipts contain 128824 m
 | Wave 14 · Sync the workspace across devices | 1 | 30 / 30 | 345.05 | 0 / 70 |
 | Wave 15 · Give every repository one voice | 1 | 120 / 120 | 1,228.24 | 0 / 229 |
 | Wave 16 · Hand agents the browser and decks | 1 | 87 / 87 | 1,158.75 | 0 / 125 |
-| Wave 17 · Build the city and the sea | 10 | 218 / 588 | 2,863.7 | 0 / 954 |
+| Wave 17 · Build the city and the sea | 10 | 588 / 588 | 8,049.51 | 0 / 954 |
 | Wave 21 · Route only verified accounts | 1 | 292 / 292 | 1,842.91 | 274 / 274 |
 | Wave 22 · Make Vapor easy to find | 7 | 582 / 582 | 5,316.66 | 180 / 1019 |
 | Wave 23 · Keep sessions within reach | 4 | 353 / 358 | 3,794.75 | 348 / 348 |
-| Wave 24 · Pin the specification across the suite | 4 | 334 / 474 | 2,852.44 | 108 / 691 |
+| Wave 24 · Pin the specification across the suite | 4 | 474 / 474 | 4,944.16 | 108 / 691 |
 | Wave 25 · Add durable events, triggers, and prompted composition | 2 | 144 / 144 | 1,010.68 | 87 / 178 |
-| Wave 26 · Judge approvals across harnesses and ship the session grid | 7 | 300 / 508 | 3,018.68 | 48 / 821 |
+| Wave 26 · Judge approvals across harnesses and ship the session grid | 7 | 508 / 508 | 4,382.41 | 48 / 821 |
 | Wave 27 · Ship vapor land, remote view transport, and voice dictation | 5 | 100 / 100 | 797.98 | 88 / 88 |
 | Wave 28 · Build pure speech cores, TUI dictation, and shared sync merge | 2 | 91 / 91 | 857.65 | 76 / 76 |
 | Wave 29 · Carry Claude sessions across logins and isolate host platform code | 4 | 415 / 415 | 5,119.98 | 377 / 377 |
-| Wave 30 · Verify passkeys, model the mission kernel, and sign updates | 3 | 285 / 329 | 3,776.03 | 281 / 326 |
-| Wave 31 · Launch the design vocabulary, QuickJS step engine, and XTE headers | 7 | 79 / 273 | 559.14 | 79 / 327 |
-| Wave 32 · Roll out post-quantum agility and extract the seascape engine | 5 | 67 / 308 | 473.42 | 70 / 452 |
-| Wave 33 · Formalize sync models, kernel catalogues, and stable session avatars | 4 | 2018 / 2109 | 16,654.67 | 1710 / 1735 |
-| Wave 35 · Qualify Windows and Android hosts and confirm destructive actions | 2 | 377 / 575 | 3,477.58 | 348 / 434 |
+| Wave 30 · Verify passkeys, model the mission kernel, and sign updates | 3 | 329 / 329 | 4,070.02 | 281 / 326 |
+| Wave 31 · Launch the design vocabulary, QuickJS step engine, and XTE headers | 7 | 273 / 273 | 1,840.67 | 79 / 327 |
+| Wave 32 · Roll out post-quantum agility and extract the seascape engine | 5 | 308 / 308 | 2,088.72 | 70 / 452 |
+| Wave 33 · Formalize sync models, kernel catalogues, and stable session avatars | 4 | 2044 / 2109 | 16,866.61 | 1710 / 1735 |
+| Wave 35 · Qualify Windows and Android hosts and confirm destructive actions | 2 | 435 / 575 | 3,888.6 | 348 / 434 |
 | Wave 36 · Publish runnable work systems and comparable Mission Fuel | 2 | 269 / 299 | 1,115.37 | 262 / 262 |
-| Wave 37 · Search private prompt history with on-device embeddings | 1 | 0 / 54 | — | 0 / 71 |
+| Wave 37 · Search private prompt history with on-device embeddings | 1 | 54 / 54 | 299.2 | 0 / 71 |
 | Wave 38 · Automate limit handoffs and personalize live session tables | 1 | 719 / 989 | 4,257.46 | 561 / 561 |
-| Wave 39 · Ship host-exclusive slots, portable Forum views, and the velocity buildlog | 3 | 98 / 247 | 738.92 | 87 / 316 |
-| Wave 40 · Search Field by session, harden vapor-vt, and check dark-mode contrast | 5 | 1049 / 1258 | 9,061.19 | 935 / 1265 |
-| Wave 41 · Ship /btw messaging, reviewed Sessions views, and ten-forge PR shepherding | 5 | 854 / 1017 | 7,380.78 | 769 / 975 |
-| Wave 42 · Publish /vision, revision-pinned Workflows, and layered auto-approvals | 1 | 0 / 153 | — | 0 / 189 |
-| Wave 44 · Audit Lean 4 axioms, launch the account portal, and track Rex launch receipts | 2 | 17 / 314 | 305.73 | 267 / 280 |
-| Wave 45 · Compose with vocal hooks and recordings and resume parked Missions | 1 | 0 / 1458 | — | 852 / 852 |
-| Wave 46 · Harden Codex rotation, synthesize sample-free hooks, and publish Cumulus | 8 | 21 / 6380 | 308.49 | 2016 / 2049 |
-| Wave 47 · Verify documentation claims across eight repos and ship Browser 0.9.1 | 3 | 0 / 1696 | — | 1625 / 1625 |
-| Wave 48 · Add automatic chapter titles, host-fenced Forum claims, and Vapor 0.7.25 | 1 | 0 / 490 | — | 485 / 485 |
-| Other captured work | 1403 | 41420 / 101502 | 333,535.08 | 51961 / 59599 |
+| Wave 39 · Ship host-exclusive slots, portable Forum views, and the velocity buildlog | 3 | 247 / 247 | 2,354.69 | 87 / 316 |
+| Wave 40 · Search Field by session, harden vapor-vt, and check dark-mode contrast | 5 | 1258 / 1258 | 10,942.97 | 935 / 1265 |
+| Wave 41 · Ship /btw messaging, reviewed Sessions views, and ten-forge PR shepherding | 5 | 1017 / 1017 | 8,712.83 | 769 / 975 |
+| Wave 42 · Publish /vision, revision-pinned Workflows, and layered auto-approvals | 1 | 153 / 153 | 1,101.74 | 0 / 189 |
+| Wave 44 · Audit Lean 4 axioms, launch the account portal, and track Rex launch receipts | 2 | 314 / 314 | 2,821.89 | 267 / 280 |
+| Wave 45 · Compose with vocal hooks and recordings and resume parked Missions | 1 | 1326 / 1458 | 11,412.01 | 852 / 852 |
+| Wave 46 · Harden Codex rotation, synthesize sample-free hooks, and publish Cumulus | 8 | 6233 / 6380 | 49,105.41 | 2016 / 2049 |
+| Wave 47 · Verify documentation claims across eight repos and ship Browser 0.9.1 | 3 | 1696 / 1696 | 12,826.77 | 1625 / 1625 |
+| Wave 48 · Add automatic chapter titles, host-fenced Forum claims, and Vapor 0.7.25 | 1 | 490 / 490 | 4,276.5 | 485 / 485 |
+| Other captured work | 752 | 87779 / 90592 | 691,392.2 | 53744 / 61565 |
 
 Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.
 

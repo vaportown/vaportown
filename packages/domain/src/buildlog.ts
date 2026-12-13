@@ -24,7 +24,7 @@ import type {
 import { attributeBuildlogDeliveries, commitKey } from "./buildlog-attribution.js";
 import { analyzeBuildlogCycles } from "./buildlog-cycle.js";
 import { createBuildlogEssayAnalysis } from "./buildlog-essay.js";
-import { formatBuildlogFuel, summarizeBuildlogTrail } from "./buildlog-trail.js";
+import { BUILDLOG_FUEL_UNIT, formatBuildlogFuel, summarizeBuildlogTrail } from "./buildlog-trail.js";
 import { buildBuildlogVelocityModel } from "./buildlog-velocity.js";
 
 export { attributeBuildlogDeliveries, commitKey };
@@ -777,7 +777,8 @@ export function renderBuildlogMarkdown(
     if (dataset.operator.trail) {
       const trail = summarizeBuildlogTrail(dataset.operator.trail, dataset.chapters, attribution);
       metrics.push("### Fuel for captured work", "",
-        `Trail matched ${trail.total.exchanges} of ${dataset.operator.events.length} reviewed turns. The matched receipts contain ${trail.total.calls} model usage records and ${trail.total.pricedCalls} have a reference price. One fuel equals one cent of standard API token usage. Price basis: \`${dataset.operator.trail.basis}\`.`,
+        `Trail matched ${trail.total.exchanges} of ${dataset.operator.events.length} reviewed turns. The matched receipts contain ${trail.total.calls} model usage records and ${trail.total.pricedCalls} have a reference price. Reference prices use \`${dataset.operator.trail.basis}\`.`,
+        "", BUILDLOG_FUEL_UNIT,
         "", "| Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |", "| :--- | ---: | ---: | ---: | ---: |");
       for (const row of [trail.total, ...trail.waves]) {
         metrics.push(`| ${row.title} | ${row.exchanges} | ${row.pricedCalls} / ${row.calls} | ${formatBuildlogFuel(row.microfuel)} | ${row.timedTools} / ${row.toolCalls} |`);
