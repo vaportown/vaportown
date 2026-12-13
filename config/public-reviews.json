@@ -356,8 +356,8 @@
   "hooks.claude": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The synchronous hook reference agrees with the isolated script. PreToolUse blocked the exact probe with exit 2 and let the control through. PostToolUse reported malformed JSON. Stop requested a retry and the repeated Stop exited successfully. Neither probe command executed.",
-    "fingerprint": "9323f63262db7fe6294226793e22718d4c483353a31d31c5e5e7bcc70f67a179"
+    "evidence": "The synchronous hook receives the event as JSON. On Node 24 the isolated script read the two fixture files through their physical paths. The exact publish probe returned 2 and both controls returned 0. Missing and invalid manifests returned 2 after edits and at the first stop. With stop_hook_active the second stop returned 0.",
+    "fingerprint": "ae667a16ed6f50cf67c5f711b06c1f3015e3c0a0490bbf327db3312680ef20aa"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -686,8 +686,8 @@
   "tools.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "WCAG criteria 1.4.3 and 1.4.6 specify 4.5 and 7 for ordinary text, 3 and 4.5 for large text, with exceptions. The checker and tests gave 4.55 and 4.499 for the two teals and rejected alpha. Gray #888888 on black gave 5.92 and −38.6 Lc. Reversing it gave 5.92 and +41.0 Lc. The downloaded script and checker agreed on the rust accent change from 4.94 and −44.3 Lc to 5.16 and −46.4 Lc. Passing pairs rose from 109 to 110 of 110.",
-    "fingerprint": "d61825b5a5eb47c270896f8898802b3088f6648b5ca7c5dd80cbd3556e91ef9b"
+    "evidence": "Compared WCAG 1.4.3 and 1.4.6, including the large text thresholds and exceptions, with the guides. Theme property tests passed. The two teal presets measured 4.55 and 4.499. A translucent swatch was rejected. Gray on black gave 5.92 and −38.6 Lc, reversed 5.92 and +41.0 Lc. Replacing #f2784b with #f77c50 moved the dark rust pair from 4.94 and −44.3 Lc to 5.16 and −46.4 Lc, from 109 to 110 passing pairs. The generated Node test failed before the edit and passed after it.",
+    "fingerprint": "1924ea19367b12b3f6393f7951df47c769429bdd753edb54132c68d4e9017552"
   },
   "tools.cumulus": {
     "assessment": "supported",
@@ -740,8 +740,8 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the release skill with the install and Linux CI guides. npm and Bun dry runs selected Chromium 159.0.8154.6 build 1255. The with-deps command on macOS selected that build too. The Ubuntu 24.04 x64 platform override selected the Linux browser and headless shell. Actual browser runs used the matching macOS build.",
-    "fingerprint": "13405381051fa808cdd6fbb8d8be62ffbf15966b192cda91fe550f21f3acf716"
+    "evidence": "Compared the vlint 0.9.2 skill with the setup and CI examples. npm and Bun dry runs selected Chromium 159.0.8154.6 build 1255 with and without --with-deps. An Ubuntu 24.04 x64 platform override selected the Linux browser and headless shell. The actual browser checks used macOS.",
+    "fingerprint": "6a8759bdd27c0eb7e2577d5ffc21fd7955c1dc1a6294f9948aa0f79d3e3230f7"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -764,8 +764,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified buildlog waves 46-50 accurately summarize vlint 0.8.0 and 0.9.0 journey verification without changing /vlint documentation.",
-    "fingerprint": "8c5a73f5949a34542a0f3c0fa5b7c189e1fe6eba52f8d46281ec56f6ea7cdb81"
+    "evidence": "Installed the verified 0.9.2 package and used its project browser, Chromium 159.0.8154.6. A loopback URL worked with look. With no named states, check, snap, and diff each exited 2. The receipt failed check while the fitted state passed. Two snapshots produced zero differences. The paper and shipping examples passed at both widths. The build log dates the website replay to 0.8.0 and the Browser replay to 0.9.0.",
+    "fingerprint": "4659d154a9ef2a0cf1f47b0d9018e961d80367843eae65749a8329a2200ef5fa"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
@@ -776,8 +776,8 @@
   "tools.vlint.geometry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 1440 by 900 and 390 by 844 the three gaps measured 20, 10, and 10 pixels before and after a 150 pixel scroll. Editing the top gap removed uneven-gutter. Closing the bottom gap removed edge-sliver. Applying both retained band-alignment for the intentional full-width footer.",
-    "fingerprint": "fb368078d38a568e5988d38194e1aac828ae6b0f843ae7cb47d640eb7a82f863"
+    "evidence": "In both 1440 by 900 and 390 by 844 views with version 0.9.2, the three gaps measured 20, 10, and 10 before and after scrolling 150 pixels. Removing the article margin removed uneven-gutter, removing the bottom padding removed edge-sliver, and removing both left only band-alignment for the intentional full-width footer.",
+    "fingerprint": "67777ab2c95627a2147becb39a6e2971bd80558a0d69672712423565488f6682"
   },
   "tools.vlint.images": {
     "assessment": "supported",
@@ -788,8 +788,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the 0.9.1 release tarball against the release digest. Its MIT package requires Node 22.18 or later and playwright-core 1.58 or later. The locked 1.65.1 browser installation ran help, look, check, and the receipt journey with Chromium 159.0.8154.6.",
-    "fingerprint": "9d4c819075748d53d45614200f286d74058ff39feba1496c091309b8460b2cb4"
+    "evidence": "Verified all 39 files and the public release digest for 0.9.2. Its MIT package requires Node 22.18 or later and playwright-core 1.58 or later. Ran help and the examples with the project lock at 1.65.1 and Chromium 159.0.8154.6.",
+    "fingerprint": "45568ad7e53ff12d1c07bb1c39dc16b04586b5ddfa8000411aa5b84429671312"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -806,20 +806,20 @@
   "tools.vlint.pixels": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Saved the guide’s labels.html in the quickstart project. Chromium 159 and vlint 0.9.1 reported only “Third build” at desktop and phone widths. At a 4.5 threshold, src/contrast.ts skips sampled ratios at or above 4.45. WCAG 2.2 criterion 1.4.3 uses the unrounded ratio. The checker gave 4.55, 4.499, and 4.40 on white. The second and third fail. The article in HTML and Markdown explains the difference.",
-    "fingerprint": "32d4ca5aec43c8a428ceab565104b08ab4e8ae0e9674270c264d277dc6829a69"
+    "evidence": "Chromium 159 and vlint 0.9.2 reported only Third build on desktop and phone for the guide example. The unrounded ratios on white were 4.55067, 4.49905, and 4.39781. The contrast.ts comparison skips a sampled ratio at or above 4.45 for a 4.5 threshold. Verified the worked example in the HTML and Markdown dark mode article.",
+    "fingerprint": "39070e7b0c8bb622540506d53e6b14c26404c9e0c4035827ed2f95f8d42f4203"
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the published files with vlint 0.9.1 and Chromium 159.0.8154.6. At 320px the receipt reached 356px and the heading ended 19px past the edge. At 390px the receipt fit. Check exited 1 for receipt and 0 for fitted. After reading the map, I replayed delivery. All three images showed $22.00. Opening Shipping exposed the estimate and Enter closed it. A $21.00 total failed the replay. Restoring $22.00 passed.",
-    "fingerprint": "85b05c503027bef4de726759e86ac3eb6c68a8d27e94399a1d6ea973011984aa"
+    "evidence": "Ran the receipt files with vlint 0.9.2 and Chromium 159. At 320px, the receipt extended to 356 and the heading to 339. At 390px it fit. Check exited 1 for the original and 0 for fitted. Read the map and inspected the three delivery captures. Each showed $22.00. Shipping opened the estimate and Enter closed it. Changing the total to $21.00 failed the replay, restoring $22.00 passed.",
+    "fingerprint": "c02f992130738854800ca59aa713de675d4c66e25e25ec823e07a48df120330b"
   },
   "tools.vlint.requests": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran eight request policy cases each with and without deployment. Replies took precedence over blocks except at the deployed app origin, blocks beat allows, and an unmatched host was unexpected. A direct synthetic request reached its reply. A redirect from /avatar to the same address produced a request finding and exit 1.",
-    "fingerprint": "c0428b852f2990740ca91370320fc7ff6a9c7d740fb722adab40da6a4c0e9ed0"
+    "evidence": "With the 0.9.2 request judge, all eight cases passed with and without a deployment. Replies beat blocks except at the live app origin. Blocks beat allows, and the unmatched host was unexpected. A direct synthetic reply passed. A redirect from /avatar to that same destination produced a request finding and exit 1.",
+    "fingerprint": "cfddd69afb61d1e8e04445ee78186c4c29316fd29167f6c31c5ec77f07fd755a"
   },
   "trail.commands": {
     "assessment": "supported",

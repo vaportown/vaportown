@@ -83,7 +83,7 @@ export const CUMULUS_VERSION = "0.7.0";
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
-export const VLINT_VERSION = "0.9.1";
+export const VLINT_VERSION = "0.9.2";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
 // claim[cli.continuation]

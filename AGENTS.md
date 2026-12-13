@@ -114,7 +114,7 @@ Run `npm run buildlog:sync` in the private account environment for the normal in
 
 ## Cloud billing and device journeys
 
-- `@vaportown/vlint` is pinned to the immutable v0.9.0 release (SHA-256 `1274bf0cfa115ecafad366c99e8b6ad9f6e5b95d5ede69a9d88d212817b4ef34`). Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
+- `@vaportown/vlint` is pinned to the immutable v0.9.2 release (SHA-256 `59f70c7a39850c14dd741dd9ee0bf2a7a8330ddd59f8da40919442fe8891e761`). Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
 - Read the goals with `npx --no-install vlint map`. Use `npx --no-install vlint map --summary` for command counts and gaps in screenshot coverage. Build with `npm run build`, then start `node scripts/serve-cloud-journeys.mjs` and retain its printed local URL.
 - Replay with `VAPOR_JOURNEY_URL=http://127.0.0.1:PORT npx --no-install vlint walk billing-signin`; also replay `billing-recovery` and `device-recovery`. Stop the server afterwards.
 - Replays use the actual built React views with synthetic API responses, save every mapped checkpoint into `VLINT_WALK_DIR`, verify the resolved pinned Chromium executable/version, and gracefully close their owned contexts/browser. Inspect those images alongside the replay log before delivery.

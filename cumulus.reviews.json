@@ -356,8 +356,8 @@
   "hooks.claude": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The synchronous hook reference agrees with the isolated script. PreToolUse blocked the exact probe with exit 2 and let the control through. PostToolUse reported malformed JSON. Stop requested a retry and the repeated Stop exited successfully. Neither probe command executed.",
-    "fingerprint": "e751af6bdea8c6b78b82b1c222de4c66ee395c011419a3ce5d62bd89ae573704"
+    "evidence": "The synchronous hook receives the event as JSON. On Node 24 the isolated script read the two fixture files through their physical paths. The exact publish probe returned 2 and both controls returned 0. Missing and invalid manifests returned 2 after edits and at the first stop. With stop_hook_active the second stop returned 0.",
+    "fingerprint": "cd87da2582b3745a924687d1032998c9aa9838baaf8c11b32828b56be81950af"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -764,8 +764,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Installed the linked vlint 0.9.1 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
-    "fingerprint": "b88a452f07c5d0e011beccfef1c67892010196809b61868b64e5cb8947bcbc5b"
+    "evidence": "Installed the verified 0.9.2 package and used its project browser, Chromium 159.0.8154.6. A loopback URL worked with look. With no named states, check, snap, and diff each exited 2. The receipt failed check while the fitted state passed. Two snapshots produced zero differences. The paper and shipping examples passed at both widths.",
+    "fingerprint": "2fe486bdd753fca63cc49e2d8df66beeb9d00ce0a66535b4a2e735cb02507318"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
