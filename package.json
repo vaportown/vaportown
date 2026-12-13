@@ -27,6 +27,7 @@
     "test:dst": "node --import tsx --test tests/dst/*.test.ts",
     "test:integration": "node --import tsx --test tests/integration/*.test.ts",
     "test:navigation": "node scripts/navigation-journey.mjs",
+    "test:spaces": "node tests/integration/portable-app-browser.mjs && node --import tsx tests/integration/spaces-browser.mjs",
     "bench:seascape": "node scripts/bench-seascape.mjs",
     "capture:seascape": "node scripts/seascape-capture.mjs",
     "test:all": "npm run typecheck && npm run test:unit && npm run test:pbt && npm run test:dst && npm run test:integration",

@@ -932,8 +932,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The revised ledger describes the citation check. The website check at d424214 validated reference IDs and retired terms and lowered one count. The existing trail.identity.one-per-session example and its negative controls are unchanged. Implementation status remains a separate release decision.",
-    "fingerprint": "83ca8289a2a46865a2060f61d9b1fd3041cf41ecd50602b00bdc9d472a6bb1c8"
+    "evidence": "In Vapor Spec at 09617bd, show trail.identity.one-per-session returned the rule for one trail per session, components trail and core, and behaviour/trail.md line 9. The cited d424214 has the same rule there. All ten Markers tests in test_product.py passed, including rejection of an unknown ID and stale and future versions. Compared the generated passages in the candidate build with the corresponding source.",
+    "fingerprint": "7734bbd5d5467c8061794a3dbd6e2af39e64843cf99bd746f49c3d931700bb40"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1082,8 +1082,8 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The library is a hypothetical case. The Field description at d424214 includes project discussions. Saving a Forum reply as a project decision is available. The archive labels the wider reading collection and direct exchange of workflows separately. The loan file contains only weekday names and a weekly calendar.",
-    "fingerprint": "d69a92140785c0d74ee37c956f1cfcaa030cef84ece5e367b3a878c40ef95a05"
+    "evidence": "The glossary and decisions 1310 and 1311 at 09617bd separate the app definition from its source, permissions, and records. The Vapor agent guide at 09db94e describes project threads and host search. The Forum example keeps the project decision there. The issue list illustrates the design for exchanging a definition. It gives no one access to the issues. Compared the generated passages in the candidate build with the corresponding source.",
+    "fingerprint": "c36bb6dbe36f13a5a1e3cd68a6b599f92a4d1f428b481d4c04bc9f6f4969d82a"
   },
   "work.missions": {
     "assessment": "supported",

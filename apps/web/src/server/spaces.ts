@@ -1,0 +1,119 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import { d1Spaces } from "@vaportown/adapters";
+import { parseSpaceCommand, SPACE_LIMITS, spaceId, type AppRelease, type SpaceError, type SpaceReceipt } from "@vaportown/contracts";
+import type { D1DatabaseLike } from "@vaportown/db";
+import { spaceRefusal } from "@vaportown/domain";
+import { sha256Text, verifyAppRelease } from "../lib/portable-app";
+
+const status = { invalid: 400, unavailable: 404, stale: 409, limit: 429, retry: 503 } as const;
+function response(data: object, code = 200) {
+  return Response.json(data, {
+    status: code,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, nofollow",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
+}
+
+function result(outcome: SpaceReceipt | SpaceError) {
+  return typeof outcome === "string" ? response({ ok: false, error: outcome }, status[outcome]) : response(outcome);
+}
+
+async function readCommand(request: Request) {
+  if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
+    || Number(request.headers.get("content-length")) > SPACE_LIMITS.requestBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const bytes = new Uint8Array(SPACE_LIMITS.requestBytes);
+  let length = 0;
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      if (length + chunk.value.length > bytes.length) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(chunk.value, length);
+      length += chunk.value.length;
+    }
+    const raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes.subarray(0, length));
+    const command = parseSpaceCommand(JSON.parse(raw));
+    // Compact JSON rejects repeated keys and rounded timestamps before the write.
+    return command && JSON.stringify(command) === raw ? { command, digest: await sha256Text(raw) } : null;
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// spec[impl shared-space.access]
+// The caller checks the session cookie, activation, origin, and request rate.
+// The contact code is a mailbox address. A person must share it to receive an
+// invitation. The API never looks up an address in the sign-in directory.
+export async function handleSpaces(
+  request: Request, db: D1DatabaseLike, accountId: string, authorizedTime: () => Promise<number | null>,
+): Promise<Response> {
+  try {
+    if (new URL(request.url).search || !accountId) return result("invalid");
+    const code = "vps_" + (await sha256Text("vapor-space-recipient-v1\n" + accountId)).slice(0, 32);
+    const expired = () => response({ ok: false, error: "unavailable" }, 401);
+    const target = request.headers.get("x-vapor-space");
+    const reader = request.headers.get("x-vapor-space-reader");
+    if (request.method === "GET") {
+      const nowMs = await authorizedTime();
+      if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
+      const store = d1Spaces(db, { id: accountId, code }, nowMs);
+      if (target === null && reader === null) {
+        const index = await store.index();
+        return index ? response(index) : result("unavailable");
+      }
+      if (!spaceId(target) || code !== reader) return result("unavailable");
+      const detail = await store.detail(target);
+      if (!detail) return result("unavailable");
+      if (detail.offers.length > 0) {
+        // Never trust a package's name or permissions until its exact bytes verify.
+        const verified = await Promise.all(detail.offers.map(async offer =>
+          verifyAppRelease(offer.package).then(release => release.reusable).catch(() => false)));
+        detail.offers = detail.offers.filter((_, i) => verified[i]);
+        if (!await store.canReturn(detail)) return result("unavailable");
+      }
+      return response(detail);
+    }
+    if (request.method !== "POST" || target !== null || reader !== null) return result("invalid");
+    const parsed = await readCommand(request);
+    if (!parsed) return result("invalid");
+    const { command, digest } = parsed;
+    if (command.code !== code) return result("unavailable");
+    let release: AppRelease | null = null;
+    if (command.action === "offer") {
+      release = await verifyAppRelease(command.package).catch(() => null);
+      if (!release?.reusable) return result("invalid");
+    }
+    // A concurrent unrelated item edit can change the store version while
+    // preserving the reviewed audience and contribution. Recheck every rule.
+    for (let i = 0; i < 3; i++) {
+      // Read the clock and session after the body and any signature verification.
+      const nowMs = await authorizedTime();
+      if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
+      const store = d1Spaces(db, { id: accountId, code }, nowMs);
+      const prior = await store.receipt(command, digest);
+      if (prior) return result(prior);
+      const authority = await store.authority(command, release);
+      const refusal = spaceRefusal(command, authority, nowMs);
+      if (refusal) return result(await store.receipt(command, digest) ?? refusal);
+      const outcome = await store.commit({ command, digest, release, authority });
+      if (outcome) return result(outcome);
+    }
+    return result("retry");
+  } catch {
+    // A failed acknowledgement can follow a successful commit. Retry the same request ID.
+    return result("retry");
+  }
+}
