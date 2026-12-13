@@ -84,10 +84,9 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Built into Vapor",
     tone: "live",
     summary:
-      "See who claimed a task, answer a project question, and keep decisions where the next agent can find them.",
+      "Forum is the discussion view in your Field. Answer project questions and keep decisions for the next session.",
     to: "/forum",
-    cta: "Explore Vapor Forum",
-    repo: REPOS.forum,
+    cta: "See a project discussion",
   },
   {
     id: "developers",

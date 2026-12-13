@@ -131,7 +131,14 @@
   .fh-dashboard { min-height: 0; }
   .fh-summary td, .fh-summary th { padding: 8px 7px; }
   .fh-summary td:last-child, .fh-summary th:last-child { display: none; }
-  .fh-auth-source { padding: 7px 8px; gap: 7px; }
+  .fh-auth-source {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 7px 8px;
+    gap: 7px;
+  }
+  .fh-auth-meta { grid-row: 1 / 3; grid-column: 2; }
+  .fh-auth-emblem, .fh-auth-countdown { justify-self: center; }
   .fh-auth-inline-code { display: none; }
   .fh-code { gap: 4px; }
   .fh-code span { min-height: 40px; }

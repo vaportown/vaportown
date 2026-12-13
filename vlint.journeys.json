@@ -80,6 +80,11 @@
           "action": "Load /buildlog with a malformed capture response, then click Try the capture again to load the synthetic three-provider fixture.",
           "expect": "A readable recovery message and Markdown fallback appear; retry loads the synthetic dataset cleanly across all daily and 24-hour overlay charts and project matrix rows.",
           "image": "06-recovery.png"
+        },
+        {
+          "action": "Choose Try the capture again after a malformed response.",
+          "expect": "The synthetic data from three providers loads and the figures agree with the source records.",
+          "image": "07-synthetic-capture.png"
         }
       ],
       "run": [
@@ -114,6 +119,16 @@
           "image": "01-playing.png"
         },
         {
+          "action": "Switch from the roll to Avatars and select a part.",
+          "expect": "The address records the view. Each part has an icon, and the score text gives way to the animation.",
+          "image": "01-avatars.png"
+        },
+        {
+          "action": "Open Full view, press Escape, and return to the roll.",
+          "expect": "The animation fills the stage. Escape restores the controls without stopping playback or replacing the graphics surface.",
+          "image": "01-full-view.png"
+        },
+        {
           "action": "Choose Lo-fi rhythm and City pop harmony, reroll, rename the playing take, share it and reopen the local history.",
           "expect": "The new arrangement uses the selected drum kit and lead palette. The renamed link keeps the same notes and playhead. Reload restores the recipe, and the two heard pieces have distinct thumbnails, times and musical details.",
           "image": "09-history.png"
@@ -139,6 +154,11 @@
           "image": "04-editor.png"
         },
         {
+          "action": "Export the score, MIDI, mix, and stems.",
+          "expect": "The archive preserves the edited score, contains a MIDI file and aligned stems, and matches the separate WAV download.",
+          "image": "stems.png"
+        },
+        {
           "action": "Follow Docs, play the example, copy the skill, and open the example in the player.",
           "expect": "Leaving the player releases its audio context, worker and graphics. The guide shows the language, composing advice and the generated reference; the example sounds; the clipboard holds the agent skill; the example opens as a playing link.",
           "image": "05-docs.png"
@@ -154,6 +174,16 @@
           "image": "07-phone.png"
         },
         {
+          "action": "Tap Avatars on a 390 px phone.",
+          "expect": "The selected view opens with the playback controls.",
+          "image": "07-avatars.png"
+        },
+        {
+          "action": "Narrow the avatar view to 320 px and enter Full view.",
+          "expect": "The stage resizes to the phone and the page fits the viewport.",
+          "image": "07-avatars-narrow.png"
+        },
+        {
           "action": "Reroll into Ambient on the phone, then reopen history at 320 px.",
           "expect": "Both recipe selectors and Reroll & play fit in one row. The heard score can be recalled and the live code leaves the keyboard visible.",
           "image": "10-narrow.png"
@@ -167,6 +197,76 @@
           "action": "Open a signed link from edition one.",
           "expect": "It opens the desk it was made on, at its own address.",
           "image": "08-signed.png"
+        },
+        {
+          "action": "Press H at 1280 px.",
+          "expect": "The editor fits all 16 steps and three synth choices without sideways scrolling.",
+          "image": "synth-1280.png"
+        },
+        {
+          "action": "Choose Pluck at 1280 px and inspect the grid.",
+          "expect": "Each row has 16 pads and a waveform. Synth labels fit.",
+          "image": "synth-grid-1280.png"
+        },
+        {
+          "action": "Choose Pluck and move between pad rows at 800 px.",
+          "expect": "Each row has 8 pads and a waveform. Synth labels fit. Up and Down select the same column.",
+          "image": "synth-grid-800.png"
+        },
+        {
+          "action": "Preview a loop in scene B at 1280 px and adjust Warp.",
+          "expect": "The preview keeps its position in the bar. The score remains unchanged during the edit.",
+          "image": "synth-loop-1280.png"
+        },
+        {
+          "action": "Choose Add and play at 1280 px.",
+          "expect": "Scene B opens with the edited hook, the score includes the Warp value, and the master produces audio.",
+          "image": "synth-score-1280.png"
+        },
+        {
+          "action": "Lower the register, reopen the saved hook, add a second layer, and go back.",
+          "expect": "Editing keeps one hook. Adding another layer preserves both registers. Back restores the prior score.",
+          "image": "synth-layers.png"
+        },
+        {
+          "action": "Tap Synth hook at 390 px.",
+          "expect": "The editor fits all 16 steps and three synth choices without sideways scrolling.",
+          "image": "synth-390.png"
+        },
+        {
+          "action": "Choose Pluck and move between pad rows at 390 px.",
+          "expect": "Each row has 4 pads and a waveform. Synth labels fit. Up and Down select the same column.",
+          "image": "synth-grid-390.png"
+        },
+        {
+          "action": "Preview a loop in scene B at 390 px and adjust Warp.",
+          "expect": "The preview keeps its position in the bar. The score remains unchanged during the edit.",
+          "image": "synth-loop-390.png"
+        },
+        {
+          "action": "Choose Add and play at 390 px.",
+          "expect": "Scene B opens with the edited hook, the score includes the Warp value, and the master produces audio.",
+          "image": "synth-score-390.png"
+        },
+        {
+          "action": "Tap Synth hook at 320 px.",
+          "expect": "The editor fits all 16 steps and three synth choices without sideways scrolling.",
+          "image": "synth-320.png"
+        },
+        {
+          "action": "Choose Pluck and move between pad rows at 320 px.",
+          "expect": "Each row has 4 pads and a waveform. Synth labels fit. Up and Down select the same column.",
+          "image": "synth-grid-320.png"
+        },
+        {
+          "action": "Preview a loop in scene B at 320 px and adjust Warp.",
+          "expect": "The preview keeps its position in the bar. The score remains unchanged during the edit.",
+          "image": "synth-loop-320.png"
+        },
+        {
+          "action": "Choose Add and play at 320 px.",
+          "expect": "Scene B opens with the edited hook, the score includes the Warp value, and the master produces audio.",
+          "image": "synth-score-320.png"
         }
       ],
       "run": [
@@ -284,12 +384,12 @@
       "steps": [
         {
           "action": "Open the homepage and read the opening.",
-          "expect": "The hero replays Mac menu bar dispatch and lets the visitor pause at a Vapor Browser sign-in with an iPhone alert.",
+          "expect": "The hero replays Mac dispatch. Static and interactive text agree on a one-prompt Mission. A project discussion links to Forum, where published examples stay separate from answers on the host.",
           "image": "00-home.png"
         },
         {
           "action": "Follow Walk through a Mission and read the checkpoint after the synth guide’s first pass.",
-          "expect": "The example shows 500 fuel spent from 400 and names the musician’s question.",
+          "expect": "The example shows 500 fuel spent from 400 and names the musician’s question. The guide and Markdown distinguish the Mission, a reusable Workflow, a session, and its trail.",
           "image": "00-mission-question.png"
         },
         {
@@ -309,12 +409,12 @@
         },
         {
           "action": "Follow The CLI; use arrow keys across its terminal examples and copy the two-machine commands.",
-          "expect": "The CLI page opens at /harness, keyboard tabs reveal the account and SSH examples, and the copied commands carry no shell prompt.",
+          "expect": "The CLI lists vapor sessions once. Keyboard tabs reveal harness and SSH examples. If the clipboard refuses a write, the reader can retry and copy the SSH commands without a shell prompt.",
           "image": "01-cli.png"
         },
         {
           "action": "Follow The app, inspect the Mac and iOS screens plus the routing and plugin examples, and copy both.",
-          "expect": "All eight Mac captures decode at twice their declared dimensions with text alternatives. The iOS views appear, the copied rules are valid TOML, and the plugin imports node:fs.",
+          "expect": "The tour gives the Mac shortcuts for filtering, starting a session, and opening Rex. All eight Mac captures decode at twice their declared dimensions with text alternatives. The iOS views appear, the copied rules are valid TOML, and the plugin imports node:fs.",
           "image": "02-mac-app.png"
         },
         {
@@ -328,8 +428,13 @@
           "image": "04-browser.png"
         },
         {
+          "action": "Open Studio and inspect the app icons.",
+          "expect": "Vapor and Vapor Browser appear in the native app strip. The Browser mark uses a solid sky.",
+          "image": "studio-family.png"
+        },
+        {
           "action": "Open Forum from Studio and follow the terminal and Mac instructions.",
-          "expect": "The page shows how to read project questions in the terminal, answer on the signed Mac app, and recognize overlapping file paths.",
+          "expect": "The Studio card leads to Forum in the Field. The page shows how to read a project question, answer it on Mac, and find the decision on the host with vapor search Lantern.",
           "image": "studio-open-forum.png"
         },
         {
@@ -356,6 +461,11 @@
           "action": "Open the homepage on the phone.",
           "expect": "The Mac animation and iPhone fit the column and the demo controls and full sample prompt remain available.",
           "image": "07-home-phone.png"
+        },
+        {
+          "action": "Continue to two-step verification on a phone.",
+          "expect": "The sign-in window fits and the Authenticator name stays on one line.",
+          "image": "08-handoff-phone.png"
         },
         {
           "action": "Open the browser page on the phone.",
@@ -405,13 +515,23 @@
         "apps/web/src/routes/DownloadPage.tsx",
         "apps/web/src/components/ProductShot.tsx",
         "apps/web/src/components/TerminalFrame.tsx",
+        "apps/web/src/components/CodeBlock.tsx",
+        "apps/web/src/components/CodeCopyButton.tsx",
+        "apps/web/src/data/product.ts",
         "apps/web/src/components/AppShell.tsx",
         "apps/web/src/router.tsx",
         "apps/web/src/components/BrowserHandoffDemo.tsx",
         "apps/web/src/components/MissionPreview.tsx",
         "apps/web/src/components/mission-preview.css",
         "apps/web/src/data/docs.ts",
-        "apps/web/src/components/WorkflowDemo.tsx"
+        "apps/web/src/data/work.ts",
+        "apps/web/src/data/marketing-markdown.ts",
+        "apps/web/blog/landing-prerender.mjs",
+        "apps/web/src/components/WorkflowDemo.tsx",
+        "apps/web/src/styles/vapor.css",
+        "apps/web/src/styles/superlogical.css",
+        "apps/web/src/components/browser-handoff.css",
+        "scripts/landing-journey.mjs"
       ]
     },
     "enterprise-booking": {
@@ -588,6 +708,36 @@
       "start": "Serve a fresh build with scripts/serve-cloud-journeys.mjs. Set VAPOR_URL to its loopback address and run with the pinned Chromium.",
       "steps": [
         {
+          "action": "With reduced motion on, choose Sign in by keyboard.",
+          "expect": "The Mac displays the sign-in form and the iPhone notification asks for sign-in on that Mac.",
+          "image": "coastal-handoff.png"
+        },
+        {
+          "action": "Choose Verify.",
+          "expect": "The phone shows the Authenticator code while the Mac waits for it.",
+          "image": "coastal-verify.png"
+        },
+        {
+          "action": "Choose Resume.",
+          "expect": "The staging checks continue after the browser returns to the agent.",
+          "image": "coastal-resume.png"
+        },
+        {
+          "action": "Choose Teach.",
+          "expect": "The phone shows the running session while the demonstration opens the staging checks.",
+          "image": "coastal-teach.png"
+        },
+        {
+          "action": "Choose Review.",
+          "expect": "The Mac and iPhone both show the result of the staging checks.",
+          "image": "coastal-result.png"
+        },
+        {
+          "action": "Enlarge the iPhone at Review, then press Escape.",
+          "expect": "The session shows the result. Next step is disabled, and Escape returns focus to Enlarge iPhone.",
+          "image": "coastal-session.png"
+        },
+        {
           "action": "Open the Mac detail at Dispatch.",
           "expect": "The desktop paints its local artwork with the menu bar, Dock, and Rex window in place. Escape returns focus to Enlarge Mac.",
           "image": "coastal-mac-desktop.png"
@@ -598,9 +748,19 @@
           "image": "coastal-home-screen.png"
         },
         {
+          "action": "Select the third Home Screen page.",
+          "expect": "The app grid changes and the dock keeps its four icons.",
+          "image": "coastal-home-page-three.png"
+        },
+        {
           "action": "Switch to page two at 320px. Open and dismiss Search, advance to the notification, dismiss the device and replay the demo.",
           "expect": "The second page has its own apps, search returns focus to the page control, and the sign-in and verification steps still work.",
           "image": "coastal-app-icons.png"
+        },
+        {
+          "action": "Close the inspector and return to Dispatch at 320 px.",
+          "expect": "Focus returns to the phone control. The demo fits the viewport and plays when requested.",
+          "image": "coastal-phone.png"
         }
       ],
       "run": [
@@ -613,7 +773,17 @@
         "packages/mockups/src/macos-chrome.ts",
         "packages/mockups/src/webgl/coastal-browser.ts",
         "packages/mockups/src/webgl/coastal-phone.ts",
-        "scripts/navigation-journey.mjs"
+        "scripts/navigation-journey.mjs",
+        "packages/mockups/src/CoastalDemo.tsx",
+        "packages/mockups/src/coastal-story.ts",
+        "packages/mockups/src/styles/coastal-demo.css",
+        "packages/mockups/src/webgl/canvas-renderer.ts",
+        "packages/mockups/src/webgl/desk-iphone.ts",
+        "packages/phonemock/src/iphone.ts",
+        "packages/mockups/test/coastal-choreography.test.ts",
+        "scripts/navigation-assertions.mjs",
+        "packages/mockups/src/webgl/mac-desktop-artwork.ts",
+        "packages/mockups/test/mac-desktop-artwork.test.ts"
       ]
     },
     "navigate-vapor-town": {
@@ -621,9 +791,19 @@
       "start": "Build first and serve scripts/serve-cloud-journeys.mjs. Set VAPOR_URL to its loopback origin. Provision the lockfile browser with npx --no-install playwright-core install chromium. Synthetic signed-out API replies and a disposable muted headless profile keep this journey read-only. Linux uses the pinned SwiftShader backend; reproduce that path locally with node scripts/navigation-journey.mjs --section=orbit --software-webgl. Orbit closes the navigation browser and starts separate owned browsers for coarse and fine cases at CSS 1440x1000. Navigation and native graphics use DPR 1; software Orbit uses DPR 0.5 while preserving real shaders, controls and CSS layout. The progressive preview exposes aria-busy until a complete scene frame is rendered. Readiness, captures and graphics actions use a bounded 45s software budget (15s for native graphics); navigation UI waits remain 10s, and actual canvas, drag and wheel assertions remain mandatory.",
       "steps": [
         {
+          "action": "Open the CLI guide at 1440 px.",
+          "expect": "The primary navigation offers Docs from the header.",
+          "image": "00-desktop-navigation.png"
+        },
+        {
           "action": "Inspect desktop navigation, open Docs on roomy and compact desktops, inspect untouched rows, hover a guide, and reach the final row with the keyboard.",
           "expect": "Every visible label and description meets WCAG AA against its computed background, the menu fits the viewport, and all guides are reachable without page overflow.",
           "image": "01-docs-open.png"
+        },
+        {
+          "action": "Open Appearance, choose palettes and modes, then return to System.",
+          "expect": "The palette and mode controls meet the contrast target and keep their selected state.",
+          "image": "01c-appearance-open.png"
         },
         {
           "action": "Type a few letters from a guide or mobile destination. Correct an empty result and select a match.",
@@ -651,9 +831,19 @@
           "image": "05-narrow-navigation.png"
         },
         {
-          "action": "Step through dispatch, browser sign-in, authenticator verification, control return, recording staging checks, and the result. Enlarge the iPhone, switch home screen pages, advance the story, then dismiss and replay.",
-          "expect": "The Mac and iPhone show the same task. The enlarged phone shows distinct app pages. Escape restores keyboard focus, and reduced-motion playback advances on request.",
-          "image": "coastal-handoff.png"
+          "action": "Correct an empty phone navigation search to dwnld.",
+          "expect": "Download appears. Tapping the result closes the drawer and opens the download page.",
+          "image": "04b-filter-phone.png"
+        },
+        {
+          "action": "Open a missing guide on desktop, drag across the background, and dismiss the atmosphere controls.",
+          "expect": "The response is a 404. The title and Vapor home link fit beside the interactive background.",
+          "image": "not-found.png"
+        },
+        {
+          "action": "Narrow the missing guide to 320 by 568 px and choose Vapor home.",
+          "expect": "The title, home link, and atmosphere controls remain reachable. The link opens the homepage.",
+          "image": "not-found-phone.png"
         },
         {
           "action": "Open the homepage on a roomy desktop, wait for the rendered canvas, inspect the coastal time-of-day and sea-state controls, switch to Stars and cycle sea turbulence, clear the sky, speed time up, open and dismiss the island journal, look closer at Vapor Town and return to the desk with Escape, return to live island time, ask for the precise location while the browser refuses it, allow it, then turn local weather off, drag Orbit, release it, scroll with the wheel, resize to compact desktop and phone, and compare a roomy coarse-pointer screen.",
@@ -663,7 +853,8 @@
       ],
       "run": [
         "node",
-        "scripts/navigation-journey.mjs"
+        "scripts/navigation-journey.mjs",
+        "--section=docs,appearance,typography,search,mobile,recovery,orbit"
       ],
       "sources": [
         "packages/ui/src/SiteHeader.tsx",
@@ -691,13 +882,11 @@
         "packages/mockups/src/webgl/macbook-geometry.ts",
         "scripts/navigation-journey.mjs",
         "scripts/navigation-assertions.mjs",
-        "packages/mockups/src/CoastalDemo.tsx",
         "packages/mockups/src/webgl/canvas-renderer.ts",
         "packages/mockups/src/webgl/desk-iphone.ts",
         "packages/phonemock/src/iphone.ts",
         "packages/mockups/src/webgl/coastal-phone.ts",
-        "packages/mockups/src/webgl/coastal-browser.ts",
-        "packages/phonemock/src/home-screen.ts"
+        "packages/mockups/src/webgl/coastal-browser.ts"
       ]
     },
     "mix-a-dj-set": {
@@ -762,6 +951,11 @@
           "image": "03-post-verification.png"
         },
         {
+          "action": "Read the rest of the verification essay.",
+          "expect": "The second capture continues through the conclusion with annotations beside their paragraphs.",
+          "image": "03-post-verification-end.png"
+        },
+        {
           "action": "Open the terminal handoff essay. Try each review decision, select a managed pane, and inspect the last check before switching.",
           "expect": "Each choice names the relevant tool. The timeline explains the final check and the margin notes stay beside the text.",
           "image": "04-post-rex.png"
@@ -775,6 +969,11 @@
           "action": "Visit an unknown essay URL (/blog/no-such-essay), follow Vapor home and Blog, and inspect the index and selected essays on a 320px phone.",
           "expect": "Unknown slugs return 404 with a link home. On a 320px phone margin notes stack below their paragraphs and each essay fits the screen.",
           "image": "06-blog-phone.png"
+        },
+        {
+          "action": "Read the end of the subscription essay on a phone.",
+          "expect": "The last figure and the end of the essay fit the 320 px layout.",
+          "image": "06-blog-phone-end.png"
         }
       ],
       "run": [
@@ -842,7 +1041,7 @@
         },
         {
           "action": "Open the workstation bootstrapper and switch to Linux x86_64.",
-          "expect": "Non-root install and update commands update live without macOS-only browser flags.",
+          "expect": "Linux excludes Vapor Browser. Selecting only Antigravity counts one login. A delayed clipboard response for an earlier script cannot mark the selected one copied.",
           "image": "03f-workstation-bootstrap.png"
         },
         {
@@ -856,6 +1055,11 @@
           "image": "03h-transcript-scrubber.png"
         },
         {
+          "action": "Open the crawler guidance builder and inspect the generated rules.",
+          "expect": "The output lists Claude-SearchBot and fits the page.",
+          "image": "03i-crawler-guidance.png"
+        },
+        {
           "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",
           "expect": "The dedicated comparison renders its side-by-side matrix and FAQs, unknown comparison slugs recover to /compare, and .md mirrors return 200.",
           "image": "04-compare-codex-claude.png"
@@ -866,8 +1070,19 @@
           "image": "04b-forum-thread.png"
         },
         {
-          "action": "Open /models, /templates, /directory, and the llms.txt & AI crawler builder, plus recover from /models/no-such-model and /templates/no-such-template.",
-          "expect": "Four-bucket cache rate simulators, portable AGENTS.md blueprints with SVG badges, the complete site directory, and AI crawler robots.txt outputs render without overflow and recover cleanly from unknown slugs."
+          "action": "Read a model pricing guide and follow the recovery link from an unknown model.",
+          "expect": "The guide fits the viewport. All model pricing guides returns to /models.",
+          "image": "04c-model-rates.png"
+        },
+        {
+          "action": "Read the TypeScript stack template and open an unknown template.",
+          "expect": "The template fits the viewport. All stack blueprints returns to /templates.",
+          "image": "04d-template.png"
+        },
+        {
+          "action": "Open the site directory.",
+          "expect": "The directory shows its technical index without horizontal scrolling.",
+          "image": "04e-directory.png"
         },
         {
           "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
@@ -888,6 +1103,8 @@
         "apps/web/src/routes/TemplatesPage.tsx",
         "apps/web/src/routes/DirectoryPage.tsx",
         "apps/web/src/styles/tools.css",
+        "apps/web/src/components/CodeBlock.tsx",
+        "apps/web/src/components/CodeCopyButton.tsx",
         "apps/web/src/data/tool-nav.ts",
         "apps/web/src/data/tools/catalog.ts",
         "apps/web/src/data/compare-nav.ts",
@@ -916,8 +1133,13 @@
       "steps": [
         {
           "action": "Open the library and follow the guide check on a desktop.",
-          "expect": "The article shows its commands and release diagram, and Back returns to Workflows. Opening a pinned step selects it directly.",
+          "expect": "The catalog defines a Workflow. The article shows its commands and release diagram, and Back returns to Workflows. Opening a pinned step selects it directly.",
           "image": "desktop.png"
+        },
+        {
+          "action": "Open the standalone diagram on desktop. Expand the rehearsal and inspect Wait for answer.",
+          "expect": "The rehearsal shows all six lines on request. The next step keeps the revision in its link and opens without a script or form.",
+          "image": "desktop-rehearsal.png"
         },
         {
           "action": "Read the same system on a narrow phone in dark appearance.",
@@ -925,9 +1147,19 @@
           "image": "phone.png"
         },
         {
+          "action": "Open the standalone diagram on a phone. Expand the rehearsal and inspect Wait for answer.",
+          "expect": "The rehearsal shows all six lines on request. The next step keeps the revision in its link and opens without a script or form.",
+          "image": "phone-rehearsal.png"
+        },
+        {
           "action": "Open the guide with JavaScript disabled.",
           "expect": "The first document includes the guide and step links. Filters, empty results and Reset work with JavaScript disabled.",
           "image": "without-js.png"
+        },
+        {
+          "action": "Open the standalone diagram with JavaScript disabled. Expand the rehearsal and inspect Wait for answer.",
+          "expect": "The rehearsal shows all six lines on request. The next step keeps the revision in its link and opens without a script or form.",
+          "image": "without-js-rehearsal.png"
         }
       ],
       "run": [
@@ -938,6 +1170,8 @@
         "apps/web/src/routes/SystemsPage.tsx",
         "apps/web/src/data/systems.ts",
         "apps/web/src/data/system-nav.ts",
+        "apps/web/src/data/work.ts",
+        "apps/web/src/data/workflow-catalog.ts",
         "apps/web/blog/build.mjs",
         "scripts/systems-journey.mjs"
       ]

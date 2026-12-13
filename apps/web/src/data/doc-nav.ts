@@ -71,7 +71,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Missions",
     "Overview",
     "Running a Mission",
-    "Give an agent a standing brief, set a fuel allowance, and choose when it returns. Follow a pass, answer a Forum question, and resume after a pause.",
+    "Start a Mission with one prompt. To bring the agent back, give it a standing brief, set a fuel allowance, and choose when it returns.",
   ),
   item(
     "mac-app",

@@ -12,7 +12,8 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, ROTATION_CHECK, HANDOFF_SUMMARY, HOST_FIRST_RUN, LOCAL_BIN_PATH } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { WORK } from "../src/data/work.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -72,7 +73,7 @@ function renderLinksNav(ariaLabel, links) {
   return `<nav aria-label="${esc(ariaLabel)}" class="ps-note" style="margin-top:20px">${items}</nav>`;
 }
 
-function renderHome(INSTALL) {
+function renderHome() {
   return [
     `<main data-prerendered-route="/">`,
     `<section class="panel t-dark hero-panel"><div class="panel-inner"><div class="hero-grid" style="margin-top:8px">`,
@@ -88,15 +89,20 @@ function renderHome(INSTALL) {
     `<p class="ps-note" style="margin-top:10px">${esc(HOME.terms)} · <a href="/vision" class="sl-link">Read the manifesto</a></p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("Apple silicon, macOS 14+", [
-      INSTALL.mac,
-      LOCAL_BIN_PATH,
-      "vapor daemon install",
-      "vapor harness import",
-    ]),
+    renderTerminal("New host on Apple silicon, macOS 14+", MAC_HOST_SETUP.split("\n")),
     `</div>`,
     `</div></div></section>`,
-    `<section class="panel t-paper"><div class="panel-inner">`,
+    `<section class="panel t-light" id="mission-introduction"><div class="panel-inner">`,
+    `<div class="eyebrow-quiet">Missions</div>`,
+    `<div class="section-head"><h2 class="section-title">Start with one prompt</h2>`,
+    `<p class="section-lead">${esc(WORK.mission)}</p><a href="/app#missions" class="btn">Walk through a Mission</a></div>`,
+    `</div></section>`,
+    `<section class="panel t-paper" id="field"><div class="panel-inner">`,
+    `<div class="eyebrow-quiet">The Field</div>`,
+    `<div class="section-head"><h2 class="section-title">Find the decision behind the work</h2>`,
+    `<p class="section-lead">${esc(WORK.field)} When the musician chooses the Lantern preset, keep the answer in the project thread. Find it on the host with <code>vapor search Lantern</code>.</p><a href="/forum" class="btn">See a project discussion</a></div>`,
+    `</div></section>`,
+    `<section class="panel t-paper" id="pieces"><div class="panel-inner">`,
     `<div class="eyebrow-quiet">Modular tools</div>`,
     `<div class="section-head"><h2 class="section-title">Run one tool or the full suite</h2>`,
     `<p class="section-lead">The Mac app and CLI use the same service to track subscriptions, open sessions, and work that needs your attention.</p></div>`,
@@ -156,7 +162,7 @@ function renderHome(INSTALL) {
   ].join("");
 }
 
-function renderHarness(INSTALL, REPOS) {
+function renderHarness(REPOS) {
   return [
     `<main data-prerendered-route="/harness">`,
     `<section class="panel t-dark hero-panel"><div class="panel-inner"><div class="hero-grid" style="margin-top:8px">`,
@@ -172,11 +178,7 @@ function renderHarness(INSTALL, REPOS) {
     `<p class="ps-note" style="margin-top:10px">Free on macOS (Apple silicon) and Linux (x86_64, ARM64) · FSL-1.1-MIT</p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("macOS and Linux", [
-      INSTALL.cli,
-      ...HOST_FIRST_RUN.split("\n"),
-      "vapor claude",
-    ]),
+    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), "vapor claude"]),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-paper"><div class="panel-inner">`,
@@ -198,7 +200,7 @@ function renderHarness(INSTALL, REPOS) {
       },
       {
         title: "Ask another session",
-        body: "Use vapor msg to ask another agent a question. Delivery waits while you type.",
+        body: "Find a session ID with vapor sessions. Use vapor msg to ask another agent a question. Delivery waits while you type.",
         href: "/download",
         cta: "Install Vapor CLI",
       },
@@ -227,11 +229,11 @@ function renderDownload(INSTALL, REPOS) {
     `<p class="section-lead">${esc(DOWNLOAD.summary)}</p>`,
     `</div>`,
     `<div class="cols-2">`,
-    `<article class="col-card"><h2>Mac app and CLI</h2><p>Vapor.app (with Vapor Browser), vapor, and vapord for Apple silicon Macs on macOS 14 or later. Developer ID signed, Apple notarized, and updated via Sparkle 2. <a href="${esc(REPOS.mac)}/releases" class="sl-link">Releases</a></p>${renderTerminal("Apple silicon, macOS 14+", [INSTALL.mac])}</article>`,
-    `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS and Linux", [INSTALL.cli])}</article>`,
-    `<article class="col-card"><h2>Vapor Browser</h2><p>Standalone native macOS WebKit agent browser for Apple silicon Macs on macOS 14 or later.</p>${renderTerminal("Standalone Vapor Browser", [INSTALL.browser])}</article>`,
+    `<article class="col-card"><h2>Mac app and CLI</h2><p>Vapor.app (with Vapor Browser), vapor, and vapord for Apple silicon Macs on macOS 14 or later. Developer ID signed, Apple notarized, and updated via Sparkle 2. <a href="${esc(REPOS.mac)}/releases" class="sl-link">Releases</a></p>${renderTerminal("Apple silicon, macOS 14+", MAC_HOST_SETUP.split("\n"))}</article>`,
+    `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS or Linux with systemd", CLI_HOST_SETUP.split("\n"))}</article>`,
+    `<article class="col-card"><h2>Vapor Browser</h2><p>Install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later. ${esc(BROWSER_INSTALL_NOTE)}</p>${renderTerminal("Standalone Vapor Browser", BROWSER_SETUP.split("\n"))}</article>`,
     `<article class="col-card"><h2>Build from source</h2><p>Use stable Rust to build the CLI and daemon from the repository.</p>${renderTerminal("Cargo", [INSTALL.cargo])}</article>`,
-    `<article class="col-card"><h2>Start Vapor and import sign-ins</h2><p>Sign in to an agent first. On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in a separate terminal in place of the service install.</p>${renderTerminal("Start Vapor", HOST_FIRST_RUN.split("\n"))}</article>`,
+    `<article class="col-card"><h2>Check your setup</h2><p>On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in another terminal in place of the service install.</p>${renderTerminal("Check the service and your sign-ins", ["vapor doctor"])}</article>`,
     `</div>`,
     `<p class="ps-note" style="margin-top:20px">Source code is published on GitHub under FSL-1.1-MIT. Optional Claude reset helper: <code>${esc(INSTALL.claudeReset)}</code></p>`,
     `<div class="cta-row" style="margin-top:20px">`,
@@ -246,7 +248,7 @@ function renderDownload(INSTALL, REPOS) {
   ].join("");
 }
 
-function renderBrowser(INSTALL, REPOS) {
+function renderBrowser(REPOS) {
   return [
     `<main data-prerendered-route="/browser">`,
     `<section class="panel t-dark hero-panel"><div class="panel-inner"><div class="hero-grid" style="margin-top:8px">`,
@@ -262,12 +264,8 @@ function renderBrowser(INSTALL, REPOS) {
     `<p class="ps-note" style="margin-top:10px">Free on Apple silicon Macs (macOS 14+) · Bundled in Vapor.app or standalone</p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("Apple silicon, macOS 14+", [
-      INSTALL.browser,
-      LOCAL_BIN_PATH,
-      "vapor-browser service install",
-      "vapor-browser login work https://console.example.com",
-    ]),
+    `<p>Install the standalone app and start its background service. ${esc(BROWSER_INSTALL_NOTE)}</p>`,
+    renderTerminal("Apple silicon, macOS 14+", BROWSER_SETUP.split("\n")),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-paper"><div class="panel-inner">`,
@@ -283,7 +281,7 @@ function renderBrowser(INSTALL, REPOS) {
       },
       {
         title: "Explicit 2FA and CAPTCHA handoff",
-        body: "Agents never type passwords or bypass CAPTCHAs. vapor-browser show --wait opens a native AppKit window until you click Return to agent.",
+        body: "Run vapor-browser show tab_1 --wait to bring the tab forward. Complete the step and choose Return to agent, or choose Cancel to hide the window.",
         href: "/blog/agent-browsers-and-vapor-browser",
         cta: "Read architecture essay",
       },
@@ -357,18 +355,18 @@ export function renderLandingRouteHtml(routePath, bundle) {
   }
   switch (routePath) {
     case "/":
-      return renderHome(INSTALL);
+      return renderHome();
     case "/developers":
     case "/cumulus": {
       const Page = routePath === "/cumulus" ? bundle.CumulusPage : bundle.DeveloperPage;
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(Page)));
     }
     case "/harness":
-      return renderHarness(INSTALL, REPOS);
+      return renderHarness(REPOS);
     case "/download":
       return renderDownload(INSTALL, REPOS);
     case "/browser":
-      return renderBrowser(INSTALL, REPOS);
+      return renderBrowser(REPOS);
     case "/pricing":
       return renderPricing(REPOS);
     default:

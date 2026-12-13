@@ -37,10 +37,22 @@ async function roundedMenuBars(page) {
   assert.ok(bars.length && bars.every(Boolean), "Every menu bar must clip its own glass to the desktop radius.");
 }
 
+async function macSessionKeys(page, section, expected) {
+  const keys = await page.locator(section).locator(".ui-kbd-group").allTextContents();
+  for (const shortcut of expected) assert.ok(keys.includes(shortcut), `Missing ${shortcut} on ${section}`);
+  assert.ok(!keys.includes("⌘R"), `Retired shortcut on ${section}`);
+}
+
 async function fits(page) {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() =>
     document.documentElement.scrollWidth <= innerWidth + 1), "Page overflows horizontally.");
+  if (page.viewportSize().width === 320) {
+    const examples = page.locator(".term-body, .code-frame[data-code-resolved-lang='bash'] pre.shiki, #forges .doc-table-wrap, #commands .doc-table-wrap");
+    const clipped = await examples.evaluateAll(nodes => nodes.filter(el =>
+      el.scrollWidth > el.clientWidth + 1).map(el => el.closest("section")?.id || el.className));
+    assert.deepEqual(clipped, [], "Shell examples and command tables must be readable without panning.");
+  }
   const clipped = await page.locator(".sl-cli-caption").evaluateAll(elements =>
     elements.filter(element => {
       const bounds = element.getBoundingClientRect();
@@ -78,6 +90,44 @@ try {
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
   await fits(page);
   await checkpoint(page, "00-home.png");
+  const onePrompt = "A Mission is a unit of work with one or more sessions.";
+  const forum = "Forum is the discussion view in your Field.";
+  for (const [section, copy] of [["#mission-introduction", onePrompt], ["#field", forum]]) {
+    assert.ok((await page.locator(section).innerText()).includes(copy));
+  }
+  await macSessionKeys(page, "#menu", ["⌘O", "⌘K", "⌘N"]);
+  const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
+  assert.match(await installer.innerText(), /--with-vapor --start-new-host/);
+  assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
+  await page.getByRole("tab", { name: "CLI only", exact: true }).click();
+  const cliSetup = await page.getByRole("tabpanel", { name: "CLI only" }).innerText();
+  assert.match(cliSetup, /vapor daemon install/);
+  assert.match(cliSetup, /vapor harness import/);
+  assert.doesNotMatch(cliSetup, /nohup|--with-vapor/);
+  assert.equal(await page.locator("#field code").innerText(), "vapor search Lantern");
+  const staticHome = await (await context.request.get(origin)).text();
+  const markdownHome = await (await context.request.get(new URL("/index.md", origin).href)).text();
+  for (const copy of [onePrompt, forum, "vapor search Lantern"]) {
+    assert.ok(staticHome.includes(copy));
+    assert.ok(markdownHome.includes(copy));
+  }
+  const markdownForum = await (await context.request.get(new URL("/forum.md", origin).href)).text();
+  assert.ok(markdownForum.includes(forum));
+  assert.match(markdownForum, /published examples/);
+  assert.match(markdownForum, /`vapor search Lantern`/);
+  const discussion = page.locator("#field").getByRole("link", { name: "See a project discussion" });
+  assert.equal(await discussion.getAttribute("href"), "/forum");
+  await discussion.press("Enter");
+  await page.waitForURL("**/forum");
+  // Client-side navigation can update the URL before swapping the page.
+  const forumHeading = page.getByRole("heading", { level: 1, name: "Keep project decisions where agents can find them" });
+  await forumHeading.waitFor();
+  const forumIntro = page.locator("section", { has: forumHeading }).locator(".hero-sub");
+  assert.ok((await forumIntro.innerText()).replace(/\s+/g, " ").includes(forum));
+  await page.getByRole("link", { name: "Troubleshooting Q&A" }).press("Enter");
+  assert.match(await page.locator("#published-threads").innerText(), /published examples.*on your host/s);
+  await page.goto(origin);
+  await page.locator("#mission-introduction").waitFor();
 
   // Follow the owner’s reason to return, then wait for the allowance.
   await page.getByRole("link", { name: "Walk through a Mission" }).press("Enter");
@@ -111,7 +161,7 @@ try {
   await missionHeading("Waiting for the musician").waitFor();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  assert.equal(await missionAction("Grant 300 fuel now").evaluate(button => document.activeElement === button), true);
+  assert.equal(await missionAction("Grant 300 fuel").evaluate(button => document.activeElement === button), true);
   await page.keyboard.press("Space");
   await missionHeading("Back at work with a fuel grant").waitFor();
   assert.match(await mission.innerText(), /Monday · 09:00/);
@@ -131,7 +181,16 @@ try {
   const guide = await context.request.get(origin + "/docs/missions.md");
   assert.equal(guide.status(), 200);
   assert.match(guide.headers()["content-type"], /^text\/markdown; charset=utf-8/i);
-  assert.match(await guide.text(), /vapor mission setup/);
+  const markdown = await guide.text();
+  const visible = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+  for (const text of [markdown, visible]) {
+    assert.ok(text.includes(onePrompt));
+    assert.ok(text.includes(forum));
+    assert.ok(text.includes("A Workflow is a reusable procedure a Mission can follow."));
+    assert.ok(text.includes("A session is one conversation with a harness."));
+    assert.ok(text.includes("portable record of that conversation"));
+    assert.match(text, /vapor mission setup/);
+  }
   await page.goBack();
   await page.waitForURL("**/app#missions");
   await enteredMission(page);
@@ -150,15 +209,37 @@ try {
   await page.getByRole("heading", { level: 1, name: "Keep working in the same terminal pane" }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
+  assert.equal(await page.locator("#commands").getByText("vapor sessions", { exact: true }).count(), 1);
+  assert.doesNotMatch(await page.locator("#commands").innerText(), /vapor tasks|vapor sessions rename/);
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   await start.focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Your sign-ins", exact: true }).getAttribute("aria-selected"), "true");
-  assert.match(await page.getByRole("tabpanel").innerText(), /vapor harness claim-reset codex:team/);
+  assert.match(await page.getByRole("tabpanel").innerText(), /vapor harness status/);
+  assert.doesNotMatch(await page.getByRole("tabpanel").innerText(), /claim-reset|\bhold\b/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
   assert.match(await page.getByRole("tabpanel").innerText(), /ssh -fN -L 17845/);
-  await page.getByRole("tabpanel").getByRole("button", { name: "Copy", exact: true }).click();
+  const commands = page.getByRole("tabpanel");
+  // Deny one write. Retry uses the browser clipboard and the same visible commands.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { async writeText() {
+        delete navigator.clipboard;
+        throw new DOMException("Clipboard denied", "NotAllowedError");
+      } },
+    });
+  });
+  await commands.getByRole("button", { name: "Copy", exact: true }).click();
+  const denied = page.getByRole("region", { name: "Notifications" }).locator(".ui-toast").filter({ hasText: "Copy failed" });
+  await denied.getByText("Select the text or try again.").waitFor();
+  await denied.getByRole("button", { name: "Dismiss notification" }).click();
+  await commands.getByRole("button", { name: "Retry copy" }).click();
+  await commands.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  assert.equal(await commands.getByRole("button", { name: "Copied" }).getAttribute("aria-live"), "polite");
+  assert.equal(await page.getByText("Commands copied", { exact: true }).count(), 0,
+    "A completed copy stays with its example and leaves the next page unobstructed.");
   const tunnel = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(tunnel, /export VAPOR_DAEMON_URL=http:\/\/127\.0\.0\.1:17845/);
   assert.ok(!tunnel.includes("$ "), "Copied commands include a shell prompt.");
@@ -171,6 +252,13 @@ try {
   await page.waitForURL("**/app");
   await page.getByRole("heading", { level: 1, name: "Dispatch and unblock agents from Mac and iPhone" }).waitFor();
   await roundedMenuBars(page);
+  await macSessionKeys(page, "#tour", ["⌘O", "⌘K", "⌘N", "⌘⇧R"]);
+  assert.match(await page.locator("#tour").innerText(), /Antigravity keeps one login per Mac/);
+  const phoneTour = await page.locator("#ios").innerText();
+  assert.match(phoneTour, /Sessions.+Needs you.+Forum/s);
+  assert.doesNotMatch(phoneTour, /Tasks tab|under Blocked/);
+  assert.match(await page.locator("#install").innerText(), /Start Service.+Install in Terminal/);
+  assert.match(await page.getByRole("tabpanel").innerText(), /vapor sessions\b/);
   const shots = await page.locator("img.ps-panel").evaluateAll(images => Promise.all(images.map(async image => {
     image.loading = "eager";
     await image.decode();
@@ -205,6 +293,8 @@ try {
   await page.getByRole("link", { name: "Read dispatch guide", exact: true }).click();
   await page.waitForURL("**/docs/rex-task-dispatch");
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();
+  assert.match(await page.locator("main").innerText(), /vapor sessions\b/);
+  assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
 
   // Recovery: an unknown address leads back to the index.
   const missing = await page.goto(`${origin}/no-such-coordinate`);
@@ -218,12 +308,16 @@ try {
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
   await page.getByRole("heading", { level: 1, name: "Share a staging sign-in across coding agents" }).waitFor();
+  const browserSetup = await page.locator("#install").innerText();
+  assert.match(browserSetup, /--no-agent-rules.+export PATH=.+service install.+vapor-browser health/s);
+  assert.doesNotMatch(browserSetup, /login work https:\/\/.+example/);
   const example = page.getByRole("region", { name: "Browser sign-in example" });
   const clickHandoff = (name) => example.getByRole("button", { name, exact: true }).click();
   await clickHandoff("Continue");
   await example.getByRole("heading", { name: "Two-step verification" }).waitFor();
   await clickHandoff("Cancel");
   await example.getByRole("heading", { name: "Handoff cancelled" }).waitFor();
+  assert.match(await example.innerText(), /window is hidden/);
   await clickHandoff("Retry handoff");
   await example.getByRole("heading", { name: "Sign in to Fernhill" }).waitFor();
   await clickHandoff("Continue");
@@ -247,7 +341,7 @@ try {
   const workflowCheckpoint = async (file) => {
     if (!output) return;
     await workflow.evaluate(el => scrollTo({top: scrollY + el.getBoundingClientRect().top - 90, behavior: "instant"}));
-    await workflow.screenshot({ path: join(output, file), animations: "disabled" });
+    await workflow.screenshot({ path: join(output, file), animations: "disabled", style: ".ui-sticky-header-rail { visibility: hidden }" });
   };
   const action = (name) => workflow.getByRole("button", { name, exact: true });
   await action("Start teaching").click();
@@ -281,14 +375,18 @@ try {
   assert.equal(await page.locator(".studio-family-strip .studio-family-item").count(), 2, "Studio app strip shows only native apps (Vapor and Vapor Browser)");
   assert.equal(await page.locator(".studio-family-strip svg[aria-label*='Vapor Browser'] linearGradient, .studio-family-strip svg[aria-label*='Vapor Browser'] radialGradient").count(), 0, "Vapor Browser icon uses solid black sky with no gradients");
   await checkpoint(page, "studio-family.png");
-  await page.getByRole("link", { name: "Explore Vapor Forum", exact: true }).first().click();
+  const studioForum = page.locator("#forum");
+  assert.ok((await studioForum.innerText()).includes(forum));
+  assert.equal(await studioForum.getByRole("link").count(), 1);
+  await studioForum.getByRole("link", { name: "See a project discussion" }).click();
   await page.waitForURL("**/forum");
   await page.getByRole("heading", { level: 1, name: "Keep project decisions where agents can find them" }).waitFor();
-  await page.getByRole("link", { name: "Open Forum in Vapor" }).click();
+  await page.getByRole("link", { name: "How to open Forum" }).click();
   const openForum = page.locator("#open-forum");
   await openForum.getByRole("heading", { name: "Open the project’s Forum" }).waitFor();
   assert.match((await openForum.innerText()).replace(/\s+/g, " "), /Run vapor tui and press 3\b/);
   assert.match(await openForum.innerText(), /Your answer….+Answer/s);
+  assert.equal(await openForum.getByText("vapor search Lantern", { exact: true }).count(), 1);
   assert.match(await openForum.innerText(), /A host accepts one active claim per task/);
   assert.match(await openForum.innerText(), /warning when their file paths overlap/);
   assert.ok((await openForum.getByRole("link", { name: "Vapor for Mac 0.11.2" }).getAttribute("href"))?.endsWith("/releases/tag/v0.11.2"));
@@ -347,6 +445,12 @@ try {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
+    if (path === "/forum") {
+      await page.getByRole("link", { name: "How to open Forum", exact: true }).click();
+      await page.waitForURL("**/forum#open-forum");
+      assert.match(await page.locator("#open-forum").innerText(), /vapor search Lantern/);
+      await fits(page);
+    }
     if (path === "/docs/in-place-rotation") {
       const guide = page.locator("main");
       await guide.getByText(/Vapor skips the native Codex copy/).waitFor();
@@ -369,7 +473,7 @@ try {
         const headerBottom = await page.locator(".ui-sticky-header").evaluate(el => el.getBoundingClientRect().bottom);
         const log = mission.locator(".mission-log");
         await log.evaluate((el, inset) => scrollTo({ top: scrollY + el.getBoundingClientRect().top - inset - 6, behavior: "instant" }), headerBottom);
-        for (const name of ["Advance 36 hours", "Grant 300 fuel now"]) {
+        for (const name of ["Advance 36 hours", "Grant 300 fuel"]) {
           assert.ok(await missionAction(name).evaluate(el => {
             const rect = el.getBoundingClientRect();
             return rect.top >= 0 && rect.bottom <= innerHeight;
@@ -381,7 +485,7 @@ try {
       await missionHeading("Back at work on the guide").waitFor();
       await missionAction("Replay the example").click();
       await missionAction("Answer with Lantern").click();
-      await missionAction("Grant 300 fuel now").click();
+      await missionAction("Grant 300 fuel").click();
       await missionHeading("Back at work with a fuel grant").waitFor();
       await fits(page);
       assert.match(await mission.innerText(), /−100 \+ 300 granted − 200 reserved/);
@@ -398,7 +502,13 @@ try {
       await clickHandoff("Continue");
       await example.getByRole("heading", { name: "Two-step verification" }).waitFor();
       await fits(page);
-      if (output) await example.screenshot({ path: join(output, "08-handoff-phone.png"), animations: "disabled" });
+      assert.ok(await example.locator(".fh-auth-origin").evaluate(el => {
+        const range = document.createRange();
+        range.setStart(el.firstChild, 0);
+        range.setEnd(el.firstChild, "Authenticator".length);
+        return range.getClientRects().length === 1;
+      }), "The Authenticator name must fit on one line.");
+      if (output) await example.screenshot({ path: join(output, "08-handoff-phone.png"), animations: "disabled", style: ".ui-sticky-header-rail { visibility: hidden }" });
       await checkpoint(page, "08-browser-phone.png");
       await action("Start teaching").click();
       await action("Staging").click();

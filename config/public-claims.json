@@ -1,4 +1,6 @@
 {
+  "work.missions": ["index.html", "index.md", "docs/missions.md", "workflows/index.html", "workflows.md"],
+  "work.field": ["index.html", "index.md", "app.md", "studio.md", "forum.md", "llms.txt", "docs/getting-started.md", "docs/missions.md", "docs/plugins.md"],
   "tools.cumulus": ["cumulus/index.html", "cumulus.md", "developers/index.html", "developers.md"],
   "tools.cumulus.install": ["cumulus/index.html", "cumulus.md"],
   "tools.cumulus.replay": ["blog/documentation-drift.md", "blog/atom.xml", "blog/rss.xml", "blog/feed.xml"],

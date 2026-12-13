@@ -3,7 +3,7 @@
 
 import { drawNotification } from "@vaportown/phonemock";
 import { drawMacMenuBar, drawMacWindowButtons } from "../macos-chrome.js";
-import { MAC_DOCK_HEIGHT, hasMacArtwork, macArtworkRevision, paintMacDesktop, paintPanelStrip } from "./mac-desktop-artwork.js";
+import { MAC_DOCK_HEIGHT, hasMacArtwork, macArtworkRevision, paintMacDesktop } from "./mac-desktop-artwork.js";
 import { drawCoastalBrowser } from "./coastal-browser.js";
 import { COASTAL_DURATION, COASTAL_TIME, coastalNotification } from "../coastal-story.js";
 import { wrapPrompt } from "./prompt-layout.js";
@@ -754,56 +754,50 @@ function drawVaporMenubarPopover(
   }
   y += composerH + 8;
 
-  // 2. Repo pill + Provider pill + Send button
+  // The menu bar prompt uses the same model control and Send label as the app.
   const pillH = 24;
-  // Repo pill
+  const sendWidth = 44;
+  const sendX = innerX + innerW - sendWidth;
+  const mid = y + pillH / 2;
+  ctx.font = monoFont(10.5, 600);
+  fillRoundRect(ctx, innerX, y, 52, pillH, 6, "#1d1c1a");
+  strokeRoundRect(ctx, innerX + 0.5, y + 0.5, 51, pillH - 1, 5.5, "rgba(255,255,255,0.12)", 1);
+  ctx.fillStyle = "#e5e7eb";
+  ctx.fillText("Auto ▾", innerX + 7, mid);
+
+  // Expand, attach, and dictate controls.
+  ctx.save();
+  ctx.translate(sendX - 119, mid);
+  strokeRoundRect(ctx, -3.5, -3.5, 7, 7, 1, "#b4b4b1", 1);
+  ctx.strokeStyle = "#b4b4b1";
+  ctx.lineWidth = 1;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-3, -1.5);
+  ctx.lineTo(3, -1.5);
+  ctx.moveTo(23, 1);
+  ctx.lineTo(27, -3);
+  ctx.bezierCurveTo(30, -6, 33, -3, 30, 0);
+  ctx.lineTo(26, 4);
+  ctx.bezierCurveTo(23, 7, 19, 3, 22, 0);
+  ctx.lineTo(26.5, -4.5);
+  ctx.stroke();
+  strokeRoundRect(ctx, 50, -5, 4, 7, 2, "#b4b4b1", 1);
+  ctx.beginPath();
+  ctx.arc(52, 0, 4, 0, Math.PI);
+  ctx.moveTo(52, 4);
+  ctx.lineTo(52, 6);
+  ctx.stroke();
+  ctx.restore();
   ctx.font = monoFont(10, 500);
-  const repoLabel = `${menubar.repo} ▾`;
-  const repoW = Math.max(58, ctx.measureText(repoLabel).width + 24);
-  fillRoundRect(ctx, innerX, y, repoW, pillH, 6, "#1a1b20");
-  strokeRoundRect(ctx, innerX + 0.5, y + 0.5, repoW - 1, pillH - 1, 5.5, "rgba(255,255,255,0.12)", 1);
-  drawStatusDot(ctx, innerX + 10, y + pillH / 2, 2.5, "#34d399", false);
-  ctx.fillStyle = "#e5e7eb";
-  ctx.fillText(repoLabel, innerX + 17, y + pillH / 2);
-
-  // Provider pill
-  const providerName =
-    menubar.provider === "claude"
-      ? "Claude ▾"
-      : menubar.provider === "codex"
-        ? "Codex ▾"
-        : "Agy ▾";
-  const provX = innerX + repoW + 6;
-  const provW = Math.max(80, ctx.measureText(providerName).width + 28);
-  fillRoundRect(ctx, provX, y, provW, pillH, 6, "#1a1b20");
-  strokeRoundRect(ctx, provX + 0.5, y + 0.5, provW - 1, pillH - 1, 5.5, "rgba(255,255,255,0.12)", 1);
-  drawProviderBadgeIcon(ctx, menubar.provider, provX + 12, y + pillH / 2);
-  ctx.fillStyle = "#e5e7eb";
-  ctx.fillText(providerName, provX + 22, y + pillH / 2);
-
-  // Send button [ ↑ ] on the right
-  const sendSize = 24;
-  const sendX = innerX + innerW - sendSize;
-  if (sendX - 62 > provX + provW) {
-    paintPanelStrip(ctx, "compose", sendX - 62, y + pillH / 2, 56);
-  }
+  ctx.fillStyle = "#b4b4b1";
+  ctx.fillText("⌘ ↵", sendX - 37, mid);
   const sendActive = hasDraft || menubar.sendPressed;
-  fillRoundRect(
-    ctx,
-    sendX,
-    y,
-    sendSize,
-    sendSize,
-    6,
-    menubar.sendPressed ? "#d97757" : sendActive ? "#f3f4f6" : "#1d1e24",
-  );
-  ctx.font = monoFont(11.5, 700);
-  ctx.fillStyle = menubar.sendPressed
-    ? "#121316"
-    : sendActive
-      ? "#121316"
-      : "rgba(255,255,255,0.34)";
-  ctx.fillText("↑", sendX + 8.5, y + sendSize / 2 + 0.5);
+  fillRoundRect(ctx, sendX, y, sendWidth, pillH, 6,
+    menubar.sendPressed ? "#d97757" : sendActive ? "#f3f4f6" : "#252527");
+  ctx.font = monoFont(11, 700);
+  ctx.fillStyle = sendActive ? "#121316" : "#b4b4b1";
+  ctx.fillText("Send", sendX + 9, mid);
   y += pillH + 13;
 
   // 3. NEEDS YOU alert card
@@ -882,10 +876,10 @@ function drawVaporMenubarPopover(
   ctx.fillRect(innerX, y, innerW, 1);
   y += 11;
 
-  // 5. ACCOUNTS section
+  // 5. Harnesses
   ctx.font = monoFont(8.5, 700);
   ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
-  ctx.fillText("ACCOUNTS", innerX, y + 4);
+  ctx.fillText("HARNESSES", innerX, y + 4);
   const syncText = `${menubar.readyCount} ready · synced ${menubar.syncedAgo}`;
   ctx.font = monoFont(8.5, 400);
   const syncW = ctx.measureText(syncText).width;
@@ -970,39 +964,25 @@ function drawVaporMenubarPopover(
     y += 23;
   }
 
-  // 6. Bottom bar (anchored to bottom of popover with opaque fill)
-  const footerH = 30;
-  const footerY = popY + popH - footerH;
-  const actionsHeight = innerW * 60 / 752;
-  if (footerY - y >= actionsHeight) {
-    paintPanelStrip(ctx, "accounts", innerX, footerY - actionsHeight / 2, innerW);
-  }
+  // Keep the controls at the bottom as the draft grows.
+  const footerY = popY + popH - 56;
   ctx.fillStyle = "#101010";
-  ctx.fillRect(popX, footerY, popW, footerH);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(popX, footerY, popW, 56);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
   ctx.fillRect(popX, footerY, popW, 1);
-  const fMidY = footerY + footerH / 2 + 0.5;
-
-  fillRoundRect(ctx, innerX, footerY + 5, 58, 20, 5, "rgba(255, 255, 255, 0.11)");
-  ctx.font = monoFont(9, 600);
+  ctx.fillRect(popX, footerY + 28, popW, 1);
+  ctx.font = monoFont(9.5, 600);
   ctx.fillStyle = "#f3f4f6";
-  ctx.fillText("Home", innerX + 7, fMidY);
-  drawStatusDot(ctx, innerX + 39, fMidY, 2.2, "#34d399", false);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-  ctx.fillText(String(menubar.homeBadgeCount), innerX + 45, fMidY);
-
-  ctx.font = monoFont(9, 400);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.54)";
-  ctx.fillText("Activity", innerX + 66, fMidY);
-
-  const footerToolsW = 184;
-  if (!paintPanelStrip(ctx, "footer", innerX + innerW - footerToolsW, fMidY, footerToolsW)) {
-    ctx.font = monoFont(9, 600);
-    ctx.fillStyle = "#e5e7eb";
-    ctx.fillText("Open Vapor", innerX + innerW - 82, fMidY);
-    drawStatusDot(ctx, innerX + innerW - 7, fMidY, 2.4, "#34d399", false);
-  }
-
+  ctx.fillText("Keep awake", innerX, footerY + 14);
+  fillRoundRect(ctx, innerX + innerW - 26, footerY + 7, 26, 14, 7, "#f0784e");
+  fillRoundRect(ctx, innerX + innerW - 13, footerY + 8, 12, 12, 6, "#f3f4f6");
+  fillRoundRect(ctx, innerX, footerY + 33, 60, 19, 5, "#211f1d");
+  ctx.fillStyle = "#f3f4f6";
+  ctx.fillText("Open App", innerX + 7, footerY + 42);
+  ctx.font = monoFont(9, 500);
+  ctx.fillStyle = "#b4b4b1";
+  const shortcut = "⌘ ⇧ V  Open from any app";
+  ctx.fillText(shortcut, innerX + innerW - ctx.measureText(shortcut).width, footerY + 42);
   ctx.restore();
 
   // Crisp popover rim
@@ -2892,5 +2872,5 @@ export function renderSceneToCanvas(
   }
 
   ctx.restore();
-  canvas.dataset.desktopArtwork = hasMacArtwork(theme.mode, Boolean(scene.menubar)) ? "ready" : "fallback";
+  canvas.dataset.desktopArtwork = hasMacArtwork(theme.mode) ? "ready" : "fallback";
 }

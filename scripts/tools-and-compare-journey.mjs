@@ -209,15 +209,49 @@ try {
   assert.match(await bootstrap.innerText(), /vapor trail --version/);
   await linuxBtn.click();
   assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
-  // CodeBlock renders the selected script in an effect after the button updates.
+  const browserInstall = page.getByRole("checkbox", { name: /Install Vapor Browser and its service/ });
+  assert.ok(await browserInstall.isDisabled());
+  assert.ok(!(await browserInstall.isChecked()));
+  const signIns = bootstrap.locator(".vt-stat-box").filter({ hasText: "Planned sign-ins" }).locator(".vt-stat-num");
+  assert.equal(await signIns.innerText(), "5");
+  const claude = page.getByRole("checkbox", { name: "Claude Code (claude)" });
+  const codex = page.getByRole("checkbox", { name: "OpenAI Codex CLI (codex)" });
+  await claude.uncheck();
+  await codex.uncheck();
+  assert.equal(await signIns.innerText(), "1");
+  assert.equal(await page.locator("#boot-seats").count(), 0);
+  assert.ok(await page.getByRole("checkbox", { name: "Google Antigravity (agy)" }).isDisabled());
+  await claude.check();
+  await codex.check();
+  assert.equal(await signIns.innerText(), "5");
   await bootstrap.getByText(/Fresh host: linux-x64/).first().waitFor();
   assert.doesNotMatch(await bootstrap.innerText(), /vapor-browser/);
+  const setup = bootstrap.locator("figure").filter({ hasText: "Workstation setup script" });
+  const copyScript = setup.getByRole("button", { name: "Copy", exact: true });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (text) => new Promise(resolve => { window.setupCopy = { text, resolve }; }) },
+    });
+  });
   await indexUsage.uncheck();
   await bootstrap.getByText(/vapor trail sync/).first().waitFor({ state: "hidden" });
   assert.doesNotMatch(await bootstrap.innerText(), /vapor trail sync/);
+  await copyScript.click();
+  const copied = await page.evaluate(() => window.setupCopy.text);
+  assert.doesNotMatch(copied, /vapor trail sync/);
+  assert.match(copied, /vapor daemon install/);
   await indexUsage.check();
   await bootstrap.getByText(/vapor trail sync/).first().waitFor();
   assert.match(await bootstrap.innerText(), /vapor trail sync/);
+  // A completion for the shorter script cannot mark the longer one copied.
+  await page.evaluate(async () => {
+    window.setupCopy.resolve();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    delete window.setupCopy;
+    delete navigator.clipboard;
+  });
+  assert.equal(await setup.getByRole("button").innerText(), "Copy");
   await assertNoOverflow(page, "/tools/coding-agent-workstation-bootstrap desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03f-workstation-bootstrap.png");
@@ -261,6 +295,7 @@ try {
   );
   await assertNoOverflow(page, "/tools/llms-txt-and-ai-crawler-validator desktop");
   await assertReadableOverlay(page.locator("main"));
+  await checkpoint(page, "03i-crawler-guidance.png");
 
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await checkMissing("/tools/no-such-tool");
@@ -293,7 +328,7 @@ try {
   await page.waitForURL(`${origin}/compare`);
 
   // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
-  for (const [mdPath, marker] of [
+  for (const [mdPath, ...markers] of [
     ["/tools.md", "# Interactive Agent Calculators and Tools"],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
     ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -306,7 +341,8 @@ try {
     ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms"],
     ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic repository engineering vs. vibe-coding app builders"],
     ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
-    ["/docs/mac-mini-always-on-coding-agent-host.md", "vapor trail --version\nvapor trail sync\nvapor trail status"],
+    ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor",
+      "vapor trail --version\nvapor trail sync\nvapor trail status"],
     ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Surviving Claude Code and Codex outages with cross-vendor failover"],
     ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
     ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
@@ -321,7 +357,6 @@ try {
     ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
     ["/compare/openclaw-vs-hermes-agent-vs-vapor.md", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
     ["/compare/codex-vs-cursor.md", "# OpenAI Codex CLI vs. Cursor for repository engineering"],
-    ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor"],
     ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
     ["/music/midi-editor.md", "# Online MIDI Editor and Live Text Score Studio"],
     ["/music/circle-of-fifths.md", "# Interactive Circle of Fifths and Camelot Wheel"],
@@ -335,7 +370,7 @@ try {
     const res = await page.request.get(`${origin}${mdPath}`);
     assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
     const body = await res.text();
-    assert.ok(body.includes(marker), `Missing heading marker in ${mdPath}`);
+    for (const marker of markers) assert.ok(body.includes(marker), `Missing ${marker} in ${mdPath}`);
   }
 
   // 5b. Open /forum troubleshooting thread and recover from unknown thread slug.
@@ -385,6 +420,7 @@ try {
   const pricingExample = await page.locator("main").innerText();
   assert.ok(pricingExample.includes("$0.078 follow-up") && pricingExample.includes("$0.520 first"));
   await assertNoOverflow(page, "/models/:slug desktop");
+  await checkpoint(page, "04c-model-rates.png");
   await checkMissing("/models/no-such-model");
   await page
     .getByRole("heading", { level: 1, name: "Model pricing guide not found." })
@@ -408,6 +444,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/templates/:slug desktop");
+  await checkpoint(page, "04d-template.png");
   await checkMissing("/templates/no-such-template");
   await page
     .getByRole("heading", { level: 1, name: "Stack blueprint not found." })
@@ -423,6 +460,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/directory desktop");
+  await checkpoint(page, "04e-directory.png");
 
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
@@ -455,7 +493,6 @@ try {
     "/docs/portable-agents-md-and-claude-md",
     "/docs/quota-errors-and-limit-troubleshooting",
     "/compare/openclaw-vs-hermes-agent-vs-vapor",
-    "/docs/mac-mini-always-on-coding-agent-host",
     "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
     "/tools/llms-txt-and-ai-crawler-validator",
     "/models",

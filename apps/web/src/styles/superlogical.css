@@ -69,12 +69,6 @@ button.pill { background: transparent; color: inherit; cursor: pointer; }
 .sl-article p, .sl-article li { font-size: 14px; line-height: 1.72; color: var(--muted); }
 .sl-article p { margin: 0 0 1em; }
 .sl-article strong { color: inherit; }
-.sl-byline { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
-.sl-plan-list { list-style: none; padding: 0; margin: 20px 0 28px; display: flex; flex-direction: column; gap: 10px; }
-.sl-plan-list li { display: flex; align-items: baseline; gap: 14px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--rule); font-weight: 700; color: inherit; }
-.sl-plan-num { color: var(--accent); font-size: 12px; }
-.sl-changelog-entry { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule); }
-.sl-changelog-date { font-size: 12px; color: var(--muted); padding-top: 2px; }
 .sl-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
@@ -124,7 +118,6 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
 .sl-footer-links a:hover { color: var(--ink-light); }
 
 @media (max-width: 960px) { .sl-cli-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 680px) { .sl-changelog-entry { grid-template-columns: 1fr; gap: 8px; } }
 
 /* Product shots: screenshots of the shipping UI, hung from a menu bar, framed on iPhone, or set in a window. */
 .ps-panel { display: block; width: 100%; max-width: 396px; height: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.42)); }
@@ -177,8 +170,6 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
 .studio-squircle-cand { width: 100%; aspect-ratio: 1; }
 .studio-icon-card-top { display: flex; align-items: flex-end; gap: 16px; }
 .studio-icon-sizes { display: flex; flex-direction: column; gap: 10px; }
-.studio-switcher-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
-.studio-switcher-bar code { font-size: 10px; opacity: 0.72; }
 .studio-materials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 24px); }
 .studio-material-card {
   display: flex; flex-direction: column; gap: 16px; padding: clamp(16px, 2vw, 22px);

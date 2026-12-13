@@ -217,7 +217,8 @@ async function desktopDocs(page, size) {
   }
   const popover = page.locator(".ui-popover").filter({ has: menu });
   await scanScroll(page, popover, `docs-base-${size.width}`);
-  await checkpoint(popover, size.width === 1440 ? "01-docs-open.png" : "02-docs-compact.png");
+  if (size.width === 1440) await checkpoint(popover, "01-docs-open.png");
+  if (size.height === 420) await checkpoint(popover, "02-docs-compact.png");
   if (!legacy && size.width === 1440) {
     const sentinel = await page.addStyleTag({ content:
       ".ui-menu-item { background: currentColor !important; transition: none !important; }",
@@ -244,7 +245,7 @@ async function desktopDocs(page, size) {
   await filter.fill("gttngstrtd");
   await items.first().waitFor();
   assert.match(await items.first().innerText(), /Getting Started/i);
-  await checkpoint(popover, "01b-filter-docs.png");
+  if (size.height === 420) await checkpoint(popover, "01b-filter-docs.png");
   await filter.fill("");
   await filter.press("ArrowDown");
   await focusIs(items.first(), "ArrowDown leaves the filter for the first guide.");
@@ -328,7 +329,7 @@ async function searchAndShortcuts(page, size) {
   await dialog.getByRole("status").getByText(/No commands match/).waitFor();
   assert.equal(await input.getAttribute("aria-activedescendant"), null);
   await inspect(page, page.locator(".ui-command-modal"), `search-empty-${size.width}`);
-  await checkpoint(page.locator(".ui-command-modal"), "03-search-recovery.png");
+  if (size.width === 320) await checkpoint(page.locator(".ui-command-modal"), "03-search-recovery.png");
   await input.fill("gttngstrtd");
   await dialog.getByRole("option").first().waitFor();
   await page.keyboard.press("ArrowDown");
@@ -380,7 +381,17 @@ async function mobileDrawer(page, size) {
   await dialog.waitFor();
   const close = dialog.getByRole("button", { name: "Close navigation menu", exact: true });
   await focusIs(close, "Opening mobile navigation must focus its close control.");
-  await scanScroll(page, page.locator(".ui-drawer"), `drawer-${size.width}`);
+  const destinations = dialog.locator(".ui-drawer-body");
+  await inspect(page, page.locator(".ui-drawer"), `drawer-${size.width}-open`);
+  assert.ok(await destinations.evaluate(el => el.scrollHeight > el.clientHeight),
+    "The list must scroll independently of Close.");
+  await scanScroll(page, destinations, `drawer-${size.width}`);
+  assert.ok(await destinations.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1));
+  assert.ok(await close.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.width >= 44 && box.height >= 44 &&
+      el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  }), "Close must stay reachable at the end of a long phone menu.");
   await checkpoint(page.locator(".ui-drawer"), size.width === 390 ? "04-phone-navigation.png" : "05-narrow-navigation.png");
   await close.focus();
   await page.keyboard.press("Shift+Tab");
@@ -405,7 +416,7 @@ async function mobileDrawer(page, size) {
   await filter.fill("zz-no-destination");
   await dialog.getByRole("status").getByText("No matches").waitFor();
   await filter.fill("dwnld");
-  await checkpoint(page.locator(".ui-drawer"), "04b-filter-phone.png");
+  if (size.width === 320) await checkpoint(page.locator(".ui-drawer"), "04b-filter-phone.png");
   await dialog.getByRole("link", { name: "Download", exact: true }).tap();
   await page.waitForURL("**/download");
   assert.equal(await dialog.count(), 0, "Download must close mobile navigation.");
@@ -446,7 +457,7 @@ async function notFound(page) {
   activeState = "not-found";
   const desktop = page.viewportSize();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  if (softwareWebGL) await page.setViewportSize({ width: 900, height: 650 });
+  await page.setViewportSize(softwareWebGL ? { width: 900, height: 650 } : { width: 1440, height: 900 });
   const response = await page.goto(`${origin}/docs/no-such-guide`);
   assert.equal(response?.status(), 404);
   const heading = page.getByRole("heading", { name: "404 Page not found", exact: true });
@@ -525,7 +536,7 @@ async function coastalDemo(page) {
     ["Sign in", "handoff", /notification asking you to sign in/, "coastal-handoff.png"],
     ["Verify", "verify", /sign-in is waiting/, "coastal-verify.png"],
     ["Resume", "resume", /showing the staging smoke checks in progress/, "coastal-resume.png"],
-    ["Teach", "teach", /running staging task details/, "coastal-teach.png"],
+    ["Teach", "teach", /running staging session/, "coastal-teach.png"],
     ["Review", "done", /showing the staging smoke checks finished/, "coastal-result.png"],
   ]) {
     const control = demo.getByRole("button", { name: button, exact: true });
@@ -541,10 +552,22 @@ async function coastalDemo(page) {
     await checkpoint(demo, image);
   }
 
+  const enlargePhone = demo.getByRole("button", { name: "Enlarge iPhone screen" });
+  await enlargePhone.click();
+  const session = page.getByRole("dialog", { name: "iPhone screen detail" });
+  await session.locator("canvas[data-phone-screen=ready]").waitFor();
+  await session.getByRole("img", { name: /showing the staging smoke checks finished/ }).waitFor();
+  assert.equal(await session.getByRole("button", { name: "Next step" }).isDisabled(), true);
+  await inspect(page, page.locator(".ps-inspector"), "session-inspector");
+  await checkpoint(session, "coastal-session.png");
+  await page.keyboard.press("Escape");
+  await focusIs(enlargePhone, "Closing the session restores focus to the iPhone.");
+
   await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
   await demo.getByRole("button", { name: "Enlarge Mac screen" }).click();
   const mac = page.getByRole("dialog", { name: "Mac screen detail" });
   await mac.locator("canvas[data-desktop-artwork=ready]").waitFor();
+  await inspect(page, page.locator(".ps-inspector"), "mac-inspector");
   await checkpoint(mac.locator("canvas"), "coastal-mac-desktop.png");
   await page.keyboard.press("Escape");
   await focusIs(demo.getByRole("button", { name: "Enlarge Mac screen" }), "Closing the Mac inspector restores focus.");
@@ -574,6 +597,11 @@ async function coastalDemo(page) {
   const secondPage = await homeScreenParts(detailCanvas);
   assert.notEqual(secondPage.grid, firstPage.grid);
   assert.equal(secondPage.dock, firstPage.dock);
+  await inspect(page, page.locator(".ps-inspector"), "phone-inspector");
+  const touchTargets = await detail.locator("button").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect()).map(({ width, height }) => [width, height]));
+  assert.ok(touchTargets.length > 0 && touchTargets.every(([w, h]) => w >= 44 && h >= 44),
+    `The device controls need 44 px targets: ${JSON.stringify(touchTargets)}`);
   await checkpoint(detail, "coastal-app-icons.png");
   await commandShortcut(page);
   const search = page.getByRole("dialog", {name: "Command Palette"});
@@ -584,6 +612,7 @@ async function coastalDemo(page) {
   await focusIs(detail.getByRole("button", {name: "Home screen page 2"}), "Closing Search restores the home page control.");
   await detail.getByRole("button", { name: "Next step" }).click();
   await detail.getByRole("img", { name: /notification asking you to sign in/ }).waitFor();
+  await inspect(page, page.locator(".ps-inspector"), "phone-inspector-notification");
   await page.keyboard.press("Escape");
   await detail.waitFor({state: "hidden"});
   assert.equal(await demo.getByRole("button", { name: "Enlarge iPhone screen" }).evaluate(b => b === document.activeElement), true);

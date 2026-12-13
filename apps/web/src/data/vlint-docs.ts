@@ -436,14 +436,17 @@ npx vlint check`,
         heading: "Mapping and replaying a journey",
         paragraphs: [
           "Put vlint.journeys.json in your repository root. Each journey records the user's goal, starting fixture, ordered actions, expected results, checkpoint image names, and source file paths.",
+          "Use vlint map --summary to find journeys that share a command and steps without a screenshot. A cancellation can have a testable outcome even when the screen stays the same.",
+          "In a trusted checkout, run vlint walk --all to replay every journey. Journeys with the same command and working directory can share a run. Check the result and expected images for each journey.",
           "For web journeys, vlint walk runs vlint check or a Playwright journey script. For native macOS apps, vlint walk invokes your Swift UI test runner, verifies exit status and declared checkpoint PNGs, and saves walk.json and replay.log.",
         ],
         code: {
           language: "bash",
           title: "Discover and replay a journey",
-          body: `npx vlint map
+          body: `npx vlint map --summary
 npx vlint walk checkout-recovery
-# Inspect checkpoint PNGs in order alongside walk.json and replay.log`,
+# Run the whole map in a trusted checkout
+npx vlint walk --all`,
         },
       },
     ],

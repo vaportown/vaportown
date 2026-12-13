@@ -1671,7 +1671,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
           <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Select workstation OS, harnesses, and seats
+                1 · Choose a platform and clients
               </div>
               <div
                 className="vt-preset-row"
@@ -1697,6 +1697,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <input
                       type="checkbox"
                       checked={harnesses.includes(h.id)}
+                      disabled={harnesses.length === 1 && harnesses[0] === h.id}
                       onChange={() => toggleHarness(h.id)}
                     />
                     <span>
@@ -1706,28 +1707,33 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                 ))}
               </div>
 
-              <div className="vt-field" style={{ marginTop: 16 }}>
-                <label className="vt-field-head" htmlFor="boot-seats">
-                  <span>Subscription seats per selected harness</span>
-                  <span className="vt-field-val">{seats} seat(s)</span>
-                </label>
-                <input
-                  id="boot-seats"
-                  className="vt-range"
-                  type="range"
-                  min={1}
-                  max={4}
-                  step={1}
-                  value={seats}
-                  onChange={(e) => setSeats(Number(e.target.value))}
-                />
-              </div>
+              {harnesses.some((id) => id !== "agy") && (
+                <div className="vt-field" style={{ marginTop: 16 }}>
+                  <label className="vt-field-head" htmlFor="boot-seats">
+                    <span>Sign-ins per selected Claude or Codex client</span>
+                    <span className="vt-field-val">{seats}</span>
+                  </label>
+                  <input
+                    id="boot-seats"
+                    className="vt-range"
+                    type="range"
+                    min={1}
+                    max={4}
+                    step={1}
+                    value={seats}
+                    onChange={(e) => setSeats(Number(e.target.value))}
+                  />
+                </div>
+              )}
+              {harnesses.includes("agy") && (
+                <p className="ps-note">Antigravity keeps one login per host. Signing in again replaces it.</p>
+              )}
 
               <div className="vt-check-list" style={{ marginTop: 12 }}>
                 <label className="vt-check-row">
                   <input
                     type="checkbox"
-                    checked={includeBrowser}
+                    checked={boot.browserIncluded}
                     disabled={platform !== "macos-arm64"}
                     onChange={(e) => setIncludeBrowser(e.target.checked)}
                   />
@@ -1754,19 +1760,19 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Pooled seats</div>
+                  <div className="vt-stat-label">Planned sign-ins</div>
                   <div className="vt-stat-num">
-                    {boot.totalConfiguredSeats} seats
+                    {boot.totalConfiguredSeats}
                   </div>
                   <div className="vt-stat-sub">
-                    Across {harnesses.length} vendor harness(es)
+                    {harnesses.length} {harnesses.length === 1 ? "client" : "clients"}
                   </div>
                 </div>
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Install prefix</div>
+                  <div className="vt-stat-label">CLI install prefix</div>
                   <div className="vt-stat-num">~/.local</div>
                   <div className="vt-stat-sub">
-                    Zero sudo or global /usr/local writes
+                    User directory
                   </div>
                 </div>
               </div>
@@ -1779,7 +1785,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
 
               <div style={{ marginTop: 14 }}>
                 <CodeBlock
-                  title="Update all binaries"
+                  title="Update Vapor and selected managed clients"
                   lang="bash"
                   code={boot.updateScript}
                 />

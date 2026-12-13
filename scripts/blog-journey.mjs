@@ -14,11 +14,25 @@ const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
-async function checkpoint(page, name) {
+async function checkpoint(page, name, continuation) {
   if (!output) return;
   await mkdir(output, { recursive: true });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.screenshot({ path: join(output, name), fullPage: true });
+  // Chromium can repeat the top of a tall article after row 16,384. Split
+  // long articles in document coordinates and keep the second half in the map.
+  const { width, height } = await page.evaluate(() => ({
+    width: document.documentElement.scrollWidth,
+    height: document.documentElement.scrollHeight,
+  }));
+  const files = continuation ? [name, continuation] : [name];
+  const rows = Math.ceil(height / files.length);
+  assert.ok(rows < 16_384, `Split ${name} into shorter captures (${rows} rows).`);
+  for (const [index, file] of files.entries()) {
+    const y = index * rows;
+    const clip = { x: 0, y, width, height: Math.min(rows, height - y) };
+    const image = await page.screenshot({ path: join(output, file), fullPage: true, clip, scale: "css" });
+    assert.equal(image.readUInt32BE(20), clip.height, `Unexpected PNG height for ${file}.`);
+  }
 }
 
 async function assertNoOverflow(page, label) {
@@ -189,7 +203,7 @@ try {
   await assertDesktopMarginNotes(page, "Post #1 (Verification)");
   await assertSyntaxHighlighting(page, "Post #1 (Verification)");
   await assertNoOverflow(page, "Post #1 desktop");
-  await checkpoint(page, "03-post-verification.png");
+  await checkpoint(page, "03-post-verification.png", "03-post-verification-end.png");
 
   // 4. Open Post #2 (Rex & in-place handoff), exercise decisions, diagrams, and margin notes.
   await page.goto(`${origin}/blog/rex-and-the-layer-above-the-harness`);
@@ -401,7 +415,7 @@ try {
   }
   await page.goto(`${origin}/blog/measuring-ai-subscription-subsidies`);
   await page.getByRole("heading", { level: 1 }).waitFor();
-  await checkpoint(page, "06-blog-phone.png");
+  await checkpoint(page, "06-blog-phone.png", "06-blog-phone-end.png");
 
   // The reading page must fit its parent even when a wide table scrolls.
   const reader = await owned.browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 780 } });

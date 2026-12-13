@@ -80,14 +80,14 @@ export default function BrowserHandoffDemo() {
 
   const instructions = {
     signin: "Sign in to Fernhill in your work profile.",
-    verify: "Enter the example code from the authenticator.",
+    verify: "Verify the example code from the authenticator.",
     deployments: "You’re signed in. Return the window to the agent.",
   };
   return <section className="fh-demo" aria-label="Browser sign-in example" data-page={page} data-handoff={handoff}>
     <MacWindowTitleBar title={`${closed ? "Vapor Browser" : "Fernhill Console"} — work [tab_1]`} />
     {closed ? <div className="fh-closed" key={handoff}>
       <h2 tabIndex={-1} ref={title}>{handoff === "cancelled" ? "Handoff cancelled" : "Window hidden"}</h2>
-      <p>{handoff === "cancelled" ? "The window closed and the agent received a cancelled response." : "The agent has control of the work profile."}</p>
+      <p>{handoff === "cancelled" ? "The window is hidden. The agent knows you cancelled." : "The agent has control of the work profile."}</p>
       <button className="btn" onClick={restart}>{handoff === "cancelled" ? "Retry handoff" : "Replay example"}</button>
     </div> : <div className="fh-window-stage">
       <div className="fh-brand"><i aria-hidden="true" />Fernhill <span>{page === "deployments" ? "Console / atlas" : "Console"}</span></div>

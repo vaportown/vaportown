@@ -13,6 +13,7 @@ import type {
 } from "@vaportown/db";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
+import { WORK } from "../../apps/web/src/data/work.ts";
 import { createSoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
 import worker, { type AssetsBinding, type WorkerEnv } from "../../apps/web/src/worker.ts";
 
@@ -242,11 +243,14 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         }), env);
         assert.equal(md.status, 200);
         assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
-        assert.match(await md.text(), /guide after each release|review a change|compare items in a batch|maintain a buildlog/i);
+        const body = await md.text();
+        assert.match(body, /guide after each release|review a change|compare items in a batch|maintain a buildlog/i);
+        if (path === "/workflows") assert.ok(body.includes(WORK.workflow));
         assert.ok(!sitemapXml.includes(`<loc>https://vapor.town${path}.md</loc>`));
         assert.equal(md.headers.get("link"), `<https://vapor.town${path}>; rel="canonical"`);
         const direct = await worker.fetch(new Request(`https://vapor.town${path}.md`), env);
         assert.equal(direct.headers.get("link"), md.headers.get("link"));
+        assert.equal(await direct.text(), body, path);
       }
       for (const path of ["/workflows", "/workflows.md"]) {
         for (const [query, present, absent] of [
@@ -390,7 +394,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
       assert.equal(docMdRes.status, 200);
-      assert.ok((await docMdRes.text()).includes("Sending tasks into Rex"));
+      const dispatch = await docMdRes.text();
+      assert.ok(dispatch.includes("Sending tasks into Rex"));
+      assert.match(dispatch, /vapor sessions\b/);
+      assert.doesNotMatch(dispatch, /vapor tasks|vapor sessions rename/);
 
       const missingMdRes = await worker.fetch(new Request("https://vapor.town/docs/nope.md"), env);
       assert.equal(missingMdRes.status, 404);
@@ -414,11 +421,18 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(trailMdBody.includes("@letta-ai/trajectory"));
 
       // HTTP Accept: text/markdown content negotiation for AI agents
-      for (const [routePath, expectedSnippet] of [
-        ["/", "Run your coding agents on your own hardware"],
-        ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
-        ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
-        ["/app", "Vapor Pro Cloud Relay"],
+      for (const [routePath, ...expectedSnippets] of [
+        ["/", "Run your coding agents on your own hardware", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
+        ["/forum", WORK.field, "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
+        ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
+        ["/harness", "`vapor sessions`"],
+        ["/docs/mac-app", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
+        ["/docs/getting-started", WORK.field, "Add harness"],
+        ["/docs/reset-claiming", "Sign in to claude.ai", "Claim Reset"],
+        ["/docs/vapor-browser", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
+        ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
+        ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions.", "A session is one conversation with a harness.", "vapor sessions"],
+        ["/app", "Sign in to the free Vapor for iOS app", "Vapor Pro Cloud Relay", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -426,14 +440,14 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
         ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic repository engineering vs. vibe-coding app builders"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
-        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum"],
-        ["/compare/coding-agent-memory-and-coordination", "One active claim per task on a host. Overlapping paths trigger a warning."],
+        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "One active claim per task on a host. Overlapping paths trigger a warning."],
         ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or in Vapor for iOS"],
         ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
-        ["/docs/missions", "keep your installed version and service and go straight to project setup"],
-        ["/docs/missions", "macOS: start a new host with a LaunchAgent"],
-        ["/docs/missions", "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)"],
-        ["/docs/missions", 'vapord --state "$HOME/.config/vapor/pool.json"'],
+        ["/docs/missions", WORK.mission, WORK.session, WORK.workflow, WORK.field,
+          "keep your installed version and service and go straight to project setup",
+          "macOS: start a new host with a LaunchAgent",
+          "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
+          'vapord --state "$HOME/.config/vapor/pool.json"'],
         ["/docs/install-and-update-claude-code-codex-and-antigravity", "[latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)"],
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
@@ -459,7 +473,13 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.equal(negotiated.headers.get("vary"), "Accept");
         assert.equal(negotiated.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
         assert.ok(Number(negotiated.headers.get("x-markdown-tokens")) > 20);
-        assert.ok((await negotiated.text()).includes(expectedSnippet), `Missing snippet on ${routePath}`);
+        const body = await negotiated.text();
+        for (const snippet of expectedSnippets) {
+          assert.ok(body.includes(snippet), `Missing ${snippet} on ${routePath}`);
+        }
+        if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
+          assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab/, routePath);
+        }
       }
 
       const vlintLlmsRes = await worker.fetch(new Request("https://vapor.town/vlint/llms.txt"), env);

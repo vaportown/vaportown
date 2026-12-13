@@ -17,14 +17,14 @@ const NEEDS = [
   ],
   [
     "Local vapord service",
-    "Click Start Daemon once on first launch, or run vapor daemon install so it starts automatically at login.",
+    "If the local service is stopped, choose Start Service in setup. If it’s missing, choose Install in Terminal.",
   ],
   [
     "Claude Code, Codex, or Antigravity",
     "Sign in to at least one agent through its vendor CLI.",
   ],
   [
-    "Rex for pane dispatch",
+    "Rex on macOS 15 or later for pane dispatch",
     "Vapor opens and tiles panes in Rex when dispatching tasks. Subscription meters, reset claiming, and the CLI work in any terminal.",
   ],
 ] as const;
@@ -114,29 +114,27 @@ export function AppPage() {
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Use <Kbd keys="cmd+shift+v" platform="mac" /> from any app to dispatch a task without
-              leaving your active app, or press <Kbd keys="cmd+o" platform="mac" /> (or Option-click
-              the menu bar icon) to open the full desktop window.
+              Press <Kbd keys="cmd+shift+v" platform="mac" /> from any app to open the menu bar panel.
+              Choose <strong>Open App</strong> in the panel footer to open the full window.
             </p>
           </div>
 
           <div className="cols-3" style={{ marginBottom: 28 }}>
             <article className="col-card">
               <h3>
-                Open Vapor <Kbd keys="cmd+o" platform="mac" />
+                Open App <Kbd keys="cmd+o" platform="mac" />
               </h3>
               <p>
-                Opens a full macOS window with a Dock badge counting blocked
-                sessions across every repository and terminal.
+                The Dock badge counts sessions that need your attention
+                while the window is open.
               </p>
             </article>
             <article className="col-card">
               <h3>Keyboard-first triage</h3>
               <p>
                 Navigate sessions with the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> and filter with{" "}
-                <Kbd keys="cmd+k" platform="mac" />. Rename inline with{" "}
-                <Kbd keys="cmd+r" platform="mac" /> and compose with{" "}
-                <Kbd keys="cmd+n" platform="mac" />.
+                <Kbd keys="cmd+k" platform="mac" />. Press{" "}
+                <Kbd keys="cmd+n" platform="mac" /> to start a session.
               </p>
             </article>
             <article className="col-card">
@@ -176,15 +174,16 @@ export function AppPage() {
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
                 first under <strong>Needs you</strong> and increment the menu
-                bar and Dock counts. Click any row to focus its Rex pane.
+                bar and Dock counts. Click a session in the panel to open it in Vapor.
               </li>
               <li>
                 Paste or drop files and images to pass their paths into the
                 prompt. Press <Kbd>↩</Kbd> to insert a newline.
               </li>
               <li>
-                Rename a session with <Kbd keys="cmd+r" platform="mac" /> or
-                click × to dismiss a finished session.
+                If the session has a Rex pane, Option-click it in the panel or
+                select it in the full window and press{" "}
+                <Kbd keys="cmd+shift+r" platform="mac" /> to open it in Rex.
               </li>
             </ul>
           </FeatureRow>
@@ -200,13 +199,13 @@ export function AppPage() {
             }
           >
             <p>
-              Each row displays 5-hour and weekly usage alongside active session
-              counts. When a harness reaches its limit, the row shows the time
-              until its quota resets.
+              Each harness shows the usage windows its provider reports and the
+              number of active sessions. When a harness reaches a limit, look for
+              the countdown to its next reset.
             </p>
             <p>
-              Vapor queries Claude Code, Codex, and Antigravity directly, so the
-              numbers match each vendor&apos;s own usage view.
+              Check a subscription in the menu bar panel or open Settings and
+              choose <strong>Harnesses</strong> in the full window.
             </p>
           </FeatureRow>
 
@@ -215,18 +214,20 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="add-account"
-                alt="The Add harness form offers Claude, Codex, or Antigravity, an optional nickname, and a Sign In button."
+                alt="The Add harness form has Claude selected, an optional nickname, and a Sign in button."
               />
             }
           >
             <p>
-              <strong>Sync harnesses</strong> finds subscriptions you use on
+              <strong>Sync harnesses</strong> finds the subscriptions you use on
               this Mac. Choose <strong>Add harness</strong> to sign in to
-              another Claude, Codex, or Antigravity subscription.
+              another Claude or Codex subscription. Give it a nickname to tell it
+              apart from the others.
             </p>
             <p>
-              Credentials stay inside each CLI&apos;s own directory or macOS
-              Keychain entry. Use a nickname to distinguish subscriptions.
+              Antigravity keeps one login per Mac. Signing in again with{" "}
+              <code>agy</code> replaces that login. Choose <strong>Sync harnesses</strong>{" "}
+              to use it in Vapor.
             </p>
           </FeatureRow>
 
@@ -243,12 +244,13 @@ export function AppPage() {
             <p>
               When a Codex harness has a banked reset or a Claude harness
               qualifies for one, the row shows{" "}
-              <strong>Claim Reset</strong>. Banked Codex resets also redeem
-              automatically the moment an active session hits a limit.
+              <strong>Claim Reset</strong>. When a session hits a Codex limit,
+              Vapor can redeem one banked reset automatically for that window.
             </p>
             <ul>
               <li>
-                Choose <strong>Sign in to claude.ai</strong> to connect the{" "}
+                Open the Claude harness menu and choose <strong>Sign in to claude.ai</strong>{" "}
+                to connect the optional{" "}
                 <Link
                   to="/docs/$slug"
                   params={{ slug: "reset-claiming" }}
@@ -279,10 +281,10 @@ export function AppPage() {
               <Link to="/browser" className="sl-link">
                 Vapor Browser
               </Link>{" "}
-              is running, the menu lists open agent tabs grouped by profile so
-              you can focus or close any tab immediately. Vapor Browser ships
-              inside Vapor.app: press{" "}
-              <Kbd keys="cmd+shift+b" platform="mac" /> with Vapor open to launch it.
+              is running, the panel lists each open agent tab with its profile.
+              Click a tab to bring it forward or use its close button. To launch
+              Vapor Browser from the full window, press{" "}
+              <Kbd keys="cmd+shift+b" platform="mac" />.
             </p>
           </FeatureRow>
 
@@ -304,8 +306,9 @@ export function AppPage() {
               devices, invoices, and billing.
             </p>
             <p>
-              In General, check which harnesses are ready, set Vapor to
-              launch at login, check for updates, or copy redacted diagnostics.
+              In <strong>General</strong>, set Vapor to launch at login or check
+              for updates. Expand <strong>Local connection, model files, and diagnostics</strong>{" "}
+              to choose <strong>Copy diagnostics</strong>.
             </p>
           </FeatureRow>
         </div>
@@ -317,7 +320,7 @@ export function AppPage() {
           <div className="eyebrow-quiet">iOS companion app</div>
           <div className="section-head" style={{ marginBottom: 10 }}>
             <h2 className="section-title">
-              Monitor pools and unblock sessions from iPhone
+              Follow sessions and answer questions on iPhone
             </h2>
             <p className="section-lead">
               The iOS companion is in testing. If you have access, sign in with
@@ -328,24 +331,24 @@ export function AppPage() {
           </div>
 
           <FeatureRow
-            title="Blocked sessions first, across every Mac"
+            title="See which sessions need you"
             figure={
               <PhoneShot
                 name="tasks"
-                alt="Vapor for iOS Tasks tab filtered to Mac Studio, listing a Blocked session waiting for input above a Working session, with a + button to dispatch a new task."
+                alt="Mac Studio sessions on iPhone. Review relay changes appears under Needs you and Build iOS companion under Working."
               />
             }
           >
             <p>
-              Filter between <strong>All Macs</strong>, your desktop, and your
-              laptop in one tap. Sessions waiting on a permission or an answer
-              appear at the top under <strong>Blocked</strong>. Open a session
-              to read its latest update or answer a question.
+              In <strong>Sessions</strong>, open a session under <strong>Needs you</strong>{" "}
+              to read its latest update. If you have several hosts, select the
+              one running the session. Open <strong>Forum</strong> on that host to
+              answer a project question.
             </p>
             <ul>
               <li>
-                Tap <strong>+</strong> to dispatch a new prompt to any paired
-                Mac and repository while away from your desk.
+                Choose <strong>New session</strong>, select an online host,
+                and enter a prompt. Check the project before you send it.
               </li>
               <li>
                 Approve devices with an 8-character code and revoke access
@@ -360,18 +363,17 @@ export function AppPage() {
 
           <FeatureRow
             flip
-            title="Live 5-hour and weekly pools away from your desk"
+            title="Check quota on a paired host"
             figure={
               <PhoneShot
                 name="pool"
-                alt="Vapor for iOS Pool tab showing the Work account Ready with 2 active sessions, 5-hour usage at 34%, and 7-day usage at 58%."
+                alt="Pool on Mac Studio. Work is ready with two active sessions. The five-hour meter reads 34% and the seven-day meter reads 58%."
               />
             }
           >
             <p>
-              Check remaining 5-hour and 7-day capacity per subscription, active
-              session counts per Mac, and reset countdowns. Pull to refresh to
-              trigger an immediate usage probe on the host.
+              In <strong>Pool</strong>, check usage, active sessions, and the
+              time until a reset. With a host online, pull to refresh its readings.
             </p>
             <p>
               Your provider credentials stay on the host. When you open a Mission
@@ -406,7 +408,7 @@ export function AppPage() {
                     title="Dispatch from any shell"
                     commands={[
                       'vapor dispatch --project api "fix the flaky sync test"',
-                      "vapor tasks",
+                      "vapor sessions",
                     ]}
                   />
                 ),
@@ -460,11 +462,9 @@ export function AppPage() {
             </Link>
           </div>
           <p className="ps-note">
-            <Link to="/forum" className="sl-link">
-              Vapor Forum
-            </Link>{" "}
-            keeps project threads, questions, and task claims on the host. Open
-            Forum on your Mac to answer a question or keep a decision.
+            Forum is the discussion view in your Field. In the full window, press{" "}
+            <Kbd keys="cmd+3" platform="mac" /> to answer a project question or
+            keep a decision for the next session.
           </p>
         </div>
       </section>
@@ -502,7 +502,7 @@ export function AppPage() {
             <div>
               <PanelShot
                 name="first-run"
-                alt="Vapor setup has two of three steps complete. Choose Find on This Mac or Add harness to finish."
+                alt="Vapor setup has two of three steps complete. Choose Find on this Mac or Add harness to finish."
               />
             </div>
           </div>

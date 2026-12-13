@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { FORGE_COVERAGE } from "../data/forges";
-import { CLI, INSTALL, REPOS, ROTATION_CHECK, HANDOFF_SUMMARY, HOST_FIRST_RUN } from "../data/product";
+import { CLI, CLI_HOST_SETUP, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -35,11 +35,11 @@ const COMMANDS = [
   ],
   [
     "vapor harness ls · status",
-    "List configured accounts, routing states, and active session counts.",
+    "List harnesses, routing states, and active session counts.",
   ],
   [
     "vapor harness hold · unhold",
-    "Pause routing to an account, then return it to the rotation pool.",
+    "Pause routing to a harness or return it to the pool.",
   ],
   [
     "vapor harness claim-reset <id>",
@@ -50,8 +50,8 @@ const COMMANDS = [
     "Start a session in a Rex pane using routing rules or a plugin.",
   ],
   [
-    "vapor sessions · vapor sessions rename <id> <name>",
-    "List dispatched and manual sessions, or rename a session (pass --auto to generate a title from its transcript).",
+    "vapor sessions",
+    "List sessions you started in the app or from a terminal.",
   ],
   [
     "vapor plugin new · ls · reload · test · eject",
@@ -79,7 +79,7 @@ const COMMANDS = [
   ],
   [
     "vapor doctor",
-    "Verify vapord, Rex, Vapor Browser, and account sign-ins. Pass --json for automation.",
+    "Check vapord, Rex, Vapor Browser, and your sign-ins. Pass --json for automation.",
   ],
 ] as const;
 
@@ -153,13 +153,9 @@ export function HarnessPage() {
                     label: "Start an agent",
                     content: (
                       <TerminalFrame
-                        title="macOS and Linux"
+                        title="New host on macOS or Linux with systemd"
                         copyEventTarget="cli"
-                        commands={[
-                          INSTALL.cli,
-                          ...HOST_FIRST_RUN.split("\n"),
-                          "vapor claude   # or vapor codex, vapor agy",
-                        ]}
+                        commands={[...CLI_HOST_SETUP.split("\n"), "vapor claude   # or vapor codex, vapor agy"]}
                       />
                     ),
                   },
@@ -168,13 +164,12 @@ export function HarnessPage() {
                     label: "Your sign-ins",
                     content: (
                       <TerminalFrame
-                        title="Inspect, add, pause, or claim a reset"
+                        title="Check sign-ins and quota"
                         copyEventTarget="harness_pool"
                         commands={[
-                          "vapor   # full-screen TUI: usage and resets per account",
-                          "vapor harness add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",
-                          "vapor harness hold claude:personal --reason \"saving it for tonight\"",
-                          "vapor harness claim-reset codex:team",
+                          "vapor harness ls",
+                          "vapor harness status",
+                          "vapor tui   # view usage and reset times",
                         ]}
                       />
                     ),
@@ -294,9 +289,9 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Blocked-session status</h3>
               <p>
-                Marks sessions waiting on a permission, question, or sign-in in
-                any terminal. Run <code>vapor sessions</code> to inspect states or
-                view them in Vapor.app.
+                Check which sessions need permission, an answer, or a sign-in.
+                Open Sessions in Vapor for Mac or use the{" "}
+                <a href="#commands" className="sl-link">CLI commands</a> below.
               </p>
             </article>
           </div>
@@ -331,7 +326,7 @@ export function HarnessPage() {
           </div>
 
           <div className="doc-table-wrap" style={{ marginBottom: 24 }}>
-            <table className="doc-table">
+            <table className="doc-table cmp-table">
               <thead>
                 <tr>
                   <th>Forge</th>
@@ -348,13 +343,13 @@ export function HarnessPage() {
                     <td>
                       <strong>{row.forge}</strong>
                     </td>
-                    <td>{row.term}</td>
-                    <td>
+                    <td data-label="Item">{row.term}</td>
+                    <td data-label="Auth / CLI">
                       <code>{row.auth}</code>
                     </td>
-                    <td>{row.prs}</td>
-                    <td>{row.land}</td>
-                    <td>{row.selfHosted}</td>
+                    <td data-label="PR Shepherd (vapor prs)">{row.prs}</td>
+                    <td data-label="Landing (vapor land)">{row.land}</td>
+                    <td data-label="Self-hosted">{row.selfHosted}</td>
                   </tr>
                 ))}
               </tbody>
@@ -389,15 +384,13 @@ export function HarnessPage() {
               Manage subscriptions and sessions from the shell
             </h2>
             <p className="section-lead">
-              The Mac app and CLI read session information from the
-              same local <code>vapord</code> service (<code>127.0.0.1:7845</code>
-              ), so scripts and agents can automate accounts, tasks, and
-              plugins.
+              The CLI and Vapor for Mac share the same local <code>vapord</code>{" "}
+              service. Use these commands to manage harnesses, sessions, and plugins.
             </p>
           </div>
           <div className="sl-cli-layout">
             <div className="doc-table-wrap" style={{ margin: 0 }}>
-              <table className="doc-table">
+              <table className="doc-table cmp-table">
                 <tbody>
                   {COMMANDS.map(([cmd, what]) => (
                     <tr key={cmd}>

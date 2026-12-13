@@ -825,6 +825,14 @@ a code:not(pre code) {
   white-space: pre;
 }
 
+/* Shell commands wrap visually. Copy preserves the source line breaks. */
+.term-line code,
+.code-frame[data-code-resolved-lang="bash"] pre.shiki code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .term-prompt {
   color: var(--accent);
   user-select: none;

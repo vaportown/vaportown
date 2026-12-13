@@ -1066,7 +1066,7 @@ export function buildWorkstationBootstrap(
   const browserIncluded = isMac && input.includeVaporBrowser;
 
   const lines: string[] = [
-    `# Fresh host: ${input.platform} · ${seats} seat(s) per harness`,
+    `# Fresh host: ${input.platform}`,
     "mkdir -p ~/.local/bin",
     'export PATH="$HOME/.local/bin:$PATH"',
     "",
@@ -1104,7 +1104,7 @@ export function buildWorkstationBootstrap(
 
   if (activeHarnesses.includes("agy")) {
     lines.push(
-      "# 3. Google Antigravity CLI",
+      "# 3. Use one Antigravity login per host. Signing in again replaces it.",
       "agy --version || echo 'Install agy CLI'",
       "",
     );
@@ -1145,7 +1145,7 @@ export function buildWorkstationBootstrap(
   updateLines.push("vapor update");
 
   return {
-    totalConfiguredSeats: activeHarnesses.length * seats,
+    totalConfiguredSeats: activeHarnesses.reduce((sum, id) => sum + (id === "agy" ? 1 : seats), 0),
     browserIncluded,
     installScript: lines.join("\n").trimEnd(),
     updateScript: updateLines.join("\n"),
@@ -2024,7 +2024,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[6]!,
     eyebrow: "Setup & operations · Interactive workstation bootstrapper",
-    lead: "Generate setup commands for a fresh Mac or a Linux host with a systemd user session. Choose your clients and the number of sign-ins per provider. Review each step before running it.",
+    lead: "Generate setup commands for a fresh Mac or a Linux host with a systemd user session. Choose your clients and plan separate sign-ins. Review each step before running it.",
     faqs: [
       {
         question: "How do I install Claude Code and Codex CLI without sudo npm EACCES errors?",
@@ -2039,7 +2039,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How do I sign in to multiple Claude or OpenAI accounts on one workstation?",
         answer:
-          "Give each additional sign-in its own directory with CLAUDE_CONFIG_DIR or CODEX_HOME. Sign in once per directory, then use vapor harness add with --config-dir to register each one. Use vapor harness import for your default sign-ins.",
+          "Give each additional sign-in its own directory with CLAUDE_CONFIG_DIR or CODEX_HOME. Sign in once per directory, then use vapor harness add with --config-dir to register each one. Use vapor harness import for your default sign-ins. Antigravity keeps one active login per host.",
       },
     ],
   },

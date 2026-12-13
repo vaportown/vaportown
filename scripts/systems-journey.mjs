@@ -33,6 +33,7 @@ try {
       assert.equal(new URL(page.url()).pathname, "/workflows");
       assert.equal(new URL(page.url()).searchParams.get("purpose"), "Documentation");
       await page.getByRole("heading", { level: 1, name: "Workflows" }).waitFor();
+      assert.match(await page.locator(".systems-article").innerText(), /A Workflow is a reusable procedure a Mission can follow\./);
       if (javaScriptEnabled) {
         await page.locator("footer").getByRole("link", { name: "Workflows", exact: true }).click();
         await page.waitForURL(url => url.pathname === "/workflows" && !url.search);
