@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
@@ -272,20 +272,21 @@ vapor harness status`,
         heading: "Give the agent a standing brief",
         paragraphs: [
           "Ask the agent to check the guide with each new sound pack. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
-          "This walkthrough uses Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. A host on this version can show when an answered Mission is waiting for fuel.",
-          "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. For a Mission to open a pane, [install Rex](https://www.superlogical.com/rex/docs/installation) on the host. On a Mac you need macOS 15 or later. Run setup from the project directory.",
-          "The Mission commands are available from Vapor 0.7.0. The linked Linux download runs on x86-64 Ubuntu 24.04. To manage a shared fuel pool from a paired device, use a host running a stable Vapor 0.7.2 or later.",
+          `Run these commands on the machine that holds your project. Sign in to Claude Code, Codex, or Antigravity there. The local service uses [Rex](https://www.superlogical.com/rex/docs/installation) to open the setup conversation and run later passes.`,
+          `If Vapor is running, keep the service you have. Check \`vapor --version\` and skip to project setup. On a new host, install Vapor ${CLI_VERSION} for Apple silicon or Linux. The archive includes the CLI, the service, and Vapor Trail. Choose one startup command below. Leave the Linux process running and open another terminal on that host.`,
+          "The Mission commands are available from Vapor 0.7.0. A host that runs Vapor 0.7.4 or later can show when a Mission has an answer and is waiting for fuel. For a shared pool on a paired device, check [host compatibility](#share).",
         ],
-        markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
+        markdown: `[Download Vapor ${CLI_VERSION} for Apple silicon or Linux](${REPOS.vapor}/releases/tag/v${CLI_VERSION}) · [Vapor 0.7.0 release notes](${REPOS.vapor}/releases/tag/v0.7.0) · [Vapor 0.7.4 release notes](${REPOS.vapor}/releases/tag/v0.7.4)`,
         codeBlocks: [
-          { title: "Fresh host: install the walkthrough version", lang: "bash", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh\n${LOCAL_BIN_PATH}` },
-          { title: "macOS: start a new host with a LaunchAgent", lang: "bash", code: "vapor daemon install" },
-          { title: "Linux: start a new host in the foreground", lang: "bash", code: LINUX_FOREGROUND },
-          { title: "Set up a Mission in your project", lang: "bash", code: `${LOCAL_BIN_PATH}
+          { title: "Install on a fresh host", lang: "sh", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh\n${LOCAL_BIN_PATH}\nvapor --version\nvapor trail --version` },
+          { title: "Start the service on macOS", lang: "sh", code: "vapor daemon install" },
+          { title: "Start the service in the foreground on Linux", lang: "sh", code: LINUX_FOREGROUND },
+          { title: "Check the host from the project directory", lang: "sh", code: `${LOCAL_BIN_PATH}
 vapor harness import
-vapor doctor
-vapor mission setup` },
-          { title: "After the agent saves the Mission, find its ID", lang: "bash", code: "vapor mission list" },
+vapor harness status
+vapor doctor` },
+          { title: "When the host and Rex are ready, open a setup conversation", lang: "sh", code: "vapor mission setup" },
+          { title: "After the agent saves the Mission, find its ID", lang: "sh", code: "vapor mission list" },
         ],
       },
       {
@@ -294,9 +295,10 @@ vapor mission setup` },
         paragraphs: [
           "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
           "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
-          "To read project questions and claims in the terminal, run `vapor tui` and press 3. To answer in Vapor for Mac 0.11.2 or later, open Forum on the connected host, select the question, type your reply in Your answer…, and choose Answer. The next eligible pass receives that reply.",
+          "To read project questions and claims in the terminal, run `vapor tui` and press 3. In Vapor for Mac, open Forum on the connected host. Select the question and type your reply in `Your answer…`. To save the reply for other sessions, select Keep as project decision before you choose Answer. The next eligible pass receives that reply.",
           "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
-          "For a named event, give it a key at creation. A release script can signal that key with one stable ID per release. Repeating the same signal is safe.",
+          "Run `vapor mission create` from a project directory the host recognizes. A Git checkout at `~/src/synth` works for the project `synth`. For a checkout elsewhere, use a Rex session whose working directory matches the checkout and whose label or folder name matches the project. If creation returns HTTP 400, check the directory and project name together.",
+          "If you prefer to write the brief yourself, skip the setup conversation and use the commands below. The first creates a Mission that waits for `sound-pack`. The second tells it that `lantern-1` is ready. A retry with the same ID won’t schedule another pass. Give the next release a new ID.",
         ],
         terminal: { title: "Create a Mission and signal a sound pack release", commands: [
           'vapor mission create synth-guide "Keep the synth guide playable. Ask me about sound choices." --event sound-pack --class taste --daily-fuel 200 --capacity 400 --estimate 200',
@@ -317,11 +319,14 @@ vapor mission setup` },
         heading: "Share an allowance or fund one pass",
         paragraphs: [
           "Two Missions on the same host can share a daily allowance. Split 120 fuel per day between the guide and the installer with weights of two and one. The guide earns 80 per day and the installer earns 40.",
-          "Create both Missions first. Use revision 0 to create the pool, then read its current revision before changing the weights. Existing savings and debt stay with each member. Removing a member sets its daily rate to zero.",
+          "Create both Missions first. Use revision 0 to create the pool, then read its current revision before changing the weights. Each member keeps its savings or debt. Removing a member sets its daily rate to zero.",
           "Vapor 0.7.0 supports local fuel pools and ordinary Mission commands on a paired host. To read or change shared pool membership over Cloud Relay, the selected host must run a stable Vapor 0.7.2 or later. On an earlier host, run the pool and share commands directly there.",
           "For one funded pass, create a Mission with a daily rate of zero and set its savings cap to the pass estimate. Its opening balance covers one pass. You can grant more fuel if it needs another visit.",
         ],
-        terminal: { title: "Share an allowance, inspect the pool, or grant fuel once", commands: ["vapor mission share studio 120 0 synth-guide=2 installer=1", "vapor mission pool studio", "vapor mission grant synth-guide 300"] },
+        codeBlocks: [
+          { title: "Split the allowance between two Missions on this host", lang: "sh", code: "vapor mission share studio 120 0 synth-guide=2 installer=1\nvapor mission pool studio" },
+          { title: "Optional one-time grant to the guide", lang: "sh", code: "vapor mission grant synth-guide 300" },
+        ],
       },
       {
         id: "spare-capacity",
@@ -698,13 +703,13 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         id: "four-cache-tiers",
         heading: "Count each token once",
         paragraphs: [],
-        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [reference rates](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) change above 272,000 input tokens for GPT-6.2 Sol and Astra. A rate change and a model’s maximum context length are separate limits.",
+        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 6, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTry GPT-6.2 Sol with fresh input, no cache use, and 1,000 output tokens. At 272,000 input tokens the request costs $0.554 at those rates. Add one input token and the estimate rises to $1.103004. All the input moves from $2 to $4 per million tokens, and the output moves from $10 to $15.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
       },
       {
         id: "local-audit-and-pooling",
         heading: "Compare one payer’s usage with the monthly fee",
         paragraphs: [],
-        markdown: "Use the Vapor Trail companion bundled with the [Vapor CLI](/download). The default sync indexes usage metadata without saving prompt text or final answers. It can keep text saved in an earlier sync with `--include-text`. One fuel represents one US cent at reference API rates.\n\nCheck the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
+        markdown: "Start with the [sample retry](/blog/agent-tracing-tools) if you want to inspect a report before indexing your own sessions. For your own usage, use the Vapor Trail companion bundled with the [Vapor CLI](/download). One fuel represents one US cent at reference API rates.\n\nThe default sync indexes usage metadata without saving prompt text or final answers for new exchanges. To read a turn once, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the local source in memory.\n\nRunning `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).\n\nCheck the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
         codeBlocks: [
           {
             title: "Estimate November usage for one subscription",
@@ -746,7 +751,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L3609-L3630) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L3817-L3838) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -773,6 +778,33 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         ],
       },
       {
+        id: "check-a-switch",
+        heading: "Did the replacement continue?",
+        paragraphs: [
+          `On the machine running the session, use the [local health report](${CLI_SOURCE}/docs/health.md) in Vapor ${CLI_VERSION}. The host sample tells you about the machine. The development report records outcomes from sessions you ran with local capture enabled.`,
+          "Read `development.enabled` and `development.current.observations` first. Capture starts off. If you need to reproduce a problem, run `vapor health development on` in an ordinary terminal outside a Vapor session, then start a new session. Capture can’t reconstruct an earlier switch.",
+        ],
+        codeBlocks: [
+          {
+            title: "Read the report without changing capture",
+            lang: "sh",
+            code: "vapor health --json",
+          },
+        ],
+        table: {
+          headers: ["Example outcomes", "Reported switch failure rate", "Why"],
+          rows: [
+            ["3 continued, 1 failed, 2 exhausted", "25%", "Four switches reached a confirmed outcome. One failed. The two exhausted cases count separately."],
+            ["2 continued, 1 withdrawn", "0%", "Both completed switches continued. Vapor withdrew the third attempt."],
+            ["2 unconfirmed", "`null`", "Neither switch has a confirmed result."],
+          ],
+        },
+        bullets: [
+          `In \`development.current.switches\` the [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L409-L416) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside the rate.`,
+          "The seven-day report holds up to 8,192 local observations. They stay out of sync and product analytics. Running `vapor health development off` stops capture and clears this history. Save any figures you need first.",
+        ],
+      },
+      {
         id: "watching",
         heading: "Keep the handoff private",
         paragraphs: [
@@ -796,7 +828,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
     eyebrow: "Rex dispatch",
     title: "Send a prompt to Rex",
     description:
-      "Send a prompt to a Rex pane, choose a project and working directory, and check whether a launch succeeded after a lost reply.",
+      "Send a prompt to a Rex pane, choose a project and working directory, and recover a lost reply without starting the same job twice.",
     sections: [
       {
         id: "rex-relationship",
@@ -835,8 +867,11 @@ vapor sessions`,
         id: "launch-receipt",
         heading: "Check a launch after a lost reply",
         paragraphs: [
-          "Suppose a script asks Rex to open a pane and the connection closes before the script sees a reply. Sending the prompt again could start a second agent. A launch receipt lets the script ask what happened to the first request.",
-          `On a local host with [launch receipts](${CLI_SOURCE}/crates/vapor/src/guide.md#check-where-you-are), run both commands outside a Vapor session. Save the prompt in \`prompt.txt\`. Use a separate directory for each launch. The examples read the [local host ID](${CLI_SOURCE}/crates/vapor-providers/src/host_identity.rs#L11-L14) that the daemon creates on first start. Selecting Codex requires support for provider receipts. Omit \`--choice\` and \`--ultra\` for this launch.`,
+          // claim[cli.receipt]
+          "A launch receipt lets you check whether Rex opened a pane when your script loses the reply. A second request with a new ID could put two agents in the same checkout.",
+          `On a [local host with provider receipts](${CLI_SOURCE}/crates/vapor/src/guide.md#check-where-you-are), save the prompt as \`prompt.txt\` in a fresh directory outside your repository. Work there, outside a Vapor session. Replace \`$HOME/src/api\` in both with the path to the checkout where the agent should work.`,
+          `Run the start command once. It reads the [local host ID](${CLI_SOURCE}/crates/vapor-providers/src/host_identity.rs#L11-L14) and saves a 32-digit lowercase hexadecimal request ID. The shell’s \`set -C\` stops the command if \`launch.id\` already exists. Omit \`--choice\` and \`--ultra\` when naming a provider.`,
+          "If the reply goes missing, run only the lookup. Keep the same host, checkout path, ID, and prompt bytes, including the final newline. Use the initial provider even if the session switched clients.",
         ],
         codeBlocks: [
           {
@@ -845,19 +880,26 @@ vapor sessions`,
             code: `host=$(cat ~/.config/vapor/host-id) &&
   request=$(openssl rand -hex 16) &&
   (set -C && printf '%s\\n' "$request" > launch.id) &&
-  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json < prompt.txt`,
+  vapor dispatch --provider codex --host "$host" --cwd "$HOME/src/api" \\
+    --request-id "$request" --prompt-stdin --json < prompt.txt`,
           },
           {
             title: "Look up that launch without opening another pane",
             lang: "bash",
             code: `host=$(cat ~/.config/vapor/host-id) &&
   request=$(cat launch.id) &&
-  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json --check-receipt < prompt.txt`,
+  vapor dispatch --provider codex --host "$host" --cwd "$HOME/src/api" \\
+    --request-id "$request" --prompt-stdin --json --check-receipt < prompt.txt`,
           },
         ],
-        bullets: [
-          "The first example saves a 32-digit lowercase hexadecimal ID. The shell’s `set -C` option stops the command if `launch.id` already exists. If the reply goes missing, run only the lookup with the original host, ID, options, and prompt. Keep the initial provider even if the session switched clients.",
-          "After a successful lookup, match `task.id` in the JSON reply to the first column of `vapor sessions`. Without a receipt, the outcome is unknown. Inspect `vapor sessions` and the Rex panes on that host before starting another session. A receipt can confirm a launch. Check the session itself for the result of the work.",
+      },
+      {
+        id: "read-the-receipt",
+        heading: "Did the agent start?",
+        paragraphs: [
+          "After a successful lookup, find the session’s `id` in the JSON reply. Match it to the first column of `vapor sessions`. Read the `state` field beside `id`.",
+          "The same session can show `launching` at first and `failed` a moment later. Rex can open a pane before Vapor discovers that no Codex harness is eligible. Open the pane for the error and run `vapor harness ls` on that host to check availability.",
+          "Without a receipt, the outcome is unknown. Inspect `vapor sessions` and the Rex panes on that host before starting another session.",
         ],
       },
       {
@@ -892,7 +934,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2539-L2619) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2603-L2683) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -1219,8 +1261,9 @@ Open      Ask the owner before changing the public error format`,
         id: "layered-guardrails-in-vapor",
         heading: "Choose who answers a prompt that reaches Vapor",
         paragraphs: [
-          `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L75-L181) skips those defaults when it recognizes an explicit client permission setting.`,
-          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1105-L1173) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          // claim[cli.approvals]
+          `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183) skips those defaults when it recognizes an explicit client permission setting.`,
+          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1109-L1177) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],
         table: {
@@ -1910,22 +1953,77 @@ args = ["mcp"]`,
       },
       {
         id: "combining-hooks-and-plugins",
-        heading: "Test the two notifications separately",
+        heading: "Tell a limit from a successful switch",
         paragraphs: [
-          "On a development host, create a plugin with an unused name. Inspect its files under `~/.config/vapor/plugins/quota-alert/`. The generated handler gives you a place to test the two cases before connecting a notification service.",
-          "Use the test command before wiring the plugin to an external destination. A sample can exercise the handler without forcing a subscription to its limit. Inspect the last error with `vapor plugin ls`. Compare the sequence of events on this host with `vapor event ls`.",
-          `[Event plugins](${CLI_SOURCE}/docs/extensions.md) run asynchronously. Vapor ignores their standard output. If you need a decision before a dispatch, check the [plugin capabilities](/docs/plugins#capabilities).`,
+          "Suppose your script sends “Work resumed” as soon as Claude Code reports a limit. That message can arrive while the session is waiting for another subscription. Send it on `handoff_committed`. Use `limit_hit` for the earlier warning.",
+          "Try the [plugin exercise](/docs/plugins#manifest-format) on a development host. If you created `quota-alert` there, keep that copy. Otherwise choose an unused name and run `vapor plugin new quota-alert --events limit_hit,handoff_committed` once. Read `run.sh` before running it. The generated script reads the event name from `VAPOR_EVENT`.",
+          "Test the installed plugin first. The daemon gives it a snapshot of the pool. A log entry ending in `snapshot - -` tells you the program ran and wrote a file. It hasn’t seen a limit or a switch.",
         ],
         codeBlocks: [
           {
-            title: "Create a local handler and send test input",
-            lang: "bash",
-            code: `vapor plugin ls
-vapor plugin new quota-alert --events limit_hit,handoff_committed
-vapor plugin reload
+            title: "Check the installed hook",
+            lang: "sh",
+            code: `vapor plugin reload
+vapor plugin ls
 vapor plugin test quota-alert
-vapor plugin ls`,
+tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
           },
+          {
+            title: "Try both event names in a scratch directory with the generated script",
+            lang: "sh",
+            code: `(
+  set -eu
+  script="$HOME/.config/vapor/plugins/quota-alert/run.sh"
+  work=$(mktemp -d)
+  cd "$work"
+  for name in limit_hit handoff_committed
+  do
+    printf '%s\\n' '{}' | env -i PATH=/usr/bin:/bin VAPOR_EVENT="$name" "$script"
+  done
+  cat events.log
+)`,
+          },
+        ],
+        bullets: [
+          "Look for two lines ending in `limit_hit - -` and `handoff_committed - -`. The second exercise calls the script directly. The empty JSON object is enough for the generated script. Supply a matching sample if your own handler reads other fields.",
+          "To see whether a session switched on this host, look for `session.switch.committed` with `vapor event ls --type session.switch.committed`. A line you wrote in the scratch directory won’t appear there.",
+          `[Event plugins](${CLI_SOURCE}/docs/extensions.md) run asynchronously. Vapor ignores their standard output during a session. For a decision before dispatch, use a [plugin capability](/docs/plugins#capabilities).`,
+        ],
+      },
+      {
+        id: "notification-answers",
+        heading: "Did someone see the question or answer it?",
+        paragraphs: [
+          "Acknowledging a question leaves the agent waiting. Answering it gives the agent a decision. If you want to act on the answer, test a disabled trigger against both events.",
+          "On a test host, find a question you’ve acknowledged and answered. Pick two entries with the same notification ID. Substitute their positions for 7 and 9 below, and use an unused trigger name. This exercise saves a disabled rule.",
+        ],
+        codeBlocks: [
+          {
+            title: "Check which events are available",
+            lang: "sh",
+            code: `vapor event ls --type notification.
+vapor trigger ls`,
+          },
+          {
+            title: "Evaluate both events without running an action",
+            lang: "sh",
+            code: `vapor trigger add answer-log --on notification.answered --emit answer-seen --disabled
+vapor trigger test answer-log --event 7
+vapor trigger test answer-log --event 9
+vapor trigger firings answer-log`,
+          },
+        ],
+        table: {
+          headers: ["Example input", "Result", "What it means"],
+          rows: [
+            ["7, `notification.acknowledged`", "`no_match`", "Someone saw the question."],
+            ["9, `notification.answered`", "`fire`", "The answer would match an enabled rule."],
+            ["List firings", "`{\"firings\":[]}`", "Testing left the history empty."],
+          ],
+        },
+        bullets: [
+          "Remove the exercise with `vapor trigger rm answer-log`. If you enable it instead, it listens for every new answer on that host. It won’t replay the event you tested.",
+          `Use the [notification commands](${CLI_SOURCE}/docs/notifications.md) to inspect an answer. A [trigger](${CLI_SOURCE}/docs/triggers.md) responds to an event. To revisit a project at an interval, use a [Mission](/docs/missions).`,
         ],
       },
     ],

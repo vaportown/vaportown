@@ -689,7 +689,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.25\";"
+          "line": "export const CLI_VERSION = \"0.7.26\";"
         },
         {
           "repository": "vapor",
@@ -872,6 +872,31 @@
             "start": "async fn dispatch_interview(client: &VaporClient, prompt: &str) -> Result<String, String> {",
             "end": "fn may_edit_local_routing(local: bool, selected: Option<&str>, installed: Option<&str>) -> bool {"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "line": "if [ -n \"${VAPOR_VERSION:-}\" ]; then"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "async fn dispatch_interview(client: &VaporClient, prompt: &str) -> Result<String, String> {",
+            "end": "response.task.id, response.task.rex_session"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "pub(crate) async fn mission_project_directory(",
+            "end": "Err(\"Select a project and its matching directory on this host.\".into())"
+          }
         }
       ],
       "mentions": [
@@ -888,13 +913,21 @@
         "stable Vapor 0.7.2 or later",
         "runs Vapor 0.7.4 or later",
         "macOS arm64 replay for Vapor 0.7.12",
-        "A Mission created with [Vapor CLI 0.7.0]",
-        "A Mission created with Vapor CLI 0.7.0",
         "give a pass a read-only assignment",
         "the agent saves the Mission",
-        "the agent saves it, run vapor mission list"
+        "the agent saves it, run vapor mission list",
+        "A Mission created with",
+        "From the project directory",
+        "When the host and Rex are ready",
+        "uses Rex to open the setup conversation",
+        "On a new host, install Vapor",
+        "VAPOR_VERSION=v",
+        "Install on a fresh host",
+        "A retry with the same ID",
+        "Optional one-time grant to the guide",
+        "check the directory and project name together"
       ],
-      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID.",
+      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path.",
       "maxAgeDays": 180
     },
     "cli.updates": {
@@ -990,7 +1023,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.25\";"
+          "line": "export const CLI_VERSION = \"0.7.26\";"
         }
       ],
       "mentions": [
@@ -1363,7 +1396,7 @@
     },
     "mac.install": {
       "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The Mac installer uses its pinned CLI version by default with --with-vapor.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets.",
       "sources": [
         {
           "repository": "mac",
@@ -1440,6 +1473,51 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "contains": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  install_host\nfi"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SetupSection.swift",
+          "line": "Button(\"Install in Terminal\") { store.installLocalDaemon() }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SetupSection.swift",
+          "line": "Button(store.accountSyncOperation == nil ? \"Find on this Mac\" : \"Looking…\") {"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/OnboardingWindow.swift",
+          "range": {
+            "start": "Button(store.accountSyncOperation == nil ? \"Find on this Mac\" : \"Looking…\") {",
+            "end": "Task { await store.findSetupHarnesses() }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func importLocalAccounts() async -> ImportAccountsResponse? {",
+            "end": "let response = try await targetClient.importLocalAccounts()"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "line": "LocalDaemonDiscovery.installScript(updating: expectedVersion != nil),"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "line": "public static let pinnedRelease = \"v0.7.25\""
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "line": "let command = hostInstallCommand(resourceDirectory: Bundle.main.resourceURL, startNewHost: !updating)"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;"
         }
       ],
       "targets": [
@@ -1495,7 +1573,9 @@
         "installer defaults to CLI",
         "Press ⌘⇧V for the menu bar panel",
         "On a new host, this command installs the app",
-        "Sign in to the agent on that machine first"
+        "Sign in to the agent on that machine first",
+        "choose Install in Terminal",
+        "choose Find on this Mac"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -1561,7 +1641,7 @@
     },
     "trail.install": {
       "statement": "The Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume. The Mac app includes a host installer. Installing the host supplies Trail.",
-      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately.",
+      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately. Test a scratch index with the bundled reader, the named standalone release, then the bundled reader again. Compare parser revisions.",
       "sources": [
         {
           "repository": "vapor",
@@ -1596,7 +1676,7 @@
         {
           "repository": "trail",
           "path": "Cargo.toml",
-          "line": "version = \"0.6.6\""
+          "line": "version = \"0.6.7\""
         },
         {
           "repository": "vapor",
@@ -1664,6 +1744,7 @@
         "vapor trail --version",
         "bundled Vapor Trail",
         "Vapor Trail version bundled",
+        "Both readers priced the retry",
         "standalone Trail job",
         "matching Trail companion",
         "Trail v0.",
@@ -1831,7 +1912,12 @@
         {
           "repository": "trail",
           "path": "README.md",
-          "contains": "never uploads transcripts or saves prompt text to disk by default"
+          "contains": "By default, `trail sync` stores only metadata for new exchanges."
+        },
+        {
+          "repository": "trail",
+          "path": "README.md",
+          "contains": "Later metadata-only runs can preserve those fields, even with `--rebuild`."
         }
       ],
       "mentions": [
@@ -2408,7 +2494,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.25\";"
+          "line": "export const CLI_VERSION = \"0.7.26\";"
         },
         {
           "repository": "vapor",
@@ -2785,14 +2871,26 @@
           "path": "crates/vapor/src/daemon.rs",
           "repository": "vapor",
           "line": "crate::systemd::install(&unit_path, &unit)?;"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/install.sh\") {",
+            "end": "302,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "cliShort: \"curl -fsSL https://vapor.town/install.sh | sh\","
         }
       ],
       "mentions": [
         "vapor daemon",
         "vapord --state ~/.config/vapor/pool.json",
-        "without a systemd user session"
+        "without a systemd user session",
+        "https://vapor.town/install.sh"
       ],
-      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option.",
+      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command.",
       "maxAgeDays": 180
     },
     "cli.cloud": {
@@ -3127,6 +3225,19 @@
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
           "line": ".invoke_raw_action(\"name_task\", payload, env, Some(NAME_TASK_PLUGIN_TIMEOUT))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "line": "let sample = PoolEvent::Snapshot(self.snapshot().await);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/plugins.rs",
+          "range": {
+            "start": "pub async fn test_plugin(",
+            "end": "let stdout = output.stdout.trim();"
+          }
         }
       ],
       "mentions": [
@@ -3139,9 +3250,15 @@
         "verified chapter title",
         "The local Sessions view",
         "A native hook runs with your user permissions",
-        "Vapor ignores their standard output"
+        "Vapor ignores their standard output",
+        "snapshot - -",
+        "quota-alert/run.sh",
+        "It hasn’t seen a limit or a switch",
+        "Check the installed hook",
+        "The empty JSON object",
+        "session.switch.committed"
       ],
-      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page. Compare a sandboxed hook with the default. Check the paths for events, actions, and plugin tests separately.",
+      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page. Compare a sandboxed hook with the default. Check the paths for events, actions, and plugin tests separately. Run the generated script on a disposable host. Compare the snapshot the daemon sends with the two event names supplied to the script in an empty directory. Check the event log separately.",
       "maxAgeDays": 180
     },
     "cli.files": {
@@ -4301,7 +4418,7 @@
     },
     "trail.tiers": {
       "statement": "The December 6 calculator uses a higher rate for GPT-6.2 Sol and Astra above 272,000 input tokens. The selected Opus and Fable rows have no such tier. A reference rate is separate from subscription quota.",
-      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Inspect guides for claims that a larger request doubles quota use or that all models use one tier.",
+      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Compare one call with an aggregate that crosses the same threshold. Inspect guides for claims that a larger request doubles quota use or that all models use one tier.",
       "maxAgeDays": 180,
       "sources": [
         {
@@ -4312,7 +4429,7 @@
           "path": "src/pricing.rs",
           "repository": "trail",
           "range": {
-            "start": "let context: i64 = counts[..3].iter().sum();",
+            "start": "let context: i128 = counts[..3].iter().copied().map(i128::from).sum();",
             "end": "let mut cost: i128 = 0;"
           }
         },
@@ -4339,8 +4456,8 @@
       ]
     },
     "cli.forum": {
-      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host.",
-      "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article.",
+      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths.",
+      "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article. Test a timed claim on its issuing host and another device. Check whether the receipt can list the ID of a work item that covers a parent directory and whether a second edit remains possible.",
       "maxAgeDays": 120,
       "sources": [
         {
@@ -4354,12 +4471,18 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-app-core/src/workspace_keys.rs",
-          "line": "\"3\" => KeyIntent::SwitchTab(WorkspaceTab::Forum),"
+          "range": {
+            "start": "fn normal_key(key: &str) -> KeyIntent {",
+            "end": "fn meta_key(key: &str) -> KeyIntent {"
+          }
         },
         {
+          "repository": "vapor",
           "path": "crates/vapor-tui/src/app.rs",
-          "line": "WorkspaceTab::Forum => Some(TuiAction::LoadForum),",
-          "repository": "vapor"
+          "range": {
+            "start": "return match tab {",
+            "end": "Some(TuiAction::LoadForum)"
+          }
         },
         {
           "repository": "vapor",
@@ -4394,7 +4517,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/forum_claims.rs",
           "range": {
-            "start": "fn overlapping(db: &SqliteConn, task: &ForumTask) -> Result<Vec<String>, String> {",
+            "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           }
         },
@@ -4413,6 +4536,42 @@
             "start": "fence: next,",
             "end": "pub fn forum_update_claim("
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporForumWorkspaceView.swift",
+          "range": {
+            "start": "TextField(\"Your answer…\", text: draftBinding)",
+            "end": "Button(\"Answer\") {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+          "range": {
+            "start": "fn advisory_conflicts(",
+            "end": "fn record_transition("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+          "range": {
+            "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
+            "end": "fn require_pass(db: &SqliteConn, host: &str, run: &str, project: &str) -> Result<(), String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forum_claims.rs",
+          "range": {
+            "start": "for id in receipt.overlapping_tasks {",
+            "end": "receipt.overlapping_tasks = visible;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_VERSION = \"0.14.28\";"
         }
       ],
       "terms": [
@@ -4434,10 +4593,14 @@
         "reply in the terminal",
         "Forum on the connected host",
         "A project discussion or linked Mission question",
-        "Each task on a host has one active holder",
+        "Each work item on a host has one active holder",
         "Open Forum on your host",
-        "active claim per task",
-        "press `3` to read your project’s threads"
+        "active claim per work item",
+        "press `3` to read your project’s threads",
+        "Only the issuing host can change a timed claim",
+        "Keep as project decision",
+        "the claim receipt can flag",
+        "Your answer…"
       ]
     },
     "mac.transport": {
@@ -7308,7 +7471,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.25\";"
+          "line": "export const CLI_VERSION = \"0.7.26\";"
         }
       ],
       "mentions": [
@@ -7820,7 +7983,7 @@
           "path": "crates/vapor/src/swap.rs",
           "range": {
             "start": "let mut draft_shown = |text: &str| {",
-            "end": "let next_action = if exit_requested {"
+            "end": "match next_action {"
           }
         },
         {
@@ -8669,7 +8832,7 @@
       "maxAgeDays": 60
     },
     "cli.receipt": {
-      "statement": "On a local host with provider receipts, run both dispatch commands outside a Vapor session. Use a 32-digit lowercase hexadecimal request ID. Repeat the original host, ID, provider, options, and prompt with --check-receipt to confirm a launch without opening another pane. A missing receipt leaves the outcome unknown.",
+      "statement": "On a local host with provider receipts, run both commands outside a session. Use a 32-digit lowercase hexadecimal request ID. Repeat the original host, ID, initial provider, options, checkout path, and prompt with --check-receipt to look up the session without opening another pane. Read the session state. The wrapper can fail after Rex opens the pane. A missing receipt leaves the outcome unknown.",
       "sources": [
         {
           "repository": "vapor",
@@ -8850,14 +9013,18 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "A receipt can confirm"
+        "A launch receipt lets you",
+        "Rex can open a pane before Vapor",
+        "the initial provider even if",
+        "If the reply goes missing",
+        "the path to the checkout where the agent should work"
       ],
       "terms": [
         "launch receipt",
         "check-receipt",
         "request ID"
       ],
-      "review": "Use a temporary home and mock Rex. Compare start and lookup after a lost reply. Keep the prompt bytes, host, ID, and initial provider. Check that a missing entry opens no pane. Try a different provider and a lookup inside a session. Inspect the session ID in the successful JSON output.",
+      "review": "Use a temporary home and mock Rex. Compare start and lookup after a lost reply. Keep the prompt bytes, host, ID, and initial provider. Check that a missing entry opens no pane. Try a different provider and a lookup inside a session. Inspect the session ID in the successful JSON output. In a disposable checkout, start a pane without an eligible harness. Match the ID and state in sessions and the lookup. Repeat with another checkout path. Confirm that neither lookup launches another session.",
       "maxAgeDays": 90
     },
     "tools.vlint.receipt": {
@@ -9170,7 +9337,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.25\";"
+          "line": "export const CLI_VERSION = \"0.7.26\";"
         }
       ],
       "mentions": [
@@ -9184,6 +9351,151 @@
         "Five-hour allowance used"
       ],
       "review": "Run the two-subscription example through the release ranking, fuel, and lease functions. Hold weekly reset times equal. Check 89% and 90% short usage, then 79% and 80% weekly usage with both the default reserve and 10 fuel. Check the tier as well as the subscription. Compare the source, Markdown, feeds, and page."
+    },
+    "cli.switch-report": {
+      "statement": "The local health report separates switch outcomes. Its failure fraction uses failures plus continuations as the denominator. Disabling development capture removes local observations.",
+      "review": "Check an empty home. Read the default, enable capture, query again, then turn it off in the disposable home. Check the report calculation with three continuations and one failure, a withdrawal, exhaustion, and an empty denominator. Compare retention and removal with local store tests.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "\"health\" => crate::health::Request::parse(iter).map(Command::Health),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/health.rs",
+          "range": {
+            "start": "pub(crate) fn run(self) -> Result<i32, String> {",
+            "end": "fn percent(value: &Fraction) -> String {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/mod.rs",
+          "range": {
+            "start": "const MAX_ROWS: u64 = 8192;",
+            "end": "pub struct Report {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "impl Fraction {",
+            "end": "pub struct Distribution {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "let s = &mut self.switches;",
+            "end": "s.attempts = Distribution::summarize(series.attempts);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/tests.rs",
+          "range": {
+            "start": "assert!(health.writer().unwrap().is_none());",
+            "end": "assert!(!writer.append(context(), &sample, None, \"1\", 125).unwrap());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/health.md",
+          "range": {
+            "start": "## Control local capture",
+            "end": "This stops capture, clears the measurement history, and invalidates pending writes from the previous capture period. It leaves your sessions and trails intact."
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        }
+      ],
+      "mentions": [
+        "vapor health --json",
+        "vapor health development",
+        "development.enabled",
+        "development.current.switches",
+        "local health report",
+        "Reported switch failure rate",
+        "Four switches reached",
+        "Both completed switches",
+        "Neither switch has a confirmed",
+        "8,192 local observations"
+      ],
+      "terms": [
+        "vapor health development",
+        "vapor health --json"
+      ],
+      "maxAgeDays": 90
+    },
+    "cli.trigger-test": {
+      "statement": "Testing a disabled trigger on a previous event returns a decision and creates no firing. Acknowledging a notification and answering it are distinct events.",
+      "review": "Open and acknowledge a disposable question, snooze, answer it, and inspect the counts and the ordered events. Run the disabled trigger against both positions. Inspect firings before and after enabling it, including a new answer. Remove the fixture rule.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/trigger_cli.rs",
+          "range": {
+            "start": "fn parse(args: &[String]) -> Result<Option<(String, Option<Value>)>, String> {",
+            "end": "fn json_object(text: &str, what: &str) -> Result<Value, String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/triggers_v2.rs",
+          "range": {
+            "start": "fn test(state: &DaemonState, db: &VaporStore, id: &str, body: &Bytes) -> Result<Value, Refusal> {",
+            "end": "fn firings_limit(query: Option<&str>) -> Result<usize, Refusal> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-events/src/registry.rs",
+          "range": {
+            "start": "live(fact(\"notification.opened\")),",
+            "end": "live(fact(\"notification.resolved\")),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/notifications.rs",
+          "line": "const NEEDS_PERSON: &str = \"state <> 'resolved' AND kind = 'needs_you' AND urgency <> 'passive'\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/triggers.md",
+          "range": {
+            "start": "## When a trigger fires",
+            "end": "## Commands"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        }
+      ],
+      "mentions": [
+        "vapor trigger test",
+        "notification.answered",
+        "notification.acknowledged",
+        "vapor trigger add",
+        "Test a disabled trigger",
+        "answer-log",
+        "The answer would match",
+        "Testing left the history empty",
+        "vapor event ls --type notification.",
+        "A trigger responds to an event"
+      ],
+      "terms": [
+        "vapor trigger test",
+        "vapor trigger add",
+        "notification.answered"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

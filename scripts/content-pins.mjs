@@ -42,9 +42,9 @@ export const pins = {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "a945c2c770f39ee2b2a5e671bb4908c91a41dbfc",
   },
-  trail: { tag: "v0.6.6", commit: "fc4ddb0f4bf7f9703383621896dad55494f7a9b8" },
+  trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "9a07aa3bd1bfa9a04a84b1b7e27ebdb71cf32bae" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "d63828efe319155aba84067c7980eb61b1ca7a77" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "09db94e0789918f3ec8a590cc4b1fea22b7579b6" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 

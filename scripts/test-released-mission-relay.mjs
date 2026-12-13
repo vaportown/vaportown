@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { startRelayFixture } from "../tests/fixtures/relay-runtime.ts";
+import { CLI_VERSION } from "../apps/web/src/data/product.ts";
 
 const run = promisify(execFile);
 const releases = process.argv.slice(2);
@@ -161,7 +162,7 @@ try {
   assert.equal(address.hostname, "127.0.0.1");
   for (let i = 0; i < releases.length; i += 2) {
     const version = releases[i];
-    assert.ok(["0.7.0", "0.7.2", "0.7.3", "0.7.4"].includes(version), "Unsupported fixture release");
+    assert.ok(["0.7.0", "0.7.2", "0.7.3", "0.7.4", CLI_VERSION].includes(version), "Unsupported fixture release");
     await exercise(address.origin, releases[i + 1], version, version === "0.7.0");
   }
 } finally {

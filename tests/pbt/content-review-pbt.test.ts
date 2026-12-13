@@ -269,7 +269,12 @@ it("flags Trail pins and legacy commands in current guides while keeping named m
   assert.throws(() => passages(calculator, basis), /trail\.install/);
   assert.throws(() => passages(calculator, basis + " Install Vapor Trail v0.2.0."), /trail\.install/);
   assert.throws(() => passages("docs/missions.md", "Install Trail 0.1.3"), /trail\.install/);
-  assert.doesNotThrow(() => passages("docs/missions.md", "The download includes the CLI, daemon, and Trail 0.1.3."));
+  for (const name of ["docs/missions.md", "docs/missions/index.html"]) {
+    for (const example of ["The download includes the CLI, daemon, and Trail 0.1.3.", "Trail 0.1.3 release"]) {
+      assert.throws(() => passages(name, example), /trail\.install/);
+    }
+    assert.doesNotThrow(() => passages(name, "vapor trail --version"));
+  }
   assert.doesNotThrow(() => passages(mac, "vapor trail badge --days 30\nvapor trail fuel --account work --month 2026-12 --fee 200"));
 });
 

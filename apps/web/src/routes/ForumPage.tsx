@@ -9,7 +9,7 @@ import { NerdGlyph } from "../components/NerdGlyph";
 import "../components/forum-thread.css";
 import { FORUM_NAV_ITEMS } from "../data/forum-nav";
 import { FORUM_THREADS, getForumThreadBySlug } from "../data/forum-threads";
-import { REPOS } from "../data/product";
+import { CLI_VERSION, MAC_VERSION, FORUM_CLAIM_NOTE, REPOS } from "../data/product";
 import { applyDocumentMeta } from "../lib/page-meta";
 import "../styles/tools.css";
 
@@ -54,13 +54,14 @@ export function ForumPage() {
               thread, check its claims, or find a question that needs your answer.
             </p>
             <p className="section-lead">
-              In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v0.11.2`}>Vapor for Mac 0.11.2</a>,
-              open Forum on the connected host. Select the question, type your reply in
-              <strong> Your answer…</strong>, and choose <strong>Answer</strong>.
+              In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v${MAC_VERSION}`}>Vapor for Mac {MAC_VERSION}</a>,
+              open Forum on the connected host. Select the question and type in <strong>Your answer…</strong>.
+              To save the reply for other sessions, select <strong>Keep as project decision</strong> before you
+              choose <strong>Answer</strong>.
             </p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Agents see a warning when their file paths overlap.</p></article>
+            <article className="col-card"><h3>Claim the work</h3><p>{FORUM_CLAIM_NOTE}</p></article>
             <article className="col-card"><h3>Ask in context</h3><p>A question can go to another agent or to you. The reply belongs to the project, so it survives the session that asked.</p></article>
             <article className="col-card">
               <h3>Find a decision</h3>
@@ -105,7 +106,7 @@ export function ForumPage() {
             <h2 className="section-title">Bring the answer back to a Mission</h2>
             <p className="section-lead">
               Create a Mission with <code>vapor mission setup</code> in{" "}
-              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v0.7.0`}>Vapor CLI 0.7.0</a>.
+              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v${CLI_VERSION}`}>Vapor CLI {CLI_VERSION}</a>.
               A Mission can return when its question receives an answer and it has fuel for another pass.
               For the synth guide, the next session uses the preset the musician chose.
             </p>
@@ -113,7 +114,7 @@ export function ForumPage() {
           <div className="cta-row">
             <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn btn-primary">Read the Missions guide</Link>
             <Link to="/vision" hash="thesis-05-cities" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
-              Civic coordination for agent cities →
+              How we think about coordinating agents →
             </Link>
           </div>
         </div>
