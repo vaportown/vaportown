@@ -3,10 +3,10 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges, lanes} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {avatar, cssColour, partLabel} from './part-art.mjs';
+import {cssColour} from './part-art.mjs';
 import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
@@ -203,7 +203,7 @@ function queueAutoTrack({replace = false} = {}) {
 
 function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
-  if (roll?.view === 'avatars') url.searchParams.set('view', 'avatars');
+  if (roll?.view === 'roll') url.searchParams.set('view', 'roll');
   if (mix) url.searchParams.set('mix', mix);
   if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
@@ -291,23 +291,12 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
 
 function drawParts() {
   const colours = roll.colours(), list = $('parts');
-  const drums = performance_.parts.map(() => []);
-  for (const event of performance_.events) if (event.lane) drums[event.part].push(event);
   list.replaceChildren(...performance_.parts.filter(part => !part.hidden).map(part => {
     const item = document.createElement('li'), button = document.createElement('button');
     button.type = 'button'; button.dataset.part = String(part.index); button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--part', cssColour(colours[part.index]));
-    button.innerHTML = '<b></b><span></span><small></small><em></em>';
-    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    mark.setAttribute('viewBox', '0 0 5 5');
-    mark.setAttribute('aria-hidden', 'true');
-    const face = document.createElementNS(mark.namespaceURI, 'path');
-    const cells = avatar(part).cells.filter(cell => cell.front);
-    face.setAttribute('d', cells.map(({x, y}) => 'M' + (2 + x) + ' ' + (2 - y) + 'h1v1h-1z').join(''));
-    mark.append(face);
-    button.firstChild.append(mark);
+    button.innerHTML = '<b></b><span></span><small></small>';
     button.children[1].textContent = part.id; button.title = part.name;
-    button.children[3].textContent = partLabel(part, drums[part.index], lanes);
     button.onclick = () => {
       focus = focus === part.index ? null : part.index;
       roll.focus(focus);
@@ -553,7 +542,7 @@ function frame() {
   if (silent || !sections.length) return;
   let i = sections.findIndex(sec => now < sec.end);
   if (i < 0) i = sections.length - 1;
-  if (roll.view !== 'avatars') live.paint(now, i, playback.playing, focus);
+  if (!mainEl.classList.contains('watching')) live.paint(now, i, playback.playing, focus);
   if (playback.playing && now > lastTime) library.heard();
   lastTime = now;
   const sec = sections[i], chord = sec.chords.find(c => now < c.end) ?? sec.chords.at(-1);
@@ -908,7 +897,7 @@ function watch(on) {
   fit();
   roll.resize();
   if (on) canvas.focus({preventScroll: true});
-  else if (roll.view === 'avatars') $('watch').focus({preventScroll: true});
+  else if (roll.view === 'roll') $('watch').focus({preventScroll: true});
   reveal();
 }
 function reveal() {
@@ -958,7 +947,7 @@ function start() {
     onPlay: () => $('apply').click(), onClose: () => editor(false),
   });
   roll = createDisplay(canvas, {onSeek: seconds => seek(seconds), onError: say, onView: mode => {
-    if (mode !== 'avatars' && mainEl.classList.contains('watching')) watch(false);
+    if (mode !== 'roll' && mainEl.classList.contains('watching')) watch(false);
     if (text) address(text);
     fit();
   }});

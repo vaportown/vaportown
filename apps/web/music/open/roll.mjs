@@ -54,10 +54,14 @@ void main() {
   float px = vP.x, py = vP.y, ax = abs(px);
   float soft = vPx * (1.2 + lp * 7.);
   vec3 col = vInk.rgb; float alpha = 0.;
-  if (kind > 1.5 && kind < 2.5) {                         // a drum hit: a round pad sized by how hard it is struck
+  if (kind > 1.5 && kind < 2.5) {                         // a drum hit: a rimmed pad sized by how hard it is struck
     float r = length(vec2(px / half0, (py - len * .5) / (len * .5)));
-    alpha = smoothstep(1., 1. - 3. * vPx / half0, r) * (.35 + .65 * vInk.a);
-    col *= .7 + .6 * vInk.a;
+    float aa = max(2.2 * vPx / half0, .06);
+    float body = 1. - smoothstep(1. - aa, 1., r);
+    float rim = (1. - smoothstep(.08, .08 + aa, abs(r - .76))) * body;
+    float core = (1. - smoothstep(.32, .32 + aa, r)) * .45;
+    alpha = body * (.48 + .52 * vInk.a);
+    col = col * (.45 + .55 * vInk.a + rim * .7 + core) + vec3(.22) * rim * vInk.a;
     alpha = mix(alpha, alpha * step(.3, fract(py / .07)), step(.01, crush));
   } else {
     float hw = half0;
@@ -66,9 +70,12 @@ void main() {
     hw *= 1. - duck * .6 * exp(-fract(beat) * 5.);
     hw += drive * half0 * .24 * (abs(fract(py * 3.2) - .5) * 2. - .5);
     float ex = hw - ax, ey = min(py, len - py);
-    float body = smoothstep(0., soft, ex) * smoothstep(0., soft, ey);
+    float corner = min(hw * .32, len * .35);
+    float bevel = smoothstep(0., max(corner, .001), max(0., corner - ey)) * hw * .18;
+    float exb = ex - bevel;
+    float body = smoothstep(0., soft, exb) * smoothstep(0., soft, ey);
     float line = max(2.2 * vPx, half0 * .2);
-    float inner = smoothstep(0., soft, ex - line) * smoothstep(0., soft, ey - line);
+    float inner = smoothstep(0., soft, exb - line) * smoothstep(0., soft, ey - line);
     float hollow = kind > 2.5 ? 1. : hp;
     float fill = body - inner * hollow * .92;
     if (crush > 0.) fill *= step(fract(py / .13), 1. - .4 * crush) * step(fract((px / half0 * .5 + .5) * 3.), 1. - .34 * crush);
@@ -77,8 +84,15 @@ void main() {
     if (kind > 3.5) fill *= step(.5, fract(py * 3.5)) * .7;                           // dropped out: dashes
     alpha = fill;
     float level = .5 + .7 * vInk.a;
+    float u = clamp(px / max(hw, .001), -1., 1.);
+    float sheen = max(0., 1. - u * u) * .22 + pow(max(0., 1. - abs(u + .42)), 5.) * .24;
+    float edgeGlow = (body - inner) * .28;
+    float attack = exp(-max(0., py) * 6.5) * .32;
     col = mix(col, vec3(dot(col, vec3(.3333))), lp * .7) * (1. - .45 * lp) * level;
-    col += vec3(1., .42, .08) * drive * (1. - smoothstep(0., line * 2.4, ex)) * body;
+    col = col * (.86 + sheen + edgeGlow + attack) + vec3(.14) * (sheen + attack) * (1. - lp * .6);
+    col += vec3(1., .42, .08) * drive * (1. - smoothstep(0., line * 2.4, exb)) * body;
+    float ringMod = vBeat.w;
+    if (ringMod > 0.) col += vec3(.92, .38, .12) * ringMod * (body - inner) * (.5 + .5 * sin(py * 28. + uClock * 8.));
     float stripes = vMore.x;
     if (stripes > 0.) { float s = .5 + .5 * sin(6.2832 * (px / half0 * .7 + py * 1.5 - uClock * .7)); col *= 1. + stripes * (s - .5); alpha *= 1. - stripes * .4 * (1. - s); }
     col *= 1. + vKind.w * (px / half0) * .55;
@@ -92,7 +106,8 @@ void main() {
       alpha = max(alpha, step(1. - grain * .3, h) * (.4 + .6 * sin(uClock * 7. + h * 50.)) * step(-len * .1, ey + len * .1) * .8);
     }
     float sounding = step(t0, uNow);
-    col = mix(col, mix(col * 1.12, vec3(1.), .3), sounding);                          // the note under the line glows in its own colour
+    float nearLine = exp(-max(0., vT - uNow) * 18.) * sounding;
+    col = mix(col, mix(col * 1.15, vec3(1.), .32), sounding) + col * nearLine * .55 + vec3(.25) * nearLine;
     float rim = (body - inner) * vKind.z * (.65 + .35 * sin(uClock * 5.));
     col = mix(col, vec3(1.), rim * .85); alpha = max(alpha, rim);
   }
@@ -152,13 +167,72 @@ void main() {
   gl_FragColor = vec4(vInk.rgb, alpha);
 }`;
 
+// Beveled piano keys, rimmed drum pads, and the strike rail at z = 0.
+const boardVS = head + `
+attribute vec3 position;
+attribute vec4 a0, a1, a2;
+varying vec2 vUV; varying vec4 vInk, vMeta;
+void main() {
+  float z = a0.y + (1. - position.y) * a0.w;
+  float press = a2.x < 1.5 ? a1.a * .009 * (1. - position.y) : 0.;
+  vec4 view = modelViewMatrix * vec4(a0.x + position.x * a0.z, a2.y - press, z, 1.);
+  gl_Position = projectionMatrix * view;
+  vUV = vec2(position.x * 2., position.y);
+  vInk = a1; vMeta = a2;
+}`;
+const boardFS = head + `
+varying vec2 vUV; varying vec4 vInk, vMeta;
+float band(float x, float w) { return 1. - smoothstep(w, w + .03, abs(x)); }
+void main() {
+  float u = vUV.x, v = vUV.y, ax = abs(u), kind = vMeta.x, on = vInk.a;
+  vec3 neon = vInk.rgb;
+  if (kind > 2.5) {
+    float core = 1. - smoothstep(.18, .92, abs(v - .5) * 2.);
+    gl_FragColor = vec4(vInk.rgb, vInk.a * (.35 + .65 * core));
+    return;
+  }
+  if (kind > 1.5) {
+    // Tactile drum pad with a subtle rim and concentric groove; stays dark behind the lane label.
+    vec2 p = vec2(u, (v - .5) * 2.);
+    float r = length(p);
+    float frame = 1. - smoothstep(.88, .98, max(ax, abs(p.y)));
+    float rim = band(r - .76, .035);
+    float groove = .5 + .5 * cos(r * 28.);
+    vec3 col = vec3(.11, .115, .13) * (.72 + .28 * frame);
+    col += vec3(.14, .16, .2) * rim * (.45 + .55 * abs(p.y));
+    col += neon * on * (.26 + .16 * groove + .68 * exp(-3.4 * r)) * step(r, .84);
+    col += neon * on * rim * .95;
+    col += neon * on * band(v - .96, .025) * 1.1;
+    gl_FragColor = vec4(col, 1.);
+    return;
+  }
+  // Beveled piano key with specular sheen, subtle C-octave tick, and hot strike-line highlight.
+  float black = kind;
+  float edge = 1. - smoothstep(.78, .94, ax);
+  float cap = smoothstep(.04, .1, v);
+  float gleam = band(ax - .85, .035);
+  float stripe = band(v - .08, .016);
+  float spec = pow(.5 + .5 * cos(vMeta.w * 12. + v * 2.2), 6.);
+  vec3 ivory = vec3(.34, .36, .41) * (.72 + .26 * edge + .18 * v + .16 * spec);
+  vec3 ebony = vec3(.065, .072, .092) * (.76 + .24 * edge + .22 * spec);
+  vec3 col = mix(ivory, ebony, black) * (.48 + .52 * cap);
+  col *= .74 + .26 * smoothstep(.04, .22, 1. - v);
+  col += vec3(.22, .23, .25) * stripe * (.5 + .5 * spec) * (1. - black * .65);
+  col += mix(vec3(.14, .15, .18), vec3(.12, .13, .16), black) * gleam * (.35 + .65 * cap);
+  if (vMeta.z > .5) col += vec3(.48, .34, .1) * band(v - .16, .014) * step(ax, .46);
+  col = mix(col, neon * (.52 + .34 * edge + .85 * v * v + .22 * gleam), smoothstep(0., .72, on));
+  col += neon * on * (gleam * .35 + 1.35 * band(v - .95, .028));
+  col *= .14 + .86 * (1. - smoothstep(.93, 1., ax));
+  gl_FragColor = vec4(col, 1.);
+}`;
+
 export function createRoll(canvas, stage3d) {
   const {renderer} = stage3d;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .1, 600);
   const uniforms = {uNow: {value: 0}, uSpeed: {value: speed}, uClock: {value: 0}, uFocus: {value: -1}, uFar: {value: 60}, uPixel: {value: .002}};
   const floor = batch(scene, 4, rectVS, rectFS, uniforms, 0);
   const notes = batch(scene, 7, noteVS, noteFS, uniforms, 2);
-  const board = batch(scene, 4, rectVS, rectFS, uniforms, 4);
+  const board = batch(scene, 3, boardVS, boardFS, uniforms, 4);
   const plumes = batch(scene, 2, plumeVS, plumeFS, uniforms, 5, true);
   const layer = Object.assign(document.createElement('div'), {className: 'words'});
   layer.setAttribute('aria-hidden', 'true');
@@ -314,8 +388,8 @@ export function createRoll(canvas, stage3d) {
       if (x != null && !part.hidden) { const sum = sums[sectionAt[index]][e.part]; sum[0] += x; sum[1]++; }
     });
     sums.forEach((row, i) => row.forEach(([sum, n], p) => { if (n) home[i][p] = sum / n; }));
-    const push = (x, t, d, w, colour, level, fx, mod, kind, born, changed, pan, y, spb, phase, stripes, grain, alpha, part) =>
-      N.push(x, t, d, w, colour[0], colour[1], colour[2], level, fx[0], fx[1], fx[2], fx[3], mod[0], mod[1], mod[2], mod[3], kind, born, changed, pan, y, spb, phase, 0, stripes, grain, alpha, part);
+    const push = (x, t, d, w, colour, level, fx, mod, kind, born, changed, pan, y, spb, phase, ringMod, stripes, grain, alpha, part) =>
+      N.push(x, t, d, w, colour[0], colour[1], colour[2], level, fx[0], fx[1], fx[2], fx[3], mod[0], mod[1], mod[2], mod[3], kind, born, changed, pan, y, spb, phase, ringMod, stripes, grain, alpha, part);
     events.forEach((e, index) => {
       const part = parts[e.part];
       if (part.hidden) return;
@@ -326,23 +400,24 @@ export function createRoll(canvas, stage3d) {
       const changed = state[at][e.part] > 0 && e.t < firstBar(sec) ? 1 : 0;
       const volume = Math.min(1.25, Math.max(.3, 10 ** (fx('vol') / 20)));
       if (part.kind === 'field') { F.push((stage.left + stage.right) / 2, e.t, stage.right - stage.left, e.d, colour[0], colour[1], colour[2], .07, 0, .004, 0, 0, 0, 0, 0, 0); return; }
-      const effects = [closed(fx('lp')), opened(fx('hp')), Math.min(1, fx('drive') / 70), Math.min(1, fx('crush') / 70)];
+      const effects = [closed(fx('lp')), opened(fx('hp')), Math.min(1, (fx('drive') + fx('fold') * .5) / 70), Math.min(1, fx('crush') / 70)];
+      const ringMod = Math.min(1, fx('ring') / 60);
       const stut = fx('stut'), trem = fx('trem');
       const mod = stut ? [4 / spb, 2, fx('cho') / 100, fx('duck') / 100] : [5.5, Math.min(1, trem / 60), Math.min(1, fx('cho') / 60), Math.min(1, fx('duck') / 60)];
       const stripes = Math.min(1, Math.max(fx('pha'), fx('fla'), fx('rotary')) / 60), grain = Math.min(1, fx('grain') / 50), pan = Math.max(-1, Math.min(1, fx('pan') / 100));
       const phase = (e.beat ?? 0) % 1;
       if (part.kind === 'kit') {
         if (!lanes.includes(e.lane)) return;
-        push(laneX(e.lane), e.t, .085, laneW * (e.lane === 'k' ? .95 : .7), colour, e.vel, effects, mod, 2, born, changed, pan, y, spb, phase, stripes, grain, volume, e.part);
+        push(laneX(e.lane), e.t, .085, laneW * (e.lane === 'k' ? .95 : .7), colour, e.vel, effects, mod, 2, born, changed, pan, y, spb, phase, ringMod, stripes, grain, volume, e.part);
       } else {
         const x = pitchX(e.pitch), w = keyW * .9, long = e.ring ? Math.max(e.d, .55) : e.d;
-        push(x, e.t, long, w, colour, e.vel, effects, mod, e.ring ? 1 : 0, born, changed, pan, y, spb, phase, stripes, grain, volume, e.part);
+        push(x, e.t, long, w, colour, e.vel, effects, mod, e.ring ? 1 : 0, born, changed, pan, y, spb, phase, ringMod, stripes, grain, volume, e.part);
         // Echo: the repeats are drawn where they will sound.
         const send = fx('dly') / 100;
         if (send >= .08) {
           const gap = buses.echo.beats * spb, fb = Math.min(.9, (buses.echo.fb ?? 42) / 100);
           for (let k = 1, level = send * 1.4; k <= 4 && level > .1; k++, level *= fb)
-            push(x + (buses.echo.ping === false ? 0 : (k % 2 ? 1 : -1) * keyW * .22), e.t + k * gap, Math.min(long, .32), w, colour, e.vel, [0, 0, 0, 0], [0, 0, 0, 0], 3, born, 0, 0, y, spb, 0, 0, 0, Math.min(.8, level), e.part);
+            push(x + (buses.echo.ping === false ? 0 : (k % 2 ? 1 : -1) * keyW * .22), e.t + k * gap, Math.min(long, .32), w, colour, e.vel, [0, 0, 0, 0], [0, 0, 0, 0], 3, born, 0, 0, y, spb, 0, 0, 0, 0, Math.min(.8, level), e.part);
         }
         const room = fx('rev') / 100;
         if (room >= .08) {
@@ -357,7 +432,7 @@ export function createRoll(canvas, stage3d) {
       const before = sections[i - 1], bar = firstBar(before) - before.start;
       events.forEach((e, index) => {
         if (e.part !== p || sectionAt[index] !== i - 1 || e.t >= before.start + bar) return;
-        push(pitchX(e.pitch), sec.start + (e.t - before.start), Math.min(e.d, bar), keyW * .9, colours[p], .5, [0, 0, 0, 0], [0, 0, 0, 0], 4, -100, 0, 0, .01, 1, 0, 0, 0, .55, p);
+        push(pitchX(e.pitch), sec.start + (e.t - before.start), Math.min(e.d, bar), keyW * .9, colours[p], .5, [0, 0, 0, 0], [0, 0, 0, 0], 4, -100, 0, 0, .01, 1, 0, 0, 0, 0, .55, p);
       });
     }));
 
@@ -417,11 +492,14 @@ export function createRoll(canvas, stage3d) {
       const c = colours[e.part];
       live[index] = [c[0], c[1], c[2], 1];
     }
-    B.push((stage.left + stage.right) / 2, -.03, stage.right - stage.left + .4, .06, 1, 1, 1, .9, 2, .03, 0, 0, 0, 0, 0, 0);
+    B.push((stage.left + stage.right) / 2, -.045, stage.right - stage.left + .4, .09, 1, 1, 1, .92, 3, .03, 0, 0);
+    const span = Math.max(1, stage.high - stage.low);
     keys.forEach((key, i) => {
-      const lit = live[i], base = key.lane ? .17 : key.black ? .09 : .46, depth = key.lane ? padDepth : key.black ? .78 : 1.2;
-      const mix = (a, b) => a + (b - a) * lit[3] * (key.lane ? .5 : 1);
-      B.push(key.x, .06, key.w, depth, mix(base, lit[0]), mix(base, lit[1]), mix(base, lit[2]), 1, 2, key.black ? .012 : .008, 0, 0, 0, 0, 0, 0);
+      const lit = live[i], depth = key.lane ? padDepth : key.black ? .78 : 1.2;
+      const kind = key.lane ? 2 : key.black ? 1 : 0;
+      const octaveC = !key.lane && key.pitch % 12 === 0 ? 1 : 0;
+      const pos = key.lane ? 0 : (key.pitch - stage.low) / span;
+      B.push(key.x, .06, key.w, depth, lit[0], lit[1], lit[2], lit[3], kind, key.black ? .015 : .008, octaveC, pos);
     });
     board.set(B);
   }

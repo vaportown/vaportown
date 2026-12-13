@@ -1,12 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// Shared by the signed player, the 3D roll, and the visualizer.
+// The signed player and the 3D piano roll use only these Three primitives.
 export {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, CanvasTexture, Color, DataTexture, DoubleSide,
   DynamicDrawUsage, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, Matrix4, Mesh, NearestFilter, NormalBlending, OrthographicCamera,
-  PerspectiveCamera, PlaneGeometry, RawShaderMaterial, RGBAFormat, Scene, Texture, TextureLoader,
-  Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, HalfFloatType, UnsignedByteType, FrontSide, GLSL3,
+  PerspectiveCamera, PlaneGeometry, RawShaderMaterial, RGBAFormat, Scene, TextureLoader,
+  Vector2, Vector3, Vector4, WebGLRenderer,
 } from 'three';
-export {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';

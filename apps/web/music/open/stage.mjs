@@ -3,8 +3,7 @@
 
 import * as T from '../runtime/three.mjs';
 
-// The roll and the visualizer trade one context. An offline caller supplies a
-// canvas and sets its own drawing size, without a window or a resize observer.
+// The 3D piano roll's WebGL stage and instanced geometry batch helper.
 export function createStage(canvas) {
   const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: 'high-performance'});
   renderer.setClearColor(0x121212, 1);
@@ -20,8 +19,8 @@ export function createStage(canvas) {
 
 export const unit = {vertices: [-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], indices: [0, 1, 2, 0, 2, 3]};
 export function batch(scene, count, vertexShader, fragmentShader, uniforms, order, additive = false, shape = unit) {
-  const material = new T.RawShaderMaterial({glslVersion: shape.glslVersion ?? null, vertexShader, fragmentShader, uniforms, transparent: !shape.solid, depthTest: !!shape.depth, depthWrite: !!shape.solid,
-    side: shape.solid ? T.FrontSide : T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending});
+  const material = new T.RawShaderMaterial({vertexShader, fragmentShader, uniforms, transparent: !shape.solid, depthTest: !!shape.depth, depthWrite: !!shape.solid,
+    side: T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending});
   // A geometry is made for a fixed number of instances: the renderer remembers that number, so more room means a new geometry.
   const room = capacity => {
     const geometry = new T.InstancedBufferGeometry();
