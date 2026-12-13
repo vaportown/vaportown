@@ -44,7 +44,9 @@ function listExistingMissions() {
 }
 
 function buildInstructions(spec) {
-  const stageLines = spec.stages.map((s) => `${s.step}: run \`${s.command}\` (${s.verification})`).join("\n");
+  const stageLines = spec.stages
+    .map(({ step, verification, command }) => `${step}\n${verification}\n\`${command}\``)
+    .join("\n\n");
   return [
     spec.summary,
     "",

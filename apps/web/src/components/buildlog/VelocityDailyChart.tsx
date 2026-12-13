@@ -49,7 +49,7 @@ export function VelocityDailyChart({
   if (days.length === 0) {
     return (
       <div className="bv-chart-card">
-        <p className="bv-day-empty">No daily velocity records are available in this capture.</p>
+        <p className="bv-day-empty">This snapshot has no daily records.</p>
       </div>
     );
   }
@@ -75,10 +75,10 @@ export function VelocityDailyChart({
         <VelocitySignalToggles
           signals={signals}
           onToggle={onToggleSignal}
-          ariaLabel="Daily velocity signals"
+          ariaLabel="Daily measures"
         />
         <span className="bv-toolbar-note">
-          Bars = volume · lines = events · normalized to each series peak
+          Each measure has its own scale
         </span>
       </div>
 
@@ -88,29 +88,30 @@ export function VelocityDailyChart({
           mode="daily"
           signals={signals}
           showPeakHint
-          ariaLabel={`Daily velocity overlay chart comparing Trail tokens, changed lines, commits and pull requests, and human prompts across ${days.length} ${days.length === 1 ? "day" : "days"}`}
+          ariaLabel={`Trail tokens, changed lines, commits, and human prompts across ${days.length} ${days.length === 1 ? "day" : "days"}`}
         />
         <figcaption className="be-caption">
-          All four velocity signals overlaid per local calendar day ({timezone}): Trail tokens and
-          changed lines as paired bars, commits/PRs as a solid line, and human prompts as a dashed
-          line. Hover or tap any day for exact figures.
+          The bars show Trail tokens and changed lines. The solid line counts commits and the dashed
+          line counts prompts. The tallest point for each measure is its own maximum.
+          The combined peak adds each visible measure’s share of its maximum.
+          Select a day to read the counts ({timezone}).
           {repoFilter
-            ? ` Commit and line series reflect ${repoFilter}; token and prompt receipts cover the full capture.`
+            ? ` The code changes cover ${repoFilter}. Token and prompt counts span all projects.`
             : ""}
         </figcaption>
       </figure>
 
       <div className="bv-table-wrap">
-        <table className="bv-table" aria-label="Daily velocity summary">
+        <table className="bv-table" aria-label="Daily activity summary">
           <thead>
             <tr>
               <th scope="col">Day</th>
               <th scope="col" className="bv-num">Commits</th>
-              <th scope="col" className="bv-num">Merged PRs</th>
+              <th scope="col" className="bv-num">PRs</th>
               <th scope="col" className="bv-num">Changed lines</th>
               <th scope="col" className="bv-num">Prompts</th>
               <th scope="col" className="bv-num">Trail tokens</th>
-              <th scope="col" className="bv-num">API fuel</th>
+              <th scope="col" className="bv-num">API value</th>
               <th scope="col" className="bv-num">Active hrs</th>
             </tr>
           </thead>

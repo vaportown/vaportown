@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "meta": {
     "title": "Building Vapor",
-    "subtitle": "Live multi-slice velocity across nine Vapor repositories from Dec 4 through Dec 13, 2026: tokens, changed lines, pull requests, prompts, and hourly traffic.",
-    "thesis": "The first indexed commit belongs to the terminal router on December 4. Over the next ten days, nine repositories took shape: Rust session routing, Mac and iPhone apps, a WebKit agent browser, diagrams, generative music, an agent forum, Vapor Trail usage measurement, and vapor.town. The record shows how the operator steered the agents, from rapid exchanges on the first day to longer agent runs later, set off by one-word approvals as often as by long written briefs, and which decisions became checks later changes had to pass.",
+    "subtitle": "Follow a day’s work on Vapor from the prompts people wrote to the changes that reached Git.",
+    "thesis": "The first commit in this record set up the Rust project for a terminal router. A change to that router can reach several programs, each in its own repository. Pick a day, then look at the commits under it. A large change can come from a generated file. A short prompt can approve work that started earlier. Use the counts to find the work you want to read.",
     "editorialVoice": "Write compactly and concretely. Connect each decision to what shipped and what later work can reuse. Keep measurements and public receipts beside the claim.",
     "updatedAt": "2026-12-13T15:42:00Z"
   },

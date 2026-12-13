@@ -104,7 +104,7 @@ export function BuildlogPage() {
   return (
     <article className="panel t-paper be-essay">
       <div className="be-shell be-cover be-capture-state">
-        <div className="be-kicker">VAPOR / ENGINEERING VELOCITY LOG</div>
+        <div className="be-kicker">Vapor / Engineering log</div>
         <h1>Building Vapor</h1>
         {failed ? (
           <div role="alert">
@@ -194,7 +194,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
     <article className="panel t-paper be-essay">
       <header className="be-cover be-shell" id="velocity">
         <div className="be-kicker be-masthead">
-          <VaporPlume /> VAPOR / VELOCITY BUILDLOG{" "}
+          <VaporPlume /> Vapor / Engineering log{" "}
           <span>
             {startDate && endDate
               ? `${startDate === endDate ? startDate : `${startDate} → ${endDate}`} · ${timezone}`
@@ -205,17 +205,18 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
         <div className="be-atlas-cover">
           <h1>{DATA.meta.title}</h1>
           <p className="bv-cover-lead">
-            Multi-slice velocity across {DATA.stats.totalRepos} repositories over {velocity.dates.length}{" "}
-            {velocity.dates.length === 1 ? "day" : "days"}: tokens, changed lines, commits and pull requests, and prompts overlaid from the beginning through the present capture.
+            {DATA.meta.subtitle} This snapshot spans {DATA.stats.totalRepos}{" "}
+            {DATA.stats.totalRepos === 1 ? "repository" : "repositories"} and {velocity.dates.length}{" "}
+            {velocity.dates.length === 1 ? "calendar day" : "calendar days"}. The first and last days can be partial.
           </p>
         </div>
 
-        <dl className="be-topline" aria-label="Topline velocity across the captured build">
+        <dl className="be-topline" aria-label="Totals for this snapshot">
           <div data-metric="commits">
             <dt>Commits &amp; PRs</dt>
             <dd>{number(DATA.stats.totalCommits)}</dd>
             <small>
-              {number(velocity.projects.grandTotal.prs)} merged PRs · {DATA.stats.commitsPerHour}/hr
+              {number(velocity.projects.grandTotal.prs)} PRs · {DATA.stats.commitsPerHour} commits/hr
             </small>
           </div>
           <div data-metric="changed-lines">
@@ -238,10 +239,12 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             </small>
           </div>
           <div data-metric="prompts">
-            <dt>Prompts &amp; API fuel</dt>
+            <dt>Human prompts</dt>
             <dd>{number(analysis.totals.prompts)}</dd>
             <small>
-              {formatUsd(velocity.totals.trailFuelDollars)} reference API value
+              {velocity.totals.trailFuelDollars === null
+                ? "No priced calls"
+                : `${formatUsd(velocity.totals.trailFuelDollars)} at reference API prices`}
             </small>
           </div>
           <div data-metric="delivery">
@@ -250,7 +253,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             <small>{coverage.deliveries.length} linked PRs</small>
           </div>
           <div data-metric="commit-span">
-            <dt>Captured span</dt>
+            <dt>First to last commit</dt>
             <dd>{hasSpan ? duration(DATA.stats.spanMinutes) : "—"}</dd>
             <small>
               {hasSpan
@@ -271,11 +274,11 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
         <div className="bv-cover-links">
           <span>
-            Why we build Vapor (interpreted on the same Mission substrate):{" "}
-            <a href="/vision">Read the Vapor Manifesto (/vision) →</a>
+            Why we build Vapor{" "}
+            <a href="/vision">Read the manifesto →</a>
           </span>
           <span>
-            Verification stack and CI ratchets live in{" "}
+            How we test changes{" "}
             <a href="/blog/formal-verification-and-testing">
               How we verify agent-written code across five layers
             </a>
@@ -285,7 +288,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
         </div>
 
         <nav className="be-contents" aria-label="Buildlog sections">
-          <a href="#velocity">Daily velocity</a>
+          <a href="#velocity">Daily activity</a>
           <a href="#projects">By project</a>
           <a href="#days">By day &amp; hour</a>
           <a href="#sources">Tokens &amp; methodology</a>
@@ -294,7 +297,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
       <section className="be-shell be-section" id="projects">
         <div className="be-story-heading">
-          <h2>Traffic by project and day</h2>
+          <h2>Which projects changed?</h2>
           <span>
             {velocity.projects.rows.length}{" "}
             {velocity.projects.rows.length === 1 ? "repository" : "repositories"} ·{" "}
@@ -302,7 +305,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           </span>
         </div>
         <p className="be-lede">
-          Compare code volume, commit count, and merged pull requests across repositories to see where traffic concentrated each day.
+          Pick a repository to filter the code changes. A single prompt can span projects, so the prompt and token counts keep their full scope.
         </p>
         <VelocityProjectMatrix
           matrix={velocity.projects}
@@ -313,13 +316,13 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
       <section className="be-shell be-section" id="days">
         <div className="be-story-heading">
-          <h2>Work by day and 24-hour activity</h2>
+          <h2>What happened that day?</h2>
           <span>
             {velocity.days.length} {velocity.days.length === 1 ? "day" : "days"} · 24-hour local clock ({timezone})
           </span>
         </div>
         <p className="be-lede">
-          Every day from the beginning through the present pairs a compact 24-hour overlay of tokens, changed lines, commits/PRs, and prompts with the waves shipped that day.
+          Select an hour to read its counts. Open a chapter below the chart to find the commits. A chapter groups related work and may span more than one day.
         </p>
         <VelocityDailyLog
           days={velocity.days}
@@ -333,7 +336,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
       <section className="be-shell be-section be-evidence" id="sources">
         <div className="be-story-heading" id="tokens">
-          <h2>Token census, delivery slices, and methodology</h2>
+          <h2>What the numbers count</h2>
         </div>
 
         <EssayTrail operator={DATA.operator} chapters={DATA.chapters} />
@@ -349,8 +352,8 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           </summary>
           <p>
             Token readings cover {coveredPrompts} of {events.length} captured human turns. Parent
-            and linked worker totals track identifiable Vapor sessions across Antigravity, Codex,
-            and Claude; timestamped daily token charts above use per-prompt Vapor Trail receipts.
+            and worker counts come from session records. The daily charts use only the
+            turns that Vapor Trail could match to usage.
           </p>
           <div className="be-token-table-wrap">
             <table className="be-token-table">
@@ -419,7 +422,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
         <details className="be-analysis" id="returns">
           <summary>
-            Provider delivery distributions{" "}
+            From a prompt to a merge{" "}
             <span>
               {analysis.totals.linkedPrompts} linked prompts · {coverage.deliveries.length} PRs
             </span>
@@ -504,32 +507,34 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           <summary>Sources, coverage, and measurement notes</summary>
           <div className="be-method-grid">
             <div>
-              <h3>Daily and hourly bucketing.</h3>
+              <h3>Which day gets a change?</h3>
               <p>
-                Commits, pull requests, and line diffs bucket by merge timestamp in local capture
-                time ({timezone}). Trail token receipts bucket onto their parent prompt start hour.
+                Activity uses the Git author time of the indexed commit ({timezone}).
+                We count distinct pull request numbers per repository in each interval.
+                The prompt-to-merge clock uses GitHub’s merge time, which can fall in a different hour.
               </p>
             </div>
             <div>
-              <h3>Project attribution stays exact.</h3>
+              <h3>What counts as an active hour?</h3>
               <p>
-                Every commit and PR belongs to one repository. Multi-repo human prompts and token
-                receipts stay capture-wide rather than being guessed across projects.
+                Count an hour once if it contains a commit or a prompt. When you select a project,
+                only hours with commits in that repository count. A commit can take seconds to record
+                or hours to prepare.
               </p>
             </div>
             <div>
-              <h3>Two token scopes.</h3>
+              <h3>Why do the token totals differ?</h3>
               <p>
-                Aggregate parent + worker counters cover full session totals across Antigravity,
-                Codex, and Claude; daily and 24-hour velocity overlays plot timestamped per-prompt
-                Vapor Trail receipts.
+                The total at the top includes sessions and their linked workers. Each daily bar uses
+                matched Vapor Trail records, grouped by the hour the prompt began. A run that crosses
+                midnight can put all its tokens on the first day.
               </p>
             </div>
             <div>
-              <h3>Verification lives in its own essay.</h3>
+              <h3>What about quality?</h3>
               <p>
-                The five-layer verification funnel, formal models, deterministic simulation stack,
-                and CI budget ratchets are documented in{" "}
+                Changed lines include additions and deletions, including generated files.
+                To judge a change, open the diff and the tests. For examples, read{" "}
                 <a href="/blog/formal-verification-and-testing">
                   How we verify agent-written code across five layers
                 </a>
@@ -553,7 +558,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
               : `Updated · ${timezone}`}
           </span>
           <div>
-            <a href="/vision">Vision manifesto</a>
+            <a href="/vision">The Vapor Manifesto</a>
             <a href="/blog/formal-verification-and-testing">Verification architecture</a>
             <a href="/buildlog.json">Data JSON</a>
             <a href="/buildlog.md">Markdown edition</a>

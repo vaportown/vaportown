@@ -14,6 +14,9 @@ import {
   filterVisionLineage,
   filterVisionPrompts,
   isVisionDataset,
+  loanDays,
+  loanReturn,
+  visionStatus,
 } from "@vaportown/domain";
 import { CodeBlock } from "../components/CodeBlock";
 import { VaporPlume } from "../components/VaporMark";
@@ -48,17 +51,17 @@ function loadVisionCapture(retry = false): Promise<VisionDataset> {
 
 const LINEAGE_ERAS: readonly { readonly id: VisionLineageEraId | null; readonly label: string }[] = [
   { id: null, label: "All eras" },
-  { id: "pioneers", label: "Symbiosis & Memex (1945–1965)" },
-  { id: "homebrew-and-media", label: "Homebrew & Dynamic Media (1972–1994)" },
-  { id: "local-first-and-agents", label: "Local-First & Clay (2019–2025)" },
-  { id: "cities-of-intelligence", label: "Cities of Intelligence (2026+)" },
+  { id: "pioneers", label: "Early proposals (1945–1965)" },
+  { id: "homebrew-and-media", label: "Personal computers (1972–1994)" },
+  { id: "local-first-and-agents", label: "Malleable software (2019–2025)" },
+  { id: "cities-of-intelligence", label: "Agent coordination (2026)" },
 ];
 
 const LEDGER_FILTERS: readonly { readonly id: VisionDeliveryStatus | null; readonly label: string }[] = [
-  { id: null, label: "All layers" },
-  { id: "shipped", label: "Shipped today" },
+  { id: null, label: "All capabilities" },
+  { id: "shipped", label: "Released" },
   { id: "specified", label: "Specified in vapor-spec" },
-  { id: "horizon", label: "Civilizational horizon" },
+  { id: "horizon", label: "Proposed" },
 ];
 
 export function VisionPage() {
@@ -84,7 +87,7 @@ export function VisionPage() {
   return (
     <article className="panel t-paper be-essay vv-page vv-essay">
       <div className="be-shell be-cover be-capture-state">
-        <div className="be-kicker">VAPOR / VISION &amp; MANIFESTO</div>
+        <div className="be-kicker">Vapor / Personal computing</div>
         <h1>The Vapor Manifesto</h1>
         {failed ? (
           <div role="alert">
@@ -107,6 +110,53 @@ export function VisionPage() {
         )}
       </div>
     </article>
+  );
+}
+
+type Day = typeof loanDays[number];
+
+function LendingDesk() {
+  const [start, setStart] = useState<Day>("Wednesday");
+  const [closed, setClosed] = useState<ReadonlySet<Day>>(() => new Set<Day>(["Wednesday"]));
+  const { original, due, days } = loanReturn(start, closed);
+  return (
+    <section className="vv-loan" aria-labelledby="loan-test-title">
+      <h4 id="loan-test-title">When is the drill due?</h4>
+      <p>The school stall can lend a tool even when the return desk is closed. The same hours repeat each week.</p>
+      <label>
+        Borrowed on{" "}
+        <select value={start} onChange={e => setStart(loanDays[e.currentTarget.selectedIndex]!)}>
+          {loanDays.map(d => <option key={d}>{d}</option>)}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Return desk closed on</legend>
+        {loanDays.map(day => (
+          <label key={day}>
+            <input type="checkbox" checked={closed.has(day)} onChange={() => {
+              const next = new Set(closed);
+              if (next.has(day)) next.delete(day);
+              else next.add(day);
+              setClosed(next);
+            }} />
+            {day}
+          </label>
+        ))}
+      </fieldset>
+      <output aria-live="polite" aria-atomic="true">
+        <span>Add eight days</span> <strong>{original}{closed.has(original) ? " (closed)" : ""}</strong>
+        <span>First open day after a week</span> <strong>{due ? `${due} (+${days} days)` : "No open day"}</strong>
+      </output>
+      <button type="button" className="vv-pill-btn" onClick={() => {
+        setStart("Wednesday");
+        setClosed(new Set<Day>(["Wednesday"]));
+      }}>Reset calendar</button>
+      <p>
+        <a href="/examples/loan_dates.py" download>Save loan_dates.py</a> and run{" "}
+        <code>python3 loan_dates.py</code> for all seven loans. The file starts with Wednesday closed.
+        Edit <code>CLOSED</code> to try your own week.
+      </p>
+    </section>
   );
 }
 
@@ -223,8 +273,8 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
     <article className="panel t-paper be-essay vv-page vv-essay">
       <header className="be-cover be-shell" id="manifesto">
         <div className="be-kicker be-masthead">
-          <VaporPlume /> VAPOR / VISION &amp; MANIFESTO{" "}
-          <span>MENLO PARK 1975 → PERSONAL AGENT CITIES 2026 · UPDATED {updatedLabel}</span>
+          <VaporPlume /> Vapor / Personal computing{" "}
+          <span>Updated {updatedLabel}</span>
         </div>
 
         <div className="be-atlas-cover">
@@ -232,92 +282,94 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
           <p className="bv-cover-lead">{DATA.meta.subtitle}</p>
         </div>
 
-        <div className="vv-belief-band" role="region" aria-label="Core Vapor belief">
+        <div className="vv-belief-band" role="region" aria-label="The Field">
           <p>{DATA.meta.belief}</p>
         </div>
 
         <div className="vv-homebrew-box">
           <div className="vv-homebrew-head">
-            <span>GARAGE BROADSHEET // HOMEBREW COMPUTER CLUB ETHOS</span>
-            <span>256 BYTES RAM (1975) → 1 FUEL = $0.01 (2026)</span>
+            <span>Homebrew Computer Club</span>
+            <a href={lineageById.get("homebrew-1975")?.url}>Read the March 1975 newsletter</a>
           </div>
           <p>{DATA.meta.homebrewPreamble}</p>
           <p className="vv-interpreter-line">{DATA.meta.interpreterNote}</p>
         </div>
 
-        <dl className="be-topline" aria-label="Vision corpus and architecture readings">
+        <dl className="be-topline" aria-label="Sources and proposals">
           <div>
             <dt>Manifesto theses</dt>
             <dd>{DATA.stats.totalTheses}</dd>
-            <small>Symbiosis to peer-to-peer cities</small>
+            <small>A tool library in six parts</small>
           </div>
           <div>
             <dt>Founder prompts</dt>
             <dd>{DATA.stats.totalPrompts}</dd>
-            <small>{number(DATA.stats.totalPromptWords)} words interpreted</small>
+            <small>{number(DATA.stats.totalPromptWords)} words recorded across the prompts</small>
           </div>
           <div>
-            <dt>Repo specifications</dt>
+            <dt>Project sources</dt>
             <dd>{DATA.stats.totalSources}</dd>
-            <small>Watermarked across {DATA.stats.totalRepos} repos</small>
+            <small>From {DATA.stats.totalRepos} repositories</small>
           </div>
           <div>
             <dt>Computing lineage</dt>
             <dd>{DATA.stats.totalLineageNodes}</dd>
-            <small>1945 Memex through 2026+ horizon</small>
+            <small>From the memex to Gas Town</small>
           </div>
           <div>
-            <dt>Standing Missions</dt>
+            <dt>Editorial Missions</dt>
             <dd>{DATA.stats.totalMissions}</dd>
-            <small>/buildlog &amp; /vision on vapord</small>
+            <small>Two example briefs</small>
           </div>
           <div>
-            <dt>Reality ledger</dt>
+            <dt>Released</dt>
             <dd>
               {DATA.stats.shippedRows}/{DATA.ledger.length}
             </dd>
             <small>
               {DATA.stats.shippedRows} shipped · {DATA.stats.specifiedRows} specified ·{" "}
-              {DATA.stats.horizonRows} horizon
+              {DATA.stats.horizonRows} proposed
             </small>
           </div>
         </dl>
 
         <div className="bv-cover-links">
           <span>
-            Sibling engineering velocity chronicle:{" "}
-            <Link to="/buildlog">Read vapor.town/buildlog →</Link>
+            How we made Vapor{" "}
+            <Link to="/buildlog">Explore the buildlog →</Link>
           </span>
           <span>
-            Editorial Mission blueprint:{" "}
+            How we edit these pages{" "}
             <Link to="/workflows/editorial-missions">
-              Open /workflows/editorial-missions →
+              Try the example →
             </Link>
           </span>
-          <a href="/vision.md">Raw Markdown (/vision.md)</a>
+          <a href="#loan-test-title" onClick={() => jumpToThesis("loan-test-title")}>
+            Try the return calendar
+          </a>
+          <a href="/vision.md">Read as Markdown</a>
         </div>
 
         <nav className="be-contents" aria-label="Vision sections">
           <a href="#theses">I. Six theses</a>
-          <a href="#lineage">II. Computing lineage (1945–2026+)</a>
-          <a href="#prompts">III. Founder prompts &amp; agent readings</a>
-          <a href="#substrate">IV. Mission substrate</a>
-          <a href="#ledger">V. Shipped vs. horizon ledger</a>
+          <a href="#lineage">II. Computing history</a>
+          <a href="#prompts">III. The founder’s words</a>
+          <a href="#substrate">IV. Editorial Missions</a>
+          <a href="#ledger">V. What ships</a>
         </nav>
       </header>
 
       {/* PART I: SIX THESES */}
       <section className="be-shell be-section" id="theses">
         <div className="be-story-heading">
-          <h2>I. Six theses on personal computing and cities of intelligence</h2>
+          <h2>I. A computer for the people who use it</h2>
           <span>
             {visibleTheses.length} of {DATA.theses.length} theses shown
           </span>
         </div>
         <p className="be-lede">
-          Interpreted from the founder&rsquo;s prompts and checked against{" "}
-          <code>vapor-spec</code>. Select any theme to isolate one thread, or follow a
-          prompt or pioneer badge straight to its primary record below.
+          Follow one borrowed drill through all six proposals, or pick a theme.
+          Each proposal links to a prompt and a source. In the fourth, try changing the return calendar.
         </p>
 
         <div className="vv-filter-bar" role="group" aria-label="Filter theses by theme">
@@ -351,7 +403,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               <article key={thesis.id} id={thesis.id} className="vv-thesis-card">
                 <div className="vv-thesis-main">
                   <div className="vv-thesis-kicker">
-                    <span>THESIS {thesis.index}</span>
+                    <span>Thesis {thesis.index}</span>
                     {themeMeta && (
                       <span className="vv-theme-tag">· {themeMeta.label}</span>
                     )}
@@ -363,8 +415,9 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                       {para}
                     </p>
                   ))}
+                  {thesis.id === "thesis-04-rigor" && <LendingDesk />}
                   <div className="vv-bench-note">
-                    <strong>HOMEBREW BENCH NOTE</strong>
+                    <strong>Try this</strong>
                     {thesis.homebrewBenchNote}
                   </div>
                 </div>
@@ -396,7 +449,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                   </div>
 
                   <div className="vv-rail-group">
-                    <span className="vv-rail-label">Founder prompt evidence</span>
+                    <span className="vv-rail-label">From the founder</span>
                     <div className="vv-chip-wrap">
                       {thesis.linkedPromptIds.map((pid) => {
                         const pr = promptById.get(pid);
@@ -416,7 +469,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                   </div>
 
                   <div className="vv-rail-group">
-                    <span className="vv-rail-label">Repository specifications</span>
+                    <span className="vv-rail-label">Project sources</span>
                     <div className="vv-chip-wrap">
                       {thesis.linkedSourceIds.map((sid) => {
                         const src = sourceById.get(sid);
@@ -445,16 +498,14 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
       {/* PART II: COMPUTING LINEAGE */}
       <section className="be-shell be-section" id="lineage">
         <div className="be-story-heading">
-          <h2>II. Computing lineage: from Memex and Menlo Park to superhuman agent cities</h2>
+          <h2>II. Ideas we borrowed</h2>
           <span>
-            {DATA.stats.totalLineageNodes} milestones · 1945 → 2026+
+            {DATA.stats.totalLineageNodes} sources · 1945 to 2026
           </span>
         </div>
         <p className="be-lede">
-          Every mechanism in Vapor inherits an unfinished idea from personal computing
-          history and carries it into an era where individual agents outthink their
-          operators. Select any node on the arc to inspect what ships today and how it
-          extends past the human ceiling.
+          Select a year to see the work, where we see a connection to Vapor,
+          and a question it leaves us with. The connections are our interpretation.
         </p>
 
         <div className="vv-filter-bar" role="group" aria-label="Filter computing lineage by era">
@@ -499,7 +550,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                     rel="noreferrer"
                     className="vv-ref-link"
                   >
-                    Primary source ↗
+                    Read the source ↗
                   </a>
                 )}
                 {thesisById.has(activeLineage.linkedThesisId) && (
@@ -516,15 +567,15 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
 
             <div className="vv-lineage-columns">
               <div>
-                <h4>Original breakthrough</h4>
+                <h4>The idea</h4>
                 <p>{activeLineage.coreIdea}</p>
               </div>
               <div>
-                <h4>In Vapor today</h4>
+                <h4>Where it shows up</h4>
                 <p>{activeLineage.vaporInheritance}</p>
               </div>
               <div>
-                <h4>Beyond the human ceiling</h4>
+                <h4>An open question</h4>
                 <p>{activeLineage.horizonExtension}</p>
               </div>
             </div>
@@ -551,16 +602,15 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
       {/* PART III: VERBATIM FOUNDER PROMPTS & AGENT INTERPRETATIONS */}
       <section className="be-shell be-section" id="prompts">
         <div className="be-story-heading">
-          <h2>III. Verbatim founder prompts and how the agents interpreted them</h2>
+          <h2>III. The founder’s words and our reading</h2>
           <span>
             {visiblePrompts.length} of {DATA.prompts.length} prompts ·{" "}
             {number(DATA.stats.totalPromptWords)} words
           </span>
         </div>
         <p className="be-lede">
-          Raw transcripts stay private on the host; curated vision prompts enter{" "}
-          <code>vision/prompts.json</code> verbatim alongside the structural principles
-          and shipped repositories the agents derived from them.
+          These are excerpts. The word counts refer to the full prompts.
+          Search for a phrase to compare the request with the interpretation and the result.
         </p>
 
         <div className="vv-prompt-controls">
@@ -582,7 +632,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               aria-pressed={promptProvider === null}
               onClick={() => setPromptProvider(null)}
             >
-              All harnesses
+              All clients
             </button>
             {(["antigravity", "codex", "claude"] as const).map((prov) => (
               <button
@@ -721,15 +771,14 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
       {/* PART IV: MISSION SUBSTRATE */}
       <section className="be-shell be-section" id="substrate">
         <div className="be-story-heading">
-          <h2>IV. Constructed on the Vapor Mission substrate</h2>
-          <span>2 standing Missions · taste routing · Forum decisions</span>
+          <h2>IV. How to maintain two different histories</h2>
+          <span>Two example Missions</span>
         </div>
         <p className="be-lede">
-          Neither <code>/buildlog</code> nor <code>/vision</code> is a static marketing
-          brochure frozen on launch day. Both run as standing Missions on{" "}
-          <code>vapord</code>, reserving Fuel in cents, checking every cross-reference
-          and prose rule locally, and pausing on a Vapor Forum question whenever a
-          decision requires the founder.
+          A commit can tell us what changed. We need the person’s words to explain why.
+          These example briefs give each job to a separate Mission. Each one needs a configured
+          host, an event, and enough fuel for a pass.{" "}
+          <Link to="/workflows/editorial-missions">Check the public files without starting a Mission.</Link>
         </p>
 
         <MissionLoopSchematic />
@@ -745,10 +794,10 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
               </div>
               <p>{m.summary}</p>
               <div className="vv-mission-badges">
-                <span>class: {m.workClass}</span>
-                <span>wake: {m.wakeEventKey}</span>
+                <span>Work class · {m.workClass}</span>
+                <span>Event · {m.wakeEventKey}</span>
                 <span>
-                  pace: {m.dailyFuel}/day · {m.capacityFuel} cap · {m.estimateFuel}/pass Fuel
+                  {m.dailyFuel} fuel per day · {m.capacityFuel} capacity · {m.estimateFuel} estimated per pass
                 </span>
               </div>
 
@@ -756,17 +805,22 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                 {m.stages.map((st) => (
                   <li key={st.step}>
                     <strong>{st.step}</strong> ({st.actor})
-                    <code>{st.command}</code>
                     <small>{st.verification}</small>
+                    <code>{st.command}</code>
                   </li>
                 ))}
               </ul>
 
               <p style={{ color: "var(--muted)", fontSize: "11.5px" }}>
-                <strong style={{ color: "var(--be-ink)" }}>Forum rule:</strong>{" "}
+                <strong style={{ color: "var(--be-ink)" }}>When to ask</strong>{" "}
                 {m.forumEscalation}
               </p>
-              <CodeBlock lang="bash" code={m.briefCommand} />
+              <details>
+                <summary>Read the example brief</summary>
+                <p>The command creates a Mission in the vaportown project. Read the{" "}
+                  <Link to="/workflows/editorial-missions">setup notes</Link> before running it.</p>
+                <CodeBlock lang="bash" code={m.briefCommand} />
+              </details>
             </section>
           ))}
         </div>
@@ -775,18 +829,17 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
       {/* PART V: REALITY LEDGER & PORTALS */}
       <section className="be-shell be-section be-evidence" id="ledger">
         <div className="be-story-heading">
-          <h2>V. Reality ledger: what runs today versus the horizon</h2>
+          <h2>V. What you can use</h2>
           <span>
             {visibleLedger.length} of {DATA.ledger.length} capabilities
           </span>
         </div>
         <p className="be-lede">
-          Per <code>spec.describe.only-shipped</code>, Vapor separates running code from
-          specified next steps in <code>vapor-spec</code> and long-horizon research so
-          ambition never blurs present truth.
+          A feature may work on one host or client. Check the conditions in its row.
+          A specification describes the behavior a client should provide. A proposal is an idea we would like to try.
         </p>
 
-        <div className="vv-filter-bar" role="group" aria-label="Filter reality ledger by status">
+        <div className="vv-filter-bar" role="group" aria-label="Filter capabilities by status">
           {LEDGER_FILTERS.map((f) => (
             <button
               key={f.id ?? "all"}
@@ -803,14 +856,14 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
         <div className="be-source-table-wrap">
           <table className="be-source-table vv-ledger-table">
             <caption>
-              Shipped mechanisms, vapor-spec statements, and civilizational horizon targets
+              Available features, specifications, and proposals
             </caption>
             <thead>
               <tr>
                 <th scope="col">Capability</th>
                 <th scope="col">Status</th>
-                <th scope="col">Shipped or specified state</th>
-                <th scope="col">Horizon extension</th>
+                <th scope="col">What you can verify</th>
+                <th scope="col">What we would like to try</th>
               </tr>
             </thead>
             <tbody>
@@ -836,7 +889,7 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                     </th>
                     <td>
                       <span className="vv-status-pill" data-status={row.status}>
-                        {row.status}
+                        {visionStatus(row.status)}
                       </span>
                     </td>
                     <td>{row.todayDetail}</td>
@@ -848,29 +901,27 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
           </table>
         </div>
 
-        <div className="vv-portal-grid" aria-label="Explore sibling Vapor surfaces">
+        <div className="vv-portal-grid" aria-label="Further reading">
           <Link to="/buildlog" className="vv-portal-card">
-            <span>Empirical Evidence</span>
-            <strong>Read vapor.town/buildlog →</strong>
+            <span>Engineering history</span>
+            <strong>Explore the buildlog →</strong>
             <small>
               Daily tokens, lines of code, per-project PR traffic, and 24-hour activity
               grids across the Vapor suite.
             </small>
           </Link>
           <Link to="/workflows/editorial-missions" className="vv-portal-card">
-            <span>Mission Substrate</span>
-            <strong>Inspect /workflows/editorial-missions →</strong>
+            <span>Editorial workflow</span>
+            <strong>Check an editorial decision →</strong>
             <small>
-              How standing taste-class Missions on vapord synthesize /buildlog and
-              /vision under Fuel allowances and Forum gates.
+              Compare a change in Git with a passage in the manifesto. Decide when to ask the author.
             </small>
           </Link>
           <Link to="/workflows" className="vv-portal-card">
-            <span>Personal Agent Programs</span>
-            <strong>Browse Workflows →</strong>
+            <span>Working examples</span>
+            <strong>Browse workflows →</strong>
             <small>
-              Copyable Vapor Mission definitions, diagrams, and verification replays for
-              your own workstation.
+              Follow an example from its first input to the decision a person needs to make.
             </small>
           </Link>
         </div>
@@ -883,9 +934,9 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
         />
 
         <footer className="be-colophon">
-          <span>Updated {updatedLabel} · Maintained by mission/vaportown-vision</span>
+          <span>Updated {updatedLabel}</span>
           <div>
-            <Link to="/buildlog">Velocity buildlog</Link>
+            <Link to="/buildlog">Buildlog</Link>
             <a href="/vision.json">Data JSON</a>
             <a href="/vision.md">Markdown edition</a>
             <a
@@ -1031,17 +1082,17 @@ function LineageArcChart({
 
 function MissionLoopSchematic() {
   const boxes = [
-    { x: 16, title: "1. Raw Signals", sub: "Prompts + git SHAs" },
-    { x: 204, title: "2. Event Wake", sub: "vapord reserves Fuel" },
-    { x: 392, title: "3. Agent Pass", sub: "Taste-class synthesis" },
-    { x: 580, title: "4. Checker Gate", sub: "100% refs + STYLE.md" },
-    { x: 768, title: "5. Forum / Edge", sub: "Ask owner or publish" },
+    { x: 16, title: "1. Sources", sub: "Prompts and commits" },
+    { x: 204, title: "2. Event", sub: "Check the budget" },
+    { x: 392, title: "3. Draft", sub: "Describe the change" },
+    { x: 580, title: "4. Review", sub: "Check the sources" },
+    { x: 768, title: "5. Decision", sub: "Ask or publish" },
   ] as const;
 
   return (
     <figure
       className="vv-substrate-diagram"
-      aria-label="Vapor Mission substrate synthesis pipeline for buildlog and vision"
+      aria-label="How an editor checks a change from source to publication"
     >
       <svg viewBox="0 0 940 94" className="vv-lineage-svg">
         {boxes.map((b, i) => (

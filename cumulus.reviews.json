@@ -14,8 +14,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Browser 0.9.2, WebKitEngine.swift:857–866, PasskeyAuthenticator.swift:146–180, and SessionCommands.swift:68–70,84–85. An ephemeral tab gets a nonpersistent store. Automatic sign-in requires one matching passkey from the same origin in that profile. The handoff status command takes the request ID.",
-    "fingerprint": "16bca517d7f00b7d56b70e416c080510051c2a63d63b02a78afc70c25432bbcd"
+    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person.",
+    "fingerprint": "287facea7d876f4b59d9e7d53346e99c078ef011f434be37d68d388a40697562"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -62,8 +62,8 @@
   "cli.ask": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 rejects a blank question. The parser accepts a question with --forum alone and passes it to the Mission checkpoint. With --no-wait in the terminal example it returns a notification ID instead. Used that ID in the acknowledgement and answer on a disposable host.",
-    "fingerprint": "127fea096e7f04ca8fdc3012c564e87c1a2f2747dd98243c1c4e87652731ec0f"
+    "evidence": "The 0.7.26 help shows vapor ask --forum followed by the question and specifies the Mission’s Forum. Both workflow editions use a nonempty question about which phone the requester meant. A reply can clarify intent. It cannot confirm a release. In CLI 0.7.26 the Forum path in mission_checkpoint.rs requires the local pass and the agent supplies a question. The owner answers in Forum. Generated both briefs with a stub. The conditional example stopped before invoking the stub on an unset or empty question and preserved a supplied question as one argument.",
+    "fingerprint": "42f44a932c67a287778b6377681f9329e6a256fa9f1e371102e1f8fb34f044af"
   },
   "cli.claude-reset": {
     "assessment": "supported",
@@ -86,8 +86,8 @@
   "cli.continuation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 (09db94e). The extracted policy waited 15 seconds, doubled up to 30 minutes, and refused usage limits, typed input, repeat attempts, failures aged six hours, and a thirteenth failure. The wrapper requires an idle editor, the matching draft before Enter, and a current enabled policy at send time. Disabling and re-enabling rejected stale writes across 512 toggle histories. The frame loop observes the draft before taking its next action.",
-    "fingerprint": "505d86099825ca6d8f2d44fd5557bf9afefcc3580fbc3f3efb2eddd38919e2ac"
+    "evidence": "Vapor 0.7.26 (09db94e). The extracted policy waited 15 seconds, doubled up to 30 minutes, and refused usage limits, typed input, repeat attempts, failures aged six hours, and a thirteenth failure. The wrapper requires an idle editor, the matching draft before Enter, and a current enabled policy at send time. Disabling and re-enabling rejected stale writes across 512 toggle histories. The frame loop observes the draft before taking its next action. The library scene describes a limit and a new session. The retry guides retain their transient error policy, including the opt-outs and the protection for a draft.",
+    "fingerprint": "2d5b7bc5cc4dc7bd734ead39bc91da9ca490c505a39b5637db6ffd61868f15ee"
   },
   "cli.crash": {
     "assessment": "supported",
@@ -128,8 +128,8 @@
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both land --forges and prs forges in Vapor 0.7.26 printed byte-identical tables and JSON with ten entries. Forgejo, Gitea, and Codeberg share a row. The three selected source files match 0.7.25. Both flag handlers and both text loops read the release matrix. Dropping the first row or removing a flag reopened the review.",
-    "fingerprint": "876973ce1e0eeda61ea94b246f02e3db3d5ab1c7cc0d8af78e8650f0a2c7881a"
+    "evidence": "The 0.7.26 land --forges and prs forges outputs matched byte for byte with ten families. The landing adapters leave patch application on SourceHut, local arc land on Phabricator or Phorge, and the merge on Tangled to the developer. The ledger counts these three separately from automatic landing.",
+    "fingerprint": "169d57979aecec1af1104d9753b3e2f2666bf82ee9c2f5ff2a4630e9fa902668"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.license": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Vapor 0.7.26 archive license matched the release commit byte for byte. Its FSL-1.1-MIT text grants MIT rights for each version on the second anniversary of making it available. Both selections match 0.7.25. Trail carries a separate license.",
-    "fingerprint": "b53ecfab6a2149206ce28c6ea117fe87efecc7fd2e386560b69fddbfcce3336d"
+    "evidence": "Checked the signed Vapor 0.7.26 license, lines 1–5 and 88–93. Each version under FSL-1.1-MIT gets the future MIT grant on its own second anniversary. The lending example has a separate SPDX notice. The manifesto names the CLI and does not assign this license to every project.",
+    "fingerprint": "151770999ea1e8a131cedd3f4c4accd98acaff3c4c85462dd936fc50ad88c9d6"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -182,8 +182,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e lists setup, list, pool, and share in mission --help. The interview precedes the saved ID. The hourly example supplies both --spare-reserve and --within-reset. In an isolated test of the release settlement and admission code, spending 300 against a reservation of 200 left a balance of −100. Adding 299 left the next pass short. Adding one more met the 200 estimate. The Mac client recognizes Mission support from 0.7.0 and the tutorial keeps its 0.7.4 example. The signed CLI refused an unknown folder. In a checkout, sending lantern-1 twice left 200 of 400 fuel and the same revision. The hourly example refused reserve alone. The release fixtures distinguish Mission availability from shared budget editing. The download link selects 0.7.26. The example has 400 minus 500 equal to negative 100. Earning 300 at 200 a day takes 36 hours. A single grant of 300 funds a 200 reservation with zero left. The daily rate stays at 200.",
-    "fingerprint": "8355d8fb7ddb52593e3de8f7678576802483a1f445453a2a33c598a89f636f6e"
+    "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change.",
+    "fingerprint": "1bccd4567ec01fccac9d43f49674bb9e039a226e07cf703bc3c71b79232e7c0b"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.routing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation.",
-    "fingerprint": "62b1670280bcb52c0e7104484b999909fa8fefe732fa5efeaec1058b80a86ff5"
+    "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation. Both editorial examples specify the taste class. The wrapper reads it from the template when creating or editing a brief. A status check alone does neither.",
+    "fingerprint": "25b353a1dc01b9419df0be60ac235ce802c20b26e6d7bcf4f7a383d80094006c"
   },
   "cli.search": {
     "assessment": "supported",
@@ -422,8 +422,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.14.28 workflow sends a verified build to an internal TestFlight group. The app pairs a device and refreshes billing separately. The host connection requires Pro. The iPhone section, mobile and Mac guides, article table, and their Markdown separate test access, pairing, and host availability. The paired app uses the shared Needs you heading. No public iOS installer is offered here.",
-    "fingerprint": "1dbe300b7a5b4d3c26926749558537f526bfb879795b056f2c80bc28d7592495"
+    "evidence": "The phone example distinguishes a simulator test from a download. Checked the Mac 0.14.30 iOS distribution procedure and the paired relay guide. TestFlight access, device pairing, and Pro are separate. Forum replies on iPhone are described with those prerequisites. The guide offers no public iOS installer.",
+    "fingerprint": "b056d7955e24c8d500e6b8ea3a6c09965854b3db07944ec381c64743e9fc14a1"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -464,8 +464,8 @@
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window. The app page includes the default panel and session shortcuts in both formats. The routing section directs pane launch through the local service and Rex. Static builds with Linux and Mac platform values rendered the same Command-Shift-V instructions in Buildlog and Vision. The shortcut formatter test for explicit Cmd keeps the Mac glyphs and the Cmd/Ctrl case follows the platform.",
-    "fingerprint": "95e3862a0401294cb8a1a9434feb9ef3c0864ceb419f5dc534f95800e701e7a1"
+    "evidence": "PanelShortcut.swift at a45d3871 sets ShortcutKeys.v with Command and Shift. The prompt annotation calls this the default on Mac. The December 4 record describes the earlier panel change. The panel shortcut and the requirement for a Rex-managed pane are separate.",
+    "fingerprint": "2de231e6c22d7dc72b293eed02d2ac99247abc5efcb0a59263cffb3b7596a461"
   },
   "mac.meters": {
     "assessment": "supported",
@@ -830,8 +830,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus 0.8.0 demo --json returned cli.platforms after a change to platforms.json at /os. The README line 2 and install guide line 4 match the landing page and Markdown. An unrelated color edit returned no affected passages.",
-    "fingerprint": "3978702a4871c856447a8cd047a1adfc84bca0a254da8bd84ca608c7d72a4162"
+    "evidence": "Cumulus 0.8.0 demo --json returned cli.platforms after a change to platforms.json at /os. The README line 2 and install guide line 4 match the landing page and Markdown. An unrelated color edit returned no affected passages. On 0.8.0 both downloaded examples passed four cases each. The manifesto describes how instructions depend on sources. The release demo found both Linux instructions at README.md line 2 and install.md line 4. The vendor lookup found release.targets and then guide.download through its dependency. The color-only edit left the selected operating systems intact.",
+    "fingerprint": "90f63070e95e9eb45f42c9ec8e772d0359176ab64de0eda3be2e6bb5535e30f2"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -902,14 +902,14 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d424214 the published command returned trail.identity.one-per-session at behaviour/trail.md line 9. It requires one trail per session and one session per trail, for trail and core. In a temporary project, the checker accepted that ID and exited 1 for both an unknown ID and version 2. Changing the display or version check reopened the guide.",
-    "fingerprint": "88fb365a03f94f4e3a25c0f4126943cdbe26a75cc2c9ae30e81a15e781e2bb86"
+    "evidence": "The revised ledger describes the citation check. The website check at d424214 validated reference IDs and retired terms and lowered one count. The existing trail.identity.one-per-session example and its negative controls are unchanged. Implementation status remains a separate release decision.",
+    "fingerprint": "52636e7eb2910f4ccd415c933ea410516c586863283d44393158dd26bae98c1f"
   },
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With vlint 0.9.2 and Playwright 1.65.1 on Chromium 159.0.8154.6, a URL-only look found three layout issues in both views. Without states, check, snap, and diff exited 2. A relative TypeScript import selected narrow by default and both views with --at all. The setup guide passed four looks. Fitted snap saved two views and diff reported zero changes.",
-    "fingerprint": "4c14b87b94c19cd0721a302e67f9fdd83527183dab2ab153984412e80cacad41"
+    "evidence": "On Chromium 159.0.8154.6, both vlint walks completed seven checkpoints. The manifesto walk exercised six proposals, the return calendar, a 1975 source, prompt filtering, phone width, and retry. The buildlog walk covered chart controls, source filters, and failure recovery. This is the interface replay the status row describes.",
+    "fingerprint": "fa483051fff3056ca90df202adbf1f77f76c4e66d3067bddae69ad442974e41d"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -986,14 +986,14 @@
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "42b8763a3fd27b3a9c2c4bec46996158f921c2ef27d7ce495020cbd158469011"
+    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7. The editorial estimate is a Mission admission parameter. The archive makes no forecast from the historical daily totals.",
+    "fingerprint": "2830071ae82f760416a2e309923b152490b64e22d65895c9afd04243665c5339"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "a22d80a24351098e1f8fa99eaef6c8ea640b011b3281a3e79727da0174222cb1"
+    "evidence": "The 51 chapters include 954 turns, 120,496 observed calls, and 116,667 priced calls. The code sums integer microfuel and converts by 1,000,000 per fuel or 100,000,000 per dollar. The hourly and daily tests distinguish missing prices from zero and cover mixed records. The synthetic browser recovery shows no priced calls. HTML and Markdown explain reference API prices. The historical subscription article has different dates and counts.",
+    "fingerprint": "9bd5611dca8cf0dbffee0cf8ceec641d7fbd483c412e979931bb174111311db3"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1004,20 +1004,20 @@
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "969296908e7f5203fd894fa50b6dc02ad559a75220d54624d707c38aa3e962ef"
+    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7. The buildlog uses the first commit’s UTC offset for its charts. It does not substitute for filtering the monthly payer report by UTC month.",
+    "fingerprint": "678fdcd45776d5ebca93155d4dd99d5d6c2da1ffd7a1a27b2acf5d6ec2cc88dc"
   },
   "trail.privacy": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both releases left prompts and final answers empty on first sync and after show --include-text. Opting one synthetic source into retention saved two prompts and two answers. A metadata-only rebuild kept them. A second source retained no text. The release README and guide both distinguish new exchanges from previously retained text, including after a rebuild.",
-    "fingerprint": "e730fad56ec10b762c08885a79d707255d9dcdeac58b5836cffc1e98d1bbcf70"
+    "evidence": "The ledger says prompt text stays out of the index by default. The workflow separates the public checks from a local scan that can display private text. The volunteer example and its download contain invented weekdays. Rechecked the two released readers on synthetic logs, separating optional retention from a request to read the source text.",
+    "fingerprint": "f02a58ae69b90667e883e15a7adf4550b9e67047ae27c11ca4ef198f797e5fc6"
   },
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "f07a92aeb9bf2ba3ba0220f6eecc61a307f7db53506065c381ae55868ab1a224"
+    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. Verified added passages in post-subscription-yields.tsx match bundled Trail 0.6.6 and standalone 0.6.7. The public test input and its two receipts are distinct from the aggregate buildlog. The daily table and Markdown now preserve a missing price in both views.",
+    "fingerprint": "ba696a6baf9b35f3d07a779495bb232c3f157ca521852e15be3de418f7aa4845"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1046,13 +1046,13 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d424214 the Field includes Forum discussions. Decision 1310 separates reusable definitions from project data. The host and Mac navigation match the Lantern example. A local Field replay found a permitted project passage and withheld citations for an edited revision or a revoked grant. The public example makes no promise to publish project records.",
-    "fingerprint": "a08986367e72bc00937dcfaa77dbe627439bfa4c91476b309adf90f17a2c0d56"
+    "evidence": "The library is a hypothetical case. The Field description at d424214 includes project discussions. Saving a Forum reply as a project decision is available. The archive labels the wider reading collection and direct exchange of workflows separately. The loan file contains only weekday names and a weekly calendar.",
+    "fingerprint": "f1060b5d62589deff66cbfb0b127c37ebe2ebc4e497aad56983940dbc2ec869e"
   },
   "work.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Spec d424214 defines sessions as conversations, trails as session records, and Workflows as reusable procedures. A Mission can begin with one prompt. A trusted receiver can signal its named event. The single-session display rule remains a proposal.",
-    "fingerprint": "1f665d912579f9066f49592e98ef28e9f09158827a7615f3bd8811b24d108d5e"
+    "evidence": "The two briefs are examples with distinct IDs and event keys. The workflow checks public files first. A deliberate edit to the generated manifesto caused vision:check to reject the Markdown. Rebuilding reproduced the original bytes. No provisioning or wake was needed. The glossary separates the Mission from its sessions and their trails.",
+    "fingerprint": "7c8826aa36b2cb66fd20f2afd8ca95c4456db73815e0d9d6d13bf0188987cfe8"
   }
 }

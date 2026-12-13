@@ -42,9 +42,14 @@ describe("buildlog verification foundations and ratchets", () => {
     assert.equal(view.ratchets.find((r) => r.id === "vt-throughput")?.direction, "floor");
 
     const md = renderBuildlogMarkdown(dataset);
-    assert.match(md, /## Daily Velocity/);
-    assert.match(md, /## Traffic by Project and Day/);
-    assert.match(md, /## Hourly Traffic by Day/);
+    assert.match(md, /## Daily activity/);
+    assert.match(md, /## Activity by project and day/);
+    assert.match(md, /Git author time of the indexed commit/);
+    assert.match(md, /the UTC offset of the first commit/);
+    assert.match(md, /GitHub’s merge record/);
+    // Historical chapter text keeps its original wording.
+    assert.doesNotMatch(md.slice(0, md.indexOf("## Activity by hour")), /multi-slice velocity/i);
+    assert.match(md, /## Activity by hour/);
     assert.match(md, /\/blog\/formal-verification-and-testing/);
     assert.doesNotMatch(md, /## Foundations & Ratchets/);
   });
@@ -87,7 +92,7 @@ describe("buildlog verification foundations and ratchets", () => {
     assert.equal(view.ratchets.length, 0);
 
     const md = renderBuildlogMarkdown(emptyDataset);
-    assert.match(md, /## Daily Velocity/);
+    assert.match(md, /## Daily activity/);
     assert.doesNotMatch(md, /## Foundations & Ratchets/);
   });
 

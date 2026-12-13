@@ -1,22 +1,37 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-export const editorialGuide = `High-velocity agentic projects outgrow hand-edited changelogs and static launch manifestos within days. Vapor maintains both [\`vapor.town/buildlog\`](/buildlog) and [\`vapor.town/vision\`](/vision) as standing \`taste\`-class Missions on \`vapord\`.
+export const editorialGuide = `A pull request can tell you when a feature landed. The person who asked for it might have wanted something larger. We keep [a record of what changed](/buildlog) and [a manifesto about the design](/vision) so you can compare the two.
 
-## How the two Missions divide the chronicle
+Suppose someone asks for a session they can pick up from any phone. A test on an iPhone simulator belongs in the buildlog. A promise that anyone can download the app needs a release.
 
-1. **\`vaportown-buildlog\` (\`--event buildlog.refresh\`)** advances per-repository Git watermarks, verifies exact-SHA GitHub merge receipts, reconciles cent-denominated Vapor Trail Fuel ledgers, chunks unsummarized commits into waves, and enforces 100% commit coverage via \`npm run buildlog:check\`.
-2. **\`vaportown-vision\` (\`--event vision.refresh\`)** advances 40-character SHA watermarks across \`vapor-spec\` and sibling architecture docs, scans local transcripts for candidate founder vision prompts without auto-publishing raw logs, distills how the agents interpret new philosophical notes into \`vision/\`, and enforces cross-reference and \`STYLE.md\` checks via \`npm run vision:check\`.
-3. **Human judgment in Vapor Forum:** When a multi-repo wave or philosophical shift introduces a genuine fork, the pass posts a question in Vapor Forum (\`vapor ask --forum\`) and checkpoints on that question ID before publishing.
+## Check the public files
 
-## Provision and wake on your host
+From a checkout of [the website](https://github.com/vaportown/vaportown) with Node.js 24 and the project dependencies installed, run these checks. They read the published records without starting a Mission or opening a session transcript.
 
 \`\`\`sh
-npm run missions:editorial -- setup
-npm run missions:editorial -- status
-
-vapor mission signal vaportown-buildlog buildlog.refresh wave-20261211
-vapor mission signal vaportown-vision vision.refresh spec-20261211
+npm run buildlog:check
+npm run vision:check
 \`\`\`
 
-Inspect the compiled outputs at [\`/buildlog\`](/buildlog) ([\`/buildlog.md\`](/buildlog.md)) and [\`/vision\`](/vision) ([\`/vision.md\`](/vision.md)), or read the full editorial playbooks in [\`buildlog/EDITORIAL.md\`](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md) and [\`vision/EDITORIAL.md\`](https://github.com/vaportown/vaportown/blob/main/vision/EDITORIAL.md).`;
+Look for \`buildlog:check OK\` and \`vision:check OK\`. The first check accounts for the indexed commits. The second follows references between prompts, sources, and proposals. Both compare generated files with their inputs. A passing check cannot tell you whether a sentence overstates a release.
+
+Try changing one sentence in \`apps/web/public/vision.md\` in a disposable checkout. Run \`npm run vision:check\` again. It should report that the Markdown differs. Run \`npm run vision:build\` to regenerate the public copies, then repeat the check. To keep a change, edit the source under \`vision/\` first.
+
+## When a project gives this work to agents
+
+The [example briefs](/vision#substrate) use separate Missions. One listens for \`buildlog.refresh\`. It groups commits and compares merge times with the work recorded in each turn. The other listens for \`vision.refresh\`. It checks a proposed interpretation against the founder’s words and the project sources.
+
+When two readings would lead to different promises, an agent working on a Mission can ask the owner in Forum. For instance, \`vapor ask --forum "Did you mean any phone or the iPhone in the test?"\` sends a question to that Mission’s Forum. Keep the question ID so the next pass can find the answer. A reply settles what the author meant. Check release evidence separately.
+
+## Inspect a configured host
+
+If you maintain this site, check the selected host and the two Mission IDs before changing them. You need the Vapor CLI and access to the local service for this step.
+
+\`\`\`sh
+npm run missions:editorial -- status
+\`\`\`
+
+An \`unregistered\` row means the script didn’t find that ID in the list it read. Check the host and the full Mission list before creating anything. The setup script creates both briefs or updates matching IDs. Signaling an event can start a pass that uses fuel and reads local project data.
+
+Read the [buildlog procedure](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md) and [manifesto procedure](https://github.com/vaportown/vaportown/blob/main/vision/EDITORIAL.md) before granting access. The public checks above work without registering either Mission.`;

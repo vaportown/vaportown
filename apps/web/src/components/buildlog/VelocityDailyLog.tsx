@@ -47,6 +47,10 @@ function DayVelocityCard({
     fuelDollars: cell.trailFuelDollars,
   }));
 
+  const peak = day.summary.busiestHour;
+  const peakMeasure = peak?.changedLines ? "changed lines"
+    : peak?.commits ? "commits" : peak?.trailTokens ? "tokens" : "prompts";
+
   return (
     <article className="bv-day-card" id={`day-${day.date}`} tabIndex={-1}>
       <header className="bv-day-header">
@@ -80,15 +84,15 @@ function DayVelocityCard({
             <dt>Trail tokens</dt>
             <dd>
               {formatCompactCount(day.summary.trailTokens)}
-              <small>{formatUsd(day.summary.trailFuelDollars)} API fuel</small>
+              <small>{day.summary.trailFuelDollars === null ? "Not priced" : `${formatUsd(day.summary.trailFuelDollars)} at API rates`}</small>
             </dd>
           </div>
           <div>
             <dt>Active hrs</dt>
             <dd>
               {day.summary.activeHours}/24
-              {day.summary.busiestHour && (
-                <small>peak {padHour(day.summary.busiestHour.hour)}:00</small>
+              {peak && (
+                <small>Most {peakMeasure} at {padHour(peak.hour)}:00</small>
               )}
             </dd>
           </div>
@@ -97,11 +101,11 @@ function DayVelocityCard({
 
       <div className="bv-hour-section">
         <div className="bv-hour-heading">
-          <span>24-hour activity overlay (00:00–23:00)</span>
+          <span>Activity by hour (00:00–23:00)</span>
           <span>
             {repoFilter
-              ? `Commits & lines filtered to ${repoFilter}; tokens & prompts capture-wide`
-              : "Hover or tap any hour for exact counts"}
+              ? `Commits in ${repoFilter} · Tokens and prompts across projects`
+              : "Select an hour to see its counts"}
           </span>
         </div>
 
@@ -109,14 +113,14 @@ function DayVelocityCard({
           buckets={hourBuckets}
           mode="hourly"
           signals={signals}
-          defaultIndex={day.summary.busiestHour?.hour ?? null}
-          ariaLabel={`24-hour velocity overlay for ${day.date} showing tokens, changed lines, commits and pull requests, and prompts`}
+          defaultIndex={peak?.hour ?? null}
+          ariaLabel={`Hourly tokens, changed lines, commits, and prompts on ${day.date}`}
         />
       </div>
 
       <div className="bv-day-work">
         <div className="bv-day-work-head">
-          <h4>Work shipped on {formatDayHeading(day.date)}</h4>
+          <h4>Commits on {formatDayHeading(day.date)}</h4>
           <span>
             {day.chapters.length} {day.chapters.length === 1 ? "wave" : "waves"}
             {repoFilter ? ` touching ${repoFilter}` : ""}
@@ -125,7 +129,7 @@ function DayVelocityCard({
 
         {day.chapters.length === 0 ? (
           <p className="bv-day-empty">
-            No indexed commits landed for {repoFilter ?? "this capture"} on {day.date}.
+            No commits in {repoFilter ?? "this snapshot"} have an author date of {day.date}.
           </p>
         ) : (
           <div className="bv-wave-list">
@@ -214,7 +218,7 @@ export function VelocityDailyLog({
         <VelocitySignalToggles
           signals={signals}
           onToggle={onToggleSignal}
-          ariaLabel="Hourly velocity signals"
+          ariaLabel="Hourly measures"
           compact
         />
         <div className="bv-slice-tabs" role="group" aria-label="Day sort order">
@@ -230,7 +234,7 @@ export function VelocityDailyLog({
             aria-pressed={order === "chronological"}
             onClick={() => setOrder("chronological")}
           >
-            Beginning → now
+            Oldest first
           </button>
         </div>
         {repoFilter && (

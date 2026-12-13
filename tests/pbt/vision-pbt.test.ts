@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -13,6 +14,8 @@ import {
   compileVisionDataset,
   filterVisionLineage,
   filterVisionPrompts,
+  loanDays,
+  loanReturn,
 } from "../../packages/domain/src/vision.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -23,6 +26,22 @@ const lineage = JSON.parse(readFileSync(path.join(ROOT, "vision/lineage.json"), 
 const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
 
 describe("vision pure boundary properties", () => {
+  it("assigns pass-only commands to the agent in the active Mission pass", () => {
+    const stages = dataset.missionSubstrate.flatMap(mission => mission.stages);
+    for (const prefix of ["vapor mission checkpoint", "vapor ask --forum"]) {
+      const matching = stages.filter(stage => stage.command.startsWith(prefix));
+      assert.ok(matching.length > 0, prefix);
+      for (const stage of matching) {
+        assert.equal(stage.actor, "agent", stage.command);
+        assert.match(stage.verification, /Mission pass/);
+        if (prefix === "vapor ask --forum") {
+          assert.match(stage.step, /Only if/);
+          assert.match(stage.command, /\$\{question:\?/);
+        }
+      }
+    }
+  });
+
   it("conserves lineage nodes across era partitions", () => {
     const eras: readonly VisionLineageEraId[] = [
       "pioneers",
@@ -79,5 +98,35 @@ describe("vision pure boundary properties", () => {
       ),
       { numRuns: 80 },
     );
+  });
+});
+
+describe("the workshop example", () => {
+  it("publishes the same answer for all 896 weekly cases in the browser and the Python download", () => {
+    const script = path.join(ROOT, "apps/web/public/examples/loan_dates.py");
+    const download = execFileSync("python3", ["-B", "-c", `
+import json, runpy, sys
+sample = runpy.run_path(sys.argv[1])
+days = sample["DAYS"]
+print(json.dumps([sample["return_after"](start, {d for i, d in enumerate(days) if mask & (1 << i)})
+                  for mask in range(128) for start in range(7)]))
+`, script], { encoding: "utf8" });
+    const answers: (number | null)[] = [];
+    for (let mask = 0; mask < 128; mask++) {
+      const closed = new Set(loanDays.filter((_, i) => mask & (1 << i)));
+      loanDays.forEach((start, i) => {
+        const { original, days, due } = loanReturn(start, closed);
+        assert.equal(original, loanDays[(i + 1) % 7]);
+        const week = [...loanDays.slice(i), ...loanDays.slice(0, i)];
+        const first = week.findIndex(d => !closed.has(d));
+        assert.equal(due, week[first] ?? null);
+        assert.equal(days, first < 0 ? null : first + 7);
+        answers.push(days);
+      });
+    }
+    assert.deepEqual(JSON.parse(download), answers);
+    const output = execFileSync("python3", ["-B", script], { encoding: "utf8" });
+    assert.match(output, /Monday +Tuesday \(\+8\) +Monday \(\+7\)/);
+    assert.match(output, /Wednesday +Thursday \(\+8\) +Thursday \(\+8\)/);
   });
 });
