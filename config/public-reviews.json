@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified apps/web/src/routes/HomePage.tsx and apps/web/blog/landing-prerender.mjs against pinned vapor-mac v0.14.28: Mac download card states Apple silicon and macOS 14+ requirements and links directly to the v0.14.28 DMG release asset.",
-    "fingerprint": "d362e1c1ef1ced2bf6d9e58c54806bdcd7da867822101f74911c65c883c1c794"
+    "evidence": "Verified HomePage.tsx and landing-prerender.mjs Mac download card preserves Apple silicon, macOS 14+ requirement and links to pinned v0.14.28 DMG.",
+    "fingerprint": "9729768298cc7ea0aa9da5a92bb126d30f324ef1d3c999b39eedba2df10a41dc"
   },
   "browser.archive": {
     "assessment": "supported",

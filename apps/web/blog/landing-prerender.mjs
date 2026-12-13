@@ -95,7 +95,7 @@ function renderHome() {
     `</div>`,
     `<div class="hero-term-col">`,
     `<div style="padding:16px 18px 18px;display:grid;gap:10px;border:1px solid var(--rule);border-radius:10px;background:var(--surface-sub)">`,
-    `<div class="ps-note" style="margin:0">Apple silicon · macOS 14+ · v${esc(MAC_VERSION)}</div>`,
+    `<div class="ps-note" style="margin:0">Apple silicon, macOS 14+ · v${esc(MAC_VERSION)}</div>`,
     `<div class="cta-row" style="margin:0"><a href="${esc(MAC_DMG_URL)}" class="btn btn-primary">Download Vapor for Mac</a></div>`,
     `<p class="ps-note" style="margin:0">Open the app to install the CLI, start the local service, and import your harnesses.</p>`,
     `</div>`,

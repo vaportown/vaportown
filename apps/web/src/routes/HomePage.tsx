@@ -128,7 +128,7 @@ export function HomePage() {
                     content: (
                       <div style={{ padding: "16px 18px 18px", display: "grid", gap: 10, border: "1px solid var(--rule)", borderRadius: 10, background: "var(--surface-sub)" }}>
                         <div className="ps-note" style={{ margin: 0 }}>
-                          Apple silicon · macOS 14+ · v{MAC_VERSION}
+                          Apple silicon, macOS 14+ · v{MAC_VERSION}
                         </div>
                         <div className="cta-row" style={{ margin: 0 }}>
                           <a

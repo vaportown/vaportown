@@ -12,7 +12,6 @@ export interface TerminalFrameProps {
 }
 
 const OPERATORS = new Set(["|", "||", "&&", ";", ">", ">>", "2>&1"]);
-const KEYWORDS = new Set(["export", "sudo", "env", "cd"]);
 
 function highlightShellLine(line: string): ReactNode {
   if (line.trimStart().startsWith("#")) {
