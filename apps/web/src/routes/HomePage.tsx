@@ -148,20 +148,20 @@ export function HomePage() {
                         <p className="ps-note" style={{ margin: 0 }}>
                           Open the app to install the CLI, start the local service, and import your harnesses.
                         </p>
-                        <p className="ps-note" style={{ margin: 0 }}>
-                          <Link to="/download" hash="mac" className="sl-link">
+                        <div className="ps-note" style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center" }}>
+                          <Link to="/download" hash="mac" className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 28 }}>
                             Install via terminal →
                           </Link>
-                          {" · "}
                           <a
                             href={`${REPOS.mac}/releases`}
                             target="_blank"
                             rel="noreferrer"
                             className="sl-link"
+                            style={{ display: "inline-flex", alignItems: "center", minHeight: 28 }}
                           >
                             All releases
                           </a>
-                        </p>
+                        </div>
                       </div>
                     ),
                   },
