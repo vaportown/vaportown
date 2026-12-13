@@ -13386,7 +13386,7 @@
         {
           "path": "apps/web/src/worker.ts",
           "range": {
-            "start": "let text = assetPath === \"/workflows.md\" && FACETS.some(([field]) => url.searchParams.has(field))",
+            "start": "const assetRes = await env.ASSETS.fetch(new URL(assetPath, url.origin));",
             "end": "if (negotiated) headers.set(\"vary\", \"Accept\");"
           },
           "url": "https://www.rfc-editor.org/rfc/rfc7763.html"
@@ -13418,6 +13418,17 @@
           "range": {
             "start": "\"Fetch the direct and negotiated editions and compare their bytes. On this site the commands below should print the index entry and finish with no output from `diff`. Repeat the HTML request after the Markdown request to check that a cached variant did not take over.\",",
             "end": "diff -u \"$dir/direct.md\" \"$dir/negotiated.md\"`,"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "return new Response(method === \"HEAD\" ? null : text, { status: 200, headers });"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "return new Response(html, { status: assetRes.status, headers });",
+            "end": "if (isRead && isPageRequest(request, pathname)) return servePageNotFound(url, method);"
           }
         }
       ],
@@ -13553,7 +13564,7 @@
           "path": "apps/web/src/routes/ToolsPage.tsx",
           "range": {
             "start": "const policy = buildAiCrawlerPolicy({",
-            "end": "const audit = auditRobotsTxtForAiSearch(pastedRobots);"
+            "end": "docsPaths: [\"/docs/getting-started.md\", \"/models.md\", \"/templates.md\"],"
           }
         },
         {
@@ -13607,7 +13618,7 @@
           "path": "apps/web/src/data/tools/catalog.ts",
           "range": {
             "start": "export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {",
-            "end": "if (!hasSitemap) {"
+            "end": "warnings,"
           },
           "url": "https://www.rfc-editor.org/rfc/rfc9309.html#section-2.2.1"
         },
@@ -13619,8 +13630,20 @@
           "path": "apps/web/src/routes/ToolsPage.tsx",
           "range": {
             "start": "{audit.patternedSearchBots.length",
-            "end": ": `Literal / exclusions · ${audit.blockedSearchBots.length}`}"
+            "end": "onChange={(e) => setPastedRobots(e.target.value)}"
           }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "const audit = auditRobotsTxtForAiSearch(pastedRobots);"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "{audit.warnings.length > 0 ? ("
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "{audit.warnings.map((w) => ("
         }
       ],
       "mentions": [
@@ -13633,7 +13656,10 @@
         "A longer rule such as",
         "The audit checks"
       ],
-      "maxAgeDays": 90
+      "maxAgeDays": 90,
+      "dependsOn": [
+        "tools.crawler.agents"
+      ]
     }
   }
 }

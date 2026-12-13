@@ -37,7 +37,7 @@ export interface VelocityDailyBucket {
   readonly trailInputTokens: number;
   readonly trailCachedTokens: number;
   readonly trailOutputTokens: number;
-  readonly trailFuelDollars: number;
+  readonly trailFuelDollars: number | null;
   readonly providers: Readonly<Record<BuildlogProvider, number>>;
   readonly activeHours: number;
   readonly busiestHour: VelocityHourSummary | null;
@@ -102,7 +102,7 @@ export interface HourlyTrafficCell {
   readonly filesChanged: number;
   readonly prompts: number;
   readonly trailTokens: number;
-  readonly trailFuelDollars: number;
+  readonly trailFuelDollars: number | null;
   readonly repos: readonly HourlyRepoBreakdown[];
   readonly largestCommit: BuildlogCommit | null;
   readonly commitsList: readonly BuildlogCommit[];
@@ -148,7 +148,7 @@ export interface BuildlogVelocityModel {
     readonly promptWords: number;
     readonly toolCalls: number;
     readonly trailTokens: number;
-    readonly trailFuelDollars: number;
+    readonly trailFuelDollars: number | null;
   };
 }
 
@@ -384,7 +384,7 @@ export function buildBuildlogVelocityModel(
   let totalPromptWords = 0;
   let totalToolCalls = 0;
   let totalTrailTokens = 0;
-  let totalTrailMicrofuel = 0;
+  let totalTrailMicrofuel: number | null = null;
   const totalPrSet = new Set<string>();
 
   for (let i = 0; i < dates.length; i += 1) {
@@ -401,7 +401,7 @@ export function buildBuildlogVelocityModel(
     let dayTrailInput = 0;
     let dayTrailCached = 0;
     let dayTrailOutput = 0;
-    let dayTrailMicrofuel = 0;
+    let dayTrailMicrofuel: number | null = null;
     let activeHours = 0;
     const dayPrSet = new Set<string>();
     const providers: Record<BuildlogProvider, number> = {
@@ -452,7 +452,7 @@ export function buildBuildlogVelocityModel(
       }
 
       let hTrailTokens = 0;
-      let hTrailMicrofuel = 0;
+      let hTrailMicrofuel: number | null = null;
       for (const ev of hourEvents) {
         dayPrompts += 1;
         dayPromptWords += ev.words;
@@ -469,12 +469,14 @@ export function buildBuildlogVelocityModel(
           dayTrailOutput += rOut;
           hTrailTokens += rIn + rOut;
           if (receipt.microfuel != null) {
-            dayTrailMicrofuel += receipt.microfuel;
-            hTrailMicrofuel += receipt.microfuel;
+            hTrailMicrofuel = (hTrailMicrofuel ?? 0) + receipt.microfuel;
           }
         }
       }
 
+      if (hTrailMicrofuel !== null) {
+        dayTrailMicrofuel = (dayTrailMicrofuel ?? 0) + hTrailMicrofuel;
+      }
       const hChangedLines = hIns + hDel;
       const hPrs = hPrSet.size;
       const repos: HourlyRepoBreakdown[] = [...byRepo.entries()]
@@ -522,7 +524,7 @@ export function buildBuildlogVelocityModel(
         filesChanged: hFiles,
         prompts: hourEvents.length,
         trailTokens: hTrailTokens,
-        trailFuelDollars: hTrailMicrofuel / MICROFUEL_PER_DOLLAR,
+        trailFuelDollars: hTrailMicrofuel === null ? null : hTrailMicrofuel / MICROFUEL_PER_DOLLAR,
         repos,
         largestCommit,
         commitsList: hourCommits,
@@ -535,7 +537,7 @@ export function buildBuildlogVelocityModel(
         if (
           busiestHour === null ||
           h.trailTokens > busiestHour.trailTokens ||
-          (h.trailTokens === busiestHour.trailTokens && h.prompts > busiestHour.commits)
+          (h.trailTokens === busiestHour.trailTokens && h.prompts > hours[busiestHour.hour]!.prompts)
         ) {
           busiestHour = {
             hour: h.hour,
@@ -565,7 +567,7 @@ export function buildBuildlogVelocityModel(
       trailInputTokens: dayTrailInput,
       trailCachedTokens: dayTrailCached,
       trailOutputTokens: dayTrailOutput,
-      trailFuelDollars: dayTrailMicrofuel / MICROFUEL_PER_DOLLAR,
+      trailFuelDollars: dayTrailMicrofuel === null ? null : dayTrailMicrofuel / MICROFUEL_PER_DOLLAR,
       providers,
       activeHours,
       busiestHour,
@@ -621,7 +623,9 @@ export function buildBuildlogVelocityModel(
     totalPromptWords += dayPromptWords;
     totalToolCalls += dayToolCalls;
     totalTrailTokens += dayTrailTokens;
-    totalTrailMicrofuel += dayTrailMicrofuel;
+    if (dayTrailMicrofuel !== null) {
+      totalTrailMicrofuel = (totalTrailMicrofuel ?? 0) + dayTrailMicrofuel;
+    }
   }
 
   return {
@@ -642,7 +646,7 @@ export function buildBuildlogVelocityModel(
       promptWords: totalPromptWords,
       toolCalls: totalToolCalls,
       trailTokens: totalTrailTokens,
-      trailFuelDollars: totalTrailMicrofuel / MICROFUEL_PER_DOLLAR,
+      trailFuelDollars: totalTrailMicrofuel === null ? null : totalTrailMicrofuel / MICROFUEL_PER_DOLLAR,
     },
   };
 }

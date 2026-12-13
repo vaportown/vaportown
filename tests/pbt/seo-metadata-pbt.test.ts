@@ -375,14 +375,18 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     await check("text/*;q=0.1, application/xhtml+xml, text/markdown;q=0.2", true);
     await check("text/html;q=0, text/html;q=0.7, text/markdown;q=0.2", false);
     await check("application/xhtml+xml;q=0, text/markdown;q=0.2, */*", false);
+    await check("text/markdown;q=0.5, application/xhtml+xml, */*;q=0", true);
+    await check("text/markdown;q=0.5, application/xhtml+xml;q=0.1, */*", false);
 
     const weight = fc.integer({ min: 0, max: 1000 });
     await fc.assert(
-      fc.asyncProperty(weight, fc.option(weight), fc.option(weight), weight, async (md, html, text, wildcard) => {
-        const ranges = [`TEXT/MARKDOWN;Q=${md / 1000}`, `*/*;q=${wildcard / 1000}`];
+      fc.asyncProperty(weight, fc.option(weight), fc.option(weight), fc.option(weight), fc.option(weight), async (md, html, text, wildcard, xhtml) => {
+        const ranges = [`TEXT/MARKDOWN;Q=${md / 1000}`];
+        if (wildcard !== null) ranges.push(`*/*;q=${wildcard / 1000}`);
+        if (xhtml !== null) ranges.push(`application/xhtml+xml;q=${xhtml / 1000}`);
         if (html !== null) ranges.push(`text/html;q=${html / 1000}`);
         if (text !== null) ranges.push(`text/*;q=${text / 1000}`);
-        const markdown = md > 0 && md >= (html ?? text ?? wildcard);
+        const markdown = md > 0 && md >= (html ?? text ?? wildcard ?? xhtml ?? 0);
         await check(ranges.join(", "), markdown);
         await check(ranges.reverse().join(","), markdown);
       }),

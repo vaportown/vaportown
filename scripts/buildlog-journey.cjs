@@ -154,7 +154,7 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   assert.equal(promptsCard.replaceAll(',', ''), String(analysis.totals.prompts));
 
   // Exercise unified 4-signal daily velocity overlay controls, SVG visibility, and all-off reset.
-  const dailySignals = page.getByRole('group', { name: 'Daily velocity signals', exact: true });
+  const dailySignals = page.getByRole('group', { name: 'Daily measures', exact: true });
   for (const sig of ['tokens', 'lines', 'prs', 'prompts']) {
     const btn = dailySignals.locator(`button[data-signal="${sig}"]`);
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
@@ -181,8 +181,8 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   }
 
   // Exercise project x day matrix and filtering.
-  const projectMetricGroup = page.getByRole('group', { name: 'Project traffic metric', exact: true });
-  for (const label of ['Commits', 'Merged PRs', 'Files', 'Changed lines']) {
+  const projectMetricGroup = page.getByRole('group', { name: 'Project measure', exact: true });
+  for (const label of ['Commits', 'PRs', 'File changes', 'Changed lines']) {
     const btn = projectMetricGroup.getByRole('button', { name: label, exact: true });
     await btn.click();
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
@@ -213,7 +213,7 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   }
 
   // Verify shared signal toggles stay synchronized between #days and #velocity.
-  const hourlySignals = page.getByRole('group', { name: 'Hourly velocity signals', exact: true });
+  const hourlySignals = page.getByRole('group', { name: 'Hourly measures', exact: true });
   const hourlyPromptsBtn = hourlySignals.locator('button[data-signal="prompts"]');
   await hourlyPromptsBtn.click();
   assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'false');
@@ -223,11 +223,11 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
 
   const orderGroup = page.getByRole('group', { name: 'Day sort order', exact: true });
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
-  await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();
+  await orderGroup.getByRole('button', { name: 'Oldest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
   await orderGroup.getByRole('button', { name: 'Newest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
-  await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();
+  await orderGroup.getByRole('button', { name: 'Oldest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
 
   // Confirm initial peak hour matches Day 1 summary, then pin a distinct hour and verify readout updates.
@@ -321,6 +321,8 @@ async function main() {
     await recoveryPage.getByRole('button', { name: 'Try the capture again', exact: true }).click();
     await recoveryPage.locator('.be-topline').waitFor();
     await verifyVelocityPage(recoveryPage, synthetic, { isPhone: false, saveCheckpoints: false });
+    await recoveryPage.locator('.be-topline [data-metric="prompts"]').getByText('No priced calls').waitFor();
+    assert.equal(await recoveryPage.locator('#velocity .bv-table').getByText('Not priced').count(), 2);
     await screenshot(recoveryPage, '07-synthetic-capture.png', '#velocity');
 
     assert.deepEqual(exceptions, [], `Uncaught page errors: ${exceptions.join('; ')}`);

@@ -6,12 +6,12 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { formatLinks, linkReport, outboundLinks, parseLinkOptions, resourcesByClaim } from "../../scripts/content-links.mjs";
 
-const base = "https://vendor.example/cli?os=linux&arch=arm";
+const base = "https://vendor.example/cli?os=linux&arch=arm&flag=1";
 const other = base.replace("linux", "mac");
 const anchor = (url: string, label: string) => '<a href="' + url + '">' + label + '</a>';
 
 it("keeps repeated links in reading order with their rendered text", () => {
-  const url = base.replace("&", "&amp;");
+  const url = base.replaceAll("&", "&amp;");
   const html = [
     "<nav>" + anchor(url, "Top") + "</nav>",
     anchor(url + "#a", 'One <strong>two</strong> <img alt="三">'),
@@ -40,9 +40,14 @@ it("keeps repeated links in reading order with their rendered text", () => {
 it("omits internal destinations, examples on loopback, and credentials", () => {
   for (const url of ["/local", "//vendor.example", "mailto:test@example.org", "http://localhost:8000", "http://127.1",
     "https://VAPOR.town./", "https://www.vapor.town", "http://foo.localhost", "https://[::1]", "https://0.0.0.0",
+    "http://[::ffff:127.0.0.1]/", "https://[::ffff:7fff:FFFF]", "https://[::ffff:0:0]/",
     "https://agent:demo@vendor.example", "https://vendor.example\tx", "https:////vendor.example"]) {
     assert.deepEqual(outboundLinks("doc.html", anchor(url, "Skip")), []);
     assert.throws(() => parseLinkOptions(["--url", url]), /external/);
+  }
+  for (const url of ["https://[::ffff:7eff:ffff]", "http://[::ffff:8000:0]/", "https://[2001:db8::1]/"]) {
+    assert.equal(outboundLinks("doc.html", anchor(url, "Keep"))[0]?.url, url);
+    assert.equal(parseLinkOptions(["--url", url]).url, url);
   }
   for (const args of [["--limit", "0"], ["--limit", "9007199254740992"], ["--wat"], ["--url"],
     ["--route", "x"], ["--route", "/a?x"], ["--route", "//somewhere"], ["--json", "--json"]]) {

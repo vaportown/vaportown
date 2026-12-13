@@ -1,87 +1,72 @@
-# Vapor Vision: Editorial & Mission-Substrate Synthesis Playbook
+# Editing the Vapor Manifesto
 
-This document defines how `vapor.town/vision` is synthesized and maintained alongside `vapor.town/buildlog`. Where `/buildlog` chronicles *what shipped and at what pace*, `/vision` synthesizes *why we are building Vapor*: the founder's philosophical notes and major steering prompts as interpreted by the agents building the suite, grounded in computing history and repository specifications.
+A reader should be able to trace a proposal to the founder’s words and find out which part they can use. From the website checkout with the project dependencies installed, check the public records first.
 
-## Architecture at a Glance
-
-```text
-vision/sources.json                   Tracked vision-bearing specs, ADRs, and architecture docs + SHA watermarks
-vision/prompts.json                   Curated, timestamped, sanitized verbatim founder prompts + agent interpretations
-vision/lineage.json                   Chronological computing & software lineage graph (1945 -> 2026 -> Horizon)
-vision/manifesto.json                 Editor-owned theses, Mission substrate definitions, and reality ledger
-scripts/vision.mjs                    Zero-dependency watermark sync, local prompt discovery, compiler, and checker
-scripts/missions-editorial.mjs        Idempotent Vapor Mission substrate provisioner for /buildlog and /vision
-apps/web/src/data/vision.generated.json  Compiled lazy-loaded dataset for /vision
-apps/web/public/vision.json           Static edge JSON feed
-apps/web/public/vision.md             Static edge Markdown feed for humans & LLMs
+```sh
+npm run vision:check
+npm run buildlog:check
 ```
 
-## Shared Mission Substrate Process (`/buildlog` + `/vision`)
+These commands need neither private transcripts nor a running host. The first follows references and compares the generated files with their sources. The second checks the [buildlog](../buildlog/EDITORIAL.md), where a reader can look up a change. Neither proves that a feature ships.
 
-Both `/buildlog` and `/vision` run as standing Missions on `vapord` under the `taste` work class:
+## Decide what belongs here
 
-1. **`vaportown-buildlog`** (`--event buildlog.refresh`, `--class taste`, `120` daily Fuel / `240` capacity / `40` per-pass estimate):
-   - Syncs incremental commit watermarks, exact-SHA GitHub pull-request receipts, anonymized parent/worker transcript spans, and cent-denominated Vapor Trail Fuel ledgers.
-   - Chunks unsummarized commits into strategic waves in `buildlog/chapters.json` and runs `npm run buildlog:build && npm run buildlog:check`.
-2. **`vaportown-vision`** (`--event vision.refresh`, `--class taste`, `120` daily Fuel / `240` capacity / `45` per-pass estimate):
-   - Advances 40-char git watermarks across tracked vision documents (`npm run vision:sync`) and scans recent local Antigravity, Codex, and Claude transcripts for candidate founder prompts containing philosophical or architectural direction (`npm run vision:scan-prompts`).
-   - Distills new vision notes into `vision/prompts.json`, updates affected theses or reality-ledger rows in `vision/manifesto.json`, and runs `npm run vision:build && npm run vision:check`.
+Read the [editorial guide](../docs/editorial/guide.md). Start each content brief with fresh Ahrefs research. For an established page, check Google Search Console by landing page and query. Keep the research in the private brief. Someone searching for a command should land on its guide. Use the manifesto to explain a design choice and give the reader a way to disagree.
 
-### Provisioning or Inspecting the Editorial Missions on a Vapor Host
+1. Read the project sources in `vision/sources.json`. Check the cited passage, its revision, and its public URL. A repository revision can advance while a particular claim becomes false.
+2. In `vision/prompts.json`, separate `verbatimQuote`, `agentInterpretation`, and `shippedOutcome`. Use an approved, contiguous excerpt. Keep the person’s words intact. Omit private material and skip the excerpt if an omission would change the sense. Count the original prompt separately. A reply such as “yes” needs the question that prompted it.
+3. Link `linkedSourceIds` and `linkedThesisIds`. Name the result precisely. A specification records an agreement. A test records a behavior under stated conditions. A downloadable release gives people a way to try it.
+4. In `vision/lineage.json`, open the original paper, software, or newsletter. Check the author, year, and passage. Explain which idea we borrowed and where the comparison ends. Avoid implying direct influence without a source.
+5. Edit the proposal in `vision/manifesto.json`. Put the reader in a situation where two designs give different answers. In the drill example both rules return Thursday for a Wednesday loan. The Monday loan distinguishes them. Keep the browser and the [Python example](../apps/web/public/examples/loan_dates.py) in agreement, including a week with no open days.
+
+## Decide what ships
+
+Set `ledger[].status` and write the evidence in `todayDetail`. The status applies to the named capability on the named surface. Split a row when its parts need different verdicts.
+
+| Value | Evidence to provide |
+| --- | --- |
+| `shipped` | A public release or working public page. Give the platform and any access limits. A feature in a test build needs an explicit qualification. |
+| `specified` | The statement or decision that defines the behavior. Say which part a release has yet to implement. |
+| `horizon` | An idea we want to explore. Name an unanswered question or a decision that would let us try it. |
+
+Use the version people can install. Merging a pull request can put a change on the buildlog before it reaches the release. Check the difference again when you update the page.
+
+## Refresh the evidence
+
+For a source refresh, `npm run vision:sync -- --fetch` updates `lastSeenSha` in `vision/sources.json`. The script uses this checkout for the website and looks for sibling checkouts for the other projects, including `cumulus`. Pass `--src-root <path>` for a different parent directory. It tries `origin/main`, `main`, then `HEAD`. It skips a missing checkout. Check which revision it found and inspect the diff yourself.
+
+Only scan private prompt histories in an environment where the owner has authorized that access. `npm run vision:scan-prompts -- --since <ISO-time>` prints candidates locally and may display private text. Keep that output out of logs, reviews, and public files. Review any proposed excerpt separately.
+
+## Inspect an editorial Mission
+
+The public page describes two example briefs. Check the selected host before assuming either runs there.
 
 ```sh
 npm run missions:editorial -- status
-npm run missions:editorial -- setup
 ```
 
-- `setup` checks `vapor doctor --json` and registers or updates `vaportown-buildlog` and `vaportown-vision` on the local `vapord` daemon using repeatable `vapor mission create` / `vapor mission edit --brief-stdin` commands.
-- Trigger a pass after a major release or architectural wave with:
-  ```sh
-  vapor mission signal vaportown-buildlog buildlog.refresh wave-$(date -u +%Y%m%d%H%M)
-  vapor mission signal vaportown-vision vision.refresh spec-$(date -u +%Y%m%d%H%M)
-  ```
-- When a Mission pass encounters a genuine editorial or philosophical fork (for example, whether a newly proposed capability alters a constitutional boundary in `vapor-spec/FIELD.md`), it asks a question in Vapor Forum (`vapor ask --forum "<question>"`) and checkpoints on that question ID rather than guessing.
+The script calls `vapor doctor --json` and `vapor mission list --json`. Check the host and the full list. A missing row in the result prints as `unregistered`. To inspect a match, run `vapor mission show vaportown-vision --json` or `vapor mission show vaportown-buildlog --json`.
 
-## Step-by-Step Workflow to Extend `vapor.town/vision`
+| Mission | Event | Estimated fuel per pass |
+| --- | --- | ---: |
+| `vaportown-buildlog` | `buildlog.refresh` | 40 |
+| `vaportown-vision` | `vision.refresh` | 45 |
 
-### 1. Refresh repository watermarks and scan recent founder prompts
+Both examples use `taste`, a daily allowance of 120 fuel, and a capacity of 240. An estimate controls admission. A pass can finish over its estimate.
 
-```sh
-npm run vision:sync
-npm run vision:scan-prompts -- --since 2026-12-03T00:00:00Z
-```
+Provision only when the owner requests it. `npm run missions:editorial -- setup --cwd "$PWD"` creates **both** Missions or edits the matching briefs on that host, including their working directory, instructions, event, and budget. Without `--cwd`, the script tries the primary checkout. Inspect both briefs again after setup.
 
-- `vision:sync` resolves sibling checkouts (`vapor-spec`, `vapor`, `vapor-mac`, `vapor-browser`, `vapor-trail`, `vapor-forum`, `pattern-language`, `hraness-github`, and `vaportown`) against `origin/main` and updates `lastSeenSha` in `vision/sources.json`.
-- `vision:scan-prompts` inspects local `history.jsonl` files and compact Antigravity transcripts for long, vision-keyword-dense human prompts not yet represented in `vision/prompts.json`. Raw transcript logs are **never** auto-committed; candidate excerpts print locally for explicit editorial curation and path sanitization.
+When the owner requests a pass, `npm run missions:editorial -- signal vision <event-id>` signals one Mission. Use `buildlog` in place of `vision` for the other. Each event can start work, use fuel, and read local data. Keep the event ID with the request. When the answer depends on what the author meant, ask in Forum and record the question ID at the checkpoint. Verify the release independently.
 
-### 2. Curate verbatim quotes and write the agents' interpretation
-
-For each admitted prompt in `vision/prompts.json`:
-
-- Keep `verbatimQuote` faithful to the founder's spoken words while stripping any local absolute filesystem paths or private identifiers.
-- In `agentInterpretation`, state in one or two sentences the durable principle the agents drew from that prompt.
-- In `shippedOutcome`, name the concrete repository, specification, or mechanism that shipped as a result.
-- Link every prompt to at least one repository source (`linkedSourceIds`) and at least one manifesto thesis (`linkedThesisIds`).
-
-### 3. Keep the Reality Ledger truthful (`spec.describe.only-shipped`)
-
-Every capability in `vision/manifesto.json` (`ledger`) carries an explicit status:
-
-- `shipped`: Running in public releases today.
-- `specified`: Defined in `vapor-spec` (`FIELD.md`, `behaviour/*.md`, `decisions/*.md`) and not yet fully shipped.
-- `horizon`: Long-range architectural and civilizational extension (for example, decentralized peer-to-peer workflow meshes and municipal trees of superhuman specialist actors).
-
-Update `status` and `todayDetail` when a specified capability ships on `main`.
-
-### 4. Compile, verify, and ship
+## Publish the reading editions
 
 ```sh
 npm run vision:build
 npm run vision:check
-npm run typecheck
 npm run test:all
 npm run build
 npm run budgets
+npm run verify:public
 ```
 
-- `vision:check` enforces 100% cross-reference integrity across theses, prompts, sources, lineage nodes, and ledger rows; verifies `STYLE.md` compliance on all authored prose (zero em dashes, zero spaced hyphens, zero exclamation marks, zero banned slop words, zero private filesystem paths); and confirms `vision.generated.json`, `public/vision.json`, and `public/vision.md` match the compiled source byte for byte.
+Read the compiled `apps/web/public/vision.md` alongside the browser version. Both use the same four source files. Check the status, surrounding context of each quote, public links, and the consequences of the example. Run the `inspect-vision` walk in [the journey guide](../docs/engineering/journeys.md#buildlog-articles-and-tools) and review all seven screenshots, including the phone calendar and recovery from a damaged archive. Follow the content review procedure in the [editorial guide](../docs/editorial/guide.md).

@@ -705,10 +705,10 @@ export function renderBuildlogMarkdown(
     dataset.meta.thesis,
     "",
     `- **Canonical URL**: ${origin}/buildlog`,
-    `- **JSON Feed**: ${origin}/buildlog.json`,
+    `- **JSON**: ${origin}/buildlog.json`,
     `- **Commits**: ${dataset.stats.totalCommits} across ${dataset.stats.totalRepos} repositories (${dataset.stats.commitsPerHour} commits/hr)`,
-    `- **Chapters**: ${dataset.stats.totalChapters} strategic waves (${dataset.stats.coveredCommits}/${dataset.stats.totalCommits} commits covered)`,
-    `- **Diff Volume**: +${dataset.stats.totalInsertions.toLocaleString("en-US")} / -${dataset.stats.totalDeletions.toLocaleString("en-US")} across ${dataset.stats.totalFilesChanged.toLocaleString("en-US")} file changes`,
+    `- **Chapters**: ${dataset.stats.totalChapters} (${dataset.stats.coveredCommits}/${dataset.stats.totalCommits} commits covered)`,
+    `- **Changed lines**: +${dataset.stats.totalInsertions.toLocaleString("en-US")} / -${dataset.stats.totalDeletions.toLocaleString("en-US")} across ${dataset.stats.totalFilesChanged.toLocaleString("en-US")} file changes`,
     `- **Updated**: ${dataset.meta.updatedAt}`,
     "",
   ];
@@ -719,16 +719,16 @@ export function renderBuildlogMarkdown(
     const minutes = (value: number | null) => value === null ? "unavailable" : `${Number(value.toFixed(2))} min`;
     const count = (value: number | null) => value === null ? "unavailable" : value.toLocaleString("en-US", { maximumFractionDigits: 1 });
     metrics.push(
-      "## Delivery & Prompt Metrics",
+      "## From a prompt to a merge",
       "",
-      `- **Prompt to merged PR, median**: ${minutes(stats.medianPromptToMergeMin)} (middle 50% ${minutes(stats.p25PromptToMergeMin)}–${minutes(stats.p75PromptToMergeMin)}; p90 ${minutes(stats.p90PromptToMergeMin)})`,
-      `- **Attribution coverage**: ${attribution.deliveries.length}/${attribution.verifiedPullRequests} verified merged PRs linked to one human turn; ${attribution.ambiguousPullRequests} ambiguous; ${attribution.unlinkedPullRequests} unlinked`,
-      `- **Lines changed per linked prompt, median**: ${count(stats.medianLinesPerShippingPrompt)} across ${stats.shippingPromptsCount} linked prompts; additions plus deletions, summed once per prompt`,
-      `- **Prompt length**: ${count(stats.avgPromptWords)} words on average; ${count(stats.medianWords)} median; ${stats.totalPrompts} human prompts across ${stats.uniqueSessions} scoped parent sessions`,
-      `- **Observed session span, average**: ${minutes(stats.avgSessionMinutes)}; includes idle gaps and CI waits`,
+      `- **Prompt to merged PR, median**: ${minutes(stats.medianPromptToMergeMin)} (middle 50% ${minutes(stats.p25PromptToMergeMin)}–${minutes(stats.p75PromptToMergeMin)}, 90th percentile ${minutes(stats.p90PromptToMergeMin)})`,
+      `- **Attribution coverage**: ${attribution.deliveries.length}/${attribution.verifiedPullRequests} verified merged PRs linked to one human turn · ${attribution.ambiguousPullRequests} ambiguous · ${attribution.unlinkedPullRequests} unlinked`,
+      `- **Lines changed per linked prompt, median**: ${count(stats.medianLinesPerShippingPrompt)} across ${stats.shippingPromptsCount} linked prompts · additions plus deletions, summed once per prompt`,
+      `- **Prompt length**: ${count(stats.avgPromptWords)} words on average · ${count(stats.medianWords)} median · ${stats.totalPrompts} human prompts across ${stats.uniqueSessions} scoped parent sessions`,
+      `- **Observed session span, average**: ${minutes(stats.avgSessionMinutes)} · includes idle gaps and CI waits`,
       `- **Observed turn span, median**: ${minutes(stats.medianTurnCookSec === null ? null : stats.medianTurnCookSec / 60)} across ${stats.observedTurns} observed turns`,
       "",
-      "Delivery times use GitHub mergedAt and an exact indexed merge commit, with a delivery report in the same observed human turn. Ambiguous or historical mentions are excluded. Session and turn spans are elapsed observations, including waits. Diff volume includes generated and vendored text. Percentiles use linear interpolation.",
+      "To measure delivery time, we match the indexed commit to GitHub’s merge record. The agent must report the pull request in the same turn. We leave out ambiguous matches and references to earlier work. Elapsed time includes waits. We interpolate between adjacent observations for percentiles.",
       "",
     );
     const cycle = analyzeBuildlogCycles(createBuildlogEssayAnalysis(dataset.operator.events, attribution));
@@ -753,15 +753,15 @@ export function renderBuildlogMarkdown(
       "");
     if (dataset.operator.sources?.length) {
       const names = { antigravity: "Antigravity", codex: "Codex", claude: "Claude" };
-      metrics.push("### Captured Sources", "", "| Source | Human prompts | Sessions | Capture state |", "| :--- | ---: | ---: | :--- |");
+      metrics.push("### Captured sources", "", "| Source | Human prompts | Sessions | Capture state |", "| :--- | ---: | ---: | :--- |");
       for (const source of dataset.operator.sources) {
-        metrics.push(`| ${names[source.provider]} | ${source.promptCount} | ${source.sessionCount} | ${source.status === "recorded" ? "Captured" : "Prepared; no captured activity"} |`);
+        metrics.push(`| ${names[source.provider]} | ${source.promptCount} | ${source.sessionCount} | ${source.status === "recorded" ? "Captured" : "No recorded activity"} |`);
       }
       metrics.push("", "Empty sources have no estimated delivery or change-size measurements. Source populations differ in task mix and capture coverage. Native user-event mirrors, forked histories, system input, and tool results are excluded from human prompt counts.", "");
     }
     if (dataset.operator.tokenUsage?.length) {
       const names = { antigravity: "Antigravity", codex: "Codex", claude: "Claude" };
-      metrics.push("### Reported Agent Token Usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
+      metrics.push("### Reported token usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
       for (const usage of dataset.operator.tokenUsage) {
         metrics.push(`| ${names[usage.provider]} | ${count(usage.inputTokens)} | ${count(usage.cachedInputTokens)} | ${count(usage.outputTokens)} | ${usage.coveredPrompts} | ${usage.coveredSessions} |`);
       }
@@ -785,12 +785,10 @@ export function renderBuildlogMarkdown(
       }
       metrics.push("", "Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.", "");
     }
-    metrics.push("### Reading the Capture", "",
-      `The median linked return reaches a merged PR in ${minutes(stats.medianPromptToMergeMin)}. The middle half spans ${minutes(stats.p25PromptToMergeMin)} to ${minutes(stats.p75PromptToMergeMin)}, and the 90th percentile reaches ${minutes(stats.p90PromptToMergeMin)}. The distribution preserves those differences alongside its sample size.`,
+    metrics.push("### Reading the figures", "",
+      "A short prompt can approve a change that took hours to prepare. The interval from that prompt to the merge can be short even when the work took all day. Read the pull request before interpreting that number.",
       "",
-      "The visual edition charts daily tokens, lines of code, and merged PRs alongside a project-by-day traffic matrix and a 24-hour grid for every day from the beginning through the latest capture. Generated text remains part of the diff and can make up a large share of an individual return.",
-      "",
-      "A prompt may begin a project, redirect an existing conversation, or authorize the next step. The measured turn can include work begun earlier. Open the linked PRs to understand that context. Raw conversations stay local; only timing, counts, and public delivery evidence enter the static capture.",
+      "The session totals include parent sessions and linked workers. The daily charts use only the turns with matching Trail records. Compare counts for the same set of calls.",
       "");
   }
   const repositories: string[] = [];
@@ -798,7 +796,7 @@ export function renderBuildlogMarkdown(
 
   for (const r of dataset.repos) {
     repositories.push(
-      `- [**${r.repo.github}**](https://github.com/${r.repo.github}) — ${r.repo.role} (${r.commitCount} commits, +${r.insertions}/-${r.deletions})`,
+      `- [**${r.repo.github}**](https://github.com/${r.repo.github}) · ${r.repo.role} (${r.commitCount} commits, +${r.insertions}/-${r.deletions})`,
     );
   }
 
@@ -815,18 +813,28 @@ export function renderBuildlogMarkdown(
 
   const velocity = buildBuildlogVelocityModel(dataset);
   lines.push(
-    "## Daily Velocity",
+    "## Daily activity",
     "",
-    `Multi-slice velocity across ${dataset.stats.totalRepos} ${dataset.stats.totalRepos === 1 ? "repository" : "repositories"} over ${velocity.dates.length} local calendar ${velocity.dates.length === 1 ? "day" : "days"}. Verification architecture and CI ratchets live in [How we verify agent-written code across five layers](${origin}/blog/formal-verification-and-testing).`,
+    `The tables cover ${dataset.stats.totalRepos} ${dataset.stats.totalRepos === 1 ? "repository" : "repositories"} and ${velocity.dates.length} calendar ${velocity.dates.length === 1 ? "day" : "days"}. The first and last days can be partial.`,
+    "",
+    "The date and hour come from the Git author time of the indexed commit, using the UTC offset of the first commit. PRs count distinct pull request numbers by repository in each interval. A changed line is an addition or a deletion. Generated files count.",
+    "",
+    "An hour with a commit or a prompt counts once. A six-hour run that starts at noon can add all its Trail tokens to the noon row. The time of the prompt determines the row.",
+    "",
+    "API value sums the reference prices of calls we could price. A day with no priced calls reads “Not priced.” A measured zero reads $0.00. The estimate excludes subscription fees.",
+    "",
+    `To see how the team tests a change, read [How we verify agent-written code across five layers](${origin}/blog/formal-verification-and-testing).`,
     "",
   );
   if (velocity.daily.length > 0) {
     lines.push(
-      "| Day | Commits | Merged PRs | Changed lines (+ / -) | Prompts | Trail tokens | API fuel | Active hours |",
+      "| Day | Commits | PRs | Changed lines (+ / -) | Prompts | Trail tokens | API value | Active hours |",
       "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     );
     for (const day of velocity.daily) {
-      const usd = day.trailFuelDollars > 0 ? `$${day.trailFuelDollars.toFixed(2)}` : "$0.00";
+      const amount = day.trailFuelDollars;
+      const usd = amount === null ? "Not priced"
+        : amount > 0 && amount < 0.01 ? "<$0.01" : `$${amount.toFixed(2)}`;
       lines.push(
         `| Day ${day.dayNumber} (${day.date}) | ${day.commits} | ${day.prs} | ${day.changedLines.toLocaleString("en-US")} (+${day.insertions.toLocaleString("en-US")} / -${day.deletions.toLocaleString("en-US")}) | ${day.prompts} | ${day.trailTokens.toLocaleString("en-US")} | ${usd} | ${day.activeHours}/24 |`,
       );
@@ -836,7 +844,7 @@ export function renderBuildlogMarkdown(
 
   if (velocity.projects.rows.length > 0 && velocity.projects.dates.length > 0) {
     lines.push(
-      "## Traffic by Project and Day",
+      "## Activity by project and day",
       "",
       `| Project | ${velocity.projects.dates.join(" | ")} | Total lines | Total PRs |`,
       `| :--- | ${velocity.projects.dates.map(() => "---:").join(" | ")} | ---: | ---: |`,
@@ -853,7 +861,7 @@ export function renderBuildlogMarkdown(
   }
 
   if (velocity.days.length > 0) {
-    lines.push("## Hourly Traffic by Day", "");
+    lines.push("## Activity by hour", "");
     for (const day of velocity.days) {
       const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0);
       lines.push(`### Day ${day.dayNumber} (${day.date})`, "");
@@ -888,11 +896,11 @@ export function renderBuildlogMarkdown(
       lines.push("");
     }
     if (ch.prompts && ch.prompts.length > 0) {
-      lines.push("### Operator Prompts");
+      lines.push("### Prompts");
       lines.push("");
       for (const pq of ch.prompts) {
         const provenance = pq.sourceKind === "conversation" ? "curated conversation excerpt" : `${pq.words}w prompt excerpt`;
-        lines.push(`> "${pq.quote}" — _${pq.timestamp.slice(11, 16)} (${provenance} · ${pq.habit})_`);
+        lines.push(`> "${pq.quote}" · _${pq.timestamp.slice(11, 16)} (${provenance} · ${pq.habit})_`);
         lines.push("");
       }
     }
@@ -918,7 +926,7 @@ export function renderBuildlogMarkdown(
     for (const c of ch.commits) {
       const prSuffix = c.prNumber && c.prUrl ? ` ([PR #${c.prNumber}](${c.prUrl}))` : "";
       lines.push(
-        `- \`${c.timestamp}\` **${c.repo}** [\`${c.shortSha}\`](${c.commitUrl}) — ${c.subject}${prSuffix}`,
+        `- \`${c.timestamp}\` **${c.repo}** [\`${c.shortSha}\`](${c.commitUrl}) · ${c.subject}${prSuffix}`,
       );
     }
     lines.push("");

@@ -5,6 +5,7 @@
 // nothing about whether this page makes the same claim.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { BlockList } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -25,6 +26,13 @@ one page or --all to include history, aliases, and reference pages.
 const key = url => url.split("#", 1)[0];
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
+// BlockList compares IPv4 addresses and their IPv6 mappings alike.
+const local = new BlockList();
+local.addAddress("0.0.0.0");
+local.addSubnet("127.0.0.0", 8);
+local.addAddress("::", "ipv6");
+local.addAddress("::1", "ipv6");
+
 function external(url) {
   if (!/^https?:\/\/[^/\s]/i.test(url) || /[\s\\\p{Cc}]/u.test(url)) return false;
   let host;
@@ -33,8 +41,9 @@ function external(url) {
     if (parsed.username || parsed.password) return false;
     host = parsed.hostname.replace(/\.$/, "");
   } catch { return false; }
-  return host !== "vapor.town" && host !== "www.vapor.town" && host !== "localhost" && !host.endsWith(".localhost") &&
-    host !== "[::1]" && host !== "[::]" && !/^127(?:\.\d+){3}$/.test(host) && host !== "0.0.0.0";
+  if (host.startsWith("[")) return !local.check(host.slice(1, -1), "ipv6");
+  if (/^\d+(?:\.\d+){3}$/.test(host)) return !local.check(host);
+  return host !== "vapor.town" && host !== "www.vapor.town" && host !== "localhost" && !host.endsWith(".localhost");
 }
 
 export function parseLinkOptions(args) {

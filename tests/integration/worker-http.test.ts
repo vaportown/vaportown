@@ -635,6 +635,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           ["text/html, text/markdown;q=0.2", false],
           ["text/markdown", true],
           ["text/html;q=0, text/markdown;q=0.2, */*;q=1", true],
+          ["text/markdown;q=0.5, application/xhtml+xml, */*;q=0", true],
           ["text/html, text/markdown;q=0.2", false],
         ] as const) {
           for (const method of ["GET", "HEAD"]) {

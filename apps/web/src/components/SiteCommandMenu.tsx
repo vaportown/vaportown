@@ -136,7 +136,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-buildlog",
       label: "Buildlog (/buildlog)",
-      description: "Chronological multi-repo build chronicle and swimlane",
+      description: "Inspect a day’s commits, pull requests, and token usage",
       group: "Pages",
       shortcut: "g b",
       keywords: ["buildlog", "timeline", "commits", "waves", "history", "repos"],
@@ -145,7 +145,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-vision",
       label: "Vision & Manifesto (/vision)",
-      description: "Licklider symbiosis, Homebrew sovereignty, malleable UI, and agent cities",
+      description: "Try a lending rule and trace the design to the founder’s words",
       group: "Pages",
       shortcut: "g v",
       keywords: ["vision", "manifesto", "licklider", "homebrew", "malleable", "field", "cities", "symbiosis", "hypercard"],
@@ -154,7 +154,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-blog",
       label: "Engineering blog (/blog)",
-      description: "Deep dives on verification, live terminal handoffs, agent browsers, and token economics",
+      description: "Run examples of handoffs, browser automation, verification, and cost estimates",
       group: "Pages",
       shortcut: "g e",
       keywords: ["blog", "essays", "engineering", "writing", "tla", "rex", "browser", "trail"],

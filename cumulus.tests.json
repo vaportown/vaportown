@@ -10322,6 +10322,14 @@
         "tools.cumulus.references"
       ]
     },
+    "links.loopback": {
+      "path": "scripts/content-links.mjs",
+      "before": "local.addSubnet(\"127.0.0.0\", 8);",
+      "after": "local.addSubnet(\"127.0.0.0\", 24);",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
     "links.entities": {
       "path": "scripts/content-links.mjs",
       "before": "marked.parse(source, { async: false })",
@@ -10395,8 +10403,8 @@
     },
     "negotiation.fallback": {
       "path": "apps/web/src/worker.ts",
-      "before": "htmlQ ?? textQ ?? xhtmlQ ?? wildcardQ",
-      "after": "htmlQ || textQ || xhtmlQ || wildcardQ",
+      "before": "htmlQ ?? textQ ?? wildcardQ ?? xhtmlQ ?? 0",
+      "after": "htmlQ || textQ || wildcardQ || xhtmlQ || 0",
       "expect": [
         "site.negotiation"
       ]
@@ -10540,6 +10548,7 @@
       "after": "userAgent: \"GPTTest\"",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ]
     },
@@ -10549,6 +10558,7 @@
       "after": "https://developers.openai.com/api/docs/bots-archive",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ],
       "expectBroken": [
@@ -10561,6 +10571,7 @@
       "after": "role: \"search\",",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ]
     },
@@ -10570,6 +10581,7 @@
       "after": "rules always apply to requests initiated by a person.",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ],
       "kind": "document"
@@ -10580,6 +10592,7 @@
       "after": "Google uses it to control Search indexing.",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ],
       "kind": "document"
@@ -10747,6 +10760,7 @@
       "after": "Claude-SearchBot\",\n    vendor: \"Other\"",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ]
     },
@@ -10781,9 +10795,135 @@
       "after": "userAgent: \"SearchBot\"",
       "expect": [
         "tools.crawler.agents",
+        "tools.crawler.audit",
         "tools.crawler.policy"
       ],
       "kind": "document"
+    },
+    "negotiation.html-head": {
+      "path": "apps/web/src/worker.ts",
+      "before": "      return new Response(method === \"HEAD\" ? null : assetRes.body, {\n        status: assetRes.status,",
+      "after": "      return new Response(assetRes.body, {\n        status: assetRes.status,",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.fetch": {
+      "path": "apps/web/src/worker.ts",
+      "before": "const assetRes = await env.ASSETS.fetch(new URL(assetPath, url.origin));",
+      "after": "const assetRes = await env.ASSETS.fetch(new URL(\"/index.md\", url.origin));",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "crawler.audit-warning": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "{audit.warnings.map((w) => (",
+      "after": "{[].map((w) => (",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "expectBroken": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.audit-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "setPastedRobots(e.target.value)",
+      "after": "setPastedRobots(\"\")",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "expectBroken": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.audit-output": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "    blockedSearchBots,\n    patternedSearchBots,",
+      "after": "    blockedSearchBots: [],\n    patternedSearchBots: [],",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "negotiation.md-head": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return new Response(method === \"HEAD\" ? null : text, { status: 200, headers });\n    };",
+      "after": "return new Response(text, { status: 200, headers });\n    };",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "crawler.audit-invocation": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const audit = auditRobotsTxtForAiSearch(pastedRobots);",
+      "after": "const audit = auditRobotsTxtForAiSearch(\"\");",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "expectBroken": [
+        "tools.crawler.audit"
+      ]
+    },
+    "negotiation.xhtml": {
+      "path": "apps/web/src/worker.ts",
+      "before": "textQ ?? wildcardQ ?? xhtmlQ",
+      "after": "textQ ?? xhtmlQ ?? wildcardQ",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.derive": {
+      "path": "apps/web/src/worker.ts",
+      "before": "wildcardQ = Math.max(wildcardQ ?? 0, q);",
+      "after": "wildcardQ = Math.max(wildcardQ ?? 1, q);",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "crawler.audit-value": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "value={pastedRobots}",
+      "after": "value={\"\"}",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.audit-alert": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "{audit.warnings.length > 0 ? (",
+      "after": "{audit.warnings.length < 0 ? (",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "expectBroken": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.audit-shortcut": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "    blockedTrainingBots,",
+      "after": "    blockedTrainingBots: [],",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.audit-policy": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "docsPaths: [\"/docs/getting-started.md\",",
+      "after": "docsPaths: [\"/docs/missing.md\",",
+      "expect": [
+        "tools.crawler.policy"
+      ],
+      "expectBroken": [
+        "tools.crawler.policy"
+      ]
     }
   }
 }

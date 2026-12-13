@@ -309,7 +309,7 @@ function prefersMarkdown(request: Request): boolean {
   let htmlQ: number | undefined;
   let textQ: number | undefined;
   let xhtmlQ: number | undefined;
-  let wildcardQ = 0;
+  let wildcardQ: number | undefined;
   for (const raw of accept.split(",")) {
     const parts = raw.trim().toLowerCase().split(";");
     const mime = parts[0]?.trim() ?? "";
@@ -322,11 +322,11 @@ function prefersMarkdown(request: Request): boolean {
     else if (mime === "text/html") htmlQ = Math.max(htmlQ ?? 0, q);
     else if (mime === "application/xhtml+xml" && q > 0) xhtmlQ = Math.max(xhtmlQ ?? 0, q);
     else if (mime === "text/*") textQ = Math.max(textQ ?? 0, q);
-    else if (mime === "*/*") wildcardQ = Math.max(wildcardQ, q);
+    else if (mime === "*/*") wildcardQ = Math.max(wildcardQ ?? 0, q);
   }
   // RFC 9110 §12.5.1 gives the most specific range precedence, even at q=0.
-  // Keep the browser preference for XHTML when neither text range is set.
-  const effectiveHtmlQ = htmlQ ?? textQ ?? xhtmlQ ?? wildcardQ;
+  // Use the browser preference for XHTML only when no range matches HTML.
+  const effectiveHtmlQ = htmlQ ?? textQ ?? wildcardQ ?? xhtmlQ ?? 0;
   return mdQ > 0 && mdQ >= effectiveHtmlQ;
 }
 
