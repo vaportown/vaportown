@@ -104,8 +104,8 @@
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim. A lost response in the receipt walkthrough led to a lookup with the original bytes and flags. The fixture recorded one start. The examples keep host selection and working directories explicit.",
-    "fingerprint": "cf8af304a387f6b6025fd658539e799057915dd5971855e8234e7e29ef15df05"
+    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim. A lost response in the receipt walkthrough led to a lookup with the original bytes and flags. The fixture recorded one start. The examples keep host selection and working directories explicit. The guide links to state.rs in the released source for first-client selection and distinguishes a later quota switch.",
+    "fingerprint": "013bf9f12a576072162e28ead4aa6b510fc0b80ccd28e6c69d32495653eb7364"
   },
   "cli.doctor": {
     "assessment": "supported",
@@ -392,8 +392,8 @@
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window. The app page includes the default panel and session shortcuts in both formats. The routing section directs pane launch through the local service and Rex.",
-    "fingerprint": "e655bd0d8af2f7e1958732acf6faed6deb556097e04aedb1ab49e19dae6492f9"
+    "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window. The app page includes the default panel and session shortcuts in both formats. The routing section directs pane launch through the local service and Rex. Static builds with Linux and Mac platform values rendered the same Command-Shift-V instructions in Buildlog and Vision. The shortcut formatter test for explicit Cmd keeps the Mac glyphs and the Cmd/Ctrl case follows the platform.",
+    "fingerprint": "4118b8010043cbe227452a111eb507215a09f1fcb993d7fdfd7c144f4a24ff61"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -632,8 +632,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The guide and simulator cover routing without a pinned provider. The earlier twelve examples included a custom bucket and overlapping tags. In 0.7.25 a daemon test kept the explicit provider despite a routing suggestion. The host gives routing 1.5 seconds and selection one second. TOML takes precedence over JSON. The revised walkthrough puts an open slot before a reusable exited pane and checks both before adding another tab.",
-    "fingerprint": "1d558b78fbd618face78e5e040bc076cc6d5cd46e2766c1a10e15c8fd14cf94b"
+    "evidence": "The guide and simulator cover routing without a pinned provider. The earlier twelve examples included a custom bucket and overlapping tags. In 0.7.25 a daemon test kept the explicit provider despite a routing suggestion. The host gives routing 1.5 seconds and selection one second. TOML takes precedence over JSON. The revised walkthrough puts an open slot before a reusable exited pane and checks both before adding another tab. The explicit provider sets the first client. In 0.7.25 the daemon takes the requested provider before consulting the plugin and guards the returned override. A later quota switch is separate.",
+    "fingerprint": "8302786a6bc6046708af7e23709eb46de478d52e40c071f30bd0e00b9c6c75cf"
   },
   "site.discovery": {
     "assessment": "supported",
@@ -644,14 +644,14 @@
   "site.identity": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Two-page fixtures with shared tab storage exercised a day-old login, a later user, delayed replies after sign-out, the back-forward cache, and denied storage. The tab reads the visit, anonymous ID, and login together and discards an expired or invalid record. Both privacy signals suppress analytics.",
-    "fingerprint": "e7c139930cf8c3196f972f335e0853a2c7af6aea9120cc413ec23c6e559bdc61"
+    "evidence": "The two-document history simulation covered 32 combinations of cached and pending reads, storage denial in each document and on restore, and reply order. Restored pages sent a fresh anonymous event before a new session result. A third page ignored a stored login after a failed removal. The expiry, reversed-clock, queued report, and both opt-out tests passed.",
+    "fingerprint": "26c23f81e2217088010e75ebd421412c85827f80dcbb2424e2bb75735af7cf6f"
   },
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response.",
-    "fingerprint": "9251276eed72cf07a1d94c9903d9a4f80e8cebbb50564094cd4c50a14d1a593d"
+    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response. A restored page begins another visit. The identity simulations verified the first event after restore, including a profile flag of false before verification and no event for either opt-out.",
+    "fingerprint": "cf497514601ce69c1a5442d0f1c070a1c7303cd7a0840f8b2cb9cc3ce0665fd8"
   },
   "site.weather": {
     "assessment": "supported",

@@ -1404,7 +1404,7 @@
     },
     "mac.launcher": {
       "statement": "The default shortcut for the Vapor menu bar launcher is Command-Shift-V.",
-      "review": "Check the default binding and its registration. Verify the instructions describe the default and allow a user-selected shortcut.",
+      "review": "Check the default binding and its registration. Verify the instructions describe the default and allow a user-selected shortcut. Compare generated Mac keycaps on macOS and Linux and check that a browser can adapt an explicit cross-platform binding.",
       "sources": [
         {
           "repository": "mac",
@@ -1429,13 +1429,28 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AppDelegate.swift",
           "line": "showPanel(source: \"hotkey\", focusPrompt: true)"
+        },
+        {
+          "path": "packages/ui/src/Kbd.tsx",
+          "range": {
+            "start": "export function detectIsMac(): boolean {",
+            "end": "return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);"
+          }
+        },
+        {
+          "path": "packages/ui/src/shortcuts-machine.ts",
+          "range": {
+            "start": "function mapNamedPart(part: string, isMac: boolean): string {",
+            "end": "lastIndex = idx + raw.length;"
+          }
         }
       ],
       "mentions": [
         "⌘⇧V",
         "Command-Shift-V",
         "⌘ Shift V",
-        "keys=\"cmd+shift+v\""
+        "keys=\"cmd+shift+v\"",
+        "Cmd+Shift+V"
       ],
       "terms": [
         "⌘⇧V",
@@ -7661,7 +7676,7 @@
     },
     "site.identity": {
       "statement": "The website can link a tab ID to a signed-in user after sign-in. A sign-out in the same tab separates later activity, including a late reply from the earlier session. Do Not Track or Global Privacy Control disables website analytics.",
-      "review": "Hold a session reply across expiry, sign-out, and a history restore with another document using the same storage. Test both reply orders and a clock reversal. Deny storage, restore it, and check the tab ID, visit ID, profile flag, and both opt-outs.",
+      "review": "Hold a session reply across expiry, sign-out, and a history restore with another document using the same storage. Test both reply orders and a clock reversal. Deny storage, restore it, and check the tab ID, visit ID, profile flag, and both opt-outs. Retire both a cached user and a request in progress across page suspension. Test storage denial separately before suspension, on the sign-out page, and on restore. Check a fresh document after sign-out failed to clear storage.",
       "sources": [
         {
           "path": "apps/web/src/lib/analytics.ts",
@@ -7708,6 +7723,13 @@
             "start": "if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {",
             "end": "properties.$process_person_profile = true;"
           }
+        },
+        {
+          "path": "apps/web/src/lib/analytics.ts",
+          "range": {
+            "start": "export function installObservability(): void {",
+            "end": "window.addEventListener(\"vite:preloadError\", (event) => {"
+          }
         }
       ],
       "mentions": [
@@ -7718,7 +7740,8 @@
         "Do Not Track and Global Privacy Control",
         "The site uses a browser ID",
         "Links a browser tab to your vapor.town",
-        "If the site can’t use session storage"
+        "If the site can’t use session storage",
+        "A page restored from browser history"
       ],
       "terms": [
         "signing out",

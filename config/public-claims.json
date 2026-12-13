@@ -156,7 +156,14 @@
     "pricing.md",
     "pricing/index.html",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "app/index.html",
+    "docs/mac-app/index.html",
+    "docs/getting-started/index.html",
+    "buildlog.md",
+    "buildlog/index.html",
+    "vision.md",
+    "vision/index.html"
   ],
   "trail.install": [
     "download.md",

@@ -845,7 +845,7 @@ vapor sessions`,
         heading: "Routing rules and capability hooks",
         paragraphs: [
           "Create `~/.config/vapor/routing.toml` to customize placement. Vapor checks for `routing.json` only if the TOML file is absent. The first rule whose conditions all match wins.",
-          "With the policy below, dispatching “Check migration 17” in `my-app` selects the database window and Codex. The same prompt in another project misses the rule. If you pass `--provider claude`, the rule can choose the window, but Claude Code keeps the session. [Try different prompts](/tools/routing-toml-simulator).",
+          "With the policy below, dispatching “Check migration 17” in `my-app` selects the database window and Codex. The same prompt in another project misses the rule. If you pass `--provider claude`, the rule can choose the window, but Claude Code starts the session. [Try different prompts](/tools/routing-toml-simulator).",
         ],
         codeBlocks: [
           {
@@ -872,7 +872,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` takes precedence over both rules and plugins. See [the routing reference](${CLI_SOURCE}/docs/programmable-routing.md) for available keys and timeouts.`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2539-L2619) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },

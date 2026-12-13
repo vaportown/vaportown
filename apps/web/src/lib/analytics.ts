@@ -66,8 +66,9 @@ function uuidv7(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-// One storage entry owns the login, anonymous ID, and visit. A restored page
-// reads the same entry as its successor, even if its JS heap predates sign-out.
+// Store the anonymous ID and visit together. A login is usable only in the
+// document that verified it. Another page may have signed out without being
+// able to change this tab's storage.
 interface Identity {
   anon: string;
   visit: string;
@@ -85,6 +86,16 @@ let pendingReset = false;
 let identityEpoch = 0;
 let inFlight: { snapshot: Snapshot; started: number } | undefined;
 let identifiedAnonId: string | null = null;
+let verifiedVisit: string | null = null;
+let suspended = false;
+
+function retirePageIdentity(): void {
+  ++identityEpoch;
+  inFlight = undefined;
+  identifiedAnonId = null;
+  verifiedVisit = null;
+  pageIdentity = null;
+}
 
 function resetIdentity(): void {
   pendingReset = true;
@@ -205,7 +216,7 @@ function refreshIdentityInBackground() {
   const now = Date.now();
   let saved = snapshot();
   let identity = cachedIdentity(saved.raw, now);
-  if (!identity) {
+  if (!identity || (identity.user !== null && identity.visit !== verifiedVisit)) {
     identity = freshIdentity();
     saved = saveIdentity(identity, saved.persistent);
   }
@@ -228,6 +239,7 @@ function refreshIdentityInBackground() {
         // A different document can sign out or start another visit while
         // this document is suspended in the browser's history cache.
         if (!recent(now, Date.now()) || isDoNotTrackEnabled() || !same(snapshot())) return;
+        verifiedVisit = user ? candidate.visit : null;
         saveIdentity({ ...candidate, user, at: now }, saved.persistent);
       });
   }
@@ -236,12 +248,15 @@ function refreshIdentityInBackground() {
 
 /** Separate visits at sign-out. Only a previously anonymous ID can follow a sign-in. */
 export function refreshAnalyticsIdentity(change: "signed-in" | "signed-out"): void {
+  startVisit(change === "signed-in");
+}
+
+function startVisit(linkAnonymous: boolean): void {
   if (typeof window === "undefined") return;
-  const epoch = ++identityEpoch;
-  inFlight = undefined;
-  identifiedAnonId = null;
-  const allowed = !isDoNotTrackEnabled();
-  const previous = allowed && change === "signed-in" ? snapshot() : null;
+  retirePageIdentity();
+  const epoch = identityEpoch;
+  const allowed = !suspended && !isDoNotTrackEnabled();
+  const previous = allowed && linkAnonymous ? snapshot() : null;
   const identity = previous?.persistent ? cachedIdentity(previous.raw, Date.now()) : null;
   resetIdentity();
   if (!allowed) return;
@@ -307,6 +322,7 @@ export async function trackEvent(
   event: AnalyticsEventName,
   properties: Record<string, PropValue> = {},
 ): Promise<void> {
+  if (suspended) return;
   const epoch = identityEpoch;
   const cfg = await loadAnalyticsConfig();
   if (!cfg.enabled || epoch !== identityEpoch || isDoNotTrackEnabled()) return;
@@ -493,9 +509,23 @@ export function installObservability(): void {
   if (typeof window === "undefined" || observabilityInstalled) return;
   observabilityInstalled = true;
 
-  // Pre-warm analytics config in background so sendBeacon is ready immediately if an error occurs
+  // A page in the history cache can outlive a sign-out on another page.
+  // Retire pending requests before suspension. The restored page starts
+  // anonymous even if its successor could not erase the previous login.
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) return;
+    suspended = true;
+    retirePageIdentity();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    suspended = false;
+    startVisit(false);
+  });
+
+  const epoch = identityEpoch;
   void loadAnalyticsConfig().then((cfg) => {
-    if (cfg.enabled && !isDoNotTrackEnabled()) refreshIdentityInBackground();
+    if (cfg.enabled && epoch === identityEpoch && !isDoNotTrackEnabled()) refreshIdentityInBackground();
   });
 
   // 1. Vite module preload failure (classic stale-chunk-after-deploy signal)

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { setImmediate as turn } from "node:timers/promises";
-import { captureException, refreshAnalyticsIdentity, trackEvent } from "../../apps/web/src/lib/analytics.ts";
+import { captureException, installObservability, refreshAnalyticsIdentity, trackEvent } from "../../apps/web/src/lib/analytics.ts";
 import { parseSeeds } from "../support/dst-seeds.ts";
 
 type Event = { event: string; distinct_id: string; properties: Record<string, unknown> };
@@ -15,7 +15,10 @@ const second = "acct_" + "b".repeat(32);
 it("keeps delayed session replies from linking a signed-out visit to a previous user", async (t) => {
   const saved = new Map<string, string>();
   let denied = false;
+  const lifecycle = new EventTarget();
   const tab = {
+    addEventListener: lifecycle.addEventListener.bind(lifecycle),
+    removeEventListener: lifecycle.removeEventListener.bind(lifecycle),
     location: new URL("https://vapor.town/docs/faq"),
     get sessionStorage() {
       if (denied) throw new Error("storage unavailable");
@@ -40,7 +43,7 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
     events.push(...JSON.parse(init.body).batch);
     return Response.json({});
   };
-  for (const [key, value] of Object.entries({ window: tab, navigator: nav, document: { referrer: "" }, fetch: request })) {
+  for (const [key, value] of Object.entries({ window: tab, navigator: nav, document: Object.assign(new EventTarget(), { referrer: "" }), fetch: request })) {
     const before = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { value, configurable: true });
     t.after(() => {
@@ -195,6 +198,85 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
     await independent();
     await independent(true);
     assert.doesNotMatch([...saved.values()].join(" "), new RegExp(first));
+  }
+
+  // A suspended document keeps its JS heap. The next document in the tab
+  // can sign out even when one or both documents cannot clear tab storage.
+  nav.globalPrivacyControl = true;
+  installObservability();
+  await turn();
+  nav.globalPrivacyControl = false;
+  function historyEvent(type: "pagehide" | "pageshow", persisted = true) {
+    lifecycle.dispatchEvent(Object.assign(new Event(type), { persisted }));
+  }
+  for (let mask = 0; mask < 32; ++mask) {
+    const label = "history mask " + mask;
+    const cached = Boolean(mask & 1);
+    saved.clear();
+    reads.length = 0;
+    events.length = 0;
+    denied = Boolean(mask & 2);
+    refreshAnalyticsIdentity("signed-in");
+    await turn();
+    if (cached) await replyTo(0, first);
+    const previous = (await visit()).at(-1)!;
+    if (cached) assert.equal(previous.distinct_id, first, label);
+    const queued = trackEvent("$pageview");
+    historyEvent("pagehide");
+    await queued;
+    assert.deepEqual(await visit(), [], label);
+    denied = Boolean(mask & 4);
+    restored.refreshAnalyticsIdentity("signed-out");
+    await replyTo(1, null);
+    denied = Boolean(mask & 8);
+    const late = !cached && Boolean(mask & 16);
+    if (!cached && !late) await replyTo(0, first);
+    historyEvent("pageshow");
+    await turn();
+    if (late) await replyTo(0, first);
+    for (const recovered of [false, true]) {
+      if (recovered) denied = false;
+      const batch = await visit();
+      assert.deepEqual(batch.map(e => e.event), ["$pageview"], label);
+      const event = batch[0]!;
+      assert.match(event.distinct_id, /^anon_/, label);
+      assert.notEqual(event.distinct_id, previous.distinct_id, label);
+      if (previous.properties.$session_id) assert.notEqual(event.properties.$session_id, previous.properties.$session_id, label);
+      assert.equal(event.properties.$process_person_profile, false, label);
+      assert.ok(reads.length >= 3, label);
+      await replyTo(reads.length - 1, null);
+      if (!denied) assert.doesNotMatch([...saved.values()].join(" "), new RegExp(first), label);
+    }
+  }
+
+  // A fresh document may also encounter storage a sign-out could not clear.
+  await signIn();
+  historyEvent("pageshow", false);
+  assert.equal((await visit())[0]!.distinct_id, first);
+  denied = true;
+  restored.refreshAnalyticsIdentity("signed-out");
+  await replyTo(1, null);
+  denied = false;
+  const next = await import(new URL("../../apps/web/src/lib/analytics.ts?next", import.meta.url).href) as typeof import("../../apps/web/src/lib/analytics.ts");
+  await next.trackEvent("$pageview");
+  assert.equal(events.length, 1);
+  assert.match(events[0]!.distinct_id, /^anon_/);
+  assert.equal(events[0]!.properties.$process_person_profile, false);
+  events.length = 0;
+
+  // Opting out before a restore suppresses both the fresh read and the event.
+  for (const optOut of ["doNotTrack", "globalPrivacyControl"]) {
+    await signIn();
+    historyEvent("pagehide");
+    nav.doNotTrack = optOut === "doNotTrack" ? "1" : "0";
+    nav.globalPrivacyControl = optOut === "globalPrivacyControl";
+    historyEvent("pageshow");
+    await turn();
+    assert.equal(reads.length, 1);
+    assert.deepEqual(await visit(), []);
+    assert.equal(saved.size, 0);
+    nav.doNotTrack = "0";
+    nav.globalPrivacyControl = false;
   }
 
   // Neither an old session reply nor a clock jump may extend the cache.
