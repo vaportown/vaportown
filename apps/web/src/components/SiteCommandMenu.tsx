@@ -86,7 +86,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-tools",
       label: "Interactive Tools (/tools)",
-      description: "Calculators for coding agent token costs, $200 plan ceilings, and MCP schema overhead",
+      description: "Compare token costs, busy periods, and tool definitions",
       group: "Pages",
       keywords: ["tools", "calculator", "pricing", "claude code pricing", "cost", "mcp", "tokens", "fuel"],
       onSelect: () => go("/tools"),
@@ -102,7 +102,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-templates",
       label: "AGENTS.md & SKILL.md Blueprints (/templates)",
-      description: "Copy-pasteable repository instructions under 800 tokens and hook recipes",
+      description: "Examples of project instructions, skills, and hooks",
       group: "Pages",
       keywords: ["templates", "agents.md", "claude.md", "skill.md", "hooks", "blueprints"],
       onSelect: () => go("/templates"),

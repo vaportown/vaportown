@@ -1,7 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { createElement } from "react";
 import {
   RexEcosystemMapFigure,
   RexHourglassStackFigure,
@@ -21,7 +20,7 @@ vapor harness status
 vapor claude
 \`\`\``;
 
-export const POST_REX_AND_VAPOR = essay(REX_ARTICLE, opening, [
+export const POST_REX_AND_VAPOR = essay(REX_ARTICLE, "2026-12-13", opening, [
   {
     id: "thursday-night-scar",
     label: "What a terminal status badge can tell you",
@@ -50,10 +49,12 @@ Even a line containing the words “usage limit” could be part of a log or a t
       anchor: "A pane, an agent process, and a conversation have separate lifetimes. Keeping one of them alive tells you little about the other two.",
       text: "A process is a running program. The same program can start again in the same directory with a different sign-in.",
     },
-    body: `[Rex](https://www.superlogical.com/rex/docs/installation) can keep a pane on a server while you reconnect from a client. [OpenCode](https://opencode.ai/docs/) lets you choose the model for a coding conversation. [T3 Code](https://github.com/pingdotgg/t3code) can keep the review together in a thread. [Paseo](https://github.com/getpaseo/paseo) can direct another agent to work in its own checkout.
+    body: `Suppose your SSH connection drops while a test is running. A pane on a [Rex](https://www.superlogical.com/rex/docs/installation) server or a detached [tmux session](https://github.com/tmux/tmux) can keep the command alive. Come back to the same process and read the result. If the process exited, reconnecting to the pane won’t restart it.
 
-Vapor decides which eligible subscription should run the coding client. You can start it in a terminal you already use, including an SSH shell. For a comparison of these choices, see [Above the harness](/blog/above-the-harness).`,
-    figure: createElement(RexEcosystemMapFigure),
+A limit poses a different problem. [claude-swap](https://github.com/realiti4/claude-swap) can change the active login. [cux](https://github.com/inulute/cux) can relaunch Claude with a conversation ID. Vapor can start a second process on a different subscription while the original is attached. That overlap creates the risk at the start of this article. Two processes can be waiting for input, and the wrapper has to choose which one should get it.
+
+For the choices around this decision, from worktrees to remote agents, see [Above the harness](/blog/above-the-harness).`,
+    figure: RexEcosystemMapFigure,
   },
   {
     id: "rex-loose-coupling",
@@ -91,7 +92,23 @@ vapor doctor
         text: `When a session needs input, a client can ask the host to focus its block. Switching subscriptions inside that block is a separate operation. The terminal wrapper can do it in a shell without Rex as well. Check [platform support](/blog/cross-platform-rust) before choosing a host or a device to control it.`,
       },
     ],
-    figure: createElement(RexHourglassStackFigure),
+    figure: RexHourglassStackFigure,
+  },
+  {
+    id: "replay-the-race",
+    label: "Reproduce the two ways a switch can go wrong",
+    body: `First, let the original make progress after the wrapper starts preparing a new session. The [decision test](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/rotation.rs#L448-L492) starts with one prompt waiting to be sent. It varies one observation at a time. In one run the limit disappears from the screen. In another the transcript advances. In the third, the quota renews. Each time it checks that the original keeps the session and the prompt stays queued.
+
+Next, move the timing problem to the keyboard. A [simulated Claude Code menu](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/tests/e2e_pty_rotation.rs#L3918-L4025) has three choices. The second waits for a reset. The third adds funds. Pressing Down moves the selection from the second choice to the third. An automatic Enter intended for the earlier selection would confirm the wrong action.
+
+With stable Rust in the [0.7.24 checkout](https://github.com/vaportown/vapor/tree/v0.7.24) on macOS or Linux, run these two tests. They use synthetic subscriptions and a substitute terminal program.
+
+\`\`\`sh
+cargo test --locked -p vapor-core --lib no_stale_original_stop_withdraws_and_preserves_queued_prompts
+cargo test --locked -p vapor --test e2e_pty_rotation -- --ignored limit_menu_yields_to_input
+\`\`\`
+
+The \`--ignored\` flag selects the longer terminal tests. The second command exercises two timings. One delivers the key as the limit is reported. The other pauses the redraw before the confirmation line appears. The program must receive the Down key in both runs. It fails on any extra byte. A test that inspected the final picture of the menu would miss that extra input.`,
   },
   {
     id: "seven-pty-problems",
@@ -158,8 +175,8 @@ vapor doctor
 | No replacement is available | The original stays visible with a notice. |
 | The replacement is ready and the original remains limited | Vapor stops the original, connects the replacement, and tries to deliver the handoff. |
 
-A local JSON handoff file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
-    figure: createElement(RexSwapTimelineFigure),
+The two clients can share a working directory. They have separate memory, terminal state, and conversation histories. A local JSON handoff file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
+    figure: RexSwapTimelineFigure,
   },
   {
     id: "non-goals",

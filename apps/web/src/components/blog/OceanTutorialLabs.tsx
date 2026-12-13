@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { waterReflectance } from "../../lib/ocean-optics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PACIFIC_WAVE_HEIGHT_GLSL,
@@ -479,7 +480,7 @@ function OceanWebGlCanvas({
           textAlign: "center",
         }}
       >
-        Live WebGL 2 shader viewport ({label}) requires a WebGL 2 capable browser.
+        This view needs WebGL 2. The wave and reflection plots below work without it.
       </div>
     );
   }
@@ -514,7 +515,7 @@ interface WeatherPreset {
 const DIURNAL_PRESETS: readonly WeatherPreset[] = [
   {
     id: "blue-hour",
-    label: "Blue Hour · Cumulus",
+    label: "Blue hour",
     sunElevation: -0.025,
     windStrength: 0.85,
     cloudCover: 0.54,
@@ -524,7 +525,7 @@ const DIURNAL_PRESETS: readonly WeatherPreset[] = [
   },
   {
     id: "golden-hour",
-    label: "Golden Hour",
+    label: "Golden hour",
     sunElevation: 0.068,
     windStrength: 0.94,
     cloudCover: 0.42,
@@ -534,7 +535,7 @@ const DIURNAL_PRESETS: readonly WeatherPreset[] = [
   },
   {
     id: "midday",
-    label: "Midday Trade Winds",
+    label: "Midday winds",
     sunElevation: 0.36,
     windStrength: 1.05,
     cloudCover: 0.46,
@@ -544,7 +545,7 @@ const DIURNAL_PRESETS: readonly WeatherPreset[] = [
   },
   {
     id: "storm",
-    label: "Storm Squall + Rain",
+    label: "Rain squall",
     sunElevation: 0.14,
     windStrength: 1.55,
     cloudCover: 0.90,
@@ -554,7 +555,7 @@ const DIURNAL_PRESETS: readonly WeatherPreset[] = [
   },
   {
     id: "biolum",
-    label: "Moonlit Bioluminescence",
+    label: "Moonlit glow",
     sunElevation: -0.18,
     windStrength: 0.90,
     cloudCover: 0.24,
@@ -629,10 +630,10 @@ export function DiurnalOceanLab() {
       <div style={HEADER_ROW_STYLE}>
         <div>
           <strong style={{ fontSize: 14, display: "block" }}>
-            Interactive Lab 1: Diurnal Sky, Cumulus &amp; Weather Sandbox
+            Change the weather
           </strong>
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            Live WebGL 2 fragment shader importing GLSL primitives directly from @vaportown/seascape.
+            Pause the waves. Change the light or wind to compare the same moment.
           </span>
         </div>
         <button
@@ -653,6 +654,7 @@ export function DiurnalOceanLab() {
               type="button"
               onClick={() => applyPreset(preset)}
               style={pillStyle(active)}
+              aria-pressed={active}
             >
               {preset.label}
             </button>
@@ -669,13 +671,13 @@ export function DiurnalOceanLab() {
         storm={storm}
         bioluminescence={bioluminescence}
         paused={paused}
-        label="Interactive live WebGL 2 Pacific ocean simulation with diurnal sky and weather controls"
+        label="WebGL 2 ocean with adjustable sun, wind, clouds, and rain"
       />
 
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
           gap: 14,
           marginTop: 14,
           fontFamily: "var(--font-mono)",
@@ -684,12 +686,12 @@ export function DiurnalOceanLab() {
         }}
       >
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span>Sun elevation: {sunElevation.toFixed(3)}</span>
+          <span>Sun height setting {sunElevation.toFixed(3)}</span>
           <input
             type="range"
             min={-0.22}
             max={0.44}
-            step={0.005}
+            step={0.001}
             value={sunElevation}
             onChange={(e) => {
               setPresetId("custom");
@@ -699,12 +701,12 @@ export function DiurnalOceanLab() {
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span>Wind &amp; chop: {windStrength.toFixed(2)}</span>
+          <span>Wind and chop {windStrength.toFixed(2)}</span>
           <input
             type="range"
             min={0.5}
             max={1.7}
-            step={0.02}
+            step={0.01}
             value={windStrength}
             onChange={(e) => {
               setPresetId("custom");
@@ -714,12 +716,12 @@ export function DiurnalOceanLab() {
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span>Cloud cover: {Math.round(cloudCover * 100)}%</span>
+          <span>Cloud cover {Math.round(cloudCover * 100)}%</span>
           <input
             type="range"
             min={0.05}
             max={0.95}
-            step={0.02}
+            step={0.01}
             value={cloudCover}
             onChange={(e) => {
               setPresetId("custom");
@@ -729,12 +731,12 @@ export function DiurnalOceanLab() {
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span>Rain rings: {Math.round(rain * 100)}%</span>
+          <span>Rain and storm {Math.round(rain * 100)}%</span>
           <input
             type="range"
             min={0}
             max={1}
-            step={0.02}
+            step={0.01}
             value={rain}
             onChange={(e) => {
               const v = Number(e.target.value);
@@ -756,38 +758,38 @@ const PASS_DESCRIPTIONS: readonly {
 }[] = [
   {
     mode: 0,
-    label: "0 · Wireframe Plane",
+    label: "0 · Grid",
     summary:
-      "Every screen pixel intersects a perspective ray with y = 0, then refines the hit point once against oceanWaveHeight(p.xz, t).",
+      "Below the horizon, the shader draws a grid on the estimated water surface. Watch how the lines converge in the distance.",
   },
   {
     mode: 1,
-    label: "1 · Wave Height Field",
+    label: "1 · Height",
     summary:
-      "Multi-octave phase-warped swells plus distance-gated fBm chop produce a continuous scalar height h(x, z, t) with iso-contours.",
+      "Gold and white mark higher water. Thin contours join points at the same height.",
   },
   {
     mode: 2,
-    label: "2 · Surface Normals",
+    label: "2 · Normals",
     summary:
-      "Three height taps separated by adaptive eps(dist) compute the 3D surface normal N = normalize(vec3(hC - hX, eps * 0.82, hC - hZ)).",
+      "Color encodes which way the water faces. Look for a change of color on either side of a crest.",
   },
   {
     mode: 3,
-    label: "3 · Rough-Sea Fresnel",
+    label: "3 · Reflection",
     summary:
-      "roughSeaFresnel(NdotV, sigma) mixes deep water absorption with reflected diurnal sky, damping mirror reflection as wind roughness grows.",
+      "The direction of the surface and the angle of view determine how much sky shows in the water.",
   },
   {
     mode: 4,
-    label: "4 · Full Beauty",
+    label: "4 · Final color",
     summary:
-      "Adds backlit turquoise subsurface scattering through crests, Cox-Munk microfacet sun glitter, crest foam, and ACES filmic tone mapping.",
+      "Foam, a glow along backlit crests, and concentrated reflections of the sun give the wave its final color.",
   },
 ];
 
 /**
- * Lab 2: Interactive 4-Pass Shader Pipeline Inspector
+ * Lab 2: Interactive Five diagnostic views of one shader
  */
 export function OceanPipelineLab() {
   const [passMode, setPassMode] = useState<number>(2);
@@ -801,10 +803,10 @@ export function OceanPipelineLab() {
       <div style={HEADER_ROW_STYLE}>
         <div>
           <strong style={{ fontSize: 14, display: "block" }}>
-            Interactive Lab 2: 4-Pass Shader Pipeline Inspector
+            Inspect the same wave five ways
           </strong>
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            Step or scrub smoothly through every intermediate GPU stage from projected plane to ACES beauty.
+            Pause, pick a crest, and switch views. The slider blends the two nearest views.
           </span>
         </div>
         <button
@@ -825,6 +827,7 @@ export function OceanPipelineLab() {
               type="button"
               onClick={() => setPassMode(item.mode)}
               style={pillStyle(active)}
+              aria-pressed={active}
             >
               {item.label}
             </button>
@@ -841,7 +844,7 @@ export function OceanPipelineLab() {
         storm={0}
         bioluminescence={0}
         paused={paused}
-        label={`Shader pipeline diagnostic view: ${activePass.label}`}
+        label={`Water shader view ${activePass.label}`}
       />
 
       <div
@@ -855,16 +858,16 @@ export function OceanPipelineLab() {
           accentColor: "var(--accent)",
         }}
       >
-        <label style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ minWidth: 150 }}>uPassMode = {passMode.toFixed(2)}</span>
+        <label style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+          <span style={{ minWidth: 0 }}>View {passMode.toFixed(2)}</span>
           <input
             type="range"
             min={0}
             max={4}
-            step={0.02}
+            step={0.01}
             value={passMode}
             onChange={(e) => setPassMode(Number(e.target.value))}
-            style={{ flex: 1 }}
+            style={{ minWidth: 0, flex: "1 1 140px" }}
           />
         </label>
         <p style={{ margin: 0, color: "var(--muted)", fontFamily: "inherit", fontSize: 13 }}>
@@ -940,26 +943,27 @@ export function WaveOctavesLab() {
       <div style={HEADER_ROW_STYLE}>
         <div>
           <strong style={{ fontSize: 14, display: "block" }}>
-            Interactive Lab 3: Trochoidal Swell Octaves &amp; Distance-Gated LOD
+            Separate the waves
           </strong>
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            Toggle wave octaves and push camera distance toward the horizon to inspect detailAtten and eps(dist).
+            This sketch adds sine waves in one dimension. It uses the shader’s distance controls and simpler waves.
           </span>
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
         {[
-          ["Primary groundswell (pow 1.65)", enablePrimary, setEnablePrimary],
-          ["Oblique cross-swell", enableCross, setEnableCross],
-          ["Mid-scale wind waves", enableWind, setEnableWind],
-          ["Gated fBm chop", enableChop, setEnableChop],
+          ["Long swell", enablePrimary, setEnablePrimary],
+          ["Cross swell", enableCross, setEnableCross],
+          ["Wind waves", enableWind, setEnableWind],
+          ["Chop", enableChop, setEnableChop],
         ].map(([label, enabled, setter]) => (
           <button
             key={label as string}
             type="button"
             onClick={() => (setter as (fn: (v: boolean) => boolean) => void)((v) => !v)}
             style={pillStyle(Boolean(enabled))}
+            aria-pressed={Boolean(enabled)}
           >
             {enabled ? "● " : "○ "}
             {label as string}
@@ -970,7 +974,7 @@ export function WaveOctavesLab() {
       <svg
         viewBox="0 0 680 190"
         role="img"
-        aria-label="Ocean wave height cross-section showing sum of selected wave octaves"
+        aria-label="Wave profile with the selected components added together"
         style={{
           width: "100%",
           height: "auto",
@@ -983,31 +987,14 @@ export function WaveOctavesLab() {
         <line x1="0" y1="148" x2="680" y2="148" stroke="rgba(242,242,240,0.14)" strokeDasharray="4 4" />
         <path d={pathData.fill} fill="rgba(41, 148, 198, 0.22)" />
         <path d={pathData.line} fill="none" stroke="#53c2e8" strokeWidth="2.4" />
-        <text
-          x="14"
-          y="24"
-          fill="#f2f2f0"
-          fontSize="12"
-          fontFamily="var(--font-mono)"
-        >
-          dist = {distanceM} m · detailAtten = {detailAtten.toFixed(2)} · finite-diff eps = {adaptiveEps.toFixed(2)} m
-        </text>
-        <text
-          x="14"
-          y="42"
-          fill={detailAtten <= 0.02 ? "#e85d2a" : "#98c6dc"}
-          fontSize="11"
-          fontFamily="var(--font-mono)"
-        >
-          {detailAtten <= 0.02
-            ? "High-frequency fBm branch skipped (0 noise taps at horizon)"
-            : "High-frequency capillary & fBm branch active"}
-        </text>
       </svg>
-
+      <figcaption className="vb-fig-cap" aria-live="polite">
+        Sample spacing {adaptiveEps.toFixed(2)} m · Chop weight {enableChop && detailAtten > 0.02 ? detailAtten.toFixed(2) : "0.00"}
+      </figcaption>
       <label
         style={{
           display: "flex",
+          flexWrap: "wrap",
           alignItems: "center",
           gap: 12,
           marginTop: 12,
@@ -1016,7 +1003,7 @@ export function WaveOctavesLab() {
           accentColor: "var(--accent)",
         }}
       >
-        <span style={{ minWidth: 160 }}>Distance: {distanceM} m</span>
+        <span style={{ minWidth: 0 }}>Distance {distanceM} m</span>
         <input
           type="range"
           min={15}
@@ -1024,150 +1011,52 @@ export function WaveOctavesLab() {
           step={5}
           value={distanceM}
           onChange={(e) => setDistanceM(Number(e.target.value))}
-          style={{ flex: 1 }}
+          style={{ minWidth: 0, flex: "1 1 140px" }}
         />
       </label>
     </figure>
   );
 }
 
-/**
- * Lab 4: Rough-Sea Fresnel vs Mirror Schlick & Cox-Munk Slope Width
- */
-export function FresnelCoxMunkLab() {
+export function FresnelLab() {
   const [sigma, setSigma] = useState(0.11);
-
-  const curves = useMemo(() => {
-    const w = 680;
-    const h = 210;
-    const padL = 46;
-    const padR = 20;
-    const padT = 22;
-    const padB = 34;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    const mirrorPts: string[] = [];
-    const roughPts: string[] = [];
-    const glitterPts: string[] = [];
-
-    for (let i = 0; i <= 90; i++) {
-      const deg = i;
-      const rad = (deg * Math.PI) / 180;
-      const ndv = Math.max(Math.sin(rad), 0.001);
-
-      const fMirror = 0.02 + 0.98 * Math.pow(1 - ndv, 5);
-      const fRough =
-        0.02 +
-        (0.98 * Math.pow(1 - ndv, 5 * Math.exp(-2.69 * sigma))) /
-          (1 + 22.7 * Math.pow(sigma, 1.5));
-
-      // Normalized Cox-Munk glitter lobe centered at 45 deg half-vector angle
-      const deltaRad = ((deg - 45) * Math.PI) / 180;
-      const c = Math.max(Math.cos(deltaRad), 0.05);
-      const c2 = c * c;
-      const s2 = Math.max(sigma * sigma, 0.0015);
-      const gVal = Math.exp(-(1 - c2) / (c2 * s2));
-
-      const x = (padL + (i / 90) * plotW).toFixed(1);
-      mirrorPts.push(`${i === 0 ? "M" : "L"}${x},${(padT + (1 - fMirror) * plotH).toFixed(1)}`);
-      roughPts.push(`${i === 0 ? "M" : "L"}${x},${(padT + (1 - fRough) * plotH).toFixed(1)}`);
-      glitterPts.push(`${i === 0 ? "M" : "L"}${x},${(padT + (1 - gVal) * plotH).toFixed(1)}`);
-    }
-
-    const grazingRough =
-      0.02 +
-      (0.98 * Math.pow(1 - 0.03, 5 * Math.exp(-2.69 * sigma))) /
-        (1 + 22.7 * Math.pow(sigma, 1.5));
-
-    return {
-      mirrorPath: mirrorPts.join(" "),
-      roughPath: roughPts.join(" "),
-      glitterPath: glitterPts.join(" "),
-      grazingRough,
-    };
-  }, [sigma]);
+  const [angle, setAngle] = useState(2);
+  const x = (deg: number) => 12 + (deg / 90) * 576;
+  const y = (deg: number, roughness: number) => 190 - waterReflectance(deg, roughness) * 180;
+  const curve = (roughness: number) => Array.from({ length: 91 }, (_, degree) =>
+    (degree ? "L" : "M") + x(degree).toFixed(2) + "," + y(degree, roughness).toFixed(2)
+  ).join(" ");
+  const percent = (roughness: number) => (100 * waterReflectance(angle, roughness)).toFixed(2) + "%";
 
   return (
     <figure style={CARD_STYLE}>
-      <div style={HEADER_ROW_STYLE}>
-        <div>
-          <strong style={{ fontSize: 14, display: "block" }}>
-            Interactive Lab 4: Rough-Sea Fresnel &amp; Cox-Munk Glitter Distribution
-          </strong>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            As wind roughness sigma increases, grazing mirror reflectance drops while the Cox-Munk sun path widens.
-          </span>
-        </div>
-      </div>
-
-      <svg
-        viewBox="0 0 680 210"
-        role="img"
-        aria-label="Chart comparing mirror Schlick Fresnel, rough-sea Fresnel, and Cox-Munk glitter lobe"
-        style={{
-          width: "100%",
-          height: "auto",
-          display: "block",
-          borderRadius: 8,
-          border: "1px solid var(--rule)",
-          background: "#12161f",
-        }}
-      >
-        <line x1="46" y1="176" x2="660" y2="176" stroke="rgba(242,242,240,0.22)" />
-        <line x1="46" y1="22" x2="46" y2="176" stroke="rgba(242,242,240,0.22)" />
-        <path d={curves.glitterPath} fill="none" stroke="rgba(244, 186, 84, 0.55)" strokeWidth="2" />
-        <path
-          d={curves.mirrorPath}
-          fill="none"
-          stroke="rgba(242, 242, 240, 0.45)"
-          strokeWidth="1.8"
-          strokeDasharray="6 4"
-        />
-        <path d={curves.roughPath} fill="none" stroke="#e85d2a" strokeWidth="2.6" />
-
-        <text x="54" y="38" fill="#f2f2f0" fontSize="11.5" fontFamily="var(--font-mono)">
-          Grazing reflectance (2°): mirror = 86% · roughSeaFresnel = {Math.round(curves.grazingRough * 100)}%
-        </text>
-        <text x="54" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--font-mono)">
-          0° (horizon grazing)
-        </text>
-        <text x="540" y="196" fill="rgba(242,242,240,0.72)" fontSize="11" fontFamily="var(--font-mono)">
-          90° (looking down)
-        </text>
-        <text x="410" y="54" fill="#e85d2a" fontSize="11" fontFamily="var(--font-mono)">
-          ━━ roughSeaFresnel(NdotV, σ)
-        </text>
-        <text x="410" y="70" fill="rgba(242,242,240,0.65)" fontSize="11" fontFamily="var(--font-mono)">
-          --- Mirror Schlick (σ = 0)
-        </text>
-        <text x="410" y="86" fill="#f4ba54" fontSize="11" fontFamily="var(--font-mono)">
-          ━━ Cox-Munk glitter lobe
-        </text>
+      <strong style={{ fontSize: 14, display: "block" }}>How much sky does the water reflect?</strong>
+      <p className="vb-fig-sub">
+        The angle runs from 0° along the surface to 90° looking down. Both curves use the same 0 to 100% scale.
+      </p>
+      <svg viewBox="0 0 600 204" role="img"
+        aria-label="Reflection from the shader’s smooth and rough water models by viewing angle"
+        style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--vb-tint-neutral)" }}>
+        {[10, 100, 190].map(h => <line key={h} x1="12" x2="588" y1={h} y2={h} stroke="var(--rule)" />)}
+        <path d={curve(0)} fill="none" stroke="currentColor" strokeDasharray="8 6" strokeWidth="2.5" />
+        <path d={curve(sigma)} fill="none" stroke="var(--vb-rust-ink)" strokeWidth="3.5" />
+        <line x1={x(angle)} x2={x(angle)} y1="10" y2="190" stroke="currentColor" opacity="0.4" />
+        <circle cx={x(angle)} cy={y(angle, 0)} r="6" fill="currentColor" />
+        <circle cx={x(angle)} cy={y(angle, sigma)} r="5" fill="var(--vb-rust-ink)" />
       </svg>
-
-      <label
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          marginTop: 12,
-          fontFamily: "var(--font-mono)",
-          fontSize: 12,
-          accentColor: "var(--accent)",
-        }}
-      >
-        <span style={{ minWidth: 180 }}>RMS slope σ = {sigma.toFixed(3)}</span>
-        <input
-          type="range"
-          min={0.02}
-          max={0.24}
-          step={0.005}
-          value={sigma}
-          onChange={(e) => setSigma(Number(e.target.value))}
-          style={{ flex: 1 }}
-        />
-      </label>
+      <figcaption className="vb-fig-cap" aria-live="polite" aria-atomic="true">
+        At {angle}° · Smooth (dashed) {percent(0)} · Rough (solid) {percent(sigma)}
+      </figcaption>
+      <div style={{ display: "grid", gap: 10, fontSize: 13, marginTop: 12, accentColor: "var(--accent)" }}>
+        <label style={{ display: "grid" }}>
+          Angle above the water {angle}°
+          <input type="range" min={0} max={90} value={angle} onChange={e => setAngle(Number(e.target.value))} />
+        </label>
+        <label style={{ display: "grid" }}>
+          Roughness σ {sigma.toFixed(3)}
+          <input type="range" min={0.02} max={0.24} step={0.005} value={sigma} onChange={e => setSigma(Number(e.target.value))} />
+        </label>
+      </div>
     </figure>
   );
 }

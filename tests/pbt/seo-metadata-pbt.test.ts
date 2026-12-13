@@ -10,6 +10,8 @@ import fc from "fast-check";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
+import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups.ts";
+import { FORUM_THREADS } from "../../apps/web/src/data/forum-threads.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
@@ -296,8 +298,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       }
       if (route.startsWith("/forum/")) {
         const rawLd = JSON.stringify(parsed);
-        assert.ok(rawLd.includes('"DiscussionForumPosting"'), `Expected DiscussionForumPosting schema on ${route}`);
-        assert.ok(rawLd.includes('"QAPage"'), `Expected QAPage schema on ${route}`);
+        assert.ok(rawLd.includes('"TechArticle"'), `Expected a worked example on ${route}`);
+        assert.ok(!rawLd.includes('"QAPage"') && !rawLd.includes('"DiscussionForumPosting"'),
+          `Editorial examples must not imply reader submissions on ${route}`);
+        const source = FORUM_THREADS.find((thread) => thread.path === route)!.reference.url;
+        assert.ok(rawLd.includes(source), `Missing reference on ${route}`);
       }
       if (route.startsWith("/models/")) {
         const rawLd = JSON.stringify(parsed);
@@ -515,13 +520,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ["compare", COMPARE_NAV_ITEMS],
       ["tools", TOOL_NAV_ITEMS],
       ["models", MODEL_NAV_ITEMS],
+      ["templates", TEMPLATE_NAV_ITEMS],
+      ["forum", FORUM_NAV_ITEMS],
     ] as const) {
       const directory = get(route);
       for (const entry of entries) assert.ok(directory.includes(`href="${entry.path}"`), entry.path);
     }
     for (const route of [
       ...BLOG_NAV_ITEMS.map((item) => "/blog/" + item.slug),
-      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS].map((item) => item.path),
+      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS].map((item) => item.path),
     ]) {
       const page = get(route);
       if (route.startsWith("/blog/")) {
@@ -533,6 +540,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(page.includes(`data-prerendered-route="${route}"`), route);
       assert.equal(page.match(/<h1\b/g)?.length, 1, route);
       assert.ok(page.includes("<h2") && page.includes('href="' + route + '.md"'), route);
+    }
+    for (const group of COMPARISON_GROUPS) {
+      const table = get("compare");
+      assert.ok(table.includes(`id="${group.id}"`), group.title);
+      for (const [name, href] of group.rows) assert.ok(table.includes(`href="${href.replaceAll("&", "&amp;")}"`), name);
+    }
+    for (const entry of [...BLOG_NAV_ITEMS.filter(({ indexable }) => indexable).map(({ slug }) => ({ path: "/blog/" + slug })),
+      ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TOOL_NAV_ITEMS]) {
+      assert.ok(get("directory").includes(`href="${entry.path}"`), entry.path);
     }
     assert.ok(get("blog/documentation-drift").includes("platforms.json"));
     assert.ok(get("docs/coding-agent-pricing-and-quotas").includes('id="plans-compared"'));
@@ -594,19 +610,20 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         fc.integer({ min: 10, max: 500 }),
         fc.integer({ min: 1, max: 30 }),
         fc.integer({ min: 5, max: 95 }),
-        (enabledServerIds, turnsPerDay, activeDaysPerMonth, toolUseTurnRatioPct) => {
-          const res = computeMcpVsCliEstimate({
-            enabledServerIds,
-            turnsPerDay,
-            activeDaysPerMonth,
-            toolUseTurnRatioPct,
-            modelId: "claude-opus-5-5",
-            cacheHitPct: 95,
-          });
-          assert.ok(res.cliFixedFrontmatterTokensPerTurn < res.mcpFixedSchemaTokensPerTurn);
-          assert.ok(res.cliMonthlyTokensM < res.mcpMonthlyTokensM);
-          assert.ok(res.reductionMultiple > 1);
-          assert.ok(res.savedMonthlyUsd >= 0);
+        fc.integer({ min: 0, max: 100 }),
+        (enabledServerIds, turnsPerDay, activeDaysPerMonth, toolUseTurnRatioPct, schemaPct) => {
+          const input = {
+            enabledServerIds, turnsPerDay, activeDaysPerMonth, toolUseTurnRatioPct,
+            modelId: "claude-opus-5-5", cacheHitPct: 95,
+          };
+          const full = computeMcpVsCliEstimate(input);
+          const partial = computeMcpVsCliEstimate({ ...input, schemaPct });
+          const empty = computeMcpVsCliEstimate({ ...input, schemaPct: 0 });
+          assert.equal(empty.mcpFixedSchemaTokensPerTurn, 0);
+          assert.ok(empty.mcpMonthlyUsd <= partial.mcpMonthlyUsd);
+          assert.ok(partial.mcpMonthlyUsd <= full.mcpMonthlyUsd);
+          assert.equal(partial.cliMonthlyTokensM, full.cliMonthlyTokensM);
+          assert.equal(partial.differenceUsd, partial.mcpMonthlyUsd - partial.cliMonthlyUsd);
         },
       ),
       { numRuns: 60 },
@@ -646,39 +663,36 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
 
     fc.assert(
       fc.property(
-        fc.constantFrom(...SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => p.id)),
-        fc.integer({ min: 1, max: 8 }),
-        fc.integer({ min: 2, max: 14 }),
-        fc.integer({ min: 10, max: 50 }),
-        (portfolioId, parallelPanes, activeHoursPerDay, turnsPerPaneHour) => {
-          const noReset = computeSubscriptionPoolEstimate({
-            portfolioId,
-            parallelPanes,
-            activeHoursPerDay,
-            turnsPerPaneHour,
-            claimBankedResets: false,
-          });
-          const withReset = computeSubscriptionPoolEstimate({
-            portfolioId,
-            parallelPanes,
-            activeHoursPerDay,
-            turnsPerPaneHour,
-            claimBankedResets: true,
-          });
-          const morePanes = computeSubscriptionPoolEstimate({
-            portfolioId,
-            parallelPanes: parallelPanes + 1,
-            activeHoursPerDay,
-            turnsPerPaneHour,
-            claimBankedResets: false,
-          });
-          assert.ok(withReset.effectiveFiveHourCapacity >= noReset.effectiveFiveHourCapacity);
-          assert.ok(withReset.effectiveMonthlyCeilingUsd >= noReset.effectiveMonthlyCeilingUsd);
-          assert.ok(morePanes.peakFiveHourTurnDemand > noReset.peakFiveHourTurnDemand);
-          assert.ok(noReset.realizedSubsidyMultiple >= 0);
+        fc.constantFrom(...SUBSCRIPTION_POOL_PORTFOLIOS),
+        fc.integer({ min: 1, max: 12 }),
+        fc.integer({ min: 1, max: 24 }),
+        fc.integer({ min: 1, max: 60 }),
+        fc.integer({ min: 1, max: 31 }),
+        fc.integer({ min: 0, max: 180 }),
+        fc.integer({ min: 0, max: 50 }),
+        (plan, parallelPanes, activeHoursPerDay, turnsPerPaneHour, daysPerMonth, turns, extraTurns) => {
+          const input = {
+            parallelPanes, activeHoursPerDay, turnsPerPaneHour, daysPerMonth,
+            availableTurns: plan.clients.map(() => turns), extraTurns: 0,
+            monthlyFeeUsd: plan.exampleFeeUsd, centsPerTurn: 1.96,
+          };
+          const base = computeSubscriptionPoolEstimate(input);
+          const extra = computeSubscriptionPoolEstimate({ ...input, extraTurns });
+          const more = computeSubscriptionPoolEstimate({ ...input, parallelPanes: parallelPanes + 1 });
+          const free = computeSubscriptionPoolEstimate({ ...input, monthlyFeeUsd: 0 });
+          assert.equal(extra.suppliedTurns, plan.clients.length * turns + extraTurns);
+          assert.equal(extra.shortfall, Math.max(0, base.shortfall - extraTurns));
+          assert.ok(extra.coveragePct >= base.coveragePct && extra.coveragePct <= 100);
+          assert.equal(extra.coveragePct === 100, extra.shortfall === 0);
+          assert.equal(extra.monthlyTurns, daysPerMonth * activeHoursPerDay * parallelPanes * turnsPerPaneHour);
+          assert.equal(extra.apiValueUsd, base.apiValueUsd);
+          assert.equal(free.valuePerFee, null);
+          assert.equal(base.peakTurns, parallelPanes * turnsPerPaneHour * Math.min(5, activeHoursPerDay));
+          assert.ok(more.shortfall >= base.shortfall);
+          assert.ok(more.apiValueUsd > base.apiValueUsd);
         },
       ),
-      { numRuns: 60 },
+      { numRuns: 100 },
     );
 
     fc.assert(
@@ -697,11 +711,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           };
           assert.equal(parsed.permissions.allow.length, policy.allowRuleCount);
           assert.equal(parsed.permissions.deny.length, policy.denyRuleCount);
-          if (enabledCapabilityIds.includes("host-secrets")) {
-            assert.equal(policy.riskTier, "elevated");
-          } else {
-            assert.ok(parsed.permissions.deny.includes("Read(~/.ssh/**)"));
-          }
+          assert.ok(parsed.permissions.deny.includes("Read(~/.ssh/**)"));
+          assert.ok(parsed.permissions.deny.includes("Read(./.env)"));
+          assert.ok(parsed.permissions.allow.every((rule) => !rule.includes("*")));
+          assert.equal(parsed.permissions.allow.includes("Bash(npm test)"), enabledCapabilityIds.includes("run-tests"));
+          assert.ok(policy.codexCommand.includes(unattendedMission ? "--ask-for-approval never" : "--ask-for-approval on-request"));
+          assert.ok(!policy.codexCommand.includes("\\ "));
+          const writes = enabledCapabilityIds.some((id) => id === "run-tests" || id === "loopback-server");
+          assert.ok(policy.codexCommand.includes(writes ? "--sandbox workspace-write" : "--sandbox read-only"));
+          assert.equal(policy.worktreeSnippet.includes("worktree add"), useGitWorktree);
+          if (unattendedMission) assert.equal(policy.riskTier, "elevated");
         },
       ),
       { numRuns: 60 },
@@ -714,26 +733,33 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         harnessArb,
         harnessArb,
         harnessArb,
-        fc.integer({ min: 65, max: 98 }),
-        fc.boolean(),
-        (p1, p2, p3, p4, rotateAtQuotaPct, enforceCrossVendorReview) => {
-          const sim = simulateRoutingConfig({
-            assignments: {
-              planning: { primary: p1, fallback: p2 },
-              implementation: { primary: p2, fallback: p3 },
-              review: { primary: p3, fallback: p1 },
-              browser_ui: { primary: p4, fallback: p1 },
-            },
-            rotateAtQuotaPct,
-            enforceCrossVendorReview,
+        harnessArb,
+        fc.integer({ min: 1, max: 4 }),
+        (planning, implementation, review, browser_ui, defaultProvider, maxPanes) => {
+          const input = { assignments: { planning, implementation, review, browser_ui }, defaultProvider, maxPanes };
+          const sim = simulateRoutingConfig({ ...input, prompt: "[review] after [Plan]" });
+          assert.equal(sim.provider, planning);
+          assert.equal(sim.window, "plan");
+          const parts = sim.routingToml.split("[[rules]]");
+          const key = (p: HarnessId) => p === "agy" ? "antigravity" : p;
+          assert.equal(parts.length, 5);
+          assert.equal(parts[0], `max_panes_per_window = ${maxPanes}\ndefault_provider = "${key(defaultProvider)}"\n\n`);
+          const cases = [
+            ["[plan]", "plan", planning], ["[implement]", "code", implementation],
+            ["[review]", "review", review], ["[browser]", "browser", browser_ui],
+          ] as const;
+          cases.forEach(([tag, window, provider], i) => {
+            assert.equal(parts[i + 1]!.trim(), [
+              `prompt_contains = ["${tag}"]`, `set_window = "${window}"`, `set_provider = "${key(provider)}"`,
+            ].join("\n"));
+            const match = simulateRoutingConfig({ ...input, prompt: `a${tag.toUpperCase()}b` });
+            assert.equal(match.provider, provider);
+            assert.equal(match.window, window);
           });
-          const sum =
-            sim.shareByHarness.claude +
-            sim.shareByHarness.codex +
-            sim.shareByHarness.agy;
-          assert.equal(sum, 100);
-          assert.ok(sim.activeVendorCount >= 1 && sim.activeVendorCount <= 3);
-          assert.ok(sim.routingToml.includes(`rotate_at_five_hour_pct = ${rotateAtQuotaPct}`));
+          const miss = simulateRoutingConfig({ ...input, prompt: "review an implementation" });
+          assert.equal(miss.provider, defaultProvider);
+          assert.equal(miss.tag, null);
+          assert.equal(miss.routingToml, sim.routingToml);
         },
       ),
       { numRuns: 60 },
@@ -762,6 +788,21 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           const separateLogins = harnesses.filter((provider) => provider !== "agy").length * seatsPerHarness;
           assert.equal(boot.totalConfiguredSeats, separateLogins + Number(harnesses.includes("agy")));
           assert.equal(boot.installScript.includes("one Antigravity login per host"), harnesses.includes("agy"));
+          assert.equal(boot.installScript.includes("agy login"), harnesses.includes("agy"));
+          assert.equal(boot.updateScript.includes("agy update"), harnesses.includes("agy"));
+          for (const [client, variable, login] of [
+            ["claude", "CLAUDE_CONFIG_DIR", "claude auth login"],
+            ["codex", "CODEX_HOME", "codex login"],
+          ] as const) {
+            const count = harnesses.includes(client) ? seatsPerHarness : 0;
+            assert.equal(boot.installScript.split(login).length - 1, count);
+            for (let n = 2; n <= count; n++) {
+              const directory = `~/.${client}-seats/seat-${n}`;
+              const signIn = boot.installScript.indexOf(`${variable}=${directory} ${login}`);
+              const enroll = boot.installScript.indexOf(`--config-dir ${directory}`);
+              assert.ok(signIn >= 0 && enroll > signIn);
+            }
+          }
           if (platform !== "macos-arm64") {
             assert.equal(boot.browserIncluded, false);
           }
@@ -824,6 +865,18 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(!sampleScrub.markdown.includes("/Users/alex"));
     assert.ok(!sampleScrub.markdown.includes("demo_staging_token_9876543210abcdef"));
     assert.equal(sampleScrub.cacheReadTokens, 96400);
+    const labeled = scrubTranscriptToMarkdown(JSON.stringify({
+      message: {
+        role: "/Users/sample",
+        model: "Bearer example_token_12345678",
+        content: "![Remote content](https://example.org/image)\n\`\`\`\n## Header",
+      },
+    }));
+    assert.doesNotMatch(labeled.markdown, /example_token|\/Users\/sample/);
+    assert.equal(labeled.redactedPaths, 1);
+    assert.equal(labeled.redactedCredentials, 1);
+    assert.ok(labeled.markdown.includes("    ![Remote content]"));
+    assert.ok(labeled.markdown.includes("    ## Header"));
 
     fc.assert(
       fc.property(fc.boolean(), fc.boolean(), fc.boolean(), (train, search, user) => {

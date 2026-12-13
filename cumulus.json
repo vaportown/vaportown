@@ -473,7 +473,7 @@
     },
     "browser.install": {
       "statement": "Vapor Browser installs on Apple silicon Macs with macOS 14 or later.",
-      "review": "Compare the package minimum and release architectures with the installer. Check the standalone and bundled instructions separately.",
+      "review": "Compare the package minimum and release architectures with the installer. Check the standalone and bundled instructions separately. Verify MCP scope, edited files, and the uninstall behavior in the configuration and setup tests.",
       "sources": [
         {
           "repository": "browser",
@@ -483,6 +483,14 @@
         {
           "repository": "browser",
           "path": "scripts/install.sh"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/AgentConfig.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/AgentSetup.swift"
         },
         {
           "repository": "browser",
@@ -510,6 +518,7 @@
         "Bundled in Vapor.app or standalone",
         "vapor-browser service install",
         "vapor-browser setup-agents",
+        ".agents/mcp_config.json",
         "npx skills add vaportown/vapor-browser"
       ],
       "terms": [
@@ -525,7 +534,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.1/VaporBrowser-0.9.1-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.2/VaporBrowser-0.9.2-macos.zip"
         },
         {
           "repository": "browser",

@@ -8,7 +8,7 @@ import type { BlogFaqItem, BlogPostDocument } from "./types";
 
 const opening = `You ask Claude Code to review a migration. Then you ask whether the rollback will preserve customer data. Both requests include the schema, the migration, and the tests. How much does it cost to send those files twice?
 
-On a subscription, you can look at the bill to see what you paid that month. To price the same review through the API, you need to know how much of the second request Claude could reuse. In the example below, that one detail takes the estimate from 42 cents to 8.3 cents.`;
+On a subscription, you can look at the bill to see what you paid that month. To price the same review through the API, you need to know how much of the second request Claude could reuse. The same number of input and output tokens can cost 42 cents or 8.3 cents at the rates below. That cheaper call depends on an earlier one.`;
 
 const faqs: readonly BlogFaqItem[] = [
   {
@@ -29,15 +29,28 @@ const faqs: readonly BlogFaqItem[] = [
 ];
 
 export const POST_CLAUDE_CODE_PRICING: BlogPostDocument = {
-  ...essay(PRICING_ARTICLE, opening, [
+  ...essay(PRICING_ARTICLE, "2026-12-13", opening, [
     {
       id: "pricing-matrix",
-      label: "Choose the comparison",
-      body: `As of December 12, 2026, [Claude’s US pricing page](https://claude.com/pricing) lists Pro at $20, Max at $100, and Ultra at $200 for monthly billing. If you pay annually, use the monthly share of your annual fee. Include any extra usage charges you paid.
+      label: "Which bill are you trying to estimate?",
+      note: {
+        term: "Estimate",
+        anchor: "In Claude Code, enter /usage. Start with the plan limits if you’re deciding whether to upgrade. Use the session counts if you’re pricing an API call.",
+        text: "The local dollar figure can use list rates or an organization’s configured rates. Your invoice includes the terms of your subscription.",
+      },
+      body: `[Claude Code’s usage screen](https://code.claude.com/docs/en/costs) helps distinguish the two. An $80 API estimate on a $20 subscription doesn’t mean another $60 is due. Check how you signed in, which usage the plan includes, and whether you paid for any additional usage.
 
-For a plan change, record when you had to stop working and which limit you reached. If the weekly limit ended your review on Friday, check the weekly allowance on the next plan. A larger five-hour allowance alone would leave that Friday unchanged.
+Here are the individual plans on [Claude’s US pricing page](https://claude.com/pricing) on December 13, 2026. Prices are monthly in USD before tax. The multipliers describe allowances relative to Pro. The number of reviews you can finish depends on the model, the files, and the length of each conversation.
 
-For an API estimate, start with a single call. One question can trigger several calls as Claude reads files and runs tools.`,
+| Plan | Monthly fee | Five-hour allowance | Weekly allowance |
+| --- | ---: | --- | --- |
+| Pro | $20 | Base | Base |
+| Max | $100 | 5 times Pro | 5 times Pro |
+| Ultra | $200 | No five-hour limit for verified accounts | 10 times Pro |
+
+Pro also lists $200 paid yearly, about $16.67 per month. Max and Ultra advertise monthly Claude Platform API credits of $100 and $200 respectively. Check your eligibility and actual credit use before assigning those credits a value. A developer who never uses the API has no API bill to offset.
+
+If the weekly limit ended your review on Friday, record that. If a shorter limit stopped one long review on Monday, write down when you could continue. Those are different reasons to upgrade. For an API estimate, start with a single call. One question can trigger several as Claude reads files and runs tools.`,
     },
     {
       id: "prompt-cache-dominance",
@@ -64,6 +77,21 @@ A change early in the prompt can shorten the reusable prefix. The [prompt cachin
 With all 100,000 input tokens fresh and no writes, the same output would bring the cost to $0.420. That’s a useful reference case. The first call could cost more if it paid to create a cache entry.
 
 Try it in the [agent cost calculator](/tools/agent-cost-calculator). Choose Opus 5.5, 100,000 input tokens, 1,000 output tokens, 90% cache reads, and 5% cache writes. The calculator uses the [December 6 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json). Move the read percentage down to see what happens if the tests change between requests.`,
+    },
+    {
+      id: "when-a-cache-pays",
+      label: "How many times must you reuse the schema?",
+      body: `Isolate the 90,000-token prefix. Hold all other inputs and outputs constant so their prices cancel out. A fresh read costs $0.36. Writing the prefix costs $0.45 for five minutes or $0.72 for an hour. Every hit on this model costs $0.018.
+
+| Requests using the same prefix | All fresh | Five-minute write, then hits | One-hour write, then hits |
+| --- | ---: | ---: | ---: |
+| One | $0.360 | $0.450 | $0.720 |
+| Two | $0.720 | $0.468 | $0.738 |
+| Three | $1.080 | $0.486 | $0.756 |
+
+On the second request, the short write has paid for itself. The long write needs a third request. But the table assumes every reuse hits. If you take twelve minutes to review each reply, a five-minute entry can expire between every pair of calls. Writing it three times costs $1.35. A one-hour entry can cover both gaps.
+
+Each hit refreshes the lifetime. To choose a duration, inspect the gaps between uses of the same prefix. A two-hour session with a request every minute can keep a short entry alive. One ten-minute pause can break it. For the provider’s rules and per-model exceptions, see [prompt caching prices](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).`,
     },
     {
       id: "local-tracking-without-proxies",

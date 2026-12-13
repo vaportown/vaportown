@@ -19,26 +19,26 @@ export const DIRECTORY_CORE_ROUTES: readonly {
   {
     path: "/",
     mdPath: "/index.md",
-    label: "Vapor Overview",
-    summary: "Pool Claude Code, Codex, and Antigravity subscriptions and rotate stalled panes live.",
+    label: "Vapor overview",
+    summary: "Run a coding session, assign a Mission, and review the result in Forum.",
   },
   {
     path: "/app",
     mdPath: "/app.md",
-    label: "Vapor for Mac & iOS",
-    summary: "Menu bar dispatch, desktop session meters, Missions, and paired iPhone Cloud Relay.",
+    label: "Vapor for Mac and iOS",
+    summary: "Start a session on your Mac and follow its progress on a paired iPhone.",
   },
   {
     path: "/harness",
     mdPath: "/harness.md",
-    label: "Vapor CLI & Daemon",
-    summary: "Cross-platform macOS and Linux subscription pooling and live terminal rotation.",
+    label: "Vapor CLI",
+    summary: "Choose a subscription on macOS or Linux. See which sessions can resume in the same pane.",
   },
   {
     path: "/browser",
     mdPath: "/browser.md",
     label: "Vapor Browser",
-    summary: "Shared macOS WebKit profiles, Compare-And-Swap DOM epochs, and native 2FA handoff.",
+    summary: "Share a WebKit profile on your Mac and take over a tab to sign in.",
   },
   {
     path: "/developers",
@@ -55,59 +55,47 @@ export const DIRECTORY_CORE_ROUTES: readonly {
   {
     path: "/vlint",
     mdPath: "/vlint.md",
-    label: "vlint Visual Linter & User Journeys",
-    summary: "Deterministic WCAG AA visual linting and user-journey verification for coding agents.",
+    label: "vlint",
+    summary: "Find uneven spacing, clipped controls, and hard-to-read text in a running page.",
   },
   {
     path: "/studio",
     mdPath: "/studio.md",
     label: "Vapor Studio",
-    summary: "Every app, CLI, token ledger, synthesizer, and coordination forum in the suite.",
+    summary: "Find the app or command for starting a session, reviewing usage, or making music.",
   },
   {
     path: "/pricing",
     mdPath: "/pricing.md",
-    label: "Plans & Pricing",
-    summary: "Free single-host pooling and Missions; $10/mo Vapor Pro multi-machine Cloud Relay.",
+    label: "Plans and pricing",
+    summary: "Run locally for free. Vapor Pro connects devices through Cloud Relay for $10/mo.",
   },
   {
     path: "/download",
     mdPath: "/download.md",
-    label: "Downloads & Installers",
-    summary: "Install Vapor.app, Vapor CLI, Vapor Browser, and Vapor Trail via curl or Homebrew.",
+    label: "Downloads",
+    summary: "Choose the installer for your operating system and processor.",
   },
   {
     path: "/buildlog",
     mdPath: "/buildlog.md",
-    label: "Vapor Velocity Buildlog",
-    summary: "Daily tokens, lines of code, per-project PR traffic, and 24-hour activity grids across Vapor.",
+    label: "Vapor build log",
+    summary: "Compare daily token counts, code changes, and pull requests across projects.",
   },
   {
     path: "/vision",
     mdPath: "/vision.md",
-    label: "Vapor Manifesto & Vision",
-    summary: "Founder prompts and specs interpreted by Vapor agents: Licklider symbiosis, malleable UI, and agent cities.",
+    label: "Project vision",
+    summary: "Read the original requests behind Vapor and see which design decisions they shaped.",
   },
 ];
 
 export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
   const base = origin.replace(/\/+$/, "");
-  const totalRoutes =
-    DIRECTORY_CORE_ROUTES.length +
-    BLOG_NAV_ITEMS.filter((p) => p.indexable).length +
-    DOC_NAV_ITEMS.length +
-    TOOL_NAV_ITEMS.length +
-    MODEL_NAV_ITEMS.length +
-    TEMPLATE_NAV_ITEMS.length +
-    COMPARE_NAV_ITEMS.length +
-    FORUM_NAV_ITEMS.length +
-    MUSIC_STUDIO_NAV_ITEMS.length +
-    6;
-
   const lines: string[] = [
-    "# Vapor Site Directory & Complete Resource Index",
+    "# Vapor site directory",
     "",
-    `> Complete flat index of ${totalRoutes}+ Vapor product pages, engineering essays, documentation guides, interactive token calculators, model pricing tables, portable AGENTS.md blueprints, technical comparisons, Forum Q&A threads, and WebAudio music studio instruments.`,
+    "> Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
     "",
     `- Canonical URL: ${base}/directory`,
     `- Markdown URL: ${base}/directory.md`,
@@ -116,57 +104,57 @@ export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
     "",
     "---",
     "",
-    "## Suite & Product Pages",
+    "## Products and projects",
     "",
     ...DIRECTORY_CORE_ROUTES.map(
       (r) => `- [${r.label}](${base}${r.path}) ([.md](${base}${r.mdPath})): ${r.summary}`,
     ),
     "",
-    "## Engineering Blog",
+    "## Engineering blog",
     "",
     ...BLOG_NAV_ITEMS.filter((p) => p.indexable).map(
       (p) => `- [${p.title}](${base}/blog/${p.slug}) ([.md](${base}/blog/${p.slug}.md)): ${p.dek}`,
     ),
     "",
-    `## Interactive Engineering Tools (${TOOL_NAV_ITEMS.length})`,
+    `## Calculators and tools (${TOOL_NAV_ITEMS.length})`,
     "",
     ...TOOL_NAV_ITEMS.map(
       (t) => `- [${t.title}](${base}${t.path}) ([.md](${base}${t.mdPath})): ${t.description}`,
     ),
     "",
-    `## Model & Subscription Token Economics (${MODEL_NAV_ITEMS.length})`,
+    `## Model and plan pricing (${MODEL_NAV_ITEMS.length})`,
     "",
     ...MODEL_NAV_ITEMS.map(
       (m) => `- [${m.title}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
     ),
     "",
-    `## Portable AGENTS.md, CLAUDE.md & SKILL.md Blueprints (${TEMPLATE_NAV_ITEMS.length})`,
+    `## Project templates (${TEMPLATE_NAV_ITEMS.length})`,
     "",
     ...TEMPLATE_NAV_ITEMS.map(
       (t) => `- [${t.title}](${base}${t.path}) ([.md](${base}${t.mdPath})): ${t.description}`,
     ),
     "",
-    `## Documentation Guides (${DOC_NAV_ITEMS.length})`,
+    `## Documentation (${DOC_NAV_ITEMS.length})`,
     "",
     ...DOC_NAV_ITEMS.map(
       (d) => `- [${d.title}](${base}${d.path}) ([.md](${base}${d.mdPath})): ${d.description}`,
     ),
     "",
-    `## Stack & Harness Comparisons (${COMPARE_NAV_ITEMS.length})`,
+    `## Comparisons (${COMPARE_NAV_ITEMS.length})`,
     "",
     ...COMPARE_NAV_ITEMS.map(
       (c) => `- [${c.title}](${base}${c.path}) ([.md](${base}${c.mdPath})): ${c.description}`,
     ),
     "",
-    `## Vapor Forum Troubleshooting & Architecture Q&A (${FORUM_NAV_ITEMS.length})`,
+    `## Vapor Forum troubleshooting examples (${FORUM_NAV_ITEMS.length})`,
     "",
     ...FORUM_NAV_ITEMS.map(
       (f) => `- [${f.title}](${base}${f.path}) ([.md](${base}${f.mdPath})): ${f.description}`,
     ),
     "",
-    `## Vapor Music WebAudio Studio & Music Theory Instruments (${MUSIC_STUDIO_NAV_ITEMS.length + 1})`,
+    `## Vapor Music and music theory (${MUSIC_STUDIO_NAV_ITEMS.length + 1})`,
     "",
-    `- [Vapor Music Score Desk](${base}/music) ([skill.md](${base}/music/skill.md)): Browser WebAudio synthesizer, 3D WebGL 2 piano roll, Auto-DJ, and MIDI/WAV export.`,
+    `- [Vapor Music score editor](${base}/music) ([skill.md](${base}/music/skill.md)): Edit a score in your browser, listen to the result, and export MIDI or WAV.`,
     ...MUSIC_STUDIO_NAV_ITEMS.map(
       (m) => `- [${m.navLabel}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
     ),

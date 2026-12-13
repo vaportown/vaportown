@@ -118,16 +118,35 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "MCP server schema tax vs. CLI skill token estimator",
+      name: "MCP server vs. CLI skill token cost calculator",
     })
     .waitFor();
   const firstCheckbox = page.locator('.vt-check-row input[type="checkbox"]').first();
   const beforeChecked = await firstCheckbox.isChecked();
   await firstCheckbox.click();
   assert.equal(await firstCheckbox.isChecked(), !beforeChecked);
+  const delta = page.locator("#mcp-difference");
+  assert.match(await delta.innerText(), /CLI skill costs/);
+  await page.locator("#mcp-schemas").press("Home");
+  await page.locator("#mcp-ratio").press("Home");
+  assert.match(await delta.innerText(), /MCP costs/);
   await assertNoOverflow(page, "/tools/mcp-vs-cli-token-estimator desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03-mcp-estimator.png");
+
+  // Changing application encoding affects the envelope, while the TLS key stays binary.
+  await page.goto(`${origin}/tools/post-quantum-readiness-calculator`);
+  const sampleBoxes = page.locator(".vt-stat-box").filter({ hasText: "All sample boxes" }).locator(".vt-stat-num");
+  const keyShare = page.locator(".vt-stat-box").filter({ hasText: "Client key share" }).locator(".vt-stat-num");
+  await page.locator("#pqc-boxes").press("Home");
+  assert.equal(await sampleBoxes.innerText(), "1,576 B");
+  await page.locator("#pqc-encoding").selectOption("binary");
+  assert.equal(await sampleBoxes.innerText(), "1,180 B");
+  await page.locator("#pqc-encoding").selectOption("hex");
+  await page.locator("#pqc-boxes").press("End");
+  assert.equal(await sampleBoxes.innerText(), "155,760 B");
+  assert.equal(await keyShare.innerText(), "1,216 B");
+  await assertNoOverflow(page, "/tools/post-quantum-readiness-calculator desktop");
 
   // 2b. Open CLAUDE.md and AGENTS.md token auditor and switch sample presets.
   await page.goto(`${origin}/tools/agents-md-token-auditor`);
@@ -138,7 +157,7 @@ try {
     })
     .waitFor();
   const bloatedBtn = page.getByRole("button", {
-    name: /Bloated kitchen-sink CLAUDE\.md/,
+    name: /Long CLAUDE\.md with a local path/,
   });
   await bloatedBtn.click();
   assert.equal(await bloatedBtn.getAttribute("aria-pressed"), "true");
@@ -158,11 +177,27 @@ try {
       name: "Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner",
     })
     .waitFor();
+  const coverage = page.locator("#pool-coverage");
+  const monthly = page.locator("#pool-month");
+  assert.match(await coverage.innerText(), /80%/);
+  assert.match(await monthly.innerText(), /\$103\.49/);
   const triBtn = page.getByRole("button", {
     name: /Claude Ultra \+ ChatGPT Pro \+ AI Ultra/,
   });
   await triBtn.click();
   assert.equal(await triBtn.getAttribute("aria-pressed"), "true");
+  assert.match(await coverage.innerText(), /100%/);
+  await page.locator("#pool-account-2").fill("29");
+  assert.match(await coverage.innerText(), /99%/);
+  await page.locator("#pool-extra").fill("1");
+  assert.match(await coverage.innerText(), /100%/);
+  await page.locator("#pool-fee").fill("0");
+  assert.match(await monthly.innerText(), /N\/A/);
+  await page.locator("#pool-cost").fill("");
+  assert.match(await monthly.innerText(), /Enter amounts/);
+  await page.locator("#pool-cost").fill("10");
+  assert.match(await monthly.innerText(), /\$528\.00/);
+  await page.locator("#pool-fee").fill("600");
   await assertNoOverflow(page, "/tools/subscription-pool-planner desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03c-pool-planner.png");
@@ -188,8 +223,16 @@ try {
   await page.locator("#route-planning-primary").selectOption("agy");
   assert.match(
     await page.locator('.vt-card[aria-live="polite"]').innerText(),
-    /primary = "agy"/,
+    /set_provider = "antigravity"/,
   );
+  const result = page.locator("#route-result");
+  assert.match(await result.innerText(), /\[review\] selects the review window/);
+  await page.locator("#route-prompt").fill("[review] Then [PLAN] a fix");
+  assert.match(await result.innerText(), /\[plan\] selects the plan window.*Antigravity/);
+  await page.locator("#route-prompt").fill("A plan without brackets");
+  await page.locator("#route-default").selectOption("codex");
+  assert.match(await result.innerText(), /No tag matched.*Codex/);
+  await page.locator("#route-prompt").fill("[plan] Sort orders by time");
   await assertNoOverflow(page, "/tools/routing-toml-simulator desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03e-routing-simulator.png");
@@ -313,7 +356,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Codex CLI vs. Claude Code for terminal engineering",
+      name: "Codex CLI vs. Claude Code on the same repository",
     })
     .waitFor();
   await assertNoOverflow(page, "/compare/codex-vs-claude-code desktop");
@@ -329,7 +372,7 @@ try {
 
   // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
   for (const [mdPath, ...markers] of [
-    ["/tools.md", "# Interactive Agent Calculators and Tools"],
+    ["/tools.md", "# Calculators for coding agent token costs, quotas, and context"],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
     ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
     ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
@@ -338,34 +381,35 @@ try {
     ["/tools/coding-agent-workstation-bootstrap.md", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
     ["/tools/context-window-and-compaction-simulator.md", "# Context window cliff, extended thinking, and compaction simulator"],
     ["/tools/agent-transcript-markdown-scrubber.md", "# Coding agent JSONL transcript scrubber and Markdown exporter"],
-    ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms"],
-    ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic repository engineering vs. vibe-coding app builders"],
+    ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code agent teams vs. Cowork and Vapor Missions"],
+    ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic coding vs. vibe coding in an app builder"],
     ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
     ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor",
       "vapor trail --version\nvapor trail sync\nvapor trail status"],
-    ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Surviving Claude Code and Codex outages with cross-vendor failover"],
-    ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
+    ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Recover work when a coding agent stops responding"],
+    ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code on the same repository"],
     ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
     ["/compare/vapor-browser-vs-agent-browser-and-browser-use.md", "# Vapor Browser vs. Vercel agent-browser, Browser Use, and Stagehand"],
-    ["/docs/coding-agent-sandboxing-and-permissions.md", "# Sandboxing Claude Code, Codex, and Antigravity without skip-permissions"],
-    ["/docs/authenticated-browser-workflows-and-human-handoff.md", "# Driving authenticated web workflows and human 2FA handoffs in Vapor Browser"],
+    ["/docs/coding-agent-sandboxing-and-permissions.md", "# Permissions and sandboxes for Claude Code, Codex, and Antigravity"],
+    ["/docs/authenticated-browser-workflows-and-human-handoff.md", "# Hand a signed-in browser tab to a person and get it back"],
     ["/compare/vapor-music-vs-strudel-and-sonic-pi.md", "# Vapor Music vs. Strudel, Sonic Pi, and browser synths"],
-    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey verification (vlint) vs. pixel-diff tools"],
-    ["/docs/git-worktrees-for-coding-agents.md", "# Running parallel coding agents with Git worktrees"],
-    ["/docs/portable-agents-md-and-claude-md.md", "# Sharing one portable AGENTS.md across Claude Code, Codex, and Antigravity"],
-    ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshooting Claude Code, Codex, and Antigravity quota and session limits"],
-    ["/docs/remote-and-mobile-coding-agents.md", "# Remote and mobile control for Claude Code, Codex, and Antigravity"],
+    ["/compare/user-journey-verification-vs-visual-regression.md", "# User journey testing vs. visual regression testing"],
+    ["/docs/git-worktrees-for-coding-agents.md", "# Run two coding agents in separate Git worktrees"],
+    ["/docs/portable-agents-md-and-claude-md.md", "# Sharing AGENTS.md across Claude Code, Codex, and Antigravity"],
+    ["/docs/quota-errors-and-limit-troubleshooting.md", "# Troubleshoot a Claude Code, Codex, or Antigravity limit"],
+    ["/docs/remote-and-mobile-coding-agents.md", "# How to return to a coding agent from another device"],
     ["/compare/openclaw-vs-hermes-agent-vs-vapor.md", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
-    ["/compare/codex-vs-cursor.md", "# OpenAI Codex CLI vs. Cursor for repository engineering"],
-    ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
+    ["/compare/codex-vs-cursor.md", "# Codex CLI vs. Cursor for delegating a repository change"],
+    ["/docs/mac-mini-always-on-coding-agent-host.md", "# Running an always-on Mac mini coding agent host with Vapor"],
+    ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md", "# If Claude Code stops with a 429, what happens to my edits?"],
     ["/music/midi-editor.md", "# Online MIDI Editor and Live Text Score Studio"],
     ["/music/circle-of-fifths.md", "# Interactive Circle of Fifths and Camelot Wheel"],
     ["/tools/llms-txt-and-ai-crawler-validator.md", "# llms.txt, ClaudeBot, and AI crawler robots.txt builder"],
-    ["/models.md", "# Coding Model & Subscription Token Economics Directory"],
+    ["/models.md", "# Coding model API rates and subscription break-even reference"],
     ["/models/claude-code-pricing-and-token-rates.md", "# Claude Code pricing, subscription tiers, and API token rates"],
-    ["/templates.md", "# Portable AGENTS.md, CLAUDE.md, & SKILL.md Stack Blueprints"],
+    ["/templates.md", "# AGENTS.md, CLAUDE.md, and SKILL.md templates"],
     ["/templates/typescript-nextjs-and-react.md", "# TypeScript, React, and Next.js AGENTS.md and SKILL.md template"],
-    ["/directory.md", "# Vapor Site Directory & Complete Resource Index"],
+    ["/directory.md", "# Vapor site directory"],
   ]) {
     const res = await page.request.get(`${origin}${mdPath}`);
     assert.equal(res.status(), 200, `Expected 200 on ${mdPath}`);
@@ -377,7 +421,7 @@ try {
   await page.goto(`${origin}/forum`);
   await page
     .getByRole("link", {
-      name: "Recovering active diffs after Claude Code 429 or 5-hour limits",
+      name: "If Claude Code stops with a 429, what happens to my edits?",
     })
     .click();
   await page.waitForURL(
@@ -386,7 +430,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Recovering active diffs after Claude Code 429 or 5-hour limits",
+      name: "If Claude Code stops with a 429, what happens to my edits?",
     })
     .waitFor();
   await assertNoOverflow(page, "/forum/:slug desktop");
@@ -432,7 +476,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints",
+      name: "AGENTS.md, CLAUDE.md, and SKILL.md templates",
     })
     .waitFor();
   await assertNoOverflow(page, "/templates desktop");
@@ -447,16 +491,16 @@ try {
   await checkpoint(page, "04d-template.png");
   await checkMissing("/templates/no-such-template");
   await page
-    .getByRole("heading", { level: 1, name: "Stack blueprint not found." })
+    .getByRole("heading", { level: 1, name: "Template not found." })
     .waitFor();
-  await page.getByRole("link", { name: "All stack blueprints" }).click();
+  await page.getByRole("link", { name: "All templates" }).click();
   await page.waitForURL("**/templates");
 
   await page.goto(`${origin}/directory`);
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Complete Vapor directory and technical index",
+      name: "Vapor site directory",
     })
     .waitFor();
   await assertNoOverflow(page, "/directory desktop");
@@ -468,6 +512,7 @@ try {
     "/tools",
     "/tools/agent-cost-calculator",
     "/tools/mcp-vs-cli-token-estimator",
+    "/tools/post-quantum-readiness-calculator",
     "/tools/agents-md-token-auditor",
     "/tools/subscription-pool-planner",
     "/tools/agent-sandbox-policy-builder",

@@ -24,19 +24,18 @@ export function DirectoryPage() {
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
-            / <span>Site Directory</span>
+            / <span>Site directory</span>
           </nav>
           <div className="section-head">
-            <h1 className="section-title">Complete Vapor directory and technical index</h1>
+            <h1 className="section-title">Vapor site directory</h1>
             <p className="section-lead">
-              Every Vapor app page, interactive calculator, model cache-pricing breakdown, portable
-              AGENTS.md blueprint, documentation guide, comparison, Forum Q&amp;A thread, and
-              WebAudio music instrument in one flat HTML index with paired raw Markdown twins.
+              Find a setup guide, compare coding tools, or try a calculator. The Markdown directory
+              links to a text version of each page.
             </p>
           </div>
           <div className="cta-row">
             <a href="/directory.md" className="btn btn-primary">
-              Raw /directory.md
+              Read in Markdown
             </a>
             <a href="/llms.txt" className="btn">
               /llms.txt
@@ -50,13 +49,13 @@ export function DirectoryPage() {
 
       <section className="panel t-paper">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">1 · Suite &amp; Engineering Blog</div>
+          <div className="eyebrow-quiet">1 · Products and engineering blog</div>
           <div className="section-head">
             <h2 className="section-title">Products, downloads, and essays</h2>
           </div>
           <div className="cols-2">
             <div className="col-card">
-              <h3>Vapor Suite</h3>
+              <h3>Vapor products</h3>
               <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
                 {DIRECTORY_CORE_ROUTES.map((item) => (
                   <li key={item.path} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px" }}>
@@ -88,7 +87,7 @@ export function DirectoryPage() {
                 </li>
                 <li style={{ marginTop: 6 }}>
                   <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">
-                    Vocab Skill
+                    Vocabulary skill
                   </Link>{" "}
                   <a
                     href="/vocab/skill.md"
@@ -109,7 +108,7 @@ export function DirectoryPage() {
             <div className="col-card">
               <h3>
                 <Link to="/blog" className="sl-link">
-                  Engineering Blog ({indexablePosts.length})
+                  Engineering blog ({indexablePosts.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -128,13 +127,13 @@ export function DirectoryPage() {
           </div>
 
           <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            2 · Interactive Calculators, Model Pricing &amp; Blueprints
+            2 · Tools, pricing, and templates
           </div>
           <div className="cols-3" style={{ marginTop: 12 }}>
             <div className="col-card">
               <h3>
                 <Link to="/tools" className="sl-link">
-                  Interactive Tools ({TOOL_NAV_ITEMS.length})
+                  Calculators and tools ({TOOL_NAV_ITEMS.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
@@ -151,7 +150,7 @@ export function DirectoryPage() {
             <div className="col-card">
               <h3>
                 <Link to="/models" className="sl-link">
-                  Model Token Pricing ({MODEL_NAV_ITEMS.length})
+                  Model and plan pricing ({MODEL_NAV_ITEMS.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
@@ -168,7 +167,7 @@ export function DirectoryPage() {
             <div className="col-card">
               <h3>
                 <Link to="/templates" className="sl-link">
-                  AGENTS.md Blueprints ({TEMPLATE_NAV_ITEMS.length})
+                  Project templates ({TEMPLATE_NAV_ITEMS.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
@@ -184,7 +183,7 @@ export function DirectoryPage() {
           </div>
 
           <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            3 · Documentation, Stack Comparisons &amp; Forum Q&amp;A
+            3 · Documentation, comparisons, and troubleshooting
           </div>
           <div className="cols-3" style={{ marginTop: 12 }}>
             <div className="col-card">
@@ -224,7 +223,7 @@ export function DirectoryPage() {
             <div className="col-card">
               <h3>
                 <Link to="/forum" className="sl-link">
-                  Vapor Forum Q&amp;A ({FORUM_NAV_ITEMS.length})
+                  Forum examples ({FORUM_NAV_ITEMS.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
@@ -240,12 +239,12 @@ export function DirectoryPage() {
           </div>
 
           <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            4 · Vapor Music WebAudio Studio &amp; Theory Instruments ({MUSIC_STUDIO_NAV_ITEMS.length + 1})
+            4 · Vapor Music ({MUSIC_STUDIO_NAV_ITEMS.length + 1})
           </div>
           <div className="col-card" style={{ marginTop: 12 }}>
             <h3>
               <a href="/music" className="sl-link">
-                Vapor Music Score Desk &amp; Interactive Theory Guides
+                Score editor and music theory
               </a>
             </h3>
             <ul
@@ -258,7 +257,7 @@ export function DirectoryPage() {
             >
               <li>
                 <a href="/music" className="sl-link">
-                  Vapor Music Live 3D Score Desk
+                  Vapor Music score editor
                 </a>
               </li>
               {MUSIC_STUDIO_NAV_ITEMS.map((item) => (

@@ -721,7 +721,7 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
     id: "vapor-10-modes",
     label: "Vapor 5 palettes x 2 polarities",
     summary:
-      "Production tokens from vapor-foundation.css and blog.css across Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night in both light and dark modes.",
+      "Sample colors for Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night, each in light and dark mode.",
     css: VAPOR_TEN_MODE_CSS,
     snippet: `/* Zero hardcoded literals: semantic --vb-* tokens adapt across all 10 modes */
 <svg viewBox="0 0 640 160">
@@ -735,7 +735,7 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
     id: "broken-dark-svg",
     label: "Broken dark-mode SVG literals",
     summary:
-      "Reproduces the #141414 SVG label on #191916 charcoal regression: WCAG 1.05:1, APCA 0.0 Lc, and Euclidean RGB delta 7.3 (below the delta < 12 painted-diff threshold).",
+      "Compare a fixed SVG label with one that follows the theme’s text color. The fixed fill has a ratio of 1.05:1 on charcoal.",
     css: BROKEN_DARK_SVG_CSS,
     snippet: BROKEN_DARK_SVG_SNIPPET,
     pairs: [
@@ -749,7 +749,7 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
     id: "catppuccin-tint-boundary",
     label: "Catppuccin 13% vs 10% tint boundary",
     summary:
-      "Mixing 13% accent into --paper pushes Catppuccin light --ok to 4.44:1 WCAG and 59.9 Lc APCA (failing both gates). Lowering the mix to 10% restores 4.63:1 and 62.5 Lc.",
+      "On the light background, changing the tint from 13% to 10% raises the text contrast from 4.44:1 to 4.63:1.",
     css: CATPPUCCIN_BOUNDARY_CSS,
     snippet: `/* Edit 13% to 10% in the CSS pane to watch Catppuccin light flip from Fail to Pass */
 .badge-teal {
@@ -768,7 +768,7 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
     id: "wcag-vs-apca-polarity",
     label: "WCAG 2.1 vs APCA polarity split",
     summary:
-      "Demonstrates where WCAG 2.1 and APCA W3 0.0.98G-4g disagree: #888888 on black passes WCAG AA (5.92:1) while failing APCA (-38.6 Lc), and white on #e85d2a flips the opposite way.",
+      "The WCAG ratio for #888888 on black is 5.92:1. The APCA score is -38.6 Lc. Swap the colors to see which measure changes.",
     css: WCAG_APCA_POLARITY_CSS,
     snippet: `/* Compare polarity sensitivity across light (#ffffff) and dark (#000000) grounds */`,
     pairs: [
@@ -966,7 +966,7 @@ export function generateContrastNodeTest(options: {
   readonly minApca: number;
   readonly cssPath?: string;
 }): string {
-  const cssPath = options.cssPath ?? "apps/web/public/styles/tokens.css";
+  const cssPath = options.cssPath ?? "tokens.css";
   const paletteList = JSON.stringify(options.palettes);
   const pairLines = options.pairs
     .map(
@@ -975,8 +975,8 @@ export function generateContrastNodeTest(options: {
     )
     .join("\n");
 
-  return `// Zero-browser multi-theme WCAG 2.1 + APCA W3 0.0.98G-4g contrast gate
-// Run in ~2 ms: node --test tests/theme-contrast.test.mjs
+  return `// Use the CSS file below from your working directory.
+// Run with node --test theme-contrast.test.mjs
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -1002,33 +1002,50 @@ function splitTopLevel(s, sep) {
   return out;
 }
 
-function parseVars(css, selector) {
-  const esc = selector.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&");
-  const m = new RegExp(esc + "\\\\s*\\\\{([^}]*)\\\\}", "m").exec(css);
-  if (!m) return {};
-  const vars = {};
-  for (const decl of m[1].split(";")) {
-    const i = decl.indexOf(":");
-    if (i === -1) continue;
-    const k = decl.slice(0, i).trim(), v = decl.slice(i + 1).trim();
-    if (k.startsWith("--") && v) vars[k] = v;
+// Resolve the same flat palette, theme, and component blocks as the checker.
+// Run a browser test as well for inherited styles, backgrounds, and layout.
+function readVars(css, palette, polarity) {
+  const groups = Array.from({ length: 5 }, () => Object.create(null));
+  groups[4]["--surface-sub"] = "var(--light)";
+  const flat = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "");
+  for (const [, selector, body] of flat.matchAll(/([^{}]+)\\{([^{}]*)\\}/g)) {
+    const name = /\\[data-palette=["']?([\\w-]+)["']?\\]/.exec(selector)?.[1];
+    const mode = /\\[data-theme=["']?(dark|light)["']?\\]|\\.(dark|light)\\b/.exec(selector);
+    if (name ? name !== palette : mode && (mode[1] ?? mode[2]) !== polarity) continue;
+    const index = name ? 2 : mode ? 3 : selector.includes("[data-theme]") ? 1 : selector.trim() === ":root" ? 0 : 4;
+    for (const decl of body.split(";")) {
+      const split = decl.indexOf(":");
+      if (split === -1) continue;
+      const key = decl.slice(0, split).trim();
+      if (key.startsWith("--")) groups[index][key] = decl.slice(split + 1).trim();
+    }
   }
-  return vars;
-}
-
-function parseHex(h) {
-  const c = h.trim().slice(1);
-  if (c.length === 3) return [0, 1, 2].map((i) => parseInt(c[i] + c[i], 16)).concat(1);
-  return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16), 1];
+  return Object.assign(Object.create(null), ...groups);
 }
 
 function resolveColor(expr, vars, polarity, depth = 0) {
-  assert.ok(depth < 16, "CSS var cycle: " + expr);
+  assert.ok(depth <= 20, "CSS variable cycle: " + expr);
+  assert.ok(expr, "Missing color");
   const s = expr.trim();
   if (s === "transparent") return [0, 0, 0, 0];
-  if (s.startsWith("#")) return parseHex(s);
+  if (s === "white") return [255, 255, 255, 1];
+  if (s === "black") return [0, 0, 0, 1];
+  if (s.startsWith("#")) {
+    let hex = s.slice(1);
+    assert.match(hex, /^(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i);
+    if (hex.length <= 4) hex = [...hex].map((ch) => ch + ch).join("");
+    const bytes = hex.match(/../g).map((pair) => Number.parseInt(pair, 16));
+    return [...bytes.slice(0, 3), (bytes[3] ?? 255) / 255];
+  }
+  const rgb = /^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?\\s*\\)$/.exec(s);
+  if (rgb) {
+    const alpha = parseFloat(rgb[4] ?? "1") / (rgb[4]?.endsWith("%") ? 100 : 1);
+    const channels = rgb.slice(1, 4).map((v) => Math.min(255, Math.max(0, Number(v))));
+    return [...channels, Math.min(1, Math.max(0, alpha))];
+  }
   if (s.startsWith("var(") && s.endsWith(")")) {
     const [name, fb] = splitTopLevel(s.slice(4, -1), ",");
+    assert.ok(vars[name] ?? fb, "Undefined CSS custom property " + name);
     return resolveColor(vars[name] ?? fb, vars, polarity, depth + 1);
   }
   if (s.startsWith("light-dark(") && s.endsWith(")")) {
@@ -1045,8 +1062,10 @@ function resolveColor(expr, vars, polarity, depth = 0) {
     };
     const l = side(leftRaw), r = side(rightRaw);
     const p1 = l.p ?? (r.p !== null ? 1 - r.p : 0.5), p2 = r.p ?? 1 - p1;
-    const a1 = l.c[3] * p1, a2 = r.c[3] * p2, outA = a1 + a2;
-    return outA <= 0 ? [0, 0, 0, 0] : [0, 1, 2].map((i) => (l.c[i] * a1 + r.c[i] * a2) / outA).concat(outA);
+    const a1 = l.c[3] * p1, a2 = r.c[3] * p2, total = a1 + a2;
+    if (total <= 0) return [0, 0, 0, 0];
+    const channels = [0, 1, 2].map((i) => (l.c[i] * a1 + r.c[i] * a2) / total);
+    return [...channels, total / Math.max(1, p1 + p2)];
   }
   assert.fail("Unsupported color: " + s);
 }
@@ -1072,17 +1091,16 @@ const apca = (txt, bg) => {
 
 describe("Multi-theme token contrast gate", () => {
   it("enforces WCAG 2.1 and APCA Lc across every palette and polarity", () => {
-    const base = { ...parseVars(CSS, ":root"), ...parseVars(CSS, ":root[data-theme]") };
+    assert.ok(PALETTES.length && PAIRS.length, "Select a palette and at least one color pair");
     for (const palette of PALETTES) {
-      const pVars = palette === "paper" || palette === "default"
-        ? {}
-        : parseVars(CSS, \`:root[data-theme][data-palette="\${palette}"]\`);
-      const merged = { ...base, ...pVars, ...parseVars(CSS, ".vb-page") };
       for (const polarity of ["light", "dark"]) {
-        const paper = resolveColor(merged["--paper"] ?? (polarity === "light" ? "#ffffff" : "#141414"), merged, polarity);
+        const vars = readVars(CSS, palette, polarity);
+        const base = polarity === "light" ? [255, 255, 255] : [20, 20, 20];
+        const resolve = (name) => resolveColor(name.startsWith("--") ? "var(" + name + ")" : name, vars, polarity);
+        const paper = over(resolveColor(vars["--paper"] ?? vars["--bg"] ?? "transparent", vars, polarity), base);
         for (const [fgName, bgName, minWcag, minApca] of PAIRS) {
-          const bg = over(resolveColor(merged[bgName], merged, polarity), paper);
-          const fg = over(resolveColor(merged[fgName], merged, polarity), bg);
+          const bg = over(resolve(bgName), paper);
+          const fg = over(resolve(fgName), bg);
           const ratio = wcag(fg, bg);
           const lc = Math.abs(apca(fg, bg));
           assert.ok(ratio >= minWcag, \`\${palette}/\${polarity} \${fgName} on \${bgName}: WCAG \${ratio.toFixed(2)}:1 < \${minWcag}:1\`);

@@ -6,6 +6,8 @@ import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
 import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
+import { comparisonTablesMarkdown } from "./compare-groups";
+import { FORUM_NAV_ITEMS } from "./forum-nav";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
 import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
@@ -85,7 +87,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### Core products in the Vapor suite",
           "",
-          `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar task dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,
+          `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,
           `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY}`,
           `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): Share a signed-in WebKit profile across coding agents on macOS. Use \`--epoch\` to reject stale clicks and open a native window for sign-in.`,
           `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
@@ -116,7 +118,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           CLI_HOST_SETUP,
           "```",
           "",
-          "### Documentation & Engineering Blog",
+          "### Documentation and engineering blog",
           "",
           ...DOC_NAV_ITEMS.map(
             (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
@@ -155,7 +157,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- `vapor land --no-merge` watches without authorizing a merge. Check `vapor land --forges` for service-specific behavior.",
           "- `vapor prs track <url>` follows a review across restarts. Use `vapor prs revivals` to find pending follow-ups.",
           "- `vapor msg send <session-id> <message> --mode btw --expect-reply` / `vapor msg reply <correlation-id> <answer>`: Send non-interrupting `/btw` side-chat alerts and correlated replies between live sessions.",
-          "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and account sign-ins.",
+          "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and client sign-ins.",
           "",
           "### Multi-forge coverage matrix (`vapor prs` and `vapor land`)",
           "",
@@ -239,44 +241,10 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Where Vapor fits in your coding agent stack",
           "",
-          "### 1. Subscription pooling and quota rotation",
+          comparisonTablesMarkdown(base),
           "",
-          "| Tool | Agents | At a quota limit | Credential storage | Where it beats Vapor |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor** | Claude Code, Codex, Antigravity | Rotates live in the same terminal pane (Claude & Codex) | Native per-account vendor CLI folders & Keychain | Baseline |",
-          "| **claude-swap** | Claude Code | Switches accounts in auto mode | Rewrites default slot or session folders | Windows support; swaps under running PID |",
-          "| **cux** | Claude Code | Swaps stored credentials & resumes | Overwrites active macOS Keychain entry | Resumes exact Claude session ID |",
-          "| **AgentsRoom** | Claude, Codex, Grok | Hands off via configured switch rule | Isolated per-account folders | Windows, Linux desktop, and Android apps |",
-          "| **Auto** | Multi-vendor plans | Routes next API turn across connected plans | Proxies requests & credentials on hosted servers | Per-turn model routing in one chat |",
-          "| **CodexBar** | Claude, Codex, Cursor, Gemini | Displays menu bar meters; manual switch | Reads local CLI state | Wider IDE meter coverage (Cursor, Copilot) |",
-          "| **Conductor** | Claude Code, Codex | Optional wait-and-resume on same account | Local CLI state (cloud sandboxes take token) | Managed Git worktrees, PR diff UI, cloud sandboxes |",
-          "",
-          "### 2. Multi-agent workspaces and dispatch",
-          "",
-          "| Tool | Agents | Interface & terminal | Session management | Where it beats Vapor |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor** | Claude Code, Codex, Antigravity | Menu bar + `⌘O` Mac window (Rex panes), iOS, or any CLI terminal | Select by available quota and hand off Claude Code or Codex work | Baseline |",
-          "| **Claude Code agent view** | Claude Code | Any terminal | Single signed-in subscription per session | Built directly into Claude Code with native worktrees |",
-          "| **Codex app** | Codex | Dedicated macOS app | Auto-redeems banked Codex resets; single login | Managed worktrees, scheduled runs, built-in Chromium |",
-          "| **T3 Code** | Includes Claude Code, Codex, and OpenCode | Desktop, web, iOS, and Android | Switch agents in a shared thread | Review worktree diffs across devices |",
-          "| **Paseo** | Includes Claude Code, Codex, OpenCode, and Antigravity | Desktop, web, mobile, and CLI | Host daemon with optional encrypted relay | Coordinate OpenCode with other agents on Android |",
-          "| **cmux** | Any terminal agent | Ghostty-based macOS terminal | No subscription pool or rotation | Vertical tab sidebar and split-pane web inspector |",
-          "",
-          `[Above the harness](${base}/blog/above-the-harness.md) · [Compare agent tracing tools](${base}/blog/agent-tracing-tools.md)`,
-          "",
-          "### 3. Coding agent transcripts, token costs, and quota runway",
-          "",
-          "| Tool | Agents | Storage & privacy | Pricing & quota model | Where it beats Vapor Trail |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor Trail** (vaportown/vapor-trail) | Claude Code, Codex, Antigravity | Owner-only local SQLite (0 prompt bytes stored by default) | Deduplicates subagent forks; 4-tier cents (fuel) + P10 to P90 quota runway | Baseline |",
-          "| **ccusage** (ryoppippi/ccusage) | Claude Code, Codex, OpenCode, Gemini CLI, Cline | On-demand local JSONL scan | Daily/monthly/session USD tables & statuslines | Zero-sync npx tables & wider CLI adapters |",
-          "| **Atuin Threads** (atuinsh/atuin) | Claude Code, Codex, OpenCode + shell | Local SQLite + optional E2EE cloud sync | Searchable history; no cache pricing or runway | Resuming/forking sessions across hosts & MCP search |",
-          "| **Letta Trajectory** (letta-ai/trajectory) | 12+ harnesses (Claude, Codex, Cursor, OpenHands) | Normalized `trajectory-v1` JSON records | Strips billing noise for LLM memory/evals | Exporting trajectories for memory, evals, & fine-tuning |",
-          "| **Entire** (entireio/cli) | Claude Code, Cursor, Gemini CLI, Copilot CLI | Git shadow refs (`entire/checkpoints/v1`) | Commit-to-session provenance; no USD pricing | Git commit trailers & `entire rewind` |",
-          "| **SpecStory** (specstoryai) | Claude Code, Cursor, Codex, Copilot | `.specstory/history/*.md` in repository | Full Markdown archive; no pricing or runway | Committing readable transcripts alongside PRs |",
-          "| **claude-code-transcripts** (simonw) | Claude Code | Static multi-page HTML & GitHub Gists | Human transcript viewer | One-command HTML & `--gist` session sharing |",
-          "",
-          "### 4. Head-to-head technical comparisons",
+          "### Compare tools for a specific task",
+
           "",
           ...COMPARE_NAV_ITEMS.map(
             (c) => `- [${c.title}](${base}${c.mdPath}): ${c.description}`,
@@ -344,6 +312,10 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
           "",
           `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The questions on [Vapor’s public site](${base}/forum) are published examples. To see your own threads, open Forum on your host.`,
+          "",
+          "## Troubleshooting examples",
+          "",
+          ...FORUM_NAV_ITEMS.map((item) => `- [${item.title}](${base}${item.mdPath})`),
           "",
         ].join("\n"),
     },
@@ -491,7 +463,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/blog") +
         [
-          "## Systems engineering behind coding agents",
+          "## How Vapor works",
           "",
           ...BLOG_NAV_ITEMS.filter((p) => p.indexable).map(
             (post) =>

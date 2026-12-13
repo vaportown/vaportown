@@ -4,30 +4,42 @@
 import { essay } from "./essay";
 import { PLATFORMS_ARTICLE } from "./manifest";
 
-const opening = `Start a Codex session on Linux and check it from a Mac. The Linux host needs to choose a subscription, launch a process, and keep track of it. The Mac needs to show you what happened. Closing the window on the Mac shouldn’t stop the process on Linux.
+const opening = `Start a Claude Code session on Linux and check it from a Mac. The Linux host needs to choose a subscription, launch a process, and keep track of it. The Mac needs to show you what happened. Closing the window on the Mac shouldn’t stop the process on Linux.
 
 That division guides Vapor’s cross-platform design. Share decisions that should agree across machines. Keep control of a process on the machine running it. Let each client decide how to present the result.`;
 
-export const POST_PLATFORMS = essay(PLATFORMS_ARTICLE, opening, [
+export const POST_PLATFORMS = essay(PLATFORMS_ARTICLE, "2026-12-13", opening, [
   {
     id: "host",
     label: "Follow a session on its host",
-    body: `On a host with Vapor installed, the daemon running, and Codex subscriptions configured, start with the terminal.
+    body: `On a host with Vapor installed, the daemon running, and two Claude Code subscriptions configured, start with the terminal.
 
 \`\`\`sh
 vapor harness status
-vapor codex
+vapor claude
 \`\`\`
 
-Suppose one subscription has plenty of room in its five-hour window but little left for the week. A second has room in both. The host has to consider both windows before starting a process. A client that ranked subscriptions by the first bar alone could give you different advice.
+Which subscription should get the session? Here’s a case from a [routing test](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/ranking.rs#L538-L563). Both subscriptions are eligible, both have half a week to go, and neither has an active session.
 
-Vapor keeps [routing decisions in Rust](https://github.com/vaportown/vapor/tree/v0.7.24/crates/vapor-core). The daemon gathers usage readings and applies the decision. The core can evaluate the same inputs in a test without opening a terminal or signing in to a provider.
+| Subscription | Used in five hours | Used this week | Weekly allowance left |
+| --- | ---: | ---: | ---: |
+| A | 90% | 10% | 90% |
+| B | 20% | 80% | 20% |
+
+**B ranks first.** At 90% use of the five-hour allowance, the [ranking function](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/ranking.rs#L63-L154) moves A behind candidates below that threshold. Change A’s five-hour reading to 89% and it ranks first. With the short-term penalty gone, A has more of its week’s allowance left than the fraction of the week remaining. B has less.
+
+If the Mac independently sorted by remaining weekly allowance, it would recommend A in both cases. The Rust function takes a set of readings and a time, so the host can make the decision once and a test can repeat it without a provider login. The daemon gathers the readings and acts on the result.
 
 For this example, pair the two workstations through [Vapor Pro Cloud Relay](/docs/cloud-relay). After launch, the Linux host watches the process. A paired client can lose its connection and return later. That’s different from the host going to sleep. A phone can display the last state it received while the workstation can’t run another command.`,
   },
   {
     id: "os",
-    label: "Give the operating system a specific job",
+    label: "Which machine should stay awake?",
+    note: {
+      term: "Host",
+      anchor: "The Mac showing the session and the computer running it can have different power settings.",
+      text: "Here the Linux host owns the process. The Mac is a client, even if it starts other sessions of its own.",
+    },
     body: `Consider a control labeled **Keep awake**. The user wants the machine doing the work to keep running. The operating system decides which requests an application can make.
 
 On Linux the terminal asks the system login service to inhibit idle sleep. On Windows the corresponding code requests system power. A screen can go dark in either case. Neither request keeps a remote computer awake.
@@ -41,9 +53,35 @@ The same split applies to starting the daemon. On macOS, installation registers 
     label: "Share session data with native clients",
     body: `A terminal might show a session in one row. A phone might open a separate screen for the same session. Both need to agree on which conversation you selected and whether it needs a reply.
 
-[Vapor’s app core](https://github.com/vaportown/vapor/tree/v0.7.24/crates/vapor-app-core) prepares data for clients. UniFFI generates bindings so Swift or Kotlin can call Rust functions and receive records and errors in familiar types. The terminal can call Rust directly. Decisions about keyboard shortcuts, touch targets, and window layout stay with the client.
+The terminal calls Rust directly. [UniFFI](https://mozilla.github.io/uniffi-rs/latest/) generates code Swift and Kotlin can use to call the same library. Look closely at the [interface](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-app-core/src/bindings.rs#L9-L67). The client can pass a display width to \`sessions\` and get JSON back. A method such as \`update_tasks\` accepts JSON and can return a typed error. Generating the interface catches the wrong argument type. It won’t tell you whether the text contains a list.
 
-A useful porting test gives a client a sample session, asks it to display the session, and then tries an operation that requires pairing. Getting the expected refusal tells us more than compiling the interface does. It tests how the application handles a decision from the shared code.`,
+Try that distinction with stable Rust in a checkout of [Vapor 0.7.24](https://github.com/vaportown/vapor/tree/v0.7.24). Save this example in \`crates/vapor-app-core/examples/surface_input.rs\`, creating the examples directory if necessary. Passing \`None\` gives it an in-memory store.
+
+\`\`\`rust
+use vapor_app_core::bindings::{SurfaceCore, SurfaceError};
+
+fn main() -> Result<(), SurfaceError> {
+    let core = SurfaceCore::open("demo".into(), None)?;
+    core.update_tasks("[]".into())?;
+    assert!(matches!(
+        core.update_tasks("{}".into()),
+        Err(SurfaceError::Invalid { .. })
+    ));
+    println!("Accepted the empty list and rejected the object.");
+    Ok(())
+}
+\`\`\`
+
+From the repository root, run both the routing test and the example.
+
+\`\`\`sh
+cargo test --locked -p vapor-core --lib five_hour_demotion_dominates_weekly_spare
+cargo run --locked -p vapor-app-core --no-default-features --features surface --example surface_input
+\`\`\`
+
+The test passes and the program prints \`Accepted the empty list and rejected the object.\` Both inputs are valid JSON. Only one can represent the list of tasks.
+
+That run exercises the Rust side. The next test for a port sends the same pair through the generated client. Does it show an empty list after the first call, then report a data error after the second? A client that turns every error into an empty list would make a broken update look like a day with no work.`,
   },
   {
     id: "evidence",
@@ -57,7 +95,7 @@ A useful porting test gives a client a sample session, asks it to display the se
 | Windows x86-64 | A CLI test listed a sample session through a daemon. Terminal tests ran without an interactive console. | Interactive sessions, service installation, and a public download each need their own evidence. |
 | Android | Kotlin called Rust and displayed a sample session in an emulator. | A physical device and a distributed app are separate milestones. |
 
-[Rex](https://www.superlogical.com/rex/docs/installation) has a separate release schedule. Its Linux and Windows servers can host panes for another client. The Windows desktop client requires alpha enrollment, and the Linux desktop client is in development. Running a vendor CLI in your own terminal doesn’t require Rex. Managed dispatch and Mission passes need a working Rex connection on the host. Test pane creation and reattachment before relying on either workflow.
+[Rex](https://www.superlogical.com/rex/docs/installation) has a separate release schedule. Its Linux and Windows servers can host panes for another client. The Windows desktop client requires alpha enrollment. Linux has a server download. Running a vendor CLI in your own terminal doesn’t require Rex. Managed dispatch and Mission passes need a working Rex connection on the host. Test pane creation and reattachment before relying on either workflow.
 
 The launcher is a good example of what remains to port. [Rex on Windows](https://www.superlogical.com/rex/docs/windows/installation) installs \`rex.exe\`. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/rex_client.rs#L1157-L1181) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/rex_client.rs#L1268-L1298) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
 

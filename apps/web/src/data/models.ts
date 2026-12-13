@@ -279,7 +279,7 @@ export function getModelPageBySlug(slug: string): ModelPageSpec | undefined {
 export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string {
   const base = origin.replace(/\/+$/, "");
   const lines: string[] = [
-    "# Coding Model & Subscription Token Economics Directory",
+    "# Coding model API rates and subscription break-even reference",
     "",
     "> Compare coding plan fees with the cost of the same work through an API. Adjust the cache share and output length to see how much a request costs.",
     "",

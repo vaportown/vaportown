@@ -41,8 +41,8 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "mcp-vs-cli-token-estimator",
     "MCP vs. CLI token estimator",
     "Context engineering",
-    "MCP server schema tax vs. CLI skill token estimator",
-    "Estimate per-turn context overhead and monthly token spend across MCP tool schemas versus progressive-disclosure SKILL.md CLI skills.",
+    "MCP server vs. CLI skill token cost calculator",
+    "Compare input tokens for an MCP server and a CLI skill. Adjust how many definitions the client sends and how often it calls a tool.",
   ),
   toolItem(
     "agents-md-token-auditor",
@@ -63,21 +63,21 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Sandbox & permission builder",
     "Security & sandboxing",
     "Claude Code and Codex sandbox and permission policy builder",
-    "Replace bare dangerously-skip-permissions flags with scoped Claude settings.json rules, Codex Seatbelt or Landlock flags, and isolated Git worktrees.",
+    "Draft Claude Code rules for common commands. Compare Codex sandbox and approval flags, then check which settings apply to your checkout.",
   ),
   toolItem(
     "routing-toml-simulator",
     "Multi-agent routing.toml builder",
     "Multi-agent routing",
     "Multi-agent task router and routing.toml generator",
-    "Route planning, implementation, adversarial diff review, and browser tasks across Claude Code, Codex CLI, and Antigravity without API proxy shims.",
+    "Test which Rex window and coding client a tagged prompt selects. Generate routing.toml rules for Claude Code, Codex, and Antigravity.",
   ),
   toolItem(
     "coding-agent-workstation-bootstrap",
     "Agent install & account bootstrapper",
     "Setup & operations",
     "Claude Code, Codex, and Antigravity install and account bootstrapper",
-    "Generate a non-root macOS or Linux setup script for Claude Code, Codex CLI, Antigravity, and Vapor with isolated multi-account directories.",
+    "Plan a fresh macOS or Linux setup for Claude Code, Codex, Antigravity, and Vapor. See the sign-in and update commands for each client.",
   ),
   toolItem(
     "context-window-and-compaction-simulator",
@@ -91,7 +91,7 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "JSONL transcript scrubber & exporter",
     "Transcripts & privacy",
     "Coding agent JSONL transcript scrubber and Markdown exporter",
-    "Convert local Claude Code, Codex, and Antigravity JSONL session logs into clean Markdown in your browser with secrets and home paths redacted.",
+    "Convert a JSONL excerpt to Markdown in your browser. Mask common credential and home path patterns, then check what remains before sharing.",
   ),
   toolItem(
     "llms-txt-and-ai-crawler-validator",
@@ -102,10 +102,10 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
   ),
   toolItem(
     "post-quantum-readiness-calculator",
-    "PQC wire-budget & readiness",
+    "Post-quantum message sizes",
     "Security & sandboxing",
-    "Post-quantum cryptography wire-budget and migration calculator",
-    "Compare NIST FIPS 203 (ML-KEM-768, X25519MLKEM768, X-Wing) and FIPS 204 (ML-DSA-65) wire budgets and build a post-quantum migration plan.",
+    "Post-quantum key and signature size calculator",
+    "Compare TLS key shares, X-Wing device boxes, and Ed25519 and ML-DSA-65 signatures. Calculate binary, Base64, and hex sizes.",
   ),
   toolItem(
     "theme-contrast-checker",

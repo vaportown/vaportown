@@ -146,9 +146,9 @@ try {
   // 1. Open the blog index and check the published essays.
   await page.goto(`${origin}/blog`);
   await page
-    .getByRole("heading", { level: 1, name: "Systems engineering behind coding agents" })
+    .getByRole("heading", { level: 1, name: "How Vapor works" })
     .waitFor();
-  assert.equal(await page.title(), "Engineering Blog · Vapor");
+  assert.equal(await page.title(), "Engineering blog · Vapor");
   assert.ok(
     (await page.locator(".vb-index-card").count()) >= 10,
     "Expected at least ten published essays on /blog.",
@@ -157,7 +157,17 @@ try {
   await assertNoOverflow(page, "/blog desktop");
   await checkpoint(page, "01-blog-index.png");
 
-  // 2. Open Post #4 (Vapor Trail transcript market map & token economics), exercise market-map controls, verify desktop margin rail.
+  // Verify what changes in the example, including cases that defeat the initial reading.
+  async function inspect(figure, label, values, explanation) {
+    const sample = page.locator("#fig-" + figure);
+    const button = sample.getByRole("button", { name: label, exact: true });
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true", label);
+    const card = sample.locator(".vb-detail-card");
+    assert.deepEqual(await card.locator("dd").allTextContents(), values, label);
+    if (explanation) assert.match(await card.innerText(), explanation, label);
+  }
+
   await page
     .getByRole("link", { name: /What coding agent transcripts hide about token costs and quotas/ })
     .first()
@@ -169,13 +179,13 @@ try {
       name: /What coding agent transcripts hide about token costs and quotas/,
     })
     .waitFor();
-  const trailMap = page.locator("#fig-transcript-market-map");
-  await trailMap.waitFor();
-  const trailChips = trailMap.locator(".vb-chip");
-  if ((await trailChips.count()) > 1) {
-    await trailChips.nth(1).click();
-    assert.equal(await trailChips.nth(1).getAttribute("aria-pressed"), "true");
-  }
+  await inspect("transcript-market-map", "Two readings", ["62%", "3 percentage points"]);
+  await inspect("transcript-market-map", "Payer confirmed", ["1", "0"], /You need later observations/);
+  await inspect("token-to-fuel-prism", "Half the hits", ["23,000 / 18,000", "10.76 fuel"]);
+  await inspect("token-to-fuel-prism", "No hits", ["41,000 / 0", "17.60 fuel"]);
+  await inspect("quota-forecast-states", "61 fuel", ["Unknown", "0.89 fuel"]);
+  await inspect("quota-forecast-states", "64 fuel", ["No", "1.28 fuel"]);
+  await inspect("quota-forecast-states", "60 fuel", ["Yes", "0.11 fuel"]);
   await assertDesktopMarginNotes(page, "Post #4 (Vapor Trail)");
   await assertSyntaxHighlighting(page, "Post #4 (Vapor Trail)");
   await assertNoOverflow(page, "Post #4 desktop");
@@ -189,16 +199,13 @@ try {
       name: /How we verify agent-written code across five layers/,
     })
     .waitFor();
-  const funnelToolbar = page.locator(".vb-controls").first();
-  await funnelToolbar.waitFor();
-  const chips = funnelToolbar.getByRole("button");
-  if ((await chips.count()) > 1) {
-    await chips.nth(1).click();
-    assert.equal(await chips.nth(1).getAttribute("aria-pressed"), "true");
-  }
+  await inspect("verification-funnel", "1 then 2 bytes", ["3 replacement characters", "■"]);
+  await inspect("verification-funnel", "2 then 1 byte", ["2 replacement characters", "■"]);
+  await inspect("state-space-bridge", "New work", ["Advanced", "Withdraw"]);
+  await inspect("state-space-bridge", "New work, guard removed", ["Advanced", "Commit swap"], /state six/);
   assert.match(
     await page.locator(".vb-provenance-card").innerText(),
-    /Drafted with AI from the source code and reviewed by/,
+    /Vapor engineering used AI to draft this article\. AI editorial review by Codex \(GPT-6\)\. Sources reviewed on \d{4}-\d{2}-\d{2}\./,
   );
   await assertDesktopMarginNotes(page, "Post #1 (Verification)");
   await assertSyntaxHighlighting(page, "Post #1 (Verification)");
@@ -238,13 +245,8 @@ try {
       name: /How three coding agents can share a browser sign-in/,
     })
     .waitFor();
-  const browserMap = page.locator("#fig-agent-browser-market-map");
-  await browserMap.waitFor();
-  const browserChips = browserMap.locator(".vb-chip");
-  if ((await browserChips.count()) > 1) {
-    await browserChips.nth(1).click();
-    assert.equal(await browserChips.nth(1).getAttribute("aria-pressed"), "true");
-  }
+  await inspect("agent-browser-market-map", "Public preview", ["Build 42, private notes", "Build 42"], /visitor can see the build number/);
+  await inspect("agent-browser-market-map", "Private notes exposed", ["Build 42, private notes", "Build 42, private notes"], /would miss the disclosure/);
   await assertDesktopMarginNotes(page, "Post #3 (Agent Browsers)");
   await assertSyntaxHighlighting(page, "Post #3 (Agent Browsers)");
   await assertNoOverflow(page, "Post #3 desktop");
@@ -255,14 +257,45 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Visual linting without screenshots/,
+      name: /Visual linting without screenshot baselines/,
     })
     .waitFor();
   await assertDesktopMarginNotes(page, "Post #6 (Visual linting)");
   await assertSyntaxHighlighting(page, "Post #6 (Visual linting)");
   await assertNoOverflow(page, "Post #6 desktop");
 
-  // 5c. Open Worktree & Rust storage essay, verify margin rail, Vapor suite CTA, and zero overflow.
+  // Measure the rendered gaps independently of the figure's caption.
+  const gaps = page.locator("#fig-gutters");
+  const readGaps = () => gaps.evaluate((el) => {
+    const box = (suffix) => el.querySelector("[data-gutter-" + suffix + "]");
+    const rect = (suffix) => box(suffix).getBoundingClientRect();
+    return [
+      rect("nav").top - rect("card").bottom,
+      rect("aside").top - rect("nav").bottom,
+      rect("page").bottom - parseFloat(getComputedStyle(box("page")).borderBottomWidth) - rect("footer").bottom,
+    ].map(Math.round);
+  });
+  assert.deepEqual(await readGaps(), [20, 10, 10]);
+  await gaps.getByRole("button", { name: "Article margin" }).click();
+  assert.deepEqual(await readGaps(), [10, 10, 10]);
+  await gaps.getByRole("button", { name: "Bottom padding" }).click();
+  assert.deepEqual(await readGaps(), [10, 10, 0]);
+
+  await page.goto(`${origin}/blog/dark-mode-contrast-linting`);
+  const contrast = page.locator("#fig-dark-mode-contrast");
+  await contrast.getByRole("button", { name: "Light, fixed fill" }).click();
+  const fill = () => contrast.locator("svg text").evaluate((text) => getComputedStyle(text).fill);
+  const fixed = await fill();
+  assert.match(await contrast.locator("h4").innerText(), /Meets/);
+  await contrast.getByRole("button", { name: "Dark, fixed fill" }).click();
+  assert.equal(await fill(), fixed);
+  assert.match(await contrast.locator("h4").innerText(), /Below/);
+  await contrast.getByRole("button", { name: "Dark, inherited color" }).click();
+  assert.equal(await contrast.locator("svg text").getAttribute("fill"), "currentColor");
+  assert.notEqual(await fill(), fixed);
+  assert.match(await contrast.locator("h4").innerText(), /Meets/);
+
+  // Check the worktree and Rust storage article.
   await page.goto(`${origin}/blog/claude-code-worktree-rust-disk-space`);
   await page
     .getByRole("heading", {
@@ -308,7 +341,7 @@ try {
     ],
     [
       "visual-linting-without-screenshots",
-      "# Visual linting without screenshots: catching CSS bugs in Chromium",
+      "# Visual linting without screenshot baselines in Chromium",
     ],
     [
       "claude-code-worktree-rust-disk-space",
@@ -342,7 +375,7 @@ try {
   // Trace the demo from the article to its Markdown twin and product page.
   const drift = "/blog/documentation-drift";
   await page.goto(origin + drift);
-  await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
+  await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
   assert.match(await page.locator(".vb-prose").innerText(), /brew install vaportown\/tap\/cumulus\s+cumulus demo/);
   await assertSyntaxHighlighting(page, "Cumulus demo");
   await assertNoOverflow(page, "Cumulus desktop");
@@ -382,7 +415,7 @@ try {
   await page.locator('a[href="/blog"]:visible').first().click();
   await page.waitForURL(`${origin}/blog`);
   await page
-    .getByRole("heading", { level: 1, name: "Systems engineering behind coding agents" })
+    .getByRole("heading", { level: 1, name: "How Vapor works" })
     .waitFor();
 
   // 8. 320px narrow phone check across the index and selected posts (verifying stacked margin notes & zero overflow).
@@ -392,7 +425,7 @@ try {
   await assertNoOverflow(page, "/blog 320px phone");
 
   await page.goto(origin + drift);
-  await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
+  await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
   await assertNoOverflow(page, "Cumulus 320px phone");
 
   for (const [slug, link] of essays) {
@@ -435,7 +468,7 @@ try {
 
   assert.deepEqual(errors, [], "Uncaught page errors on /blog.");
   console.log(
-    "Blog index, all four foundational essays, right-rail and 320px mobile margin notes, interactive Tufte controls, Markdown/RSS feeds, and unknown-slug recovery passed.",
+    "Blog index, interactive examples, desktop and 320px layouts, Markdown, RSS, and unknown-slug recovery passed.",
   );
 } finally {
   await owned.close();

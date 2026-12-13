@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Compared both terminal essays, the diagram, HTML, and Markdown. The CLI and guide qualify the 20-message limit, describe the private JSON, and distinguish Codex-to-Codex staging from the original path in the watermark.",
-    "fingerprint": "771b9db769ba63d6e7d0e485035579486bbc03175c95b120565b3be9ac991d9c"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Read both terminal articles, CLI and home pages, Markdown, guide, and diagram. Verified the 20-message ceiling and separate transcript copy and watermark behavior against 12 handoffs across Claude and Codex. The desktop and phone journeys passed.",
+    "fingerprint": "f0dc1ef171e3f12816133d91d356b850d57c36aa2e6d3d2682c46723ab23a4cf"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Checked both terminal essays, the rendered overview, CLI guide, and diagram against swap.rs and rotation.rs. The replacement must be ready. Recovery or new output from the original can cancel a switch. The guide covers no eligible harness and launch selection for Antigravity.",
-    "fingerprint": "56068c838ca1f77c2e9dded6b05b6b7b08a1ded1c6b301e3f214c9317bc223d6"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Reviewed the desktop and phone home and CLI journeys, guide, terminal articles, Markdown, and diagram. The original can cancel a switch before commit. Checked replacement readiness and unavailable choices in rotation tests and the Antigravity launch distinction in the guide.",
+    "fingerprint": "bd514383e238285856fdbb53f0d5f4059cdd461bc2f9a6af7d1b5f8a29d75e78"
   }
 }

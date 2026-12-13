@@ -64,7 +64,7 @@ export const REPOS = {
 // claim[browser.commands]
 export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
 
-export const CUMULUS_VERSION = "0.3.0";
+export const CUMULUS_VERSION = "0.4.1";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]

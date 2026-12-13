@@ -418,7 +418,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const trailMdBody = await trailMdRes.text();
       assert.ok(trailMdBody.includes("# What coding agent transcripts hide about token costs and quotas"));
       assert.ok(trailMdBody.includes("Atuin Threads"));
-      assert.ok(trailMdBody.includes("@letta-ai/trajectory"));
+      assert.ok(trailMdBody.includes("[Letta Trajectory](https://github.com/letta-ai/trajectory)"));
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
@@ -429,18 +429,18 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/mac-app", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
         ["/docs/getting-started", WORK.field, "Add harness"],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Claim Reset"],
-        ["/docs/vapor-browser", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
+        ["/docs/vapor-browser", ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions.", "A session is one conversation with a harness.", "vapor sessions"],
         ["/app", "Sign in to the free Vapor for iOS app", "Vapor Pro Cloud Relay", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief"],
-        ["/compare", "Coding agent transcripts, token costs, and quota runway"],
+        ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
         ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
-        ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic repository engineering vs. vibe-coding app builders"],
-        ["/compare/local-subscription-routing-vs-api-gateways", "# Local OAuth subscription routing vs. claude-code-router and LiteLLM"],
-        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "One active claim per task on a host. Overlapping paths trigger a warning."],
+        ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic coding vs. vibe coding in an app builder"],
+        ["/compare/local-subscription-routing-vs-api-gateways", "# Claude Code Router, LiteLLM, and Vapor subscription routing"],
+        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each task on a host has one active holder at a time. Overlapping paths trigger a warning."],
         ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac or in Vapor for iOS"],
         ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/docs/missions", WORK.mission, WORK.session, WORK.workflow, WORK.field,
@@ -452,15 +452,15 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/getting-started", "# Getting started with Vapor"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
-        ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshots: catching CSS bugs in Chromium"],
+        ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
         ["/developers", "python3 tool/vapor_spec show"],
         ["/cumulus", "cumulus affected --since origin/main"],
         ["/vlint", "Visual linter for web UI"],
         ["/vlint/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
-        ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. deterministic visual linting (vlint)"],
-        ["/compare/applitools-percy-chromatic-alternatives", "# Applitools, Percy, Chromatic & Argos CI vs. visual linting (vlint)"],
-        ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# Recovering active diffs after Claude Code 429 or 5-hour limits"],
+        ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. visual linting with vlint"],
+        ["/compare/applitools-percy-chromatic-alternatives", "# Applitools, Percy, Chromatic, and Argos alternatives"],
+        ["/forum/claude-code-429-rate-limit-and-5-hour-window-recovery", "# If Claude Code stops with a 429, what happens to my edits?"],
       ] as const) {
         const negotiated = await worker.fetch(
           new Request(`https://vapor.town${routePath}`, {

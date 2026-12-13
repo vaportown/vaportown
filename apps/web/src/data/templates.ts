@@ -14,63 +14,47 @@ export interface TemplateFaq {
   readonly answer: string;
 }
 
-export interface TemplatePageSpec extends TemplateNavItem {
-  readonly installCommand: string;
-  readonly estimatedTokens: number;
-  readonly files: readonly TemplateFileBlock[];
-  readonly faqs: readonly TemplateFaq[];
-  readonly relatedToolSlug: string;
-  readonly whyItWorks: readonly string[];
-  readonly summary: string;
-  readonly relatedDocSlug: string;
-  readonly compatibleHarnesses: readonly string[];
-  readonly verifiedAt: string;
-}
-
 interface TemplateDetail {
-  readonly relatedToolSlug: string;
-  readonly installCommand: string;
-  readonly relatedDocSlug: string;
-  readonly compatibleHarnesses: readonly string[];
   readonly files: readonly TemplateFileBlock[];
   readonly summary: string;
-  readonly whyItWorks: readonly string[];
+  readonly notes: readonly string[];
   readonly faqs: readonly TemplateFaq[];
+  readonly clients: readonly string[];
+  readonly relatedToolSlug: string;
+  readonly relatedDocSlug: string;
+  readonly reference: { readonly title: string; readonly url: string };
+  readonly testCommand?: string;
 }
 
-const VERIFIED_DATE = "2026-12-08";
+export interface TemplatePageSpec extends TemplateNavItem, TemplateDetail {
+  readonly estimatedTokens: number;
+  readonly reviewedAt: string;
+}
+
+const REVIEWED_DATE = "2026-12-13";
 
 function estimateTokens(files: readonly TemplateFileBlock[]): number {
   const chars = files.reduce((sum, f) => sum + f.content.length, 0);
-  return Math.max(40, Math.ceil(chars / 4));
+  return Math.ceil(chars / 4);
 }
 
 const TEMPLATE_DETAILS: Record<string, TemplateDetail> = {
   "karpathy-minimal-claude-md-and-agents-md": {
-    summary:
-      "Bloated 4,000-token CLAUDE.md files burn prompt-cache budget on every turn and cause coding models to ignore critical build gates buried in prose. Keep a single razor-lean AGENTS.md under 500 tokens stating only non-obvious invariants, surgical diff discipline, and exact verification commands, then point CLAUDE.md at @AGENTS.md.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "Cursor", "OpenCode"],
-    installCommand: `curl -fsSL https://vapor.town/templates/karpathy-minimal-claude-md-and-agents-md.md -o .vapor-template.md
-printf '@AGENTS.md\\n' > CLAUDE.md`,
+    summary: "Use this when a new contributor can build the project but can’t tell which test counts as proof. The example assumes an npm project with a test script. Replace the command with the one your team actually runs.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Claude Code project instructions", url: "https://code.claude.com/docs/en/memory" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Repository Agent Instructions
+        content: `# Working in this repository
 
-## Core Engineering Discipline
-- State assumptions explicitly before editing when requirements are ambiguous.
-- Touch only the files required by the prompt; do not reformat unrelated modules or invent speculative abstractions.
-- Every bug fix starts with a failing reproduction test and ends with the full verification suite green.
+Read the nearest package README and check the current diff before editing.
+If a requirement has two plausible meanings, give a small input that would produce different results under each.
 
-## Commands
-- Typecheck: \`npm run typecheck\`
-- Unit & property tests: \`npm test\`
-- Build & bundle budgets: \`npm run build && npm run budgets\`
-
-## Progressive Skills
-- Browser verification & sign-in flows: read \`.agents/skills/vapor-browser/SKILL.md\`
-- Token cost & session ledger: run \`trail status --days 7\``,
+For a bug, reproduce it with a test before changing the implementation.
+Run \`npm test\` from the package directory. Report which case failed before the fix and what happened after it.
+Leave unrelated changes alone. Ask before publishing a package or pushing a tag.`,
       },
       {
         filename: "CLAUDE.md",
@@ -78,100 +62,71 @@ printf '@AGENTS.md\\n' > CLAUDE.md`,
         content: `@AGENTS.md`,
       },
     ],
-    whyItWorks: [
-      "One file of truth: OpenAI Codex CLI, Google Antigravity, OpenCode, and Cursor read AGENTS.md natively, while Claude Code resolves the 1-line @AGENTS.md import.",
-      "Zero redundant style lectures: linters and typecheckers enforce formatting deterministically, freeing your 500-token primer for architecture invariants.",
-      "Domain playbooks live inside .agents/skills/<name>/SKILL.md so they enter context only on the turns that actually need them.",
+    notes: [
+      "Ask a fresh session for its working directory and test command. If it names the wrong package, add the directory to the instruction.",
+      "Use the import line only if your Claude Code configuration needs it. Preserve any Claude-specific rules in that file.",
     ],
     faqs: [
       {
-        question: "Why use @AGENTS.md inside CLAUDE.md instead of a symlink?",
-        answer:
-          "Windows checkouts without developer-mode symlink privileges turn Git symlinks into plain-text path strings, whereas Claude Code's native @AGENTS.md import directive works identically across macOS, Linux, and Windows.",
+        question: "Can Claude Code read AGENTS.md directly?",
+        answer: "Supported versions can. Check the files shown by /memory and the Project instructions setting. If both files load already, avoid importing the same rules twice.",
       },
       {
-        question: "What is the ideal token ceiling for a root AGENTS.md file?",
-        answer:
-          "Aim for 300 to 750 tokens. Anything over 1,000 tokens usually mixes universal repo commands with specialized runbooks (database migrations, release tagging, UI testing) that belong in on-demand SKILL.md files.",
+        question: "How short should the file be?",
+        answer: "Remove one instruction and test whether a fresh session makes a different decision. Move occasional procedures such as publishing to a separate skill.",
       },
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "portable-agents-md-and-claude-md",
   },
   "best-claude-code-skills-and-mcp-servers": {
-    summary:
-      "Loading five large MCP servers globally can inject 20,000 to 45,000 tokens of JSON tool schemas into Turn 1 before you type a word. Replacing chatty global MCP servers with progressive-disclosure SKILL.md CLI playbooks (plus one scoped per-repo .mcp.json where stateful binary IPC genuinely helps) cuts per-session overhead by 85%+.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "OpenClaw"],
-    installCommand: `npx skills add vaportown/vaportown
-npx skills add vaportown/vapor-browser
-npx skills add vaportown/vapor-trail`,
+    summary: "A pull request can turn green while you’re reading it, or change revisions after it turns green. This skill asks for a named pull request, collects the evidence for one revision, and stops before taking action.",
+    clients: ["Codex", "Antigravity", "OpenCode"],
+    reference: { title: "GitHub CLI check statuses", url: "https://cli.github.com/manual/gh_pr_checks" },
     files: [
       {
-        filename: ".agents/skills/repo-ops/SKILL.md",
+        filename: ".agents/skills/check-pull/SKILL.md",
         lang: "markdown",
         content: `---
-name: repo-ops
-description: GitHub PR checks, isolated WebKit verification, and local token spend checks via CLI.
+name: check-pull
+description: Report the current revision and checks for a GitHub pull request without merging it.
 ---
+Ask for the repository and pull request number if either is missing.
+Use the GitHub CLI in the intended repository. Substitute the pull request number for NUMBER.
 
-# Repository Operations Skill
-
-1. **GitHub PRs & CI:** Prefer \`gh pr create\`, \`gh pr checks <num> --watch\`, and \`gh run view --log-failed\` over the 40-tool GitHub MCP schema.
-2. **Authenticated Web Verification:** Run \`vapor-browser open <url> --profile staging\`, \`vapor-browser snapshot <tab>\`, and \`vapor-browser close <tab>\`.
-3. **Token Spend Check:** Run \`trail sync && trail status --days 7\` to inspect four-bucket prompt-cache hit rates.`,
-      },
-      {
-        filename: ".mcp.json",
-        lang: "json",
-        content: `{
-  "mcpServers": {}
-}`,
+1. Run \`gh pr view NUMBER --json url,headRefOid,isDraft\` and record the commit.
+2. Run \`gh pr checks NUMBER\`. Report pending checks separately from failures.
+3. Read the head commit again. If it changed, discard the previous result and report the change.
+4. Return the URL, commit, draft state, and unresolved checks. Do not approve or merge.`,
       },
     ],
-    whyItWorks: [
-      "Progressive disclosure: an idle SKILL.md costs ~28 tokens for its YAML name and description until the agent opens it.",
-      "Composable Unix stdout: agents can pipe gh, git, jq, rg, trail, and vapor-browser output cleanly without 50 KB raw JSON MCP responses flooding context.",
-      "Works identically across Claude Code, Codex CLI, Antigravity, and ClawHub agents.",
+    notes: [
+      "For Claude Code, use .claude/skills/check-pull/SKILL.md. Confirm the skill is available in the intended project.",
+      "Verify a known pull request first. Then test the case where the server returns no checks or your account cannot read them.",
     ],
     faqs: [
       {
-        question: "When is an MCP server still better than a CLI skill?",
-        answer:
-          "Use a project-scoped MCP server when an integration holds an expensive in-memory index or stateful remote OAuth connection that has no fast local CLI binary, and disable it globally in projects that do not use it.",
+        question: "Does the skill need MCP?",
+        answer: "A client with shell access and an authorized gh installation can run these commands. A client that uses an MCP connection can request the same fields through its available tools.",
       },
       {
-        question: "Where can I install verified open-source SKILL.md packages?",
-        answer:
-          "Install directly from GitHub via skills.sh (npx skills add <org>/<repo>) or from ClawHub (npx clawhub@latest install <slug>).",
+        question: "Does a passing result authorize a merge?",
+        answer: "No. Reviews, branch protections, and permission to merge are separate. Include the commit so the reader can see when the result goes stale.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
     relatedDocSlug: "cli-skills-and-mcp-setup",
   },
   "claude-code-hooks-and-guardrails": {
-    summary:
-      "Claude Code lifecycle hooks (.claude/settings.json) run deterministic shell checks before dangerous tool calls (PreToolUse), format edited files automatically (PostToolUse), and verify test gates before an agent finishes its turn (Stop) without burning LLM tokens on reminders.",
-    compatibleHarnesses: ["Claude Code", "Vapor Plugins (Cross-Harness)"],
-    installCommand: `mkdir -p .claude
-curl -fsSL https://vapor.town/templates/claude-code-hooks-and-guardrails.md -o .claude/HOOKS_REFERENCE.md`,
+    summary: "Use a reminder when a project reserves a command for a release engineer. This example catches one literal command, npm publish. It is a test fixture for hook behavior. Enforce release access separately through registry permissions.",
+    clients: ["Claude Code"],
+    reference: { title: "Claude Code hooks reference", url: "https://code.claude.com/docs/en/hooks" },
+    testCommand: "printf '%s\\n' '{\"tool_input\":{\"command\":\"npm publish\"}}' | python3 .claude/check_publish.py\nprintf 'Exit status %s\\n' \"$?\"",
     files: [
       {
         filename: ".claude/settings.json",
         lang: "json",
-        content: `{
-  "permissions": {
-    "allow": [
-      "Bash(npm test*)",
-      "Bash(npm run typecheck*)",
-      "Bash(git status*)",
-      "Bash(git diff*)"
-    ],
-    "deny": [
-      "Read(.env*)",
-      "Bash(rm -rf /*)",
-      "Bash(git push --force*)"
-    ]
-  },
+        content: String.raw`{
   "hooks": {
     "PreToolUse": [
       {
@@ -179,17 +134,7 @@ curl -fsSL https://vapor.town/templates/claude-code-hooks-and-guardrails.md -o .
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command // empty' | grep -Eqv '(git reset --hard|DROP TABLE)'"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "npm run typecheck"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/check_publish.py\""
           }
         ]
       }
@@ -197,340 +142,316 @@ curl -fsSL https://vapor.town/templates/claude-code-hooks-and-guardrails.md -o .
   }
 }`,
       },
+      {
+        filename: ".claude/check_publish.py",
+        lang: "python",
+        content: `import json
+import sys
+
+event = json.load(sys.stdin)
+command = event.get("tool_input", {}).get("command", "")
+if command.strip() == "npm publish":
+    print("Ask the release engineer to publish this package.", file=sys.stderr)
+    sys.exit(2)`,
+      },
     ],
-    whyItWorks: [
-      "Deterministic exit-code enforcement: a non-zero PreToolUse hook blocks destructive shell commands even if a prompt injection slips past model judgment.",
-      "Scoped permissions.allow rules eliminate repetitive approval prompts without resorting to --dangerously-skip-permissions.",
-      "Pair with ~/.config/vapor/plugins/ lifecycle JSON hooks when you want session rotation and completion events unified across Claude Code, Codex, and Antigravity.",
+    notes: [
+      "Test with the sample below in a scratch repository. The script reads data from standard input. It does not execute the command inside the event.",
+      "Merge the hook with the project settings after reviewing the script. Inspect /hooks in a trusted Claude Code session. Test a different input, such as npm test, and expect status 0.",
     ],
     faqs: [
       {
-        question: "What exit code blocks a tool call in a Claude Code PreToolUse hook?",
-        answer:
-          "Exit code 2 blocks the tool execution and feeds stderr back to Claude Code so the model can adjust its command safely without crashing the session.",
+        question: "Why return 2?",
+        answer: "For a PreToolUse command hook, status 2 blocks the call and gives Claude the message from standard error. Other events can interpret exit statuses differently.",
       },
       {
-        question: "Do .claude/settings.json hooks also apply to Codex CLI?",
-        answer:
-          "No, .claude/settings.json is specific to Claude Code. For Codex CLI, enforce kernel filesystem and network boundaries via macOS Seatbelt / Linux Landlock flags in ~/.codex/config.toml, and unify cross-provider events with Vapor plugins.",
+        question: "Can this control who publishes?",
+        answer: "No. The example matches one string in one client. Use registry roles and release checks for authorization. A post-tool hook also runs too late to prevent the original action.",
       },
     ],
     relatedToolSlug: "agent-sandbox-policy-builder",
     relatedDocSlug: "hooks-and-cross-agent-lifecycle",
   },
   "typescript-nextjs-and-react": {
-    summary:
-      "A production TypeScript and React (Vite, TanStack Router, or Next.js App Router) AGENTS.md blueprint enforcing strict noUncheckedIndexedAccess typing, zero-dependency WAI-ARIA accessibility, fast-check property tests, and gzip bundle ratchets.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "Cursor"],
-    installCommand: `curl -fsSL https://vapor.town/templates/typescript-nextjs-and-react.md -o .vapor-ts-template.md`,
+    summary: "Adapt this to an npm project with typecheck and test scripts and a Playwright test for submitting a form. Check the names in package.json first. Keep the common commands in AGENTS.md and the browser procedure in a skill.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Next.js and Playwright", url: "https://nextjs.org/docs/app/guides/testing/playwright" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# TypeScript & React Agent Blueprint
+        content: `# Web changes
 
-## Type & Runtime Invariants
-- Compile cleanly under \`strict: true\` and \`noUncheckedIndexedAccess: true\`; never introduce \`any\` or unsafe \`as unknown as\` casts without a runtime validator.
-- Keep route shells small: put static navigation metadata in slim \`*-nav.ts\` modules and lazy-load heavy route payloads.
-- All interactive controls require keyboard navigation, visible \`:focus-visible\` rings, and WCAG AA contrast (>= 4.5:1).
-
-## Verification Gates
-1. \`npm run typecheck\`
-2. \`npm run test:unit && npm run test:pbt\` (use \`fast-check\` for parsers, routers, and state machines)
-3. \`npm run build\` (verify SSR prerendered HTML and bundle size budgets)`,
+Run \`npm run typecheck\` and \`npm test\` from the web package.
+Preserve the public component props unless the request calls for a breaking change.
+When changing a form, exercise the pending, failed, and completed states.
+Report the route, browser, and test you used. Call out anything you could not run.`,
       },
       {
-        filename: "CLAUDE.md",
+        filename: ".agents/skills/check-submit/SKILL.md",
         lang: "markdown",
-        content: `@AGENTS.md`,
+        content: `---
+name: check-submit
+description: Verify form retries in the browser when a React submission handler changes.
+---
+Use the test server and a fake order endpoint.
+Make the first request fail. Confirm the form preserves the draft and exposes an error.
+Retry with the keyboard. Confirm one successful request and one saved order.
+Run the same flow with a deliberately delayed response and a second click.
+Report the request count and the stored order count separately.`,
       },
     ],
-    whyItWorks: [
-      "Explicitly prevents the #1 React bundle regression caused by coding agents: importing multi-hundred-kilobyte data catalogs directly into the root layout shell.",
-      "Directs agents toward fast-check property tests on pure domain modules instead of brittle DOM snapshot tests.",
-      "Stays under 180 tokens so 99.9% of your context window remains free for real code.",
+    notes: [
+      "A disabled button might hide a server that accepts duplicate orders. Check what the server saved as well as what the screen showed.",
+      "Use .claude/skills/check-submit for Claude Code. Adapt the assertions to the retry policy of the actual endpoint.",
     ],
     faqs: [
       {
-        question: "Should I still keep .cursor/rules/*.mdc alongside AGENTS.md?",
-        answer:
-          "Modern Cursor versions read root AGENTS.md directly. Keep .cursor/rules/*.mdc only when you need path-globbed overrides for a specific subdirectory (for example packages/db/*.sql).",
+        question: "Is a snapshot enough?",
+        answer: "A snapshot can verify layout in one state. A submission test also needs to observe requests, focus after an error, and the stored result.",
       },
       {
-        question: "Why require fast-check property tests in TypeScript repos?",
-        answer:
-          "Agents frequently pass three hand-picked example assertions while missing Unicode, empty-string, or boundary-integer edge cases; a 100-run fast-check property catches counterexamples in milliseconds.",
+        question: "What if only a type changed?",
+        answer: "Run the type check and the affected tests. Add a browser case when the type change affects validation, serialization, or a state the user can reach.",
       },
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "structured-agent-skills-and-tdd-workflows",
   },
   "rust-cargo-and-workspace": {
-    summary:
-      "A compact Rust and Cargo workspace AGENTS.md blueprint built for multi-crate CLIs, daemons, and SQLite/Tokio services enforcing zero clippy warnings, proptest invariants, safe error propagation, and fast incremental check loops.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "Cursor"],
-    installCommand: `curl -fsSL https://vapor.town/templates/rust-cargo-and-workspace.md -o .vapor-rust-template.md`,
+    summary: "A crate can pass its own tests and break another member of the workspace. Give the agent a short edit loop and a second check that covers consumers. Adapt the feature flags to match your CI matrix.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Cargo test options", url: "https://doc.rust-lang.org/cargo/commands/cargo-test.html" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Rust Cargo Workspace Instructions
+        content: `# Rust workspace
 
-## Architecture & Safety Rules
-- Forbid \`.unwrap()\` and \`.expect()\` in library and daemon crates; return typed \`thiserror\` / \`Result\` errors and reserve panics for test assertions.
-- No \`unsafe\` blocks unless explicitly justified by a \`// SAFETY:\` invariant comment and covered by Miri or property tests.
-- Keep SQLite queries bounded and parameterized; enable WAL mode and busy timeouts on concurrent readers/writers.
+Start at the workspace root. Read the affected crate’s Cargo.toml before changing features or dependencies.
+Reproduce the bug with a named test. Run it with \`cargo test -p PACKAGE TEST_NAME\` and confirm the filter ran the intended test.
+Use \`cargo check -p PACKAGE\` between edits. Replace PACKAGE with the manifest’s package name.
 
-## Fast Iteration & Merge Gates
-- Fast loop while editing: \`cargo check --workspace --all-targets\`
-- Pre-PR gate: \`cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace\``,
-      },
-      {
-        filename: "CLAUDE.md",
-        lang: "markdown",
-        content: `@AGENTS.md`,
+Before review run:
+- \`cargo fmt --all -- --check\`
+- \`cargo clippy --workspace --all-targets -- -D warnings\`
+- \`cargo test --workspace\`
+
+Report features and target triples you exercised. Identify any platform or ignored test that needs a separate run.`,
       },
     ],
-    whyItWorks: [
-      "Separates the sub-second edit check (cargo check) from the full pre-PR gate so agents do not re-link release binaries on every intermediate step.",
-      "Eliminates daemon crashes from casual .unwrap() calls that LLMs habitually copy from documentation snippets.",
-      "Pairs cleanly with Codex CLI's adversarial review pass on ownership, lock ordering, and cancellation safety.",
+    notes: [
+      "Replace the placeholders before sharing these instructions with the team. A filter that runs zero tests can exit successfully.",
+      "For parallel builds, choose a target directory per worktree if contention matters more than the extra build space.",
     ],
     faqs: [
       {
-        question: "How do parallel coding agents avoid fighting over Cargo's target/ lock?",
-        answer:
-          "Run each agent in its own Git worktree (vapor launch claude --worktree feat/a), where each checkout owns an independent target/ directory while sharing ~/.cargo/registry and sccache.",
+        question: "Should the checks include every feature?",
+        answer: "Some projects have mutually exclusive features. Copy the supported combinations from CI and name the one that reproduces the failure.",
       },
       {
-        question: "Which coding agent performs best on Rust borrow-checker and concurrency reviews?",
-        answer:
-          "Many teams implement features with Claude Code (Opus/Sonnet) for rapid multi-crate refactoring and run an independent Codex CLI review pass on the resulting diff to catch subtle Drop, cancellation, and integer-boundary edge cases.",
+        question: "What should a concurrency regression test show?",
+        answer: "Identify which operations interleave and which result would violate the contract. Keep an input, schedule, or seed that reproduces the failure where possible.",
       },
     ],
     relatedToolSlug: "routing-toml-simulator",
     relatedDocSlug: "git-worktrees-for-coding-agents",
   },
   "swift-macos-and-appkit": {
-    summary:
-      "A portable AGENTS.md blueprint for native Apple silicon macOS applications using Swift 6 strict concurrency, layer-backed 120 Hz AppKit / Metal rendering, Sparkle auto-updates, and non-intrusive headless testing.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity"],
-    installCommand: `curl -fsSL https://vapor.town/templates/swift-macos-and-appkit.md -o .vapor-swift-template.md`,
+    summary: "The example assumes an AppKit app with a Swift package for document logic. Replace the window name and test fixture with ones from your project. Record the scheme and destination used by CI if you build through Xcode.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "XCTest", url: "https://developer.apple.com/documentation/xctest" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Native macOS Swift & AppKit Instructions
+        content: `# Document editor
 
-## UI & Performance Standard
-- Maintain Swift 6 strict concurrency (\`@MainActor\` isolation on all AppKit view mutations; zero unstructured data races).
-- Use layer-backed GPU compositing (\`wantsLayer = true\`, \`layerContentsRedrawPolicy = .onSetNeedsDisplay\`) for 120 Hz ProMotion responsiveness.
-- Never steal window focus on the developer's active desktop during automated UI tests; run headless unit suites first.
+Run \`swift test\` from the directory containing Package.swift for changes to document parsing.
+Keep the original sample file intact. Exercise save and reopen on a disposable copy.
+For window changes, use the macOS UI test scheme in a dedicated login session.
 
-## Build & Verification
-- Headless build & unit tests: \`swift test\` (or \`xcodebuild test -scheme AppUnitTests -destination 'platform=macOS'\`)
-- Verify code signing & bundle Info.plist keys (\`CFBundleShortVersionString\`, \`CFBundleVersion\`, \`LSMinimumSystemVersion\`) before tagging releases.`,
+Test the same document with keyboard navigation and a pointer.
+Open the inspector, edit a field, close the inspector, and check where focus returns.
+After saving, reopen the file and compare the edited value and an untouched field.
+Report the macOS version and which parts required a graphical session.`,
       },
     ],
-    whyItWorks: [
-      "Prevents Swift 6 MainActor isolation warnings before they cascade across dozens of view controllers.",
-      "Stops agents from running focus-stealing XCUITest loops on an active workstation without isolation.",
-      "Requires Apple silicon Mac hardware (such as a local MacBook or headless Mac mini agent host) because cloud Linux VMs cannot compile Xcode/AppKit targets.",
+    notes: [
+      "A parser test can compare exact values. A window test can detect focus moving to the wrong control after a sheet closes.",
+      "If a CI runner lacks a window session, report the missing interaction explicitly. Keep it separate from passing package tests.",
     ],
     faqs: [
       {
-        question: "Can cloud-only coding sandboxes build and test macOS AppKit apps?",
-        answer:
-          "Linux container sandboxes lack the macOS SDK, AppKit, WebKit, Keychain, and Metal frameworks. Running Vapor locally on a MacBook or an always-on Apple silicon Mac mini gives agents direct native swift build and xcodebuild execution.",
+        question: "Can I use this for an Xcode-only project?",
+        answer: "Replace swift test with the test command for the project’s scheme and destination. Confirm the scheme includes the test target you want.",
       },
       {
-        question: "How do I distribute macOS builds to Homebrew and Sparkle simultaneously?",
-        answer:
-          "Notarize the signed .app zip on tag push, publish appcast.xml to GitHub Releases for Sparkle auto-updates, and update your Homebrew Cask sha256 from the verified release digest.",
+        question: "Why use a copy of the file?",
+        answer: "A test that modifies its fixture can make the next run start with the expected answer. Check two consecutive runs against the original input.",
       },
     ],
     relatedToolSlug: "coding-agent-workstation-bootstrap",
     relatedDocSlug: "mac-mini-always-on-coding-agent-host",
   },
   "python-uv-and-fastapi": {
-    summary:
-      "A zero-bloat Python AGENTS.md blueprint standardizing on uv (never bare pip or global system Python), ruff lint/format, pyright/mypy strict typing, Pydantic v2 boundaries, and Hypothesis property-based tests.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "Cursor", "OpenCode"],
-    installCommand: `curl -fsSL https://vapor.town/templates/python-uv-and-fastapi.md -o .vapor-python-template.md`,
+    summary: "Use this for a service with a committed uv.lock and development dependencies for pytest and Ruff. The skill covers a regression that can pass in isolation and fail in a suite when a test leaves behind a dependency override.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "FastAPI dependency overrides", url: "https://fastapi.tiangolo.com/advanced/testing-dependencies/" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Python (uv + ruff + FastAPI) Instructions
+        content: `# Python service
 
-## Toolchain & Typing Rules
-- Always run Python and dependencies through \`uv run ...\` and \`uv add ...\`; never invoke global \`pip install\` or mutate system site-packages.
-- Annotate all public function signatures and validate external JSON/HTTP payloads with Pydantic v2 models.
-- Keep async FastAPI routes non-blocking: never call synchronous disk/network I/O on the event loop without \`asyncio.to_thread\` or async drivers.
-
-## Verification Gates
-1. \`uv run ruff check . && uv run ruff format --check .\`
-2. \`uv run pyright\`
-3. \`uv run pytest\` (include Hypothesis \`@given\` tests for parsers and serialization)`,
+Run from the directory containing pyproject.toml.
+Use \`uv run --locked pytest\` for tests and \`uv run --locked ruff check .\` for lint.
+If the lock is out of date, explain why before changing dependencies.
+Test route changes through the application with a local fake for external services.
+Include a case that checks the status and response body for invalid input.`,
       },
       {
-        filename: "CLAUDE.md",
+        filename: ".agents/skills/check-overrides/SKILL.md",
         lang: "markdown",
-        content: `@AGENTS.md`,
+        content: `---
+name: check-overrides
+description: Test a FastAPI dependency override for leaks between requests in different tests.
+---
+Prepare a fresh app or preserve the original dependency overrides.
+Use a local fake that returns a distinctive account ID. Request the test route.
+Restore the original overrides in fixture teardown even when the assertion fails.
+Run a second case with a different fake. Assert that the first account ID is absent.
+Run both cases together and in the reverse order.`,
       },
     ],
-    whyItWorks: [
-      "Stops coding agents from polluting global Python environments or generating requirements.txt drift when uv.lock is authoritative.",
-      "Catches event-loop blocking bugs (like calling requests.get inside async def) that pass unit tests yet stall production concurrency.",
-      "Compact 155-token footprint works identically across every CLI and IDE agent.",
+    notes: [
+      "Keep the fake accounts distinct. Two fixtures returning the same user can mask a leak.",
+      "If the client looks in .claude/skills, put the skill there and keep its folder name consistent with the name field.",
     ],
     faqs: [
       {
-        question: "Why explicitly ban bare pip install in AGENTS.md?",
-        answer:
-          "Without an explicit rule, models frequently default to pip install or python -m pytest from pre-2025 training corpora, bypassing the project's locked .venv managed by uv.",
+        question: "Why run with --locked?",
+        answer: "A stale lock should surface as a setup problem during a test. It should not silently change the dependency set used to investigate a failure.",
       },
       {
-        question: "How does uv help multi-worktree agent workflows?",
-        answer:
-          "uv hardlinks wheels from a global content-addressed cache (~/.cache/uv), allowing 4 parallel Git worktrees to create isolated virtualenvs in milliseconds with near-zero extra disk usage.",
+        question: "Is resetting the override enough?",
+        answer: "Check other shared resources too. If the app writes to a database or cache, give the test a separate namespace and verify its cleanup.",
       },
     ],
     relatedToolSlug: "agents-md-token-auditor",
     relatedDocSlug: "git-worktrees-for-coding-agents",
   },
   "cloudflare-workers-d1-and-r2": {
-    summary:
-      "An edge-native AGENTS.md blueprint for Cloudflare Workers, D1 SQLite, R2 object storage, and Durable Objects enforcing Node compat boundaries, D1 100-bound-parameter chunking, static asset routing, and bundle-size budgets.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity"],
-    installCommand: `curl -fsSL https://vapor.town/templates/cloudflare-workers-d1-and-r2.md -o .vapor-workers-template.md`,
+    summary: "Imagine an upload reached object storage and the metadata write failed. A retry could leave an extra object or create a second row. Replace the example’s request ID and expected response with the contract for your service.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Testing Workers with Vitest", url: "https://developers.cloudflare.com/workers/testing/vitest-integration/" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Cloudflare Workers, D1 & Durable Objects Instructions
+        content: `# Worker changes
 
-## Edge Runtime Invariants
-- Chunk multi-row D1 \`INSERT\` / \`IN (...)\` statements so bound parameters never exceed Cloudflare D1's 100-parameter ceiling per query.
-- Keep dev \`wrangler.jsonc\` free of live production secrets or remote email/payment bindings; overlay production bindings only in ephemeral deploy configs.
-- Add new SSR or content-negotiated paths to \`assets.run_worker_first\` so static-asset folder redirects (307 trailing slashes) never bypass Worker headers.
-- Serve hashed \`/assets/*\` misses as uncached 404s, never HTML SPA fallbacks.
+Read the Worker configuration and the test bindings before starting a test.
+Use a disposable local D1 database and R2 bucket. Check for remote bindings before sending requests.
+Apply migrations to the local database from an empty state.
 
-## Verification Gates
-- \`npm run typecheck && npm run test:unit && npm run test:integration\`
-- \`npm run build && npm run budgets\` (enforce Worker bundle size ceiling)`,
-      },
-      {
-        filename: "CLAUDE.md",
-        lang: "markdown",
-        content: `@AGENTS.md`,
+For upload changes, run the integration suite in the Workers runtime.
+Submit the same request ID twice. Read back the row count and the stored bytes.
+Simulate a failed metadata write. Repeat the request and check the resulting object keys.
+Record the response when a row refers to a missing object.
+Keep deployment and production migrations out of the test run.`,
       },
     ],
-    whyItWorks: [
-      "Encodes four real-world Cloudflare Workers production pitfalls (D1 100-param limit, 307 static folder redirects, stale chunk HTML fallbacks, and Worker bundle bloat) in 165 tokens.",
-      "Keeps local wrangler dev 100% offline-safe while production deploys verify /api/health SHA readback.",
-      "Extracted directly from the architecture powering vapor.town.",
+    notes: [
+      "An HTTP success response alone cannot tell you how many rows or objects the handler wrote. Assert both results.",
+      "For a Durable Object, include its identity and lifecycle in the fixture. Two requests hitting different objects cannot demonstrate serialization on one object.",
     ],
     faqs: [
       {
-        question: "Why do prerendered routes sometimes 307-redirect on Cloudflare Workers Static Assets?",
-        answer:
-          "When dist/client/<route>/index.html exists as a folder and <route> is omitted from assets.run_worker_first, the static asset layer redirects /<route> to /<route>/ before your Worker runs. Listing /<route> and /<route>/* in run_worker_first lets your Worker serve the folder index directly with HTTP 200.",
+        question: "What if a binding only exists remotely?",
+        answer: "Name the missing operation. Use a local fake to exercise the handler and schedule a separate integration test against an authorized test resource.",
       },
       {
-        question: "Why return 404 instead of SPA index.html on missing /assets/* files?",
-        answer:
-          "After a rolling deploy, a browser tab requesting an evicted chunk hash that receives text/html with HTTP 200 throws a cryptic MIME-type syntax error instead of triggering clean chunk-reload recovery.",
+        question: "Should a missing JavaScript asset return the home page?",
+        answer: "For a script URL, test the response status and content type. A success response containing the application shell can conceal an asset that was never deployed.",
       },
     ],
     relatedToolSlug: "llms-txt-and-ai-crawler-validator",
     relatedDocSlug: "cloud-relay",
   },
   "playwright-and-vapor-browser-testing": {
-    summary:
-      "A drop-in SKILL.md playbook teaching coding agents how to verify live UI layouts, WCAG contrast, console/network errors, and authenticated web flows using isolated macOS WebKit profiles in Vapor Browser without touching personal Chrome cookies.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "OpenClaw", "Hermes Agent"],
-    installCommand: `npx skills add vaportown/vapor-browser
-# or via ClawHub:
-npx clawhub@latest install vapor-browser`,
+    summary: "An authenticated settings page should show a member the workspace name and keep it hidden from a visitor. Give the agent both cases. Playwright can use two test contexts. On macOS, Vapor Browser can use a named profile and an ephemeral tab.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Playwright browser contexts", url: "https://playwright.dev/docs/browser-contexts" },
     files: [
       {
         filename: ".agents/skills/browser-verify/SKILL.md",
         lang: "markdown",
         content: `---
 name: browser-verify
-description: Verify live web UI, console errors, and authenticated flows in isolated Vapor Browser WebKit profiles.
+description: Verify what a member and a signed-out visitor can see on the same test page.
 ---
+Ask for a test URL, a test account, and the label that should remain private.
+Use separate browser contexts for the two roles.
 
-# Browser Verification Skill
+In Playwright, start one context with the test sign-in and one without it.
+In Vapor Browser, open the URL with \`--profile staging\`, then with \`--ephemeral\`.
+Hand sign-in to the person if needed. Confirm the workspace again after they return.
 
-1. **Open & Wait:** \`vapor-browser open <url> --profile dev-verify && vapor-browser wait <tabId>\`
-2. **Inspect Compact Accessibility Tree:** \`vapor-browser snapshot <tabId>\` (act using \`@eN --epoch <N>\` refs so stale-DOM clicks fail closed).
-3. **Check Console & Network Health:** \`vapor-browser logs <tabId>\` (zero uncaught page errors or unexpected 4xx/5xx responses).
-4. **Human Sign-In / 2FA Handoff:** Never type passwords or bypass CAPTCHAs; run \`vapor-browser show <tabId> --message "Complete sign-in, then press Cmd+Return" --wait\`.
-5. **Cleanup:** Always close owned tabs when finished (\`vapor-browser close <tabId>\`).`,
+Check that the member can see the label and that the visitor cannot.
+Verify the visitor reached the intended page or sign-in prompt. A blank page is a failed test.
+Report the two outcomes without including cookies, tokens, or private page text.`,
       },
     ],
-    whyItWorks: [
-      "Compact @eN accessibility snapshots use ~10x fewer tokens than raw HTML dumps or multi-megabyte base64 screenshots.",
-      "Monotonic --epoch guards eliminate race-condition clicks after client-side SPA re-renders.",
-      "Isolates cookies in UUIDv5 macOS WKWebsiteDataStore containers away from your personal browser.",
+    notes: [
+      "Use a synthetic label that cannot occur in the public footer. Confirm the member case before interpreting an absence in the visitor case.",
+      "For Claude Code, place the file under .claude/skills/browser-verify/. Run the procedure with a deliberately wrong expectation once to see whether it fails.",
     ],
     faqs: [
       {
-        question: "How does --epoch prevent mis-clicks in dynamic React or Next.js apps?",
-        answer:
-          "Every DOM mutation or navigation increments the tab's epoch counter. If the page re-renders between snapshot and click, vapor-browser rejects the stale --epoch rather than clicking whatever element shifted under the old selector.",
+        question: "What if an element reference expires?",
+        answer: "Take a fresh snapshot and identify the control again. In Vapor Browser, use the reference and epoch from the same snapshot.",
       },
       {
-        question: "What if a corporate SSO login requires hardware WebAuthn vs. TOTP/passcode?",
-        answer:
-          "TOTP, magic links, SMS, and push 2FA complete smoothly in the native handoff window; macOS WKWebView rejects raw hardware FIDO2 navigator.credentials.get() calls with NotAllowedError.",
+        question: "Does this prove access is restricted?",
+        answer: "It verifies what two browser sessions displayed. Test authorization directly on the service that returns the underlying data as well.",
       },
     ],
     relatedToolSlug: "mcp-vs-cli-token-estimator",
     relatedDocSlug: "authenticated-browser-workflows-and-human-handoff",
   },
   "monorepo-git-worktrees-and-swarms": {
-    summary:
-      "An AGENTS.md coordination blueprint for running 2 to 6 concurrent coding agents across isolated Git worktrees, preventing branch clobbering, port collisions, uncommitted file overwrites, and unreviewed force-merges.",
-    compatibleHarnesses: ["Claude Code", "Codex CLI", "Antigravity", "Vapor Missions"],
-    installCommand: `curl -fsSL https://vapor.town/templates/monorepo-git-worktrees-and-swarms.md -o .vapor-worktrees-template.md`,
+    summary: "Two agents are changing the importer. One owns the parser and tests. The other owns a migration guide and sample files. Decide which commit they share, where the examples live, and who runs the combined test before starting either one.",
+    clients: ["Claude Code", "Codex", "Antigravity"],
+    reference: { title: "Git worktree reference", url: "https://git-scm.com/docs/git-worktree" },
     files: [
       {
         filename: "AGENTS.md",
         lang: "markdown",
-        content: `# Parallel Worktree & Multi-Agent Rules
+        content: `# Parallel work
 
-## Worktree Isolation
-- Never switch branches or run \`git reset --hard\` in a shared primary checkout; perform every feature or fix in its own Git worktree (\`../work/<repo>-<topic>\`).
-- Bind ephemeral or worktree-specific local dev ports (\`PORT=0\` or worktree hash offset) rather than killing processes on port 3000/5173 owned by sibling sessions.
-- Record cross-session architecture choices in Vapor Forum (\`vapor tui\` -> Forum) so parallel agents share kept decisions without re-asking.
+Record the starting commit, checkout path, branch, and files you intend to change.
+Inspect \`git status --short --branch\` in your checkout before editing.
+Coordinate changes to shared manifests, generated clients, lockfiles, and migrations before writing them.
+Use a separate test database and output directory for each checkout.
 
-## Delivery & Review
-- Rebase or merge cleanly against \`origin/main\`, open a PR with verification receipts, and wait for all required CI and CodeQL checks on the exact head SHA.`,
-      },
-      {
-        filename: "CLAUDE.md",
-        lang: "markdown",
-        content: `@AGENTS.md`,
+For changes to the CSV importer, give the guide writer a failing input and the expected error text.
+The integration owner runs the example against the combined branch and compares the message.
+Keep each worktree until its commits are accounted for and its untracked files have been inspected.`,
       },
     ],
-    whyItWorks: [
-      "Prevents the classic multi-agent failure where Agent B runs killall node or git checkout -f inside the directory Agent A is actively testing.",
-      "Establishes a clear contract for cross-agent adversarial PR review before squash-merging to main.",
-      "Pairs directly with Superlogical Rex 2x2 GPU terminal panes and Vapor subscription rotation.",
+    notes: [
+      "If the shared fixture is untracked, the other worktree won’t contain it. Commit it to the common base or transfer the test input explicitly.",
+      "Ask each session to report its database name and port before launching tests. Separate directories can connect to the same process.",
     ],
     faqs: [
       {
-        question: "How many parallel agent worktrees work best on a single developer Mac?",
-        answer:
-          "Four concurrent worktrees arranged in a 2x2 terminal grid (for example, two feature lanes, one adversarial review lane, and one test/verification lane) maximize throughput while keeping human review cognitive load manageable.",
+        question: "How many worktrees can I run?",
+        answer: "Start with two. Measure build time, disk use, and how long review takes. Add a third only if there is independent work and enough capacity to verify the combined change.",
       },
       {
-        question: "How do Git worktrees share node_modules or build caches efficiently?",
-        answer:
-          "Use pnpm or uv content-addressed stores, Cargo sccache, and shared Turborepo/Nx remote or local disk caches so creating a fresh worktree takes seconds rather than gigabytes of duplicate downloads.",
+        question: "What if both changes update the lockfile?",
+        answer: "Assign dependency changes to one owner. Incorporate both manifests and regenerate the lockfile with the repository’s package manager before rerunning the combined tests.",
       },
     ],
     relatedToolSlug: "routing-toml-simulator",
@@ -547,7 +468,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageSpec[] = TEMPLATE_NAV_ITEMS.ma
     return {
       ...nav,
       ...detail,
-      verifiedAt: VERIFIED_DATE,
+      reviewedAt: REVIEWED_DATE,
       estimatedTokens: estimateTokens(detail.files),
     };
   },
@@ -564,17 +485,17 @@ export function getTemplatePageBySlug(slug: string): TemplatePageSpec | undefine
 export function formatTemplatesIndexMarkdown(origin = "https://vapor.town"): string {
   const base = origin.replace(/\/+$/, "");
   const lines: string[] = [
-    "# Portable AGENTS.md, CLAUDE.md, & SKILL.md Stack Blueprints",
+    "# AGENTS.md, CLAUDE.md, and SKILL.md templates",
     "",
-    "> Copy-pasteable <800-token repository instruction templates, Claude Code hook recipes, and on-demand CLI skills across TypeScript, Rust, Swift, Python, and Cloudflare Workers.",
+    "> Choose an example, check its assumptions, and merge the relevant instructions into your project. Each template includes a way to test it.",
     "",
     `- Canonical URL: ${base}/templates`,
     `- Markdown URL: ${base}/templates.md`,
-    `- Verified: ${VERIFIED_DATE}`,
+    `- Reviewed: ${REVIEWED_DATE}`,
     "",
     "---",
     "",
-    "## Blueprints",
+    "## Templates",
     "",
   ];
   for (const page of TEMPLATE_PAGES) {
@@ -598,9 +519,9 @@ export function formatTemplatePageMarkdown(
     `> ${page.description}`,
     "",
     `- **Category:** ${page.category}`,
-    `- **Estimated token footprint:** ~${page.estimatedTokens} tokens`,
-    `- **Compatible harnesses:** ${page.compatibleHarnesses.join(", ")}`,
-    `- **Verified:** ${page.verifiedAt}`,
+    `- **Estimated size at four characters per token:** ~${page.estimatedTokens} tokens`,
+    `- **Example clients:** ${page.clients.join(", ")}`,
+    `- **Reviewed:** ${page.reviewedAt}`,
     `- **Canonical URL:** ${base}${page.path}`,
     `- **Markdown URL:** ${base}${page.mdPath}`,
     "",
@@ -608,13 +529,7 @@ export function formatTemplatePageMarkdown(
     "",
     page.summary,
     "",
-    "## Quick Install",
-    "",
-    "```bash",
-    page.installCommand,
-    "```",
-    "",
-    "## Blueprint Files",
+    "## Files to adapt",
     "",
   ];
   for (const file of page.files) {
@@ -625,20 +540,24 @@ export function formatTemplatePageMarkdown(
     lines.push("```");
     lines.push("");
   }
-  lines.push("## Why This Structure Works", "");
-  for (const bullet of page.whyItWorks) {
+  if (page.testCommand) {
+    lines.push("## Test the example", "", "```bash", page.testCommand, "```", "");
+  }
+  lines.push("## What to check", "");
+  lines.push(`[${page.reference.title}](${page.reference.url})`, "");
+  for (const bullet of page.notes) {
     lines.push(`- ${bullet}`);
   }
-  lines.push("", "## Frequently Asked Questions", "");
+  lines.push("", "## Common questions", "");
   for (const faq of page.faqs) {
     lines.push(`### ${faq.question}`, "", faq.answer, "");
   }
   lines.push(
-    "## Related Vapor Tools & Docs",
+    "## Related tools and guides",
     "",
-    `- [Audit Your Own AGENTS.md](${base}/tools/${page.relatedToolSlug})`,
-    `- [Documentation Guide](${base}/docs/${page.relatedDocSlug})`,
-    `- [All Stack Blueprints](${base}/templates)`,
+    `- [Related tool](${base}/tools/${page.relatedToolSlug})`,
+    `- [Related guide](${base}/docs/${page.relatedDocSlug})`,
+    `- [All templates](${base}/templates)`,
     "",
   );
   return `${lines.join("\n").trimEnd()}\n`;

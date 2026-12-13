@@ -36,7 +36,7 @@ export interface BlogIndexViewProps {
 
 export function BlogIndexView({ posts }: BlogIndexViewProps) {
   useEffect(() => {
-    document.title = "Engineering Blog · Vapor";
+    document.title = "Engineering blog · Vapor";
   }, []);
 
   const visiblePosts = [...posts]
@@ -51,7 +51,7 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
             <VaporPlume size={14} />
             <span>Engineering</span>
           </div>
-          <h1 className="vb-title">Systems engineering behind coding agents</h1>
+          <h1 className="vb-title">How Vapor works</h1>
           <p className="vb-dek">
             Follow a coding session through a quota limit, compare tools for reviewing agent work,
             or try the browser experiments behind Vapor Music.
@@ -63,7 +63,7 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
                 {visiblePosts.length === 1 ? "published essay" : "published essays"}
               </span>
               <span className="vb-meta-sep">·</span>
-              <span>Raw Markdown mirrored at /blog/&lt;slug&gt;.md</span>
+              <span>Each article includes a Markdown version</span>
             </div>
             <div className="vb-meta-group">
               <a className="vb-pill-link" href="/blog/rss.xml">

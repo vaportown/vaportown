@@ -18,16 +18,15 @@ export function TemplatesIndexPage() {
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
-            / <span>AGENTS.md &amp; SKILL.md Templates</span>
+            / <span>Project templates</span>
           </nav>
           <div className="section-head">
             <h1 className="section-title">
-              Portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints
+              AGENTS.md, CLAUDE.md, and SKILL.md templates
             </h1>
             <p className="section-lead">
-              Production-tested repository instruction files under 800 tokens, .claude/settings.json
-              hook recipes, and progressive-disclosure CLI skills for Claude Code, Codex CLI,
-              Antigravity, and Cursor.
+              Choose a project you recognize. Check the commands and assumptions, then merge the
+              relevant lines with your own instructions. Each example includes a way to test it.
             </p>
           </div>
           <div className="cta-row">
@@ -55,7 +54,7 @@ export function TemplatesIndexPage() {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {TEMPLATE_NAV_ITEMS.length} stack blueprints · All &lt;800 tokens
+            {TEMPLATE_NAV_ITEMS.length} templates · Sizes estimated at four characters per token
           </div>
           <div className="section-head">
             <h2 className="section-title">Choose a language, framework, or workflow</h2>
@@ -88,7 +87,7 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
   const page = getTemplatePageBySlug(slug);
   useEffect(() => {
     if (!page) {
-      document.title = "Blueprint not found · Vapor";
+      document.title = "Template not found · Vapor";
       return;
     }
     applyDocumentMeta({
@@ -96,7 +95,7 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
       description: page.description,
       canonicalPath: page.path,
       ogImage: `/og/template-${page.slug}.png`,
-      ogAlt: `${page.title} blueprint card on Vapor`,
+      ogAlt: `${page.title} project template on Vapor`,
       ogType: "article",
       markdownHref: page.mdPath,
     });
@@ -105,12 +104,12 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
     return (
       <section className="panel t-paper">
         <div className="panel-inner">
-          <h1 className="docs-title">Stack blueprint not found.</h1>
+          <h1 className="docs-title">Template not found.</h1>
           <p className="docs-desc">
-            Browse all portable AGENTS.md, CLAUDE.md, and SKILL.md stack templates.
+            Browse project instructions, agent skills, and hooks.
           </p>
           <Link to="/templates" className="btn btn-primary">
-            All stack blueprints
+            All templates
           </Link>
         </div>
       </section>
@@ -154,7 +153,7 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
               params={{ slug: page.relatedToolSlug }}
               className="btn btn-primary"
             >
-              Audit token cost
+              Open related tool
             </Link>
           </div>
         </div>
@@ -163,18 +162,14 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {page.category} · ~{page.estimatedTokens} tokens · {page.compatibleHarnesses.join(" · ")}
+            {page.category} · ~{page.estimatedTokens} tokens · {page.clients.join(" · ")}
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Copy-paste blueprint files</h2>
+            <h2 className="section-title">Files to adapt</h2>
           </div>
           <p style={{ maxWidth: "76ch", fontSize: 15, lineHeight: 1.7, marginBottom: 18 }}>
             {page.summary}
           </p>
-
-          <div style={{ maxWidth: "78ch", marginBottom: 20 }}>
-            <CodeBlock title="install.sh" lang="bash" code={page.installCommand} />
-          </div>
 
           {page.files.map((file) => (
             <div key={file.filename} style={{ maxWidth: "78ch", marginBottom: 20 }}>
@@ -186,12 +181,20 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
 
       <section className="panel t-light">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Design rationale &amp; GitHub README badge</div>
+          <div className="eyebrow-quiet">Reviewed {page.reviewedAt} · Project setup</div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Why this structure stays portable and cache-friendly</h2>
+            <h2 className="section-title">What to check</h2>
           </div>
+          {page.testCommand && (
+            <div style={{ maxWidth: "78ch", marginBottom: 20 }}>
+              <CodeBlock title="Test with a sample event" lang="bash" code={page.testCommand} />
+            </div>
+          )}
+          <p style={{ marginBottom: 14 }}>
+            <a className="sl-link" href={page.reference.url}>{page.reference.title}</a>
+          </p>
           <ul style={{ maxWidth: "74ch", lineHeight: 1.7, marginBottom: 20 }}>
-            {page.whyItWorks.map((item, i) => (
+            {page.notes.map((item, i) => (
               <li key={i} style={{ marginBottom: 8 }}>
                 {item}
               </li>

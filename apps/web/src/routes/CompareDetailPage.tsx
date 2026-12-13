@@ -3,6 +3,7 @@
 
 import { Link } from "@tanstack/react-router";
 import { ShortcutText } from "@vaportown/ui";
+import { CompareTable } from "../components/CompareTable";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { COMPARE_PAGES, getComparisonBySlug } from "../data/comparisons";
@@ -17,7 +18,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <h1 className="docs-title">Comparison not found.</h1>
           <p className="docs-desc">
-            Choose a technical comparison from the stack comparison index.
+            Browse the comparison index to find another guide.
           </p>
           <Link to="/compare" className="btn btn-primary">
             Browse all comparisons
@@ -38,67 +39,29 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
     <>
       <section className="panel t-dark">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{page.eyebrow}</div>
+          <div className="eyebrow-quiet">{page.category} · Reviewed {page.reviewedAt}</div>
           <div className="section-head">
             <h1 className="section-title">{page.title}</h1>
             <p className="section-lead"><ShortcutText text={page.summary} /></p>
-            {page.source && <a className="sl-link" href={page.source.href}>{page.source.label}</a>}
           </div>
           <div className="cta-row">
             <Link to="/compare" className="btn">
-              <span>All stack comparisons</span>
+              <span>All comparisons</span>
             </Link>
             <a href={page.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Read Markdown</span>
             </a>
-            <Link
-              to="/tools/$slug"
-              params={{ slug: page.relatedToolSlug }}
-              className="btn"
-            >
-              <span>Interactive cost &amp; token calculator</span>
-            </Link>
+            <a className="btn" href="#matrix">Compare options</a>
           </div>
         </div>
       </section>
 
       <section className="panel t-paper" id="matrix">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Decision matrix</div>
           <div className="section-head">
-            <h2 className="section-title">Side-by-side architectural trade-offs</h2>
+            <h2 className="section-title">{page.table.title}</h2>
           </div>
-          <div className="doc-table-wrap">
-            <table className="doc-table cmp-table">
-              <thead>
-                <tr>
-                  {page.matrixHeaders.map((header) => (
-                    <th key={header}>{header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {page.matrixRows.map((row, rIdx) => (
-                  <tr key={rIdx}>
-                    {row.map((cell, cIdx) =>
-                      cIdx === 0 ? (
-                        <td key={cIdx}>
-                          <strong>{cell}</strong>
-                        </td>
-                      ) : (
-                        <td
-                          key={cIdx}
-                          data-label={page.matrixHeaders[cIdx]}
-                        >
-                          <ShortcutText text={cell} />
-                        </td>
-                      ),
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CompareTable {...page.table} />
         </div>
       </section>
 
@@ -125,13 +88,6 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                 {p && <ShortcutText text={p} />}
               </p>
             ))}
-            {sec.bullets && sec.bullets.length > 0 && (
-              <ul className="doc-bullets" style={{ maxWidth: "74ch", marginBottom: 16 }}>
-                {sec.bullets.map((b, bIdx) => (
-                  <li key={bIdx}><ShortcutText text={b} /></li>
-                ))}
-              </ul>
-            )}
             {sec.codeBlock && (
               <div style={{ maxWidth: "78ch", marginTop: 14 }}>
                 <CodeBlock
@@ -141,13 +97,19 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                 />
               </div>
             )}
+            {sec.references && (
+              <ul className="doc-bullets" style={{ marginTop: 16 }}>
+                {sec.references.map(([label, href]) => (
+                  <li key={href}><a href={href} className="sl-link">{label}</a></li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       ))}
 
       <section className="panel t-paper" id="faq">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Common questions</div>
           <div className="section-head">
             <h2 className="section-title">Frequently asked questions</h2>
           </div>
@@ -161,24 +123,9 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
           </div>
 
           <div className="cta-row" style={{ marginTop: 26 }}>
-            <Link to="/download" className="btn btn-primary">
-              <span>Download Vapor</span>
-              <NerdGlyph name="arrowRight" size="sm" />
-            </Link>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: page.relatedDocSlug }}
-              className="btn"
-            >
-              <span>Read setup guide</span>
-            </Link>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: page.relatedBlogSlug }}
-              className="btn"
-            >
-              <span>Read engineering essay</span>
-            </Link>
+            {page.related.map(([label, href]) => (
+              <a key={href} href={href} className="btn">{label}</a>
+            ))}
           </div>
 
           <nav
