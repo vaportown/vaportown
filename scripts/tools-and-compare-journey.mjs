@@ -347,6 +347,65 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03i-crawler-guidance.png");
 
+  async function checkColorPair(size) {
+    await page.goto(origin + "/tools/theme-contrast-checker");
+    const pair = page.getByRole("region", { name: "Check two colors" });
+    const status = pair.getByRole("status");
+    const ordinary = status.locator("dl div").filter({ hasText: /^AA normal text/ });
+    const text = pair.getByLabel("Text", { exact: true });
+    const bg = pair.getByLabel("Background", { exact: true });
+    await pair.waitFor();
+    assert.match(await status.innerText(), /4\.55:1/);
+    assert.match(await ordinary.innerText(), /Pass/);
+    await pair.getByRole("button", { name: "One step lighter" }).click();
+    assert.match(await status.innerText(), /4\.499:1/);
+    assert.match(await ordinary.innerText(), /Fail/);
+    await assertNoOverflow(page, "Contrast checker " + size);
+    if (output) {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      const clip = await pair.boundingBox();
+      assert.ok(clip);
+      await page.screenshot({ path: join(output, "contrast-" + size + ".png"), fullPage: true, clip });
+    }
+    await text.fill(" #888 ");
+    await bg.fill("000");
+    assert.match(await status.innerText(), /5\.92:1[\s\S]*-38\.6 Lc/);
+    await pair.getByRole("button", { name: "Swap colors" }).click();
+    assert.match(await status.innerText(), /5\.92:1[\s\S]*\+41\.0 Lc/);
+    await bg.fill("#dddddd88");
+    assert.equal(await bg.getAttribute("aria-invalid"), "true");
+    assert.match(await status.innerText(), /background color/);
+    assert.doesNotMatch(await status.innerText(), /5\.92:1|Pass/);
+    await assertNoOverflow(page, "Contrast checker recovery " + size);
+    await pair.getByLabel("Pick a background color").fill("#ffffff");
+    assert.equal(await bg.inputValue(), "#ffffff");
+    assert.match(await status.innerText(), /21\.00:1/);
+    assert.equal(await status.getByText("Pass", { exact: true }).count(), 4);
+    await text.fill("fff");
+    assert.match(await status.innerText(), /1\.00:1/);
+    assert.equal(await status.getByText("Fail", { exact: true }).count(), 4);
+    assert.equal(await page.locator("#tc-wcag-floor").inputValue(), "aa");
+    const matrix = page.locator("#contrast-matrix tbody");
+    assert.equal(await matrix.getByRole("row").count(), 1);
+    assert.match(await matrix.innerText(), /Fail \(APCA\)/);
+    await page.getByRole("button", { name: "All pairs (110)" }).click();
+    assert.equal(await matrix.getByRole("row").count(), 110);
+    await page.getByRole("button", { name: /Catppuccin 13%/ }).click();
+    assert.match(await matrix.innerText(), /4\.44:1/);
+    await page.locator(".vt-node-test summary").click();
+    assert.match(await page.locator(".vt-node-test pre").innerText(), /--vb-teal-ink/);
+    await page.locator("#tc-css-input").fill(":root { --ink: #000; --paper: #fff; }");
+    await page.getByRole("button", { name: "Infer pairs from CSS" }).click();
+    assert.equal(await matrix.getByRole("row").count(), 2);
+    assert.match(await matrix.innerText(), /21\.00:1/);
+    await page.locator("#tc-css-input").fill(":root { --ink: unknown; --paper: #fff; }");
+    assert.match(await matrix.innerText(), /Unavailable/);
+    assert.doesNotMatch(await matrix.innerText(), /1\.00:1/);
+    await page.getByRole("button", { name: "Five Vapor palettes in two modes" }).click();
+    await assertNoOverflow(page, "Theme checker " + size);
+  }
+  await checkColorPair("desktop");
+
   // 3. Unknown tool recovery path (/tools/no-such-tool -> Browse all tools -> /tools).
   await checkMissing("/tools/no-such-tool");
   await page.getByRole("heading", { level: 1, name: "Tool not found.", exact: true }).waitFor();
@@ -379,6 +438,7 @@ try {
 
   // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
   for (const [mdPath, ...markers] of [
+    ["/tools/theme-contrast-checker.md", "# Color contrast checker for WCAG 2.2 and APCA", "4.499:1 | Fail", "node --test theme-contrast.test.mjs"],
     ["/tools.md", "# Calculators for coding agent token costs, quotas, and context"],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
     ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -515,6 +575,7 @@ try {
 
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
+  await checkColorPair("phone");
   for (const route of [
     "/tools",
     "/tools/agent-cost-calculator",

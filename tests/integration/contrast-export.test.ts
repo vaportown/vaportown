@@ -29,7 +29,11 @@ it("the downloadable test reads the example stylesheets and reports the same fir
       ].join("\n"),
     };
     assert.ok(evaluateThemeContrast({ ...printOnly, minWcag: 4.5, minApca: 45 }).rows.every(row => !row.passes));
-    for (const preset of [printOnly, nested, readable, ...THEME_CONTRAST_PRESETS]) {
+    const justUnder = {
+      ...readable,
+      css: ":root { --paper: #fff; --ink: #01829b; }",
+    };
+    for (const preset of [printOnly, nested, readable, justUnder, ...THEME_CONTRAST_PRESETS]) {
       const limits = { minWcag: 4.5, minApca: 45 };
       const audit = evaluateThemeContrast({ ...preset, ...limits });
       assert.deepEqual(audit.parseErrors, []);
@@ -42,6 +46,9 @@ it("the downloadable test reads the example stylesheets and reports the same fir
       const trial = spawnSync(process.execPath, ["check.mjs"], { cwd, encoding: "utf8", env: {} });
       const output = trial.stdout + trial.stderr;
       assert.equal(trial.status, expected ? 1 : 0, output);
+      if (preset === justUnder) {
+        assert.match(output, /WCAG 4\.499\d*:1 < 4\.5:1/);
+      }
       if (expected) {
         const where = `${expected.palette}/${expected.polarity} ${expected.fgToken} on ${expected.bgToken}`;
         assert.ok(output.includes(where), output);

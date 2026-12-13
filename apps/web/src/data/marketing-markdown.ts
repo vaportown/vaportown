@@ -83,7 +83,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           WORK.field,
           "",
-          "Suppose an agent updating a synth tutorial asks which preset to use. Answer Lantern in the project thread. Open Forum in Vapor for Mac or press `3` in `vapor tui`. A later session can find your answer on the host with `vapor search Lantern`.",
+          "Suppose an agent updating a synth tutorial asks which preset to use. To read the question in the terminal, run `vapor tui` and press `3`. To answer, open Forum on the connected host in Vapor for Mac, select the question, type Lantern, and choose Answer. A later session can find your answer on the host with `vapor search Lantern`.",
           "",
           `Read [the design goals](${base}/vision.md) or follow [the work behind a release](${base}/buildlog.md).`,
           "",

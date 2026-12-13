@@ -270,3 +270,171 @@
     font-size: 19px;
   }
 }
+
+.vt-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px clamp(20px, 4vw, 52px);
+  align-content: start;
+  margin-top: 24px;
+}
+
+.vt-pair-feedback {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.vt-pair h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.vt-pair p,
+.vt-pair-note,
+.vt-pair dl {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.vt-pair-note {
+  max-width: 84ch;
+}
+
+.vt-pair-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vt-pair-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  margin-top: 14px;
+  align-items: end;
+  font-size: 14px;
+}
+
+.vt-swatch {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  margin-top: 4px;
+  gap: 6px;
+}
+
+.vt-swatch input {
+  height: 44px;
+  border: 1px solid var(--ink-dark-muted);
+  border-radius: var(--radius);
+  font-size: 16px;
+  padding-inline: 7px;
+  min-width: 0;
+}
+
+.vt-swatch input[type="color"] {
+  background: var(--paper);
+  width: 44px;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.vt-swatch input[aria-invalid="true"] {
+  border: 2px dashed;
+}
+
+.vt-pair-preview {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  border: 1px solid var(--rule-on-light);
+  border-radius: var(--radius);
+}
+
+.vt-pair-preview strong {
+  font-size: 24px;
+}
+
+.vt-pair-metrics,
+.vt-pair dl div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.vt-pair-metrics {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.vt-pair-metrics strong {
+  font: 600 24px/1.2 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.vt-pair dl div {
+  padding: 4px 0;
+  border-top: 1px solid var(--rule-on-light);
+}
+
+.vt-pair-metrics span,
+.vt-pair dd {
+  font-family: var(--font-mono);
+  margin: 0 0 0 auto;
+}
+
+.vt-theme-heading {
+  margin-top: 48px;
+}
+
+@media (max-width: 1160px) {
+  .vt-pair-inputs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .vt-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vt-pair-feedback {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .vt-pair dl {
+    font-size: 13px;
+  }
+
+  .vt-pair-inputs {
+    gap: 8px;
+  }
+
+  .vt-pair-preview {
+    padding-block: 8px;
+  }
+
+  .vt-pair-metrics strong {
+    font-size: 21px;
+  }
+}
+
+.vt-infer,
+.vt-node-test p {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+
+.vt-node-test summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  border-top: 1px solid var(--rule-on-light);
+}

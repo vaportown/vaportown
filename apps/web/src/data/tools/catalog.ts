@@ -4,8 +4,14 @@
 import { INSTALL, TRAIL_CHECK, TRAIL_FEE_EXAMPLE } from "../product";
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
 import {
+  COLOR_PAIR_PRESETS,
   THEME_CONTRAST_PRESETS,
+  apcaContrastLc,
+  formatLc,
+  parseSwatch,
+  wcagContrastRatio,
   evaluateThemeContrast,
+  formatWcagRatio,
   generateContrastNodeTest,
 } from "../../lib/theme-contrast";
 
@@ -1800,12 +1806,17 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[11]!,
     eyebrow: "Visual linting",
-    lead: "Test text and background colors in light and dark mode. Compare WCAG 2.2 ratios with a separate APCA target, inspect literal colors in an SVG, and export a Node test.",
+    lead: "Does your button label meet the WCAG contrast minimum? Pick two colors for a preview and a contrast ratio. To check a whole theme, paste your CSS below and export a Node test.",
     faqs: [
+      {
+        question: "Why does 4.499:1 fall short?",
+        answer:
+          "WCAG compares the ratio before rounding. On white, #01819b gives about 4.55:1. Change the green channel from 129 to 130 to get #01829b. That gives about 4.499:1. Both colors meet the AA minimum for large text. Only the first meets it for normal text.",
+      },
       {
         question: "Which WCAG ratio applies to my text?",
         answer:
-          "WCAG 2.2 criterion 1.4.3 sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
+          "WCAG 2.2 criterion 1.4.3 sets a minimum of 4.5:1 for normal text and 3:1 for large text, with exceptions such as logotypes. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
       },
       {
         question: "Why do the WCAG and APCA results differ?",
@@ -2135,6 +2146,8 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
     );
   } else if (tool.slug === "theme-contrast-checker") {
+    const gray = COLOR_PAIR_PRESETS[2];
+    const samples = [...COLOR_PAIR_PRESETS, { text: gray.background, background: gray.text }];
     const vaporPreset = THEME_CONTRAST_PRESETS[0]!;
     const audit = evaluateThemeContrast({
       css: vaporPreset.css,
@@ -2151,7 +2164,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
         const minWcagRow = subset.reduce((a, b) => (b.wcagRatio < a.wcagRatio ? b : a));
         const minApcaRow = subset.reduce((a, b) => (b.apcaAbs < a.apcaAbs ? b : a));
         modeSummaryLines.push(
-          `| **${palette}/${polarity}** | ${subset.length} | ${minWcagRow.wcagRatio.toFixed(2)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
+          `| **${palette}/${polarity}** | ${subset.length} | ${formatWcagRatio(minWcagRow.wcagRatio)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
         );
       }
     }
@@ -2162,6 +2175,22 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       minApca: 45,
     });
     header.push(
+      "## Check two colors",
+      "",
+      "Try these pairs in the [color contrast checker](" + base + tool.path + "). The ratio uses relative luminance. APCA assigns a sign according to which color belongs to the text.",
+      "",
+      "| Text | Background | WCAG ratio | AA normal text | APCA |",
+      "| --- | --- | ---: | --- | ---: |",
+      ...samples.map(({ text, background }) => {
+        const fg = parseSwatch(text)!;
+        const bg = parseSwatch(background)!;
+        const ratio = wcagContrastRatio(fg, bg);
+        const grade = ratio >= 4.5 ? "Pass" : "Fail";
+        return `| ${text} | ${background} | ${formatWcagRatio(ratio)}:1 | ${grade} | ${formatLc(apcaContrastLc(fg, bg))} |`;
+      }),
+      "",
+      "Use [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) for the minimum, or [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) for the higher target of 7:1 for normal text and 4.5:1 for large text. With translucent text or a changing background, inspect the [colors the browser paints](" + base + "/blog/dark-mode-contrast-linting).",
+      "",
       "## Example ratios for five palettes in light and dark mode",
       "",
       "| Theme mode | Evaluated pairs | Tightest WCAG 2.1 ratio | Tightest APCA W3 0.0.98G-4g Lc |",
