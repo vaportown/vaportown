@@ -163,7 +163,7 @@ const CARDS = [
   {
     file: "vapor-default.png",
     eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
-    title: "Run your coding agents on your own hardware",
+    title: "Run your swarm.",
     subtitle:
       "Launch Claude Code, Codex, and Antigravity on a Mac or Linux host. Follow the work across sessions.",
     pathLabel: "vapor.town",

@@ -53,7 +53,7 @@ try {
     assert.equal(response.status(), 404, path);
     await page.getByRole("heading", { level: 1, name: "404 Page not found", exact: true }).waitFor();
     await page.getByRole("link", { name: "Vapor home", exact: true }).click();
-    await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
+    await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
     await page.evaluate((path) => {
       history.pushState({}, "", path);
       dispatchEvent(new PopStateEvent("popstate", { state: history.state }));

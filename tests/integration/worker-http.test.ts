@@ -424,9 +424,20 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(trailMdBody.includes("Atuin Threads"));
       assert.ok(trailMdBody.includes("[Letta Trajectory](https://github.com/letta-ai/trajectory)"));
 
+      // Short installer redirects
+      const installShRes = await worker.fetch(new Request("https://vapor.town/install.sh"), env);
+      assert.equal(installShRes.status, 302);
+      assert.equal(
+        installShRes.headers.get("location"),
+        "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
+      );
+      const macDmgRes = await worker.fetch(new Request("https://vapor.town/download/mac.dmg"), env);
+      assert.equal(macDmgRes.status, 302);
+      assert.match(macDmgRes.headers.get("location") ?? "", /\/Vapor-.*-macos\.dmg$/);
+
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
-        ["/", "Run your coding agents on your own hardware", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
+        ["/", "Run your swarm.", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
         ["/forum", WORK.field, "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
         ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
         ["/harness", "`vapor sessions`"],

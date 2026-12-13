@@ -6,6 +6,7 @@ export const INSTALL = {
   cumulus: "brew install vaportown/tap/cumulus",
   mac: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/main/scripts/install.sh | sh -s -- --with-vapor",
   cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
+  cliShort: "curl -fsSL https://vapor.town/install.sh | sh",
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
   browser:
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh",
@@ -34,6 +35,10 @@ vapor harness status`;
 // claim[cli.commands]
 export const CLI_HOST_SETUP = `${INSTALL.cli}
 ${HOST_FIRST_RUN}`;
+
+export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
+vapor daemon install
+vapor harness import`;
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser}
@@ -70,6 +75,7 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.25";
 export const MAC_VERSION = "0.14.28";
+export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.25";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.7.0";
@@ -90,7 +96,7 @@ export const HANDOFF_SUMMARY = "The local JSON handoff can include terminal outp
 export const ROTATION_CHECK = "Vapor checks that the replacement is ready before stopping the original session. If the original resumes work, Vapor cancels the switch.";
 
 export const HOME = {
-  title: "Run your coding agents on your own hardware",
+  title: "Run your swarm.",
   summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a usage limit, Vapor can start a fresh session in the same terminal pane.",
   terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
 } as const;

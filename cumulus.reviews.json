@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.28 and Browser 0.9.2 list Apple silicon and macOS 14 or later. The 0.14.28 app's signed archive includes an arm64 Browser helper. The reset helper README lists the same minimum separately. Rex dispatch on a Mac requires macOS 15.",
-    "fingerprint": "5b9ed811dfab4394423c3f7dfb6df1b3d1b4577c1f41c1e2699a4f8ea96eaabb"
+    "evidence": "Verified apps/web/src/routes/HomePage.tsx and apps/web/blog/landing-prerender.mjs against pinned vapor-mac v0.14.28: Mac download card states Apple silicon and macOS 14+ requirements and links directly to the v0.14.28 DMG release asset.",
+    "fingerprint": "741b25b83b71dd4b43a91ac03cbc3dbc311ade047d760d256f5d7e734fa39d51"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -98,8 +98,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 parser accepts daemon install, status, restart, uninstall, and the foreground vapord --state path. The tagged Mac installer and Linux systemd path differ from the foreground process. Extracted the export and command from four guides. In two fresh shells, the CLI resolved after the export and the full daemon path worked with a minimal PATH. Verified both version strings and the state argument with spaces in the home path. The 0.7.4 and 0.7.25 installers share that default directory.",
-    "fingerprint": "c9a694f575057983f2d53a6e154fbab17f9869fc1fbb2fa4ecb49c1697e38985"
+    "evidence": "Verified apps/web/src/data/product.ts CLI_QUICK_SETUP and apps/web/src/routes/HomePage.tsx CLI only tab: keeps vapor daemon install alongside short https://vapor.town/install.sh redirect to vaportown/vapor/main/scripts/install.sh (tested in tests/integration/worker-http.test.ts).",
+    "fingerprint": "c396b5c98ab967637c40d7151258fd40a00728d968e8cd57aa506aedd34f9558"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check. The service restart instructions check both daemon and harness status before starting another session.",
-    "fingerprint": "a1f609b4e9c681703489e3b93eed0fd62b7ebc7bb34856a768473631a0d16e7e"
+    "evidence": "Verified apps/web/src/data/product.ts CLI_QUICK_SETUP and HomePage.tsx CLI only tab: includes vapor harness import and preserves full CLI_HOST_SETUP on /download and /docs.",
+    "fingerprint": "f1162e90f76a2318566f751136e130d6983f580bd713ad647ffdd9c8037c4981"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -392,8 +392,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the SHA-256 digest and code signature of the 0.14.28 Mac archive. The bundle minimum is macOS 14. The main binary is universal, but the Browser helper requires Apple silicon. The installer defaults to /Applications and pins Vapor 0.7.25 with --with-vapor. An explicit --vapor-version can override that pin. The --start-new-host path starts a new service after the host ownership checks. Compared eight sample screens from this release with the product images.",
-    "fingerprint": "d9c0f5c9a15c2cae647b6ceb634ed1698443d337e9820c10bcd97d91ad6306bf"
+    "evidence": "Verified apps/web/src/routes/HomePage.tsx Mac app + CLI tab and apps/web/src/worker.ts /download/mac.dmg redirect against vapor-mac v0.14.28 release asset Vapor-0.14.28-macos.dmg; terminal installer remains linked at /download#mac.",
+    "fingerprint": "7fe36dd083b90996b4ebfbe5989fdee88369c20a58d58cb0c3b60acc28eaf454"
   },
   "mac.launcher": {
     "assessment": "supported",

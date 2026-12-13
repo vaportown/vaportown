@@ -17,7 +17,7 @@ describe("buildBuildlogVelocityModel", () => {
     const dataset = JSON.parse(readFileSync(CANONICAL_PATH, "utf8")) as BuildlogDataset;
     const model = buildBuildlogVelocityModel(dataset);
 
-    assert.equal(model.dates.length, 8);
+    assert.equal(model.dates.length, 10);
     assert.deepEqual(model.dates, [
       "2026-12-04",
       "2026-12-05",
@@ -27,6 +27,8 @@ describe("buildBuildlogVelocityModel", () => {
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
     ]);
     assert.equal(model.totals.commits, dataset.stats.totalCommits);
     assert.equal(model.totals.insertions, dataset.stats.totalInsertions);

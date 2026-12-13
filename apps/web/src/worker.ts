@@ -50,6 +50,7 @@ import {
   compareSitemapPaths,
 } from "./data/compare-nav";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
+import { MAC_DMG_URL } from "./data/product";
 import {
   VLINT_NAV_ITEMS,
   getVlintNavItemBySlug,
@@ -619,6 +620,15 @@ export default {
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
     if (isRead) {
+      if (pathname === "/install.sh") {
+        return Response.redirect(
+          "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
+          302,
+        );
+      }
+      if (pathname === "/download/mac.dmg") {
+        return Response.redirect(MAC_DMG_URL, 302);
+      }
       if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
         return servePageNotFound(url, method, env.ASSETS);
       }

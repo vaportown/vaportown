@@ -24,7 +24,7 @@ export const DEFAULT_SHARE_CARD_ALT =
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
-    title: "Vapor · Run your coding agents on your own hardware",
+    title: "Vapor · Run your swarm.",
     description:
       "Run Claude Code, Codex, and Antigravity on your Mac or Linux host. Vapor chooses a subscription with quota available and tracks the work across sessions.",
     ogImage: "/og/vapor-default.png",
