@@ -488,14 +488,14 @@
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the engine manifest, script, and downloadable skill with 2be0052. The sample passed check and stdin inspection without diagnostics. Ran club seed 7 and lofi seed 29. The full generated scores parsed, both URL paths matched the scores, and retry preserved each session and submission ID. No submission URL was opened. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "e38e36885981f831c15e1cebd122697aeb59b4ee781af33c59bb560a42f81eee"
+    "evidence": "Compared the engine manifest, script, and downloadable skill with 2be0052. The sample passed check and stdin inspection without diagnostics. Ran club seed 7 and lofi seed 29. The full generated scores parsed, both URL paths matched the scores, and retry preserved each session and submission ID. No submission URL was opened.",
+    "fingerprint": "1564792a34cd569822f9f5535c3bb2d30280f734500960652573ffdec5143eb5"
   },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Seven First Light links agreed across three HTML and Markdown pairs. In 2.9.1 the 118 and 128 BPM runs gave 146 events in 8.136 and 7.5 seconds. The drum count changed from 88 to 108 under deep. Bass and piano stayed at 16 and 42. The four bars at 90 and 120 BPM kept 146 events. The timing audit passed 33,813 tap cases. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "84e524d583b5b43429bbcc0cbf77728002c82299ead4551559c854db50a733bd"
+    "evidence": "Seven First Light links agreed across three HTML and Markdown pairs. In 2.9.1 the 118 and 128 BPM runs gave 146 events in 8.136 and 7.5 seconds. The drum count changed from 88 to 108 under deep. Bass and piano stayed at 16 and 42. The four bars at 90 and 120 BPM kept 146 events. The timing audit passed 33,813 tap cases.",
+    "fingerprint": "6287613d1b5a72077c524cfffaf5af7fec0247240c5b8b67df293a273bd9b9d3"
   },
   "music.lessons": {
     "assessment": "supported",
@@ -506,8 +506,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Parsed the two fallback links from the built Music guide with scripts disabled. Both used the 2.9.1 directory and the same content suffix. Compared the served files with the release source at 2be0052. The route properties exercised valid and malformed link pairs. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "754c75ef196520b0a433acb345f2cfe805339a08f4e657d0b727bbdbedb90f5a"
+    "evidence": "Parsed the two fallback links from the built Music guide with scripts disabled. Both used the 2.9.1 directory and the same content suffix. Compared the served files with the release source at 2be0052. The route properties exercised valid and malformed link pairs.",
+    "fingerprint": "f142bd4d620b792f49b66c364e879db8dc0001a5c3fe667cff97f902951f59b1"
   },
   "music.sharing": {
     "assessment": "supported",
