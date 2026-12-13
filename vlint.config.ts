@@ -15,13 +15,14 @@
  *   vlint check --url https://vapor.town
  */
 import {
+  assertGuide,
   assertDenseTable,
   assertNoOverflow,
   assertReadableOverlay,
   assertSyntaxHighlighting,
   assertViewport,
 } from "./scripts/navigation-assertions.mjs";
-import { defineConfig, type Config } from "@vaportown/vlint";
+import { defineConfig, type Config, type StateSpec } from "@vaportown/vlint";
 
 const appOrigin = process.env.VAPOR_URL;
 
@@ -32,6 +33,20 @@ function routes(states: Config["states"]): Config["states"] {
     const route = typeof state === "string" ? { url: state } : state;
     return [name, { ready: "main h1", ...route }];
   }));
+}
+
+function overlayState(selector: string, open: NonNullable<StateSpec["steps"]>): StateSpec {
+  return {
+    url: "/harness",
+    live: true,
+    steps: open,
+    expect: async page => {
+      const overlay = page.locator(selector);
+      await overlay.waitFor({ state: "visible" });
+      await assertViewport(page, overlay);
+      await assertReadableOverlay(overlay);
+    },
+  };
 }
 
 export default defineConfig({
@@ -196,7 +211,7 @@ export default defineConfig({
     "legacy-vlint-redirect": "/ra",
     "vlint-doc": {
       url: "/vlint/docs/findings",
-      expect: (page) => assertSyntaxHighlighting(page, "vlint-doc"),
+      expect: (page) => assertGuide(page, "vlint-doc"),
     },
     buildlog: { url: "/buildlog", ready: "#velocity h1" },
     music: "/music",
@@ -204,15 +219,15 @@ export default defineConfig({
     "lab-icons": "/lab/icons",
     "docs-getting-started": {
       url: "/docs/getting-started",
-      expect: (page) => assertSyntaxHighlighting(page, "docs-getting-started"),
+      expect: (page) => assertGuide(page, "docs-getting-started"),
     },
     "docs-rex-dispatch": {
       url: "/docs/rex-task-dispatch",
-      expect: (page) => assertSyntaxHighlighting(page, "docs-rex-dispatch"),
+      expect: (page) => assertGuide(page, "docs-rex-dispatch"),
     },
     "docs-rotation": {
       url: "/docs/in-place-rotation",
-      expect: (page) => assertSyntaxHighlighting(page, "docs-rotation"),
+      expect: (page) => assertGuide(page, "docs-rotation"),
     },
     vocab: "/vocab",
     "vocab-term": "/vocab/segmented-control",
@@ -225,68 +240,25 @@ export default defineConfig({
     auth: "/auth",
     "not-found": { url: "/no-such-coordinate", status: 404 },
     "docs-menu": {
-      url: "/harness",
-      views: ["desktop", "901x640", "901x420"],
-      live: true,
-      steps: async (page) => {
+      ...overlayState(".ui-popover", async page => {
         await page.getByRole("navigation", { name: "Primary navigation" })
           .getByRole("button", { name: "Docs", exact: true }).click();
         await page.mouse.move(0, 0);
-      },
-      expect: async (page) => {
-        const overlay = page.locator(".ui-popover");
-        await assertViewport(page, overlay);
-        await assertReadableOverlay(overlay);
-      },
+      }),
+      views: ["desktop", "901x640", "901x420"],
     },
-    "appearance-menu": {
-      url: "/harness",
-      live: true,
-      steps: async (page) => {
-        await page.getByRole("button", { name: /^Appearance:/ }).click();
-        await page.mouse.move(0, 0);
-      },
-      expect: async (page) => {
-        const overlay = page.locator(".ui-appearance-popover");
-        await assertViewport(page, overlay);
-        await assertReadableOverlay(overlay);
-      },
-    },
+    "appearance-menu": overlayState(".ui-appearance-popover", async page => {
+      await page.getByRole("button", { name: /^Appearance:/ }).click();
+      await page.mouse.move(0, 0);
+    }),
     "mobile-navigation": {
-      url: "/harness",
+      ...overlayState(".ui-drawer", page =>
+        page.getByRole("button", { name: "Open navigation menu", exact: true }).click()),
       views: ["phone", "phone.dark", "narrow"],
-      live: true,
-      steps: async (page) => {
-        await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
-      },
-      expect: async (page) => {
-        const overlay = page.locator(".ui-drawer");
-        await assertViewport(page, overlay);
-        await assertReadableOverlay(overlay);
-      },
     },
-    "command-search": {
-      url: "/harness",
-      live: true,
-      steps: async (page) => {
-        await page.getByRole("button", { name: "Open command palette", exact: true }).click();
-      },
-      expect: async (page) => {
-        const overlay = page.locator(".ui-command-modal");
-        await assertViewport(page, overlay);
-        await assertReadableOverlay(overlay);
-      },
-    },
-    "keyboard-shortcuts": {
-      url: "/harness",
-      live: true,
-      steps: async (page) => { await page.keyboard.press("?"); },
-      expect: async (page) => {
-        const overlay = page.locator(".ui-shortcuts-modal");
-        await assertViewport(page, overlay);
-        await assertReadableOverlay(overlay);
-      },
-    },
+    "command-search": overlayState(".ui-command-modal", page =>
+      page.getByRole("button", { name: "Open command palette", exact: true }).click()),
+    "keyboard-shortcuts": overlayState(".ui-shortcuts-modal", page => page.keyboard.press("?")),
     "blog-weekly-limits": {
       url: "/blog/subscription-yield-measured-locally",
       ready: "#weekly-meter input",

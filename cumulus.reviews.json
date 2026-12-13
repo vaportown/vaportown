@@ -938,8 +938,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Chromium 159.0.8154.6, both vlint walks completed seven checkpoints. The manifesto walk exercised six proposals, the return calendar, a 1975 source, prompt filtering, phone width, and retry. The buildlog walk covered chart controls, source filters, and failure recovery. This is the interface replay the status row describes. The README links the journey and screenshot comparison. The pinned 0.9.2 runner exercised the edited piano roll, the other phone lessons, and the full Music walk in Chromium 159.",
-    "fingerprint": "f91ff0f02ba45c368d44d93b81e76973088a7b11151df1932f1a43f7f0b2b811"
+    "evidence": "All 39 installed files matched the 0.9.3 release tarball. On Chromium 159.0.8154.6 with playwright-core 1.65.1, look opened a loopback URL without a project. The receipt reached 356px in the 320px view and fit the 390px view. The guide’s paper and shipping states passed at both widths. Without states, check, snap, and diff each exited 2. With the fitted receipt all three exited 0 and diff found two unchanged views. A TypeScript config imported relative views and selected the first by default and both with --at all. The release help and README at c7638ee8 match the guide. I exercised app.command, timeout, storage, session, cookies, and accept. README links to the comparison of a browser journey and an image comparison. The receipt journey caught an incorrect total and verified focus after closing Shipping.",
+    "fingerprint": "6469ab7111335594246572aa29b04d8ae3c11a9b1d2d1240653c0864f48ec061"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -956,8 +956,8 @@
   "tools.vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared all 27 summaries with the 0.9.2 reference, inspector, observer, contrast code, and browser test assertions. The release, site, and contract name each kind once in the same order. The size retry can produce busy. The overlay check recognizes nodes in the document. The combobox check includes an option outside its list.",
-    "fingerprint": "ba4c4ae12842daac62d0b5986d2a23345f19fbbdf8d2433f898a395144ffae12"
+    "evidence": "All 27 finding names and summaries agreed across the vlint page and findings guide in HTML and Markdown and matched the 0.9.3 rules and examples at c7638ee8. The broken receipt produced page-scroll at 320px and the fitted receipt passed. Chromium 159 flagged only Third build in both example views. A stretched PNG and a hidden Vite overlay produced image and error-overlay. The 24px, SVG, and contain controls passed. Both images and the outline showed a fixed dialog opened by expect.",
+    "fingerprint": "19515d864cc2fe54432ed078d019eee020887bbf9f7f2ca7297d14aa9bc4b1b1"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -986,8 +986,8 @@
   "tools.vlint.limits": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In vlint 0.9.2 on Chromium 159, a 12,474px page gave a 12,000px PNG, 12 JSON findings and ten text rows plus two more. A faint label at y=12,320 appeared only in the outline. A late layout change refreshed the 1,282px PNG, footer coordinate, outline, and price contrast finding. Guards against repeated steps and assertions passed. Two size changes or a failed replacement read gave busy without a full image or contrast result.",
-    "fingerprint": "9e5b81ea54b40cb7c7b311dc7a5f01f0b44a8959bb90e1e931c66e87ed9162ef"
+    "evidence": "On a 390 by 12,800px fixture, vlint 0.9.3 saved a 390 by 12,000px full image. JSON reported twelve identical faint labels. The text report named ten and counted two more. A label at 12,384px stayed outside the contrast sample. One height change refreshed the outline and both images, moved the footer to 1,416px, and measured the new price at 1.9:1. Two changes produced busy, the second outline and viewport image, and no contrast sample or full image. Each case ran its step and assertion once.",
+    "fingerprint": "98a25e63971106f62ac1a392469988fc0d85011dcfcdf37df6006b3d6e6dd78e"
   },
   "tools.vlint.pixels": {
     "assessment": "supported",

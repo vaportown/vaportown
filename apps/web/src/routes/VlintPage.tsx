@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import "../styles/tools.css";
 import { CodeBlock } from "../components/CodeBlock";
+import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { REPOS } from "../data/product";
@@ -361,7 +362,7 @@ export function VlintLandingPage() {
 
 export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }) {
   const doc = getVlintDocBySlug(slug);
-  const [viewMode, setViewMode] = useState<"editorial" | "markdown">("editorial");
+  const [viewMode, setViewMode] = useGuideFormat();
 
   if (!doc) {
     return (
@@ -388,31 +389,9 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
           <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>
             <div className="docs-header">
               <div className="eyebrow-quiet">vlint · {doc.group}</div>
-              <h1 className="docs-title">{doc.title}</h1>
+              <h1 className="docs-title" tabIndex={-1}>{doc.title}</h1>
               <p className="docs-desc">{doc.lead}</p>
-              <div className="docs-meta-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
-                <a href="#vlint-guides" className="sl-chip-btn guide-jump">All guides</a>
-                <button
-                  type="button"
-                  className="sl-chip-btn"
-                  data-active={viewMode === "editorial"}
-                  aria-pressed={viewMode === "editorial"}
-                  onClick={() => setViewMode("editorial")}
-                >
-                  Formatted
-                </button>
-                <button
-                  type="button"
-                  className="sl-chip-btn"
-                  data-active={viewMode === "markdown"}
-                  aria-pressed={viewMode === "markdown"}
-                  onClick={() => setViewMode("markdown")}
-                >
-                  Markdown
-                </button>
-                <a href={doc.mdPath} className="sl-chip-btn">
-                  Raw .md
-                </a>
+              <GuideActions index="#vlint-guides" path={doc.mdPath} value={viewMode} onChange={setViewMode}>
                 <Link
                   to="/blog/$slug"
                   params={{ slug: "visual-linting-without-screenshots" }}
@@ -420,7 +399,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
                 >
                   Engineering essay →
                 </Link>
-              </div>
+              </GuideActions>
             </div>
 
             {viewMode === "markdown" ? (
@@ -468,10 +447,10 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
             </nav>
           </article>
 
-          <aside id="vlint-guides" className="docs-sidebar" aria-label="vlint documentation navigation">
+          <aside id="vlint-guides" tabIndex={-1} className="docs-sidebar" aria-label="vlint documentation navigation">
             <div className="docs-group">
               <div className="docs-group-label">vlint guides</div>
-              <Link to="/vlint" className="docs-nav-link">
+              <Link to="/vlint" activeOptions={{ exact: true }} className="docs-nav-link">
                 ← Overview
               </Link>
             </div>

@@ -5301,8 +5301,8 @@
     "vlint.version-page": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "VLINT_VERSION = \"0.9.2\"",
-      "after": "VLINT_VERSION = \"0.9.3\"",
+      "before": "VLINT_VERSION = \"0.9.3\"",
+      "after": "VLINT_VERSION = \"0.9.4\"",
       "expect": [
         "tools.vlint"
       ]
@@ -5310,8 +5310,8 @@
     "vlint.version-source": {
       "repository": "vlint",
       "path": "package.json",
-      "before": "\"version\": \"0.9.2\"",
-      "after": "\"version\": \"0.9.3\"",
+      "before": "\"version\": \"0.9.3\"",
+      "after": "\"version\": \"0.9.4\"",
       "expect": [
         "tools.vlint"
       ],
@@ -5321,8 +5321,8 @@
     },
     "vlint.release-url": {
       "path": "package.json",
-      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.2/vaportown-vlint-0.9.2.tgz",
-      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz",
+      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz",
+      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz",
       "expect": [
         "tools.vlint"
       ],

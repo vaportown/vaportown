@@ -19,7 +19,7 @@ npx --no-install vlint check --url "$VAPOR_URL"
 
 Run the visual check after changing shared UI, navigation, or layout. To check the published site, use `npx --no-install vlint check --url https://vapor.town`. Inspect contrast, overflow, and focus findings. The states and API mocks live in [vlint.config.ts](../../vlint.config.ts). Each journey writes its own images to `VLINT_WALK_DIR` under `.vlint/walks/`. Review the images alongside the replay log. Use the [separate preview for Music](#vapor-music). Stop each server when the checks finish.
 
-`@vaportown/vlint` is pinned to the immutable v0.9.2 release (SHA-256 `59f70c7a39850c14dd741dd9ee0bf2a7a8330ddd59f8da40919442fe8891e761`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
+`@vaportown/vlint` is pinned to the immutable v0.9.3 release (SHA-256 `40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b7`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
 
 ## Billing and device pairing
 

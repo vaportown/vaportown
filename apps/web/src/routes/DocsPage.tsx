@@ -1,11 +1,12 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
 import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
+import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { TerminalFrame } from "../components/TerminalFrame";
@@ -42,7 +43,7 @@ function withInlineCode(text: string): ReactNode {
 
 export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
   const doc = getDocBySlug(slug);
-  const [viewMode, setViewMode] = useState<"editorial" | "markdown">("editorial");
+  const [viewMode, setViewMode] = useGuideFormat();
 
   if (!doc) {
     return (
@@ -63,79 +64,21 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
 
   return (
     <section className="panel t-paper">
-      <VaporWatermark variant="docs" />
+      <VaporWatermark />
       <div className="panel-inner">
         <div className="docs-shell" style={{ marginTop: 0 }}>
-          <aside className="docs-sidebar" aria-label="Documentation navigation">
-            {DOC_GROUPS.map((group) => {
-              const items = DOC_PAGES.filter((page) => page.group === group);
-              if (items.length === 0) return null;
-              return (
-                <div className="docs-group" key={group}>
-                  <h2 className="docs-group-label">{group}</h2>
-                  <ul className="docs-nav-list">
-                    {items.map((item) => (
-                      <li key={item.slug}>
-                        <Link
-                          to="/docs/$slug"
-                          params={{ slug: item.slug }}
-                          className="docs-nav-link"
-                          data-active={item.slug === doc.slug}
-                        >
-                          <span>{item.navLabel}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-
-            <div className="docs-machine-box">
-              <div className="docs-group-label">Machine-readable</div>
-              <a href={doc.mdPath} className="btn">
-                <span>Raw .md</span>
-              </a>
-              <a href="/llms.txt" className="btn">
-                <span>/llms.txt</span>
-              </a>
-            </div>
-          </aside>
-
           <article className="docs-article">
             <header className="docs-header">
               <div className="eyebrow-quiet">
-                {doc.eyebrow} · {doc.path}
+                {doc.eyebrow}
               </div>
-              <h1 className="docs-title">{doc.title}</h1>
+              <h1 className="docs-title" tabIndex={-1}>{doc.title}</h1>
               <p className="docs-desc"><ShortcutText text={doc.description} /></p>
-              <div className="docs-actions">
-                <button
-                  type="button"
-                  className={
-                    viewMode === "editorial" ? "btn btn-primary" : "btn"
-                  }
-                  onClick={() => setViewMode("editorial")}
-                >
-                  <span>Structured view</span>
-                </button>
-                <button
-                  type="button"
-                  className={
-                    viewMode === "markdown" ? "btn btn-primary" : "btn"
-                  }
-                  onClick={() => setViewMode("markdown")}
-                >
-                  <span>Markdown view</span>
-                </button>
-                <a href={doc.mdPath} className="btn">
-                  <span>Raw .md</span>
-                </a>
-              </div>
+              <GuideActions index="#vapor-guides" path={doc.mdPath} value={viewMode} onChange={setViewMode} />
             </header>
 
             {viewMode === "markdown" ? (
-              <MarkdownView markdown={fullMarkdown} />
+              <CodeBlock code={fullMarkdown} lang="markdown" title={doc.slug + ".md"} />
             ) : (
               doc.sections.map((section) => (
                 <section
@@ -267,6 +210,35 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
               )}
             </nav>
           </article>
+
+          <aside id="vapor-guides" tabIndex={-1} className="docs-sidebar" aria-label="Documentation navigation">
+            {DOC_GROUPS.map((group) => {
+              const items = DOC_PAGES.filter((page) => page.group === group);
+              if (items.length === 0) return null;
+              return (
+                <div className="docs-group" key={group}>
+                  <h2 className="docs-group-label">{group}</h2>
+                  <ul className="docs-nav-list">
+                    {items.map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          to="/docs/$slug"
+                          params={{ slug: item.slug }}
+                          className="docs-nav-link"
+                          data-active={item.slug === doc.slug}
+                          aria-current={item.slug === doc.slug ? "page" : undefined}
+                        >
+                          <span>{item.navLabel}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+
+            <a href="/llms.txt" className="docs-nav-link">/llms.txt</a>
+          </aside>
         </div>
       </div>
     </section>
