@@ -6,34 +6,34 @@
     <meta name="theme-color" content="#232323" />
     <meta
       name="description"
-      content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV."
+      content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks."
     />
-    <title>Vapor Music · Browser synth, chord progressions, and URL scores</title>
+    <title>Vapor Music · Write, play, and share a score</title>
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <link rel="canonical" href="https://vapor.town/music" />
-    <link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />
+    <link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />
     <meta property="og:site_name" content="Vapor" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vapor Music · Browser synth, chord progressions, and URL scores" />
-    <meta property="og:description" content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV." />
+    <meta property="og:title" content="Vapor Music · Write, play, and share a score" />
+    <meta property="og:description" content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks." />
     <meta property="og:url" content="https://vapor.town/music" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll" />
+    <meta property="og:image:alt" content="Vapor Music, a sequencer you can share in a link" />
     <meta property="og:video" content="https://vapor.town/og/vapor-music.mp4" />
     <meta property="og:video:secure_url" content="https://vapor.town/og/vapor-music.mp4" />
     <meta property="og:video:type" content="video/mp4" />
     <meta property="og:video:width" content="1200" />
     <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vapor Music · Browser synth, chord progressions, and URL scores" />
-    <meta name="twitter:description" content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV." />
+    <meta name="twitter:title" content="Vapor Music · Write, play, and share a score" />
+    <meta name="twitter:description" content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks." />
     <meta name="twitter:image" content="https://vapor.town/og/vapor-music.png" />
-    <meta name="twitter:image:alt" content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vapor Music","applicationCategory":"MultimediaApplication","operatingSystem":"All","url":"https://vapor.town/music","image":"https://vapor.town/og/vapor-music.png","description":"Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <meta name="twitter:image:alt" content="Vapor Music, a sequencer you can share in a link" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vapor Music","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser with Web Audio","url":"https://vapor.town/music","image":"https://vapor.town/og/vapor-music.png","description":"Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/style.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/live.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
@@ -41,9 +41,10 @@
     <link rel="stylesheet" href="__MUSIC_BASE__/open/hook.css" />
   </head>
   <body>
-    <nav class="product-bar" aria-label="Vapor Town">
-      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor Town</a>
+    <nav class="product-bar" aria-label="Vapor">
+      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor</a>
       <span aria-current="page">Music</span>
+      <a class="lessons" href="/music/docs#lessons">Lessons</a>
       <a class="docs" href="/music/docs">Docs</a>
       <a class="source" href="https://github.com/vaportown/vapor-music">Source</a>
     </nav>

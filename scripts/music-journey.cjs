@@ -433,6 +433,86 @@ async function verifyExport(page) {
   await tap(page, 'close');
 }
 
+async function verifyLessons(browser, watch) {
+  const mobile = {viewport: {width: 320, height: 700}, hasTouch: true};
+  const context = await browser.newContext(mobile);
+  await watch(context);
+  try {
+    const page = await context.newPage();
+    await page.goto(base + '/music/docs#lessons');
+    const exercises = page.locator('#lessons a[href^="/music/"]');
+    assert.equal(new Set(await exercises.evaluateAll(links => links.map(a => a.pathname))).size, 18);
+    await page.locator('#lessons a[href="/music/dorian-scale"]').click();
+    await ready(page);
+    const initial = await field(page, 'score');
+    assert.match(initial, /Bb4.*\/Dorian=.*B4/);
+    assert.equal(await page.locator('#autoplay').isChecked(), false);
+    await tap(page, 'play');
+    await sounding(page);
+    await tap(page, 'play');
+    assert.equal(page.url(), base + '/music/dorian-scale');
+    await tap(page, 'lesson-open');
+    const dialog = page.getByRole('dialog', {name: /Dorian/});
+    await dialog.waitFor();
+    assert.deepEqual(await dialog.locator('figcaption').allTextContents(), ['D F G A B♭', 'D F G A B']);
+    await image(page, 'dorian-lesson-320.png');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lesson-open');
+    assert.equal(await field(page, 'score'), initial);
+
+    await page.goto(base + '/music/circle-of-fifths');
+    await ready(page);
+    await tap(page, 'lesson-open');
+    const links = page.locator('#lesson .fifths a');
+    assert.equal(await links.count(), 12);
+    for (const link of await links.all()) await link.click({trial: true});
+    await image(page, 'fifths-320.png');
+    const [neighbor] = await Promise.all([context.waitForEvent('page'), links.nth(1).click()]);
+    await ready(neighbor);
+    assert.match(await field(neighbor, 'score'), /First=key:G;.+=key:D;/);
+    await neighbor.close();
+
+    await page.goto(base + '/music/tap-tempo');
+    await ready(page);
+    // Send the taps through the actual button. Control only the timestamps,
+    // with a pause between readings, so a slow renderer cannot change the beat.
+    const tempos = await page.evaluate(() => {
+      const results = [];
+      for (const t of [0, 600, 4000, 4500, 8000, 8250]) {
+        Object.defineProperty(performance, 'now', {value: () => t, configurable: true});
+        try { document.querySelector('#tap-bpm-btn').click(); }
+        finally { delete performance.now; }
+        results.push(Number(window.vaporMusic.text.match(/\/tempo=(\d+)/)?.[1] ?? 100));
+      }
+      return results;
+    });
+    assert.deepEqual(tempos, [100, 100, 100, 120, 120, 200]);
+    assert.equal(await page.locator('#tap-reading').textContent(), 'Measured 240.0 BPM · score 200 BPM');
+    assert.doesNotMatch(await page.locator('#meta').textContent(), /C major/);
+    await image(page, 'tapped-tempo-320.png');
+
+    await page.goto(base + '/music/dorian-scale?prompt=slow%20jazz');
+    await ready(page);
+    assert.equal(await page.locator('#prompt').inputValue(), 'slow jazz');
+    assert.notEqual(await field(page, 'score'), initial);
+    assert.equal(await page.locator('#lesson-pattern').isVisible(), false);
+  } finally {
+    await context.close();
+  }
+  const withoutScripts = await browser.newContext({...mobile, javaScriptEnabled: false});
+  try {
+    const page = await withoutScripts.newPage();
+    await page.goto(base + '/music/midi-editor');
+    await page.locator('noscript article h1').waitFor();
+    assert.equal(await page.locator('#play').isVisible(), false);
+    assert.equal(await page.locator('#lesson-open').isVisible(), false);
+    assert.match(await page.locator('noscript article').innerText(), /import a \.mid file/);
+    await image(page, 'midi-instructions-320.png');
+  } finally {
+    await withoutScripts.close();
+  }
+}
+
 async function run() {
   const browser = await launchMusicBrowser();
   const exceptions = [], foreign = [];
@@ -441,6 +521,8 @@ async function run() {
     await synthOnly(context, foreign);
   };
   try {
+    if (!process.argv.includes('--hooks')) await verifyLessons(browser, watch);
+    if (process.argv.includes('--lessons')) return;
     await verifyHooks(browser);
     if (process.argv.includes('--hooks')) return;
     const context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: true});
