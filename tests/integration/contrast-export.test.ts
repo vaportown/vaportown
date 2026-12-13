@@ -33,11 +33,21 @@ it("the downloadable test reads the example stylesheets and reports the same fir
       ...readable,
       css: ":root { --paper: #fff; --ink: #01829b; }",
     };
-    for (const preset of [printOnly, nested, readable, justUnder, ...THEME_CONTRAST_PRESETS]) {
+    const sample = THEME_CONTRAST_PRESETS[0]!;
+    const adjusted = { ...sample, css: sample.css.replace("#f2784b", "#f77c50") };
+    for (const preset of [printOnly, nested, readable, justUnder, adjusted, ...THEME_CONTRAST_PRESETS]) {
       const limits = { minWcag: 4.5, minApca: 45 };
       const audit = evaluateThemeContrast({ ...preset, ...limits });
       assert.deepEqual(audit.parseErrors, []);
       const expected = audit.rows.find((row) => !row.passes);
+      if (preset === sample || preset === adjusted) {
+        const row = audit.rows.find((r) =>
+          r.palette === "paper" && r.polarity === "dark" && r.fgToken === "--vb-rust-ink"
+        );
+        assert.ok(row);
+        const values = [row.wcagRatio.toFixed(2), row.apcaLc.toFixed(1), audit.passingChecks];
+        assert.deepEqual(values, preset === sample ? ["4.94", "-44.3", 109] : ["5.16", "-46.4", 110]);
+      }
       const source = generateContrastNodeTest({
         cssPath: "tokens.css", palettes: audit.palettes, pairs: preset.pairs, ...limits,
       });
