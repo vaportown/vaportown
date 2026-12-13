@@ -6954,9 +6954,9 @@
       ]
     },
     "weather.position-grid": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
+      "path": "packages/seascape/src/open-ocean-stage.ts",
       "before": "const lat = snapToWeatherGrid(pos.coords.latitude);",
-      "after": "const lat = Number(pos.coords.latitude.toFixed(1));",
+      "after": "const lat = pos.coords.latitude;",
       "expect": [
         "site.weather"
       ],
@@ -6964,8 +6964,8 @@
     },
     "weather.stage-match": {
       "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "weather_matched: liveSummary.weatherMatched,\n          cloud_formation:",
-      "after": "weather_matched: false,\n          cloud_formation:",
+      "before": "weather_matched: false,\n          cloud_formation:",
+      "after": "weather_matched: true,\n          cloud_formation:",
       "expect": [
         "site.weather"
       ],
@@ -7076,6 +7076,7 @@
       "after": "freshInputPerM: 5, cacheReadPerM: 0.2, cacheWritePerM: 5, outputPerM: 20,",
       "expect": [
         "pricing.claude.cache",
+        "pricing.example.context",
         "pricing.example.opus",
         "pricing.reference",
         "trail.tiers"
@@ -7138,8 +7139,8 @@
     },
     "weather.metal-extra-field": {
       "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),",
-      "after": "hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),\n            longitude: 0,",
+      "before": "hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),",
+      "after": "hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),\n            longitude: 0,",
       "expect": [
         "site.weather"
       ],
@@ -7710,6 +7711,860 @@
       "after": "const other = makeGroup(\"Other work\");",
       "expect": [],
       "expectBroken": []
+    },
+    "weather.client-cell": {
+      "path": "packages/seascape/src/local-weather.ts",
+      "before": "export const WEATHER_GRID_DEG = 0.25;",
+      "after": "export const WEATHER_GRID_DEG = 0.5;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.client-round": {
+      "path": "packages/seascape/src/local-weather.ts",
+      "before": "if (!Number.isFinite(deg)) return 0;",
+      "after": "return deg;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.server-round": {
+      "path": "apps/web/src/server/weather.ts",
+      "before": "const snappedLon = snap(lo);",
+      "after": "const snappedLon = lo;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.server-cache-cell": {
+      "path": "apps/web/src/server/weather.ts",
+      "before": "weather.vapor.internal/v1/${cell.lat}/${cell.lon}",
+      "after": "weather.vapor.internal/v1/shared",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.event-shape": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "weather_matched: BOOL,",
+      "after": "weather_matched: BOOL, latitude: MS,",
+      "expect": [
+        "site.telemetry",
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.grid-control": {
+      "path": "tests/integration/weather-route.test.ts",
+      "before": "snaps any position to the same cell the browser would send",
+      "after": "checks a server coordinate",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.static-entry": {
+      "path": "apps/web/src/not-found.ts",
+      "before": "if (ocean) startNotFoundOcean(ocean);",
+      "after": "if (ocean) ocean.remove();",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.route-entry": {
+      "path": "apps/web/src/routes/NotFoundPage.tsx",
+      "before": "if (ocean.current) return startNotFoundOcean(ocean.current);",
+      "after": "if (ocean.current) return;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.weather-disabled": {
+      "path": "apps/web/src/lib/not-found-ocean.ts",
+      "before": "if (active) dispose = mountOpenOceanStage(stage).dispose;",
+      "after": "if (active) dispose = mountOpenOceanStage(stage, { weatherUrl: null }).dispose;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.forecast-default": {
+      "path": "packages/seascape/src/open-ocean-stage.ts",
+      "before": "const weatherUrl = options.weatherUrl === undefined ? \"/api/weather\" : options.weatherUrl;",
+      "after": "const weatherUrl = options.weatherUrl ?? null;",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.forecast-auto": {
+      "path": "packages/seascape/src/open-ocean-stage.ts",
+      "before": "void fetch(weatherUrl, {",
+      "after": "void fetch(\"/different\", {",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.scene-hour": {
+      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
+      "before": "timeOfDayHours: mood.timeOfDayHours,",
+      "after": "timeOfDayHours: new Date().getHours(),",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.provider": {
+      "path": "apps/web/src/server/weather.ts",
+      "before": "const FORECAST_ENDPOINT = \"https://api.met.no/weatherapi/locationforecast/2.0/complete\";",
+      "after": "const FORECAST_ENDPOINT = \"https://example.org/\";",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": [
+        "site.weather"
+      ]
+    },
+    "weather.cache-write": {
+      "path": "apps/web/src/server/weather.ts",
+      "before": "await deps.cache?.put(\n          cacheKey,",
+      "after": "await deps.cache?.put(\n          \"shared\",",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.worker-fetch": {
+      "path": "apps/web/src/worker.ts",
+      "before": "fetch: env.__weatherFetch ?? ((input, init) => fetch(input, init)),",
+      "after": "fetch: (input) => fetch(input),",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.page-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "uses an approximate location from Cloudflare",
+      "after": "uses a GPS reading at startup",
+      "expect": [
+        "site.weather"
+      ]
+    },
+    "weather.scene-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "a preset time of day.",
+      "after": "your local time of day.",
+      "expect": [
+        "site.weather"
+      ]
+    },
+    "weather.weather-label": {
+      "path": "packages/seascape/src/open-ocean-stage.ts",
+      "before": "Back to live",
+      "after": "Reset sky",
+      "expect": [],
+      "expectBroken": []
+    },
+    "missions.release-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "for Apple silicon or Linux](${REPOS.vapor}/releases/tag/v${CLI_VERSION})",
+      "after": "for Apple silicon or Linux](${REPOS.vapor}/releases/latest)",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.refill-hours": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "back to 200 in 36 hours",
+      "after": "back to 200 in 24 hours",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.spare-price": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "If the model has no reference price",
+      "after": "If the model has a reference price",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "trigger.help-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "/docs/notifications.md) to inspect an answer",
+      "after": "/docs/events.md) to inspect an answer",
+      "expect": [
+        "cli.trigger-test"
+      ]
+    },
+    "trigger.list-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "vapor trigger ls",
+      "after": "vapor trigger list",
+      "expect": [
+        "cli.trigger-test"
+      ]
+    },
+    "rex.routing-url": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "curl -fsS http://127.0.0.1:7845/v1/routing",
+      "after": "curl -fsS http://127.0.0.1:7845/v2/routing",
+      "expect": [
+        "rex.rules"
+      ]
+    },
+    "commands.default-ui": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "with no arguments to open the full-screen",
+      "after": "with --help to open the full-screen",
+      "expect": [
+        "cli.commands"
+      ]
+    },
+    "platforms.getting-started": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "x86-64 Linux, or ARM64 Linux",
+      "after": "x86-64 Linux, or 32-bit Linux",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "commands.no-args": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "return Ok(Command::Tui {\n            override_graphics: None,\n        });",
+      "after": "return Ok(Command::Help);",
+      "expect": [
+        "cli.commands"
+      ],
+      "expectBroken": [
+        "cli.commands"
+      ]
+    },
+    "browser.webkit-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Chrome extensions, and DevTools performance traces are unsupported.",
+      "after": "Chrome extensions, and DevTools performance traces are supported.",
+      "expect": [
+        "browser.install"
+      ]
+    },
+    "browser.extension-choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Testing a Chromium extension needs a different browser.",
+      "after": "A Chromium extension can run in this browser.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.gateway-runtime": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The process executing `vapor-browser` also needs the",
+      "after": "The process executing `vapor-browser` can omit the",
+      "expect": [
+        "browser.install"
+      ]
+    },
+    "browser.engine-source": {
+      "repository": "browser",
+      "path": "README.md",
+      "before": "Chrome-only sites, Chrome extensions, and DevTools performance traces are unavailable",
+      "after": "Chrome extensions work in the desktop browser",
+      "expect": [
+        "browser.install"
+      ],
+      "expectBroken": [
+        "browser.install"
+      ]
+    },
+    "browser.profile-engine": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "let webView = WKWebView(frame: rect, configuration: config)",
+      "after": "let webView = WKWebView(frame: rect)",
+      "expect": [
+        "browser.install"
+      ],
+      "expectBroken": [
+        "browser.install"
+      ]
+    },
+    "browser.share-session": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "reuse that session, hand off 2FA",
+      "after": "each get a new session, hand off 2FA",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.profile-summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Agents can share that sign-in across tabs",
+      "after": "Agents must sign in separately in each tab",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.private-store": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "store = WKWebsiteDataStore.nonPersistent()",
+      "after": "store = WKWebsiteDataStore.default()",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": [
+        "browser.commands"
+      ]
+    },
+    "browser.passkey-scope": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/PasskeyAuthenticator.swift",
+      "before": "if candidates.count == 1, let saved = candidates[0].origin",
+      "after": "if !allowed.isEmpty, candidates.count == 1, let saved = candidates[0].origin",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": []
+    },
+    "browser.passkey-help": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "if it is the only matching passkey",
+      "after": "even if several passkeys match",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.poll-handoff": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/SessionCommands.swift",
+      "before": "case (\"handoff\", \"status\"): operation = .status",
+      "after": "case (\"handoff\", \"check\"): operation = .status",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": [
+        "browser.commands"
+      ]
+    },
+    "browser.poll-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "vapor-browser handoff status REQUEST_ID",
+      "after": "vapor-browser handoff status TAB_ID",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.local-service": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Keep the default loopback listener",
+      "after": "Change the default loopback listener",
+      "expect": [
+        "browser.utilities"
+      ]
+    },
+    "browser.host-check": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "by rejecting foreign Host headers.",
+      "after": "by checking request bodies.",
+      "expect": [
+        "browser.utilities"
+      ]
+    },
+    "browser.local-hosts": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/RequestAdmission.swift",
+      "before": "[\"127.0.0.1\", \"localhost\", \"::1\"]",
+      "after": "[\"127.0.0.1\", \"::1\"]",
+      "expect": [
+        "browser.utilities"
+      ],
+      "expectBroken": [
+        "browser.utilities"
+      ]
+    },
+    "browser.skill-name": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "vapor-browser skill`,",
+      "after": "vapor-browser skills`,",
+      "expect": [
+        "browser.utilities"
+      ]
+    },
+    "ios.reminder-label": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "The lock screen can show your action label.",
+      "after": "The lock screen hides your action label.",
+      "expect": [
+        "ios.actions"
+      ]
+    },
+    "ios.place-response": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/PushNotificationDelegate.swift",
+      "before": "response.actionIdentifier == IOSPlaceMonitor.confirm,",
+      "after": "response.actionIdentifier == UNNotificationDefaultActionIdentifier,",
+      "expect": [
+        "ios.actions"
+      ],
+      "expectBroken": []
+    },
+    "transcript.mask-credential": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "return \"[REDACTED_CREDENTIAL]\";",
+      "after": "return \"[secret]\";",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": []
+    },
+    "transcript.local-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onChange={(e) => setRawInput(e.target.value)}",
+      "after": "onChange={(e) => setRawInput(e.target.value.slice(0, 256))}",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.local-claim": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "It doesn’t submit the excerpt.",
+      "after": "It submits the excerpt for analysis.",
+      "expect": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.mask-claim": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The tool masks some credential and home directory patterns.",
+      "after": "The tool masks every credential and home directory.",
+      "expect": [
+        "tools.scrubber"
+      ]
+    },
+    "clients.script-updates": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "updateLines.push(\"agy update\");",
+      "after": "updateLines.push(\"agy upgrade\");",
+      "expect": [
+        "clients.install"
+      ],
+      "expectBroken": []
+    },
+    "clients.workstation-npm": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Start on a new Apple silicon Mac with npm installed.",
+      "after": "Start on an Intel Mac with npm installed.",
+      "expect": [
+        "clients.install"
+      ]
+    },
+    "browser.limits-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Engine trade-offs and limits",
+      "after": "Browser engine limits",
+      "expect": []
+    },
+    "browser.guide-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "How local profiles stay protected from other websites",
+      "after": "How other websites interact with local profiles",
+      "expect": []
+    },
+    "transcript.sample-heading": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "1 · Inspect a sample or paste an excerpt",
+      "after": "1 · Enter a sample or paste an excerpt",
+      "expect": []
+    },
+    "pricing.context-growth": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Math.round(growthPerTurn * 0.42)",
+      "after": "Math.round(growthPerTurn * 0.50)",
+      "expect": [
+        "pricing.example.context"
+      ],
+      "expectBroken": []
+    },
+    "pricing.context-previous-read": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "turn === 1 ? 0 : Math.max(0, ctx - effectiveGrowth)",
+      "after": "turn === 1 ? 0 : Math.max(0, ctx - growthPerTurn)",
+      "expect": [
+        "pricing.example.context"
+      ],
+      "expectBroken": []
+    },
+    "pricing.context-output": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "label: \"3.2× the output\", outputMultiplier: 3.2",
+      "after": "label: \"2.5× the output\", outputMultiplier: 2.5",
+      "expect": [
+        "pricing.example.context"
+      ],
+      "expectBroken": [
+        "pricing.example.context"
+      ]
+    },
+    "pricing.context-turn-count": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "strategy: \"subagent-forks\",\n      sessionTurns: 30,",
+      "after": "strategy: \"subagent-forks\",\n      sessionTurns: 40,",
+      "expect": [
+        "pricing.example.context"
+      ],
+      "expectBroken": []
+    },
+    "pricing.context-rate": {
+      "repository": "trail",
+      "path": "data/rates.json",
+      "before": "\"claude-opus-5-5\": {\n        \"cache_read\": 0.2,",
+      "after": "\"claude-opus-5-5\": {\n        \"cache_read\": 0.3,",
+      "expect": [
+        "pricing.claude.cache",
+        "pricing.example.context",
+        "pricing.example.opus",
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample",
+        "trail.tiers"
+      ],
+      "expectBroken": [
+        "pricing.claude.cache",
+        "pricing.example.context",
+        "pricing.example.opus"
+      ]
+    },
+    "pricing.context-example": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Price 7,040 output tokens per request",
+      "after": "Price 7,500 output tokens per request",
+      "expect": [
+        "pricing.example.context"
+      ]
+    },
+    "pricing.context-unselected-effort": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "label: \"5.5× the output\", outputMultiplier: 5.5",
+      "after": "label: \"6× the output\", outputMultiplier: 6.0",
+      "expect": [],
+      "expectBroken": []
+    },
+    "pricing.simulator-carbon": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "defaultSimulator: simulator(carbon, 200),",
+      "after": "defaultSimulator: simulator(carbon, 250),",
+      "expect": [
+        "pricing.example.models"
+      ],
+      "expectBroken": [
+        "pricing.example.models"
+      ]
+    },
+    "pricing.simulator-max": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "defaultSimulator: simulator(sonnet, 100),",
+      "after": "defaultSimulator: simulator(sonnet, 125),",
+      "expect": [
+        "pricing.example.models"
+      ],
+      "expectBroken": [
+        "pricing.example.models"
+      ]
+    },
+    "pricing.simulator-cursor": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "defaultSimulator: simulator(sonnet, 20),\n    highlights: [\n      \"Separate editor features",
+      "after": "defaultSimulator: simulator(sonnet, 30),\n    highlights: [\n      \"Separate editor features",
+      "expect": [
+        "pricing.example.models"
+      ],
+      "expectBroken": []
+    },
+    "pricing.simulator-other-plan": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "defaultSimulator: simulator(opus, 125),",
+      "after": "defaultSimulator: simulator(opus, 150),",
+      "expect": [],
+      "expectBroken": []
+    },
+    "pricing.simulator-allowance": {
+      "kind": "document",
+      "path": "apps/web/src/data/models.ts",
+      "before": "The simulator compares API rates with a $100 fee.",
+      "after": "The simulator compares API rates with a $150 fee.",
+      "expect": [
+        "pricing.example.models"
+      ]
+    },
+    "local.free-offer": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "name: \"Vapor Free (Local)\",\n      price: \"0\",",
+      "after": "name: \"Vapor Free (Local)\",\n      price: \"5\",",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "tools.cumulus.cases"
+      ],
+      "expectBroken": []
+    },
+    "local.price-ui": {
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "className=\"plan-price\">$0 · ",
+      "after": "className=\"plan-price\">$10 · ",
+      "expect": [
+        "pro.local"
+      ],
+      "expectBroken": [
+        "pro.local"
+      ]
+    },
+    "local.price-markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "### Local ($0)",
+      "after": "### Local ($15)",
+      "expect": [
+        "pro.local"
+      ]
+    },
+    "local.price-static": {
+      "kind": "document",
+      "path": "apps/web/blog/landing-prerender.mjs",
+      "before": "<h2>Local · $0</h2>",
+      "after": "<h2>Local · $5</h2>",
+      "expect": [
+        "pro.local"
+      ]
+    },
+    "sync.download-plan": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Link Macs and Linux hosts with [Vapor Pro]",
+      "after": "Link Macs and Linux hosts with [Vapor Enterprise]",
+      "expect": [
+        "pro.sync"
+      ]
+    },
+    "rollback.seed": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "state.rollout_seed = Some(manifest::hex(&bytes));",
+      "after": "state.rollout_seed = None;",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.rollout": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/check.rs",
+      "before": "if !critical && bucket >= answer.rollout_percent {",
+      "after": "if bucket >= answer.rollout_percent {",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.unsupported": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/check.rs",
+      "before": "let critical = latest.critical || unsupported;",
+      "after": "let critical = latest.critical;",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.blocklist": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "from_endpoint: false,",
+      "after": "from_endpoint: true,",
+      "expect": [
+        "cli.rollback"
+      ],
+      "expectBroken": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.script": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "let auto = ctx.settings.mode == settings::Mode::Auto && ctx.method == InstallMethod::Script;",
+      "after": "let auto = ctx.settings.mode == settings::Mode::Auto;",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.mode": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "ctx.settings.mode == settings::Mode::Auto && ctx.method",
+      "after": "ctx.settings.mode != settings::Mode::Off && ctx.method",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.layout": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "Decision::RollBack if auto && !ctx.plain => match updater.rollback(&checked.blocked) {",
+      "after": "Decision::RollBack if auto => match updater.rollback(&checked.blocked) {",
+      "expect": [
+        "cli.rollback"
+      ],
+      "expectBroken": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.kept": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/lib.rs",
+      "before": "let to = layout.rollback_target(&from, blocked).ok_or_else(|| {",
+      "after": "let to = layout.rollback_target(&from, &[]).ok_or_else(|| {",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.eligible": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/layout.rs",
+      "before": ".filter(|r| &r.version < than && !blocked.contains(&r.version))",
+      "after": ".filter(|r| &r.version < than)",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.latest": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/layout.rs",
+      "before": ".filter(|r| &r.version < than && !blocked.contains(&r.version))\n            .max()",
+      "after": ".filter(|r| &r.version < than && !blocked.contains(&r.version))\n            .min()",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.explicit": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/update_cli.rs",
+      "before": "if opts.rollback {",
+      "after": "if opts.rollback && opts.yes {",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.warning": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/update_cli.rs",
+      "before": "vapor.town did not answer, so its list of withdrawn releases was not read.",
+      "after": "No withdrawals.",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.copy-auto": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Automatic rollback requires a copy installed by the Vapor script with version folders and automatic updates turned on.",
+      "after": "Automatic rollback works on every installation.",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.copy-critical": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A critical fix or an installed version below the supported minimum skips that wait.",
+      "after": "All updates must wait.",
+      "expect": [
+        "cli.rollback"
+      ]
+    },
+    "rollback.copy-fallback": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "it warns you and can switch to a withdrawn version.",
+      "after": "it blocks the rollback.",
+      "expect": [
+        "cli.rollback",
+        "cli.updates"
+      ]
+    },
+    "rollback.control": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/update_cli.rs",
+      "before": "fn confirm(version: &Version, installed: &Version, yes: bool) -> Result<(), String> {",
+      "after": "fn confirm(version: &Version, installed: &Version, assume: bool) -> Result<(), String> {",
+      "expect": []
+    },
+    "weather.control-label": {
+      "path": "packages/seascape/src/open-ocean-stage.ts",
+      "before": " : \"Refine location\");",
+      "after": " : \"Set location\");",
+      "expect": [
+        "site.weather"
+      ],
+      "expectBroken": []
+    },
+    "weather.grid-label": {
+      "path": "packages/seascape/src/open-ocean-stage.ts",
+      "before": "Local sky on a 0.25° grid",
+      "after": "Exact coordinates",
+      "expect": [
+        "site.weather"
+      ]
     }
   }
 }

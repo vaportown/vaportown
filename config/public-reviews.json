@@ -14,8 +14,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At ae34a5e, the CLI and MCP catalog expose reference actions, handoffs, and workflow commands. The dispatcher tests covered the 22 names. Compared the stale epoch guard and snapshot refresh with the 0.9.2 fixtures and the CLI guide. The phone handoff and a passkey in a named browser profile have separate steps. The command and tab examples passed the site journey.",
-    "fingerprint": "c8c83c364b11c62ab2c39e8a84256e69708269bf11e74e3e0dd0b3d4eb44acff"
+    "evidence": "Browser 0.9.2, WebKitEngine.swift:857–866, PasskeyAuthenticator.swift:146–180, and SessionCommands.swift:68–70,84–85. An ephemeral tab gets a nonpersistent store. Automatic sign-in requires one matching passkey from the same origin in that profile. The handoff status command takes the request ID.",
+    "fingerprint": "b91f7c628631b0ea3cd7b81d8e77e1cf7022902225cd251f77b2e355f5a24403"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -32,8 +32,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.2 ZIP contains an arm64 executable with a macOS 14.0 minimum. The installer links the CLI from ~/.local/bin and offers agent setup. Its skill digest guard preserves edits. The earlier temporary-home preview covered all three agents. Service installation remains a separate step.",
-    "fingerprint": "45ec83168da65c2e1eb37358db86d40ca3446aab86018dd67b335db0ecfd4b61"
+    "evidence": "Vapor Browser 0.9.2, WebKitEngine.swift:484 and README.md:10,59. The native app creates a WKWebView. The release excludes Chrome-only pages, extensions, and DevTools performance traces. Compared the Mac prerequisites in the skills guide with scripts/install.sh.",
+    "fingerprint": "0de9bb68a65c93759002f1b42a669f19c1435aa6471898d16967175134c2c0b6"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -44,8 +44,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.9.2 serve, health, profiles, and skill handlers and compared the diagnostic example with the help. The listener defaults to 127.0.0.1 port 7846. Profiles report openTabs. The limits default to 16 tabs and 30 minutes. The reaper skips visible, minimized, busy, and handoff tabs. In both serve and service settings, the configured tab cap precedes the idle lifetime. Substituting a different limit in either branch triggered a review.",
-    "fingerprint": "9c0f28cc51545cc9fb5e51c99c248cf6f051b56e5d11ca0d06f144f34f2f8ebe"
+    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example.",
+    "fingerprint": "2e3d516f590a322a88244c2c2050f6c7fd5906431e9341ac7602ba1c205de0ab"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed Apple silicon CLI printed 0.7.26 and listed claude, codex, agy, tui, and doctor --json. The four parser selections match 0.7.25. Direct launches pass the client arguments to the named provider. The homepage, Download, and getting started examples put the default installation directory on PATH before invoking Vapor. Import precedes the status check.",
-    "fingerprint": "83706b30ab23d13ffd8c3d2d53ed9970bf6d817868bf29bac973256dec221566"
+    "evidence": "The signed Apple silicon CLI printed 0.7.26 and listed claude, codex, agy, tui, and doctor --json. The four parser selections match 0.7.25. Direct launches pass the client arguments to the named provider. The homepage, Download, and getting started examples put the default installation directory on PATH before invoking Vapor. Import precedes the status check. The no-argument branch in Vapor 0.7.26 returns Command::Tui. The HTML and Markdown getting started examples name the terminal UI.",
+    "fingerprint": "38481246e1dc60f7c2b8575901b60d87ee1196ae715d23075161f372daae12c2"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -182,14 +182,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e lists setup, list, pool, and share in mission --help. The interview precedes the saved ID. The hourly example supplies both --spare-reserve and --within-reset. In an isolated test of the release settlement and admission code, spending 300 against a reservation of 200 left a balance of −100. Adding 299 left the next pass short. Adding one more met the 200 estimate. The Mac client recognizes Mission support from 0.7.0 and the tutorial keeps its 0.7.4 example. The signed CLI refused an unknown folder. In a checkout, sending lantern-1 twice left 200 of 400 fuel and the same revision. The hourly example refused reserve alone. The release fixtures distinguish Mission availability from shared budget editing.",
-    "fingerprint": "3e354b2bc15161a5f026785290ff22cbabd10ed69bd9522b2dccb4fdd0b7bca1"
+    "evidence": "Vapor 0.7.26 at 09db94e lists setup, list, pool, and share in mission --help. The interview precedes the saved ID. The hourly example supplies both --spare-reserve and --within-reset. In an isolated test of the release settlement and admission code, spending 300 against a reservation of 200 left a balance of −100. Adding 299 left the next pass short. Adding one more met the 200 estimate. The Mac client recognizes Mission support from 0.7.0 and the tutorial keeps its 0.7.4 example. The signed CLI refused an unknown folder. In a checkout, sending lantern-1 twice left 200 of 400 fuel and the same revision. The hourly example refused reserve alone. The release fixtures distinguish Mission availability from shared budget editing. The download link selects 0.7.26. The example has 400 minus 500 equal to negative 100. Earning 300 at 200 a day takes 36 hours. A single grant of 300 funds a 200 reservation with zero left. The daily rate stays at 200.",
+    "fingerprint": "5fbdac2f9ea75bf289532796daf9f5ec374a00c256cff7862185f43b454beabb"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All four Vapor 0.7.26 archive digests matched the signed release list. The installer matches 0.7.25 and selects Apple silicon macOS, Linux x86-64 with GNU or musl, or Linux ARM64 with musl. It has no native Windows target. The desktop service uses a LaunchAgent. The Linux guidance distinguishes a systemd user session from running the foreground daemon.",
-    "fingerprint": "47198e941ce38158c304c9d2bf88c11b0e453d75a047683fa353a7b120c31de9"
+    "evidence": "All four Vapor 0.7.26 archive digests matched the signed release list. The installer matches 0.7.25 and selects Apple silicon macOS, Linux x86-64 with GNU or musl, or Linux ARM64 with musl. It has no native Windows target. The desktop service uses a LaunchAgent. The Linux guidance distinguishes a systemd user session from running the foreground daemon. The getting started table lists Apple silicon, Linux x86-64, and Linux ARM64. These match the installer targets including both Linux x86-64 variants.",
+    "fingerprint": "b6cd9eb8edc53d010f8ad49887f60d8593bb0b998d787a3eef50c8cc0d92e353"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -226,6 +226,12 @@
     "date": "2026-12-13",
     "evidence": "The signed 0.7.26 CLI sent the same checkout, host, provider, prompt bytes, and ID on lookup after a lost reply. A second start failed before sending. A mismatched receipt, host, or prompt failed. On the isolated Rex run an empty pool left the original ID in the failed state. The session list displays its ID and state separately from launch acceptance.",
     "fingerprint": "44fca66a179c8951ee43fc02238570e2226df350eb7414865ce6a7da81860fb6"
+  },
+  "cli.rollback": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.26 passed 323,200 rollout decisions, 216 background combinations, and 36 manual selections against temporary release folders. Only an automatic script install with version folders switched in the background. Three switches succeeded and three attempts had no eligible fallback. The command branch with stubbed responses picked 1.0.0 when the service withdrew 1.1.0. Without the list it warned and picked 1.1.0. A fresh background check could replace its seed in this release. The guide describes a local draw and promises no persistence.",
+    "fingerprint": "710aa6ce6b490354fce759b4db7ef302876b4b5f2b5d3858e50abb608fb1d5b0"
   },
   "cli.rotation": {
     "assessment": "supported",
@@ -278,8 +284,8 @@
   "cli.trigger-test": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In a disposable 0.7.26 home, acknowledging the question left one item needing a person. Answering left zero. A disabled trigger returned no_match for the acknowledgement and fire for the reply. Neither testing nor enabling added a firing. One new reply produced one firing. Removed the rule after verifying the event.",
-    "fingerprint": "721a119261134bd3cc066a1ceb72d2271e86b419387b45537448cee7222c312b"
+    "evidence": "In a disposable 0.7.26 home, acknowledging the question left one item needing a person. Answering left zero. A disabled trigger returned no_match for the acknowledgement and fire for the reply. Neither testing nor enabling added a firing. One new reply produced one firing. Removed the rule after verifying the event. The tagged notifications and trigger links resolve to the guides in the 0.7.26 source. The trigger usage includes vapor trigger ls.",
+    "fingerprint": "1d55fb30aa8c0494e997b802fefbd7a3ac851c164cdf5cf51a821c421b41936f"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -290,8 +296,8 @@
   "cli.updates": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 parses --check, --rollback, and --channel beta. Settings default to stable, with auto for script installs and notify for package managers. CI and VAPOR_DISABLE_AUTOUPDATE suppress background checks. VAPOR_DISABLE_UPDATES covers manual updates too.",
-    "fingerprint": "e0821a7647207f84754b98af72600893788a103097f951cad24ebac647835a30"
+    "evidence": "All 38 updater tests from 09db94e passed. The CLI accepts --check, --rollback, and --channel beta. Script installs default to auto and package managers to notify. The package branch offers an upgrade command. The disabled setting covers manual requests and the separate automatic switch skips background checks. Manual rollback used the newest eligible kept release and warned when the service could not supply its list.",
+    "fingerprint": "74c86e1320d86b9402ee787fc3b993c9c7a67d3e15263cfc07c5551ff7ed678a"
   },
   "cli.worktrees": {
     "assessment": "supported",
@@ -320,8 +326,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Anthropic and Google list the shell installers used in the guides. OpenAI lists @openai/codex and Homebrew lists the codex cask. The isolated Antigravity 1.5.30 help includes agy login. Shell syntax checks installed no client. The workstation builder branches on the selected clients. The Antigravity installer and its separate handling appeared only for that selection.",
-    "fingerprint": "cca9d730de711416f08c630f61d15830c3f30e37618972982891aabec3e156ae"
+    "evidence": "Generated workstation commands for seven client selections on macOS ARM64, Linux x86-64, and Linux ARM64 with two seats each. All 42 setup and update scripts parsed with sh -n. PATH precedes daemon setup, then import and status. Antigravity gets one login per selected host.",
+    "fingerprint": "28f1b3437ea1e74f71ff3a2837616eb11e9b92be341da4216c116bf57a1b8d15"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -404,8 +410,8 @@
   "ios.actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At cec2233 grants expire after 30 days with a 60-second cooldown. The location trigger uses 200 metres and requires authentication. The released Swift time check passed 8,080 combinations, including 299 and 300 seconds, expiry, and negative elapsed time. No phone notification was sent.",
-    "fingerprint": "ff7dfb447931c2ac594bc53509ba7d31dcf45617b2e4e154ec105059aa97760c"
+    "evidence": "Mac 0.14.28, IOSPlaceSettings.swift:110–155 and PushNotificationDelegate.swift:37–40,101–104. iOS owns the region. The local notification includes the action label. A confirmed, authenticated response supplies the reminder ID and delivery time for the freshness check before sending the command.",
+    "fingerprint": "30cd68b4cf2bead54959e7f4032b26d04dcf571488eca20e80f05221156ea502"
   },
   "ios.context": {
     "assessment": "supported",
@@ -581,6 +587,18 @@
     "evidence": "DeepSeek pricing, 2026-12-13 UTC. Weekday peak windows are 01:00 to 04:00 and 06:00 to 10:00 UTC except Chinese public holidays. Peak misses, hits, and output per million cost 0.30/0.006/1.20 for Flash and 1.32/0.044/3.96 for V4 Pro in USD. All six off-peak prices are half. One million peak Flash hits save $0.294.",
     "fingerprint": "517c3c8e8257c4bd855caf7eeabeee45dd73f5dd2070cedac1d8d52556057186"
   },
+  "pricing.example.context": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The 30-turn example starts at 16,900 tokens. Each request produces 7,040 tokens. The pinned Opus rates of $4, $0.20, and $20 per million for fresh input, reads, and output give $6.26302 for 9,500 growth and $5.176448 for 3,990 growth. Independent sums agree with the simulator and the rounded HTML and Markdown results. Searches peak at 132,610 tokens in the main conversation with no summary. The interactive widget opens with different inputs.",
+    "fingerprint": "c78874d0523b7c498273cc2eda8fc457310a62435ef31a8f74df0b1ee2d1e7bb"
+  },
+  "pricing.example.models": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The simulator reads the planFeeUsd and model label from each model page. The three starting examples use Sonnet at $20 on Cursor, Sonnet at $100 on the Claude plan page, and Carbon at $200 on Gemini. The HTML and Markdown name the same budgets. Changing only a different model’s default left these examples alone.",
+    "fingerprint": "95d021d6b6f1692783a21ccb34da2fdfa15ab18ed3e736800cf6c530f18a3ffa"
+  },
   "pricing.example.opus": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -647,6 +665,12 @@
     "evidence": "The Cloud Relay guide and llms-full.txt specify seven more days after failed renewal. The webhook replay preserved the deadline, and the access check expired at the seven-day boundary.",
     "fingerprint": "b95eca29fea3cebe510a1bcc6804e49519eaf9a760ce5a8d2c74b5dad51e779d"
   },
+  "pro.local": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The Vapor Free (Local) offer uses 0 USD. The interactive pricing card, static home and pricing pages, Markdown pricing page, and reference export agree. The local plan uses the person’s own coding subscriptions.",
+    "fingerprint": "d27d5a88644469fc38a07a792695f0f2ce4336c085e6d822daf096ac6724cf4c"
+  },
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -656,8 +680,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The sync integration fixture returned 402 for push, pull, quota, and blob requests before Pro. A paired device then pulled an empty list before storage provisioning. The Worker checks relay access separately. Eligibility fixtures covered the renewal grace boundary. App Review has a distinct exception. The comparison table distinguishes the local host from remote relay access.",
-    "fingerprint": "c6b8a32714a0c6c401759574df4cdb2d1c21007aaea21f8721dcf352bb6ba8e6"
+    "evidence": "The download page, Markdown, and reference export pair hosts through Vapor Pro. The Worker fixture denied push, pull, quota, and blob requests without access and exercised D1 sync and blob deduplication with access. The review exception and renewal grace period remain separate.",
+    "fingerprint": "8865ee26987e17595d46f1357db961bf595c9280ea59faacd4367418c4946231"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -698,8 +722,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Tested the guide’s routing configuration and plugin response with the daemon. The simulator covers custom buckets, overlapping tags, and the default. At 09db94e the host gives route_dispatch 1.5 seconds and selection one second. The routing file takes precedence in TOML form. The tagged source link moved to state.rs lines 2603 to 2683. The example with a provider flag kept that provider after the hook.",
-    "fingerprint": "818abe8c94f942604829fba9b77de29849bcda12bc00bc98282339477503184d"
+    "evidence": "Tested the guide’s routing configuration and plugin response with the daemon. The simulator covers custom buckets, overlapping tags, and the default. At 09db94e the host gives route_dispatch 1.5 seconds and selection one second. The routing file takes precedence in TOML form. The tagged source link moved to state.rs lines 2603 to 2683. The example with a provider flag kept that provider after the hook. The guide's GET /v1/routing matches the router in vapord/src/http.rs and the default loopback base in vapor/src/client.rs at 09db94e.",
+    "fingerprint": "6c9661c6551422c1e48ccf940ae3edd1834c7194ef631047cf48be7b05c7e662"
   },
   "site.discovery": {
     "assessment": "supported",
@@ -716,14 +740,14 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response. A restored page begins another visit. The identity simulations verified the first event after restore, including a profile flag of false before verification and no event for either opt-out.",
-    "fingerprint": "cf497514601ce69c1a5442d0f1c070a1c7303cd7a0840f8b2cb9cc3ce0665fd8"
+    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response. A restored page begins another visit. The identity simulations verified the first event after restore, including a profile flag of false before verification and no event for either opt-out. Both loaded events at five preset hours reported the scene time and a false match. The Worker stripped the five injected location fields. The privacy table describes those fields separately from the forecast.",
+    "fingerprint": "29bf4b731b67f63c681a8025f426a58da8b7416a72981fb1bf7fcc27fe9d7030"
   },
   "site.weather": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The weather fixtures rounded both browser and request locations to 0.25 degrees and shared a cache entry. The property test compared the browser and server cells. The Worker used a stub forecast. Both scene paths report time and weather match without the coordinates. Appending a coordinate after the local hour in either scene event reopened the review.",
-    "fingerprint": "8423179a7d0176531d937a8589a6c54234fab12823af252dda935b47fc5f1778"
+    "evidence": "Both 404 entry points mount the ocean unless the visitor requests reduced motion. In Chromium, the initial forecast had no query. Refine location with an allowed synthetic position sent 12.25 and -42.75 for 12.34 and -42.69. Tests covered 207 positions with permission, refusals, and forecast failures. Each upstream request and cache key used the cell. The two home scene renderers sent preset hours and a false weather flag at five test hours. Twelve previously missed changes reopened review. The dated buildlog stays separate.",
+    "fingerprint": "8ba05fb3deb10861ecafa2fe6af93e4348b1feb32f203016b602404ac105dbb4"
   },
   "skills.discovery": {
     "assessment": "supported",
@@ -746,8 +770,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran demo with the signed 0.7.1 binary. The HTML and Markdown commands and output match. In a temporary repository, clay to sand left /os unchanged. Removing Linux returned the README and install passage with their source lines.",
-    "fingerprint": "3c8f13fdc63257da08de0816454522f87f5b671265756f1dbcad098b84c5d6e1"
+    "evidence": "Cumulus 0.7.1 demo --json returned cli.platforms for platforms.json /os with README.md line 2 and install.md line 4. Both the landing page and its Markdown guide describe the two affected passages.",
+    "fingerprint": "1caeb8d5a1981d6e5a946199a2f666837ba5cef83adff47c3a793a2c4931bafa"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -800,8 +824,8 @@
   "tools.scrubber": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both formats match the sample’s 1,840 fresh input, 96,400 cache reads, 4,200 cache writes, and 1,420 output tokens. Inclusive and separate inputs agreed. Fixtures distinguished zero from missing counts, skipped conflicting or overflowing records, and kept links literal.",
-    "fingerprint": "c4765260f5d3200e2e1ebea91b5d031e926b031250a0ff082858796126e729fd"
+    "evidence": "Compared tools/catalog.ts:1125–1146,1246–1260 with ToolsPage.tsx:1990–1992,2045. The textarea writes local state and the parser runs in the component. A synthetic transcript masked one credential and two home prefixes while preserving project names in both paths.",
+    "fingerprint": "c9a90121a7a1d068a26733d80d1ea02e94e40dd54cb64533d524a84faa18a2ec"
   },
   "tools.skills": {
     "assessment": "supported",

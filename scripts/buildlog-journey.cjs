@@ -203,7 +203,7 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   const dayCards = page.locator('.bv-day-card');
   assert.equal(await dayCards.count(), velocity.days.length);
   const firstCardId = await dayCards.first().getAttribute('id');
-  assert.equal(firstCardId, `day-${velocity.days[0].date}`);
+  assert.equal(firstCardId, `day-${velocity.days.at(-1).date}`);
   assert.equal(await page.locator('.bv-hour-detail').count(), 0);
   assert.equal(await page.locator('.bv-hour-cell').count(), 0);
 
@@ -222,6 +222,9 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'true');
 
   const orderGroup = page.getByRole('group', { name: 'Day sort order', exact: true });
+  assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
+  await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();
+  assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
   await orderGroup.getByRole('button', { name: 'Newest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
   await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();

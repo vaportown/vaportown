@@ -225,7 +225,7 @@ const WEB_CLIENT: TelemetryClient = {
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
     landing_stage_loaded: {
-      summary: "The home page's 3D scene finished loading: renderer, load time, local hour, and whether live weather matched.",
+      summary: "The home page reports the scene type, renderer, load time, cloud formation, and scene hour. The weather match is false.",
       props: {
         stage_type: NAME,
         load_ms: MS,

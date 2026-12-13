@@ -115,7 +115,7 @@ export function VelocityDailyChart({
             </tr>
           </thead>
           <tbody>
-            {days.map((day) => (
+            {[...days].reverse().map((day) => (
               <tr key={day.date}>
                 <th scope="row">
                   <a

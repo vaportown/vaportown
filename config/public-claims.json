@@ -138,7 +138,10 @@
     "docs/faq.md",
     "docs/getting-started.md",
     "compare/vapor-browser-vs-playwright-mcp.md",
-    "compare/vapor-browser-vs-agent-browser-and-browser-use.md"
+    "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "docs/vapor-browser/index.html"
   ],
   "browser.archive": [
     "compare/vapor-browser-vs-playwright-mcp.md",
@@ -157,7 +160,11 @@
     "pricing.md",
     "pricing/index.html",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "docs/authenticated-browser-workflows-and-human-handoff.md",
+    "docs/vapor-browser/index.html"
   ],
   "mac.install": [
     "index.html",
@@ -412,7 +419,9 @@
     "llms-full.txt"
   ],
   "browser.utilities": [
-    "docs/vapor-browser.md"
+    "docs/vapor-browser.md",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/vapor-browser/index.html"
   ],
   "mac.browser": [
     "docs/vapor-browser.md",
@@ -813,7 +822,9 @@
   ],
   "ios.actions": [
     "docs/cloud-relay.md",
-    "docs/cloud-relay/index.html"
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html"
   ],
   "relay.sessions": [
     "docs/cloud-relay.md",
@@ -885,7 +896,9 @@
     "docs/cloud-relay/index.html",
     "docs/faq.md",
     "docs/getting-started.md",
-    "llms-full.txt"
+    "llms-full.txt",
+    "download.md",
+    "download/index.html"
   ],
   "relay.pairing": [
     "app.md",
@@ -1267,5 +1280,25 @@
   "cli.trigger-test": [
     "docs/hooks-and-cross-agent-lifecycle.md",
     "docs/hooks-and-cross-agent-lifecycle/index.html"
+  ],
+  "pricing.example.context": [
+    "tools/context-window-and-compaction-simulator.md",
+    "tools/context-window-and-compaction-simulator/index.html"
+  ],
+  "pricing.example.models": [
+    "models/cursor-pro-ultra-and-business-pricing.md",
+    "models/cursor-pro-ultra-and-business-pricing/index.html",
+    "models/claude-pro-vs-max-5x-20x.md",
+    "models/claude-pro-vs-max-5x-20x/index.html",
+    "models/google-gemini-api-and-ai-ultra-pricing.md",
+    "models/google-gemini-api-and-ai-ultra-pricing/index.html"
+  ],
+  "pro.local": [
+    "pricing.md",
+    "pricing/index.html"
+  ],
+  "cli.rollback": [
+    "docs/updates.md",
+    "docs/updates/index.html"
   ]
 }

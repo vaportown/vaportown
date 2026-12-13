@@ -2822,7 +2822,9 @@ vapor-browser mcp-config --agent opencode`,
         heading: "Release channels",
         paragraphs: [
           "The stable channel follows full releases. The beta channel also offers prereleases from GitHub. Choose one for a single run with `vapor update --channel beta`.",
-          "A release can reach a percentage of installs first. Each install keeps a random rollout seed on disk, separate from telemetry, and takes the release when its bucket falls inside the rollout. A version marked blocked is never installed, and an install running a blocked version rolls back to the newest older version it kept.",
+          "During a staged rollout, Vapor uses a random number generated on your machine to decide when to offer the release. A critical fix or an installed version below the supported minimum skips that wait.",
+          "Vapor skips releases the update service lists as withdrawn. If the service withdraws your version, Vapor looks for the newest older release on disk that isn’t on the list. Automatic rollback requires a copy installed by the Vapor script with version folders and automatic updates turned on.",
+          "Run `vapor update --rollback` to request a rollback yourself. If there’s no eligible older release on disk, the command fails and leaves your version in place. If Vapor can’t read the withdrawal list, it warns you and can switch to a withdrawn version.",
         ],
       },
       {

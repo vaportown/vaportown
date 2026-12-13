@@ -191,7 +191,8 @@
         "Cumulus checks passages",
         "Cumulus points",
         "Cumulus exports passages",
-        "Cumulus to flag stale docs"
+        "Cumulus to flag stale docs",
+        "When a build drops Linux"
       ],
       "maxAgeDays": 180
     },
@@ -627,7 +628,8 @@
         "Start Claude Code, Codex, or Antigravity in a terminal",
         "has no native Windows installer",
         "On Linux you can test that connection",
-        "Install Vapor on the machine that will run"
+        "Install Vapor on the machine that will run",
+        "x86-64 Linux, or ARM64 Linux"
       ],
       "maxAgeDays": 180
     },
@@ -1019,7 +1021,10 @@
         "Install on a fresh host",
         "A retry with the same ID",
         "Optional one-time grant to the guide",
-        "check the directory and project name together"
+        "check the directory and project name together",
+        "for Apple silicon or Linux",
+        "Suppose a Mission opens",
+        "A pass needs enough fuel"
       ],
       "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path.",
       "maxAgeDays": 180
@@ -1118,6 +1123,14 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "let Some(first) = iter.next() else {",
+            "end": "return Ok(Command::Tui {"
+          }
         }
       ],
       "mentions": [
@@ -1131,7 +1144,8 @@
         "These examples use CLI and host version",
         "the standalone CLI examples below",
         "The standalone CLI examples below",
-        "Run Claude Code, Codex, and Antigravity across your subscriptions."
+        "Run Claude Code, Codex, and Antigravity across your subscriptions.",
+        "with no arguments to open"
       ],
       "review": "Compare provider entry points, terminal UI, and doctor flags with the released parser. Provider flags pass to their client. Check launch and harness registration separately.",
       "maxAgeDays": 180
@@ -1208,6 +1222,16 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/AgentSetup.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/WebKitEngine.swift",
+          "line": "let webView = WKWebView(frame: rect, configuration: config)"
+        },
+        {
+          "repository": "browser",
+          "path": "README.md",
+          "contains": "Chrome-only sites, Chrome extensions, and DevTools performance traces are unavailable"
         }
       ],
       "targets": [
@@ -1253,7 +1277,9 @@
         "--no-agent-rules",
         "The installer adds rules for the coding agents",
         "Use these commands to install the standalone app",
-        "To skip those changes, end the first command"
+        "To skip those changes, end the first command",
+        "Vapor Browser uses macOS WebKit",
+        "Installing a skill on the gateway supplies a procedure"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -1434,6 +1460,24 @@
         {
           "path": "vision/manifesto.json",
           "pointer": "/ledger/3/capability"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/WebKitEngine.swift",
+          "line": "store = WKWebsiteDataStore.nonPersistent()"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/PasskeyAuthenticator.swift",
+          "range": {
+            "start": "var candidates = try storedRecords(profile: profile, rpID: rpID)",
+            "end": "chosen = candidates[0]"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/SessionCommands.swift",
+          "line": "case (\"handoff\", \"status\"): operation = .status"
         }
       ],
       "mentions": [
@@ -1471,7 +1515,12 @@
         "Replace TAB_ID",
         "Inspect the tab if open returned",
         "Keep the tab open to teach",
-        "Take over a tab for a sign-in"
+        "Take over a tab for a sign-in",
+        "Sign in once per named WebKit profile",
+        "Sign in to a named WebKit profile on your Mac",
+        "Open an ephemeral tab outside the named profile",
+        "When you save a passkey to an agent profile",
+        "vapor-browser handoff status"
       ],
       "terms": [
         "vapor-browser click",
@@ -3764,6 +3813,19 @@
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
           "line": "guard tabs.count >= maxTabs else { return nil }"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/HttpServer.swift",
+          "line": "if let refusal = self.refusal(for: head) {"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/RequestAdmission.swift",
+          "range": {
+            "start": "public static let loopbackHosts: Set<String> = [\"127.0.0.1\", \"localhost\", \"::1\"]",
+            "end": "message: \"Requests from web pages are not accepted.\""
+          }
         }
       ],
       "mentions": [
@@ -3781,7 +3843,11 @@
         "Unprotected tabs",
         "default idle",
         "timeout is 30 minutes",
-        "tabs stay open."
+        "tabs stay open.",
+        "vapor-browser skill",
+        "Keep the default loopback listener",
+        "rejecting foreign Host headers",
+        "rejecting browser Origin"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -6420,6 +6486,13 @@
         {
           "path": "apps/web/src/data/tools/catalog.ts",
           "line": "if (provider === \"agy\") continue;"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const updateLines: string[] = [];",
+            "end": "updateScript: updateLines.join(\"\\n\"),"
+          }
         }
       ],
       "mentions": [
@@ -6428,7 +6501,9 @@
         "npm install --prefix ~/.local -g @openai/codex",
         "npm install -g @openai/codex",
         "antigravity.google/cli/install.sh",
-        "agy login"
+        "agy login",
+        "Generate setup commands for a fresh Mac",
+        "Start on a new Apple silicon Mac with npm installed"
       ],
       "review": "Read the current provider instructions. Compare installer addresses, user paths, and sign-in prompts. Check agy --help for login. Parse the generated script with stub programs and a temporary home. Do not run an installer or sign in.",
       "maxAgeDays": 30
@@ -7257,7 +7332,8 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/state.rs#L2603-L2683"
+        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/state.rs#L2603-L2683",
+        "/v1/routing"
       ],
       "terms": [
         "routing.toml",
@@ -7402,6 +7478,14 @@
             "start": "let confirm = UNNotificationAction(identifier: IOSPlaceMonitor.confirm, title: \"Send saved command\",",
             "end": "UNUserNotificationCenter.current().setNotificationCategories(["
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/PushNotificationDelegate.swift",
+          "range": {
+            "start": "if request.content.categoryIdentifier == IOSPlaceMonitor.category {",
+            "end": "await IOSPlaceMonitor.shared.respond(id, delivered: response.notification.date)"
+          }
         }
       ],
       "mentions": [
@@ -7411,7 +7495,8 @@
         "Send saved command",
         "Quiet during car trips",
         "200 metres from",
-        "Revoke action"
+        "Revoke action",
+        "The region stays on the phone"
       ],
       "terms": [
         "Mission actions",
@@ -7943,7 +8028,8 @@
         "Vapor Pro connects hosts through Cloud Relay",
         "Cloud Relay requires an active Vapor Pro subscription.",
         "Connect Macs and Linux hosts over outbound HTTPS",
-        "Remote access through Cloud Relay"
+        "Remote access through Cloud Relay",
+        "Link Macs and Linux hosts with"
       ],
       "terms": [
         "workspace sync",
@@ -8504,6 +8590,24 @@
             "start": "pub fn buckets(u: &Map<String, Value>, inclusive: bool) -> Option<Numbers> {",
             "end": "Some(if inclusive { i - cr - cw } else { i }),"
           }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "function redactSensitiveText(raw: string): {",
+            "end": "return { cleaned, credentialHits, pathHits };"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {",
+            "end": "const scrubbed = scrubTranscriptToMarkdown(rawInput);"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "onChange={(e) => setRawInput(e.target.value)}"
         }
       ],
       "mentions": [
@@ -8511,7 +8615,10 @@
         "Each nonempty line counts as one record",
         "The second record reports 1,840 fresh input tokens",
         "Together they make 102,440 input tokens",
-        "before sharing the Markdown"
+        "before sharing the Markdown",
+        "The tool masks some credential",
+        "The parser works in this tab",
+        "credentials in unfamiliar formats can survive"
       ],
       "terms": [
         "scrub a transcript",
@@ -9213,15 +9320,12 @@
       "maxAgeDays": 30
     },
     "site.weather": {
-      "statement": "The site requests local weather using a grid cell. A shared browser position is rounded before the request. Scene analytics include a time of day and weather match and omit coordinates.",
-      "review": "Try both location sources, a cell near the date line, and a failed provider. Inspect the rounded browser request, MET Norway request, and cache key. Verify both graphics paths and the Worker event allowlist before describing what leaves the browser.",
+      "statement": "The 404 page can request a local forecast using a 0.25° grid. The home page sends the preset scene hour and a false weather match with analytics on. The scene event omits coordinates.",
+      "review": "Compare the home page and both 404 entry points. Try reduced motion, the default request, and Refine location with and without permission. Inspect the browser request, the MET Norway request, and the cache key near the date line. Compare the scene hour and weather flag on both graphics paths with the event table and Worker allowlist.",
       "sources": [
         {
           "path": "packages/seascape/src/local-weather.ts",
-          "range": {
-            "start": "export const LOCAL_WEATHER_DEFAULT: \"coarse\" | \"off\" = \"coarse\";",
-            "end": "export const WEATHER_GRID_DEG = 0.25;"
-          }
+          "line": "export const WEATHER_GRID_DEG = 0.25;"
         },
         {
           "path": "packages/seascape/src/local-weather.ts",
@@ -9231,16 +9335,16 @@
           }
         },
         {
-          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
+          "path": "packages/seascape/src/open-ocean-stage.ts",
           "range": {
-            "start": "void fetch(\"/api/weather\", {",
+            "start": "const footer = el(\"div\", \"vt-ocean-footer\");",
             "end": "{ enableHighAccuracy: false, timeout: 8000, maximumAge: 600_000 },"
           }
         },
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "publishTelemetry(60, solar);",
+            "start": "publishTelemetry(60);",
             "end": "renderFrame(16);"
           }
         },
@@ -9279,14 +9383,65 @@
         {
           "path": "tests/integration/weather-route.test.ts",
           "contains": "snaps any position to the same cell the browser would send"
+        },
+        {
+          "path": "apps/web/src/not-found.ts",
+          "line": "if (ocean) startNotFoundOcean(ocean);"
+        },
+        {
+          "path": "apps/web/src/routes/NotFoundPage.tsx",
+          "line": "if (ocean.current) return startNotFoundOcean(ocean.current);"
+        },
+        {
+          "path": "apps/web/src/lib/not-found-ocean.ts",
+          "range": {
+            "start": "if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return () => {};",
+            "end": "if (active) dispose = mountOpenOceanStage(stage).dispose;"
+          }
+        },
+        {
+          "path": "packages/seascape/src/open-ocean-stage.ts",
+          "range": {
+            "start": "const weatherUrl = options.weatherUrl === undefined ? \"/api/weather\" : options.weatherUrl;",
+            "end": "const showControls = options.showControls ?? true;"
+          }
+        },
+        {
+          "path": "packages/seascape/src/open-ocean-stage.ts",
+          "range": {
+            "start": "const weatherAbort = new AbortController();",
+            "end": "signal: weatherAbort.signal,"
+          }
+        },
+        {
+          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
+          "line": "timeOfDayHours: mood.timeOfDayHours,"
+        },
+        {
+          "path": "apps/web/src/server/weather.ts",
+          "line": "const FORECAST_ENDPOINT = \"https://api.met.no/weatherapi/locationforecast/2.0/complete\";"
+        },
+        {
+          "path": "apps/web/src/server/weather.ts",
+          "range": {
+            "start": "await deps.cache?.put(",
+            "end": "new Response(cellBody, {"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/api/weather\") {",
+            "end": "cache: env.__weatherCache ?? (typeof edgeCache?.match === \"function\" ? edgeCache : undefined),"
+          }
         }
       ],
       "mentions": [
-        "The home page uses an approximate location",
-        "With analytics on, the scene",
-        "MET Norway",
+        "The ocean on the 404 page",
+        "With analytics on, the home page",
+        "MET Norway receives the coordinates",
         "0.25° grid",
-        "forecast for the cell"
+        "The home page reports the scene type"
       ],
       "terms": [
         "local weather",
@@ -11848,7 +12003,9 @@
         "A trigger responds to an event",
         "Which preset?",
         "vapor notification ack ID",
-        "vapor notification answer ID"
+        "vapor notification answer ID",
+        "notification commands",
+        "vapor trigger ls"
       ],
       "terms": [
         "vapor trigger test",
@@ -11856,6 +12013,226 @@
         "notification.answered"
       ],
       "maxAgeDays": 90
+    },
+    "pricing.example.context": {
+      "statement": "The 30-turn Opus 5.5 example costs $6.26 in one thread. Separate searches leave 132,610 tokens and $5.18 in the main conversation before the cost of those searches.",
+      "maxAgeDays": 30,
+      "review": "Recompute the 30 requests from the published inputs and the Opus rates. Charge the first input as fresh. Each later request reads the previous input from cache. Check both totals and the peak in the HTML example and Markdown. The interactive controls have different starting values.",
+      "sources": [
+        {
+          "path": "data/rates.json",
+          "repository": "trail",
+          "pointer": "/providers/anthropic/claude-opus-5-5/input",
+          "equals": 4,
+          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json"
+        },
+        {
+          "path": "data/rates.json",
+          "repository": "trail",
+          "pointer": "/providers/anthropic/claude-opus-5-5/cache_read",
+          "equals": 0.2,
+          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json"
+        },
+        {
+          "path": "data/rates.json",
+          "repository": "trail",
+          "pointer": "/providers/anthropic/claude-opus-5-5/output",
+          "equals": 20,
+          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json"
+        },
+        {
+          "path": "apps/web/src/data/tools/rates.ts",
+          "range": {
+            "start": "id: \"claude-opus-5-5\", label: \"Claude Opus 5.5\", vendor: \"Anthropic\", harness: \"Claude Code\",",
+            "end": "id: \"claude-fable-5-2\", label: \"Claude Fable 5.2\", vendor: \"Anthropic\", harness: \"Claude Code\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "{ id: \"high\", label: \"3.2× the output\", outputMultiplier: 3.2 },"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const effectiveGrowth =",
+            "end": "return { cliffTurn, peakContext, turnsOverCliff, compactCount, totalUsd };"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function simulateContextCompaction(",
+            "end": "savingsPct,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const sampleSim = simulateContextCompaction({",
+            "end": "\"## Example with 30 turns of Opus 5.5\","
+          }
+        }
+      ],
+      "mentions": [
+        "Example with 30 turns of Opus 5.5",
+        "instruction tokens, 12,000 schema tokens",
+        "First higher price tier in an unbounded thread",
+        "the main conversation peaks at"
+      ]
+    },
+    "pricing.example.models": {
+      "statement": "The Cursor and Claude plan examples compare Sonnet API use with monthly budgets of $20 and $100 respectively. The Gemini example compares Carbon with a $200 budget.",
+      "maxAgeDays": 30,
+      "review": "Read each comparison page’s model selection and starting budget. Compare the simulator label and monthly amount with the surrounding HTML and Markdown. These amounts are examples, separate from provider prices.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "defaultSimulator: simulator(sonnet, 100),"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "defaultSimulator: simulator(carbon, 200),"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "range": {
+            "start": "[\"Grok Build pricing\", \"https://docs.grok.com/build/agents-window/models-and-pricing\"],",
+            "end": "\"Separate editor features and included models from third-party model usage. Look up the credit balance and overage terms on the plan you have.\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "label: rate.label, planFeeUsd, inputUsdPerM: rate.freshInputPerM,"
+        },
+        {
+          "path": "apps/web/src/routes/ModelsPage.tsx",
+          "line": "{sim.label} · Example with a ${sim.planFeeUsd} monthly budget"
+        }
+      ],
+      "mentions": [
+        "example estimates Sonnet calls",
+        "The simulator compares API rates with",
+        "The example compares Carbon text calls"
+      ]
+    },
+    "pro.local": {
+      "statement": "Vapor lists the local plan at $0 for one machine. You supply your coding subscriptions.",
+      "maxAgeDays": 30,
+      "review": "Compare the local offer in the structured data with the price in the interactive card, static pricing page, and Markdown. Keep provider subscriptions separate from what Vapor charges.",
+      "sources": [
+        {
+          "path": "apps/web/blog/build.mjs",
+          "range": {
+            "start": "name: \"Vapor Free (Local)\",",
+            "end": "url: `${CANONICAL_ORIGIN}/download`,"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "contains": "className=\"plan-price\">$0 · "
+        },
+        {
+          "path": "apps/web/blog/landing-prerender.mjs",
+          "contains": "<h2>Local · $0</h2>"
+        },
+        {
+          "path": "apps/web/src/data/marketing-markdown.ts",
+          "line": "\"### Local ($0)\","
+        }
+      ],
+      "mentions": [
+        "Local · $0",
+        "Local ($0)",
+        "Run free locally or connect your devices",
+        "for free on one machine",
+        "Run Missions locally for free",
+        "Free locally ($0",
+        "className=\"plan-price\">$0"
+      ]
+    },
+    "cli.rollback": {
+      "statement": "Vapor can offer a critical update before a staged rollout reaches this install. A withdrawn version can roll back to the newest eligible older copy on disk. Automatic rollback requires an installer copy with release folders and auto mode. A manual rollback without a withdrawal list can select a withdrawn release after a warning.",
+      "sources": [
+        {
+          "path": "crates/vapor-update/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn rollout_bucket(&self) -> u8 {",
+            "end": "check::rollout_bucket(&seed)"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/check.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn decide(installed: &Version, answer: &CheckResponse, bucket: u8) -> Decision {",
+            "end": "manifest_url: latest.manifest_url.clone(),"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "decision: check::decide(&installed, &answer, self.ctx.rollout_bucket()),",
+            "end": "from_endpoint: false,"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn background_check(ctx: &Context, fetch: &dyn Fetch, keys: &[&str]) -> Background {",
+            "end": "let installed_before = ctx.installed();"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "Decision::RollBack if auto && !ctx.plain => match updater.rollback(&checked.blocked) {",
+            "end": "state.last_result = Some(\"this release was withdrawn\".into());"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn rollback(&self, blocked: &[Version]) -> Result<(Version, Version), UpdateError> {",
+            "end": "Ok((from, to.version))"
+          }
+        },
+        {
+          "path": "crates/vapor-update/src/layout.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn rollback_target(&self, than: &Version, blocked: &[Version]) -> Option<Release> {",
+            "end": "/// A folder name for `version` that no folder has: the version itself, or the"
+          }
+        },
+        {
+          "path": "crates/vapor/src/update_cli.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "let self_updates = ctx.method == InstallMethod::Script;",
+            "end": "if let Some(version) = opts.version {"
+          }
+        },
+        {
+          "path": "crates/vapor/src/update_cli.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "async fn blocked_releases(ctx: &Context, channel: vapor_update::settings::Channel) -> Vec<Version> {",
+            "end": "/// Records a check's outcome in usage telemetry and passes it on."
+          }
+        }
+      ],
+      "mentions": [
+        "During a staged rollout",
+        "Vapor skips releases the update service",
+        "to request a rollback yourself"
+      ],
+      "review": "Compare an ordinary rollout with critical and unsupported versions. Check a withdrawn install under auto and notify, script and package manager, and a flat layout. Keep two older releases and withdraw the newer one. Try an empty history and an unreachable check endpoint. Distinguish the warning on manual rollback from the GitHub fallback. Repeat with an unavailable endpoint and an older copy the service withdrew.",
+      "maxAgeDays": 120
     }
   }
 }
