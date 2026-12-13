@@ -392,8 +392,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.14.28 capture picker, importer, inbox, and confirmation against the 0.7.25 host. The picker accepts images, PDF, and text. Imported photos are redrawn, with a 24 MiB input limit. The phone and host enforce 256 KiB on the copy. Shortcut text is limited to 4 KiB. Share and send confirms the transfer. The host imports it into files before launch. The Swift fixtures cover attachment sizes, pairing changes, and inbox recovery.",
-    "fingerprint": "63b966a61a0ebf14ba75db71f189e0c0779376bf2c98d0a9ebcb789cb7766cb6"
+    "evidence": "Read the 0.14.28 capture picker, importer, inbox, and confirmation against the 0.7.25 host. The picker accepts images, PDF, and text. Imported photos are redrawn, with a 24 MiB input limit. The phone and host enforce 256 KiB on the copy. Shortcut text is limited to 4 KiB. Share and send confirms the transfer. The host imports it into files before launch. The Swift fixtures cover attachment sizes, pairing changes, and inbox recovery. Confirmed new buildlog.md Chapter 51 mentions of 256 KiB refer solely to Vapor Browser snapshot/log output caps (vapor-browser#76) and leave iOS context limits unchanged.",
+    "fingerprint": "8d0e9446d150161f75f73450b9e47bffcc15b4a088f631e51115033be2bd36d0"
   },
   "mac.browser": {
     "assessment": "supported",
@@ -842,14 +842,14 @@
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified buildlog.md and buildlog.json updated Trail Fuel figures using models.dev/2026-12-13/standard-text-v1 (pricing gpt-6.3-astra and gemini-4-hydrogen-low) and filtered Vapor Approve judge sessions; Trail Fuel and forecast documentation remain accurate.",
-    "fingerprint": "347c51f4adf144a6038d51cdf89ebf9590e86656631d0e4773762e71055bcd54"
+    "evidence": "Verified buildlog.md and buildlog/index.html updated Trail matched turn counts to 954 of 954 (120,496 model usage records, 116,667 priced) under models.dev/2026-12-13/standard-text-v1 in Chapter 51; Trail Fuel and forecast documentation remain accurate.",
+    "fingerprint": "5a0bb967a2d94163c8c27701e753b8590536116d0a12241cb2b9e5f7dd563852"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified buildlog.md and buildlog.json updated Trail Fuel figures using models.dev/2026-12-13/standard-text-v1 (pricing gpt-6.3-astra and gemini-4-hydrogen-low) and filtered Vapor Approve judge sessions; Trail Fuel and forecast documentation remain accurate.",
-    "fingerprint": "df518059a2b07b4a6abb8cb495bdca7f7d6dee87bd1003e1f8366eb7a4d8ac6b"
+    "evidence": "Verified buildlog.md and buildlog/index.html updated Trail matched turn counts to 954 of 954 (120,496 model usage records, 116,667 priced) under models.dev/2026-12-13/standard-text-v1 in Chapter 51; Trail Fuel and forecast documentation remain accurate.",
+    "fingerprint": "2bd4512f929bbfb042a9beec2a1a8c1f6a91467e0b1fb7dbc9ad6b7b62a64ee1"
   },
   "trail.install": {
     "assessment": "supported",

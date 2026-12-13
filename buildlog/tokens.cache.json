@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
   "scope": "captured-parent-turns",
-  "eventsSha256": "4e60d35362ae9dad24c28f5f2972eac1651d7e5207f1d46918d3e8fe92cf4c61",
+  "eventsSha256": "9104f267a043af5b999b9f200087b8727471e15b21a3b20c45af0bcc0d1e77e7",
   "tokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 2702040621,
-      "cachedInputTokens": 2595552433,
-      "outputTokens": 10228797,
-      "coveredPrompts": 356,
-      "coveredSessions": 58,
-      "usageRecords": 10961
+      "inputTokens": 2730062783,
+      "cachedInputTokens": 2623141013,
+      "outputTokens": 10293172,
+      "coveredPrompts": 369,
+      "coveredSessions": 59,
+      "usageRecords": 11098
     },
     {
       "provider": "codex",
-      "inputTokens": 9551000696,
-      "cachedInputTokens": 9482821632,
-      "outputTokens": 17946808,
+      "inputTokens": 9812248311,
+      "cachedInputTokens": 9741747584,
+      "outputTokens": 18381011,
       "coveredPrompts": 274,
       "coveredSessions": 42,
-      "usageRecords": 62095
+      "usageRecords": 63915
     },
     {
       "provider": "claude",
@@ -34,21 +34,21 @@
   "workerTokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 497057345,
-      "cachedInputTokens": 463297603,
-      "outputTokens": 7003976,
-      "coveredSessions": 234,
-      "discoveredSessions": 235,
-      "usageRecords": 4501
+      "inputTokens": 523850098,
+      "cachedInputTokens": 488023281,
+      "outputTokens": 7305269,
+      "coveredSessions": 250,
+      "discoveredSessions": 251,
+      "usageRecords": 4896
     },
     {
       "provider": "codex",
-      "inputTokens": 15019851761,
-      "cachedInputTokens": 14884581760,
-      "outputTokens": 30200174,
-      "coveredSessions": 259,
-      "discoveredSessions": 259,
-      "usageRecords": 97632
+      "inputTokens": 15342502034,
+      "cachedInputTokens": 15203542016,
+      "outputTokens": 30854234,
+      "coveredSessions": 268,
+      "discoveredSessions": 268,
+      "usageRecords": 99721
     },
     {
       "provider": "claude",
