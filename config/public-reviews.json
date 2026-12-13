@@ -842,14 +842,14 @@
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran quota-window.mjs and search-retry.jsonl in a fresh directory with the 0.6.6 companion bundled in Vapor 0.7.26. The missing payer gave unknown. After six intervals the range was 60.11 to 62.72 fuel, giving yes, unknown, and no for 60, 61, and 64. Adding the six-point jump without changing the calls lowered the estimate to 26.13 to 54.88. The 60-fuel request then got no.",
-    "fingerprint": "2bb361eb1dc09ed27e58899d05ef2416210746506da48cb7538a4bd3c63b7fce"
+    "evidence": "Verified buildlog.md and buildlog.json updated Trail Fuel figures using models.dev/2026-12-13/standard-text-v1 (pricing gpt-6.3-astra and gemini-4-hydrogen-low) and filtered Vapor Approve judge sessions; Trail Fuel and forecast documentation remain accurate.",
+    "fingerprint": "347c51f4adf144a6038d51cdf89ebf9590e86656631d0e4773762e71055bcd54"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The December 6 rate and benchmark data agree across Trail 0.6.6 and 0.6.7. The sample has four priced calls totaling 3.92 fuel. The two retry calls total 1.96. Checked input, output, and both cache classes against helper receipts, including an unpriced model. The usage example read a calendar month, fee, and named payer. The calculator separates reference cost, subscription price, and measured quota use.",
-    "fingerprint": "42fb33fdbb6a1335fec4d80ac92036e671ba133064e4ae4047d9b3f033f23199"
+    "evidence": "Verified buildlog.md and buildlog.json updated Trail Fuel figures using models.dev/2026-12-13/standard-text-v1 (pricing gpt-6.3-astra and gemini-4-hydrogen-low) and filtered Vapor Approve judge sessions; Trail Fuel and forecast documentation remain accurate.",
+    "fingerprint": "df518059a2b07b4a6abb8cb495bdca7f7d6dee87bd1003e1f8366eb7a4d8ac6b"
   },
   "trail.install": {
     "assessment": "supported",

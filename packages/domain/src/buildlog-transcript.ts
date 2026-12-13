@@ -10,10 +10,12 @@ import type {
   BuildlogRepo,
 } from "@vaportown/contracts";
 
-export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 5;
+export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 6;
 
 const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset))?\b|\brex dispatch\b/i;
 const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts/i;
+const AUTOMATED_REQUEST = /^(?:\[Message\]|PR watch:|<SYSTEM|You did not call any tools\. You should continue calling tools until you've completed your task\.)/i;
+const AUTOMATED_SESSION_FIRST_REQUEST = /^You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b/i;
 const DELIVERY_REPORT = /\b(?:merged|shipped|delivered)\b/i;
 
 type Row = Record<string, unknown>;
@@ -33,7 +35,7 @@ function requestOf(row: Row, nativeRequests = false): string | null {
   const content = contentOf(row);
   if (nativeRequests) {
     const request = content.trim();
-    return request && !/^(?:\[Message\]|PR watch:|<SYSTEM)/i.test(request) ? request : null;
+    return request && !AUTOMATED_REQUEST.test(request) ? request : null;
   }
   const opening = "<USER_REQUEST>";
   const start = content.indexOf(opening);
@@ -42,7 +44,7 @@ function requestOf(row: Row, nativeRequests = false): string | null {
   const end = content.indexOf("</USER_REQUEST>", bodyStart);
   if (end < 0) return null;
   const request = content.slice(bodyStart, end).trim();
-  if (!request || /^(?:\[Message\]|PR watch:|<SYSTEM)/i.test(request)) return null;
+  if (!request || AUTOMATED_REQUEST.test(request)) return null;
   return request;
 }
 
@@ -63,7 +65,7 @@ function timestampOf(row: Row, nativeRequests: boolean): string {
 }
 
 export function isVaporBuildlogRequest(request: string): boolean {
-  return VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request);
+  return VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !AUTOMATED_SESSION_FIRST_REQUEST.test(request);
 }
 
 function readRows(raw: string): Row[] {
@@ -144,6 +146,12 @@ export function parseBuildlogTranscript(
   const rows = readRows(raw);
   if (rows.some((row) => String(row.source).toLowerCase() === "subagent" ||
     (String(row.type).toUpperCase() === "USER_INPUT" && /\byou are (?:a )?subagent\b/i.test(contentOf(row))))) {
+    return [];
+  }
+  const firstRequest = rows
+    .map((row) => requestOf(row, options.nativeRequests))
+    .find((request) => request !== null);
+  if (firstRequest !== undefined && AUTOMATED_SESSION_FIRST_REQUEST.test(firstRequest)) {
     return [];
   }
   type Turn = {

@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
   "scope": "captured-parent-turns",
-  "eventsSha256": "b897ad5c86477947c793a1788298ce0bdf8ff2f5627f4b9827f5b8f43bcf5c0b",
+  "eventsSha256": "4e60d35362ae9dad24c28f5f2972eac1651d7e5207f1d46918d3e8fe92cf4c61",
   "tokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 2689765616,
-      "cachedInputTokens": 2579549945,
-      "outputTokens": 10232750,
-      "coveredPrompts": 690,
-      "coveredSessions": 396,
-      "usageRecords": 11173
+      "inputTokens": 2702040621,
+      "cachedInputTokens": 2595552433,
+      "outputTokens": 10228797,
+      "coveredPrompts": 356,
+      "coveredSessions": 58,
+      "usageRecords": 10961
     },
     {
       "provider": "codex",
-      "inputTokens": 9284664897,
-      "cachedInputTokens": 9218452864,
-      "outputTokens": 17515272,
-      "coveredPrompts": 268,
+      "inputTokens": 9551000696,
+      "cachedInputTokens": 9482821632,
+      "outputTokens": 17946808,
+      "coveredPrompts": 274,
       "coveredSessions": 42,
-      "usageRecords": 60194
+      "usageRecords": 62095
     },
     {
       "provider": "claude",
@@ -34,21 +34,21 @@
   "workerTokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 492097959,
-      "cachedInputTokens": 458954689,
-      "outputTokens": 6929489,
-      "coveredSessions": 229,
-      "discoveredSessions": 230,
-      "usageRecords": 4402
+      "inputTokens": 497057345,
+      "cachedInputTokens": 463297603,
+      "outputTokens": 7003976,
+      "coveredSessions": 234,
+      "discoveredSessions": 235,
+      "usageRecords": 4501
     },
     {
       "provider": "codex",
-      "inputTokens": 14648360356,
-      "cachedInputTokens": 14518061824,
-      "outputTokens": 29491943,
-      "coveredSessions": 251,
-      "discoveredSessions": 251,
-      "usageRecords": 95215
+      "inputTokens": 15019851761,
+      "cachedInputTokens": 14884581760,
+      "outputTokens": 30200174,
+      "coveredSessions": 259,
+      "discoveredSessions": 259,
+      "usageRecords": 97632
     },
     {
       "provider": "claude",
