@@ -556,10 +556,17 @@ const SCORE_PRESETS = [
 
 export function VaporMusicScoreLab() {
   const [presetIdx, setPresetIdx] = useState(0);
-  const [status, setStatus] = useState<string>("Choose a score to hear it and see its spectrum.");
+  const [status, setStatus] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const preset = SCORE_PRESETS[presetIdx]!;
+
+  function chooseScore(next: number) {
+    if (next === presetIdx) return;
+    stopAudio();
+    setPresetIdx(next);
+    setStatus("");
+  }
 
   function runAndPlay(scoreText: string) {
     try {
@@ -612,7 +619,7 @@ export function VaporMusicScoreLab() {
   }, []);
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Interactive vapor-music score synthesizer">
+    <div style={LAB_FRAME_STYLE} role="region" aria-label="Vapor Music score synthesizer">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: "#2fa36b", fontWeight: 700, letterSpacing: "0.06em" }}>
@@ -638,7 +645,8 @@ export function VaporMusicScoreLab() {
             key={p.name}
             type="button"
             style={pillBtnStyle(presetIdx === idx, "#2fa36b")}
-            onClick={() => setPresetIdx(idx)}
+            aria-pressed={presetIdx === idx}
+            onClick={() => chooseScore(idx)}
           >
             {p.name}
           </button>
@@ -662,6 +670,7 @@ export function VaporMusicScoreLab() {
       </div>
 
       <canvas
+        key={presetIdx}
         ref={canvasRef}
         aria-label="Score spectrogram, with time from left to right and high frequencies at the top"
         width={760}
@@ -675,7 +684,9 @@ export function VaporMusicScoreLab() {
           marginBottom: 10,
         }}
       />
-      <div style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>{status}</div>
+      <div role="status" style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>
+        {status || `Select Synthesize and play to hear ${preset.name} and see its spectrogram.`}
+      </div>
     </div>
   );
 }

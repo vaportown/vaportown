@@ -65,7 +65,7 @@ export function AppPage() {
               </h1>
               <p className="hero-sub">
                 Send a task from the menu bar and follow its session on your Mac.
-                With the iOS companion and Vapor Pro, reply from a paired iPhone.
+                With Vapor Pro and access to the iOS test build, reply from a paired iPhone.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">

@@ -36,6 +36,9 @@ export function essay(
     },
     markdownBody: [
       opening,
+      ...(sections.some(({ figure }) => figure)
+        ? [`[Open the article](https://vapor.town/blog/${meta.slug}) with JavaScript enabled to use the interactive figures.`]
+        : []),
       ...sections.map(({ label, note, body, details }) =>
         [
           `## ${label}`,

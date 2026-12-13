@@ -74,7 +74,7 @@ export const AUDIO_ARTICLE: BlogNavItem = {
 export const CUMULUS_ARTICLE: BlogNavItem = {
   slug: "documentation-drift",
   title: "How to catch documentation drift during code review",
-  dek: "A release drops a Linux build. Both download instructions survive the diff. Use a docs as code check to find the two passages and decide what to fix.",
+  dek: "A proposed release drops Linux. The README promises support and the install guide links to a build. Find both passages before you approve the change.",
   category: "Documentation",
   publishedAt: "2026-12-12",
   readingMinutes: 5,
@@ -260,7 +260,7 @@ export function suiteLlmsSection(origin: string): string {
     "",
     `- [Vapor Suite Overview](${base}/index.md): Choose a subscription for each session and hand off Claude Code or Codex work when a limit interrupts it.`,
     `- [Vapor CLI](${base}/harness.md): Run coding agents in your terminal. Track reviews across 10 forge families and check which ones support automatic merging.`,
-    `- [Vapor for Mac and iOS](${base}/app.md): Dispatch work to Rex from the Mac menu bar. With the iOS companion and Vapor Pro, answer questions from your paired phone.`,
+    `- [Vapor for Mac and iOS](${base}/app.md): Dispatch work to Rex from the Mac menu bar. Reply from a paired iPhone with Vapor Pro and access to the iOS test build.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads in your Field, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Use a named WebKit profile on macOS. Take over the tab to sign in and return it to your agent.`,
     `- [Developer tools](${base}/developers.md): Check documentation, requirements, and web UI changes.`,

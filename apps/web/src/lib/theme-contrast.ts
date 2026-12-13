@@ -1008,16 +1008,33 @@ function readVars(css, palette, polarity) {
   const groups = Array.from({ length: 5 }, () => Object.create(null));
   groups[4]["--surface-sub"] = "var(--light)";
   const flat = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "");
-  for (const [, selector, body] of flat.matchAll(/([^{}]+)\\{([^{}]*)\\}/g)) {
+  // Skip each at-rule as a unit. Its descendants may only apply when printing.
+  let offset = 0;
+  while (offset < flat.length) {
+    const open = flat.indexOf("{", offset);
+    if (open === -1) break;
+    const selector = flat.slice(offset, open).trim();
+    let depth = 1;
+    offset = open + 1;
+    while (offset < flat.length && depth) {
+      if (flat[offset] === "{") depth++;
+      if (flat[offset] === "}") depth--;
+      offset++;
+    }
+    if (selector.startsWith("@")) continue;
+    const body = flat.slice(open + 1, offset - 1);
     const name = /\\[data-palette=["']?([\\w-]+)["']?\\]/.exec(selector)?.[1];
-    const mode = /\\[data-theme=["']?(dark|light)["']?\\]|\\.(dark|light)\\b/.exec(selector);
-    if (name ? name !== palette : mode && (mode[1] ?? mode[2]) !== polarity) continue;
-    const index = name ? 2 : mode ? 3 : selector.includes("[data-theme]") ? 1 : selector.trim() === ":root" ? 0 : 4;
+    const dark = /\\[data-theme=["']?dark["']?\\]|\\.dark\\b/.test(selector);
+    const light = /\\[data-theme=["']?light["']?\\]|\\.light\\b/.test(selector);
+    const mode = dark ? "dark" : light ? "light" : null;
+    if (name ? name !== palette : mode && mode !== polarity) continue;
+    const index = name ? 2 : mode ? 3 : selector.includes("[data-theme]") ? 1 : selector === ":root" ? 0 : 4;
     for (const decl of body.split(";")) {
       const split = decl.indexOf(":");
       if (split === -1) continue;
       const key = decl.slice(0, split).trim();
-      if (key.startsWith("--")) groups[index][key] = decl.slice(split + 1).trim();
+      const value = decl.slice(split + 1).trim();
+      if (key.startsWith("--") && value) groups[index][key] = value;
     }
   }
   return Object.assign(Object.create(null), ...groups);

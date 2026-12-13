@@ -12,6 +12,7 @@ import {
   AGENT_RATE_MODELS,
   AGENTS_MD_PRESETS,
   AI_CRAWLER_AGENTS,
+  CRAWLER_SOURCES,
   COMPACTION_STRATEGIES,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
@@ -2022,13 +2023,15 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
 
 function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
   const [siteOrigin, setSiteOrigin] = useState<string>("https://vapor.town");
-  const [siteName, setSiteName] = useState<string>("VAPOR.TOWN");
+  const [siteName, setSiteName] = useState<string>("Vapor");
   const [siteSummary, setSiteSummary] = useState<string>(
-    "Developer documentation, interactive calculators, and Markdown twins for coding agents.",
+    "Run coding agents on macOS and Linux.",
   );
   const [allowSearchBots, setAllowSearchBots] = useState<boolean>(true);
   const [allowUserFetchBots, setAllowUserFetchBots] = useState<boolean>(true);
   const [allowTrainingBots, setAllowTrainingBots] = useState<boolean>(false);
+  const [allowGoogleExtended, setAllowGoogleExtended] = useState(false);
+  const [allowModelInput, setAllowModelInput] = useState(true);
   const [pastedRobots, setPastedRobots] = useState<string>(
     "User-agent: *\nDisallow: /api/\n\nUser-agent: ClaudeBot\nDisallow: /\n\nSitemap: https://vapor.town/sitemap.xml",
   );
@@ -2040,6 +2043,8 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     allowTrainingBots,
     allowSearchBots,
     allowUserFetchBots,
+    allowGoogleExtended,
+    allowModelInput,
     privateDisallowPaths: ["/api/", "/auth/"],
     docsPaths: ["/docs/getting-started.md", "/models.md", "/templates.md"],
   });
@@ -2070,7 +2075,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Configure AI crawler permissions &amp; audit robots.txt
+                1 · Draft rules for public pages
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ai-origin">
@@ -2116,7 +2121,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   onChange={(e) => setAllowSearchBots(e.target.checked)}
                 />
                 <span>
-                  <strong>Allow AI search citation bots</strong> (Claude-SearchBot,
+                  <strong>Allow search crawlers</strong> (Claude-SearchBot,
                   OAI-SearchBot, PerplexityBot)
                 </span>
               </label>
@@ -2127,7 +2132,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   onChange={(e) => setAllowUserFetchBots(e.target.checked)}
                 />
                 <span>
-                  <strong>Allow live user-triggered link fetchers</strong>{" "}
+                  <strong>Allow requests from readers</strong>{" "}
                   (Claude-User, ChatGPT-User)
                 </span>
               </label>
@@ -2138,18 +2143,37 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   onChange={(e) => setAllowTrainingBots(e.target.checked)}
                 />
                 <span>
-                  <strong>Allow background model training crawlers</strong>{" "}
-                  (ClaudeBot, GPTBot, Google-Extended)
+                  <strong>Allow training crawlers</strong> (ClaudeBot, GPTBot)
+                </span>
+              </label>
+              <label className="vt-check-row" style={{ marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={allowGoogleExtended}
+                  onChange={(e) => setAllowGoogleExtended(e.target.checked)}
+                />
+                <span>
+                  <strong>Allow Google-Extended</strong> (certain training and grounding uses outside Search)
+                </span>
+              </label>
+              <label className="vt-check-row" style={{ marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={allowModelInput}
+                  onChange={(e) => setAllowModelInput(e.target.checked)}
+                />
+                <span>
+                  <strong>Allow content as model input</strong> (ai-input in the sample header)
                 </span>
               </label>
 
               <div className="vt-field" style={{ marginTop: 14 }}>
                 <label className="vt-field-head" htmlFor="robots-audit-input">
-                  <span>Optional: paste existing robots.txt to audit</span>
+                  <span>Check a separate robots.txt file</span>
                   <span className="vt-field-val">
                     {audit.blockedSearchBots.length === 0
-                      ? "Search ready"
-                      : `${audit.blockedSearchBots.length} search bot(s) blocked`}
+                      ? "No search rule blocks /"
+                      : `Search rules blocking / · ${audit.blockedSearchBots.length}`}
                   </span>
                 </label>
                 <textarea
@@ -2179,37 +2203,45 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Generated robots.txt, Content-Signal &amp; llms.txt
+                2 · Sample files
+              </div>
+              <div style={{ marginBottom: 14 }}>
+                Replace the example paths and sitemap with your own before publishing.
+                The rules describe crawler preferences. Require authentication for private pages.
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">AI crawler rules</div>
+                  <div className="vt-stat-label">Rules for /</div>
                   <div className="vt-stat-num">
-                    {policy.allowedBotCount} allowed / {policy.blockedBotCount}{" "}
-                    blocked
+                    {policy.allowedBotCount} allow · {policy.blockedBotCount} disallow
                   </div>
                   <div className="vt-stat-sub">
-                    Across {AI_CRAWLER_AGENTS.length} Anthropic, OpenAI, Google &amp;
-                    Perplexity bots
+                    {AI_CRAWLER_AGENTS.length} named groups in robots.txt
                   </div>
                 </div>
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">HTTP header</div>
+                  <div className="vt-stat-label">Sample response header</div>
                   <div className="vt-stat-num" style={{ fontSize: 14 }}>
-                    {policy.contentSignalHeader.replace("Content-Signal: ", "")}
+                    {policy.contentSignalHeader}
                   </div>
-                  <div className="vt-stat-sub">Content-Signal directive</div>
+                  <div className="vt-stat-sub">Content-Signal describes how your content may be used.</div>
                 </div>
               </div>
 
               <CodeBlock
                 title="robots.txt"
                 lang="text"
-                code={`# Response header: ${policy.contentSignalHeader}\n${policy.robotsTxt}`}
+                code={policy.robotsTxt}
               />
               <div style={{ marginTop: 14 }}>
                 <CodeBlock title="llms.txt" lang="markdown" code={policy.llmsTxt} />
               </div>
+              <h2>Check the provider’s rules</h2>
+              <ul>
+                {CRAWLER_SOURCES.map(([label, href]) => (
+                  <li key={href}><a href={href}>{label}</a></li>
+                ))}
+              </ul>
             </div>
           </div>
 

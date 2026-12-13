@@ -18,7 +18,7 @@ export const registry = read("cumulus.json");
 // Both commands start from the same reviewed commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "d857f44f18fb8114646aa00def1eba7818ced5d1" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "4e003a0d70e941aa3c2b12f0a31c7175826cdde5" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,

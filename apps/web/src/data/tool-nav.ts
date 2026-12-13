@@ -98,7 +98,7 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "llms.txt & AI crawler builder",
     "GEO & AI discovery",
     "llms.txt, ClaudeBot, and AI crawler robots.txt builder",
-    "Generate and audit robots.txt rules for ClaudeBot, GPTBot, OAI-SearchBot, and PerplexityBot alongside llms.txt and HTTP Content-Signal headers.",
+    "Write robots.txt rules for ClaudeBot, GPTBot, and search crawlers. Check which rules cover your homepage and draft an llms.txt index for public guides.",
   ),
   toolItem(
     "post-quantum-readiness-calculator",

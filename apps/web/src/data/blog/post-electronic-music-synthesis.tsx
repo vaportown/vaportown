@@ -20,7 +20,7 @@ export const POST_ELECTRONIC_MUSIC_SYNTHESIS = essay(ELECTRONIC_MUSIC_SYNTHESIS_
     label: "Listen for the change above the note",
     body: `Start with the volume low. Select **Sine** and press **Play A3**. Then select **Sawtooth** and play A3 again. The pitch stays in place. The second note sounds brighter, and more bars appear in the right-hand plot.
 
-The left plot shows the shape of about two cycles. The bars show how strongly the first 12 multiples of the note’s frequency contribute to the signal, relative to the strongest one. To repeat the experiment without the controls, use the code below or [open the interactive article](/blog/electronic-music-synthesis#roadmap).`,
+The left plot shows the shape of about two cycles. The bars show how strongly the first 12 multiples of the note’s frequency contribute to the signal, relative to the strongest one. Use the code below to repeat the experiment without the controls.`,
     figure: OscillatorHarmonicsLab,
   },
   {

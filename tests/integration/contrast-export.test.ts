@@ -16,7 +16,20 @@ it("the downloadable test reads the example stylesheets and reports the same fir
       css: ":root { --ink: light-dark(black,white); --paper: light-dark(#fff,#000); }",
       pairs: [{ label: "Text", fg: "--ink", bg: "--paper" }],
     };
-    for (const preset of [readable, ...THEME_CONTRAST_PRESETS]) {
+    const printOnly = {
+      ...readable,
+      css: ":root { --paper: white; --ink: white; } @media print { :root { --ink: black; } }",
+    };
+    const nested = {
+      ...readable,
+      css: [
+        ":root { --paper: black; --ink: black; }",
+        "@supports (display: grid) { @media print { :root { --ink: white; } } }",
+        ":root { --paper: white; --ink: ; }",
+      ].join("\n"),
+    };
+    assert.ok(evaluateThemeContrast({ ...printOnly, minWcag: 4.5, minApca: 45 }).rows.every(row => !row.passes));
+    for (const preset of [printOnly, nested, readable, ...THEME_CONTRAST_PRESETS]) {
       const limits = { minWcag: 4.5, minApca: 45 };
       const audit = evaluateThemeContrast({ ...preset, ...limits });
       assert.deepEqual(audit.parseErrors, []);

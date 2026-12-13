@@ -406,6 +406,26 @@ try {
     await assertNoOverflow(page, path);
   }
 
+  // A new title must never describe the previous recording or chart.
+  const labPath = "/blog/electronic-music-synthesis";
+  await page.goto(origin + labPath);
+  const lab = page.getByRole("region", { name: /score synthesizer/i });
+  await lab.getByRole("button", { name: "Synthesize and play" }).click();
+  const status = lab.getByRole("status");
+  await status.getByText(/Rendered .* in this browser/).waitFor();
+  const hasPixels = () => lab.locator("canvas").evaluate((el) =>
+    el.getContext("2d").getImageData(0, 0, el.width, el.height).data.some((v) => v !== 0));
+  assert.ok(await hasPixels());
+  const next = lab.getByRole("button", { name: "FM Keys & Harp" });
+  await next.click();
+  assert.equal(await next.getAttribute("aria-pressed"), "true");
+  assert.match(await status.innerText(), /FM Keys & Harp/);
+  assert.equal(await hasPixels(), false);
+  for (const url of [labPath, labPath + ".md", "/blog/realtime-ocean-simulation.md"]) {
+    const text = await (await page.request.get(origin + url)).text();
+    assert.match(text, /with JavaScript enabled to use the interactive figures/);
+  }
+
   // 7. The Worker serves the shared 404 page for unknown blog slugs.
   const missing = await page.goto(`${origin}/blog/no-such-essay`);
   assert.equal(missing?.status(), 404);

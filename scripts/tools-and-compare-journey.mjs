@@ -336,6 +336,17 @@ try {
     await page.locator('.vt-card[aria-live="polite"]').innerText(),
     /Claude-SearchBot/,
   );
+  const file = page.locator("#robots-audit-input");
+  await file.fill("User-agent: ChatGPT-User\nDisallow: /");
+  await page.getByText("No search rule blocks /", { exact: true }).waitFor();
+  await file.fill("User-agent: OAI-SearchBot\nDisallow: /");
+  await page.getByText("Search rules blocking / · 1", { exact: true }).waitFor();
+  await page.getByRole("checkbox", { name: /Allow Google-Extended/ }).check();
+  await page.getByRole("checkbox", { name: /Allow content as model input/ }).uncheck();
+  const policy = await page.locator('.vt-card[aria-live="polite"]').innerText();
+  assert.match(policy, /Google-Extended\s+Allow: \//);
+  assert.match(policy, /GPTBot\s+Disallow: \//);
+  assert.match(policy, /ai-input=no/);
   await assertNoOverflow(page, "/tools/llms-txt-and-ai-crawler-validator desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03i-crawler-guidance.png");

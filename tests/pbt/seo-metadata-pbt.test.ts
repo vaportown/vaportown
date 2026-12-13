@@ -879,7 +879,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(labeled.markdown.includes("    ## Header"));
 
     fc.assert(
-      fc.property(fc.boolean(), fc.boolean(), fc.boolean(), (train, search, user) => {
+      fc.property(fc.boolean(), fc.boolean(), fc.boolean(), fc.boolean(), fc.boolean(), (train, search, user, extended, input) => {
         const policy = buildAiCrawlerPolicy({
           siteOrigin: "https://vapor.town",
           siteName: "VAPOR",
@@ -887,18 +887,40 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           allowTrainingBots: train,
           allowSearchBots: search,
           allowUserFetchBots: user,
+          allowGoogleExtended: extended,
+          allowModelInput: input,
           privateDisallowPaths: ["/api/"],
           docsPaths: ["/docs/getting-started.md"],
         });
         assert.equal(policy.allowedBotCount + policy.blockedBotCount, AI_CRAWLER_AGENTS.length);
         const audited = auditRobotsTxtForAiSearch(policy.robotsTxt);
         assert.equal(audited.hasSitemap, true);
-        if (search && user) {
-          assert.equal(audited.blockedSearchBots.length, 0);
-        }
+        assert.deepEqual(audited.blockedSearchBots, search ? [] : ["Claude-SearchBot", "OAI-SearchBot", "PerplexityBot"]);
+        assert.deepEqual(audited.blockedUserFetches, user ? [] : ["Claude-User", "ChatGPT-User"]);
+        assert.deepEqual(audited.blockedTrainingBots, train ? [] : ["ClaudeBot", "GPTBot"]);
+        assert.equal(audited.googleExtendedDisallowed, !extended);
+        assert.equal(policy.contentSignalHeader, `Content-Signal: search=${search ? "yes" : "no"}, ai-input=${input ? "yes" : "no"}, ai-train=${train ? "yes" : "no"}`);
+        assert.ok(!policy.llmsTxt.includes("/llms-full.txt"));
       }),
       { numRuns: 30 },
     );
+  });
+
+  it("distinguishes requests made for one reader from search indexing", () => {
+    const userOnly = auditRobotsTxtForAiSearch("User-agent: ChatGPT-User\nDisallow: /");
+    assert.deepEqual(userOnly.blockedSearchBots, []);
+    assert.deepEqual(userOnly.blockedUserFetches, ["ChatGPT-User"]);
+    const groups = auditRobotsTxtForAiSearch([
+      "User-agent: *",
+      "Disallow: /",
+      "User-agent: OAI-SearchBot",
+      "# An inline comment does not end this group",
+      "User-agent: Claude-SearchBot",
+      "",
+      "Allow: /",
+      "Disallow: /internal/",
+    ].join("\n"));
+    assert.deepEqual(groups.blockedSearchBots, ["PerplexityBot"]);
   });
 
   it("renders valid, injection-safe SVG scorecards across arbitrary query strings", async () => {

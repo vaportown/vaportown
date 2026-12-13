@@ -111,6 +111,13 @@ export function VisionPage() {
 }
 
 function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDataset }) {
+  // The archive may arrive after the router has tried to follow a fragment,
+  // including after a reader retries a failed request.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, []);
+
   const [selectedTheme, setSelectedTheme] = useState<VisionThemeId | null>(null);
   const [selectedEra, setSelectedEra] = useState<VisionLineageEraId | null>(null);
   const [selectedLineageId, setSelectedLineageId] = useState<string>(

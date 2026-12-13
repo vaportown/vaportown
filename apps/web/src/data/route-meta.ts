@@ -46,7 +46,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/app",
     title: "Vapor for Mac · Missions and menu bar dispatch",
     description:
-      "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
+      "Start agents from the Mac menu bar and check a Mission’s fuel. Reply from iPhone with Vapor Pro and access to the iOS test build.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
@@ -252,7 +252,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/account",
     title: "Account and devices · Vapor",
     description:
-      "Start Vapor Pro, manage billing in Stripe, request an Enterprise call, or pair your Mac, Linux host, and iPhone.",
+      "Start Vapor Pro, manage billing, request an Enterprise call, or connect a Mac or Linux host through Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor account and paired device management card",
     noindex: true,
@@ -261,7 +261,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/device",
     title: "Approve device pairing · Vapor",
     description:
-      "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
+      "Enter the eight characters shown by the Vapor CLI, Vapor for Mac, or the iOS test build to pair your device with Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor device pairing approval card",
     noindex: true,

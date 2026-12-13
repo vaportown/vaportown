@@ -310,8 +310,8 @@ git -C web status --short`,
       title: "Where the sign-in lives",
       columns: ["Interface", "How to isolate a visitor", "Better than Vapor Browser at"],
       rows: [
-        ["Vapor Browser", "/docs/vapor-browser", "CLI on macOS", "Open an ephemeral tab outside the named profile", "Testing a Chromium extension needs a different browser."],
-        ["Playwright MCP", "https://github.com/microsoft/playwright-mcp", "A browser server for MCP clients", "Start an isolated session without saved storage", "Choosing an engine and connecting a client through MCP"],
+        ["Vapor Browser", "/docs/vapor-browser", "CLI and MCP server on an Apple silicon Mac", "Open an ephemeral tab outside the named profile", "Testing a Chromium extension needs a different browser."],
+        ["Playwright MCP", "https://github.com/microsoft/playwright-mcp", "A browser server for MCP clients", "Start an isolated session without saved storage", "Choosing Chromium, Firefox, or WebKit from the same MCP client"],
         ["Playwright CLI", "https://github.com/microsoft/playwright-cli", "Commands and snapshot references", "Use a separate session for the second identity", "Adding browser commands to a Playwright workflow"],
         ["agent-browser", "https://github.com/vercel-labs/agent-browser", "Browser commands with compact snapshots", "Use independent sessions for the two identities", "Running an agent browser CLI on Linux"],
         ["Playwright Test", "https://playwright.dev/docs/browser-contexts", "Test code", "Create two browser contexts in one test", "Repeating the check in CI with assertions"],
@@ -942,7 +942,7 @@ git status --short`,
         heading: "Leave a decision for the release owner",
         paragraphs: [
           "Suppose the oldest client breaks. The question becomes whether the team can retire that version. The agents can demonstrate the breakage. They can’t infer a support commitment.",
-          "With a Mission, link the checkpoint to a Forum question that names the client, failing revision, and decision needed. Read questions in vapor tui. Answer in Vapor for Mac or in Vapor for iOS on a paired device. When the Mission becomes due, the next pass needs enough fuel and an eligible subscription. Ask it to recheck the revision before acting.",
+          "With a Mission, link the checkpoint to a Forum question that names the client, failing revision, and decision needed. Read questions in vapor tui. Answer in Vapor for Mac. To reply on iPhone, pair the host through Vapor Pro and use the iOS test build. When the Mission becomes due, the next pass needs enough fuel and an eligible subscription. Ask it to recheck the revision before acting.",
         ],
         references: [
           ["When a Mission returns after an answer", "https://github.com/vaportown/vapor/blob/v0.7.24/docs/missions.md#decide-when-to-return"],
@@ -1365,7 +1365,7 @@ vapor trail status`,
       },
       {
         question: "What if I only need to answer a question?",
-        answer: "A project question may be enough. With an eligible Vapor Pro connection and a paired iPhone, you can answer a Forum question without operating the whole terminal.",
+        answer: "A project question may be enough. To reply from a paired iPhone, you need Vapor Pro and access to the iOS test build. The host receives your answer through Forum.",
       },
     ],
     related: [

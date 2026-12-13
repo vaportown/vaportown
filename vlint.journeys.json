@@ -6,8 +6,8 @@
       "start": "Serve a fresh loopback build and set VAPOR_URL. Uses the project's pinned Playwright Chromium to verify desktop filtering, lineage node selection, prompt search and empty recovery, 320 px dark phone layout, and malformed-capture retry.",
       "steps": [
         {
-          "action": "Open /vision on desktop, verify the seven theses and Homebrew broadsheet readings, filter theses to Malleable UI, then restore all seven theses.",
-          "expect": "All seven theses, Tufte margin notes, and linked prompt/spec badges render cleanly, and theme filtering isolates matching theses without layout shift.",
+          "action": "Open /vision on desktop, filter the six theses to Malleable UI, then restore the full list.",
+          "expect": "The page shows six theses and their linked sources. Selecting one theme leaves the matching thesis.",
           "image": "01-desktop-manifesto.png"
         },
         {
@@ -26,8 +26,8 @@
           "image": "04-phone-dark-320.png"
         },
         {
-          "action": "Load /vision with a malformed JSON capture, verify the Markdown fallback link, and click Retry loading archive.",
-          "expect": "An accessible alert offers /vision.md, and retrying loads the seven-thesis manifesto cleanly.",
+          "action": "Open /vision#thesis-03-malleable with a malformed archive, check the Markdown fallback, and select Retry loading archive.",
+          "expect": "An alert offers /vision.md. After retry, the page scrolls to the linked thesis.",
           "image": "05-recovery-alert.png"
         }
       ],

@@ -572,9 +572,9 @@ export function HomePage() {
               Run free locally or connect devices with Vapor Pro
             </h2>
             <p className="section-lead">
-              Local account switching, Vapor for Mac, the CLI, and Vapor Browser
-              are free with no Vapor account required. Vapor Pro connects your
-              Macs, Linux machines, and iPhone.
+              Use Vapor for Mac, the CLI, and Vapor Browser locally for free
+              without a Vapor account. Vapor Pro connects Mac and Linux hosts.
+              Pairing an iPhone also requires access to the iOS test build.
             </p>
           </div>
           <div className="cols-4">

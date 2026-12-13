@@ -1204,7 +1204,7 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
   };
 }
 
-export type AiCrawlerRole = "training" | "search" | "user-agent";
+export type AiCrawlerRole = "training" | "search" | "user-agent" | "product";
 
 export interface AiCrawlerAgentSpec {
   readonly role: AiCrawlerRole;
@@ -1213,54 +1213,63 @@ export interface AiCrawlerAgentSpec {
   readonly summary: string;
 }
 
+export const CRAWLER_SOURCES = [
+  ["Anthropic’s crawlers", "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"],
+  ["OpenAI’s crawlers", "https://developers.openai.com/api/docs/bots"],
+  ["Google-Extended", "https://developers.google.com/crawling/docs/google-extended"],
+  ["Perplexity’s crawlers", "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"],
+  ["Content Signals", "https://contentsignals.org/"],
+  ["Publish Markdown alongside HTML", "/docs/llms-txt-guide"],
+] as const;
+
 export const AI_CRAWLER_AGENTS: readonly AiCrawlerAgentSpec[] = [
   {
     userAgent: "ClaudeBot",
     vendor: "Anthropic",
     role: "training",
-    summary: "Anthropic background web crawler for foundation model training corpora.",
+    summary: "Collects material for model development.",
   },
   {
     userAgent: "Claude-SearchBot",
     vendor: "Anthropic",
     role: "search",
-    summary: "Anthropic search indexer powering citations inside Claude web search.",
+    summary: "Finds pages for Claude web search.",
   },
   {
     userAgent: "Claude-User",
     vendor: "Anthropic",
     role: "user-agent",
-    summary: "Live on-demand page fetcher triggered when a Claude user pastes or opens a URL.",
+    summary: "Fetches a page at a Claude user’s request.",
   },
   {
     userAgent: "GPTBot",
     vendor: "OpenAI",
     role: "training",
-    summary: "OpenAI background crawler for pretraining datasets (separate from ChatGPT search).",
+    summary: "Collects material for model training.",
   },
   {
     userAgent: "OAI-SearchBot",
     vendor: "OpenAI",
     role: "search",
-    summary: "OpenAI search crawler indexing pages for cited answers in ChatGPT Search.",
+    summary: "Finds pages for ChatGPT search.",
   },
   {
     userAgent: "ChatGPT-User",
     vendor: "OpenAI",
     role: "user-agent",
-    summary: "On-demand fetcher used when ChatGPT or Codex browses a live URL for a user.",
+    summary: "Fetches a page at a user’s request. OpenAI says robots.txt rules may not apply.",
   },
   {
     userAgent: "PerplexityBot",
     vendor: "Perplexity",
     role: "search",
-    summary: "Perplexity indexes pages to cite in answers.",
+    summary: "Finds pages for Perplexity search.",
   },
   {
     userAgent: "Google-Extended",
     vendor: "Google",
-    role: "training",
-    summary: "Google opt-out token controlling Gemini pretraining without dropping Google Search rankings.",
+    role: "product",
+    summary: "Controls certain uses of crawled pages for training and grounding outside Google Search.",
   },
 ];
 
@@ -1272,6 +1281,8 @@ export interface AiCrawlerPolicyInput {
   readonly docsPaths: readonly string[];
   readonly allowTrainingBots: boolean;
   readonly allowUserFetchBots: boolean;
+  readonly allowGoogleExtended: boolean;
+  readonly allowModelInput: boolean;
   readonly privateDisallowPaths: readonly string[];
 }
 
@@ -1300,7 +1311,8 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
     const allowed =
       (bot.role === "training" && input.allowTrainingBots) ||
       (bot.role === "search" && input.allowSearchBots) ||
-      (bot.role === "user-agent" && input.allowUserFetchBots);
+      (bot.role === "user-agent" && input.allowUserFetchBots) ||
+      (bot.role === "product" && input.allowGoogleExtended);
     lines.push(`User-agent: ${bot.userAgent}`);
     if (allowed) {
       allowedBotCount += 1;
@@ -1317,24 +1329,20 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
 
   lines.push(`Sitemap: ${origin}/sitemap.xml`);
 
-  const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? "yes" : "no"}, ai-input=${input.allowUserFetchBots ? "yes" : "no"}, ai-train=${input.allowTrainingBots ? "yes" : "no"}`;
+  const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? "yes" : "no"}, ai-input=${input.allowModelInput ? "yes" : "no"}, ai-train=${input.allowTrainingBots ? "yes" : "no"}`;
 
   const docs = input.docsPaths.length > 0 ? input.docsPaths : ["/docs/getting-started.md", "/pricing.md"];
   const llmsLines: string[] = [
-    `# ${input.siteName.trim() || "Developer Documentation"}`,
+    `# ${input.siteName.trim() || "Developer documentation"}`,
     "",
-    `> ${input.siteSummary.trim() || "Machine-readable documentation and canonical Markdown twins for coding agents and AI search crawlers."}`,
+    `> ${input.siteSummary.trim() || "Use these guides to get started."}`,
     "",
-    "## Canonical Documentation",
+    "## Guides",
     "",
     ...docs.map((p) => {
       const clean = p.trim().startsWith("/") ? p.trim() : `/${p.trim()}`;
       return `- [${clean}](${origin}${clean})`;
     }),
-    "",
-    "## Full Corpus",
-    "",
-    `- [Complete Markdown corpus](${origin}/llms-full.txt): Single-file export for local coding harnesses.`,
   ];
 
   return {
@@ -1348,6 +1356,8 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
 
 export interface RobotsAuditResult {
   readonly warnings: readonly string[];
+  readonly blockedUserFetches: readonly string[];
+  readonly googleExtendedDisallowed: boolean;
   readonly blockedTrainingBots: readonly string[];
   readonly blockedSearchBots: readonly string[];
   readonly hasSitemap: boolean;
@@ -1361,11 +1371,7 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
   let lastWasUa = false;
 
   for (const line of lines) {
-    if (!line) {
-      currentAgents = [];
-      lastWasUa = false;
-      continue;
-    }
+    if (!line) continue;
     const colon = line.indexOf(":");
     if (colon === -1) continue;
     const key = line.slice(0, colon).trim().toLowerCase();
@@ -1380,6 +1386,7 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
       lastWasUa = true;
       continue;
     }
+    if (key !== "allow" && key !== "disallow") continue;
     lastWasUa = false;
     for (const ua of currentAgents) {
       const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false };
@@ -1390,6 +1397,8 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
   }
 
   const wildcard = rulesByAgent.get("*");
+  const blockedUserFetches: string[] = [];
+  let googleExtendedDisallowed = false;
   const blockedSearchBots: string[] = [];
   const blockedTrainingBots: string[] = [];
 
@@ -1399,22 +1408,32 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
     const isBlocked = Boolean(effective && effective.disallowRoot && !effective.allowRoot);
     if (isBlocked) {
       if (bot.role === "training") blockedTrainingBots.push(bot.userAgent);
-      else blockedSearchBots.push(bot.userAgent);
+      else if (bot.role === "search") blockedSearchBots.push(bot.userAgent);
+      else if (bot.role === "user-agent") blockedUserFetches.push(bot.userAgent);
+      else googleExtendedDisallowed = true;
     }
   }
 
   const warnings: string[] = [];
   if (blockedSearchBots.length > 0) {
     warnings.push(
-      `Search/citation crawlers blocked (${blockedSearchBots.join(", ")}). Blocking Claude-SearchBot or OAI-SearchBot removes your docs from live AI search citations.`,
+      `Search crawlers with a rule against fetching / include ${blockedSearchBots.join(", ")}. Look for an exception that covers your guide.`,
     );
   }
+  if (blockedUserFetches.length) {
+    warnings.push(`User requests have a separate rule for ${blockedUserFetches.join(", ")}. Providers handle these requests differently.`);
+  }
+  if (googleExtendedDisallowed) {
+    warnings.push("Google-Extended restricts some uses of crawled content. Google Search indexing has separate controls.");
+  }
   if (!hasSitemap) {
-    warnings.push("Missing Sitemap: directive in robots.txt.");
+    warnings.push("No sitemap URL found. You can add one to help crawlers find public pages.");
   }
 
   return {
     blockedSearchBots,
+    blockedUserFetches,
+    googleExtendedDisallowed,
     blockedTrainingBots,
     hasSitemap,
     warnings,
@@ -1718,23 +1737,33 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   },
   {
     ...TOOL_NAV_ITEMS[9]!,
-    eyebrow: "GEO & AI discovery · robots.txt + llms.txt builder",
-    lead: "Separate pretraining crawlers (ClaudeBot, GPTBot, Google-Extended) from live citation and retrieval bots (Claude-SearchBot, OAI-SearchBot, PerplexityBot, Claude-User, ChatGPT-User), emit matching HTTP Content-Signal headers and llms.txt indexes, or paste an existing robots.txt to spot accidental AI search blocks.",
+    eyebrow: "Search and documentation",
+    lead: "A public guide can appear in search even if its publisher declines model training. Set each rule below, then paste a robots.txt file to see which rules cover the homepage. The audit reads pasted text only.",
     faqs: [
       {
-        question: "What is ClaudeBot and should I block it in robots.txt?",
+        question: "Can I allow Claude search and decline model training?",
         answer:
-          "ClaudeBot is Anthropic's background web crawler used to gather public text for foundation model training, separate from Claude-SearchBot (live search citations) and Claude-User (on-demand link fetching when a user pastes a URL). If you want developer docs cited in Claude answers while opting out of pretraining, disallow ClaudeBot while explicitly allowing Claude-SearchBot and Claude-User.",
+          "To let Claude find public guides in search, allow Claude-SearchBot. To decline collection for training, disallow ClaudeBot. A third agent, Claude-User, fetches pages at a reader’s request. Review all three groups when changing a rule.",
       },
       {
-        question: "What is the difference between GPTBot, OAI-SearchBot, and ChatGPT-User?",
+        question: "What changes if I disallow ChatGPT-User?",
         answer:
-          "OpenAI splits crawling across three distinct user-agents: GPTBot collects pretraining data, OAI-SearchBot indexes public pages for cited links in ChatGPT Search, and ChatGPT-User fetches live URLs during interactive user or Codex sessions. Blocking all three hides your product documentation from developer answers in ChatGPT.",
+          "OpenAI says robots.txt rules may not apply to requests initiated by a person. OAI-SearchBot controls automatic crawling for ChatGPT search. GPTBot covers training. A search rule cannot guarantee a citation. Require a sign-in for private pages.",
       },
       {
-        question: "How do llms.txt and .md twins reduce token waste for coding agents?",
+        question: "Why does Google-Extended have its own switch?",
         answer:
-          "Serving a root /llms.txt index alongside clean /docs/<slug>.md twins lets Claude Code, Codex CLI, Antigravity, and AI search fetchers read structured Markdown directly instead of parsing bloated DOM hydration scripts, cutting retrieval payload size by 5x to 10x.",
+          "It is a product token. Google uses it to control some training and grounding outside Search. Grounding lets a model refer to a page when it answers a question. This setting leaves Google Search indexing and ranking unchanged.",
+      },
+      {
+        question: "What can this audit tell me about a guide under /docs/?",
+        answer:
+          "It checks literal slash rules in each named group, falling back to the wildcard group. A longer rule such as Allow: /docs/ can change the result for the guide. Check that URL separately, including any pattern rules and redirects.",
+      },
+      {
+        question: "How much smaller is a Markdown guide?",
+        answer:
+          "Count the bytes in both responses with curl and wc -c. For example, a 24,000-byte HTML response and a 6,000-byte Markdown response differ by 18,000 bytes, or 75% of the HTML size. That measures body bytes before compression. Token counts depend on the text the client keeps and the tokenizer it uses.",
       },
     ],
   },
@@ -2028,30 +2057,40 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
   } else if (tool.slug === "llms-txt-and-ai-crawler-validator") {
     const samplePolicy = buildAiCrawlerPolicy({
       siteOrigin: "https://vapor.town",
-      siteName: "VAPOR.TOWN",
+      siteName: "Vapor",
       siteSummary:
-        "Pool AI subscriptions, rotate stalled coding agents in place, and share isolated WebKit sign-ins.",
-      allowTrainingBots: true,
+        "Run coding agents on macOS and Linux.",
+      allowTrainingBots: false,
+      allowGoogleExtended: false,
+      allowModelInput: true,
       allowSearchBots: true,
       allowUserFetchBots: true,
       privateDisallowPaths: ["/api/", "/auth/"],
       docsPaths: ["/docs/getting-started.md", "/models.md", "/templates.md"],
     });
     header.push(
-      "## AI crawler user-agent reference matrix",
+      "## What each rule controls",
       "",
-      "| User-Agent | Vendor | Role | Purpose |",
+      "| Token | Provider | Role | Purpose |",
       "| --- | --- | --- | --- |",
       ...AI_CRAWLER_AGENTS.map(
         (b) => `| \`${b.userAgent}\` | ${b.vendor} | ${b.role} | ${b.summary} |`,
       ),
       "",
-      "## Sample search-ready `robots.txt` & `Content-Signal` header",
+      "## Example rules for public documentation",
       "",
       "```txt",
-      `# HTTP Header: ${samplePolicy.contentSignalHeader}`,
+      `# Example response header: ${samplePolicy.contentSignalHeader}`,
       samplePolicy.robotsTxt,
       "```",
+      "",
+      "## Example llms.txt",
+      "",
+      "```md",
+      samplePolicy.llmsTxt,
+      "```",
+      "",
+      ...CRAWLER_SOURCES.map(([label, url]) => `- [${label}](${url})`),
       "",
     );
   } else if (tool.slug === "post-quantum-readiness-calculator") {

@@ -80,7 +80,7 @@ cumulus candidates
 cumulus check
 \`\`\`
 
-On Cumulus 0.4.1, \`candidates\` printed one line.
+On Cumulus 0.5.0, \`candidates\` printed one line.
 
 \`\`\`text
 install.md:6  Build from source on Ubuntu.

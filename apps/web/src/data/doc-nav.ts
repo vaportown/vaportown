@@ -166,17 +166,17 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
   ),
   item(
     "cloud-relay",
-    "Cloud Relay & iOS (Pro)",
+    "Cloud Relay and iOS",
     "Operations",
     "Multi-machine Cloud Relay and Vapor for iOS",
-    "Pair a Mac or Linux host through Vapor Pro Cloud Relay. With access to the iOS companion, you can check a session and reply from your phone.",
+    "Connect a Mac or Linux host through Vapor Pro Cloud Relay. Replying from an iPhone also requires access to the iOS test build.",
   ),
   item(
     "remote-and-mobile-coding-agents",
     "Remote and mobile access",
     "Operations",
     "How to return to a coding agent from another device",
-    "Reconnect to a Mac or Linux terminal over SSH, or answer a project question from Vapor for iOS. Test what survives when your laptop disconnects.",
+    "Reconnect to a Mac or Linux terminal over SSH. To answer a project question from an iPhone, you need Vapor Pro and access to the iOS test build.",
   ),
   item(
     "cli-skills-and-mcp-setup",
