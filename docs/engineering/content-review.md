@@ -1,0 +1,91 @@
+# Review claims when products change
+
+## Find releases since the last review
+
+Run this manual check from the site checkout after installing dependencies. It compares the latest immutable GitHub releases with the tags and commits in `scripts/content-pins.mjs`. The reset guide cites the archived plugin to explain overrides. Use `--in reset` to compare its source commits. Verify the built-in flow against the Vapor and Mac releases. It needs no credentials or sibling checkouts.
+
+```sh
+npm run content:upstream
+npm run build
+npm run --silent content:upstream -- --in trail --json
+```
+
+Matching releases need no build. For a different release, install the [verified native Cumulus CLI](https://github.com/vaportown/cumulus) at the site's pinned version, build the site, and rerun the check. Choose `vapor`, `browser`, `mac`, `trail`, `music`, `vlint`, `reset`, or `cumulus` to inspect one product. Vapor Spec uses its lockfile and reports `locked` separately.
+
+Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means all selected releases match or are locked. Exit 1 means a release or the helper source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
+
+The release report groups current download instructions, pinned source citations, and other versions by route. The JSON `versionLeads` entries keep every extracted location, the `kind` of reference, whether it matches the reviewed tag (`pinned`), and its `scope`. Treat history and feed copies separately. For numbered links to the CLI in current Markdown guides, register the pinned `url`, `path`, and one distinctive `line` inside the excerpt on the owning claim. Watch the rendered URL and the source passage. Add a document case that shifts the first line by one.
+
+The `citations` list compares the complete excerpt across releases. A `moved` result gives the only matching fragment. Inspect the surrounding code before applying it. For `changed`, `ambiguous`, or `missing`, locate the behavior in the new release and select the lines again. `npm run content:verify` checks that the published link and the watched line agree at the pin.
+
+Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
+
+## Find the affected passages
+
+Use the [native Cumulus CLI](https://github.com/vaportown/cumulus) at the version in `apps/web/src/data/product.ts`. Stage new documents so tracked patterns can find them. Run from the site root. The `--pinned` option fetches registered files from the release commits, the reset helper source commit, and the Vapor Spec lock. It needs network access.
+
+```sh
+npm run build
+npm run content:review -- --pinned affected --since origin/main --summary
+npm run content:review -- --pinned candidates --uncovered
+npm run content:review -- --pinned --candidate check --summary
+npm run --silent content:leads -- --candidate --pinned --limit 12
+```
+
+Omit `--summary` to see the passages. The leads preview reads the latest build in a temporary directory. Its JSON output lists pending claim IDs separately from unwatched passages. Missing watches and broken selectors fail the preview. A candidate is a lead. Verify it against the appropriate release or service. A missing selector or a broken command needs a fix before a review can pass.
+
+To inspect an unreleased change, omit `--pinned`. This uses sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, `vapor-trail`, `vapor-plugin-claude-reset`, and `vapor-music`. Add `--in vlint` to compare vlint with its own base revision. Set `CUMULUS_BIN` to a local build to try the Rust CLI offline. Use the pinned versions for publication.
+
+Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for text you cannot mark. Watch repeated instructions with `mentions`. Use `terms` for phrases that merit a search. Add the routes that must retain each watch to `config/public-claims.json`. Check HTML, Markdown, metadata, and feeds together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
+
+## Renew a claim review
+
+Inspect each instruction in `cumulus.json`. Compare the source and the published passages with the release at the pins in `scripts/content-pins.mjs`. After building the site, prepare separate decisions for the two sets of passages. Keep these files outside the checkout.
+
+```sh
+review=$(mktemp -d)
+npm run --silent content:review -- --pinned prepare > "$review/source.json"
+npm run --silent content:review -- --pinned --published prepare > "$review/public.json"
+```
+
+For each assessed claim, fill in `assessment` and `evidence` with the verdict and the specific observation. Use `supported` only when the evidence matches. Record `contradicted` or `inconclusive` for conflicting or insufficient evidence. Remove undecided entries from `decisions` to leave them pending. Keep `base`, the IDs, and the fingerprints intact. Keep private material out of evidence.
+
+```sh
+npm run --silent content:review -- --pinned record-batch < "$review/source.json" > "$review/source.next.json"
+npm run --silent content:review -- --pinned --published record-batch < "$review/public.json" > "$review/public.next.json"
+```
+
+Inspect each successful output against `cumulus.reviews.json` or `config/public-reviews.json` before replacing that file. If an input changed, rebuild, prepare again, and review the new passages. Never redirect into a live review file. Run the full review after saving both maps.
+
+## Inspect published passages
+
+```sh
+npm run content:review -- --pinned
+npm run --silent content:leads -- --limit 12
+npm run --silent content:leads -- --route /docs/cloud-relay --json
+```
+
+The full review checks source evidence, runs product examples in temporary directories, and indexes the built pages. Leads group unwatched passages by the check they need. Read the surrounding text before following a removal lead. A command in a policy example may describe what the policy blocks. Use `--all` to include historical pages, aliases, feeds, and references. Use `--published` for queries on the last successful inventory or `--candidate` for the latest build while reviews are due. Published `prepare`, `record`, and `record-batch` always read the latest build.
+
+Read `apps/web/dist/cumulus/passages.jsonl` outside the public directory. Each record gives the document, text, watches, and signals for a passage. `extractedLine` counts HTML passages or Markdown lines. `line` addresses the generated text file. A Music asset uses its version and relative path for review. The `document` in the index keeps the full URL path, including the current build hash. Blank lines keep unrelated edits out of a passage’s fingerprint.
+
+`coverage.json` lists the documents for each claim and counts unassigned signals. `config/public-claims.json` names the routes where each topic must appear. A missing sitemap document or a dropped watch on one of these routes fails review. Rebuild after copy edits and rerun the review when you change sources or watches.
+
+CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/content-pins.mjs` when upgrading a release. For Cumulus, update the action pin, source commit, and product version together, verify the Homebrew formula, and replay the article’s color and platform edits against the released CLI.
+
+After changing the extractor or the watch rules, run `npm run content:exercise` against a fresh build with current reviews. It tests one edit per published passage, including passages without a watch. The expected set includes each literal match before or after the edit and all dependent claims. Run `npm run content:exercise -- --on-disk` for a second check that rewrites sample files in a temporary directory and compares full scans. Both checks leave the published files and review evidence untouched.
+
+Before publishing a monthly price, run `npm run content:plans` after the build. This separate live check reads the public billing endpoint. If the amount, currency, or interval differs from `config/public-plans.json`, review every listed passage. Update the snapshot and watch phrases with the copy. An unavailable plan leaves the review open.
+
+Before updating the browser comparison, run `npm run content:browser`. It verifies the immutable ZIP against GitHub’s signed release and compares its digest and unpacked byte count with `apps/web/src/data/browser-archive.json`. Update the release URL in `cumulus.json` with the snapshot and source pin.
+
+From the site root, query published passages for a change in Vapor Browser or export a claim for retrieval.
+
+```sh
+npm run content:review -- --published affected --in browser --since origin/main
+npm run --silent content:review -- --published chunks browser.commands
+```
+
+HTML table rows keep the label, amount, and unit together. Choose a plan name or another stable phrase to watch the row. The content check compares the model, setup, and calculator tables with their Markdown twins. For a third-party price, open the linked provider page and check the region, billing period, unit, and review date. A URL records where to look. Cumulus runs offline.
+
+The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. A watch without any published match fails review. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.
