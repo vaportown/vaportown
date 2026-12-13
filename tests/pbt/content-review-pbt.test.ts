@@ -15,6 +15,18 @@ import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/
 import { verifyRelease } from "../../scripts/verify-content.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
 
+it("keeps one route list per claim so a second key cannot discard coverage", () => {
+  const file = readFileSync("config/public-claims.json", "utf8");
+  const routes: Record<string, string[]> = JSON.parse(file);
+  const declared = [...file.matchAll(/"([a-z0-9_.-]+)"\s*:\s*\[/gi)].map((m) => m[1]);
+  assert.deepEqual(declared, Object.keys(routes));
+  for (const key of ["cli.handoff", "cli.rotation"]) {
+    for (const article of ["above-the-harness", "rex-and-the-layer-above-the-harness"]) {
+      assert.ok(routes[key]?.includes(`blog/${article}.md`), key + " in " + article);
+    }
+  }
+});
+
 it("keeps the handoff limits readable in both diagram themes and icon sets", () => {
   for (const theme of ["dark", "light"] as const) {
     for (const iconMode of ["vector", "nerd-font"] as const) {

@@ -35,13 +35,13 @@ vapor claude
     label: "What survives a quota limit",
     body: `Suppose both Claude subscriptions are ready at launch. Vapor considers their quota windows when choosing where to start. During the review, Claude edits a test and hits a limit before running it.
 
-Vapor starts a **fresh session** on another eligible Claude subscription in the background. Before switching, it checks the original terminal and transcript again. If the original session has made progress, Vapor can call off the switch.
+Vapor starts a **fresh session** on another eligible Claude subscription in the background. When the replacement is ready, Vapor checks the original terminal and transcript again. If the original session has made progress, Vapor can call off the switch.
 
-Suppose the limit holds. Vapor stops the original process and connects the replacement to the same pane. A local JSON file can carry terminal output and up to 20 recent messages from you and the agent. If Vapor finds the Claude transcript, it can also stage a copy. The test edit remains in the working directory.
+Suppose the limit holds. Vapor stops the original process and connects the replacement to the same pane. A local JSON handoff file can carry terminal output and up to 20 recent messages from you and the agent. If Vapor finds the Claude transcript, it can also stage a copy. The test edit remains in the working directory.
 
 The next agent can inspect the diff and run the test. It shouldn’t assume the previous process finished a command, or that a summary preserved every instruction. If the review depends on a decision from much earlier, put that decision in the project’s [Forum](/forum) where another session can find it.
 
-A Codex session with a banked reset may continue on the same subscription. If a switch is needed, the [automatic handoff](/docs/in-place-rotation) starts with a Claude Code or Codex limit. If the provider has no eligible subscription left, routing policy can allow a switch between them. Vapor can select an Antigravity subscription at launch. Connecting Vapor Browser to OpenCode gives it browser tools, a separate capability from subscription routing.`,
+If Codex has a banked reset, Vapor tries it first. A successful reset keeps the same session running. If a switch is needed, the [automatic handoff](/docs/in-place-rotation) starts with a Claude Code or Codex limit. If the provider has no eligible subscription left, routing policy can allow a switch between them. Vapor can select an Antigravity subscription at launch. Connecting Vapor Browser to OpenCode gives it browser tools, a separate capability from subscription routing.`,
   },
   {
     id: "choice",

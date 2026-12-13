@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Compared HTML, Markdown, the diagram, and the desktop and phone views. The CLI and guide qualify the 20-message limit, describe the private JSON, and distinguish Codex-to-Codex staging from the original path in the watermark.",
-    "fingerprint": "43dc8c930aec610837b9eb97d3ac9157408f27cbcfa752fdca96318839454e04"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Compared both terminal essays, the diagram, HTML, and Markdown. The CLI and guide qualify the 20-message limit, describe the private JSON, and distinguish Codex-to-Codex staging from the original path in the watermark.",
+    "fingerprint": "771b9db769ba63d6e7d0e485035579486bbc03175c95b120565b3be9ac991d9c"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Compared the rendered overview, CLI guide, and mobile diagram with swap.rs and rotation.rs. The replacement must be ready. Recovery or new output from the original can cancel a switch. The guide covers no eligible harness and launch selection for Antigravity.",
-    "fingerprint": "711a715cf52ce204034b19aa883da96c376fc41035ce15a818445b25f14f4492"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Checked both terminal essays, the rendered overview, CLI guide, and diagram against swap.rs and rotation.rs. The replacement must be ready. Recovery or new output from the original can cancel a switch. The guide covers no eligible harness and launch selection for Antigravity.",
+    "fingerprint": "56068c838ca1f77c2e9dded6b05b6b7b08a1ded1c6b301e3f214c9317bc223d6"
   }
 }

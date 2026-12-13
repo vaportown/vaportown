@@ -459,6 +459,7 @@ vapor mission list` },
           title: "Apple silicon, macOS 14+",
           commands: [
             INSTALL.browser,
+            LOCAL_BIN_PATH,
             "vapor-browser service install   # run daemon on 127.0.0.1:7846",
             "vapor-browser health",
           ],

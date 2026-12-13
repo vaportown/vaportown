@@ -4,7 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { DOWNLOAD, INSTALL } from "../data/product";
+import { DOWNLOAD, HOST_FIRST_RUN, INSTALL } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 import "../styles/download.css";
 
@@ -68,11 +68,6 @@ const OPTIONS = [
   },
 ] as const;
 
-const START = `# macOS or Linux with a systemd user session
-vapor daemon install
-vapor harness import
-vapor harness status`;
-
 export function DownloadPage() {
   return (
     <section className="panel t-dark">
@@ -121,7 +116,7 @@ export function DownloadPage() {
               </p>
             </div>
             <CodeBlock
-              code={START}
+              code={HOST_FIRST_RUN}
               lang="bash"
               className="install-cmd"
               copyEventTarget="start"

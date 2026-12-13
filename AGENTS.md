@@ -21,7 +21,6 @@ Read [the editorial guide](docs/editorial/guide.md) before drafting or revising 
 
 Choose between improving a page, writing a comparison, adding a guide, and building a tool before choosing a title. Give each distinct reader need one destination. Verify claims against releases, run the example, and check every published format. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
 
-
 ## Verification Policy (The 5% Rule & No Disconnected Specs)
 Keep verification high-signal and fast (<60s parallel CI wall-clock). Never add formal-methods ceremony to CRUD, UI styling, copy, or glue code.
 

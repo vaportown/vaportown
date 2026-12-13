@@ -15,6 +15,12 @@ export const INSTALL = {
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 
+export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
+# On macOS or Linux with a systemd user session
+vapor daemon install
+vapor harness import
+vapor harness status`;
+
 // claim[mac.install]
 export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
 ${LOCAL_BIN_PATH}

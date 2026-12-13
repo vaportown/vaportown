@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { BROWSER, BROWSER_COMMANDS, INSTALL, REPOS } from "../data/product";
+import { BROWSER, BROWSER_COMMANDS, INSTALL, LOCAL_BIN_PATH, REPOS } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
@@ -472,6 +472,7 @@ export function BrowserPage() {
             copyEventTarget="browser"
             commands={[
               INSTALL.browser,
+              LOCAL_BIN_PATH,
               "vapor-browser service install   # run daemon in the background",
               "vapor-browser login work https://your-site.example",
             ]}

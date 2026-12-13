@@ -7,7 +7,7 @@ import {
   AgentBrowserMarketMapFigure,
   StagingVerificationBenchmarkFigure,
 } from "../../components/blog/BrowserFigures";
-import { INSTALL } from "../product";
+import { INSTALL, LOCAL_BIN_PATH } from "../product";
 import archive from "../browser-archive.json";
 import { essay } from "./essay";
 import { BROWSER_ARTICLE } from "./manifest";
@@ -32,6 +32,7 @@ export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, opening, [
 
 \`\`\`sh
 ${INSTALL.browser}
+${LOCAL_BIN_PATH}
 vapor-browser login staging https://staging.example.com
 \`\`\`
 

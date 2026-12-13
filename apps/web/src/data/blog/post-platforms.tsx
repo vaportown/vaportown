@@ -59,6 +59,8 @@ A useful porting test gives a client a sample session, asks it to display the se
 
 [Rex](https://www.superlogical.com/rex/docs/installation) has a separate release schedule. Its Linux and Windows servers can host panes for another client. The Windows desktop client requires alpha enrollment, and the Linux desktop client is in development. Running a vendor CLI in your own terminal doesn’t require Rex. Managed dispatch and Mission passes need a working Rex connection on the host. Test pane creation and reattachment before relying on either workflow.
 
+The launcher is a good example of what remains to port. [Rex on Windows](https://www.superlogical.com/rex/docs/windows/installation) installs \`rex.exe\`. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/rex_client.rs#L1157-L1181) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/rex_client.rs#L1268-L1298) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
+
 If you need a machine to run agents today, start with the [host downloads](/download). If you’re porting a client, pick one operation and test it through the client, across the language interface, and against a host that can refuse it.`,
   },
 ]);

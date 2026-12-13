@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { FORGE_COVERAGE } from "../data/forges";
-import { CLI, INSTALL, REPOS, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "../data/product";
+import { CLI, INSTALL, REPOS, ROTATION_CHECK, HANDOFF_SUMMARY, HOST_FIRST_RUN } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -157,9 +157,7 @@ export function HarnessPage() {
                         copyEventTarget="cli"
                         commands={[
                           INSTALL.cli,
-                          LOCAL_BIN_PATH,
-                          '[ "$(uname -s)" = "Darwin" ] && vapor daemon install || (vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &)',
-                          "vapor harness import",
+                          ...HOST_FIRST_RUN.split("\n"),
                           "vapor claude   # or vapor codex, vapor agy",
                         ]}
                       />

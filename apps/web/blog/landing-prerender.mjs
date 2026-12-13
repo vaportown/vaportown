@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "../src/data/product.ts";
+import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, ROTATION_CHECK, HANDOFF_SUMMARY, HOST_FIRST_RUN, LOCAL_BIN_PATH } from "../src/data/product.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -174,9 +174,7 @@ function renderHarness(INSTALL, REPOS) {
     `<div class="hero-term-col">`,
     renderTerminal("macOS and Linux", [
       INSTALL.cli,
-      LOCAL_BIN_PATH,
-      "vapor daemon install",
-      "vapor harness import",
+      ...HOST_FIRST_RUN.split("\n"),
       "vapor claude",
     ]),
     `</div>`,
@@ -232,7 +230,8 @@ function renderDownload(INSTALL, REPOS) {
     `<article class="col-card"><h2>Mac app and CLI</h2><p>Vapor.app (with Vapor Browser), vapor, and vapord for Apple silicon Macs on macOS 14 or later. Developer ID signed, Apple notarized, and updated via Sparkle 2. <a href="${esc(REPOS.mac)}/releases" class="sl-link">Releases</a></p>${renderTerminal("Apple silicon, macOS 14+", [INSTALL.mac])}</article>`,
     `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS and Linux", [INSTALL.cli])}</article>`,
     `<article class="col-card"><h2>Vapor Browser</h2><p>Standalone native macOS WebKit agent browser for Apple silicon Macs on macOS 14 or later.</p>${renderTerminal("Standalone Vapor Browser", [INSTALL.browser])}</article>`,
-    `<article class="col-card"><h2>From source and first run</h2><p>Build with stable Rust or start the local daemon and import your existing Claude Code, Codex, and Antigravity logins.</p>${renderTerminal("Start Vapor", ["vapor daemon install", "vapor harness import", INSTALL.cargo])}</article>`,
+    `<article class="col-card"><h2>Build from source</h2><p>Use stable Rust to build the CLI and daemon from the repository.</p>${renderTerminal("Cargo", [INSTALL.cargo])}</article>`,
+    `<article class="col-card"><h2>Start Vapor and import sign-ins</h2><p>Sign in to an agent first. On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in a separate terminal in place of the service install.</p>${renderTerminal("Start Vapor", HOST_FIRST_RUN.split("\n"))}</article>`,
     `</div>`,
     `<p class="ps-note" style="margin-top:20px">Source code is published on GitHub under FSL-1.1-MIT. Optional Claude reset helper: <code>${esc(INSTALL.claudeReset)}</code></p>`,
     `<div class="cta-row" style="margin-top:20px">`,
@@ -265,6 +264,7 @@ function renderBrowser(INSTALL, REPOS) {
     `<div class="hero-term-col">`,
     renderTerminal("Apple silicon, macOS 14+", [
       INSTALL.browser,
+      LOCAL_BIN_PATH,
       "vapor-browser service install",
       "vapor-browser login work https://console.example.com",
     ]),

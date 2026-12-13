@@ -11,7 +11,7 @@ import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
 import { FORGE_COVERAGE } from "./forges";
-import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY, HOST_FIRST_RUN, LOCAL_BIN_PATH } from "./product";
 import {
   VLINT_COMPARISON_ROWS,
   VLINT_DOC_PAGES,
@@ -156,10 +156,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "```sh",
           INSTALL.cli,
-          LOCAL_BIN_PATH,
-          "# On macOS or Linux with a systemd user session",
-          "vapor daemon install",
-          "vapor harness import",
+          HOST_FIRST_RUN,
           "vapor claude",
           "```",
           "",
@@ -214,6 +211,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "```sh",
           INSTALL.browser,
+          LOCAL_BIN_PATH,
           "vapor-browser service install",
           "vapor-browser setup-agents",
           "```",
@@ -397,11 +395,13 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           MAC_HOST_SETUP,
           "```",
           "",
-          "### 2. Cross-platform CLI only (macOS Apple silicon, Linux x86_64 & ARM64)",
+          "### 2. CLI on an Apple silicon Mac or Linux on x86-64 or ARM64",
+          "",
+          "On a new Linux host without a systemd user session, run `vapord --state ~/.config/vapor/pool.json` in another terminal in place of the service install.",
           "",
           "```sh",
           INSTALL.cli,
-          LOCAL_BIN_PATH,
+          HOST_FIRST_RUN,
           "```",
           "",
           "### 3. Standalone Vapor Browser (Apple silicon, macOS 14+)",

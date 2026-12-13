@@ -158,7 +158,7 @@ vapor doctor
 | No replacement is available | The original stays visible with a notice. |
 | The replacement is ready and the original remains limited | Vapor stops the original, connects the replacement, and tries to deliver the handoff. |
 
-A local JSON file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
+A local JSON handoff file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
     figure: createElement(RexSwapTimelineFigure),
   },
   {
@@ -166,6 +166,6 @@ A local JSON file can supply terminal output and up to 20 recent messages. The [
     label: "What to check after a handoff",
     body: `Return to the review that opened this article. If the first session wrote another turn, read it before repeating a command. If the pane switched, the new client can inspect the same files. A test that started before the limit may have finished, failed, or stopped without producing a result.
 
-A banked Codex reset can keep the original conversation going. Switching from Claude Code to Codex or back requires an eligible subscription and a policy that permits the change. Vapor picks an Antigravity subscription at launch. See the [rotation guide](/docs/in-place-rotation) for what each path preserves.`,
+If Codex has a banked reset, Vapor tries it before starting a replacement. Switching from Claude Code to Codex or back requires an eligible subscription and a policy that permits the change. Vapor picks an Antigravity subscription at launch. See the [rotation guide](/docs/in-place-rotation) for what each path preserves.`,
   },
 ]);

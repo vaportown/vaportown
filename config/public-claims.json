@@ -7,7 +7,6 @@
   "pro.monthly": ["index.html", "llms.txt", "llms-full.txt"],
   "cli.platforms": ["download/index.html", "download.md", "index.md"],
   "cli.license": ["index.html", "index.md"],
-  "cli.rotation": ["index.html", "docs/in-place-rotation.md", "blog/above-the-harness.md", "blog/rex-and-the-layer-above-the-harness.md"],
   "cli.landing": ["harness/index.html", "harness.md"],
   "cli.tracking": ["harness/index.html", "harness.md"],
   "cli.missions": ["docs/missions.md", "workflows/check-a-guide.md", "docs/claude-code-auto-mode-and-permission-guardrails.md", "docs/claude-code-channels-and-webhook-triggers.md", "compare/openclaw-vs-hermes-agent-vs-vapor.md", "blog/always-on-agent-harnesses-market-map.md"],
@@ -26,6 +25,6 @@
   "pro.enterprise": ["pricing.md", "pricing/index.html"],
   "trail.commands": ["blog/measuring-ai-subscription-subsidies.md", "download.md", "docs/coding-agent-pricing-and-quotas.md", "tools/agent-cost-calculator.md", "docs/mac-mini-always-on-coding-agent-host.md", "tools/coding-agent-workstation-bootstrap.md", "docs/openai-codex-cli-install-config-and-pooling.md", "compare/antigravity-vs-cursor.md", "blog/claude-code-pricing-and-real-session-costs.md", "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "blog/agent-tracing-tools.md", "blog/always-on-agent-harnesses-market-map.md"],
   "music.smart": ["music/index.html", "music/midi-editor/index.html"],
-  "cli.handoff": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md", "models/claude-pro-vs-max-5x-20x.md"],
-  "cli.rotation": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md"]
+  "cli.handoff": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md", "models/claude-pro-vs-max-5x-20x.md", "blog/above-the-harness.md", "blog/rex-and-the-layer-above-the-harness.md"],
+  "cli.rotation": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md", "blog/above-the-harness.md", "blog/rex-and-the-layer-above-the-harness.md"]
 }
