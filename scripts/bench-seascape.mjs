@@ -211,29 +211,36 @@ try {
   }
 
   // If interactive seascape phase controls are mounted, sweep all presets & capture PNGs + telemetry
-  const hasControls = await page.evaluate(
-    () => typeof window.__VAPOR_SEASCAPE_SET__ === "function",
+  const controlKind = await page.evaluate(() =>
+    typeof window.__VAPOR_SEASIDE_SET__ === "function"
+      ? "seaside"
+      : typeof window.__VAPOR_SEASCAPE_SET__ === "function"
+        ? "seascape"
+        : "none",
   );
-  if (hasControls) {
+  if (controlKind !== "none") {
     const sweeps = [
-      { name: "01-dawn", hour: 6.15, sea: "calm" },
-      { name: "02-solar-noon", hour: 13.15, sea: "moderate" },
-      { name: "03-golden-sunset", hour: 19.95, sea: "moderate" },
-      { name: "04-green-flash-horizon", hour: 20.26, sea: "moderate" },
-      { name: "05-blue-hour-dusk", hour: 20.68, sea: "calm" },
-      { name: "06-moonlit-bay", hour: 2.33, sea: "moderate" },
-      { name: "07-milky-way-bioluminescence", hour: 4.22, sea: "fresh" },
-      { name: "08-fog-bank", hour: 7.2, sea: "calm", sky: "fog" },
-      { name: "09-night-squall", hour: 21.4, sea: "fresh", sky: "storm" },
+      { name: "01-dawn-cumulus", mood: "dawn", sea: "calm", cloud: "cumulus" },
+      { name: "02-day-cumulus", mood: "day", sea: "breezy", cloud: "cumulus" },
+      { name: "03-gold-cumulus", mood: "gold", sea: "calm", cloud: "cumulus" },
+      { name: "04-sunset-stratocumulus", mood: "sunset", sea: "calm", cloud: "stratocumulus" },
+      { name: "05-night-cumulus", mood: "night", sea: "calm", cloud: "cumulus" },
+      { name: "06-gold-stratocumulus", mood: "gold", sea: "breezy", cloud: "stratocumulus" },
     ];
     for (const s of sweeps) {
-      const snap = await page.evaluate(async (cfg) => {
-        window.__VAPOR_SEASCAPE_SET__(cfg.hour, cfg.sea, cfg.sky ?? "clear");
-        for (let i = 0; i < 6; i++) {
+      const snap = await page.evaluate(async ({ cfg, kind }) => {
+        if (kind === "seaside") {
+          window.__VAPOR_SEASIDE_SET__(cfg.mood, cfg.cloud, cfg.sea);
+        } else {
+          window.__VAPOR_SEASCAPE_SET__(cfg.mood, cfg.sea === "breezy" ? "moderate" : cfg.sea, cfg.cloud);
+        }
+        for (let i = 0; i < 10; i++) {
           await new Promise((r) => requestAnimationFrame(r));
         }
-        return window.__VAPOR_SEASCAPE_TELEMETRY__ ?? null;
-      }, s);
+        return kind === "seaside"
+          ? (window.__VAPOR_SEASIDE_TELEMETRY__ ?? null)
+          : (window.__VAPOR_SEASCAPE_TELEMETRY__ ?? null);
+      }, { cfg: s, kind: controlKind });
       phaseCaptures.push({ name: s.name, ...snap });
       if (outDir) {
         await showcase.screenshot({

@@ -12,18 +12,17 @@ import {
 import { preloadMacArtwork } from "@vaportown/mockups/macos-artwork";
 import { buildMacBookPro } from "@vaportown/mockups/macbook-geometry";
 import { buildGlassWithCaustics } from "@vaportown/mockups/glass-caustics";
-import {
-  parseLocalWeather,
-  snapToWeatherGrid,
-  type LocalWeatherPayload,
-} from "@vaportown/mockups/local-weather";
 import { getScenarioById } from "@vaportown/mockups/scenarios";
 import { getThemeById } from "@vaportown/mockups/themes";
+import { MOOD_BY_ID } from "@vaportown/mockups/seascape-sim";
+import { createVolumetricClouds } from "@vaportown/mockups/volumetric-clouds";
 import {
+  DEFAULT_LEONIDA_PARAMS,
   CLOUD_FORMATION_PROFILES,
   evaluateSolarState,
   generateBathymetryTextureData,
   toFftEngineParams,
+  type LeonidaOceanParams,
 } from "@vaportown/mockups/leonida-ocean";
 import { trackEvent } from "../lib/analytics";
 import {
@@ -45,14 +44,7 @@ import {
   buildAllSkyStarGeometry,
   buildRadialOceanGeometry,
 } from "./lab/LeonidaOceanStage";
-import {
-  buildLiveChillSeaParams,
-  computeLocalSeasideTimePresets,
-  type LiveSeasideWeatherSummary,
-  type SeasideSeaStateOverride,
-  type SeasideTimePreset,
-  type SeasideWeatherOverride,
-} from "./lab/live-location-ocean";
+import { type SeasideSeaStateOverride } from "./lab/live-location-ocean";
 import {
   WebGpuMetalOceanEngine,
   type MetalMeshUploadSpec,
@@ -70,16 +62,18 @@ declare global {
       readonly backend?: "webgpu-metal" | "webgl2";
       readonly gpuUs?: number | null;
       readonly occupiedCloudBricks?: number;
-      readonly weatherMatched: boolean;
-      readonly weatherLabel: string;
-      readonly locationLabel: string;
-      readonly clockLabel: string;
+      readonly moodId: SeasideMoodId;
+      readonly moodLabel: string;
+      readonly cloudPreset: SeasideCloudPreset;
+      readonly seaLabel: string;
       readonly cloudFormation: string;
-      readonly latitudeDeg: number;
-      readonly longitudeDeg: number;
       readonly scenarioPhase: string;
-      readonly isCustom?: boolean;
     };
+    __VAPOR_SEASIDE_SET__?: (
+      mood: SeasideMoodId,
+      cloud?: SeasideCloudPreset,
+      sea?: SeasideSeaStateOverride,
+    ) => void;
   }
 }
 
@@ -441,12 +435,106 @@ function extractMetalMeshesFromGroup(
   return { meshes: out, keyboardCanvases };
 }
 
-const WEATHER_OPTIONS: readonly { readonly id: SeasideWeatherOverride; readonly label: string }[] = [
-  { id: "clear", label: "Clear" },
+type SeasideMoodId = "dawn" | "day" | "gold" | "sunset" | "night";
+type SeasideCloudPreset = "cumulus" | "stratocumulus";
+
+interface CuratedMoodSpec {
+  readonly id: SeasideMoodId;
+  readonly label: string;
+  readonly phaseLabel: string;
+  readonly timeOfDayHours: number;
+  readonly sunAzDeg: number;
+  readonly sunElDeg: number;
+  readonly moonAzDeg: number;
+  readonly moonElDeg: number;
+  readonly nightFactor: number;
+  readonly twilightFactor: number;
+  readonly exposureGain: number;
+  readonly silverLining: number;
+  readonly fogDensity: number;
+}
+
+const SEASIDE_MOODS: readonly CuratedMoodSpec[] = [
+  {
+    id: "dawn",
+    label: "Dawn",
+    phaseLabel: "Pastel Dawn",
+    timeOfDayHours: 6.2,
+    sunAzDeg: -16,
+    sunElDeg: 6.5,
+    moonAzDeg: 35,
+    moonElDeg: -18,
+    nightFactor: 0.0,
+    twilightFactor: 0.62,
+    exposureGain: 0.92,
+    silverLining: 1.35,
+    fogDensity: 0.00022,
+  },
+  {
+    id: "day",
+    label: "Day",
+    phaseLabel: "Silver Day",
+    timeOfDayHours: 11.4,
+    sunAzDeg: -14,
+    sunElDeg: 13.5,
+    moonAzDeg: 40,
+    moonElDeg: -30,
+    nightFactor: 0.0,
+    twilightFactor: 0.04,
+    exposureGain: 0.44,
+    silverLining: 1.45,
+    fogDensity: 0.00014,
+  },
+  {
+    id: "gold",
+    label: "Gold",
+    phaseLabel: "Golden Hour",
+    timeOfDayHours: 18.4,
+    sunAzDeg: -15,
+    sunElDeg: 9.2,
+    moonAzDeg: 36,
+    moonElDeg: -22,
+    nightFactor: 0.0,
+    twilightFactor: 0.52,
+    exposureGain: 0.86,
+    silverLining: 1.55,
+    fogDensity: 0.00019,
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    phaseLabel: "Sunset Ember",
+    timeOfDayHours: 19.6,
+    sunAzDeg: -17,
+    sunElDeg: 3.4,
+    moonAzDeg: 30,
+    moonElDeg: -10,
+    nightFactor: 0.08,
+    twilightFactor: 0.94,
+    exposureGain: 1.06,
+    silverLining: 1.75,
+    fogDensity: 0.00024,
+  },
+  {
+    id: "night",
+    label: "Night",
+    phaseLabel: "Moonlit Night",
+    timeOfDayHours: 23.0,
+    sunAzDeg: -145,
+    sunElDeg: -24,
+    moonAzDeg: -15,
+    moonElDeg: 11.5,
+    nightFactor: 1.0,
+    twilightFactor: 0.0,
+    exposureGain: 1.28,
+    silverLining: 1.35,
+    fogDensity: 0.00018,
+  },
+];
+
+const SEASIDE_CLOUD_OPTIONS: readonly { readonly id: SeasideCloudPreset; readonly label: string }[] = [
   { id: "cumulus", label: "Cumulus" },
-  { id: "fog", label: "Fog" },
-  { id: "drizzle", label: "Drizzle" },
-  { id: "rain", label: "Rain" },
+  { id: "stratocumulus", label: "Marine Deck" },
 ];
 
 const SEA_STATE_OPTIONS: readonly { readonly id: SeasideSeaStateOverride; readonly label: string }[] = [
@@ -454,60 +542,88 @@ const SEA_STATE_OPTIONS: readonly { readonly id: SeasideSeaStateOverride; readon
   { id: "calm", label: "Calm" },
   { id: "breezy", label: "Breezy" },
   { id: "rough", label: "Rough" },
-  { id: "stormy", label: "Stormy" },
 ];
+
+function unitDirFromAzEl(azDeg: number, elDeg: number): readonly [number, number, number] {
+  const az = (azDeg * Math.PI) / 180;
+  const el = (elDeg * Math.PI) / 180;
+  const c = Math.cos(el);
+  return [Math.sin(az) * c, Math.sin(el), -Math.cos(az) * c];
+}
+
+function buildCuratedSeasideScene(
+  moodId: SeasideMoodId,
+  cloudPreset: SeasideCloudPreset,
+  seaState: SeasideSeaStateOverride,
+): {
+  readonly mood: CuratedMoodSpec;
+  readonly cloudLabel: string;
+  readonly seaLabel: string;
+  readonly params: LeonidaOceanParams;
+  readonly sunDir: readonly [number, number, number];
+  readonly moonDir: readonly [number, number, number];
+} {
+  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
+  const cloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
+  const seaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
+
+  const seaProfile =
+    seaState === "glassy"
+      ? { wind: 3.2, swell: 0.34, turb: 0.2, chop: 0.45, foam: 0.14 }
+      : seaState === "breezy"
+        ? { wind: 7.8, swell: 0.72, turb: 0.56, chop: 1.05, foam: 0.52 }
+        : seaState === "rough"
+          ? { wind: 11.2, swell: 1.04, turb: 0.84, chop: 1.4, foam: 0.85 }
+          : { wind: 5.4, swell: 0.52, turb: 0.36, chop: 0.78, foam: 0.32 };
+
+  const params: LeonidaOceanParams = {
+    ...DEFAULT_LEONIDA_PARAMS,
+    timeOfDayHours: mood.timeOfDayHours,
+    cloudFormation: cloudPreset === "stratocumulus" ? "stratocumulus" : "trade-cumulus",
+    cloudCoverage: cloudPreset === "stratocumulus" ? 0.58 : 0.44,
+    cloudDensity: cloudPreset === "stratocumulus" ? 1.15 : 1.28,
+    cloudHeightScale: cloudPreset === "stratocumulus" ? 0.92 : 1.16,
+    cloudSilverLining: mood.silverLining,
+    cloudWindSpeed: 0.85,
+    windSpeedMps: seaProfile.wind,
+    windAngleDeg: 32,
+    swell: seaProfile.swell,
+    turbulence: seaProfile.turb,
+    choppiness: seaProfile.chop,
+    foamIntensity: seaProfile.foam,
+    rainAmount: 0,
+    fogDensity: mood.fogDensity,
+    bioluminescence: mood.nightFactor > 0.5 ? 0.88 : 0.0,
+    exposureEv: 0.0,
+  };
+
+  return {
+    mood,
+    cloudLabel,
+    seaLabel,
+    params,
+    sunDir: unitDirFromAzEl(mood.sunAzDeg, mood.sunElDeg),
+    moonDir: unitDirFromAzEl(mood.moonAzDeg, mood.moonElDeg),
+  };
+}
 
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsGroupRef = useRef<HTMLDivElement | null>(null);
-  const weatherRef = useRef<LocalWeatherPayload | null>(null);
-  const overrideTimeRef = useRef<number | null>(null);
-  const overrideWeatherRef = useRef<SeasideWeatherOverride | null>(null);
-  const overrideSeaStateRef = useRef<SeasideSeaStateOverride | null>(null);
+  const moodRef = useRef<SeasideMoodId>("gold");
+  const cloudRef = useRef<SeasideCloudPreset>("cumulus");
+  const seaRef = useRef<SeasideSeaStateOverride>("calm");
   const overrideRevisionRef = useRef(0);
   const [webglFallback, setWebglFallback] = useState(false);
-  const [locBusy, setLocBusy] = useState(false);
   const [stageReady, setStageReady] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [overrideTimeHours, setOverrideTimeHours] = useState<number | null>(null);
-  const [overrideWeather, setOverrideWeather] = useState<SeasideWeatherOverride | null>(null);
-  const [overrideSeaState, setOverrideSeaState] = useState<SeasideSeaStateOverride | null>(null);
-  const [hud, setHud] = useState<{
-    readonly locationLabel: string;
-    readonly clockLabel: string;
-    readonly timeHours: number;
-    readonly weatherLabel: string;
-    readonly temperatureC: number | null;
-    readonly precise: boolean;
-    readonly weatherMatched: boolean;
-    readonly isCustom: boolean;
-    readonly timePresets: readonly SeasideTimePreset[];
-  }>(() => {
-    const initial = buildLiveChillSeaParams({ nowMs: Date.now(), weatherPayload: null });
-    const solar = evaluateSolarState(initial.params);
-    return {
-      locationLabel: initial.locationLabel,
-      clockLabel: solar.clockLabel,
-      timeHours: initial.params.timeOfDayHours,
-      weatherLabel: initial.weatherLabel,
-      temperatureC: null,
-      precise: false,
-      weatherMatched: false,
-      isCustom: false,
-      timePresets: computeLocalSeasideTimePresets(initial.params),
-    };
-  });
+  const [moodId, setMoodId] = useState<SeasideMoodId>("gold");
+  const [cloudPreset, setCloudPreset] = useState<SeasideCloudPreset>("cumulus");
+  const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("calm");
 
-  const syncHudFromCurrent = () => {
-    const summary = buildLiveChillSeaParams({
-      nowMs: Date.now(),
-      weatherPayload: weatherRef.current,
-      overrideTimeHours: overrideTimeRef.current,
-      overrideWeather: overrideWeatherRef.current,
-      overrideSeaState: overrideSeaStateRef.current,
-    });
-    const solar = evaluateSolarState(summary.params);
-    const p = summary.params;
+  const publishWaveSignal = () => {
+    const curated = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
+    const p = curated.params;
     const prev = getSeascapeWaveSignal();
     publishSeascapeSceneFrame(
       {
@@ -519,67 +635,39 @@ export function LaptopByTheSeaStage() {
         choppiness: p.choppiness,
         rainAmount: p.rainAmount,
         cloudCoverage: p.cloudCoverage,
-        sunElevationDeg: solar.sunElevationDeg,
-        sunAzimuthRad: Math.atan2(solar.sunDir[0], -solar.sunDir[2]),
-        nightFactor: solar.nightFactor,
+        sunElevationDeg: curated.mood.sunElDeg,
+        sunAzimuthRad: Math.atan2(curated.sunDir[0], -curated.sunDir[2]),
+        nightFactor: curated.mood.nightFactor,
         cameraYawDeg: prev.cameraYawDeg,
         cameraPitchDeg: prev.cameraPitchDeg,
         revision: overrideRevisionRef.current,
       },
       true,
     );
-    setHud({
-      locationLabel: summary.locationLabel,
-      clockLabel: solar.clockLabel,
-      timeHours: summary.params.timeOfDayHours,
-      weatherLabel: summary.weatherLabel,
-      temperatureC: summary.temperatureC,
-      precise: summary.precise,
-      weatherMatched: summary.weatherMatched,
-      isCustom: summary.isCustom,
-      timePresets: computeLocalSeasideTimePresets(summary.params),
-    });
   };
 
-  const applyWeatherPayload = (payload: LocalWeatherPayload | null) => {
-    weatherRef.current = payload;
+  const handleSetMood = (next: SeasideMoodId) => {
+    moodRef.current = next;
     overrideRevisionRef.current += 1;
-    syncHudFromCurrent();
+    setMoodId(next);
+    publishWaveSignal();
   };
 
-  const handleSetTimeOverride = (hours: number | null) => {
-    overrideTimeRef.current = hours;
+  const handleSetCloud = (next: SeasideCloudPreset) => {
+    cloudRef.current = next;
     overrideRevisionRef.current += 1;
-    setOverrideTimeHours(hours);
-    syncHudFromCurrent();
+    setCloudPreset(next);
+    publishWaveSignal();
   };
 
-  const handleSetWeatherOverride = (weather: SeasideWeatherOverride | null) => {
-    overrideWeatherRef.current = weather;
+  const handleSetSeaState = (next: SeasideSeaStateOverride) => {
+    seaRef.current = next;
     overrideRevisionRef.current += 1;
-    setOverrideWeather(weather);
-    syncHudFromCurrent();
+    setSeaState(next);
+    publishWaveSignal();
   };
 
-  const handleSetSeaStateOverride = (seaState: SeasideSeaStateOverride | null) => {
-    overrideSeaStateRef.current = seaState;
-    overrideRevisionRef.current += 1;
-    setOverrideSeaState(seaState);
-    syncHudFromCurrent();
-  };
-
-  const handleResetToLive = () => {
-    overrideTimeRef.current = null;
-    overrideWeatherRef.current = null;
-    overrideSeaStateRef.current = null;
-    overrideRevisionRef.current += 1;
-    setOverrideTimeHours(null);
-    setOverrideWeather(null);
-    setOverrideSeaState(null);
-    syncHudFromCurrent();
-  };
-
-  // Dismiss sky & weather popover on Escape or outside pointer click
+  // Dismiss sky & cloud popover on Escape or outside pointer click
   useEffect(() => {
     if (!controlsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -599,48 +687,30 @@ export function LaptopByTheSeaStage() {
     };
   }, [controlsOpen]);
 
-  // Automatic coarse local weather & Earth location lookup (zero permission prompts)
   useEffect(() => {
-    const controller = new AbortController();
-    void fetch("/api/weather", {
-      headers: { accept: "application/json" },
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((raw) => {
-        const parsed = parseLocalWeather(raw);
-        if (parsed && !controller.signal.aborted) {
-          applyWeatherPayload(parsed);
-        }
-      })
-      .catch(() => {
-        // Offline / stub weather cleanly keeps local-clock chill sea defaults.
-      });
-    return () => controller.abort();
+    if (typeof window === "undefined") return;
+    window.__VAPOR_SEASIDE_SET__ = (
+      nextMood: SeasideMoodId,
+      nextCloud?: SeasideCloudPreset,
+      nextSea?: SeasideSeaStateOverride,
+    ) => {
+      moodRef.current = nextMood;
+      setMoodId(nextMood);
+      if (nextCloud) {
+        cloudRef.current = nextCloud;
+        setCloudPreset(nextCloud);
+      }
+      if (nextSea) {
+        seaRef.current = nextSea;
+        setSeaState(nextSea);
+      }
+      overrideRevisionRef.current += 1;
+      publishWaveSignal();
+    };
+    return () => {
+      delete window.__VAPOR_SEASIDE_SET__;
+    };
   }, []);
-
-  const handleRequestExactLocation = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation || locBusy) return;
-    setLocBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = snapToWeatherGrid(pos.coords.latitude);
-        const lon = snapToWeatherGrid(pos.coords.longitude);
-        void fetch(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`, {
-          headers: { accept: "application/json" },
-        })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((raw) => {
-            const parsed = parseLocalWeather(raw);
-            if (parsed) applyWeatherPayload(parsed);
-          })
-          .catch(() => {})
-          .finally(() => setLocBusy(false));
-      },
-      () => setLocBusy(false),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600_000 },
-    );
-  };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -698,23 +768,17 @@ export function LaptopByTheSeaStage() {
     };
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
-    const initialSummary: LiveSeasideWeatherSummary = buildLiveChillSeaParams({
-      nowMs: Date.now(),
-      weatherPayload: weatherRef.current,
-      overrideTimeHours: overrideTimeRef.current,
-      overrideWeather: overrideWeatherRef.current,
-    });
-    let liveSummary = initialSummary;
-    let lastLiveSyncMs = performance.now();
+    let curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
     let syncedOverrideRev = overrideRevisionRef.current;
 
-    const fftEngine = new OceanFftGpuEngine(renderer, toFftEngineParams(liveSummary.params));
+    const fftEngine = new OceanFftGpuEngine(renderer, toFftEngineParams(curatedScene.params));
     const pdeEngine = new OceanPdeGpuEngine(renderer, 128);
     const atmosEngine = new SkyAtmosphereGpuEngine(renderer);
     const cloudEngine = new VolumetricCloudsGpuEngine(renderer, pixelW, pixelH);
+    const cloudLab = createVolumetricClouds(renderer, isSoftwareGl ? "low" : "high", isSoftwareGl);
     const postPipeline = new LeonidaPostPipeline(renderer, pixelW, pixelH);
 
-    const bathResult = generateBathymetryTextureData(liveSummary.params, 128);
+    const bathResult = generateBathymetryTextureData(curatedScene.params, 128);
     const bathTex = new THREE.DataTexture(
       bathResult.data,
       bathResult.size,
@@ -737,8 +801,8 @@ export function LaptopByTheSeaStage() {
 
     const sharedFogUniforms = {
       uFogNoise3DTex: { value: cloudEngine.shape3DTex },
-      uFogDensity: { value: liveSummary.params.fogDensity },
-      uFogHeightM: { value: liveSummary.params.fogHeightM },
+      uFogDensity: { value: curatedScene.params.fogDensity },
+      uFogHeightM: { value: curatedScene.params.fogHeightM },
       uFogWindVel: { value: new THREE.Vector2(1.0, 0.3) },
     };
 
@@ -756,16 +820,39 @@ export function LaptopByTheSeaStage() {
       uTime: { value: 0 },
     };
 
-    const skyGeo = new THREE.SphereGeometry(2400, 40, 24);
+    const cloudQuadUniforms = {
+      uCloudSkyTex: { value: cloudLab?.outputTexture ?? null },
+      uExposureLin: { value: 0.86 },
+    };
+    const skyGeo = new THREE.PlaneGeometry(2, 2);
     const skyMat = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: LEONIDA_SKY_VERT,
-      fragmentShader: LEONIDA_SKY_FRAG,
-      uniforms: skyUniforms,
-      side: THREE.BackSide,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.9999, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uCloudSkyTex;
+        uniform float uExposureLin;
+        varying vec2 vUv;
+        void main() {
+          vec3 srgb = texture2D(uCloudSkyTex, vUv).rgb;
+          // Invert display gamma + undo post-process exposure so Cloud Lab's exact
+          // film-mapped clouds & shafts pass cleanly through LeonidaPostPipeline.
+          vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.12));
+          vec3 hdr = lin / max(1.0 - lin * 0.82, 0.08);
+          gl_FragColor = vec4(hdr / max(uExposureLin, 0.25), 1.0);
+        }
+      `,
+      uniforms: cloudQuadUniforms,
+      depthTest: false,
       depthWrite: false,
+      toneMapped: false,
     });
     const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+    skyMesh.frustumCulled = false;
     skyMesh.renderOrder = 0;
     scene.add(skyMesh);
 
@@ -1018,33 +1105,16 @@ export function LaptopByTheSeaStage() {
       (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
 
     const renderFrame = (dtMs: number) => {
-      const nowMs = Date.now();
       let weatherChanged = false;
-      // Refresh immediately when user overrides or weather payload changes, otherwise every 15s
-      if (
-        syncedOverrideRev !== overrideRevisionRef.current ||
-        performance.now() - lastLiveSyncMs > 15_000
-      ) {
-        const next = buildLiveChillSeaParams({
-          nowMs,
-          weatherPayload: weatherRef.current,
-          overrideTimeHours: overrideTimeRef.current,
-          overrideWeather: overrideWeatherRef.current,
-          overrideSeaState: overrideSeaStateRef.current,
-        });
-        weatherChanged =
-          syncedOverrideRev !== overrideRevisionRef.current ||
-          next.weatherMatched !== liveSummary.weatherMatched ||
-          next.precise !== liveSummary.precise ||
-          next.weatherLabel !== liveSummary.weatherLabel;
-        liveSummary = next;
+      if (syncedOverrideRev !== overrideRevisionRef.current) {
+        curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
+        weatherChanged = true;
         syncedOverrideRev = overrideRevisionRef.current;
-        lastLiveSyncMs = performance.now();
       }
 
       const p = isSoftwareGl
-        ? { ...liveSummary.params, cloudQuality: "fast" as const }
-        : liveSummary.params;
+        ? { ...curatedScene.params, cloudQuality: "fast" as const }
+        : curatedScene.params;
       const wavePace = 0.56 + Math.min(0.42, Math.max(0, p.windSpeedMps - 4.5) * 0.024);
       const simDt = reducedMotion ? 0 : (dtMs * 0.001) * wavePace;
       simTimeSec += simDt;
@@ -1097,7 +1167,18 @@ export function LaptopByTheSeaStage() {
         pdeEngine.step(simTimeSec, simDt, 0, p.rainAmount);
       }
 
-      const solar = evaluateSolarState(p);
+      const baseSolar = evaluateSolarState(p);
+      const moodSpec = MOOD_BY_ID[curatedScene.mood.id];
+      const solar = {
+        ...baseSolar,
+        sunDir: curatedScene.sunDir,
+        sunElevationDeg: curatedScene.mood.sunElDeg,
+        moonDir: curatedScene.moonDir,
+        moonIllumination: 0.82,
+        nightFactor: curatedScene.mood.nightFactor,
+        twilightFactor: curatedScene.mood.twilightFactor,
+        autoExposureGain: curatedScene.mood.exposureGain,
+      };
       const cloudProf = CLOUD_FORMATION_PROFILES[p.cloudFormation];
       const [cwx, cwz] = cloudEngine.getWindOffset(simTimeSec, p);
       const wRad = (p.windAngleDeg * Math.PI) / 180;
@@ -1114,14 +1195,14 @@ export function LaptopByTheSeaStage() {
         wzDir * (0.5 + p.windSpeedMps * 0.22),
       );
 
-      skyUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
+      skyUniforms.uCloudViewTex.value = cloudLab?.outputTexture ?? cloudEngine.cloudViewRT.texture;
       skyUniforms.uSunDir.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
       skyUniforms.uMoonDir.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
       skyUniforms.uMoonIllum.value = solar.moonIllumination;
       skyUniforms.uNightFactor.value = solar.nightFactor;
       skyUniforms.uTime.value = simTimeSec;
 
-      starUniforms.uCloudViewTex.value = cloudEngine.cloudViewRT.texture;
+      starUniforms.uCloudViewTex.value = cloudLab?.outputTexture ?? cloudEngine.cloudViewRT.texture;
       starUniforms.uNightFactor.value = solar.nightFactor;
       starUniforms.uMoonIllum.value = solar.moonIllumination;
       starUniforms.uFogDensity.value = p.fogDensity;
@@ -1210,7 +1291,29 @@ export function LaptopByTheSeaStage() {
       );
 
       oceanUniforms.uCamXZ.value.set(camera.position.x, camera.position.z);
-      skyMesh.position.copy(camera.position);
+
+      if (cloudLab) {
+        const activeLightVec = new THREE.Vector3(lightDir[0], lightDir[1], lightDir[2]).normalize();
+        const moonVec = new THREE.Vector3(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]).normalize();
+        const moonSunVec = new THREE.Vector3(0.68, 0.42, 0.6).normalize();
+        const poleVec = new THREE.Vector3(0, 1, 0);
+        cloudLab.render(renderer, camera, {
+          preset: cloudRef.current,
+          seed: moodSpec.defaultSeed,
+          lightDir: activeLightVec,
+          moonDir: moonVec,
+          moonSunDir: moonSunVec,
+          poleDir: poleVec,
+          celToWorld: eqToLocalMat,
+          rig: moodSpec.cloudRig,
+          nightFactor: solar.nightFactor,
+          darkClarity: moodSpec.darkSkyClarity,
+          windSpeed: p.windSpeedMps,
+          seconds: simTimeSec,
+        });
+        cloudQuadUniforms.uCloudSkyTex.value = cloudLab.outputTexture;
+        cloudQuadUniforms.uExposureLin.value = exposureLin;
+      }
 
       renderer.setRenderTarget(postPipeline.sceneRT);
       renderer.clear();
@@ -1238,36 +1341,33 @@ export function LaptopByTheSeaStage() {
         weatherChanged || dragging,
       );
 
-      const publishTelemetry = (fps: number, solarState: ReturnType<typeof evaluateSolarState>) => {
+      const publishTelemetry = (fps: number) => {
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
           backend: "webgl2",
-          weatherMatched: liveSummary.weatherMatched,
-          weatherLabel: liveSummary.weatherLabel,
-          locationLabel: liveSummary.locationLabel,
-          clockLabel: solarState.clockLabel,
-          cloudFormation: liveSummary.params.cloudFormation,
-          latitudeDeg: liveSummary.params.latitudeDeg,
-          longitudeDeg: liveSummary.params.longitudeDeg,
+          moodId: curatedScene.mood.id,
+          moodLabel: curatedScene.mood.phaseLabel,
+          cloudPreset: cloudRef.current,
+          seaLabel: curatedScene.seaLabel,
+          cloudFormation: curatedScene.params.cloudFormation,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
-          isCustom: liveSummary.isCustom,
         };
       };
 
       if (weatherChanged) {
-        publishTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60, solar);
+        publishTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60);
       }
 
       if (!firstFrameReported) {
         firstFrameReported = true;
         if (mounted) setStageReady(true);
         const gpuRenderer = rendererStr || "webgl2";
-        publishTelemetry(60, solar);
+        publishTelemetry(60);
         void trackEvent("landing_stage_loaded", {
           stage_type: "laptop-by-sea",
           load_ms: Math.round(performance.now() - bootStart),
           webgl_renderer: gpuRenderer.slice(0, 120),
-          weather_matched: liveSummary.weatherMatched,
+          weather_matched: false,
           cloud_formation: p.cloudFormation,
           hour_local: Number(p.timeOfDayHours.toFixed(1)),
         });
@@ -1288,19 +1388,15 @@ export function LaptopByTheSeaStage() {
       statAccumMs += dtMs;
       if (statAccumMs >= 1000) {
         const fps = Math.round((frames * 1000) / statAccumMs);
-        const solar = evaluateSolarState(liveSummary.params);
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
           backend: "webgl2",
-          weatherMatched: liveSummary.weatherMatched,
-          weatherLabel: liveSummary.weatherLabel,
-          locationLabel: liveSummary.locationLabel,
-          clockLabel: solar.clockLabel,
-          cloudFormation: liveSummary.params.cloudFormation,
-          latitudeDeg: liveSummary.params.latitudeDeg,
-          longitudeDeg: liveSummary.params.longitudeDeg,
+          moodId: curatedScene.mood.id,
+          moodLabel: curatedScene.mood.phaseLabel,
+          cloudPreset: cloudRef.current,
+          seaLabel: curatedScene.seaLabel,
+          cloudFormation: curatedScene.params.cloudFormation,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
-          isCustom: liveSummary.isCustom,
         };
         frames = 0;
         statAccumMs = 0;
@@ -1322,7 +1418,8 @@ export function LaptopByTheSeaStage() {
         fftEngine.dispose();
         pdeEngine.dispose();
         atmosEngine.dispose();
-        cloudEngine.dispose();
+        cloudLab?.dispose();
+      cloudEngine.dispose();
         postPipeline.dispose();
         glass.dispose();
         macbook.dispose();
@@ -1440,13 +1537,7 @@ export function LaptopByTheSeaStage() {
         });
       }
 
-      let liveSummary = buildLiveChillSeaParams({
-        nowMs: Date.now(),
-        weatherPayload: weatherRef.current,
-        overrideTimeHours: overrideTimeRef.current,
-        overrideWeather: overrideWeatherRef.current,
-      });
-      let lastLiveSyncMs = performance.now();
+      let curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
       let syncedOverrideRev = overrideRevisionRef.current;
       let yawDeg = 0;
       let targetYawDeg = 0;
@@ -1524,50 +1615,30 @@ export function LaptopByTheSeaStage() {
       let firstReported = false;
 
       const publishMetalTelemetry = (fps: number) => {
-        const solar = evaluateSolarState(liveSummary.params);
         const mt = metalEngine.getTelemetry();
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
           fps,
           backend: "webgpu-metal",
           gpuUs: mt.gpuUs,
           occupiedCloudBricks: mt.occupiedCloudBricks,
-          weatherMatched: liveSummary.weatherMatched,
-          weatherLabel: liveSummary.weatherLabel,
-          locationLabel: liveSummary.locationLabel,
-          clockLabel: solar.clockLabel,
-          cloudFormation: liveSummary.params.cloudFormation,
-          latitudeDeg: liveSummary.params.latitudeDeg,
-          longitudeDeg: liveSummary.params.longitudeDeg,
+          moodId: curatedScene.mood.id,
+          moodLabel: curatedScene.mood.phaseLabel,
+          cloudPreset: cloudRef.current,
+          seaLabel: curatedScene.seaLabel,
+          cloudFormation: curatedScene.params.cloudFormation,
           scenarioPhase: FLEET_SCENARIO.evaluate(screenElapsedMs).phaseLabel,
-          isCustom: liveSummary.isCustom,
         };
       };
 
       const renderMetalFrame = (dtMs: number) => {
-        const nowMs = Date.now();
         let weatherChanged = false;
-        if (
-          syncedOverrideRev !== overrideRevisionRef.current ||
-          performance.now() - lastLiveSyncMs > 15_000
-        ) {
-          const next = buildLiveChillSeaParams({
-            nowMs,
-            weatherPayload: weatherRef.current,
-            overrideTimeHours: overrideTimeRef.current,
-            overrideWeather: overrideWeatherRef.current,
-            overrideSeaState: overrideSeaStateRef.current,
-          });
-          weatherChanged =
-            syncedOverrideRev !== overrideRevisionRef.current ||
-            next.weatherMatched !== liveSummary.weatherMatched ||
-            next.precise !== liveSummary.precise ||
-            next.weatherLabel !== liveSummary.weatherLabel;
-          liveSummary = next;
+        if (syncedOverrideRev !== overrideRevisionRef.current) {
+          curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
+          weatherChanged = true;
           syncedOverrideRev = overrideRevisionRef.current;
-          lastLiveSyncMs = performance.now();
         }
 
-        const wavePace = 0.56 + Math.min(0.42, Math.max(0, liveSummary.params.windSpeedMps - 4.5) * 0.024);
+        const wavePace = 0.56 + Math.min(0.42, Math.max(0, curatedScene.params.windSpeedMps - 4.5) * 0.024);
         const simDt = reducedMotion ? 0 : dtMs * 0.001 * wavePace;
         simTimeSec += simDt;
 
@@ -1590,7 +1661,7 @@ export function LaptopByTheSeaStage() {
         const pivotY = DESK_Y + 0.88;
 
         metalEngine.render(
-          liveSummary.params,
+          curatedScene.params,
           {
             position: [
               Math.sin(yRad) * Math.cos(pRad) * orbitDist,
@@ -1601,10 +1672,17 @@ export function LaptopByTheSeaStage() {
             fovDeg: 40,
           },
           simTimeSec,
+          {
+            curatedSunDir: curatedScene.sunDir,
+            curatedMoonDir: curatedScene.moonDir,
+            curatedMoonIllumination: 0.82,
+            curatedNightFactor: curatedScene.mood.nightFactor,
+            curatedTwilightFactor: curatedScene.mood.twilightFactor,
+            curatedExposureGain: curatedScene.mood.exposureGain,
+          },
         );
 
-        const metalParams = liveSummary.params;
-        const metalSolar = evaluateSolarState(metalParams);
+        const metalParams = curatedScene.params;
         publishSeascapeSceneFrame(
           {
             simTimeSec,
@@ -1615,9 +1693,9 @@ export function LaptopByTheSeaStage() {
             choppiness: metalParams.choppiness,
             rainAmount: metalParams.rainAmount,
             cloudCoverage: metalParams.cloudCoverage,
-            sunElevationDeg: metalSolar.sunElevationDeg,
-            sunAzimuthRad: Math.atan2(metalSolar.sunDir[0], -metalSolar.sunDir[2]),
-            nightFactor: metalSolar.nightFactor,
+            sunElevationDeg: curatedScene.mood.sunElDeg,
+            sunAzimuthRad: Math.atan2(curatedScene.sunDir[0], -curatedScene.sunDir[2]),
+            nightFactor: curatedScene.mood.nightFactor,
             cameraYawDeg: yawDeg,
             cameraPitchDeg: pitchDeg,
             revision: syncedOverrideRev,
@@ -1637,9 +1715,9 @@ export function LaptopByTheSeaStage() {
             stage_type: "laptop-by-sea-webgpu-metal",
             load_ms: Math.round(performance.now() - bootStart),
             webgl_renderer: metalEngine.caps.backendLabel.slice(0, 120),
-            weather_matched: liveSummary.weatherMatched,
-            cloud_formation: liveSummary.params.cloudFormation,
-            hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),
+            weather_matched: false,
+            cloud_formation: curatedScene.params.cloudFormation,
+            hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),
           });
         }
       };
@@ -1733,16 +1811,15 @@ export function LaptopByTheSeaStage() {
     cursor: "pointer",
   });
 
-  const activeTimePreset =
-    overrideTimeHours === null
-      ? "live"
-      : (hud.timePresets.find((p) => Math.abs(p.hours - overrideTimeHours) < 0.06)?.id ?? "custom");
+  const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
+  const activeCloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
+  const activeSeaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
 
   return (
     <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
 
-      {/* Minimal chill seaside atmosphere pill & compact sky/weather controls */}
+      {/* Curated seaside mood, volumetric cloud & sea controls */}
       <div
         ref={controlsGroupRef}
         role="group"
@@ -1767,42 +1844,31 @@ export function LaptopByTheSeaStage() {
             aria-controls="seaside-sky-controls"
             onClick={() => setControlsOpen((v) => !v)}
             style={{ ...pillStyle, fontVariantNumeric: "tabular-nums" }}
-            title="Adjust time of day or weather"
+            title="Switch lighting mood, cloud formation, or sea state"
           >
             <span
               style={{
                 width: 6,
                 height: 6,
                 borderRadius: 999,
-                background: hud.isCustom ? "#22d3ee" : hud.weatherMatched ? "#38bdf8" : "#f59e0b",
+                background: moodId === "night" ? "#93c5fd" : moodId === "day" ? "#38bdf8" : "#f59e0b",
               }}
             />
-            {hud.locationLabel} · {hud.clockLabel} · {hud.weatherLabel}
-            {hud.temperatureC !== null ? ` · ${hud.temperatureC}°C` : ""}
+            {activeMood.phaseLabel} · {activeCloudLabel} · {activeSeaLabel} Sea
             <span aria-hidden="true" style={{ opacity: 0.72, marginLeft: 2 }}>
               {controlsOpen ? "▴" : "▾"}
             </span>
           </button>
-          {hud.isCustom && (
-            <button
-              type="button"
-              onClick={handleResetToLive}
-              style={{ ...pillStyle, borderColor: "rgba(56, 189, 248, 0.45)", color: "#e0f2fe" }}
-              title="Return to your current local time and weather"
-            >
-              Back to live
-            </button>
-          )}
         </div>
 
         {controlsOpen && (
           <div
             id="seaside-sky-controls"
             role="region"
-            aria-label="Seaside time and weather controls"
+            aria-label="Seaside mood, clouds and sea controls"
             style={{
               pointerEvents: "auto",
-              width: "min(404px, calc(100vw - 32px))",
+              width: "min(380px, calc(100vw - 32px))",
               padding: "12px 14px",
               borderRadius: 12,
               border: "1px solid rgba(255, 255, 255, 0.18)",
@@ -1817,75 +1883,36 @@ export function LaptopByTheSeaStage() {
             }}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
-                  Time of day
-                </span>
-                <span style={{ color: "#e2e8f0", fontVariantNumeric: "tabular-nums" }}>
-                  {hud.clockLabel}
-                  {overrideTimeHours === null ? " · live" : ""}
-                </span>
-              </div>
+              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
+                Mood
+              </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                <button
-                  type="button"
-                  aria-pressed={activeTimePreset === "live"}
-                  onClick={() => handleSetTimeOverride(null)}
-                  style={chipStyle(activeTimePreset === "live")}
-                >
-                  Live
-                </button>
-                {hud.timePresets.map((preset) => (
+                {SEASIDE_MOODS.map((m) => (
                   <button
-                    key={preset.id}
+                    key={m.id}
                     type="button"
-                    aria-pressed={activeTimePreset === preset.id}
-                    onClick={() => handleSetTimeOverride(preset.hours)}
-                    style={chipStyle(activeTimePreset === preset.id)}
+                    aria-pressed={moodId === m.id}
+                    onClick={() => handleSetMood(m.id)}
+                    style={chipStyle(moodId === m.id)}
                   >
-                    {preset.label}
+                    {m.label}
                   </button>
                 ))}
               </div>
-              <input
-                type="range"
-                aria-label="Time of day hours"
-                min={0}
-                max={23.95}
-                step={0.1}
-                value={Number(hud.timeHours.toFixed(2))}
-                onChange={(e) => handleSetTimeOverride(Number(e.target.value))}
-                style={{
-                  width: "100%",
-                  accentColor: "#38bdf8",
-                  color: "#f1f5f9",
-                  backgroundColor: "transparent",
-                  cursor: "pointer",
-                  margin: "2px 0 0",
-                }}
-              />
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
-                Weather
+                Clouds
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                <button
-                  type="button"
-                  aria-pressed={overrideWeather === null}
-                  onClick={() => handleSetWeatherOverride(null)}
-                  style={chipStyle(overrideWeather === null)}
-                >
-                  Live
-                </button>
-                {WEATHER_OPTIONS.map((opt) => (
+                {SEASIDE_CLOUD_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
-                    aria-pressed={overrideWeather === opt.id}
-                    onClick={() => handleSetWeatherOverride(opt.id)}
-                    style={chipStyle(overrideWeather === opt.id)}
+                    aria-pressed={cloudPreset === opt.id}
+                    onClick={() => handleSetCloud(opt.id)}
+                    style={chipStyle(cloudPreset === opt.id)}
                   >
                     {opt.label}
                   </button>
@@ -1898,65 +1925,18 @@ export function LaptopByTheSeaStage() {
                 Sea
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                <button
-                  type="button"
-                  aria-pressed={overrideSeaState === null}
-                  onClick={() => handleSetSeaStateOverride(null)}
-                  style={chipStyle(overrideSeaState === null)}
-                >
-                  Live
-                </button>
                 {SEA_STATE_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
-                    aria-pressed={overrideSeaState === opt.id}
-                    onClick={() => handleSetSeaStateOverride(opt.id)}
-                    style={chipStyle(overrideSeaState === opt.id)}
+                    aria-pressed={seaState === opt.id}
+                    onClick={() => handleSetSeaState(opt.id)}
+                    style={chipStyle(seaState === opt.id)}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                paddingTop: 8,
-                borderTop: "1px solid rgba(255, 255, 255, 0.10)",
-              }}
-            >
-              <span style={{ color: "#cbd5e1", fontSize: 10 }}>
-                {hud.precise
-                  ? "Exact local sky (0.25° grid)"
-                  : hud.weatherMatched
-                    ? "Auto-matched region"
-                    : "Local clock sky"}
-              </span>
-              {!hud.precise && (
-                <button
-                  type="button"
-                  onClick={handleRequestExactLocation}
-                  disabled={locBusy}
-                  style={{
-                    padding: "4px 9px",
-                    borderRadius: 9999,
-                    border: "1px solid rgba(255, 255, 255, 0.18)",
-                    background: "rgba(255, 255, 255, 0.06)",
-                    color: "#e2e8f0",
-                    fontSize: 11,
-                    lineHeight: 1.25,
-                    cursor: locBusy ? "wait" : "pointer",
-                  }}
-                  title="Snap your coordinates to a 0.25° grid to refine local sky, stars, and weather"
-                >
-                  {locBusy ? "Locating…" : "Refine location"}
-                </button>
-              )}
             </div>
           </div>
         )}
