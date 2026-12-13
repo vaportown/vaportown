@@ -129,13 +129,13 @@
           "image": "01-playing.png"
         },
         {
-          "action": "Switch from the roll to Avatars and select a part.",
-          "expect": "The address records the view. Each part has an icon, and the score text gives way to the animation.",
-          "image": "01-avatars.png"
+          "action": "Switch from Score to 3D roll and select a part.",
+          "expect": "The address records the view, the 3D piano roll draws the keyboard, drum pads, and notes, and selecting a part dims the others.",
+          "image": "01-roll.png"
         },
         {
-          "action": "Open Full view, press Escape, and return to the roll.",
-          "expect": "The animation fills the stage. Escape restores the controls without stopping playback or replacing the graphics surface.",
+          "action": "Open Full view, press Escape, and return to Score.",
+          "expect": "The 3D roll fills the stage. Escape restores the controls without stopping playback.",
           "image": "01-full-view.png"
         },
         {
@@ -184,14 +184,14 @@
           "image": "07-phone.png"
         },
         {
-          "action": "Tap Avatars on a 390 px phone.",
-          "expect": "The selected view opens with the playback controls.",
-          "image": "07-avatars.png"
+          "action": "Tap 3D roll on a 390 px phone.",
+          "expect": "The 3D piano roll opens with the playback controls.",
+          "image": "07-roll.png"
         },
         {
-          "action": "Narrow the avatar view to 320 px and enter Full view.",
+          "action": "Narrow the 3D roll to 320 px and enter Full view.",
           "expect": "The stage resizes to the phone and the page fits the viewport.",
-          "image": "07-avatars-narrow.png"
+          "image": "07-roll-narrow.png"
         },
         {
           "action": "Reroll into Ambient on the phone, then reopen history at 320 px.",

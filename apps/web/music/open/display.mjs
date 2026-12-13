@@ -8,7 +8,6 @@ import {createScoreView} from './score-view.mjs';
 
 const remembered = 'vapor-music-view';
 const labels = {
-  avatars: 'Instrument avatars. Beams connect players to keys and drum pads. The arcs above the players show their notes. Pick a part to bring its player forward.',
   score: 'Score view. Time runs left to right through a fixed playhead. Chords, scenes and each part are drawn in their own lanes, with the effects on each part above it.',
   roll: 'Piano roll. Pitch runs across, time runs toward you, and a note sounds as it crosses the bright line. Each part has a colour; its effects are drawn on its notes.',
 };
@@ -25,20 +24,20 @@ const scoreKey = [
 function initialView(studio) {
   const asked = new URLSearchParams(location.search).get('view');
   if (asked === '3d') return 'roll';
-  if (asked === 'visualizer') return 'avatars';
   if (Object.hasOwn(labels, asked)) return asked;
   if (studio === 'piano-roll') return 'roll';
-  try { return localStorage.getItem(remembered); } catch { return 'score'; }
+  try {
+    const saved = localStorage.getItem(remembered);
+    return Object.hasOwn(labels, saved) ? saved : 'score';
+  } catch { return 'score'; }
 }
 
 export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
   const main = canvas.parentElement;
   const score = createScoreView(canvas, {onSeek});
   const views = {score};
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let stage, surface, observer, visualizer, disposed = false;
+  let stage, surface, observer;
   let mode = 'score', current = score, shown = null, focused = null, edges = {};
-  let request = 0;
 
   function ensureStage() {
     if (stage) return;
@@ -61,29 +60,16 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
     surface.ondblclick = () => current.home();
   }
 
-  // Only load the film shaders when a listener chooses Avatars. A second
-  // click or navigation can supersede the request before its import resolves.
-  async function select(id, remember = true) {
-    const token = ++request;
-    group.removeAttribute('aria-busy');
+  function select(id, remember = true) {
     if (!Object.hasOwn(labels, id)) id = 'score';
     try {
-      if (id === 'avatars' && !visualizer) {
-        group.setAttribute('aria-busy', 'true');
-        visualizer = await import('./visualizer.mjs');
-        if (disposed || token !== request) return;
-        group.removeAttribute('aria-busy');
-      }
-      if (id !== 'score') {
+      if (id === 'roll') {
         ensureStage();
-        if (id === 'roll') views.roll ??= createRoll(surface, stage);
-        else views.avatars ??= visualizer.createVisualizer(surface, {stage, reducedMotion: reduced.matches});
-        if (shown && current !== views[id]) views[id].show(...shown);
+        views.roll ??= createRoll(surface, stage);
+        if (shown && current !== views.roll) views.roll.show(...shown);
       }
     } catch (error) {
-      if (disposed || token !== request) return;
       console.warn(error);
-      group.removeAttribute('aria-busy');
       onError?.('The 3D view could not load. Reload the player to try again.');
       id = 'score';
     }
@@ -97,19 +83,18 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
     for (const [name, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(name === mode));
     if (rollKey) rollKey.hidden = mode !== 'roll';
     key.hidden = mode !== 'score';
-    avatarKey.hidden = mode !== 'avatars';
     current.focus(focused);
     current.inset(edges);
     current.resize();
-    if (remember || visualizer) onView?.(mode);
+    if (remember) onView?.(mode);
   }
 
   const group = document.createElement('div');
   group.className = 'view-switch'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', 'Picture');
-  const buttons = Object.fromEntries([['score', 'Score'], ['roll', '3D roll'], ['avatars', 'Avatars']].map(([id, text]) => {
+  const buttons = Object.fromEntries([['score', 'Score'], ['roll', '3D roll']].map(([id, text]) => {
     const button = Object.assign(document.createElement('button'), {type: 'button', textContent: text});
     button.dataset.view = id;
-    button.onclick = () => void select(id);
+    button.onclick = () => select(id);
     group.append(button);
     return [id, button];
   }));
@@ -131,25 +116,7 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
     key.append(list);
   }
   keybox?.append(key);
-
-  const avatarKey = document.createElement('dl');
-  avatarKey.className = 'avatar-key';
-  for (const [name, action] of [
-    ['Stage', 'Pick a part to bring its player and notes forward. Pick it again to see the group.'],
-    ['Notes', 'Pitch rises from left to right across the keys. A beam joins each player to its key or drum pad.'],
-    ['Arcs', 'Read from left to right. Notes sound at the centre. Higher notes sit above lower ones.'],
-    ['Instruments', 'Kicks send out rings. Plucks shake strings. Leads draw their wave, and bass moves the speakers.'],
-    ['Effects', 'Echo draws outlines on pitched notes. Drive heats the edges. Tremolo ripples, stutter cuts gaps, and reverb leaves a glow.'],
-    ['Edits', 'Chops split the picture. A tape brake stretches the lights. Turn on reduced motion on your device to hold the picture in place.'],
-    ['Camera', 'Drag to turn the view. Double-click or press Home to reset it.'],
-  ]) {
-    avatarKey.append(Object.assign(document.createElement('dt'), {textContent: name}),
-      Object.assign(document.createElement('dd'), {textContent: action}));
-  }
-  keybox?.append(avatarKey);
-  const motion = () => views.avatars?.motion(reduced.matches);
-  reduced.addEventListener('change', motion);
-  void select(initialView(main.dataset.studioMode), false);
+  select(initialView(main.dataset.studioMode), false);
 
   return {
     show(performance, options) {
@@ -157,10 +124,7 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
       score.show(...shown);
       if (current !== score) current.show(...shown);
     },
-    paint(now, clock) {
-      if (mode === 'avatars') current.paint(now);
-      else current.paint(now, clock);
-    },
+    paint(now, clock) { current.paint(now, clock); },
     focus(part) { focused = part ?? null; current.focus(focused); },
     inset(next) { edges = next; current.inset(next); },
     colours: () => score.colours(),
@@ -168,15 +132,13 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
     home() { current.home(); },
     resize() { current.resize(); },
     get view() { return mode; },
-    set view(next) { void select(next); },
+    set view(next) { select(next); },
     stats: () => score.stats(),
     dispose() {
-      disposed = true;
       observer?.disconnect();
-      reduced.removeEventListener('change', motion);
       for (const view of Object.values(views)) view.dispose();
       stage?.dispose(); surface?.remove();
-      group.remove(); key.remove(); avatarKey.remove();
+      group.remove(); key.remove();
     },
   };
 }
