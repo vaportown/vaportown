@@ -18,7 +18,7 @@ import {
 
 const TEXT_FIELDS = ["prompt", "cwd", "project", "headline", "rex_session"];
 const NULL_FIELDS = ["rex_window", "rex_block"];
-const NAMED = new Set([...TEXT_FIELDS, ...NULL_FIELDS, "attention", "title"]);
+const NAMED = new Set([...TEXT_FIELDS, ...NULL_FIELDS, "attention", "title", "title_pinned"]);
 
 function jsonType(value: unknown): string {
   if (value === null) return "null";
@@ -43,7 +43,7 @@ const attention = fc.oneof(
     .map(([pairs, proto]) => Object.fromEntries([...pairs, ["__proto__", proto]])),
   entries(fc.oneof(fc.string(), protoKeys), 5).map((pairs) => Object.fromEntries(pairs)),
 );
-const titlePinned = fc.oneof(fc.constant(true), fc.constant(false), fc.constant("true"), fc.constant(1), fc.constant(null));
+const titlePinned = fc.oneof(fc.constant(true), fc.constant(false), fc.constant("true"), fc.constant(1), fc.constant(null), anyValue);
 // An oracle written apart from the implementation.
 const PASS = ["vapor.native_session", "vapor.resume", "vapor.lost", "vapor.trigger", "vapor.mission",
   "vapor.routing", "vapor.settings"];
@@ -153,14 +153,10 @@ it("blank session envelope properties: keys, types, blanks, everything else and 
         // A blob reference stands for a string; any other value keeps its JSON type.
         assert.equal(jsonType(next), isSyncBlobReference(value) ? "string" : jsonType(value));
         assert.ok(["", 0, false, null].includes(next as never) || JSON.stringify(next) === "[]" || JSON.stringify(next) === "{}");
+      } else if (key === "title_pinned") {
+        assert.equal(next, false);
       } else if (key === "title") {
-        if (input["title_pinned"] === true) {
-          assert.equal(JSON.stringify(next), JSON.stringify(value), "a pinned title is the person's");
-        } else if (typeof value === "string" || isSyncBlobReference(value)) {
-          assert.equal(next, SESSION_NEUTRAL_TITLE, "every unpinned title is the same constant");
-        } else {
-          assert.equal(jsonType(next), jsonType(value));
-        }
+        assert.equal(next, SESSION_NEUTRAL_TITLE);
       } else if (key === "attention") {
         if (isSyncBlobReference(value)) {
           assert.equal(next, null);
@@ -193,6 +189,7 @@ it("a title that is the constant, or only starts with \"Session on \", is stored
   }), { numRuns: 200 });
 });
 
+// spec[verify sync.compat.released-apps+2]
 it("no readable text placed in the named fields survives", () => {
   const marker = fc.string({ unit: "binary", minLength: 1 }).map((s) => `readable-${s}`);
   fc.assert(fc.property(marker, fc.boolean(), (secret, pinned) => {
@@ -203,7 +200,7 @@ it("no readable text placed in the named fields survives", () => {
     };
     const stored = JSON.stringify(blankSessionEnvelope(input));
     const survivors = stored.split(JSON.stringify(secret).slice(1, -1)).length - 1;
-    assert.equal(survivors, pinned ? 1 : 0, "only a pinned title keeps its text");
+    assert.equal(survivors, 0);
   }), { numRuns: 300 });
 });
 

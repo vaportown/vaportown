@@ -1547,8 +1547,8 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         heading: "What your devices send and what the relay stores",
         paragraphs: [
           "When you open a session from another device, Cloud Relay carries the full session record in transit, including its extra fields, called facets. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers. The host keeps the terminal transcript and model credentials.",
-          "When the relay writes a session record to sync storage, it clears the prompt, folder, project, headline, terminal names, and text of any pending question. It keeps a title you pin. Other sessions appear as **Session on another computer**. A title you choose can reveal project details.",
-          "The [sync rules](https://github.com/vaportown/vaportown/blob/1ced9ca5bc52db6b31ff3a33b85bdee341623c1e/packages/domain/src/session-fields.ts) apply when the relay writes a record. They do not erase earlier records or remove a separate upload. To control usage reporting, see [telemetry settings](/docs/telemetry#turn-off).",
+          "Vapor titles each session from its latest chapter. Synced copies show **Session on another computer**, even if an older app pinned a title. The relay clears the prompt, folder, project, headline, terminal names, and text of any pending question from these copies.",
+          "The [sync rules](https://github.com/vaportown/vaportown/blob/main/packages/domain/src/session-fields.ts) apply when the relay saves a record and when another device reads it. Reading an older record leaves the stored bytes and separate uploads in place. To control usage reporting, see [telemetry settings](/docs/telemetry#turn-off).",
         ],
         table: {
           headers: ["Extra session fields", "What sync storage keeps"],
