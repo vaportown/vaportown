@@ -185,7 +185,7 @@ test("the download page offers every platform and command before JavaScript load
   const page = parseFragment(html);
   const source = parseFragment(marked.parse(md.content, { async: false }));
   for (const view of [page, source]) {
-    for (const phrase of ["no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "vapor trail status"]) {
+    for (const phrase of ["no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "vapor trail status"]) {
       assert.ok(text(view).includes(phrase), phrase);
     }
   }

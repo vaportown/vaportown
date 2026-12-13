@@ -3,7 +3,7 @@
 
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
@@ -39,7 +39,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
           For Linux on x86-64 or ARM64 and Apple silicon Macs. You can run
           the agent in this terminal without Rex.
           On Linux without a systemd user session, replace <code>vapor daemon install</code> with{" "}
-          <code>vapord --state ~/.config/vapor/pool.json</code> in a second terminal.
+          <code>{LINUX_FOREGROUND}</code> in a second terminal.
           Leave it running and finish the commands in the first terminal.
         </>
       ),

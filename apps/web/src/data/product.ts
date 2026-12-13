@@ -15,6 +15,9 @@ export const INSTALL = {
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 
+// claim[cli.daemon]
+export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
+
 export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
 # On macOS or Linux with a systemd user session
 vapor daemon install

@@ -29,7 +29,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -472,7 +472,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### 2. CLI on an Apple silicon Mac or Linux on x86-64 or ARM64",
           "",
-          "You can run the agent in this terminal without Rex. On Linux without a systemd user session, replace `vapor daemon install` with `vapord --state ~/.config/vapor/pool.json` in a second terminal. Leave it running and finish the commands in the first terminal.",
+          `You can run the agent in this terminal without Rex. On Linux without a systemd user session, replace \`vapor daemon install\` with \`${LINUX_FOREGROUND}\` in a second terminal. Leave it running and finish the commands in the first terminal.`,
           "",
           "```sh",
           CLI_HOST_SETUP,

@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
@@ -93,7 +93,7 @@ export const DOC_PAGES: readonly DocPage[] = [
             code: `${INSTALL.cli}
 ${LOCAL_BIN_PATH}
 # Leave this running. In another terminal, run ~/.local/bin/vapor harness import.
-vapord --state "$HOME/.config/vapor/pool.json"`,
+${LINUX_FOREGROUND}`,
           },
           {
             title: "install-cargo.sh",
@@ -194,7 +194,7 @@ vapor daemon install`,
         id: "multi-account-layout",
         heading: "2. Set up multiple subscriptions without overwriting default logins",
         paragraphs: [
-          "On Linux without a systemd user session, skip the service install and run vapord --state ~/.config/vapor/pool.json in another terminal. Keep it running while you work.",
+          `On Linux without a systemd user session, skip the service install and run \`${LINUX_FOREGROUND}\` in another terminal. Keep it running while you work.`,
           "Use CLAUDE_CONFIG_DIR for Claude Code and CODEX_HOME for Codex. Sign in to each additional subscription in its own directory. Exit the client after signing in, then register that directory with Vapor.",
         ],
         codeBlocks: [
@@ -278,10 +278,11 @@ vapor harness status`,
         ],
         markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
         codeBlocks: [
-          { title: "Fresh host: install the walkthrough version", lang: "bash", code: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh" },
+          { title: "Fresh host: install the walkthrough version", lang: "bash", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh\n${LOCAL_BIN_PATH}` },
           { title: "macOS: start a new host with a LaunchAgent", lang: "bash", code: "vapor daemon install" },
-          { title: "Linux: start a new host in the foreground", lang: "bash", code: 'vapord --state "$HOME/.config/vapor/pool.json"' },
-          { title: "Set up a Mission in your project", lang: "bash", code: `vapor harness import
+          { title: "Linux: start a new host in the foreground", lang: "bash", code: LINUX_FOREGROUND },
+          { title: "Set up a Mission in your project", lang: "bash", code: `${LOCAL_BIN_PATH}
+vapor harness import
 vapor doctor
 vapor mission setup` },
           { title: "After the agent saves the Mission, find its ID", lang: "bash", code: "vapor mission list" },

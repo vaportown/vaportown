@@ -98,8 +98,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option. The signed CLI against an isolated host showed an online daemon with a working snapshot. With the snapshot unavailable, the list fell back to local state. With the listener closed, status switched to local standalone.",
-    "fingerprint": "5da4e3fd7b5496466c3f9bb9e46ccbd75422e0dbead47af53e0720320feb5f6e"
+    "evidence": "The 0.7.25 parser accepts daemon install, status, restart, uninstall, and the foreground vapord --state path. The tagged Mac installer and Linux systemd path differ from the foreground process. Extracted the export and command from four guides. In two fresh shells, the CLI resolved after the export and the full daemon path worked with a minimal PATH. Verified both version strings and the state argument with spaces in the home path. The 0.7.4 and 0.7.25 installers share that default directory.",
+    "fingerprint": "c9a694f575057983f2d53a6e154fbab17f9869fc1fbb2fa4ecb49c1697e38985"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -147,7 +147,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check. The service restart instructions check both daemon and harness status before starting another session.",
-    "fingerprint": "de0eb53b4b862318df23df21949bc795d7496c88ea5af9dfae814890040d31a6"
+    "fingerprint": "a1f609b4e9c681703489e3b93eed0fd62b7ebc7bb34856a768473631a0d16e7e"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -189,7 +189,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The Vapor 0.7.25 installer and release list agree on Apple silicon, Linux x86-64 with GNU or musl, and Linux arm64 with musl. Windows has no installer in that release. The download page links to SSH and the Windows port details. On the article and download page, the Rex server, an interactive terminal, and app releases have separate requirements. The new HTML, mobile view, and Markdown agree on the supported paths.",
-    "fingerprint": "18dd2e9dc414fdfed8759e7b7d253e516f0e9e0ef32da0666c4c1a466ecfb888"
+    "fingerprint": "6524538cb8e91791306c021ed7c33c360ede5e601540291b0d51962d1f8798ae"
   },
   "cli.plugins": {
     "assessment": "supported",

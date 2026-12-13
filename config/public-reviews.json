@@ -81,7 +81,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour. The CLI landing page separates the version check, service status, and first session. The browser journey inspected those examples on desktop and phone. The service report distinguishes host snapshot counts from client login checks. The isolated offline run exited zero.",
-    "fingerprint": "8d3be87a6549ec7619c1153877079b729d9366c7a69f56f04c79056ba365dd40"
+    "fingerprint": "cae09df6f137bd2052c812bf38abcb5a5e7cc17e524a181666eef65d5478bcde"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -98,8 +98,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option. The signed CLI against an isolated host showed an online daemon with a working snapshot. With the snapshot unavailable, the list fell back to local state. With the listener closed, status switched to local standalone.",
-    "fingerprint": "74de9bdfeb7fe5cd51e991a597ed96be979b618e09ccee371b8dfce1b42c35ff"
+    "evidence": "The 0.7.25 parser accepts daemon install, status, restart, uninstall, and the foreground vapord --state path. The tagged Mac installer and Linux systemd path differ from the foreground process. Extracted the export and command from four guides. In two fresh shells, the CLI resolved after the export and the full daemon path worked with a minimal PATH. Verified both version strings and the state argument with spaces in the home path. The 0.7.4 and 0.7.25 installers share that default directory.",
+    "fingerprint": "30bf184f0b12273d793e21314e1b7b83d4227526c44f67eabec53c55a95c4ca7"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -111,7 +111,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran the signed Vapor 0.7.25 doctor --json in an empty home. The healthy, interrupted, and offline fixtures returned ok, warn, and error respectively. Each exited zero. Ready, limited, held, and signed-out counts came from the simulated host snapshot. The six doctor tests passed. The guide directs scripts to the service status and people to the client for a login check.",
-    "fingerprint": "d0ecc1e6bee8efa4c6446fbecb8ee88cd1f40354e66a14c127e1e88fdbb9d297"
+    "fingerprint": "a8c3faaed0f751cb5b8802f725088d8aadd4557c713e844fed4a680102b0e52e"
   },
   "cli.files": {
     "assessment": "supported",
@@ -147,7 +147,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check. The service restart instructions check both daemon and harness status before starting another session.",
-    "fingerprint": "d6f689456b591c82454d8258160179ea35ceddfdd7e4f372619cb3140bd838b6"
+    "fingerprint": "e019c2d5e70c0a293eefcf7bc29cebe8bc088f04edc0560a3086d117abfbb6b5"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -183,13 +183,13 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.25 release parser and tests cover exact fuel amounts and intervals. A new Mission starts with a setup interview and the instructions wait for a saved ID. The hourly example uses both --spare-reserve and --within-reset. Settlement refunds the reservation and charges actual use. A balance of −100 needs 300 more before reserving 200. The 0.14.28 app recognizes Mission support from 0.7.0. The phone example exercised the refill and grant paths. The tutorial keeps its 0.7.4 example.",
-    "fingerprint": "1726c123e2aaf6a373bc83c234593d1c0459c06d5b44f99ed5ef4f2e173542e4"
+    "fingerprint": "4d6e5f345d832d36ef81dcf3c5957690301d9a4f03c65bb53f98acd05f4d6d45"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The Vapor 0.7.25 installer and release list agree on Apple silicon, Linux x86-64 with GNU or musl, and Linux arm64 with musl. Windows has no installer in that release. The download page links to SSH and the Windows port details. On the article and download page, the Rex server, an interactive terminal, and app releases have separate requirements. The new HTML, mobile view, and Markdown agree on the supported paths.",
-    "fingerprint": "9163429cfd4568e350254f9b7db4f30e492ac229a2bcb0c06dfe0acd4d464f8d"
+    "fingerprint": "e3e0cee2eb72cfb70e0e06bde0bf89f71489ab4c00fe5cadb0760f9df661901b"
   },
   "cli.plugins": {
     "assessment": "supported",
