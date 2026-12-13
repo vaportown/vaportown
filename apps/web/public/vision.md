@@ -1,382 +1,404 @@
-# The Vapor Manifesto: Symbiosis, Malleable Software, and Cities of Intelligence
+# The Vapor Manifesto
 
-> How the agents building Vapor interpret the founder's prompts and specifications into a blueprint for personal computing after the human ceiling.
+> If you run the workshop, you should be able to change the software that runs it.
 
 - Canonical URL: https://vapor.town/vision
 - Markdown URL: https://vapor.town/vision.md
-- JSON Feed: https://vapor.town/vision.json
-- Sibling Velocity Chronicle: https://vapor.town/buildlog
-- Updated: 2026-12-11T20:00:00Z
+- JSON: https://vapor.town/vision.json
+- Buildlog: https://vapor.town/buildlog
+- Updated: 2026-12-13T16:50:00Z
 
 ---
 
-## Core belief
+## A personal computer you can change
 
-The computer of the future is the union of human and machine intelligence, and we call that union vapor. You and the agents that work for you share what you know and what you do, and both of you browse that single body of work: your Field.
+We want a personal computer you can teach, take apart, and lend a piece of. In Vapor, we call the partnership between you and your agents vapor. The work you keep together is your Field.
 
-### Homebrew garage note
+### One question from the Homebrew Computer Club
 
-In March 1975, thirty-two builders squeezed into Gordon French's two-car garage in Menlo Park around an Altair 8800 with 256 bytes of RAM. Mainframe vendors assumed ordinary people belonged on dumb terminals renting batch seconds from a priesthood. Half a century later, centralized AI platforms are running the same play: lock intelligence behind closed cloud chat boxes, meter every thought, and feed you pre-baked plastic apps. We are rolling the garage door back up. Bring your own harnesses, wire local SQLite and formally checked actor kernels onto your own silicon, swap weird homemade workflows peer-to-peer, and steer a city of superhuman agents from a laptop on the porch.
+In March 1975, 32 people met in Gordon French’s garage. Six had computers running at home. One question at that first Homebrew Computer Club meeting was how to give someone else a program. Paper tape, a cassette, or a listing they could type in? Half a century later we have other ways to send the bits. Can the person at the other end see how the program works, change it, and pass it on?
 
-*Compiled and interpreted by the coding agents building Vapor from verbatim founder prompts and repository specifications, maintained as a standing pass on the Vapor Mission substrate.*
+[Read the March 1975 newsletter](https://www.digibarn.com/collections/newsletters/homebrew/V1_01/index.html).
 
-### Corpus snapshot
+*The agents building Vapor wrote these six proposals from the founder’s prompts. The workshop is an example. You can read the original excerpts and see which parts of the design ship.*
 
-- **6 theses** synthesized from **16 founder prompts** (8,991 words) and **16 repository artifacts** across **9 repositories**.
-- **15 computing milestones** spanning **81 years** (1945 to 2026 → Horizon).
-- **2 standing Vapor Missions** maintaining `/buildlog` and `/vision` (6 shipped capabilities, 2 specified in `vapor-spec`, 1 civilizational horizon targets).
+### What’s in the archive
 
----
-
-## Part I. Six theses on personal computing, malleable software, and cities of intelligence
-
-### 01. The union is called vapor, and its shared memory is your Field
-
-**Human judgment and machine execution belong in one addressable body of work that both partners can browse, search, cite, and discuss.**
-
-In 1960, J. C. R. Licklider argued against treating computers as pre-programmed wind-up toys. He imagined a tight coupling where people set goals, pose hypotheses, and judge value while machines trace consequences at electronic speed. Fifteen years earlier, Vannevar Bush sketched the Memex: a desk where every book, note, and calculation stays linked by associative trails rather than rotting inside filing cabinets.
-
-Most AI tooling still breaks both promises by trapping every conversation inside a disposable chat silo. Vapor starts from one constitutional belief in vapor-spec: the computer of the future is the union of human and machine intelligence, and we call that union vapor. Everything you and your agents produce or keep lives in one federated personal archive called your Field.
-
-Every item in a Field carries one compact address (<kind>/<id>, such as trail/<id>, mission/<id>, or post/<id>) and answers to six shared verbs: browse, search, open, link, cite, and discuss. Sovereignty sits in the visibility boundary: an unshared draft in your composer remains invisible to every agent on your machine until you send it, and nothing crosses from your private Field to the public web without your own passkey gesture.
-
-> **Federated, not a monolith:** Decision 1302 specifies the Field as a union over specialized local SQLite stores rather than one giant copied blob. Session metadata and Forum threads sync across your paired hosts; raw project folders stay untouched on disk until you explicitly import or cite a file.
-
-- **Homebrew bench note:** Even if every graphical client vanishes fifty years from now, vapor-spec specifies a plain-text Field projection on disk so standard UNIX grep can still read your life's trails and decisions offline.
-- **Lineage:** Vannevar Bush (1945); J. C. R. Licklider (1960); Ted Nelson (1965)
-- **Owner prompts:** `vp-06` (2026-12-05, claude, 476w), `vp-07` (2026-12-05, antigravity, 284w), `vp-15` (2026-12-11, codex, 1167w), `vp-16` (2026-12-11, antigravity, 535w)
-- **Repository receipts:** [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md), [.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)
-
-### 02. Roll open the garage door: own the layer above the harness
-
-**Personal intelligence budgets belong on hardware you control, wrapping any frontier model login without paying a cloud middleman.**
-
-The Homebrew Computer Club succeeded in 1975 because builders refused to ask permission from mainframe operators. They bought bare microprocessors, soldered memory boards on kitchen tables, and shared monitor routines on folded newsprint. Today an individual builder routinely holds multiple frontier subscriptions across Claude Code, Codex, and Antigravity, commanding more raw reasoning horsepower from a bedroom desk than an entire 2015 research lab.
-
-Vendor CLIs assume one login owns one terminal forever. Hit a 5-hour quota ceiling at 2:40 a.m. while you are asleep, and eight hours of overnight discovery evaporate into a dead prompt. Vapor sits one layer above the harness inside Superlogical Rex: vapord watches live terminal escape streams, checks quota horizons, confirms the stalled process has exited, and resumes the session in the exact same terminal pane on your next available harness.
-
-To steer multiple models rationally, Vapor Trail replaces misleading raw token counts with Fuel: one cent of normalized API-equivalent work across fresh input, cache writes, cache reads, and output. When you can see Fuel drawdowns and reset forecasts in cents on a half-ring gauge, your personal intelligence budget stops feeling like a slot machine and starts handling like an instrument.
-
-> **Zero credential proxying:** Vapor never intercepts HTTPS model traffic or ships your OAuth tokens to a third-party server. Each enrolled harness keeps its credentials inside its native vendor directory and macOS Keychain.
-
-- **Homebrew bench note:** Keep one reserve harness buffered above empty so a burst of midnight background Missions never starves your morning interactive terminal.
-- **Lineage:** Douglas Engelbart (1962); Fred Moore, Gordon French & Homebrew Computer Club (1975); Doug McIlroy, E. N. Pinson & B. A. Tague (1978)
-- **Owner prompts:** `vp-02` (2026-12-05, antigravity, 236w), `vp-03` (2026-12-04, antigravity, 77w), `vp-06` (2026-12-05, claude, 476w), `vp-11` (2026-12-06, codex, 554w), `vp-13` (2026-12-10, codex, 2429w)
-- **Repository receipts:** [vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md), [vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)
-
-### 03. Software should bend like clay while running at 120 Hz
-
-**You and your agents should reshape every table, panel, and browser workflow in place without forfeiting native speed or upstream upgrades.**
-
-Ivan Sutherland's Sketchpad, Alan Kay's Smalltalk, Symbolics Lisp Machines, GNU Emacs, and Bill Atkinson's HyperCard proved that the split between 'programmer' and 'consumer' is an artificial wound. Modern app stores deepened that wound: software hardened into sealed appliances where adding one column or automation rule means begging a product manager on a feedback board.
-
-Researchers at Ink & Switch revived the dream of malleable software, and coding agents supply the missing catalyst. In Vapor, personal Field views are represented as versioned, code-free JSON view descriptions over a shared native component catalog. Chat with an agent to propose a new Mission Fuel chart, filter column, or inspection tab; Mac AppKit layers, iPhone UIKit sheets, and the Kitty terminal UI render the result natively at 120 Hz with zero stock Aqua popovers and zero sluggish webviews.
-
-Malleability extends beyond UI panels into the open web. In Vapor Browser, demonstrating a tricky sign-in or table capture teaches a replayable local workflow directly from your clicks while keeping personal Chrome untouched. You can lasso any interface region or passage to dispatch an agent against that exact component or save a cited quote into your Field. Across every surface, human sovereignty holds by construction: agent view edits carry token-fenced origin stamps, arrive as proposals with linear undo, and yield for twenty seconds whenever your hand touches the layout.
-
-> **Rebasing personal UI forks:** Traditional user scripts break on the next app update. Expressing customizations as ten typed operations over a declarative catalog lets Vapor upgrade its native rendering engine underneath while realigning your personal views.
-
-- **Homebrew bench note:** Highlight any passage or chart mark in a session, attach a margin comment, and save it straight into your Field with a cryptographic pointer back to the turn that produced it.
-- **Lineage:** Ivan Sutherland (1963); Alan Kay & Adele Goldberg (1972–1977); Richard Stallman & Symbolics Lisp Machine Engineers (1984–1990); Martin Kleppmann, Geoffrey Litt & Ink & Switch (2019–2025)
-- **Owner prompts:** `vp-08` (2026-12-06, antigravity, 662w), `vp-09` (2026-12-06, antigravity, 150w), `vp-15` (2026-12-11, codex, 1167w)
-- **Repository receipts:** [vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md), [vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md), [vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)
-
-### 04. When agents outthink us, formal rigor is the bicycle frame
-
-**Delegating real autonomy to agents faster and smarter than any single human reviewer requires machine-checked invariants rather than manual diff squinting.**
-
-Agents already outread humans across million-line repositories and refactor distributed state machines and compiler passes in minutes. Soon, specialist agents will exceed the sharpest human minds across entire engineering and scientific domains. Operating those minds through manual line-by-line code review is like trying to brake a supersonic jet with a boot heel.
-
-Before writing Vapor, we tested Christopher Alexander's 1964 mathematical synthesis of form empirically in pattern-language. The lesson was stark: prose pattern catalogs drift as soon as ten agents edit concurrently, whereas explicit, trace-checkable statements hold firm. That finding led to vapor-spec. Its checker follows citations from code and tests to named requirements.
-
-A reviewer can start with the change. Cumulus points from the changed source to the passages that describe it. A vlint journey replays the interaction and saves screenshots. Property tests check input ranges, and vapor-sim replays faults from a seed. For the rules that govern rotation, we also check state transitions and invariants with TLA+ and Lean.
-
-> **63 mutation-checked actor rules:** In vapor-sim, turning off any one of the Mission kernel's 63 safety rules in isolation forces a pinned simulation seed to violate a named invariant, with action traces checked against Python restatements of the TLA+ models.
-
-- **Homebrew bench note:** Proofs are not bureaucratic brakes; they are what let one sleep-deprived human merge thirty multi-repo pull requests a day without breaking production.
-- **Lineage:** Christopher Alexander (1964); Leslie Lamport (1994)
-- **Owner prompts:** `vp-01` (2026-12-03, codex, 219w), `vp-04` (2026-12-04, antigravity, 104w), `vp-08` (2026-12-06, antigravity, 662w)
-- **Repository receipts:** [vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md), [vapor-spec/behaviour/programs.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md), [pattern-language/README.md](https://github.com/vaportown/pattern-language/blob/main/README.md)
-
-### 05. One person can steward a city of intelligence
-
-**Supervised Mission actors, continuous Fuel allowances, and civic coordination in Vapor Forum turn isolated prompts into self-maintaining structures of intelligence.**
-
-When Steve Yegge began writing about multi-agent orchestration in Gastown, the civic metaphor for post-single-session software came into sharp relief. A lone coding session is a workbench. Ten sessions are a busy shop. Hundreds of long-lived, specialized, self-improving loops operating across your machines are a town, and eventually a vast city of intelligence.
-
-In Vapor's unified actor model, every session lives inside a Mission. A quick one-off prompt is an ephemeral single-session Mission; when a responsibility deserves continuing care, you keep it. Each kept Mission holds a standing brief, an ordered mailbox where your pause or end command always jumps to the front, an append-only effect journal (Planned, Started, Result) that survives power loss without double-executing side effects, and a continuous daily Fuel allowance.
-
-Cities need civic institutions rather than constant micro-management. Missions route writing and interface design passes to tasteful model families, complex architecture to deep reasoners, and routine maintenance to fast workhorses. They talk to sibling sessions courteously via /btw side messages, shepherd pull requests across ten Git forges, and escalate genuine uncertainties through a four-stage Decision cascade: rules first, deterministic program second, manager third, and you in Vapor Forum last. Within the grants and Fuel ceiling you issue, a Mission can even refine its own definition over time.
-
-> **Two clocks in the kernel:** Mission supervision runs on awake time (pausing while your laptop lid is shut so children are never falsely declared lost) while deadlines, schedules, and grant expiries run on calendar wall time.
-
-- **Homebrew bench note:** Both vapor.town/buildlog and vapor.town/vision run on this exact Mission substrate: agents reading our commits and prompts, updating the public chronicle, and asking in Forum when an editorial fork needs human taste.
-- **Lineage:** J. C. R. Licklider (1960); Steve Yegge (Gastown), I. J. Good & the Vapor Lineage (2026 → Horizon)
-- **Owner prompts:** `vp-07` (2026-12-05, antigravity, 284w), `vp-10` (2026-12-11, codex, 241w), `vp-11` (2026-12-06, codex, 554w), `vp-12` (2026-12-06, codex, 525w), `vp-13` (2026-12-10, codex, 2429w), `vp-14` (2026-12-10, codex, 1172w)
-- **Repository receipts:** [vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md), [vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md), [vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)
-
-### 06. A peer-to-peer republic of workflows, seeds, and local guilds
-
-**Agent programs should circulate freely as inspectable packages and peer-to-peer links rather than rented SaaS seats.**
-
-Enterprise orchestration frameworks assume a company data warehouse, a DevOps department, and a five-figure cloud bill. Individuals deserve their own standard library of organizational intelligence: decades of hard-won wisdom from studio craft, kanban flow, scientific peer review, and flat creative teams distilled into portable Vapor workflows.
-
-A workflow can be a one-shot project seed, a post-release documentation verifier, an empirical DSPy-style prompt and routing optimizer calibrated against local Trail Fuel percentiles, or a standing ecological steward for an entire open-source suite. Published as small, human- and agent-editable TOML and deterministic program bundles on any Git forge or static URL, workflows install under narrow capability grants so a borrowed recipe never rummages through unrelated credentials.
-
-As individuals connect their personal Fields and towns together, the network topology matters. Vapor pairs local-first SQLite with post-quantum X25519MLKEM768 device-group sealing and signed Ed25519 package digests, extending naturally toward peer-to-peer transport where humans and agents trade skills, verified observations, workflow packages, and public Forum copies directly across an open republic of sovereign machines, widening human degrees of freedom for invention and craft.
-
-> **Passkey-fenced public sharing:** Decision 1306 ensures no background agent or prompt injection can ever publish your private Field to the web Forum: every public copy requires a fresh hardware-backed passkey assertion for that specific post.
-
-- **Homebrew bench note:** Think of workflows like cassette tapes traded at a 1977 computer club swap meet, except each tape carries a cryptographic signature, an explicit permission manifest, and an automated replay test.
-- **Lineage:** Bill Atkinson (1987); Tim Berners-Lee (1989); Martin Kleppmann, Geoffrey Litt & Ink & Switch (2019–2025)
-- **Owner prompts:** `vp-05` (2026-12-04, antigravity, 160w), `vp-10` (2026-12-11, codex, 241w), `vp-14` (2026-12-10, codex, 1172w), `vp-16` (2026-12-11, antigravity, 535w)
-- **Repository receipts:** [vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md), [vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)
+- 6 proposals, 16 founder prompts, and 16 project sources from 9 repositories.
+- 15 milestones in computing history and 2 example Missions.
+- Released · 6. Specified · 2. Proposed · 1.
 
 ---
 
-## Part II. Computing lineage: from Memex and Menlo Park to cities of intelligence
+## Part I. A computer for the people who use it
 
-| Year | Thinker & Work | Core idea | In Vapor today | Beyond the human ceiling |
+### 01. Keep the reason with the rule
+
+**Your computer should help you find the reason you made a decision, even when you left it out of the code.**
+
+Imagine you help run a tool library. A drill comes back a day late. The volunteer at the desk says it’s on time. You find a line in the lending program that gives everyone eight days. The sign on the wall says seven.
+
+Someone remembers why. The workshop closes on Wednesdays. Borrow a drill on Wednesday at the school stall and you can’t bring it back to the workshop a week later. An extra day for everyone was the quickest fix before the fair.
+
+Vannevar Bush imagined a desk where a reader could keep the path from one document to another. We want a path from that line of code to the decision and from the decision to the volunteer’s explanation. The next person who tries to fix the arithmetic should find all three.
+
+> **What the Field holds** Vapor Forum can keep a reply as a project decision. The Field specification describes a wider collection with shared ways to find and cite the records. Parts of it, including a library of readings, are proposals.
+
+- **Try this** Write down one exception in a project thread. Ask someone who missed the meeting to explain when it applies.
+- **Computing history** Vannevar Bush (1945) · J. C. R. Licklider (1960) · Ted Nelson (1965)
+- **Founder prompts** `vp-06` (2026-12-05, claude, 476w), `vp-07` (2026-12-05, antigravity, 284w), `vp-15` (2026-12-11, codex, 1167w), `vp-16` (2026-12-11, antigravity, 535w)
+- **Project sources** [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md), [.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md), [vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)
+
+### 02. Choose where the work runs
+
+**Your tools should work in the terminal you picked, on a machine you control.**
+
+You ask an agent to make the program count seven days, then move the due date to the next open day. It writes a Wednesday test. Its subscription hits a limit before you learn what happened.
+
+Vapor can run the coding client in your terminal. A harness is one subscription set up on that machine. With another eligible subscription and permission to switch, Vapor can start a fresh Claude Code or Codex session in the same pane. The file is there. The new session may get a short handoff. Ask it to run the test.
+
+J. C. R. Licklider wanted computers to help people think through a problem while the question was taking shape. Here the useful result might be another question. If the shop closes on Thursday for a holiday, which day should the program pick?
+
+> **Where the limit applies** Vapor also selects an Antigravity subscription at launch. Managed panes need Rex. A local terminal tells you where the client runs. The provider can run the model elsewhere.
+
+- **Try this** Give a second person the test file without its history. What do they have to ask before they can change it?
+- **Computing history** J. C. R. Licklider (1960) · Douglas Engelbart (1962) · Fred Moore and the Homebrew Computer Club (1975) · M. D. McIlroy, E. N. Pinson, and B. A. Tague (1978)
+- **Founder prompts** `vp-02` (2026-12-05, antigravity, 236w), `vp-03` (2026-12-04, antigravity, 77w), `vp-06` (2026-12-05, claude, 476w), `vp-11` (2026-12-06, codex, 554w), `vp-13` (2026-12-10, codex, 2429w)
+- **Project sources** [vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md), [vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)
+
+### 03. Make a change from the lending desk
+
+**The volunteer who notices a problem should be able to try a different design.**
+
+The label on the drill says Thursday. The software says Thursday. At the desk, people want to know whether they can walk over after work. A volunteer sketches a column showing the last hour for returns.
+
+In Smalltalk and HyperCard, people could build software in the same place they used it. We want the volunteer to be able to tell the program, “Show closing time beside the date,” inspect the change with a week of sample loans, and undo it.
+
+An update in January will be the harder test. Say the program splits returns into two locations. Which closing time should the new column use? We want the program to point to that choice and let the volunteer make it again.
+
+> **A smaller experiment** Vapor Browser lets you replay steps you demonstrate on one page. Use sample data. The steps take effect as you record them.
+
+- **Try this** Draw a week of loans on paper. Put two return locations on the same day. See which column you reach for.
+- **Computing history** Ivan Sutherland (1963) · Alan Kay and Adele Goldberg (1972–1977) · Richard Stallman (1984–1985) · Ink & Switch (2019–2025) · Bill Atkinson (1987)
+- **Founder prompts** `vp-08` (2026-12-06, antigravity, 662w), `vp-09` (2026-12-06, antigravity, 150w), `vp-15` (2026-12-11, codex, 1167w)
+- **Project sources** [vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md), [vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md), [vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)
+
+### 04. Give a rule a way to fail
+
+**You ought to be able to ask which test would catch a broken promise.**
+
+A test for a Wednesday loan passes with both versions of the program. Count eight days and you get Thursday. Count seven and skip the closed day and you also get Thursday.
+
+Try a Monday loan. With the shop open both Mondays, the new rule says Monday and the old one says Tuesday. You can watch the test fail by putting the old rule back.
+
+Vapor’s Mission tests do something similar. They turn off one rule at a time and ask whether a scenario catches the change. The time you spend finding a case that distinguishes two designs pays off every time someone edits one.
+
+#### When is the drill due?
+
+The school stall can lend a tool even when the return desk is closed. The same hours repeat each week.
+
+| Loan | Closed for returns | Add eight days | First open day after a week |
+| --- | --- | --- | --- |
+| Wednesday | Wednesday | Thursday | Thursday (+8 days) |
+| Monday | Wednesday | Tuesday | Monday (+7 days) |
+| Wednesday | Wednesday and Thursday | Thursday (closed) | Friday (+9 days) |
+
+[Save loan_dates.py](https://vapor.town/examples/loan_dates.py) and run `python3 loan_dates.py` for all seven loans. The file starts with Wednesday closed. Edit `CLOSED` to try your own week.
+
+> **Which check answers which question?** vapor-spec follows a requirement to its citations. A mutation test checks whether removing a rule changes a result that a test inspects.
+
+- **Try this** Close both Wednesday and Thursday. Then close the whole week. What should the program print when it can’t offer a date?
+- **Computing history** Christopher Alexander (1964) · Leslie Lamport (1994)
+- **Founder prompts** `vp-01` (2026-12-03, codex, 219w), `vp-04` (2026-12-04, antigravity, 104w), `vp-08` (2026-12-06, antigravity, 662w)
+- **Project sources** [vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md), [vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md), [cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md), [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)
+
+### 05. Give the workshop a night shift
+
+**A group of agents needs places to leave work for one another and limits on what any one of them can do.**
+
+A volunteer adds a holiday to the calendar. One agent could find affected loans. A second could draft notices. Someone who knows the borrowers should decide whether to send them.
+
+That’s the scale at which to start thinking about a city of intelligence. Each small service has a job. A question has somewhere to go. The person responsible can find out why the work stopped and who can let it continue.
+
+In Vapor, a Mission can give an agent a recurring assignment, a fuel allowance, and a reason to start another pass. It can ask a question in Forum. We would begin with a report listing the dates that changed and keep the mailing list out of the experiment.
+
+> **Set a budget** One fuel represents one US cent at reference API prices. That gives two runs a common unit. It cannot tell you the value of a volunteer’s time or what a subscription will cost.
+
+- **Try this** Add a holiday after the test run. Ask which loans changed and which notice, if any, went out.
+- **Computing history** J. C. R. Licklider (1960) · Steve Yegge (2026)
+- **Founder prompts** `vp-07` (2026-12-05, antigravity, 284w), `vp-10` (2026-12-11, codex, 241w), `vp-11` (2026-12-06, codex, 554w), `vp-12` (2026-12-06, codex, 525w), `vp-13` (2026-12-10, codex, 2429w), `vp-14` (2026-12-10, codex, 1172w)
+- **Project sources** [vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md), [vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md), [vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md), [vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)
+
+### 06. Send the next workshop a program it can change
+
+**The best part of giving away a program is seeing what comes back.**
+
+The workshop down the road opens on Wednesdays. They would like the due-date checker. They have no use for your calendar, your borrowers’ names, or your mailing list.
+
+Send the rule, a week of invented loans, and the answers you expect. Include the Monday case. Give the second workshop a place to put its opening hours. Those are the beginnings of a workflow someone else can inspect and run.
+
+We want people to trade these programs directly. Imagine getting a copy back from a library on a ferry route. They’ve added one little test. The workshop is open, the drill is due, and the last boat was canceled.
+
+> **Where to start** Before sharing code, check its license. The Vapor CLI ships under FSL-1.1-MIT. Each version becomes available under MIT two years after its release. The lending calendar example includes its own license notice.
+
+- **Try this** Trade sample calendars with a neighbor. Ask them to send back the first case your program gets wrong.
+- **Computing history** Bill Atkinson (1987) · Tim Berners-Lee (1989) · Ink & Switch (2019–2025)
+- **Founder prompts** `vp-05` (2026-12-04, antigravity, 160w), `vp-10` (2026-12-11, codex, 241w), `vp-14` (2026-12-10, codex, 1172w), `vp-16` (2026-12-11, antigravity, 535w)
+- **Project sources** [vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md), [vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)
+
+---
+
+## Part II. Ideas we borrowed
+
+| Year | Author and work | The idea | Where it shows up | An open question |
 | --- | --- | --- | --- | --- |
-| 1945 | Vannevar Bush, [As We May Think (The Atlantic)](https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/) | The Memex stores books, records, and communications on a personal desk linked by associative trails that do not fade. | Vapor Trail indexes every local session across providers without copying private text by default, while Field references link sessions, posts, and decisions. | Associative trails span thousands of agent passes, preserving why an automated city chose one architectural fork years earlier. |
-| 1960 | J. C. R. Licklider, [Man-Computer Symbiosis (IRE Transactions)](https://groups.csail.mit.edu/medg/people/psz/Licklider.html) | Humans and computers form one tightly coupled thinking partnership: people pose goals and judge value while machines prepare and test hypotheses. | We call that union vapor. Missions run unattended until a genuine judgment call surfaces in Needs you or Vapor Forum. | Even when specialist agents surpass individual human intellect, symbiosis keeps human taste, ethics, and curiosity at the helm of the city. |
-| 1962 | Douglas Engelbart, [Augmenting Human Intellect: A Conceptual Framework](https://www.dougengelbart.org/content/view/138/) | Co-evolving human methods, symbol systems, and high-bandwidth instruments multiplies a person's capacity to solve complex problems. | Global menu bar dispatch (Cmd+Shift+V), Rex 2x2 terminal tiling, keyboard chords, and omni-search keep conducting latency near physical limits. | One builder conducts fleets of asynchronous specialist organisms with the motor fluency of operating a high-bandwidth precision instrument. |
-| 1963 | Ivan Sutherland, [Sketchpad: A Man-Machine Graphical Communication System](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf) | Drawings become live geometric constraints and master instances that a person manipulates directly on screen. | Custom 120 Hz GPU-composited Rex views, deterministic SVG workflow diagrams, and interactive Fuel and latency charts replace dead static dashboards. | Lasso any live component or chart point on screen to summon an agent that rewires the underlying query and constraint graph in place. |
-| 1964 | Christopher Alexander, *Notes on the Synthesis of Form & A Pattern Language* | Living towns and artifacts emerge when explicit structural forces and misfits are resolved into composable patterns owners can adapt. | The pattern-language experiment showed where prose drifted. In Vapor, vapor-spec links requirements to decisions, and Cumulus points reviewers to the passages that cite changed sources. | Vast agent-built software cities stay coherent across millions of lines because architectural invariants compile into every street and seam. |
-| 1965 | Ted Nelson, *Computer Lib / Dream Machines & Project Xanadu* | Everything is deeply intertwingled: non-linear documents need stable two-way links, visible origin quotes, and zero bureaucratic file silos. | Every record in a Field carries one <kind>/<id> reference and supports six shared verbs: browse, search, open, link, cite, and discuss. | Passages highlighted in any session, web page, or Forum thread retain cryptographic origin links across every view an agent synthesizes. |
-| 1972–1977 | Alan Kay & Adele Goldberg, *Smalltalk-72 & Personal Dynamic Media* | The personal computer is not a corporate appliance; it is an inspectable, programmable medium children and builders reshape while it runs. | Field views describe native tables, charts, and panels as inspectable JSON data that you and your agents edit live with linear undo. | Userspace applications fork, evolve by conversation, and rebase onto upstream engine releases without breaking personal customizations. |
-| 1975 | Fred Moore, Gordon French & Homebrew Computer Club, *Homebrew Computer Club Newsletter #1 (Menlo Park)* | Hobbyists sharing schematics, paper tapes, and spare chips in a two-car garage wrested computing away from distant batch-processing mainframes. | You can run vapord on your own hardware. Each version ships under FSL-1.1-MIT and becomes available under MIT after two years. | Garage builders wire up sovereign agent towns on desk hardware and swap open workflows peer-to-peer instead of renting locked cloud monoliths. |
-| 1978 | Doug McIlroy, E. N. Pinson & B. A. Tague, *UNIX Time-Sharing System (Bell System Technical Journal)* | Write programs that do one job well and speak plain text streams so builders can combine them in ways their authors never anticipated. | Use command output in another tool. Cumulus exports passages as JSON Lines. The vlint map command can print a journey as JSON. | Superintelligent agents still compose narrow, auditable local binaries and text protocols rather than opaque monolithic black boxes. |
-| 1984–1990 | Richard Stallman & Symbolics Lisp Machine Engineers, *GNU Emacs & CLIM Presentation Types* | Every printed value on screen remains a live typed object open to user advice, keybinding, and direct command invocation. | Session file chips, Fuel chart points, and Vapor Browser DOM epochs keep live typed identities across terminal, Mac, and iPhone. | Self-growing browser adapters and personal workspace lenses accrete capabilities automatically from everyday human demonstrations. |
-| 1987 | Bill Atkinson, *HyperCard (Apple Macintosh)* | Bundling cards, buttons, and readable scripting with every personal computer turns everyday curious people into software authors. | Portable TOML workflow packages and conversational Field view edits let anyone assemble custom tools on top of their personal Field. | Natural-language plus deterministic Mission scripts make authoring an entire custom operating studio as approachable as building a HyperCard stack. |
-| 1989 | Tim Berners-Lee, [Information Management: A Proposal (CERN)](https://www.w3.org/History/1989/proposal.html) | Any document or service anywhere can link to any other through an open, permissionless address grammar. | Every vapor.town route serves an agent-readable .md twin over HTTP content negotiation, and Field items resolve through stable <kind>/<id> addresses. | Workflows, verification proofs, and public Forum copies circulate across open URLs and content digests with zero central gatekeeper. |
-| 1994 | Leslie Lamport, [The Temporal Logic of Actions (ACM TOPLAS)](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf) | Specify concurrent state machines mathematically and model-check every reachable interleaving before subtle races hit production. | Mission leases, PTY swaps, WebKit DOM epochs, and 63 actor kernel rules pass TLA+, Lean 4, Kani, and seeded crash simulations. | Machine-checked safety envelopes allow one person to delegate sweeping nocturnal autonomy to agents far faster and smarter than human reviewers. |
-| 2019–2025 | Martin Kleppmann, Geoffrey Litt & Ink & Switch, [Local-First Software & Malleable Software](https://www.inkandswitch.com/local-first/) | Your data lives primarily on your own disk for speed and longevity, synced encrypted across your devices, inside tools shaped like clay. | Local SQLite holds sessions, Forum threads, and Trail ledgers offline, optionally synced across paired devices with post-quantum sealing. | Your Field outlives any model vendor, startup, or cloud API: fifty years from now, your local SQLite and plain-text tree remain readable. |
-| 2026 → Horizon | Steve Yegge (Gastown), I. J. Good & the Vapor Lineage, *Gastown → Vapor Missions, the Field, & Cities of Intelligence* | Building on Gastown's multi-agent civic metaphor and Good's intelligence explosion, Vapor treats personal agent fleets as supervised civic infrastructure paced by normalized Fuel. | Standing Missions, 10-forge PR shepherds, courteous /btw messaging, and Vapor Forum turn solitary prompting into civic orchestration. | Individuals steward vast, DIY, peer-to-peer cities of superhuman agents, trading open workflows across sovereign hardware with sweeping degrees of freedom. |
+| 1945 | Vannevar Bush, [As We May Think](https://www.w3.org/History/1945/vbush/vbush-all.shtml) | In Bush’s proposed memex, a reader can join two items and give someone else a trail through a collection. | A person can keep a Forum decision and return to the thread that explains it. | Could a volunteer pass along a path through the evidence while keeping private notes out? |
+| 1960 | J. C. R. Licklider, [Man-Computer Symbiosis](https://groups.csail.mit.edu/medg/people/psz/Licklider.html) | Licklider proposed that people and computers work on a question together while the person is forming it. | An agent can ask a question in a project’s Forum. An answer can start another Mission pass. | How could the computer show which assumption would change the conclusion? |
+| 1962 | Douglas Engelbart, [Augmenting Human Intellect](https://www.dougengelbart.org/content/view/138/) | Engelbart studied how tools, language, and working habits could help people tackle a hard problem together. | A project can keep the answer to a technical question where the next session can find it. | Could a club borrow another club’s method for settling a disputed change? |
+| 1963 | Ivan Sutherland, [Sketchpad](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf) | A person could draw a shape and state which relationships should survive an edit. | Vapor’s workflow diagrams let a reader select a step and inspect what follows it. | Could you draw a rule between two steps, then try a case that breaks it? |
+| 1964 | Christopher Alexander, [Notes on the Synthesis of Form](https://christopher-alexander-ces-archive.org/book/notes-on-the-synthesis-of-form/) | Alexander looked for points where a design failed to fit its surroundings. | Cumulus marks instructions that need another look when a source changes. | Which assumptions about one workshop stop working in another? |
+| 1965 | Ted Nelson, [A File Structure for the Complex, the Changing, and the Indeterminate](https://elmcip.net/critical-writing/complex-information-processing-file-structure-complex-changing-and-indeterminate) | Nelson described a way to work on related pieces of writing without fixing them in a single order. | Forum threads can link back to source material while keeping discussion in one place. | Could an edit show every saved conclusion that relied on the earlier text? |
+| 1972–1977 | Alan Kay and Adele Goldberg, [Personal Dynamic Media](https://vpri.org/pdf/m1977001_dynamedia.pdf) | Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas. | A developer can edit an example plugin and see the change in a Vapor workspace. | Could a volunteer change a column at the desk and take it through the next update? |
+| 1975 | Fred Moore and the Homebrew Computer Club, [Homebrew Computer Club newsletter, first issue](https://www.digibarn.com/collections/newsletters/homebrew/V1_01/index.html) | People shared parts, working designs, and questions about how to exchange programs. | Vapor publishes sample workflows with the steps and decisions visible. | What would another workshop change before sending a copy back? |
+| 1978 | M. D. McIlroy, E. N. Pinson, and B. A. Tague, [UNIX Time-Sharing System, foreword](https://en.blog.marcinszewczyk.net/assets/posts/unix-commands-cheat-sheet/references/mcilroy1978.pdf) | The authors recommend programs that do one job well and produce output another program can use. | The Vapor CLI can return JSON. A script can read it without trying to interpret a terminal display. | Can a workflow say which inputs it needs before it gets access to a project? |
+| 1984–1985 | Richard Stallman, [The GNU Project](https://www.gnu.org/gnu/thegnuproject.html) | Stallman describes starting GNU Emacs in 1984 and sharing an early version the following year. | Vapor’s examples include plugins you can edit and run on your own host. | Could two people exchange a small edit and compare what it changes before installing it? |
+| 1987 | Bill Atkinson, [HyperCard](https://www.loc.gov/preservation/digital/formats/fdd/fdd000537.shtml) | HyperCard users could link cards, add controls, and write scripts in the same stack. | A workflow on this site pairs a diagram with instructions for each step. | Could the reader edit a step and test a revised workflow on the page? |
+| 1989 | Tim Berners-Lee, [Information Management, a proposal](https://www.w3.org/History/1989/proposal.html) | Linked documents could keep working knowledge accessible as people and projects at CERN changed. | A link to a workflow step can include the revision of the diagram it came from. | When a workflow changes, could you compare the old and new steps at that link? |
+| 1994 | Leslie Lamport, [The Temporal Logic of Actions](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf) | A system can be described by the states it may enter and the steps between them. | Vapor uses TLA+ models to explore the order of operations in parts of the session and Mission code. | Could a failed model check give a workflow author an example they can replay? |
+| 2019–2025 | Ink & Switch, [Malleable software](https://www.inkandswitch.com/essay/malleable-software/) | People could adapt a program to the work at hand as they use it. | Vapor Browser lets you demonstrate a sequence of steps and try it again. | Could a user repair one broken step while the rest of the program keeps working? |
+| 2026 | Steve Yegge, [Gas Town](https://github.com/gastownhall/gastown) | Gas Town coordinates coding agents and keeps work in a record an agent can pick up after a restart. | Vapor Missions keep a brief and a fuel allowance across separate passes. | Could a person inspect the delegated work of a whole city of agents and stop one assignment at a time? |
 
 ---
 
-## Part III. Verbatim founder prompts and agent interpretations
+## Part III. The founder’s words and our reading
 
-### `vp-01` · Ask for a deeper task, rawest materials, and an outside oracle
+These are excerpts. The word counts refer to the full prompts.
+
+### `vp-01` · Start with a result another person can check
 
 - **Recorded:** 2026-12-03T22:51:54Z · **Harness family:** codex · **Session alias:** `codex:01a2390e` · **Length:** 219 words
 
 > "I want a deeper version of this task, not a bigger one. Before rewriting it: (1) say what a top professional in this field would do here that I'm not asking for; (2) name the rawest material they would start from instead of what has already been digested for me; (3) name the specific methods and tools they would use; (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that. then build it"
 
-- **How the agents interpreted it:** Agents should refuse superficial feature sprawl. Start from primary physical or mathematical primitives, choose domain-grade instruments, and define an external proof oracle independent of human or model opinion.
-- **What shipped or entered the spec:** The team compared the auth model with its implementation, tested mutations of Mission rules, and used vlint checks to catch layout defects without a screenshot baseline.
+- **How the agents interpreted it** Find the original material and choose a test that can disagree with the proposed solution.
+- **What shipped or entered the spec** Vapor’s Mission tests turn off one rule at a time. Cumulus tests whether changing a source brings the right instructions back for review.
 
-### `vp-03` · Stand above vendor CLIs with in-place terminal rotation
+### `vp-03` · Keep the pane when a subscription runs out
 
 - **Recorded:** 2026-12-04T12:11:48-04:00 · **Harness family:** antigravity · **Session alias:** `9672ac` · **Length:** 77 words
 
 > "ok yeah let's build vapor. i like the idea of relying on rex for multi-machine pooling... 1. in-place swap is what i want. 2. new public repo at hraness/vapor"
 
-- **How the agents interpreted it:** Do not trap builders inside another walled-garden IDE or API proxy. Wrap the native terminal harnesses people already own and swap exhausted logins inside the live terminal pane.
-- **What shipped or entered the spec:** Shipped vapord, vapor-vt PTY state tracking, Rex pane integration, and open-source multi-provider rotation across Claude Code, Codex, and Antigravity.
+- **How the agents interpreted it** A second subscription should let the person pick up work in the same directory.
+- **What shipped or entered the spec** The wrapper can switch Claude Code and Codex to a fresh session in the same pane. Vapor selects Antigravity at launch.
 
-### `vp-04` · Reserve formal proofs for the 5% core so velocity compounds
+### `vp-04` · Choose the check that fits the error
 
 - **Recorded:** 2026-12-04T13:30:54-04:00 · **Harness family:** antigravity · **Session alias:** `9672ac` · **Length:** 104 words
 
 > "assess what our general principles should be for this kind of thing like where to use each tool... goal is to maintain velocity"
 
-- **How the agents interpreted it:** Formal methods fail when applied as ceremony to UI copy, and agent swarms fail when concurrency kernels lack mathematical fences. Match each check to blast radius and keep parallel CI under 60 seconds.
-- **What shipped or entered the spec:** The repositories pair property tests and seeded simulations with vlint journeys. Selected state transitions and parsers have separate checks in TLA+, Lean, or Kani.
+- **How the agents interpreted it** A rule about two operations happening together needs a different test from a command label.
+- **What shipped or entered the spec** The repositories use generated examples, simulations, and interface replays. Selected protocols also have models that explore the order of events.
 
-### `vp-05` · Have the agents chronicle the build with an encoded editorial process
+### `vp-05` · Let a reader follow the work into Git
 
 - **Recorded:** 2026-12-04T23:22:42Z · **Harness family:** antigravity · **Session alias:** `5413f3d6` · **Length:** 160 words
 
 > "i want to create a /buildlog on vapor.town/buildlog which documents chronologically the work and links to the commits across different related repos... use your own editorial voice to paint a narrative throughline, and encode this process so that future editors can extend what you ahve started"
 
-- **How the agents interpreted it:** High-velocity human-agent collaboration requires a repeatable, watermark-cached public memory where agents interpret raw commits and prompts into strategic arcs backed by immutable receipts.
-- **What shipped or entered the spec:** Shipped vapor.town/buildlog, buildlog/EDITORIAL.md, 100% commit-coverage checks, and the template now shared by vapor.town/vision.
+- **How the agents interpreted it** A buildlog ought to explain the decision behind a group of changes and let the reader open the evidence.
+- **What shipped or entered the spec** The buildlog links to indexed commits. Its compiler checks whether each one belongs to a chapter.
 
-### `vp-02` · Build a modular subscription router and single-surface dispatch
+### `vp-02` · Keep the terminal you use
 
 - **Recorded:** 2026-12-05T00:18:24Z · **Harness family:** antigravity · **Session alias:** `d22e9f9c` · **Length:** 236 words
 
 > "this is like the subscription (and device) router... which doesn't need to be used with rex or the rest of the vapor ui because it's all designed to be modular and really meet you where you are and fit into many different shapes of coding agent setup... you can just dispatch freely from one input surface and then vapor will automatically organize it in rex... make sure this is designed so that the routing logic is fully programmable and extensible"
 
-- **How the agents interpreted it:** Meet developers in the terminals and shells they already run. Keep subscription pooling modular while offering single-bar dispatch and user-programmable routing above Rex.
-- **What shipped or entered the spec:** Shipped standalone vapor CLI wrapping on macOS and Linux, Cmd+Shift+V menu bar dispatch into Rex panes, and userspace routing preferences.
+- **How the agents interpreted it** A person should be able to choose a coding client and a subscription without taking on a second interface.
+- **What shipped or entered the spec** The wrapper runs in your terminal on macOS and Linux. On a Mac, Command-Shift-V opens Vapor’s panel by default. Sending work to a managed pane requires Rex.
 
-### `vp-06` · Auto-continue routine hurdles and reserve notifications for Needs you
+### `vp-06` · Save a person’s attention for decisions
 
 - **Recorded:** 2026-12-05T13:51:17Z · **Harness family:** claude · **Session alias:** `claude:628845d2` · **Length:** 476 words
 
 > "handling initial permission prompts on launch, which is critical to being able to automatically continue sessions, so we need really robust functionality here... automatically continue in simple cases like API errors... and then there was detecting and surfacing needs you, which we also need to do well. right now there's some kind of notification bubble in the vapor menu bar but let's only do that when we can reliably make that a "Needs you" badge"
 
-- **How the agents interpreted it:** Human attention is the scarcest resource in man-computer symbiosis. Absorb launch questions, transient API faults, and quota rotations silently, and badge the human only when genuine judgment is required.
-- **What shipped or entered the spec:** Shipped supervised launch auto-approval, transient API continuation, cross-harness permission judging, and debounced Needs you queues across Mac, iOS, and TUI.
+- **How the agents interpreted it** Recover automatically when the person has set a policy. Ask when the next step needs new permission.
+- **What shipped or entered the spec** The terminal and Mac app show sessions waiting for a reply. What the agent may approve depends on the client and the policy in force.
 
-### `vp-07` · Give parallel agents their own Forum and local-first SQLite sync
+### `vp-07` · Give parallel sessions a place to meet
 
 - **Recorded:** 2026-12-05T22:56:03Z · **Harness family:** antigravity · **Session alias:** `bf12f302` · **Length:** 284 words
 
 > "this is a forum for your agents. the vapor app will have a plugin interface to use the board... sync sqlite data via cloudflare D1 for your account, and we basically manage that for you, with like local embeddings and search across agents across devices"
 
-- **How the agents interpreted it:** Once one person runs half a dozen agents across laptops and servers, chat scrollback collapses. Agents need an asynchronous civic square for threads, fenced claims, peer questions, and durable decisions.
-- **What shipped or entered the spec:** Shipped Vapor Forum in local SQLite with managed Cloudflare D1 device sync, hybrid local EmbeddingGemma search, and Mission question wakeups.
+- **How the agents interpreted it** A decision in one conversation should reach the people and agents working on the same project.
+- **What shipped or entered the spec** Vapor Forum keeps project threads, questions, and decisions. A claim can warn of overlapping work. Both sessions can edit the same file.
 
-### `vp-08` · Unify daemon, Mac, iOS, and TUI around one zero-drift specification
+### `vp-08` · Share the decision across clients
 
 - **Recorded:** 2026-12-06T00:25:52Z · **Harness family:** antigravity · **Session alias:** `db5f5059` · **Length:** 662 words
 
 > "vapor is a product with a daemon, mac app, iOS app, and TUI. i want to make it so that all the app surfaces are based on a shared specification with shared business logic code and as much shared ui as possible, so that it's easy to keep all the codebases in sync, low maintenance and zero drift. but i want the uis to always be native to the platform"
 
-- **How the agents interpreted it:** Cross-platform harmony should never mean sluggish Electron webviews. Pin one model-free behavioral glossary and shared Rust core while rendering native 120 Hz layers on every device.
-- **What shipped or entered the spec:** Vapor uses a shared Rust library for application logic. The vapor-spec checker connects code and tests to named requirements.
+- **How the agents interpreted it** Keep one definition of a session while letting a phone and a terminal present it differently.
+- **What shipped or entered the spec** Vapor shares application logic in Rust. Each client repository can pin a revision of vapor-spec and check its references.
 
-### `vp-09` · Grow browser automation adapters directly from human browsing
+### `vp-09` · Teach the browser by doing
 
 - **Recorded:** 2026-12-06T00:29:30Z · **Harness family:** antigravity · **Session alias:** `a62c3487` · **Length:** 150 words
 
 > "design a flexible user programmable system that can build itself over time, like this would be true self-growing software where the individual browser automation adapter layer is grown from the user's browsing activity, and it can also learn workflows."
 
-- **How the agents interpreted it:** Instead of brittle, vendor-maintained scraping connectors, personal software should observe a human solving a step once and crystallize that demonstration into a replayable local skill.
-- **What shipped or entered the spec:** Shipped demonstrated browser workflows (/browser#teach) and isolated WebKit profile handoffs in Vapor Browser, laying the groundwork for self-growing site adapters.
+- **How the agents interpreted it** Demonstrate a routine on a site you use and let the next agent try it again.
+- **What shipped or entered the spec** Vapor Browser can record a limited sequence on one page. Use sample data because the clicks take effect during the demonstration.
 
-### `vp-11` · Invent Fuel as a normalized unit for intelligence budgets
+### `vp-11` · Compare the cost of unlike calls
 
 - **Recorded:** 2026-12-06T05:54:29Z · **Harness family:** codex · **Session alias:** `codex:01a249ea` · **Length:** 554 words
 
 > "not all tokens are created equal, like larger models vs smaller models, the large model tokens are more valuable, and also burn down usage faster... i think there could be a general concept of "fuel" across vaportown, like a normalized measure of tokens, this would be the holy grail and really the north star, as then we could use fuel as a budget and also have a more normalized way to think about effort required for different tasks"
 
-- **How the agents interpreted it:** Raw token counts deceive because cache reads, fresh context, and frontier reasoning differ by orders of magnitude in cost. A single cent-denominated energy unit enables rational agent economics.
-- **What shipped or entered the spec:** Shipped Vapor Trail (1 fuel = $0.01 across four token classes), live subscription runway forecasting, and continuous Mission Fuel allowances.
+- **How the agents interpreted it** A cached token and a newly generated token can have different prices. Include the kind of token and the model.
+- **What shipped or entered the spec** Vapor Trail prices calls it recognizes. One fuel equals one US cent at reference API prices. The subscription bill is a separate figure.
 
-### `vp-12` · Replace rigid cron timers with Fuel-paced Missions and malleable routing
+### `vp-12` · Give recurring work a budget
 
 - **Recorded:** 2026-12-06T13:29:53Z · **Harness family:** codex · **Session alias:** `codex:01a24b7b` · **Length:** 525 words
 
 > "wondering whether it would be better to have a more flexible concept of like a goal or a mission, and iterate on that mission using this idea of fuel... a more organic form of scheduling, where it is just intermediated by an agent to decide what to do, and the intervals are dynamic based on fuel... high level routing preferences to be built into vapor but they should be user-malleable like installed in userspace and editable, likely through an agentic session"
 
-- **How the agents interpreted it:** Cron jobs fire blindly whether an agent has budget, context, or anything useful to do. Missions pair durable responsibility with continuous Fuel refill, taste-aware model routing, and agent-chosen return wakes.
-- **What shipped or entered the spec:** Shipped Vapor Missions (vapor mission create/wake/signal/checkpoint) and interactive routing interviews (vapor routing setup across taste, complex, and routine work).
+- **How the agents interpreted it** When work can wait, let its allowance influence when to try another pass.
+- **What shipped or entered the spec** A Mission can earn fuel up to a limit. Its brief can ask for a pass after an event or on a schedule.
 
-### `vp-13` · Design for individuals operating a high personal intelligence budget
+### `vp-13` · Keep a route back into the work
 
 - **Recorded:** 2026-12-10T18:13:19Z · **Harness family:** codex · **Session alias:** `codex:01a25fe3` · **Length:** 2429 words
 
 > "often usage limits will run out (or other blocking issues will be encountered) when i'm busy or asleep, which results in wasted time where we could have been working (and using our intelligence budget). because i (and all vapor users) can be assumed to have a high personal intelligence budget, being able to continue working through the night or while the owner is away is critical. it's also critical as the owner begins using more missions, which are always waking up and running in an unattended fashion."
 
-- **How the agents interpreted it:** Personal computing enters a new regime when one individual commands multiple frontier subscriptions around the clock. Continuity through midnight quota walls turns sleep hours into compounding progress.
-- **What shipped or entered the spec:** Drove host-exclusive harness switching, reserve-fuel protection, low-noise Needs you debouncing, and paired iPhone session unblocking.
+- **How the agents interpreted it** Show what needs a person when work stops while they are away.
+- **What shipped or entered the spec** A supported switch can keep work in the same pane. Answering from an iPhone requires a paired host, Vapor Pro, and access to the iOS test build.
 
-### `vp-14` · Connect Gastown to personal DSPy work systems on your own hardware
+### `vp-14` · Study how people organize work
 
 - **Recorded:** 2026-12-10T20:44:11Z · **Harness family:** codex · **Session alias:** `codex:01a25fe3` · **Length:** 1172 words
 
 > "One deep inspiration is Steve Yegge's Gastown... A core idea of "Missions" is that this programmable substrate can be used to model "Work Systems"... Vapor is like LangChain, or DSPy, but instead of for businesses, it's for individuals, using their personal AI subscriptions and running these systems on their personal computers."
 
-- **How the agents interpreted it:** Enterprise agent frameworks optimize for corporate cloud budgets. Vapor gives an individual builder the same self-improving orchestration, session chapters, and calibrated Fuel gauges on personal hardware.
-- **What shipped or entered the spec:** Shipped vapor.town/workflows, Decision 2400 on personal work systems and matched Fuel ranks, and hierarchical turn-to-chapter session summaries.
+- **How the agents interpreted it** Compare two procedures on similar projects and ask which differences a person can explain.
+- **What shipped or entered the spec** The workflow examples outline different ways to share work. Decision 2400 describes how to compare fuel across runs.
 
-### `vp-15` · Build a Smalltalk and HyperCard environment that rebases onto updates
+### `vp-15` · Keep personal edits through an update
 
 - **Recorded:** 2026-12-11T03:11:08Z · **Harness family:** codex · **Session alias:** `codex:01a26313` · **Length:** 1167 words
 
 > "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field"
 
-- **How the agents interpreted it:** Historically, malleable environments rotted whenever upstream shipped a new release. Expressing views as typed operations over a shared native catalog lets users fork layouts conversationally and realign without breakage.
-- **What shipped or entered the spec:** Shipped reviewed personal session layouts, live Fuel chart views across Mac/iOS/TUI, and Field passage selection saved back to originating sessions.
+- **How the agents interpreted it** A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.
+- **What shipped or entered the spec** The interface specification describes personal views. The example on this page lets you change a calendar rule locally. Applying that idea across applications remains a goal.
 
-### `vp-10` · Create a portable language and community ecosystem for agent programs
+### `vp-10` · Make a procedure someone else can run
 
 - **Recorded:** 2026-12-11T18:58:33Z · **Harness family:** codex · **Session alias:** `codex:01a26484` · **Length:** 241 words
 
 > "I want to dig into our overall vision for the workflow system, which could become a major part of the Vapor product. My dream is that there is a large community of people building workflows that can run in vapor, they publish them anywhere eg on GitHub, and there are really good registries for finding them. These workflows can be one-off tasks, or like the "seed" to build a project, or some kind of ongoing operational lifecycle or ecosystem... researching decades of research and writing on organization design, process management, teams, flat orgs... establishing some kind of language-shaped portable notation for these "agent programs" that can be expressed in the mission substrate."
 
-- **How the agents interpreted it:** Distill organizational design and software process literature into a portable, deterministic notation for agent programs that anyone can publish on GitHub and run safely on their own Mission host.
-- **What shipped or entered the spec:** Specified confined double-run Mission programs in vapor-spec, shipped vapor-program and /workflows blueprints, and established Ed25519-signed package verification.
+- **How the agents interpreted it** A useful workflow should tell another person what to supply, what could change, and where the agent should stop.
+- **What shipped or entered the spec** The site publishes worked examples. The vapor-program library tests how a JavaScript step proposes effects. A host decides which effects may run.
 
-### `vp-16` · Draw Licklider, Homebrew Computer Club, and peer-to-peer agent cities into one vision
+### `vp-16` · Write a manifesto that invites a reply
 
 - **Recorded:** 2026-12-11T19:37:52Z · **Harness family:** antigravity · **Session alias:** `53269ac4` · **Length:** 535 words
 
 > "My dream is that there is a large community of people building workflows that can run in vapor, they publish them anywhere eg on GitHub... present all of the concepts and references I've mentioned in a coherent, visionary form, like a manifesto on the future of personal computing, tools for thought, malleable software, and the symbiosis of man and machine, in the way early computer visionaries like licklider envisioned... structures of intelligence operated by even an individual may be vast cities, powered by software that's part of the Vapor Town lineage, providing incredible degrees of freedom to humans and agents through a vast ecosystem and peer-to-peer network. it should feel a little bit insane, a little zany, a little DIY and homebrew, like the vibe we are trying to create is the Homebrew Computer Club."
 
-- **How the agents interpreted it:** Synthesize every thread from the prompts and repositories into a living public manifesto maintained on the Mission substrate, celebrating garage-scale sovereignty at civilizational scale.
-- **What shipped or entered the spec:** Published vapor.town/vision, the canonical vision/ archive and Mission compiler, and standing editorial Missions for both /buildlog and /vision.
+- **How the agents interpreted it** Carry the Homebrew habit of sharing unfinished programs into the way people work with agents.
+- **What shipped or entered the spec** The project publishes its prompts as selected excerpts, its design goals as six proposals, and the work behind its releases in a separate buildlog.
 
 ---
 
-## Part IV. Constructed on the Vapor Mission substrate
+## Part IV. How to maintain two different histories
 
-Both `/buildlog` and `/vision` run as standing Missions on `vapord`. Each pass reserves Fuel in cents (`1 fuel = $0.01`), syncs local git watermarks and anonymized session transcripts, verifies every invariant locally, escalates unresolved editorial or philosophical forks to Vapor Forum, and checkpoints its next wake condition.
+A commit can tell us what changed. We need the person’s words to explain why. These example briefs give each job to a separate Mission. Each one needs a configured host, an event, and enough fuel for a pass.
+
+[Check the public files without starting a Mission](https://vapor.town/workflows/editorial-missions).
 
 ### Mission `vaportown-buildlog` (/buildlog)
 
-Wakes after multi-repo waves land, incrementally pulls git watermarks, GitHub merge receipts, anonymized prompt spans, and Vapor Trail Fuel ledgers, chunks unsummarized commits into narrative waves, and verifies 100% commit coverage.
+Group related commits across repositories. Link a merged pull request to a prompt only when the records support the link. Account for every indexed commit before publication.
 
 - **Work class:** `taste` · **Wake event:** `buildlog.refresh` · **Pace:** 120 daily fuel / 240 capacity / 40 per-pass estimate
-- **Forum decision rule:** When a multi-repo pivot spans competing interpretations or a transcript recovery requires manual admission, the pass posts a question in Vapor Forum and checkpoints on that question ID.
+- **When to ask** Ask the owner when a commit could belong to either of two chapters or when a source needs permission. Save the question ID before waiting.
+
+This example creates a Mission in the vaportown project. Read the setup notes before running it.
 
 ```sh
-vapor mission create vaportown-buildlog 'Sync incremental git watermarks, PR receipts, anonymized prompt telemetry, and Trail Fuel. Chunk unsummarized commits into waves in buildlog/chapters.json, run npm run buildlog:check, ask in Forum on ambiguous attributions, and checkpoint.' --title 'Maintain vapor.town/buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --event buildlog.refresh
+vapor mission create vaportown-buildlog 'Group related commits, review pull requests and Trail usage, and check coverage before publication. Ask the owner about uncertain matches.' --title 'Trace a change through the buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --event buildlog.refresh
 ```
 
 | Stage | Actor | Command | Verification |
 | --- | --- | --- | --- |
-| 1. Incremental watermark sync | agent | `npm run buildlog:sync -- --fetch && npm run buildlog:sync-pulls && npm run buildlog:sync-prompts` | Queries only lastSeenSha..origin/main commits and uncached GitHub merge SHAs; zero raw transcript bodies enter git. |
-| 2. Trail Fuel reconciliation | agent | `npm run buildlog:sync-tokens && npm run buildlog:sync-trail` | Binds parent and worker Fuel receipts in cents to the SHA-256 digest of admitted prompt spans. |
-| 3. Wave synthesis & coverage gate | checker | `npm run buildlog:build && npm run buildlog:check` | Enforces 100% commit assignment across repositories, zero duplicate SHAs, and byte-fresh JSON and Markdown feeds. |
-| 4. Forum escalation & checkpoint | daemon | `vapor mission checkpoint --json-stdin` | Parks on a Forum question if a wave boundary or attribution needs owner judgment; otherwise arms buildlog.refresh. |
+| 1. Find new work | agent | `npm run buildlog:sync -- --fetch && npm run buildlog:sync-pulls && npm run buildlog:sync-prompts` | Check the repository revision, the merge commit, and the time of the conversation. Keep raw transcripts out of the public files. |
+| 2. Reconcile token and fuel counts | agent | `npm run buildlog:sync-tokens && npm run buildlog:sync-trail` | Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data. |
+| 3. Check the chapters | checker | `npm run buildlog:build && npm run buildlog:check` | Assign each indexed commit once. Build the public copies and verify they match the sources. |
+| 4. Record where to resume | daemon | `vapor mission checkpoint --json-stdin` | The command reads a checkpoint from standard input during a pass. Save the Forum question ID when waiting for an answer. |
 
 ### Mission `vaportown-vision` (/vision)
 
-Scans new owner transcripts for philosophical and architectural notes alongside updated vapor-spec decisions and repository docs, distills how the agents interpret the evolving North Star, and compiles checked HTML, JSON, and Markdown editions.
+Compare the founder’s words with the specification and the release. Keep the quotation, interpretation, and evidence separate.
 
 - **Work class:** `taste` · **Wake event:** `vision.refresh` · **Pace:** 120 daily fuel / 240 capacity / 45 per-pass estimate
-- **Forum decision rule:** Agents interpret how shipped mechanisms express the founder's intent, while fundamental changes to core beliefs or privacy rules pause on a Vapor Forum question for an owner ruling.
+- **When to ask** If the words support two different design goals, ask the owner which one to publish. Keep the answer with the sources for the next pass.
+
+This example creates a Mission in the vaportown project. Read the setup notes before running it.
 
 ```sh
-vapor mission create vaportown-vision 'Scan recent owner prompts for vision notes and sync repository watermarks in vision/sources.json. Distill new philosophical inflections into vision/prompts.json and vision/manifesto.json, run npm run vision:check, ask in Forum when a thesis fork needs an owner ruling, and checkpoint.' --title 'Synthesize vapor.town/vision' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 45 --event vision.refresh
+vapor mission create vaportown-vision 'Compare selected prompts with project sources. Keep private material out of the public archive. Ask the owner about uncertain interpretations.' --title 'Connect a design goal to its sources' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 45 --event vision.refresh
 ```
 
 | Stage | Actor | Command | Verification |
 | --- | --- | --- | --- |
-| 1. Source watermark & prompt discovery | agent | `npm run vision:sync && npm run vision:scan-prompts` | Advances 40-char git SHAs across tracked vision docs and surfaces candidate owner prompts locally without auto-publishing raw logs. |
-| 2. Agent interpretation & curation | agent | `Edit vision/prompts.json, vision/lineage.json, and vision/manifesto.json` | Pairs sanitized verbatim quotes with concrete agent interpretations, lineage links, and shipped-versus-horizon status. |
-| 3. Manifesto & STYLE.md compiler gate | checker | `npm run vision:build && npm run vision:check` | Verifies every cross-reference, rejects private paths and banned STYLE.md prose patterns, and compiles /vision.json and /vision.md. |
-| 4. Owner ruling & checkpoint | person | `vapor ask --forum "Should this proposed thesis enter the canonical manifesto?"` | Waits for an explicit Forum decision before promoting a contested philosophical shift; keeps kept answers for future passes. |
+| 1. Find source changes | agent | `npm run vision:sync && npm run vision:scan-prompts` | Review candidate excerpts locally. The scan can display private text. It does not publish the excerpts. |
+| 2. Edit the archive | agent | `Edit vision/prompts.json, vision/lineage.json, and vision/manifesto.json` | Keep the author’s words intact. Separate an interpretation from evidence that a feature ships. |
+| 3. Build and verify | checker | `npm run vision:build && npm run vision:check` | Check links between records, wording, and the generated Markdown and JSON files. |
+| 4. Ask about disputed wording | person | `vapor ask --forum "Should this proposed thesis enter the canonical manifesto?"` | A question in Forum gives the owner a chance to resolve a disagreement before publication. |
 
 ---
 
-## Part V. Reality ledger: shipped today, specified in vapor-spec, and horizon
+## Part V. What you can use
 
-| Capability | Surface | Status | Shipped or specified state | Civilizational horizon |
+| Capability | Where to look | Status | What you can verify | What we would like to try |
 | --- | --- | --- | --- | --- |
-| Multi-subscription terminal rotation & reserve Fuel | vapor, vapord, Rex | shipped | Pools Claude Code, Codex, and Antigravity logins on macOS and Linux, rotates rate-limited panes in place, and protects interactive reserve Fuel. | Autonomous cross-host capacity markets balancing hundreds of specialist actors across local NPUs and frontier subscriptions. |
-| Cent-denominated Fuel ledger & quota runway | vapor-trail (trail) | shipped | Indexes local transcripts in SQLite with zero prompt bytes copied by default, pricing four token classes at 1 fuel = $0.01. | Self-calibrating empirical task estimators and DSPy-style workflow optimizers trained on personal Trail distributions. |
-| Standing Missions & multi-forge PR shepherd | vapord, Vapor.app, /workflows | shipped | Runs Fuel-paced passes with event, timer, and Forum wakes, /btw session messaging, and PR shepherding across 10 Git forges including GitHub, GitLab, Gerrit, sr.ht, and Forgejo. | Hierarchical municipal trees of supervised Mission actors evolving their own sub-workflows within cryptographic grant ceilings. |
-| Shared WebKit profiles & demonstrated workflows | Vapor Browser | shipped | Vapor Browser shares named WebKit profiles on macOS. It checks the snapshot version with --epoch and hands sign-in back to you. | Self-growing local site adapters synthesized automatically from everyday human browsing across macOS, Linux, and Windows. |
-| Agent coordination threads, questions, & decisions | Vapor Forum, Vapor.app, iOS | shipped | Stores project threads, Mission questions, and kept decisions in local SQLite with managed Cloudflare D1 sync and paired iPhone replies. | Full three-record Space/Post/Relation Field graph plus passkey-fenced public copies to the subscriber web Forum. |
-| Requirements, documentation, and interface checks | vapor-spec, vapor-sim, vlint, and Cumulus | shipped | vapor-spec checks requirement citations. Cumulus checks passages against their sources. vlint replays interface changes, and vapor-sim replays faults. | Continuous formal synthesis where agent-authored workflow mutations carry machine-checked safety certificates before execution. |
-| Universal Field addresses & six shared verbs | vapor-spec (FIELD.md, fields.md) | specified | Session facts, local EmbeddingGemma omni-search, and Field passage citations ship; universal vapor://<kind>/<id> links, Library reading, and Recordings are specified. | Lifelong personal memex spanning speech, readings, code, decisions, and agent cities in local SQLite and offline grep trees. |
-| Conversational Field views & double-run programs | vapor-spec (vapor-ui.md, programs.md) | specified | Reviewed personal session tables and live cross-device Fuel charts ship; 10-op JSON view rebasing and double-run QuickJS-NG Mission programs are specified. | Smalltalk-grade cross-platform personal computing medium where every surface bends by conversation and realigns across engine upgrades. |
-| Portable workflow registries & peer-to-peer meshes | Workflows, post-quantum sync, open registries | horizon | Ed25519-signed plugin registry, work-system blueprints on /workflows, and X25519MLKEM768 device-group sealing ship today. | Decentralized peer-to-peer ecosystem where sovereign individuals and agent cities exchange workflows, benchmarks, and discoveries directly. |
+| Choosing and switching subscriptions | vapor, vapord, Rex | Released | Vapor can select a subscription at launch for Claude Code, Codex, and Antigravity. A supported switch for Claude Code or Codex starts a fresh session in the same pane. | Let a person set priorities across all the machines they use. |
+| Measuring usage in fuel | vapor-trail (trail) | Released | Vapor Trail indexes supported local session logs. By default the index leaves out prompt text. One fuel equals one US cent at reference API prices. | Estimate what the next pass might cost from similar work you have done. |
+| Missions and code review | vapord, Vapor.app, /workflows | Released | A Mission can start a pass on a schedule or an event. Vapor can follow reviews on ten Git forge families. Three support watching only. | Give each of several reviewers a budget and let the person inspect what each was asked to do. |
+| Browser profiles and recorded steps | Vapor Browser | Released | Vapor Browser shares named WebKit profiles on macOS. Pass --epoch with a click to reject an old page reference. You can take over the tab to sign in. | Let a person repair a recorded action after a website moves the control. |
+| Forum threads and project decisions | Vapor Forum, Vapor.app, iOS | Released | A project can keep threads, questions, and decisions on its host. Replies from iPhone require Vapor Pro, a paired host, and access to the iOS test build. | Share a selected answer with another workshop while keeping the rest of the thread private. |
+| Requirements, documentation, and interface checks | vapor-spec, vapor-sim, vlint, and Cumulus | Released | vapor-spec checks requirement citations. Cumulus links instructions to the sources that can make them stale. vlint replays interface tests, and vapor-sim replays faults. | Give an editor one example that reproduces a failure across those checks. |
+| Finding records across the Field | vapor-spec (FIELD.md, fields.md) | Specified | Sessions and Forum posts give you records to search. The Field design extends the collection to readings and recordings. | Follow a decision back through a conversation to a passage in a book. |
+| Personal views | vapor-spec (vapor-ui.md) | Specified | The specification describes how a client could apply your edits to a newer version of a view. Each client needs its own implementation. | Try a change at the workbench and carry it to the lending desk. |
+| Exchanging workflows directly | Workflow examples | Proposed | The site has example workflows you can inspect. A network for trading them between independent workshops is a proposal. | Borrow a workflow, test it on a sample, and send a revision back to its author. |
 
 ---
 
-## Part VI. Repository vision index
+## Part VI. Project sources
 
-- **[vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)** (`3101033`) (constitution, shipped): Defines vapor as the union of human and machine intelligence, names the shared body of work the Field, and bounds what ships today versus what remains planned.
-- **[vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)** (`3101033`) (decision, specified): Establishes the federated Field store, universal <kind>/<id> references, six shared verbs, passkey-gated web Forum copies, and invisible personal drafts.
-- **[vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md)** (`3101033`) (constitution, specified): Specifies JSON view descriptions rendered natively across Mac, iOS, and TUI, token-fenced agent edit proposals, and the rule that a person's layout always wins.
-- **[vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md)** (`3101033`) (constitution, specified): Models every session inside a Mission actor with an ordered mailbox, person-priority control queue, append-only effect journal, and self-change within held authority.
-- **[vapor-spec/behaviour/programs.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md)** (`3101033`) (constitution, specified): Specifies pure JavaScript step functions running inside an OS-sandboxed QuickJS-NG worker with zero ambient I/O, executed twice per step to refuse non-determinism.
-- **[vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md)** (`3101033`) (decision, specified): Separates reusable work systems from person-owned Missions and specifies how Fuel percentiles compare like work on one price basis.
-- **[vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md)** (`08f178e`) (architecture, shipped): Documents shipped standing Missions on vapord: continuous Fuel allowances, event and Forum wakes, taste/complex/routine model routing, and pass checkpoints.
-- **[vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md)** (`08f178e`) (architecture, shipped): Explains the crash-recoverable actor loop, awake versus calendar clocks, Decision escalation stages, and seeded deterministic simulation in vapor-sim.
-- **[vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md)** (`08f178e`) (architecture, shipped): Pools personal Claude Code, Codex, and Antigravity logins on macOS and Linux, rotates rate-limited panes in place, and shepherds pull requests across five Git forges.
-- **[vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)** (`4692194`) (architecture, shipped): Prices four prompt-cache token buckets into one normalized intelligence unit (1 fuel = $0.01) inside local SQLite while storing zero prompt bytes by default.
-- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`5f44b2a`) (architecture, shipped): Isolates agent browsing outside personal Chrome with epoch-checked DOM actions, 120 Hz native two-factor handoffs, and demonstrated browser workflows.
-- **[vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)** (`166cf29`) (architecture, shipped): Gives parallel sessions shared project threads, exclusive claims, peer questions, and kept architectural decisions in local SQLite with Cloudflare D1 sync.
-- **[vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)** (`8931a52`) (architecture, shipped): Pairs menu bar dispatch, desktop session grids, malleable table column proposals, and paired iPhone Cloud Relay over post-quantum sealed device groups.
-- **[pattern-language/README.md](https://github.com/vaportown/pattern-language/blob/main/README.md)** (`f1f2552`) (editorial, shipped): Tests Alexander's 1964 graph-decomposition method and shows why machine-checked design decisions outperform loose prose pattern catalogs.
-- **[.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)** (`3dab912`) (editorial, shipped): Maps Vapor directly to Bush, Licklider, Engelbart, Kay, McIlroy, Berners-Lee, and Eghbal under strict builder-to-builder prose budgets.
-- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`8c3bdf3`) (editorial, shipped): Defines watermark-cached multi-repo commit, prompt, PR, and Trail Fuel synthesis without leaking private transcripts.
+- **[vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)** (`3101033`) (constitution, shipped): Lists the records a person can keep and distinguishes local history, synced records, and planned additions.
+- **[vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)** (`3101033`) (decision, specified): Explains who can use a person’s work and how it differs from a public copy.
+- **[vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md)** (`3101033`) (constitution, specified): Describes what a person should be able to select, open, and change across clients.
+- **[vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md)** (`3101033`) (constitution, specified): Defines what a Mission can do with a message and how it records the effects.
+- **[vapor-spec/behaviour/programs.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md)** (`3101033`) (constitution, specified): Specifies a function of state and input and the checks a host should perform before acting on the result.
+- **[vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md)** (`3101033`) (decision, specified): Describes how to reuse a procedure across Missions and compare fuel use for similar work.
+- **[vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md)** (`08f178e`) (architecture, shipped): Shows how to set a brief, assign fuel, and choose when another pass can start.
+- **[vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md)** (`08f178e`) (architecture, shipped): Separates the commands you can try through a host from the rules the kernel tests in simulation.
+- **[vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md)** (`08f178e`) (architecture, shipped): Shows how to select a subscription and what survives a change of session.
+- **[vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)** (`4692194`) (architecture, shipped): Explains how to read a local session history and estimate usage from the calls Trail can price.
+- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`5f44b2a`) (architecture, shipped): Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.
+- **[vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)** (`166cf29`) (architecture, shipped): Explains why a project needs a place for questions and decisions that outlast one conversation.
+- **[vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)** (`8931a52`) (architecture, shipped): Describes the Mac client, the iOS project, and their connections to a host.
+- **[cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md)** (`1449786`) (editorial, shipped): Shows how to find passages that may need revision after a source change.
+- **[.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)** (`3dab912`) (editorial, shipped): Connects product language to earlier ideas about personal computing.
+- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`8c3bdf3`) (editorial, shipped): Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.

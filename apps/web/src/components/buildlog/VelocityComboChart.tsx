@@ -33,7 +33,7 @@ export interface VelocityComboBucket {
   readonly commits: number;
   readonly prs: number;
   readonly prompts: number;
-  readonly fuelDollars?: number;
+  readonly fuelDollars?: number | null;
 }
 
 export interface VelocitySignalMeta {
@@ -47,7 +47,7 @@ export interface VelocitySignalMeta {
 export const VELOCITY_SIGNALS: readonly VelocitySignalMeta[] = [
   { id: "tokens", label: "Tokens (Trail)", shortLabel: "Tokens", kind: "bar", colorVar: "var(--bv-sig-tokens)" },
   { id: "lines", label: "Changed lines", shortLabel: "Lines", kind: "bar", colorVar: "var(--bv-sig-lines)" },
-  { id: "prs", label: "Commits / PRs", shortLabel: "Commits / PRs", kind: "solid-line", colorVar: "var(--bv-sig-prs)" },
+  { id: "prs", label: "Commits", shortLabel: "Commits", kind: "solid-line", colorVar: "var(--bv-sig-prs)" },
   { id: "prompts", label: "Prompts", shortLabel: "Prompts", kind: "dashed-line", colorVar: "var(--bv-sig-prompts)" },
 ];
 
@@ -58,8 +58,9 @@ export function formatCompactCount(value: number): string {
   return number(value);
 }
 
-export function formatUsd(dollarsValue: number): string {
-  if (dollarsValue <= 0) return "$0";
+export function formatUsd(dollarsValue: number | null): string {
+  if (dollarsValue === null) return "Not priced";
+  if (dollarsValue > 0 && dollarsValue < 0.01) return "<$0.01";
   return `$${dollarsValue.toLocaleString("en-US", {
     minimumFractionDigits: dollarsValue < 10 ? 2 : 0,
     maximumFractionDigits: dollarsValue < 10 ? 2 : 0,
@@ -108,7 +109,7 @@ function SignalGlyph({ kind, colorVar }: { readonly kind: VelocitySignalMeta["ki
 export function VelocitySignalToggles({
   signals,
   onToggle,
-  ariaLabel = "Overlay velocity signals",
+  ariaLabel = "Chart measures",
   compact = false,
 }: {
   readonly signals: VelocitySignalState;
@@ -200,7 +201,7 @@ export function VelocityComboChart({
   const hitRefs = useRef<(SVGRectElement | null)[]>([]);
 
   if (buckets.length === 0) {
-    return <p className="bv-day-empty">No velocity records are available in this capture.</p>;
+    return <p className="bv-day-empty">This snapshot has no activity records.</p>;
   }
 
   const maxTokens = Math.max(1, ...buckets.map((b) => b.tokens));
@@ -262,6 +263,9 @@ export function VelocityComboChart({
   const peakPrompts = Math.max(...buckets.map((b) => b.prompts));
 
   const showPinnedTag = validPinned !== null && activeIdx === validPinned;
+  const peakLabel = isDaily ? "combined peak"
+    : activeBucket.lines ? "line peak"
+    : activeBucket.commits ? "commit peak" : activeBucket.tokens ? "token peak" : "prompt peak";
   const showPeakTag =
     !showPinnedTag &&
     validHovered === null &&
@@ -282,10 +286,10 @@ export function VelocityComboChart({
         <span className="bv-combo-readout-label">
           <strong>{activeBucket.readoutLabel}</strong>
           {showPinnedTag && <span className="bv-combo-tag">pinned</span>}
-          {showPeakTag && <span className="bv-combo-tag">peak</span>}
+          {showPeakTag && <span className="bv-combo-tag">{peakLabel}</span>}
         </span>
         {isQuiet ? (
-          <span className="bv-combo-quiet">No active signals recorded for this interval</span>
+          <span className="bv-combo-quiet">No activity for the selected measures</span>
         ) : (
           <span className="bv-combo-metrics">
             {signals.tokens && (
@@ -308,7 +312,7 @@ export function VelocityComboChart({
             {signals.prs && (
               <span className="bv-metric-item">
                 <i className="bv-dot bv-dot-circle" style={{ background: "var(--bv-sig-prs)" }} aria-hidden="true" />
-                {number(activeBucket.commits)}c · {number(activeBucket.prs)} PR
+                {plural(activeBucket.commits, "commit", "commits")} · {plural(activeBucket.prs, "PR", "PRs")}
               </span>
             )}
             {signals.prompts && (
@@ -317,9 +321,9 @@ export function VelocityComboChart({
                 {plural(activeBucket.prompts, "prompt", "prompts")}
               </span>
             )}
-            {isDaily && activeBucket.fuelDollars !== undefined && activeBucket.fuelDollars > 0 && (
+            {isDaily && activeBucket.fuelDollars != null && (
               <span className="bv-metric-item bv-metric-fuel">
-                {formatUsd(activeBucket.fuelDollars)} fuel
+                {formatUsd(activeBucket.fuelDollars)} at API rates
               </span>
             )}
           </span>
@@ -418,7 +422,7 @@ export function VelocityComboChart({
             );
           })}
 
-          {/* Overlay line 1: Commits / PRs (solid + circles) */}
+          {/* Overlay line 1: Commits (solid + circles) */}
           {signals.prs && hasAnyCommit && (
             <g className="bv-combo-line-prs" pointerEvents="none">
               <polyline
@@ -560,8 +564,8 @@ export function VelocityComboChart({
       {showPeakHint && (
         <div className="bv-combo-scale-note">
           <span>
-            Each series scaled to its {isDaily ? "daily" : "hourly"} peak: {formatCompactCount(peakTokens)} tok ·{" "}
-            {formatCompactCount(peakLines)} lines · {number(peakCommits)}c · {plural(peakPrompts, "prompt", "prompts")}
+            Peaks by {isDaily ? "day" : "hour"} · {formatCompactCount(peakTokens)} tok ·{" "}
+            {formatCompactCount(peakLines)} lines · {plural(peakCommits, "commit", "commits")} · {plural(peakPrompts, "prompt", "prompts")}
           </span>
         </div>
       )}

@@ -27,6 +27,27 @@ async function screenshot(page, name) {
   await page.screenshot({ path: path.join(output, name) });
 }
 
+async function checkLoanCalendar(page, checkpoint) {
+  const calendar = page.getByRole("region", { name: "When is the drill due?" });
+  const day = calendar.getByRole("combobox", { name: "Borrowed on" });
+  const results = calendar.locator("output strong");
+  await calendar.scrollIntoViewIfNeeded();
+  assert.deepEqual(await results.allTextContents(), ["Thursday", "Thursday (+8 days)"]);
+  await day.selectOption("Monday");
+  assert.deepEqual(await results.allTextContents(), ["Tuesday", "Monday (+7 days)"]);
+  await day.selectOption("Wednesday");
+  await calendar.getByRole("checkbox", { name: "Thursday" }).check();
+  assert.deepEqual(await results.allTextContents(), ["Thursday (closed)", "Friday (+9 days)"]);
+  await calendar.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await screenshot(page, checkpoint);
+  for (const box of await calendar.getByRole("checkbox").all()) await box.check();
+  assert.deepEqual(await results.allTextContents(), ["Thursday (closed)", "No open day"]);
+  await calendar.getByRole("button", { name: "Reset calendar" }).click();
+  assert.deepEqual(await results.allTextContents(), ["Thursday", "Thursday (+8 days)"]);
+  assert.equal(await calendar.getByRole("link", { name: "Save loan_dates.py" }).getAttribute("href"), "/examples/loan_dates.py");
+  assert.ok(await calendar.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+}
+
 async function browserExecutable() {
   const metadata = JSON.parse(
     await fs.readFile(
@@ -86,9 +107,15 @@ async function run() {
     await thesesGroup.getByRole("button", { name: "All six theses", exact: true }).click();
     assert.equal(await page.locator(".vv-thesis-card").count(), 6);
 
+    await thesesGroup.getByRole("button", { name: "Malleable UI", exact: true }).click();
+    await page.getByRole("link", { name: "Try the return calendar" }).click();
+    await page.locator("#loan-test-title").waitFor();
+    assert.equal(await page.locator(".vv-thesis-card").count(), 6);
+    await checkLoanCalendar(page, "06-calendar.png");
+
     // Select Homebrew Computer Club node in computing lineage
     await page.getByRole("button", { name: /1975.*Homebrew Computer Club/ }).first().click();
-    await page.locator("#lineage-inspector").getByText(/Homebrew Computer Club/).waitFor();
+    await page.locator("#lineage-inspector").getByRole("heading", { level: 3, name: /Homebrew Computer Club/ }).waitFor();
     await screenshot(page, "02-computing-lineage.png");
 
     // Search prompts for Gastown, then trigger empty search & recover
@@ -115,6 +142,7 @@ async function run() {
     );
     assert.ok(overflow <= 1, `Expected zero horizontal overflow at 320px, saw +${overflow}px`);
     await screenshot(phonePage, "04-phone-dark-320.png");
+    await checkLoanCalendar(phonePage, "07-calendar-phone.png");
 
     // 3. Recovery path: malformed capture -> alert + /vision.md fallback -> retry loads archive
     const recoveryState = { failFirst: true };
@@ -137,7 +165,7 @@ async function run() {
       const y = document.getElementById("thesis-03-malleable")?.getBoundingClientRect().y;
       return y >= 0 && y < window.innerHeight / 2;
     });
-    console.log("inspect-vision OK (desktop, lineage, prompt search recovery, 320px dark phone, malformed-capture retry).");
+    console.log("inspect-vision OK (desktop, lending calendar, lineage, prompt search recovery, 320px dark phone, malformed-capture retry).");
   } finally {
     await Promise.allSettled(contexts.map((c) => c.close()));
     await browser.close();

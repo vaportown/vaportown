@@ -283,12 +283,12 @@ const CARDS = [
   },
   {
     file: "vapor-vision.png",
-    eyebrow: "Manifesto & Field notes",
-    title: "Symbiosis, malleable software, and cities of intelligence",
+    eyebrow: "The Vapor Manifesto",
+    title: "A computer you can change",
     subtitle:
-      "Founder prompts and repository specs interpreted by the agents building Vapor on the Mission substrate.",
+      "If you run the workshop, you should be able to change the software that runs it.",
     pathLabel: "vapor.town/vision",
-    footerRight: "HTML + /vision.md + /vision.json",
+    footerRight: "Personal computing",
   },
   {
     file: "vapor-blog.png",

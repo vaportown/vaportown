@@ -147,6 +147,55 @@
   color: var(--be-ink);
 }
 
+.vv-loan {
+  border-block: 1px solid var(--rule);
+  margin-top: 18px;
+  padding-block: 16px;
+  color: var(--be-ink);
+  font: 13px/1.65 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.vv-loan h4 { font-size: 16px; margin: 0; }
+.vv-loan p { margin: 10px 0; }
+.vv-loan select {
+  font: inherit;
+  color: var(--be-ink);
+  background: var(--surface-sub);
+  padding: 6px;
+  max-width: 100%;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+.vv-loan fieldset {
+  min-inline-size: 0;
+  border: 0;
+  margin: 14px 0 10px;
+  padding: 0;
+}
+.vv-loan legend { padding: 0; font-weight: 600; }
+.vv-loan fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-right: 16px;
+  cursor: pointer;
+}
+.vv-loan input { margin: 0; width: 16px; height: 16px; }
+.vv-loan output {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: var(--surface-sub);
+}
+@media (max-width: 560px) {
+  .vv-loan output { grid-template-columns: 1fr; gap: 2px; }
+  .vv-loan output span:not(:first-child) { margin-top: 12px; }
+}
+
 .vv-bench-note {
   margin-top: 16px;
   padding: 12px 14px;

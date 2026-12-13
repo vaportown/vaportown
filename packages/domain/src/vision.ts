@@ -302,6 +302,21 @@ export function compileVisionDataset(
   return { dataset, errors };
 }
 
+// The lending desk repeats its schedule every week. A loan can start
+// elsewhere, including on a day when the return desk is closed.
+export const loanDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+type LoanDay = typeof loanDays[number];
+
+export function loanReturn(start: LoanDay, closed: ReadonlySet<LoanDay>) {
+  const day = (days: number) => loanDays[(loanDays.indexOf(start) + days) % loanDays.length]!;
+  const original = day(8);
+  for (let days = 7; days < 14; days++) {
+    const due = day(days);
+    if (!closed.has(due)) return { original, due, days };
+  }
+  return { original, due: null, days: null };
+}
+
 export interface VisionPromptFilter {
   readonly theme?: VisionThemeId | null;
   readonly provider?: VisionPromptProvider | null;
@@ -356,6 +371,10 @@ export function isVisionDataset(value: unknown): value is VisionDataset {
   );
 }
 
+export function visionStatus(status: VisionDeliveryStatus): string {
+  return { shipped: "Released", specified: "Specified", horizon: "Proposed" }[status];
+}
+
 export function renderVisionMarkdown(dataset: VisionDataset, origin: string): string {
   let originEnd = origin.length;
   while (originEnd > 0 && origin.charCodeAt(originEnd - 1) === 47) {
@@ -373,31 +392,33 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     "",
     `- Canonical URL: ${base}/vision`,
     `- Markdown URL: ${base}/vision.md`,
-    `- JSON Feed: ${base}/vision.json`,
-    `- Sibling Velocity Chronicle: ${base}/buildlog`,
+    `- JSON: ${base}/vision.json`,
+    `- Buildlog: ${base}/buildlog`,
     `- Updated: ${dataset.meta.updatedAt}`,
     "",
     "---",
     "",
-    "## Core belief",
+    "## A personal computer you can change",
     "",
     dataset.meta.belief,
     "",
-    "### Homebrew garage note",
+    "### One question from the Homebrew Computer Club",
     "",
     dataset.meta.homebrewPreamble,
+    ...(lineageById.get("homebrew-1975")?.url
+      ? ["", `[Read the March 1975 newsletter](${lineageById.get("homebrew-1975")?.url}).`] : []),
     "",
     `*${dataset.meta.interpreterNote}*`,
     "",
-    "### Corpus snapshot",
+    "### What’s in the archive",
     "",
-    `- **${dataset.stats.totalTheses} theses** synthesized from **${dataset.stats.totalPrompts} founder prompts** (${dataset.stats.totalPromptWords.toLocaleString("en-US")} words) and **${dataset.stats.totalSources} repository artifacts** across **${dataset.stats.totalRepos} repositories**.`,
-    `- **${dataset.stats.totalLineageNodes} computing milestones** spanning **${dataset.stats.lineageSpanYears} years** (${dataset.lineage[0]?.yearLabel ?? "1945"} to ${dataset.lineage.at(-1)?.yearLabel ?? "2035+"}).`,
-    `- **${dataset.stats.totalMissions} standing Vapor Missions** maintaining \`/buildlog\` and \`/vision\` (${dataset.stats.shippedRows} shipped capabilities, ${dataset.stats.specifiedRows} specified in \`vapor-spec\`, ${dataset.stats.horizonRows} civilizational horizon targets).`,
+    `- ${dataset.stats.totalTheses} proposals, ${dataset.stats.totalPrompts} founder prompts, and ${dataset.stats.totalSources} project sources from ${dataset.stats.totalRepos} repositories.`,
+    `- ${dataset.stats.totalLineageNodes} milestones in computing history and ${dataset.stats.totalMissions} example Missions.`,
+    `- Released · ${dataset.stats.shippedRows}. Specified · ${dataset.stats.specifiedRows}. Proposed · ${dataset.stats.horizonRows}.`,
     "",
     "---",
     "",
-    "## Part I. Six theses on personal computing, malleable software, and cities of intelligence",
+    "## Part I. A computer for the people who use it",
     "",
   ];
 
@@ -410,9 +431,25 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
       lines.push(para);
       lines.push("");
     }
-    lines.push(`> **${thesis.marginNote.label}:** ${thesis.marginNote.body}`);
+    if (thesis.id === "thesis-04-rigor") {
+      lines.push(
+        "#### When is the drill due?",
+        "",
+        "The school stall can lend a tool even when the return desk is closed. The same hours repeat each week.",
+        "",
+        "| Loan | Closed for returns | Add eight days | First open day after a week |",
+        "| --- | --- | --- | --- |",
+        "| Wednesday | Wednesday | Thursday | Thursday (+8 days) |",
+        "| Monday | Wednesday | Tuesday | Monday (+7 days) |",
+        "| Wednesday | Wednesday and Thursday | Thursday (closed) | Friday (+9 days) |",
+        "",
+        `[Save loan_dates.py](${base}/examples/loan_dates.py) and run \`python3 loan_dates.py\` for all seven loans. The file starts with Wednesday closed. Edit \`CLOSED\` to try your own week.`,
+        "",
+      );
+    }
+    lines.push(`> **${thesis.marginNote.label}** ${thesis.marginNote.body}`);
     lines.push("");
-    lines.push(`- **Homebrew bench note:** ${thesis.homebrewBenchNote}`);
+    lines.push(`- **Try this** ${thesis.homebrewBenchNote}`);
     const pLinks = thesis.linkedPromptIds
       .map((id) => promptById.get(id))
       .filter((x): x is VisionPromptRecord => Boolean(x))
@@ -425,17 +462,17 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
       .map((id) => lineageById.get(id))
       .filter((x): x is VisionLineageNode => Boolean(x))
       .map((l) => `${l.thinker} (${l.yearLabel})`);
-    lines.push(`- **Lineage:** ${lLinks.join("; ")}`);
-    lines.push(`- **Owner prompts:** ${pLinks.join(", ")}`);
-    lines.push(`- **Repository receipts:** ${sLinks.join(", ")}`);
+    lines.push(`- **Computing history** ${lLinks.join(" · ")}`);
+    lines.push(`- **Founder prompts** ${pLinks.join(", ")}`);
+    lines.push(`- **Project sources** ${sLinks.join(", ")}`);
     lines.push("");
   }
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part II. Computing lineage: from Memex and Menlo Park to cities of intelligence");
+  lines.push("## Part II. Ideas we borrowed");
   lines.push("");
-  lines.push("| Year | Thinker & Work | Core idea | In Vapor today | Beyond the human ceiling |");
+  lines.push("| Year | Author and work | The idea | Where it shows up | An open question |");
   lines.push("| --- | --- | --- | --- | --- |");
   for (const node of dataset.lineage) {
     const workCell = node.url ? `${node.thinker}, [${node.work}](${node.url})` : `${node.thinker}, *${node.work}*`;
@@ -447,8 +484,9 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part III. Verbatim founder prompts and agent interpretations");
+  lines.push("## Part III. The founder’s words and our reading");
   lines.push("");
+  lines.push("These are excerpts. The word counts refer to the full prompts.", "");
   for (const p of dataset.prompts) {
     lines.push(`### \`${p.id}\` · ${p.title}`);
     lines.push("");
@@ -458,19 +496,21 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     lines.push("");
     lines.push(`> "${p.verbatimQuote.replace(/\n+/g, " ")}"`);
     lines.push("");
-    lines.push(`- **How the agents interpreted it:** ${p.agentInterpretation}`);
-    lines.push(`- **What shipped or entered the spec:** ${p.shippedOutcome}`);
+    lines.push(`- **How the agents interpreted it** ${p.agentInterpretation}`);
+    lines.push(`- **What shipped or entered the spec** ${p.shippedOutcome}`);
     lines.push("");
   }
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part IV. Constructed on the Vapor Mission substrate");
-  lines.push("");
   lines.push(
-    "Both `/buildlog` and `/vision` run as standing Missions on `vapord`. Each pass reserves Fuel in cents (`1 fuel = $0.01`), syncs local git watermarks and anonymized session transcripts, verifies every invariant locally, escalates unresolved editorial or philosophical forks to Vapor Forum, and checkpoints its next wake condition.",
+    "## Part IV. How to maintain two different histories",
+    "",
+    "A commit can tell us what changed. We need the person’s words to explain why. These example briefs give each job to a separate Mission. Each one needs a configured host, an event, and enough fuel for a pass.",
+    "",
+    `[Check the public files without starting a Mission](${base}/workflows/editorial-missions).`,
+    "",
   );
-  lines.push("");
 
   for (const m of dataset.missionSubstrate) {
     lines.push(`### Mission \`${m.missionId}\` (${m.targetRoute})`);
@@ -480,8 +520,9 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     lines.push(
       `- **Work class:** \`${m.workClass}\` · **Wake event:** \`${m.wakeEventKey}\` · **Pace:** ${m.dailyFuel} daily fuel / ${m.capacityFuel} capacity / ${m.estimateFuel} per-pass estimate`,
     );
-    lines.push(`- **Forum decision rule:** ${m.forumEscalation}`);
+    lines.push(`- **When to ask** ${m.forumEscalation}`);
     lines.push("");
+    lines.push("This example creates a Mission in the vaportown project. Read the setup notes before running it.", "");
     lines.push("```sh");
     lines.push(m.briefCommand);
     lines.push("```");
@@ -496,20 +537,20 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part V. Reality ledger: shipped today, specified in vapor-spec, and horizon");
+  lines.push("## Part V. What you can use");
   lines.push("");
-  lines.push("| Capability | Surface | Status | Shipped or specified state | Civilizational horizon |");
+  lines.push("| Capability | Where to look | Status | What you can verify | What we would like to try |");
   lines.push("| --- | --- | --- | --- | --- |");
   for (const row of dataset.ledger) {
     lines.push(
-      `| ${row.capability} | ${row.surface} | ${row.status} | ${row.todayDetail} | ${row.horizonDetail} |`,
+      `| ${row.capability} | ${row.surface} | ${visionStatus(row.status)} | ${row.todayDetail} | ${row.horizonDetail} |`,
     );
   }
   lines.push("");
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part VI. Repository vision index");
+  lines.push("## Part VI. Project sources");
   lines.push("");
   for (const src of dataset.sources) {
     const shaSuffix = src.lastSeenSha ? ` (\`${src.lastSeenSha.slice(0, 7)}\`)` : "";

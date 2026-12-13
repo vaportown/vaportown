@@ -52,7 +52,13 @@ describe("vision domain compiler & editorial gates", () => {
     const { manifesto, prompts, sources, lineage } = loadArchive();
     const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
     const md = renderVisionMarkdown(dataset, "https://vapor.town");
-    assert.ok(md.includes("# The Vapor Manifesto:"));
+    assert.equal(md.split("\n")[0], "# The Vapor Manifesto");
+    assert.ok(md.includes("https://vapor.town/examples/loan_dates.py"));
+    assert.ok(md.includes("python3 loan_dates.py"));
+    for (const item of dataset.lineage) {
+      assert.match(item.url ?? "", /^https:\/\//);
+      assert.ok(md.includes(`[${item.work}](${item.url})`));
+    }
     assert.ok(md.includes("J. C. R. Licklider"));
     assert.ok(md.includes("Homebrew Computer Club"));
     assert.ok(md.includes("Mission `vaportown-buildlog` (/buildlog)"));

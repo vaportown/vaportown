@@ -11,8 +11,8 @@ export type ProjectMatrixMetric = "changedLines" | "commits" | "prs" | "filesCha
 const METRICS: readonly { readonly id: ProjectMatrixMetric; readonly label: string }[] = [
   { id: "changedLines", label: "Changed lines" },
   { id: "commits", label: "Commits" },
-  { id: "prs", label: "Merged PRs" },
-  { id: "filesChanged", label: "Files" },
+  { id: "prs", label: "PRs" },
+  { id: "filesChanged", label: "File changes" },
 ];
 
 const SERIES_PALETTE = [
@@ -81,7 +81,7 @@ export function VelocityProjectMatrix({
   return (
     <div className="bv-project-block">
       <div className="bv-toolbar">
-        <div className="bv-slice-tabs" role="group" aria-label="Project traffic metric">
+        <div className="bv-slice-tabs" role="group" aria-label="Project measure">
           {METRICS.map((item) => (
             <button
               key={item.id}
@@ -103,7 +103,7 @@ export function VelocityProjectMatrix({
         )}
       </div>
 
-      <div className="bv-mix-strip" aria-label="Daily traffic share by top projects">
+      <div className="bv-mix-strip" aria-label="Daily share by project">
         <div className="bv-mix-legend">
           {topRepos.map((row) => (
             <button
@@ -174,7 +174,7 @@ export function VelocityProjectMatrix({
       </div>
 
       <div className="bv-table-wrap">
-        <table className="bv-table bv-matrix-table" aria-label="Project traffic by day">
+        <table className="bv-table bv-matrix-table" aria-label="Project activity by day">
           <thead>
             <tr>
               <th scope="col">Project</th>
@@ -250,7 +250,7 @@ export function VelocityProjectMatrix({
         </table>
       </div>
       <p className="be-caption">
-        Select any project row to filter the daily 24-hour charts and work summaries below.
+        Select a project to see its commits by day and hour. Select it again to see all projects.
       </p>
     </div>
   );

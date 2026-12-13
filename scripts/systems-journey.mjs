@@ -104,7 +104,22 @@ try {
       await page.locator("#workflow-empty:visible").waitFor();
       await page.goto(origin + "/workflows?purpose=Publishing");
       await page.getByRole("link", {name: "Maintain a buildlog and vision manifesto", exact: true}).click();
-      await page.getByRole("heading", {name: "Provision and wake on your host"}).waitFor();
+      const checks = page.getByRole("heading", { name: "Check the public files" });
+      await checks.waitFor();
+      await page.getByRole("heading", { name: "Inspect a configured host" }).waitFor();
+      const examples = await page.locator("pre code").allTextContents();
+      assert.deepEqual(examples.map(code => code.trim()), [
+        "npm run buildlog:check\nnpm run vision:check",
+        "npm run missions:editorial -- status",
+      ]);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      if (output) {
+        await checks.evaluate(el => {
+          // Leave the full heading below the sticky site navigation.
+          window.scrollBy({ top: el.getBoundingClientRect().top - innerHeight / 6, behavior: "instant" });
+        });
+        await page.screenshot({ path: join(output, name + "-editorial.png") });
+      }
       await page.getByRole("link", {name: "Inspect Ask the owner", exact: true}).click();
       await page.waitForURL(url => url.hash === "#step-ask" && url.searchParams.has("rev"));
       const definition = await page.getByRole("link", {name: "Diagram definition", exact: true}).getAttribute("href");
