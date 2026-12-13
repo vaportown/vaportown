@@ -15,7 +15,7 @@ import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
 import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
-import {scoreFromAddress, asLines, asScore} from './text.mjs';
+import {scoreFromAddress, asLines, asScore, changeLabel, nextCue} from './text.mjs';
 import {measureTaps, withTempo} from './tempo.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
@@ -90,7 +90,7 @@ function releaseLandingUrl(push = false) {
 function adopt(result, score) {
   text = score; track = result.track; performance_ = result.performance; sound = describeSound(performance_);
   const {sections, events, parts} = performance_;
-  changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : c.text) : []);
+  changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : changeLabel(c)) : []);
   sounding = sections.map(() => new Set());
   for (const e of events) sounding[e.section].add(parts[e.part].id);
   shownSection = -1;
@@ -121,9 +121,11 @@ function previewRecipe() {
     return;
   }
   const rhythm = styles[$('style').value], colour = styles[$('cross').value] || rhythm;
-  const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm & tempo';
-  const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : 'Harmony follows the rhythm style';
-  $('ingredients').textContent = rhythmLine + ' / ' + harmonyLine;
+  const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm and tempo';
+  const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : '';
+  const recipe = colour ? rhythmLine + ' / ' + harmonyLine : 'Random style and tempo';
+  $('ingredients').textContent = recipe;
+  $('ingredients').title = recipe;
 }
 
 function composeCandidate({initial = false, related = false, camelot = false} = {}) {
@@ -276,7 +278,8 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   if (silent) {
     void pauseOwned();
     playback.text = null;
-    $('now').textContent = 'Nothing plays yet'; $('next').textContent = '';
+    $('now').textContent = 'Nothing plays yet';
+    $('next').textContent = $('next').title = '';
     editor(true);
     return true;
   }
@@ -558,9 +561,13 @@ function frame() {
   // What is about to change, said two bars before it does.
   const next = sections[i + 1], bar = (sec.end - sec.start) / Math.max(1, sec.bars), until = sec.end - now;
   let line = '';
-  if (next && until < bar * 2 + .01 && (next.name !== sec.name || changes[i + 1]?.length)) line = ['Next: ' + next.name, ...(changes[i + 1] ?? []).slice(0, 4)].join(' · ');
+  if (next && until < bar * 2 + .01 && (next.name !== sec.name || changes[i + 1]?.length)) line = nextCue(next.name, changes[i + 1] ?? []);
   else if (!next && until < bar * 2) line = dj.pending ? '' : ($('autoplay').checked && !autoDismissedForPiece) ? 'Ends here. Fading into next track' : 'Ends here';
-  if ($('next').textContent !== line) $('next').textContent = line;
+  const cue = $('next');
+  if (cue.textContent !== line) {
+    cue.textContent = line;
+    cue.title = line;
+  }
   $('playhead').style.left = (100 * Math.min(1, now / performance_.seconds)) + '%';
   $('timeline').setAttribute('aria-valuenow', String(Math.round(100 * now / performance_.seconds)));
   canvas.dataset.time = now.toFixed(2);
@@ -919,7 +926,9 @@ function fit() {
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
     $('editor').style.setProperty('--editor-visible', Math.min(box.bottom, bottom) - Math.max(box.top, viewport.offsetTop) + 'px');
   }
-  const bottomEdge = phone && legend.height ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
+  const deck = $('deck-bar');
+  const firstControl = deck && !deck.hidden ? deck : document.querySelector('.transport-caption');
+  const bottomEdge = phone && legend.height ? legend.top : firstControl.getBoundingClientRect().top;
   mainEl.style.setProperty('--parts-bottom', Math.round(box.bottom - bottomEdge + 6) + 'px');
   roll.inset({
     top,
@@ -1104,9 +1113,6 @@ function start() {
   if (!initial || !open(initial, {recipe: given ? addressMix() : ''})) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
-  } else if (studioMode === 'piano-roll') {
-    $('keybox').hidden = false;
-    $('key').setAttribute('aria-expanded', 'true');
   } else if (studioMode === 'tap-tempo') {
     $('tap-bpm-btn').onclick = registerTempoTap;
   }

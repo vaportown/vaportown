@@ -289,6 +289,11 @@
           "image": "dorian-lesson-320.png"
         },
         {
+          "action": "Pause the scale lesson, expand Live score, and rotate the phone to 568 × 320.",
+          "expect": "The full C major scale fits beside the playback controls. The current chord, next scene, and timeline remain visible.",
+          "image": "piano-scales-568.png"
+        },
+        {
           "action": "Choose G on the circle of fifths.",
           "expect": "All twelve links work by touch. The new tab opens the G and D major scales.",
           "image": "fifths-320.png"

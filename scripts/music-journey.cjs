@@ -433,6 +433,25 @@ async function verifyExport(page) {
   await tap(page, 'close');
 }
 
+// Measure the first bar in one frame, while the two scene names share the controls.
+async function checkLessonCues(page, current, upcoming) {
+  const layout = await page.waitForFunction(([current, upcoming]) => {
+    const now = document.querySelector('#now'), next = document.querySelector('#next');
+    if (!now.textContent.includes(current) || !next.textContent.includes(upcoming)) return false;
+    const prompt = document.querySelector('#prompt'), style = getComputedStyle(prompt);
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = style.font;
+    const needed = pen.measureText(prompt.placeholder).width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const clipped = [now, next, document.querySelector('#ingredients')]
+      .filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.id);
+    if (needed > prompt.clientWidth + 1) clipped.push('prompt');
+    const parts = document.querySelector('.hud.legend').getBoundingClientRect();
+    const caption = document.querySelector('.transport-caption').getBoundingClientRect();
+    return {clipped, overlap: parts.bottom > caption.top};
+  }, [current, upcoming]);
+  assert.deepEqual(await layout.jsonValue(), {clipped: [], overlap: false});
+}
+
 async function verifyLessons(browser, watch) {
   const mobile = {viewport: {width: 320, height: 700}, hasTouch: true};
   const context = await browser.newContext(mobile);
@@ -448,7 +467,9 @@ async function verifyLessons(browser, watch) {
     await ready(page);
     const roll = await field(page, 'score');
     assert.ok(roll.endsWith('keys:C4+E4+G4+C5'));
+    await page.evaluate(() => document.fonts.ready);
     await page.locator('#play').tap();
+    await checkLessonCues(page, 'Steps', 'Together');
     await sounding(page);
     await until(page, 60 * 4 / 84);
     await page.locator('#play').tap();
@@ -480,7 +501,9 @@ async function verifyLessons(browser, watch) {
     const initial = await field(page, 'score');
     assert.match(initial, /Bb4.*\/Dorian=.*B4/);
     assert.equal(await page.locator('#autoplay').isChecked(), false);
+    await page.evaluate(() => document.fonts.ready);
     await tap(page, 'play');
+    await checkLessonCues(page, 'Minor', 'Dorian');
     await sounding(page);
     await tap(page, 'play');
     assert.equal(page.url(), base + '/music/dorian-scale');
@@ -492,6 +515,37 @@ async function verifyLessons(browser, watch) {
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'lesson-open');
     assert.equal(await field(page, 'score'), initial);
+
+    // Follow the scale across a rotation with Live score open.
+    await page.goto(base + '/music/piano-scales');
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    await tap(page, 'play');
+    await checkLessonCues(page, 'Major', 'Natural');
+    await tap(page, 'play');
+    await page.locator('.live-toggle').tap();
+    await page.setViewportSize({width: 568, height: 320});
+    await page.waitForFunction(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const score = rect('#live-score'), controls = rect('.transport-caption');
+      const phrase = document.querySelector('.live-phrase');
+      return rect('#live-body').height >= 20 && score.bottom <= controls.top &&
+        rect('.actions').bottom <= controls.top && rect('.view-switch').top >= score.bottom &&
+        phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1;
+    });
+    await image(page, 'piano-scales-568.png');
+    await page.locator('.live-toggle').tap();
+    assert.equal(await page.locator('#live-body').isVisible(), false);
+    // The piano roll opens with its live notation visible. Its key is available on demand.
+    await page.setViewportSize({width: 1280, height: 720});
+    await page.goto(base + '/music/piano-roll');
+    await ready(page);
+    await page.locator('.live-toggle').click({trial: true});
+    await tap(page, 'key');
+    await page.locator('#keybox').waitFor();
+    await tap(page, 'key');
+    await page.locator('#keybox').waitFor({state: 'hidden'});
+    await page.setViewportSize(mobile.viewport);
 
     await page.goto(base + '/music/circle-of-fifths');
     await ready(page);

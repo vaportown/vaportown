@@ -119,9 +119,12 @@
   #hook-editor footer { padding: 10px 0 max(10px, env(safe-area-inset-bottom)); }
   #hook-editor #hook-add { padding: 0 12px; }
   .transport-caption { gap: 6px; }
-  .transport-caption #now { flex: 0 1 auto; max-width: 42%; }
-  .transport-caption #next { flex: 0 2 auto; }
   .transport-caption #dj-open { max-width: 27%; }
+}
+@media (max-width: 560px) {
+  .transport-caption { align-items: center; flex-wrap: wrap; row-gap: 2px; margin-bottom: 4px; }
+  .transport-caption #now { flex: 1; max-width: none; }
+  .transport-caption #next { order: 1; flex: 0 0 100%; }
 }
 @media (max-width: 360px) {
   #hook-editor { padding-inline: 9px; }
