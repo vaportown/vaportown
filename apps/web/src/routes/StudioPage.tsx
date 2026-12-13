@@ -8,6 +8,7 @@ import {
   VaporCanonicalTile,
 } from "../components/studio/ProductIcons";
 import { STUDIO_LEAD, STUDIO_TITLE, SUITE_ITEMS } from "../data/studio";
+import "../styles/studio.css";
 
 const STUDIO_ANCHORS = [
   { href: "#apps", label: "App icons" },

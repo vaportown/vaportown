@@ -141,7 +141,11 @@ export const DOWNLOAD = {
 } as const;
 
 // claim[trail.commands]
+export const TRAIL_PAYERS = "vapor trail accounts";
+// claim[trail.commands]
+export const TRAIL_PAYER_TOTAL = "vapor trail fuel --account work-claude";
+// claim[trail.commands]
 export const TRAIL_FEE_EXAMPLE = `${TRAIL_CHECK}
-vapor trail accounts
+${TRAIL_PAYERS}
 # Replace work-claude, the UTC month, and the monthly fee in US dollars.
-vapor trail fuel --account work-claude --month 2026-11 --fee 200`;
+${TRAIL_PAYER_TOTAL} --month 2026-11 --fee 200`;

@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
+import { usageStudy } from "../apps/web/src/data/blog/subscription-study.ts";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
@@ -130,6 +131,8 @@ export function verifyTrailExamples(build, source) {
   const load = (name) => JSON.parse(readFileSync(join(source, "data", name + ".json"), "utf8"));
   const prices = load("rates");
   const study = load("benchmarks");
+  const download = readFileSync(join(build, "examples/subscription-usage.json"), "utf8");
+  assert.deepEqual(JSON.parse(download), usageStudy, "The download must match the weekly readings and benchmark");
   const rates = (entry) => ({
     freshInputPerM: entry.input,
     cacheReadPerM: entry.cache_read,
@@ -151,6 +154,7 @@ export function verifyTrailExamples(build, source) {
     ({ plan, model, fee: fee_usd, api: monthly_api_usd })));
   for (const path of [
     "blog/claude-code-pricing-and-real-session-costs",
+    "blog/subscription-yield-measured-locally",
     "blog/measuring-ai-subscription-subsidies",
     "docs/coding-agent-pricing-and-quotas",
     "tools/agent-cost-calculator",

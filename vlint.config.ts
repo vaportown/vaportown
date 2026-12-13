@@ -15,6 +15,8 @@
  *   vlint check --url https://vapor.town
  */
 import {
+  assertDenseTable,
+  assertNoOverflow,
   assertReadableOverlay,
   assertSyntaxHighlighting,
   assertViewport,
@@ -283,6 +285,14 @@ export default defineConfig({
         const overlay = page.locator(".ui-shortcuts-modal");
         await assertViewport(page, overlay);
         await assertReadableOverlay(overlay);
+      },
+    },
+    "blog-weekly-limits": {
+      url: "/blog/subscription-yield-measured-locally",
+      ready: "#weekly-meter input",
+      expect: async (page) => {
+        await assertNoOverflow(page, "Weekly limits");
+        await assertDenseTable(page);
       },
     },
   }),

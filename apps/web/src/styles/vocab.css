@@ -615,25 +615,6 @@
   border-bottom: none;
 }
 
-@media (max-width: 720px) {
-  .vv-table th[scope="row"] {
-    display: block;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .vv-table tbody td {
-    padding: 3px 0;
-    border: 0;
-    line-height: 1.55;
-  }
-  .vv-table td[data-label]::before {
-    text-transform: none;
-    font-size: 13px;
-    letter-spacing: 0;
-  }
-}
-
 .vv-intro {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));

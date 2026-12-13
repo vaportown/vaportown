@@ -77,6 +77,7 @@ import { POST_AUDIO } from "./post-audio";
 import { POST_CUMULUS } from "./post-cumulus";
 export { RELEASE_EXAMPLE } from "./post-cumulus";
 export { NOTICE_FILES } from "../developer-tools";
+export { usageStudy } from "./subscription-study";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";

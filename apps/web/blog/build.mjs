@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
+import { portableArticle } from "./article-links.mjs";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
 const require = createRequire(import.meta.url);
@@ -979,8 +980,10 @@ export async function prepareBlog() {
   await rm(publicBlogDir, { recursive: true, force: true });
   await mkdir(publicBlogDir, { recursive: true });
 
-  // Package the exact sample strings. Keep both ZIPs independent of build time.
   await mkdir(path.join(publicDir, "examples"), { recursive: true });
+  await writeFile(path.join(publicDir, "examples", "subscription-usage.json"),
+    JSON.stringify(bundle.usageStudy, null, 2) + "\n", "utf8");
+  // Package the exact sample strings. Keep both ZIPs independent of build time.
   for (const [folder, files] of [["documentation-drift", bundle.RELEASE_EXAMPLE], ["vendor-notice", bundle.NOTICE_FILES]]) {
     const archive = Object.fromEntries(Object.entries(files).map(([name, code]) =>
       [folder + "/" + name, strToU8(code + "\n")]));
@@ -988,25 +991,29 @@ export async function prepareBlog() {
       zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
   }
 
+  const portablePosts = BLOG_POSTS.map((post) => ({
+    ...post,
+    markdownBody: portableArticle(post.markdownBody, CANONICAL_ORIGIN + "/blog/" + post.slug),
+  }));
   const postMarkdownList = [];
-  for (const post of BLOG_POSTS) {
+  for (const post of portablePosts) {
     const md = formatPostMarkdown(post, bundle.reviewNote);
     postMarkdownList.push({ post, md });
     await writeFile(path.join(publicBlogDir, `${post.slug}.md`), md, "utf8");
   }
   await writeFile(
     path.join(publicBlogDir, "rss.xml"),
-    formatRssXml(BLOG_POSTS, "/blog/rss.xml"),
+    formatRssXml(portablePosts, "/blog/rss.xml"),
     "utf8",
   );
   await writeFile(
     path.join(publicBlogDir, "feed.xml"),
-    formatRssXml(BLOG_POSTS, "/blog/feed.xml"),
+    formatRssXml(portablePosts, "/blog/feed.xml"),
     "utf8",
   );
   await writeFile(
     path.join(publicBlogDir, "atom.xml"),
-    formatAtomXml(BLOG_POSTS),
+    formatAtomXml(portablePosts),
     "utf8",
   );
 

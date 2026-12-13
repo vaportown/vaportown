@@ -118,6 +118,7 @@ git diff --check HEAD`,
     ],
     related: [
       ["Compare usage costs", "/tools/agent-cost-calculator"],
+      ["Which weekly limit did you reach?", "/blog/subscription-yield-measured-locally"],
       ["Worktree setup", "/docs/git-worktrees-for-coding-agents"],
       ["Compare ways to coordinate agents", "/blog/above-the-harness"],
     ],
@@ -214,6 +215,7 @@ git -C web status --short`,
         },
         references: [
           ["Review artifacts in Antigravity CLI", "https://antigravity.google/docs/cli/artifacts/"],
+          ["How Antigravity reports shared limits", "/blog/subscription-yield-measured-locally#antigravity-dual-buckets"],
         ],
       },
       {
@@ -664,6 +666,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         },
         references: [
           ["How to check a forecast against later readings", "/blog/measuring-ai-subscription-subsidies"],
+          ["Why two $200 subscriptions hit different weekly limits", "/blog/subscription-yield-measured-locally"],
         ],
       },
     ],
