@@ -12,6 +12,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { copyBuildlogCli } from "./buildlog-cli-fixture.js";
+import { resolveTrailCommand } from "../../../scripts/buildlog-trail.mjs";
 
 const run = promisify(execFile);
 it("serializes concurrent admissions, rejects stale exports, and pins corrective refreshes to the previous file", async () => {
@@ -73,4 +74,33 @@ fs.writeFileSync(a[a.indexOf('--output')+1],JSON.stringify(result));`);
     await cli(["sync-trail", "--replace-sha256", sha], { REDUCE: "1" });
     assert.ok(JSON.parse(read()).receipts.every((row: { microfuel: number | null }) => row.microfuel === null));
   } finally { rmSync(box, { recursive: true, force: true }); }
+});
+
+it("prefers vapor trail over legacy trail unless --trail-bin is explicitly provided", () => {
+  const binDir = mkdtempSync(join(tmpdir(), "buildlog-trail-resolve-"));
+  try {
+    assert.deepEqual(resolveTrailCommand("/custom/trail"), { command: "/custom/trail", argsPrefix: [] });
+    assert.deepEqual(resolveTrailCommand(undefined, { env: { ...process.env, PATH: binDir } }), {
+      command: "trail",
+      argsPrefix: [],
+    });
+
+    const vaporTrailBin = join(binDir, "vapor-trail");
+    writeFileSync(vaporTrailBin, "#!/bin/sh\nexit 0\n");
+    chmodSync(vaporTrailBin, 0o700);
+    assert.deepEqual(resolveTrailCommand(undefined, { env: { ...process.env, PATH: binDir } }), {
+      command: "vapor-trail",
+      argsPrefix: [],
+    });
+
+    const vaporBin = join(binDir, "vapor");
+    writeFileSync(vaporBin, '#!/bin/sh\n[ "$1" = "trail" ] && exit 0\nexit 1\n');
+    chmodSync(vaporBin, 0o700);
+    assert.deepEqual(resolveTrailCommand(undefined, { env: { ...process.env, PATH: binDir } }), {
+      command: "vapor",
+      argsPrefix: ["trail"],
+    });
+  } finally {
+    rmSync(binDir, { recursive: true, force: true });
+  }
 });

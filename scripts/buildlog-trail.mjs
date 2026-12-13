@@ -11,6 +11,25 @@ import { buildlogEventsDigest } from "./buildlog-tokens.mjs";
 import { isBuildlogTrailCapture } from "../packages/domain/src/buildlog-trail.ts";
 
 const fileName = "trail.cache.json";
+
+export function resolveTrailCommand(explicitBin, { env = process.env } = {}) {
+  if (explicitBin && typeof explicitBin === "object" && typeof explicitBin.command === "string") {
+    return { command: explicitBin.command, argsPrefix: explicitBin.argsPrefix ?? [] };
+  }
+  if (typeof explicitBin === "string" && explicitBin.length > 0) {
+    return { command: explicitBin, argsPrefix: [] };
+  }
+  for (const [command, argsPrefix] of [["vapor", ["trail"]], ["vapor-trail", []]]) {
+    try {
+      execFileSync(command, [...argsPrefix, "--version"], { env, stdio: "ignore" });
+      return { command, argsPrefix };
+    } catch {
+      // Try next candidate.
+    }
+  }
+  return { command: "trail", argsPrefix: [] };
+}
+
 function checked(raw, events) {
   const capture = JSON.parse(raw);
   if (!isBuildlogTrailCapture(capture, events, buildlogEventsDigest(events))) {
@@ -38,7 +57,8 @@ export function withTrailPublicationLock(root, publish) {
   }
 }
 
-export function syncBuildlogTrail(root, readEvents, command = "trail", replaceSha) {
+export function syncBuildlogTrail(root, readEvents, command, replaceSha) {
+  const trail = resolveTrailCommand(command);
   const events = readEvents();
   const temp = mkdtempSync(join(tmpdir(), "vapor-buildlog-trail-"));
   const destination = join(root, "buildlog", fileName);
@@ -52,7 +72,7 @@ export function syncBuildlogTrail(root, readEvents, command = "trail", replaceSh
         startMs: event.timestampMs, endMs: event.observedEndMs ?? event.timestampMs,
       })),
     }), { mode: 0o600 });
-    execFileSync(command, ["export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
+    execFileSync(trail.command, [...trail.argsPrefix, "export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
     const capture = checked(readFileSync(output, "utf8"), events);
     if (events.length && !capture.receipts.length) throw new Error("Trail has no matching exchanges. Sync the local index before publishing.");
     withTrailPublicationLock(root, () => {
@@ -121,7 +141,8 @@ export function withTrailAdmissions(root, events) {
   return result.sort((a, b) => a.timestampMs - b.timestampMs || a.id.localeCompare(b.id));
 }
 
-export function admitBuildlogTrail(root, project, ids, command = "trail") {
+export function admitBuildlogTrail(root, project, ids, command) {
+  const trail = resolveTrailCommand(command);
   if (!project || !JSON.parse(readFileSync(join(root, "buildlog/repos.json"), "utf8")).repos.some(repo => repo.id === project)) {
     throw new Error("Choose a published buildlog repository ID with --repo.");
   }
@@ -131,7 +152,7 @@ export function admitBuildlogTrail(root, project, ids, command = "trail") {
   try {
     const scope = join(temp, "scope.json"), output = join(temp, "output.json");
     writeFileSync(scope, JSON.stringify({ schema: "vapor-trail.buildlog.admission.v1", project, exchangeIds: ids }), { mode: 0o600 });
-    execFileSync(command, ["export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
+    execFileSync(trail.command, [...trail.argsPrefix, "export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
     const rows = admissionRows(readFileSync(output, "utf8")), destination = join(directory, admissionsName);
     if (rows.length !== ids.length || new Set(rows.map(row => row.id)).size !== rows.length) throw new Error("Incomplete Trail admissions.");
     withTrailPublicationLock(root, () => {
