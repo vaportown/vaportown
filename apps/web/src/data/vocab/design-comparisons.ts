@@ -676,7 +676,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Affordance vs. signifier",
     summary: "A column can be resizable even when its edge is invisible. A grip on the edge tells people where to drag. The ability to resize is an affordance for someone who can operate that control. The grip is a signifier.",
     decisionRule: "If people miss the control, improve the cue. If they find it and cannot use it, change the interaction.",
-    tryExamples: "Try the divider with the arrow keys. In the next example, predict which words you can activate, then use Tab to check.",
+    tryExamples: "Focus the divider and press Left or Right. In a narrow pane, use Show diff and Show files instead. In the next example, predict which words you can activate, then use Tab to check.",
     manualCheck: "Ask someone where they would change the width before they touch anything. Then ask them to resize using the keyboard. Record discovery and completion separately.",
     matrix: [
       {

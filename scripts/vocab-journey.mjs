@@ -508,6 +508,11 @@ async function run() {
   await scrollCode(page);
   await visit(page, "", ".vv-search");
   assert.ok(await page.locator(".vv-hero-demo").evaluate((e) => e.clientWidth >= 218 && e.scrollWidth <= e.clientWidth));
+  const compact = await visit(page, "compare/affordance-vs-signifier");
+  assert.match(await page.locator("#try-both-examples + p").innerText(), /Show diff/);
+  await compact.getByRole("button", { name: "Show diff" }).click();
+  await compact.getByRole("button", { name: "Show files" }).click();
+  assert.ok(await compact.getByRole("button", { name: "app.ts" }).isVisible());
   await visit(page, "compare/popover-vs-tooltip", ".vv-table");
   await page.locator(".vv-table").evaluate((el) => {
     const nav = document.querySelector("header")?.getBoundingClientRect().bottom ?? 120;
