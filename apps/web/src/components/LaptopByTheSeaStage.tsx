@@ -504,16 +504,16 @@ const SEASIDE_MOODS: readonly CuratedMoodSpec[] = [
     id: "sunset",
     label: "Sunset",
     phaseLabel: "Sunset Ember",
-    timeOfDayHours: 19.6,
-    sunAzDeg: -17,
-    sunElDeg: 3.4,
+    timeOfDayHours: 19.65,
+    sunAzDeg: -16,
+    sunElDeg: 8.2,
     moonAzDeg: 30,
     moonElDeg: -10,
-    nightFactor: 0.08,
-    twilightFactor: 0.94,
-    exposureGain: 1.06,
-    silverLining: 1.75,
-    fogDensity: 0.00024,
+    nightFactor: 0.04,
+    twilightFactor: 0.92,
+    exposureGain: 1.02,
+    silverLining: 1.85,
+    fogDensity: 0.00022,
   },
   {
     id: "night",
@@ -563,9 +563,9 @@ function buildCuratedSeasideScene(
   readonly sunDir: readonly [number, number, number];
   readonly moonDir: readonly [number, number, number];
 } {
-  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
+  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[3]!;
   const cloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
-  const seaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
+  const seaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Breezy";
 
   const seaProfile =
     seaState === "glassy"
@@ -610,16 +610,16 @@ function buildCuratedSeasideScene(
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsGroupRef = useRef<HTMLDivElement | null>(null);
-  const moodRef = useRef<SeasideMoodId>("gold");
+  const moodRef = useRef<SeasideMoodId>("sunset");
   const cloudRef = useRef<SeasideCloudPreset>("cumulus");
-  const seaRef = useRef<SeasideSeaStateOverride>("calm");
+  const seaRef = useRef<SeasideSeaStateOverride>("breezy");
   const overrideRevisionRef = useRef(0);
   const [webglFallback, setWebglFallback] = useState(false);
   const [stageReady, setStageReady] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [moodId, setMoodId] = useState<SeasideMoodId>("gold");
+  const [moodId, setMoodId] = useState<SeasideMoodId>("sunset");
   const [cloudPreset, setCloudPreset] = useState<SeasideCloudPreset>("cumulus");
-  const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("calm");
+  const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("breezy");
 
   const publishWaveSignal = () => {
     const curated = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
@@ -1679,6 +1679,8 @@ export function LaptopByTheSeaStage() {
         const pivotZ = 0.05;
         const pivotY = DESK_Y + 0.88;
 
+        const moodSpec = MOOD_BY_ID[moodRef.current];
+        const moodRig = moodSpec.cloudRig;
         metalEngine.render(
           curatedScene.params,
           {
@@ -1698,6 +1700,14 @@ export function LaptopByTheSeaStage() {
             curatedNightFactor: curatedScene.mood.nightFactor,
             curatedTwilightFactor: curatedScene.mood.twilightFactor,
             curatedExposureGain: curatedScene.mood.exposureGain,
+            cloudLabPreset: cloudRef.current,
+            cloudLabSeed: moodSpec.defaultSeed,
+            cloudLabDirect: [moodRig.direct[0], moodRig.direct[1], moodRig.direct[2]],
+            cloudLabSky: [moodRig.sky[0], moodRig.sky[1], moodRig.sky[2]],
+            cloudLabBounce: [moodRig.bounce[0], moodRig.bounce[1], moodRig.bounce[2]],
+            cloudLabRays: moodRig.rays,
+            cloudLabHaze: moodRig.haze * moodRig.mist,
+            cloudLabHalo: moodRig.halo,
           },
         );
 
@@ -1830,7 +1840,7 @@ export function LaptopByTheSeaStage() {
     cursor: "pointer",
   });
 
-  const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
+  const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[3]!;
   const activeCloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
   const activeSeaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
 

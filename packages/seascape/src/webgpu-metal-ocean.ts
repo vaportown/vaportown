@@ -35,6 +35,8 @@ import {
   type LeonidaDisplayMode,
   type LeonidaOceanParams,
 } from "./leonida-ocean.js";
+import { CloudLabWebGpuEngine } from "./cloud-lab-webgpu.js";
+import type { CloudLabPresetId } from "./cloud-lab-forms.js";
 import {
   GALACTIC_CENTER_EQ,
   GALACTIC_NORTH_EQ,
@@ -2667,10 +2669,14 @@ const OCEAN_PRESENT_WGSL = /* wgsl */ `
 struct PresentUniforms {
   exposure : vec4<f32>, // x = exposureLin, y = renderModeIdx, z = rainAmount, w = timeSec
   rain     : vec4<f32>, // x = rainTilt, y = rainSpeed, z = nightFactor, w = twilightFactor
+  emitter  : vec4<f32>, // xy = sun/moon screen UV [0..1], z = horizonUvY, w = aspect
+  shaft    : vec4<f32>, // xyz = radial god-ray linear RGB, w = bloomScale
 };
 
 @group(0) @binding(0) var<uniform> pu : PresentUniforms;
 @group(0) @binding(1) var hdrTex : texture_2d<f32>;
+@group(0) @binding(2) var cloudTex : texture_2d<f32>;
+@group(0) @binding(3) var cloudSamp : sampler;
 
 struct VsOut {
   @builtin(position) pos : vec4<f32>,
@@ -2703,17 +2709,60 @@ fn linearToSrgb(c: vec3<f32>) -> vec3<f32> {
   return clamp(select(hi, lo, c <= vec3<f32>(0.0031308)), vec3<f32>(0.0), vec3<f32>(1.0));
 }
 
+// Cloud Lab transmittance-based radial crepuscular god rays.
+// Samples actual cloud transmittance (cloudTex.a) along 24 radial steps toward
+// the projected sun/moon emitter, extracting high-frequency openings & clefts.
+fn lightShafts(uv: vec2<f32>, noise: f32) -> vec3<f32> {
+  let shaftCol = pu.shaft.xyz;
+  if (max(shaftCol.r, max(shaftCol.g, shaftCol.b)) <= 0.0001) {
+    return vec3<f32>(0.0);
+  }
+  let ray = pu.emitter.xy - uv;
+  let r = length(ray * vec2<f32>(pu.emitter.w, 1.0));
+  if (r > 1.08) {
+    return vec3<f32>(0.0);
+  }
+  // Full strength across the sky, softly feathering just below the horizon line
+  let skyFade = 1.0 - smoothstep(pu.emitter.z - 0.025, pu.emitter.z + 0.14, uv.y);
+  if (skyFade <= 0.001) {
+    return vec3<f32>(0.0);
+  }
+  let stop = min(0.99, 0.52 / max(r, 0.001));
+  var flux = 0.0;
+  let blurOff = vec2<f32>(0.024 / max(pu.emitter.w, 0.5), 0.024);
+  for (var i = 0; i < 24; i = i + 1) {
+    let t = (f32(i) + noise) / 24.0;
+    let p = clamp(uv + ray * (t * stop), vec2<f32>(0.002), vec2<f32>(0.998));
+    let aperture = textureSampleLevel(cloudTex, cloudSamp, p, 0.0).a;
+    // Wide local transmittance baseline isolates crisp sunbeams through clefts & rims
+    let b0 = textureSampleLevel(cloudTex, cloudSamp, clamp(p + vec2<f32>( blurOff.x, 0.0), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b1 = textureSampleLevel(cloudTex, cloudSamp, clamp(p - vec2<f32>( blurOff.x, 0.0), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b2 = textureSampleLevel(cloudTex, cloudSamp, clamp(p + vec2<f32>(0.0,  blurOff.y), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b3 = textureSampleLevel(cloudTex, cloudSamp, clamp(p - vec2<f32>(0.0,  blurOff.y), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let base = (b0 + b1 + b2 + b3) * 0.25;
+    // Combine sharp cleft openings with broad backlit halo transmission
+    let beam = max(0.0, aperture - 0.66 * base) + aperture * 0.16 * exp(-3.2 * r);
+    flux += beam * (0.45 + t);
+  }
+  let falloff = exp(-2.2 * r) * (1.0 - smoothstep(0.76, 1.12, r));
+  return shaftCol * (flux / 24.0) * falloff * skyFade;
+}
+
 @fragment
 fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let dims = vec2<i32>(textureDimensions(hdrTex));
   let coord = clamp(vec2<i32>(fragPos.xy), vec2<i32>(0), dims - vec2<i32>(1));
   let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
-  let lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
+  var lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
+
+  let grain = fract(52.9829189 * fract(dot(fragPos.yx, vec2<f32>(0.06711056, 0.00583715))));
+  let beams = lightShafts(uv, grain);
+  lin += beams;
 
   var mapped = acesFilm(lin);
   // Subtle filmic saturation balance & soft optical vignette
   let g = dot(mapped, vec3<f32>(0.2126, 0.7152, 0.0722));
-  mapped = clamp(mix(vec3<f32>(g), mapped, 1.05), vec3<f32>(0.0), vec3<f32>(1.0));
+  mapped = clamp(mix(vec3<f32>(g), mapped, 1.06), vec3<f32>(0.0), vec3<f32>(1.0));
   let vc = uv - vec2<f32>(0.5);
   mapped *= 1.0 - smoothstep(0.42, 1.08, sqrt(dot(vc, vc) * 2.0)) * 0.11;
 
@@ -2988,11 +3037,12 @@ export class WebGpuMetalOceanEngine {
   private cloudRawTex!: GPUTextureLike;
   private cloudHistoryTex0!: GPUTextureLike;
   private cloudHistoryTex1!: GPUTextureLike;
+  private readonly cloudLab: CloudLabWebGpuEngine;
   private cloudTraceBindGroup: unknown;
   private cloudResolveBindGroups: [unknown, unknown] = [null, null];
   private oceanSceneBindGroups: [unknown, unknown] = [null, null];
   private starBindGroups: [unknown, unknown] = [null, null];
-  private presentBindGroup: unknown;
+  private presentBindGroups: [unknown, unknown] = [null, null];
 
   private glassConfig: MetalGlassConfig | null = null;
   private glassVBuf: GPUBufferLike | null = null;
@@ -3092,9 +3142,10 @@ export class WebGpuMetalOceanEngine {
 
     this.presentUniformBuf = device.createBuffer({
       label: "metal-present-u",
-      size: 32,
+      size: 64,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
+    this.cloudLab = new CloudLabWebGpuEngine(device);
 
     this.meshCamUniformBuf = device.createBuffer({
       label: "metal-mesh-cam-u",
@@ -3871,13 +3922,26 @@ export class WebGpuMetalOceanEngine {
       }),
     ];
 
-    this.presentBindGroup = this.device.createBindGroup({
-      layout: this.presentPipeline.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: { buffer: this.presentUniformBuf } },
-        { binding: 1, resource: hdrView },
-      ],
-    });
+    this.presentBindGroups = [
+      this.device.createBindGroup({
+        layout: this.presentPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.presentUniformBuf } },
+          { binding: 1, resource: hdrView },
+          { binding: 2, resource: cloudHist0View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+      this.device.createBindGroup({
+        layout: this.presentPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.presentUniformBuf } },
+          { binding: 1, resource: hdrView },
+          { binding: 2, resource: cloudHist1View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+    ];
   }
 
   render(
@@ -3892,6 +3956,14 @@ export class WebGpuMetalOceanEngine {
       readonly curatedNightFactor?: number;
       readonly curatedTwilightFactor?: number;
       readonly curatedExposureGain?: number;
+      readonly cloudLabPreset?: CloudLabPresetId;
+      readonly cloudLabSeed?: number;
+      readonly cloudLabDirect?: readonly [number, number, number];
+      readonly cloudLabSky?: readonly [number, number, number];
+      readonly cloudLabBounce?: readonly [number, number, number];
+      readonly cloudLabRays?: number;
+      readonly cloudLabHaze?: number;
+      readonly cloudLabHalo?: number;
     },
   ): void {
     if (this.disposed) return;
@@ -4000,6 +4072,66 @@ export class WebGpuMetalOceanEngine {
 
     const rainTilt = Math.max(-0.32, Math.min(0.32, Math.cos(windRad) * (0.04 + params.windSpeedMps * 0.015)));
     const rainSpeed = 0.85 + params.rainAmount * 0.55;
+    // Project active Sun/Moon direction & horizon line into screen UV for Cloud Lab radial god rays
+    const isNightCloud = solar.nightFactor > 0.55;
+    const activeLightDir = isNightCloud ? solar.moonDir : solar.sunDir;
+    const ldFwd = activeLightDir[0] * fx + activeLightDir[1] * fy + activeLightDir[2] * fz;
+    const ldRgt = activeLightDir[0] * rx + activeLightDir[1] * ry + activeLightDir[2] * rz;
+    const ldUp = activeLightDir[0] * ux + activeLightDir[1] * uy + activeLightDir[2] * uz;
+    const emitterU = ldFwd > 0.01 ? 0.5 + (ldRgt / (ldFwd * tanHalfFov * aspect)) * 0.5 : 0.5;
+    const emitterV = ldFwd > 0.01 ? 0.5 - (ldUp / (ldFwd * tanHalfFov)) * 0.5 : 0.25;
+
+    // Project horizontal forward direction to screen V for horizon god-ray feathering
+    const hFwdLen = Math.hypot(fx, fz) || 1;
+    const hx = fx / hFwdLen;
+    const hz = fz / hFwdLen;
+    const hDotF = hx * fx + hz * fz;
+    const hDotU = hx * ux + hz * uz;
+    const horizonUvY = hDotF > 0.01 ? 0.5 - (hDotU / (hDotF * tanHalfFov)) * 0.5 : 0.52;
+
+    // Derive rich Cloud Lab lighting spectra (use caller's curated rig when supplied)
+    const warmTw = solar.twilightFactor;
+    const cloudDirect: readonly [number, number, number] = opts?.cloudLabDirect
+      ? opts.cloudLabDirect
+      : isNightCloud
+        ? [0.34, 0.56, 0.9]
+        : [
+            2.9 + warmTw * 2.95,
+            2.6 - warmTw * 0.72,
+            2.3 - warmTw * 1.68,
+          ];
+    const cloudSky: readonly [number, number, number] = opts?.cloudLabSky
+      ? opts.cloudLabSky
+      : isNightCloud
+        ? [0.05, 0.095, 0.21]
+        : [
+            0.32 - warmTw * 0.06,
+            0.48 - warmTw * 0.24,
+            0.82 - warmTw * 0.34,
+          ];
+    const cloudBounce: readonly [number, number, number] = opts?.cloudLabBounce
+      ? opts.cloudLabBounce
+      : isNightCloud
+        ? [0.012, 0.022, 0.044]
+        : [
+            0.12 + warmTw * 0.06,
+            0.14 - warmTw * 0.06,
+            0.2 - warmTw * 0.11,
+          ];
+    const cloudRays = opts?.cloudLabRays ?? (isNightCloud ? 0.95 : 1.55);
+    const cloudHaze = opts?.cloudLabHaze ?? (isNightCloud ? 0.72 : 1.15);
+    const cloudHalo = opts?.cloudLabHalo ?? (isNightCloud ? 0.62 : 1.18);
+
+    const edgeMargin = Math.min(emitterU, emitterV, 1 - emitterU, 1 - emitterV);
+    const inFront = ldFwd > 0.05;
+    const shaftEnergy = inFront
+      ? Math.min(1, Math.max(0, (edgeMargin + 0.28) * 3.2)) * cloudRays * cloudHaze * cloudHalo
+      : 0;
+    const shaftGain = isNightCloud ? 0.85 : 2.15;
+    const shaftR = Math.sqrt(Math.max(0, cloudDirect[0])) * shaftEnergy * shaftGain;
+    const shaftG = Math.sqrt(Math.max(0, cloudDirect[1])) * shaftEnergy * shaftGain;
+    const shaftB = Math.sqrt(Math.max(0, cloudDirect[2])) * shaftEnergy * shaftGain;
+
     this.device.queue.writeBuffer(
       this.presentUniformBuf,
       0,
@@ -4012,6 +4144,14 @@ export class WebGpuMetalOceanEngine {
         rainSpeed,
         solar.nightFactor,
         solar.twilightFactor,
+        emitterU,
+        emitterV,
+        horizonUvY,
+        aspect,
+        shaftR,
+        shaftG,
+        shaftB,
+        1.0,
       ]),
     );
 
@@ -4210,12 +4350,38 @@ export class WebGpuMetalOceanEngine {
       cloudPass.end();
     }
 
-    // Pass 2b: Adaptive-Res Continuous 3D Volumetric Cloud Trace (zero voxel/brick artifacts!)
-    const cloudTracePass = enc.beginComputePass({ label: "metal-cloud-trace" });
-    cloudTracePass.setPipeline(this.cloudTracePipeline);
-    cloudTracePass.setBindGroup(0, this.cloudTraceBindGroup);
-    cloudTracePass.dispatchWorkgroups(Math.ceil(this.cloudW / 8), Math.ceil(this.cloudH / 8));
-    cloudTracePass.end();
+    // Pass 2b: Cloud Lab 3D Volumetric Hero Cloud + Multi-Order Scattering + 3D Air Shafts
+    const cloudPreset: CloudLabPresetId =
+      opts?.cloudLabPreset ??
+      (params.cloudFormation === "stratocumulus" ? "stratocumulus" : "cumulus");
+    const cloudSeed = opts?.cloudLabSeed ?? 18;
+    const cloudExpScale = isNightCloud ? 0.78 : 1.18 / Math.max(0.45, exposureLin);
+    this.cloudLab.encodeTrace(
+      enc,
+      {
+        preset: cloudPreset,
+        seed: cloudSeed,
+        lightDirWorld: activeLightDir,
+        directRgb: cloudDirect,
+        skyRgb: cloudSky,
+        bounceRgb: cloudBounce,
+        scattering: 1.08,
+        rays: cloudRays,
+        haze: cloudHaze,
+        halo: cloudHalo,
+        exposureScale: cloudExpScale,
+        seconds: simTimeSec * (0.65 + params.windSpeedMps * 0.08),
+        camRight: [rx, ry, rz],
+        camUp: [ux, uy, uz],
+        camForward: [fx, fy, fz],
+        tanHalfFov,
+        aspect,
+        cloudW: this.cloudW,
+        cloudH: this.cloudH,
+        ignPhase: this.cloudFrameCounter % 64,
+      },
+      this.cloudRawTex,
+    );
 
     // Pass 2c: 9-Tap Spatial Denoise + Reprojected Temporal Variance-Clamped Accumulation
     const writeIdx: 0 | 1 = this.cloudHistoryWriteIdx === 0 ? 1 : 0;
@@ -4329,7 +4495,7 @@ export class WebGpuMetalOceanEngine {
       ],
     });
     presentPass.setPipeline(this.presentPipeline);
-    presentPass.setBindGroup(0, this.presentBindGroup);
+    presentPass.setBindGroup(0, this.presentBindGroups[writeIdx]);
     presentPass.draw(3);
     presentPass.end();
 
@@ -4431,6 +4597,7 @@ export class WebGpuMetalOceanEngine {
     this.cloudRawTex?.destroy();
     this.cloudHistoryTex0?.destroy();
     this.cloudHistoryTex1?.destroy();
+    this.cloudLab.dispose();
     this.tsResolveBuf?.destroy();
     this.tsReadBuf?.destroy();
     this.device.destroy();

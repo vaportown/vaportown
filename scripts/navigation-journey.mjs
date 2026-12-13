@@ -838,12 +838,12 @@ async function mockupOrbit(page) {
   );
   const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
   await seaBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
-  await seaBtn.click(graphicsWait);
-  await seaBtn.click(graphicsWait);
   await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
+  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
   await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
   await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "sunset", undefined, graphicsWait);
   await page.keyboard.press("Escape");

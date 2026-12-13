@@ -80,9 +80,9 @@ export interface GPUDeviceLike {
     readonly minFilter?: "nearest" | "linear";
     readonly mipmapFilter?: "nearest" | "linear";
     readonly maxAnisotropy?: number;
-    readonly addressModeU?: "clamp-to-edge" | "repeat";
-    readonly addressModeV?: "clamp-to-edge" | "repeat";
-    readonly addressModeW?: "clamp-to-edge" | "repeat";
+    readonly addressModeU?: "clamp-to-edge" | "repeat" | "mirror-repeat";
+    readonly addressModeV?: "clamp-to-edge" | "repeat" | "mirror-repeat";
+    readonly addressModeW?: "clamp-to-edge" | "repeat" | "mirror-repeat";
   }): unknown;
   createBindGroupLayout(desc: unknown): unknown;
   createPipelineLayout(desc: unknown): unknown;
@@ -125,7 +125,7 @@ export interface GPUQueueLike {
     destination: { readonly texture: GPUTextureLike; readonly mipLevel?: number },
     data: ArrayBufferView | ArrayBuffer,
     dataLayout: { readonly bytesPerRow: number; readonly rowsPerImage?: number },
-    size: readonly [number, number],
+    size: readonly [number, number] | readonly [number, number, number],
   ): void;
   submit(commandBuffers: readonly unknown[]): void;
   onSubmittedWorkDone(): Promise<void>;

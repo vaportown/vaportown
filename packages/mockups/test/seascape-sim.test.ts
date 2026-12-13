@@ -36,15 +36,15 @@ describe("seascape-sim 5 MECE moods & volumetric cloud formations", () => {
     }
   });
 
-  it("defaults to Golden Hour with sculptural Cumulus clouds", () => {
-    const s = evaluateMoodSeascape(DEFAULT_MOOD_ID, 0, "auto", DEFAULT_CLOUD_PRESET, DEFAULT_CLOUD_SEED);
-    assert.equal(s.moodId, "gold");
-    assert.equal(s.phaseId, "golden");
+  it("defaults to Sunset with sculptural Cumulus clouds", () => {
+    const s = evaluateMoodSeascape(DEFAULT_MOOD_ID, 0, "moderate", DEFAULT_CLOUD_PRESET, DEFAULT_CLOUD_SEED);
+    assert.equal(s.moodId, "sunset");
+    assert.equal(s.phaseId, "sunset");
     assert.equal(s.cloudPreset, "cumulus");
     assert.equal(s.cloudSeed, 18);
-    assert.ok(s.goldenHourFactor === 1);
-    assert.ok(s.cloudRig.direct[0] > s.cloudRig.direct[2], "warm golden direct beam");
-    assert.ok(s.cloudRig.sky[2] > s.cloudRig.sky[0], "cool cerulean shadow fill");
+    assert.ok(s.goldenHourFactor > 0.5);
+    assert.ok(s.cloudRig.direct[0] > s.cloudRig.direct[2], "warm sunset direct beam");
+    assert.ok(s.cloudRig.sky[2] > s.cloudRig.sky[0], "cool twilight shadow fill");
   });
 
   it("activates night bioluminescence, lighthouse beacon, stars, and keyboard backlight at Night", () => {

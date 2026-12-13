@@ -373,7 +373,7 @@ export function StageWebGL({
   const [moodId, setMoodIdState] = useState<MoodId>(DEFAULT_MOOD_ID);
   const [cloudPreset, setCloudPresetState] = useState<CloudPresetId>(DEFAULT_CLOUD_PRESET);
   const [cloudSeed, setCloudSeedState] = useState<number>(DEFAULT_CLOUD_SEED);
-  const [seaPreset, setSeaPresetState] = useState<SeaStatePreset>("auto");
+  const [seaPreset, setSeaPresetState] = useState<SeaStatePreset>("moderate");
   const [compactHud, setCompactHud] = useState<boolean>(
     () =>
       typeof window !== "undefined" &&
