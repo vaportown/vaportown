@@ -113,7 +113,7 @@ export function AppDevicesHero({
         <PanelShot
           name="dispatch"
           eager
-          alt="The Vapor menu with a prompt to add retries to a webhook sender, one session waiting for permission, three working sessions, and four usage meters."
+          alt="The Vapor menu with a prompt to add retries to a webhook sender, one session waiting for permission, two working sessions, and three harnesses."
         />
         <PhoneShot
           name="tasks"

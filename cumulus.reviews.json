@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed Mac 0.14.28 and standalone Browser 0.9.2 bundles both specify macOS 14.0. Both Swift manifests target macOS 14 and both release guides specify Apple silicon. Verified the Mac bundle includes Browser 0.9.1. The home and download pages keep the separate Rex requirement.",
-    "fingerprint": "c99c9f69fc4189e02f555b9f69117351e7c4bbe2ffba2067c67bdded992ad690"
+    "evidence": "The signed Mac 0.14.33 bundle and embedded Browser 0.9.2 specify macOS 14.0. The app executable is universal. The bundled browser is arm64, and both projects document Apple silicon. The guides reserve macOS 15 for the Rex path.",
+    "fingerprint": "6d58208301333bd70a8eaed615347d6187a13e893a78cdbde00ef0c7d5bdaeb0"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -14,8 +14,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person. The Mac 0.14.32 release pins the same 0.9.2 helper. Compared the app and separate setup instructions with the signed bundle.",
-    "fingerprint": "73a592b40310933976a50c68f58bf868d4946291d14243333fe6d0deebc3c71d"
+    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person. The Mac 0.14.32 release pins the same 0.9.2 helper. Compared the app and separate setup instructions with the signed bundle. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "a758d9b602f978d84cb4716600830627ae60913c6f89deca8f8a405caf16731d"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -26,14 +26,14 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted. The released show command returns done or cancelled. The sign-in example requires done before taking a new snapshot. The page and Markdown show how to cancel. The recording path waits for completion before installation. Removing that decision reopened the claim.",
-    "fingerprint": "1669c372a6bb483442c6b78636c403986162ac12c4a9bde922ed7ccd4da02ab3"
+    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted. The released show command returns done or cancelled. The sign-in example requires done before taking a new snapshot. The page and Markdown show how to cancel. The recording path waits for completion before installation. Removing that decision reopened the claim. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "e338c7a174204d3cb51020015832f4fb93cdd445ada9730c186478bf8dd33b85"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Inspected the arm64 Browser 0.9.2 app and its macOS 14 minimum. The separate installer puts the app in ~/Applications and the CLI link in ~/.local/bin by default. Verified the agent setup preview and the edited skill guard with disposable profiles. Service installation has its own step. The browser guide separates this path from opening the bundled helper with Command-Shift-B.",
-    "fingerprint": "59c917ad1aa6cef7f16a0dd5cb54d8c65ad3fe389f7bca9cc4e7348bc0a65c2a"
+    "evidence": "Inspected the arm64 Browser 0.9.2 app and its macOS 14 minimum. The separate installer puts the app in ~/Applications and the CLI link in ~/.local/bin by default. Verified the agent setup preview and the edited skill guard with disposable profiles. Service installation has its own step. The browser guide separates this path from opening the bundled helper with Command-Shift-B. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "65117f16fb6ef527cc55bdef94eb6a1c101722c515d3796a7806b7ada1bf9167"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -44,14 +44,14 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example.",
-    "fingerprint": "6d6a019cc20a08950704083c92d9e450fa49adf6c8fac5ae67b2be31e26c8eff"
+    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "41c23933ed01cda6c15875b98a260cb5b2410a5d4378af65abc341fc2bbc7bee"
   },
   "browser.wait": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.2 wait parser requires a tab and a selector or text. A bare invocation exited 2. Both guide examples use a tab and --selector main. The passage checks reject missing tab IDs, empty selectors, and duplicate options.",
-    "fingerprint": "3f116b19e0f36fd08aca221e7ba623a41b14dd9097bdcf4d5933a8a40e7cbc3e"
+    "evidence": "The 0.9.2 wait parser requires a tab and a selector or text. A bare invocation exited 2. Both guide examples use a tab and --selector main. The passage checks reject missing tab IDs, empty selectors, and duplicate options. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "67a7ed962f3b145adf382c4bae3fa01f942c0d19744e7d97e4c024d47dfbaac2"
   },
   "cli.approvals": {
     "assessment": "supported",
@@ -68,20 +68,20 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the 0.7.27 sign-in guide with the reset controls and the state handler. The CLI requires a harness ID for claim-reset. Mac 0.14.31 retains the reviewed harness and peer selection checks from 0.14.30. The menu can submit a claim. Reading a meter does not submit one. No reset was requested.",
-    "fingerprint": "e88d807c5015e8eef17909454570b016542660f90380e870f4d1acee41bf1363"
+    "evidence": "Checked the host 0.7.27 claim path and its usage refresh against the 0.14.33 Mac and iPhone controls. Check for reset and Claim reset can request redemption. An ordinary meter refresh cannot. The menu can name a peer. ClaimResetRequestTests and ClaimResetHostSafetyTests passed for the selected harness, ownership, enrollment, and route. Used only synthetic requests.",
+    "fingerprint": "fb06d83ed1e03b3804edadee9ab1c1825ab7fa483a1c284a5f1fd70bd6772326"
   },
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay. The release tests for logout kept the file for retry on a failed revocation, removed it for a revoked device, and preserved a separate sign-in. The guide stops before reconfiguring the service.",
-    "fingerprint": "22d4fef0919b76a4d0996b214addeb772bd1ea3d8807965fa9efd0eae176d3e5"
+    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay. The release tests for logout kept the file for retry on a failed revocation, removed it for a revoked device, and preserved a separate sign-in. The guide stops before reconfiguring the service. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "0a255e053d48d2a087b8184b839f5dcec21e3c3df2904b2cdc84a3d866923128"
   },
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.27 binaries reported the expected version after the PATH change. Confirmed tui, doctor, and daemon options. Under an empty temporary host each of claude, codex, and agy named its intended provider and refused to open a session. The doctor fixture counted one ready, one held, one signed out, and one limited. A failed plugin request gave a warning, and the offline host gave an error.",
-    "fingerprint": "ccc7b4152f46cfe3ea07dbaae654e1c7472d32883afeab39958d22e544185368"
+    "fingerprint": "41bd3fea50b46fe58d5da2070ef3b63ce58eddaa1c38c233fa1f124a8a8b1741"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -99,19 +99,19 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "On Debian 13 ARM64, CLI 0.7.27 returned 1 for unreachable and 0 for a foreground daemon with no unit. After daemon install the user unit was active. The same install command writes a LaunchAgent on macOS. The pairing file supplies the relay flag to both generators. Checked the supervisor restart calls and a foreground launch with and without --relay. After the last login ended, only the user manager with lingering enabled kept the service alive in this test. Compared the loginctl manual, short installer bytes, PATH, and separate Copy actions. The paired and local commands ran against a stand-in under sh, Bash, and Zsh from a second shell without the install directory on PATH. Both bare commands exited 127. Restart reads the installed definition. The default installer regenerates it without Relay after logout removes the pairing file.",
-    "fingerprint": "53b941aad2489f921a49e2366d50a770c841fd163b2b8e3a105b15fcf9ebd6f2"
+    "fingerprint": "eabb6c04466dc65b6f162d55e320b839bac10bcf0fb6a2625de94e4b3607678a"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.27 test fixtures preserved an explicit provider through the example routing hook and exercised selection without an explicit provider. Compared the preview, plugin priorities, and the project route with the launch command. A private Rex server received the requested checkout and the CLI identified the selected provider before reporting failure on an empty host. On Debian, a disposable Codex stand-in ran in a Rex 1.0.1 pane. A receipt lookup returned the same launch and pane without a second dispatch.",
-    "fingerprint": "f37e3bec8fd0e62f40f22606c101d68630d335e2882f70fe61eda5e56e277b8d"
+    "fingerprint": "6e4a8e74aca24450aba95efd58a90f47822592900092c5252b08720f84728e98"
   },
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the seven doctor tests at 0.7.27 and the signed binary in a fresh home. A loopback snapshot counted one ready, one held, one limited, and one signed-out harness. A plugin failure changed ok to warn and an unreachable service produced error. All three doctor reports exited zero. On Debian, daemon status returned 1 when the host did not answer.",
-    "fingerprint": "4789f04f45fd62563c9ba9f7466d86b22397a69311d5493ce5a9afdeb1105bc9"
+    "evidence": "Ran the seven doctor tests at 0.7.27 and the signed binary in a fresh home. A loopback snapshot counted one ready, one held, one limited, and one signed-out harness. A plugin failure changed ok to warn and an unreachable service produced error. All three doctor reports exited zero. On Debian, daemon status returned 1 when the host did not answer. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "4f18940268bc0aec82a86777e3fb7f89018955220b38339bfef766b2f403b115"
   },
   "cli.files": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the terminal guide on 0.7.27 with the 0.14.32 Mac source. The terminal view on 3 is read-only. A reply and an answer remain separate actions. The store tests cover overlapping paths, issuing host and holder checks, and renewal. A claim does not prevent another writer from modifying a file.",
-    "fingerprint": "d7f48f45b214ae6d653e899c3e4f0b6cbc758f1145e7fc00c0838095c9c61866"
+    "evidence": "Compared the read-only terminal view on 3 in 0.7.27 with the 0.14.33 Mac shortcut and iOS Forum handlers. Replies target a thread. Answering uses the question ID and an optional project decision. The Forum fixtures passed. The host tests cover claim overlap, issuing host, holder, and renewal. A claim cannot prevent another writer from editing a file.",
+    "fingerprint": "150eefcc2af06d4497b00e920466b28dc4e1a31703e8652c62896af1a42d108f"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -147,13 +147,13 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready.",
-    "fingerprint": "5bd7170c15a63e6ef132d0265e20279363204e8e52383350297ae7229ffcc0ec"
+    "fingerprint": "95bf63eea2d2cfc88a55a51b3316994ac17af8f90109f1b51429eb17c785400d"
   },
   "cli.host-status": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "OpenSSH expanded the sample to a loopback forward from 17845 to 7845 with no remote command. The signed 0.7.25 binary contacted the health and list endpoints on a test listener. Closing it after the first read preserved the online label while the CLI fell back to the local list. With both reads unavailable it reported local mode.",
-    "fingerprint": "8e22fdb272ef1ff91fca7ca403c4bfe983a2c00fa32102dfc7834e9841e1204f"
+    "evidence": "OpenSSH expanded the sample to a loopback forward from 17845 to 7845 with no remote command. The signed 0.7.25 binary contacted the health and list endpoints on a test listener. Closing it after the first read preserved the online label while the CLI fell back to the local list. With both reads unavailable it reported local mode. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "91cba0056f83271aed0c8867c1e28126508d74fda9d58bcf755560855c880936"
   },
   "cli.identity": {
     "assessment": "supported",
@@ -182,8 +182,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version. The host setup separates installation, service startup, import, and opening the setup conversation.",
-    "fingerprint": "72a0c96848efb2f44d81d228878c405f937af755da9617cc03e52d7a4851ee6d"
+    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version. The host setup separates installation, service startup, import, and opening the setup conversation. The 0.14.33 Mission view directs a question to its answer action and can save the answer as a project decision. The recovery and grid fixtures passed.",
+    "fingerprint": "733d08df3a306a3152839cd03c7611d02844c894d6b3c17dc4e40f08d99e262b"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -200,14 +200,14 @@
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Eject on the 0.7.27 host produced name.sh and plugin.toml. Reload and list reported that the replacement was active. Both quota examples rejected duplicate creation and wrote a single snapshot during the plugin test. The shell tests returned limit_hit and handoff_committed in a scratch directory and left the switch event log empty. The daemon tests cover hook selection and timeout behavior.",
-    "fingerprint": "34c3d613561f02515ccd700f30f7715b2fb08f80d851ff9f983f73f540d4b992"
+    "evidence": "Eject on the 0.7.27 host produced name.sh and plugin.toml. Reload and list reported that the replacement was active. Both quota examples rejected duplicate creation and wrote a single snapshot during the plugin test. The shell tests returned limit_hit and handoff_committed in a scratch directory and left the switch event log empty. The daemon tests cover hook selection and timeout behavior. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "56588bbead9002f57f9ec0c6617ae80dd7f0dba269beb48873cb4f39e045de1f"
   },
   "cli.probe": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 09db94e I traced an empty probe through the daemon. An ordinary miss with unchanged readiness can leave the previous reading. A local Claude cache needs a previous reading and a newer timestamp no later than the probe. A sign-out or a managed Codex miss can clear usage. The daemon discards a changed enrollment and protects a newer Claude reading from a late clear. I tested 180 cache, miss, and clear decisions with isolated Rust expressions from the release.",
-    "fingerprint": "04c7eca1043e45f6753f3be1f7034c9e953c6d66ee7102d9e72c2a1ebb7be2c2"
+    "evidence": "At 09db94e I traced an empty probe through the daemon. An ordinary miss with unchanged readiness can leave the previous reading. A local Claude cache needs a previous reading and a newer timestamp no later than the probe. A sign-out or a managed Codex miss can clear usage. The daemon discards a changed enrollment and protects a newer Claude reading from a late clear. I tested 180 cache, miss, and clear decisions with isolated Rust expressions from the release. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "63a56a49dec29a2bf582b885f86202b964c879e89903d24c471c6fcd67959755"
   },
   "cli.protocol-fixtures": {
     "assessment": "supported",
@@ -260,8 +260,8 @@
   "cli.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e printed identical help for sessions and its list alias. The release binary rejected rename with a title, rename with --auto, and resume --all with an ID, each with exit code 2. The parser accepts view and resume and routes the list to the selected client. The output puts the session ID first and state second, matching the receipt lookup guide. The sessions list prints the ID first and state second. The guide matches the lookup reply to the original row before checking eligibility.",
-    "fingerprint": "d1416a879dfc655d79d0fb17332b5caf5243f39938917d88e2887a8a369910b9"
+    "evidence": "Vapor 0.7.26 at 09db94e printed identical help for sessions and its list alias. The release binary rejected rename with a title, rename with --auto, and resume --all with an ID, each with exit code 2. The parser accepts view and resume and routes the list to the selected client. The output puts the session ID first and state second, matching the receipt lookup guide. The sessions list prints the ID first and state second. The guide matches the lookup reply to the original row before checking eligibility. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "225f74f92406f608860b85c2b40bc22a38b90b81ea37fdc5e0ede403ea984da1"
   },
   "cli.switch-report": {
     "assessment": "supported",
@@ -359,6 +359,12 @@
     "evidence": "The Claude Code reference distinguishes file permissions, shell rules, sandbox limits, and auto mode’s classifier. Antigravity documents its own presets. The example JSON asks about npm test and denies two file patterns. Isolated flag tests left installed policy untouched. The example sets the client permission mode and disables automatic approvals in Vapor separately. The skill separates folder trust and permission review, links the provider settings, and asks users to preserve any stricter options.",
     "fingerprint": "bbd5a33709f7a35184127de70b21f4a2ea08b7200f52d766261d3b87a6edeb5c"
   },
+  "clients.remote": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Read the official Claude Code Remote Control and OpenAI Codex mobile instructions. Claude Code retains the local session. On iOS, Codex can start or continue work on a connected Mac or Windows PC, subject to availability and workspace settings. The host with the checkout must stay awake and online. The comparison, guide, and essay link to both references. Verified all three in HTML and Markdown. Reproduced the README example locally. A clone at the same commit lacked the uncommitted line. The reply check requires a separate look at the original conversation.",
+    "fingerprint": "3e0be4dc79f51e97e57bc33006840bc01686a190e5ed85e3fdb39224d2e2d953"
+  },
   "clients.remove": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -374,8 +380,8 @@
   "device.idle": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The billing fixture tests active use, a rejected request without renewal, and revocation. The exact boundary test allows use one millisecond before 90 days, refuses it at the deadline, and accepts a fresh record. The guide gives separate sign-in instructions for a workstation and iPhone and links to immediate revocation.",
-    "fingerprint": "08d3bc4163da7f3706aa17a566228dae9353aec05e0e97575c51c232337eae67"
+    "evidence": "The billing fixture tests active use, a rejected request without renewal, and revocation. The exact boundary test allows use one millisecond before 90 days, refuses it at the deadline, and accepts a fresh record. The guide gives separate sign-in instructions for a workstation and iPhone and links to immediate revocation. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "a513e79e08b9006f8af0f0bb85c2a5ad3c6489e89d8f88191ae1591c751a85cf"
   },
   "forge.codecommit": {
     "assessment": "supported",
@@ -416,26 +422,26 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The guide distinguishes cloud deletion from local sessions. Simulated failure at each step stopped later work. Success ran billing, device revocation, relay closure, sync cleanup, then removal of the sign-in record. The earlier retry replay covers recovery. Stripe retains the marked customer and the Worker requests analytics deletion separately. The deletion handler looks up the user ID and submits delete_events=true for each profile returned. A synthetic two-profile reply produced two deletion requests. Missing configuration, an empty reply, and a failed lookup produced none. The optional deletion event used the user ID and a false profile flag. No provider retention period follows from these requests.",
-    "fingerprint": "dc5101d2611cfd8e47b5f17a8d4803e484bdadfb7741f847c76d9f105c08b703"
+    "evidence": "The guide distinguishes cloud deletion from local sessions. Simulated failure at each step stopped later work. Success ran billing, device revocation, relay closure, sync cleanup, then removal of the sign-in record. The earlier retry replay covers recovery. Stripe retains the marked customer and the Worker requests analytics deletion separately. The deletion handler looks up the user ID and submits delete_events=true for each profile returned. A synthetic two-profile reply produced two deletion requests. Missing configuration, an empty reply, and a failed lookup produced none. The optional deletion event used the user ID and a false profile flag. No provider retention period follows from these requests. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "46169e39e1b1ff563bb210730758a37206725bf099865053ff01c09507968689"
   },
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Checked the 0.14.32 companion and TestFlight workflow. The Mac assets contain no phone installer or invitation. The US listing lookup for the iOS bundle ID returned no app. The iOS session list calls the shared header function, which adds a count to Needs you for multiple rows. The app page, downloads, and Cloud Relay guide distinguish access to the test build, approval of the device code, host selection, and Pro. No phone was paired.",
-    "fingerprint": "6586d196c49491e252fb1de8323503e8ad8d1865c33ff8607b31e56be87a9452"
+    "evidence": "Compared Mac 0.14.33, its TestFlight script, and the iOS session header function. The Mac assets offer no iOS installer, and the US listing lookup for town.vapor.ios returned zero results. The app page and guide distinguish test build access, device approval, host selection, and Pro. Checked both reading formats without pairing a phone.",
+    "fingerprint": "c010505efcc4f5e92926448bd1f7f33d309f8ea92d3b05ad5db94e9a5a8bce99"
   },
   "ios.actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.28, IOSPlaceSettings.swift:110–155 and PushNotificationDelegate.swift:37–40,101–104. iOS owns the region. The local notification includes the action label. A confirmed, authenticated response supplies the reminder ID and delivery time for the freshness check before sending the command.",
-    "fingerprint": "963d228e978dd3d64d7e4d07613704e9fd4462398c76bb6b0e21960b7e0ffa14"
+    "evidence": "Mac 0.14.28, IOSPlaceSettings.swift:110–155 and PushNotificationDelegate.swift:37–40,101–104. iOS owns the region. The local notification includes the action label. A confirmed, authenticated response supplies the reminder ID and delivery time for the freshness check before sending the command. Compared the moved guide with the 0.14.33 event and notification paths. A phone reading for a prompt is a separate action.",
+    "fingerprint": "06d99da69f9acabdd5dc659d9de0ebc8f1466e5dabbcd3f2f450e24692021fe6"
   },
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared 0.14.28 with the 0.7.26 host. CaptureImport redraws the image before JPEG encoding. The input limit is 24 MiB, both ends cap the copy at 256 KiB, and Shortcut text has a 4 KiB limit. Share and send confirms transfer. Compiled PhoneContext.swift fixtures for one-decimal location, contact names, and adjacent busy intervals. IOSPhoneContext.swift requests full calendar access and previews times without event details. The iOS sources for capture, storage, preview, and context match 0.14.30 at a45d387.",
-    "fingerprint": "e40ac59d7b55014c6edf839b7a8a2de01083d91660970e4811bba6fad197732b"
+    "evidence": "Checked the 0.14.33 capture, context, Share extension, and review views against the 0.7.27 host. Images are redrawn without the source metadata. The image input limit is 24 MiB. Both ends cap the copy at 256 KiB. The Shortcut stages up to 4 KiB. Phone context and a file trigger Share and send. ReviewedCapture, CaptureImport, PromptShareInbox, and PhoneContext tests passed, including type, size, location precision, name length, and busy intervals. The calendar preview uses full access and omits event details.",
+    "fingerprint": "2d80ab319ba910c7b866f58c7b83168fad1fc3836e4c26efa5be94a312d10765"
   },
   "ios.update-check": {
     "assessment": "supported",
@@ -443,35 +449,41 @@
     "evidence": "Compiled the 0.14.28 request builders from CompanionAppStore.swift and VaporClient.swift in a signed-in and signed-out fixture. App Store, TestFlight, and source requests each had six query fields, cookies disabled, and no authorization header or body. The simulated Worker returned null for the optional iOS minimum and download manifest. The three selected ranges match 0.14.30 at a45d387. The change to VaporClient.swift handles interrupted replies outside the request builder.",
     "fingerprint": "e2759c04ae686f708d2921debfce8854112092413526c39b6d2054dac87ed1c3"
   },
+  "mac.archive": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Compared the 0.14.33 shortcuts and SessionGridAppTests with the 0.7.27 host’s archive handler. A session that is starting or working offers Stop. A question or a pane on another connection can prevent closure. A successful archive can close a managed pane. The companion tests checked host replies and connection changes. Restoring the grid entry only clears the local mark.",
+    "fingerprint": "847f40e3a8c2b3f9e54f258cc61b644adff72cad2cf70da43e97985337db9da6"
+  },
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.14.32 ZIP includes Browser 0.9.2 build 20. Resources/Builtins/browser-release.json points to ae34a5e. The strict nested signature check passed. The tagged helper and its tests match 0.14.30. Checked the Mac setup and separate browser instructions, including the Command-Shift-B shortcut, before and after hydration.",
-    "fingerprint": "a375352fe92ec996628acb70d39768dbafd9edf9a5b3486148da7902b08bd1d7"
+    "evidence": "In the signed 0.14.33 app, verified the signature on the embedded Browser 0.9.2, its arm64 executable, and the browser manifest at ae34a5e. Compared the menu shortcut and the directions for a separate installation with the app and Browser guides in HTML before and after hydration, and in Markdown.",
+    "fingerprint": "88b81e572b1ab488e0bb038d531a8b2be78940e48789486e27958eda9c1433a7"
   },
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.32 retains the tested Settings and fixture login paths from 0.14.30. Settings shows Pause routing, Resume routing, and Remove harness. The add form offers Sync harnesses and a local login. The main window sends remote setup to the host. The two client profile fixtures used separate directories and the Antigravity fixture kept one shared sign-in.",
-    "fingerprint": "72288f4055b8e66f033234845c1f6e84edc616246605f858f2b89b012f692876"
+    "evidence": "Checked the 0.14.33 checklist, connected inventory, nickname field, local login, and the host requirement in Settings. The row switches between Pause routing and Resume routing and can remove a harness. The onboarding, login runner, presentation, and reply tests passed with fixture data. Compared the guide and both app page formats, including separate Claude and Codex profiles and a single Antigravity login.",
+    "fingerprint": "5306ebdc4c68cd51c2809581d10eb1e7b4f292acc1eca56b7031047a720982b2"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.32 script matched 9181ee9 byte for byte. Verified the DMG and ZIP digests and the installed bundle signature. The guide command in a disposable home requested the signed ZIP and CLI 0.7.26. The service stub recorded one install on a fresh host, none for the matching pair, and a refusal for an incomplete pair. Both the HTML and Markdown home page link to the 0.14.32 DMG, and /download/mac.dmg redirects there.",
-    "fingerprint": "fe452a9a76f70191cbd18a57b4900cc7ad6b3dc1885fb97bea49994cbe750c0d"
+    "evidence": "Matched the 0.14.33 installer with 7d4c866, verified both release archive digests and the application signature, and checked the DMG redirect and links. Replayed the published command in a disposable home. The signed ZIP and 0.7.27 were requested on first install. The service fixture recorded one install, skipped the matching pair, and rejected the incomplete one. The native installer also pins 0.7.27. Checked Find on this Mac in both setup views. The menu requires the service and Rex, the welcome window can offer discovery earlier, and sign-ins may be imported automatically.",
+    "fingerprint": "c6e1d9a31ca580570ba3e433346e102db42788698536bd709a6a8b58c9dec584"
   },
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "PanelShortcut.swift at a45d3871 sets ShortcutKeys.v with Command and Shift. The prompt annotation calls this the default on Mac. The December 4 record describes the earlier panel change. The panel shortcut and the requirement for a Rex-managed pane are separate.",
-    "fingerprint": "2de231e6c22d7dc72b293eed02d2ac99247abc5efcb0a59263cffb3b7596a461"
+    "evidence": "Verified the default Command-Shift-V in the Mac 0.14.33 panel settings and registration. The guide describes opening the panel with the default shortcut. Checked the Mac keycaps on the app and guide pages with and without JavaScript. The site key binding tests cover the platform override.",
+    "fingerprint": "719460aab4dc9b5ee51ab6886345d02751558ec1f15f8eab6782eb4c5a282ae1"
   },
   "mac.meters": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.30 at a45d387. Two release fixtures and a Swift matrix of 192 cases covered both windows, missing readings, reset boundaries, busy profiles, unavailable logins, and cooldowns. Ready can precede a reading. Paper and Rosé Pine use different dot colors. Only positive session counts appear. Settings shows a countdown for a reported reset time.",
-    "fingerprint": "6e47da436fb2d3832368f4015cfc7d43c3931f90313c1bfd9b88308833cb2356"
+    "evidence": "Mac 0.14.30 at a45d387. Two release fixtures and a Swift matrix of 192 cases covered both windows, missing readings, reset boundaries, busy profiles, unavailable logins, and cooldowns. Ready can precede a reading. Paper and Rosé Pine use different dot colors. Only positive session counts appear. Settings shows a countdown for a reported reset time. Verified that the relocated instructions retain both windows. The 0.14.33 presentation and pool projection tests passed.",
+    "fingerprint": "3900a61e432d9b01cbd9ec67128f8d3df4b5b16ad23e3201bd2708fe0fd6d6ff"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -482,20 +494,26 @@
   "mac.notifications": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At a45d387, Settings controls the bundled app’s requests to Notification Center. The tagged fixtures emitted intents for limits, eligible resets, committed handoffs, and waiting sessions. They suppressed initial snapshots and duplicate handoffs. The watched settings, reducer, and delivery ranges match 0.14.28. No system banner was requested.",
-    "fingerprint": "8df4cc3ef1770d89079609639b90bde38df94883904ecc8eea15855ef7499b18"
+    "evidence": "At a45d387, Settings controls the bundled app’s requests to Notification Center. The tagged fixtures emitted intents for limits, eligible resets, committed handoffs, and waiting sessions. They suppressed initial snapshots and duplicate handoffs. The watched settings, reducer, and delivery ranges match 0.14.28. No system banner was requested. Checked the relocated notification guidance against the 0.14.33 preferences, launch, and form tests.",
+    "fingerprint": "1123ba7a3223a844bfab7c08780871fc8922245aed7de715270ec33dc53d5b7e"
   },
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.32 at 9181ee9. KeepAwakeController starts with the system idle sleep request enabled and display idle sleep prevention off. PoolView exposes Keep unlocked under Keep awake and shows Unavailable for a denied request. Checked the release tests for enabling, disabling, and releasing both requests, and the Apple Energy settings for a desktop Mac. Only the computer running the app receives the request.",
-    "fingerprint": "f2695bedba9f92da219a39e3a9afde9ac97c3f41e3d0e9ed74305b1687dd79c1"
+    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor.",
+    "fingerprint": "679ea64291f546a951a0efc0ba99995b56c6df8939828921c58ef9a0145e2d52"
+  },
+  "mac.prompts": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "On the 0.14.33 sources, checked the shortcut map, prompt search, and draft menu labels. The history, grid, keys, and submission tests passed. The picker fixtures covered one Mac, several Macs, a model, and Ultra. The attachment fixtures accepted a relay back to this Mac, refused a different or uncertain destination, and kept a retry from moving the local path. Checked the laptop and mini example in both reading formats.",
+    "fingerprint": "3b985992773665df7b1b3587d941acaf7848755a7169402b8225221319b800a1"
   },
   "mac.recovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.30 at a45d387 treats an interrupted reply, a stopped session, and an ended session as uncertain. The release tests passed for pending and persisted launches, reconnecting, a late response, a timeout followed by a second attempt, and the three native stop messages. A saved request offers Check launch. Without a receipt, an uncertain launch can offer Send again.",
-    "fingerprint": "af95d4ecdbe349f2c0c0ef03356292b77b1b1c82d7220b0b655b6fa9e241f9c4"
+    "evidence": "Checked the 0.14.33 dispatch actions, saved ID, and outcomes in PoolStore. The pending dispatch, cloud recovery, timeout, and model picker tests covered delayed replies, a different connection, and retrying on the same host. Check launch looks up the original attempt. Sending again can duplicate it.",
+    "fingerprint": "f421d755b3b6fc97cf00fc24c76b1e83e7d3775df93e9392b69bb239c24414af"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -506,8 +524,8 @@
   "mac.transport": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.14.30 manifest pins app core 09db94e0 from Vapor 0.7.26. Inspected the native request filter, Rust provider order, and Swift relay and catalog configurations. Both Swift paths set TLS 1.3 as the minimum. The Rust handshake tests negotiated X25519MLKEM768 and exercised X25519 fallback. The article retains its dated 0.14.27 example and makes no claim about a particular deployed connection.",
-    "fingerprint": "c41156d62177fb78dbf1065c2ad03c022c12a2a2dfedba5425534247e52cf40a"
+    "evidence": "Matched the 0.14.33 app core manifest to Vapor 0.7.27 at 9cbb130. Swift sets a TLS 1.3 minimum for relay and catalog requests. Verified the native path filter, including the sync exclusion, the app core transport, and the host provider order. The first group is X25519MLKEM768 followed by X25519, P-256, and P-384. The text distinguishes the offer from a negotiated result.",
+    "fingerprint": "05013c82a7c371fc9a54738721dd93c74842fbe585d9bf714323408607723fee"
   },
   "mcp.context": {
     "assessment": "supported",
@@ -518,8 +536,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The three client references agree on project and user files, including Codex project trust. Parsed the JSON and TOML examples. Browser 0.9.2 printed eight client configurations and the generic example in isolated homes. The generic entry points to the loopback /mcp path. No configuration was installed.",
-    "fingerprint": "1ad46a00f21c5ba86dc80756fc00fd798cf9bbe2db789285c1d8a36570a9674d"
+    "evidence": "The three client references agree on project and user files, including Codex project trust. Parsed the JSON and TOML examples. Browser 0.9.2 printed eight client configurations and the generic example in isolated homes. The generic entry points to the loopback /mcp path. No configuration was installed. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
+    "fingerprint": "af06e6ea1ce3ebe1f9058e6155b84ddb02cc69e092532a5571f4ebd98fd6128d"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -602,14 +620,14 @@
   "pool.local": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At f8a262e the in-memory local pool enrolled z before a. With no usage readings it selected a, then z with a in use. The wrapper can reach the local pool after a transport error. A 204 or 404 reply returns no lease. The local pool restores the saved harnesses and policy, then counts sessions from its own leases.",
-    "fingerprint": "f0f02052036f980ad4c74ddb6e32e30f91c26de41d87a7653ebfee559540a1bb"
+    "evidence": "At f8a262e the in-memory local pool enrolled z before a. With no usage readings it selected a, then z with a in use. The wrapper can reach the local pool after a transport error. A 204 or 404 reply returns no lease. The local pool restores the saved harnesses and policy, then counts sessions from its own leases. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "3e5ddd1f8b4c3993772b4c05bb140a66ad83d88fea384f7e9a3ef9fad53a64e4"
   },
   "pool.ranking": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At f8a262e the Rust pool selected the started Claude harness from 1% through 89% and its untouched peer at 90% through 100%. Spread chose the reserve throughout. Both enrollment orders agreed across 400 assignments. A nearer weekly reset or lower session load could outweigh more remaining quota. A hook suggestion could not override a hold or the provider. A ready harness with no usage reading qualified. The ranking and lease cases at 09db94e gave the same boundaries.",
-    "fingerprint": "3113f90ee24c0ade6d0f25d5eea7dab058a58929ec4b707e71a2d378d9fa4899"
+    "evidence": "At f8a262e the Rust pool selected the started Claude harness from 1% through 89% and its untouched peer at 90% through 100%. Spread chose the reserve throughout. Both enrollment orders agreed across 400 assignments. A nearer weekly reset or lower session load could outweigh more remaining quota. A hook suggestion could not override a hold or the provider. A ready harness with no usage reading qualified. The ranking and lease cases at 09db94e gave the same boundaries. Compared the moved instructions with the 0.7.27 source and built guide. The host behavior described here is unchanged.",
+    "fingerprint": "6fb2f9a8804395c21f032b6e22072fada3093613bc0798f0c1e165138f53acb4"
   },
   "pricing.claude.cache": {
     "assessment": "supported",
@@ -710,8 +728,8 @@
   "pro.cancellation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The deletion form and guide describe a cancellation request. Mock Stripe responses covered the 100-item page boundary, marked customers, older and same-second subscriptions, and paid invoices. A charge or payment intent triggered a refund request. An unknown reference did not. The receipt gives a contact for further charges.",
-    "fingerprint": "3fd2fff6e7fc214a84950c7c65b4f0b4ea185c2032addb155083f423daf3728f"
+    "evidence": "The deletion form and guide describe a cancellation request. Mock Stripe responses covered the 100-item page boundary, marked customers, older and same-second subscriptions, and paid invoices. A charge or payment intent triggered a refund request. An unknown reference did not. The receipt gives a contact for further charges. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "a7984c52b48da52a86f900b5d1d7f7708ef04bc8665e2d0e1774cd1df5f2be95"
   },
   "pro.enterprise": {
     "assessment": "supported",
@@ -722,8 +740,8 @@
   "pro.grace": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The billing properties and simulated Stripe webhook test passed. Pro access lasted until one millisecond before day 7 and ended at day 7. A second past-due event kept the original deadline.",
-    "fingerprint": "41a6e2d3d6aac1cda68c8d81b6e87f7d36d3e655b2ea8b5ab425c2b5b0ff1d35"
+    "evidence": "The billing properties and simulated Stripe webhook test passed. Pro access lasted until one millisecond before day 7 and ended at day 7. A second past-due event kept the original deadline. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "75af13c6585b9e7007f36a7fdbefeec0816f6a09f8880386a11a032ffad615a9"
   },
   "pro.local": {
     "assessment": "supported",
@@ -740,20 +758,20 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The sync fixtures denied push, pull, quota, and blob operations without an eligible plan. With access they exercised an initial pull, D1 provisioning, and blob deduplication. The app review exception and renewal grace period have separate checks. Compared the device and Pro requirements in the guide and its Markdown export.",
-    "fingerprint": "f4f38614288b26b2ea721b0a7327c2c91e94156587a7fda6a09255dd17e96aa4"
+    "evidence": "The sync fixtures denied push, pull, quota, and blob operations without an eligible plan. With access they exercised an initial pull, D1 provisioning, and blob deduplication. The app review exception and renewal grace period have separate checks. Compared the device and Pro requirements in the guide and its Markdown export. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "d40a5eeba762d8a0e63acdd1a5501ec20036e0953ad03f75d88213219dd5b812"
   },
   "pro.trial": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The guide and export qualify the 30-day trial and require a payment method. Six local eligibility cases excluded prior trials and subscriptions. Checkout also suppresses trials on prior email history or lookup failure. The earlier paid checkout replay required a second choice.",
-    "fingerprint": "ba10368ebb95fe112d4d63b50981ed8f40dff68bf29f776177d253324dc99438"
+    "evidence": "The guide and export qualify the 30-day trial and require a payment method. Six local eligibility cases excluded prior trials and subscriptions. Checkout also suppresses trials on prior email history or lookup failure. The earlier paid checkout replay required a second choice. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "08dc536132b0b637fdfcef04e5edfebfd6adcb041aef1032f6e847acec262c28"
   },
   "relay.alerts": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Across 18 synthetic session notifications, waiting, failed, and ended alerts used the host label and fixed text. Routing data retained host and session IDs. Prompt, title, and harness labels stayed out. Two pool alerts named the provider. No push was sent. The alert fields and the routing payload remain separate through the request boundary.",
-    "fingerprint": "27431c2b4e23839abf06011e4213a857ed3112616c87bb0e9ac45449ff9c7a89"
+    "evidence": "Across 18 synthetic session notifications, waiting, failed, and ended alerts used the host label and fixed text. Routing data retained host and session IDs. Prompt, title, and harness labels stayed out. Two pool alerts named the provider. No push was sent. The alert fields and the routing payload remain separate through the request boundary. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "7e64ae21526a679fbd40e27c3c73359a825322b08ebc6cd51c22dcea35105e3a"
   },
   "relay.pairing": {
     "assessment": "supported",
@@ -764,20 +782,20 @@
   "relay.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 binary made no HTTP request to an unpaired test relay. With a synthetic credential it made one authenticated GET for the session list. The Worker tests reflected a paired host update. The separate summary request targets the host.",
-    "fingerprint": "5c9709723cbf43ed742928a8749f909fc82f5eda990b52508fb366e8e6f2cefa"
+    "evidence": "The signed 0.7.25 binary made no HTTP request to an unpaired test relay. With a synthetic credential it made one authenticated GET for the session list. The Worker tests reflected a paired host update. The separate summary request targets the host. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "274debeefd40fa04ab7ade64c04602c7c90488249fe90744cd3ee55c8b82d681"
   },
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the 0.7.27 local scrubber and storage tests with the relay fixtures. The relay preserves allowed fields and filters readable ones during writes and on both pull paths. Read filtering leaves the stored row untouched. Removing a reference to a separate upload does not delete that object. The cloud and attachment guides keep these operations separate.",
-    "fingerprint": "8027469da30820a86fee6a454b3adc6d359c9564079343f23c38209e84046b2d"
+    "evidence": "Compared the 0.7.27 local scrubber and storage tests with the relay fixtures. The relay preserves allowed fields and filters readable ones during writes and on both pull paths. Read filtering leaves the stored row untouched. Removing a reference to a separate upload does not delete that object. The cloud and attachment guides keep these operations separate. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
+    "fingerprint": "2bd9e4a5570166d5f23bcfc6837f1fb8023b9a37d213927730aa68f8f73a20de"
   },
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.32 targets macOS 14 or later. Local pane dispatch needs Rex on macOS 15 or later. Verified the guide against the CLI 0.7.27 dispatch cases and 200 seeded placement runs. A free or exited pane could be used again. At the default cap of four the fifth request needed another tab. The worktree example passed on a dedicated local Rex socket. The Linux ARM64 check used the 1.0.1 server with no desktop application.",
-    "fingerprint": "5a9ba94b2ce229dd95e61e906d9363f73b386e96ba10606475c84abdc871cf29"
+    "evidence": "Mac 0.14.33 targets macOS 14 or later. Local pane dispatch needs Rex on macOS 15 or later. Verified the guide against the CLI 0.7.27 dispatch cases and 200 seeded placement runs. A free or exited pane could be used again. At the default cap of four the fifth request needed another tab. The worktree example passed on a dedicated local Rex socket. The Linux ARM64 check used the 1.0.1 server with no desktop application.",
+    "fingerprint": "61a8f43bb63d4d3cd55fab6a6b4c4a02a12fbfd81668ae518bb52b0339756886"
   },
   "rex.rules": {
     "assessment": "supported",

@@ -262,7 +262,7 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu lists one session waiting for permission under Needs you and three sessions under Working."
+                alt="The Vapor menu lists one session waiting for permission under Needs you and two sessions under Working."
               />
             }
           >
@@ -290,15 +290,15 @@ export function HomePage() {
               <li>
                 From the menu bar panel, press <Kbd keys="cmd+o" platform="mac" /> to
                 open the full window. Press <Kbd keys="cmd+k" platform="mac" /> to filter
-                sessions or <Kbd keys="cmd+n" platform="mac" /> to start a new one.
+                sessions or <Kbd keys="cmd+n" platform="mac" /> to focus the draft.
               </li>
               <li>
                 Click a session in the menu bar panel to open it in Vapor.
                 If the session has a Rex pane, Option-click to open it in Rex.
               </li>
               <li>
-                Run the same dispatch from a shell:{" "}
-                <code>vapor dispatch --project api &quot;fix the flaky sync test&quot;</code>
+                To start a session from a shell, run{" "}
+                <code>vapor dispatch --project api &quot;fix the flaky sync test&quot;</code>.
               </li>
             </ul>
           </FeatureRow>
