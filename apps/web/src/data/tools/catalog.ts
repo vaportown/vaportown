@@ -1449,9 +1449,13 @@ export interface RobotsAuditResult {
 }
 
 export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {
-  const lines = rawRobotsTxt.split(/\r?\n/).map((l) => l.split("#")[0]?.trim() ?? "");
-  let currentAgents: string[] = [];
-  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean; pattern: boolean }>();
+  const lines = rawRobotsTxt.split(/\r\n?|\n/).map((l) => l.split("#")[0]?.trim() ?? "");
+  type Rules = { allowRoot: boolean; disallowRoot: boolean; pattern: boolean };
+  // The audit reports only these names. One rule visits at most one
+  // entry per name, even with repeated tokens in a pasted group.
+  const names = new Set(["*", ...AI_CRAWLER_AGENTS.map(bot => bot.userAgent.toLowerCase())]);
+  const currentAgents = new Set<Rules>();
+  const rulesByAgent = new Map<string, Rules>();
   let hasSitemap = false;
   let lastWasUa = false;
 
@@ -1466,19 +1470,23 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
       continue;
     }
     if (key === "user-agent") {
-      if (!lastWasUa) currentAgents = [];
-      currentAgents.push(val.toLowerCase());
+      if (!lastWasUa) currentAgents.clear();
       lastWasUa = true;
+      // RFC 9309 allows a final group with no rules. Register it before
+      // reading a rule so it takes precedence over the wildcard group.
+      const agent = val.toLowerCase();
+      if (!names.has(agent)) continue;
+      const rules = rulesByAgent.get(agent) ?? { allowRoot: false, disallowRoot: false, pattern: false };
+      rulesByAgent.set(agent, rules);
+      currentAgents.add(rules);
       continue;
     }
     if (key !== "allow" && key !== "disallow") continue;
     lastWasUa = false;
-    for (const ua of currentAgents) {
-      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false, pattern: false };
+    for (const rec of currentAgents) {
       if (val.includes("*") || val.endsWith("$")) rec.pattern = true;
       if (key === "disallow" && val === "/") rec.disallowRoot = true;
       if (key === "allow" && val === "/") rec.allowRoot = true;
-      rulesByAgent.set(ua, rec);
     }
   }
 

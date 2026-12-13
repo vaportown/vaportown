@@ -10286,6 +10286,504 @@
         "cli.update-data"
       ],
       "kind": "document"
+    },
+    "links.fragment": {
+      "path": "scripts/content-links.mjs",
+      "before": "url.split(\"#\", 1)[0]",
+      "after": "url",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.inherit": {
+      "path": "scripts/content-links.mjs",
+      "before": "of parents.get(parent)",
+      "after": "of []",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.document": {
+      "path": "scripts/content-links.mjs",
+      "before": ".documents.has(reviewFile ?? document + \".txt\")",
+      "after": ".documents.size > 0",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.current": {
+      "path": "scripts/content-links.mjs",
+      "before": "if (gaps && here.length) continue;",
+      "after": "if (gaps && !here.length) continue;",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.entities": {
+      "path": "scripts/content-links.mjs",
+      "before": "marked.parse(source, { async: false })",
+      "after": "source",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.script": {
+      "path": "scripts/content-links.mjs",
+      "before": "[\"script\", \"style\", \"template\"",
+      "after": "[\"style\", \"template\"",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.registry": {
+      "path": "scripts/content-links.mjs",
+      "before": "const config = readReferenceConfig(binary,",
+      "after": "const config = readWithPlainJson(binary,",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.graph": {
+      "path": "scripts/content-links.mjs",
+      "before": "[\"references\", \"--graph\", \"--json\"]",
+      "after": "[\"references\", \"--json\"]",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.command": {
+      "path": "package.json",
+      "before": "node --import tsx scripts/content-links.mjs",
+      "after": "node scripts/content-links.mjs",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.offline-guide": {
+      "path": "docs/engineering/content-review.md",
+      "before": "never visits the linked sites",
+      "after": "fetches the linked sites",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "links.limit": {
+      "path": "scripts/content-links.mjs",
+      "before": "return lines.map(plain).join",
+      "after": "return lines.map(safeText).join",
+      "expect": []
+    },
+    "links.there": {
+      "path": "scripts/content-review.mjs",
+      "before": "visitSource?.(name, source, file);",
+      "after": "visitSource?.(name, source, name);",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "negotiation.fallback": {
+      "path": "apps/web/src/worker.ts",
+      "before": "htmlQ ?? textQ ?? xhtmlQ ?? wildcardQ",
+      "after": "htmlQ || textQ || xhtmlQ || wildcardQ",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.tie": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return mdQ > 0 && mdQ >= effectiveHtmlQ;",
+      "after": "return mdQ > 0 && mdQ > effectiveHtmlQ;",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.opt-in": {
+      "path": "apps/web/src/worker.ts",
+      "before": "!accept.toLowerCase().includes(\"text/markdown\")",
+      "after": "!accept.toLowerCase().includes(\"text\")",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.dispatch": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return serveMarkdownAsset(mdTwin, true);",
+      "after": "return serveMarkdownAsset(mdTwin, false);",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.md-vary": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (negotiated) headers.set(\"vary\", \"Accept\");",
+      "after": "if (!negotiated) headers.set(\"vary\", \"Accept\");",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.html-vary": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (mdTwin) {\n        headers.set(\"vary\", \"Accept\");",
+      "after": "if (mdTwin) {\n        headers.set(\"vary\", \"Accept-Encoding\");",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.link": {
+      "path": "apps/web/src/worker.ts",
+      "before": "mdTwin}>; rel=\"alternate\";",
+      "after": "mdTwin}>; rel=\"canonical\";",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.head": {
+      "path": "apps/web/src/worker.ts",
+      "before": "(method === \"GET\" || method === \"HEAD\") ? resolveMarkdownTwin",
+      "after": "method === \"GET\" ? resolveMarkdownTwin",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.curl-source": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Accept: text/html, text/markdown;q=0.2",
+      "after": "Accept: text/html, text/markdown;q=1.0",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.curl": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Accept: text/html, text/markdown;q=0.2",
+      "after": "Accept: text/html, text/markdown;q=1.0",
+      "expect": [
+        "site.negotiation"
+      ],
+      "kind": "document"
+    },
+    "negotiation.vary": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Return `Vary: Accept` on both",
+      "after": "Return `Vary: Origin` on both",
+      "expect": [
+        "site.negotiation"
+      ],
+      "kind": "document"
+    },
+    "negotiation.landing": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The build publishes HTML and Markdown for each guide",
+      "after": "The build publishes HTML and Markdown for one guide",
+      "expect": [
+        "site.discovery",
+        "site.negotiation"
+      ],
+      "kind": "document"
+    },
+    "negotiation.bytes": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "diff -u \"$dir/direct.md\" \"$dir/negotiated.md\"",
+      "after": "diff -u \"$dir/direct.md\" \"$dir/direct.md\"",
+      "expect": [
+        "site.negotiation"
+      ],
+      "kind": "document"
+    },
+    "discovery.signal-header": {
+      "path": "apps/web/src/worker.ts",
+      "before": "const CONTENT_SIGNAL = \"search=yes, ai-input=yes, ai-train=yes\"",
+      "after": "const CONTENT_SIGNAL = \"search=yes, ai-input=yes, ai-train=no\"",
+      "expect": [
+        "site.discovery"
+      ],
+      "expectBroken": [
+        "site.discovery"
+      ]
+    },
+    "discovery.proposal": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The [llms.txt proposal](https://llmstxt.org/) describes",
+      "after": "The [llms.txt proposal](https://llmstxt.org/) mandates",
+      "expect": [
+        "site.discovery"
+      ],
+      "kind": "document"
+    },
+    "crawler.gptbot": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "userAgent: \"GPTBot\"",
+      "after": "userAgent: \"GPTTest\"",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.openai-link": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "https://developers.openai.com/api/docs/bots",
+      "after": "https://developers.openai.com/api/docs/bots-archive",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ],
+      "expectBroken": [
+        "tools.crawler.agents"
+      ]
+    },
+    "crawler.product": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "role: \"product\",",
+      "after": "role: \"search\",",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.exception": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "rules may not apply to requests initiated by a person.",
+      "after": "rules always apply to requests initiated by a person.",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ],
+      "kind": "document"
+    },
+    "crawler.google": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Google uses it to control some training and grounding outside Search.",
+      "after": "Google uses it to control Search indexing.",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ],
+      "kind": "document"
+    },
+    "crawler.group": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "(bot.role === \"product\" && input.allowGoogleExtended);",
+      "after": "(bot.role === \"product\" && input.allowSearchBots);",
+      "expect": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.api": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "privateDisallowPaths: [\"/api/\", \"/auth/\"]",
+      "after": "privateDisallowPaths: [\"/auth/\"]",
+      "expect": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.signal": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "ai-train=${input.allowTrainingBots ? \"yes\" : \"no\"}",
+      "after": "ai-train=${input.allowTrainingBots ? \"no\" : \"yes\"}",
+      "expect": [
+        "tools.crawler.policy"
+      ],
+      "expectBroken": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.model": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "allowModelInput: true,",
+      "after": "allowModelInput: false,",
+      "expect": [
+        "tools.crawler.policy"
+      ],
+      "kind": "document"
+    },
+    "crawler.defaults": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const [allowGoogleExtended, setAllowGoogleExtended] = useState(false);",
+      "after": "const [allowGoogleExtended, setAllowGoogleExtended] = useState(true);",
+      "expect": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.switch": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "setAllowModelInput(e.target.checked)",
+      "after": "setAllowSearchBots(e.target.checked)",
+      "expect": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.sample": {
+      "path": "scripts/content-examples.mjs",
+      "before": "...blocked.map(name =>",
+      "after": "...allowed.map(name =>",
+      "expect": [
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.control": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const [pastedRobots, setPastedRobots] = useState<string>(",
+      "after": "const [pastedRobots, setPastedRobots] = useState(",
+      "expect": []
+    },
+    "crawler.named": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const effective = specific ?? wildcard;",
+      "after": "const effective = wildcard ?? specific;",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.repeated": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const rules = rulesByAgent.get(agent) ??",
+      "after": "const rules =",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.empty": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "rulesByAgent.set(agent, rules);",
+      "after": "if (lastWasUa) return null;",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.line-endings": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "rawRobotsTxt.split(/\\r\\n?|\\n/)",
+      "after": "rawRobotsTxt.split(/\\r?\\n/)",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.root": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "effective.disallowRoot && !effective.allowRoot",
+      "after": "effective.disallowRoot || !effective.allowRoot",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.pattern": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "val.includes(\"*\") || val.endsWith(\"$\")",
+      "after": "val.includes(\"*\")",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.pattern-ui": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "{audit.patternedSearchBots.length",
+      "after": "{audit.blockedSearchBots.length",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "expectBroken": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.paths": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "can change the result for the guide.",
+      "after": "cannot change the result for the guide.",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "kind": "document"
+    },
+    "crawler.unrelated": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "How much smaller is a Markdown guide?",
+      "after": "How many bytes does the guide save?",
+      "expect": [],
+      "kind": "document"
+    },
+    "crawler.audit-neighbor": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "example, a 24,000-byte",
+      "after": "example, a 23,000-byte",
+      "expect": [],
+      "kind": "document"
+    },
+    "crawler.notice": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "Allow requests from readers",
+      "after": "Deny requests from readers",
+      "expect": [
+        "tools.crawler.policy"
+      ],
+      "kind": "document"
+    },
+    "crawler.agent-clause": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Claude-SearchBot\",\n    vendor: \"Anthropic\"",
+      "after": "Claude-SearchBot\",\n    vendor: \"Other\"",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ]
+    },
+    "crawler.agent-control": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "What can this audit tell me about a guide under /docs/?",
+      "after": "What can this audit tell me about a page under /docs/?",
+      "expect": [
+        "tools.crawler.audit"
+      ],
+      "kind": "document"
+    },
+    "crawler.literal": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (!names.has(agent)) continue;",
+      "after": "if (names.has(agent)) continue;",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.unknown": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (!lastWasUa) currentAgents.clear();",
+      "after": "currentAgents.clear();",
+      "expect": [
+        "tools.crawler.audit"
+      ]
+    },
+    "crawler.token-text": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "userAgent: \"OAI-SearchBot\"",
+      "after": "userAgent: \"SearchBot\"",
+      "expect": [
+        "tools.crawler.agents",
+        "tools.crawler.policy"
+      ],
+      "kind": "document"
     }
   }
 }

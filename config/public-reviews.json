@@ -776,8 +776,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503. The sitemap handler loads the matching asset before rendering. Selecting another asset reopened its review.",
-    "fingerprint": "d19fc796653d6e19788c10665fb8c86b3d28c11c0706bf3986fc7d0ad8aa5440"
+    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503. The sitemap handler loads the matching asset before rendering. Selecting another asset reopened its review. Matched the index guidance to the llms.txt proposal. RFC 9309 describes cooperative crawler access. The site sets its own three Content Signals values on public responses. An index grants no access to a private route.",
+    "fingerprint": "40b4597e02869e8cb35352c906a92845ce624fa8cdb9e4b1be1910e72737f40f"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -790,6 +790,12 @@
     "date": "2026-12-13",
     "evidence": "The two-document history simulation covered 32 combinations of cached and pending reads, storage denial in each document and on restore, and reply order. Restored pages sent a fresh anonymous event before a new session result. A third page ignored a stored login after a failed removal. The expiry, reversed-clock, queued report, and both opt-out tests passed.",
     "fingerprint": "26c23f81e2217088010e75ebd421412c85827f80dcbb2424e2bb75735af7cf6f"
+  },
+  "site.negotiation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The guide and tool tests ran GET and HEAD with the guide’s two curl preferences and with HTML at zero under a wider wildcard. Explicit Markdown matched the direct bytes. Both responses sent Vary with Accept. HTML linked to the alternate, and HEAD returned no body. The Worker tests compared weights in both orders, including ties, text wildcards, and explicit zero. The deployed guide and tool at the previous revision returned HTML for the zero case. RFC 9110 section 12.5.1 gives the narrower matching range precedence.",
+    "fingerprint": "9a4b92485de2a76e097e50db594652779b1afa3ca55e97c025055a1bed27465c"
   },
   "site.pairing-event": {
     "assessment": "supported",
@@ -826,6 +832,24 @@
     "date": "2026-12-13",
     "evidence": "Read WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 including the large text limits and exceptions. The two teal ratios were 4.55067 and 4.49905. The gray and black pair gave 5.924 in either order and signed scores of −38.6 and +41.0 Lc. The alpha input failed. The theme and export tests changed the rust pair from 4.94 to 5.16 and the passing count from 109 to 110. Inverting the APCA sign, rounding across a cutoff, or changing the red coefficient in relative luminance triggered the review.",
     "fingerprint": "ca1c63cf00fd2fa7f3a99469c12705e80108a74941d88c28c2fe510d6211bbf0"
+  },
+  "tools.crawler.agents": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Compared the eight example tokens with the Anthropic, OpenAI, Google, and Perplexity crawler references. ClaudeBot and GPTBot concern training. Claude-SearchBot, OAI-SearchBot, and PerplexityBot concern search. Claude-User and ChatGPT-User identify requests for a person. OpenAI notes an exception for user requests. Google-Extended controls certain uses outside Google Search. The tool table, FAQs, and both public editions keep those distinctions.",
+    "fingerprint": "bc412e75742a975f3bc979eb00d51ae81bb0e8484de41ab5dde3b70c894f2b57"
+  },
+  "tools.crawler.audit": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Checked RFC 9309 sections 2.2 and 2.2.1 and the empty group in section 5.1. Replayed an empty final group against a wildcard exclusion. Only the other two search crawlers counted. The tests covered CR, LF, CRLF, repeated and unrelated names, equal root rules, and the separate user-request count. The browser flagged both wildcard and end patterns for review. The result does not resolve a specific nested URL.",
+    "fingerprint": "0f65b403466cb4b6afd3031b27be797897b484bbf7f536bc638e7f2813ae5954"
+  },
+  "tools.crawler.policy": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Checked all 32 combinations against the wildcard and eight named groups. Each enabled group excluded both private paths. The default example enabled search, user requests, and model input. Training and Google-Extended were off. The HTML and Markdown sample checks caught a detached exclusion, duplicated token, changed path rule, reversed signal, and wrong sitemap scheme. The browser journey changed Google-Extended and model input independently. Cloudflare documents the three sample preferences. The deployed site's own header can differ from the example.",
+    "fingerprint": "fabffeb12ed1135f04140e9ee0c0e950354fb40bf38fbf77364411bcb101dba8"
   },
   "tools.cumulus": {
     "assessment": "supported",
@@ -866,8 +890,8 @@
   "tools.cumulus.references": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus 0.8.0 found the vendor page on release.targets and reached guide.download through it. The extracted ZIP matched the README and install lines and all four tests. Changing the fragment preserved the matches. An exact lookup without the fragment and a different query returned none. Removing platforms.json stopped the check and left lookup intact. Tests rejected a swapped case, a missing Linux target in the README, and a moved marker. The source, candidate, and saved index commands each rejected a repeated URL key, an escaped duplicate, an unknown field, and null or unsupported versions with exit 2. A valid miss kept exit 1. Read the instructions at their new location under docs/engineering.",
-    "fingerprint": "420186482b7dbad30ad7c0e2c3c0858aaf90bdde1e964f9fdfc08b3f4e95fee3"
+    "evidence": "Cumulus 0.8.0 found the vendor page on release.targets and reached guide.download through it. The extracted ZIP matched the README and install lines and all four tests. Changing the fragment preserved the matches. An exact lookup without the fragment and a different query returned none. Removing platforms.json stopped the check and left lookup intact. Tests rejected a swapped case, a missing Linux target in the README, and a moved marker. The source, candidate, and saved index commands each rejected a repeated URL key, an escaped duplicate, an unknown field, and null or unsupported versions with exit 2. A valid miss kept exit 1. Read the instructions at their new location under docs/engineering. Compared the link report with individual native lookups for 307 resources in current pages and every registered resource linked across all editions. The direct and dependent claims and matching file sets agreed. Exercised a missing URL, bad input, labels, entities, fragments, and 200 generated dependency graphs. A match on a page is a lead for a reviewer.",
+    "fingerprint": "3d3328908933d684f348ebf25be82b0e2ac33be311558994477c84c265b59bfa"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",

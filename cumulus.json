@@ -8129,6 +8129,21 @@
             "start": "if (pathname === \"/sitemap.xml\" && method === \"GET\") {",
             "end": "renderSitemapXml("
           }
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "\"The [llms.txt proposal](https://llmstxt.org/) describes a Markdown index. Start with a title, summary, and links grouped by task. Publish the index at `/llms.txt`. Vapor also offers [a longer document](/llms-full.txt) for readers who want several guides in one download. Neither file guarantees that a crawler will use it.\",",
+          "url": "https://llmstxt.org/"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "\"An index tells readers where to look. [robots.txt](https://www.rfc-editor.org/rfc/rfc9309.html) tells cooperating crawlers which paths they may fetch. [Content Signals](https://contentsignals.org/) express preferences about how content is used. A private route needs its own authorization check.\",",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "const CONTENT_SIGNAL = \"search=yes, ai-input=yes, ai-train=yes\";",
+          "url": "https://contentsignals.org/"
         }
       ],
       "mentions": [
@@ -8136,7 +8151,12 @@
         "the directory at",
         "The site serves these files",
         "Live reference walkthrough",
-        "Markdown negotiation and Link headers"
+        "Markdown negotiation and Link headers",
+        "The [llms.txt proposal]",
+        "The llms.txt proposal",
+        "An index tells readers where to look",
+        "Choose each value for your publication",
+        "A minimal llms.txt example"
       ],
       "terms": [
         "every route",
@@ -13269,6 +13289,49 @@
             "start": "export function readReferenceConfig(binary, path) {",
             "end": "return JSON.parse(raw.toString(\"utf8\"));"
           }
+        },
+        {
+          "path": "scripts/content-links.mjs",
+          "range": {
+            "start": "const key = url => url.split(\"#\", 1)[0];",
+            "end": "export function parseLinkOptions(args) {"
+          }
+        },
+        {
+          "path": "scripts/content-links.mjs",
+          "range": {
+            "start": "const skip = new Set([\"script\", \"style\", \"template\", \"svg\", \"nav\", \"footer\"]);",
+            "end": "return links;"
+          }
+        },
+        {
+          "path": "scripts/content-links.mjs",
+          "range": {
+            "start": "export function resourcesByClaim(graph) {",
+            "end": "return { total, matched, resources: rows.length, groups: rows.slice(0, limit) };"
+          }
+        },
+        {
+          "path": "scripts/content-links.mjs",
+          "range": {
+            "start": "export async function inspectBuild(binary, options = {}) {",
+            "end": "return linkReport(links, JSON.parse(result.stdout), options);"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const file = reviewPath(name);",
+            "end": "visitSource?.(name, source, file);"
+          }
+        },
+        {
+          "path": "package.json",
+          "line": "\"content:links\": \"node --import tsx scripts/content-links.mjs\","
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "For a provider notice, run `npm run content:review -- references URL --summary`. After building, use `npm run content:links -- --url URL` to check for links outside the registry. Follow the [affected passages](docs/engineering/content-review.md#start-with-an-external-change) before changing a review."
         }
       ],
       "mentions": [
@@ -13292,6 +13355,285 @@
         "via release.targets"
       ],
       "maxAgeDays": 180
+    },
+    "site.negotiation": {
+      "statement": "On the getting started guide and the crawler tool, the Worker serves HTML by default. An explicit positive Markdown weight wins a tie. Both variants vary on Accept. The HTML response links to the Markdown file.",
+      "review": "Run the Worker and metadata tests. Repeat both curl examples on the guide. Check GET and HEAD with text/html;q=0, text/markdown;q=0.2, */*;q=1 on both routes. Compare Markdown bytes with the direct file and repeat the HTML request. Check the alternate link on HTML and Vary on both responses. Do not infer cache behavior at another host.",
+      "sources": [
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "function prefersMarkdown(request: Request): boolean {",
+            "end": "return mdQ > 0 && mdQ >= effectiveHtmlQ;"
+          },
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-accept"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "const mdTwin =",
+            "end": "return serveMarkdownAsset(mdTwin, true);"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "return DOC_NAV_ITEMS.some((d) => d.slug === slug) ? `/docs/${slug}.md` : null;"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "return TOOL_NAV_ITEMS.some((t) => t.slug === slug) ? `/tools/${slug}.md` : null;"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "let text = assetPath === \"/workflows.md\" && FACETS.some(([field]) => url.searchParams.has(field))",
+            "end": "if (negotiated) headers.set(\"vary\", \"Accept\");"
+          },
+          "url": "https://www.rfc-editor.org/rfc/rfc7763.html"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "const isPrerenderedHtml =",
+            "end": "const assetRes = await env.ASSETS.fetch(assetTarget);"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (mdTwin) {",
+            "end": "headers.append(\"link\", `<${mdTwin}>; rel=\"alternate\"; type=\"text/markdown\"`);"
+          },
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-vary"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "range": {
+            "start": "\"Publish a stable `.md` address for clients that can’t set request headers. For readers starting at the ordinary page URL, an `Accept` header can express a preference. Decide which format the server should return for ties and wildcards.\",",
+            "end": "[\"`Link`\", \"The HTML response points to `/docs/getting-started.md` as an alternate.\"],"
+          }
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "range": {
+            "start": "\"Fetch the direct and negotiated editions and compare their bytes. On this site the commands below should print the index entry and finish with no output from `diff`. Repeat the HTML request after the Markdown request to check that a cached variant did not take over.\",",
+            "end": "diff -u \"$dir/direct.md\" \"$dir/negotiated.md\"`,"
+          }
+        }
+      ],
+      "mentions": [
+        "Publish a stable",
+        "The build publishes HTML and Markdown",
+        "on both negotiated responses",
+        "so a cache can tell",
+        "on the first response and",
+        "The HTML response points",
+        "Inspect headers from the same URL",
+        "Accept: text/html, text/markdown;q=",
+        "curl -fsSI -H 'Accept: text/markdown'",
+        "curl -fsS -H 'Accept: text/markdown'",
+        "Fetch the direct and negotiated",
+        "Byte equality between",
+        "Compare the two Markdown routes",
+        "diff -u \"$dir/direct.md\"",
+        "page=https://vapor.town/docs/getting-started"
+      ],
+      "terms": [
+        "content negotiation",
+        "prefer Markdown",
+        "Vary: Accept",
+        "Markdown twin"
+      ],
+      "maxAgeDays": 90
+    },
+    "tools.crawler.agents": {
+      "statement": "The crawler tool separates search, training, user requests, and the Google-Extended product token. It warns that a user request can fall outside robots.txt.",
+      "review": "Open the vendor links in CRAWLER_SOURCES. Compare all eight tokens, vendors, and roles with the tables and FAQs. Check the exception for ChatGPT-User and distinguish Google-Extended from Google Search. Treat the published policy as an example. A declared rule cannot establish what a provider fetched.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "[\"Anthropic’s crawlers\", \"https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler\"],",
+          "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "[\"OpenAI’s crawlers\", \"https://developers.openai.com/api/docs/bots\"],",
+          "url": "https://developers.openai.com/api/docs/bots"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "[\"Google-Extended\", \"https://developers.google.com/crawling/docs/google-extended\"],",
+          "url": "https://developers.google.com/crawling/docs/google-extended"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "[\"Perplexity’s crawlers\", \"https://docs.perplexity.ai/docs/resources/perplexity-crawlers\"],",
+          "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export const AI_CRAWLER_AGENTS: readonly AiCrawlerAgentSpec[] = [",
+            "end": "summary: \"Controls certain uses of crawled pages for training and grounding outside Google Search.\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "question: \"Can I allow Claude search and decline model training?\",",
+            "end": "\"It is a product token. Google uses it to control some training and grounding outside Search. Grounding lets a model refer to a page when it answers a question. This setting leaves Google Search indexing and ranking unchanged.\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "\"## What each rule controls\",",
+            "end": "(b) => `| \\`${b.userAgent}\\` | ${b.vendor} | ${b.role} | ${b.summary} |`,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "...CRAWLER_SOURCES.map(([label, url]) => `- [${label}](${url})`),"
+        }
+      ],
+      "mentions": [
+        "Claude-SearchBot",
+        "Claude-User",
+        "ClaudeBot",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "GPTBot",
+        "PerplexityBot",
+        "Google-Extended",
+        "Fetches a page at",
+        "It is a product token",
+        "To let Claude find",
+        "rules may not apply",
+        "Anthropic’s crawlers",
+        "OpenAI’s crawlers",
+        "Perplexity’s crawlers"
+      ],
+      "maxAgeDays": 45
+    },
+    "tools.crawler.policy": {
+      "statement": "The example enables search, requests from readers, and model input. Training and Google-Extended start off. Allowed groups exclude /api/ and /auth/. The example header expresses a separate preference for model input.",
+      "review": "Run the crawler policy tests for all 32 choices. Check the nine robots groups, exclusions, counts, sitemap, and sample header against the default switches. Replay the browser journey. Compare the groups in the built HTML and Markdown. Separate the sample from the policy that vapor.town serves.",
+      "dependsOn": [
+        "tools.crawler.agents"
+      ],
+      "sources": [
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "[\"Content Signals\", \"https://contentsignals.org/\"],",
+          "url": "https://contentsignals.org/"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPolicyOutput {",
+            "end": "const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? \"yes\" : \"no\"}, ai-input=${input.allowModelInput ? \"yes\" : \"no\"}, ai-train=${input.allowTrainingBots ? \"yes\" : \"no\"}`;"
+          },
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const samplePolicy = buildAiCrawlerPolicy({",
+            "end": "samplePolicy.robotsTxt,"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const [allowSearchBots, setAllowSearchBots] = useState<boolean>(true);",
+            "end": "const [allowModelInput, setAllowModelInput] = useState(true);"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const policy = buildAiCrawlerPolicy({",
+            "end": "const audit = auditRobotsTxtForAiSearch(pastedRobots);"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "checked={allowSearchBots}",
+            "end": "<strong>Allow content as model input</strong> (ai-input in the sample header)"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "code={policy.robotsTxt}"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyCrawlerExample(html, markdown) {",
+            "end": "assert.deepEqual(groups.sort(), expected, edition + \" crawler groups differ from the documented choices\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyCrawlerExample(readFileSync(join(crawler, \"index.html\"), \"utf8\"), readFileSync(crawler + \".md\", \"utf8\"));"
+        }
+      ],
+      "mentions": [
+        "Example rules for public documentation",
+        "Example response header:",
+        "ai-train=no",
+        "Allow search crawlers",
+        "Allow requests from readers",
+        "Allow training crawlers",
+        "Allow Google-Extended",
+        "Allow content as model input",
+        "allowTrainingBots",
+        "allowGoogleExtended",
+        "allowModelInput",
+        "> User-agent: *",
+        "> Allow: /",
+        "> Disallow: /",
+        "> Sitemap: https://vapor.town/sitemap.xml",
+        "the sample header"
+      ],
+      "maxAgeDays": 90
+    },
+    "tools.crawler.audit": {
+      "statement": "The audit counts literal root exclusions for search crawlers. It uses the named group before the wildcard and flags patterns for separate review. A count cannot predict access to a guide under /docs/.",
+      "review": "Run the crawler tests and paste rules into the tool. Try an empty final group after a wildcard exclusion, explicit allows, repeated names, patterns, and each line ending from RFC 9309. Check that user requests stay out of the search count and that the display avoids a claim about a nested URL.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {",
+            "end": "if (!hasSitemap) {"
+          },
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html#section-2.2.1"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "\"It checks literal slash rules in each named group, falling back to the wildcard group. A longer rule such as Allow: /docs/ can change the result for the guide. Check that URL separately, including any pattern rules and redirects.\","
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "{audit.patternedSearchBots.length",
+            "end": ": `Literal / exclusions · ${audit.blockedSearchBots.length}`}"
+          }
+        }
+      ],
+      "mentions": [
+        "It checks literal slash rules",
+        "What can this audit tell me",
+        "Literal / exclusions",
+        "Pattern rules need review",
+        "The audit skips patterns",
+        "Check a file for search crawler rules",
+        "A longer rule such as",
+        "The audit checks"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

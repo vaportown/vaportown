@@ -507,6 +507,11 @@ try {
     await fits(page);
     await result.getByRole("link", { name: "Trace the dependency" }).click();
     const notice = page.locator("#vendor-notice");
+    const output = notice.locator('.code-frame[data-code-resolved-lang="text"]');
+    const command = notice.locator('.code-frame[data-code-resolved-lang="bash"]');
+    const [before, after] = await Promise.all([command.boundingBox(), output.boundingBox()]);
+    assert.ok(before && after && after.y - before.y - before.height >= 12, "Separate the command from the output");
+    assert.ok(await output.locator("pre").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Wrap the vendor output");
     const bundle = notice.getByRole("link", { name: "Download the vendor example (ZIP)" });
     assert.equal(await bundle.getAttribute("href"), "/examples/vendor-notice.zip");
     assert.ok(await bundle.evaluate((el) => el.getBoundingClientRect().height >= 44));

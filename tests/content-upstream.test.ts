@@ -12,6 +12,30 @@ import fc from "fast-check";
 import { compare } from "../scripts/content-upstream.mjs";
 import { inventory } from "../scripts/content-review.mjs";
 import { readReferenceConfig } from "../scripts/content-binary.mjs";
+import { inspectBuild } from "../scripts/content-links.mjs";
+
+it("matches the native published lookup in both editions of the crawler tool", async () => {
+  const url = "https://developers.openai.com/api/docs/bots";
+  const route = "/tools/llms-txt-and-ai-crawler-validator";
+  const cli = JSON.parse(execFileSync("cumulus", ["references", url, "--json"], {
+    cwd: join(import.meta.dirname, "../apps/web/dist/cumulus"), encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
+  }));
+  const scan = await inspectBuild("cumulus", { route, url: url + "#agent" });
+  assert.equal(scan.resources, 1);
+  const [group] = scan.groups;
+  const ids = (rows: { id: string }[]) => rows.map(row => row.id).sort();
+  assert.deepEqual(group.direct.toSorted(), ids(cli.filter((c: { direct: unknown[] }) => c.direct.length)));
+  assert.deepEqual(group.inherited.toSorted(), ids(cli.filter((c: { direct: unknown[] }) => !c.direct.length)));
+  assert.deepEqual([...new Set(group.links.map((l: { document: string }) => l.document))].sort(),
+    [route.slice(1) + ".md", route.slice(1) + "/index.html"]);
+  for (const link of group.links) {
+    const here = cli.filter((row: { occurrences: { path: string }[] }) =>
+      row.occurrences.some(o => o.path === link.document + ".txt"));
+    assert.equal(link.match, "here");
+    assert.deepEqual(link.here.toSorted(), ids(here));
+    assert.ok(link.here.includes("tools.crawler.agents"));
+  }
+});
 
 it("checks the original registry before a published lookup can discard a URL or version", () => {
   const dir = mkdtempSync(join(tmpdir(), "published-registry-"));

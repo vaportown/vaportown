@@ -306,7 +306,9 @@ function prefersMarkdown(request: Request): boolean {
   const accept = request.headers.get("accept");
   if (!accept || !accept.toLowerCase().includes("text/markdown")) return false;
   let mdQ = 0;
-  let htmlQ = 0;
+  let htmlQ: number | undefined;
+  let textQ: number | undefined;
+  let xhtmlQ: number | undefined;
   let wildcardQ = 0;
   for (const raw of accept.split(",")) {
     const parts = raw.trim().toLowerCase().split(";");
@@ -317,10 +319,14 @@ function prefersMarkdown(request: Request): boolean {
       if (m) q = Number.parseFloat(m[1]!);
     }
     if (mime === "text/markdown") mdQ = Math.max(mdQ, q);
-    else if (mime === "text/html" || mime === "application/xhtml+xml") htmlQ = Math.max(htmlQ, q);
-    else if (mime === "*/*" || mime === "text/*") wildcardQ = Math.max(wildcardQ, q);
+    else if (mime === "text/html") htmlQ = Math.max(htmlQ ?? 0, q);
+    else if (mime === "application/xhtml+xml" && q > 0) xhtmlQ = Math.max(xhtmlQ ?? 0, q);
+    else if (mime === "text/*") textQ = Math.max(textQ ?? 0, q);
+    else if (mime === "*/*") wildcardQ = Math.max(wildcardQ, q);
   }
-  const effectiveHtmlQ = htmlQ > 0 ? htmlQ : wildcardQ;
+  // RFC 9110 §12.5.1 gives the most specific range precedence, even at q=0.
+  // Keep the browser preference for XHTML when neither text range is set.
+  const effectiveHtmlQ = htmlQ ?? textQ ?? xhtmlQ ?? wildcardQ;
   return mdQ > 0 && mdQ >= effectiveHtmlQ;
 }
 

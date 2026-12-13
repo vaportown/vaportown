@@ -181,7 +181,7 @@ async function loadPassages({ candidate, pinned }) {
   }
   const { candidatePassages, localSources } = await import("./content-review.mjs");
   const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
-  if (!pinned) return candidatePassages(binary, localSources());
+  if (!pinned) return candidatePassages(binary, await localSources());
   const { withPinnedSources } = await import("./content-pins.mjs");
   return withPinnedSources(binary, (repos) => candidatePassages(binary, repos));
 }

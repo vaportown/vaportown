@@ -404,6 +404,8 @@ try {
     await file.fill(group);
     await page.getByText("Pattern rules need review", { exact: true }).waitFor();
   }
+  await file.fill("User-agent: *\nDisallow: /\nUser-agent: OAI-SearchBot\n");
+  await page.getByText("Literal / exclusions · 2", { exact: true }).waitFor();
   await file.fill("User-agent: ChatGPT-User\nDisallow: /");
   await page.getByText("Literal / exclusions · 0", { exact: true }).waitFor();
   await file.fill("User-agent: OAI-SearchBot\nDisallow: /");

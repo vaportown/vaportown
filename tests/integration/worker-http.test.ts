@@ -612,6 +612,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ASSETS: {
           async fetch(input: RequestInfo | URL): Promise<Response> {
             const reqUrl = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+            if (reqUrl.pathname.endsWith(".md")) return env.ASSETS!.fetch(input);
             if (reqUrl.pathname.startsWith("/assets/")) {
               return new Response("Not Found", { status: 404 });
             }
@@ -622,6 +623,33 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           },
         },
       };
+      // Replay the guide on both sides of a Markdown request. A zero
+      // weight on HTML also wins over a wider wildcard.
+      for (const page of ["/docs/getting-started", "/tools/llms-txt-and-ai-crawler-validator"]) {
+        const url = "https://vapor.town" + page;
+        const direct = await worker.fetch(new Request(url + ".md"), env);
+        assert.equal(direct.status, 200);
+        const bytes = new Uint8Array(await direct.arrayBuffer());
+        assert.ok(bytes.length > 100);
+        for (const [accept, markdown] of [
+          ["text/html, text/markdown;q=0.2", false],
+          ["text/markdown", true],
+          ["text/html;q=0, text/markdown;q=0.2, */*;q=1", true],
+          ["text/html, text/markdown;q=0.2", false],
+        ] as const) {
+          for (const method of ["GET", "HEAD"]) {
+            const res = await worker.fetch(new Request(url, { method, headers: { accept } }), htmlEnv);
+            assert.equal(res.status, 200, page);
+            assert.equal(res.headers.get("content-type")?.split(";")[0], markdown ? "text/markdown" : "text/html");
+            assert.match(res.headers.get("vary") ?? "", /\bAccept\b/i);
+            if (!markdown) assert.ok(res.headers.get("link")?.includes('<' + page + '.md>; rel="alternate"; type="text/markdown"'));
+            if (method === "HEAD") assert.equal(res.body, null);
+            else if (markdown) assert.deepEqual(new Uint8Array(await res.arrayBuffer()), bytes);
+            else assert.match(await res.text(), /<html\b/i);
+          }
+        }
+      }
+
       for (const htmlPath of ["/", "/lab/town", "/lab/nanite"]) {
         const htmlRes = await worker.fetch(new Request(`https://vapor.town${htmlPath}`), htmlEnv);
         assert.equal(htmlRes.status, 200);
