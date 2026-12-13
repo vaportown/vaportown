@@ -1,15 +1,19 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useId, useMemo } from "react";
+import { useId } from "react";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
   type VaporIconParams,
 } from "../lib/vapor-icon";
 
-const CANONICAL_CENTER_PLUME_D =
-  renderVaporIcon(CANONICAL_VAPOR_ICON_PARAMS, "vapor-plume").wisps[0]?.d ?? "";
+export function prepareMark(params: VaporIconParams) {
+  return { params, ...renderVaporIcon(params) };
+}
+
+export const canonicalMark = prepareMark(CANONICAL_VAPOR_ICON_PARAMS);
+const CANONICAL_CENTER_PLUME_D = canonicalMark.wisps[0]?.d ?? "";
 
 /**
  * Single Fresnel Clothoid plume extracted from the canonical 3-wisp mark.
@@ -38,19 +42,14 @@ export function VaporPlume({
 }
 
 export function VaporIconMark({
-  params,
+  rendered = canonicalMark,
   size,
-  className,
 }: {
-  readonly params: VaporIconParams;
+  readonly rendered?: ReturnType<typeof prepareMark>;
   readonly size: number;
-  readonly className?: string;
 }) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const rendered = useMemo(
-    () => renderVaporIcon(params, `v${reactId}`),
-    [params, reactId],
-  );
+  const { params } = rendered;
   const strokeW = rendered.cutoutWidth * 2;
 
   return (
@@ -62,7 +61,6 @@ export function VaporIconMark({
       fill="none"
       role="img"
       aria-label={`Vapor harmonic calligraphy mark ${params.style} seed ${params.seed}`}
-      className={className}
     >
       {rendered.cutoutWidth > 0.05 && (
         <defs>
