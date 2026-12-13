@@ -3,18 +3,98 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { createRequire } from "node:module";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
+import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
+import { marked } from "marked";
+import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
+
+// Published passages ignore scripts. Check the product offer in its own
+// vocabulary so an invisible price change cannot pass the prose checks.
+export function verifyMonthlyOffer(html, monthly) {
+  const products = [];
+  function visit(node) {
+    if (node.tagName === "script" && node.attrs.some((a) => a.name === "type" && a.value === "application/ld+json")) {
+      const data = JSON.parse(node.childNodes.map((n) => n.value).join(""));
+      for (const row of data["@graph"] ?? [data]) {
+        if (row["@id"] === "https://vapor.town/#software") products.push(row);
+      }
+      return;
+    }
+    for (const child of node.childNodes ?? []) visit(child);
+  }
+  visit(parse(html));
+  assert.equal(products.length, 1, "Expected one Vapor application in the homepage JSON-LD");
+  const [product] = products;
+  assert.equal(product["@type"], "SoftwareApplication");
+  assert.equal(monthly.interval, "month");
+  const plans = product.offers.filter((row) => row.url === "https://vapor.town/pricing");
+  assert.equal(plans.length, 1, "Expected one monthly Vapor Pro offer");
+  const [plan] = plans;
+  assert.equal(plan["@type"], "Offer");
+  assert.equal(plan.name, "Vapor Pro (monthly)");
+  assert.equal(plan.priceCurrency, monthly.currency.toUpperCase());
+  assert.match(plan.price, /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/);
+  const [units, fraction = ""] = plan.price.split(".");
+  assert.equal(Number(units + fraction.padEnd(2, "0")), monthly.amountCents, "Vapor Pro price in homepage JSON-LD");
+}
+
+// The Mac installer can pin an older CLI. Read each declaration as data
+// and count assignments separately so a second, computed override also fails.
+export function verifyMacBundlePin(root, macSource) {
+  const release = /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/;
+  function literal(path, name, assignments, declaration) {
+    const source = readFileSync(path, "utf8");
+    const value = declaration.exec(source)?.[1];
+    assert.ok(source.match(assignments)?.length === 1 && value && release.test(value),
+      "Expected one literal release for " + name + " in " + path);
+    return value;
+  }
+  const site = literal(join(root, "apps/web/src/data/product.ts"), "MAC_CLI_VERSION",
+    /\b(?:const|let|var)\s+MAC_CLI_VERSION\b|\bMAC_CLI_VERSION\s*[:=]/g,
+    /(?:^|\n)export const MAC_CLI_VERSION = "([\d.]+)";(?=\r?\n|$)/);
+  const installer = literal(join(macSource, "scripts/install.sh"), "VAPOR_PINNED_RELEASE",
+    /\bVAPOR_PINNED_RELEASE\s*[:+]?=/g, /(?:^|\n)VAPOR_PINNED_RELEASE="v([\d.]+)"(?=\r?\n|$)/);
+  assert.equal(site, installer, "MAC_CLI_VERSION " + site + " differs from the Mac installer's VAPOR_PINNED_RELEASE v" + installer);
+}
+
+// Check the documented tab-first form without running any command from a page.
+// HTML flattens adjacent code lines. Stop at the first word outside this example.
+function verifyBrowserWait(text, location) {
+  for (const suffix of text.split(/\bvapor-browser wait\b/).slice(1)) {
+    const message = location + ": browser.wait needs a tab and --selector or --text";
+    let args = suffix.trimStart();
+    const tab = /^(?:tab_[\w-]+|<tabId>|\$[A-Za-z_]\w*)(?=\s)/.exec(args);
+    assert.ok(tab, message);
+    args = args.slice(tab[0].length).trimStart();
+    const flags = new Set();
+    while (args.startsWith("--")) {
+      const option = /^--(text|selector|timeout)(?:=|\s+)(?:"([^"]*)"|'([^']*)'|([^\s"'`;&|]+))/.exec(args);
+      assert.ok(option, message);
+      const [, key, doubleQuoted, singleQuoted, word] = option;
+      const value = doubleQuoted ?? singleQuoted ?? word;
+      assert.ok(value && !word?.startsWith("--") && !flags.has(key), message);
+      if (key === "timeout") assert.ok(Number.isFinite(Number(value)) && Number(value) > 0, message);
+      flags.add(key);
+      args = args.slice(option[0].length).trimStart();
+    }
+    assert.ok(flags.has("text") || flags.has("selector"), message);
+  }
+}
 
 // The CLI ships its own Trail reader. Mixing it with a standalone writer
 // can leave the host unable to resume its index. Only mask the named evidence
 // in the versioned Mission example, never the rest of the line or the whole guide.
-export function verifyTrailPassage(document, line, text) {
-  if (!/^(?:(?:docs|compare|models|tools)\/|download(?:\.md|\/index\.html)$)/.test(document)) return;
+export function verifyCommandPassage(document, line, text) {
+  if (/^(?:(?:docs|templates)\/|blog\/(?:claude-code-skills-and-skill-md(?:\.md|\/index\.html)|(?:rss|atom|feed)\.xml)$|llms-full\.txt$)/.test(document)) {
+    verifyBrowserWait(text, document + ":" + line);
+  }
+  if (!/^(?:(?:docs|compare|models|tools|templates)\/|download(?:\.md|\/index\.html)$)/.test(document)) return;
   if (document === "docs/missions.md" || document === "docs/missions/index.html") {
     text = text
       .replace("The download includes the CLI, daemon, and Trail 0.1.3.", "")
@@ -26,10 +106,20 @@ export function verifyTrailPassage(document, line, text) {
   const installer = /\bgh release (?:download|verify-asset)\b.*\bvaportown\/vapor-trail\b|\btap\/vapor-trail\b|vapor-mac\/releases\/latest\/download\/install\.sh/i;
   assert.ok(!pin.test(text) && !installer.test(text), location + ": trail.install requires the companion shipped with Vapor");
   const obsolete = /\btrail (?:turns\b|status\b[^;|&]*--(?:days|provider)\b)/;
-  const missingAccount = /\btrail fuel\b(?![^;|&]*--account\b)[^;|&]*--fee\b/;
+  // Keep flags on separate shell commands from satisfying one another.
+  const badOptions = text.split(/[;|&`]/).some((part) => {
+    const fuel = part.match(/\btrail fuel\b(.*)/)?.[1];
+    if (fuel && (/\B--month[= ]YYYY-MM\b/.test(fuel) ||
+        (/\B--fee\b/.test(fuel) && (!/\B--account\b/.test(fuel) || !/\B--month\b/.test(fuel))))) return true;
+    return /\btrail forecast --/.test(part) && !/\btrail forecast\b.* --account\b/.test(part);
+  });
   const missingPath = /\btrail sync\s+--(?:agy|claude|codex)(?:$|[;|&]|\s+--)/;
-  assert.ok(![obsolete, missingAccount, missingPath].some((pattern) => pattern.test(text)),
+  assert.ok(!badOptions && ![obsolete, missingPath].some((pattern) => pattern.test(text)),
     location + ": trail.commands needs the released CLI syntax");
+  assert.doesNotMatch(text, /\bvapor launch (?:claude|codex|agy)\b/,
+    location + ": cli.worktrees needs a Git worktree and a provider command");
+  assert.doesNotMatch(text, /\bvapor (?:pool|harness) add (?:claude|codex|agy)\b/,
+    location + ": cli.harness needs --id, --provider, and --label");
 }
 
 // Compare the complete published table with the same Trail source tree that
@@ -49,6 +139,7 @@ export function verifyTrailExamples(build, source) {
   for (const { id, vendor, label, harness, tier, ...base } of AGENT_RATE_MODELS) {
     const row = prices.providers[vendor.toLowerCase()][id];
     assert.deepEqual(base, rates(row), id);
+    if (!tier) assert.ok(!row.context_over_200k, id + " has an unmodeled legacy rate");
     assert.deepEqual(tier ? [tier] : [], (row.tiers ?? []).map((step) => {
       assert.equal(step.tier.type, "context");
       return { above: step.tier.size, ...rates(step) };
@@ -93,9 +184,40 @@ function samples(html) {
   return results;
 }
 
+// A Git hook can pass the caller's worktree, index, and Git directory to
+// child processes. Give Git and Cumulus the same isolated environment.
+function exampleCommand(cwd, command, args, input) {
+  return execFileSync(command, args, {
+    cwd, input, encoding: "utf8", stdio: "pipe",
+    env: {
+      PATH: process.env.PATH, LC_ALL: "C", GIT_ALLOW_PROTOCOL: "", GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull,
+    },
+  });
+}
+
+export function withExampleRepository({ registry, readme, guide, platforms }, replay) {
+  const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
+  try {
+    const git = (...args) => exampleCommand(dir, "git", args);
+    git("init", "--quiet", "--template=");
+    writeFileSync(join(dir, "cumulus.json"), registry);
+    writeFileSync(join(dir, "README.md"), readme);
+    writeFileSync(join(dir, "install.md"), guide);
+    writeFileSync(join(dir, "platforms.json"), platforms);
+    git("add", ".");
+    git("-c", "user.name=Example", "-c", "user.email=example@example.org", "commit", "-qm", "Sample release");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    replay(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Test the code a reader copies. Treat every block as data and invoke only
 // known arguments, even if a pull request changes the published commands.
-export function verifyExamples(build, run, source) {
+export function verifyExamples(build, source, binary = "cumulus") {
+  const run = (cwd, ...args) => exampleCommand(cwd, binary, args);
   const read = (path) => readFileSync(join(build, path), "utf8");
   const manifest = readFileSync(join(source, "Cargo.toml"), "utf8");
   assert.equal(manifest.match(/^version\s*=\s*"([^"]+)"$/m)?.[1], CUMULUS_VERSION);
@@ -112,8 +234,13 @@ export function verifyExamples(build, run, source) {
   const platforms = blocks.find((block) => block.startsWith("{") && block.includes('"os"'));
   const readme = blocks.find((block) => block.startsWith("<!-- claim[cli.platforms] -->"));
   const guide = blocks.find((block) => block.startsWith("# Install"));
+  const row = blocks.find((block) => block.startsWith("{") && block.includes('"targets"'));
+  const evidence = "Sample platforms.json lists macOS and Linux.";
+  const record = "cumulus record cli.platforms supported \\\n  --evidence '" + evidence + "' \\\n  > review.next.json";
   const output = run(build, "demo").trimEnd();
-  for (const code of [install, output, registry, readme, guide, platforms, "cumulus affected --since origin/main",
+  for (const code of [install, output, registry, readme, guide, platforms, row, record,
+    "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
+    "cumulus check --require-reviews\ncumulus chunks cli.platforms", "cumulus affected --since origin/main --changes-only",
     "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
     assert.ok(code && blocks.includes(code) && markdown.includes(code), "Missing Cumulus example in HTML or Markdown: " + code);
   }
@@ -123,21 +250,11 @@ export function verifyExamples(build, run, source) {
     assert.ok(article.includes("\n" + code + "\n"), "Missing Cumulus example in the article: " + code);
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
-  try {
-    const git = (...args) => execFileSync("git", args, { cwd: dir });
+  withExampleRepository({ registry, readme, guide, platforms }, (dir) => {
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
-    const affected = () => run(dir, "affected", "--since", "origin/main").trimEnd();
+    const affected = () => run(dir, "affected", "--since", "origin/main", "--changes-only").trimEnd();
     const check = () => run(dir, "check", "--since", "origin/main", "--summary");
-    git("init", "-q");
-    writeFileSync(join(dir, "cumulus.json"), registry);
-    writeFileSync(join(dir, "README.md"), readme);
-    writeFileSync(join(dir, "install.md"), guide);
-    writeFileSync(join(dir, "platforms.json"), platforms);
-    git("add", ".");
-    git("-c", "user.name=Example", "-c", "user.email=example@example.org", "-c", "commit.gpgsign=false", "commit", "-qm", "Sample release");
-    git("update-ref", "refs/remotes/origin/main", "HEAD");
     assert.deepEqual(initial, { os: ["macOS", "Linux"], color: "clay" });
     change({ color: "sand" });
     assert.equal(affected(), "", "Editing the color must leave the /os claim alone.");
@@ -150,7 +267,233 @@ export function verifyExamples(build, run, source) {
     writeFileSync(join(dir, "install.md"), guide + "\n\nBuild from source on Ubuntu.\n");
     assert.match(run(dir, "candidates"), /Ubuntu/);
     run(dir, "check");
+    writeFileSync(join(dir, "install.md"), guide);
+
+    const withDue = JSON.parse(registry);
+    withDue.claims.color = { statement: "The color is clay.", review: "Read the color.", maxAgeDays: 1,
+      sources: [{ path: "platforms.json", pointer: "/color" }], mentions: ["Linux"] };
+    writeFileSync(join(dir, "cumulus.json"), JSON.stringify(withDue));
+    assert.equal(affected(), output);
+    assert.match(run(dir, "affected", "--since", "origin/main"), /color .*first review due/);
+    assert.throws(check, (error) => error.status === 1 && /color .*first review due/.test(error.stdout));
+    writeFileSync(join(dir, "cumulus.json"), registry);
+    change({});
+    const config = JSON.parse(registry);
+    const target = JSON.parse(row);
+    const bullet = "- " + readme.split("\n")[1];
+    assert.deepEqual(target, { targets: [{ path: "README.md", quote: bullet.slice(2), context: "line" }] });
+    Object.assign(config.claims["cli.platforms"], target);
+    writeFileSync(join(dir, "cumulus.json"), JSON.stringify(config));
+    const edit = (neighbor, suffix = "") => writeFileSync(join(dir, "README.md"), neighbor + "\n" + bullet + suffix + "\n");
+    const requireReviews = () => run(dir, "check", "--require-reviews");
+    const chunks = () => run(dir, "chunks", "cli.platforms").trim().split("\n").map((line) => JSON.parse(line));
+    edit("- Install the CLI.");
+    const next = run(dir, "record", "cli.platforms", "supported", "--evidence", evidence);
+    assert.equal(JSON.parse(next)["cli.platforms"].evidence, evidence);
+    writeFileSync(join(dir, "cumulus.reviews.json"), next);
+    assert.equal(requireReviews(), "");
+    const before = chunks();
+    assert.equal(before.length, 2);
+    const current = before.find(({ path }) => path === "README.md");
+    assert.equal(current.text, bullet);
+    assert.equal(current.context, "line");
+    assert.equal(current.line, 2);
+    edit("- Download the release.");
+    assert.equal(requireReviews(), "");
+    assert.deepEqual(chunks(), before);
+    edit("- Download the release.", " On Linux only.");
+    assert.throws(requireReviews, (error) => error.status === 1 && /cli\.platforms/.test(error.stdout));
+    const after = chunks();
+    assert.ok(after.every(({ status }) => status === "review"));
+    assert.notEqual(after.find(({ path }) => path === "README.md").key, current.key);
+    assert.equal(after.find(({ path }) => path === "install.md").key, before.find(({ path }) => path === "install.md").key);
+    const packet = JSON.parse(run(dir, "prepare"));
+    assert.deepEqual(Object.keys(packet.decisions), ["cli.platforms"]);
+    const decision = packet.decisions["cli.platforms"];
+    assert.equal(decision.assessment, null);
+    assert.equal(decision.evidence, "");
+    decision.assessment = "inconclusive";
+    decision.evidence = "The sample release list does not establish the qualifier.";
+    const submit = () => exampleCommand(dir, binary, ["record-batch"], JSON.stringify(packet));
+    const proposed = JSON.parse(submit());
+    assert.equal(proposed["cli.platforms"].assessment, "inconclusive");
+    assert.equal(proposed["cli.platforms"].fingerprint, decision.fingerprint);
+    edit("- Download the release.", " On Linux ARM only.");
+    assert.throws(submit, (error) => error.status === 2 && !error.stdout && /evidence inputs changed/.test(error.stderr));
+    assert.equal(readFileSync(join(dir, "cumulus.reviews.json"), "utf8"), next);
+  });
+}
+
+// Use the same installed package as the web build. Compare the signed source
+// before running the local CLI. Never execute code scraped from a document.
+export function verifyMusicExamples(build, source) {
+  const read = (root, file) => readFileSync(join(root, file), "utf8");
+  const installed = createRequire(new URL("../apps/web/package.json", import.meta.url));
+  const pkg = dirname(installed.resolve("vapor-music/package.json"));
+  const version = JSON.parse(read(pkg, "package.json")).version;
+  assert.equal(version, JSON.parse(read(source, "package.json")).version);
+  const tool = "bin/vapor-music.mjs";
+  assert.equal(read(pkg, tool), read(source, tool));
+  const skill = read(build, "music/skill.md");
+  assert.equal(skill, read(source, "skill/SKILL.md"));
+  const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
+  const blocks = samples(read(build, "music/docs/index.html"));
+  const check = prefix + 'check "<link>"';
+  assert.ok(skill.includes(check));
+  assert.ok(blocks.includes(check + "\n" + prefix + "inspect - < piece.txt"));
+  assert.ok(blocks.includes(prefix + "new --context brief.json --style club --seed 7 > next.txt\n"
+    + prefix + "submit - --context brief.json --id take-7 < next.txt"));
+  const sample = skill.match(/^https:\/\/vapor\.town\/music\/v19\.\S+$/m)?.[0];
+  assert.ok(sample && sample.length <= 16384, "Expected a sample score in the Music skill");
+  const dir = mkdtempSync(join(tmpdir(), "music-site-"));
+  const cli = (args, input = "") => execFileSync(process.execPath, [join(pkg, tool), ...args], {
+    cwd: dir, input, encoding: "utf8", stdio: "pipe", timeout: 20_000,
+  }).trim();
+  try {
+    cli(["check", sample]);
+    const inspection = JSON.parse(cli(["inspect", "-"], sample));
+    assert.ok(inspection.tokens.length);
+    assert.deepEqual(inspection.diagnostics, []);
+    const brief = JSON.parse(cli(["dj-context", "-", "--at", "0"], sample));
+    brief.sessionId = "cumulus-demo";
+    writeFileSync(join(dir, "brief.json"), JSON.stringify(brief));
+    const next = cli(["new", "--context", "brief.json", "--style", "club", "--seed", "7"]);
+    const url = new URL(cli(["submit", "-", "--context", "brief.json", "--id", "take-7"], next));
+    assert.equal(url.origin, "https://vapor.town");
+    assert.match(url.pathname, /^\/music\/v19\./);
+    assert.equal(url.pathname, new URL(next).pathname);
+    assert.equal(url.searchParams.get("submit"), "1");
+    assert.equal(url.searchParams.get("session"), brief.sessionId);
+    assert.equal(url.searchParams.get("id"), "take-7");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// Run the installed reader, never a command from a guide. File paths in the
+// scratch project are fixed here so a changed recipe cannot direct a write.
+export function verifyVlintExamples(build, source) {
+  const installed = createRequire(import.meta.url);
+  const pkg = dirname(installed.resolve("@vaportown/vlint/package.json"));
+  const version = (root) => JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  const pin = version(pkg);
+  assert.equal(pin, version(source));
+  const playwright = version(dirname(installed.resolve("playwright-core/package.json")));
+  const read = (path) => readFileSync(join(build, path), "utf8");
+  const blocks = (slug, ...inline) => {
+    const path = slug ? "vlint/docs/" + slug : "vlint";
+    const html = read(path + "/index.html");
+    const markdown = read(path + ".md");
+    const code = marked.lexer(markdown).filter((token) => token.type === "code").map((token) => token.text);
+    assert.deepEqual(samples(html), code, path + " examples differ between HTML and Markdown");
+    for (const command of inline) {
+      assert.ok(html.includes("<code>" + command + "</code>") && markdown.includes("`" + command + "`"), path + " needs " + command);
+    }
+    return code;
+  };
+
+  const release = `${REPOS.vlint}/releases/download/v${pin}/vaportown-vlint-${pin}.tgz`;
+  const install = `npm install -D ${release} playwright-core@${playwright}\nnpx playwright-core install chromium`;
+  const look = "npx vlint look receipt --at narrow,phone";
+  assert.deepEqual(blocks(), [install + "\nnpx vlint look http://127.0.0.1:3000/ --at narrow,phone", RECEIPT_FINDING]);
+  const start = [
+    "npm init -y", install, "mkdir fixture",
+    "curl -fsS https://vapor.town/examples/receipt.html.txt -o fixture/receipt.html",
+    "curl -fsS https://vapor.town/examples/receipt.config.mjs -o vlint.config.mjs",
+    look,
+  ].join("\n");
+  const fix = ".receipt {\n  box-sizing: border-box;\n  width: 340px;\n  max-width: 100%;\n}";
+  assert.deepEqual(blocks("quickstart"), [start, RECEIPT_FINDING, fix, "npx vlint check receipt\nnpx vlint check fitted"]);
+  assert.ok(blocks("findings").includes(look));
+  assert.ok(blocks("for-coding-agents").includes(
+    "npx vlint snap receipt\nnpx vlint diff receipt\nnpx vlint check receipt\n" + look));
+  const mapCommands = [
+    "curl -fsS https://vapor.town/examples/receipt.journeys.json -o vlint.journeys.json",
+    "curl -fsS https://vapor.town/examples/receipt.walk.mjs -o receipt.walk.mjs",
+    "npx vlint map --summary",
+    "npx vlint map delivery",
+  ].join("\n");
+  assert.deepEqual(blocks("user-journeys"), [mapCommands, "npx vlint walk delivery"]);
+
+  const download = (name) => {
+    const text = read("examples/" + name);
+    assert.equal(text, readFileSync(new URL("../apps/web/public/examples/" + name, import.meta.url), "utf8"), name);
+    return text;
+  };
+  // Match both modules as text. Only pass fixed data to the installed reader.
+  const header = `export default {
+  app: { static: "fixture" },
+  views: ["narrow", "phone"],
+  states: {`;
+  assert.equal(download("receipt.config.mjs"), `// Run with vlint in a fresh directory that has fixture/receipt.html.
+${header}
+    receipt: "/receipt.html",
+    fitted: "/receipt.html#fit",
+  },
+};
+`);
+  const [setup] = blocks("setting-up", "npx vlint check --config open.mjs");
+  assert.equal(setup, `${header}
+    paper: {
+      url: "/receipt.html#fit",
+      javascript: false,
+      see: ["Order receipt", "$22.00"],
+    },
+    shipping: {
+      url: "/receipt.html#fit",
+      ready: "summary",
+      async steps(page) {
+        await page.locator("summary").click();
+      },
+      see: ["Standard delivery, 3 to 5 days", "$22.00"],
+    },
+  },
+};`);
+  const project = readConfig({
+    app: { static: "fixture" }, views: ["narrow", "phone"],
+    states: { receipt: "/receipt.html", fitted: "/receipt.html#fit" },
+  }, build);
+  assert.deepEqual(project.states.map(({ name, url }) => [name, url]), [["receipt", "/receipt.html"], ["fitted", "/receipt.html#fit"]]);
+  assert.deepEqual(project.views.map(({ name, width }) => [name, width]), [["narrow", 320], ["phone", 390]]);
+  const receipt = download("receipt.html.txt");
+  const walk = download("receipt.walk.mjs");
+  assert.match(receipt, /width: 340px;[^}]*}\s*\.receipt:target \{ max-width: 100%; \}/);
+  assert.match(receipt, /<main id="fit" class="receipt">/);
+  for (const text of ["Standard delivery, 3 to 5 days", "$22.00"]) {
+    assert.ok([receipt, setup, walk].every((file) => file.includes(text)), "Missing receipt text: " + text);
+  }
+  assert.match(walk, /import \{ openBrowser \} from "@vaportown\/vlint";/);
+  assert.match(walk, /const owned = await openBrowser\(\);/);
+  assert.match(walk, /JSON\.stringify\(owned\.receipt\)/);
+  assert.match(walk, /finally \{\s*await owned\.close\(\);/);
+
+  // Use inert stand-ins. The CLI validates sources and steps without loading the config or running a walk.
+  function checkMap(text, id, command, files, images) {
+    const recipe = JSON.parse(text);
+    assert.deepEqual(Object.keys(recipe.journeys), [id]);
+    const journey = recipe.journeys[id];
+    assert.deepEqual(journey.sources, files);
+    assert.deepEqual(journey.run, command);
+    assert.equal(journey.cwd, undefined);
+    assert.deepEqual(journey.steps.map((step) => step.image), images);
+    const dir = mkdtempSync(join(tmpdir(), "vlint-docs-"));
+    try {
+      mkdirSync(join(dir, "fixture"));
+      writeFileSync(join(dir, "vlint.journeys.json"), text);
+      for (const path of files) writeFileSync(join(dir, path), 'throw Error("map ran a replay")');
+      const map = (...args) => JSON.parse(exampleCommand(dir, process.execPath,
+        [join(pkg, "dist/cli.js"), "map", id, "--json", ...args]));
+      assert.deepEqual(map(), recipe);
+      const summary = map("--summary");
+      assert.deepEqual([summary.journeys, summary.steps, summary.images, summary.sources],
+        [1, images.length, images.filter(Boolean).length, files.length]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  checkMap(download("receipt.journeys.json"), "delivery", ["node", "receipt.walk.mjs"],
+    ["receipt.walk.mjs", "fixture/receipt.html"], ["receipt.png", "delivery.png", "closed.png"]);
+  const recipes = blocks("recipes", "npx vlint map --summary", "npx vlint walk estimate");
+  checkMap(recipes.find((code) => code.startsWith("{") && code.includes('"journeys"')),
+    "estimate", ["vlint", "check", "shipping"], ["vlint.config.mjs", "fixture/receipt.html"], [undefined]);
 }

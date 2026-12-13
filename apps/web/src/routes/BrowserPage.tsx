@@ -8,6 +8,7 @@ import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, REPOS } from "../data/product";
+import { BROWSER_EXAMPLES } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
@@ -104,53 +105,16 @@ export function BrowserPage() {
             <div className="hero-term-col">
               <Tabs
                 ariaLabel="Vapor Browser examples"
-                items={[
-                  {
-                    id: "signin",
-                    label: "Sign in once",
-                    content: (
-                      <TerminalFrame
-                        title="One time per site and profile"
-                        copyEventTarget="browser_signin"
-                        commands={[
-                          "vapor-browser login work https://console.example.com --message \"Sign in to the work console\"",
-                          "# Sign in and choose Return to agent.",
-                        ]}
-                      />
-                    ),
-                  },
-                  {
-                    id: "agent",
-                    label: "What an agent runs",
-                    content: (
-                      <TerminalFrame
-                        title="Any agent, any subscription"
-                        copyEventTarget="browser_agent"
-                        commands={[
-                          "vapor-browser open https://console.example.com --profile work",
-                          "vapor-browser snapshot tab_1        # compact @e1, @e2 refs + epoch",
-                          "vapor-browser click tab_1 @e7 --epoch 1",
-                          "vapor-browser screenshot tab_1 --out deploy.png",
-                        ]}
-                      />
-                    ),
-                  },
-                  {
-                    id: "handoff",
-                    label: "Human handoff & teach",
-                    content: (
-                      <TerminalFrame
-                        title="Handoff a prompt or record a reusable workflow"
-                        copyEventTarget="browser_handoff"
-                        commands={[
-                          'vapor-browser show tab_1 --wait --message "Enter the code from your authenticator"',
-                          "vapor-browser teach tab_1 --as check-staging",
-                          "vapor-browser run tab_1 check-staging",
-                        ]}
-                      />
-                    ),
-                  },
-                ]}
+                items={BROWSER_EXAMPLES.map(({ id, label, title, note, command, copyEventTarget }) => ({
+                  id,
+                  label,
+                  content: (
+                    <>
+                      <p className="ps-note" style={{ margin: "0 0 12px" }}>{note}</p>
+                      <TerminalFrame title={title} copyEventTarget={copyEventTarget} commands={[command]} />
+                    </>
+                  ),
+                }))}
               />
             </div>
           </div>
@@ -176,11 +140,14 @@ export function BrowserPage() {
               Record a workflow and review its replay
             </h2>
             <p className="section-lead">
-              Run <code>vapor-browser teach &lt;tabId&gt; --as &lt;name&gt;</code>{" "}
-              in a persistent profile. Choose <strong>Start teaching</strong> and
-              open deployment #184 in Staging. Choose <strong>Return to agent</strong>{" "}
-              to save or <strong>Cancel</strong> to discard. On replay, review each
-              step and click the indicated control.
+              On a test page in a persistent profile, run{" "}
+              <code>vapor-browser teach &lt;tabId&gt; --as &lt;name&gt;</code>.
+              Choose <strong>Start teaching</strong> and open deployment #184 in Staging.
+              Actions take effect as you demonstrate them. Choose <strong>Return to agent</strong>{" "}
+              to save or <strong>Cancel</strong> to discard the recording.{" "}
+              <Link to="/docs/$slug" params={{ slug: "vapor-browser" }} hash="workflows" className="sl-link">
+                Check the recording before replay.
+              </Link>
             </p>
           </div>
           <Suspense fallback={<p>Loading the example workspace…</p>}><WorkflowDemo /></Suspense>
@@ -275,7 +242,7 @@ export function BrowserPage() {
             }
           >
             <p>
-              Run <code>vapor-browser show tab_1 --wait</code> with your tab ID.
+              Run <code>vapor-browser show TAB_ID --wait</code> with the ID of the tab you inspected.
               Complete the step and choose <strong>Return to agent</strong>.
               Choose <strong>Cancel</strong> to hide the window and tell the agent
               you stopped.{" "}
@@ -307,14 +274,15 @@ export function BrowserPage() {
                 Zero browser extensions and zero Chrome remote-debugging ports.
               </li>
               <li>
-                Accepts commands only from local CLI and MCP tools on your Mac (
+                By default, listens on your Mac at the loopback address (
                 <code>127.0.0.1:7846</code>), blocking websites open in Safari
                 or Chrome from driving your signed-in profiles via
                 Origin, Sec-Fetch-Site, and Host header checks.
               </li>
               <li>
-                Inspect or close tabs from Vapor for Mac. Hidden tabs expire
-                after 30 idle minutes by default. Tabs waiting for you stay open.
+                Inspect or close active tabs from Vapor.app. The default idle
+                timeout is 30 minutes. Visible, minimized, busy, and handoff
+                tabs stay open.
               </li>
             </ul>
           </FeatureRow>
@@ -385,9 +353,9 @@ export function BrowserPage() {
             <div className="sl-cli-list">
               <div className="sl-cli-item">
                 <div className="sl-cli-caption">
-                  Snapshots label every clickable control with a ref such as{" "}
-                  <code>@e1</code> and stamp a page version number (
-                  <code>--epoch</code>).
+                  This example uses <code>tab_1</code>. Use the ID returned by{" "}
+                  <code>open</code> and inspect the page. A snapshot lists controls
+                  and the page version.
                 </div>
                 <pre className="sl-code-surface">
                   <span className="sl-code-prompt">$ </span>
@@ -395,31 +363,39 @@ export function BrowserPage() {
                   <span className="sl-code-flag">tab_1</span>
                   {"\n"}
                   <span className="sl-code-out">
-                    epoch 3 · @e1 link &quot;Deployments&quot; · @e2 button &quot;Redeploy&quot; …
+                    epoch 3 · @e1 link &quot;Deployments&quot; …
                   </span>
                 </pre>
               </div>
               <div className="sl-cli-item">
                 <div className="sl-cli-caption">
-                  Navigations and new snapshots bump that version number,
-                  rejecting outdated clicks before they hit the wrong button.
+                  Use the link reference and epoch from your latest snapshot.
+                  Another snapshot or a navigation invalidates the old references.
                 </div>
                 <pre className="sl-code-surface">
                   <span className="sl-code-prompt">$ </span>
                   <span className="sl-code-cmd">vapor-browser click</span>{" "}
-                  <span className="sl-code-flag">tab_1 @e2 --epoch 3</span>
+                  <span className="sl-code-flag">tab_1 @e1 --epoch 3</span>
                 </pre>
               </div>
               <div className="sl-cli-item">
                 <div className="sl-cli-caption">
-                  Record a human demonstration once, then list or replay saved
-                  workflows in that tab.
+                  After teaching returns <code>learned</code>, list the workflows
+                  for this site and profile. Check the name and confirm that{" "}
+                  <code>matchesPage</code> is true.
                 </div>
                 <pre className="sl-code-surface">
                   <span className="sl-code-prompt">$ </span>
                   <span className="sl-code-cmd">vapor-browser capabilities</span>{" "}
                   <span className="sl-code-flag">tab_1</span>
-                  {"\n"}
+                </pre>
+              </div>
+              <div className="sl-cli-item">
+                <div className="sl-cli-caption">
+                  Start replay only after you verify the recording. Review each step
+                  and click the indicated control yourself.
+                </div>
+                <pre className="sl-code-surface">
                   <span className="sl-code-prompt">$ </span>
                   <span className="sl-code-cmd">vapor-browser run</span>{" "}
                   <span className="sl-code-flag">tab_1 check-staging</span>

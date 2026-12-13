@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { FORUM_NAV_ITEMS, type ForumNavItem } from "./forum-nav";
+import { checkBrowserHandoff } from "./browser-handoff";
 
 export interface ForumThreadSpec extends ForumNavItem {
   readonly questionHeading: string;
@@ -75,15 +76,25 @@ CARGO_TARGET_DIR="$PWD/target" cargo check --offline`,
     example: "A site asks for a passkey during a staging check. The prompt closes and the browser reports an error. The agent can see a sign-in page again.",
     steps: [
       "That exception has several possible causes. For example, the user may have canceled the request or the operation may have timed out. Check the exact site, selected account, and method the site offered before trying again.",
-      "Use the actual tab ID from the first command in place of tab_1. Ask the person to complete the challenge in the native window. After Return to agent, check that the expected site, account, and workspace are visible.",
+      "A hidden Vapor Browser tab can return NotAllowedError when the passkey needs confirmation. Run the example in a Mac terminal. Choose the number beside the staging tab with the expected address. Press Return without a number to stop.",
+      "Ask the person to complete the challenge in the native window. The example reads the page only after Return to agent. Check the site, account, and workspace in the snapshot before continuing.",
       "If the site requires a sign-in method unavailable in this browser, stop and use an approved browser for that step. A successful sign-in elsewhere may leave the agent’s profile signed out.",
     ],
     codeBlock: {
       title: "Pause work in the current tab",
       lang: "bash",
-      code: `vapor-browser tabs --profile staging
-vapor-browser show tab_1 --wait --message "Check the site and complete the sign-in."
-vapor-browser snapshot tab_1`,
+      code: `(
+  tabs=$(vapor-browser tabs --profile staging) || exit 1
+  printf '%s' "$tabs" | plutil -p - || exit 1
+  printf 'Staging tab number: '
+  IFS= read -r n || exit 1
+  [[ "$n" =~ ^[0-9]+$ ]] || exit 1
+  tab=$(printf '%s' "$tabs" | plutil -extract "$n.tabId" raw -expect string - |
+    awk 'END { if (NR == 1 && /^tab_[0-9]+$/) print }')
+  test -n "$tab" || exit 1
+${checkBrowserHandoff('vapor-browser show "$tab" --wait --message "Check the site and complete the staging sign-in."')}
+  vapor-browser snapshot "$tab"
+)`,
     },
     keptDecision: "Keep the challenge in the browser. Resume only after confirming the destination and account.",
     relatedDocSlug: "authenticated-browser-workflows-and-human-handoff",

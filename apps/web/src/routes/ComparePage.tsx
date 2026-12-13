@@ -57,7 +57,7 @@ export function ComparePage() {
           <div className="eyebrow-quiet">Head-to-head guides</div>
           <div className="section-head">
             <h2 className="section-title">
-              Compare tools for a specific task
+              Compare tools by use case
             </h2>
             <p className="section-lead">
               Pick a pair of coding clients, compare ways to test a browser, or

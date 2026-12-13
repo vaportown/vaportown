@@ -94,7 +94,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-models",
       label: "Model Token Pricing (/models)",
-      description: "Four-bucket prompt-cache rates, 200K context cliffs, and subscription break-even tables",
+      description: "Compare input, cache, and output rates with subscription costs",
       group: "Pages",
       keywords: ["models", "token pricing", "opus", "sonnet", "codex", "gemini", "cache"],
       onSelect: () => go("/models"),

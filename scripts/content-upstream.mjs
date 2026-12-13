@@ -8,8 +8,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { inventory, sourceRepos } from "./content-review.mjs";
-import { checkout, pins, registry, releaseTag } from "./verify-content.mjs";
+import { routeOf, scopeOf } from "./content-leads.mjs";
+import { previewRows, stagePublished } from "./content-review.mjs";
+import { checkout, pins, registry, releaseTag, sourceRepos } from "./content-pins.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -46,31 +47,69 @@ export async function latest(alias, get = request) {
   return { tag, commit };
 }
 
+// The reset guide runs the installer tracked on main. Compare its source,
+// never a mutable release or the bytes of a downloaded artifact.
+export async function latestSource(alias, get = request) {
+  assert.ok(Object.hasOwn(pins, alias) && pins[alias].branch === "main", "Choose a source branch");
+  const api = "https://api.github.com/repos/vaportown/" + sourceRepos[alias];
+  const commit = (await get(api + "/commits/refs/heads/main", "application/vnd.github.sha")).trim();
+  assert.match(commit, /^[0-9a-f]{40}$/, "Expected a source commit");
+  return { commit };
+}
+
 const product = { vapor: "Vapor(?: CLI)?", mac: "Vapor for Mac", browser: "Vapor Browser",
-  trail: "Vapor Trail", vlint: "vlint", cumulus: "Cumulus" };
+  music: "Vapor Music", trail: "Vapor Trail", vlint: "vlint", cumulus: "Cumulus" };
 const location = ({ document, extractedLine }) => ({ document, extractedLine });
 
-// Put copyable install instructions ahead of dated examples and feed copies.
-function priority(row) {
-  if (/^(blog\/|buildlog|llms)/.test(row.document)) return 3;
-  if (row.text.includes("gh release download") || row.text.includes("/releases/download/")) return 0;
-  return row.document.endsWith(".md") ? 1 : 2;
+// A source citation can drift even without a watch. Match the version on
+// the named product or repository, including a second link on the same line.
+const number = String.raw`v?(\d{1,9}\.\d{1,9}\.\d{1,9})\b(?![-+]|\.\d)`;
+const byName = Object.values(product).join("|");
+const versionedProduct = new RegExp(String.raw`\b(?:${byName})\s+${number}`, "i");
+
+function versionReferences(alias, tag, rows) {
+  if (!tag) return [];
+  const repo = "vaportown/" + sourceRepos[alias];
+  const file = String.raw`https://(?:github\.com/${repo}/(?:blob|tree|raw)/|raw\.githubusercontent\.com/${repo}/)(?:refs/tags/)?`;
+  const patterns = [
+    ["download", String.raw`https://github\.com/${repo}/releases/download/${number}`],
+    ["download", String.raw`\bgh release download\s+${number}(?=[^\r\n]*\s(?:--repo|-R)[= ]${repo}(?:\s|$))`],
+    ["citation", file + number],
+    ["mention", String.raw`https://github\.com/${repo}/releases/tag/${number}`],
+    ["mention", String.raw`\b${product[alias]}\s+${number}`],
+  ].map(([kind, source]) => ({ kind, re: new RegExp(source, "gi") }));
+  const bare = new RegExp(String.raw`\b${number}`, "gi");
+  const leads = [];
+  for (const row of rows) {
+    if (!row.signals.includes("version")) continue;
+    const hits = [];
+    for (const { kind, re } of patterns) {
+      for (const match of row.text.matchAll(re)) hits.push({ kind, pinned: "v" + match[1] === tag });
+    }
+    // Keep the fallback for a watched passage such as "Requires v1.2.3".
+    // Do not attribute a different project's named version to this product.
+    if (!hits.length && row.watches.length && !versionedProduct.test(row.text) &&
+        !/github(?:usercontent)?\.com\/|--repo[= ]/.test(row.text) &&
+        [...row.text.matchAll(bare)].some((match) => "v" + match[1] === tag)) {
+      hits.push({ kind: "mention", pinned: true });
+    }
+    if (hits.length) {
+      const hit = hits.find((h) => h.pinned) ?? hits[0];
+      leads.push({ ...location(row), ...hit, scope: scopeOf(row.document) });
+    }
+  }
+  const rank = (lead) => (lead.scope === "current" ? 0 : lead.scope === "feed" ? 10 : 5)
+    + (lead.kind === "download" ? 0 : lead.document.endsWith(".md") ? 1 : 2);
+  return leads.sort((a, b) => rank(a) - rank(b));
 }
 
 export function passagesFor(alias, tag, rows, affected) {
-  // A version in an install command may change even if every selector stayed true.
-  const version = new RegExp("\\bv?" + tag.slice(1).replaceAll(".", "\\.") + "\\b");
-  const named = new RegExp("\\b" + product[alias] + " v?\\d+\\.\\d+\\.\\d+\\b|" +
-    "vaportown/" + sourceRepos[alias] + "(?:/releases/|\\s|$)", "i");
-  const leads = rows.filter((row) => row.signals.includes("version") &&
-    ((row.watches.length && version.test(row.text)) || named.test(row.text)));
-  leads.sort((a, b) => priority(a) - priority(b));
   return {
     claims: affected.map(({ id, status, reasons }) => ({
       id, status, reasons,
       passages: rows.filter((row) => row.watches.includes(id)).map(location),
     })),
-    versionLeads: leads.map(location),
+    versionLeads: versionReferences(alias, tag, rows),
   };
 }
 
@@ -109,26 +148,31 @@ export async function compare(alias, pin, candidate, {
     }
     const expected = Object.fromEntries(Object.keys(claims).filter((id) => claims[id].mentions?.length)
       .map((id) => [id, routes[id]]));
-    inventory(build, out, { claims }, (cwd) => JSON.parse(run(cwd, "scan", "--json", ...bindings)), expected);
+    const stage = stagePublished(build, out, { claims }, expected, { subset: true });
+    const { rows, pending } = previewRows(stage, JSON.parse(run(out, "scan", "--json", ...bindings)), expected);
 
     // Pin first so every old blob is available locally when Cumulus reads Git history.
     await select(candidate);
-    const affected = JSON.parse(run(out, "affected", "--in", alias, "--since", pin.commit, "--summary", "--json", ...bindings));
-    const rows = readFileSync(join(out, "passages.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-    return passagesFor(alias, pin.tag, rows, affected);
+    const affected = JSON.parse(run(out, "affected", "--in", alias, "--since", pin.commit,
+      "--changes-only", "--summary", "--json", ...bindings));
+    const impact = passagesFor(alias, pin.tag, rows, affected);
+    return pending.length ? { ...impact, pending } : impact;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-export async function inspect(alias, lookup = latest, impact = compare) {
+export async function inspect(alias, lookup, impact = compare) {
   assert.ok(Object.hasOwn(pins, alias), "Unknown source alias");
   const pin = pins[alias];
-  if (!pin.tag) return { alias, pin, status: "locked" };
+  if (!pin.tag && !pin.branch) return { alias, pin, status: "locked" };
   let release;
   try {
-    release = await lookup(alias);
-    if (release.tag === pin.tag) {
+    release = await (lookup ?? (pin.branch ? latestSource : latest))(alias);
+    if (pin.branch) {
+      assert.match(release.commit, /^[0-9a-f]{40}$/, "Expected a source commit");
+      if (release.commit === pin.commit) return { alias, pin, release, status: "unchanged" };
+    } else if (release.tag === pin.tag) {
       assert.equal(release.commit, pin.commit, "Reviewed tag points to a different commit");
       return { alias, pin, release, status: "unchanged" };
     }
@@ -153,7 +197,25 @@ function print(row) {
   };
   for (const claim of row.claims) show(claim.id + " " + claim.reasons.join(", "), claim.passages);
   if (!row.claims.length) console.log("  No selected values changed.");
-  show("Version references to review", row.versionLeads);
+  if (row.pending?.length) console.log("  Reviews due at the pinned release", row.pending.join(", "));
+  const refs = row.versionLeads;
+  const current = refs.filter((r) => r.scope === "current");
+  const examples = (label, items) => {
+    if (!items.length) return;
+    // Keep Markdown first when the same route has a link in both formats.
+    const routes = new Map();
+    for (const item of items) {
+      const key = routeOf(item.document);
+      if (!routes.has(key)) routes.set(key, item);
+    }
+    show(label + " (routes)", [...routes.values()]);
+  };
+  examples("Download commands and links", current.filter((r) => r.kind === "download"));
+  examples("Pinned source citations", current.filter((r) => r.kind === "citation" && r.pinned));
+  examples("Other mentions of the pin", current.filter((r) => r.kind === "mention" && r.pinned));
+  examples("Other versions", current.filter((r) => !r.pinned && r.kind !== "download"));
+  console.log("  Version references", refs.length, "including", refs.length - current.length,
+    "in history, reference pages, aliases, or feeds. Use --json for every location.");
 }
 
 if (import.meta.main) {

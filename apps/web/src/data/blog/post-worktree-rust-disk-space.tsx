@@ -38,7 +38,7 @@ This happens with [Claude Code worktrees](https://code.claude.com/docs/en/worktr
 lab=$(mktemp -d)
 printf 'Lab directory: %s\\n' "$lab"
 cd "$lab"
-unset CARGO_TARGET_DIR CARGO_BUILD_BUILD_DIR
+unset CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR CARGO_BUILD_BUILD_DIR
 cargo new --quiet --vcs git --lib ledger
 cd ledger
 git add Cargo.toml src/lib.rs .gitignore

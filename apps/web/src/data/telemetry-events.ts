@@ -133,7 +133,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     account_signed_in: { summary: "This installation signed in to a vapor.town account.", props: {} },
     account_signed_out: { summary: "This installation signed out of its vapor.town account.", props: {} },
     $identify: {
-      summary: "Links this installation's install id to your vapor.town account id once, at sign-in.",
+      summary: "Can link earlier events from this installation to your user ID after you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
@@ -145,9 +145,8 @@ const NATIVE_CLIENT: TelemetryClient = {
         handled: BOOL,
       },
     },
-    // posthog-ios emits this whenever a flag is read; Vapor serves no remote flags, so it carries no user data.
     $feature_flag_called: {
-      summary: "Sent by the iOS analytics library when it reads a feature flag; Vapor serves none.",
+      summary: "Accepted for SDK compatibility. Vapor serves no remote feature flags.",
       props: { $feature_flag: NAME, $feature_flag_response: BOOL },
     },
   },
@@ -191,7 +190,7 @@ const WEB_CLIENT: TelemetryClient = {
   events: {
     $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
     $identify: {
-      summary: "Links a browser tab to your vapor.town account id once, when you are signed in.",
+      summary: "Links a browser tab to your vapor.town account ID when you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {

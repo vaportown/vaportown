@@ -282,7 +282,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
         status: "enforced",
         defectLabel: "Distorted or broken media brick inside masonry column",
         expectedSignal:
-          "vlint reports any masonry image stretched more than 8% off its natural aspect ratio or failing to load.",
+          "vlint reports failed loads. For a stretch of more than 8% under object-fit: fill, the stretch check skips SVG URLs and needs both content dimensions to exceed 24px.",
       },
       {
         finding: "overlap",
@@ -1291,9 +1291,9 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       {
         finding: "image",
         status: "enforced",
-        defectLabel: "Image rendered more than 8% off its natural aspect ratio",
+        defectLabel: "A stretch of more than 8% under object-fit: fill",
         expectedSignal:
-          "vlint compares rendered box proportions against naturalWidth/naturalHeight and flags distortion above 8%.",
+          "vlint compares the content box with the natural aspect ratio. The stretch check skips SVG URLs and needs both content dimensions to exceed 24px.",
       },
       {
         finding: "layout-shift",

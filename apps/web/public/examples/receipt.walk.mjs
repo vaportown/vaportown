@@ -2,13 +2,14 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromium } from "playwright-core";
+import { openBrowser } from "@vaportown/vlint";
 
 const directory = process.env.VLINT_WALK_DIR;
 assert.ok(directory, "Run this example with vlint walk delivery");
-const browser = await chromium.launch();
+const owned = await openBrowser();
 try {
-  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  console.log(JSON.stringify(owned.receipt));
+  const page = await owned.browser.newPage({ viewport: { width: 320, height: 640 } });
   const file = pathToFileURL("fixture/receipt.html");
   file.hash = "fit";
   await page.goto(file.href);
@@ -29,5 +30,5 @@ try {
   await toggle.press("Enter");
   await capture("closed", false);
 } finally {
-  await browser.close();
+  await owned.close();
 }

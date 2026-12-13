@@ -4,6 +4,13 @@
 import { REPOS } from "./product";
 
 export const MAC_TITLE = "Run coding agents from the Mac menu bar";
+export const MAC_SECTIONS = {
+  tour: "Find the session that needs you",
+  missions: "Follow a Mission across sessions",
+  ios: "Reply from iPhone",
+  routing: "Choose a Rex tab",
+  install: "Install on a new Mac",
+} as const;
 export const STUDIO_TITLE = "Choose a Vapor tool for your work";
 export const STUDIO_LEAD =
   "Run a session from your terminal or the Mac menu bar. Add a browser when the work needs a sign-in, or use Trail to see what the session cost.";
@@ -66,7 +73,7 @@ export const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Available",
     tone: "live",
     summary:
-      "Edit a melody or a drum pattern in the browser. Hear the change, send a link that contains the score, or take the notes into a sequencer as MIDI.",
+      "Play a melody or a beat in your browser. Save the notes as MIDI or share a link that contains the score. Check the link for your prompt before sharing.",
     externalPath: "/music",
     cta: "Open Vapor Music",
     repo: REPOS.music,

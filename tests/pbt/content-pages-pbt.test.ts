@@ -1,0 +1,341 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import fc from "fast-check";
+import { marked } from "marked";
+import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
+import { vocabComparisonPath, vocabTermPath } from "@vaportown/contracts";
+import { renderVocabComparisonMarkdown, renderVocabIndexMarkdown, renderVocabSkillMarkdown, renderVocabTermMarkdown } from "@vaportown/domain";
+import { VOCAB_COMPARISONS, VOCAB_TERMS, VOCAB_TERM_MAP } from "../../apps/web/src/data/vocab/index.ts";
+import { DIAGRAM_CATALOG } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
+import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
+import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
+import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
+import { musicSitemapPaths } from "../../apps/web/src/music-route.ts";
+import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
+import { COMPARE_PAGES } from "../../apps/web/src/data/comparisons.ts";
+import { DOC_PAGES } from "../../apps/web/src/data/docs.ts";
+import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/data/forum-threads.ts";
+import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
+import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
+import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
+import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
+import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
+import {
+  RECEIPT_FINDING,
+  VLINT_DOC_PAGES,
+  VLINT_INSTALL,
+  VLINT_OVERVIEW,
+  getVlintDocBySlug,
+  renderVlintDocMarkdown,
+  renderVlintSections,
+} from "../../apps/web/src/data/vlint-docs.ts";
+import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } from "../../apps/web/src/data/vlint-nav.ts";
+
+const origin = "https://vapor.town";
+type Node = DefaultTreeAdapterMap["node"];
+
+function text(node: Node): string {
+  if ("value" in node) return node.value;
+  return "childNodes" in node ? node.childNodes.map(text).join("") : "";
+}
+
+function elements(node: Node, tag: string): DefaultTreeAdapterMap["element"][] {
+  if ("tagName" in node && node.tagName === tag) return [node];
+  return "childNodes" in node ? node.childNodes.flatMap((child) => elements(child, tag)) : [];
+}
+
+function tableRows(html: string) {
+  return elements(parseFragment(html), "tbody").map((body) =>
+    elements(body, "tr").map((row) => elements(row, "td").map(text)),
+  );
+}
+
+test("each related guide and calculator link resolves in the public catalog", () => {
+  const docs = new Set(DOC_PAGES.map((item) => item.slug));
+  const tools = new Set(TOOL_NAV_ITEMS.map((item) => item.slug));
+  const missing: string[] = [];
+  const routes = new Set([
+    ...Object.keys(ROUTE_PAGE_META),
+    ...musicSitemapPaths(),
+    ...COMPARE_PAGES.map((page) => page.path),
+    ...BLOG_NAV_ITEMS.map((post) => "/blog/" + post.slug),
+    ...DOC_PAGES.map((page) => page.path),
+    ...TOOL_NAV_ITEMS.map((page) => page.path),
+  ]);
+  for (const page of COMPARE_PAGES) {
+    assert.ok(page.related.length > 0, page.path);
+    for (const [, path] of page.related) {
+      if (!routes.has(path)) missing.push(page.path + " -> " + path);
+    }
+  }
+  for (const page of [...FORUM_THREADS, ...MODEL_PAGES, ...TEMPLATE_PAGES]) {
+    if (!docs.has(page.relatedDocSlug)) missing.push(page.path + " -> /docs/" + page.relatedDocSlug);
+    if (!tools.has(page.relatedToolSlug)) missing.push(page.path + " -> /tools/" + page.relatedToolSlug);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("each diagram offers its exact source with JavaScript off", async () => {
+  const bundle = await loadBlogBundle();
+  const pages = DOC_PAGES.filter((p) => p.sections.some((s) => s.diagram));
+  assert.ok(pages.length > 0);
+  for (const page of pages) {
+    const root = parseFragment(renderLandingRouteHtml(page.path, bundle));
+    const figures = elements(root, "figure").filter((el) => el.attrs.some((a) => a.value === "diagram-frame"));
+    const charts = page.sections.flatMap((s) => s.diagram ? [s.diagram.chart] : []);
+    assert.equal(figures.length, charts.length, page.path);
+    for (const [index, figure] of figures.entries()) {
+      assert.equal(elements(figure, "button").length, 0, page.path);
+      assert.ok(elements(figure, "svg").length > 0, page.path);
+      const [details] = elements(figure, "details");
+      assert.ok(details, page.path);
+      assert.equal(elements(details, "summary").map(text).join(""), "Diagram source");
+      const chart = charts[index]!;
+      assert.ok(Object.hasOwn(DIAGRAM_CATALOG, chart));
+      assert.deepEqual(JSON.parse(elements(details, "pre").map(text).join("")),
+        DIAGRAM_CATALOG[chart as keyof typeof DIAGRAM_CATALOG], page.path);
+    }
+  }
+});
+
+test("the review example allows a recommendation and the supervised launch turns it off", async () => {
+  const bundle = await loadBlogBundle();
+  const path = "/docs/claude-code-auto-mode-and-permission-guardrails";
+  const root = parseFragment(renderLandingRouteHtml(path, bundle));
+  const commands = elements(root, "pre").flatMap((block) => text(block).split("\n"))
+    .filter((line) => line.startsWith("vapor claude "));
+  assert.deepEqual(commands, [
+    "vapor claude --permission-mode default --no-auto-approve --approvals off",
+    "vapor claude --permission-mode default --approvals review",
+  ]);
+  assert.ok(text(root).includes("VAPOR_AUTO_APPROVE=0"));
+});
+
+test("copying Mission setup cannot race the interview with a list of saved Missions", async () => {
+  const bundle = await loadBlogBundle();
+  for (const path of ["/docs/missions", "/blog/always-on-agent-harnesses-market-map", "/compare/openclaw-vs-hermes-agent-vs-vapor"]) {
+    const root = parseFragment(renderLandingRouteHtml(path, bundle));
+    const blocks = elements(root, "pre").map(text);
+    const setup = blocks.filter((block) => block.includes("vapor mission setup"));
+    assert.equal(setup.length, 1, path);
+    assert.ok(setup[0]!.trimEnd().endsWith("vapor mission setup"), path);
+    assert.ok(blocks.some((block) => block.includes("vapor mission list")), path);
+    assert.match(text(root), /agent saves (?:the Mission|it)/i, path);
+  }
+});
+
+test("public downloads render a reading view with the same vocabulary examples and comparisons", async () => {
+  const bundle = await loadBlogBundle();
+  const read = (route: string, md: string) => {
+    const root = parseFragment(renderLandingRouteHtml(route, bundle, md));
+    const headings = elements(root, "h1").map(text);
+    assert.deepEqual(headings, [md.match(/^# (.+)$/m)?.[1]], route);
+    assert.ok(elements(root, "a").some((a) => a.attrs.some((p) => p.name === "href" && p.value === route + ".md")), route);
+    return root;
+  };
+  const index = read("/vocab", renderVocabIndexMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, origin));
+  const routes = new Set(elements(index, "a").map((a) => a.attrs.find((p) => p.name === "href")?.value));
+  const skill = read("/vocab/skill", renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, origin));
+  assert.ok(!text(skill).includes("name: vapor-design-vocab"));
+  assert.ok(text(skill).includes("Core operating rules"));
+  for (const term of VOCAB_TERMS) {
+    const route = vocabTermPath(term);
+    assert.ok(routes.has(route), route);
+    const md = renderVocabTermMarkdown(term, origin, VOCAB_TERM_MAP);
+    const html = read(route, md);
+    assert.ok(text(html).includes(term.agentPrompts.verifyCmd), route);
+    const rules = elements(html, "tr").map((row) => elements(row, "td").map(text));
+    for (const rule of term.raRules) {
+      assert.ok(rules.some(([kind, status]) => kind === rule.finding && status === rule.status), route + " " + rule.finding);
+    }
+  }
+  for (const comparison of VOCAB_COMPARISONS) {
+    const route = vocabComparisonPath(comparison.slug);
+    assert.ok(routes.has(route), route);
+    const md = renderVocabComparisonMarkdown(comparison, origin, VOCAB_TERM_MAP);
+    assert.ok(text(read(route, md)).includes("Decision rule"), route);
+  }
+  assert.throws(() => renderLandingRouteHtml("/vocab/example", bundle, "No title"), /title/i);
+  for (const stream of [bundle.DOC_PAGES, bundle.VLINT_DOC_PAGES]) {
+    const first = stream[0];
+    const indexPath = first.path.slice(0, first.path.lastIndexOf("/"));
+    assert.equal(renderLandingRouteHtml(indexPath, bundle), renderLandingRouteHtml(first.path, bundle));
+  }
+});
+
+test("the pricing reading view and download carry the same plan limits and features", async () => {
+  const bundle = await loadBlogBundle();
+  const html = renderLandingRouteHtml("/pricing", bundle);
+  const md = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/pricing");
+  assert.ok(html && md);
+  const pro = PRO_FEATURES.map(({ title, detail }) => title + ". " + detail);
+  for (const document of [html, marked.parse(md.content, { async: false })]) {
+    const root = parseFragment(document);
+    assert.ok(text(root).includes(CLI_TERMS));
+    assert.ok(text(root).includes(TRIAL_SUMMARY));
+    const groups = elements(root, "ul").map((list) => elements(list, "li").map(text));
+    const start = groups.findIndex((items) => items[0] === FREE_FEATURES[0]);
+    assert.ok(start >= 0);
+    assert.deepEqual(groups[start], [...FREE_FEATURES]);
+    assert.deepEqual(groups[start + 1], pro);
+  }
+});
+
+test("every public Forum thread has a static question, answer, decision, and working links", async () => {
+  const bundle = await loadBlogBundle();
+  const home = renderLandingRouteHtml("/forum", bundle);
+  assert.ok(home);
+  const index = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/forum");
+  assert.ok(index);
+  const links = (html: string) => elements(parseFragment(html), "a")
+    .map((a) => new URL(a.attrs.find(({ name }) => name === "href")!.value, origin).pathname);
+  for (const thread of FORUM_THREADS) {
+    for (const [html, target] of [[home, thread.path], [marked.parse(index.content, { async: false }), thread.mdPath]] as const) {
+      assert.ok(links(html).includes(target), target);
+      assert.match(text(parseFragment(html)), /Forum on the connected host/);
+    }
+    const html = renderLandingRouteHtml(thread.path, bundle);
+    assert.ok(html, thread.path);
+    for (const doc of [html, marked.parse(renderForumThreadMarkdown(thread, origin), { async: false })]) {
+      const root = parseFragment(doc);
+      assert.deepEqual(elements(root, "h1").map(text), [thread.title]);
+      const body = text(root).replace(/\s+/g, " ");
+      for (const part of [thread.questionHeading, thread.example, ...thread.steps, thread.keptDecision]) {
+        assert.ok(body.includes(part.replace(/\s+/g, " ")), thread.slug + " " + part.slice(0, 45));
+      }
+      const code = thread.codeBlock;
+      if (code) assert.ok(elements(root, "pre").some((block) => text(block).trim() === code.code.trim()));
+      assert.ok(links(doc).includes("/tools/" + thread.relatedToolSlug));
+      assert.ok(links(doc).includes("/docs/" + thread.relatedDocSlug));
+    }
+  }
+});
+
+test("every template publishes its test command and each file in HTML and Markdown", async () => {
+  const bundle = await loadBlogBundle();
+  const index = renderLandingRouteHtml("/templates", bundle);
+  assert.ok(index, "templates index");
+  const listings = elements(parseFragment(index), "a").map((a) => a.attrs.find(({ name }) => name === "href")?.value);
+  for (const page of TEMPLATE_PAGES) {
+    assert.ok(listings.includes(page.path), page.path);
+    const html = renderLandingRouteHtml(page.path, bundle);
+    assert.ok(html, page.path);
+    const expected = page.files.map(({ content }) => content);
+    if (page.testCommand) expected.push(page.testCommand);
+    for (const document of [html, marked.parse(formatTemplatePageMarkdown(page), { async: false })]) {
+      const root = parseFragment(document);
+      assert.deepEqual(elements(root, "h1").map(text), [page.title], page.path);
+      const blocks = elements(root, "pre").map((pre) => text(pre).trimEnd());
+      for (const code of expected) assert.ok(blocks.includes(code.trimEnd()), page.path + " " + code.slice(0, 35));
+    }
+  }
+});
+
+test("vlint publishes one overview and the same guides in navigation, Markdown, and HTML without JavaScript", async () => {
+  const bundle = await loadBlogBundle();
+  const markdown = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/vlint")?.content;
+  assert.ok(markdown);
+  const html = renderLandingRouteHtml("/vlint", bundle);
+  const { title, description } = VLINT_OVERVIEW;
+  for (const document of [html, marked.parse(markdown, { async: false })]) {
+    const root = parseFragment(document);
+    assert.deepEqual(elements(root, "h1").map(text), [title]);
+    assert.equal(text(root).split(title).length, 2);
+    assert.equal(text(root).split(description).length, 2);
+    const blocks = elements(root, "pre").map((block) => text(block).trimEnd());
+    assert.ok(blocks.includes(VLINT_INSTALL.npm));
+    assert.ok(blocks.includes(RECEIPT_FINDING));
+  }
+  const index = renderVlintStandaloneLlmsTxt(origin);
+  assert.deepEqual(VLINT_DOC_PAGES.map(({ lead, sections, ...metadata }) => metadata), VLINT_NAV_ITEMS);
+  assert.equal(new Set(VLINT_NAV_ITEMS.map((item) => item.slug)).size, VLINT_NAV_ITEMS.length);
+  for (const doc of VLINT_DOC_PAGES) {
+    const link = `[${doc.title}](${origin}${doc.mdPath})`;
+    assert.ok(markdown.includes(link) && index.includes(link), doc.slug);
+    assert.equal(doc.path, "/vlint/docs/" + doc.slug);
+    assert.equal(doc.mdPath, doc.path + ".md");
+    const raw = renderVlintDocMarkdown(doc, origin);
+    const rendered = renderLandingRouteHtml(doc.path, bundle);
+    const sections = renderVlintSections(doc);
+    assert.ok(raw.trimEnd().endsWith(sections));
+    const tab = parseFragment(marked.parse(sections, { async: false }));
+    assert.equal(elements(tab, "h1").length, 0, "The article already has the guide heading");
+    const anchors = elements(parseFragment(rendered), "h2").map((h) => h.attrs.find((a) => a.name === "id")?.value);
+    for (const { id } of doc.sections) if (id) assert.ok(anchors.includes(id), doc.slug + "#" + id);
+    for (const document of [marked.parse(raw, { async: false }), rendered]) {
+      const root = parseFragment(document);
+      assert.deepEqual(elements(root, "h1").map(text), [doc.title]);
+      assert.ok(text(root).includes(doc.lead), doc.slug);
+    }
+    if (doc.slug === "quickstart") {
+      for (const document of [marked.parse(raw, { async: false }), rendered]) {
+        const blocks = elements(parseFragment(document), "pre").map((block) => text(block).trimEnd());
+        assert.ok(blocks.includes(RECEIPT_FINDING));
+        assert.ok(blocks.some((block) => block.includes("npx vlint look receipt --at narrow,phone")));
+        assert.ok(blocks.includes("npx vlint check receipt\nnpx vlint check fitted"));
+      }
+    }
+    if (doc.slug === "reference") {
+      const tables = tableRows(marked.parse(sections, { async: false }));
+      const [commands, flags, exits] = tables;
+      assert.ok(commands && flags && exits);
+      assert.ok(commands.some(([item]) => item?.includes("<url|state>")));
+      assert.ok(commands.some(([item]) => item?.includes("<journey…> | --all")));
+      assert.ok(flags.some(([item]) => item === "--json"));
+      assert.deepEqual(exits.map(([status]) => status), ["0", "1", "2", "3", "130 or 143"]);
+      for (const document of [marked.parse(raw, { async: false }), rendered]) {
+        assert.deepEqual(tableRows(document), tables);
+        const body = text(parseFragment(document));
+        assert.match(body, /vlint look exits 0\b/);
+        assert.match(body, /vlint check\b.{0,50}\bexits? 1\b.{0,30}\bunaccepted/);
+        assert.match(body, /vlint walk exit 1\b/);
+        assert.match(body, /(?:arguments|configuration)[^.]*exit 2\b/);
+        assert.match(body, /startup error[^.]*exit 3\b/);
+      }
+    }
+  }
+});
+
+test("vlint guide links and aliases resolve to the same destinations in navigation and articles", () => {
+  const aliases = {
+    "": "quickstart",
+    "what-it-finds": "findings",
+    "when-to-use-it": "how-it-compares",
+    "design-decisions": "how-it-works",
+    verification: "findings",
+    skill: "for-coding-agents",
+    "from-direct": "setting-up",
+  };
+  for (const [slug, target] of Object.entries(aliases)) {
+    assert.equal(getVlintNavItemBySlug(slug)?.slug, target);
+    assert.equal(getVlintDocBySlug("/" + slug + "/")?.slug, target);
+  }
+  for (const item of VLINT_NAV_ITEMS) assert.equal(getVlintDocBySlug(item.slug)?.path, item.path);
+  assert.equal(getVlintDocBySlug("unlisted-guide"), undefined);
+});
+
+test("pipes in vlint command alternatives stay in their table cell", () => {
+  const doc = getVlintDocBySlug("reference");
+  assert.ok(doc);
+  const commands = doc.sections.find(({ id }) => id === "commands");
+  assert.ok(commands);
+  const source = commands.body.split("\n").filter((line) => line.startsWith("| "));
+  const header = source.slice(0, 2);
+  const rows = source.slice(2);
+  assert.ok(rows.length > 1);
+  fc.assert(fc.property(fc.shuffledSubarray(rows, { minLength: 1 }), (sample) => {
+    const body = [...header, ...sample].join("\n");
+    const markdown = renderVlintDocMarkdown({ ...doc, sections: [{ ...commands, body }] }, origin);
+    const [parsed] = tableRows(marked.parse(markdown, { async: false }));
+    assert.equal(parsed?.length, sample.length);
+    for (const [index, row] of sample.entries()) {
+      const literal = row.match(/^\| `([^`]+)` \| /)?.[1];
+      assert.ok(literal, row);
+      assert.equal(parsed?.[index]?.length, 2);
+      assert.equal(parsed?.[index]?.[0], literal.replaceAll("\\|", "|"));
+    }
+  }), { seed: 901, numRuns: 40 });
+});

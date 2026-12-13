@@ -83,7 +83,9 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
     } };
     const options = { config, build: root, open, routes: { flag: ["index.md"], child: ["index.html"] } };
     const quiet = await compare("trail", base, control, options);
-    assert.deepEqual(quiet, { claims: [], versionLeads: [{ document: "index.md", extractedLine: 3 }] });
+    assert.deepEqual(quiet, { claims: [], versionLeads: [
+      { document: "index.md", extractedLine: 3, pinned: true, kind: "mention", scope: "current" },
+    ] });
     const impact = await compare("trail", base, changed, options);
     assert.deepEqual(impact.claims.map((c) => [c.id, c.reasons]), [
       ["flag", ["settings.json changed"]], ["child", ["review flag"]],
@@ -92,6 +94,26 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
       { document: "index.html", extractedLine: 1 }, { document: "index.md", extractedLine: 1 },
     ]);
     assert.deepEqual(impact.claims[1].passages, [{ document: "index.html", extractedLine: 2 }]);
+    const withDebt = {
+      ...options, routes: { ...options.routes, due: ["index.html"] },
+      config: { claims: {
+        ...config.claims,
+        due: { ...config.claims.flag, maxAgeDays: 7,
+          sources: [{ repository: "trail", path: "settings.json", contains: "enabled" }] },
+      } },
+    };
+    const same = await compare("trail", base, control, withDebt);
+    assert.deepEqual(same, { ...quiet, pending: ["due"] });
+    const delta = await compare("trail", base, changed, withDebt);
+    assert.deepEqual(delta, { ...impact, pending: ["due"] });
+    const broken = await compare("trail", base, removed, withDebt);
+    assert.deepEqual(broken.claims.map((c) => c.id).sort(), ["child", "due", "flag"]);
+    assert.equal(broken.claims.find((c) => c.id === "due")?.status, "failed");
+    await assert.rejects(compare("trail", base, control, {
+      ...withDebt, config: { claims: { ...withDebt.config.claims,
+        due: { ...withDebt.config.claims.due,
+          sources: [{ repository: "trail", path: "settings.json", contains: "missing" }] } } },
+    }), /expected text absent/);
     const failed = await compare("trail", base, removed, options);
     assert.equal(failed.claims[0].status, "failed");
     assert.deepEqual(failed.claims.map((c) => c.passages), impact.claims.map((c) => c.passages));

@@ -4,6 +4,10 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
+    {"name": "account", "path": "cumulus.json", "reason": "Selectors quote released identifiers such as accountId, upstream file paths, and exact billing URLs. The content review test checks the authored claim and review text separately."},
+    {"name": "task", "path": "cumulus.json", "reason": "The released parser, Trail source filenames, Swift Task expressions, and the CLI compatibility alias must match verbatim. The content review test checks the authored claim and review text separately."},
+    {"name": "task", "path": "config/public-claims.json", "reason": "The Rex guide has a published rex-task-dispatch permalink. Route assertions must use its exact path. The content review test restricts occurrences to that permalink."},
+    {"name": "account", "path": "apps/web/src/data/models.ts", "reason": "The Grok Build documentation URL has a literal /account/ segment. The content review test checks the rest of this file, including visible copy."},
     {"name": "task", "path": "apps/web/src/data/systems.ts", "reason": "The permalink to the upstream Mission program engine tests names its actual source file, tasks.rs."},
     {"name": "task", "path": "apps/web/src/data/workflow-packages/release-guide.json", "reason": "The public workflow contract reader outputs the stable task_plan protocol key, including the null value for this guide."},
     {"name": "task", "path": "apps/web/src/data/workflow-packages/software-handoff.json", "reason": "These are exact portable workflow projection fields and command names for the pinned Mission scheduler, including program.task and task.done."},

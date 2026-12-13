@@ -4,6 +4,7 @@
 import { ProfileExperiment } from "../../components/blog/BrowserFigures";
 import { INSTALL, LOCAL_BIN_PATH } from "../product";
 import archive from "../browser-archive.json";
+import { checkBrowserHandoff } from "../browser-handoff";
 import { essay } from "./essay";
 import { BROWSER_ARTICLE } from "./manifest";
 
@@ -28,10 +29,10 @@ export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, "2026-12-13", opening,
 \`\`\`sh
 ${INSTALL.browser}
 ${LOCAL_BIN_PATH}
-vapor-browser login staging https://staging.example.com
+vapor-browser login staging https://staging.example.com --message "Sign in to staging and choose Return to agent."
 \`\`\`
 
-Check the profile name and the address in the window. Sign in, complete any second factor, and choose **Return to agent**. Each agent can then open its own tab.
+Check the profile name and the address in the window. Sign in, complete any second factor, and choose **Return to agent**. Continue only if the result reports \`done\` and you’ve confirmed the signed-in identity. Each agent can then open its own tab.
 
 \`\`\`sh
 vapor-browser open https://staging.example.com/releases --profile staging
@@ -85,7 +86,7 @@ If the check only needs text, you could also try a headless engine such as [Ligh
     },
     body: `A browser context in Playwright can hold a separate set of cookies. The [sample program](/examples/browser-profiles.mjs) creates two contexts in Chromium. Two tabs share a synthetic membership cookie. A third opens the same link without it. The program supplies the responses itself, so you can run it without a staging server.
 
-Inspect the file and save it as \`browser-profiles.mjs\` in an empty directory. With Node.js and npm installed, run the following.
+Inspect the file and save it as \`browser-profiles.mjs\` in an empty directory. With Node.js 20 or later and npm installed, run the following.
 
 \`\`\`sh
 npm install --save-exact playwright-core@1.65.1
@@ -124,11 +125,13 @@ If another snapshot advanced the tab to epoch 2, the [session code](https://gith
 
 A version check catches a stale reference. It cannot tell whether the build belongs to the right customer or whether you intended to publish it. Leave decisions like publishing with the person responsible for the release.
 
-For a second sign-in prompt, ask the person to take over the tab. The [handoff commands](https://github.com/vaportown/vapor-browser/blob/v${archive.version}/README.md) also let a session request help and check the response later.
+For a second sign-in prompt, ask the person to take over the tab. Cancel can return exit code zero, so the example checks for \`done\` before reading the page. Confirm the site and signed-in identity in the snapshot before acting. The [handoff commands](https://github.com/vaportown/vapor-browser/blob/v${archive.version}/README.md) also let a session request help and check the response later.
 
 \`\`\`sh
-vapor-browser show tab_1 --wait --message "Sign in to staging, then choose Return to agent"
-vapor-browser snapshot tab_1
+(
+${checkBrowserHandoff('vapor-browser show tab_1 --wait --message "Sign in to staging, then choose Return to agent."')}
+  vapor-browser snapshot tab_1
+)
 \`\`\``,
   },
   {

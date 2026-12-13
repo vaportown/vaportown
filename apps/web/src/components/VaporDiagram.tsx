@@ -91,6 +91,8 @@ export function VaporDiagram({
 }: VaporDiagramProps) {
   const { resolvedMode } = useAppearance();
   const effectiveTheme = theme ?? resolvedMode;
+  // The router replaces the static reading view on load.
+  const interactive = typeof window !== "undefined";
   const [showSource, setShowSource] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -124,26 +126,28 @@ export function VaporDiagram({
           <VaporPlume size={15} className="vapor-plume-accent" />
           <span>{displayTitle}</span>
         </span>
-        <div className="diagram-actions">
-          <button
-            type="button"
-            className="frame-btn"
-            data-active={showSource}
-            onClick={() => setShowSource((v) => !v)}
-          >
-            <NerdGlyph name={showSource ? "eye" : "code"} />
-            <span>{showSource ? "Diagram" : "Source"}</span>
-          </button>
-          <button type="button" className="frame-btn" onClick={handleCopy}>
-            <NerdGlyph name={copied ? "check" : "copy"} />
-            <span>{copied ? "Copied" : "Copy"}</span>
-          </button>
-        </div>
+        {interactive && (
+          <div className="diagram-actions">
+            <button
+              type="button"
+              className="frame-btn"
+              data-active={showSource}
+              onClick={() => setShowSource((v) => !v)}
+            >
+              <NerdGlyph name={showSource ? "eye" : "code"} />
+              <span>{showSource ? "Diagram" : "Source"}</span>
+            </button>
+            <button type="button" className="frame-btn" onClick={handleCopy}>
+              <NerdGlyph name={copied ? "check" : "copy"} />
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {showSource ? (
         <div style={{ padding: 12 }}>
-          <CodeBlock code={resolved.source} lang="json" lineNumbers />
+          <CodeBlock code={resolved.source} lang="json" lineNumbers copyable={false} />
         </div>
       ) : !resolved.ok ? (
         <div className="diagram-error">
@@ -155,6 +159,12 @@ export function VaporDiagram({
           className="diagram-stage"
           dangerouslySetInnerHTML={{ __html: svgHtml ?? "" }}
         />
+      )}
+      {!interactive && (
+        <details className="diagram-source">
+          <summary>Diagram source</summary>
+          <CodeBlock code={resolved.source} lang="json" copyable={false} />
+        </details>
       )}
     </figure>
   );

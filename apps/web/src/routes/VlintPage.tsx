@@ -17,7 +17,8 @@ import {
   VLINT_FAQ_ITEMS,
   VLINT_FINDINGS_GROUPS,
   VLINT_INSTALL,
-  VLINT_TITLE,
+  VLINT_OVERVIEW,
+  vlintHeadingIds,
   getAdjacentVlintDocs,
   getVlintDocBySlug,
   renderVlintDocMarkdown,
@@ -107,12 +108,11 @@ export function VlintLandingPage() {
             <div className="hero-claim-col">
               <div className="eyebrow-quiet"><a className="sl-link" href="/developers">Developer tools</a> · vlint</div>
               <h1 className="hero-claim">
-                {VLINT_TITLE}
+                {VLINT_OVERVIEW.title}
               </h1>
               <p className="hero-sub">
-                Run vlint at two screen sizes. Chromium measures the page and shows where
-                text is clipped, a button is covered, or a label fades into its background.
-                Start with your own app on port 3000 or try a sample receipt.
+                {VLINT_OVERVIEW.description}
+                {" "}Start with your own app on port 3000 or try a sample receipt.
               </p>
               <div className="cta-row">
                 <Link
@@ -141,7 +141,7 @@ export function VlintLandingPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Node 22.18+ · macOS and Linux · Playwright Chromium ·{" "}
+                Node 22.18+ · macOS and Linux · Playwright and Chromium for web checks ·{" "}
                 <a href="/vlint.md" className="sl-link">
                   Markdown
                 </a>{" "}
@@ -180,11 +180,12 @@ export function VlintLandingPage() {
                     id: "output",
                     label: "Example output",
                     content: (
-                      <TerminalFrame
-                        title="vlint look receipt --at narrow,phone"
-                        prompt=""
-                        commands={["receipt at narrow (320×640)", RECEIPT_FINDING, "", "receipt at phone (390×844)", "no findings"]}
-                      />
+                      <figure className="term-frame code-frame has-caption">
+                        <figcaption className="code-caption">vlint look receipt --at narrow,phone</figcaption>
+                        <samp className="term-body" style={{ display: "block", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                          {["receipt at narrow (320×640)", RECEIPT_FINDING, "", "receipt at phone (390×844)", "no findings"].join("\n")}
+                        </samp>
+                      </figure>
                     ),
                   },
                 ]}
@@ -380,38 +381,16 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
 
   return (
     <section className="panel t-paper">
+      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
       <div className="panel-inner">
-        <div className="docs-shell" style={{ marginTop: 0 }}>
-          <aside className="docs-sidebar" aria-label="vlint documentation navigation">
-            <div className="docs-group">
-              <div className="docs-group-label">vlint guides</div>
-              <Link to="/vlint" className="docs-nav-link">
-                ← Overview
-              </Link>
-            </div>
-            {VLINT_DOC_GROUPS.map((group) => (
-              <div key={group} className="docs-group">
-                <div className="docs-group-label">{group}</div>
-                {VLINT_DOC_PAGES.filter((d) => d.group === group).map((item) => (
-                  <Link
-                    key={item.slug}
-                    to="/vlint/docs/$slug"
-                    params={{ slug: item.slug }}
-                    className={`docs-nav-link${item.slug === doc.slug ? " active" : ""}`}
-                  >
-                    {item.title}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </aside>
-
-          <article className="docs-article">
+        <div className="docs-shell vlint-docs" style={{ marginTop: 0 }}>
+          <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>
             <div className="docs-header">
               <div className="eyebrow-quiet">vlint · {doc.group}</div>
               <h1 className="docs-title">{doc.title}</h1>
               <p className="docs-desc">{doc.lead}</p>
               <div className="docs-meta-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+                <a href="#vlint-guides" className="sl-chip-btn guide-jump">All guides</a>
                 <button
                   type="button"
                   className="sl-chip-btn"
@@ -448,7 +427,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
             ) : (
               <MarkdownView
                 markdown={renderVlintSections(doc)}
-                headingIds={new Map(doc.sections.map(({ heading, id }) => [heading, id]))}
+                headingIds={vlintHeadingIds(doc)}
               />
             )}
 
@@ -487,6 +466,32 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
               </div>
             </nav>
           </article>
+
+          <aside id="vlint-guides" className="docs-sidebar" aria-label="vlint documentation navigation">
+            <div className="docs-group">
+              <div className="docs-group-label">vlint guides</div>
+              <Link to="/vlint" className="docs-nav-link">
+                ← Overview
+              </Link>
+            </div>
+            {VLINT_DOC_GROUPS.map((group) => (
+              <div key={group} className="docs-group">
+                <div className="docs-group-label">{group}</div>
+                {VLINT_DOC_PAGES.filter((d) => d.group === group).map((item) => (
+                  <Link
+                    key={item.slug}
+                    to="/vlint/docs/$slug"
+                    params={{ slug: item.slug }}
+                    className="docs-nav-link"
+                    data-active={item.slug === doc.slug}
+                    aria-current={item.slug === doc.slug ? "page" : undefined}
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </aside>
         </div>
       </div>
     </section>

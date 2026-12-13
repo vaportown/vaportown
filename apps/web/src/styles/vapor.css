@@ -912,6 +912,15 @@ a code:not(pre code) {
   white-space: nowrap;
 }
 
+.diagram-source {
+  border-top: 1px solid var(--rule);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.diagram-source summary { cursor: pointer; }
+.diagram-source pre { overflow-x: auto; }
+
 .diagram-actions {
   display: inline-flex;
   align-items: center;

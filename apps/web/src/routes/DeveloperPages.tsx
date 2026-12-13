@@ -12,7 +12,7 @@ import { CUMULUS_RELEASE, REPOS } from "../data/product";
 export function DeveloperPage() {
   return (
     <section className="panel t-paper">
-      <link rel="stylesheet" href="/styles/developer-tools.css" />
+      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
       <div className="panel-inner">
         <div className="eyebrow-quiet">Developer tools</div>
         <h1 className="hero-claim">{TOOLS_TITLE}</h1>
@@ -69,7 +69,7 @@ function ChangeExample() {
 export function CumulusPage() {
   return (
     <>
-      <link rel="stylesheet" href="/styles/developer-tools.css" />
+      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
       <section className="panel t-dark">
         <div className="panel-inner hero-grid">
           <div className="hero-claim-col">
@@ -104,7 +104,7 @@ export function CumulusPage() {
                 <CodeBlock title={step.filename} code={step.code} lang={step.language} />
                 {"files" in step && (
                   <details className="dev-files">
-                    <summary>View install.md and platforms.json</summary>
+                    <summary>{step.more}</summary>
                     {step.files.map(file => (
                       <CodeBlock key={file.filename} title={file.filename} code={file.code} lang={file.language} />
                     ))}

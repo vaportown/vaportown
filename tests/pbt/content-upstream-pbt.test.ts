@@ -4,9 +4,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { latest, passagesFor, relatedClaims } from "../../scripts/content-upstream.mjs";
-import { checkout, pins, registry } from "../../scripts/verify-content.mjs";
-import { sourceRepos } from "../../scripts/content-review.mjs";
+import { inspect, latest, latestSource, passagesFor, relatedClaims } from "../../scripts/content-upstream.mjs";
+import { checkout, musicTag, pins, registry, sourceRepos } from "../../scripts/content-pins.mjs";
 
 function release(tag: string) {
   return {
@@ -53,6 +52,45 @@ it("refuses cross-repository releases, mutable tags, and malformed refs before f
   }
 });
 
+it("checks the optional helper at an exact source commit without treating it as a release", async () => {
+  for (const alias of ["spec", "reset"]) {
+    await assert.rejects(latest(alias, () => assert.fail("Unexpected request")), /Choose a release/);
+  }
+  const never = () => assert.fail("Unexpected lookup");
+  assert.equal((await inspect("spec", never, never)).status, "locked");
+  const pin = pins.reset;
+  const source = async () => ({ commit: pin.commit });
+  assert.equal((await inspect("reset", source, never)).status, "unchanged");
+  for (const commit of ["main", "", "-v", "../", "a".repeat(39), pin.commit + "x", "x".repeat(40)]) {
+    const failed = await inspect("reset", async () => ({ commit }), never);
+    assert.equal(failed.status, "unavailable");
+    assert.match(failed.error ?? "", /source commit/);
+  }
+  await fc.assert(fc.asyncProperty(fc.stringMatching(/^[0-9a-f]{40}$/), async (commit) => {
+    fc.pre(commit !== pin.commit);
+    const calls: string[] = [];
+    const candidate = await latestSource("reset", async (url: string) => {
+      calls.push(url);
+      return commit;
+    });
+    assert.deepEqual(calls, ["https://api.github.com/repos/vaportown/vapor-plugin-claude-reset/commits/refs/heads/main"]);
+    const result = await inspect("reset", async () => candidate, async (alias: string, before: { tag?: string }, after: { commit: string }) => {
+      assert.equal(alias, "reset");
+      assert.deepEqual(before, pin);
+      assert.deepEqual(after, { commit });
+      return passagesFor(alias, before.tag, [{
+        watches: ["cli.claude-reset"], document: "docs/reset.md", extractedLine: 1, signals: ["version"],
+        text: "Vapor Trail 0.6.6",
+      }], [{ id: "cli.claude-reset" }]);
+    });
+    assert.equal(result.status, "changed");
+    assert.equal(result.claims?.[0].passages.length, 1);
+    assert.deepEqual(result.versionLeads, []);
+  }));
+  await assert.rejects(latestSource("trail", never), /source branch/);
+  await assert.rejects(latestSource("__proto__", never), /source branch/);
+});
+
 it("includes downstream claims and their prerequisites while excluding unrelated products", () => {
   assert.deepEqual(Object.keys(pins).sort(), Object.keys(sourceRepos).sort());
   for (const alias of Object.keys(sourceRepos)) assert.ok(Object.keys(relatedClaims(registry, alias)).length);
@@ -78,5 +116,46 @@ it("finds old install commands without mistaking another product for the reviewe
     }));
     const result = passagesFor("trail", tag, rows, []);
     assert.deepEqual(result.versionLeads.map((p) => p.extractedLine), [3, 1, 4]);
+  }));
+});
+
+it("keeps exact source citations visible without assigning unrelated releases to the CLI", () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 999999 }), (patch) => {
+    const tag = "v0.7." + patch;
+    const base = "https://github.com/vaportown/vapor/";
+    const rows = [
+      ["docs/guide.md", base + "blob/" + tag + "/file.rs#L10"],
+      ["docs/guide/index.html", "Vapor " + tag],
+      ["docs/guide.md", base + "tree/" + tag + "/docs"],
+      ["docs/guide.md", "https://raw.githubusercontent.com/vaportown/vapor/" + tag + "/README.md"],
+      ["docs/guide.md", "git clone " + base + "tree/" + tag + "0/lib"],
+      ["blog/story.md", base + "releases/download/" + tag + "/vapor.tgz"],
+      ["llms-full.txt", "Vapor " + tag],
+      ["docs/guide.md", "https://github.com/vaportown/vapor-browser/blob/" + tag + "/file.rs"],
+      ["download.md", "gh release download " + tag + " --repo vaportown/vapor"],
+      ["docs/guide.md", "Vapor Browser " + tag],
+      ["docs/guide.md", "https://github.com/other/vaportown/vapor/blob/" + tag + "/test"],
+      ["docs/guide.md", "Vapor 0.7.0 works with Vapor Browser " + tag],
+      ["docs/guide.md", "https://github.com/vaportown/vapor/tree/" + tag + "-preview/file"],
+    ].map(([document, text], i) => ({ document, text, extractedLine: i + 1, signals: ["version"], watches: [] }));
+    const { versionLeads } = passagesFor("vapor", tag, rows, []);
+    assert.equal(versionLeads[0].extractedLine, 9);
+    const lines = (filtered: typeof versionLeads) => filtered.map(({ extractedLine }) => extractedLine).sort((a, b) => a - b);
+    assert.deepEqual(lines(versionLeads.filter((r) => r.pinned)), [1, 2, 3, 4, 6, 7, 9]);
+    assert.deepEqual(lines(versionLeads.filter((r) => !r.pinned)), [5, 12]);
+    assert.deepEqual(lines(versionLeads.filter((r) => r.kind === "citation")), [1, 3, 4, 5]);
+    assert.deepEqual(lines(versionLeads.filter((r) => r.scope === "history")), [6]);
+    assert.deepEqual(lines(versionLeads.filter((r) => r.scope === "feed")), [7]);
+  }));
+});
+
+it("binds the Music release tag to the installed tarball", () => {
+  fc.assert(fc.property(fc.integer({ min: 0, max: 99999 }), n => {
+    const version = "2.9." + n;
+    const url = "https://github.com/vaportown/vapor-music/releases/download/v" + version + "/vapor-music-" + version + ".tgz";
+    assert.equal(musicTag(url), "v" + version);
+    for (const bad of [url.replace("vapor-music/", "other/"), url.replace("/v2.", "/v3."), url + "?query", url + "\n"]) {
+      assert.throws(() => musicTag(bad), /Vapor Music release/);
+    }
   }));
 });

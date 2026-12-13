@@ -91,10 +91,15 @@ Set up the Mission from the project directory. Start on a host with a running da
 
 \`\`\`sh
 vapor mission setup
+\`\`\`
+
+This opens a setup conversation. Set the return condition and fuel allowance. For this example, choose an event called \`build.finished\`. Once the agent saves the Mission, find its ID.
+
+\`\`\`sh
 vapor mission list
 \`\`\`
 
-Set the return condition and fuel allowance during setup. For this example choose an event called \`build.finished\`. Use the Mission identifier from the list in place of \`release-review\` below.
+Use the Mission ID from the list in place of \`release-review\` below.
 
 \`\`\`sh
 vapor mission show release-review
@@ -109,7 +114,7 @@ vapor mission signal release-review build.finished build-184
 
 If delivery is uncertain, inspect the passes and retry with the same ID. Vapor remembers it. Several new signals during one pass can share a later pass with the latest ID. That suits a check of the newest candidate. If every build must get its own report, keep a queue of build IDs or let CI record a result for each build.
 
-Open \`vapor tui\` and press **3** for Forum. For the agent to resume on your answer, have it ask a Forum question and save the question ID in its checkpoint. A comment on an unrelated thread won’t answer that question. If the decision applies only to a single revision, put that revision in the answer. [Running a Mission](/docs/missions) shows how an event or a reply can bring the work back.`,
+Open \`vapor tui\` and press **3** to read Forum. To reply in Vapor for Mac, open Forum on the connected host and choose the question. For the agent to resume on your answer, have it ask a Forum question and save the question ID in its checkpoint. A comment on an unrelated thread won’t answer that question. If the decision applies only to a single revision, put that revision in the answer. [Running a Mission](/docs/missions) shows how an event or a reply can bring the work back.`,
   },
   {
     id: "mac-mini-architecture",
@@ -121,7 +126,7 @@ ${MAC_HOST_SETUP}
 ${TRAIL_CHECK}
 \`\`\`
 
-Check Rex separately. Start a short pass, close the viewing window, and reconnect. Verify that the pass finished and its result names the revision you intended. Pause the Mission if you want to prevent another pass while you inspect the result. An active pass can finish.
+Check Rex separately. Dispatch through Rex on a Mac requires macOS 15 or later. Start a short pass, close the viewing window, and reconnect. Verify that the pass finished and its result names the revision you intended. Pause the Mission if you want to prevent another pass while you inspect the result. An active pass can finish.
 
 Try the same test when there is nothing new to investigate. A successful quiet run should tell you what the check saw and why it stopped. That is often the best clue to how much an overnight schedule will cost.
 

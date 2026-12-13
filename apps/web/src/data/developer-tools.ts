@@ -74,6 +74,7 @@ export const DEMO_STEPS = [
     filename: "README.md",
     language: "markdown",
     code: DEMO_MARKDOWN,
+    more: "View install.md and platforms.json",
     files: [
       {
         filename: "install.md",
@@ -96,10 +97,11 @@ export const DEMO_STEPS = [
   },
   {
     title: "Review the change",
-    body: "Start a branch from origin/main with the four sample files in place. Remove Linux from the list, then compare the release targets with both passages.",
+    // claim[tools.cumulus.delta]
+    body: "Start with the four files on origin/main. On a branch, remove Linux from the list. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
     filename: "From the project root",
     language: "bash",
-    code: "cumulus affected --since origin/main",
+    code: "cumulus affected --since origin/main --changes-only",
   },
   {
     title: "Require review in CI",
@@ -107,6 +109,42 @@ export const DEMO_STEPS = [
     filename: "In a pull request",
     language: "bash",
     code: "cumulus check --since origin/main --summary",
+  },
+  {
+    title: "Watch a single row",
+    // claim[tools.cumulus.passages]
+    body: "For a self-contained bullet, remove the README comment and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
+    filename: "Inside cli.platforms",
+    language: "json",
+    code: JSON.stringify({ targets: [{ path: "README.md", quote: "The CLI runs on macOS and Linux.", context: "line" }] }, null, 2),
+  },
+  {
+    title: "Save the evidence",
+    body: "Restore Linux in the sample list. In your project, verify both passages and cite the release you tested. Inspect review.next.json before replacing cumulus.reviews.json. Redirecting straight to the review file erases its previous contents.",
+    filename: "After reviewing the sample",
+    language: "bash",
+    code: "cumulus record cli.platforms supported \\\n  --evidence 'Sample platforms.json lists macOS and Linux.' \\\n  > review.next.json",
+  },
+  {
+    title: "Find the passage that changed",
+    body: "After saving the review, add “On Linux only” to the end of the README line. The check exits 1. The chunks command gives an agent the text, path, line number, and review state. It can reuse an embedding when the text key stays the same.",
+    filename: "Check the saved review",
+    language: "bash",
+    code: "cumulus check --require-reviews\ncumulus chunks cli.platforms",
+  },
+  {
+    title: "Review a batch",
+    // claim[tools.cumulus.batch]
+    body: "Run prepare to list the claims due for review. In decisions.json, keep the IDs you reviewed and fill in assessment and evidence. In this example, use inconclusive until you can verify the new qualifier. A change to the selected text, its sources, or the saved reviews stops the batch before it prints a review map.",
+    filename: "Before reading the passages",
+    language: "bash",
+    code: "cumulus prepare > decisions.json",
+    more: "After filling in the decisions",
+    files: [{
+      filename: "Inspect review.next.json before saving",
+      language: "bash",
+      code: "cumulus record-batch < decisions.json > review.next.json",
+    }],
   },
   {
     title: "Run the demo from source",

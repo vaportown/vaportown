@@ -16,11 +16,15 @@ import {
   COMPACTION_STRATEGIES,
   COST_PRESETS,
   MCP_SERVER_PROFILES,
+  PLAN_FEE_NOTE,
   PQC_ALGORITHM_SPECS,
   DISPATCH_RULES,
   DISPATCH_EXAMPLE,
   SANDBOX_CAPABILITIES,
+  SANDBOX_DEFAULTS,
+  SUBSCRIPTION_POOL_DEFAULTS,
   SUBSCRIPTION_POOL_PORTFOLIOS,
+  SUPERVISED_CLAUDE_COMMAND,
   THINKING_EFFORT_LEVELS,
   TOOL_PAGES,
   TRANSCRIPT_SAMPLE_JSONL,
@@ -701,19 +705,18 @@ vapor-browser mcp-config --agent codex`}
 }
 
 function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) {
-  const [plan, setPlan] = useState(
-    SUBSCRIPTION_POOL_PORTFOLIOS.find((p) => p.id === "dual-200-cross-vendor")!,
-  );
-  const [panes, setPanes] = useState(3);
-  const [hours, setHours] = useState(8);
-  const [pace, setPace] = useState(10);
-  const [days, setDays] = useState(22);
+  const sample = SUBSCRIPTION_POOL_DEFAULTS;
+  const [plan, setPlan] = useState(sample.plan);
+  const [panes, setPanes] = useState(sample.parallelPanes);
+  const [hours, setHours] = useState(sample.activeHoursPerDay);
+  const [pace, setPace] = useState(sample.turnsPerPaneHour);
+  const [days, setDays] = useState(sample.daysPerMonth);
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [fees, setFees] = useState<Record<string, string>>({});
-  const [extra, setExtra] = useState("0");
-  const [cost, setCost] = useState("1.96");
+  const [extra, setExtra] = useState(String(sample.extraTurns));
+  const [cost, setCost] = useState(String(sample.centsPerTurn));
   const fee = fees[plan.id] ?? String(plan.exampleFeeUsd);
-  const available = plan.clients.map((client) => counts[client] ?? "60");
+  const available = plan.clients.map((client) => counts[client] ?? String(sample.turnsPerSubscription));
   const valid = (value: string, integer = false) =>
     value.trim() !== "" && Number(value) >= 0 && Number(value) <= 1_000_000 &&
     (!integer || Number.isInteger(Number(value)));
@@ -787,13 +790,13 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
               <div className="vt-preset-row" role="group" aria-label="Subscription examples">
                 {SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => (
                   <button key={p.id} type="button" className="vt-chip" aria-pressed={plan.id === p.id}
-                    onClick={() => { setPlan(p); setExtra("0"); }}>
+                    onClick={() => { setPlan(p); setExtra(String(sample.extraTurns)); }}>
                     {p.label}
                   </button>
                 ))}
               </div>
               <p className="vt-stat-sub" style={{ marginBottom: 14 }}>
-                Each subscription starts with 60 example turns. Replace that number with a count from similar work.
+                Each subscription starts with {sample.turnsPerSubscription} example turns. Replace that number with a count from similar work.
                 Count each subscription once. Enter zero if the work needs a different client.
               </p>
               {plan.clients.map((client, i) => quantity("pool-account-" + i,
@@ -830,6 +833,12 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
                 4 · Compare a month at that pace
               </div>
+              <p className="vt-stat-sub" style={{ marginBottom: 14 }}>
+                {PLAN_FEE_NOTE} Check current prices for{" "}
+                <a href="https://claude.com/pricing">Claude</a>,{" "}
+                <a href="https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers">ChatGPT Pro</a>, and{" "}
+                <a href="https://gemini.google/subscriptions/">Google AI</a>.
+              </p>
               {quantity("pool-fee", "Total subscription fees in US dollars", fee,
                 (v) => setFees((old) => ({ ...old, [plan.id]: v })))}
               {quantity("pool-cost", "API cost per turn in US cents", cost, setCost)}
@@ -851,7 +860,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
               </div>
               <p className="vt-stat-sub" style={{ marginBottom: 18 }}>
                 The monthly estimate prices all planned turns, including any that would have to wait.
-                The <a href="/blog/agent-tracing-tools">retry example</a> costs 1.96 cents a turn.
+                The <a href="/blog/agent-tracing-tools">retry example</a> costs {sample.centsPerTurn} cents a turn.
                 Use your own average and bill to compare costs.
               </p>
               <CodeBlock
@@ -879,14 +888,16 @@ vapor claude`}
 }
 
 function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
-  const [enabledIds, setEnabledIds] = useState<readonly string[]>(["git-local"]);
-  const [useWorktree, setUseWorktree] = useState<boolean>(true);
-  const [unattended, setUnattended] = useState<boolean>(false);
+  const [enabledIds, setEnabledIds] = useState<readonly string[]>(SANDBOX_DEFAULTS.enabledCapabilityIds);
+  const [useWorktree, setUseWorktree] = useState<boolean>(SANDBOX_DEFAULTS.useGitWorktree);
+  const [unattended, setUnattended] = useState<boolean>(SANDBOX_DEFAULTS.unattendedMission);
+  const [workspaceWrite, setWorkspaceWrite] = useState<boolean>(SANDBOX_DEFAULTS.codexWorkspaceWrite);
 
   const policy = buildAgentSandboxPolicy({
     enabledCapabilityIds: enabledIds,
     useGitWorktree: useWorktree,
     unattendedMission: unattended,
+    codexWorkspaceWrite: workspaceWrite,
   });
 
   function toggleCap(id: string) {
@@ -923,7 +934,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
           <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose Claude Code commands
+                1 · Ask before running these Claude Code commands
               </div>
               <div className="vt-check-list">
                 {SANDBOX_CAPABILITIES.map((cap) => (
@@ -944,7 +955,10 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                 ))}
               </div>
 
-              <div className="vt-check-list" style={{ marginTop: 16 }}>
+              <div className="eyebrow-quiet" style={{ marginBlock: 16 }}>
+                2 · Choose a checkout and Codex settings
+              </div>
+              <div className="vt-check-list">
                 <label className="vt-check-row">
                   <input
                     type="checkbox"
@@ -953,6 +967,16 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                   />
                   <span>
                     <strong>Prepare a separate Git worktree</strong>
+                  </span>
+                </label>
+                <label className="vt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={workspaceWrite}
+                    onChange={(e) => setWorkspaceWrite(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Allow Codex to write in the workspace</strong>
                   </span>
                 </label>
                 <label className="vt-check-row">
@@ -970,15 +994,14 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Review the two examples
+                3 · Review the two examples
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Example risk estimate</div>
                   <div className="vt-stat-num">{policy.riskTier}</div>
                   <div className="vt-stat-sub">
-                    {policy.allowRuleCount} allow rules · {policy.denyRuleCount} deny
-                    rules
+                    {policy.allowRuleCount} allow · {policy.askRuleCount} ask · {policy.denyRuleCount} deny
                   </div>
                 </div>
                 <div className="vt-stat-box">
@@ -1016,12 +1039,12 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                 code={policy.worktreeSnippet}
               />
               <p className="vt-stat-sub" style={{ marginBlock: 14 }}>
-                Choose one client. For Claude Code, merge the rules below with your settings in the intended checkout.
-                Start a supervised session with <code>vapor claude --no-auto-approve --approvals off --permission-mode manual</code>.
+                Choose one client. For Claude Code, review the <a href="https://code.claude.com/docs/en/permissions">permission rules</a> before merging them into your settings in the intended checkout.
               </p>
               <CodeBlock title="Claude Code · .claude/settings.json" lang="json" code={policy.claudeSettingsJson} />
+              <CodeBlock title="Claude Code · supervised session" lang="bash" code={SUPERVISED_CLAUDE_COMMAND} />
               <p className="vt-stat-sub" style={{ marginBlock: 14 }}>
-                For Codex, start with these flags. Its sandbox applies independently of Claude Code settings.
+                For Codex, review the <a href="https://developers.openai.com/codex/cli/reference/">sandbox and approval settings</a>. They apply independently of Claude Code rules.
               </p>
               <CodeBlock title="Codex · launch command" lang="bash" code={policy.codexCommand} />
             </div>
@@ -1126,8 +1149,8 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 {" "}Client preference is {HARNESS_OPTIONS.find((h) => h.id === sim.provider)?.label}.
               </p>
               <p className="vt-stat-sub" style={{ marginBottom: 16 }}>
-                This preview assumes a dispatch with no explicit provider or plugin overrides.
-                A matching rule can change the provider you pass on the command line.
+                This preview assumes a dispatch without a provider flag or plugin overrides.
+                An explicit <code>--provider</code> wins over a rule or plugin.
                 Check which clients are eligible for the project before using these rules.
               </p>
               <p className="vt-stat-sub" style={{ marginBottom: 16 }}>
@@ -1958,7 +1981,7 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <label className="vt-field-head" htmlFor="jsonl-input">
                   <span>Raw JSONL or transcript excerpt</span>
                   <span className="vt-field-val">
-                    {scrubbed.turnCount} records
+                    {scrubbed.turnCount} {scrubbed.turnCount === 1 ? "record" : "records"}
                   </span>
                 </label>
                 <textarea
@@ -1982,22 +2005,18 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
                     {scrubbed.redactedCredentials + scrubbed.redactedPaths}
                   </div>
                   <div className="vt-stat-sub">
-                    {scrubbed.redactedCredentials} credential(s) ·{" "}
-                    {scrubbed.redactedPaths} home path(s)
+                    {scrubbed.redactedCredentials} {scrubbed.redactedCredentials === 1 ? "credential" : "credentials"} ·{" "}
+                    {scrubbed.redactedPaths} {scrubbed.redactedPaths === 1 ? "home path" : "home paths"}
                   </div>
                 </div>
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Cache read / output</div>
-                  <div className="vt-stat-num">
-                    {scrubbed.cacheReadTokens.toLocaleString("en-US")} /{" "}
-                    {scrubbed.outputTokens.toLocaleString("en-US")}
-                  </div>
-                  <div className="vt-stat-sub">
-                    Fresh input:{" "}
-                    {scrubbed.freshInputTokens.toLocaleString("en-US")} tok
-                  </div>
+                  <div className="vt-stat-label">Reported tokens</div>
+                  {scrubbed.usageRecords ? scrubbed.usageLines.map((line) => (
+                    <div key={line} className="vt-stat-sub">{line}</div>
+                  )) : <div className="vt-stat-sub">No recognized token counts</div>}
                 </div>
               </div>
+              <p className="vt-stat-sub">{scrubbed.usageSummary}</p>
 
               <CodeBlock
                 title="Markdown draft for review"

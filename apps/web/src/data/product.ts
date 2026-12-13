@@ -64,6 +64,11 @@ export const REPOS = {
 // claim[browser.commands]
 export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
 
+// Current CLI citations follow the source used for review. Keep dated examples pinned.
+export const CLI_VERSION = "0.7.25";
+export const MAC_VERSION = "0.14.27";
+export const MAC_CLI_VERSION = "0.7.24";
+export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.5.0";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
@@ -71,6 +76,9 @@ export const CUMULUS_RUST = "1.90";
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
 export const VLINT_VERSION = "0.9.0";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
+
+// claim[cli.continuation]
+export const CONTINUATION_NOTE = "After a transient API failure, Vapor can ask Claude Code or Codex to continue once. Typing after the failure cancels that attempt.";
 
 export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
 // claim[cli.handoff]
@@ -96,7 +104,7 @@ export const BROWSER = {
 
 export const DOWNLOAD = {
   title: "Install Vapor and import your sign-ins",
-  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. Both include Vapor Trail for measuring session usage. If Vapor is installed, keep its service and update through your original installer.",
+  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. To measure session usage with Vapor Trail, install the local host through the Mac app or the CLI installer. If Vapor is installed, keep its service and update through your original installer.",
 } as const;
 
 // claim[trail.commands]

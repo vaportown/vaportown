@@ -97,11 +97,11 @@ vapor harness status
 vapor claude
 \`\`\`
 
-When Claude Code or Codex reaches a usage limit, Vapor checks for another eligible subscription from the same provider first. In this Claude Code session, it starts a replacement in the background and checks the original again. If the first client has resumed work, Vapor can withdraw the switch. If the stop holds and the replacement is ready, Vapor connects the new process to the same pane.
+At a Codex limit, a successful banked reset can keep the original session running. When Claude Code or Codex needs a replacement, Vapor looks for another eligible subscription from the same provider first. In this Claude Code session, it starts a replacement in the background and checks the original again. If the first client has resumed work, Vapor can withdraw the switch. If the stop holds and the replacement is ready, Vapor connects the new process to the same pane.
 
 The replacement starts a **fresh session** in the same directory. A local JSON handoff can include up to 20 recent messages from you and the agent combined, plus up to 80 lines of terminal output. Vapor can also stage a copy of the Claude transcript. Vapor copies a Codex log only for another Codex session, and only when it can identify the active conversation. Treat those files as private.
 
-For Codex, a successful banked reset can keep the original session running. If no subscription from the same provider is ready, policy can allow a switch between Claude Code and Codex. With no eligible replacement, the original stays visible. Vapor selects Antigravity at launch. The [handoff guide](/docs/in-place-rotation) lists what each case preserves.`,
+If no subscription from the same provider is ready, policy can allow a switch between Claude Code and Codex. With no eligible replacement, the original stays visible. Vapor selects Antigravity at launch. The [handoff guide](/docs/in-place-rotation) lists what each case preserves.`,
   },
   {
     id: "delegation",

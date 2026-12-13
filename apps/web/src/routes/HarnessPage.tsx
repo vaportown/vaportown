@@ -7,7 +7,19 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { ForgeTable } from "../components/ForgeTable";
-import { CLI, CLI_HOST_SETUP, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
+import {
+  CLI_DOCTOR_NOTE,
+  CLI_FIRST_SESSION,
+  CLI_LAUNCH_NOTE,
+  CLI_STATUS_COMMANDS,
+  CLI_VERSION_NOTE,
+  HOST_STATUS_EXAMPLES,
+  HOST_STATUS_NOTE,
+  LAND_MERGE,
+  LAND_WATCH,
+  REX_DISPATCH,
+} from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -19,7 +31,7 @@ const LiveMockupFrame = lazy(() =>
 const COMMANDS = [
   [
     "vapor claude · vapor codex · vapor agy",
-    "Start an agent on an eligible subscription with room in its quota windows.",
+    CLI_LAUNCH_NOTE,
   ],
   [
     "vapor",
@@ -46,8 +58,8 @@ const COMMANDS = [
     "Redeem a banked Codex reset or trigger the Claude reset helper.",
   ],
   [
-    "vapor dispatch",
-    "Start a session in a Rex pane using routing rules or a plugin.",
+    REX_DISPATCH,
+    "Start Codex in a Rex pane. Rules and plugins can suggest where to put the pane.",
   ],
   [
     "vapor sessions",
@@ -67,7 +79,11 @@ const COMMANDS = [
   ],
   [
     "vapor land --no-merge [<url>] · --list · --cancel · --forges",
-    "Watch the checks on a pushed change. Starting a new watch without --no-merge can authorize a merge.",
+    `${LAND_WATCH} Omitting --no-merge on a new watch can authorize a merge. Run vapor land --forges to check support.`,
+  ],
+  [
+    "vapor land --merge [--method <strategy>]",
+    `${LAND_MERGE} Choose squash (default), merge, or rebase where supported.`,
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
@@ -77,10 +93,7 @@ const COMMANDS = [
     "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
     "Ask another session a question. If side chat is unavailable, delivery waits for an idle prompt.",
   ],
-  [
-    "vapor doctor",
-    "Check vapord, Rex, Vapor Browser, and your sign-ins. Pass --json for automation.",
-  ],
+  ["vapor doctor --json", CLI_DOCTOR_NOTE],
 ] as const;
 
 const SETUPS = [
@@ -152,11 +165,27 @@ export function HarnessPage() {
                     id: "wrap",
                     label: "Start an agent",
                     content: (
-                      <TerminalFrame
-                        title="New host on macOS or Linux with systemd"
-                        copyEventTarget="cli"
-                        commands={[...CLI_HOST_SETUP.split("\n"), "vapor claude   # or vapor codex, vapor agy"]}
-                      />
+                      <>
+                        <p className="ps-note" style={{ margin: "0 0 12px" }}>
+                          Sign in to Claude Code first. If Vapor runs on this host, skip the installer.
+                        </p>
+                        <TerminalFrame
+                          title="New host on macOS or Linux with systemd"
+                          copyEventTarget="cli"
+                          commands={[...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]}
+                        />
+                        <p className="ps-note" style={{ margin: "12px 0" }}>
+                          {CLI_VERSION_NOTE}{" "}
+                          <Link to="/docs/$slug" params={{ slug: "getting-started" }} hash="quickstart" className="sl-link">
+                            Check the launch settings.
+                          </Link>
+                        </p>
+                        <TerminalFrame
+                          title="Start Claude Code with manual approvals"
+                          copyEventTarget="cli"
+                          commands={[CLI_FIRST_SESSION]}
+                        />
+                      </>
                     ),
                   },
                   {
@@ -164,13 +193,9 @@ export function HarnessPage() {
                     label: "Your sign-ins",
                     content: (
                       <TerminalFrame
-                        title="Check sign-ins and quota"
+                        title="Check versions, sign-ins, and quota"
                         copyEventTarget="harness_pool"
-                        commands={[
-                          "vapor harness ls",
-                          "vapor harness status",
-                          "vapor tui   # view usage and reset times",
-                        ]}
+                        commands={[...CLI_STATUS_COMMANDS, "vapor harness ls", "vapor harness status"]}
                       />
                     ),
                   },
@@ -178,14 +203,20 @@ export function HarnessPage() {
                     id: "fleet",
                     label: "Two machines",
                     content: (
-                      <TerminalFrame
-                        title="Check sign-ins on the other host"
-                        copyEventTarget="harness_fleet"
-                        commands={[
-                          "# Use your SSH destination and the remote CLI path.",
-                          "ssh user@primary-host '~/.local/bin/vapor harness status'",
-                        ]}
-                      />
+                      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" }}>
+                        {HOST_STATUS_EXAMPLES.map(({ title, note, command }) => (
+                          <div key={command}>
+                            <p className="ps-note" style={{ margin: "0 0 8px" }}>{note}</p>
+                            <TerminalFrame title={title} copyEventTarget="harness_fleet" commands={[command]} />
+                          </div>
+                        ))}
+                        <p className="ps-note" style={{ margin: 0 }}>
+                          {HOST_STATUS_NOTE}{" "}
+                          <Link to="/docs/$slug" params={{ slug: "pool-and-rex" }} hash="two-machines" className="sl-link">
+                            Inspect a second host over SSH.
+                          </Link>
+                        </p>
+                      </div>
                     ),
                   },
                 ]}
@@ -263,8 +294,7 @@ export function HarnessPage() {
               Supervise running sessions without stealing control
             </h2>
             <p className="section-lead">
-              Vapor handles routine startup prompts and transient network drops
-              automatically, and disables auto-actions the moment you type.
+              Choose who answers startup prompts and when to retry an interrupted turn.
             </p>
           </div>
           <div className="cols-3">
@@ -279,9 +309,7 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Transient API errors</h3>
               <p>
-                When an API turn fails on an overloaded or unreachable endpoint,
-                Vapor waits and prompts Claude Code or Codex to continue.
-                Disable with <code>--no-auto-continue</code>.
+                {CONTINUATION_NOTE} Use <code>--no-auto-continue</code> to skip retries.
               </p>
             </article>
             <article className="col-card">
@@ -315,7 +343,9 @@ export function HarnessPage() {
             </article>
             <article className="col-card">
               <h3>Watch a build</h3>
-              <p>Run <code>vapor land --no-merge</code> in a Vapor session to hear about failed checks without authorizing a merge.</p>
+              <p>{LAND_WATCH} Run <code>vapor land --no-merge</code> to follow checks without authorizing a merge.</p>
+              <p>{LAND_MERGE} To do so, run <code>vapor land --merge</code>.
+                Add <code>--method</code> to that command to choose squash (default), merge, or rebase where supported.</p>
             </article>
             <article className="col-card">
               <h3>Ask another session</h3>
@@ -332,9 +362,9 @@ export function HarnessPage() {
           />
 
           <p>
-            A new <code>vapor land</code> can merge a change. Start with <code>--no-merge</code> to watch.
-            After approval, <code>--merge</code> lets that watch proceed. Check how your forge handles <code>--method</code>.
-            On Bitbucket Cloud and CodeCommit, <code>rebase</code> asks for a fast-forward.
+            A new watch without <code>--no-merge</code> can authorize a merge.
+            Check how your forge handles <code>--method</code>. On Bitbucket Cloud and CodeCommit,{" "}
+            <code>rebase</code> asks for a fast-forward.
           </p>
           <div className="cta-row" style={{ marginTop: 22 }}>
             <Link
@@ -359,7 +389,8 @@ export function HarnessPage() {
             </h2>
             <p className="section-lead">
               The CLI and Vapor for Mac share the same local <code>vapord</code>{" "}
-              service. Use these commands to manage harnesses, sessions, and plugins.
+              service. {CLI_VERSION_NOTE} Check both versions with{" "}
+              <code>vapor --version</code> and <code>vapor daemon status</code>.
             </p>
           </div>
           <div className="sl-cli-layout">
@@ -452,8 +483,9 @@ export function HarnessPage() {
               <h3>Account and session naming</h3>
               <p>
                 Use <code>select_account</code> to prefer specific subscriptions
-                per repo, or <code>name_task</code> to title sessions. Eject
-                the defaults with{" "}
+                per repository. The local Sessions view can use a topic from{" "}
+                <code>name_task</code> until it has a verified chapter title.
+                Copy the built-in naming plugin for editing with{" "}
                 <code>vapor plugin eject session-namer</code>.
               </p>
             </article>

@@ -136,8 +136,16 @@ export default defineConfig({
     harness: "/harness",
     app: "/app",
     studio: "/studio",
-    developers: "/developers",
-    cumulus: "/cumulus",
+    developers: {
+      url: "/developers",
+      ready: ".dev-row .code-copy",
+      expect: (page) => assertSyntaxHighlighting(page, "developers"),
+    },
+    cumulus: {
+      url: "/cumulus",
+      ready: ".dev-row .code-copy",
+      expect: (page) => assertSyntaxHighlighting(page, "cumulus"),
+    },
     vlint: "/vlint",
     forum: "/forum",
     "forum-detail": {

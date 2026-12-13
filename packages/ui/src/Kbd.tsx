@@ -22,7 +22,8 @@ export interface KbdProps {
 }
 
 export function detectIsMac(): boolean {
-  if (typeof navigator === "undefined") return true;
+  // Node exposes the build host's navigator. Keep static HTML independent of it.
+  if (typeof window === "undefined" || typeof navigator === "undefined") return true;
   return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 }
 

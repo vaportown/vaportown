@@ -5,17 +5,15 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { parse } from "parse5";
+import { parse, parseFragment } from "parse5";
+import { marked } from "marked";
+import { sourceRepos, withPinnedSources } from "./content-pins.mjs";
 import { SaxesParser } from "saxes";
-import { verifyExamples, verifyHandoffPassage, verifyTrailExamples, verifyTrailPassage } from "./content-examples.mjs";
+import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-export const sourceRepos = {
-  cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
-  browser: "vapor-browser", mac: "vapor-mac", trail: "vapor-trail",
-};
-
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
 const skip = new Set(["script", "style", "svg", "template"]);
 const meta = new Set(["description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description", "twitter:image:alt"]);
@@ -24,7 +22,8 @@ const signals = {
   license: /open[ -]source|source[ -]available|FSL-1.1|MIT license/i,
   compatibility: /\b(?:macOS|Linux|Windows|iOS|Apple silicon|ARM64|x86_64)\b/i,
   version: /\bv?\d+\.\d+\.\d+\b/,
-  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|init)\b|cumulus (?:check|demo|scan|record|find|explain|affected|candidates)\b|trail (?:sync|fuel|status|runway)\b)/,
+  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates)\b|trail (?:sync|fuel|status|runway)\b)/,
+  contract: /^(?:Exit [0-3]\b|"journeys"\s*:)|\bvlint\.journeys\.json\b/i,
   time: /\b(?:latest|currently|today|yesterday|newest|recently)\b/i,
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
 };
@@ -32,15 +31,15 @@ const signals = {
 export function extractHtml(html, onMarkdown) {
   const lines = [];
   let parts = [];
-  function flush() {
+  function flush(target = lines) {
     const line = parts.join("").replace(/\s+/gu, " ").trim();
-    if (line) lines.push(line);
+    if (line) target.push(line);
     parts = [];
   }
-  function visit(node) {
+  function visit(node, target = lines) {
     if (skip.has(node.tagName)) return;
     if (node.nodeName === "#text") parts.push(node.value);
-    if (blocks.has(node.tagName)) flush();
+    if (blocks.has(node.tagName) || node.tagName === "tr") flush(target);
     if (node.attrs?.length) {
       const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
       if (node.tagName === "link" && attrs.rel === "alternate" && attrs.type === "text/markdown") {
@@ -49,8 +48,26 @@ export function extractHtml(html, onMarkdown) {
       if (node.tagName === "meta" && meta.has(attrs.name ?? attrs.property) && attrs.content) lines.push(attrs.content);
       for (const key of ["alt", "aria-label", "title"]) if (attrs[key]) lines.push(attrs[key]);
     }
-    for (const child of node.childNodes ?? []) visit(child);
-    if (blocks.has(node.tagName)) flush();
+    // Watch an entire row. If a price moves to a different plan, a
+    // match on the plan name must carry the new amount and billing unit.
+    // Keep accessible labels separate so they cannot shift columns.
+    if (node.tagName === "tr") {
+      const cells = [];
+      for (const child of node.childNodes ?? []) {
+        if (child.tagName !== "td" && child.tagName !== "th") {
+          visit(child, target);
+          flush(target);
+          continue;
+        }
+        const cell = [];
+        visit(child, cell);
+        cells.push(cell.join(" "));
+      }
+      if (cells.some(Boolean)) lines.push("| " + cells.join(" | ") + " |");
+      return;
+    }
+    for (const child of node.childNodes ?? []) visit(child, target);
+    if (blocks.has(node.tagName)) flush(target);
   }
   visit(parse(html));
   flush();
@@ -106,7 +123,7 @@ export function passages(document, source, onMarkdown) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
-    verifyTrailPassage(document, index + 1, text);
+    verifyCommandPassage(document, index + 1, text);
     verifyHandoffPassage(document, index + 1, text);
     if ((document === "index.html" || document === "index.md") &&
         /\bopen[ -]source\b/i.test(text) && /\b(swarms?|Vapor card|Vapor is|Vapor CLI)\b/i.test(text)) {
@@ -150,8 +167,12 @@ function renderRegistry(config, documents) {
 }
 
 export function attachWatches(files, claims) {
+  for (const claim of claims) assert.equal(claim.status, "ok", claim.id + " " + claim.reasons.join(", "));
+  assignLocations(files, claims);
+}
+
+function assignLocations(files, claims) {
   for (const claim of claims) {
-    assert.equal(claim.status, "ok", claim.id + " " + claim.reasons.join(", "));
     for (const { path, line, kind, text } of claim.occurrences) {
       const passage = files.get(path)?.[(line - 1) / 2];
       assert.equal(kind, "watch", path + ": published examples must stay inert");
@@ -171,13 +192,59 @@ export function verifyPublishedRegistry(generated, source) {
   );
 }
 
+function reviewFile() {
+  return readFileSync(join(root, "config/public-reviews.json"), "utf8");
+}
+
 function publicReviews(claims) {
-  const evidence = JSON.parse(readFileSync(join(root, "config/public-reviews.json"), "utf8"));
+  const evidence = JSON.parse(reviewFile());
   // Upstream comparisons project only the claims for one repository.
   return Object.fromEntries(Object.entries(evidence).filter(([id]) => Object.hasOwn(claims, id)));
 }
 
-function stagePublished(build, out, config, required) {
+// These guides and calculators publish pipe tables with no nested pipes.
+// Compare the text in each cell, including headings, units, paths, and notes.
+// A directory name can share a cell with prose or a linked label.
+function cellText(node) {
+  if (node.nodeName === "#text") return node.value;
+  if (node.tagName === "br") return " ";
+  return (node.childNodes ?? []).map(cellText).join("");
+}
+
+function markdownCell(cell) {
+  return cellText(parseFragment(marked.parseInline(cell, { async: false }))).replace(/\s+/gu, " ").trim();
+}
+
+export function verifyCatalogRows(files) {
+  const pages = new Set();
+  for (const file of files.keys()) {
+    const match = /^(models\/[^/]+|docs\/cli-skills-and-mcp-setup|tools\/(?:subscription-pool-planner|agent-cost-calculator|mcp-vs-cli-token-estimator))(?:\/index\.html|\.md)\.txt$/.exec(file);
+    if (match) pages.add(match[1]);
+  }
+  function table(file, markdown) {
+    const rows = [];
+    for (const { text } of files.get(file + ".txt") ?? []) {
+      if (!text.startsWith("|") || !text.endsWith("|")) continue;
+      const cells = text.slice(1, -1).split("|").map((cell) => cell.trim());
+      if (markdown && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+      rows.push(markdown ? cells.map(markdownCell) : cells);
+    }
+    assert.ok(rows.length > 1, file + ": missing catalog table");
+    return rows;
+  }
+  for (const page of pages) {
+    assert.deepEqual(table(page + "/index.html", false), table(page + ".md", true), page + ": catalog tables differ");
+  }
+}
+
+// A player CSS or worker edit changes the bundle digest, including for an
+// unchanged copy of the Music skill. Keep package versions and relative
+// filenames in the review identity. The passage retains its deployed URL.
+export function reviewPath(document) {
+  return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
+}
+
+export function stagePublished(build, out, config, required, { subset = false } = {}) {
   const files = new Map();
   const alternates = new Map();
   const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"));
@@ -194,17 +261,19 @@ function stagePublished(build, out, config, required) {
       assert.ok(!alternates.has(name), name + ": duplicate Markdown twin");
       alternates.set(name, url.pathname.slice(1));
     });
-    const file = name + ".txt";
+    const file = reviewPath(name);
+    assert.ok(!files.has(file), "duplicate review path " + file);
     files.set(file, rows);
     mkdirSync(dirname(join(out, file)), { recursive: true });
     writeFileSync(join(out, file), serialize(rows));
   }
   for (const name of expected) {
-    assert.ok(files.get(name + ".txt")?.length, name + ": missing sitemap document or empty extraction");
+    assert.ok(files.get(reviewPath(name))?.[0]?.document === name, name + ": missing sitemap document or empty extraction");
   }
   for (const [name, twin] of alternates) {
-    assert.ok(files.get(twin + ".txt")?.length, name + ": missing Markdown twin " + twin);
+    assert.ok(files.get(reviewPath(twin))?.[0]?.document === twin, name + ": missing Markdown twin " + twin);
   }
+  verifyCatalogRows(files);
   const registry = renderRegistry(config, [...files.keys()]);
   if (required !== undefined) {
     const watched = Object.entries(registry.claims).filter(([, claim]) => claim.mentions?.length).map(([id]) => id);
@@ -212,20 +281,84 @@ function stagePublished(build, out, config, required) {
     for (const [id, paths] of Object.entries(required)) assert.ok(paths.length, id + ": no required routes");
   }
   writeFileSync(join(out, "cumulus.json"), JSON.stringify(registry, null, 2) + "\n");
-  writeFileSync(join(out, "cumulus.reviews.json"), JSON.stringify(publicReviews(registry.claims), null, 2) + "\n");
+  // Give the full file to the native decoder. Parsing it in JS first would
+  // hide duplicate keys and filtering it could hide orphaned decisions.
+  writeFileSync(join(out, "cumulus.reviews.json"), subset
+    ? JSON.stringify(publicReviews(registry.claims), null, 2) + "\n"
+    : reviewFile());
   return { files, expected, alternates, registry };
 }
 
-export function inventory(build, out, config, scan, required) {
-  const { files, expected, alternates, registry } = stagePublished(build, out, config, required);
-  const claims = scan(out);
-  assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
-  attachWatches(files, claims);
+// Similar product names, prerequisites, and rule IDs can reopen unrelated
+// reviews. Check the rendered matches as well as the required locations.
+export function verifyWatchScope(rows) {
+  for (const { text, document, watches } of rows) {
+    const exclude = (id) => assert.ok(!watches.includes(id), id + ": unrelated match on " + document);
+    if (document.startsWith("docs/faq") && text.includes("The CLI and local service run on") &&
+        !text.includes("Cumulus")) exclude("tools.cumulus.install");
+    if (document.startsWith("blog/agent-browsers-and-vapor-browser") &&
+        text.includes("playwright-core install") && !text.includes("vlint")) exclude("tools.vlint.install");
+    if (document.startsWith("vocab/") && !text.includes("report.html")) exclude("tools.vlint.geometry");
+    if (document.startsWith("vocab/") && !text.includes("receipt")) exclude("tools.vlint.receipt");
+    if (text.includes("Antigravity launch receipts")) exclude("cli.receipt");
+    if (text.includes("/browser request") && !text.includes("vlint")) exclude("tools.vlint.requests");
+  }
+}
+
+function requireLocations(files, required) {
+  for (const rows of files.values()) verifyWatchScope(rows);
   for (const [id, paths] of Object.entries(required ?? {})) {
     for (const path of paths) {
       assert.ok(files.get(path + ".txt")?.some((row) => row.watches.includes(id)), id + ": missing watch on " + path);
     }
   }
+}
+
+export function previewRows({ files, registry }, claims, required) {
+  assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
+  const pending = [];
+  for (const claim of claims) {
+    if (claim.status === "review") pending.push(claim.id);
+    else assert.equal(claim.status, "ok", claim.id + " " + claim.reasons.join(", "));
+  }
+  assignLocations(files, claims);
+  requireLocations(files, required);
+  return { rows: [...files.values()].flat(), pending };
+}
+
+// Preview can display cases due for review. It has no path to the saved
+// inventory. A failed selector, missing watch, or broken route still fails.
+export function previewPassages(build, config, scan, required) {
+  const temp = mkdtempSync(join(tmpdir(), "content-leads-"));
+  try {
+    const stage = stagePublished(build, temp, config, required);
+    return previewRows(stage, scan(temp), required);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+export function localSources() {
+  return Object.fromEntries(Object.entries(sourceRepos).map(([alias, name]) => [alias, resolve(root, "..", name)]));
+}
+
+export function candidatePassages(binary, repos) {
+  const load = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const bindings = Object.entries({ ...repos, site: root }).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
+  return previewPassages(join(root, "apps/web/dist/client"), load("cumulus.json"), (cwd) => {
+    const output = execFileSync(binary, ["scan", "--json", ...bindings], {
+      cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+    });
+    return JSON.parse(output);
+  }, load("config/public-claims.json"));
+}
+
+export function inventory(build, out, config, scan, required, options = {}) {
+  const { files, expected, alternates, registry } = stagePublished(build, out, config, required, options);
+  const claims = scan(out);
+  assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
+  attachWatches(files, claims);
+  requireLocations(files, required);
   const rows = [...files.values()].flat();
   writeFileSync(join(out, "passages.jsonl"), rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const report = {
@@ -243,7 +376,7 @@ export function inventory(build, out, config, scan, required) {
       signal, rows.filter((r) => !r.watches.length && r.signals.includes(signal)).length,
     ])),
     documents: Object.fromEntries(claims.map(({ id, occurrences }) => [
-      id, [...new Set(occurrences.map(({ path }) => path.slice(0, -4)))].sort(),
+      id, [...new Set(occurrences.map(({ path }) => files.get(path)[0].document))].sort(),
     ])),
   }, null, 2) + "\n");
   return report;
@@ -256,15 +389,23 @@ export function review(binary, repos) {
     return execFileSync(binary, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   }
   const bindings = Object.entries(repos).flatMap(([name, dir]) => ["--repo", name + "=" + dir]);
-  run(root, "check", "--summary", ...bindings);
-  verifyExamples(build, run, repos.cumulus);
+  run(root, "check", "--require-reviews", "--summary", ...bindings);
+  const { monthly } = JSON.parse(readFileSync(join(root, "config/public-plans.json"), "utf8"));
+  verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
+  verifyMacBundlePin(root, repos.mac);
+  verifyExamples(build, repos.cumulus, binary);
+  verifyMusicExamples(build, repos.music);
   verifyTrailExamples(build, repos.trail);
+  verifyVlintExamples(build, repos.vlint);
   const temp = mkdtempSync(join(dist, "cumulus-"));
   try {
     const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
     const required = JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8"));
-    const result = inventory(build, temp, config, (cwd) =>
-      JSON.parse(run(cwd, "scan", "--json", "--repo", "site=" + root, ...bindings)), required);
+    const result = inventory(build, temp, config, (cwd) => {
+      const sources = ["--repo", "site=" + root, ...bindings];
+      run(cwd, "check", "--require-reviews", "--summary", ...sources);
+      return JSON.parse(run(cwd, "scan", "--json", ...sources));
+    }, required);
     const out = join(dist, "cumulus");
     rmSync(out, { recursive: true, force: true });
     renameSync(temp, out);
@@ -274,40 +415,78 @@ export function review(binary, repos) {
   }
 }
 
-if (import.meta.main) {
-  const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
-  const repos = Object.fromEntries(Object.entries(sourceRepos).map(([alias, name]) => [alias, resolve(root, "..", name)]));
-  const args = process.argv.slice(2);
-  if (!args.length) {
-    review(binary, repos);
-  } else {
-    const published = args[0] === "--published";
-    if (published) args.shift();
-    assert.ok(["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record"].includes(args[0]), "Choose a Cumulus query.");
-    const dist = join(root, "apps/web/dist");
-    // A changed passage invalidates the previous review. Prepare a fresh
-    // candidate without replacing the last successful index or its evidence.
-    const candidate = published && args[0] === "record" ? mkdtempSync(join(dist, "review-")) : undefined;
-    try {
-      const cwd = candidate ?? (published ? join(dist, "cumulus") : root);
-      if (published) {
-        const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
-        if (candidate) {
-          stagePublished(join(dist, "client"), candidate, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
-        } else {
-          const generated = JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8"));
-          verifyPublishedRegistry(generated, config);
-          assert.deepEqual(JSON.parse(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8")), publicReviews(generated.claims),
-            "Published reviews changed. Run npm run content:review to rebuild the index.");
-        }
-        repos.site = root;
+export function parseQuery(argv) {
+  const args = [...argv];
+  const flags = new Set();
+  while (args[0]?.startsWith("--")) {
+    const flag = args.shift();
+    assert.ok(["--pinned", "--published", "--candidate"].includes(flag) && !flags.has(flag),
+      "Unexpected or repeated review option " + flag);
+    flags.add(flag);
+  }
+  const pinned = flags.has("--pinned");
+  const published = flags.has("--published") || flags.has("--candidate");
+  const command = args[0];
+  if (published || command !== undefined) {
+    assert.ok(["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record", "prepare", "record-batch"].includes(command),
+      "Choose a Cumulus query.");
+  }
+  const candidate = flags.has("--candidate") || (published && ["record", "prepare", "record-batch"].includes(command));
+  if (command === "check" && !args.includes("--require-reviews")) args.push("--require-reviews");
+  return { args, pinned, published, candidate };
+}
+
+function query(binary, repos, { args, published, candidate }) {
+  if (!args.length) return review(binary, repos);
+  const dist = join(root, "apps/web/dist");
+  // An overdue review cannot rebuild the index. Use the latest site build
+  // without replacing the last successful inventory or its evidence.
+  const temp = candidate ? mkdtempSync(join(dist, "review-")) : undefined;
+  try {
+    const cwd = temp ?? (published ? join(dist, "cumulus") : root);
+    if (published) {
+      const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
+      if (temp) {
+        stagePublished(join(dist, "client"), temp, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
+      } else {
+        const generated = JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8"));
+        verifyPublishedRegistry(generated, config);
+        assert.equal(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8"), reviewFile(),
+          "Published reviews changed. Rebuild the index or use --candidate.");
       }
-      const bindings = Object.entries(repos).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
-      const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
-      if (result.error) throw result.error;
-      process.exitCode = result.status ?? 1;
-    } finally {
-      if (candidate) rmSync(candidate, { recursive: true, force: true });
     }
+    const sources = published ? { ...repos, site: root } : repos;
+    const bindings = Object.entries(sources).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
+    const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
+    if (result.error) throw result.error;
+    process.exitCode = result.status ?? 1;
+  } finally {
+    if (temp) rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+const usage = `npm run content:review -- [--pinned] [--published | --candidate] [command]
+
+Run without a command to check source and built pages and save the passage index.
+Use --pinned to fetch the exact source revisions. Otherwise use sibling checkouts.
+Queries read the source files by default. --published reads the last verified index.
+--candidate reads the latest build without replacing the index. Published reviews
+use the candidate for prepare, record, and record-batch.
+
+npm run content:review -- --pinned --candidate check --summary
+npm run content:review -- --pinned --candidate explain cli.search
+npm run --silent content:review -- --pinned --published prepare
+
+Use cumulus --help for query arguments. Read the evidence before recording a decision.`;
+
+if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(process.argv[2])) {
+  console.log(usage);
+} else if (import.meta.main) {
+  const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
+  const options = parseQuery(process.argv.slice(2));
+  if (options.pinned) {
+    await withPinnedSources(binary, (repos) => query(binary, repos, options));
+  } else {
+    query(binary, localSources(), options);
   }
 }

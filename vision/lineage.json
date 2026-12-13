@@ -61,7 +61,7 @@
       "thinker": "Christopher Alexander",
       "work": "Notes on the Synthesis of Form & A Pattern Language",
       "coreIdea": "Living towns and artifacts emerge when explicit structural forces and misfits are resolved into composable patterns owners can adapt.",
-      "vaporInheritance": "Our empirical study in pattern-language proved prose patterns drift without checks, inspiring vapor-spec's 1,249 linked statements and 200 decision records.",
+      "vaporInheritance": "The pattern-language experiment showed where prose drifted. In Vapor, vapor-spec links requirements to decisions, and Cumulus points reviewers to the passages that cite changed sources.",
       "horizonExtension": "Vast agent-built software cities stay coherent across millions of lines because architectural invariants compile into every street and seam.",
       "linkedThesisId": "thesis-04-rigor"
     },
@@ -97,7 +97,7 @@
       "thinker": "Fred Moore, Gordon French & Homebrew Computer Club",
       "work": "Homebrew Computer Club Newsletter #1 (Menlo Park)",
       "coreIdea": "Hobbyists sharing schematics, paper tapes, and spare chips in a two-car garage wrested computing away from distant batch-processing mainframes.",
-      "vaporInheritance": "vapord runs free on your own metal, wraps your own provider logins without a proxy tax, and ships source under FSL-1.1-MIT and MIT.",
+      "vaporInheritance": "You can run vapord on your own hardware. Each version ships under FSL-1.1-MIT and becomes available under MIT after two years.",
       "horizonExtension": "Garage builders wire up sovereign agent towns on desk hardware and swap open workflows peer-to-peer instead of renting locked cloud monoliths.",
       "linkedThesisId": "thesis-02-homebrew"
     },
@@ -109,7 +109,7 @@
       "thinker": "Doug McIlroy, E. N. Pinson & B. A. Tague",
       "work": "UNIX Time-Sharing System (Bell System Technical Journal)",
       "coreIdea": "Write programs that do one job well and speak plain text streams so builders can combine them in ways their authors never anticipated.",
-      "vaporInheritance": "vapor, trail, vapor-browser, and ra operate as standalone binaries with JSON flags, Markdown twins, and an offline plain-text Field tree for grep.",
+      "vaporInheritance": "Use command output in another tool. Cumulus exports passages as JSON Lines. The vlint map command can print a journey as JSON.",
       "horizonExtension": "Superintelligent agents still compose narrow, auditable local binaries and text protocols rather than opaque monolithic black boxes.",
       "linkedThesisId": "thesis-02-homebrew"
     },

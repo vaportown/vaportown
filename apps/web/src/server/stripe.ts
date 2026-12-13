@@ -635,10 +635,9 @@ export async function refundLatestPaidInvoice(opts: {
 }
 
 /**
- * Cancel every live Vapor subscription of a Stripe customer immediately
- * (account deletion). Subscriptions to other products on the same Stripe
- * account are left alone. Idempotent: already-ended subscriptions are skipped,
- * and each cancellation carries a stable idempotency key.
+ * During deletion, request cancellation for the matching Vapor prices in
+ * the first 100 Stripe subscriptions. A later page can contain more matches.
+ * Skip ended subscriptions and use a stable idempotency key for each request.
  */
 export async function cancelAllStripeSubscriptions(opts: {
   readonly secretKey: string;

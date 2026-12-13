@@ -10,6 +10,7 @@ import { TerminalFrame } from "../components/TerminalFrame";
 import { PORTAL_PATH } from "../data/enterprise";
 import { MAC_TITLE } from "../data/studio";
 import { INSTALL, REPOS } from "../data/product";
+import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
   [
@@ -26,7 +27,7 @@ const NEEDS = [
   ],
   [
     "Rex on macOS 15 or later for pane dispatch",
-    "Install Rex to launch sessions in managed panes. You can use the CLI in another terminal and read subscription meters without Rex.",
+    "Vapor opens and tiles panes in Rex for local dispatch. You can check meters, claim a reset, and run a session in your terminal without Rex.",
   ],
 ] as const;
 
@@ -86,7 +87,7 @@ export function AppPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Apple silicon, macOS 14+ · Rex requires macOS 15+ · Free locally under FSL-1.1-MIT ·{" "}
+                Apple silicon, macOS 14+ for meters · Rex requires macOS 15+ · Free locally under FSL-1.1-MIT ·{" "}
                 <a
                   href={REPOS.mac}
                   target="_blank"
@@ -142,8 +143,9 @@ export function AppPage() {
             <article className="col-card">
               <h3>Where the next session opens</h3>
               <p>
-                By default, a Rex window holds four panes. Vapor can reuse a pane
-                after its process exits. If the group is full, Vapor opens another window.
+                A Rex tab holds up to four panes by default. Vapor fills open
+                slots, then looks for a reusable exited pane before opening
+                another tab.
               </p>
             </article>
           </div>
@@ -169,8 +171,10 @@ export function AppPage() {
             </p>
             <ul>
               <li>
-                Vapor groups related sessions by topic. Look for tests in <code>ci</code>,
-                interface work in <code>ui</code>, and sign-ins in <code>auth</code>.
+                Rex shows each window as a tab. By default, the first matching
+                keyword picks the tab. For example, “tests” selects <code>ci</code>,
+                “css” selects <code>ui</code>, and “login” selects <code>auth</code>.
+                Without a match, Vapor uses <code>main</code>.
               </li>
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
@@ -377,7 +381,7 @@ export function AppPage() {
               time until a reset. With a host online, pull to refresh its readings.
             </p>
             <p>
-              Your provider credentials stay on the host. When you open a Mission
+              {PAIRING_ACCESS} When you open a Mission
               on your iPhone, the relay forwards its brief, recent passes, and
               Forum answers from the Mac you selected.
             </p>

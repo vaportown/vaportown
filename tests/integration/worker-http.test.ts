@@ -202,6 +202,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(llmsRes.status, 200);
       assert.equal(llmsRes.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
       const llmsText = await llmsRes.text();
+      assert.equal(llmsText, readFileSync(resolve("apps/web/public/llms.txt"), "utf8"));
       const llmsUrls = new Set(
         Array.from(llmsText.matchAll(/\]\((https:\/\/[^)\s]+)\)/g), (m) => m[1]),
       );
@@ -236,6 +237,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
       assert.equal(sitemapRes.status, 200);
       const sitemapXml = await sitemapRes.text();
+      for (const path of ["/privacy", "/privacy.md"]) {
+        assert.ok(sitemapXml.includes(`<loc>https://vapor.town${path}</loc>`));
+      }
       for (const path of ["/workflows", "/workflows/check-a-guide", "/workflows/review-a-change", "/workflows/compare-items", "/workflows/editorial-missions"]) {
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${path}</loc>`));
         const md = await worker.fetch(new Request(`https://vapor.town${path}`, {
@@ -395,7 +399,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
       assert.equal(docMdRes.status, 200);
       const dispatch = await docMdRes.text();
-      assert.ok(dispatch.includes("Sending tasks into Rex"));
+      assert.ok(dispatch.includes("Send a prompt to Rex"));
       assert.match(dispatch, /vapor sessions\b/);
       assert.doesNotMatch(dispatch, /vapor tasks|vapor sessions rename/);
 
@@ -432,10 +436,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/vapor-browser", ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Vapor Pro Cloud Relay", "requires access to the iOS test build"],
-        ["/docs/remote-and-mobile-coding-agents", "Vapor Pro and separate access to the iOS test build"],
+        ["/docs/remote-and-mobile-coding-agents", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", "If you have access to the iOS test build", "Vapor Pro Cloud Relay", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
+        ["/app", "If you have access to the iOS test build", "Vapor Pro Cloud Relay", "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -445,7 +449,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare/local-subscription-routing-vs-api-gateways", "# Claude Code Router, LiteLLM, and Vapor subscription routing"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each task on a host has one active holder at a time. Overlapping paths trigger a warning."],
         ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac.", "pair the host through Vapor Pro and use the iOS test build"],
-        ["/docs/remote-and-mobile-coding-agents", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/docs/missions", WORK.mission, WORK.session, WORK.workflow, WORK.field,
           "keep your installed version and service and go straight to project setup",
           "macOS: start a new host with a LaunchAgent",
@@ -457,8 +460,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
         ["/developers", "python3 tool/vapor_spec show"],
-        ["/cumulus", "cumulus affected --since origin/main"],
-        ["/vlint", "Visual linter for web UI"],
+        ["/cumulus", "cumulus affected --since origin/main --changes-only"],
+        ["/vlint", "# Find layout bugs on the first render", "vlint look", "vlint check", "36px", "306px wide"],
         ["/vlint/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
         ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. visual linting with vlint"],

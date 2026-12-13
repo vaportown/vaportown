@@ -4,7 +4,18 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { computeAgentCostEstimate } from "../../apps/web/src/data/tools/catalog";
+import { getModelPageBySlug } from "../../apps/web/src/data/models";
+import {
+  COST_PRESETS,
+  MCP_SERVER_PROFILES,
+  computeMcpVsCliEstimate,
+  SUBSCRIPTION_POOL_DEFAULTS,
+  SUBSCRIPTION_POOL_PORTFOLIOS,
+  computeAgentCostEstimate,
+  computeSubscriptionPoolEstimate,
+  getToolBySlug,
+  renderToolMarkdown,
+} from "../../apps/web/src/data/tools/catalog";
 
 function cost(modelId: string, context: number, hit = 0, seed = 0) {
   return computeAgentCostEstimate({
@@ -18,11 +29,121 @@ function cost(modelId: string, context: number, hit = 0, seed = 0) {
   });
 }
 
+it("charges upfront schemas on each turn and one skill body only on active turns", () => {
+  fc.assert(fc.property(
+    fc.subarray([...MCP_SERVER_PROFILES]), fc.integer({ min: 0, max: 100 }),
+    fc.integer({ min: 1, max: 31 }), (profiles, active, days) => {
+      const result = computeMcpVsCliEstimate({
+        enabledServerIds: profiles.map(({ id }) => id), turnsPerDay: 100,
+        activeDaysPerMonth: days, modelId: "claude-opus-5-5", toolUseTurnRatioPct: active, cacheHitPct: 95,
+      });
+      let mcp = 0;
+      let cli = profiles.length ? 850 * active : 0;
+      for (const p of profiles) {
+        mcp += 100 * p.mcpSchemaTokens + active * p.avgMcpResultTokensPerTurn / profiles.length;
+        cli += 100 * p.skillFrontmatterTokens + active * p.avgCliOutputTokensPerTurn / profiles.length;
+      }
+      assert.ok(Math.abs(result.mcpMonthlyTokensM * 1e6 - mcp * days) < 1e-6);
+      assert.ok(Math.abs(result.cliMonthlyTokensM * 1e6 - cli * days) < 1e-6);
+    },
+  ));
+  const example = renderToolMarkdown(getToolBySlug("mcp-vs-cli-token-estimator")!, "https://vapor.town");
+  assert.match(example, /35% of turns/);
+  assert.match(example, /one 850-token skill body/);
+  assert.match(example, /500-token definition sent on 10 of 100 turns contributes 5,000 tokens/);
+  assert.match(example, /Upfront schemas per turn:\*\* 30,200 tokens/);
+  assert.match(example, /Skill descriptions:\*\* 300 tokens/);
+});
+
+it("reverses the example at one percent of the five servers’ schema tokens", () => {
+  const input = {
+    enabledServerIds: MCP_SERVER_PROFILES.map(({ id }) => id), turnsPerDay: 120, activeDaysPerMonth: 22,
+    modelId: "claude-opus-5-5", toolUseTurnRatioPct: 35, cacheHitPct: 95,
+  };
+  const perTurn = (millions: number) => Number((millions * 1e6 / 120 / 22).toFixed(1));
+  const deferred = computeMcpVsCliEstimate({ ...input, schemaPct: 0 });
+  const partial = computeMcpVsCliEstimate({ ...input, schemaPct: 1 });
+  assert.equal(perTurn(deferred.mcpMonthlyTokensM), 728);
+  assert.equal(perTurn(deferred.cliMonthlyTokensM), 752.9);
+  assert.equal(perTurn(partial.mcpMonthlyTokensM), 1030);
+  assert.equal(partial.cliMonthlyTokensM, deferred.cliMonthlyTokensM);
+  assert.ok(deferred.differenceUsd < 0 && partial.differenceUsd > 0);
+});
+
 it("reproduces the Opus pricing article with mutually exclusive token counts", () => {
   const sample = cost("claude-opus-5-5", 100_000, 90, 5);
   assert.equal(sample.blendedTurnUsd.toFixed(3), "0.083");
   assert.equal(sample.coldTurnUsd.toFixed(3), "0.420");
   assert.equal(sample.blendedTurnFuel.toFixed(1), "8.3");
+});
+
+it("distinguishes monthly seat fees, annual commitments, and metered usage", () => {
+  const page = getModelPageBySlug("claude-team-and-enterprise-coding")!;
+  const seats = page.rateTable.filter((r) => r.label.startsWith("Team "));
+  assert.deepEqual(seats.map((r) => [
+    r.label, r.contextWindow.match(/\$\d+/)?.[0], r.planBenchmark.match(/\$\d+/)?.[0],
+  ]), [["Team Standard", "$25", "$20"], ["Team Premium", "$125", "$100"]]);
+  for (const seat of seats) {
+    assert.match(seat.contextWindow, /seat.*month/i);
+    assert.match(seat.planBenchmark, /seat.*month.*annual/i);
+  }
+  const enterprise = page.rateTable.find((r) => r.label.includes("Enterprise"))!;
+  assert.match(enterprise.contextWindow, /\$20.*seat.*month/i);
+  assert.match(enterprise.planBenchmark, /annual/i);
+  assert.match(enterprise.planBenchmark, /20 seats/i);
+  assert.match(enterprise.planBenchmark, /API rates/i);
+  const legacy = getModelPageBySlug("cursor-pro-ultra-and-business-pricing")!;
+  for (const seat of legacy.rateTable.filter((r) => r.label.startsWith("Teams "))) {
+    assert.match(seat.contextWindow, /seat.*month/i);
+  }
+});
+
+it("lists the inputs needed to reproduce both monthly Opus examples", () => {
+  const preset = COST_PRESETS.find((p) => p.id === "full-time-agentic")!;
+  const example = computeAgentCostEstimate({ ...preset, modelId: "claude-opus-5-5" });
+  const markdown = renderToolMarkdown(getToolBySlug("agent-cost-calculator")!, "https://vapor.town");
+  const sample = markdown.split("\n## ").find((part) => part.includes("3,960 turns"))!;
+  for (const input of ["22 workdays", "180 turns", "110,000 input", "4,500 output", "96%", "2%"]) {
+    assert.ok(sample.includes(input), input);
+  }
+  assert.equal(example.monthlyApiCachedUsd.toFixed(2), "518.44");
+  assert.equal(example.monthlyApiUncachedUsd.toFixed(2), "2098.80");
+  assert.match(sample, /\$518\b.*\$2,099\b/);
+});
+
+it("keeps the rounded fees and example workload separate in the subscription planner", () => {
+  const markdown = renderToolMarkdown(getToolBySlug("subscription-pool-planner")!, "https://vapor.town");
+  for (const p of SUBSCRIPTION_POOL_PORTFOLIOS) {
+    assert.ok(markdown.includes("| " + p.label + " | $" + p.exampleFeeUsd + " |"), p.label);
+  }
+  const triple = SUBSCRIPTION_POOL_PORTFOLIOS.find((p) => p.id === "tri-vendor-flagship")!;
+  assert.equal(triple.exampleFeeUsd, Math.round(200 + 200 + 199.99));
+  assert.match(triple.label, /ChatGPT Pro 200.*Google AI Ultra 20x/);
+  const { plan, turnsPerSubscription, ...workload } = SUBSCRIPTION_POOL_DEFAULTS;
+  const input = {
+    ...workload,
+    monthlyFeeUsd: plan.exampleFeeUsd,
+    availableTurns: plan.clients.map(() => turnsPerSubscription),
+  };
+  const sample = computeSubscriptionPoolEstimate(input);
+  assert.equal(sample.monthlyTurns, 5_280);
+  assert.equal(sample.apiValueUsd.toFixed(2), "103.49");
+  assert.equal(sample.coveragePct, 80);
+  fc.assert(fc.property(
+    fc.integer({ min: 1, max: 12 }),
+    fc.integer({ min: 1, max: 16 }),
+    fc.integer({ min: 5, max: 60 }),
+    fc.integer({ min: 1, max: 31 }),
+    fc.integer({ min: 0, max: 2400 }),
+    (parallelPanes, activeHoursPerDay, turnsPerPaneHour, daysPerMonth, hundredthsOfCent) => {
+      const estimate = computeSubscriptionPoolEstimate({
+        ...input, parallelPanes, activeHoursPerDay, turnsPerPaneHour, daysPerMonth,
+        centsPerTurn: hundredthsOfCent / 100,
+      });
+      const turns = parallelPanes * activeHoursPerDay * turnsPerPaneHour * daysPerMonth;
+      assert.equal(Math.round(estimate.apiValueUsd * 10_000), turns * hundredthsOfCent);
+    },
+  ));
 });
 
 it("changes both input and output rates only above the published GPT tier", () => {

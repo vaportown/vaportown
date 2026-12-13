@@ -2,18 +2,158 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { attachWatches, extractHtml, inventory, passages, serialize, sitemapFiles, verifyPublishedRegistry } from "../../scripts/content-review.mjs";
+import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
 import { CUMULUS_VERSION } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
-import { verifyRelease } from "../../scripts/verify-content.mjs";
+import { verifyRelease } from "../../scripts/content-pins.mjs";
+import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
+import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
+import { passageCases } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
+import { verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+
+it("isolates a watch and reopens every dependent of a shared passage", () => {
+  const control = { watches: [] };
+  const shared = { watches: ["guide", "price"] };
+  const narrow = { watches: ["guide"] };
+  const claims = { guide: {}, price: {}, faq: { dependsOn: ["price"] }, offer: { dependsOn: ["faq"] } };
+  const probes = passageCases([shared, control, narrow], claims);
+  assert.deepEqual(probes, [
+    { row: control, expected: [] },
+    { row: narrow, expected: ["guide"] },
+    { row: shared, expected: ["faq", "guide", "offer", "price"] },
+  ]);
+  assert.equal(passageCases([control, shared], claims).length, 2);
+  assert.throws(() => passageCases([control], claims), /No published watches/);
+  assert.throws(() => passageCases([shared], claims), /negative control/);
+});
+
+it("matches the paths from a passage through a generated dependency graph", () => {
+  fc.assert(fc.property(fc.array(fc.nat(1023), { minLength: 1, maxLength: 10 }), fc.nat(1023), (masks, selected) => {
+    const ids = masks.map((_, i) => "c" + i);
+    const includes = (bits: number) => (_: string, i: number) => Boolean(bits & (1 << i));
+    const claims = Object.fromEntries(ids.map((id, i) =>
+      [id, { dependsOn: ids.slice(0, i).filter(includes(masks[i]!)) }]));
+    const watches = ids.filter(includes(selected | 1));
+    const reaches = (id: string): boolean => watches.includes(id) || claims[id]!.dependsOn.some(reaches);
+    const [, probe] = passageCases([{ watches: [] }, { watches }], claims);
+    assert.deepEqual(probe!.expected, ids.filter(reaches).sort());
+  }));
+});
+
+it("checks the monthly offer even when the displayed HTML is unchanged", () => {
+  const offer = { "@type": "Offer", name: "Vapor Pro (monthly)", price: "10",
+    priceCurrency: "USD", url: "https://vapor.town/pricing" };
+  const html = (overrides = {}) => {
+    const data = { "@graph": [{ "@type": "SoftwareApplication", "@id": "https://vapor.town/#software",
+      offers: [{ "@type": "Offer", name: "Local", price: "0" }, { ...offer, ...overrides }] }] };
+    return '<p>Vapor Pro costs $10 per month.</p><script type="application/ld+json">' + JSON.stringify(data) + "</script>";
+  };
+  const monthly = { amountCents: 1000, interval: "month", currency: "usd" };
+  verifyMonthlyOffer(html(), monthly);
+  assert.deepEqual(extractHtml(html({ price: "99" })), extractHtml(html()));
+  for (const edit of [{ price: "99" }, { price: null }, { name: "Vapor Pro (yearly)" },
+    { priceCurrency: "EUR" }, { url: "https://vapor.town/" }, { "@type": "Thing" }]) {
+    assert.throws(() => verifyMonthlyOffer(html(edit), monthly));
+  }
+  assert.throws(() => verifyMonthlyOffer(html() + html(), monthly));
+  assert.throws(() => verifyMonthlyOffer("<p>No offer</p>", monthly));
+  assert.throws(() => verifyMonthlyOffer(html(), { ...monthly, interval: "year" }));
+  fc.assert(fc.property(fc.integer({ min: 1, max: 999_999 }), amountCents => {
+    const changed = html({ price: (amountCents / 100).toFixed(2) });
+    verifyMonthlyOffer(changed, { ...monthly, amountCents });
+    assert.throws(() => verifyMonthlyOffer(changed, { ...monthly, amountCents: amountCents + 1 }));
+  }));
+});
+
+
+it("keeps a plan with its price and terms through markup, row moves, and label swaps", () => {
+  const values = fc.uniqueArray(fc.integer({ min: 1, max: 999 }), { minLength: 2, maxLength: 2 });
+  fc.assert(fc.property(values, fc.constantFrom("span", "div", "em", "p", "b"), ([a, b], tag) => {
+    const row = (name: string, price: number) => `<tr><th><strong>Team ${name}</strong></th>` +
+      `<td><${tag} title="details">$${price}</${tag}></td><td>per<br>seat</td></tr>`;
+    const standard = row("Standard", a);
+    const premium = row("Premium", b);
+    const rows = (body: string) => extractHtml(`<table>${body}</table>`);
+    const select = (body: string) => rows(body).filter((s: string) => s.includes("Team Standard"));
+    const expected = [`| Team Standard | $${a} | per seat |`];
+    assert.deepEqual(select(standard + premium), expected);
+    assert.deepEqual(select(premium + standard), expected);
+    assert.deepEqual(select(row("Premium", a) + row("Standard", b)), [`| Team Standard | $${b} | per seat |`]);
+    assert.ok(rows(standard).includes("details"));
+    assert.ok(!rows(standard).includes("$" + a));
+  }));
+  assert.deepEqual(extractHtml("<p>Before</p><table><tr><td>X<td><td>after</table><p>After</p>"),
+    ["Before", "| X |  | after |", "After"]);
+});
+
+it("compares the labels and amounts in both published price tables", () => {
+  const a = "models/example/index.html";
+  const b = "models/example.md";
+  const html = "<table><tr><th>Plan<th>Price<tr><td><b>Team</b><td>$20<tr><td>Pro<td>$25</table>";
+  const md = "| Plan | Price |\n| --- | ---: |\n| **Team** | $20 |\n| `Pro` | $25 |";
+  const check = (body: string, twin: string) => verifyCatalogRows(new Map([
+    [a + ".txt", passages(a, body)], [b + ".txt", passages(b, twin)],
+  ]));
+  check(html, md);
+  assert.throws(() => check(html, md.replace("$25", "$20")), /models\/example/);
+  assert.throws(() => check(html.replace("Pro", "Team"), md), /models\/example/);
+  assert.throws(() => check("", ""), /missing catalog table/);
+});
+
+it("compares the setup paths and sample tool sizes in each published format", () => {
+  for (const path of ["docs/cli-skills-and-mcp-setup", "tools/mcp-vs-cli-token-estimator"]) {
+    const a = path + "/index.html";
+    const b = path + ".md";
+    const html = "<table><tr><th>Tool<th>Path<tr><td>Agent<td><code>local.json</code></table>";
+    const check = (value: string) => verifyCatalogRows(new Map([
+      [a + ".txt", passages(a, html)],
+      [b + ".txt", passages(b, "| Tool | Path |\n| --- | --- |\n| Agent | `" + value + "` |")],
+    ]));
+    check("local.json");
+    assert.throws(() => check("global.json"), /tables differ/);
+    assert.throws(() => check("local.json` or `global.json"), /tables differ/);
+  }
+});
+
+it("compares linked labels and mixed code and prose inside setup cells", () => {
+  const page = "docs/cli-skills-and-mcp-setup";
+  const a = page + "/index.html";
+  const b = page + ".md";
+  const html = '<table><tr><th>Client<th>Path<tr><td><a href="https://example.org/cli">CLI</a><td><code>local</code> or <code>global</code></table>';
+  const md = "| Client | Path |\n| --- | --- |\n| [CLI](https://example.org/cli) | `local` or `global` |";
+  const check = (markdown: string) => verifyCatalogRows(new Map([
+    [a + ".txt", passages(a, html)],
+    [b + ".txt", passages(b, markdown)],
+  ]));
+  check(md);
+  for (const [old, next] of [["CLI", "SDK"], [" or ", " and "], ["global", "local"]] as const) {
+    assert.throws(() => check(md.replace(old, next)), /tables differ/);
+  }
+});
+
+it("keeps literal upstream names out of review prose and model copy", () => {
+  const read = (path: string) => readFileSync(path, "utf8");
+  const { claims } = JSON.parse(read("cumulus.json"));
+  for (const [id, claim] of Object.entries(claims) as [string, Record<string, unknown>][]) {
+    const { sources, mentions, terms, targets, ...prose } = claim;
+    assert.doesNotMatch(JSON.stringify(prose), /\b(?:accounts?|tasks?)\b/i, id);
+  }
+  const legacy = "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans";
+  assert.doesNotMatch(read("apps/web/src/data/models.ts").replaceAll(legacy, ""), /\baccounts?\b/i);
+  const routes = read("config/public-claims.json")
+    .replaceAll('"docs/rex-task-dispatch.md"', "")
+    .replaceAll('"docs/rex-task-dispatch/index.html"', "");
+  assert.doesNotMatch(routes, /\btasks?\b/i);
+});
 
 it("keeps one route list per claim so a second key cannot discard coverage", () => {
   const file = readFileSync("config/public-claims.json", "utf8");
@@ -24,6 +164,46 @@ it("keeps one route list per claim so a second key cannot discard coverage", () 
     for (const article of ["above-the-harness", "rex-and-the-layer-above-the-harness"]) {
       assert.ok(routes[key]?.includes(`blog/${article}.md`), key + " in " + article);
     }
+  }
+});
+
+it("shows review help without opening an index or running Cumulus", () => {
+  for (const name of ["review", "leads"]) {
+    const help = execFileSync(process.execPath, ["--import", "tsx", "scripts/content-" + name + ".mjs", "--help"], {
+      env: { ...process.env, CUMULUS_BIN: "no-cumulus-needed" },
+      encoding: "utf8",
+    });
+    assert.ok(help.includes("npm run content:" + name));
+    assert.match(help, /--candidate/);
+    assert.match(help, /--pinned/);
+  }
+});
+
+it("uses the candidate for published decisions, even before the first successful inventory", () => {
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates"];
+  const edit = ["record", "prepare", "record-batch"];
+  fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
+    (command, published, pinned, candidate) => {
+      const flags = [...(published ? ["--published"] : []), ...(candidate ? ["--candidate"] : []), ...(pinned ? ["--pinned"] : [])];
+      for (const order of [flags, [...flags].reverse()]) {
+        const args = [command, ...(command === "check" ? ["--summary"] : [])];
+        const parsed = parseQuery([...order, ...args]);
+        assert.equal(parsed.pinned, pinned);
+        assert.equal(parsed.published, published || candidate);
+        assert.equal(parsed.candidate, candidate || (published && edit.includes(command)));
+        assert.deepEqual(parsed.args, command === "check" ? [...args, "--require-reviews"] : args);
+      }
+    }));
+  assert.deepEqual(parseQuery(["--pinned"]).args, []);
+  assert.deepEqual(parseQuery(["check", "--require-reviews"]).args, ["check", "--require-reviews"]);
+  for (const bad of [["--unknown"], ["--published"], ["--candidate"], ["--pinned", "--pinned"], ["other"]]) {
+    assert.throws(() => parseQuery(bad));
+  }
+});
+
+it("recognizes review and retrieval commands in passages without a watch", () => {
+  for (const command of ["chunks cli.license", "prepare", "record-batch < answers.json"]) {
+    assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });
 
@@ -93,6 +273,84 @@ it("flags Trail pins and legacy commands in current guides while keeping named m
   assert.doesNotThrow(() => passages(mac, "vapor trail badge --days 30\nvapor trail fuel --account work --month 2026-12 --fee 200"));
 });
 
+it("keeps each Browser wait condition on its own command in guides, templates, and feeds", () => {
+  const doc = "docs/vapor-browser.md";
+  const article = "blog/claude-code-skills-and-skill-md";
+  const wait = "vapor-browser wait tab_1";
+  const missing = /browser\.wait/;
+  const bad = [
+    wait, "vapor-browser wait <tabId>", "vapor-browser wait --selector main",
+    wait + " --selector ''", wait + ' --text ""', wait + " --selector --text Ready",
+    wait + " --timeout 0 --selector main", wait + " --text Ready --timeout nan",
+    wait + " --text '' --text Ready", wait + " --text", wait + " --selector",
+    wait + " && echo --text Ready", wait + "; " + wait + " --text Ready",
+    wait + " vapor-browser snapshot tab_1 --selector main",
+    "`" + wait + "`, then `--text Ready`",
+  ];
+  for (const text of bad) {
+    assert.throws(() => passages(doc, text), missing, text);
+    assert.throws(() => passages(article + ".md", text), missing, text);
+    assert.throws(() => passages("templates/test.md", text), missing, text);
+  }
+  assert.throws(() => passages(article + "/index.html", "<pre>" + wait + "\nvapor-browser snapshot tab_1 --selector main</pre>"), missing);
+  assert.throws(() => passages("blog/feed.xml", "<feed><content><![CDATA[<pre>" + wait + "</pre>]]></content></feed>"), missing);
+  fc.assert(fc.property(fc.nat(), fc.constantFrom("--text 'Ready to go'", '--text "0"', "--selector main",
+    "--text false", '--selector "main > form"'), fc.integer({ min: 1, max: 120 }), (id, option, timeout) => {
+    const cmd = "vapor-browser wait tab_" + id + " --timeout " + timeout + " " + option;
+    assert.doesNotThrow(() => passages(doc, "Run `" + cmd + "` to continue."));
+    assert.doesNotThrow(() => passages("templates/test/index.html", "<pre>" + cmd + "</pre>"));
+    assert.throws(() => passages(doc, cmd + " | " + wait), missing);
+  }));
+  assert.doesNotThrow(() => passages(doc, "vapor-browser wait <tabId> --selector main"));
+  assert.doesNotThrow(() => passages(doc, "vapor-browser snapshot tab_1"));
+  assert.doesNotThrow(() => passages("blog/history.md", wait));
+});
+
+it("charges the base rate at 272,000 tokens and applies the higher rate above it", () => {
+  const stepped = AGENT_RATE_MODELS.filter((m) => m.tier);
+  assert.deepEqual(stepped.map((m) => m.id).sort(), ["gpt-6.2-astra", "gpt-6.2-sol"]);
+  for (const model of AGENT_RATE_MODELS) {
+    assert.equal(ratesFor(model, 272_000), model);
+    assert.equal(ratesFor(model, 272_001), model.tier ?? model);
+  }
+  fc.assert(fc.property(fc.integer({ min: 1, max: 1_000_000 }), (context) => {
+    for (const model of AGENT_RATE_MODELS) {
+      const expected = context > 272_000 && model.vendor === "OpenAI" ? model.tier : model;
+      assert.equal(ratesFor(model, context), expected);
+    }
+  }));
+});
+
+it("catches retired instructions across templates and model pages without editing history", () => {
+  fc.assert(fc.property(
+    fc.constantFrom("docs", "templates", "models", "tools", "compare"),
+    fc.constantFrom("claude", "codex", "agy"),
+    fc.constantFrom("harness", "pool"), fc.boolean(), fc.nat(),
+    (section, provider, name, html, days) => {
+      const doc = section + (html ? "/example/index.html" : "/example.md");
+      const check = (text: string) => passages(doc, html ? "<p><code>" + text + "</code></p>" : text);
+      const unsupported = "vapor launch " + provider + " --worktree fix";
+      assert.throws(() => check(unsupported), /cli\.worktrees/);
+      assert.throws(() => check("vapor " + name + " add " + provider + " --label example"), /cli\.harness/);
+      assert.doesNotThrow(() => check("vapor " + name + " add --id example --provider " + provider + " --label example"));
+      assert.doesNotThrow(() => check("git worktree add -b fix ../fix && cd ../fix && vapor " + provider));
+      assert.throws(() => check("vapor trail status --days " + days), /trail\.commands/);
+      assert.doesNotThrow(() => check("vapor trail badge --days " + days));
+      assert.doesNotThrow(() => passages("blog/history.md", unsupported));
+    },
+  ));
+  const check = (text: string) => passages("docs/example.md", text);
+  for (const example of [
+    "vapor trail fuel --account work --fee 10", "trail fuel --month 2026-11 --fee 10",
+    "trail fuel --month YYYY-MM", "trail forecast --fuel 100", "trail forecast --fuel 1 && trail status --account work",
+    "trail fuel --fee 20; trail fuel --account work --month 2026-11",
+  ]) assert.throws(() => check(example), /trail\.commands/);
+  for (const example of [
+    "vapor trail fuel --fee 10 --month 2026-11 --account work", "vapor trail forecast --account work --fuel 1",
+    "trail badge --days 30", "The trail forecast shows the remaining budget.", "trail fuel --month 2026-11",
+  ]) assert.doesNotThrow(() => check(example));
+});
+
 it("isolates the monthly amount, currency, and interval from annual changes and response order", () => {
   fc.assert(fc.property(fc.nat(), fc.nat(), fc.boolean(), (amountCents, annualCents, reverse) => {
     const monthly = { id: "monthly", amountCents, interval: "month", currency: "USD", untracked: annualCents };
@@ -156,6 +414,41 @@ it("measures the named release by unpacked bytes and rejects an unrelated archiv
   }));
 });
 
+it("keeps music document identity through a player rebuild and reports the actual URL", () => {
+  const temp = mkdtempSync(join(tmpdir(), "content-music-"));
+  try {
+    const config = { claims: { cli: { mentions: ["Submit"] } } };
+    const path = "music-assets/2.9.0/docs/dj.md.txt";
+    const occurrence = { path, line: 1, kind: "watch", text: "> Submit score" };
+    const scan = () => [{ id: "cli", status: "ok", reasons: [], mentions: ["Submit"], occurrences: [occurrence] }];
+    const build = join(temp, "client");
+    mkdirSync(build);
+    writeFileSync(join(build, "index.html"), "<p>Music</p>");
+    writeFileSync(join(build, "index.md"), "Music");
+    writeFileSync(join(build, "sitemap.xml"), "<urlset><loc>https://vapor.town/</loc></urlset>");
+    for (const hash of ["a".repeat(16), "b".repeat(16)]) {
+      const directory = "music-assets/2.9.0-" + hash;
+      const doc = directory + "/docs/dj.md";
+      mkdirSync(join(build, directory, "docs"), { recursive: true });
+      writeFileSync(join(build, doc), "Submit score");
+      if (hash.startsWith("b")) {
+        assert.throws(() => inventory(build, temp, config, scan), /duplicate review path/);
+        rmSync(join(build, "music-assets/2.9.0-" + "a".repeat(16)), { recursive: true });
+      }
+      inventory(build, temp, config, scan);
+      const json = (file: string) => JSON.parse(readFileSync(join(temp, file), "utf8"));
+      assert.ok(json("cumulus.json").documents.includes(path));
+      assert.deepEqual(json("coverage.json").documents.cli, [doc]);
+      const line = readFileSync(join(temp, "passages.jsonl"), "utf8").split("\n").find((s) => s.includes("Submit score"));
+      assert.equal(JSON.parse(line!).document, doc);
+      writeFileSync(join(build, doc), "Submit another score");
+      assert.throws(() => inventory(build, temp, config, scan), /passage mismatch/);
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 it("indexes every configured watch and fails on a missing final occurrence", () => {
   const temp = mkdtempSync(join(tmpdir(), "content-review-"));
   try {
@@ -207,6 +500,37 @@ it("indexes every configured watch and fails on a missing final occurrence", () 
   }
 });
 
+it("shows pending watches in a temporary preview without weakening publication", () => {
+  const temp = mkdtempSync(join(tmpdir(), "content-preview-"));
+  try {
+    const build = join(temp, "client");
+    mkdirSync(build);
+    writeFileSync(join(build, "sitemap.xml"), "<urlset><loc>https://vapor.town/</loc></urlset>");
+    writeFileSync(join(build, "index.html"), "<p>Install at $10</p>");
+    writeFileSync(join(build, "index.md"), "Install at $20");
+    const file = join(temp, "passages.jsonl");
+    writeFileSync(file, "last successful inventory");
+    const config = { claims: { price: { mentions: ["$10"], maxAgeDays: 30 } } };
+    const required = { price: ["index.html"] };
+    const row = { id: "price", status: "review", reasons: ["expired"], mentions: ["$10"],
+      occurrences: [{ path: "index.html.txt", kind: "watch", line: 1, text: "> Install at $10" }] };
+    const run = (entries: unknown[]) => previewPassages(build, config, () => entries, required);
+    const { rows, pending } = run([row]);
+    assert.deepEqual(pending, ["price"]);
+    assert.deepEqual(rows.map((r: { watches: string[] }) => r.watches), [["price"], []]);
+    assert.deepEqual(run([{ ...row, status: "ok" }]).pending, []);
+    assert.throws(() => run([{ ...row, status: "failed", reasons: ["price missing"] }]), /price missing/);
+    assert.throws(() => run([{ ...row, occurrences: [] }]), /missing published watch/);
+    assert.throws(() => run([]));
+    assert.throws(() => run([row, row]));
+    assert.throws(() => previewPassages(build, config, () => [row], { price: ["index.md"] }), /missing watch/);
+    assert.throws(() => inventory(build, temp, config, () => [row], required), /expired/);
+    assert.equal(readFileSync(file, "utf8"), "last successful inventory");
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 it("indexes page twins and feeds without interpreting script text or unrelated XML", () => {
   fc.assert(fc.property(fc.stringMatching(/^[a-z]{1,12}$/), (slug) => {
     const url = "https://vapor.town/" + slug;
@@ -220,6 +544,35 @@ it("indexes page twins and feeds without interpreting script text or unrelated X
   assert.throws(() => sitemapFiles("<!DOCTYPE urlset><urlset/>"), /document type/);
   assert.deepEqual(passages("vocab.md", "A vlint visual lint reference")[0].signals, []);
   assert.deepEqual(passages("vocab.md", "Run vlint check")[0].signals, ["procedure"]);
+});
+
+it("keeps shared platform names, browser setup, and rule names out of unrelated reviews", () => {
+  for (const [page, text, id] of [
+    ["docs/faq", "The CLI and local service run on Apple silicon Macs and Linux", "tools.cumulus.install"],
+    ["blog/agent-browsers-and-vapor-browser", "npx playwright-core install chromium", "tools.vlint.install"],
+    ["vocab/uneven-gutter", "uneven-gutter", "tools.vlint.geometry"],
+    ["vocab/defects/horizontal-overflow", "Eliminate horizontal overflow at 390px", "tools.vlint.receipt"],
+    ["buildlog", "Worker usage follows Antigravity launch receipts", "cli.receipt"],
+    ["compare/antigravity-vs-claude-code", "A /browser request with a URL and viewport", "tools.vlint.requests"],
+  ] as const) {
+    for (const suffix of [".md", "/index.html"]) {
+      const row = { text, document: page + suffix };
+      verifyWatchScope([{ ...row, watches: ["unrelated"] }]);
+      assert.throws(() => verifyWatchScope([{ ...row, watches: [id] }]), /unrelated match/);
+    }
+  }
+});
+
+it("limits deletion recovery messages to completed steps and never promises a refund", () => {
+  for (const step of ACCOUNT_DELETION_STEPS) {
+    const message = accountDeletionFailureMessage(step);
+    const completed = ACCOUNT_DELETION_STEPS.slice(0, ACCOUNT_DELETION_STEPS.indexOf(step));
+    assert.match(message, /try again/i);
+    assert.doesNotMatch(message, /refund|subscription (?:is|was|has been) cancel|billing has stopped/i);
+    assert.equal(message.includes("processed billing"), step === "devices");
+    assert.equal(message.includes("devices are signed out"), completed.includes("devices"));
+    assert.equal(message.includes("synced data is deleted"), completed.includes("sync"));
+  }
 });
 
 it("guards the Vapor license on both homepage representations without blocking other products", () => {

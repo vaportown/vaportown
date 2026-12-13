@@ -12,7 +12,9 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE } from "../src/data/terminal-examples.ts";
+import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -113,7 +115,7 @@ function renderHome() {
       [
         {
           title: "Vapor for Mac",
-          body: "Dispatch sessions from the menu bar, review Missions and quota meters in the session window, and tile up to four Rex panes per tab.",
+          body: "Check quota meters on macOS 14 or later. With Rex on macOS 15 or later, start sessions from the menu bar and tile up to four panes per tab.",
           href: "/app",
           cta: "See the Mac app",
         },
@@ -181,7 +183,9 @@ function renderHarness(REPOS, ForgeTable) {
     `<p class="ps-note" style="margin-top:10px">Free on macOS (Apple silicon) and Linux (x86_64, ARM64) · FSL-1.1-MIT</p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), "vapor claude"]),
+    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]),
+    `<p>${esc(CLI_VERSION_NOTE)}</p>`,
+    renderTerminal("Start Claude Code with manual approvals", [CLI_FIRST_SESSION]),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-paper"><div class="panel-inner">`,
@@ -197,7 +201,7 @@ function renderHarness(REPOS, ForgeTable) {
       },
       {
         title: "Track a code review",
-        body: "Use vapor prs track to follow a review across restarts. Run vapor land --no-merge to watch checks without approving a merge.",
+        body: "Use vapor prs track to follow a review across restarts. After pushing, run vapor land --no-merge inside a Vapor session to watch checks without approving a merge.",
         href: "/blog/multi-forge-pr-shepherd-and-btw-messaging",
         cta: "Read multi-forge guide",
       },
@@ -208,6 +212,14 @@ function renderHarness(REPOS, ForgeTable) {
         cta: "Install Vapor CLI",
       },
     ]),
+    `<h3>Starting a client</h3>`,
+    `<p>${esc(CLI_LAUNCH_NOTE)} <a href="/docs/claude-code-auto-mode-and-permission-guardrails">Review the flags</a>.</p>`,
+    `<h3>Check service status</h3>`,
+    `<p><code>vapor doctor --json</code> · ${esc(CLI_DOCTOR_NOTE)}</p>`,
+    `<h3>Inspect a second host</h3>`,
+    `<p><a href="/docs/pool-and-rex#two-machines">Open an SSH tunnel to read the remote status</a>. ${esc(HOST_STATUS_NOTE)}</p>`,
+    `<h3>Interrupted turns</h3>`,
+    `<p>${esc(CONTINUATION_NOTE)} Use <code>--no-auto-continue</code> to skip retries. <a href="/docs/coding-agent-outage-and-cross-vendor-failover">Diagnose a stopped session</a>.</p>`,
     `<h2 class="section-title" id="forges">Check support across 10 Git forge families</h2>`,
     renderToStaticMarkup(createElement(ForgeTable)),
     renderLinksNav("CLI links", [
@@ -238,7 +250,7 @@ function renderDownload(INSTALL, REPOS) {
     `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS or Linux with systemd", CLI_HOST_SETUP.split("\n"))}</article>`,
     `<article class="col-card"><h2>Vapor Browser</h2><p>Install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later. ${esc(BROWSER_INSTALL_NOTE)}</p>${renderTerminal("Standalone Vapor Browser", BROWSER_SETUP.split("\n"))}</article>`,
     `<article class="col-card"><h2>Build from source</h2><p>Use stable Rust to build the CLI and daemon from the repository.</p>${renderTerminal("Cargo", [INSTALL.cargo])}</article>`,
-    `<article class="col-card"><h2>Check your setup</h2><p>On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in another terminal in place of the service install.</p>${renderTerminal("Check the service and your sign-ins", ["vapor doctor"])}</article>`,
+    `<article class="col-card"><h2>Check your setup</h2><p>On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in another terminal in place of the service install.</p>${renderTerminal("Check service and harness status", ["vapor doctor"])}</article>`,
     `</div>`,
     `<p class="ps-note" style="margin-top:20px">Source code is published on GitHub under FSL-1.1-MIT. Optional Claude reset helper: <code>${esc(INSTALL.claudeReset)}</code></p>`,
     `<div class="cta-row" style="margin-top:20px">`,
@@ -286,7 +298,7 @@ function renderBrowser(REPOS) {
       },
       {
         title: "Explicit 2FA and CAPTCHA handoff",
-        body: "Run vapor-browser show tab_1 --wait to bring the tab forward. Complete the step and choose Return to agent, or choose Cancel to hide the window.",
+        body: `Use vapor-browser show TAB_ID --wait to sign in yourself. ${BROWSER_HANDOFF_NOTE}`,
         href: "/blog/agent-browsers-and-vapor-browser",
         cta: "Read architecture essay",
       },
@@ -320,18 +332,11 @@ function renderPricing(REPOS) {
     `<p class="section-lead">Run Missions and switch between your own subscriptions for free on one machine. With Vapor Pro, you can follow that work or answer a Forum question from another paired device.</p>`,
     `</div>`,
     `<div class="cols-3">`,
-    `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. Source available under FSL-1.1-MIT.</p><ul>`,
-    `<li>Unlimited local Claude Code, Codex, and Antigravity subscriptions</li>`,
-    `<li>Project Missions with editable briefs, fuel allowances, and session history</li>`,
-    `<li>In-place harness rotation at 5-hour and weekly limits</li>`,
-    `<li>Automatic Codex reset claiming and one-click Claude reset helper</li>`,
-    `<li>Vapor for Mac, cross-platform CLI, Vapor Browser, and hot-reloaded plugins</li>`,
+    `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. ${esc(CLI_TERMS)}</p><ul>`,
+    ...FREE_FEATURES.map((detail) => `<li>${esc(detail)}</li>`),
     `</ul><div class="cta-row"><a href="/download" class="btn">Download Vapor</a></div></article>`,
-    `<article class="col-card"><h2>Vapor Pro</h2><p>First 30 days free for eligible subscribers. <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
-    `<li>Multi-machine Cloud Relay connecting Macs and Linux hosts over outbound HTTPS with zero open ports</li>`,
-    `<li>Paired iPhone companion (Vapor for iOS) to check sessions, quota resets, Missions, and dispatch sessions</li>`,
-    `<li>Project Forum on iPhone to read questions and send answers over Cloud Relay</li>`,
-    `<li>Vendor credentials stay local in native directories and Keychain on your machines</li>`,
+    `<article class="col-card"><h2>Vapor Pro</h2><p>${esc(TRIAL_SUMMARY)} <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
+    ...PRO_FEATURES.map(({ title, detail }) => `<li><strong>${esc(title)}.</strong> ${esc(detail)}</li>`),
     `</ul><div class="cta-row"><a href="/docs/cloud-relay" class="btn btn-primary">Read Cloud Relay guide</a><a href="/app" class="sl-link">See Mac and iOS apps</a></div></article>`,
     `<article class="col-card" id="enterprise"><h2>Vapor Enterprise</h2><p>${esc(ENTERPRISE_PRICE)}. Get hands-on help adopting the Vapor suite, coaching on managing agent swarms from Vapor creator <a href="${esc(ENTERPRISE_BEN)}">Ben Guo</a>, and priority for feature requests and support.</p>`,
     `<p>${esc(ENTERPRISE_STEPS.join(" "))}</p><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a></article>`,
@@ -353,15 +358,18 @@ function renderPricing(REPOS) {
   ].join("");
 }
 
-export function renderLandingRouteHtml(routePath, bundle) {
+export function renderLandingRouteHtml(routePath, bundle, download) {
+  if (routePath === "/docs") routePath = bundle.DOC_PAGES[0].path;
+  if (routePath === "/vlint/docs") routePath = bundle.VLINT_DOC_PAGES[0].path;
   const { INSTALL, REPOS } = bundle;
   if (
-    ["/directory", "/app", "/studio", "/vlint"].includes(routePath) ||
+    download !== undefined ||
+    ["/directory", "/app", "/studio", "/privacy", "/vlint"].includes(routePath) ||
     /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
     /^\/docs\/[^/]+$/.test(routePath) ||
     /^\/vlint\/docs(?:\/[^/]+)?$/.test(routePath)
   ) {
-    return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
+    return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS, download }));
   }
   switch (routePath) {
     case "/":

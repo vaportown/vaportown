@@ -28,7 +28,7 @@ export function comparePlan(plan, binary) {
   const claim = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8")).claims["pro.monthly"];
   const [source] = claim.sources;
   assert.equal(source.url, endpoint);
-  const config = { claims: { "pro.monthly": { ...claim, sources: [{ ...source, equals: plan }] } } };
+  const config = { claims: { "pro.monthly": { ...claim, sources: [{ ...source, equals: plan }, ...claim.sources.slice(1)] } } };
   const temp = mkdtempSync(join(tmpdir(), "cumulus-plans-"));
   try {
     return inventory(join(root, "apps/web/dist/client"), temp, config, (cwd) => {
@@ -38,7 +38,7 @@ export function comparePlan(plan, binary) {
         throw new Error([rows[0].reasons.join(", "), "Public monthly plan " + JSON.stringify(plan), ...passages].join("\n"));
       }
       return rows;
-    });
+    }, undefined, { subset: true });
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

@@ -279,8 +279,8 @@
           "image": "fifths-320.png"
         },
         {
-          "action": "Tap at 100, 120, and 240 beats per minute with a pause between readings.",
-          "expect": "The score follows the first two tempos, then stops at 200 BPM. The measured value remains 240 BPM.",
+          "action": "Tap at 100 and 120 BPM. Use T for a 112.5 BPM average. Tap at 240 BPM. Pause between readings.",
+          "expect": "The score follows the first two tempos, rounds 112.5 to 113, and caps the last reading at 200 BPM. The display shows 240 BPM.",
           "image": "tapped-tempo-320.png"
         },
         {
@@ -686,9 +686,19 @@
           "image": "02-checkout-error.png"
         },
         {
-          "action": "Retry checkout.",
+          "action": "Retry from Pricing when Checkout declines the trial.",
+          "expect": "Pricing shows the paid offer and waits for another choice.",
+          "image": "03-pricing-no-trial.png"
+        },
+        {
+          "action": "Try starting a trial from the billing page with the same response.",
+          "expect": "The billing page shows the paid offer and waits for another choice.",
+          "image": "04-billing-no-trial.png"
+        },
+        {
+          "action": "Choose the paid plan.",
           "expect": "The account shows active Vapor Pro.",
-          "image": "03-checkout-recovered.png"
+          "image": "05-checkout-recovered.png"
         }
       ],
       "run": [
@@ -1069,8 +1079,8 @@
           "image": "03c-pool-planner.png"
         },
         {
-          "action": "Open the sandbox and permission policy builder and inspect the generated .claude/settings.json and Codex flags.",
-          "expect": "Scoped allow and deny rules render with zero page overflow and readable contrast.",
+          "action": "Toggle Claude Code test requests and Codex workspace writes separately in the policy builder.",
+          "expect": "Claude adds three ask rules. Codex stays read-only until workspace writes are selected. Neither choice grants an automatic Claude approval.",
           "image": "03d-sandbox-builder.png"
         },
         {
@@ -1090,7 +1100,7 @@
         },
         {
           "action": "Open the JSONL transcript scrubber and Markdown exporter, then recover from an unknown /tools/no-such-tool URL.",
-          "expect": "Sample Bearer tokens and /Users home paths are redacted client-side, and unknown tool slugs offer a working link back to /tools.",
+          "expect": "The sample masks credentials and home paths. Inclusive and separate counts add up. Invalid counts are skipped. A missing field stays distinct from zero, and unknown tool slugs link back to /tools.",
           "image": "03h-transcript-scrubber.png"
         },
         {

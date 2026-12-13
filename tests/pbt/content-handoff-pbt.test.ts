@@ -1,0 +1,125 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { renderDocMarkdown } from "@vaportown/domain";
+import fc from "fast-check";
+import { marked } from "marked";
+import { POST_AGENT_BROWSERS } from "../../apps/web/src/data/blog/post-agent-browsers.tsx";
+import { COMPARE_PAGES, renderComparisonMarkdown } from "../../apps/web/src/data/comparisons.ts";
+import { DOC_PAGES, SITE_META } from "../../apps/web/src/data/docs.ts";
+import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/data/forum-threads.ts";
+import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
+import { CLI_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+
+const marketing = buildMarketingMarkdownDocs(SITE_META.url);
+const browser = marketing.find((page) => page.routePath === "/browser")!.content;
+const harness = marketing.find((page) => page.routePath === "/harness")!.content;
+const commands = (markdown: string) =>
+  marked.lexer(markdown).flatMap((block) => block.type === "code" ? [block.text] : []);
+
+test("each browser handoff step has a separate command and uses the returned tab ID", () => {
+  const steps = commands(browser).filter((code) => /\bvapor-browser (open|snapshot|click|type|show|teach|run)\b/.test(code));
+  assert.deepEqual(steps.map((code) => code.split(" ")[1]), ["open", "snapshot", "show"]);
+  for (const step of steps) {
+    assert.doesNotMatch(step, /[\n;&|]|tab_\d+|@e\d+|--epoch \d+/);
+  }
+  assert.match(steps[0]!, /^vapor-browser open https:\/\/console\.example\.com --profile work$/);
+  assert.equal(steps[1], "vapor-browser snapshot TAB_ID");
+  assert.match(steps[2]!, /^vapor-browser show TAB_ID --wait --message "[^"]+"$/);
+  assert.match(browser, /tabId[\s\S]+done[\s\S]+snapshot/);
+  assert.match(browser, /\/docs\/vapor-browser#workflows/);
+});
+
+test("the second host example matches the guide and scopes the override to one status read", () => {
+  const guide = DOC_PAGES.find((page) => page.path === "/docs/pool-and-rex")!;
+  const section = guide.sections.find((item) => item.id === "two-machines")!;
+  const steps = commands(harness).filter((code) => /\bssh |VAPOR_DAEMON_URL=/.test(code));
+  assert.equal(steps.length, 2);
+  assert.deepEqual(steps, section.codeBlocks!.map((block) => block.code));
+  assert.equal(steps[0], "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host");
+  assert.equal(steps[1], "VAPOR_DAEMON_URL=http://127.0.0.1:17845 vapor harness status");
+  assert.match(harness, /this machine.+online.+other host/);
+  assert.match(harness, /Ctrl\+C/);
+  assert.match(harness, /\/docs\/pool-and-rex#two-machines/);
+});
+
+test("session examples distinguish the CLI and host versions and include the dispatch prompt", () => {
+  for (const version of [CLI_VERSION, MAC_CLI_VERSION, MAC_VERSION]) assert.ok(harness.includes(version), version);
+  assert.ok(commands(harness).includes("vapor --version\nvapor daemon status\nvapor harness ls\nvapor harness status"));
+  const firstSession = commands(harness).filter((code) => /\bvapor claude\b/.test(code));
+  assert.deepEqual(firstSession, ["vapor claude --no-auto-approve --approvals off --permission-mode default"]);
+  const launch = harness.split("\n").find((line) => line.includes("vapor agy"))!;
+  assert.ok(launch.includes(CLI_VERSION));
+  assert.match(harness, /vapor dispatch --provider codex "[^"\n]+"/);
+  const land = harness.split("\n").find((line) => line.includes("vapor land --no-merge"))!;
+  assert.match(land, /after pushing/i);
+  assert.match(land, /Vapor session/);
+  assert.match(land, /vapor land --merge.+--method/);
+  assert.ok(land.includes(CLI_VERSION));
+});
+
+// Only run this fixed predicate with generated input. Never send a published
+// command, article, or URL to a shell.
+const predicate = (expected: string) => `END { exit (NR != 1 || $0 != "${expected}") }`;
+const selectTab = "END { if (NR == 1 && /^tab_[0-9]+$/) print }";
+
+test("browser examples check the returned status before a follow-up command", () => {
+  const pages = [
+    ["/browser", browser] as const,
+    ...DOC_PAGES.map((p) => [p.path, renderDocMarkdown(p, SITE_META)] as const),
+    ...COMPARE_PAGES.map((p) => [p.path, renderComparisonMarkdown(p, SITE_META.url)] as const),
+    ...FORUM_THREADS.map((p) => [p.path, renderForumThreadMarkdown(p, SITE_META.url)] as const),
+    ["/blog/" + POST_AGENT_BROWSERS.slug, POST_AGENT_BROWSERS.markdownBody] as const,
+  ];
+  const covered = new Set<string>();
+  for (const [path, markdown] of pages) {
+    for (const block of marked.lexer(markdown)) {
+      if (block.type !== "code") continue;
+      const lines = block.text.trim().split("\n").map((s: string) => s.trim());
+      for (const [index, line] of lines.entries()) {
+        const match = /\bvapor-browser (login|show|teach)\b/.exec(line);
+        if (!match || index === lines.length - 1) continue;
+        const operation = match[1];
+        const label = path + " " + operation;
+        const expected = operation === "teach" ? "learned" : "done";
+        assert.equal(lines[0], "(", label);
+        assert.equal(lines.at(-1), ")", label);
+        assert.match(line, /^result=\$\(vapor-browser .+\) \|\| exit 1$/, label);
+        if (operation === "show") assert.match(line, / --wait\b/, label);
+        if (line.includes('show "$tab"')) {
+          assert.equal(lines[index - 3], `tab=$(printf '%s' "$tabs" | plutil -extract "$n.tabId" raw -expect string - |`, label);
+          assert.equal(lines[index - 2], `awk '${selectTab}')`, label);
+          assert.equal(lines[index - 1], 'test -n "$tab" || exit 1', label);
+        }
+        assert.equal(lines[index + 1], `printf '%s' "$result" | plutil -extract status raw -expect string - |`, label);
+        assert.equal(lines[index + 2], `awk '${predicate(expected)}' || exit 1`, label);
+        covered.add(path.split("/")[1] + "/" + operation);
+      }
+    }
+  }
+  for (const key of ["docs/login", "docs/show", "docs/teach", "compare/login", "forum/show", "blog/show"]) {
+    assert.ok(covered.has(key), key);
+  }
+});
+
+test("the selected tab ID must be one complete line before command substitution", () => {
+  for (const id of ["tab_5", "tab_5\n", "\ntab_5", "tab_5x", "--url", "", "tab_5\ntab_1"]) {
+    const result = spawnSync("awk", [selectTab], { input: id + "\n", encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, id === "tab_5" ? "tab_5\n" : "");
+  }
+});
+
+test("only a single exact success status can resume the example", () => {
+  for (const expected of ["done", "learned"]) {
+    const check = (value: string) => {
+      const result = spawnSync("awk", [predicate(expected)], { input: value + "\n", timeout: 2000 });
+      assert.equal(result.status, value === expected ? 0 : 1, JSON.stringify(value));
+    };
+    for (const value of ["done", "learned", "cancelled", "", expected + "\n", "\n" + expected]) check(value);
+    fc.assert(fc.property(fc.string({ maxLength: 28 }), (suffix) => check(expected + suffix)), { numRuns: 12 });
+  }
+});

@@ -8,7 +8,7 @@ export function measureTaps(times) {
   let start = end;
   while (start > 0 && end - start < 8 && times[start] - times[start - 1] <= 2500) start--;
   if (start === end || times[end] <= times[start]) return null;
-  const bpm = 60000 / ((times[end] - times[start]) / (end - start));
+  const bpm = 60000 * (end - start) / (times[end] - times[start]);
   return {bpm, tempo: Math.max(52, Math.min(200, Math.round(bpm)))};
 }
 

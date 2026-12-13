@@ -30,6 +30,7 @@ const publicVocabOgDir = path.join(publicVocabDir, "og");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 const { marked } = require("marked");
+const { monthly } = require("../../../config/public-plans.json");
 
 function renderMarkdownAsFeedHtml(markdownBody) {
   return String(marked.parse(String(markdownBody ?? ""), { async: false })).trim();
@@ -280,9 +281,9 @@ function buildRouteJsonLd(routePath, meta) {
     },
     {
       "@type": "Offer",
-      name: "Vapor Pro (Cloud Relay & iOS)",
-      price: "10",
-      priceCurrency: "USD",
+      name: "Vapor Pro (monthly)",
+      price: String(monthly.amountCents / 100),
+      priceCurrency: monthly.currency.toUpperCase(),
       url: `${CANONICAL_ORIGIN}/pricing`,
     },
   ];
@@ -1109,6 +1110,8 @@ export async function prepareBlog() {
       "/index.md",
       "/pricing",
       "/pricing.md",
+      "/privacy",
+      "/privacy.md",
       "/harness",
       "/harness.md",
       "/app",
@@ -1254,8 +1257,22 @@ export function emitStaticBlogHtmlPlugin() {
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
-        const landingBody = renderLandingRouteHtml(routePath, bundle);
+        let landingBody = renderLandingRouteHtml(routePath, bundle);
+        // For public pages without a custom reading view, use the exact download
+        // shipped with this build. Skip account pages and interactive labs.
+        if (!landingBody && !meta.noindex && meta.markdownHref === routePath + ".md" &&
+            !bundle.SYSTEM_PATHS.includes(routePath)) {
+          const download = await readFile(path.join(distClientDir, routePath.slice(1) + ".md"), "utf8");
+          landingBody = renderLandingRouteHtml(routePath, bundle, download);
+        }
         if (landingBody) {
+          // React hoists a link with precedence ahead of the fragment. Keep
+          // it outside the root so mounting the app never drops the grid.
+          const style = landingBody.match(/^<link rel="stylesheet" [^>]*data-precedence="page"[^>]*>/)?.[0];
+          if (style) {
+            html = html.replace("</head>", () => style + "</head>");
+            landingBody = landingBody.slice(style.length);
+          }
           html = html.replace('<div id="root"></div>', () => `<div id="root">${landingBody}</div>`);
         } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
           if (routePath !== "/workflows") {

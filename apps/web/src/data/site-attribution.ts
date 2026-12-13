@@ -23,23 +23,29 @@ const STATIC_SITE_PATHS = new Set([
   "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
 ]);
-/** Routes whose last segment is a page the site publishes (a slug), never user content. */
+// Match the route shape. A slug can pass even when its page is missing.
 const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/vlint/docs/", "/templates/", "/tools/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**
- * Reduces a site path to a route the site publishes. A music score (the path
- * is the score itself) becomes `/music/score`; anything else unknown becomes
- * `/other`. Used by the site before sending and by the proxy again.
+ * Keep static paths and recognized slug shapes. Group other Music paths
+ * under `/music/score` and other unknown paths under `/other`.
  */
 export function normalizeSitePath(pathname: string): string {
-  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const bare = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const path = /^\/music(?:\/|$)/i.test(bare) ? bare.toLowerCase() : bare;
   if (STATIC_SITE_PATHS.has(path)) return path;
   if (path.startsWith("/music/")) return "/music/score";
   for (const prefix of SLUG_PREFIXES) {
     if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
   }
   return "/other";
+}
+
+// A score URL can contain parentheses, apostrophes, and a mix query.
+// Reduce the whole link before a text scrubber splits it at punctuation.
+export function maskMusicPaths(text: string): string {
+  return text.replace(/\/music[/?#][^\s"<>]*/gi, normalizeSitePath);
 }
 
 /** The site's own hosts (vapor.town and its mirror). */

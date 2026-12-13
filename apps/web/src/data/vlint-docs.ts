@@ -22,6 +22,11 @@ const release = `${REPOS.vlint}/blob/v${VLINT_VERSION}`;
 
 export const VLINT_TITLE = "Find layout bugs on the first render";
 
+export const VLINT_OVERVIEW = {
+  title: VLINT_TITLE,
+  description: "Run vlint at two screen sizes. Chromium measures the page and shows where text is clipped, a button is covered, or a label fades into its background.",
+} as const;
+
 export const VLINT_INSTALL = {
   npm: `${install}\nnpx ${local}`,
   bun: `bun add -d ${VLINT_RELEASE} playwright-core@1.65.1\nbunx playwright-core install chromium\nbunx --no-install ${local}`,
@@ -59,7 +64,7 @@ export const VLINT_FINDINGS_GROUPS = [
   {
     group: "Content",
     items: [
-      { kind: "image", summary: "An image failed to load or is stretched more than 8% off its natural aspect ratio." },
+      { kind: "image", summary: "An image failed to load, or object-fit: fill stretched it more than 8% from its natural aspect ratio. The stretch check skips SVG URLs and needs both content dimensions to exceed 24px." },
       { kind: "blank", summary: "The page shows no text, picture, or control." },
       { kind: "document", summary: "Check the page title, touch viewport tag, response status, and content type." },
       { kind: "error-overlay", summary: "A Vite, Next.js, or webpack dev-server error overlay is visible." },
@@ -68,9 +73,9 @@ export const VLINT_FINDINGS_GROUPS = [
   {
     group: "Behavior",
     items: [
-      { kind: "console", summary: "The console logged an error or an uncaught exception fired." },
-      { kind: "request", summary: "A request failed or returned 4xx/5xx when the fixture did not ask for that error." },
-      { kind: "outside", summary: "A request tried to reach an outside destination with no matching rule." },
+      { kind: "console", summary: "The console logged an error or the page threw an uncaught exception. Repeated messages share a count." },
+      { kind: "request", summary: "A request failed or a resource returned an unexpected 4xx or 5xx response. Check the document status separately." },
+      { kind: "outside", summary: "An outside finding can point to an unexpected browser request, a redirect, or a call to a local upstream with no matching reply." },
       { kind: "load", summary: "The page failed to load due to a network error, timeout, or blocked redirect." },
       { kind: "busy", summary: "Requests stayed open past the settle window or a look exceeded the timeout." },
       { kind: "expect", summary: "The expected selector, text, or condition did not hold." },
@@ -134,7 +139,7 @@ const guides: Record<(typeof VLINT_NAV_ITEMS)[number]["slug"], VlintGuide> = {
       {
         id: "install",
         heading: "Run the receipt at two widths",
-        body: `Start in an empty directory with Node 22.18 or later on macOS or Linux. The [receipt](/examples/receipt.html.txt) and [configuration](/examples/receipt.config.mjs) use local files. Read both before you run them. The configuration starts a static server for the exercise.
+        body: `Use Node 22.18 or later on macOS or Linux. Start in an empty directory. The [receipt](/examples/receipt.html.txt) and [configuration](/examples/receipt.config.mjs) use local files. Read both before you run them. The configuration starts a static server for the exercise.
 
 \`\`\`bash
 npm init -y
@@ -160,7 +165,7 @@ The receipt starts 16 pixels from the left. Its border box is 340 pixels wide, s
 
 The heading ends 17 pixels inside that border, one pixel for the border and 16 for the padding. That puts its own edge at 339, **19 pixels** beyond the screen. Shrinking the heading would leave the receipt exactly where it was.
 
-Open \`.vlint/look/receipt.narrow.png\` and \`.vlint/look/receipt.phone.png\` to see what a buyer sees.`,
+Open \`.vlint/look/receipt.narrow.png\` and \`.vlint/look/receipt.phone.png\` to see what a buyer sees. On a long page, screenshots and contrast checks cover the first 12,000 pixels.`,
       },
       {
         id: "fix",
@@ -233,6 +238,8 @@ Toggle the margin in developer tools. If the gap falls from 20 to 10, check adja
         heading: "Read a contrast result",
         body: `The same white label can pass over the dark area of a photo and fail when a narrower crop puts it over the sky. vlint captures the text and then hides the glyphs to sample the background. Compare both views and inspect the picture at the reported location.
 
+On a long page the check covers the first 12,000 pixels. When more than ten contrast findings share a color pair and threshold, the text report counts the rest. Use \`--json\` for the full list.
+
 The [WCAG contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions. A near-threshold pixel reading can vary with font rendering. Confirm the intended foreground and background colors before making a conformance claim. Placeholder text needs a separate check.`,
       },
       {
@@ -261,9 +268,9 @@ Use this fragment only if the report contains that selector. Run \`npx vlint che
         heading: "Give the page an order to show",
         body: `Suppose the browser asks for \`/api/order\`. When that request fails, the page displays a short apology. A layout test could pass on the apology. A state that supplies the order and requires the total will tell you which screen it reached.
 
-For an app on this machine, vlint tries a configured reply first, then a block rule, the app itself, and a host you have allowed. It stops an unmatched outside request and reports \`outside\`. A reply can target a method and path. The most specific matching reply takes precedence.
+For a local run, vlint checks an HTTP request it routes against your replies first, then block rules, the app origin, and allow rules, in that order. If none match, it stops the request and reports an outside finding. A reply can target a method and path. The most specific matching reply takes precedence.
 
-If the server fetches the order before it sends HTML, a browser reply arrives too late. Point the server at a [local stand-in](/vlint/docs/setting-up#server) for the upstream service. A browser rule cannot control a separate server process.`,
+If the server fetches the order before it sends HTML, a browser reply arrives too late. Point the server at a [local stand-in](/vlint/docs/setting-up#server) for the upstream service. A browser rule cannot control a separate server process. When vlint starts the stand-in, its report includes calls to that upstream. A missing reply there can produce an outside finding too.`,
       },
       {
         id: "look",
@@ -275,6 +282,10 @@ If the server fetches the order before it sends HTML, a browser reply arrives to
 | A pale total over a photograph | Two captures of the same line, one with the glyphs hidden | Check where the background changes behind the text. |
 | A blank entry in the outline | Roles, names, and document information | Compare the control’s accessible name with its visible label. |
 | A short page where the order should be | Requests, responses, console errors, and any expectations you supplied | Fix the missing data or the assertion before tuning the layout. |
+
+**Console and network.** If the order request returns an unexpected 503, look for a \`request\` finding. A fixture that deliberately replies with 503 tests the error screen. The main document’s status has its own \`document\` check.
+
+The report lists up to four distinct request failures and counts the rest. It filters aborted requests, requests blocked by the client, and script refusals Chromium labels as a policy violation with scripts disabled. It groups repeated console errors and skips “Failed to load resource” messages that duplicate network errors.
 
 A run saves screenshots too. Use them to decide whether a reader can distinguish a subtotal from a total. The width of a box cannot tell you that.`,
       },
@@ -289,9 +300,9 @@ A run saves screenshots too. Use them to decide whether a reader can distinguish
       {
         id: "network",
         heading: "What changes on a deployment",
-        body: `Use the final origin after redirects. A deployment answers its own requests. A state with its own replies or steps can be skipped by \`check\` or refused by \`look\` unless you explicitly mark it safe for live use. Review the skipped states before counting coverage.
+        body: `Use the final origin after redirects. On a deployment, the app answers its own requests unless a block rule matches. A local reply for the app cannot replace that response. A state with its own replies or steps can be skipped by \`check\` or refused by \`look\` unless you explicitly mark it safe for live use. Review the skipped states before counting coverage.
 
-A redirect can follow an allowed host beyond the path you intended. States in a run share the browser’s host permissions for redirects. Keep distinct permissions in separate runs. The [release notes on routing](${release}/README.md#config) describe the boundary.`,
+A redirect can reach an allowed host beyond the path you intended. An outside finding can describe a redirect that went through. States in a run share the browser’s host permissions for redirects. Keep distinct permissions in separate runs. The [release notes on routing](${release}/README.md#config) describe the boundary.`,
       },
     ],
   },
@@ -546,7 +557,7 @@ The lockfile selects the Playwright version. The [browser installation step](htt
         heading: "Verify the job before relying on it",
         body: `Run \`npx vlint check receipt\` locally against the unedited fixture. Expect \`page-scroll\` in the narrow view and status 1. With \`fitted\` you should see status 0. If you apply the fix to the base rule, both states should pass.
 
-A failing job needs the state name, view, finding, and browser version. Reproduce it with \`npx vlint look receipt --at narrow\` and inspect the picture. Use \`check\` to decide whether to pass the build. A successful \`look\` can include findings.`,
+A failing job needs the state name, view, finding, and browser version. Reproduce it with \`npx vlint look receipt --at narrow\` and inspect the picture. Use \`check\` to decide whether to pass the build. A completed \`vlint look\` exits 0 even when it reports a problem. \`vlint check\` exits 1 for unaccepted findings.`,
       },
       {
         id: "evidence",
@@ -645,12 +656,12 @@ Set \`capture\` to the printed evidence directory and substitute the path of you
 | Command | What it does |
 | --- | --- |
 | \`vlint states\` | List the states and views in the project. |
-| \`vlint look receipt\` | Inspect the first view of a named state. A path or full address can take the place of the name. |
+| \`vlint look <url\\|state> [--at narrow,phone]\` | Inspect an address, path, or named state. Try \`vlint look receipt\` for the first view of the sample. |
 | \`vlint check [state…]\` | Inspect selected states or every configured state across their views. A finding can fail the command. |
 | \`vlint snap [state…]\` | Record a local reference before an edit. Keep the state and view names stable. |
 | \`vlint diff [state…]\` | Describe changes since that snapshot and mark changed areas when both pictures are available. |
 | \`vlint map [journey…]\` | Read a journey map. Add \`--summary\` for command groups, step counts, and image coverage. |
-| \`vlint walk delivery\` | Run one or several named journeys. Use \`--all\` only after reviewing the project’s commands. |
+| \`vlint walk <journey…> \\| --all\` | Run named journeys, such as \`vlint walk delivery\`, or the whole map. Review the commands before running them. |
 | \`vlint doctor\` | Check which Chromium will start and test browser network restrictions. |
 | \`vlint --help\` | Print syntax, options, and built-in views. |`,
       },
@@ -671,17 +682,17 @@ Set \`capture\` to the printed evidence directory and substitute the path of you
 | \`--jobs <n>\` | Set browser concurrency. Defaults to four, or one with upstream fixtures. |
 | \`--json\` | Return structured results. Works with journey commands too. |
 
-The journey commands accept names, \`--json\`, and their own \`--summary\` or \`--all\` option. A project upgrading from ra can keep \`ra.config.ts\` and \`ra.journeys.json\`. Use one package to provide the command and update library imports to \`@vaportown/vlint\`.`,
+The journey commands accept names, \`--json\`, and their own \`--summary\` or \`--all\` option. Use \`npx vlint map --summary\` to review the command groups before running them.`,
       },
       {
         id: "exit-codes",
         heading: "Exit codes",
         body: `| Status | Interpretation |
 | --- | --- |
-| 0 | Command completed. A look can report findings. A diff can show changes. Inspect the output. |
-| 1 | A check has unaccepted findings or a journey failed. Read the state or runner output. |
-| 2 | Invalid command, argument, or configuration. Check spelling, paths, and names. |
-| 3 | The app or browser could not start, or the browser diagnostic failed. |
+| 0 | A completed \`vlint look\` exits 0 even when it reports findings. A diff can show changes. Inspect the output. |
+| 1 | \`vlint check\` exits 1 for unaccepted findings. A failed replay or a missing or empty required image makes \`vlint walk\` exit 1. |
+| 2 | Invalid commands, arguments, or configuration give exit 2. Check spelling, paths, and names. |
+| 3 | An app or browser startup error gives exit 3. The browser diagnostic also uses this status when it fails. |
 | 130 or 143 | Interrupted by Ctrl-C or terminated by SIGTERM. |
 
 For a [CI job](/vlint/docs/in-ci), test both a passing and a failing example. The [configuration reference](${release}/README.md#config) covers timeouts, storage, server commands, and accepted findings.`,
@@ -698,6 +709,10 @@ export const VLINT_DOC_PAGES: readonly VlintDocPage[] = VLINT_NAV_ITEMS.map((met
 export function getVlintDocBySlug(slug: string): VlintDocPage | undefined {
   const resolved = resolveVlintDocSlug(slug);
   return VLINT_DOC_PAGES.find((doc) => doc.slug === resolved);
+}
+
+export function vlintHeadingIds(doc: VlintDocPage) {
+  return new Map(doc.sections.map(({ heading, id }) => [heading, id]));
 }
 
 export function getAdjacentVlintDocs(slug: string): {
@@ -733,6 +748,47 @@ export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): strin
     "",
     renderVlintSections(doc),
     "",
+  ].join("\n");
+}
+
+export function renderVlintOverviewBody(origin: string): string {
+  const base = origin.replace(/\/+$/, "");
+  return [
+    "## Check a local page",
+    "",
+    "Use Node 22.18 or later on macOS or Linux. The web checks use Playwright and Chromium. Substitute the address of your app for the example on port 3000.",
+    "",
+    "```sh",
+    VLINT_INSTALL.npm,
+    "```",
+    "",
+    "## Where did the cents go?",
+    "",
+    `The [sample receipt](${base}/vlint/docs/quickstart) starts 16 pixels from the left and runs 340 pixels across. Its total fits at 390px. At 320px the last digits fall off the edge. The report includes this line.`,
+    "",
+    "```text",
+    RECEIPT_FINDING,
+    "```",
+    "",
+    "Try \`max-width: 100%\` on the receipt. It shrinks to 288px at the narrow width and keeps its full width on the other phone. Use \`vlint look\` to investigate and \`vlint check\` to fail a build.",
+    "",
+    "## What the 27 findings mean",
+    "",
+    VLINT_RULES,
+    "",
+    "## Which test would catch the mistake?",
+    "",
+    VLINT_COMPARISON,
+    "",
+    "## Guides, recipes, and CLI reference",
+    "",
+    ...VLINT_DOC_PAGES.map((doc) => `- [${doc.title}](${base}${doc.mdPath}) ([HTML](${base}${doc.path})). ${doc.description}`),
+    "",
+    `[Read the engineering article](${base}/blog/visual-linting-without-screenshots) · [Browse the Markdown index](${base}/vlint/llms.txt) · [View source](${REPOS.vlint})`,
+    "",
+    "## Visual linting FAQ",
+    "",
+    ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
   ].join("\n");
 }
 
