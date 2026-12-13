@@ -3162,7 +3162,7 @@
       "maxAgeDays": 180
     },
     "cli.harness": {
-      "statement": "vapor harness accepts the pool alias. Registering a harness with add requires --id, --provider, and --label. On a failed launch the CLI can summarize matching harnesses that are held, at a limit, or signed out. It can omit the counts.",
+      "statement": "vapor harness accepts the pool alias. Registering a harness with add requires --id, --provider, and --label. On a failed launch the CLI can summarize matching harnesses that are held, at a limit, or signed out. The message can omit the counts. A timed hold counts as held at launch and appears as limited in the list.",
       "sources": [
         {
           "repository": "vapor",
@@ -3211,7 +3211,15 @@
           "path": "crates/vapor-core/src/ranking.rs",
           "range": {
             "start": "pub fn window_limited(window: &QuotaWindow, observed: u64, now: u64) -> bool {",
-            "end": "pub const LIMIT_SEEN: &str = \"Usage limit reached in a session\";"
+            "end": "if reason.starts_with(HELD_UNTIL)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "range": {
+            "start": "pub fn lifts_at(readiness: &AccountReadiness) -> Option<u64> {",
+            "end": "} if reason == LIMIT_SEEN || reason.starts_with(HELD_UNTIL) => Some(*at),"
           }
         },
         {
@@ -3228,13 +3236,13 @@
         "No eligible harness for",
         "A quota reset won’t lift a manual hold",
         "The message can omit the counts",
-        "one Codex harness on hold",
+        "A hold set with",
         "The launch message counts reasons",
         "why someone paused the harness",
         "Vapor can skip a ready harness",
         "Open that profile in the provider’s client"
       ],
-      "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login. Try a launch with an empty pool and another with one held Codex harness. Compare the optional counts with the listing on the same host. Compare every label with the four states in harness ls. Check the ready profile with a full weekly window and confirm the launch counts it at limit.",
+      "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login. Try a launch with an empty pool, an indefinite hold, and a hold set with --until. Check that the last two report held while the list says held and limited respectively. Compare the optional counts with the listing on the same host. Compare every label with the four states in harness ls. Check the ready profile with a full weekly window and confirm the launch counts it at limit.",
       "maxAgeDays": 180
     },
     "cli.daemon": {

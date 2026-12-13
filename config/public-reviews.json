@@ -122,8 +122,8 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared 0.7.27 help and JSON with 29 landing tests, six forge tests, the ten-family offline replay, and the merge mapping test. A disposable GitLab fixture reported integration, then pipeline after allowing the job to fail, then None after setting the head pipeline to success. Restoring both inputs passed. The landing adapter reads one page of jobs. The glab and az read paths can differ from write access. Forgejo sends head_commit_id. Only GitHub, GitLab, and Azure offer recall. The tests issued no merge requests to a live forge.",
-    "fingerprint": "e32c9ed61e429f7ae6be6b8d1cb8e03d986d1f899a262e4265c0b6bdb07dec4e"
+    "evidence": "Compared 0.7.27 help and JSON with 29 landing tests, six forge tests, the ten-family offline replay, and the merge mapping test. A disposable GitLab fixture reported integration, then pipeline after allowing the job to fail, then None after setting the head pipeline to success. Restoring both inputs passed. The landing adapter reads one page of jobs. The glab and az read paths can differ from write access. Forgejo sends head_commit_id. Only GitHub, GitLab, and Azure offer recall. The tests issued no merge requests to a live forge. In the 0.7.27 adapter, SourceHut returns an empty list at lines 2707 to 2711 and Tangled classifies Spindle checks at lines 2297 to 2326.",
+    "fingerprint": "5ebb7ed4243c13bd00707602ebed7edfea83c56d11a2980a65931d6cae42f3e6"
   },
   "cli.forges": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared 0.7.27 command parsing, the legacy pool alias, and harness operations. A disposable Codex profile on manual hold showed held and a launch reported 1 held. An empty host omitted counts. Unholding the profile returned it to ready. A synthetic four-profile list printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The troubleshooting table preserves both spellings.",
-    "fingerprint": "0507ca3e7514e581620903ac04dac7eb90282b85751b1927eaf47c15fec84c1d"
+    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide.",
+    "fingerprint": "b22cc18c630059d467b9d221c6dfb9210c079fc7e58e5f76bf54e16d1557e04f"
   },
   "cli.host-status": {
     "assessment": "supported",

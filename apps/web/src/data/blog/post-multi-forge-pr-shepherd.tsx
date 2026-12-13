@@ -70,9 +70,9 @@ Move the push one step later, after the second read. Both reads say A. The clien
 | [Azure Repos](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1) | Read pull request statuses under the organization, project, and repository. | Set auto-complete. Clear it to recall a pending request. |
 | [Gerrit](https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html) | Read checks on the current revision and the Verified label. | Submit the named revision. The project decides how to integrate it. |
 | [AWS CodeCommit](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-squash.html) | Evaluate approval rules for the pull request revision. Passing that evaluation alone says nothing about unit tests. | Give the AWS CLI the pull request number, repository, and source commit ID. |
-| [SourceHut](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L1649-L1729) | Track the emailed patch set. The landing adapter returns no build checks because it can’t associate arbitrary builds with those patches. | Leave application of the patch to the maintainer. |
+| [SourceHut](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2707-L2711) | Track the emailed patch set. The landing adapter returns no build checks because it can’t associate arbitrary builds with those patches. | Leave application of the patch to the maintainer. |
 | [Phabricator and Phorge](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2740-L2753) | Look up Harbormaster builds for the diff attached to a Differential revision. | Watch only. The developer can land locally with \`arc land\`. |
-| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2342-L2365) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
+| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2297-L2326) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
   },
   {
     id: "late-checks",

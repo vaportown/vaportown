@@ -11169,6 +11169,42 @@
         "cli.harness"
       ]
     },
+    "launch.timed-list": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A hold set with `--until` shows as `limited`",
+      "after": "A hold set with `--until` shows as `held`",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-state": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "Some(at) => AccountReadiness::Limited {",
+      "after": "Some(at) => AccountReadiness::Held {",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-reason": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "|| timed_hold(readiness)",
+      "after": "|| false",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-expiry": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "} if reason == LIMIT_SEEN || reason.starts_with(HELD_UNTIL) => Some(*at),",
+      "after": "} if reason == LIMIT_SEEN => Some(*at),",
+      "expect": [
+        "cli.harness"
+      ]
+    },
     "launch.held-source": {
       "repository": "vapor",
       "path": "crates/vapor/src/swap.rs",

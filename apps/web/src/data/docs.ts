@@ -2092,25 +2092,21 @@ vapor trigger firings answer-log`,
         id: "no-eligible-harness",
         heading: "Why does Vapor say “No eligible harness”?",
         paragraphs: [
-          "A quota reset won’t lift a manual hold. We registered one test profile for Codex, put it on hold without an end time, and tried to start a session. Vapor 0.7.27 reported `1 held`.",
-          "Run `vapor harness ls` on the machine that starts the session. Find the rows for the provider in the error. The launch message counts reasons to skip a harness. The list shows its saved state.",
+          "A quota reset won’t lift a manual hold. We tried to start a session with one test profile for Codex. Whether we paused it for an hour or left the hold open, Vapor 0.7.27 gave us the same message.",
         ],
-        markdown: "The message can omit the counts. If there’s no row for that provider, [check the sign-ins on this host](/docs/getting-started).",
+        markdown: [
+          "> ``error: No eligible harness for `codex` (1 held). Run `vapor harness ls` to check availability.``",
+          "Run `vapor harness ls` on the host where the launch failed. The launch message counts reasons to skip a harness. The list shows the saved state of each profile.",
+          "The message can omit the counts. If there’s no row for that provider, [check the sign-ins on this host](/docs/getting-started).",
+        ].join("\n\n"),
         table: {
           headers: ["Launch message", "State in list", "What to check"],
           rows: [
-            ["`held`", "`held`", "Find out why someone paused the harness before you lift the hold."],
+            ["`held`", "`held` or `limited`", "An indefinite hold shows as `held`. A hold set with `--until` shows as `limited` and expires at the specified time. Check why someone paused the harness before you resume it."],
             ["`at limit`", "`limited` or `ready`", "Check the provider’s usage windows and reset times. Vapor can skip a ready harness when its weekly allowance is full."],
             ["`signed out`", "`signed_out`", "Open that profile in the provider’s client and check the sign-in."],
           ],
         },
-        codeBlocks: [
-          {
-            title: "A launch with one Codex harness on hold in Vapor 0.7.27",
-            lang: "text",
-            code: "error: No eligible harness for `codex` (1 held). Run `vapor harness ls` to check availability.",
-          },
-        ],
       },
       {
         id: "preventive-commands",
