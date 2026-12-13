@@ -11674,6 +11674,35 @@
       "expect": [
         "trail.approvals"
       ]
+    },
+    "trail.approval-telemetry": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "RotationPerformed(Harness),",
+      "after": "RotationPerformed(Harness, String),",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "transcript.compact-summary": {
+      "repository": "trail",
+      "path": "src/parser.rs",
+      "before": "|| truthy_opt(row.get(\"isCompactSummary\"))",
+      "after": "|| false",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.speaker": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (!declared.length && !nested) return;",
+      "after": "if (!nested) return;",
+      "expect": [
+        "tools.scrubber"
+      ]
     }
   }
 }

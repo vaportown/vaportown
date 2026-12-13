@@ -1215,15 +1215,35 @@ export type TranscriptFormat = "jsonl" | "text";
 
 // A rollout can include the working directory, setup instructions, and tool output.
 // Never use the original line as a substitute for an unrecognized message.
-function transcriptMessage(row: Record<string, unknown>): Record<string, unknown> | undefined {
-  if (row.type === "response_item") {
-    const item = row.payload;
-    if (isObject(item) && item.type === "message" && (item.role === "user" || item.role === "assistant")) return item;
-    return undefined;
-  }
-  if (row.type !== undefined && row.type !== "message" && row.type !== "user" && row.type !== "assistant") return undefined;
-  return isObject(row.message) ? row.message : row;
+function isSetupRecord(row: Record<string, unknown>): boolean {
+  if (row.isMeta || row.isCompactSummary || row.isSynthetic) return true;
+  const origin = isObject(row.origin) ? row.origin.kind : row.origin;
+  return [origin, row.turnOrigin].some(value => value != null && value !== "human" && value !== "user");
 }
+
+function transcriptMessage(row: Record<string, unknown>): Record<string, unknown> | undefined {
+  const codex = row.type === "response_item";
+  if (codex && row.message !== undefined) return;
+  const nested = row.message !== undefined;
+  const item = codex ? row.payload : nested ? row.message : row;
+  if (!isObject(item) || isSetupRecord(row) || isSetupRecord(item)) return;
+  if (codex && (item.type !== "message" || (item.role !== "user" && item.role !== "assistant"))) return;
+
+  // Claude Code can give the speaker twice. Reject unrelated or conflicting
+  // labels on either envelope. A nested message can also be unlabeled.
+  const speakers = [row.role, item.role];
+  for (const type of codex ? [] : [row.type, item.type]) {
+    if (type !== undefined && type !== "message") speakers.push(type);
+  }
+  const declared = speakers.filter(value => value !== undefined);
+  if (!declared.length && !nested) return;
+  const role = declared[0] ?? "turn";
+  if (declared.some(value => (value !== "user" && value !== "assistant") || value !== role)) return;
+  if (Array.isArray(item.content) && item.content.some(part => isObject(part) && part.type === "tool_result")) return;
+  return { role, content: item.content, model: item.model };
+}
+
+const SETUP_PREFIX = /^(?:# AGENTS\.md instructions|<(?:instructions|user_instructions|developer_instructions|environment_context|environment_details|turn_aborted|system-reminder|command-name|subagent_notification)>|<local-command-)/i;
 
 function transcriptText(content: unknown): string {
   if (typeof content === "string") return content;
@@ -1274,9 +1294,10 @@ export function scrubTranscriptToMarkdown(rawInput: string, format: TranscriptFo
         continue;
       }
       const msg = transcriptMessage(parsed);
-      if (msg?.usage !== undefined || parsed.usage !== undefined) {
-        const ambiguous = msg !== parsed && msg?.usage !== undefined && parsed.usage !== undefined;
-        const usage = ambiguous ? undefined : transcriptUsage(msg?.usage ?? parsed.usage);
+      const nestedUsage = isObject(parsed.message) ? parsed.message.usage : undefined;
+      if (nestedUsage !== undefined || parsed.usage !== undefined) {
+        const ambiguous = nestedUsage !== undefined && parsed.usage !== undefined;
+        const usage = ambiguous ? undefined : transcriptUsage(nestedUsage ?? parsed.usage);
         if (usage && tokenFields.every((key) => tokenCount((totals[key] ?? 0) + (usage[key] ?? 0)))) {
           for (const key of tokenFields) {
             if (usage[key] !== undefined) totals[key] = (totals[key] ?? 0) + usage[key];
@@ -1288,11 +1309,11 @@ export function scrubTranscriptToMarkdown(rawInput: string, format: TranscriptFo
         }
       }
       body = transcriptText(msg?.content);
-      if (!msg || !body.trim()) {
+      if (!msg || !body.trim() || (msg.role !== "assistant" && SETUP_PREFIX.test(body.trimStart()))) {
         omittedRecords++;
         continue;
       }
-      role = typeof msg.role === "string" ? msg.role : typeof parsed.type === "string" ? parsed.type : "turn";
+      role = String(msg.role);
       model = typeof msg.model === "string" ? msg.model : "";
     }
 
@@ -1907,7 +1928,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "What does the Markdown leave out?",
         answer:
-          "In JSONL mode the tool reads message text and skips lines it can’t interpret. It can omit a tool result or an image inside a message even when it keeps the rest. In Plain text mode the entire excerpt goes into the draft, including any pasted logs, after pattern masking.",
+          "In JSONL mode the tool skips unreadable lines, tool results, and records marked as setup or summaries. It can keep the text of a message and omit an image. Check for instructions labeled as user messages. In Plain text mode the entire excerpt goes into the draft, including any pasted logs, after pattern masking.",
       },
       {
         question: "How do the token counts work?",

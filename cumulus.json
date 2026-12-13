@@ -2205,7 +2205,7 @@
     },
     "trail.approvals": {
       "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown.",
-      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release.",
+      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties.",
       "sources": [
         {
           "path": "apps/web/public/examples/approval-wait.json"
@@ -2257,6 +2257,14 @@
           "range": {
             "start": "const MAX_ROWS: usize = 4096;",
             "end": "Ok(evidence.report(\"trail_approvals\", json!({\"history\":\"recorded_only\",\"activity\":\"unobserved\"})))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/event.rs",
+          "range": {
+            "start": "pub enum Event {",
+            "end": "properties.extend(event.properties());"
           }
         }
       ],
@@ -9102,7 +9110,7 @@
     },
     "tools.scrubber": {
       "statement": "The transcript example keeps fresh input, cache reads, cache writes, and output separate. It distinguishes inclusive inputs from separate counts and flags incomplete or unsupported usage records. The browser converts recognized JSONL messages or a selected text excerpt. Unrecognized JSONL records contribute no body text. Only some credential and home path patterns are masked.",
-      "review": "Compare the usage schemas against the provider guides and Trail parser. Exercise inclusive and separate counts, partial records, invalid totals, and a pasted Markdown link in a disposable fixture. Recompute the displayed example from both formats. Compare the history instructions with Claude Code commands and Codex CLI features. Paste each fictional sample, malformed JSONL, a tool result, and a text export. Inspect copied Markdown and network requests before and after changing formats and clearing both inputs.",
+      "review": "Compare the usage schemas against the provider guides and Trail parser. Exercise inclusive and separate counts, partial records, invalid totals, and a pasted Markdown link in a disposable fixture. Recompute the displayed example from both formats. Compare the history instructions with Claude Code commands and Codex CLI features. Paste each fictional sample, malformed JSONL, a tool result, and a text export. Inspect copied Markdown and network requests before and after changing formats and clearing both inputs. Verify unsupported roles, conflicting labels, marked setup text, and summaries never become conversation text in the JSONL sample. Check unlabeled setup text separately.",
       "sources": [
         {
           "path": "apps/web/src/data/tools/catalog.ts",
@@ -9157,6 +9165,11 @@
           "path": "apps/web/src/data/tools/catalog.ts",
           "contains": "https://developers.openai.com/codex/cli/features/",
           "url": "https://developers.openai.com/codex/cli/features/"
+        },
+        {
+          "repository": "trail",
+          "path": "src/parser.rs",
+          "line": "|| truthy_opt(row.get(\"isCompactSummary\"))"
         }
       ],
       "mentions": [
@@ -9179,7 +9192,10 @@
         "Claude Code or Codex history excerpt",
         "Codex transcript scrubber",
         "The tool skips the command result",
-        "The middle record is a tool result"
+        "The middle record is a tool result",
+        "instructions labeled as user messages",
+        "tool results, and records marked as setup",
+        "no supported message text"
       ],
       "terms": [
         "scrub a transcript",

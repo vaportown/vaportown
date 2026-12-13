@@ -391,6 +391,15 @@ try {
   assert.match(await counts.innerText(), /1 record has no supported message text/);
   assert.match(await counts.innerText(), /The second attempt passed/);
   assert.doesNotMatch(await counts.innerText(), /Private build log|\/home\/alex/);
+  await transcript.fill([
+    { role: "tool", content: "private-tool-result" },
+    { type: "message", role: "developer", content: "private-setup" },
+    { type: "user", isMeta: true, message: { content: "private-context" } },
+    { role: "assistant", content: "An answer" },
+  ].map(item => JSON.stringify(item)).join("\n"));
+  assert.match(await counts.innerText(), /An answer/);
+  assert.match(await counts.innerText(), /No excerpt for 3 records/);
+  assert.doesNotMatch(await counts.innerText(), /private-tool-result|private-setup|private-context/);
   await page.getByRole("button", { name: "Plain text" }).click();
   await transcript.fill("An excerpt from /home/alex/work");
   assert.match(await counts.innerText(), /An excerpt from ~\/work/);

@@ -926,8 +926,8 @@
   "tools.scrubber": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together.",
-    "fingerprint": "e9125c3445e22133de508f9ea9b9970563cb4f4f5ce4a989fe492b7fad7b00a2"
+    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together. With a mix of unsupported roles, setup and metadata records, and a valid assistant message, only the answer reached the clipboard at all eight widths.",
+    "fingerprint": "277e0c834b01dff0671d8c1a2cc61c60b2f8960e2a80cf9c579a589873846788"
   },
   "tools.skills": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the 0.7.27 daemon’s approval writer with Trail 0.6.7. Ran the published example in temporary homes with Vapor 0.7.26 and 0.7.27 under sh, Bash, and Zsh. A fresh default writer left four fields empty. Using the daemon’s --include-text arguments retained all four in approvals and SQLite. Both modes reported 12 seconds until an answer, seven until a withdrawal, and null with no closing record. None of the four fields appeared in session-waits. Verified the wrapper ID, read-only open, 4,096-row limit, union of overlapping intervals, and handling of a failed append in the pinned sources.",
-    "fingerprint": "5eea09cfef4b89c80787e65e9995cde79857b56b37b126c3e6db0c507123ff59"
+    "evidence": "Compared the 0.7.27 daemon’s approval writer with Trail 0.6.7. Ran the published example in temporary homes with Vapor 0.7.26 and 0.7.27 under sh, Bash, and Zsh. A fresh default writer left four fields empty. Using the daemon’s --include-text arguments retained all four in approvals and SQLite. Both modes reported 12 seconds until an answer, seven until a withdrawal, and null with no closing record. None of the four fields appeared in session-waits. Verified the wrapper ID, read-only open, 4,096-row limit, union of overlapping intervals, and handling of a failed append in the pinned sources. Compared the usage event types and properties in vapor-telemetry. They exclude the four local text fields.",
+    "fingerprint": "ca24e31b1df9362d10dd7b71502666d1e28b99fedcfd44a1f09ec8f55a19a7fc"
   },
   "trail.commands": {
     "assessment": "supported",
