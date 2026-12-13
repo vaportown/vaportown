@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.31";
+export const MAC_VERSION = "0.14.32";
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {

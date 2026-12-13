@@ -665,7 +665,7 @@
         "Linux on x86-64 or ARM64",
         "Start Claude Code, Codex, or Antigravity in a terminal",
         "has no native Windows installer",
-        "On Linux you can test that connection",
+        "CLI archives for macOS, x86-64 Linux, and ARM64 Linux",
         "Install Vapor on the machine that will run",
         "x86-64 Linux, or ARM64 Linux",
         "Install Vapor on a Mac or Linux host",
@@ -1664,7 +1664,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.31\";"
+          "line": "export const MAC_VERSION = \"0.14.32\";"
         },
         {
           "repository": "mac",
@@ -3246,7 +3246,7 @@
       "maxAgeDays": 180
     },
     "cli.daemon": {
-      "statement": "vapor daemon accepts install, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. On macOS, installation writes a LaunchAgent and includes --relay when it finds the pairing configuration. On Linux, installation enables a systemd user service.",
+      "statement": "vapor daemon accepts install, start, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. Installation writes a LaunchAgent on macOS or enables a systemd user service on Linux. Both include --relay when they find the pairing configuration. Reinstalling replaces the service definition and restarts the daemon. A stopped Linux service can start again. The health check can succeed without a systemd unit. The lifetime of a user service after logout depends on the user manager. Without a pairing or a separate Relay credential, a startup command that requests Relay fails. The restart subcommand acts on the managed service.",
       "sources": [
         {
           "repository": "vapor",
@@ -3350,6 +3350,67 @@
             "start": "Command::new(\"systemctl\")",
             "end": ".arg(\"--user\")"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "let installed = home",
+            "end": "return if health.is_some() { Ok(0) } else { Ok(1) };"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/systemd.rs",
+          "range": {
+            "start": "pub fn start() -> Result<(), String> {",
+            "end": "println!(\"Started `{UNIT}`.\");"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "contains": "loginctl enable-linger $USER"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "pub fn start_daemon() -> Result<(), String> {",
+            "end": "start_launch_agent(restart::ServiceAction::Start)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "let unit = crate::systemd::render_unit(&crate::systemd::UnitConfig {",
+            "end": "crate::systemd::install(&unit_path, &unit)?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/systemd.rs",
+          "range": {
+            "start": "if cfg.relay {",
+            "end": "exec.push(\"--relay\".into());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/command.rs",
+          "range": {
+            "start": "let relay_requested = cfg.relay",
+            "end": "let state_file = cfg.state.clone();"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "pub async fn restart_daemon(force: bool) -> Result<(), String> {",
+            "end": "start_launch_agent(action)"
+          }
         }
       ],
       "mentions": [
@@ -3361,16 +3422,28 @@
         "on macOS or Linux with systemd",
         "Start the service on macOS",
         "Start the service in the foreground on Linux",
-        "enable Relay in the LaunchAgent after pairing",
-        "Linux: start a new host with Relay",
+        "Start a managed service after pairing",
+        "Start a paired Linux host in the foreground",
+        "replaces the service definition and restarts",
+        "your own startup command",
         "vapord --relay --state ~/.config/vapor/pool.json",
-        "install a LaunchAgent on macOS or use a systemd user service on Linux"
+        "install a LaunchAgent on macOS or use a systemd user service on Linux",
+        "Linger=",
+        "loginctl",
+        "a systemd user service on Linux",
+        "On Linux without a systemd user session",
+        "Start the service on macOS or Linux with systemd",
+        "Read the `HTTP /v1/health` line first",
+        "Check the login policy on a systemd host",
+        "Restarting the old service would reuse that flag",
+        "Regenerate the default service without Relay",
+        "For a foreground Linux host instead"
       ],
-      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent with and without a pairing file. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block.",
+      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
     },
     "cli.cloud": {
-      "statement": "vapor login, vapor cloud status, and vapor logout are CLI commands.",
+      "statement": "vapor login, vapor cloud status, and vapor logout are CLI commands. The site displays two groups of four characters for pairing. Cloud status requests the device list and billing status separately. After revoking a device, logout removes only the matching pairing file. A rejected revocation can leave the file available for a retry.",
       "sources": [
         {
           "repository": "vapor",
@@ -3387,14 +3460,57 @@
             "start": "fn parse_login_args<I>(mut iter: I) -> Result<Command, String>",
             "end": "fn parse_pool_args<I>(mut iter: I) -> Result<Command, String>"
           }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "function generateUserCode(rng: RngPort): string {",
+            "end": "return `${raw.slice(0, 4)}-${raw.slice(4, 8)}`;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "let (billing_res, devices_res) = tokio::join!(",
+            "end": "\"/api/devices\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "match devices_res {",
+            "end": "out.push_str(&format!(\"Devices:   {}\\n\", devices.len()));"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "pub async fn logout_cloud_in_home(home: &Path) -> Result<i32, String> {",
+            "end": "println!(\"Logged out of Vapor Cloud and removed {}.\", path.display());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "pub fn unlink_cloud_in_home(home: &Path, token: &str) -> Result<bool, String> {",
+            "end": "Err(_) => Err(\"failed to remove linked cloud credential\".to_string()),"
+          }
         }
       ],
       "mentions": [
         "vapor login",
         "vapor cloud",
-        "vapor logout"
+        "vapor logout",
+        "two groups of four characters",
+        "Check the device list after approval",
+        "After logout removes the pairing file",
+        "a newer sign-in remains linked"
       ],
-      "review": "Compare the pairing and status commands with the parser. Keep sign-in and relay policy separate from command syntax.",
+      "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink.",
       "maxAgeDays": 180
     },
     "cli.sessions": {
@@ -3933,7 +4049,7 @@
       "mentions": [
         "A paired device that has not connected",
         "to pair it again",
-        "Revoke any paired Mac"
+        "To disconnect a paired device immediately"
       ],
       "terms": [
         "90 days",
@@ -4106,7 +4222,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.31\";"
+          "line": "export const MAC_VERSION = \"0.14.32\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -4153,7 +4269,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.31 includes Browser 0.9.2"
+        "0.14.32 includes Browser 0.9.2"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -5369,7 +5485,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.31\";"
+          "line": "export const MAC_VERSION = \"0.14.32\";"
         }
       ],
       "terms": [
@@ -6716,12 +6832,12 @@
       "sources": [
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "slug: \"install-and-update-claude-code-codex-and-antigravity\",",
+          "line": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/install.sh | bash\" },",
           "url": "https://code.claude.com/docs/en/quickstart"
         },
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "slug: \"openai-codex-cli-install-config-and-pooling\",",
+          "line": "{ title: \"OpenAI Codex CLI\", lang: \"bash\", code: \"npm install --prefix ~/.local -g @openai/codex\" },",
           "url": "https://developers.openai.com/codex/cli/"
         },
         {
@@ -6731,7 +6847,7 @@
         },
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+          "line": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/install.sh | bash\" },",
           "url": "https://antigravity.google/docs/getting-started/?tab=cli"
         },
         {
@@ -6759,6 +6875,14 @@
             "start": "const updateLines: string[] = [];",
             "end": "updateScript: updateLines.join(\"\\n\"),"
           }
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "slug: \"install-and-update-claude-code-codex-and-antigravity\","
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "slug: \"openai-codex-cli-install-config-and-pooling\","
         }
       ],
       "mentions": [
@@ -13948,6 +14072,47 @@
         "Change only the model name",
         "Before comparing reports, run"
       ]
+    },
+    "mac.power": {
+      "statement": "Keep awake requests protection from idle system sleep while the Mac app runs. Keep unlocked appears while Keep awake is enabled. Its default is off. It requests protection from idle display sleep separately. The panel reports unavailable requests.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/KeepAwakeController.swift",
+          "line": "isKeepUnlockedEnabled = defaults?.object(forKey: keepUnlockedPreferenceKey) as? Bool ?? false"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/KeepAwakeController.swift",
+          "range": {
+            "start": "if running && isEnabled {",
+            "end": "self.displayAssertionID = nil"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/KeepAwakeController.swift",
+          "range": {
+            "start": "private func requestIdleSystemAssertion() -> IOPMAssertionID? {",
+            "end": "kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolView.swift",
+          "range": {
+            "start": "Toggle(isOn: enabled) {",
+            "end": ".help(keepAwake.keepUnlockedHelp)"
+          }
+        }
+      ],
+      "mentions": [
+        "Keep unlocked",
+        "Keep awake",
+        "the display can sleep"
+      ],
+      "review": "Read the release controller and menu bar panel. Check defaults, the two idle sleep request types, the lifetime of each request, and the visible result if either is refused. Compare the setup and dedicated Mac guides with the release tests. Avoid promises about a remote host, manual locking, or managed policy.",
+      "maxAgeDays": 180
     }
   }
 }

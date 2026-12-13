@@ -14,8 +14,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person.",
-    "fingerprint": "287facea7d876f4b59d9e7d53346e99c078ef011f434be37d68d388a40697562"
+    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person. The Mac 0.14.32 release pins the same 0.9.2 helper. Compared the app and separate setup instructions with the signed bundle.",
+    "fingerprint": "73a592b40310933976a50c68f58bf868d4946291d14243333fe6d0deebc3c71d"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -57,7 +57,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Confirmed the 0.7.27 examples for Claude Code, Codex, and Antigravity against the signed CLI in an empty temporary home. The release tests check conflicting flags, startup trust, the Codex Git root, and approval modes. The Claude example passes --no-auto-approve, --approvals off, and --permission-mode default. Approval review and the initial directory decision remain separate.",
-    "fingerprint": "db7d831cf45d4881937193b21e6272c22d0623f934181505fd9f3d808cf2d6ed"
+    "fingerprint": "967091f920b93e51d63c730db26c1a48477fe2f4125e09793500072e04abcdac"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -74,14 +74,14 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 command.rs accepts login, cloud status, and logout. The telemetry fixtures checked an opaque user ID and a rejected sign-in using local files. Pairing and relay access have separate requirements.",
-    "fingerprint": "dc48ab400342f7fc563e0ce257ad76d071f5dd987f290a254dc9b73be4578186"
+    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay. The release tests for logout kept the file for retry on a failed revocation, removed it for a revoked device, and preserved a separate sign-in. The guide stops before reconfiguring the service.",
+    "fingerprint": "22d4fef0919b76a4d0996b214addeb772bd1ea3d8807965fa9efd0eae176d3e5"
   },
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.27 binaries reported the expected version after the PATH change. Confirmed tui, doctor, and daemon options. Under an empty temporary host each of claude, codex, and agy named its intended provider and refused to open a session. The doctor fixture counted one ready, one held, one signed out, and one limited. A failed plugin request gave a warning, and the offline host gave an error.",
-    "fingerprint": "275695bf2d27d39ff6ecaf5c4a45932e0a01f77edbde4c2828ef90f1a9a1d272"
+    "fingerprint": "ccc7b4152f46cfe3ea07dbaae654e1c7472d32883afeab39958d22e544185368"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -98,20 +98,20 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified CLI and daemon 0.7.27 with a fresh PATH. Compared daemon help, the version output and the --state argument against the installation guides. Ran a foreground host on a temporary socket. The macOS LaunchAgent and the Linux user service paths match the previously tested installers. The Mac app installer selects CLI 0.7.26. The standalone scripts select 0.7.27. No host service was installed.",
-    "fingerprint": "f192df39167bd9a1c93b5b00d10036242809d0137f94b76e6d49030e8b061214"
+    "evidence": "On Debian 13 ARM64, CLI 0.7.27 returned 1 for unreachable and 0 for a foreground daemon with no unit. After daemon install the user unit was active. The same install command writes a LaunchAgent on macOS. The pairing file supplies the relay flag to both generators. Checked the supervisor restart calls and a foreground launch with and without --relay. After the last login ended, only the user manager with lingering enabled kept the service alive in this test. Compared the loginctl manual, short installer bytes, PATH, and separate Copy actions. The paired and local commands ran against a stand-in under sh, Bash, and Zsh from a second shell without the install directory on PATH. Both bare commands exited 127. Restart reads the installed definition. The default installer regenerates it without Relay after logout removes the pairing file.",
+    "fingerprint": "53b941aad2489f921a49e2366d50a770c841fd163b2b8e3a105b15fcf9ebd6f2"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In the 0.7.26 daemon tests a conflicting route_dispatch hook left the explicit provider in place through selection. Without a pin the hook could choose a provider. Matched dispatch to the project and keyword rules in the preview. The isolated launch named Codex despite a different provider on the earlier request.",
-    "fingerprint": "f0ad2e052957843749b05a1615286b4cf94a27c4748f2a69dde9f43e16356be7"
+    "evidence": "The 0.7.27 test fixtures preserved an explicit provider through the example routing hook and exercised selection without an explicit provider. Compared the preview, plugin priorities, and the project route with the launch command. A private Rex server received the requested checkout and the CLI identified the selected provider before reporting failure on an empty host. On Debian, a disposable Codex stand-in ran in a Rex 1.0.1 pane. A receipt lookup returned the same launch and pane without a second dispatch.",
+    "fingerprint": "f37e3bec8fd0e62f40f22606c101d68630d335e2882f70fe61eda5e56e277b8d"
   },
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 accepted --json before rejecting an unknown doctor flag. The five selected source blocks match 0.7.25. The prior simulated reports showed ok, warn, and error with exit zero. The report counts ready, limited, held, and signed-out harnesses from the host snapshot. The command returns zero after printing the report. The Mission instructions repeat the PATH export in the second shell before status and diagnostics.",
-    "fingerprint": "4e781c0c96bc36be86e1abceb10b3343b9fc12c3ac9c01b82f3b88721c7fd900"
+    "evidence": "Ran the seven doctor tests at 0.7.27 and the signed binary in a fresh home. A loopback snapshot counted one ready, one held, one limited, and one signed-out harness. A plugin failure changed ok to warn and an unreachable service produced error. All three doctor reports exited zero. On Debian, daemon status returned 1 when the host did not answer.",
+    "fingerprint": "4789f04f45fd62563c9ba9f7466d86b22397a69311d5493ce5a9afdeb1105bc9"
   },
   "cli.files": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the terminal guide on 0.7.27 with the 0.14.31 Mac source. The terminal view on 3 is read-only. A reply and an answer remain separate actions. The store tests cover overlapping paths, issuing host and holder checks, and renewal. A claim does not prevent another writer from modifying a file.",
-    "fingerprint": "cd959f9ef5b1117dca119284285fdeaba84aba6caffcc9742a6360947a785adc"
+    "evidence": "Compared the terminal guide on 0.7.27 with the 0.14.32 Mac source. The terminal view on 3 is read-only. A reply and an answer remain separate actions. The store tests cover overlapping paths, issuing host and holder checks, and renewal. A claim does not prevent another writer from modifying a file.",
+    "fingerprint": "d7f48f45b214ae6d653e899c3e4f0b6cbc758f1145e7fc00c0838095c9c61866"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide.",
-    "fingerprint": "5c35eb8b359a82b8eed62e73398c0157de07dd0e577237ebe4751781fcbc50e7"
+    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready.",
+    "fingerprint": "5bd7170c15a63e6ef132d0265e20279363204e8e52383350297ae7229ffcc0ec"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -182,14 +182,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version.",
-    "fingerprint": "0cf136687d3c28cbc31df3ef77947613e8f31038affd1879e4cdbc0cd16a353a"
+    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version. The host setup separates installation, service startup, import, and opening the setup conversation.",
+    "fingerprint": "72a0c96848efb2f44d81d228878c405f937af755da9617cc03e52d7a4851ee6d"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the target selector from Vapor 0.7.26 at 09db94e with eight local fixtures. It selected Apple silicon, both ARM64 Linux spellings, and x86-64 Linux with GNU or musl according to glibc and SQLite. It rejected Intel macOS and Windows. Compared the Vapor host references in the directory, page metadata, workstation planner, and installation guides with these targets.",
-    "fingerprint": "9544373caaec1079ac53b65241c179ca9858149504428acddd83f283ade050ec"
+    "evidence": "Verified the Ed25519 manifest for 0.7.27, each archive digest, and the source commit 9cbb130. The release includes macOS arm64, Linux x86-64 GNU, Linux x86-64 musl, and Linux arm64 musl. The installer selector matches the one exercised with the 0.7.26 fixtures. The download and host guides distinguish Windows source builds from published installers. Booted Debian 13 on ARM64 and ran the release binaries. Compared the Linux and Windows Rex server archives with the stable manifest. The Windows descriptions cover a build and simulated session read.",
+    "fingerprint": "c09b3187ceb591035f4c5f1e655ae204f0bcbf3f386ba27a34c6ea6806c5a8d7"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -218,8 +218,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Worker redirected /install.sh to the Vapor main branch. The script matched 09db94e. In a temporary home, sh, Bash, and zsh needed the PATH export to find the signed CLI. The short and long clipboard examples ran against stand-ins in interactive zsh without a comment error. The installer line precedes PATH, daemon install, harness import, and harness status. No service was installed by that test.",
-    "fingerprint": "8237e30e0ae9c793eeeea58cd20a3d9974fb30fa28bb10a82f48d57a21afe3b6"
+    "evidence": "The public /install.sh redirected once to the Vapor main script. The bytes matched the 0.7.27 file at 9cbb130. Tested setup with a temporary home and stub commands in Bash, Zsh, and interactive Zsh. The PATH export precedes the version check. The download page separates startup options. An unsuccessful status check skipped both harness commands. The quick install example starts the default managed service on a new host.",
+    "fingerprint": "93da442eb26949c57e8a771fdf6f63748b339beb62a6ff58c8949ae3e338ade9"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -296,8 +296,8 @@
   "cli.update-restart": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 vapord/src/update.rs waits for a pending update and 60 idle seconds before restarting. Active sessions, leases, trigger runs, and landings count as work. The manual daemon restart command is separate.",
-    "fingerprint": "390399223b707b3bdb1102d683727cd64a9b14a1fb3ea3ca2d373eca4878aaaa"
+    "evidence": "At 0.7.27 vapord update.rs waits for a pending update and 60 idle seconds. Running sessions or leases, trigger runs, and landings prevent that restart. The separate install path reloads the service definition and starts the new process through launchd or systemd. The restart command calls the supervisor. The foreground instructions use the original terminal.",
+    "fingerprint": "97cf657f089d1f32f2ac1099be7a6f70ec58182ce8361218f7a2e7fbd9c02169"
   },
   "cli.updates": {
     "assessment": "supported",
@@ -344,8 +344,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Generated workstation commands for seven client selections on macOS ARM64, Linux x86-64, and Linux ARM64 with two seats each. All 42 setup and update scripts parsed with sh -n. PATH precedes daemon setup, then import and status. Antigravity gets one login per selected host.",
-    "fingerprint": "d4135b2187e2f42c8aacc4223fb511ec7733f7acd447d7018f32bcd38ec372d6"
+    "evidence": "Compared the Claude Code, Codex CLI, and Antigravity installers with their published instructions and the agy login help. Ran the generated setup and update scripts with temporary homes and stub clients on the three target selections, under Bash and Zsh. Each setup requested two Claude and Codex profiles, one Antigravity login, and the bundled Trail. Only the Mac selection requested Vapor Browser. No provider login was submitted.",
+    "fingerprint": "6e3ac38e79af2630e81391358730c8a1954a6c78aa76e5d4991a2ba4e0a1210e"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -374,8 +374,8 @@
   "device.idle": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Cloud Relay guide and llms-full.txt describe a 90-day idle limit and immediate revocation. The device flow and expiry checks matched both passages in each document. The store refreshes last-seen at or after one hour. The refresh condition and the longer idle deadline use different intervals.",
-    "fingerprint": "aa27c92b6f2ed18d5f2edb143adc21521e0616d6c91c15a426bfd0bdd7d1e6a4"
+    "evidence": "The billing fixture tests active use, a rejected request without renewal, and revocation. The exact boundary test allows use one millisecond before 90 days, refuses it at the deadline, and accepts a fresh record. The guide gives separate sign-in instructions for a workstation and iPhone and links to immediate revocation.",
+    "fingerprint": "08d3bc4163da7f3706aa17a566228dae9353aec05e0e97575c51c232337eae67"
   },
   "forge.codecommit": {
     "assessment": "supported",
@@ -422,8 +422,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The phone example distinguishes a simulator test from a download. Checked the Mac 0.14.30 iOS distribution procedure and the paired relay guide. TestFlight access, device pairing, and Pro are separate. Forum replies on iPhone are described with those prerequisites. The guide offers no public iOS installer.",
-    "fingerprint": "b056d7955e24c8d500e6b8ea3a6c09965854b3db07944ec381c64743e9fc14a1"
+    "evidence": "Checked the 0.14.32 companion and TestFlight workflow. The Mac assets contain no phone installer or invitation. The US listing lookup for the iOS bundle ID returned no app. The iOS session list calls the shared header function, which adds a count to Needs you for multiple rows. The app page, downloads, and Cloud Relay guide distinguish access to the test build, approval of the device code, host selection, and Pro. No phone was paired.",
+    "fingerprint": "6586d196c49491e252fb1de8323503e8ad8d1865c33ff8607b31e56be87a9452"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -446,20 +446,20 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.14.31 ZIP includes Browser 0.9.2 build 20. Resources/Builtins/browser-release.json points to ae34a5e. The strict nested signature check passed. The tagged helper and its tests match 0.14.30. Checked the Mac setup and separate browser instructions, including the Command-Shift-B shortcut, before and after hydration.",
-    "fingerprint": "0a23e1c6139aaba487530cff7f3b19c9f17e71dad2bd45fee0a159275651a83e"
+    "evidence": "The signed 0.14.32 ZIP includes Browser 0.9.2 build 20. Resources/Builtins/browser-release.json points to ae34a5e. The strict nested signature check passed. The tagged helper and its tests match 0.14.30. Checked the Mac setup and separate browser instructions, including the Command-Shift-B shortcut, before and after hydration.",
+    "fingerprint": "a375352fe92ec996628acb70d39768dbafd9edf9a5b3486148da7902b08bd1d7"
   },
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.30 at a45d387 connects Settings > Harnesses to Sync harnesses and Add harness. The tagged mock Claude and Codex CLIs completed separate logins through browser links. The profile test rejected an isolated Antigravity login. PoolStore supplies a default nickname and imports the shared Antigravity login. The fixtures used local stand-ins for provider sign-in and browser interaction. The local connection guard redirects remote setup to the import view. The row menu switches between Pause routing and Resume routing and includes Remove harness.",
-    "fingerprint": "72fa8d1ed3f791041654d68d2be5aa80d0cedb44196daa0a3ef3ef7465266f77"
+    "evidence": "Vapor for Mac 0.14.32 retains the tested Settings and fixture login paths from 0.14.30. Settings shows Pause routing, Resume routing, and Remove harness. The add form offers Sync harnesses and a local login. The main window sends remote setup to the host. The two client profile fixtures used separate directories and the Antigravity fixture kept one shared sign-in.",
+    "fingerprint": "72288f4055b8e66f033234845c1f6e84edc616246605f858f2b89b012f692876"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.31 script matched b74be10 byte for byte. Verified the DMG and ZIP digests and the installed bundle signature. The guide command in a disposable home requested the signed ZIP and CLI 0.7.26. The service stub recorded one install on a fresh host, none for the matching pair, and a refusal for an incomplete pair. Both the HTML and Markdown home page link to the 0.14.31 DMG, and /download/mac.dmg redirects there.",
-    "fingerprint": "a3043b17619e0ad63ee394533c398357b3afd022c2e59cb799b4c775d9bacb1a"
+    "evidence": "The Mac 0.14.32 script matched 9181ee9 byte for byte. Verified the DMG and ZIP digests and the installed bundle signature. The guide command in a disposable home requested the signed ZIP and CLI 0.7.26. The service stub recorded one install on a fresh host, none for the matching pair, and a refusal for an incomplete pair. Both the HTML and Markdown home page link to the 0.14.32 DMG, and /download/mac.dmg redirects there.",
+    "fingerprint": "fe452a9a76f70191cbd18a57b4900cc7ad6b3dc1885fb97bea49994cbe750c0d"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -484,6 +484,12 @@
     "date": "2026-12-13",
     "evidence": "At a45d387, Settings controls the bundled app’s requests to Notification Center. The tagged fixtures emitted intents for limits, eligible resets, committed handoffs, and waiting sessions. They suppressed initial snapshots and duplicate handoffs. The watched settings, reducer, and delivery ranges match 0.14.28. No system banner was requested.",
     "fingerprint": "8df4cc3ef1770d89079609639b90bde38df94883904ecc8eea15855ef7499b18"
+  },
+  "mac.power": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor for Mac 0.14.32 at 9181ee9. KeepAwakeController starts with the system idle sleep request enabled and display idle sleep prevention off. PoolView exposes Keep unlocked under Keep awake and shows Unavailable for a denied request. Checked the release tests for enabling, disabling, and releasing both requests, and the Apple Energy settings for a desktop Mac. Only the computer running the app receives the request.",
+    "fingerprint": "f2695bedba9f92da219a39e3a9afde9ac97c3f41e3d0e9ed74305b1687dd79c1"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -734,8 +740,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The download page, Markdown, and reference export pair hosts through Vapor Pro. The Worker fixture denied push, pull, quota, and blob requests without access and exercised D1 sync and blob deduplication with access. The review exception and renewal grace period remain separate.",
-    "fingerprint": "1a7c8d0f64958fab386933c3209019a83f1ce2e75c0fcbf3fd756cbebf8522de"
+    "evidence": "The sync fixtures denied push, pull, quota, and blob operations without an eligible plan. With access they exercised an initial pull, D1 provisioning, and blob deduplication. The app review exception and renewal grace period have separate checks. Compared the device and Pro requirements in the guide and its Markdown export.",
+    "fingerprint": "f4f38614288b26b2ea721b0a7327c2c91e94156587a7fda6a09255dd17e96aa4"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -770,8 +776,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.31 targets macOS 14 or later. Local pane dispatch needs Rex on macOS 15 or later. Verified the guide against the CLI 0.7.27 dispatch cases and 200 seeded placement runs. A free or exited pane could be used again. At the default cap of four the fifth request needed another tab. The worktree example passed on a dedicated local Rex socket.",
-    "fingerprint": "7da322861ef7d99923a9a1f58f86975b2ebaed7ac8bab45c03e6e07f37043e34"
+    "evidence": "Mac 0.14.32 targets macOS 14 or later. Local pane dispatch needs Rex on macOS 15 or later. Verified the guide against the CLI 0.7.27 dispatch cases and 200 seeded placement runs. A free or exited pane could be used again. At the default cap of four the fifth request needed another tab. The worktree example passed on a dedicated local Rex socket. The Linux ARM64 check used the 1.0.1 server with no desktop application.",
+    "fingerprint": "5a9ba94b2ce229dd95e61e906d9363f73b386e96ba10606475c84abdc871cf29"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -1028,8 +1034,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the 0.7.27 signed release manifest and the bundled macOS Trail executable. It is byte-identical to the 0.6.7 standalone reader from a21248a. The Mac 0.14.31 installer retains CLI 0.7.26 with Trail 0.6.6. Trail 0.6.6 and 0.6.7 share parser revision 5 and the December 6 rate file (Git blob 73d9d16). Reused a synthetic index. Only source build ab87c86 priced both effort suffixes. Both the release and that source build print 0.6.7.",
-    "fingerprint": "afafcee24c6bbd88a5ed1051ee86737a3c6d5579080c57c17acdf622d5d55718"
+    "evidence": "Verified the 0.7.27 signed release manifest and the bundled macOS Trail executable. It is byte-identical to the 0.6.7 standalone reader from a21248a. The Mac 0.14.32 installer retains CLI 0.7.26 with Trail 0.6.6. Trail 0.6.6 and 0.6.7 share parser revision 5 and the December 6 rate file (Git blob 73d9d16). Reused a synthetic index. Only source build ab87c86 priced both effort suffixes. Both the release and that source build print 0.6.7.",
+    "fingerprint": "660633c8a0d753807e337d611d7f9f6e29b7f8f3f53f71cf66162caf1a10e1ad"
   },
   "trail.month": {
     "assessment": "supported",

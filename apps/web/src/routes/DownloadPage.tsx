@@ -3,7 +3,9 @@
 
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { withInlineCode } from "../components/InlineCode";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, DOWNLOAD, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { CLI_SETUP_STEPS } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
 const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
@@ -33,14 +35,12 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
     {
       target: "cli",
       title: "CLI on Linux or Mac",
-      cmd: CLI_HOST_SETUP,
+      steps: CLI_SETUP_STEPS,
       body: (
         <>
-          For Linux on x86-64 or ARM64 and Apple silicon Macs. You can run
-          the agent in this terminal without Rex.
-          On Linux without a systemd user session, replace <code>vapor daemon install</code> with{" "}
-          <code>{LINUX_FOREGROUND}</code> in a second terminal.
-          Leave it running and finish the commands in the first terminal.
+          For Linux on x86-64 or ARM64 and Apple silicon Macs. You can run your coding client
+          in this terminal without Rex.{" "}
+          <a className="sl-link" href="/docs/getting-started#install">Check the service and Linux logout settings</a>.
         </>
       ),
     },
@@ -89,13 +89,31 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
                 <h3>{option.title}</h3>
                 <p>{option.body}</p>
               </div>
-              <CodeBlock
-                copyable={interactive}
-                code={option.cmd}
-                lang="bash"
-                className="install-cmd"
-                copyEventTarget={option.target}
-              />
+              {"steps" in option ? (
+                <div className="install-steps">
+                  {option.steps.map((step, index) => (
+                    <div className="install-copy" key={step.title}>
+                      <h4>{step.title}</h4>
+                      <p>{withInlineCode(step.note)}</p>
+                      <CodeBlock
+                        copyable={interactive}
+                        code={step.code}
+                        lang={step.lang}
+                        className="install-cmd"
+                        copyEventTarget={index === 0 ? option.target : undefined}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <CodeBlock
+                  copyable={interactive}
+                  code={option.cmd}
+                  lang="bash"
+                  className="install-cmd"
+                  copyEventTarget={option.target}
+                />
+              )}
             </article>
           ))}
         </div>

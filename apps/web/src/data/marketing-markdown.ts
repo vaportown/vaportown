@@ -21,6 +21,7 @@ import {
   CLI_DOCTOR_NOTE,
   CLI_FIRST_SESSION,
   CLI_LAUNCH_NOTE,
+  CLI_SETUP_STEPS,
   CLI_STATUS_COMMANDS,
   CLI_VERSION_NOTE,
   HOST_STATUS_EXAMPLES,
@@ -31,7 +32,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -478,12 +479,18 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### 2. CLI on an Apple silicon Mac or Linux on x86-64 or ARM64",
           "",
-          `You can run the agent in this terminal without Rex. On Linux without a systemd user session, replace \`vapor daemon install\` with \`${LINUX_FOREGROUND}\` in a second terminal. Leave it running and finish the commands in the first terminal.`,
+          `You can run your coding client in this terminal without Rex. [Check the service and Linux logout settings](${base}/docs/getting-started#install).`,
           "",
-          "```sh",
-          CLI_HOST_SETUP,
-          "```",
-          "",
+          ...CLI_SETUP_STEPS.flatMap((step) => [
+            `#### ${step.title}`,
+            "",
+            step.note,
+            "",
+            "```sh",
+            step.code,
+            "```",
+            "",
+          ]),
           "### 3. Standalone Vapor Browser",
           "",
           DOWNLOAD.browser,

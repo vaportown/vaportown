@@ -551,8 +551,8 @@
           "image": "receipt-fit-320.png"
         },
         {
-          "action": "Follow all six download links on a 320px phone, then open the Windows port details.",
-          "expect": "The platform choices lead to the right sections. Windows offers SSH. The article opens at the support table with its heading visible below the header.",
+          "action": "Follow all six download links on a 320px phone, copy each CLI step, and open the Windows port details.",
+          "expect": "The CLI installer URL, flags, and paths stay intact with Copy visible. Each button copies the commands in its block. The foreground command skips service installation. Windows offers SSH. The support table opens below the header.",
           "image": "download-320.png"
         }
       ],

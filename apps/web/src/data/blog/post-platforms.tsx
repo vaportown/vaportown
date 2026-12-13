@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { REX_GUIDE } from "../doc-nav";
 import { essay } from "./essay";
 import { PLATFORMS_ARTICLE } from "./manifest";
 
@@ -57,7 +58,16 @@ On Linux the terminal asks the system login service to inhibit idle sleep. On Wi
 
 Vapor groups these calls behind [host interfaces](https://github.com/vaportown/vapor/tree/v0.7.27/crates/vapor-os/src). If a service is missing or refuses a request, the caller can report that the control is unavailable. A test that flips a switch in memory wouldn’t catch that distinction.
 
-The same split applies to starting the daemon. On macOS, installation registers a LaunchAgent. On Linux, it installs a systemd user service. If that service stops at logout, a session that worked during setup may disappear overnight. Check the host’s [service configuration](https://github.com/vaportown/vapor/blob/v0.7.27/README.md) before leaving it unattended.`,
+An SSH connection can change the result of a test. Start the daemon over SSH, open another connection to observe it, and close the first one. You’ve proved that it survived one disconnect. What happens when the last login ends?
+
+We tested the last logout using a disposable user on Debian 13 with [Vapor 0.7.27](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/systemd.rs#L93-L104). We installed the daemon as a systemd user service. With lingering off, the test login stayed in the closing state while an idle Rex server ran. Once that session ended, the user manager stopped and the health check failed. We repeated the test with lingering on. The daemon answered after logout with the same process ID it had before.
+
+\`\`\`sh
+loginctl show-user "$USER" -p Linger
+vapor daemon status
+\`\`\`
+
+The first command tells you about the user manager’s lifetime. The second tells you whether the daemon answers at this moment. [Check both on the Linux host](/docs/getting-started#linux-logout). If you started the daemon in the foreground, keep its terminal open. On macOS, a LaunchAgent belongs to a login session.`,
   },
   {
     id: "clients",
@@ -108,9 +118,15 @@ That run exercises the Rust side. The next test for a port sends the same pair t
 
 [Rex](https://www.superlogical.com/rex/docs/installation) has a separate release schedule. On a Mac, Vapor runs on macOS 14 or later and Rex requires macOS 15 or later. Both [Linux](https://www.superlogical.com/rex/docs/linux/installation) and Windows have a Rex server that can host panes for another client. The Windows desktop client requires alpha enrollment. On Windows, the installer adds the Rex CLI to your path. You start the server separately.
 
-You can run a vendor CLI in your own terminal without Rex. Managed dispatch and Mission passes need a working Rex connection on the host. On Linux you can test that connection with a released Vapor CLI. On Windows, the next test is whether Vapor can launch a process in a Rex pane.
+You can run a vendor CLI in your own terminal without Rex. Managed dispatch and Mission passes need a working Rex connection on the host.
 
-The launcher is a good example of what remains to port. [Rex on Windows](https://www.superlogical.com/rex/docs/windows/installation) installs \`rex.exe\`. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
+**What did the Linux test prove?** On an ARM64 Debian host, Vapor 0.7.27 and Rex 1.0.1 opened a pane with an empty subscription pool. The launch returned an ID. The session then failed because no harness was eligible.
+
+We registered a local stand-in for Codex that printed its working directory and waited. We launched it, opened another shell, and [looked up the launch receipt](${REX_GUIDE.path}#launch-receipt). The session had gone from \`launching\` to \`working\`. Its ID and pane matched the first reply. The process was running in the directory we requested. No extra pane appeared. This tests the handoff between Vapor and Rex without a provider login or a model call.
+
+**What remains on Windows?** The [stable Rex release list](https://blob.superlogical.com/api/releases/rex/stable) included x64 and ARM64 downloads. Both Windows archives for 1.0.1 matched their published SHA-256 digests and contained \`rex.exe\`. Launching a session from Vapor requires a change to the host code.
+
+The [Windows installation instructions](https://www.superlogical.com/rex/docs/windows/installation) explain how to start the server. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
 
 If you need a machine to run agents today, start with the [host downloads](/download). If you’re porting a client, pick one operation and test it through the client, across the language interface, and against a host that can refuse it.`,
   },

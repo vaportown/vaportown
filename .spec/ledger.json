@@ -1,10 +1,21 @@
 {
   "names": {
-    "account": 163,
-    "task": 86
+    "account": 162,
+    "task": 83
   },
   "verified": [
+    "app.definition.portable",
+    "app.revision.proposal",
+    "app.revision.signed",
+    "app.revision.update",
+    "app.share.definition",
     "notification.push.no-agent-text",
+    "shared-space.access",
+    "shared-space.membership",
+    "shared-space.post.address",
+    "shared-space.post.preview",
+    "shared-space.private.choices",
+    "shared-space.separate",
     "sync.facets.relay-same",
     "telemetry.identity.opaque-id-only",
     "vapor-pro.active.grace",

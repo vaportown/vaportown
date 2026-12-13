@@ -22,7 +22,7 @@ import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
-import { BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK } from "../../apps/web/src/data/product.ts";
+import { BROWSER_SETUP, INSTALL, LOCAL_BIN_PATH, MAC_HOST_SETUP, TRAIL_CHECK } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 import {
   RECEIPT_FINDING,
@@ -178,6 +178,52 @@ test("public downloads render a reading view with the same vocabulary examples a
   }
 });
 
+test("each installer and service choice gets a separate copy button", () => {
+  const blocks = (slug: string, id: string) => {
+    const section = DOC_PAGES.find(doc => doc.slug === slug)?.sections.find(part => part.id === id);
+    assert.ok(section?.codeBlocks?.length, `${slug}#${id}`);
+    return section.codeBlocks.map(block => block.code);
+  };
+  const clients = "install-and-update-claude-code-codex-and-antigravity";
+  assert.deepEqual(blocks(clients, "non-root-install"), [
+    `mkdir -p ~/.local/bin\n${LOCAL_BIN_PATH}`,
+    "curl -fsSL https://claude.ai/install.sh | bash",
+    "npm install --prefix ~/.local -g @openai/codex",
+    "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+  ]);
+  const setup = blocks(clients, "vapor-host");
+  assert.deepEqual(setup, ["install", "start-service", "import-sign-ins"].flatMap(id => blocks("getting-started", id)));
+  assert.deepEqual(setup.slice(1, 4), [
+    "vapor daemon status",
+    "vapor daemon install",
+    "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
+  ]);
+  assert.deepEqual(blocks("missions", "standing-brief").slice(1, 4), setup.slice(1, 4));
+  for (const snippet of [...setup, ...blocks(clients, "multi-account-layout"), ...blocks("getting-started", "second-account")]) {
+    assert.doesNotMatch(snippet, /^\s*#/m, "Interactive zsh can treat a pasted comment as a command.");
+  }
+});
+
+test("a second Linux terminal can start the paired daemon without inheriting PATH", async () => {
+  const bundle = await loadBlogBundle();
+  const html = renderLandingRouteHtml("/docs/cloud-relay", bundle);
+  assert.ok(html);
+  const code = elements(parseFragment(html), "pre").map(node => text(node).trim());
+  const relay = "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json";
+  assert.deepEqual(code.filter(cmd => cmd.includes("vapord --relay")), [relay]);
+});
+
+test("unpairing replaces the default service definition before checking the host", () => {
+  const guide = DOC_PAGES.find(doc => doc.slug === "cloud-relay");
+  const steps = guide?.sections.find(section => section.id === "unpair")?.codeBlocks;
+  assert.deepEqual(steps?.map(step => step.code), [
+    "vapor logout",
+    "vapor daemon install",
+    "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
+    "vapor daemon status",
+  ]);
+});
+
 test("the download page offers every platform and command before JavaScript loads", async () => {
   const bundle = await loadBlogBundle();
   const html = renderLandingRouteHtml("/download", bundle);
@@ -186,13 +232,19 @@ test("the download page offers every platform and command before JavaScript load
   const page = parseFragment(html);
   const source = parseFragment(marked.parse(md.content, { async: false }));
   for (const view of [page, source]) {
-    for (const phrase of ["no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "vapor trail status"]) {
+    for (const phrase of ["HTTP /v1/health", "skip to import", "unreachable", "vapor daemon start", "no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "vapor trail status"]) {
       assert.ok(text(view).includes(phrase), phrase);
     }
   }
   const commands = (view: Node) => elements(view, "pre").map(node => text(node).trim());
   assert.deepEqual(commands(source), [
-    MAC_HOST_SETUP, CLI_HOST_SETUP, BROWSER_SETUP, INSTALL.cargo, "vapor doctor", TRAIL_CHECK, "vapor login",
+    MAC_HOST_SETUP,
+    `${INSTALL.cliShort}\n${LOCAL_BIN_PATH}\nvapor --version`,
+    "vapor daemon status",
+    "vapor daemon install",
+    "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
+    "vapor daemon status &&\n  vapor harness import &&\n  vapor harness status",
+    BROWSER_SETUP, INSTALL.cargo, "vapor doctor", TRAIL_CHECK, "vapor login",
   ]);
   for (const view of [page, source]) {
     assert.match(text(view), /Both Check for reset and Claim reset can redeem an offer/);

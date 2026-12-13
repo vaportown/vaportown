@@ -1,15 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import { withInlineCode } from "../components/InlineCode";
 import { CodeBlock } from "../components/CodeBlock";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE } from "../data/privacy";
-
-/** `backtick` spans become inline code, matching the Markdown twin. */
-function withInlineCode(text: string): ReactNode {
-  const parts = text.split(/`([^`]+)`/);
-  if (parts.length === 1) return text;
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? <code key={idx}>{part}</code> : <Fragment key={idx}>{part}</Fragment>,
-  );
-}
 
 export function PrivacyPage() {
   return (

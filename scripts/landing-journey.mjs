@@ -636,6 +636,49 @@ try {
         await page.locator(`article#${id} h3`).waitFor();
         await fits(page);
       }
+      const commands = page.locator("article#cli .code-frame");
+      assert.equal(await commands.count(), 5);
+      // An example can fit its box while Copy forces the last letter of pool.json
+      // onto a new line. Follow the text across syntax highlighting spans.
+      await page.evaluate(() => document.fonts.ready);
+      const split = await commands.locator("pre code").evaluateAll(snippets => {
+        const range = document.createRange();
+        return snippets.filter(snippet => {
+          const walker = document.createTreeWalker(snippet, NodeFilter.SHOW_TEXT);
+          let top;
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (let i = 0; i < node.length; i++) {
+              if (/\s/.test(node.data[i])) {
+                top = undefined;
+                continue;
+              }
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const y = range.getBoundingClientRect().top;
+              if (top !== undefined && Math.abs(top - y) > 2) return true;
+              top = y;
+            }
+          }
+          return false;
+        }).map(snippet => snippet.textContent);
+      });
+      assert.deepEqual(split, [], "Wrap the CLI commands at spaces.");
+      const clipboard = [];
+      for (const frame of await commands.all()) {
+        await frame.getByRole("button", { name: "Copy", exact: true }).click();
+        await frame.getByRole("button", { name: "Copied", exact: true }).waitFor();
+        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        assert.equal(copied, await frame.locator("pre").textContent());
+        clipboard.push(copied);
+      }
+      assert.match(clipboard[0], /install\.sh \| sh\nexport PATH=.*\nvapor --version$/);
+      assert.deepEqual(clipboard.slice(1), [
+        "vapor daemon status",
+        "vapor daemon install",
+        "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
+        "vapor daemon status &&\n  vapor harness import &&\n  vapor harness status",
+      ]);
+      await page.locator('#cli a[href="/docs/getting-started#install"]').waitFor();
       assert.match(await page.locator("#trail").innerText(), /vapor trail status/);
       const windows = page.locator("#windows");
       assert.match(await windows.innerText(), /no native Windows installer/);

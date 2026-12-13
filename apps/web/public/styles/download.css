@@ -25,7 +25,10 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.install-copy h3 {
+.install-steps { display: grid; gap: 20px; min-width: 0; }
+.install-steps .install-copy { min-width: 0; }
+.install-steps .install-cmd { margin: 8px 0 0; }
+.install-copy h3, .install-copy h4 {
   margin: 0 0 6px;
   font-size: 14px;
   line-height: 1.4;
@@ -38,7 +41,23 @@
   color: var(--muted);
 }
 
-.install-cmd .code-body pre.shiki {
+/* Let Copy move below a long command before it can split a flag or path.
+   Reserve the width of “Copied” to keep the button in place on activation. */
+.install-cmd.code-frame:not(.has-caption) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.install-cmd .code-body {
+  flex: 1 1 max-content;
+  min-width: 0;
+}
+.install-cmd.code-frame:not(.has-caption) .code-copy {
+  min-width: 60px;
+  min-height: 32px;
+  margin: 7px 6px 7px auto;
+}
+.install-cmd.code-frame:not(.has-caption) .code-body pre.shiki {
+  padding-inline: 12px;
   font-size: 12px;
 }
 
