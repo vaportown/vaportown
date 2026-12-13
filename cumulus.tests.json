@@ -5256,15 +5256,17 @@
     "readme.music": {
       "kind": "document",
       "path": "README.md",
-      "before": "WebGL 2 score desk",
-      "after": "WebGL 2 score editor",
-      "expect": []
+      "before": "supplies the score language",
+      "after": "supplies another language",
+      "expect": [
+        "music.lessons"
+      ]
     },
     "readme.vlint": {
       "kind": "document",
       "path": "README.md",
-      "before": "pixel-diff visual regression",
-      "after": "pixel-diff UI checks",
+      "before": "Choose between [a vlint journey and a screenshot comparison]",
+      "after": "Always use [a vlint journey and a screenshot comparison]",
       "expect": [
         "tools.vlint"
       ]
@@ -5281,8 +5283,8 @@
     "readme.skills": {
       "kind": "document",
       "path": "README.md",
-      "before": "npx skills add vaportown/vaportown",
-      "after": "npx skills add vaportown/new",
+      "before": "npx skills add vaportown/vaportown --skill vapor",
+      "after": "npx skills add vaportown/new --skill vapor",
       "expect": [
         "tools.skills"
       ]
@@ -10997,6 +10999,134 @@
       "before": "What we could measure",
       "after": "What the sample covers",
       "expect": []
+    },
+    "readme.skill-list": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "npx skills add vaportown/vaportown --list",
+      "after": "npx skills add vaportown/vaportown --yes",
+      "expect": [
+        "tools.skills"
+      ]
+    },
+    "agent-skill.import": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "vapor harness import",
+      "after": "vapor login import --all",
+      "expect": [
+        "cli.cloud",
+        "cli.harness"
+      ]
+    },
+    "agent-skill.supervised": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "vapor agy --no-auto-approve --approvals off --sandbox",
+      "after": "vapor agy --approvals auto",
+      "expect": [
+        "cli.approvals",
+        "cli.commands"
+      ]
+    },
+    "agent-skill.rotation": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "At a supported Claude Code or Codex limit",
+      "after": "At any limit",
+      "expect": [
+        "cli.handoff",
+        "cli.rotation"
+      ]
+    },
+    "agent-skill.handoff": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "can include recent messages and terminal output",
+      "after": "includes every message",
+      "expect": [
+        "cli.handoff",
+        "cli.rotation"
+      ]
+    },
+    "agent-skill.mission": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "vapor mission show <id>",
+      "after": "vapor mission show",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "agent-skill.reset": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "A reset request can spend an earned reset",
+      "after": "A reset request leaves every reset untouched",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "agent-skill.control": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "For a measurement",
+      "after": "For a calculation",
+      "expect": []
+    },
+    "agent-skill.setup": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The ClawHub copy can differ",
+      "after": "All copies match",
+      "expect": [
+        "tools.skills"
+      ]
+    },
+    "music.piano-roll-short": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "keys:C4+E4+G4+C5...",
+      "after": "keys:C4+E4+G4+C5.",
+      "expect": [
+        "music.lessons"
+      ]
+    },
+    "music.piano-roll-pairs": {
+      "kind": "document",
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "C4+E4G4+C5",
+      "after": "C4+E4+G4C5",
+      "expect": [
+        "music.lessons"
+      ]
+    },
+    "music.piano-roll-width": {
+      "path": "apps/web/music/open/roll.mjs",
+      "before": "const columnWidth = scene ? (width <= 720 ? 12 : 15) : 10;",
+      "after": "const columnWidth = 10;",
+      "expect": [
+        "music.lessons"
+      ]
+    },
+    "music.piano-roll-half": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "The chord and the rest split the bar in half",
+      "after": "The chord lasts a beat with one rest",
+      "expect": [
+        "music.lessons"
+      ]
+    },
+    "agent-skill.reserve": {
+      "kind": "document",
+      "path": "skills/vapor/SKILL.md",
+      "before": "a pass needs an eligible harness and model",
+      "after": "the host can run every pass",
+      "expect": [
+        "cli.harness",
+        "cli.missions"
+      ]
     }
   }
 }

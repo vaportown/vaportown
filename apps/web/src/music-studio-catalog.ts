@@ -52,11 +52,11 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
     initialScore: "v19.One-note-at-a-time/tempo=84/human=0/auto=off/keys:piano/Steps=chords:C;keys:C4E4G4C5/Together=chords:C;keys:C4+E4+G4+C5",
     pattern: "C E G C · four attacks, then one",
     summary:
-      "Listen for four notes in the first bar and one attack in the second. The same four piano keys sound in both bars. Listen to how the timing changes the shape of the phrase.",
+      "Play the same four notes as an arpeggio and a block chord. In the first bar you hear four separate starts. In the second you hear one. Watch where the blocks meet the bright line.",
     highlights: [
       "Select 3D roll if you’re in another view. Press Play. Follow the four blocks as they cross the bright line. Time runs toward you. Higher notes sit farther to the right in the starting view.",
-      "In the second bar, all four blocks meet the line together. They also stretch farther because each note lasts a full bar.",
-      "Open Edit score. In the Together section, replace `C4+E4+G4+C5` with `C4+E4G4+C5`. Choose Play this. You should hear C and E together, then G and the higher C.",
+      "In the second bar, all four blocks line up. Each is four times as long because the chord gets the whole bar.",
+      "Open Edit score. In Together, replace `C4+E4+G4+C5` with `C4+E4G4+C5`. Choose Play this, then Close. Each plus sign joins two notes. Watch C and E start on beat one, then G and the higher C on beat three.",
     ],
     faqs: [
       {

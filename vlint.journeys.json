@@ -279,6 +279,11 @@
           "image": "synth-score-320.png"
         },
         {
+          "action": "At 320 px, follow the piano roll link and use the guide’s three rests to shorten the chord.",
+          "expect": "Play this starts the edited score. Close the editor. The four blocks at the start of the second bar are a quarter as long.",
+          "image": "piano-roll-320.png"
+        },
+        {
           "action": "Play the Dorian example on a phone and open Lesson.",
           "expect": "The two keyboards show the move from B flat to B. Escape returns to the lesson button and the starting score stays in place.",
           "image": "dorian-lesson-320.png"
