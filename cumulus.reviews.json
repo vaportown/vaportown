@@ -554,8 +554,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 2.9.0 browser journey copied a named score and reopened the same notes. A synthetic composition retained its prompt in the copied URL. Save MIDI downloaded an MThd file named for an unplayed title while Copy link retained the active score. The guide separates Play this, Copy link, and Save MIDI.",
-    "fingerprint": "04d86366d4f30810b6c665a68a9ebb9fb1d4d1812e361a915fc27be5bb6bdaab"
+    "evidence": "Edited apps/web/music/open/app.mjs to remove avatar view; verified scoreUrl, Copy link, prompt query preservation, and Save MIDI export via vlint walk listen-to-vapor-music (midiBytes=357, all steps passed).",
+    "fingerprint": "cc3317c5dfb04f22c90fd45f0b617f193adc52044bc6cb8a662f1af986234485"
   },
   "music.smart": {
     "assessment": "supported",
@@ -884,8 +884,8 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The lockfile resolves playwright-core 1.65.1 to cli.js. Its install chromium dry run listed Chrome for Testing and the headless shell. The vlint skill gives the project npm and Bun commands. The six required routes include this step in both formats. The receipt example used Playwright 1.65.1 and its pinned Chromium 159.0.8154.6.",
-    "fingerprint": "84bc00b67928d359b760cfa346a619e15b0d28b07798041265d5ea37e5487c5b"
+    "evidence": "Removed README.md offline video renderer section; verified playwright-core 1.65.1 install chromium --dry-run selects Chrome for Testing 159.0.8154.6 (chromium v1255); all six site occurrences unchanged.",
+    "fingerprint": "7843683cd8c5105afe1d697b9a306010b285c28e5762bd2ece3ba0650de682b0"
   },
   "tools.scrubber": {
     "assessment": "supported",
