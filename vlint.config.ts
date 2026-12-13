@@ -19,9 +19,18 @@ import {
   assertSyntaxHighlighting,
   assertViewport,
 } from "./scripts/navigation-assertions.mjs";
-import { defineConfig } from "@vaportown/vlint";
+import { defineConfig, type Config } from "@vaportown/vlint";
 
 const appOrigin = process.env.VAPOR_URL;
+
+// AppShell mounts the navigation and footer before the route chunk resolves.
+// A screenshot of the empty main region can pass every visual check.
+function routes(states: Config["states"]): Config["states"] {
+  return Object.fromEntries(Object.entries(states).map(([name, state]) => {
+    const route = typeof state === "string" ? { url: state } : state;
+    return [name, { ready: "main h1", ...route }];
+  }));
+}
 
 export default defineConfig({
   ...(appOrigin ? { app: { url: appOrigin } } : {}),
@@ -58,11 +67,14 @@ export default defineConfig({
       },
     },
   },
-  states: {
+  states: routes({
     home: "/",
-    pricing: "/pricing",
-    "pricing-canceled": "/pricing?checkout=canceled",
-    account: "/account",
+    pricing: { url: "/pricing", ready: ".plan-pro button.btn-primary:enabled" },
+    "pricing-canceled": {
+      url: "/pricing?checkout=canceled",
+      ready: '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled',
+    },
+    account: { url: "/account", ready: "#account-email" },
     "enterprise-signup": { url: "/account?enterprise=1", ready: ".section-head .plan-price" },
     "enterprise-no-prices": {
       url: "/account?enterprise=1",
@@ -100,7 +112,7 @@ export default defineConfig({
         },
       },
     },
-    device: "/device?code=ABCD-EFGH",
+    device: { url: "/device?code=ABCD-EFGH", ready: "#device-email" },
     "device-approved": {
       url: "/device?code=BKH8-4E7S",
       ready: "#device-code",
@@ -135,7 +147,7 @@ export default defineConfig({
     browser: "/browser",
     harness: "/harness",
     app: "/app",
-    studio: "/studio",
+    studio: { url: "/studio", ready: ".studio-family-strip" },
     developers: {
       url: "/developers",
       ready: ".dev-row .code-copy",
@@ -173,7 +185,7 @@ export default defineConfig({
       url: "/models/claude-code-pricing-and-token-rates",
       expect: (page) => assertSyntaxHighlighting(page, "model-detail"),
     },
-    templates: "/templates",
+    templates: { url: "/templates", ready: "main .cols-3 .col-card" },
     "template-detail": {
       url: "/templates/karpathy-minimal-claude-md-and-agents-md",
       expect: (page) => assertSyntaxHighlighting(page, "template-detail"),
@@ -184,9 +196,9 @@ export default defineConfig({
       url: "/vlint/docs/findings",
       expect: (page) => assertSyntaxHighlighting(page, "vlint-doc"),
     },
-    buildlog: "/buildlog",
+    buildlog: { url: "/buildlog", ready: "#velocity h1" },
     music: "/music",
-    lab: "/lab",
+    lab: { url: "/lab", ready: ".lab-index-grid .lab-exp-card" },
     "lab-icons": "/lab/icons",
     "docs-getting-started": {
       url: "/docs/getting-started",
@@ -273,5 +285,5 @@ export default defineConfig({
         await assertReadableOverlay(overlay);
       },
     },
-  },
+  }),
 });
