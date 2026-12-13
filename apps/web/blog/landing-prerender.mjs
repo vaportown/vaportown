@@ -13,7 +13,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER_COMMANDS, HOME } from "../src/data/product.ts";
+import { BROWSER_COMMANDS, HANDOFF_SUMMARY, HOME, ROTATION_CHECK } from "../src/data/product.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -110,7 +110,7 @@ function renderHome(INSTALL) {
         },
         {
           title: "Vapor CLI",
-          body: "Start Claude Code, Codex, or Antigravity in Ghostty, Rex, iTerm2, tmux, or SSH. Rotate stalled panes in place and shepherd PRs across 10 Git forges.",
+          body: `Switch harnesses at a Claude Code or Codex usage limit. ${HANDOFF_SUMMARY}`,
           href: "/harness",
           cta: "Inspect CLI commands",
         },
@@ -163,7 +163,7 @@ function renderHarness(INSTALL, REPOS) {
     `<div class="hero-claim-col">`,
     `<div class="eyebrow-quiet">Cross-platform CLI</div>`,
     `<h1 class="hero-claim">Rotate rate-limited agents live in the same pane</h1>`,
-    `<p class="hero-sub">Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.</p>`,
+    `<p class="hero-sub">Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex, iTerm2, tmux, or SSH. Vapor picks a ready harness at launch. Claude Code and Codex can switch in place at a usage limit.</p>`,
     `<div class="cta-row">`,
     `<a href="/docs/getting-started" class="btn btn-primary">Read quickstart</a>`,
     `<a href="/app" class="btn">Explore the app</a>`,
@@ -183,11 +183,11 @@ function renderHarness(INSTALL, REPOS) {
     `<section class="panel t-paper"><div class="panel-inner">`,
     `<div class="eyebrow-quiet">In-place rotation and 10-forge PR shepherd</div>`,
     `<div class="section-head"><h2 class="section-title">Keep panes moving across quotas and Git forges</h2>`,
-    `<p class="section-lead">Detect 5-hour and weekly limits in live terminal output, redeem banked Codex resets, hand off the last 20 turns to the next harness, and land or shepherd PRs across 10 Git forge families including GitHub, GitLab, Bitbucket, Forgejo, Azure DevOps, SourceHut, Gerrit, Phabricator, Tangled, and AWS CodeCommit.</p></div>`,
+    `<p class="section-lead">If Claude Code or Codex reaches a limit, Vapor can try another ready harness in the same pane. ${esc(ROTATION_CHECK)}</p></div>`,
     renderCards([
       {
         title: "In-place quota rotation",
-        body: "Run vapor claude, vapor codex, or vapor agy with credentials kept in each vendor's native directory and Keychain.",
+        body: HANDOFF_SUMMARY,
         href: "/docs/in-place-rotation",
         cta: "Read rotation guide",
       },

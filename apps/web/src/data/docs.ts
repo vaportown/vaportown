@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
-import { INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_MONTH } from "./product";
+import { HANDOFF_DESCRIPTION, HANDOFF_SUMMARY, INSTALL, MAC_HOST_SETUP, ROTATION_CHECK, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_MONTH } from "./product";
 import { PORTAL_PATH } from "./enterprise";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
@@ -32,7 +32,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         bullets: [
           "Starts each agent on an eligible account with room for more work.",
           "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
-          "Continues Claude Code and Codex sessions in the same terminal pane when a 5-hour or weekly quota hits.",
+          `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
           "Redeems banked Codex resets automatically and claims eligible Claude resets in one click.",
           "Dispatches tasks from anywhere on macOS via the ⌘⇧V menu bar popover or the ⌘O desktop window.",
           "Bundles Vapor Browser so concurrent agents share named web sign-ins apart from your personal Safari and Chrome.",
@@ -718,68 +718,65 @@ vapor claude`,
     group: "Architecture",
     eyebrow: "Account rotation",
     title: "What happens at a 5-hour or weekly limit",
-    description:
-      "See how Vapor detects a 5-hour or weekly quota stop, selects your healthiest backup subscription, and swaps sessions live in the same terminal pane.",
+    description: HANDOFF_DESCRIPTION,
     sections: [
       {
         id: "sequence",
-        heading: "Sequence at a quota limit",
+        heading: "What happens at a Claude Code or Codex usage limit",
         paragraphs: [
-          "When you run `vapor claude` or `vapor codex`, Vapor runs the agent inside your terminal pane and watches its output for 5-hour or weekly quota messages.",
+          "Run `vapor claude` or `vapor codex` in your terminal. Vapor watches for the client’s 5-hour or weekly quota stop. You can keep the same pane and working directory while Vapor finds another ready harness.",
         ],
         diagram: {
           title: "The CLI, vapord, and native vendor CLIs",
           chart: "vapor",
         },
-        markdown: `1. **Quota detected.** Claude Code or Codex prints its 5-hour or weekly limit message.
-2. **Banked reset tried.** If the active Codex account has a banked reset, Vapor redeems it immediately and continues on the same account.
-3. **Next account selected.** Vapor queries \`vapord\` for the ready subscription with the highest remaining headroom, skipping paused, depleted, or host-pinned accounts.
-4. **Handoff file written.** Vapor writes the last 20 conversation turns and a copy of the full transcript under \`~/.local/state/vapor/handoffs\`.
-5. **Replacement started.** Once the stalled child process exits, Vapor starts a fresh session on the next account in the same pane.`,
+        markdown: `1. **Try a reset.** If Codex has a banked reset, Vapor tries to redeem it. A successful reset keeps the current session running.
+2. **Choose a harness.** Vapor looks for an eligible sign-in with the same provider first. Routing can allow a different provider if none is available.
+3. **Prepare the handoff.** Vapor writes a private JSON file under \`~/.local/state/vapor/handoffs\` and starts a replacement process.
+4. **Recheck the original.** ${ROTATION_CHECK}
+5. **Continue in the same pane.** After the switch, Vapor asks the replacement to read the handoff and sends any queued prompts in order.`,
       },
       {
         id: "what-carries-over",
-        heading: "What carries over across accounts",
+        heading: "What carries over in the handoff",
         paragraphs: [
-          "The replacement process starts a fresh vendor session from your transcript instead of mutating an active vendor session ID.",
+          HANDOFF_SUMMARY,
+          "Vapor takes user and assistant messages from the available transcript. With a short or unreadable log, the list can be shorter or empty. The handoff gives the next client context to continue. It cannot restore the previous client’s in-memory state.",
         ],
         table: {
-          headers: ["Preserved", "Reset at boundary"],
+          headers: ["Source and destination", "Transcript available to the replacement"],
           rows: [
-            ["Terminal pane, window geometry, and working directory", "Any partial assistant turn interrupted mid-stream"],
-            ["Last 20 turns summarized in the handoff file", "Unsent keystrokes in the input buffer at the moment of the limit"],
-            ["Full conversation transcript saved on disk", "Vendor-internal session ID and ephemeral memory"],
-            ["Signed-in profiles in Vapor Browser", "One-time tool permissions granted only for the exited process"],
+            ["Codex to Codex", "Vapor can stage a copy of the native Codex log when it finds one."],
+            ["Codex to another provider", "The handoff can carry recent messages. Vapor skips the native Codex copy."],
+            ["Claude Code to a replacement", "Vapor can stage a copy of the Claude transcript when it finds one, even for a different provider."],
           ],
         },
       },
       {
         id: "other-provider",
-        heading: "Cross-provider fallback",
+        heading: "When another provider can take over",
         paragraphs: [
-          "When every subscription for the current vendor is depleted, Vapor continues the task on another signed-in CLI such as Codex.",
-          "Because the handoff file is standard Markdown and text on disk, any supported agent can read it directly.",
+          "For example, a Claude Code session can switch to an eligible Codex harness if routing permits it. This starts a new Codex session. A native Claude resume stays with Claude Code.",
+          "If no eligible harness is ready, Vapor shows a notice in the pane. If the original transcript advances while the replacement starts, Vapor withdraws the switch.",
         ],
       },
       {
         id: "what-does-not-switch",
-        heading: "Sessions that stay put",
+        heading: "Which clients trigger a switch",
         paragraphs: [
-          "Antigravity emits no machine-readable quota stop, so `vapor agy` picks your least-used account at launch and stays on it.",
-          "If every configured account across all providers is depleted, Vapor leaves the final quota message visible in the pane.",
+          "The screen detector recognizes Claude Code and Codex quota stops. With vapor agy, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
         ],
-        callout:
-          "Vapor never circumvents vendor quotas. Every rotation switches between paid subscriptions you own.",
       },
       {
         id: "watching",
-        heading: "Inspecting handoffs",
+        heading: "Keep the handoff private",
         paragraphs: [
-          "Every limit event and handoff is emitted to subscribed hook plugins. Vapor.app shows each account's limits on its row, and can notify you when a session switches accounts.",
+          "Treat the handoff and any staged transcript as sensitive. The JSON can include your latest prompt, up to 80 lines of terminal output, and local paths. It can record the original transcript path even when Vapor skips the native copy.",
+          "To inspect available harnesses without printing the handoff, run these commands in a second terminal.",
         ],
         terminal: {
-          title: "Inspect pool and plugin state",
-          commands: ["vapor pool ls", "vapor pool status", "vapor plugin ls"],
+          title: "Check harness availability",
+          commands: ["vapor harness ls", "vapor harness status"],
         },
       },
     ],

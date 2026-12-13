@@ -1,0 +1,14 @@
+{
+  "cli.handoff": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). The generated CLI pages, guides, and plan answer qualify the 20-message cap and the local JSON file. The Codex table distinguishes the staged copy from the original transcript path. The dated Rex example describes one run.",
+    "fingerprint": "c3694029afe553a7af50e35710c52cbd08a9be32e807a89852320943c3fe0be5"
+  },
+  "cli.rotation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). The rendered pages and Markdown copies name the Claude Code and Codex limits. The replacement starts before the original is stopped. The guide includes recovery, routing restrictions, and the case with no replacement.",
+    "fingerprint": "8f3e56fa8a88e257b90c0ef3357506c68113aed8866da12b00e0c880c01e71ab"
+  }
+}

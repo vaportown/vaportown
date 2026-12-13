@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage, SiteMeta } from "@vaportown/contracts";
+import { HANDOFF_DESCRIPTION } from "./product";
 
 export const SITE_META: SiteMeta = {
   name: "VAPOR.TOWN",
@@ -98,7 +99,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Switching at a limit",
     "Architecture",
     "What happens at a 5-hour or weekly limit",
-    "See how Vapor detects a 5-hour or weekly quota stop, selects your healthiest backup subscription, and swaps sessions live in the same terminal pane.",
+    HANDOFF_DESCRIPTION,
   ),
   item(
     "rex-task-dispatch",

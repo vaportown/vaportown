@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { INSTALL, HOME } from "../data/product";
+import { HANDOFF_SUMMARY, INSTALL, HOME, ROTATION_CHECK } from "../data/product";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
@@ -358,8 +358,7 @@ export function HomePage() {
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly limit, Vapor
-              catches the stop in your terminal and switches to your next ready
-              account in the same pane.
+              can switch to another ready harness in the same pane.
             </p>
           </div>
 
@@ -379,27 +378,19 @@ export function HomePage() {
 
           <div className="cols-3" style={{ marginTop: 28 }}>
             <article className="col-card">
-              <h3>Same pane, next account</h3>
-              <p>
-                When Claude Code or Codex prints a quota stop, Vapor confirms
-                the stalled process exited and launches the next ready account
-                in the same pane.
-              </p>
+              <h3>Check before switching</h3>
+              <p>{ROTATION_CHECK}</p>
             </article>
             <article className="col-card">
-              <h3>20-turn handoff file</h3>
-              <p>
-                Reads a handoff file containing the last 20 turns and full
-                transcript path on disk. Any partial turn interrupted mid-stream
-                stops at the quota boundary.
-              </p>
+              <h3>What carries over</h3>
+              <p>{HANDOFF_SUMMARY}</p>
             </article>
             <article className="col-card">
               <h3>Cross-provider fallback</h3>
               <p>
-                When every account for one vendor is depleted, Vapor continues
-                in another signed-in CLI such as Codex. Antigravity emits no
-                quota signal, so its sessions stay put.
+                If no harness from the same provider is ready, Vapor can try
+                another provider when routing allows it. A native Claude resume
+                stays with Claude Code.
               </p>
             </article>
           </div>

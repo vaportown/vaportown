@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "parse5";
 import { SaxesParser } from "saxes";
-import { verifyExamples, verifyTrailPassage } from "./content-examples.mjs";
+import { verifyExamples, verifyHandoffPassage, verifyTrailPassage } from "./content-examples.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 export const sourceRepos = {
@@ -107,6 +107,7 @@ export function passages(document, source, onMarkdown) {
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
     verifyTrailPassage(document, index + 1, text);
+    verifyHandoffPassage(document, index + 1, text);
     if ((document === "index.html" || document === "index.md") &&
         /\bopen[ -]source\b/i.test(text) && /\b(swarms?|Vapor card|Vapor is|Vapor CLI)\b/i.test(text)) {
       throw new Error(document + ":" + (index + 1) + ": check the Vapor license against the product claim");
@@ -170,7 +171,13 @@ export function verifyPublishedRegistry(generated, source) {
   );
 }
 
-export function inventory(build, out, config, scan, required) {
+function publicReviews(claims) {
+  const evidence = JSON.parse(readFileSync(join(root, "config/public-reviews.json"), "utf8"));
+  // Upstream comparisons project only the claims for one repository.
+  return Object.fromEntries(Object.entries(evidence).filter(([id]) => Object.hasOwn(claims, id)));
+}
+
+function stagePublished(build, out, config, required) {
   const files = new Map();
   const alternates = new Map();
   const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"));
@@ -205,6 +212,12 @@ export function inventory(build, out, config, scan, required) {
     for (const [id, paths] of Object.entries(required)) assert.ok(paths.length, id + ": no required routes");
   }
   writeFileSync(join(out, "cumulus.json"), JSON.stringify(registry, null, 2) + "\n");
+  writeFileSync(join(out, "cumulus.reviews.json"), JSON.stringify(publicReviews(registry.claims), null, 2) + "\n");
+  return { files, expected, alternates, registry };
+}
+
+export function inventory(build, out, config, scan, required) {
+  const { files, expected, alternates, registry } = stagePublished(build, out, config, required);
   const claims = scan(out);
   assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
   attachWatches(files, claims);
@@ -269,18 +282,31 @@ if (import.meta.main) {
   } else {
     const published = args[0] === "--published";
     if (published) args.shift();
-    const cwd = published ? join(root, "apps/web/dist/cumulus") : root;
-    if (published) {
-      verifyPublishedRegistry(
-        JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8")),
-        JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8")),
-      );
-      repos.site = root;
+    assert.ok(["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record"].includes(args[0]), "Choose a Cumulus query.");
+    const dist = join(root, "apps/web/dist");
+    // A changed passage invalidates the previous review. Prepare a fresh
+    // candidate without replacing the last successful index or its evidence.
+    const candidate = published && args[0] === "record" ? mkdtempSync(join(dist, "review-")) : undefined;
+    try {
+      const cwd = candidate ?? (published ? join(dist, "cumulus") : root);
+      if (published) {
+        const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
+        if (candidate) {
+          stagePublished(join(dist, "client"), candidate, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
+        } else {
+          const generated = JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8"));
+          verifyPublishedRegistry(generated, config);
+          assert.deepEqual(JSON.parse(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8")), publicReviews(generated.claims),
+            "Published reviews changed. Run npm run content:review to rebuild the index.");
+        }
+        repos.site = root;
+      }
+      const bindings = Object.entries(repos).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
+      const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    } finally {
+      if (candidate) rmSync(candidate, { recursive: true, force: true });
     }
-    assert.ok(["affected", "candidates", "check", "scan", "chunks", "explain", "find"].includes(args[0]), "Choose a Cumulus query.");
-    const bindings = Object.entries(repos).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
-    const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
-    if (result.error) throw result.error;
-    process.exitCode = result.status ?? 1;
   }
 }

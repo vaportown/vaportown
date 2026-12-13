@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { INSTALL, REPOS } from "../data/product";
+import { HANDOFF_SUMMARY, INSTALL, REPOS, ROTATION_CHECK } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -202,7 +202,7 @@ export function HarnessPage() {
               </h1>
               <p className="hero-sub">
                 Wrap Claude Code, Codex, or Antigravity (agy) in Ghostty, Rex,
-                iTerm2, tmux, or SSH. Vapor picks your least-used login and swaps stalled sessions in place.
+                iTerm2, tmux, or SSH. Vapor picks a ready harness at launch. Claude Code and Codex can switch in place at a usage limit.
               </p>
               <div className="cta-row">
                 <Link
@@ -300,7 +300,7 @@ export function HarnessPage() {
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly quota, Vapor
-              hands the work to your next subscription without closing the pane.
+              can switch harnesses without closing the pane.
             </p>
           </div>
 
@@ -334,30 +334,23 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>2. Redeem a reset</h3>
               <p>
-                When a Codex account has a free reset banked, Vapor redeems it
-                first so the active session stays on the same account.
+                If Codex has a banked reset, Vapor tries it first. A successful
+                reset keeps you on the same harness.
               </p>
             </article>
             <article className="col-card">
-              <h3>3. Pick the next account</h3>
-              <p>
-                Selects the ready account with the highest remaining 5h/7d
-                window, or falls back to another signed-in provider if needed.
-              </p>
+              <h3>3. Check the replacement</h3>
+              <p>{ROTATION_CHECK}</p>
             </article>
             <article className="col-card">
               <h3>4. Hand off context</h3>
-              <p>
-                Confirms the stalled process exited, starts the replacement in
-                the same pane, and passes the last 20 turns plus transcript
-                path.
-              </p>
+              <p>{HANDOFF_SUMMARY}</p>
             </article>
           </div>
           <p className="ps-note">
-            Antigravity does not print a machine-readable quota stop, so{" "}
-            <code>vapor agy</code> selects your least-used account at launch and
-            stays on it.
+            Vapor tries the same provider first. If routing permits a switch to
+            another provider, the transcript details depend on the source and
+            destination. <Link to="/docs/$slug" params={{ slug: "in-place-rotation" }}>See what carries over</Link>.
           </p>
 
           <div className="section-head" style={{ marginTop: 44 }}>

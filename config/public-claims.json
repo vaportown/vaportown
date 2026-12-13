@@ -24,5 +24,7 @@
   "pro.trial": ["docs/cloud-relay.md", "pricing/index.html"],
   "pro.enterprise": ["pricing.md", "pricing/index.html"],
   "trail.commands": ["download.md", "docs/coding-agent-pricing-and-quotas.md", "tools/agent-cost-calculator.md", "docs/mac-mini-always-on-coding-agent-host.md", "tools/coding-agent-workstation-bootstrap.md", "docs/openai-codex-cli-install-config-and-pooling.md", "compare/antigravity-vs-cursor.md"],
-  "music.smart": ["music/index.html", "music/midi-editor/index.html"]
+  "music.smart": ["music/index.html", "music/midi-editor/index.html"],
+  "cli.handoff": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md", "models/claude-pro-vs-max-5x-20x.md"],
+  "cli.rotation": ["index.html", "index.md", "harness/index.html", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md"]
 }

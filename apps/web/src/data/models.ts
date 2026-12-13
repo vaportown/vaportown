@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { TRAIL_CHECK, TRAIL_MONTH } from "./product";
+import { HANDOFF_SUMMARY, TRAIL_CHECK, TRAIL_MONTH } from "./product";
 import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
 
 export interface ModelRateRow {
@@ -207,7 +207,7 @@ ${TRAIL_MONTH}`,
       {
         question: "What happens when Claude Max hits a 5-hour or weekly quota stop inside Vapor?",
         answer:
-          "Vapor detects the limit stop on the terminal pane, writes a compact handoff summary of the active Git worktree state, and rotates the pane live onto your healthiest backup login or cross-provider Codex/Antigravity harness without losing your place.",
+          `Vapor can switch to another eligible harness in the same pane. ${HANDOFF_SUMMARY} Use git status to check changes in your working directory.`,
       },
     ],
     relatedToolSlug: "subscription-pool-planner",

@@ -25,27 +25,27 @@ export const VAPOR_DIAGRAM_SPEC: DiagramSpec = {
           id: "pty-client",
           eyebrow: "01 · FRONTEND",
           title: "Terminal / Rex",
-          subtitle: "In-place PTY wrapper (vapor run)",
+          subtitle: "In-place terminal wrapper",
           icon: "terminal",
           subcards: [
             {
               tone: "accent",
               icon: "zap",
               badge: "PTY",
-              title: "Same-Pane Handover",
+              title: "Same-pane handoff",
               lines: [
-                "Wraps claude, codex & agents",
-                "Transparent stdin/stdout pipe",
+                "Runs claude, codex, or agy",
+                "Keeps the same terminal",
               ],
             },
             {
               tone: "ok",
               icon: "sync",
               badge: "AUTO",
-              title: "Limit Intercept",
+              title: "At a limit",
               lines: [
-                "Detects 429 / weekly quota cap",
-                "Rotates lease & resumes session",
+                "Claude Code or Codex",
+                "Can switch harnesses",
               ],
             },
           ],
@@ -628,7 +628,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
   eyebrow: "HOW VAPOR WORKS  ·  vapor.town",
   headerBadge: "KEEP WORKING AT A LIMIT",
   ariaLabel:
-    "How Vapor works: you run an AI coding agent in your terminal; when one account hits a quota limit, Vapor picks the next ready account and starts a new session there, in the same pane, with a handoff of your conversation",
+    "When Claude Code or Codex reaches a limit, Vapor can prepare another harness in the same pane. A local JSON handoff can include terminal output and up to 20 recent messages.",
   width: 960,
   height: 430,
   columns: [
@@ -640,7 +640,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
           id: "your-terminal",
           eyebrow: "01 · YOUR TERMINAL",
           title: "Run Your Agent",
-          subtitle: "vapor claude · vapor codex · vapor agy",
+          subtitle: "vapor claude · vapor codex",
           icon: "terminal",
           subcards: [
             {
@@ -649,7 +649,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
               badge: "NORMAL",
               title: "Work As Usual",
               lines: [
-                "Type, edit, and queue prompts",
+                "Type and queue prompts",
                 "Same pane, same scrollback",
               ],
             },
@@ -657,10 +657,10 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
               tone: "warn",
               icon: "zap",
               badge: "CAP HIT",
-              title: "Quota Wall Reached",
+              title: "Usage limit",
               lines: [
-                "5-hour or weekly limit hits mid-task",
-                "Vapor steps in automatically",
+                "5-hour or weekly limit",
+                "Vapor checks the limit",
               ],
             },
           ],
@@ -674,7 +674,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
         {
           id: "in-place-switch",
           eyebrow: "02 · AUTOMATIC HANDOFF",
-          title: "Vapor Switches Accounts",
+          title: "Vapor checks the pool",
           subtitle: "Same pane · No logging out",
           icon: "sync",
           accent: true,
@@ -683,30 +683,30 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
               tone: "accent",
               icon: "graph",
               badge: "PICK",
-              title: "Choose Ready Account",
+              title: "Choose a ready harness",
               lines: [
-                "Checks live headroom across your pool",
-                "Uses a banked Codex reset first",
+                "Checks available headroom",
+                "Tries a banked Codex reset first",
               ],
             },
             {
               tone: "ok",
               icon: "verified",
               badge: "SAFE",
-              title: "Carry the Conversation",
+              title: "Prepare the handoff",
               lines: [
-                "Hands over the last 20 turns",
-                "Backs off if original resumes work",
+                "Up to 20 user and agent messages",
+                "Checks the replacement is ready",
               ],
             },
             {
               tone: "accent",
               icon: "terminal",
               badge: "RESUME",
-              title: "Continue In Same Pane",
+              title: "Continue in the same pane",
               lines: [
-                "Swaps process behind your terminal",
-                "A new session, not a resume",
+                "Checks the original for progress",
+                "Switches if the limit remains",
               ],
             },
           ],
@@ -721,7 +721,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
           id: "account-pool",
           eyebrow: "03 · LOCAL POOL",
           title: "Your Accounts",
-          subtitle: "Native dirs · Tokens never leave disk",
+          subtitle: "Uses local sign-ins",
           icon: "key",
           rows: [
             { icon: "verified", tone: "ok", label: "Claude Code", meta: "multi-account" },
@@ -767,11 +767,11 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
     },
   ],
   footer: {
-    eyebrow: "BUILT-IN GUARANTEES",
+    eyebrow: "At a limit",
     items: [
-      { icon: "verified", tone: "ok", label: "Never kills live work", detail: "Backs off if original recovers" },
-      { icon: "key", tone: "accent", label: "Local credentials only", detail: "Never copied or uploaded" },
-      { icon: "terminal", tone: "ok", label: "Context carried over", detail: "Last 20 turns and a transcript copy" },
+      { icon: "verified", tone: "ok", label: "Original recovers", detail: "Vapor cancels the switch" },
+      { icon: "key", tone: "accent", label: "Local JSON handoff", detail: "Can include terminal output" },
+      { icon: "terminal", tone: "ok", label: "Transcript copy", detail: "Depends on the clients and log" },
     ],
   },
 };
