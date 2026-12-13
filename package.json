@@ -64,8 +64,9 @@
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "@vaportown/vlint": "https://github.com/vaportown/vlint/releases/download/v0.9.0/vaportown-vlint-0.9.0.tgz",
+    "@vaportown/vlint": "https://github.com/vaportown/vlint/releases/download/v0.9.1/vaportown-vlint-0.9.1.tgz",
     "fast-check": "4.5.3",
+    "fflate": "0.8.3",
     "parse5": "8.0.0",
     "playwright-core": "1.65.1",
     "postcss": "8.5.34",

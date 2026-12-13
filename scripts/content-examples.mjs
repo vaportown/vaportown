@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
+import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
@@ -214,6 +215,85 @@ export function withExampleRepository({ registry, readme, guide, platforms }, re
   }
 }
 
+// Check the extracted text before giving any of it to Cumulus. Use a fixed
+// file list and fixed CLI arguments. Nothing from the archive runs as code.
+function verifyDriftExample(build, article, expected, run) {
+  const html = readFileSync(join(build, "blog/documentation-drift/index.html"), "utf8");
+  const blocks = samples(html).map((block) => block.trimEnd());
+  const path = "/examples/documentation-drift.zip";
+  assert.ok(html.includes(path) && article.includes(path), "Missing the five-file exercise");
+  const bundle = unzipSync(readFileSync(join(build, path.slice(1))));
+  const prefix = "documentation-drift/";
+  const names = ["README.md", "install.md", "platforms.json", "cumulus.json", "cumulus.tests.json"];
+  assert.deepEqual(Object.keys(bundle).sort(), names.map((file) => prefix + file).sort());
+  const files = Object.fromEntries(names.map((name) => [name, strFromU8(bundle[prefix + name])]));
+  const cases = files["cumulus.tests.json"];
+  const recipe = JSON.parse(cases);
+  assert.deepEqual(recipe, {
+    version: 1,
+    cases: {
+      "change-target": { path: "platforms.json", before: "Linux", after: "FreeBSD", expect: ["cli.platforms"] },
+      "change-color": { path: "platforms.json", before: "clay", after: "sand", expect: [] },
+      "limit-download": {
+        kind: "document", path: "install.md",
+        before: "Download the Linux build.", after: "Download the Linux build for Arm only.", expect: ["cli.platforms"],
+      },
+      "retitle-guide": { kind: "document", path: "install.md", before: "# Install", after: "# Get the CLI", expect: [] },
+    },
+  });
+  for (const [name, code] of Object.entries(expected)) assert.equal(files[name], code + "\n", name);
+  const prompt = "cumulus test\ncumulus explain cli.platforms\ncumulus candidates --uncovered";
+  const found = "install.md:3  Download the Linux build.";
+  const pass = "4 of 4 cases passed";
+  const missed = "limit-download  document install.md\n  missed cli.platforms\n3 of 4 cases passed";
+  for (const code of [...Object.values(files).map((text) => text.trimEnd()), prompt, pass, missed, found]) {
+    assert.ok(blocks.includes(code) && article.includes("\n" + code + "\n"), "Article example changed: " + code);
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), "release-example-"));
+  const put = (name, value) => writeFileSync(join(dir, name), value);
+  const test = () => run(dir, "test").trimEnd();
+  const uncovered = () => run(dir, "candidates", "--uncovered").trimEnd();
+  const explain = () => run(dir, "explain", "cli.platforms");
+  try {
+    for (const name of names) put(name, files[name]);
+    assert.equal(test(), pass);
+    assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
+    assert.match(explain(), /README\.md:2[\s\S]*install\.md:4/);
+    assert.equal(uncovered(), "");
+
+    const broad = JSON.parse(files["cumulus.json"]);
+    delete broad.claims["cli.platforms"].sources[0].pointer;
+    put("cumulus.json", JSON.stringify(broad));
+    assert.throws(test, (e) => e.status === 1 && /change-color  platforms\.json\n  unexpected cli\.platforms\n3 of 4 cases passed/.test(e.stdout));
+    put("cumulus.json", files["cumulus.json"]);
+
+    const bare = files["install.md"].replace("<!-- claim[cli.platforms] -->\n", "");
+    put("install.md", bare);
+    assert.throws(test, (e) => e.status === 1 && e.stdout.trimEnd() === missed);
+    const sourceOnly = JSON.parse(cases);
+    delete sourceOnly.cases["limit-download"];
+    delete sourceOnly.cases["retitle-guide"];
+    put("cumulus.tests.json", JSON.stringify(sourceOnly));
+    assert.equal(test(), "2 of 2 cases passed");
+    put("cumulus.tests.json", cases);
+    assert.match(explain(), /README\.md:2/);
+    assert.doesNotMatch(explain(), /install\.md/);
+    assert.equal(uncovered(), found);
+    put("install.md", bare.replace("the Linux build", "the second archive"));
+    assert.equal(uncovered(), "");
+    put("install.md", files["install.md"]);
+    assert.equal(test(), pass);
+    assert.match(explain(), /install\.md:4/);
+    assert.equal(uncovered(), "");
+
+    put("platforms.json", JSON.stringify({ os: ["macOS"], color: "sand" }));
+    assert.throws(test, (e) => e.status === 2 && /before is absent/.test(e.stderr));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Test the code a reader copies. Treat every block as data and invoke only
 // known arguments, even if a pull request changes the published commands.
 export function verifyExamples(build, source, binary = "cumulus") {
@@ -250,6 +330,9 @@ export function verifyExamples(build, source, binary = "cumulus") {
     assert.ok(article.includes("\n" + code + "\n"), "Missing Cumulus example in the article: " + code);
   }
 
+  verifyDriftExample(build, article, {
+    "README.md": readme, "install.md": guide, "platforms.json": platforms, "cumulus.json": registry,
+  }, run);
   withExampleRepository({ registry, readme, guide, platforms }, (dir) => {
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
@@ -265,8 +348,10 @@ export function verifyExamples(build, source, binary = "cumulus") {
     assert.equal(run(dir, "affected", "--since", "HEAD").trimEnd(), output);
     assert.throws(check, (error) => error.status === 1 && /cli\.platforms .*occurrences=2/.test(error.stdout));
     writeFileSync(join(dir, "install.md"), guide + "\n\nBuild from source on Ubuntu.\n");
-    assert.match(run(dir, "candidates"), /Ubuntu/);
-    run(dir, "check");
+    assert.equal(run(dir, "candidates").trimEnd(), "install.md:6  Build from source on Ubuntu.");
+    assert.equal(run(dir, "check"), "");
+    writeFileSync(join(dir, "install.md"), guide.replace("cli.platforms", "cli.downloads"));
+    assert.throws(() => run(dir, "check"), (error) => error.status === 2 && /unknown claim cli\.downloads/.test(error.stderr));
     writeFileSync(join(dir, "install.md"), guide);
 
     const withDue = JSON.parse(registry);

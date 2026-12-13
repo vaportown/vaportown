@@ -21,6 +21,7 @@ buildlog/.admissions-*/
 apps/web/public/music/
 apps/web/public/music-assets/
 apps/web/public/blog/
+apps/web/public/examples/documentation-drift.zip
 apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/models/

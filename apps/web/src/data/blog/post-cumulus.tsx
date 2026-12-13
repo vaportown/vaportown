@@ -1,27 +1,61 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CUMULUS_PLATFORMS, DEMO_COMMAND, DEMO_OUTPUT, DEMO_STEPS } from "../developer-tools";
+import { CUMULUS_PLATFORMS, DEMO_COMMAND, DEMO_OUTPUT, DEMO_STEPS, UNCOVERED_DOWNLOAD } from "../developer-tools";
+import { CUMULUS_VERSION } from "../product";
 import { essay } from "./essay";
 import { CUMULUS_ARTICLE } from "./manifest";
 
-const opening = `Imagine you’re reviewing a release of a command-line tool. The build configuration lists macOS and Linux. The proposed change drops Linux.
+// claim[tools.cumulus.cases]
+const cases = {
+  version: 1,
+  cases: {
+    "change-target": { path: "platforms.json", before: "Linux", after: "FreeBSD", expect: ["cli.platforms"] },
+    "change-color": { path: "platforms.json", before: "clay", after: "sand", expect: [] },
+    "limit-download": {
+      kind: "document", path: "install.md",
+      before: "Download the Linux build.", after: "Download the Linux build for Arm only.", expect: ["cli.platforms"],
+    },
+    "retitle-guide": { kind: "document", path: "install.md", before: "# Install", after: "# Get the CLI", expect: [] },
+  },
+};
+
+export const RELEASE_EXAMPLE = {
+  "platforms.json": DEMO_STEPS[0].files[1].code,
+  "README.md": DEMO_STEPS[0].code,
+  "install.md": DEMO_STEPS[0].files[0].code,
+  "cumulus.json": DEMO_STEPS[1].code,
+  "cumulus.tests.json": JSON.stringify(cases, null, 2),
+};
+
+const opening = `This sample pull request removes Linux from a command-line tool’s release targets. Only one file changes, \`platforms.json\`.
 
 \`\`\`diff
--  "os": ["macOS", "Linux"]
-+  "os": ["macOS"]
+   "os": [
+-    "macOS",
+-    "Linux"
++    "macOS"
+   ],
 \`\`\`
 
-Would you approve it? The README promises Linux support. The installation guide tells readers to download a Linux build. Neither file appears in the diff. Even a link checker can pass if the download points to last week’s release.
+Two more files belong in the review. The README promises Linux support. The installation guide tells readers to download the Linux build. Neither sentence appears in the diff.
 
-That gap between the product and its instructions is **documentation drift**. Keeping docs in Git lets you review edits alongside code. To find instructions nobody edited, you need a way to start from the changed setting and work back to the sentences that depend on it.`;
+That gap between what ships and what the docs promise is **documentation drift**. A [docs-as-code workflow](https://www.writethedocs.org/guide/docs-as-code/) puts the guides and the code in version control. How do you find the sentences nobody edited?`;
 
 export const POST_CUMULUS = essay(CUMULUS_ARTICLE, "2026-12-13", opening, [
   {
     id: "find-the-passage-outside-the-diff",
-    label: "Try it on a sample release",
+    label: "Find the instructions outside the diff",
     // claim[tools.cumulus.install,tools.cumulus.replay]
-    body: `[Cumulus](/cumulus) follows those connections. Its demo changes the list of operating systems in memory. You can try it without giving the program access to a project. On ${CUMULUS_PLATFORMS}, use Homebrew to install the CLI and run the demo.
+    body: `For a small project, search the tracked Markdown files for the platform and a common distribution.
+
+\`\`\`sh
+git grep -in -e linux -e ubuntu -- '*.md'
+\`\`\`
+
+The download step depends on the release targets. A paragraph on compiling from source on Ubuntu might apply to either release. When you find yourself making the same distinction on every review, record which sentences depend on the list.
+
+[Cumulus](/cumulus) lets you mark those instructions and look them up from a change in Git. Its demo removes Linux from a sample configuration in memory. On ${CUMULUS_PLATFORMS}, use Homebrew to install the CLI and run the demo.
 
 \`\`\`sh
 ${DEMO_COMMAND}
@@ -31,64 +65,143 @@ ${DEMO_COMMAND}
 ${DEMO_OUTPUT}
 \`\`\`
 
-The first sentence helps someone decide whether to try the program. The second tells them which file to fetch. Before editing either, check the release artifacts. If Linux disappeared by accident, fixing the build could be the right outcome for both readers.`,
+Before editing either sentence, check why Linux disappeared. If the release job dropped a target by accident, the right fix belongs in the build.`,
   },
   {
     id: "save-the-reason-to-search",
     label: "Connect both instructions to one setting",
-    // claim[tools.cumulus.replay]
-    body: `To try the same change in Git, create four files at the root of a scratch repository. Start with \`platforms.json\`. The file stores the release targets and a theme color.
+    // claim[tools.cumulus.replay,tools.cumulus.cases]
+    body: `[Download the example (ZIP)](/examples/documentation-drift.zip) and open the extracted folder, or copy the five files below into an empty directory. The tests use Cumulus ${CUMULUS_VERSION}.
+
+Start with \`platforms.json\`. A theme color sits alongside the list of release targets. We’ll use that color to test an unrelated change.
 
 \`\`\`json
-${DEMO_STEPS[0].files[1].code}
+${RELEASE_EXAMPLE["platforms.json"]}
 \`\`\`
 
-Put the same comment above the two instructions. The file \`README.md\` can describe support in one sentence.
+In \`README.md\`, put a comment above the support statement. The name inside the brackets identifies a claim you want to review.
 
 \`\`\`md
-${DEMO_STEPS[0].code}
+${RELEASE_EXAMPLE["README.md"]}
 \`\`\`
 
-The second file, \`install.md\`, tells a reader what to do.
+In \`install.md\`, mark the download instruction with the same name.
 
 \`\`\`md
-${DEMO_STEPS[0].files[0].code}
+${RELEASE_EXAMPLE["install.md"]}
 \`\`\`
 
-The name in the comments connects both passages to a review procedure in \`cumulus.json\`. The pointer \`/os\` selects the list of operating systems. Without it, changing the color would send both instructions back for review.
+The entry in \`cumulus.json\` connects that name to the build setting. The JSON pointer \`/os\` selects one field. The review instruction tells the reviewer what else to check. The search terms help find passages that lack a comment.
 
 \`\`\`json
-${DEMO_STEPS[1].code}
+${RELEASE_EXAMPLE["cumulus.json"]}
 \`\`\``,
   },
   {
+    id: "test-the-selector",
+    label: "Test the setting and the sentences",
+    // claim[tools.cumulus.cases]
+    body: `Renaming “Install” to “Get the CLI” can wait for a copy review. Adding “for Arm only” to the download step changes who can follow the guide.
+
+The last file, \`cumulus.tests.json\`, tests both sides of the connection. Each pair has one change that should trigger review and one that should pass without it.
+
+| File | Ask for review | Leave it alone |
+| --- | --- | --- |
+| \`platforms.json\` | Replace Linux with FreeBSD | Change the theme from clay to sand |
+| \`install.md\` | Restrict the download to Arm | Rename the heading |
+
+The first two cases edit the source. The next two use \`"kind": "document"\` to edit the guide. A change can affect one claim even when two passages cite it.
+
+\`\`\`json
+${RELEASE_EXAMPLE["cumulus.tests.json"]}
+\`\`\`
+
+From the directory with all five files, run the cases.
+
+\`\`\`sh
+cumulus test
+\`\`\`
+
+\`\`\`text
+4 of 4 cases passed
+\`\`\`
+
+Each case changes a copy in memory. Open \`platforms.json\` and you’ll find Linux and clay where you left them.
+
+To see the color test fail, remove the \`pointer\` field and the comma before it in \`cumulus.json\`. Run the cases again. Cumulus watches the whole file, so the color edit triggers a review. Look for \`unexpected cli.platforms\`. Put the pointer back and run the tests before continuing.`,
+  },
+  {
+    id: "lose-a-passage",
+    label: "Catch a missing marker",
+    // claim[tools.cumulus.cases]
+    body: `A copy edit can break this connection without changing the words readers see. Delete the comment line from \`install.md\` and leave the download instruction in place. Run these commands one at a time. The first should fail.
+
+\`\`\`sh
+cumulus test
+cumulus explain cli.platforms
+cumulus candidates --uncovered
+\`\`\`
+
+Here’s what \`cumulus test\` reports.
+
+\`\`\`text
+limit-download  document install.md
+  missed cli.platforms
+3 of 4 cases passed
+\`\`\`
+
+Both source tests pass. They check which claim the release setting affects. They can’t tell you whether the guide mentions that claim. The test that changes the download instruction fails because that sentence has lost its connection to the claim.
+
+\`cumulus explain\` lists the passages a reviewer would see. Only the README appears. The last command looks for unmarked mentions and finds the missing instruction.
+
+\`\`\`text
+${UNCOVERED_DOWNLOAD}
+\`\`\`
+
+The search found the missing line because “Linux” is in the list of terms. Change the unmarked instruction to “Download the second archive.” Run the last command again. The sentence has the same dependency, and the search misses it.
+
+Restore both the original instruction and its comment. Run all three commands. Expect four passing tests, two passages in the explanation, and no unmarked mentions.`,
+  },
+  {
     id: "replay-the-change-locally",
-    label: "Test the change and a control",
-    // claim[tools.cumulus.replay]
-    body: `Commit the four files. Change only the color from clay to sand and run the following command. Expect no output.
+    label: "Review the proposed release in Git",
+    // claim[tools.cumulus.replay,tools.cumulus.cases]
+    body: `In the sample folder, commit the original files to give Git a starting point. These commands assume you have a Git author configured.
+
+\`\`\`sh
+git init
+git add README.md install.md platforms.json cumulus.json cumulus.tests.json
+git commit -m "Record the sample release"
+\`\`\`
+
+Change only the color from clay to sand in \`platforms.json\` and run the following command. Expect no output.
 
 \`\`\`sh
 cumulus affected --since HEAD
 \`\`\`
 
-Remove Linux from the list and repeat the command. Both marked passages should appear, in the same order as in the demo.
+Remove Linux from the list, including the comma after macOS, and repeat the command. Compare the output with the demo. You should see the same two instructions.
 
-What about instructions you haven’t marked? At the end of the install guide, leave a blank line and add \`Build from source on Ubuntu.\` as line six. Run two more checks.
+The release change also affects the tests. They start from the file on disk. Run \`cumulus test\` after removing Linux and changing the color. Cumulus stops with \`before is absent\` because the sample edits can’t find their starting values. If the release change is intentional, update the test inputs and decide which promises to keep.
+
+What if the search finds a sentence you’d prefer to leave alone? Add a blank line after the download instruction in \`install.md\`, then type \`Build from source on Ubuntu.\` on line six.
 
 \`\`\`sh
 cumulus candidates
 cumulus check
 \`\`\`
 
-On Cumulus 0.5.0, \`candidates\` printed one line.
+The search picks up the new sentence.
 
 \`\`\`text
 install.md:6  Build from source on Ubuntu.
 \`\`\`
 
-The configuration includes Ubuntu as a search term. Does this sentence depend on the list of downloads? A source build can work perfectly well without a binary release. Check its build steps before deciding what to mark.
+The source build may work without a download. Run its build steps before deciding whether it belongs to this claim.
 
-\`cumulus check\` finished without a message, even with Linux missing. It checks the references themselves. To see the distinction, change \`cli.platforms\` to \`cli.downloads\` in the install guide and run it again. The check exits with code 2 and reports \`unknown claim cli.downloads\`. Restore the name to make it pass. The release decision is yours either way.`,
+With this configuration, \`cumulus check\` finishes quietly. It checks the references. To break one, change \`cli.platforms\` to \`cli.downloads\` in the install guide. The check exits with code 2 and reports \`unknown claim cli.downloads\`. Restore the name to make it pass.
+
+To repeat the exercise, copy the original five files from the ZIP back into the sample folder. Run \`cumulus test\` and confirm that all four cases pass.`,
   },
   {
     id: "other-checks",
@@ -98,11 +211,11 @@ The configuration includes Ubuntu as a search term. Does this sentence depend on
       anchor: "If you publish a table of supported platforms, generate the table from the build list. That eliminates one place the list can get out of sync.",
       text: "The list records what the release job is meant to build. Inventory the files after upload to see what people can download.",
     },
-    body: `Other passages need judgment. Dropping the Linux download might call for a new source-build guide, a link to the last supported version, or a change to the release plan.
+    body: `A reviewer might decide to restore the Linux download, publish source-build instructions, or link to the last version with a Linux binary. Different checks supply different evidence for that choice.
 
 | What you want to know | A useful check | Apply it to the Linux release |
 | --- | --- | --- |
-| Where else do we mention Linux? | \`git grep -in -e linux -e ubuntu -- '*.md'\` | A good first pass for a small repository. Read the matches for phrases that refer to the same step. |
+| Where else do we mention Linux? | \`git grep -in -e linux -e ubuntu -- '*.md'\` | Search the tracked guides. A sentence that says “the second archive” will escape this search. |
 | Does the link resolve? | [lychee](https://lychee.cli.rs/) | Check the response. Verify the artifact version separately. |
 | Is the terminology consistent? | [Vale](https://vale.sh/docs) | Flag a spelling that goes against your style guide. The preferred spelling can describe an unsupported platform. |
 | Does the example run? | [Doc Detective](https://docs.doc-detective.com/) or [rustdoc tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html) | Exercise an install command on the target OS or compile a Rust example with the library. |
@@ -112,12 +225,17 @@ The configuration includes Ubuntu as a search term. Does this sentence depend on
   {
     id: "decide-what-deserves-a-recurring-check",
     label: "Choose what to check in CI",
-    body: `In a pull request, compare against the branch point. Using HEAD alone in a fresh checkout misses changes already committed to the branch. Fetch enough Git history to find the common ancestor with the target branch.
+    // claim[tools.cumulus.delta]
+    body: `Run \`cumulus test\` in CI to make sure the example edits reach the right instructions. There’s a separate question for the pull request. Which instructions does *this* change affect? Comparing a fresh checkout with itself would miss them all.
+
+In a project where the pull request targets \`origin/main\`, fetch enough Git history for [git merge-base](https://git-scm.com/docs/git-merge-base) to find the common ancestor. Compare against that commit.
 
 \`\`\`sh
 base=$(git merge-base origin/main HEAD) && cumulus affected --since "$base"
 \`\`\`
 
-Put the resulting passages beside the diff. A reviewer can restore a missing artifact, update both instructions, or record why the change leaves them accurate. If a release job stops uploading Linux while the list stays the same, this check stays silent. Test the download separately.`,
+Put the two passages beside the diff so the reviewer can decide whether to fix the release or edit the guides. The report exits with status 0 when it lists the two matches. For a check that can stop the build, use \`cumulus check --since "$base" --summary\`. On the unreviewed sample change it exits 1. Restoring Linux resolves the discrepancy. If you meant to drop Linux, update the two guides, the claim, and the tests before you [record the review](/cumulus#example).
+
+At release time, follow the download instructions yourself. A missing upload can break the promise to Linux users even when every line of configuration agrees with the README.`,
   },
 ]);

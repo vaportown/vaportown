@@ -15,6 +15,8 @@
 .dev-row .section-lead { margin: 14px 0; }
 .dev-row .eyebrow-quiet { margin-bottom: 10px; }
 .dev-row .code-caption { overflow-wrap: anywhere; }
+.dev-exercise { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
+.dev-exercise a, .dev-result a { display: inline-flex; align-items: center; min-height: 44px; }
 .dev-files { margin-top: 14px; }
 .dev-files summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
 .dev-files .code-frame { margin: 14px 0 0; }
@@ -36,6 +38,7 @@
 .dev-options .btn { padding: 9px 12px; }
 .dev-options .btn[aria-pressed="true"] { background: var(--ink-light); color: var(--black); }
 .dev-example samp { display: block; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
+.dev-example div > samp:first-child { font-size: clamp(12px, 3.6vw, 13px); }
 .dev-result { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 18px; min-height: 12em; }
 .dev-result samp, .dev-result p { color: var(--muted); }
 

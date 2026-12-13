@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import {
   CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
-  DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE,
+  DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
 } from "../data/developer-tools";
 import { CUMULUS_RELEASE, REPOS } from "../data/product";
 
@@ -44,21 +44,39 @@ export function DeveloperPage() {
   );
 }
 
+// claim[tools.cumulus.cases]
+const demoChanges = [
+  { button: "Remove Linux", file: "platforms.json", diff: '- "os": ["macOS", "Linux"]\n+ "os": ["macOS"]' },
+  { button: "Edit color", file: "platforms.json", diff: '- "color": "clay"\n+ "color": "sand"' },
+  { button: "Remove a marker", file: "install.md", diff: "- <!-- claim[cli.platforms] -->\n  Download the Linux build." },
+] as const;
+
 function ChangeExample() {
-  const [platforms, setPlatforms] = useState(true);
+  const [change, setChange] = useState<(typeof demoChanges)[number]>(demoChanges[0]);
   return (
     <figure className="dev-example">
-      <figcaption>Sample release · platforms.json</figcaption>
+      <figcaption>Sample release · {change.file}</figcaption>
       <div className="dev-options" role="group" aria-label="Choose a sample change">
-        <button type="button" className="btn" aria-pressed={platforms} onClick={() => setPlatforms(true)}>Remove Linux</button>
-        <button type="button" className="btn" aria-pressed={!platforms} onClick={() => setPlatforms(false)}>Edit color</button>
+        {demoChanges.map((item) => (
+          <button key={item.button} type="button" className="btn" aria-pressed={item === change}
+            onClick={() => setChange(item)}>{item.button}</button>
+        ))}
       </div>
       <div aria-live="polite" aria-atomic="true">
-        <samp>{platforms ? '- "os": ["macOS", "Linux"]\n+ "os": ["macOS"]' : '- "color": "clay"\n+ "color": "sand"'}</samp>
+        <samp>{change.diff}</samp>
         <div className="dev-result">
-          <strong>{platforms ? "Two passages need review" : "No passages need review"}</strong>
-          {platforms ? <samp>{DEMO_OUTPUT}</samp> : (
-            <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p>
+          {change === demoChanges[0] ? (
+            <><strong>Two passages need review</strong><samp>{DEMO_OUTPUT}</samp></>
+          ) : change === demoChanges[1] ? (
+            <><strong>No passages need review</strong>
+              <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p></>
+          ) : (
+            <>
+              <strong>The install guide drops out of the review</strong>
+              <p>The test that edits the download step reports <code>missed cli.platforms</code>. A search for unmarked mentions of Linux finds the sentence.</p>
+              <samp>{UNCOVERED_DOWNLOAD}</samp>
+              <a className="sl-link" href="/blog/documentation-drift#lose-a-passage">Test the download sentence</a>
+            </>
           )}
         </div>
       </div>
@@ -91,6 +109,10 @@ export function CumulusPage() {
             <div>
               <h2 className="section-title">Try a change that affects two guides</h2>
               <p className="section-lead">{DEMO_LEAD}</p>
+              <p className="dev-exercise">
+                <a className="sl-link" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
+                <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
+              </p>
             </div>
             <CodeBlock title="Install with Homebrew" code={DEMO_COMMAND} lang="bash" />
           </div>

@@ -9,7 +9,7 @@ export const DEVELOPER_TOOLS = [
     name: "Cumulus",
     job: "Find stale documentation",
     // claim[tools.cumulus]
-    summary: "Cumulus follows a Git change back to the passages that cite it. Mark a claim once in each document and share the check across them.",
+    summary: "Cumulus shows which instructions to review when a source file changes. Link several passages to one setting, such as the list of release targets.",
     href: "/cumulus",
     source: REPOS.cumulus,
     setup: "Homebrew on Apple silicon Macs or Linux",
@@ -43,12 +43,14 @@ export const DEVELOPER_TOOLS = [
 export const TOOLS_TITLE = "Choose a check for your pull request";
 export const TOOLS_LEAD = "A release can change what the docs promise, how a feature works, or what a visitor sees. Pick the tool that checks the part you changed.";
 
-export const CUMULUS_TITLE = "Find stale documentation in your Git diff";
+export const CUMULUS_TITLE = "Find the docs to review before you merge";
 // claim[tools.cumulus]
-export const CUMULUS_LEAD = "See which passages to review before you ship. Cumulus links a claim in your docs to the source files or JSON fields that support it.";
+export const CUMULUS_LEAD = "Link the README and install guide to your list of release targets. When a build drops Linux, Cumulus puts both the support statement and the download step in the review.";
 export const DEMO_COMMAND = DEVELOPER_TOOLS[0].command;
 export const CUMULUS_PLATFORMS = "Apple silicon Macs and Linux";
-export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Two guides mention Linux support in different words. You decide whether either passage needs an edit.";
+export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Compare the two sentences it finds. One describes support. The other tells someone which file to download.";
+// claim[tools.cumulus.cases]
+export const UNCOVERED_DOWNLOAD = "install.md:3  Download the Linux build.";
 export const DEMO_OUTPUT = `review  cli.platforms  platforms.json changed
   README.md:2  The CLI runs on macOS and Linux.
   install.md:4  Download the Linux build.`;
@@ -98,14 +100,14 @@ export const DEMO_STEPS = [
   {
     title: "Review the change",
     // claim[tools.cumulus.delta]
-    body: "Start with the four files on origin/main. On a branch, remove Linux from the list. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
+    body: "Start a branch from origin/main with the four sample files in place. Remove Linux from the list. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
     filename: "From the project root",
     language: "bash",
     code: "cumulus affected --since origin/main --changes-only",
   },
   {
     title: "Require review in CI",
-    body: "Fetch origin/main before running this check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
+    body: "This example assumes origin/main is the branch point. Fetch it before running the check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
     filename: "In a pull request",
     language: "bash",
     code: "cumulus check --since origin/main --summary",
@@ -113,7 +115,7 @@ export const DEMO_STEPS = [
   {
     title: "Watch a single row",
     // claim[tools.cumulus.passages]
-    body: "For a self-contained bullet, remove the README comment and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
+    body: "Remove the README comment. Turn the support statement into a bullet and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
     filename: "Inside cli.platforms",
     language: "json",
     code: JSON.stringify({ targets: [{ path: "README.md", quote: "The CLI runs on macOS and Linux.", context: "line" }] }, null, 2),
@@ -166,6 +168,7 @@ export function developerMarkdown(base: string) {
 export function cumulusMarkdown(base: string) {
   return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
     "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
+    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector)`, "",
     ...DEMO_STEPS.flatMap((step) => [
       `## ${step.title}`, "", step.body, "",
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [

@@ -65,7 +65,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/cumulus": {
     path: "/cumulus",
     title: "Cumulus · Catch documentation drift with Git",
-    description: "Find stale documentation before release. Cumulus maps changes in source files and JSON fields to the passages that depend on them.",
+    description: "Catch documentation drift in code review. Link instructions to a file or JSON field and use a Git change to find passages to review across multiple guides.",
     ogImage: "/og/vapor-cumulus.png",
     ogAlt: "Cumulus maps a Git diff to the passages that need review.",
     markdownHref: "/cumulus.md",

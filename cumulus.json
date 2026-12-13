@@ -242,6 +242,66 @@
       ],
       "maxAgeDays": 180
     },
+    "tools.cumulus.cases": {
+      "statement": "Without the install marker, both source cases pass, the sentence case fails, and the guide drops out of the explanation.",
+      "review": "Unpack the published ZIP in an empty folder. Compare every file with both article formats. Run all four cases with the released CLI. Remove the pointer and confirm that the color control fails. Restore it, remove the install marker, and compare the result for all four cases with the two source cases alone. Compare explain and the uncovered candidates with the page. Try a sentence without the search term and a source without the original value.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/exercise.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/search.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/document.rs"
+        },
+        {
+          "path": "apps/web/blog/build.mjs"
+        },
+        {
+          "path": "scripts/content-examples.mjs"
+        }
+      ],
+      "terms": [
+        "cumulus test",
+        "cumulus.tests.json",
+        "cumulus explain"
+      ],
+      "mentions": [
+        "cumulus.tests.json",
+        "cumulus test",
+        "cumulus explain cli.platforms",
+        "cumulus candidates --uncovered",
+        "4 of 4 cases passed",
+        "3 of 4 cases passed",
+        "missed cli.platforms",
+        "Both source tests pass",
+        "limit-download",
+        "unexpected cli.platforms",
+        "Download the example (ZIP)",
+        "documentation-drift.zip",
+        "The tests use Cumulus",
+        "lists the passages a reviewer would see",
+        "The search found the missing line",
+        "Run the four tests",
+        "Remove a marker",
+        "Test the download sentence",
+        "install.md:3  Download the Linux build.",
+        "The install guide drops out of the review",
+        "one claim even when two passages",
+        "Expect four passing tests",
+        "They start from the file on disk",
+        "Download the second archive."
+      ],
+      "maxAgeDays": 180
+    },
     "tools.cumulus.replay": {
       "statement": "Changing only the color leaves both instructions alone. Dropping Linux flags two passages in the sample project.",
       "review": "Run npm run content:review. Compare the sample files, commands, and output in the article with the demo on the Cumulus page. Verify that a color edit gives no output and deleting Linux flags both passages.",
@@ -268,7 +328,7 @@
       "mentions": [
         "cli.platforms",
         "cumulus affected --since HEAD",
-        "Test the change and a control",
+        "Review the proposed release in Git",
         "cumulus candidates",
         "Removing Linux from a sample release",
         "Remove Linux from the list",
@@ -336,12 +396,12 @@
           "repository": "vlint",
           "path": "package.json",
           "pointer": "/version",
-          "equals": "0.9.0"
+          "equals": "0.9.1"
         },
         {
           "path": "package.json",
           "pointer": "/devDependencies/@vaportown~1vlint",
-          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.0/vaportown-vlint-0.9.0.tgz"
+          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.1/vaportown-vlint-0.9.1.tgz"
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",
@@ -6434,7 +6494,9 @@
       ],
       "mentions": [
         "--changes-only",
-        "an unrelated review deadline"
+        "an unrelated review deadline",
+        "The report exits with status 0 when it lists",
+        "git merge-base origin/main HEAD"
       ],
       "terms": [
         "changes-only",

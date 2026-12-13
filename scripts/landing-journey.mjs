@@ -457,6 +457,16 @@ try {
     await page.getByRole("button", { name: "Edit color" }).click();
     await result.getByText("/os", { exact: true }).waitFor();
     await fits(page);
+    await page.getByRole("button", { name: "Remove a marker" }).click();
+    await result.getByText("install.md:3  Download the Linux build.", { exact: true }).waitFor();
+    await result.getByText("missed cli.platforms", { exact: true }).waitFor();
+    await result.getByRole("link", { name: "Test the download sentence" }).waitFor();
+    const files = page.getByRole("link", { name: "Download the example (ZIP)", exact: true });
+    assert.equal(await files.getAttribute("href"), "/examples/documentation-drift.zip");
+    for (const link of [files, page.getByRole("link", { name: "Run the four tests" })]) {
+      assert.ok(await link.evaluate((el) => el.getBoundingClientRect().height >= 44));
+    }
+    await fits(page);
     await page.getByRole("button", { name: "Remove Linux" }).click();
     const sample = page.locator("details.dev-files").filter({ hasText: "View install.md and platforms.json" });
     await sample.locator("summary").click();

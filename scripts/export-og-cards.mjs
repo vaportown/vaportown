@@ -195,8 +195,8 @@ const CARDS = [
   {
     file: "vapor-cumulus.png",
     eyebrow: "Cumulus · Documentation drift",
-    title: "Find stale documentation in your Git diff",
-    subtitle: "Trace a change in a source file or a JSON field to the passages that need review.",
+    title: "Find the docs to review before you merge",
+    subtitle: "Review the README and install guide when the build drops Linux, even if nobody edited the docs.",
     pathLabel: "vapor.town/cumulus",
     footerRight: "Rust CLI · macOS and Linux",
   },
