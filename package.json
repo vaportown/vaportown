@@ -16,6 +16,7 @@
     "content:upstream": "node --import tsx scripts/content-upstream.mjs",
     "content:review": "node --import tsx scripts/content-review.mjs",
     "content:leads": "node --import tsx scripts/content-leads.mjs",
+    "content:links": "node --import tsx scripts/content-links.mjs",
     "content:browser": "node scripts/content-browser.mjs",
     "content:exercise": "node --import tsx scripts/content-exercise.mjs",
     "content:plans": "node --import tsx scripts/content-plans.mjs",

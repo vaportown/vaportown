@@ -11,14 +11,12 @@ import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
+import { verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
-// Both imports read the registry during startup. Let the CLI report a broken
-// registry as a lookup error before it can be mistaken for an unmatched URL.
+// Load pins and evidence only for commands that use them. An offline
+// lookup can run even when a release is unavailable or a pin is invalid.
 const argv = process.argv.slice(2);
 const lookup = import.meta.main && argv.find((word) => !word.startsWith("--")) === "references";
-const { pins, sourceRepos, withPinnedSources } = lookup ? {} : await import("./content-pins.mjs");
-const { citedLines } = lookup ? {} : await import("./content-citations.mjs");
 
 const root = resolve(import.meta.dirname, "..");
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
@@ -251,7 +249,7 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
-function stagePublicText(build, out, config, required) {
+export function stagePublicText(build, out, config, required, visitSource) {
   const files = new Map();
   const alternates = new Map();
   const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"));
@@ -262,13 +260,15 @@ function stagePublicText(build, out, config, required) {
     .sort();
   assert.ok(names.includes("index.html") && names.includes("index.md"), "Run npm run build before reviewing the site.");
   for (const name of names) {
-    const rows = passages(name, readFileSync(join(build, name), "utf8"), (href) => {
+    const source = readFileSync(join(build, name), "utf8");
+    const rows = passages(name, source, (href) => {
       const url = new URL(href, "https://vapor.town/" + name);
       assert.ok(url.origin === "https://vapor.town" && url.pathname.endsWith(".md"), name + ": invalid Markdown twin");
       assert.ok(!alternates.has(name), name + ": duplicate Markdown twin");
       alternates.set(name, url.pathname.slice(1));
     });
     const file = reviewPath(name);
+    visitSource?.(name, source, file);
     assert.ok(!files.has(file), "duplicate review path " + file);
     files.set(file, rows);
     mkdirSync(dirname(join(out, file)), { recursive: true });
@@ -352,7 +352,8 @@ export function previewPassages(build, config, scan, required) {
   }
 }
 
-export function localSources() {
+export async function localSources() {
+  const { sourceRepos } = await import("./content-pins.mjs");
   return Object.fromEntries(Object.entries(sourceRepos).map(([alias, name]) => [alias, resolve(root, "..", name)]));
 }
 
@@ -396,7 +397,9 @@ export function inventory(build, out, config, scan, required, options = {}) {
   return report;
 }
 
-export function review(binary, repos) {
+export async function review(binary, repos) {
+  const { pins } = await import("./content-pins.mjs");
+  const { citedLines } = await import("./content-citations.mjs");
   const dist = join(root, "apps/web/dist");
   const build = join(dist, "client");
   function run(cwd, ...args) {
@@ -407,6 +410,8 @@ export function review(binary, repos) {
   run(root, "check", "--require-reviews", "--summary", ...bindings);
   const { monthly } = JSON.parse(readFileSync(join(root, "config/public-plans.json"), "utf8"));
   verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
+  const crawler = join(build, "tools/llms-txt-and-ai-crawler-validator");
+  verifyCrawlerExample(readFileSync(join(crawler, "index.html"), "utf8"), readFileSync(crawler + ".md", "utf8"));
   verifyMacBundlePin(root, repos.mac);
   verifyExamples(build, repos.cumulus, binary);
   verifyMusicExamples(build, repos.music);
@@ -522,11 +527,12 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
       if (options.pinned) {
         await verifyPinnedBinary(binary);
       }
-      query(binary, {}, options);
+      await query(binary, {}, options);
     } else if (options.pinned) {
+      const { withPinnedSources } = await import("./content-pins.mjs");
       await withPinnedSources(binary, (repos) => query(binary, repos, options));
     } else {
-      query(binary, localSources(), options);
+      await query(binary, await localSources(), options);
     }
   } catch (error) {
     // Keep exit 1 for a valid lookup that found no matching URL.

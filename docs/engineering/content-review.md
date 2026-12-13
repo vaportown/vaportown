@@ -33,6 +33,22 @@ npm run --silent content:review -- --published references --graph --json
 
 A resource match ignores the fragment. Use `--exact` for a specific anchor. A miss exits 1 and prints `[]` with `--json`. A lookup error exits 2. For multiple notices, filter the graph in order. Keep a claim if a direct citation matches or a parent in `via` was kept. Keep all the cited paths, including repeated passages in feeds. Verify the official source and the product behavior before recording a decision.
 
+### Check for links outside the registry
+
+Run `npm run build`, then scan the HTML and Markdown from that build. The command uses the local Cumulus binary at the site’s pinned version. It reads the claim graph once and never visits the linked sites.
+
+```sh
+npm run --silent content:links -- --route /docs/llms-txt-guide
+npm run --silent content:links -- --url https://developers.openai.com/api/docs/bots
+npm run --silent content:links -- --gaps --limit 12 --json
+```
+
+`here` means a claim that cites the resource, or depends on a citation, occurs somewhere in the same file. Read the passage to see whether that claim covers the link. `elsewhere` means a related claim occurs only in other files or has no published passage. `unregistered` means the graph has no source for this resource. `--gaps` shows the latter two groups. An empty result exits 1. An input or build error exits 2.
+
+Start with a claim a reader acts on. Follow a provider’s instructions for an install step, a price, or a crawler rule. Keep the source URL with the selector, and add a case for the wording a reader sees. Leave navigation and illustrative links out of the registry.
+
+The number beside a link counts external HTTP links in reading order in that file. The scan excludes menus inside `nav`, footers, loopback URLs, and URLs with credentials. A fragment shares its resource with other anchors on the page. Query strings, casing, and escapes must match. `--limit` counts resources. Use `--route` for a specific page or `--all` to include historical, alias, and reference pages.
+
 ## Find the affected passages
 
 Use the [native Cumulus CLI](https://github.com/vaportown/cumulus) at the version in `apps/web/src/data/product.ts`. Stage new documents so tracked patterns can find them. Run from the site root. For `references`, `--pinned` checks the local binary version only. For other commands, the `--pinned` option fetches registered files from the release commits, the reset helper source commit, and the Vapor Spec lock. It needs network access.

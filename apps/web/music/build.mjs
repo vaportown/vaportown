@@ -219,8 +219,7 @@ export function assertSynthAssets(files) {
   }
 }
 
-// The player build and the offline renderer use the same modules. A video
-// render reads this map in memory and never writes to the site's public tree.
+// Assemble the versioned music asset tree in memory before writing it to public/.
 export async function musicAssets() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const files = new Map();

@@ -572,36 +572,18 @@ async function run() {
     // The score view draws scenes and chords on the canvas; the 3D roll, one switch away, names them in words on its floor.
     assert.equal(await field(page, 'view'), 'score', 'The score view is the default picture');
     await page.locator('.view-switch [data-view=roll]').click();
+    await page.waitForSelector('main[data-view=roll]');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'roll');
     await page.locator('.words .scene').first().waitFor();
     assert.ok(await page.locator('.words .pad').count() + await page.locator('.words .chord').count() >= 1);
-    const rollSurface = await page.locator('.roll-3d').elementHandle();
-    // A slow first load cannot switch away from the listener's later choice.
-    const modules = '**/open/visualizer.mjs';
-    const held = Promise.withResolvers();
-    await page.route(modules, route => held.resolve(route), {times: 1});
-    await page.locator('.view-switch [data-view=avatars]').click();
-    const request = await held.promise;
-    await page.locator('.view-switch [data-view=score]').click();
-    await request.continue();
-    await page.evaluate(async src => { await import(src); }, request.request().url());
-    assert.equal(await field(page, 'view'), 'score');
-    await page.locator('.view-switch [data-view=avatars]').click();
-    await page.waitForSelector('main[data-view=avatars]');
-    assert.equal(new URL(page.url()).searchParams.get('view'), 'avatars');
-    assert.equal(await page.locator('#parts button svg:visible').count(), parts);
-    assert.equal(await page.locator('#parts button em:visible').count(), parts);
-    assert.equal(await page.locator('.words:visible, #live-score:visible').count(), 0);
     await page.locator('#parts button').first().click();
-    assert.ok(await page.locator('#parts button[aria-pressed=true] small').isVisible());
-    await image(page, '01-avatars.png');
+    await image(page, '01-roll.png');
     await tap(page, 'watch');
     assert.equal(await page.locator('.hud.bottom').isVisible(), false);
-    assert.ok(await drawn(page, '.roll-3d') > 60, 'The film fills the stage');
+    assert.ok(await drawn(page, '.roll-3d') > 30, 'The 3D roll fills the stage');
     await image(page, '01-full-view.png');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#watch').getAttribute('aria-pressed'), 'false');
-    await page.locator('.view-switch [data-view=roll]').click();
-    assert.ok(await rollSurface.evaluate(el => el === document.querySelector('.roll-3d')), 'The two views share their context');
     assert.equal(await field(page, 'playing'), 'true');
     await page.locator('#parts button').first().click();
     await page.locator('.view-switch [data-view=score]').click();
@@ -959,12 +941,12 @@ async function run() {
     await drawn(mobile);
     assert.equal(await mobile.locator('#recipe').textContent(), 'Ambient');
     await image(mobile, '07-phone.png');
-    await mobile.locator('.view-switch [data-view=avatars]').tap();
-    await mobile.waitForSelector('main[data-view=avatars]');
-    await image(mobile, '07-avatars.png');
+    await mobile.locator('.view-switch [data-view=roll]').tap();
+    await mobile.waitForSelector('main[data-view=roll]');
+    await image(mobile, '07-roll.png');
     await mobile.setViewportSize({width: 320, height: 640});
     await mobile.waitForFunction(() => document.querySelector('.roll-3d')?.width === 640);
-    await image(mobile, '07-avatars-narrow.png');
+    await image(mobile, '07-roll-narrow.png');
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 320);
     await tap(mobile, 'watch');
     await mobile.waitForSelector('main.watching');
@@ -1009,17 +991,12 @@ async function run() {
     await mobile.getByRole('button', {name: 'Reload score'}).click();
     await ready(mobile);
     assert.equal(new URL(mobile.url()).pathname, kept);
-    // Only the optional film fails to arrive. The score stays playable.
-    await mobile.route('**/open/visualizer.mjs', route => route.abort(), {times: 1});
+    // An unknown or retired view parameter falls back to Score and stays playable.
     await mobile.goto(base + short + '?view=avatars');
     await ready(mobile);
-    await mobile.locator('#status').filter({hasText: '3D view could not load'}).waitFor();
     assert.equal(await field(mobile, 'view'), 'score');
     await tap(mobile, 'play');
     await sounding(mobile);
-    await mobile.goto(base + short + '?view=avatars');
-    await mobile.waitForSelector('main[data-view=avatars]');
-    assert.equal(new URL(mobile.url()).searchParams.get('view'), 'avatars');
 
     // 7. A signed link from an earlier edition still opens the desk it was made on.
     await page.goto(base + signed);

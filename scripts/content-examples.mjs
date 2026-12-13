@@ -415,6 +415,26 @@ export function verifyExamples(build, source, binary = "cumulus") {
   });
 }
 
+// A passage can contain "Disallow: /" without identifying the bot it
+// belongs to. Check each complete group in both copies of the example.
+export function verifyCrawlerExample(html, markdown) {
+  const allowed = ["*", "Claude-SearchBot", "Claude-User", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot"];
+  const blocked = ["ClaudeBot", "GPTBot", "Google-Extended"];
+  const expected = [
+    ...allowed.map(name => "User-agent: " + name + "\nAllow: /\nDisallow: /api/\nDisallow: /auth/"),
+    ...blocked.map(name => "User-agent: " + name + "\nDisallow: /"),
+    "Sitemap: https://vapor.town/sitemap.xml",
+  ].sort();
+  for (const [edition, text] of [["HTML", html], ["Markdown", marked.parse(markdown, { async: false })]]) {
+    const blocks = samples(text).filter(block => /(?:User-agent|Content-Signal):/i.test(block));
+    assert.equal(blocks.length, 1, edition + " needs one crawler rules example");
+    const [header, ...lines] = blocks[0].trim().replaceAll("\r\n", "\n").split("\n");
+    assert.equal(header, "# Example response header: Content-Signal: search=yes, ai-input=yes, ai-train=no", edition);
+    const groups = lines.map(line => line.trim()).join("\n").split(/\n{2,}/);
+    assert.deepEqual(groups.sort(), expected, edition + " crawler groups differ from the documented choices");
+  }
+}
+
 // Keep the project usable outside Git. A vendor notice affects an instruction
 // via the release claim even when neither guide prints the vendor's URL.
 function verifyVendorNotice(build, html, markdown, blocks, run) {

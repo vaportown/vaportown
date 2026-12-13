@@ -1407,6 +1407,22 @@
     "cumulus.md",
     "cumulus/index.html"
   ],
+  "tools.crawler.agents": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "tools.crawler.policy": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "tools.crawler.audit": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "site.negotiation": [
+    "docs/llms-txt-guide.md",
+    "docs/llms-txt-guide/index.html"
+  ],
   "pricing.weekly-limits": [
     "blog/subscription-yield-measured-locally.md",
     "blog/subscription-yield-measured-locally/index.html"
