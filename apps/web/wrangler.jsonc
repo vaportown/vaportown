@@ -50,6 +50,8 @@
       "/templates/*",
       "/directory",
       "/studio",
+      "/spaces",
+      "/spaces/*",
       "/forum",
       "/forum/*",
       "/pricing",

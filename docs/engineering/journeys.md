@@ -21,6 +21,19 @@ Run the visual check after changing shared UI, navigation, or layout. To check t
 
 `@vaportown/vlint` is pinned to the immutable v0.9.3 release (SHA-256 `40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b7`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
 
+## Share an app and revisit a post
+
+Run the Spaces journey to exchange two versions of an app, try a conflicting edit, and open a post as three different people.
+
+```sh
+npm run build
+npm run test:spaces
+```
+
+The journey uses the built page at `/spaces/`, an isolated Worker fixture, temporary SQLite storage, and a simulated clipboard. It needs no live sign-ins. Open `.vlint/walks/spaces/app-link.png` to inspect a signed link on a narrow screen. Check that the recipient sees sample posts before choosing a collection. The fragment after `#app/` contains the signed file, including its labels and public key. A record link carries IDs and an optional revision. Only members can open the record.
+
+The browser editor and file exchange work with the hosted API disabled. The journey also tests missing access, an interrupted reply, an audience change before publishing, and removal. The D1 migration and membership tests run in `npm run test:integration`. To check the sequence of reads, writes, and retries, run `node specs/protocols/spaces.mjs`.
+
 ## Billing and device pairing
 
 Replay the built views on the loopback server with synthetic email, Stripe, and delivery responses. `enterprise-booking` covers the Enterprise and commercial licensing links, the Pro requirement, and recovery after a delivery failure.

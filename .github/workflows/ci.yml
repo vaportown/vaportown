@@ -129,6 +129,8 @@ jobs:
             sections: coastal,typography
           - label: orbit
             sections: orbit
+          - label: spaces
+            sections: spaces
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -154,7 +156,13 @@ jobs:
           else
             npx --no-install playwright-core install --with-deps chromium
           fi
+      - name: Verify browser signing, private collections, and invitations
+        if: matrix.label == 'spaces'
+        env:
+          VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-spaces
+        run: npm run test:spaces
       - name: Verify ${{ matrix.label }} navigation shard
+        if: matrix.label != 'spaces'
         env:
           VAPOR_URL: http://127.0.0.1:4173
           VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}

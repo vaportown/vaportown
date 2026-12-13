@@ -23,3 +23,5 @@ export * from "./buildlog-velocity.js";
 export * from "./storage-report.js";
 export * from "./vision.js";
 export * from "./vocab-render.js";
+export * from "./portable-app.js";
+export * from "./spaces.js";

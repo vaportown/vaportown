@@ -932,8 +932,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The revised ledger describes the citation check. The website check at d424214 validated reference IDs and retired terms and lowered one count. The existing trail.identity.one-per-session example and its negative controls are unchanged. Implementation status remains a separate release decision.",
-    "fingerprint": "52636e7eb2910f4ccd415c933ea410516c586863283d44393158dd26bae98c1f"
+    "evidence": "In Vapor Spec at 09617bd, show trail.identity.one-per-session returned the rule for one trail per session, components trail and core, and behaviour/trail.md line 9. The cited d424214 has the same rule there. All ten Markers tests in test_product.py passed, including rejection of an unknown ID and stale and future versions.",
+    "fingerprint": "c6d118a873c1092b0ee97105888926a300205d3a70d093f84760babc37da959c"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1082,8 +1082,8 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The library is a hypothetical case. The Field description at d424214 includes project discussions. Saving a Forum reply as a project decision is available. The archive labels the wider reading collection and direct exchange of workflows separately. The loan file contains only weekday names and a weekly calendar. The README separates published troubleshooting examples from the built-in project threads. The link to the Forum repository describes host functionality.",
-    "fingerprint": "4d5901928b790ebab57b96e6878ad7bd4f295148a225f39adbe1d45df214cab3"
+    "evidence": "The glossary and decisions 1310 and 1311 at 09617bd separate the app definition from its source, permissions, and records. The Vapor agent guide at 09db94e describes project threads and host search. The Forum example keeps the project decision there. The issue list illustrates the design for exchanging a definition. It gives no one access to the issues.",
+    "fingerprint": "d3c14e163e4ed2fb3ad91e50053f8640ac1602e5a24fb10c842e46cb061302cf"
   },
   "work.missions": {
     "assessment": "supported",

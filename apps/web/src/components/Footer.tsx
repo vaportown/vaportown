@@ -42,6 +42,7 @@ export function Footer() {
             </div>
             <ul className="footer-links">
               <li><Link to="/workflows">Workflows</Link></li>
+              <li><a href="/spaces/">Spaces</a></li>
               {DOC_PAGES.map((doc) => (
                 <li key={doc.slug}>
                   <Link to="/docs/$slug" params={{ slug: doc.slug }}>

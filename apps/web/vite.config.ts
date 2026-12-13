@@ -51,6 +51,7 @@ export default defineConfig(async () => {
           rollupOptions: {
             input: {
               index: fileURLToPath(new URL("./index.html", import.meta.url)),
+              spaces: fileURLToPath(new URL("./spaces/index.html", import.meta.url)),
               "not-found": fileURLToPath(new URL("./404/index.html", import.meta.url)),
             },
           },
