@@ -303,8 +303,8 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.26\";",
-      "after": "export const CLI_VERSION = \"0.7.27\";",
+      "before": "export const CLI_VERSION = \"0.7.27\";",
+      "after": "export const CLI_VERSION = \"0.7.26\";",
       "expect": [
         "cli.approvals",
         "cli.commands",
@@ -318,8 +318,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.30\";",
-      "after": "export const MAC_VERSION = \"0.14.29\";",
+      "before": "export const MAC_VERSION = \"0.14.31\";",
+      "after": "export const MAC_VERSION = \"0.14.30\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -2093,7 +2093,8 @@
       "after": "const FRESH_SECS: u64 = 30 * 60;",
       "expect": [
         "pool.ranking",
-        "pool.local"
+        "pool.local",
+        "cli.harness"
       ],
       "expectBroken": [],
       "repository": "vapor"
@@ -3792,8 +3793,8 @@
     "continuation.ignore-switch": {
       "repository": "vapor",
       "path": "crates/vapor/src/swap.rs",
-      "before": "let next_action = if exit_requested || !policy.enabled {",
-      "after": "let next_action = if exit_requested {",
+      "before": "let next_action = if exit_requested || !policy.enabled || reminder_owns_frame {",
+      "after": "let next_action = if exit_requested || reminder_owns_frame {",
       "expect": [
         "cli.continuation"
       ],
@@ -3887,8 +3888,8 @@
     "citation.forge-client": {
       "kind": "document",
       "path": "apps/web/src/data/comparisons.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2703-L2717",
-      "after": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2704-L2717",
+      "before": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2927-L2941",
+      "after": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2928-L2941",
       "expect": [
         "cli.forge-actions"
       ]
@@ -3896,8 +3897,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3817-L3838",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3818-L3838",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3995-L4016",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3996-L4016",
       "expect": [
         "cli.handoff"
       ]
@@ -3923,8 +3924,8 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2603-L2683",
-      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2604-L2683",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2607-L2687",
+      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2608-L2687",
       "expect": [
         "rex.rules"
       ]
@@ -3942,8 +3943,8 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1109-L1177",
-      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1110-L1177",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
+      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1112-L1179",
       "expect": [
         "cli.approvals"
       ]
@@ -5833,8 +5834,8 @@
     "forges.patch-support": {
       "repository": "vapor",
       "path": "crates/vapor-core/src/forge.rs",
-      "before": "land_watch_and_checks: \"Watch patchset status (--no-merge)\"",
-      "after": "land_watch_and_checks: \"Watch and apply patchsets\"",
+      "before": "land_watch_and_checks: \"Patchset, no build rows\"",
+      "after": "land_watch_and_checks: \"Patchset and build checks\"",
       "expect": [
         "cli.forge-actions",
         "cli.forges"
@@ -11126,6 +11127,163 @@
       "expect": [
         "cli.harness",
         "cli.missions"
+      ]
+    },
+    "weekly.bundle": {
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "https://github.com/vaportown/vapor/releases/tag/v0.7.27",
+      "after": "https://github.com/vaportown/vapor/releases/tag/v0.7.25",
+      "expect": [
+        "trail.weekly-study"
+      ],
+      "expectBroken": [
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.missing-price": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Count it as unpriced",
+      "after": "Count it as free",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.dates": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "2026-12-06",
+      "after": "2026-12-01",
+      "expect": [
+        "trail.install",
+        "trail.weekly-study",
+        "trail.commands"
+      ]
+    },
+    "launch.held": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "(1 held). Run `vapor harness ls`",
+      "after": "(1 optional). Run `vapor harness ls`",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-list": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A hold set with `--until` shows as `limited`",
+      "after": "A hold set with `--until` shows as `held`",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-state": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "Some(at) => AccountReadiness::Limited {",
+      "after": "Some(at) => AccountReadiness::Held {",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-reason": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "|| timed_hold(readiness)",
+      "after": "|| false",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.timed-expiry": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "} if reason == LIMIT_SEEN || reason.starts_with(HELD_UNTIL) => Some(*at),",
+      "after": "} if reason == LIMIT_SEEN => Some(*at),",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.held-source": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "parts.push(format!(\"{held} held\"));",
+      "after": "parts.push(format!(\"{held} paused\"));",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "rotation.queued": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.read.load(Ordering::SeqCst) == observed",
+      "after": "self.input.flushed.load(Ordering::SeqCst) == observed",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "forges.retry-example": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-multi-forge-pr-shepherd.tsx",
+      "before": "The integration job fails and the pipeline requires it",
+      "after": "The integration job is optional",
+      "expect": [
+        "cli.forge-actions"
+      ]
+    },
+    "forges.retry-fixture": {
+      "repository": "vapor",
+      "path": "crates/vapord/tests/fixtures/vcr/gitlab_mr_inspect.json",
+      "before": "\\\"allow_failure\\\":false",
+      "after": "\\\"allow_failure\\\":true",
+      "expect": [
+        "cli.forge-actions"
+      ]
+    },
+    "rotation.stalled": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-rex-and-vapor.tsx",
+      "before": "stays out of date after the write finishes",
+      "after": "can be used after the write finishes",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "forges.pipeline-summary": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/forge_client.rs",
+      "before": "failed_check = Some(\"pipeline\".to_owned());",
+      "after": "failed_check = None;",
+      "expect": [
+        "cli.forge-actions"
+      ]
+    },
+    "forges.pipeline-example": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-multi-forge-pr-shepherd.tsx",
+      "before": "Leave the job optional",
+      "after": "Make the job required",
+      "expect": [
+        "cli.forge-actions"
+      ]
+    },
+    "launch.ready-weekly": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Vapor can skip a ready harness when its weekly allowance is full.",
+      "after": "Vapor always selects a ready harness.",
+      "expect": [
+        "cli.harness"
+      ]
+    },
+    "launch.signed-out-label": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "AccountReadiness::SignedOut => \"signed_out\",",
+      "after": "AccountReadiness::SignedOut => \"signed out\",",
+      "expect": [
+        "cli.harness"
       ]
     }
   }

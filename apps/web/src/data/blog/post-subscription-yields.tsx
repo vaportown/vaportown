@@ -218,9 +218,13 @@ vapor trail helper-receipt <<'JSON'
 JSON
 \`\`\`
 
-Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) and the standalone [Trail 0.6.7 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) returned \`"microfuel":null\` for that name. Both used December 6 rates.
+With [Vapor 0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), we got \`"microfuel":null\`. Count it as unpriced. A missing price can leave a gap in the total.
 
-The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs) recognizes the effort suffix. It returned 450,000 microfuel, or **$0.0045**, the same as \`gemini-4-neon\`. Both the standalone release and the December 13 build reported version 0.6.7. Check \`basis\` in \`vapor trail status --json\` and keep the source revision when you build from source.
+Change only the model name to \`gemini-4-neon\` and run it again. We got 450,000 microfuel, or **$0.0045**. [Standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same two results.
+
+The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs) recognized the effort suffix and priced both names at $0.0045. It also recognized \`gemini-4-carbon-tiered-high\`. With the same token counts, that request cost $0.006 at reference rates.
+
+The December 13 build and the Trail download in Vapor 0.7.27 both report version 0.6.7. Run \`vapor trail status --json\` and look at the date in \`basis\`. We saw \`2026-12-06\` in the downloads and \`2026-12-13\` in the source build. Keep the rate date and source revision with your results.
 
 **Calculation note.** We separated the Antigravity projections from completed windows and recalculated each 30-day projection from the published amounts. Rounding at the end changes some totals by a dollar or two from the [first edition](${usageStudy.observations}).`,
     },

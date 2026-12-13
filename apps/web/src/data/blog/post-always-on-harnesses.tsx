@@ -106,7 +106,7 @@ vapor mission show release-review
 vapor mission passes release-review
 \`\`\`
 
-An event name alone won’t connect the build system to the host. A script on the host has to send the [signal](https://github.com/vaportown/vapor/blob/v0.7.25/docs/missions.md#decide-when-to-return). To try one pass on a test project, give the build a distinct ID. This can start work and consume fuel.
+An event name alone won’t connect the build system to the host. A script on the host has to send the [signal](https://github.com/vaportown/vapor/blob/v0.7.27/docs/missions.md#decide-when-to-return). To try one pass on a test project, give the build a distinct ID. This can start work and consume fuel.
 
 \`\`\`sh
 vapor mission signal release-review build.finished build-184

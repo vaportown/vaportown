@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CLI_VERSION, MAC_BROWSER_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_VERSION, MAC_BROWSER_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -479,8 +479,19 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
           '~/.local/bin/vapord --state ~/.config/vapor/pool.json', 'export PATH="$HOME/.local/bin:$PATH"'],
         ["/docs/install-and-update-claude-code-codex-and-antigravity", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "[latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)"],
-        ["/docs/getting-started", "# Getting started with Vapor"],
-        ["/blog/agent-tracing-tools", "Trail 0.6.6 from", "standalone Trail 0.6.7", "Both readers priced the retry at 1.96 fuel"],
+        ["/docs/getting-started", "# Getting started with Vapor",
+          `Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}`,
+          `The standalone CLI examples below use ${CLI_VERSION}`],
+        ["/docs/quota-errors-and-limit-troubleshooting",
+          "> ``error: No eligible harness for `codex` (1 held). Run `vapor harness ls` to check availability.``",
+          "| `held` | `held` or `limited` |", "`--until`",
+          "| `at limit` | `limited` or `ready` |", "| `signed out` | `signed_out` |"],
+        ["/blog/agent-tracing-tools", "The retry cost 1.96 fuel", "standalone Trail 0.6.7",
+          "Trail 0.6.6 in [Vapor 0.7.26]", "/blog/subscription-yield-measured-locally#rate-check"],
+        ["/blog/subscription-yield-measured-locally", "gemini-4-neon-xhigh", '`"microfuel":null`',
+          "$0.0045", "$0.006", "`vapor trail status --json`", "`2026-12-06`", "`2026-12-13`"],
+        ["/blog/multi-forge-pr-shepherd-and-btw-messaging", "vcr_replays_all_ten_forge_families_offline",
+          "forge_client.rs#L2707-L2711", "forge_client.rs#L2297-L2326", "gitlab_mr_inspect.json", '`Some("pipeline")`', '`Some("integration")`', "`head_pipeline`", "`None`"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],

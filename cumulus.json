@@ -823,7 +823,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -1014,7 +1014,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -1166,7 +1166,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -1664,7 +1664,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.30\";"
+          "line": "export const MAC_VERSION = \"0.14.31\";"
         },
         {
           "repository": "mac",
@@ -1913,12 +1913,12 @@
         {
           "repository": "vapor",
           "path": "scripts/stage-trail.sh",
-          "line": "version=0.6.6"
+          "line": "version=0.6.7"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/trail.rs",
-          "line": "pub const EXECUTABLE: &str = \"vapor-trail-0.6.6\";"
+          "line": "pub const EXECUTABLE: &str = \"vapor-trail-0.6.7\";"
         },
         {
           "repository": "vapor",
@@ -1988,7 +1988,9 @@
         "To measure session usage with Vapor Trail",
         "Get Vapor Trail",
         "Trail companion bundled",
-        "Both readers priced the retry"
+        "The retry cost 1.96 fuel",
+        "The December 13 build and the Trail download",
+        "Before comparing reports, run"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -2597,13 +2599,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/swap.rs#L3817-L3838",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/swap.rs#L3995-L4016",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         }
       ],
@@ -2659,8 +2661,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/swap.rs#L3817-L3838",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/swap.rs#L3995-L4016",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -2778,7 +2780,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -2788,12 +2790,28 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "line": "&& router.input_generation() == evidence.input_at_detection"
+          "line": "&& router.input_current(evidence.input_at_detection)"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "line": "&& pending_pty.as_ref().is_some_and(LivePty::output_current);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "fn input_generation(&self) -> u64 {",
+            "end": "self.input.read.load(Ordering::SeqCst) == observed"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "fn snapshots_during_queued_input_stay_stale_after_the_writer_catches_up() {",
+            "end": "fn failed_input_flush_cannot_confirm_a_choice_or_release_an_automated_enter() {"
+          }
         }
       ],
       "targets": [
@@ -2853,7 +2871,8 @@
         "the client you name starts first",
         "At a supported Claude Code or Codex limit",
         "Antigravity uses subscription selection at launch",
-        "Antigravity supports subscription selection at launch"
+        "Antigravity supports subscription selection at launch",
+        "A decision made while that input was waiting"
       ],
       "maxAgeDays": 180
     },
@@ -2995,8 +3014,33 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/forge_client.rs#L2703-L2717",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "range": {
+            "start": "async fn vcr_replays_all_ten_forge_families_offline() {",
+            "end": "async fn vcr_rejects_unmatched_request_without_network_io() {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/tests/fixtures/vcr/gitlab_mr_inspect.json"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "range": {
+            "start": "pub(crate) fn parse_gitlab_mr_observation(",
+            "end": "pub(crate) fn parse_gitlab_search_results("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "line": "fn non_github_merge_method_mappings_cover_all_three_strategies() {"
         }
       ],
       "mentions": [
@@ -3031,9 +3075,22 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/forge_client.rs#L2703-L2717"
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "The first two commands run 29",
+        "vcr_replays_all_ten_forge_families_offline",
+        "The integration job fails and the pipeline requires it",
+        "Keep the integration job’s status",
+        "The assertion fails",
+        "Leave the job optional",
+        "looks for a job that explains the failure",
+        "A failure label on the review",
+        "non_github_merge_method_mappings_cover_all_three_strategies",
+        "checks how merge methods translate",
+        "[third command]",
+        "[fourth command]",
+        "[recorded responses for merge request 42]"
       ],
-      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Trace authentication separately for reads, statuses, and writes. Check host restrictions and each CLI fallback. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation.",
+      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Trace authentication separately for reads, statuses, and writes. Check host restrictions and each CLI fallback. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation. Replay the ten fixtures. In a disposable copy, confirm the GitLab inspector reports integration, then pipeline with the failed job allowed, then no failure when the head pipeline also succeeds. Confirm the merge adapter reads the jobs separately. Compare the method test to each merge request format.",
       "maxAgeDays": 180,
       "targets": [
         {
@@ -3105,7 +3162,7 @@
       "maxAgeDays": 180
     },
     "cli.harness": {
-      "statement": "vapor harness accepts the pool alias. Registering a harness with add requires --id, --provider, and --label.",
+      "statement": "vapor harness accepts the pool alias. Registering a harness with add requires --id, --provider, and --label. On a failed launch the CLI can summarize matching harnesses that are held, at a limit, or signed out. The message can omit the counts. A timed hold counts as held at launch and appears as limited in the list.",
       "sources": [
         {
           "repository": "vapor",
@@ -3132,15 +3189,60 @@
             "start": "retired: \"pool\",",
             "end": "current: \"harness\","
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "fn no_eligible_harness_error(",
+            "end": "\"No eligible harness for `{}` ({}). Run `vapor harness ls` to check availability.\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "fn format_readiness(readiness: &AccountReadiness) -> &'static str {",
+            "end": "AccountReadiness::SignedOut => \"signed_out\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "range": {
+            "start": "pub fn window_limited(window: &QuotaWindow, observed: u64, now: u64) -> bool {",
+            "end": "if reason.starts_with(HELD_UNTIL)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "range": {
+            "start": "pub fn lifts_at(readiness: &AccountReadiness) -> Option<u64> {",
+            "end": "} if reason == LIMIT_SEEN || reason.starts_with(HELD_UNTIL) => Some(*at),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "fn no_eligible_harness_error_summarizes_held_limited_and_signed_out_harnesses() {"
         }
       ],
       "mentions": [
         "vapor harness",
         "vapor pool",
         "A harness is one subscription configured on this host",
-        "A ready count alone"
+        "A ready count alone",
+        "No eligible harness for",
+        "A quota reset won’t lift a manual hold",
+        "The message can omit the counts",
+        "A hold set with",
+        "The launch message counts reasons",
+        "why someone paused the harness",
+        "Vapor can skip a ready harness",
+        "Open that profile in the provider’s client"
       ],
-      "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login.",
+      "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login. Try a launch with an empty pool, an indefinite hold, and a hold set with --until. Check that the last two report held while the list says held and limited respectively. Compare the optional counts with the listing on the same host. Compare every label with the four states in harness ls. Check the ready profile with a full weekly window and confirm the launch counts it at limit.",
       "maxAgeDays": 180
     },
     "cli.daemon": {
@@ -3168,8 +3270,8 @@
           "path": "README.md",
           "repository": "vapor",
           "range": {
-            "start": "On **Linux**, start the daemon in a terminal. Leave it running and use a second terminal for the commands below.",
-            "end": "vapord --state ~/.config/vapor/pool.json"
+            "start": "On **Linux without a systemd user session**, open a second terminal and run the daemon there. The full path works even if that shell has a different `PATH`.",
+            "end": "~/.local/bin/vapord --state ~/.config/vapor/pool.json"
           }
         },
         {
@@ -3523,8 +3625,11 @@
         },
         {
           "repository": "vapor",
-          "path": "README.md",
-          "contains": "`session_started`, `session_ended`, `limit_hit`, `handoff_committed`"
+          "path": "docs/extensions.md",
+          "range": {
+            "start": "| `session_started`, `session_ended` | Observe the beginning or end of a wrapped session |",
+            "end": "| `limit_hit`, `handoff_committed` | Distinguish reaching a usage limit from switching to another harness |"
+          }
         },
         {
           "repository": "vapor",
@@ -3563,7 +3668,7 @@
           "path": "docs/extensions.md",
           "range": {
             "start": "### Naming sessions",
-            "end": "### Changing a built-in: eject and edit"
+            "end": "### Change the built-in session namer"
           }
         },
         {
@@ -3601,7 +3706,7 @@
         {
           "path": "docs/extensions.md",
           "repository": "vapor",
-          "line": "macOS applies a Seatbelt profile; Linux x86_64 and ARM64 require Landlock ABI 3 or newer and seccomp filters. An unavailable policy fails the invocation before executing the plugin. Manifests opt in by adding the `sandbox` field."
+          "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest."
         },
         {
           "repository": "vapor",
@@ -4001,7 +4106,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.30\";"
+          "line": "export const MAC_VERSION = \"0.14.31\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -4048,7 +4153,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.30 includes Browser 0.9.2"
+        "0.14.31 includes Browser 0.9.2"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -5264,7 +5369,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.30\";"
+          "line": "export const MAC_VERSION = \"0.14.31\";"
         }
       ],
       "terms": [
@@ -5776,7 +5881,7 @@
         {
           "path": "docs/harness-sign-in.md",
           "repository": "vapor",
-          "line": "| `VAPOR_AUTO_RENEW_SIGN_IN=0` | Turns automatic renewal off. Vapor opens the notification within 3 days of expiry instead, and `vapor harness renew` still works. |"
+          "line": "| `VAPOR_AUTO_RENEW_SIGN_IN=0` | Ask for attention within three days of expiry and leave renewal to you. You can use `vapor harness renew` manually. |"
         },
         {
           "repository": "mac",
@@ -7364,7 +7469,7 @@
         {
           "repository": "vapor",
           "path": "README.md",
-          "contains": "Each tab tiles up to four panes"
+          "contains": "Each tab holds up to four panes by default."
         },
         {
           "repository": "vapor",
@@ -7476,7 +7581,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/state.rs#L2603-L2683",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/state.rs#L2607-L2687",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         }
       ],
@@ -7493,7 +7598,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapord/src/state.rs#L2603-L2683",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/state.rs#L2607-L2687",
         "/v1/routing"
       ],
       "terms": [
@@ -7910,7 +8015,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         }
       ],
@@ -7928,7 +8033,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -8326,7 +8431,7 @@
         {
           "repository": "vapor",
           "path": "README.md",
-          "contains": "Every CLI connects directly to its provider using the credentials already stored on your machine"
+          "contains": "The coding client talks directly to its provider. Routing selects a local sign-in."
         }
       ],
       "mentions": [
@@ -8594,7 +8699,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -8665,13 +8770,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/approvals.rs#L77-L183",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/approvals.rs#L77-L183",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/command.rs#L1109-L1177",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/command.rs#L1111-L1179",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         }
       ],
@@ -8692,8 +8797,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/approvals.rs#L77-L183",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/command.rs#L1109-L1177",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/approvals.rs#L77-L183",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/command.rs#L1111-L1179",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -10550,7 +10655,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         }
       ],
@@ -10571,7 +10676,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -11044,7 +11149,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         }
       ],
       "mentions": [
@@ -12203,7 +12308,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -12233,7 +12338,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-store/src/local_health/report.rs#L409-L416"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-store/src/local_health/report.rs#L409-L416"
         },
         {
           "repository": "vapor",
@@ -12311,7 +12416,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.26\";"
+          "line": "export const CLI_VERSION = \"0.7.27\";"
         },
         {
           "repository": "vapor",
@@ -13750,7 +13855,7 @@
     },
     "trail.weekly-study": {
       "statement": "The December 13 field report uses completed Claude and Codex meters, partial Google readings, and separate December 3 model estimates. Both receipt examples name their rate snapshots.",
-      "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it.",
+      "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it. Compare the reported basis from the named downloads and the dated source. With the same token counts, check each effort suffix, both base names, and an unknown suffix.",
       "sources": [
         {
           "path": "apps/web/src/data/blog/subscription-study.ts",
@@ -13806,6 +13911,11 @@
           "path": "apps/web/src/data/blog/subscription-study.ts",
           "contains": "https://github.com/vaportown/vapor-trail/blob/v0.6.7/data/benchmarks.json",
           "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.7/data/benchmarks.json"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.27",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.27"
         }
       ],
       "mentions": [
@@ -13831,7 +13941,12 @@
         "December 13 build",
         "the same allowance every week for 30 days",
         "We paired usage readings",
-        "The mixed Claude subscription projects"
+        "The mixed Claude subscription projects",
+        "Count it as unpriced",
+        "The December 13 build and the Trail download",
+        "gemini-4-carbon-tiered-high",
+        "Change only the model name",
+        "Before comparing reports, run"
       ]
     }
   }

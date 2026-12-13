@@ -718,6 +718,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
           "Start with the [sample retry](/blog/agent-tracing-tools) if you want to inspect a report before indexing your own sessions. " +
           "For your own usage, use the Vapor Trail companion bundled with the [Vapor CLI](/download). " +
           "One fuel represents one US cent at reference API rates.",
+          "Before comparing reports, run `vapor trail status --json`. Record the rate date in `basis` and check how many calls have a price. Two builds can print the same version and recognize different model names. [Try the same request with two names](/blog/subscription-yield-measured-locally#rate-check).",
           "The default sync indexes usage metadata without saving prompt text or final answers for new exchanges. To read a turn once, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the local source in memory.",
           "Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
           "Check the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
@@ -763,7 +764,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L3817-L3838) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L3995-L4016) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -947,7 +948,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2603-L2683) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2607-L2687) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -1276,7 +1277,7 @@ Open      Ask the owner before changing the public error format`,
         paragraphs: [
           // claim[cli.approvals]
           `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183) skips those defaults when it recognizes an explicit client permission setting.`,
-          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1109-L1177) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],
         table: {
@@ -2084,6 +2085,26 @@ vapor trigger firings answer-log`,
               "Inspect the wake condition, estimate, and fuel balance.",
               "Resolve the waiting question or wait for enough [Mission fuel](/docs/missions#fuel).",
             ],
+          ],
+        },
+      },
+      {
+        id: "no-eligible-harness",
+        heading: "Why does Vapor say “No eligible harness”?",
+        paragraphs: [
+          "A quota reset won’t lift a manual hold. We tried to start a session with one test profile for Codex. Whether we paused it for an hour or left the hold open, Vapor 0.7.27 gave us the same message.",
+        ],
+        markdown: [
+          "> ``error: No eligible harness for `codex` (1 held). Run `vapor harness ls` to check availability.``",
+          "Run `vapor harness ls` on the host where the launch failed. The launch message counts reasons to skip a harness. The list shows the saved state of each profile.",
+          "The message can omit the counts. If there’s no row for that provider, [check the sign-ins on this host](/docs/getting-started).",
+        ].join("\n\n"),
+        table: {
+          headers: ["Launch message", "State in list", "What to check"],
+          rows: [
+            ["`held`", "`held` or `limited`", "An indefinite hold shows as `held`. A hold set with `--until` shows as `limited` and expires at the specified time. Check why someone paused the harness before you resume it."],
+            ["`at limit`", "`limited` or `ready`", "Check the provider’s usage windows and reset times. Vapor can skip a ready harness when its weekly allowance is full."],
+            ["`signed out`", "`signed_out`", "Open that profile in the provider’s client and check the sign-in."],
           ],
         },
       },
