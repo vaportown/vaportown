@@ -204,7 +204,7 @@ export function VelocityDailyLog({
   readonly onToggleSignal: (signal: VelocitySignalId) => void;
   readonly onClearRepo: () => void;
 }) {
-  const [order, setOrder] = useState<"chronological" | "newest">("chronological");
+  const [order, setOrder] = useState<"chronological" | "newest">("newest");
 
   const orderedDays = order === "chronological" ? days : [...days].reverse();
 
@@ -220,17 +220,17 @@ export function VelocityDailyLog({
         <div className="bv-slice-tabs" role="group" aria-label="Day sort order">
           <button
             type="button"
-            aria-pressed={order === "chronological"}
-            onClick={() => setOrder("chronological")}
-          >
-            Beginning → now
-          </button>
-          <button
-            type="button"
             aria-pressed={order === "newest"}
             onClick={() => setOrder("newest")}
           >
             Newest first
+          </button>
+          <button
+            type="button"
+            aria-pressed={order === "chronological"}
+            onClick={() => setOrder("chronological")}
+          >
+            Beginning → now
           </button>
         </div>
         {repoFilter && (
