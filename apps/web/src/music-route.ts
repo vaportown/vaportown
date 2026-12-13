@@ -92,7 +92,7 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "808-drum-machine",
     "808 drum machine",
-    "Edit a kick, snare, and hi-hat pattern on an eight-step grid. Hear one extra kick change the second bar, then save your beat as WAV or MIDI.",
+    "Read an eight-step drum grid, then move one kick in the score. Hear how it changes the second bar and save your beat as WAV or MIDI.",
   ),
   navItem(
     "minor-pentatonic-scale",
@@ -107,7 +107,7 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "e-minor-pentatonic-scale",
     "E minor pentatonic",
-    "Play E, G, A, B, and D on piano. Compare the notes with A minor pentatonic and hear what happens when B takes the place of C.",
+    "Play E, G, A, B, and D on piano. Compare the notes with A minor pentatonic and hear what changes when C replaces B.",
   ),
   navItem(
     "major-pentatonic-scale",
