@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Suspense, useLayoutEffect } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 import {
   Outlet,
   createRootRoute,
@@ -176,22 +176,28 @@ const NotFoundPage = lazyWithRetry(() => import("./routes/NotFoundPage"), "NotFo
 function RouteScroll() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
+  const previous = useRef({ pathname, hash });
   useLayoutEffect(() => {
-    const followFragment = () => {
-      const raw = window.location.hash.slice(1);
-      if (!raw) return;
-      let id = raw;
-      try {
-        id = decodeURIComponent(raw);
-      } catch {
-        // A literal percent sign can also be part of an element ID.
+    const moved = previous.current.pathname !== pathname || previous.current.hash !== hash;
+    previous.current = { pathname, hash };
+    // During a client navigation the address bar can still contain the previous
+    // guide's fragment. Use the destination that rendered this outlet.
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      if (moved) {
+        document.querySelector<HTMLElement>(".docs-header h1[tabindex]")?.focus({ preventScroll: true });
       }
-      document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
-    };
-    if (window.location.hash) followFragment();
-    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    window.addEventListener("hashchange", followFragment);
-    return () => window.removeEventListener("hashchange", followFragment);
+      return;
+    }
+    let id = hash;
+    try {
+      id = decodeURIComponent(hash);
+    } catch {
+      // A literal percent sign can also be part of an element ID.
+    }
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+    if (target?.matches(".docs-sidebar")) target.focus({ preventScroll: true });
   }, [pathname, hash]);
   return null;
 }

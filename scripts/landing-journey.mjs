@@ -672,6 +672,37 @@ try {
       assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
       assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");
       assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
+      const index = page.getByRole("complementary", { name: "Documentation navigation" });
+      const start = index.getByRole("link", { name: "Getting started", exact: true });
+      const title = page.locator(".docs-article h1");
+      const formatted = page.getByRole("button", { name: "Formatted", exact: true });
+      // The index stays mounted when a reader chooses the current guide again.
+      for (const visit of ["another guide", "the same guide"]) {
+        await page.getByRole("link", { name: "All guides", exact: true }).click();
+        await page.keyboard.press("Tab");
+        assert.ok(await start.evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/docs/getting-started");
+        await title.filter({ hasText: "Getting started" }).waitFor();
+        assert.ok(await title.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return el === document.activeElement && rect.top >= 0 && rect.bottom <= innerHeight;
+        }), `Choosing ${visit} must move focus to the visible title.`);
+        await page.keyboard.press("Tab");
+        assert.ok(await formatted.evaluate(el => el === document.activeElement));
+      }
+      const next = page.locator(".docs-article .pager-card-next");
+      const destination = await next.getAttribute("href");
+      await next.press("Enter");
+      await page.waitForURL(url => url.pathname === destination);
+      assert.ok(await title.evaluate(el => el === document.activeElement));
+      await page.keyboard.press("Tab");
+      assert.ok(await formatted.evaluate(el => el === document.activeElement));
+      await page.goBack();
+      await page.goBack();
+      assert.ok(await index.evaluate(el => el === document.activeElement));
+      await page.keyboard.press("Tab");
+      assert.ok(await start.evaluate(el => el === document.activeElement));
     }
     if (path === "/harness") {
       await page.getByRole("tab", { name: "Two machines", exact: true }).click();

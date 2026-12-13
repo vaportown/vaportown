@@ -101,6 +101,17 @@ export async function assertVerticalAlignment(page, scope = null) {
   return offCenter;
 }
 
+// A page can fit horizontally while a long index pushes its title several screens down.
+export async function assertGuide(page, label) {
+  await assertSyntaxHighlighting(page, label);
+  await assertViewport(page, page.locator(".docs-article h1"));
+  const sidebar = page.locator(".docs-sidebar");
+  const jump = page.getByRole("link", { name: "All guides", exact: true });
+  const stacked = await sidebar.evaluate(node => getComputedStyle(node).position === "static");
+  assert.equal(await jump.isVisible(), stacked, label);
+  if (stacked) assert.equal(await jump.getAttribute("href"), "#" + await sidebar.getAttribute("id"), label);
+}
+
 export async function assertViewport(page, locator) {
   await page.evaluate(() => document.fonts.ready);
   const selector = await locator.evaluate((el, attr) => {

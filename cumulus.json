@@ -477,12 +477,12 @@
           "repository": "vlint",
           "path": "package.json",
           "pointer": "/version",
-          "equals": "0.9.2"
+          "equals": "0.9.3"
         },
         {
           "path": "package.json",
           "pointer": "/devDependencies/@vaportown~1vlint",
-          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.2/vaportown-vlint-0.9.2.tgz"
+          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz"
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",

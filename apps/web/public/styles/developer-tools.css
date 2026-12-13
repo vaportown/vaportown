@@ -51,22 +51,9 @@
   .dev-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 
-.vlint-docs .docs-sidebar { grid-area: 1 / 1; }
-.vlint-docs .guide-jump { display: none; }
 .vlint-cell {
   padding: 8px 10px;
   border-bottom: 1px solid var(--rule);
-}
-
-@media (max-width: 980px) {
-  .vlint-docs .docs-sidebar {
-    grid-area: auto;
-    border-top: 1px solid var(--rule);
-    border-bottom: 0;
-    padding: 18px 0 0;
-  }
-
-  .vlint-docs .guide-jump { display: inline-flex; }
 }
 
 @media (max-width: 640px) {

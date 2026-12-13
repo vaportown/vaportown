@@ -836,8 +836,8 @@
   "tools.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 including the large text limits and exceptions. The two teal ratios were 4.55067 and 4.49905. The gray and black pair gave 5.924 in either order and signed scores of −38.6 and +41.0 Lc. The alpha input failed. The theme and export tests changed the rust pair from 4.94 to 5.16 and the passing count from 109 to 110. Inverting the APCA sign, rounding across a cutoff, or changing the red coefficient in relative luminance triggered the review.",
-    "fingerprint": "77e1d6ba34fd7baa1086bd0786fc1c71e599f512ab34cffa54b0e847c4330460"
+    "evidence": "Read criteria 1.4.3 and 1.4.6 in WCAG 2.1 and 2.2, including large text and exceptions. All nine theme tests passed. The two teal ratios were 4.550670 and 4.499047. Reversing gray and black kept 5.924:1 and changed APCA from −38.6 to +41.0 Lc. The checker rejected alpha. Changing the dark rust ink raised its ratio from 4.94 to 5.16 and the passing count from 109 to 110. The exported test failed before the edit and passed afterward.",
+    "fingerprint": "086a4cabfa3182ceaf2824a355131eda185747737fe337ee22b86bf64c2ebdbc"
   },
   "tools.crawler.agents": {
     "assessment": "supported",
@@ -914,8 +914,8 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.9.2 skill and CI recipe. npm and Bun dry runs of both commands selected Chromium 159.0.8154.6 build 1255. The Ubuntu 24.04 x64 override selected the Linux download. Playwright 1.65.1 resolved that version on the Mac and all six site journeys passed.",
-    "fingerprint": "6a8759bdd27c0eb7e2577d5ffc21fd7955c1dc1a6294f9948aa0f79d3e3230f7"
+    "evidence": "Compared the vlint 0.9.3 skill and CI guide with the installed Playwright 1.65.1 CLI. npm and Bun dry runs with and without --with-deps selected Chromium 159.0.8154.6 and its headless shell at revision 1255, plus FFmpeg 1013. The Ubuntu 24.04 x64 override selected Linux downloads. Playwright’s Linux dependency list includes fonts, Xvfb, and Chromium libraries.",
+    "fingerprint": "0d06bf19a804a2d76d6b5c01e041317f096299768deed31dfbe7cc94a982b4cf"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -938,8 +938,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Chromium 159.0.8154.6, both vlint walks completed seven checkpoints. The manifesto walk exercised six proposals, the return calendar, a 1975 source, prompt filtering, phone width, and retry. The buildlog walk covered chart controls, source filters, and failure recovery. This is the interface replay the status row describes.",
-    "fingerprint": "0bcadb2c05dfd08a7a9c4732fc1ba0c4f5d9c4afc8ec08f344b882c73ac03038"
+    "evidence": "All 39 installed files matched the 0.9.3 release tarball. On Chromium 159.0.8154.6 with playwright-core 1.65.1, look opened a loopback URL without a project. The receipt reached 356px in the 320px view and fit the 390px view. The guide’s paper and shipping states passed at both widths. Without states, check, snap, and diff each exited 2. With the fitted receipt all three exited 0 and diff found two unchanged views. A TypeScript config imported relative views and selected the first by default and both with --at all. The release help and README at c7638ee8 match the guide. I exercised app.command, timeout, storage, session, cookies, and accept.",
+    "fingerprint": "b8c400178eafb53e0fa96efb01184fe0a4293dcec39bac9684f6f6d1ae998d02"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -950,20 +950,20 @@
   "tools.vlint.exit": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With vlint 0.9.2, look exited 0 on the overflowing receipt. Check exited 1 there and 0 on fitted. A wrong total and a missing replay image each exited 1. A bad flag exited 2 and an absent static directory exited 3. Only the guide’s matching footer.receipt-end exception passed. Changing its selector or kind failed and a full text check reported both unused entries.",
-    "fingerprint": "0c806f8f5ed4bafc6934c51ba1a5b01ef75b1f8fefd6c66597fe23ad4b02ce1c"
+    "evidence": "On the same overflowing receipt, vlint 0.9.3 look exited 0 and check exited 1. Fitted passed. A wrong total, missing image, and empty image each made walk exit 1. A bad flag exited 2 and an absent static directory exited 3. The footer.receipt-end exception accepted edge-sliver. Changing either the selector or the finding failed, and a full check listed both unused entries.",
+    "fingerprint": "21827872cf5d67b13111a6c54cb9dfea526a70af6e0821a6ff9b47a9566e3344"
   },
   "tools.vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared all 27 summaries with the 0.9.2 reference, inspector, observer, contrast code, and browser test assertions. The release, site, and contract name each kind once in the same order. The size retry can produce busy. The overlay check recognizes nodes in the document. The combobox check includes an option outside its list.",
-    "fingerprint": "fce85b3358e505c27309c80586ec8ce0f55110e51dfb48de81f66b7dd888cfc7"
+    "evidence": "All 27 finding names and summaries agreed across the vlint page and findings guide in HTML and Markdown and matched the 0.9.3 rules and examples at c7638ee8. The broken receipt produced page-scroll at 320px and the fitted receipt passed. Chromium 159 flagged only Third build in both example views. A stretched PNG and a hidden Vite overlay produced image and error-overlay. The 24px, SVG, and contain controls passed. Both images and the outline showed a fixed dialog opened by expect.",
+    "fingerprint": "aadb0ce01bdb864e07e2cdefdb0fbee0ff65c6d13bebf4c7a3185d467baa1a92"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "vlint 0.9.2 on Chromium 159 measured the same gaps before and after scrolling at 1440×900 and 390×844. The four variants gave 3, 2, 2, and 1 findings. Removing the margin made both gaps 10px. Removing body padding eliminated the strip. Footer x=0 versus article x=10 left band-alignment. A scoped look omitted edge-sliver. An 80px footer triggered at gaps 2 and 32, with no finding at 1 or 33 or for a 79px footer.",
-    "fingerprint": "5d62a83562d76c328d13116849e0bfce8cfe5121c652d1fb78fd455b102d1660"
+    "evidence": "With vlint 0.9.3 at 1440×900 and 390×844, scrolling 150px preserved the gaps. The four layouts produced 3, 2, 2, and 1 findings. Removing the margin changed 20/10px to 10/10px. Removing padding cleared the strip. The full-width footer at x=0 beside 10px insets kept band-alignment. Scoped inspection omitted edge-sliver. The 80px footer triggered at gaps of 2 and 32px, with no finding at 1 or 33px or for a 79px footer.",
+    "fingerprint": "95b2d436edf8838dea1a66b68a74bb74b80f5a12615153569c27888500b9dec8"
   },
   "tools.vlint.images": {
     "assessment": "supported",
@@ -974,8 +974,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "GitHub verified the 0.9.2 tarball. Its SHA-256 starts with 59f70c7a. The package declares MIT, Node 22.18 or later, and playwright-core 1.58 or later. The project lock installed 1.65.1 and the CLI printed 0.9.2. Help, doctor, and the Chromium journeys ran with the installed copy.",
-    "fingerprint": "45568ad7e53ff12d1c07bb1c39dc16b04586b5ddfa8000411aa5b84429671312"
+    "evidence": "All 39 installed vlint files matched the 0.9.3 release archive with SHA-256 beginning 40425ee9. The package declares MIT, Node 22.18 or later, and playwright-core 1.58 or later. The project lock resolved Playwright 1.65.1. The installed CLI printed 0.9.3, displayed help, and ran the receipt checks and delivery journey on Chromium 159.",
+    "fingerprint": "eff084f6e8a9da416dab5049d946c2fc41a79aa1be3ded7448d4035ae46592f0"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -986,26 +986,26 @@
   "tools.vlint.limits": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In vlint 0.9.2 on Chromium 159, a 12,474px page gave a 12,000px PNG, 12 JSON findings and ten text rows plus two more. A faint label at y=12,320 appeared only in the outline. A late layout change refreshed the 1,282px PNG, footer coordinate, outline, and price contrast finding. Guards against repeated steps and assertions passed. Two size changes or a failed replacement read gave busy without a full image or contrast result.",
-    "fingerprint": "e32d1e05b7908dea81ee9058e3fecf0c70015b0b23574443964a29464522023e"
+    "evidence": "On a 390 by 12,800px fixture, vlint 0.9.3 saved a 390 by 12,000px full image. JSON reported twelve identical faint labels. The text report named ten and counted two more. A label at 12,384px stayed outside the contrast sample. One height change refreshed the outline and both images, moved the footer to 1,416px, and measured the new price at 1.9:1. Two changes produced busy, the second outline and viewport image, and no contrast sample or full image. Each case ran its step and assertion once.",
+    "fingerprint": "104f44c6c1e150faf069bec744ce70810d8b753d3cc4fe5a02d115a28f4b3ef4"
   },
   "tools.vlint.pixels": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the guide’s labels.html with vlint 0.9.2 on Chromium 159. Only Third build triggered on desktop and phone. Computed ratios were 4.550670, 4.499047, and 4.397806 on white. The latter two fall below 4.5, and only the third falls below the 4.45 reporting threshold in src/contrast.ts.",
-    "fingerprint": "342793f2ae28cd19f84aa0fd5933228ed1b0a2c28bbf505cf99d2115b6399e50"
+    "evidence": "Compared the HTML and Markdown guides. With vlint 0.9.3 on Chromium 159, only Third build triggered at desktop and phone widths. The ratios were 4.550670, 4.499047, and 4.397806. The last two fall below 4.5 and only the third crosses the 4.45 threshold in contrast.ts. Both widths flagged the fixed dark SVG label at 1:1 and passed the currentColor edit and light control.",
+    "fingerprint": "7970ebc204c52aa7795520f731b02fd8571f3787756efd038d8ccf4991dd1abb"
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In vlint 0.9.2 and Chromium 159.0.8154.6 the receipt reached 356px, extending 36px beyond the narrow viewport and 19px for its heading. Fitted widths were 288 and 340px. The 354, 355, 356, and 372px probes returned 356, 356, 356, and 372. Only the first reported 2px of overflow. After reading the map I inspected all three delivery images. Each showed $18 plus $4 and a $22.00 total. Shipping opened the estimate and Enter closed it. A $21 total failed the replay.",
-    "fingerprint": "02eb9180aa0b4b94388bafb555f663fe503628524011f599bbb8d5b2ebc00437"
+    "evidence": "The four published files matched the vlint 0.9.3 replay. At 320px, the receipt reached 356px and the heading ran 19px past the edge. Fitted widths were 288 and 340px. At 354, 355, 356, and 372px the gaps to the right edge were −2, −1, 0, and 16px. Only 354px triggered page-scroll. All three images showed $18 plus $4 totaling $22.00. Shipping opened the estimate and Enter closed it with visible focus. Changing the total to $21.00 failed the replay.",
+    "fingerprint": "9fc9e3231cec3c382d88b4bf3c7a004dfd162f1d011de62d5e23f2a71cba5c46"
   },
   "tools.vlint.requests": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The vlint 0.9.2 request judge passed all 32 combinations of app origin, deployment, reply, block, and allow. In Chromium 159 two local endpoints distinguished a blocked direct script and blocked redirect from two redirects that reached a host allowed by path or by another state. All four produced outside findings. The second endpoint received only the two redirected requests.",
-    "fingerprint": "cfddd69afb61d1e8e04445ee78186c4c29316fd29167f6c31c5ec77f07fd755a"
+    "evidence": "The vlint 0.9.3 request judge passed all 32 combinations of origin, deployment, reply, block, and allow. A method-specific path beat a broader reply. On a deployment, same-app requests followed block or app rules. In Chromium 159 the direct CDN request received its reply. Redirecting through /avatar produced a request finding because routing missed the later hop. The release code reports unexpected redirects as outside even when a shared host permission lets them through.",
+    "fingerprint": "58d38927816c8c60aa23381519ccfc6a9c01891ae968455397962a195c3fa2e4"
   },
   "trail.commands": {
     "assessment": "supported",
