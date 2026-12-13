@@ -805,8 +805,8 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
                 {m.stages.map((st) => (
                   <li key={st.step}>
                     <strong>{st.step}</strong> ({st.actor})
-                    <code>{st.command}</code>
                     <small>{st.verification}</small>
+                    <code>{st.command}</code>
                   </li>
                 ))}
               </ul>

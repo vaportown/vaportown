@@ -344,7 +344,7 @@ vapor mission create vaportown-buildlog 'Group related commits, review pull requ
 | 1. Find new work | agent | `npm run buildlog:sync -- --fetch && npm run buildlog:sync-pulls && npm run buildlog:sync-prompts` | Check the repository revision, the merge commit, and the time of the conversation. Keep raw transcripts out of the public files. |
 | 2. Reconcile token and fuel counts | agent | `npm run buildlog:sync-tokens && npm run buildlog:sync-trail` | Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data. |
 | 3. Check the chapters | checker | `npm run buildlog:build && npm run buildlog:check` | Assign each indexed commit once. Build the public copies and verify they match the sources. |
-| 4. Record where to resume | daemon | `vapor mission checkpoint --json-stdin` | The command reads a checkpoint from standard input during a pass. Save the Forum question ID when waiting for an answer. |
+| 4. Record where to resume | agent | `vapor mission checkpoint --json-stdin` | During the local Mission pass, the agent sends the checkpoint on standard input. The daemon records it. Include the Forum question ID when waiting for an answer. |
 
 ### Mission `vaportown-vision` (/vision)
 
@@ -362,9 +362,9 @@ vapor mission create vaportown-vision 'Compare selected prompts with project sou
 | Stage | Actor | Command | Verification |
 | --- | --- | --- | --- |
 | 1. Find source changes | agent | `npm run vision:sync && npm run vision:scan-prompts` | Review candidate excerpts locally. The scan can display private text. It does not publish the excerpts. |
-| 2. Edit the archive | agent | `Edit vision/prompts.json, vision/lineage.json, and vision/manifesto.json` | Keep the author’s words intact. Separate an interpretation from evidence that a feature ships. |
+| 2. Review the proposed edits | agent | `git diff -- vision/prompts.json vision/lineage.json vision/manifesto.json` | Edit the source files, then inspect the changes. Keep the author’s words intact. Separate an interpretation from evidence that a feature ships. |
 | 3. Build and verify | checker | `npm run vision:build && npm run vision:check` | Check links between records, wording, and the generated Markdown and JSON files. |
-| 4. Ask about disputed wording | person | `vapor ask --forum "Should this proposed thesis enter the canonical manifesto?"` | A question in Forum gives the owner a chance to resolve a disagreement before publication. |
+| 4. Only if two interpretations remain, ask the owner | agent | `vapor ask --forum "${question:?Set question to the disputed choice}"` | During the local Mission pass, the agent sets the shell variable question to the choice the owner needs to make. The owner answers in Forum. Skip this step if the sources settle the question. |
 
 ---
 

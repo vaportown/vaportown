@@ -26,6 +26,22 @@ const lineage = JSON.parse(readFileSync(path.join(ROOT, "vision/lineage.json"), 
 const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
 
 describe("vision pure boundary properties", () => {
+  it("assigns pass-only commands to the agent in the active Mission pass", () => {
+    const stages = dataset.missionSubstrate.flatMap(mission => mission.stages);
+    for (const prefix of ["vapor mission checkpoint", "vapor ask --forum"]) {
+      const matching = stages.filter(stage => stage.command.startsWith(prefix));
+      assert.ok(matching.length > 0, prefix);
+      for (const stage of matching) {
+        assert.equal(stage.actor, "agent", stage.command);
+        assert.match(stage.verification, /Mission pass/);
+        if (prefix === "vapor ask --forum") {
+          assert.match(stage.step, /Only if/);
+          assert.match(stage.command, /\$\{question:\?/);
+        }
+      }
+    }
+  });
+
   it("conserves lineage nodes across era partitions", () => {
     const eras: readonly VisionLineageEraId[] = [
       "pioneers",

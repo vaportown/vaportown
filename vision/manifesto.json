@@ -79,9 +79,9 @@
         },
         {
           "step": "4. Record where to resume",
-          "actor": "daemon",
+          "actor": "agent",
           "command": "vapor mission checkpoint --json-stdin",
-          "verification": "The command reads a checkpoint from standard input during a pass. Save the Forum question ID when waiting for an answer."
+          "verification": "During the local Mission pass, the agent sends the checkpoint on standard input. The daemon records it. Include the Forum question ID when waiting for an answer."
         }
       ],
       "forumEscalation": "Ask the owner when a commit could belong to either of two chapters or when a source needs permission. Save the question ID before waiting."
@@ -105,10 +105,10 @@
           "verification": "Review candidate excerpts locally. The scan can display private text. It does not publish the excerpts."
         },
         {
-          "step": "2. Edit the archive",
+          "step": "2. Review the proposed edits",
           "actor": "agent",
-          "command": "Edit vision/prompts.json, vision/lineage.json, and vision/manifesto.json",
-          "verification": "Keep the author’s words intact. Separate an interpretation from evidence that a feature ships."
+          "command": "git diff -- vision/prompts.json vision/lineage.json vision/manifesto.json",
+          "verification": "Edit the source files, then inspect the changes. Keep the author’s words intact. Separate an interpretation from evidence that a feature ships."
         },
         {
           "step": "3. Build and verify",
@@ -117,10 +117,10 @@
           "verification": "Check links between records, wording, and the generated Markdown and JSON files."
         },
         {
-          "step": "4. Ask about disputed wording",
-          "actor": "person",
-          "command": "vapor ask --forum \"Should this proposed thesis enter the canonical manifesto?\"",
-          "verification": "A question in Forum gives the owner a chance to resolve a disagreement before publication."
+          "step": "4. Only if two interpretations remain, ask the owner",
+          "actor": "agent",
+          "command": "vapor ask --forum \"${question:?Set question to the disputed choice}\"",
+          "verification": "During the local Mission pass, the agent sets the shell variable question to the choice the owner needs to make. The owner answers in Forum. Skip this step if the sources settle the question."
         }
       ],
       "forumEscalation": "If the words support two different design goals, ask the owner which one to publish. Keep the answer with the sources for the next pass."
