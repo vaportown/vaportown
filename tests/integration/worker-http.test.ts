@@ -11,6 +11,7 @@ import type {
   D1PreparedStatementLike,
   D1ResultLike,
 } from "@vaportown/db";
+import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
 import { createSoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
 import worker, { type AssetsBinding, type WorkerEnv } from "../../apps/web/src/worker.ts";
@@ -204,17 +205,20 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         Array.from(llmsText.matchAll(/\]\((https:\/\/[^)\s]+)\)/g), (m) => m[1]),
       );
       assert.ok(llmsText.includes("# VAPOR.TOWN"));
-      assert.ok(llmsText.includes("## Products and Comparisons"));
+      assert.match(llmsText, /^## Products and comparisons$/im);
       assert.ok(llmsUrls.has("https://github.com/vaportown/vapor-trail"));
       assert.ok(llmsUrls.has("https://vapor.town/compare.md"));
       assert.ok(llmsUrls.has("https://vapor.town/forum.md"));
       assert.ok(llmsUrls.has("https://vapor.town/llms-full.txt"));
-      assert.ok(llmsText.includes("## Engineering Blog"));
+      assert.match(llmsText, /^## Engineering blog$/im);
       assert.ok(llmsUrls.has("https://vapor.town/blog/measuring-ai-subscription-subsidies.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/formal-verification-and-testing.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/rex-and-the-layer-above-the-harness.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/agent-browsers-and-vapor-browser.md"));
       assert.ok(llmsUrls.has("https://vapor.town/blog/always-on-agent-harnesses-market-map.md"));
+      for (const { slug, indexable } of BLOG_NAV_ITEMS) {
+        if (indexable) assert.ok(llmsUrls.has(`https://vapor.town/blog/${slug}.md`), slug);
+      }
       assert.ok(llmsUrls.has("https://vapor.town/blog/atom.xml"));
       assert.ok(llmsUrls.has("https://vapor.town/forum/claude-code-429-rate-limit-and-5-hour-window-recovery.md"));
 
@@ -414,7 +418,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/", "Run your coding agents on your own hardware"],
         ["/forum", "Forum ships with Vapor. Run `vapor tui` and press `3`"],
         ["/docs/faq", "Vapor for iOS can check a paired host and answer its Forum questions."],
-        ["/app", "Sign in to the free Vapor for iOS app"],
+        ["/app", "Vapor Pro Cloud Relay"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Coding agent transcripts, token costs, and quota runway"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],

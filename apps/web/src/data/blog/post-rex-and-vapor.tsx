@@ -14,7 +14,7 @@ const opening = `You start a review in Claude Code. Halfway through a test run, 
 
 Vapor keeps the original attached to the terminal while it prepares a replacement. Before it changes where your input goes, it checks the original again. In this example, the new turn is a reason to stay.
 
-To see where a session would start on your machine, run these commands with [Vapor installed](/docs/getting-started) and your subscriptions imported. The first shows the available quota. The second starts Claude Code in your current directory.
+To see where a session would start on your machine, run these commands with [Vapor installed](/docs/getting-started) and your subscriptions imported. The first shows how many harnesses are ready and, when available, a forecast for each subscription. The second starts Claude Code in your current directory.
 
 \`\`\`sh
 vapor harness status

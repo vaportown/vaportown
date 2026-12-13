@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { VaporPlume } from "../components/VaporMark";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
+import { reviewNote } from "../data/blog/provenance";
 import type { BlogPostDocument, BlogPostMeta } from "../data/blog/types";
 import "../styles/blog.css";
 
@@ -233,9 +234,7 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">
             <p>
-              <strong>Provenance:</strong> Drafted with AI from the source code
-              and reviewed by {post.review.reviewer} ({post.review.reviewerType}
-              ). Sources verified {post.review.sourceCheckedAt}.
+              <strong>Provenance:</strong> {reviewNote(post.review)}
             </p>
             <div className="vb-meta-group">
               <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>

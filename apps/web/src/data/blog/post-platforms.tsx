@@ -23,7 +23,7 @@ Suppose one subscription has plenty of room in its five-hour window but little l
 
 Vapor keeps [routing decisions in Rust](https://github.com/vaportown/vapor/tree/v0.7.24/crates/vapor-core). The daemon gathers usage readings and applies the decision. The core can evaluate the same inputs in a test without opening a terminal or signing in to a provider.
 
-After launch, the host watches the process. A paired client can lose its connection and return later. That’s different from the host going to sleep. A phone can display the last state it received while the workstation can’t run another command.`,
+For this example, pair the two workstations through [Vapor Pro Cloud Relay](/docs/cloud-relay). After launch, the Linux host watches the process. A paired client can lose its connection and return later. That’s different from the host going to sleep. A phone can display the last state it received while the workstation can’t run another command.`,
   },
   {
     id: "os",

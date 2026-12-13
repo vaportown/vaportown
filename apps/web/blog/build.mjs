@@ -94,7 +94,7 @@ export async function loadBlogBundle() {
   return mod.exports;
 }
 
-function formatPostMarkdown(post) {
+function formatPostMarkdown(post, reviewNote) {
   const header = [
     `# ${post.title}`,
     "",
@@ -104,7 +104,7 @@ function formatPostMarkdown(post) {
     `- **Published:** ${post.publishedAt}`,
     `- **Reading time:** ${post.readingMinutes} min`,
     `- **Canonical URL:** ${CANONICAL_ORIGIN}/blog/${post.slug}`,
-    `- **Provenance:** Drafted with AI from the source code and reviewed by ${post.review.reviewer} (${post.review.reviewerType}). Sources verified ${post.review.sourceCheckedAt}.`,
+    `- **Provenance:** ${reviewNote(post.review)}`,
     "",
     "---",
     "",
@@ -1014,7 +1014,7 @@ export async function prepareBlog() {
 
   const postMarkdownList = [];
   for (const post of BLOG_POSTS) {
-    const md = formatPostMarkdown(post);
+    const md = formatPostMarkdown(post, bundle.reviewNote);
     postMarkdownList.push({ post, md });
     await writeFile(path.join(publicBlogDir, `${post.slug}.md`), md, "utf8");
   }

@@ -647,13 +647,13 @@ export function AgentTranscriptMarketMapFigure() {
    ========================================================================== */
 
 type PrismMode = "turn" | "ceilings";
-type CacheFocus = "seed5m" | "all" | "cold" | "warm";
+type CacheFocus = "seed" | "all" | "cold" | "warm";
 
 interface TurnModelRate {
   readonly freshRateUsdPerM: number;
   readonly coldFuel: number;
   readonly outRateUsdPerM: number;
-  readonly seed5mFuel: number;
+  readonly seedFuel: number;
   readonly id: string;
   readonly provider: string;
   readonly warmFuel: number;
@@ -667,7 +667,7 @@ const TURN_MODELS: readonly TurnModelRate[] = [
     outRateUsdPerM: 10.0,
     warmFuel: 11,
     coldFuel: 30,
-    seed5mFuel: 35,
+    seedFuel: 35,
   },
   {
     id: "claude-opus-5-5",
@@ -676,7 +676,7 @@ const TURN_MODELS: readonly TurnModelRate[] = [
     outRateUsdPerM: 20.0,
     warmFuel: 22,
     coldFuel: 60,
-    seed5mFuel: 70,
+    seedFuel: 70,
   },
   {
     id: "claude-fable-5-2",
@@ -685,7 +685,7 @@ const TURN_MODELS: readonly TurnModelRate[] = [
     outRateUsdPerM: 40.0,
     warmFuel: 42,
     coldFuel: 120,
-    seed5mFuel: 140,
+    seedFuel: 140,
   },
   {
     id: "gpt-6.2-astra",
@@ -694,7 +694,7 @@ const TURN_MODELS: readonly TurnModelRate[] = [
     outRateUsdPerM: 40.0,
     warmFuel: 44,
     coldFuel: 120,
-    seed5mFuel: 140,
+    seedFuel: 140,
   },
 ];
 
@@ -805,7 +805,8 @@ export function TokenToFuelPrismFigure() {
             <strong>Basis and denominator:</strong> Reference prices come from the
             models.dev 2026-12-06 standard-text catalog, bundled with Vapor
             Trail. Each bar prices one 100,000-input, 10,000-output call below
-            the 200K long-context threshold (one request per bar). On{" "}
+            each model’s long-context threshold. The write lasts five
+            minutes for Claude and 30 minutes for GPT. On{" "}
             <code>claude-fable-5-2</code>, a 1-hour cache TTL raises the write step
             to $2.00 (200 fuel).
           </>
@@ -861,10 +862,10 @@ export function TokenToFuelPrismFigure() {
               Cold step: 100k fresh + 10k out
             </TufteChip>
             <TufteChip
-              active={cacheFocus === "seed5m"}
-              onClick={() => setCacheFocus("seed5m")}
+              active={cacheFocus === "seed"}
+              onClick={() => setCacheFocus("seed")}
             >
-              Cache seed: 100k 5m write + 10k out
+              Write 100k, generate 10k
             </TufteChip>
           </div>
 
@@ -882,14 +883,14 @@ export function TokenToFuelPrismFigure() {
                 detail: "claude-opus-5-5 · 2.7x cheaper than cold",
               },
               {
-                label: "Highest 5m cache seed",
+                label: "Highest short write",
                 value: "$1.40 (140 fuel)",
                 detail: "gpt-6.2-astra & claude-fable-5-2",
               },
               {
-                label: "Same-token cost spread",
+                label: "Model and cache spread",
                 value: "12.7x",
-                detail: "$0.11 to $1.40 ($2.00 on 1h TTL)",
+                detail: "$0.11 to $1.40 ($2 for one hour on Fable)",
               },
             ]}
           />
@@ -953,10 +954,10 @@ export function TokenToFuelPrismFigure() {
                 const scale = turnBarMaxW / 140;
                 const warmW = row.warmFuel * scale;
                 const coldW = row.coldFuel * scale;
-                const seedW = row.seed5mFuel * scale;
+                const seedW = row.seedFuel * scale;
                 const dimWarm = cacheFocus !== "all" && cacheFocus !== "warm";
                 const dimCold = cacheFocus !== "all" && cacheFocus !== "cold";
-                const dimSeed = cacheFocus !== "all" && cacheFocus !== "seed5m";
+                const dimSeed = cacheFocus !== "all" && cacheFocus !== "seed";
 
                 return (
                   <g key={row.id}>
@@ -1049,7 +1050,7 @@ export function TokenToFuelPrismFigure() {
                       fill="var(--vb-rust-ink)"
                       opacity={dimSeed ? 0.38 : 1}
                     >
-                      {`5m seed: $${(row.seed5mFuel / 100).toFixed(2)} (${row.seed5mFuel} fuel)`}
+                      {`${row.provider === "OpenAI" ? "30m" : "5m"} write: $${(row.seedFuel / 100).toFixed(2)} (${row.seedFuel} fuel)`}
                     </text>
                   </g>
                 );

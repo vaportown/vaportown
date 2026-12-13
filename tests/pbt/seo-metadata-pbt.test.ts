@@ -511,11 +511,25 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     for (const post of BLOG_NAV_ITEMS) {
       if (post.indexable) assert.ok(index.includes(`href="/blog/${post.slug}"`));
     }
+    for (const [route, entries] of [
+      ["compare", COMPARE_NAV_ITEMS],
+      ["tools", TOOL_NAV_ITEMS],
+      ["models", MODEL_NAV_ITEMS],
+    ] as const) {
+      const directory = get(route);
+      for (const entry of entries) assert.ok(directory.includes(`href="${entry.path}"`), entry.path);
+    }
     for (const route of [
       ...BLOG_NAV_ITEMS.map((item) => "/blog/" + item.slug),
       ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS].map((item) => item.path),
     ]) {
       const page = get(route);
+      if (route.startsWith("/blog/")) {
+        const markdown = readFileSync(path.join(DIST_CLIENT_DIR, route + ".md"), "utf8");
+        const note = markdown.match(/^- \*\*Provenance:\*\* (.+)$/m)?.[1];
+        assert.ok(note, route);
+        assert.ok(page.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").includes(note), route);
+      }
       assert.ok(page.includes(`data-prerendered-route="${route}"`), route);
       assert.equal(page.match(/<h1\b/g)?.length, 1, route);
       assert.ok(page.includes("<h2") && page.includes('href="' + route + '.md"'), route);

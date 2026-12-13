@@ -262,7 +262,7 @@ export function suiteLlmsSection(origin: string): string {
 
 export function blogLlmsSection(origin: string): string {
   const base = trimTrailingSlashes(origin);
-  const lines = ["## Engineering Blog", ""];
+  const lines = ["## Engineering blog", ""];
   for (const post of BLOG_NAV_ITEMS) {
     if (!post.indexable) continue;
     lines.push(`- [${post.title}](${base}/blog/${post.slug}.md): ${post.dek}`);

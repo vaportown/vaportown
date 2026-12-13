@@ -48,7 +48,7 @@ A Codex session with a banked reset may continue on the same subscription. If a 
     label: "Choose by the decision you need to make",
     body: `These products overlap. The table compares the entry point for one code review. It doesn’t assume one product runs inside another.
 
-| Tool | Decision it helps you make | When to pick it |
+| Tool | Decision it helps you make | Better than Vapor at |
 | --- | --- | --- |
 | OpenCode | Which model provider should run this agent? | Using one coding client with your choice of model endpoints |
 | T3 Code | Which agent should take the next turn on this diff? | Reviewing work in a thread that can switch between agents, including OpenCode |

@@ -8,6 +8,7 @@ import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
+import { reviewNote } from "./provenance";
 import type { BlogPostDocument } from "./types";
 
 interface ReadingPageProps {
@@ -31,6 +32,7 @@ function article(path: string, posts: readonly BlogPostDocument[]) {
     body: post.markdownBody,
     headings: new Map(post.headings.map(({ label, id }) => [label, id])),
     date: post.publishedAt,
+    review: post.review,
   };
   const doc = DOC_PAGES.find((item) => item.path === path);
   if (doc) return {
@@ -62,14 +64,36 @@ function article(path: string, posts: readonly BlogPostDocument[]) {
   throw new Error("No reading view for " + path);
 }
 
+function listing(path: string, posts: readonly BlogPostDocument[]) {
+  switch (path) {
+    case "/blog":
+      return {
+        title: "Systems engineering behind coding agents",
+        items: posts.filter((post) => post.indexable).map((post) => ({
+          path: "/blog/" + post.slug, title: post.title, description: post.dek,
+        })),
+      };
+    case "/compare":
+      return { title: "Where Vapor fits in your coding agent stack", items: COMPARE_PAGES };
+    case "/tools":
+      return { title: "Calculators for coding agent token costs, quotas, and context", items: TOOL_PAGES };
+    case "/models":
+      return { title: "Coding model API rates and subscription break-even reference", items: MODEL_PAGES };
+    default:
+      return null;
+  }
+}
+
 export function ReadingPage({ path, posts }: ReadingPageProps) {
-  const page = path === "/blog" ? null : article(path, posts);
+  const index = listing(path, posts);
+  const page = index ? null : article(path, posts);
   return (
     <main className="panel t-paper" data-prerendered-route={path}>
       <article className="panel-inner reading-page">
         <nav aria-label="Vapor">
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}
-          <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href={path + ".md"}>Markdown</a>
+          <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
+          <a href={path + ".md"}>Markdown</a>
         </nav>
         {page ? (
           <>
@@ -78,15 +102,20 @@ export function ReadingPage({ path, posts }: ReadingPageProps) {
             <p>{page.description}</p>
             {(path.startsWith("/tools/") || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
             <MarkdownView markdown={page.body} headingIds={page.headings} />
+            {page.review && (
+              <footer className="vb-provenance">
+                <strong>Provenance:</strong> {reviewNote(page.review)}
+              </footer>
+            )}
           </>
-        ) : (
+        ) : index && (
           <>
-            <h1>Systems engineering behind coding agents</h1>
-            <a href="/blog/rss.xml">RSS feed</a>
-            {posts.filter((post) => post.indexable).map((post) => (
-              <section key={post.slug}>
-                <h2><a href={"/blog/" + post.slug}>{post.title}</a></h2>
-                <p>{post.dek}</p>
+            <h1>{index.title}</h1>
+            {path === "/blog" && <a href="/blog/rss.xml">RSS feed</a>}
+            {index.items.map((item) => (
+              <section key={item.path}>
+                <h2><a href={item.path}>{item.title}</a></h2>
+                <p>{item.description}</p>
               </section>
             ))}
           </>

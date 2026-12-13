@@ -350,7 +350,7 @@ function renderPricing(REPOS) {
 
 export function renderLandingRouteHtml(routePath, bundle) {
   const { INSTALL, REPOS } = bundle;
-  if (routePath === "/blog" || /^\/(blog|docs|compare|tools|models)\/[^/]+$/.test(routePath)) {
+  if (/^\/(?:blog|compare|tools|models)(?:\/[^/]+)?$/.test(routePath) || /^\/docs\/[^/]+$/.test(routePath)) {
     return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
   }
   switch (routePath) {

@@ -322,7 +322,7 @@ try {
   const llmsRes = await page.request.get(`${origin}/llms.txt`);
   assert.equal(llmsRes.status(), 200);
   const llmsText = await llmsRes.text();
-  assert.match(llmsText, /## Engineering Blog/);
+  assert.match(llmsText, /^## Engineering blog$/im);
   assert.ok(llmsText.includes("measuring-ai-subscription-subsidies.md"));
 
   // Trace the demo from the article to its Markdown twin and product page.

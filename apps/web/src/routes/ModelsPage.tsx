@@ -305,7 +305,13 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             Text rates in USD per million tokens. Plan fees use the billing period shown.
           </p>
           <ul style={{ marginBottom: 20 }}>
-            {page.sources.map(([label, href]) => <li key={href}><a className="sl-link" href={href}>{label}</a></li>)}
+            {page.sources.map(([label, href]) => (
+              <li key={href}>
+                <a className="sl-link" href={href} style={{ display: "inline-block", paddingBlock: 8 }}>
+                  {label}
+                </a>
+              </li>
+            ))}
           </ul>
           <div style={{ overflowX: "auto", marginBottom: 20 }}>
             <table className="compare-table" style={{ width: "100%", borderCollapse: "collapse" }}>

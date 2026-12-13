@@ -50,7 +50,12 @@ A profile separates website data. An agent that can control the browser may be a
   {
     id: "six-agent-browser-architectures",
     label: "Choose what the agent can observe",
-    body: `For a release check, the agent needs to tell you which version appeared. A text snapshot can be enough. For a broken popup, the agent might also need a screenshot or the network request that failed.
+    note: {
+      term: "Snapshot",
+      anchor: "For a release check, the agent needs to tell you which version appeared. A text snapshot can be enough.",
+      text: "Page text can tell you the version number. It won’t tell you whether a banner covers the button underneath it.",
+    },
+    body: `For a broken popup, the agent might also need a screenshot or the network request that failed.
 
 Here are six approaches to that decision. Each has a place where we would choose it over Vapor Browser.
 
@@ -71,7 +76,12 @@ The interactive map groups tools by where the browser runs and how an action fin
   {
     id: "benchmarking-a-staging-verification-loop",
     label: "Measure the same work",
-    body: `Before timing anything, write down the state each run must start in. Comparing a warm signed-in tab with a new remote browser would count sign-in time on only one side.
+    note: {
+      term: "Starting state",
+      anchor: "Before timing anything, write down the state each run must start in.",
+      text: "If one run starts signed in and another starts at the login page, only the second includes time spent signing in.",
+    },
+    body: `Comparing a tab you already used with a new browser can also give one run the benefit of cached assets.
 
 For example, start after sign-in and count three navigations, three field edits, and four clicks. Record the bytes returned to the model after each action. Time browser calls separately from page loads and the model’s replies. Count retries. A tool that returns less text per call may need more calls to confirm the result.
 
@@ -109,7 +119,12 @@ vapor-browser snapshot tab_1
   {
     id: "where-vapor-browser-stops",
     label: "Decide what belongs in the build",
-    body: `A developer can use the shared profile to find a failure quickly. For the test that will run on every pull request, specify the setup it needs. A release job that depends on your Mac being awake and signed in will be hard for another developer to reproduce.
+    note: {
+      term: "Test setup",
+      anchor: "A developer can use the shared profile to find a failure quickly. For the test that will run on every pull request, specify the setup it needs.",
+      text: "A release job that depends on your Mac being awake and signed in will be hard for another developer to reproduce.",
+    },
+    body: `Include the steps to create the shared link. A saved URL that expires overnight can turn a passing check into a failure before anyone changes the code.
 
 For the original change, keep two results. Save the version the signed-in user could see. Then save a test that starts without cookies, opens the shared link, and checks exactly what a visitor can see. The second result is the one that catches a private page accidentally exposed by the next change.
 

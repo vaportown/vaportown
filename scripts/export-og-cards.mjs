@@ -272,10 +272,10 @@ const CARDS = [
   },
   {
     file: "vapor-blog.png",
-    eyebrow: "Engineering Blog",
+    eyebrow: "Engineering blog",
     title: "Systems engineering behind coding agents",
     subtitle:
-      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics.",
+      "Follow a code review through a quota limit, check a guide against a release, or measure the cost of a session.",
     pathLabel: "vapor.town/blog",
     footerRight: "HTML + /blog/<slug>.md + RSS",
   },
