@@ -146,8 +146,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both harness add and pool add on 0.7.26 rejected each missing flag in six runs. With --id, --provider, and --label, a synthetic Codex harness appeared in both status reports. The four parser and alias selections match 0.7.25. The status count describes the fixture, independent of client sign-in. The host setup examples finish by listing harness status. The recovery guide checks eligibility separately from the receipt. Tested the skill against signed 0.7.26 and 0.7.27. Two imports found no local sign-ins. Registering a synthetic Codex profile changed zero ready to one. Its ID appeared in ls and health reported admission. Readiness alone does not prove a working sign-in.",
-    "fingerprint": "329c965f806c88a999d7cfee795166f003554203e8c78b197661ef5fc4b6bdce"
+    "evidence": "Both harness add and pool add on 0.7.26 rejected each missing flag in six runs. With --id, --provider, and --label, a synthetic Codex harness appeared in both status reports. The four parser and alias selections match 0.7.25. The status count describes the fixture, independent of client sign-in. The host setup examples finish by listing harness status. The recovery guide checks eligibility separately from the receipt. Tested the skill against signed 0.7.26 and 0.7.27. Two imports found no local sign-ins. Registering a synthetic Codex profile changed zero ready to one. Its ID appeared in ls and health reported admission. Readiness alone does not prove a working sign-in. A synthetic ready harness produced missions admitted: yes even though a provider could not launch. The skill distinguishes the fuel reserve from provider and model selection.",
+    "fingerprint": "35fc04ad18efd1e5c1cc7d4fa2259ecfc13596bc13bf3c91344f4953f8231665"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -182,8 +182,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change. On both signed hosts the skill’s list command returned an empty set and show returned 404 for a missing Mission. The example changes no schedule or allowance.",
-    "fingerprint": "0872aada4ed7c80c39b876fd560267bcf22e9fb0551b33d73778b9de34e9acee"
+    "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change. On both signed hosts the skill’s list command returned an empty set and show returned 404 for a missing Mission. The example changes no schedule or allowance. The fuel governor sets missions_admitted from the protected reserve. The host separately checks eligible local harnesses and model routes. Tested the distinction with an empty pool and an uncredentialed synthetic profile.",
+    "fingerprint": "17a70584bc3714c800c470559ccd72b71c78ae7ce57d44d3723803e7d1719595"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -542,8 +542,8 @@
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels.",
-    "fingerprint": "913ee0317ee02cd2d82275696e966574a420d1ccab4024870ea775fed9880dce"
+    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels. Checked a second edit with one period. The last four notes then last half a bar. With three periods, each lasts one beat. The eight pitches and starts stay fixed in both cases.",
+    "fingerprint": "6f7109700a6af66742f5dbbff1320d62a03334c519698a1e70d5c17556fe62df"
   },
   "music.reference": {
     "assessment": "supported",

@@ -182,8 +182,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change. The active agent sends checkpoint JSON to the daemon during a local Mission pass. An isolated substitute for the host received both four-stage briefs with the verification before each command. The archive example asks for an interpretation only when the sources leave a dispute.",
-    "fingerprint": "5ed9cd7be3dd19a2a0d7b6a14397cfa73baeb05af4754a6779add8226fe1815c"
+    "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change. The active agent sends checkpoint JSON to the daemon during a local Mission pass. An isolated substitute for the host received both four-stage briefs with the verification before each command. The archive example asks for an interpretation only when the sources leave a dispute. The fuel governor sets missions_admitted from the protected reserve. The host separately checks eligible local harnesses and model routes. Tested the distinction with an empty pool and an uncredentialed synthetic profile.",
+    "fingerprint": "51f8c24560b896788e25816d55d855587dbf9a5bcffc7d5409094f0bf2941bdd"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -542,8 +542,8 @@
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels.",
-    "fingerprint": "7a794cab90e302078b0397f7027a9538b53513588a0e535d8e021f22f2ad75bf"
+    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels. Checked a second edit with one period. The last four notes then last half a bar. With three periods, each lasts one beat. The eight pitches and starts stay fixed in both cases.",
+    "fingerprint": "64446aaaead06137fdec61a109d0d09e5d4ef6f0c0dc12e1db17d323f00a8187"
   },
   "music.reference": {
     "assessment": "supported",

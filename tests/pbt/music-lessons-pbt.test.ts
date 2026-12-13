@@ -138,12 +138,16 @@ test("the edits in the lessons produce the changes a listener should hear", () =
     return changed;
   }
   const roll = notes(exercise("piano-roll"));
-  const short = notes(change("piano-roll", "C4+E4+G4+C5", "C4+E4+G4+C5..."));
   assert.deepEqual(roll.map(e => e.beat), [0, 1, 2, 3, 4, 4, 4, 4]);
-  assert.deepEqual(short.map(e => [e.pitch, e.beat]), roll.map(e => [e.pitch, e.beat]));
-  for (const [i, event] of roll.entries()) {
-    assert.ok(event.d > 0);
-    assert.ok(Math.abs(event.d - short[i]!.d * (i < 4 ? 1 : 4)) < 1e-9);
+  for (const rests of [1, 3]) {
+    const chord = "C4+E4+G4+C5";
+    const short = notes(change("piano-roll", chord, chord + ".".repeat(rests)));
+    assert.deepEqual(short.map(e => [e.pitch, e.beat]), roll.map(e => [e.pitch, e.beat]));
+    for (const [i, event] of roll.entries()) {
+      assert.ok(event.d > 0);
+      const expected = event.d / (i < 4 ? 1 : rests + 1);
+      assert.ok(Math.abs(short[i]!.d - expected) < 1e-9);
+    }
   }
   const pairs = change("piano-roll", "C4+E4+G4+C5", "C4+E4G4+C5");
   assert.deepEqual(notes(pairs).slice(-4).map(e => e.beat), [4, 4, 6, 6]);

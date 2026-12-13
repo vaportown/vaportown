@@ -127,7 +127,7 @@ For copy changes, follow the [editorial guide](docs/editorial/guide.md), [Cumulu
 
 ## Related repositories
 
-- [Vapor](https://github.com/vaportown/vapor) runs the CLI and local service. [Vapor for Mac](https://github.com/vaportown/vapor-mac) includes the menu bar app, desktop window, and iOS companion.
+- [Vapor](https://github.com/vaportown/vapor) runs the CLI and local service. The [Vapor for Mac repository](https://github.com/vaportown/vapor-mac) contains the source for the menu bar app, desktop window, and iOS companion.
 
 - [Vapor Browser](https://github.com/vaportown/vapor-browser) runs WebKit profiles for agents. [Vapor Trail](https://github.com/vaportown/vapor-trail) prices local calls and forecasts how much work fits before a reset.
 

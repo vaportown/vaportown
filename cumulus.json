@@ -1067,7 +1067,8 @@
         "check the directory and project name together",
         "for Apple silicon or Linux",
         "Suppose a Mission opens",
-        "A pass needs enough fuel"
+        "A pass needs enough fuel",
+        "the pool’s fuel reserve is blocking Mission passes"
       ],
       "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path.",
       "maxAgeDays": 180
@@ -8989,7 +8990,7 @@
     },
     "music.lessons": {
       "statement": "Each of the 18 listening exercises has a distinct starting score. You can open the notes in Lesson and follow the same score in Markdown.",
-      "review": "Compare the guide links with the lesson routes. Check the score on each default page, in the Lesson dialog, and in Markdown. Run the Music lesson properties and compare the 12 pairs on the circle of fifths. A prompt in the URL can override the starting score. In the piano roll, append three periods to the block chord. Confirm that every pitch and start stays in place and only the last four durations fall to one quarter. Confirm that the scene names fit at phone and tablet widths while playing.",
+      "review": "Compare the guide links with the lesson routes. Check the score on each default page, in the Lesson dialog, and in Markdown. Run the Music lesson properties and compare the 12 pairs on the circle of fifths. A prompt in the URL can override the starting score. In the piano roll, append three periods to the block chord. Confirm that every pitch and start stays in place and only the last four durations fall to one quarter. Confirm that the scene names fit at phone and tablet widths while playing. Try one period as well. Each chord note should last half a bar.",
       "sources": [
         {
           "path": "apps/web/music/lesson.mjs"
@@ -9076,7 +9077,8 @@
         "the same four notes as an arpeggio",
         "/music/piano-roll",
         "C4+E4G4+C5",
-        "supplies the score language"
+        "supplies the score language",
+        "The chord and the rest split the bar"
       ],
       "terms": [
         "Listening exercises",

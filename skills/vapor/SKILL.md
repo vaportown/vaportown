@@ -19,7 +19,7 @@ If the CLI is missing or the service is offline, follow [host setup](https://vap
 
 ## Find a subscription
 
-Run `vapor harness ls` to match an ID to the requested provider. Use `vapor harness health` to check the pool’s reserve and whether the host can start another Mission pass. Report the relevant status without copying private paths or login details.
+Run `vapor harness ls` to match an ID to the requested provider. Use `vapor harness health` to check whether the pool’s fuel reserve is blocking Mission passes. Even with `missions admitted: yes`, a pass needs an eligible harness and model. Report the relevant status without copying private paths or login details.
 
 If a sign-in is missing, ask the person to sign in with the provider on this host. When they want to register local sign-ins, run the import once and check the result.
 

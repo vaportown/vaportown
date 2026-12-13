@@ -22,13 +22,17 @@ Pairing and permission to read a session are separate. The owner creates a grant
 
 | Request | Credential | Result |
 | --- | --- | --- |
-| `GET /api/relay/v2/session-views/recipient?device_id=…` | Issuing host | Confirms the recipient. The returned authority binds the issuing identity, host connection, and receiving device. |
+| `GET /api/relay/v2/session-views/recipient?device_id=…` | Issuing host | Checks the sign-in, registered host and host device, and receiving phone. The host can look up the phone before opening a relay socket. |
 | `POST /api/relay/v2/queries/read` | Phone’s device bearer | Requests one page with a time limit. |
 | `GET /api/relay/v2/subscriptions?host_id=…` | Phone’s device bearer | Upgrades to a WebSocket for changes. |
 
-Check the host’s read and subscription capabilities separately. A socket can track up to eight interests. Each second, the relay reauthorizes the socket and sends the host one cursor check for the interests with a previous result. A host event can bring the check forward. A slow socket drops pending pages. Before sending another, the relay checks authorization again.
+For a read, the relay also verifies the live host connection. Check the host’s read and subscription capabilities separately. A phone socket can track up to eight interests.
 
-Each row contains an approved label, project, status, live or saved mode, opaque ID, and revision. The relay holds a reply only while serving the request. Grant membership, local reader credentials, and reviewed labels stay out of cloud sync.
+With active interests, the relay schedules a check after one second. A host event can bring it forward. When the phone socket can accept data, the relay rechecks authorization and batches the cursors from previous results into one request to the host. It reads new or changed pages and skips a result if the interest changed or the socket has queued data.
+
+While data waits to go out, the relay skips the check. It closes the socket if the queue stays blocked for five seconds.
+
+Each row contains an approved name, an optional project label, status, live or saved mode, an opaque ID, and a revision. The relay holds a reply only while serving the request. Grant membership, local reader credentials, and reviewed labels stay out of cloud sync.
 
 ## Storage report
 
