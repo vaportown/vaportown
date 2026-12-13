@@ -15,6 +15,11 @@
 .dev-row .section-lead { margin: 14px 0; }
 .dev-row .eyebrow-quiet { margin-bottom: 10px; }
 .dev-row .code-caption { overflow-wrap: anywhere; }
+.dev-row .code-frame + .code-frame { margin-top: 14px; }
+.dev-row .code-frame[data-code-resolved-lang="text"] pre.shiki code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .dev-exercise { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
 .dev-exercise a, .dev-result a { display: inline-flex; align-items: center; min-height: 44px; }
 .dev-files { margin-top: 14px; }

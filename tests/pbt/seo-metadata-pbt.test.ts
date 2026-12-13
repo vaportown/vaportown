@@ -338,6 +338,61 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(wranglerRaw.includes('"/vocab/*"'), "wrangler.jsonc run_worker_first must include /vocab/*");
   });
 
+  it("honors the most specific HTML weight on GET and HEAD, including zero", async () => {
+    const page = "/docs/getting-started";
+    const env = {
+      ASSETS: {
+        async fetch(input: RequestInfo | URL) {
+          const { pathname } = new URL(input instanceof Request ? input.url : input);
+          const type = pathname.endsWith(".md") ? "text/markdown" : "text/html";
+          return new Response(pathname, { headers: { "content-type": type } });
+        },
+      },
+    };
+    const check = async (accept: string, markdown: boolean) => {
+      for (const method of ["GET", "HEAD"]) {
+        const req = new Request("https://vapor.town" + page, { method, headers: { accept } });
+        const res = await worker.fetch(req, env);
+        assert.equal(res.status, 200, accept);
+        assert.equal(res.headers.get("content-type")?.split(";")[0], markdown ? "text/markdown" : "text/html", accept);
+        assert.match(res.headers.get("vary") ?? "", /\bAccept\b/i, accept);
+        if (!markdown) {
+          const link = `<${page}.md>; rel="alternate"; type="text/markdown"`;
+          assert.ok(res.headers.get("link")?.includes(link), accept);
+        }
+        if (method === "HEAD") assert.equal(res.body, null, accept);
+        else assert.equal(await res.text(), markdown ? page + ".md" : page + "/", accept);
+      }
+    };
+
+    await check("text/html;q=0, text/markdown;q=0.2, */*;q=1", true);
+    await check("text/*;q=0, */*, text/markdown;q=0.2", true);
+    await check("text/markdown;q=0.2, text/*;q=0.2, */*", true);
+    await check("text/markdown;q=0, text/html;q=0, */*", false);
+    await check("text/*, */*", false);
+    await check("application/xhtml+xml, text/markdown;q=0.2", false);
+    await check("application/xhtml+xml, text/html;q=0, text/markdown;q=0.2", true);
+    await check("text/*;q=0.1, application/xhtml+xml, text/markdown;q=0.2", true);
+    await check("text/html;q=0, text/html;q=0.7, text/markdown;q=0.2", false);
+    await check("application/xhtml+xml;q=0, text/markdown;q=0.2, */*", false);
+    await check("text/markdown;q=0.5, application/xhtml+xml, */*;q=0", true);
+    await check("text/markdown;q=0.5, application/xhtml+xml;q=0.1, */*", false);
+
+    const weight = fc.integer({ min: 0, max: 1000 });
+    await fc.assert(
+      fc.asyncProperty(weight, fc.option(weight), fc.option(weight), fc.option(weight), fc.option(weight), async (md, html, text, wildcard, xhtml) => {
+        const ranges = [`TEXT/MARKDOWN;Q=${md / 1000}`];
+        if (wildcard !== null) ranges.push(`*/*;q=${wildcard / 1000}`);
+        if (xhtml !== null) ranges.push(`application/xhtml+xml;q=${xhtml / 1000}`);
+        if (html !== null) ranges.push(`text/html;q=${html / 1000}`);
+        if (text !== null) ranges.push(`text/*;q=${text / 1000}`);
+        const markdown = md > 0 && md >= (html ?? text ?? wildcard ?? xhtml ?? 0);
+        await check(ranges.join(", "), markdown);
+        await check(ranges.reverse().join(","), markdown);
+      }),
+    );
+  });
+
   it("negotiates Accept: text/markdown vs text/html deterministically across arbitrary q-weights", async () => {
     const mdBytes = new TextEncoder().encode("# Synthetic Markdown Twin\n");
     const htmlBytes = new TextEncoder().encode("<!doctype html><html><body>HTML</body></html>");
