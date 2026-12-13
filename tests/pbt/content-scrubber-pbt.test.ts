@@ -102,3 +102,59 @@ it("keeps generated transcript text literal, including links and pasted HTML", (
   assert.doesNotMatch(html, /<img|<a |<h3>Next/);
   assert.match(html, /&lt;img/);
 });
+
+it("exports Codex message text without serializing the rest of a rollout", () => {
+  const message = (role: string, content: unknown) => JSON.stringify({
+    type: "response_item",
+    payload: { type: "message", role, content, id: "internal-tag", hidden: "setup-note" },
+  });
+  const sample = [
+    message("user", [{ type: "input_text", text: "Inspect /home/alex/demo/test.ts" }]),
+    message("assistant", [{ type: "output_text", text: "Found the retry" }, { type: "image", text: "image-note" }]),
+    message("assistant", "Done"),
+    message("developer", "setup-note"),
+    JSON.stringify({ type: "response_item", payload: { type: "function_call_output", output: "tool-output" } }),
+    JSON.stringify({ type: "session_meta", payload: { cwd: "private-dir" } }),
+    JSON.stringify({ type: "event_msg", payload: { type: "user_message", message: "duplicate" } }),
+    JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content: "tool-output" }] } }),
+    '{"line": "broken-record"',
+  ].join("\n");
+  const result = scrub(sample);
+  assert.match(result.markdown, /### User\n\n    Inspect ~\/demo\/test.ts/);
+  assert.match(result.markdown, /### Assistant\n\n    Found the retry/);
+  assert.match(result.markdown, /### Assistant\n\n    Done/);
+  assert.doesNotMatch(result.markdown, /internal-tag|setup-note|private-dir|image-note|tool-output|duplicate|broken-record|alex|payload/);
+  assert.equal(result.turnCount, 9);
+  assert.equal(result.omittedRecords, 6);
+  assert.match(result.markdown, /Masked 1 home path/);
+  assert.match(result.markdown, /No excerpt for 6 records/);
+  assert.doesNotMatch(result.markdown, /0 credential|0 partial|0 skipped/);
+  assert.equal(result.redactedPaths, 1);
+  assert.equal(result.usageRecords, 0);
+});
+
+it("leaves out unsupported JSONL records, even when they contain usage or text-like fields", () => {
+  fc.assert(fc.property(fc.jsonValue(), (other) => {
+    const row = JSON.stringify({ metadata: other, text: "private-label", usage: { input_tokens: 13, output_tokens: 7 } });
+    const result = scrub(row);
+    assert.equal(result.omittedRecords, 1);
+    assert.equal(result.usageRecords, 1);
+    assert.doesNotMatch(result.markdown, /private-label|### /);
+  }));
+  const result = scrub('null\n[{"content":"arbitrary-row"}]\n"arbitrary-row"\n42');
+  assert.equal(result.omittedRecords, 4);
+  assert.doesNotMatch(result.markdown, /arbitrary-row|### /);
+});
+
+it("keeps a plain text export together and treats JSON in it as quoted text", () => {
+  const raw = 'Inspect /Users/alex/demo\r\n\r\n  next step\n{"usage":{"output_tokens":7}}\n![remote](https://example.org/image)';
+  const result = scrub(raw, "text");
+  assert.equal(result.redactedPaths, 1);
+  assert.equal(result.turnCount, 1);
+  assert.equal(result.usageRecords, 0);
+  assert.equal(result.omittedRecords, 0);
+  assert.match(result.markdown, /    Inspect ~\/demo\n    \n      next step/);
+  assert.match(result.markdown, /output_tokens/);
+  assert.doesNotMatch(marked.parse(result.markdown, { async: false }), /<img|<a /);
+  assert.equal(scrub("   ", "text").turnCount, 0);
+});

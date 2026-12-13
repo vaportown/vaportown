@@ -88,10 +88,10 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
   ),
   toolItem(
     "agent-transcript-markdown-scrubber",
-    "JSONL transcript scrubber & exporter",
+    "Transcript scrubber",
     "Transcripts & privacy",
-    "Coding agent JSONL transcript scrubber and Markdown exporter",
-    "Convert a JSONL excerpt to Markdown in your browser. Mask common credential and home path patterns, then check what remains before sharing.",
+    "Claude Code and Codex transcript scrubber",
+    "Convert a Claude Code or Codex history excerpt to Markdown in your browser. Try JSONL or plain text and review what the filter leaves visible.",
   ),
   toolItem(
     "llms-txt-and-ai-crawler-validator",

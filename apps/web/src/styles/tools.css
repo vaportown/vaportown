@@ -221,6 +221,13 @@
   color: var(--ink-dark);
 }
 
+/* Let readers check the end of every line without changing the copied text. */
+.vt-transcript-preview .code-body pre.shiki code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
 .vt-diag-list {
   display: flex;
   flex-direction: column;

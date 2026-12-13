@@ -744,8 +744,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
           "For your own usage, use the Vapor Trail companion bundled with the [Vapor CLI](/download). " +
           "One fuel represents one US cent at reference API rates.",
           "Before comparing reports, run `vapor trail status --json`. Record the rate date in `basis` and check how many calls have a price. Two builds can print the same version and recognize different model names. [Try the same request with two names](/blog/subscription-yield-measured-locally#rate-check).",
-          "The default sync indexes usage metadata without saving prompt text or final answers for new exchanges. To read a turn once, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the local source in memory.",
-          "Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
+          "Share a total or a rate date when comparing reports. [Check what Trail saves](/docs/coding-agent-pricing-and-quotas#trail-privacy) before sharing an excerpt from the database.",
           "Check the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
         ].join("\n\n"),
         codeBlocks: [
@@ -753,6 +752,28 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
             title: "Estimate November usage for one subscription",
             lang: "bash",
             code: TRAIL_FEE_EXAMPLE,
+          },
+        ],
+      },
+      {
+        id: "trail-privacy",
+        heading: "What does Vapor Trail save on this machine?",
+        paragraphs: [],
+        markdown: [
+          "**Session logs.** Claude Code, Codex, and Antigravity can keep the original conversation on disk. If you need a few lines, [review an excerpt in your browser](/tools/agent-transcript-markdown-scrubber) after removing sensitive details.",
+          // claim[trail.privacy]
+          "**Usage.** For new exchanges the default sync indexes usage metadata without saving prompt text or final answers. To read one turn, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the source in memory.",
+          "**Saved conversations.** Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
+          // claim[trail.approvals]
+          "**Approval history.** Vapor’s daemon can write approval records to the same database independently of sync. Even if you never asked Trail to save prompts, `vapor trail approvals` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.",
+          "**Timing.** To check a delay, use the read-only command below. Replace `SESSION_ID` with the Vapor session ID, available inside the session as `VAPOR_SESSION_ID`. The report leaves out those four text fields. It reads up to 4,096 approval records for that session and returns an error above the limit.",
+          "A missing record can mean the write failed. A missing end time leaves the wait open. [Try the example with an answer, a withdrawal, and an open request](/blog/agent-tracing-tools#approval-wait).",
+        ].join("\n\n"),
+        codeBlocks: [
+          {
+            title: "Read approval timings for one session",
+            lang: "bash",
+            code: "vapor trail session-waits --session SESSION_ID",
           },
         ],
       },
@@ -1298,6 +1319,7 @@ Open      Ask the owner before changing the public error format`,
           // claim[cli.approvals]
           `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183) skips those defaults when it recognizes an explicit client permission setting.`,
           `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          "A [local approval record](/docs/coding-agent-pricing-and-quotas#trail-privacy) can contain a command summary and a working directory. Use the [timing report](/blog/agent-tracing-tools#approval-wait) if you only need to measure a delay.",
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],
         table: {
@@ -3148,8 +3170,10 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         id: "trail",
         heading: "How do I measure the cost of a turn?",
         paragraphs: [
-          "Use the bundled Vapor Trail companion. Run `vapor trail sync` and `vapor trail status`. The default sync leaves out prompt text and final answers. It can keep text saved by a previous sync with `--include-text`. Your clients can also keep their own transcripts. [Inspect a sample retry](/blog/agent-tracing-tools) to see which calls count toward a turn.",
-          "One fuel represents one US cent at reference API rates. [Compare a month of measured usage](/blog/measuring-ai-subscription-subsidies) with the fee you paid, then check the provider’s quota separately.",
+          "Run `vapor trail sync` with the bundled Vapor Trail companion. Check how many calls have a price with `vapor trail status`. Choose an exchange ID from `vapor trail list` and substitute it for `ID` in `vapor trail fuel --exchange ID`.",
+          "One fuel represents one US cent at reference API rates. [Inspect the cost of a retry](/blog/agent-tracing-tools#pricing) to see how several calls can contribute to one turn. For a subscription, [compare a month of measured usage](/blog/measuring-ai-subscription-subsidies) with the fee you paid.",
+          "For new exchanges the default sync leaves out prompt text and final answers. It can keep text saved by a previous sync with `--include-text`.",
+          "Share a total instead of the database. [Local approval history](/docs/coding-agent-pricing-and-quotas#trail-privacy) can include command details.",
         ],
       },
     ],

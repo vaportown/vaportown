@@ -253,7 +253,24 @@
     "index.md",
     "docs/faq.md",
     "compare.md",
-    "tools/agent-cost-calculator.md"
+    "tools/agent-cost-calculator.md",
+    "privacy.md",
+    "privacy/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "trail.approvals": [
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "docs/faq.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "blog/subscription-yield-measured-locally.md"
   ],
   "pro.trial": [
     "docs/cloud-relay.md",

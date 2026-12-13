@@ -1,4 +1,4 @@
-import { withInlineCode } from "../components/InlineCode";
+import { withGuideLinks, withInlineCode } from "../components/InlineCode";
 import { CodeBlock } from "../components/CodeBlock";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE } from "../data/privacy";
 
@@ -26,7 +26,7 @@ export function PrivacyPage() {
                 </a>
               </h2>
               {section.paragraphs.map((paragraph, idx) => (
-                <p key={idx}>{withInlineCode(paragraph)}</p>
+                <p key={idx}>{withGuideLinks(paragraph)}</p>
               ))}
               {section.bullets && (
                 <ul className="doc-bullets">

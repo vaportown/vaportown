@@ -2191,7 +2191,9 @@
         "prompt text excluded by default",
         "without saving prompt text",
         "default sync omits prompt text",
-        "The default index omits prompt and answer text"
+        "The default index omits prompt and answer text",
+        "the database can retain text you chose",
+        "Earlier imports can retain it"
       ],
       "terms": [
         "prompt bytes stored",
@@ -2200,6 +2202,97 @@
         "--include-text"
       ],
       "maxAgeDays": 180
+    },
+    "trail.approvals": {
+      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown.",
+      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release.",
+      "sources": [
+        {
+          "path": "apps/web/public/examples/approval-wait.json"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "line": "self.inner.runtime.approvals.send_to_trail(approval.clone());"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/approvals.rs",
+          "range": {
+            "start": "pub(crate) async fn append_to_trail(record: ApprovalRecord) {",
+            "end": "_ => eprintln!(\"vapord: Trail could not record an approval\"),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/guide.md",
+          "contains": "`VAPOR_SESSION_ID` is set in every session Vapor starts."
+        },
+        {
+          "repository": "trail",
+          "path": "src/approvals.rs",
+          "range": {
+            "start": "fn text(m: &Map<String, Value>, key: &str, keep: bool) -> Result<Option<String>> {",
+            "end": "Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?))"
+          }
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "\"session-waits\" => print(out, &crate::session_waits::trail("
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "line": "return run(name, sub, &index::open_report_db(&path)?, &mut out);"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let db = Connection::open_with_flags(target, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW)?;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/session_waits.rs",
+          "range": {
+            "start": "const MAX_ROWS: usize = 4096;",
+            "end": "Ok(evidence.report(\"trail_approvals\", json!({\"history\":\"recorded_only\",\"activity\":\"unobserved\"})))"
+          }
+        }
+      ],
+      "terms": [
+        "trail session-waits",
+        "trail approvals",
+        "approval-wait.json",
+        "person_wait_seconds_observed",
+        "record-approvals"
+      ],
+      "mentions": [
+        "trail session-waits",
+        "trail approvals",
+        "approval-wait.json",
+        "person_wait_seconds_observed",
+        "record-approvals",
+        "local approval record",
+        "local approval history",
+        "Local approval history",
+        "approval timing report",
+        "write approval records",
+        "Read approval timings",
+        "approval-wait",
+        "the working directory, and the reviewer",
+        "Vapor records an answer at",
+        "the total stays at 12 seconds",
+        "The reviewer used the first three",
+        "log had no end time",
+        "with an answer, a withdrawal",
+        "Earlier imports and approval records",
+        "The approval example ends",
+        "The search transcript has no approval record",
+        "4,096 approval records",
+        "A missing record can mean the write failed"
+      ],
+      "maxAgeDays": 90
     },
     "pro.trial": {
       "statement": "Eligible new Vapor Pro subscribers get a 30-day trial. Checkout collects a payment method. Prior subscriptions or unavailable email history can rule out a trial.",
@@ -9008,8 +9101,8 @@
       "maxAgeDays": 60
     },
     "tools.scrubber": {
-      "statement": "The transcript example keeps fresh input, cache reads, cache writes, and output separate. It distinguishes inclusive inputs from separate counts and flags incomplete or unsupported usage records.",
-      "review": "Compare the usage schemas against the provider guides and Trail parser. Exercise inclusive and separate counts, partial records, invalid totals, and a pasted Markdown link in a disposable fixture. Recompute the displayed example from both formats.",
+      "statement": "The transcript example keeps fresh input, cache reads, cache writes, and output separate. It distinguishes inclusive inputs from separate counts and flags incomplete or unsupported usage records. The browser converts recognized JSONL messages or a selected text excerpt. Unrecognized JSONL records contribute no body text. Only some credential and home path patterns are masked.",
+      "review": "Compare the usage schemas against the provider guides and Trail parser. Exercise inclusive and separate counts, partial records, invalid totals, and a pasted Markdown link in a disposable fixture. Recompute the displayed example from both formats. Compare the history instructions with Claude Code commands and Codex CLI features. Paste each fictional sample, malformed JSONL, a tool result, and a text export. Inspect copied Markdown and network requests before and after changing formats and clearing both inputs.",
       "sources": [
         {
           "path": "apps/web/src/data/tools/catalog.ts",
@@ -9043,23 +9136,50 @@
           "path": "apps/web/src/routes/ToolsPage.tsx",
           "range": {
             "start": "function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {",
-            "end": "const scrubbed = scrubTranscriptToMarkdown(rawInput);"
+            "end": "const scrubbed = scrubTranscriptToMarkdown(rawInput, format);"
           }
         },
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
           "line": "onChange={(e) => setRawInput(e.target.value)}"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "contains": "https://code.claude.com/docs/en/how-claude-code-works",
+          "url": "https://code.claude.com/docs/en/how-claude-code-works"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "contains": "https://code.claude.com/docs/en/commands",
+          "url": "https://code.claude.com/docs/en/commands"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "contains": "https://developers.openai.com/codex/cli/features/",
+          "url": "https://developers.openai.com/codex/cli/features/"
         }
       ],
       "mentions": [
         "Usage counts ·",
-        "Each nonempty line counts as one record",
         "The second record reports 1,840 fresh input tokens",
         "Together they make 102,440 input tokens",
         "before sharing the Markdown",
         "The tool masks some credential",
         "The parser works in this tab",
-        "credentials in unfamiliar formats can survive"
+        "credentials in unfamiliar formats can survive",
+        "Each nonempty JSONL line counts",
+        "my Claude Code history",
+        "~/.claude/projects/",
+        "In JSONL mode",
+        "the Codex sample",
+        "Plain text mode",
+        "the username disappears",
+        "codex resume in the project directory",
+        "No excerpt for",
+        "Claude Code or Codex history excerpt",
+        "Codex transcript scrubber",
+        "The tool skips the command result",
+        "The middle record is a tool result"
       ],
       "terms": [
         "scrub a transcript",
