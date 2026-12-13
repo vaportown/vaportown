@@ -2723,7 +2723,7 @@ fn lightShafts(uv: vec2<f32>, noise: f32) -> vec3<f32> {
     return vec3<f32>(0.0);
   }
   // Full strength across the sky, softly feathering just below the horizon line
-  let skyFade = smoothstep(pu.emitter.z + 0.14, pu.emitter.z - 0.025, uv.y);
+  let skyFade = 1.0 - smoothstep(pu.emitter.z - 0.025, pu.emitter.z + 0.14, uv.y);
   if (skyFade <= 0.001) {
     return vec3<f32>(0.0);
   }
