@@ -24,6 +24,8 @@ node scripts/search-lift.mjs --days=28 --pages --queries --json
 | Get a result for their own input | Working tool with an example | Link to the cost calculator where the reader needs to vary the cache share. |
 | Perform one job and understand a second | Linked pages with independent examples | Let a musician edit a score and a programmer inspect the audio clock. |
 
+For each essay, set an action and a related article in `apps/web/src/data/blog/read-next.ts`. Choose the next useful experiment, command, or decision for that reader. Check these links in the live page and its Markdown edition.
+
 Keep an established URL when the reader’s goal stays the same. Split a series only if each installment delivers a useful result on its own. Link from the point where the next question arises. Avoid pages that swap vendor names in a template.
 
 ## Explain Vapor through a decision

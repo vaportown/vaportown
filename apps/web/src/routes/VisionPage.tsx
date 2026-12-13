@@ -877,9 +877,9 @@ function VisionManifestoView({ dataset: DATA }: { readonly dataset: VisionDatase
 
         <VaporSuiteCta
           compact
-          kicker="Join the Homebrew era of personal intelligence"
-          title="Run your own harnesses, Missions, and Field on Mac or Linux"
-          body="Install Vapor free on your own hardware: pool Claude Code, Codex, and Antigravity logins, pace standing Missions in Fuel, and share WebKit sign-ins."
+          kicker="Try Vapor"
+          title="Keep project decisions with the work"
+          body="Start a session on Mac or Linux. Ask the agent to put an open question in the project’s Forum so the next session can find your answer."
         />
 
         <footer className="be-colophon">

@@ -155,8 +155,8 @@ export function DevicePage() {
         <div className="section-head" style={{ marginBottom: 20 }}>
           <h1 className="section-title">Approve a device</h1>
           <p className="section-lead">
-            Confirm the 8-character pairing code shown by{" "}
-            <code>vapor login</code> or Vapor for iOS.{" "}
+            Confirm the eight characters shown by{" "}
+            <code>vapor login</code> or the iOS test build.{" "}
             {session?.authenticated
               ? `Signed in as ${session.user?.email}.`
               : "Sign in below first."}

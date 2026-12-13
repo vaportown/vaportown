@@ -35,7 +35,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-app",
       label: "Vapor App (/app)",
-      description: "Dispatch and unblock coding agents from the Mac menu bar, ⌘O window, and iPhone",
+      description: "Start an agent from the Mac menu bar or press ⌘O to find a session.",
       group: "Pages",
       shortcut: "g a",
       keywords: ["mac", "ios", "iphone", "menu bar", "app", "dispatch", "rex", "routing.toml", "vapor.app"],

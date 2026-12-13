@@ -1360,13 +1360,14 @@ export interface RobotsAuditResult {
   readonly googleExtendedDisallowed: boolean;
   readonly blockedTrainingBots: readonly string[];
   readonly blockedSearchBots: readonly string[];
+  readonly patternedSearchBots: readonly string[];
   readonly hasSitemap: boolean;
 }
 
 export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {
   const lines = rawRobotsTxt.split(/\r?\n/).map((l) => l.split("#")[0]?.trim() ?? "");
   let currentAgents: string[] = [];
-  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean }>();
+  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean; pattern: boolean }>();
   let hasSitemap = false;
   let lastWasUa = false;
 
@@ -1389,7 +1390,8 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
     if (key !== "allow" && key !== "disallow") continue;
     lastWasUa = false;
     for (const ua of currentAgents) {
-      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false };
+      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false, pattern: false };
+      if (val.includes("*") || val.endsWith("$")) rec.pattern = true;
       if (key === "disallow" && val === "/") rec.disallowRoot = true;
       if (key === "allow" && val === "/") rec.allowRoot = true;
       rulesByAgent.set(ua, rec);
@@ -1400,11 +1402,16 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
   const blockedUserFetches: string[] = [];
   let googleExtendedDisallowed = false;
   const blockedSearchBots: string[] = [];
+  const patternedSearchBots: string[] = [];
   const blockedTrainingBots: string[] = [];
 
   for (const bot of AI_CRAWLER_AGENTS) {
     const specific = rulesByAgent.get(bot.userAgent.toLowerCase());
     const effective = specific ?? wildcard;
+    if (effective?.pattern) {
+      if (bot.role === "search") patternedSearchBots.push(bot.userAgent);
+      continue;
+    }
     const isBlocked = Boolean(effective && effective.disallowRoot && !effective.allowRoot);
     if (isBlocked) {
       if (bot.role === "training") blockedTrainingBots.push(bot.userAgent);
@@ -1415,6 +1422,9 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
   }
 
   const warnings: string[] = [];
+  if (patternedSearchBots.length) {
+    warnings.push(`The audit skips patterns such as /* and /$. Check the rules for ${patternedSearchBots.join(", ")} against the exact URL.`);
+  }
   if (blockedSearchBots.length > 0) {
     warnings.push(
       `Search crawlers with a rule against fetching / include ${blockedSearchBots.join(", ")}. Look for an exception that covers your guide.`,
@@ -1432,6 +1442,7 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
 
   return {
     blockedSearchBots,
+    patternedSearchBots,
     blockedUserFetches,
     googleExtendedDisallowed,
     blockedTrainingBots,
@@ -1738,7 +1749,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[9]!,
     eyebrow: "Search and documentation",
-    lead: "A public guide can appear in search even if its publisher declines model training. Set each rule below, then paste a robots.txt file to see which rules cover the homepage. The audit reads pasted text only.",
+    lead: "A public guide can appear in search even if its publisher declines model training. Set each rule below, then paste a robots.txt file to check for literal rules at the root of the site. The audit reads pasted text only.",
     faqs: [
       {
         question: "Can I allow Claude search and decline model training?",

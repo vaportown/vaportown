@@ -4,6 +4,7 @@
 import { Fragment, type ComponentType } from "react";
 import { MarkdownView } from "../../components/MarkdownView";
 import { MarginNote, ProseWithNote, SectionHeading } from "../../components/blog/TuftePrimitives";
+import { readNext } from "./read-next";
 import type { BlogNavItem } from "./manifest";
 import type { BlogPostDocument } from "./types";
 
@@ -23,6 +24,7 @@ export function essay(
   opening: string,
   sections: Section[],
 ): BlogPostDocument {
+  const next = readNext(meta.slug);
   return {
     ...meta,
     ...(meta.publishedAt < sourceCheckedAt ? { updatedAt: sourceCheckedAt } : {}),
@@ -47,6 +49,8 @@ export function essay(
           ...(details ?? []).flatMap((part) => [`### ${part.label}`, part.text]),
         ].join("\n\n"),
       ),
+      `**Try it** [${next.title}](https://vapor.town${next.href}). ${next.description}`,
+      `**Related article** [${next.article.title}](https://vapor.town/blog/${next.article.slug})`,
     ].join("\n\n"),
     renderBody: () => (
       <>

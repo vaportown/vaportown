@@ -58,5 +58,5 @@ export function BlogIndexRoutePage() {
 }
 
 export function BlogPostRoutePage({ slug }: { readonly slug: string }) {
-  return <BlogPostView post={getBlogPostBySlug(slug)} allPosts={BLOG_POSTS} />;
+  return <BlogPostView post={getBlogPostBySlug(slug)} />;
 }

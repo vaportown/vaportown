@@ -337,10 +337,14 @@ try {
     /Claude-SearchBot/,
   );
   const file = page.locator("#robots-audit-input");
+  for (const group of ["User-agent: *\nDisallow: /*", "User-agent: OAI-SearchBot\nDisallow: /$"]) {
+    await file.fill(group);
+    await page.getByText("Pattern rules need review", { exact: true }).waitFor();
+  }
   await file.fill("User-agent: ChatGPT-User\nDisallow: /");
-  await page.getByText("No search rule blocks /", { exact: true }).waitFor();
+  await page.getByText("Literal / exclusions · 0", { exact: true }).waitFor();
   await file.fill("User-agent: OAI-SearchBot\nDisallow: /");
-  await page.getByText("Search rules blocking / · 1", { exact: true }).waitFor();
+  await page.getByText("Literal / exclusions · 1", { exact: true }).waitFor();
   await page.getByRole("checkbox", { name: /Allow Google-Extended/ }).check();
   await page.getByRole("checkbox", { name: /Allow content as model input/ }).uncheck();
   const policy = await page.locator('.vt-card[aria-live="polite"]').innerText();

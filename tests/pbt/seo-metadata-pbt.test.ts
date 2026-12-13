@@ -895,6 +895,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         assert.equal(policy.allowedBotCount + policy.blockedBotCount, AI_CRAWLER_AGENTS.length);
         const audited = auditRobotsTxtForAiSearch(policy.robotsTxt);
         assert.equal(audited.hasSitemap, true);
+        assert.deepEqual(audited.patternedSearchBots, []);
         assert.deepEqual(audited.blockedSearchBots, search ? [] : ["Claude-SearchBot", "OAI-SearchBot", "PerplexityBot"]);
         assert.deepEqual(audited.blockedUserFetches, user ? [] : ["Claude-User", "ChatGPT-User"]);
         assert.deepEqual(audited.blockedTrainingBots, train ? [] : ["ClaudeBot", "GPTBot"]);
@@ -907,6 +908,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
   });
 
   it("distinguishes requests made for one reader from search indexing", () => {
+    for (const [agent, rule, expected] of [
+      ["*", "Disallow: /*", ["Claude-SearchBot", "OAI-SearchBot", "PerplexityBot"]],
+      ["OAI-SearchBot", "Disallow: /$", ["OAI-SearchBot"]],
+      ["PerplexityBot", "Disallow: /\nAllow: /*", ["PerplexityBot"]],
+      ["ChatGPT-User", "Disallow: /*", []],
+    ] as const) {
+      const result = auditRobotsTxtForAiSearch(`User-agent: ${agent}\n${rule}`);
+      assert.deepEqual(result.patternedSearchBots, expected);
+    }
     const userOnly = auditRobotsTxtForAiSearch("User-agent: ChatGPT-User\nDisallow: /");
     assert.deepEqual(userOnly.blockedSearchBots, []);
     assert.deepEqual(userOnly.blockedUserFetches, ["ChatGPT-User"]);

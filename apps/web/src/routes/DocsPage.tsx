@@ -231,8 +231,8 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
             <VaporSuiteCta
               compact
               kicker="Start with Vapor"
-              title="Install Vapor CLI, Vapor.app, and Vapor Browser"
-              body="Local account switching and Vapor Missions are free on macOS and Linux. Vapor Pro ($10/mo) connects paired hosts and iPhone over Cloud Relay."
+              title="Start a session on macOS or Linux"
+              body="Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month."
             />
 
             <nav className="docs-pager" aria-label="Adjacent documentation">

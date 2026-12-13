@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { VaporPlume } from "../components/VaporMark";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
+import { readNext } from "../data/blog/read-next";
 import { reviewNote } from "../data/blog/provenance";
 import type { BlogPostDocument, BlogPostMeta } from "../data/blog/types";
 import "../styles/blog.css";
@@ -117,8 +118,8 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
 
         <VaporSuiteCta
           kicker="Vapor suite"
-          title="Run Claude Code, Codex, and Antigravity at scale with Vapor"
-          body="Pool subscriptions across accounts, schedule Vapor Missions on spare quota, and share isolated WebKit browser profiles on macOS and Linux."
+          title="Try a session on your Mac or Linux host"
+          body="Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind."
         />
       </div>
     </section>
@@ -127,10 +128,9 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
 
 export interface BlogPostViewProps {
   readonly post: BlogPostDocument | undefined;
-  readonly allPosts: readonly BlogPostMeta[];
 }
 
-export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
+export function BlogPostView({ post }: BlogPostViewProps) {
   useEffect(() => {
     document.title = post ? `${post.title} · Vapor` : "Essay not found · Vapor";
   }, [post]);
@@ -145,9 +145,7 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
           </div>
           <h1 className="vb-title">Essay not found.</h1>
           <p className="vb-dek" style={{ marginBottom: 22 }}>
-            No essay matches this URL slug. Return to the engineering index to
-            read published notes or fetch <code>/llms.txt</code> for
-            machine-readable routes.
+            Look for the article in the blog index or open <code>/llms.txt</code> for links to the Markdown editions.
           </p>
           <div className="vb-meta-group">
             <BlogRouteLink to="/blog" className="vb-pill-link">
@@ -162,16 +160,7 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
     );
   }
 
-  const ordered = [...allPosts]
-    .filter((entry) => entry.indexable || entry.slug === post.slug)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const currentIdx = ordered.findIndex((entry) => entry.slug === post.slug);
-  const prevPost = currentIdx > 0 ? ordered[currentIdx - 1] : undefined;
-  const nextPost =
-    currentIdx >= 0 && currentIdx < ordered.length - 1
-      ? ordered[currentIdx + 1]
-      : undefined;
-  const otherPosts = ordered.filter((entry) => entry.slug !== post.slug);
+  const next = readNext(post.slug);
 
   return (
     <article className="panel t-paper vb-page">
@@ -225,12 +214,6 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
 
         <div className="vb-prose">{post.renderBody()}</div>
 
-        <VaporSuiteCta
-          kicker="Put this workflow into practice"
-          title="Run parallel agents and scheduled Vapor Missions in one suite"
-          body="Download Vapor to pool Claude Code, Codex, and Antigravity sessions, automate recurring maintenance with Vapor Missions, and isolate browser logins in Vapor Browser."
-        />
-
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">
             <p>
@@ -246,46 +229,24 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
             </div>
           </div>
 
-          {(prevPost || nextPost || otherPosts.length > 0) && (
-            <nav className="vb-sibling-nav" aria-label="More engineering essays">
-              {prevPost ? (
-                <BlogRouteLink
-                  to="/blog/$slug"
-                  params={{ slug: prevPost.slug }}
-                  className="vb-sibling-card"
-                >
-                  <span className="vb-sibling-dir">Newer essay</span>
-                  <span className="vb-sibling-title">{prevPost.title}</span>
-                  <span className="vb-sibling-meta">
-                    {prevPost.category} · {prevPost.readingMinutes} min read
-                  </span>
-                </BlogRouteLink>
-              ) : (
-                <BlogRouteLink to="/blog" className="vb-sibling-card">
-                  <span className="vb-sibling-dir">Engineering index</span>
-                  <span className="vb-sibling-title">
-                    Browse all engineering notes
-                  </span>
-                  <span className="vb-sibling-meta">
-                    RSS feed and machine-readable Markdown
-                  </span>
-                </BlogRouteLink>
-              )}
-              {nextPost && (
-                <BlogRouteLink
-                  to="/blog/$slug"
-                  params={{ slug: nextPost.slug }}
-                  className="vb-sibling-card"
-                >
-                  <span className="vb-sibling-dir">Earlier essay</span>
-                  <span className="vb-sibling-title">{nextPost.title}</span>
-                  <span className="vb-sibling-meta">
-                    {nextPost.category} · {nextPost.readingMinutes} min read
-                  </span>
-                </BlogRouteLink>
-              )}
-            </nav>
-          )}
+          <nav className="vb-sibling-nav" aria-label="Continue reading">
+            <a href={next.href} className="vb-sibling-card">
+              <span className="vb-sibling-dir">Try it</span>
+              <span className="vb-sibling-title">{next.title}</span>
+              <span className="vb-sibling-meta">{next.description}</span>
+            </a>
+            <BlogRouteLink
+              to="/blog/$slug"
+              params={{ slug: next.article.slug }}
+              className="vb-sibling-card"
+            >
+              <span className="vb-sibling-dir">Related article</span>
+              <span className="vb-sibling-title">{next.article.title}</span>
+              <span className="vb-sibling-meta">
+                {next.article.category} · {next.article.readingMinutes} min read
+              </span>
+            </BlogRouteLink>
+          </nav>
         </footer>
       </div>
     </article>

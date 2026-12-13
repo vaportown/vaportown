@@ -2169,11 +2169,11 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
               <div className="vt-field" style={{ marginTop: 14 }}>
                 <label className="vt-field-head" htmlFor="robots-audit-input">
-                  <span>Check a separate robots.txt file</span>
+                  <span>Check a file for search crawler rules</span>
                   <span className="vt-field-val">
-                    {audit.blockedSearchBots.length === 0
-                      ? "No search rule blocks /"
-                      : `Search rules blocking / · ${audit.blockedSearchBots.length}`}
+                    {audit.patternedSearchBots.length
+                      ? "Pattern rules need review"
+                      : `Literal / exclusions · ${audit.blockedSearchBots.length}`}
                   </span>
                 </label>
                 <textarea

@@ -106,7 +106,7 @@ export async function verifySiteTypography(page, origin) {
   await page.route("**/api/**", mockSignedIn);
   try {
     await page.goto(`${origin}/account?checkout=success`);
-    await page.getByText("No paired Macs or iOS devices yet.", { exact: true }).waitFor();
+    await page.getByText("No devices paired.", { exact: true }).waitFor();
     await assertVerticalAlignment(page);
     const brokenStyle = await page.addStyleTag({
       content: ".status-banner-icon { display: block !important; } .nf-glyph { vertical-align: baseline !important; }",

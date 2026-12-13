@@ -5,12 +5,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
+import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
+import { readNext } from "../../apps/web/src/data/blog/read-next.ts";
 import { buildPqcReadinessPlan } from "../../apps/web/src/data/tools/catalog.ts";
 import { waterReflectance } from "../../apps/web/src/lib/ocean-optics.ts";
 import { bellPreview, LAB_RATE } from "../../apps/web/src/lib/synthesis.ts";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../../apps/web/src/data/comparisons.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { COMPARISON_GROUPS, comparisonTablesMarkdown } from "../../apps/web/src/data/compare-groups.ts";
+
+it("connects every essay to a public action and a different published article", () => {
+  for (const post of BLOG_NAV_ITEMS) {
+    const next = readNext(post.slug);
+    assert.notEqual(next.article.slug, post.slug);
+    assert.ok(next.article.indexable && BLOG_NAV_ITEMS.includes(next.article));
+    assert.match(next.href, /^\/(?!\/)/);
+    assert.ok(next.title && next.description);
+  }
+});
 
 it("plots the two sidebands around a 607.2 Hz modulator, even between multiples of 220 Hz", () => {
   const { bins } = bellPreview(2.76, 2.4, 0.55);

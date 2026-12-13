@@ -303,8 +303,9 @@ try {
       name: /Why Rust builds fill the disk in Claude Code worktrees/,
     })
     .waitFor();
-  await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
-  await page.locator(".vs-cta").getByRole("link", { name: /Explore Missions/ }).first().waitFor();
+  const worktree = page.getByRole("navigation", { name: "Continue reading" });
+  await worktree.locator('a[href="/docs/git-worktrees-for-coding-agents"]').waitFor();
+  await worktree.locator('a[href="/blog/claude-code-skills-and-skill-md"]').waitFor();
   await assertDesktopMarginNotes(page, "Worktree & Rust disk space");
   await assertSyntaxHighlighting(page, "Worktree & Rust disk space");
   await assertNoOverflow(page, "Worktree & Rust disk space desktop");
@@ -317,7 +318,8 @@ try {
       name: /How Vapor watches code reviews across 10 Git forges/,
     })
     .waitFor();
-  await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
+  const forge = page.getByRole("navigation", { name: "Continue reading" });
+  await forge.locator('a[href="/compare/forgejo-vs-gitea"]').waitFor();
   await assertDesktopMarginNotes(page, "Multi-forge PR shepherd");
   await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
 
@@ -402,6 +404,13 @@ try {
     assert.equal(response.status(), 200);
     const text = await response.text();
     assert.ok(text.includes(`# ${title}`) && text.includes(`](${link})`), path);
+    const next = page.getByRole("navigation", { name: "Continue reading" }).getByRole("link");
+    assert.equal(await next.count(), 2);
+    for (const card of await next.all()) {
+      const href = await card.getAttribute("href");
+      assert.ok(href && href !== path);
+      assert.ok(text.includes(`](${origin}${href})`), href);
+    }
     assert.ok(rssText.includes(path) && llmsText.includes(path + ".md"), path);
     await assertNoOverflow(page, path);
   }
