@@ -10,7 +10,8 @@ import { createRequire } from "node:module";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
-import { VLINT_INSTALL, VLINT_SAMPLE_PROJECT } from "../apps/web/src/data/vlint-docs.ts";
+import { marked } from "marked";
+import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
 
 // Published passages ignore scripts. Check the product offer in its own
@@ -372,49 +373,127 @@ export function verifyMusicExamples(build, source) {
 // Run the installed reader, never a command from a guide. File paths in the
 // scratch project are fixed here so a changed recipe cannot direct a write.
 export function verifyVlintExamples(build, source) {
-  const pkg = dirname(createRequire(import.meta.url).resolve("@vaportown/vlint/package.json"));
+  const installed = createRequire(import.meta.url);
+  const pkg = dirname(installed.resolve("@vaportown/vlint/package.json"));
   const version = (root) => JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
-  assert.equal(version(pkg), version(source));
-  const read = (path) => readFileSync(join(build, "vlint", path), "utf8");
-  const sample = (slug) => {
-    const path = "docs/" + slug;
-    const blocks = samples(read(path + "/index.html"));
-    assert.equal(blocks.length, 1, path + " needs one example");
-    assert.ok(read(path + ".md").includes("\n" + blocks[0] + "\n"), path + " Markdown differs");
-    return blocks[0];
-  };
-  assert.equal(sample("quickstart"), VLINT_INSTALL.npm);
-  assert.ok(samples(read("index.html")).includes(VLINT_INSTALL.npm));
-  const config = JSON.stringify(VLINT_SAMPLE_PROJECT, null, 2);
-  assert.ok(sample("setting-up").includes("defineConfig(" + config + ");"));
-  const project = readConfig(VLINT_SAMPLE_PROJECT, build);
-  const state = /^npx vlint look ([\w-]+) --at phone,desktop$/m.exec(sample("for-coding-agents"))?.[1];
-  assert.ok(state && project.states.some((entry) => entry.name === state), "Use a state in the setup example");
-
-  const text = sample("recipes");
-  const recipe = JSON.parse(text);
-  const id = "checkout-recovery";
-  const files = ["src/routes/CheckoutPage.tsx", "src/styles/checkout.css", "scripts/checkout-journey.mjs"];
-  assert.deepEqual(Object.keys(recipe.journeys), [id]);
-  const journey = recipe.journeys[id];
-  assert.deepEqual(journey.sources, files);
-  assert.deepEqual(journey.run, ["node", files[2]]);
-  assert.equal(journey.cwd, undefined);
-  assert.ok(sample("user-journeys").includes("npx vlint walk " + id + "\n"));
-  const dir = mkdtempSync(join(tmpdir(), "vlint-docs-"));
-  try {
-    mkdirSync(join(dir, ".git"));
-    writeFileSync(join(dir, "vlint.journeys.json"), text);
-    for (const path of files) {
-      mkdirSync(join(dir, dirname(path)), { recursive: true });
-      writeFileSync(join(dir, path), 'throw Error("map ran a replay")');
+  const pin = version(pkg);
+  assert.equal(pin, version(source));
+  const playwright = version(dirname(installed.resolve("playwright-core/package.json")));
+  const read = (path) => readFileSync(join(build, path), "utf8");
+  const blocks = (slug, ...inline) => {
+    const path = slug ? "vlint/docs/" + slug : "vlint";
+    const html = read(path + "/index.html");
+    const markdown = read(path + ".md");
+    const code = marked.lexer(markdown).filter((token) => token.type === "code").map((token) => token.text);
+    assert.deepEqual(samples(html), code, path + " examples differ between HTML and Markdown");
+    for (const command of inline) {
+      assert.ok(html.includes("<code>" + command + "</code>") && markdown.includes("`" + command + "`"), path + " needs " + command);
     }
-    const map = (...args) => JSON.parse(execFileSync(process.execPath,
-      [join(pkg, "dist/cli.js"), "map", id, "--json", ...args], { cwd: dir, encoding: "utf8", stdio: "pipe" }));
-    assert.deepEqual(map(), recipe);
-    const { journeys, steps, images, sources } = map("--summary");
-    assert.deepEqual([journeys, steps, images, sources], [1, 3, 3, 3]);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
+    return code;
+  };
+
+  const release = `${REPOS.vlint}/releases/download/v${pin}/vaportown-vlint-${pin}.tgz`;
+  const install = `npm install -D ${release} playwright-core@${playwright}\nnpx playwright-core install chromium`;
+  const look = "npx vlint look receipt --at narrow,phone";
+  assert.deepEqual(blocks(), [install + "\nnpx vlint look http://127.0.0.1:3000/ --at narrow,phone", RECEIPT_FINDING]);
+  const start = [
+    "npm init -y", install, "mkdir fixture",
+    "curl -fsS https://vapor.town/examples/receipt.html.txt -o fixture/receipt.html",
+    "curl -fsS https://vapor.town/examples/receipt.config.mjs -o vlint.config.mjs",
+    look,
+  ].join("\n");
+  const fix = ".receipt {\n  box-sizing: border-box;\n  width: 340px;\n  max-width: 100%;\n}";
+  assert.deepEqual(blocks("quickstart"), [start, RECEIPT_FINDING, fix, "npx vlint check receipt\nnpx vlint check fitted"]);
+  assert.ok(blocks("findings").includes(look));
+  assert.ok(blocks("for-coding-agents").includes(
+    "npx vlint snap receipt\nnpx vlint diff receipt\nnpx vlint check receipt\n" + look));
+  const mapCommands = [
+    "curl -fsS https://vapor.town/examples/receipt.journeys.json -o vlint.journeys.json",
+    "curl -fsS https://vapor.town/examples/receipt.walk.mjs -o receipt.walk.mjs",
+    "npx vlint map --summary",
+    "npx vlint map delivery",
+  ].join("\n");
+  assert.deepEqual(blocks("user-journeys"), [mapCommands, "npx vlint walk delivery"]);
+
+  const download = (name) => {
+    const text = read("examples/" + name);
+    assert.equal(text, readFileSync(new URL("../apps/web/public/examples/" + name, import.meta.url), "utf8"), name);
+    return text;
+  };
+  // Match both modules as text. Only pass fixed data to the installed reader.
+  const header = `export default {
+  app: { static: "fixture" },
+  views: ["narrow", "phone"],
+  states: {`;
+  assert.equal(download("receipt.config.mjs"), `// Run with vlint in a fresh directory that has fixture/receipt.html.
+${header}
+    receipt: "/receipt.html",
+    fitted: "/receipt.html#fit",
+  },
+};
+`);
+  const [setup] = blocks("setting-up", "npx vlint check --config open.mjs");
+  assert.equal(setup, `${header}
+    paper: {
+      url: "/receipt.html#fit",
+      javascript: false,
+      see: ["Order receipt", "$22.00"],
+    },
+    shipping: {
+      url: "/receipt.html#fit",
+      ready: "summary",
+      async steps(page) {
+        await page.locator("summary").click();
+      },
+      see: ["Standard delivery, 3 to 5 days", "$22.00"],
+    },
+  },
+};`);
+  const project = readConfig({
+    app: { static: "fixture" }, views: ["narrow", "phone"],
+    states: { receipt: "/receipt.html", fitted: "/receipt.html#fit" },
+  }, build);
+  assert.deepEqual(project.states.map(({ name, url }) => [name, url]), [["receipt", "/receipt.html"], ["fitted", "/receipt.html#fit"]]);
+  assert.deepEqual(project.views.map(({ name, width }) => [name, width]), [["narrow", 320], ["phone", 390]]);
+  const receipt = download("receipt.html.txt");
+  const walk = download("receipt.walk.mjs");
+  assert.match(receipt, /width: 340px;[^}]*}\s*\.receipt:target \{ max-width: 100%; \}/);
+  assert.match(receipt, /<main id="fit" class="receipt">/);
+  for (const text of ["Standard delivery, 3 to 5 days", "$22.00"]) {
+    assert.ok([receipt, setup, walk].every((file) => file.includes(text)), "Missing receipt text: " + text);
   }
+  assert.match(walk, /import \{ openBrowser \} from "@vaportown\/vlint";/);
+  assert.match(walk, /const owned = await openBrowser\(\);/);
+  assert.match(walk, /JSON\.stringify\(owned\.receipt\)/);
+  assert.match(walk, /finally \{\s*await owned\.close\(\);/);
+
+  // Use inert stand-ins. The CLI validates sources and steps without loading the config or running a walk.
+  function checkMap(text, id, command, files, images) {
+    const recipe = JSON.parse(text);
+    assert.deepEqual(Object.keys(recipe.journeys), [id]);
+    const journey = recipe.journeys[id];
+    assert.deepEqual(journey.sources, files);
+    assert.deepEqual(journey.run, command);
+    assert.equal(journey.cwd, undefined);
+    assert.deepEqual(journey.steps.map((step) => step.image), images);
+    const dir = mkdtempSync(join(tmpdir(), "vlint-docs-"));
+    try {
+      mkdirSync(join(dir, "fixture"));
+      writeFileSync(join(dir, "vlint.journeys.json"), text);
+      for (const path of files) writeFileSync(join(dir, path), 'throw Error("map ran a replay")');
+      const map = (...args) => JSON.parse(exampleCommand(dir, process.execPath,
+        [join(pkg, "dist/cli.js"), "map", id, "--json", ...args]));
+      assert.deepEqual(map(), recipe);
+      const summary = map("--summary");
+      assert.deepEqual([summary.journeys, summary.steps, summary.images, summary.sources],
+        [1, images.length, images.filter(Boolean).length, files.length]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  checkMap(download("receipt.journeys.json"), "delivery", ["node", "receipt.walk.mjs"],
+    ["receipt.walk.mjs", "fixture/receipt.html"], ["receipt.png", "delivery.png", "closed.png"]);
+  const recipes = blocks("recipes", "npx vlint map --summary", "npx vlint walk estimate");
+  checkMap(recipes.find((code) => code.startsWith("{") && code.includes('"journeys"')),
+    "estimate", ["vlint", "check", "shipping"], ["vlint.config.mjs", "fixture/receipt.html"], [undefined]);
 }

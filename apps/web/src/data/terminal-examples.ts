@@ -47,6 +47,8 @@ export const HOST_STATUS_EXAMPLES = [
   },
 ] as const;
 
+export const CLI_DOCTOR_NOTE = "Check vapord, Rex, and Vapor Browser. Read the service statuses in the JSON. The command can exit successfully even if a service is offline.";
+
 export const HOST_STATUS_NOTE = "If the tunnel closes, the list can come from this machine even when the status says online. Confirm the list on the other host before relying on it. Press Ctrl+C in the first terminal to close the tunnel. Sign in separately on each host where you start clients.";
 
 export const CLI_STATUS_COMMANDS = ["vapor --version", "vapor daemon status"] as const;

@@ -39,8 +39,8 @@ export const DOC_PAGES: readonly DocPage[] = [
           "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
           `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
           "Checks for banked Codex resets and supports an optional Mac helper for eligible Claude resets.",
-          "Uses Rex for dispatch from the Mac menu bar (⌘⇧V) or session window (⌘O).",
-          "Open Vapor Browser with ⌘⇧B in Vapor for Mac to share a named web sign-in across agents.",
+          "Opens a Rex pane from the Mac app on macOS 15 or later.",
+          "Includes Vapor Browser with the Mac app for sharing a named web sign-in across agents.",
         ],
         callout:
           "Sign in through each provider’s CLI. The client can use a profile directory or the system credential store. You can use Vapor locally without a Vapor account.",
@@ -72,7 +72,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         bullets: [
           "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
           "By default, press ⌘⇧V for the menu bar panel. From there, press ⌘O to open the full window.",
-          "Run `vapor doctor` to verify `vapord`, Rex connectivity, Vapor Browser, and your sign-ins.",
+          "Run `vapor doctor` to check `vapord`, Rex, and Vapor Browser. The harness counts come from the host’s latest snapshot. To confirm you can sign in, open the client.",
         ],
       },
       {
@@ -273,7 +273,7 @@ vapor harness status`,
         paragraphs: [
           "Ask the agent to check the guide with each new sound pack. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
           "This walkthrough uses Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. A host on this version can show when an answered Mission is waiting for fuel.",
-          "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. Make Rex available to open sessions, then run setup from the project directory.",
+          "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. For a Mission to open a pane, [install Rex](https://www.superlogical.com/rex/docs/installation) on the host. On a Mac you need macOS 15 or later. Run setup from the project directory.",
           "The Mission commands are available from Vapor 0.7.0. The linked Linux download runs on x86-64 Ubuntu 24.04. To manage a shared fuel pool from a paired device, use a host running a stable Vapor 0.7.2 or later.",
         ],
         markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
@@ -337,8 +337,8 @@ vapor mission setup` },
         id: "route",
         heading: "Choose models for the work",
         paragraphs: [
-          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine tasks have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
-          "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. An explicit provider choice takes precedence for ordinary tasks. A Mission can change work class at a checkpoint.",
+          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine work have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
+          "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. With `vapor claude` or `vapor codex`, you choose the first client. When you send a prompt to Rex, [project rules](/tools/routing-toml-simulator) can affect that choice. A Mission can change work class at a checkpoint.",
         ],
         bullets: [
           "Taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
@@ -369,7 +369,7 @@ vapor mission setup` },
     eyebrow: "Desktop and mobile",
     title: "Vapor for Mac",
     description:
-      "Press ⌘⇧V to open Vapor for Mac, check the 5-hour and weekly meters, and claim eligible resets. Start a session in Rex on macOS 15 or later.",
+      "Open the menu bar panel with ⌘⇧V, send a prompt with ⌘↩, and find sessions waiting for an answer. Check the Mac and Rex requirements before installing.",
     sections: [
       {
         id: "install-app",
@@ -461,7 +461,7 @@ vapor mission setup` },
         ],
         bullets: [
           "In Settings, choose General and expand Local connection, model files, and diagnostics. Choose Copy diagnostics to copy a redacted health snapshot.",
-          "`vapor doctor --json` runs the same health checks from any script or terminal.",
+          "Run `vapor doctor --json` in Terminal to inspect the CLI report. Check each service’s status in the JSON. The command can exit successfully when a service is offline.",
           "Structured application logs write to ~/Library/Logs/vapor-mac.jsonl.",
         ],
       },
@@ -726,13 +726,13 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          "Vapor takes user and assistant messages from the available transcript. A short log can yield fewer messages. Without an identified Codex log, the list can be empty. If the selected log can’t be read or its working directory doesn’t match, Vapor stops that handoff attempt. The handoff can’t restore the previous client’s in-memory state.",
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L3609-L3630) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
           rows: [
-            ["Codex to Codex", "Vapor can stage a copy of the native Codex log for the active conversation."],
-            ["Codex to another provider", "The handoff can carry recent messages. Vapor skips the native Codex copy."],
+            ["Codex to Codex", "Vapor can copy the log for the active conversation. The file can contain more than the 20 messages in the JSON."],
+            ["Codex to another provider", "The handoff can include recent messages. The native Codex log stays with Codex."],
             ["Claude Code to a replacement", "Vapor can stage a copy of the Claude transcript when it finds one, even for a different provider."],
           ],
         },
@@ -749,14 +749,15 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         id: "what-does-not-switch",
         heading: "Which clients trigger a switch",
         paragraphs: [
-          "The screen detector recognizes Claude Code and Codex quota stops. For an idle Codex session, a recent, unresolved usage limit in its own log can trigger the same check even if the screen layout changes. A dialog, a draft, or recent typing can block that fallback. With `vapor agy`, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
+          "The screen detector recognizes Claude Code and Codex quota stops. For an idle Codex session, a recent, unresolved usage limit in its own log can trigger the same check even if the screen layout changes. A dialog, a draft, or recent typing can block that fallback. Vapor [checks the failure again](/blog/rex-and-the-layer-above-the-harness) before switching. With `vapor agy`, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
         ],
       },
       {
         id: "watching",
         heading: "Keep the handoff private",
         paragraphs: [
-          "Treat the handoff and any staged transcript as sensitive. The JSON can include your latest prompt, up to 80 lines of terminal output, and local paths. It can record the original transcript path even when Vapor skips the native copy.",
+          "The handoff can contain your latest prompt, up to 80 lines of terminal output, and local paths. Even a handoff to a different provider can record the source transcript’s path. A managed Codex profile omits that path from the transcript metadata.",
+          `The [Codex reader](${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L157-L189) skips lines over 2 MiB when selecting messages. It can read the next line. That size limit leaves the separate copy of the log intact. Keep both files private.`,
           "To inspect available harnesses without printing the handoff, run these commands in a second terminal.",
         ],
         terminal: {
@@ -770,19 +771,19 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
     slug: "rex-task-dispatch",
     path: "/docs/rex-task-dispatch",
     mdPath: "/docs/rex-task-dispatch.md",
-    navLabel: "Sending tasks",
+    navLabel: "Send a prompt",
     group: "Architecture",
     eyebrow: "Rex dispatch",
-    title: "Sending tasks into Rex",
+    title: "Send a prompt to Rex",
     description:
-      "Send a prompt to a project in Rex. Check which pane Vapor selects, how it reuses an exited pane, and when it opens a new tab.",
+      "Send a prompt to a Rex pane, choose a project and working directory, and check whether a launch succeeded after a lost reply.",
     sections: [
       {
         id: "rex-relationship",
         heading: "Vapor and Rex",
         paragraphs: [
           "Rex keeps terminal panes on a host so you can reconnect to a running session. Use it for managed dispatch. To start a session in your current shell, run `vapor claude` or `vapor codex` directly.",
-          "Check `vapor rex status` on the host where you want a pane. A working terminal session on your laptop tells you little about a remote host’s connection to Rex.",
+          "Check `vapor rex status` on the host where you want a pane. On a Mac, [Rex requires macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On a Linux host, install the Rex server there and check it as the user who runs the agent.",
         ],
         terminal: {
           title: "Verify Rex connectivity",
@@ -791,7 +792,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
       },
       {
         id: "deterministic-routing",
-        heading: "Deterministic 2×2 pane placement",
+        heading: "Choose a project, window, and pane",
         paragraphs: [
           "Rex shows each window as a tab. A project can have several tabs, each with its own panes. A pane runs a session. Inspect the working directory before asking two agents to edit the same project.",
         ],
@@ -805,11 +806,38 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
           {
             title: "dispatch.sh",
             lang: "bash",
-            code: `vapor dispatch --project api "tighten the retry tests"
-vapor dispatch "@api audit the websocket backoff"
-vapor dispatch --provider codex --cwd ~/src/web "polish the settings page"
+            code: `vapor dispatch --project api --cwd "$PWD" "Find the retry tests and report which ones cover timeouts. Leave the files unchanged."
 vapor sessions`,
           },
+        ],
+      },
+      {
+        id: "launch-receipt",
+        heading: "Check a launch after a lost reply",
+        paragraphs: [
+          "Suppose a script asks Rex to open a pane and the connection closes before the script sees a reply. Sending the prompt again could start a second agent. A launch receipt lets the script ask what happened to the first request.",
+          `On a local host with [launch receipts](${CLI_SOURCE}/crates/vapor/src/guide.md#check-where-you-are), run both commands outside a Vapor session. Save the prompt in \`prompt.txt\`. Use a separate directory for each launch. The examples read the [local host ID](${CLI_SOURCE}/crates/vapor-providers/src/host_identity.rs#L11-L14) that the daemon creates on first start. Selecting Codex requires support for provider receipts. Omit \`--choice\` and \`--ultra\` for this launch.`,
+        ],
+        codeBlocks: [
+          {
+            title: "Start one session with a new request ID",
+            lang: "bash",
+            code: `host=$(cat ~/.config/vapor/host-id) &&
+  request=$(openssl rand -hex 16) &&
+  (set -C && printf '%s\\n' "$request" > launch.id) &&
+  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json < prompt.txt`,
+          },
+          {
+            title: "Look up that launch without opening another pane",
+            lang: "bash",
+            code: `host=$(cat ~/.config/vapor/host-id) &&
+  request=$(cat launch.id) &&
+  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json --check-receipt < prompt.txt`,
+          },
+        ],
+        bullets: [
+          "The first example saves a 32-digit lowercase hexadecimal ID. The shell’s `set -C` option stops the command if `launch.id` already exists. If the reply goes missing, run only the lookup with the original host, ID, options, and prompt. Keep the initial provider even if the session switched clients.",
+          "After a successful lookup, match `task.id` in the JSON reply to the first column of `vapor sessions`. Without a receipt, the outcome is unknown. Inspect `vapor sessions` and the Rex panes on that host before starting another session. A receipt can confirm a launch. Check the session itself for the result of the work.",
         ],
       },
       {
@@ -2143,14 +2171,14 @@ vapor codex --no-auto-continue --no-auto-approve --approvals off --sandbox read-
     eyebrow: "Hosting on macOS",
     title: "Running an always-on Mac mini coding agent host with Vapor",
     description:
-      "Prepare a Mac mini to run coding sessions while your laptop is offline. Check sleep settings, the Vapor service, and access after a restart.",
+      "Keep a coding session running on a Mac mini after you disconnect. Test the login, power settings, Rex connection, and recovery after a restart.",
     sections: [
       {
         id: "why-mac-mini",
         heading: "Check the host before leaving",
         paragraphs: [
           "A Mac mini can keep coding sessions running after you close your laptop. Verify that the host stays awake and that the service can reach your coding agents before leaving it unattended.",
-          "A Mac mini can keep separate sign-ins for Claude Code and Codex, one Antigravity login, and named web profiles in Vapor Browser.",
+          "Vapor for Mac requires Apple silicon and macOS 14 or later. For Missions and managed panes, install [Rex](https://www.superlogical.com/rex/docs/installation) on macOS 15 or later. Run `vapor rex status` as the user who will run the agent.",
           "Run a complete example on the Mac mini. Check that its user can read the checkout, run tests, and reach the services the project needs. If the work includes a browser step, open it in the profile the agent will use.",
         ],
       },
@@ -2178,7 +2206,8 @@ ${TRAIL_CHECK}`,
         ],
         bullets: [
           "Use a separate config directory for each additional subscription. Follow [the second subscription example](/docs/getting-started#second-account) to register it with `vapor harness add` and `--config-dir`.",
-          "Lock the screen, disconnect the laptop, and confirm a test job can finish. Plan how you’ll sign back in after a restart. A user LaunchAgent depends on a login session.",
+          "Start a test in a disposable checkout, lock the Mac, and disconnect your laptop. Reconnect and read the result. Check that it names the revision you asked the agent to test.",
+          "After a restart, sign in as the user who installed the LaunchAgent. Run `vapor daemon status`, then `vapor harness status`. Check that you can start another session. A locked screen and a logged-out user leave the host in different states.",
           "To answer a Forum question from your iPhone, you need Vapor Pro and access to the iOS test build. [Pair the host](/docs/cloud-relay#link) and confirm the host and project before replying.",
         ],
       },
@@ -2401,7 +2430,7 @@ fi`,
             ],
             [
               "Retire a Vapor host",
-              "Inspect `vapor daemon status` and active tasks. Review any relay links and retained data before uninstalling the service.",
+              "Inspect `vapor daemon status` and run `vapor sessions` to find active sessions. Review any relay links and retained data before uninstalling the service.",
             ],
           ],
         },

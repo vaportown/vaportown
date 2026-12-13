@@ -399,7 +399,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
       assert.equal(docMdRes.status, 200);
       const dispatch = await docMdRes.text();
-      assert.ok(dispatch.includes("Sending tasks into Rex"));
+      assert.ok(dispatch.includes("Send a prompt to Rex"));
       assert.match(dispatch, /vapor sessions\b/);
       assert.doesNotMatch(dispatch, /vapor tasks|vapor sessions rename/);
 
@@ -461,7 +461,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
         ["/developers", "python3 tool/vapor_spec show"],
         ["/cumulus", "cumulus affected --since origin/main --changes-only"],
-        ["/vlint", "# Visual linting for web UI without baseline screenshots", "vlint look", "vlint check"],
+        ["/vlint", "# Find layout bugs on the first render", "vlint look", "vlint check", "36px", "306px wide"],
         ["/vlint/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
         ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. visual linting with vlint"],

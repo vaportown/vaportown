@@ -1448,7 +1448,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: vlintOgImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(defaultVlintDoc.title)}`,
-          imageAlt: `${defaultVlintDoc.title} — vlint visual linter documentation on Vapor`,
+          imageAlt: `${defaultVlintDoc.title} · vlint documentation`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1481,7 +1481,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: vlintOgImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(vlintDoc.title)}`,
-          imageAlt: `${vlintDoc.title} — vlint visual linter documentation on Vapor`,
+          imageAlt: `${vlintDoc.title} · vlint documentation`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",

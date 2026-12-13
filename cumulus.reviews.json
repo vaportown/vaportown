@@ -773,12 +773,6 @@
     "evidence": "The 0.9.0 request judge passed 32 combinations of origin, deployment, reply, block, and allow. A local reply won over a block. A deployment ignored same-app replies and honored blocks. The observer handles browser redirects separately.",
     "fingerprint": "9a11d0f526f3201cb213174ac3c052fdc5b89e656314ce7b6946b0c2deda22e2"
   },
-  "tools.vlint.study": {
-    "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The UI-Lens dataset description and Table 2 report mean accuracy for nine models on balanced single-screen tests. The means are 50.04% for text overflow and 54.14% for container overlap.",
-    "fingerprint": "a829a9496b191806392ee8718c7eafa10f53414124a89fea336d39899d34e379"
-  },
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",

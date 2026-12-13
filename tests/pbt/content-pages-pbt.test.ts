@@ -24,11 +24,13 @@ import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/d
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 import {
+  RECEIPT_FINDING,
   VLINT_DOC_PAGES,
+  VLINT_INSTALL,
   VLINT_OVERVIEW,
   getVlintDocBySlug,
   renderVlintDocMarkdown,
-  renderVlintDocSections,
+  renderVlintSections,
 } from "../../apps/web/src/data/vlint-docs.ts";
 import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } from "../../apps/web/src/data/vlint-nav.ts";
 
@@ -46,7 +48,9 @@ function elements(node: Node, tag: string): DefaultTreeAdapterMap["element"][] {
 }
 
 function tableRows(html: string) {
-  return elements(parseFragment(html), "tr").slice(1).map((row) => elements(row, "td").map(text));
+  return elements(parseFragment(html), "tbody").map((body) =>
+    elements(body, "tr").map((row) => elements(row, "td").map(text)),
+  );
 }
 
 test("each related guide and calculator link resolves in the public catalog", () => {
@@ -241,6 +245,9 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
     assert.deepEqual(elements(root, "h1").map(text), [title]);
     assert.equal(text(root).split(title).length, 2);
     assert.equal(text(root).split(description).length, 2);
+    const blocks = elements(root, "pre").map((block) => text(block).trimEnd());
+    assert.ok(blocks.includes(VLINT_INSTALL.npm));
+    assert.ok(blocks.includes(RECEIPT_FINDING));
   }
   const index = renderVlintStandaloneLlmsTxt(origin);
   assert.deepEqual(VLINT_DOC_PAGES.map(({ lead, sections, ...metadata }) => metadata), VLINT_NAV_ITEMS);
@@ -252,10 +259,10 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
     assert.equal(doc.mdPath, doc.path + ".md");
     const raw = renderVlintDocMarkdown(doc, origin);
     const rendered = renderLandingRouteHtml(doc.path, bundle);
-    const sections = renderVlintDocSections(doc);
-    assert.ok(raw.endsWith(sections));
+    const sections = renderVlintSections(doc);
+    assert.ok(raw.trimEnd().endsWith(sections));
     const tab = parseFragment(marked.parse(sections, { async: false }));
-    assert.equal(elements(tab, "h1").length, 0, "The Markdown tab already has the guide heading");
+    assert.equal(elements(tab, "h1").length, 0, "The article already has the guide heading");
     const anchors = elements(parseFragment(rendered), "h2").map((h) => h.attrs.find((a) => a.name === "id")?.value);
     for (const { id } of doc.sections) if (id) assert.ok(anchors.includes(id), doc.slug + "#" + id);
     for (const document of [marked.parse(raw, { async: false }), rendered]) {
@@ -263,13 +270,24 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
       assert.deepEqual(elements(root, "h1").map(text), [doc.title]);
       assert.ok(text(root).includes(doc.lead), doc.slug);
     }
-    if (doc.slug === "reference") {
-      const commands = doc.sections.find((section) => section.id === "commands")?.table;
-      assert.ok(commands);
-      assert.ok(commands.rows.some(([item]) => item?.includes("<url|state>")));
-      assert.ok(commands.rows.some(([item]) => item?.includes("<journey…> | --all")));
+    if (doc.slug === "quickstart") {
       for (const document of [marked.parse(raw, { async: false }), rendered]) {
-        assert.deepEqual(tableRows(document), commands.rows);
+        const blocks = elements(parseFragment(document), "pre").map((block) => text(block).trimEnd());
+        assert.ok(blocks.includes(RECEIPT_FINDING));
+        assert.ok(blocks.some((block) => block.includes("npx vlint look receipt --at narrow,phone")));
+        assert.ok(blocks.includes("npx vlint check receipt\nnpx vlint check fitted"));
+      }
+    }
+    if (doc.slug === "reference") {
+      const tables = tableRows(marked.parse(sections, { async: false }));
+      const [commands, flags, exits] = tables;
+      assert.ok(commands && flags && exits);
+      assert.ok(commands.some(([item]) => item?.includes("<url|state>")));
+      assert.ok(commands.some(([item]) => item?.includes("<journey…> | --all")));
+      assert.ok(flags.some(([item]) => item === "--json"));
+      assert.deepEqual(exits.map(([status]) => status), ["0", "1", "2", "3", "130 or 143"]);
+      for (const document of [marked.parse(raw, { async: false }), rendered]) {
+        assert.deepEqual(tableRows(document), tables);
         const body = text(parseFragment(document));
         assert.match(body, /vlint look exits 0\b/);
         assert.match(body, /vlint check\b.{0,50}\bexits? 1\b.{0,30}\bunaccepted/);
@@ -302,14 +320,22 @@ test("vlint guide links and aliases resolve to the same destinations in navigati
 test("pipes in vlint command alternatives stay in their table cell", () => {
   const doc = getVlintDocBySlug("reference");
   assert.ok(doc);
-  const names = fc.array(fc.constantFrom("state", "url", "journey…", "/path"), { minLength: 2, maxLength: 6 });
-  fc.assert(fc.property(names, fc.boolean(), (options, spaced) => {
-    const command = "vlint look <" + options.join(spaced ? " | " : "|") + ">";
-    const rows = [[command, "Select a state | address"]];
-    const markdown = renderVlintDocMarkdown({
-      ...doc,
-      sections: [{ id: "commands", heading: "Commands", paragraphs: [], table: { headers: ["Command", "Purpose"], rows } }],
-    }, origin);
-    assert.deepEqual(tableRows(marked.parse(markdown, { async: false })), rows);
+  const commands = doc.sections.find(({ id }) => id === "commands");
+  assert.ok(commands);
+  const source = commands.body.split("\n").filter((line) => line.startsWith("| "));
+  const header = source.slice(0, 2);
+  const rows = source.slice(2);
+  assert.ok(rows.length > 1);
+  fc.assert(fc.property(fc.shuffledSubarray(rows, { minLength: 1 }), (sample) => {
+    const body = [...header, ...sample].join("\n");
+    const markdown = renderVlintDocMarkdown({ ...doc, sections: [{ ...commands, body }] }, origin);
+    const [parsed] = tableRows(marked.parse(markdown, { async: false }));
+    assert.equal(parsed?.length, sample.length);
+    for (const [index, row] of sample.entries()) {
+      const literal = row.match(/^\| `([^`]+)` \| /)?.[1];
+      assert.ok(literal, row);
+      assert.equal(parsed?.[index]?.length, 2);
+      assert.equal(parsed?.[index]?.[0], literal.replaceAll("\\|", "|"));
+    }
   }), { seed: 901, numRuns: 40 });
 });

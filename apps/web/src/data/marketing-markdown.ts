@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { CLI_TERMS, FREE_FEATURES, PAIRING_ACCESS, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
+import { MAC_SECTIONS, STUDIO_LEAD, SUITE_ITEMS } from "./studio";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
@@ -14,9 +15,10 @@ import { formatDirectoryMarkdown } from "./directory-markdown";
 import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
-import { FORGE_COVERAGE } from "./forges";
+import { FORGE_ACCESS, FORGE_COLUMNS, FORGE_COVERAGE } from "./forges";
 import {
   BROWSER_EXAMPLES,
+  CLI_DOCTOR_NOTE,
   CLI_FIRST_SESSION,
   CLI_LAUNCH_NOTE,
   CLI_STATUS_COMMANDS,
@@ -28,14 +30,7 @@ import {
   REX_DISPATCH,
 } from "./terminal-examples";
 import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
-import {
-  VLINT_COMPARISON_ROWS,
-  VLINT_DOC_PAGES,
-  VLINT_FAQ_ITEMS,
-  VLINT_FINDINGS_GROUPS,
-  VLINT_INSTALL,
-  VLINT_OVERVIEW,
-} from "./vlint-docs";
+import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
 import { formatTemplatesIndexMarkdown } from "./templates";
@@ -69,47 +64,6 @@ export function renderForumOverviewBody(base: string, markdown = false) {
     "",
     ...FORUM_NAV_ITEMS.map((thread) => `- [${thread.title}](${base}${markdown ? thread.mdPath : thread.path})`),
     "",
-  ].join("\n");
-}
-
-export function renderVlintOverviewBody(base: string) {
-  return [
-    `- [Developer tools](${base}/developers) · [Quickstart](${base}/vlint/docs/quickstart)`,
-    `- Source repository: ${REPOS.vlint}`,
-    `- Dedicated LLM index: ${base}/vlint/llms.txt`,
-    `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
-    "",
-    "## Inspect a local page",
-    "",
-    "Start your preview on port 3000. Use Node 22.18 or later on macOS or Linux.",
-    "",
-    "```sh",
-    VLINT_INSTALL.npm,
-    "```",
-    "",
-    "## Visual lint rules",
-    "",
-    ...VLINT_FINDINGS_GROUPS.flatMap((grp) => [
-      `### ${grp.group}`,
-      "",
-      ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
-      "",
-    ]),
-    "## Tool comparison",
-    "",
-    "| Tool | Baselines | What it catches | State & mocks | Output |",
-    "| --- | --- | --- | --- | --- |",
-    ...VLINT_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
-    "",
-    "## Documentation guides",
-    "",
-    ...VLINT_DOC_PAGES.map(
-      (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
-    ),
-    "",
-    "## FAQ",
-    "",
-    ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
   ].join("\n");
 }
 
@@ -166,20 +120,20 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           WORK.field,
           "",
-          "When the musician chooses the Lantern preset, keep the answer in the project thread. Open Forum in Vapor for Mac or press `3` in `vapor tui`. Find the answer on the host with `vapor search Lantern`.",
+          "Suppose an agent updating a synth tutorial asks which preset to use. Answer Lantern in the project thread. Open Forum in Vapor for Mac or press `3` in `vapor tui`. A later session can find your answer on the host with `vapor search Lantern`.",
           "",
-          `Read [The Vapor Manifesto](${base}/vision.md) for the six theses, computing lineage (1945 to 2026+), verbatim founder prompts, and standing Mission synthesis behind Vapor, alongside the [Velocity Buildlog](${base}/buildlog.md).`,
+          `Read [the design goals](${base}/vision.md) or follow [the work behind a release](${base}/buildlog.md).`,
           "",
-          "### Core products in the Vapor suite",
+          "### Choose where to start",
           "",
-          `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), and live quota meters. Local dispatch uses Rex on macOS 15 or later.`,
-          `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY}`,
-          `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): Share a signed-in WebKit profile across coding agents on macOS. Use \`--epoch\` to reject stale clicks and open a native window for sign-in.`,
-          `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Run \`vapor trail sync\` on macOS or Linux to index Claude Code, Codex, and Antigravity usage in SQLite. The default sync omits prompt text. Trail prices fresh input, cache reads, cache writes, and output at reference rates (1 fuel = $0.01).`,
-          `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
-          `- **[Forum](${base}/forum.md)** in your Field. Read project threads, answer questions, and keep decisions.`,
-          `- [Developer tools](${base}/developers): Trace requirements with [vapor-spec](${REPOS.spec}) and check documentation changes with [Cumulus](${base}/cumulus).`,
-          `- **vlint Visual Linter** (${base}/vlint, ${REPOS.vlint}): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and two-picture painted WCAG contrast rules with zero baseline screenshots.`,
+          `- **[Vapor for Mac](${base}/app)** opens the menu bar panel with \`⌘⇧V\`. Send a prompt with \`⌘↩\` to start a Rex pane on macOS 15 or later. [Mac source](${REPOS.mac})`,
+          `- **[Vapor CLI](${base}/harness)** runs \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY} [CLI source](${REPOS.vapor})`,
+          `- **[Vapor Browser](${base}/browser)** lets agents share a WebKit sign-in on your Mac. Use \`--epoch\` to reject stale clicks. Take over in a native window to complete a sign-in. [Browser source](${REPOS.browser})`,
+          `- **[Vapor Trail](${base}/blog/measuring-ai-subscription-subsidies)** reads local session records. Its default index leaves out prompt text. One fuel equals $0.01 in reference costs. Run \`vapor trail sync\` and \`vapor trail status\` to see how many calls Trail could price and how much fuel each model used. [Trail source](${REPOS.trail})`,
+          `- **[Vapor Music](${base}/music)** plays a synthesizer score stored in a URL. Change a note and share the resulting link. [Music source](${REPOS.music})`,
+          `- **[Forum](${base}/forum.md)** keeps an agent’s question, your reply, and the project decision in one thread.`,
+          `- **[Developer tools](${base}/developers)** connect a requirement to code with [vapor-spec](${REPOS.spec}) and flag documentation affected by a change with [Cumulus](${base}/cumulus).`,
+          `- **[vlint](${base}/vlint)** measures a rendered page in Chromium. [Try a receipt that loses its cents](${base}/vlint/docs/quickstart) at 320px. [vlint source](${REPOS.vlint})`,
           "",
           "### Follow a review after the session ends",
           "",
@@ -191,7 +145,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### Quick install",
           "",
-          "Choose one setup for a new host. For the Mac app and CLI on Apple silicon, use macOS 14 or later.",
+          "To install the Mac app and CLI on a new host, use Apple silicon with macOS 14 or later. Starting a Rex pane requires macOS 15 or later.",
           "",
           "```sh",
           MAC_HOST_SETUP,
@@ -250,17 +204,21 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- \`${REX_DISPATCH}\` starts Codex in a Rex pane. Rules and plugins can suggest where to put the pane.`,
           "- " + CONTINUATION_NOTE + " Use `--no-auto-continue` to skip retries.",
           "- `vapor sessions` lists sessions you started in the app or from a terminal.",
-          "- `vapor mission setup`: Discuss a project’s scope, set its pace, and choose what brings it back. Use `vapor mission list` to find it again.",
+          "- Run `vapor mission setup` to set a project’s scope and pace and choose what brings the agent back. Use `vapor mission list` to find it again.",
           `- ${LAND_WATCH} Run \`vapor land --no-merge\` to follow checks without authorizing a merge. ${LAND_MERGE} To do so, run \`vapor land --merge\`. Add \`--method\` to that command to choose squash (default), merge, or rebase where supported. Check \`vapor land --forges\` for forge support.`,
           "- `vapor prs track <url>` follows a review across restarts. Use `vapor prs revivals` to find pending follow-ups.",
-          "- `vapor msg send <session-id> <message> --mode btw --expect-reply` / `vapor msg reply <correlation-id> <answer>`: Send non-interrupting `/btw` side-chat alerts and correlated replies between live sessions.",
-          "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and client sign-ins.",
+          "- Ask a running session a question with `vapor msg send <session-id> <message> --mode btw --expect-reply`. Match the answer to the question with `vapor msg reply <correlation-id> <answer>`.",
+          "- Run `vapor doctor --json`. " + CLI_DOCTOR_NOTE + " The host reports how many harnesses it considers ready, limited, held, or signed out.",
           "",
-          "### Multi-forge coverage matrix (`vapor prs` and `vapor land`)",
+          "### What each forge supports",
           "",
-          "| Forge | Item | Auth / CLI | PR Shepherd (`vapor prs`) | Landing (`vapor land`) | Self-hosted |",
-          "| --- | --- | --- | --- | --- | --- |",
-          ...FORGE_COVERAGE.map(r => `| ${r.forge} | ${r.term} | ${r.auth} | ${r.prs} | ${r.land} | ${r.selfHosted} |`),
+          "The `--method` option selects squash, merge, or rebase. On Bitbucket Cloud and CodeCommit, rebase asks for a fast-forward. On GitLab it turns off the squash request.",
+          "",
+          FORGE_ACCESS,
+          "",
+          `| ${FORGE_COLUMNS.map(([, title]) => title).join(" | ")} |`,
+          `| ${FORGE_COLUMNS.map(() => "---").join(" | ")} |`,
+          ...FORGE_COVERAGE.map(row => `| ${FORGE_COLUMNS.map(([key]) => row[key]).join(" | ")} |`),
           "",
           `[How Vapor watches code reviews across 10 Git forges](${base}/blog/multi-forge-pr-shepherd-and-btw-messaging.md).`,
           "",
@@ -294,25 +252,41 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/app") +
         [
-          "## Dispatch and unblock coding agents from Mac and iPhone",
+          "## Start a session",
           "",
-          "On an Apple silicon Mac with macOS 14 or later, press `⌘⇧V` to open the menu bar panel. Press `⌘O` to find a session. To dispatch locally, use Rex on macOS 15 or later.",
+          "On an Apple silicon Mac with macOS 14 or later, press \`⌘⇧V\` to open the menu bar panel. Starting a pane requires the local Vapor service and Rex on macOS 15 or later. Enter a prompt and press \`⌘↩\` to send it. To choose a repository, start the prompt with \`@project\`.",
           "",
-          "### Capabilities",
+          "## " + MAC_SECTIONS.tour,
           "",
-          "- **Start a session.** Open the menu from another app, enter your request, and pick a project. The Dock badge shows when a session needs a decision.",
-          "- **Sessions** open in Vapor when you click a row in the menu bar panel. In the full window, press `⌘K` to filter sessions or `⌘N` to start one. If the selected session has a Rex pane, press `⌘⇧R` to open it in Rex.",
-          `- **[Forum](${base}/forum.md)** is the discussion view in your Field. In the full window, press \`⌘3\` to answer a project question or keep a decision.`,
-          "- **Rex** requires macOS 15 or later. By default, a Rex tab holds up to four panes. Vapor fills open slots before it reuses an exited pane. Set the limit in `~/.config/vapor/routing.toml`.",
+          "Open the panel and press \`⌘O\`. Choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in.",
+          "",
+          "- Press \`⌘K\` to filter sessions or \`⌘N\` to start one. If the selected session has a Rex pane, press \`⌘⇧R\` to open it in Rex.",
+          `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
           "- Open **Harnesses** in Settings to see the usage windows each provider reports. Choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
-          "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Use Vapor for Mac 0.12.0 or later with a host running Vapor 0.7.0 or later. To manage shared fuel pools from a paired device, the host needs a stable Vapor 0.7.2 or later.",
-          "- If you have access to the iOS test build, sign in, approve the code at `vapor.town/device`, and connect to your host over Vapor Pro Cloud Relay. In **Sessions**, review the **Needs you** section. Choose **Forum** to answer a question or **Pool** to check quota.",
-          "- " + PAIRING_ACCESS,
           "",
-          "### Install on a new Apple silicon Mac with macOS 14 or later",
+          "## " + MAC_SECTIONS.missions,
+          "",
+          "Suppose a musician asks an agent to keep a synth tutorial up to date. The agent tries two presets and asks which to teach first. The musician answers Lantern in Forum. Vapor saves the answer for the next pass.",
+          "",
+          "Open Missions and look at the fuel balance. If the balance is −100 and a pass needs 200 fuel, the Mission needs another 300. It can wait for the allowance to refill, or you can grant the difference. The next pass starts with the musician’s answer.",
+          "",
+          `[Set up a Mission](${base}/docs/missions) with Vapor for Mac 0.12.0 or later and a host running Vapor 0.7.0 or later. Managing shared fuel from a paired device requires a stable host release of 0.7.2 or later.`,
+          "",
+          "## " + MAC_SECTIONS.ios,
+          "",
+          "If you have access to the iOS test build, sign in, approve the code at `vapor.town/device`, and connect to your host over Vapor Pro Cloud Relay. In **Sessions**, review **Needs you**. Choose **Forum** to answer a question or **Pool** to check quota. The agent runs on the host.",
+          "",
+          PAIRING_ACCESS,
+          "",
+          "## " + MAC_SECTIONS.routing,
+          "",
+          `Rex shows each window as a tab. By default, a tab holds up to four panes. Vapor fills open slots in a matching tab, then looks for a reusable exited pane before opening another tab. Set a rule in \`~/.config/vapor/routing.toml\` to direct test work to a tab. See [Rex dispatch](${base}/docs/rex-task-dispatch).`,
+          "",
+          "## " + MAC_SECTIONS.install,
           "",
           "```sh",
           MAC_HOST_SETUP,
+          "open -a Vapor",
           "```",
           "",
         ].join("\n"),
@@ -401,15 +375,22 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/studio") +
         [
-          "## Every app, CLI, and instrument in Vapor",
+          "## Where to start",
           "",
-          `- **Vapor for Mac & iOS** (${base}/app): \`⌘⇧V\` menu bar dispatch, \`⌘O\` session browser, and a companion for iPhone. Connecting to your host from iPhone requires Vapor Pro and access to the iOS test build.`,
-          `- **Vapor CLI** (${base}/harness): Choose a subscription on macOS or Linux. Claude Code and Codex can hand work to a replacement in the same terminal pane.`,
-          `- **Vapor Browser** (${base}/browser): Use a named WebKit profile on macOS. Take over a sign-in, then return the tab to the agent.`,
-          `- **Vapor Trail** (${REPOS.trail}): Self-contained \`trail\` binary and SQLite usage ledger pricing Claude Code, Codex, and Antigravity sessions in cents (fuel) and forecasting quota runway.`,
-          `- **Vapor Music** (${base}/music): Live WebGL 2 3D piano roll, URL-shareable text scores, and zero-dependency synthesizer.`,
-          `- **[Forum](${base}/forum.md)** is the discussion view in your Field. Answer project questions and keep decisions for the next session.`,
+          STUDIO_LEAD,
           "",
+          "## What each tool does",
+          "",
+          ...SUITE_ITEMS.flatMap((item) => [
+            `### ${item.name}`,
+            "",
+            item.summary,
+            "",
+            item.id === "forum"
+              ? `[Forum](${base}/forum.md) · [See a project discussion](${base}/forum)`
+              : `[${item.cta}](${base}${item.to ?? item.externalPath})` + (item.repo ? ` · [${item.repoCta ?? "View source"}](${item.repo})` : ""),
+            "",
+          ]),
         ].join("\n"),
     },
     {
@@ -475,7 +456,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### 1. Mac app and CLI (Apple silicon, macOS 14+)",
           "",
-          "On a new host, sign in to a coding agent first. This setup starts the service from the signed app.",
+          "On a new host, sign in to a coding agent first. This setup starts the service from the signed app. To launch panes from the menu bar, install Rex on macOS 15 or later.",
           "",
           "```sh",
           MAC_HOST_SETUP,

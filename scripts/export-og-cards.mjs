@@ -41,6 +41,7 @@ const BESPOKE_REMOTION_CARDS = new Set([
   "vapor-app.png",
   "vapor-browser.png",
   "vapor-studio.png",
+  "vapor-vlint.png",
   "vapor-compare.png",
   "vapor-blog.png",
   "vapor-buildlog.png",
@@ -194,9 +195,9 @@ const CARDS = [
   {
     file: "vapor-vlint.png",
     eyebrow: "vlint · Visual linter",
-    title: "Visual linting for web UI without baseline screenshots",
+    title: "Find layout bugs on the first render",
     subtitle:
-      "Measure rendered CSS layout, uneven gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast in Chromium.",
+      "Check CSS layout and text contrast in Chromium. Run a sample receipt at two widths to see why the total disappears.",
     pathLabel: "vapor.town/vlint",
     footerRight: "Node 22.18+ · macOS & Linux",
   },
@@ -243,7 +244,7 @@ const CARDS = [
   {
     file: "vapor-studio.png",
     eyebrow: "Vapor Studio",
-    title: "Every app, CLI, and instrument in Vapor",
+    title: "Choose a Vapor tool for your work",
     subtitle: "Run a coding session, inspect its trail, or play a score in the browser.",
     pathLabel: "vapor.town/studio",
     footerRight: "github.com/vaportown",

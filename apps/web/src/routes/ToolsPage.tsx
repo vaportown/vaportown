@@ -401,7 +401,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <tbody>
                 {TRAIL_BENCHMARKS.map((row) => (
                   <tr key={row.model}>
-                    <td>{row.plan}</td>
+                    <td data-label="Plan">{row.plan}</td>
                     <td data-label="Model">{row.model}</td>
                     <td data-label="Monthly fee in study">{formatUsd(row.fee, 0)}</td>
                     <td data-label="Estimated monthly API value">{formatUsd(row.api, 0)}</td>
@@ -442,7 +442,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <tbody>
                 {AGENT_RATE_MODELS.map((m) => (
                   <tr key={m.id}>
-                    <td>
+                    <td data-label="Model">
                       <code>{m.id}</code>
                     </td>
                     <td data-label="Harness">{m.harness}</td>
@@ -2504,7 +2504,7 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
               <tbody>
                 {PQC_ALGORITHM_SPECS.map((spec) => (
                   <tr key={spec.name}>
-                    <td>
+                    <td data-label="Algorithm">
                       <strong>{spec.name}</strong>
                     </td>
                     <td data-label="Reference">{spec.standard}</td>

@@ -15,6 +15,16 @@ export interface ModelRateRow {
   readonly contextWindow: string;
 }
 
+export const MODEL_RATE_COLUMNS = [
+  ["label", "Plan or model"],
+  ["contextWindow", "Fee or conditions"],
+  ["uncachedInputPerM", "Fresh input"],
+  ["cacheWritePerM", "Cache write"],
+  ["cacheReadPerM", "Cache read"],
+  ["outputPerM", "Output"],
+  ["planBenchmark", "Notes"],
+] as const satisfies readonly (readonly [keyof ModelRateRow, string])[];
+
 export interface ModelFaq {
   readonly question: string;
   readonly answer: string;
@@ -332,12 +342,12 @@ export function formatModelPageMarkdown(
     "",
     "Text rates in USD per million tokens. Plan fees use the billing period shown.",
     "",
-    "| Plan or model | Fee or conditions | Fresh input | Cache write | Cache read | Output | Notes |",
-    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
-    ...page.rateTable.map(
-      (r) =>
-        `| **${r.label}** | ${r.contextWindow} | ${r.uncachedInputPerM} | ${r.cacheWritePerM} | ${r.cacheReadPerM} | ${r.outputPerM} | ${r.planBenchmark} |`,
-    ),
+    `| ${MODEL_RATE_COLUMNS.map(([, label]) => label).join(" | ")} |`,
+    `| ${MODEL_RATE_COLUMNS.map(() => ":---").join(" | ")} |`,
+    ...page.rateTable.map((row) => {
+      const cells = MODEL_RATE_COLUMNS.map(([key]) => key === "label" ? `**${row[key]}**` : row[key]);
+      return `| ${cells.join(" | ")} |`;
+    }),
     "",
     "## How to read the numbers",
     "",

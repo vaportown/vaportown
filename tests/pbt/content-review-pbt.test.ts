@@ -551,6 +551,9 @@ it("keeps shared platform names, browser setup, and rule names out of unrelated 
     ["docs/faq", "The CLI and local service run on Apple silicon Macs and Linux", "tools.cumulus.install"],
     ["blog/agent-browsers-and-vapor-browser", "npx playwright-core install chromium", "tools.vlint.install"],
     ["vocab/uneven-gutter", "uneven-gutter", "tools.vlint.geometry"],
+    ["vocab/defects/horizontal-overflow", "Eliminate horizontal overflow at 390px", "tools.vlint.receipt"],
+    ["buildlog", "Worker usage follows Antigravity launch receipts", "cli.receipt"],
+    ["compare/antigravity-vs-claude-code", "A /browser request with a URL and viewport", "tools.vlint.requests"],
   ] as const) {
     for (const suffix of [".md", "/index.html"]) {
       const row = { text, document: page + suffix };

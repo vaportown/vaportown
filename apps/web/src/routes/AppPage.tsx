@@ -8,6 +8,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { PORTAL_PATH } from "../data/enterprise";
+import { MAC_TITLE } from "../data/studio";
 import { INSTALL, REPOS } from "../data/product";
 import { PAIRING_ACCESS } from "../data/plan-features";
 
@@ -62,11 +63,12 @@ export function AppPage() {
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">macOS and iOS apps</div>
               <h1 className="hero-claim">
-                Dispatch and unblock agents from Mac and iPhone
+                {MAC_TITLE}
               </h1>
               <p className="hero-sub">
-                Start a session from the menu bar with Rex on macOS 15 or later.
-                With Vapor Pro and access to the iOS test build, reply from a paired iPhone.
+                Press <Kbd keys="cmd+shift+v" platform="mac" /> to open the panel. Enter a prompt
+                and press <Kbd keys="cmd+return" platform="mac" /> to start a session in Rex.
+                Reply from a paired iPhone with Vapor Pro and access to the iOS test build.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -85,7 +87,7 @@ export function AppPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Apple silicon, macOS 14+ for meters · Free locally under FSL-1.1-MIT ·{" "}
+                Apple silicon, macOS 14+ for meters · Rex requires macOS 15+ · Free locally under FSL-1.1-MIT ·{" "}
                 <a
                   href={REPOS.mac}
                   target="_blank"
@@ -112,7 +114,7 @@ export function AppPage() {
           <div className="eyebrow-quiet">Vapor for Mac</div>
           <div className="section-head" style={{ marginBottom: 10 }}>
             <h2 className="section-title">
-              Dispatch from the menu bar or full desktop window
+              Find the session that needs you
             </h2>
             <p className="section-lead">
               Press <Kbd keys="cmd+shift+v" platform="mac" /> from any app to open the menu bar panel.
@@ -131,7 +133,7 @@ export function AppPage() {
               </p>
             </article>
             <article className="col-card">
-              <h3>Keyboard-first triage</h3>
+              <h3>Move between sessions</h3>
               <p>
                 Navigate sessions with the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> and filter with{" "}
                 <Kbd keys="cmd+k" platform="mac" />. Press{" "}
@@ -139,7 +141,7 @@ export function AppPage() {
               </p>
             </article>
             <article className="col-card">
-              <h3>2×2 Rex pane tiling</h3>
+              <h3>Where the next session opens</h3>
               <p>
                 A Rex tab holds up to four panes by default. Vapor fills open
                 slots, then looks for a reusable exited pane before opening
@@ -169,8 +171,10 @@ export function AppPage() {
             </p>
             <ul>
               <li>
-                Vapor groups related sessions into Rex tabs by topic. The
-                built-in groups are ci, ui, auth, and main.
+                Rex shows each window as a tab. By default, the first matching
+                keyword picks the tab. For example, “tests” selects <code>ci</code>,
+                “css” selects <code>ui</code>, and “login” selects <code>auth</code>.
+                Without a match, Vapor uses <code>main</code>.
               </li>
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
@@ -191,7 +195,7 @@ export function AppPage() {
 
           <FeatureRow
             flip
-            title="Track every subscription meter"
+            title="See when quota resets"
             figure={
               <PanelShot
                 name="accounts"
@@ -211,7 +215,7 @@ export function AppPage() {
           </FeatureRow>
 
           <FeatureRow
-            title="Add subscriptions without mixing tokens"
+            title="Tell subscriptions apart"
             figure={
               <PanelShot
                 name="add-account"
@@ -391,11 +395,11 @@ export function AppPage() {
           <div className="eyebrow-quiet">Programmable routing</div>
           <div className="section-head">
             <h2 className="section-title">
-              Route tasks by project or keyword
+              Route a session by project or keyword
             </h2>
             <p className="section-lead">
-              Optional rules send test suites to Codex, cap panes per window, or
-              place UI work in its own Rex tab.
+              The rule below sends a matching request for the api project to Codex in
+              the ci window. The plugin uses the prompt to choose a window.
             </p>
           </div>
           <Tabs
@@ -406,7 +410,7 @@ export function AppPage() {
                 label: "From a terminal",
                 content: (
                   <TerminalFrame
-                    title="Dispatch from any shell"
+                    title="For a project named api"
                     commands={[
                       'vapor dispatch --project api "fix the flaky sync test"',
                       "vapor sessions",

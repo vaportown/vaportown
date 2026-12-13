@@ -18,7 +18,7 @@ export function CompareTable({ columns, rows, title }: ComparisonTable) {
         <tbody>
           {rows.map(([name, href, ...cells]) => (
             <tr key={name}>
-              <td>
+              <td data-label="Tool">
                 <a className="sl-link" href={href} {...(href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}>
                   <strong>{name}</strong>
                 </a>

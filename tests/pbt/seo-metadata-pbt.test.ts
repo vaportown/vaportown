@@ -509,6 +509,37 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
   });
 
+  it("keeps guide sections, legacy routes, and runnable examples in both editions of vlint", async () => {
+    const { VLINT_DOC_PAGES, getVlintDocBySlug, renderVlintDocMarkdown } = await import("../../apps/web/src/data/vlint-docs.ts");
+    const built = existsSync(path.join(DIST_CLIENT_DIR, "index.html"));
+    const read = (route: string) => readFileSync(path.join(DIST_CLIENT_DIR, route), "utf8");
+    assert.equal(getVlintDocBySlug("what-it-finds")?.slug, "findings");
+    assert.equal(getVlintDocBySlug("skill")?.slug, "for-coding-agents");
+    assert.equal(getVlintDocBySlug("")?.slug, "quickstart");
+    if (built) assert.ok(read("/vlint/docs/index.html").includes('href="/vlint/docs/quickstart.md"'));
+    for (const guide of VLINT_DOC_PAGES) {
+      const md = renderVlintDocMarkdown(guide, "https://vapor.town");
+      const html = built ? read(guide.path + "/index.html") : "";
+      if (built) {
+        assert.equal(read(guide.mdPath).trim(), md.trim());
+        assert.ok(html.includes(guide.lead.replaceAll("&", "&amp;")), guide.slug);
+        const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+        assert.equal(new Set(ids).size, ids.length, "Duplicate id in " + guide.path);
+      }
+      for (const { heading, id } of guide.sections) {
+        assert.ok(md.includes("## " + heading), guide.path);
+        if (built) assert.ok(html.includes(`<h2 id="${id}">`), guide.path + "#" + id);
+      }
+      for (const [, slug, anchor] of md.matchAll(/\]\(\/vlint\/docs\/([\w-]+)(?:#([\w-]+))?\)/g)) {
+        const target = getVlintDocBySlug(slug!);
+        assert.ok(target && (!anchor || target.sections.some((section) => section.id === anchor)), guide.path + " to " + slug);
+      }
+      if (built) for (const [, filename] of md.matchAll(/\/examples\/(receipt\.[.\w]+)/g)) {
+        assert.ok(read("/examples/" + filename).trim(), filename);
+      }
+    }
+  });
+
   it("serves the public reading pages with a title and body before the app loads", () => {
     if (!existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) return;
     const get = (route: string) => readFileSync(path.join(DIST_CLIENT_DIR, route, "index.html"), "utf8");
@@ -534,7 +565,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
     for (const route of [
       ...BLOG_NAV_ITEMS.map((item) => "/blog/" + item.slug),
-      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS].map((item) => item.path),
+      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...VLINT_NAV_ITEMS].map((item) => item.path),
     ]) {
       const page = get(route);
       if (route.startsWith("/blog/")) {
@@ -1041,6 +1072,21 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           'id="mission-introduction"', 'id="field"', "vapor search Lantern", 'href="/forum"'],
       },
       {
+        route: "/app",
+        heading: "Run coding agents from the Mac menu bar",
+        mustInclude: ['id="tour"', 'id="missions"', 'href="/docs/missions"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "vapor harness status"],
+      },
+      {
+        route: "/studio",
+        heading: "Choose a Vapor tool for your work",
+        mustInclude: ['id="apps"', 'id="suite"', 'id="trail"', 'id="music"', 'href="/blog/measuring-ai-subscription-subsidies"', 'href="/developers"'],
+      },
+      {
+        route: "/vlint",
+        heading: "Find layout bugs on the first render",
+        mustInclude: ['id="receipt"', 'id="findings"', 'id="compare"', 'id="docs"', "36px", "page-scroll", "playwright-core", 'href="/vlint/docs/quickstart"'],
+      },
+      {
         route: "/developers",
         heading: TOOLS_TITLE,
         mustInclude: ['href="/vlint"', 'href="/cumulus"', REPOS.spec, "python3 tool/vapor_spec show"],
@@ -1053,7 +1099,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/harness",
         heading: "Keep working in the same terminal pane",
-        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
+        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'id="forges"', "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN", "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/download"'],
       },
       {
         route: "/download",
@@ -1102,7 +1148,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");
         }
         assert.ok(!builtHtml.includes('<div id="root"></div>'), `Built ${spec.route} must not ship an empty root`);
-        assert.ok(builtHtml.includes(`<div id="root"><main data-prerendered-route="${spec.route}">`), `Built ${spec.route} missing prerendered main`);
+        assert.ok(builtHtml.match(/<div id="root"><main\b[^>]*>/)?.[0].includes(`data-prerendered-route="${spec.route}"`), `Built ${spec.route} missing prerendered main`);
         const builtH1s = builtHtml.match(/<h1\b[^>]*>/g) ?? [];
         assert.equal(builtH1s.length, 1, `Built ${spec.route} must have exactly 1 <h1>`);
         assert.ok(builtHtml.includes(spec.heading), `Built ${spec.route} missing heading`);

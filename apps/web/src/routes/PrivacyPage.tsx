@@ -46,11 +46,11 @@ export function PrivacyPage() {
               )}
               {section.table && (
                 <div className="doc-table-wrap">
-                  <table className="doc-table">
+                  <table className="doc-table cmp-table">
                     <thead>
                       <tr>
                         {section.table.headers.map((header) => (
-                          <th key={header}>{header}</th>
+                          <th key={header} scope="col">{header}</th>
                         ))}
                       </tr>
                     </thead>
@@ -58,7 +58,7 @@ export function PrivacyPage() {
                       {section.table.rows.map((row, rIdx) => (
                         <tr key={rIdx}>
                           {row.map((cell, cIdx) => (
-                            <td key={cIdx}>{withInlineCode(cell)}</td>
+                            <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withInlineCode(cell)}</td>
                           ))}
                         </tr>
                       ))}

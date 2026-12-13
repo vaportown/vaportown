@@ -183,7 +183,8 @@
         "Cumulus finds the",
         "Cumulus checks passages",
         "Cumulus points",
-        "Cumulus exports passages"
+        "Cumulus exports passages",
+        "Cumulus to flag stale docs"
       ],
       "maxAgeDays": 180
     },
@@ -343,14 +344,14 @@
         {
           "path": "apps/web/src/data/vlint-docs.ts",
           "range": {
-            "start": "title: \"vlint.config.ts\",",
-            "end": "slug: \"for-coding-agents\","
+            "start": "\"setting-up\": {",
+            "end": "\"for-coding-agents\": {"
           }
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",
           "range": {
-            "start": "export const VLINT_SAMPLE_PROJECT = {",
+            "start": "const install = `npm install -D ${VLINT_RELEASE} playwright-core@1.65.1",
             "end": "export const VLINT_INSTALL = {"
           }
         },
@@ -422,7 +423,8 @@
         "projects-empty",
         "Compare Playwright toHaveScreenshot, axe-core, and vlint",
         "Lost Pixel with vlint",
-        "Layout measurements in one rendered state"
+        "Layout measurements in one rendered state",
+        "vlint to inspect the rendered page"
       ],
       "maxAgeDays": 180
     },
@@ -471,7 +473,8 @@
         "Run the Vapor CLI on macOS or Linux",
         "Linux on x86_64 or ARM64",
         "Linux x86-64 and ARM64",
-        "Linux on x86-64 or ARM64"
+        "Linux on x86-64 or ARM64",
+        "Start Claude Code, Codex, or Antigravity in a terminal"
       ],
       "maxAgeDays": 180
     },
@@ -543,7 +546,7 @@
       "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Compare the home page, comparisons, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
     },
     "cli.landing": {
-      "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy.",
+      "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy. The watcher uses the named required checks, or waits for the same complete fallback set twice.",
       "sources": [
         {
           "repository": "vapor",
@@ -622,6 +625,30 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.25\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/landing.rs",
+          "range": {
+            "start": "pub fn required_set(checks: &[Check], required: &[String]) -> RequiredSet {",
+            "end": "fallback: true,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/landing.rs",
+          "range": {
+            "start": "fn ready(&mut self, checks: &[Check]) -> bool {",
+            "end": "self.stable = Some(set.names);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/landing.rs",
+          "range": {
+            "start": "pub fn parse_required(out: &str, stderr: &str) -> Result<Vec<String>, String> {",
+            "end": "fn run_args<'a>(run: &'a str, repo: &'a str) -> [&'a str; 7] {"
+          }
         }
       ],
       "mentions": [
@@ -632,9 +659,17 @@
         "Use `--method` to choose",
         "After pushing, start the watch",
         "authorize that watch to merge",
-        "With CLI and host"
+        "With CLI and host",
+        "--no-merge",
+        "--method rebase",
+        "merge method",
+        "squash, merge, or rebase",
+        "stable list of checks",
+        "two consecutive polls",
+        "required checks",
+        "the same set of checks"
       ],
-      "review": "Read the parser and queue code. Test a draft, a watch without merge authority, a repeat, and an explicit upgrade. Compare the expected head for auto-merge and direct fallback. Use a mock forge, never a live pull request.",
+      "review": "Compare land --help with the parser and registrations. Check a fresh watch, a second session joining, and an explicit upgrade. Replay required and fallback check sets with the release fixtures. Compare notes on cancellation with the stored state.",
       "maxAgeDays": 180
     },
     "cli.tracking": {
@@ -869,7 +904,8 @@
         "Pool Claude Code, Codex, and Antigravity subscriptions.",
         "These examples use CLI and host version",
         "the standalone CLI examples below",
-        "The standalone CLI examples below"
+        "The standalone CLI examples below",
+        "Run Claude Code, Codex, and Antigravity across your subscriptions."
       ],
       "review": "Compare provider entry points, terminal UI, and doctor flags with the released parser. Provider flags pass to their client. Check launch and harness registration separately.",
       "maxAgeDays": 180
@@ -1208,7 +1244,8 @@
         "vapor-browser tabs --profile",
         "Replace TAB_ID",
         "Inspect the tab if open returned",
-        "Keep the tab open to teach"
+        "Keep the tab open to teach",
+        "Take over a tab for a sign-in"
       ],
       "terms": [
         "vapor-browser click",
@@ -1356,7 +1393,8 @@
         "Apple silicon Mac, macOS 14+.",
         "macOS 14 or later. With Rex",
         "install the local host through the Mac app",
-        "installer defaults to CLI"
+        "installer defaults to CLI",
+        "Press ⌘⇧V for the menu bar panel"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -1519,7 +1557,8 @@
         "Self-contained CLI (`trail`",
         "Vapor Trail token & quota ledger",
         "vapor trail sync",
-        "To measure session usage with Vapor Trail"
+        "To measure session usage with Vapor Trail",
+        "Get Vapor Trail"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -1606,7 +1645,10 @@
         "fuel at pinned",
         "Trail benchmark",
         "rate table",
-        "four token classes"
+        "four token classes",
+        "estimate usage at API rates",
+        "One fuel equals",
+        "one fuel equals"
       ],
       "terms": [
         "1 fuel =",
@@ -1968,8 +2010,8 @@
       "review": "Run the smart composer tests for the default page, ?smart=1, and adapters with and without shader-f16. Check the hidden control, the tooltip, and both labels on generated music pages. Before publishing a size as measured, verify the selected model files and actual transferred bytes."
     },
     "cli.handoff": {
-      "statement": "The private JSON handoff can include up to 20 user and assistant messages, up to 80 lines of terminal output, and local paths. A Codex log copy requires a Codex destination. Claude can stage a transcript across providers.",
-      "review": "Inspect the selected root conversation, working directory, recent message limit, and destination checks. Feed a short, oversized, unrelated, and unreadable Codex log to a scratch fixture. Compare Claude and Codex native copies across providers. Review the handoff table and file example.",
+      "statement": "The private JSON handoff can include up to 20 user and assistant messages, up to 80 lines of terminal output, and local paths. A Codex session needs an identified log for messages and a Codex destination for a copy. The copy can include records over 2 MiB. Claude can stage a transcript across providers.",
+      "review": "Try both providers with short, missing, and long logs. Test two Codex sessions in a folder, a missing match, and records around 2 MiB. Compare copied bytes with the JSON. Inspect the source path with and without a managed profile. Verify the home and CLI pages after JavaScript loads, the guide, and the diagram. Preserve dated measurements. Check that the selected root conversation belongs to the working directory and inspect the handoff table.",
       "sources": [
         {
           "repository": "vapor",
@@ -2085,6 +2127,11 @@
           "repository": "vapor",
           "path": "crates/vapor-proto/src/lib.rs",
           "line": "pub watermark: Option<TranscriptWatermark>,"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "stage_file_atomic(src_rollout, &staged_dst)"
         }
       ],
       "targets": [
@@ -2119,7 +2166,16 @@
         "20-turn handoff",
         "handoff file",
         "If the selected log",
-        "active conversation."
+        "active conversation.",
+        "Codex reader",
+        "copies a Codex log",
+        "Codex log only",
+        "20 messages in the JSON",
+        "separate copy of the log",
+        "A managed Codex profile",
+        "Codex sessions can share",
+        "when selecting messages",
+        "terminal output and no messages"
       ],
       "maxAgeDays": 180
     },
@@ -2237,6 +2293,21 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.25\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "Some(rep) => rep.ready_for_swap()?,"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "&& router.input_generation() == evidence.input_at_detection"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "&& pending_pty.as_ref().is_some_and(LivePty::output_current);"
         }
       ],
       "targets": [
@@ -2341,7 +2412,7 @@
       ]
     },
     "cli.forge-actions": {
-      "statement": "Landing actions vary by forge. GitHub, GitLab, and Azure DevOps support recall. SourceHut and Tangled have watch-only paths.",
+      "statement": "Landing actions vary by forge. GitHub, GitLab, and Azure DevOps support recall. SourceHut and Tangled have watch-only paths. Credentials for a read can differ from the ones for a merge.",
       "sources": [
         {
           "repository": "vapor",
@@ -2387,6 +2458,30 @@
             "start": "pub(crate) async fn non_github_landing_checks(",
             "end": "Err(format!(\"Azure DevOps recall returned HTTP {status}\"))"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "range": {
+            "start": "fn env_host_matches(var_name: &str, host_lc: &str) -> bool {",
+            "end": "pub(crate) fn parse_gitlab_mr_landing_view(mr_json: &str) -> Result<PrView, String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "range": {
+            "start": "pub(crate) async fn gitlab_get(host: &str, api_path: &str) -> Result<String, String> {",
+            "end": "pub(crate) async fn gitlab_inspect("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/landing.rs",
+          "range": {
+            "start": "async fn recall(forge: &dyn Forge, url: &str, repo: &str, pr: u64) -> MergeRecall {",
+            "end": "pub fn log_tail(raw: &str) -> String {"
+          }
         }
       ],
       "mentions": [
@@ -2408,9 +2503,21 @@
         "which actions each forge supports",
         "Vapor’s adapter reads the combined commit status",
         "To authorize that watch",
-        "The default method is squash"
+        "The default method is squash",
+        "squash request",
+        "fast-forward merge",
+        "--match-head-commit",
+        "includes the expected head",
+        "GITLAB_TOKEN",
+        "SRHT_TOKEN",
+        "AZURE_DEVOPS_EXT_PAT",
+        "BITBUCKET_TOKEN",
+        "FORGEJO_TOKEN",
+        "workflow checks",
+        "glab",
+        "auto-merge is disabled"
       ],
-      "review": "Compare the method and expected head in the pinned adapter with each forge row. Exercise simulated direct and queued GitHub merges and the mappings for other forges. Watch-only, cancellation, and recall are distinct.",
+      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Trace authentication separately for reads, statuses, and writes. Check host restrictions and each CLI fallback. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation.",
       "maxAgeDays": 180,
       "targets": [
         {
@@ -2727,7 +2834,9 @@
         "An explicit <code>--provider",
         "This preview assumes a dispatch without",
         "wins over a rule or plugin",
-        "REX_DISPATCH}"
+        "REX_DISPATCH}",
+        "A launch receipt lets",
+        "original host, ID, options"
       ],
       "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together.",
       "maxAgeDays": 180
@@ -2783,12 +2892,14 @@
       ],
       "mentions": [
         "vapor launch",
-        "vapor dispatch --provider",
         "git worktree add ../myapp-rate-limit",
         "Run each agent in its own Git worktree",
         "git worktree add -b",
         "git worktree add --detach",
-        "starts the client you chose"
+        "starts the client you chose",
+        "vapor dispatch --project api --cwd",
+        "--cwd \"$PWD\"",
+        "--cwd \"$worktree\""
       ],
       "review": "Start a pinned client without an eligible harness and inspect the result. Use the two-client terminal fixture for a later handoff. In a temporary worktree, compare direct and dispatched working directories.",
       "maxAgeDays": 180
@@ -3823,7 +3934,8 @@
         "npx -y __MUSIC_PACKAGE__",
         "vaportown/vapor-music/releases/download/",
         "inspect - < piece.txt",
-        "submit - --context brief.json"
+        "submit - --context brief.json",
+        "link that contains the score"
       ],
       "review": "Compare the package URL and skill with the release source. Check the emitted commands using the installed package and a local example brief. Inspect the link without opening it.",
       "maxAgeDays": 180
@@ -3873,7 +3985,13 @@
         "unaccepted findings",
         "vlint walk exit",
         "exits 1 for unaccepted",
-        "successful process status on our page"
+        "successful process status on our page",
+        "in the narrow view and status 1",
+        "you should see status 0",
+        "exits 0 even when it reports",
+        "A failed replay",
+        "If a command fails",
+        "app or browser startup error"
       ]
     },
     "tools.vlint.journeys": {
@@ -3900,7 +4018,7 @@
         {
           "path": "apps/web/src/data/vlint-docs.ts",
           "range": {
-            "start": "title: \"vlint.journeys.json\",",
+            "start": "id: \"map-and-replay-a-user-journey\",",
             "end": "id: \"product-examples-in-a-guide-or-tour\","
           }
         }
@@ -3916,7 +4034,13 @@
         "VLINT_WALK_DIR",
         "\"journeys\":",
         "vlint walk <journey",
-        "vlint map [journey"
+        "vlint map [journey",
+        "npx vlint walk delivery",
+        "npx vlint map delivery",
+        "The map names a starting screen",
+        "It declares no screenshot",
+        "delivery walk",
+        "vlint walk estimate"
       ]
     },
     "tools.vlint.limits": {
@@ -4548,7 +4672,12 @@
         "- run: npx vlint check",
         "npm install -D ${VLINT_RELEASE} playwright-core",
         "bun add -d ${VLINT_RELEASE} playwright-core",
-        "skills/vlint/SKILL.md"
+        "skills/vlint/SKILL.md",
+        "vlint --help",
+        "npx vlint --version",
+        "vlint skill",
+        "node_modules/@vaportown/vlint/skills/vlint",
+        "Node 22.18+"
       ],
       "review": "Compare the license, Node engine, and Playwright peer in the tagged package. Run the help command and the Chromium example with the project lockfile.",
       "maxAgeDays": 90
@@ -5822,7 +5951,12 @@
         "unmocked external origins",
         "unexpected external request",
         "outside finding",
-        "How vlint routes requests"
+        "How vlint routes requests",
+        "An outside finding",
+        "A redirect can reach",
+        "browser reply arrives too late",
+        "unexpected browser request",
+        "routes against your replies"
       ],
       "terms": [
         "outside finding",
@@ -5832,29 +5966,6 @@
       ],
       "review": "Run the release request judge with and without a deployment. Test reply plus block, block plus allow, the app origin, and an unmatched host. Compare a direct request with a redirect. Keep the guide scoped to routed requests.",
       "maxAgeDays": 120
-    },
-    "tools.vlint.study": {
-      "statement": "UI-Lens reports mean accuracy of 50.04% on text overflow and 54.14% on container overlap for nine models on the balanced single-screen tests.",
-      "sources": [
-        {
-          "path": "apps/web/src/data/vlint-docs.ts",
-          "contains": "On the balanced single-screen tests in UI-Lens",
-          "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Xiang_UI-Lens_Assessing_General_MLLMs_Potential_to_Automate_UI_Display_Quality_CVPR_2026_paper.pdf"
-        }
-      ],
-      "mentions": [
-        "UI-Lens",
-        "50.04%",
-        "54.14%",
-        "balanced single-screen tests"
-      ],
-      "terms": [
-        "UI-Lens",
-        "text overflow",
-        "container overlap"
-      ],
-      "review": "Read the dataset and Table 2 in the cited paper. Confirm the sample, categories, means, and unit. Check that readers can distinguish these results from measurements of vlint or later models.",
-      "maxAgeDays": 365
     },
     "rex.placement": {
       "statement": "Vapor for Mac lists macOS 15 or later for Rex dispatch. The default limit is four panes per tab. Vapor prefers space in a matching tab, then a reusable exited pane, before another tab.",
@@ -5910,7 +6021,10 @@
         "Pane dispatch requires vapord",
         "local dispatch needs Rex",
         "install Rex on macOS 15 or later",
-        "pane dispatch uses Rex"
+        "pane dispatch uses Rex",
+        "Rex pane on macOS 15",
+        "Starting a Rex pane requires",
+        "With Rex on macOS 15"
       ],
       "terms": [
         "four panes",
@@ -6309,7 +6423,8 @@
         "With the iOS companion and Vapor Pro",
         "iOS test build",
         "access to the iOS",
-        "iPhone with Vapor Pro"
+        "iPhone with Vapor Pro",
+        "Reply from iPhone with Vapor Pro"
       ],
       "terms": [
         "in testing",
@@ -6713,7 +6828,9 @@
         "{PAIRING_ACCESS}",
         "Each paired device gets its own Vapor token",
         "Each provider CLI keeps",
-        "keeps credentials in its own folder"
+        "keeps credentials in its own folder",
+        "connect to your host over Vapor Pro Cloud Relay",
+        "from a paired device requires"
       ],
       "terms": [
         "provider tokens",
@@ -8124,8 +8241,8 @@
       "maxAgeDays": 60
     },
     "tools.playwright.install": {
-      "statement": "The project Playwright CLI accepts install chromium to install a compatible browser.",
-      "review": "Compare npm and Bun examples with the pinned vlint skill. Use the project CLI with install chromium --dry-run and confirm which browser build it selects.",
+      "statement": "The project Playwright CLI accepts install chromium to install a compatible browser. On the Linux CI runner, --with-deps includes the system dependencies.",
+      "review": "Compare the npm and Bun examples with the pinned vlint skill and the Linux CI guide. Try install chromium and install --with-deps chromium with --dry-run and confirm which build and dependencies they select.",
       "sources": [
         {
           "path": "package.json",
@@ -8144,7 +8261,8 @@
         }
       ],
       "mentions": [
-        "playwright-core install chromium"
+        "playwright-core install chromium",
+        "playwright-core install --with-deps chromium"
       ],
       "terms": [
         "playwright-core install",
@@ -8314,6 +8432,325 @@
         "opaque user ID"
       ],
       "maxAgeDays": 60
+    },
+    "cli.receipt": {
+      "statement": "On a local host with provider receipts, run both dispatch commands outside a Vapor session. Use a 32-digit lowercase hexadecimal request ID. Repeat the original host, ID, provider, options, and prompt with --check-receipt to confirm a launch without opening another pane. A missing receipt leaves the outcome unknown.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/host_identity.rs",
+          "line": "home.join(\".config/vapor/host-id\")"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/command.rs",
+          "line": "let install_host_id = load_or_create_host_id(&home)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "\"--choice\" => {",
+            "end": "let prompt = prompt_parts.join(\" \").trim().to_string();"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "if prompt_stdin {",
+            "end": "crate::client::dispatch_with_route(&request, json).await"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-proto/src/dispatch.rs",
+          "range": {
+            "start": "pub const DISPATCH_RECEIPTS_FEATURE: &str = \"local-dispatch-receipts-v1\";",
+            "end": "Check,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-proto/src/dispatch.rs",
+          "range": {
+            "start": "if provider.is_some()",
+            "end": "\"Choose a provider with a local launch receipt and Auto without Ultra.\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-proto/src/dispatch.rs",
+          "range": {
+            "start": "pub fn usable_launch_id(id: &str) -> bool {",
+            "end": ".is_some_and(|id| usable_launch_id(&id.0)))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "range": {
+            "start": "fn local_dispatch_endpoint(person_required: bool) -> Result<(DaemonEndpoint, String), String> {",
+            "end": "\"/v2/dispatch\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "range": {
+            "start": "let receipt = decode_dispatch_receipt(request, &response.body)?;",
+            "end": "serde_json::to_string(&receipt).map_err(|_| \"Could not encode the session receipt.\")?"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/events_v2.rs",
+          "range": {
+            "start": "name: vapor_proto::dispatch::MODEL_SELECTION_FEATURE.into(),",
+            "end": "vapor_proto::dispatch::PROVIDER_RECEIPTS_FEATURE,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/model_dispatch.rs",
+          "line": ".route(\"/v2/dispatch\", post(dispatch))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/model_dispatch.rs",
+          "range": {
+            "start": "} else if !matches!(writer, Some(Extension(crate::tokens::Writer::Person))) {",
+            "end": "if let Err(reason) = vapor_core::dispatch::check_direct_prompt(&req.prompt) {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/model_dispatch.rs",
+          "range": {
+            "start": "let receipt = req.receipt.clone();",
+            "end": "result.map(|response| Json(RoutedDispatchResponse { task:response.task, receipt })).map_err(|error| match error {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "pub(crate) async fn dispatch_routed(",
+            "end": "_ => Err(DispatchError::Failed(\"No confirmed launch receipt.\".into())),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "let _dispatch_guard = self.inner.dispatch_lock.lock().await;",
+            "end": "let validated_cwd = match req.cwd.as_deref().map(str::trim).filter(|s| !s.is_empty()) {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "if req.provider.is_none()",
+            "end": "provider = override_provider;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "db.create_local_dispatch(&host, &initial, receipt.as_ref().map(|(key, _)| key))",
+            "end": "rex_for_spawn.spawn_receipted_task(&plan_for_spawn, &task_id_for_spawn, provider)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/session_views.rs",
+          "range": {
+            "start": "impl DispatchKey {",
+            "end": "fingerprint: hex_encode(&hash.finalize()),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/session_views.rs",
+          "range": {
+            "start": "pub fn local_dispatch(&self, host: &str, key: &DispatchKey) -> Result<DispatchLookup, String> {",
+            "end": "Ok(DispatchLookup::Confirmed(Box::new(task)))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "Command::Tasks => {",
+            "end": "Command::DescribeFact | Command::LocalFacts => {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/guide.md",
+          "contains": "A missing receipt leaves the outcome unknown."
+        }
+      ],
+      "mentions": [
+        "A launch receipt",
+        "provider receipts",
+        "--request-id",
+        "--check-receipt",
+        "launch.id",
+        "openssl rand -hex",
+        "Without a receipt",
+        "~/.config/vapor/host-id",
+        "provider receipt",
+        "--prompt-stdin",
+        "command if `launch.id`",
+        "After a successful lookup",
+        "outside a Vapor session",
+        "32-digit lowercase hexadecimal ID",
+        "launch receipts](",
+        "host with launch receipts",
+        "A receipt can confirm"
+      ],
+      "terms": [
+        "launch receipt",
+        "check-receipt",
+        "request ID"
+      ],
+      "review": "Use a temporary home and mock Rex. Compare start and lookup after a lost reply. Keep the prompt bytes, host, ID, and initial provider. Check that a missing entry opens no pane. Try a different provider and a lookup inside a session. Inspect the session ID in the successful JSON output.",
+      "maxAgeDays": 90
+    },
+    "tools.vlint.receipt": {
+      "statement": "The sample receipt overflows at 320px and fits at 390px. Limiting its width fits both views. The delivery replay opens and closes Shipping and checks that the total stays $22.00.",
+      "review": "Use the published files in a disposable project with the listed versions. Reproduce the two widths, the page-scroll distances, and both check statuses. Read the map before running it. Inspect the total in all three pictures. Make a wrong total fail.",
+      "sources": [
+        {
+          "path": "apps/web/public/examples/receipt.html.txt"
+        },
+        {
+          "path": "apps/web/public/examples/receipt.config.mjs"
+        },
+        {
+          "path": "apps/web/public/examples/receipt.journeys.json"
+        },
+        {
+          "path": "apps/web/public/examples/receipt.walk.mjs"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "line": "export const RECEIPT_FINDING = 'page-scroll  The page scrolls sideways by 36px. Sticking out: h1 \"Order receipt\" inside main#fit.receipt (306px wide, ends 19px past the edge).';"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "range": {
+            "start": "\"quickstart\": {",
+            "end": "\"findings\": {"
+          }
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "range": {
+            "start": "\"user-journeys\": {",
+            "end": "\"in-ci\": {"
+          }
+        }
+      ],
+      "mentions": [
+        "receipt.html",
+        "receipt.config.mjs",
+        "receipt.walk.mjs",
+        "receipt.journeys.json",
+        "vlint look receipt",
+        "vlint check receipt",
+        "vlint check fitted",
+        "vlint walk delivery",
+        "page scrolls sideways by 36px",
+        "340 pixels",
+        "340px",
+        "288px for the receipt",
+        "The total is visible at both",
+        "standard delivery, 3 to 5 days",
+        "receipt.png",
+        "The estimate closes",
+        "With `fitted`",
+        "The sample receipt",
+        "$22.00",
+        "moving the fix into the base rule",
+        "36 pixels",
+        "Its total fits at 390px",
+        "Keep Shipping operable"
+      ],
+      "terms": [
+        "receipt",
+        "page-scroll",
+        "Order receipt"
+      ],
+      "maxAgeDays": 60
+    },
+    "cli.doctor": {
+      "statement": "The doctor command reports service status and summarizes harness readiness from a host snapshot. The command can return zero when a check fails.",
+      "review": "Run the release tests for the report and JSON output. With an empty home and isolated endpoints, compare an unavailable service with a simulated snapshot. Inspect statuses separately from the exit code.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "Command::Doctor { json } => {",
+            "end": "let task_id = extract_task_flag(&mut extra_args)?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/doctor.rs",
+          "range": {
+            "start": "pub async fn collect_doctor_report() -> DoctorReport {",
+            "end": "let overall = compute_overall_status(&vapord, &rex, &vapor_browser, &vapor_mac);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/doctor.rs",
+          "range": {
+            "start": "async fn probe_vapord(url: &str, now_secs: u64) -> VapordReport {",
+            "end": "let (counts, leases) = summarize_snapshot(&snap, now_secs, USAGE_FRESH_SECS);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/doctor.rs",
+          "range": {
+            "start": "pub fn summarize_snapshot(",
+            "end": "(counts, active_leases)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "fn parse_doctor_args<I>(iter: I) -> Result<Command, String>",
+            "end": "Ok(Command::Doctor { json })"
+          }
+        }
+      ],
+      "mentions": [
+        "vapor doctor",
+        "The harness counts come from",
+        "The host reports how many harnesses",
+        "when a service is offline",
+        "CLI_DOCTOR_NOTE",
+        "The command can exit successfully",
+        "Check vapord, Rex, and Vapor Browser."
+      ],
+      "terms": [
+        "vapor doctor",
+        "doctor --json"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

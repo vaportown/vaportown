@@ -78,7 +78,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Vapor for Mac",
     "Overview",
     "Vapor for Mac",
-    "Press ⌘⇧V to open Vapor for Mac, check the 5-hour and weekly meters, and claim eligible resets. Start a session in Rex on macOS 15 or later.",
+    "Open the menu bar panel with ⌘⇧V, send a prompt with ⌘↩, and find sessions waiting for an answer. Check the Mac and Rex requirements before installing.",
   ),
   item(
     "vapor-browser",
@@ -103,9 +103,9 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
   ),
   item(
     "rex-task-dispatch",
-    "Sending tasks",
+    "Send a prompt",
     "Architecture",
-    "Sending tasks into Rex",
+    "Send a prompt to Rex",
     "Send a prompt to a project in Rex. Check which pane Vapor selects, how it reuses an exited pane, and when it opens a new tab.",
   ),
   item(
@@ -225,7 +225,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Mac mini agent host",
     "Operations",
     "Running an always-on Mac mini coding agent host with Vapor",
-    "Prepare a Mac mini to run coding sessions while your laptop is offline. Check sleep settings, the Vapor service, and access after a restart.",
+    "Keep a coding session running on a Mac mini after you disconnect. Test the login, power settings, Rex connection, and recovery after a restart.",
   ),
   item(
     "clawhub-and-agent-skills-browser-automation",

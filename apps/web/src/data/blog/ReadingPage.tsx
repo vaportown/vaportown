@@ -3,6 +3,9 @@
 
 // Build-only. The app replaces this reading view when the router loads.
 import { renderDocMarkdown } from "@vaportown/domain";
+import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
+import { MAC_SECTIONS, MAC_TITLE, STUDIO_TITLE, SUITE_ITEMS } from "../studio";
+import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARISON_GROUPS } from "../compare-groups";
 import { formatDirectoryMarkdown } from "../directory-markdown";
@@ -12,9 +15,7 @@ import { MarkdownView } from "../../components/MarkdownView";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
 import { ROUTE_PAGE_META } from "../route-meta";
-import { renderForumOverviewBody, renderVlintOverviewBody } from "../marketing-markdown";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE, renderPrivacyMarkdown } from "../privacy";
-import { VLINT_DOC_PAGES, VLINT_OVERVIEW, renderVlintDocSections, vlintHeadingIds } from "../vlint-docs";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { reviewNote } from "./provenance";
@@ -61,6 +62,37 @@ interface ReadingArticle {
 
 function article(path: string, posts: readonly BlogPostDocument[], download?: string): ReadingArticle {
   if (download !== undefined) return downloadArticle(path, download);
+  const guide = path === "/vlint/docs" ? VLINT_DOC_PAGES[0] : VLINT_DOC_PAGES.find((item) => item.path === path);
+  if (guide) return {
+    title: guide.title,
+    description: guide.lead,
+    body: renderVlintSections(guide),
+    headings: vlintHeadingIds(guide),
+  };
+  if (path === "/app" || path === "/studio" || path === "/vlint") {
+    // Keep the public fragments usable on the reading page and after the app loads.
+    const titles = { "/app": MAC_TITLE, "/studio": STUDIO_TITLE, "/vlint": VLINT_TITLE };
+    const headings: Record<string, string> = path === "/app"
+      ? Object.fromEntries(Object.entries(MAC_SECTIONS).map(([id, heading]) => [heading, id]))
+      : path === "/studio" ? {
+      "Where to start": "apps",
+      "What each tool does": "suite",
+      ...Object.fromEntries(SUITE_ITEMS.map((item) => [item.name, item.id])),
+    } : {
+      "Where did the cents go?": "receipt",
+      "What the 27 findings mean": "findings",
+      "Which test would catch the mistake?": "compare",
+      "Guides, recipes, and CLI reference": "docs",
+    };
+    const source = buildMarketingMarkdownDocs(SITE_META.url).find((item) => item.routePath === path);
+    if (!source) throw new Error("Missing Markdown for " + path);
+    return {
+      title: titles[path],
+      description: path === "/vlint" ? VLINT_OVERVIEW.description : ROUTE_PAGE_META[path]!.description,
+      body: afterHeader(source.content, "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
+      headings: new Map(Object.entries(headings)),
+    };
+  }
   if (path === "/directory") return {
     title: "Vapor site directory",
     description: "Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
@@ -87,14 +119,6 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     description: PRIVACY_DESCRIPTION,
     body: renderPrivacyMarkdown(),
     headings: new Map(PRIVACY_SECTIONS.map(({ heading, id }) => [heading, id])),
-  };
-  if (path === "/vlint") return { ...VLINT_OVERVIEW, body: renderVlintOverviewBody(SITE_META.url) };
-  const guide = VLINT_DOC_PAGES.find((item) => item.path === path);
-  if (guide) return {
-    title: guide.title,
-    description: guide.description,
-    body: guide.lead + "\n\n" + renderVlintDocSections(guide),
-    headings: vlintHeadingIds(guide),
   };
   const comparison = COMPARE_PAGES.find((item) => item.path === path);
   if (comparison) return {
@@ -166,13 +190,13 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
   const page = index ? null : article(path, posts, download);
   return (
     <main className="panel t-paper" data-prerendered-route={path}>
-      {path.startsWith("/vlint/docs/") && <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />}
+      {path.startsWith("/vlint/docs") && <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />}
       <article className="panel-inner reading-page">
         <nav aria-label="Vapor">
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}
           <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
           {path.startsWith("/vocab/") && <><a href="/vocab">Vocabulary</a> · </>}
-          <a href={path + ".md"}>Markdown</a>
+          <a href={path === "/vlint/docs" ? VLINT_DOC_PAGES[0]!.mdPath : path + ".md"}>Markdown</a>
         </nav>
         {page ? (
           <>

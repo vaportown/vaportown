@@ -299,6 +299,9 @@ export function verifyWatchScope(rows) {
     if (document.startsWith("blog/agent-browsers-and-vapor-browser") &&
         text.includes("playwright-core install") && !text.includes("vlint")) exclude("tools.vlint.install");
     if (document.startsWith("vocab/") && !text.includes("report.html")) exclude("tools.vlint.geometry");
+    if (document.startsWith("vocab/") && !text.includes("receipt")) exclude("tools.vlint.receipt");
+    if (text.includes("Antigravity launch receipts")) exclude("cli.receipt");
+    if (text.includes("/browser request") && !text.includes("vlint")) exclude("tools.vlint.requests");
   }
 }
 

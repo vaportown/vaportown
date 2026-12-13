@@ -6,9 +6,10 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { FORGE_COVERAGE } from "../data/forges";
+import { ForgeTable } from "../components/ForgeTable";
 import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
 import {
+  CLI_DOCTOR_NOTE,
   CLI_FIRST_SESSION,
   CLI_LAUNCH_NOTE,
   CLI_STATUS_COMMANDS,
@@ -77,8 +78,8 @@ const COMMANDS = [
     "Manage the LaunchAgent on macOS or the systemd user service on Linux.",
   ],
   [
-    "vapor land --no-merge",
-    `${LAND_WATCH} Follow checks without authorizing a merge. Run vapor land --forges to check support.`,
+    "vapor land --no-merge [<url>] · --list · --cancel · --forges",
+    `${LAND_WATCH} Omitting --no-merge on a new watch can authorize a merge. Run vapor land --forges to check support.`,
   ],
   [
     "vapor land --merge [--method <strategy>]",
@@ -92,10 +93,7 @@ const COMMANDS = [
     "vapor msg send <id> <msg> --mode btw --expect-reply · reply",
     "Ask another session a question. If side chat is unavailable, delivery waits for an idle prompt.",
   ],
-  [
-    "vapor doctor",
-    "Check vapord, Rex, Vapor Browser, and your sign-ins. Pass --json for automation.",
-  ],
+  ["vapor doctor --json", CLI_DOCTOR_NOTE],
 ] as const;
 
 const SETUPS = [
@@ -112,12 +110,12 @@ const SETUPS = [
   {
     setup: "Paired with Rex",
     where: "Rex terminal",
-    how: "Adds vapor dispatch, tab status badges, and 2×2 pane tiling shared with Vapor for Mac.",
+    how: "Use vapor dispatch to start a managed pane. On a Mac, Rex requires macOS 15 or later.",
   },
   {
     setup: "Several machines",
     where: "Laptop, desktop, and Linux build hosts",
-    how: "Sign in on each host where you start clients. Inspect another host over SSH or use vapor login to pair hosts with Vapor Pro Cloud Relay.",
+    how: "Sign in to your coding clients on each host. Use SSH to inspect a second host or vapor login to pair it through Vapor Pro Cloud Relay.",
   },
 ] as const;
 
@@ -355,36 +353,7 @@ export function HarnessPage() {
             </article>
           </div>
 
-          <div className="doc-table-wrap" style={{ marginBottom: 24 }}>
-            <table className="doc-table cmp-table">
-              <thead>
-                <tr>
-                  <th>Forge</th>
-                  <th>Item</th>
-                  <th>Auth / CLI</th>
-                  <th>PR Shepherd (<code>vapor prs</code>)</th>
-                  <th>Landing (<code>vapor land</code>)</th>
-                  <th>Self-hosted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FORGE_COVERAGE.map((row) => (
-                  <tr key={row.forge}>
-                    <td>
-                      <strong>{row.forge}</strong>
-                    </td>
-                    <td data-label="Item">{row.term}</td>
-                    <td data-label="Auth / CLI">
-                      <code>{row.auth}</code>
-                    </td>
-                    <td data-label="PR Shepherd (vapor prs)">{row.prs}</td>
-                    <td data-label="Landing (vapor land)">{row.land}</td>
-                    <td data-label="Self-hosted">{row.selfHosted}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ForgeTable />
 
           <TerminalFrame
             title="Inspect forge support and active watches"
@@ -392,13 +361,18 @@ export function HarnessPage() {
             commands={["vapor land --forges", "vapor land --list"]}
           />
 
+          <p>
+            A new watch without <code>--no-merge</code> can authorize a merge.
+            Check how your forge handles <code>--method</code>. On Bitbucket Cloud and CodeCommit,{" "}
+            <code>rebase</code> asks for a fast-forward.
+          </p>
           <div className="cta-row" style={{ marginTop: 22 }}>
             <Link
               to="/blog/$slug"
               params={{ slug: "multi-forge-pr-shepherd-and-btw-messaging" }}
               className="btn btn-primary"
             >
-              <span>Read how checks work</span>
+              <span>Compare merge methods and checks</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
           </div>
@@ -422,13 +396,19 @@ export function HarnessPage() {
           <div className="sl-cli-layout">
             <div className="doc-table-wrap" style={{ margin: 0 }}>
               <table className="doc-table cmp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {COMMANDS.map(([cmd, what]) => (
                     <tr key={cmd}>
-                      <td>
+                      <td data-label="Command">
                         <code>{cmd}</code>
                       </td>
-                      <td>{what}</td>
+                      <td data-label="What it does">{what}</td>
                     </tr>
                   ))}
                 </tbody>

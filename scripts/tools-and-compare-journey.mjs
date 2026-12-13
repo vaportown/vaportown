@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import browserArchive from "../apps/web/src/data/browser-archive.json" with { type: "json" };
-import { assertReadableOverlay } from "./navigation-assertions.mjs";
+import { assertNoOverflow, assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -20,14 +20,6 @@ async function checkpoint(page, name) {
   await mkdir(output, { recursive: true });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: join(output, name), fullPage: true });
-}
-
-async function assertNoOverflow(page, label) {
-  await page.evaluate(() => document.fonts.ready);
-  const ok = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-  );
-  assert.ok(ok, `${label} overflowed horizontally.`);
 }
 
 try {

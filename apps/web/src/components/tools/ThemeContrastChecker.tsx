@@ -435,7 +435,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                     <tr
                       key={`${row.palette}-${row.polarity}-${row.fgToken}-${row.bgToken}`}
                     >
-                      <td>
+                      <td data-label="Mode">
                         <strong>
                           {row.palette}/{row.polarity}
                         </strong>

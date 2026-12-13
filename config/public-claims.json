@@ -4,7 +4,9 @@
     "cumulus.md",
     "developers/index.html",
     "developers.md",
-    "vision.md"
+    "vision.md",
+    "studio.md",
+    "studio/index.html"
   ],
   "tools.cumulus.install": [
     "cumulus/index.html",
@@ -19,14 +21,18 @@
   "tools.spec": [
     "developers/index.html",
     "developers.md",
-    "vision.md"
+    "vision.md",
+    "studio.md",
+    "studio/index.html"
   ],
   "tools.vlint": [
     "vlint/index.html",
     "vlint.md",
     "vision.md",
     "compare/applitools-percy-chromatic-alternatives.md",
-    "compare/applitools-percy-chromatic-alternatives/index.html"
+    "compare/applitools-percy-chromatic-alternatives/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "pro.monthly": [
     "index.html",
@@ -39,7 +45,9 @@
     "download.md",
     "index.md",
     "docs/faq.md",
-    "docs/faq/index.html"
+    "docs/faq/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "cli.license": [
     "index.html",
@@ -58,7 +66,11 @@
     "compare/aws-codecommit-alternatives.md",
     "compare/aws-codecommit-alternatives/index.html",
     "compare/forgejo-vs-gitea.md",
-    "compare/forgejo-vs-gitea/index.html"
+    "compare/forgejo-vs-gitea/index.html",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging.md",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html",
+    "compare/adversarial-agent-review-vs-ai-code-review-bots.md",
+    "compare/adversarial-agent-review-vs-ai-code-review-bots/index.html"
   ],
   "cli.tracking": [
     "harness/index.html",
@@ -89,7 +101,8 @@
     "docs/getting-started.md",
     "docs/install-and-update-claude-code-codex-and-antigravity.md",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "index.html"
   ],
   "browser.install": [
     "browser/index.html",
@@ -117,7 +130,9 @@
     "vision.md",
     "blog/agent-browsers-and-vapor-browser.md",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "mac.install": [
     "app.md",
@@ -129,7 +144,9 @@
     "docs/getting-started.md",
     "download/index.html",
     "index.md",
-    "blog/always-on-agent-harnesses-market-map.md"
+    "blog/always-on-agent-harnesses-market-map.md",
+    "studio.md",
+    "studio/index.html"
   ],
   "mac.launcher": [
     "app.md",
@@ -137,7 +154,9 @@
     "docs/getting-started.md",
     "index.md",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "trail.install": [
     "download.md",
@@ -168,7 +187,9 @@
     "models/claude-team-and-enterprise-coding.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/measuring-ai-subscription-subsidies.md",
-    "blog/claude-code-pricing-and-real-session-costs.md"
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "studio.md",
+    "studio/index.html"
   ],
   "trail.privacy": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -236,7 +257,11 @@
     "docs/in-place-rotation.md",
     "models/claude-pro-vs-max-5x-20x.md",
     "blog/above-the-harness.md",
-    "blog/rex-and-the-layer-above-the-harness.md"
+    "blog/rex-and-the-layer-above-the-harness.md",
+    "blog/above-the-harness/index.html",
+    "blog/rex-and-the-layer-above-the-harness/index.html",
+    "docs/in-place-rotation/index.html",
+    "docs/getting-started/index.html"
   ],
   "cli.rotation": [
     "index.html",
@@ -248,7 +273,13 @@
     "blog/above-the-harness.md",
     "blog/rex-and-the-layer-above-the-harness.md",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "blog/above-the-harness/index.html",
+    "blog/rex-and-the-layer-above-the-harness/index.html",
+    "docs/in-place-rotation/index.html",
+    "docs/getting-started/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "cli.forges": [
     "harness/index.html",
@@ -258,7 +289,9 @@
   "cli.forge-actions": [
     "harness.md",
     "compare/forgejo-vs-gitea.md",
-    "compare/forgejo-vs-gitea/index.html"
+    "compare/forgejo-vs-gitea/index.html",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging.md",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html"
   ],
   "cli.routing": [
     "docs/missions.md"
@@ -282,7 +315,10 @@
     "docs/getting-started.md",
     "docs/getting-started/index.html",
     "docs/install-and-update-claude-code-codex-and-antigravity.md",
-    "docs/install-and-update-claude-code-codex-and-antigravity/index.html"
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "index.html",
+    "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "tools/coding-agent-workstation-bootstrap/index.html"
   ],
   "cli.cloud": [
     "docs/cloud-relay.md",
@@ -377,7 +413,9 @@
   ],
   "music.cli": [
     "music/docs/index.html",
-    "music/skill.md"
+    "music/skill.md",
+    "studio.md",
+    "studio/index.html"
   ],
   "tools.vlint.exit": [
     "vlint/docs/reference.md",
@@ -645,12 +683,6 @@
     "vlint/docs/how-it-works.md",
     "vlint/docs/how-it-works/index.html"
   ],
-  "tools.vlint.study": [
-    "vlint.md",
-    "vlint/index.html",
-    "vlint/docs/how-it-compares.md",
-    "vlint/docs/how-it-compares/index.html"
-  ],
   "work.missions": [
     "index.html",
     "index.md",
@@ -729,7 +761,9 @@
     "docs/faq.md",
     "docs/faq/index.html",
     "compare/claude-agent-teams-and-cowork-vs-vapor.md",
-    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html"
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html",
+    "studio.md",
+    "studio/index.html"
   ],
   "relay.storage": [
     "docs/cloud-relay.md",
@@ -983,5 +1017,39 @@
     "privacy/index.html",
     "docs/telemetry.md",
     "docs/telemetry/index.html"
+  ],
+  "cli.receipt": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html"
+  ],
+  "tools.vlint.receipt": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/docs/setting-up.md",
+    "vlint/docs/setting-up/index.html",
+    "vlint/docs/user-journeys.md",
+    "vlint/docs/user-journeys/index.html",
+    "vlint/docs/for-coding-agents.md",
+    "vlint/docs/for-coding-agents/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "vlint/docs/recipes.md",
+    "vlint/docs/recipes/index.html",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html"
+  ],
+  "cli.doctor": [
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "harness.md",
+    "harness/index.html"
   ]
 }

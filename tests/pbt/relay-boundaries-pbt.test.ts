@@ -6,7 +6,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { buildPushForPoolEvent } from "../../apps/web/src/server/apns.ts";
 import { validAuthReturn } from "../../apps/web/src/lib/auth-return.ts";
-import { agentHostId, redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
+import { agentHostId, parseHarnessAction, redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
 import { isSubscriptionActive, toPublicDeviceView } from "../../apps/web/src/server/billing-store.ts";
 import { computeStripeSignatureHmac, verifyStripeWebhookSignature } from "../../apps/web/src/server/stripe.ts";
 
@@ -25,6 +25,33 @@ it("accepts one exact host identifier under either supported spelling", () => {
         const repeated = new URLSearchParams(params);
         repeated.append(alias, other);
         assert.equal(agentHostId(repeated, host), null);
+      }
+    },
+  ), { numRuns: 100 });
+});
+
+it("routes harness actions only when the host appears once across query and body", () => {
+  fc.assert(fc.property(
+    fc.constantFrom("hostId", "host_id"),
+    fc.constantFrom("hold" as const, "unhold" as const, "claim-reset" as const, "remove" as const),
+    fc.stringMatching(/^[a-zA-Z0-9_.:+-]{1,200}$/),
+    fc.string(),
+    (key, action, host, other) => {
+      const empty = new URLSearchParams();
+      const params = new URLSearchParams({ [key]: host });
+      const reason = action === "hold" ? { reason: other } : {};
+      assert.equal(parseHarnessAction(action, params, JSON.stringify(reason))?.host, host);
+      assert.equal(parseHarnessAction(action, empty, JSON.stringify({ ...reason, [key]: host }))?.host, host);
+      assert.equal(parseHarnessAction(action, empty, "")?.host, null);
+      for (const alias of ["hostId", "host_id"]) {
+        const repeated = new URLSearchParams(params);
+        repeated.append(alias, other);
+        assert.equal(parseHarnessAction(action, repeated, ""), null);
+        assert.equal(parseHarnessAction(action, params, JSON.stringify({ [alias]: other })), null);
+      }
+      for (const invalid of ["", " " + host, host + "\n", host + "\0", host.padEnd(257, "a")]) {
+        assert.equal(parseHarnessAction(action, empty, JSON.stringify({ [key]: invalid })), null);
+        assert.equal(parseHarnessAction(action, new URLSearchParams({ [key]: invalid }), ""), null);
       }
     },
   ), { numRuns: 100 });

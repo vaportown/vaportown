@@ -1606,7 +1606,7 @@ npx vlint look http://127.0.0.1:4183/report.html --at desktop,phone`,
         heading: "Test a review against two commits",
         paragraphs: [
           "Push a failing change to a test repository. Check which runner accepts its workflow and where it reports the failure. Push the fix. The merge decision should follow the second commit, even if a slow job reports the first result afterward.",
-          "Vapor’s adapter reads the combined commit status for this forge family and includes the expected head in its merge request. The default method is squash. Use watch mode to inspect the review while leaving the merge to a maintainer. The same API path on two servers doesn’t guarantee identical runner labels, token scopes, or merge rules.",
+          "Vapor’s adapter reads the combined commit status for this forge family and includes the expected head with its merge request. The default method is squash. Vapor can also request a merge commit or rebase. The request also asks the server to delete the source branch after merging. Use watch mode to inspect the review while leaving the merge to a maintainer. The same API path on two servers doesn’t guarantee identical runner labels, token scopes, or merge rules.",
         ],
         references: [
           ["Forgejo Actions compatibility", "https://forgejo.org/docs/latest/user/actions/github-actions/"],
