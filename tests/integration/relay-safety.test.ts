@@ -336,6 +336,64 @@ it("persists checkout intent across uncertain responses, reuses open sessions, a
   assert.notEqual(keys[1], keys[2], "expired checkout must advance its persisted generation");
 });
 
+it("scopes harness actions to one exact host and never guesses after a malformed selection", async () => {
+  const h = await relayHarness();
+  const sent: { host: number; method: string; path: string; body: unknown }[] = [];
+  for (const [index, socket] of h.sockets.entries()) {
+    socket.addEventListener("message", (ev) => {
+      const rpc = JSON.parse(String(ev.data));
+      if (rpc.type !== "rpc_request") return;
+      sent.push({ host: index, method: rpc.method, path: rpc.path, body: rpc.body });
+      socket.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body: { ok: true } }));
+    });
+    socket.send(JSON.stringify({ type: "host_hello", accounts: [{ id: "same" }, { id: "codex:" + index }] }));
+  }
+  await h.flush();
+
+  const act = (target: string, method: string, body?: string) =>
+    h.request("/api/relay/v1/accounts/" + target, "phone", { method, ...(body ? { body } : {}) });
+
+  for (const [route, method] of [["", "DELETE"], ["/hold", "POST"], ["/unhold", "POST"], ["/claim-reset", "POST"]] as const) {
+    const target = "codex%3A0" + route;
+    for (const query of ["host_id=", "host_id=%20mac1", "hostId=mac1%20", "hostId=mac1&host_id=mac2",
+      "host_id=mac1&host_id=mac1", "hostId=mac1&hostId=", "host_id=mac1%00", "host=mac2"]) {
+      assert.equal((await act(target + "?" + query, method)).status, 400, route + "?" + query);
+    }
+    for (const body of ['{"host_id":null}', '{"hostId":5}', '{"hostId":" mac1"}', '{"host_id":""}',
+      '{"hostId":"mac2","host_id":"mac1"}', '{"host_id":"mac1","host_id":"mac2"}', '{"host\\u0049d":"mac1","hostId":"mac1"}']) {
+      assert.equal((await act(target, method, body)).status, 400, route + body);
+    }
+    assert.equal((await act(target + "?host_id=mac2", method, '{"hostId":"mac2"}')).status, 400);
+    assert.equal((await act(target + "?host_id=mac2", method, '{"host_id":"mac1"}')).status, 400);
+    assert.equal((await act(target + "?host_id=offline", method)).status, 503);
+    assert.equal((await act("bad%ZZ" + route, method)).status, 400);
+  }
+  assert.equal((await act("same?host_id=mac1&force=true&force=false", "DELETE")).status, 400);
+  assert.equal((await act("same?host_id=mac1&force=true", "DELETE", '{"force":false}')).status, 400);
+  for (const until_secs of [-1, 0.5, "later", Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal((await act("same/hold?host_id=mac1", "POST", JSON.stringify({ until_secs }))).status, 400);
+  }
+  assert.equal((await act("same/hold?host_id=mac1", "POST", "x".repeat(8193))).status, 413);
+  assert.deepEqual(sent, []);
+
+  const reason = 'Paused: "hostId": pending';
+  assert.equal((await act("same/hold?hostId=mac2", "POST", JSON.stringify({ reason, until_secs: 1700000000 }))).status, 200);
+  assert.equal((await act("same/unhold", "POST", '{"host_id":"mac1"}')).status, 200);
+  assert.equal((await act("same/claim-reset?host_id=mac2&by=person", "POST")).status, 200);
+  assert.equal((await act("codex%3A0", "DELETE")).status, 200);
+  assert.equal((await act("same?force=true&host_id=mac2", "DELETE")).status, 200);
+  assert.deepEqual(sent, [
+    { host: 1, method: "POST", path: "/v1/accounts/same/hold", body: { reason, until_secs: 1700000000 } },
+    { host: 0, method: "POST", path: "/v1/accounts/same/unhold", body: { host_id: "mac1" } },
+    { host: 1, method: "POST", path: "/v1/accounts/same/claim-reset", body: null },
+    { host: 0, method: "DELETE", path: "/v1/accounts/codex%3A0", body: null },
+    { host: 1, method: "DELETE", path: "/v1/accounts/same?force=true", body: null },
+  ]);
+  await h.store.revokeDevice("host2", "user", 101);
+  assert.equal((await act("same?host_id=mac2&force=true", "DELETE")).status, 503);
+  assert.equal(sent.length, 5);
+});
+
 it("rejects ambiguous task/account/project ownership without sending a mutation to the first host", async () => {
   const h = await relayHarness();
   for (const socket of h.sockets) socket.send(JSON.stringify({ type: "host_hello", accounts: [{ id: "same" }], tasks: [{ id: "same-task" }], projects: [{ name: "same-project" }] }));

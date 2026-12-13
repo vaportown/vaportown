@@ -200,6 +200,40 @@ export function agentHostId(params: URLSearchParams, assigned: string | null): s
   return ids.length === 1 && ids[0] === assigned ? assigned : null;
 }
 
+// A missing host lets the relay find one owner. An invalid host must never do that.
+type HarnessAction = "hold" | "unhold" | "claim-reset" | "remove";
+
+export function parseHarnessAction(action: HarnessAction, params: URLSearchParams, text: string) {
+  let body: Record<string, unknown> | null = null;
+  if (text.trim()) {
+    try { body = asObj(JSON.parse(text)); } catch { return null; }
+    if (!body || Object.keys(body).some(key => key !== "hostId" && key !== "host_id" &&
+        !(action === "hold" && (key === "reason" || key === "until_secs")))) return null;
+    if (body["reason"] != null && typeof body["reason"] !== "string") return null;
+    const until = body["until_secs"];
+    if (until != null && (typeof until !== "number" || !Number.isSafeInteger(until) || until < 0)) return null;
+    // The object contains only scalar fields. Count separators outside JSON strings
+    // to reject repeated keys, including escaped spellings that JSON.parse merges.
+    const separators = text.replace(/"(?:[^"\\]|\\.)*"/g, "").split(":").length - 1;
+    if (separators !== Object.keys(body).length) return null;
+  }
+
+  const hosts: unknown[] = [];
+  for (const [key, value] of params) {
+    if (key === "host_id" || key === "hostId") hosts.push(value);
+    else if (action === "remove" && key === "force" && (value === "true" || value === "false")) continue;
+    else if (action === "claim-reset" && (key === "by" || key === "session")) continue;
+    else return null;
+  }
+  if (body) {
+    for (const key of ["host_id", "hostId"]) if (Object.hasOwn(body, key)) hosts.push(body[key]);
+  }
+  if (hosts.length > 1 || params.getAll("force").length > 1) return null;
+  const host = hosts[0];
+  if (hosts.length && (typeof host !== "string" || !/^[A-Za-z0-9_.:-]{1,200}$/.test(host))) return null;
+  return { host: typeof host === "string" ? host : null, force: params.get("force") === "true", body };
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response([204, 205, 304].includes(status) ? null : JSON.stringify(body), {
     status,
@@ -2426,6 +2460,29 @@ export class UserPoolDO {
       }
       return this.dispatchToAuthorizedHost(this.accountId, hostId, method, relaySubPath, input);
     }
+    const accountAction = /^\/v1\/accounts\/([^/]+)(?:\/(hold|unhold|claim-reset))?$/.exec(relaySubPath);
+    if (accountAction && method === (accountAction[2] ? "POST" : "DELETE")) {
+      if (!this.accountId) return jsonResponse({ error: "Missing account" }, 403);
+      let id: string;
+      try { id = decodeURIComponent(accountAction[1]!); }
+      catch { return jsonResponse({ error: "Invalid harness ID" }, 400); }
+      const bytes = await readLimitedBody(request, 8192);
+      if (!bytes) return jsonResponse({ error: "Harness request exceeds 8 KiB" }, 413);
+      let text: string;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch { return jsonResponse({ error: "Invalid harness request" }, 400); }
+      const action = (accountAction[2] ?? "remove") as HarnessAction;
+      const selection = parseHarnessAction(action, url.searchParams, text);
+      if (!selection || /\p{Cc}/u.test(id)) return jsonResponse({ error: "Invalid harness or host" }, 400);
+      const host = this.selectTargetHost({ explicitHostId: selection.host, accountId: id });
+      if (!host) return jsonResponse(
+        { ok: false, error: { code: "NO_HOST_ONLINE", message: "No online host owns this account." } }, 503,
+      );
+      // Only removal forwards a flag. A paired client cannot elevate a reset to a local person's request.
+      const path = selection.force ? relaySubPath + "?force=true" : relaySubPath;
+      return this.dispatchToAuthorizedHost(this.accountId, host.hostId, method, path, selection.body);
+    }
+
     const rpcPath = url.searchParams.get("force") === "true" ? `${relaySubPath}?force=true` : relaySubPath;
 
     let body: unknown = null;
@@ -2523,42 +2580,6 @@ export class UserPoolDO {
       if (!host) {
         return jsonResponse(
           { ok: false, error: { code: "NO_HOST_ONLINE", message: "No online host owns this task." } },
-          503,
-        );
-      }
-      return this.dispatchRpcToHost(host, method, rpcPath, body);
-    }
-
-    // POST /api/relay/v1/accounts/:id/hold|unhold|claim-reset
-    const accountActionMatch = pathname.match(
-      /^\/api\/relay\/v1\/accounts\/([^/]+)\/(hold|unhold|claim-reset)$/,
-    );
-    if (accountActionMatch && method === "POST") {
-      const targetAccountId = decodeURIComponent(accountActionMatch[1]!);
-      const host = this.selectTargetHost({
-        explicitHostId,
-        accountId: targetAccountId,
-      });
-      if (!host) {
-        return jsonResponse(
-          { ok: false, error: { code: "NO_HOST_ONLINE", message: "No online host owns this account." } },
-          503,
-        );
-      }
-      return this.dispatchRpcToHost(host, method, rpcPath, body);
-    }
-
-    // DELETE /api/relay/v1/accounts/:id
-    const accountDeleteMatch = pathname.match(/^\/api\/relay\/v1\/accounts\/([^/]+)$/);
-    if (accountDeleteMatch && method === "DELETE") {
-      const targetAccountId = decodeURIComponent(accountDeleteMatch[1]!);
-      const host = this.selectTargetHost({
-        explicitHostId,
-        accountId: targetAccountId,
-      });
-      if (!host) {
-        return jsonResponse(
-          { ok: false, error: { code: "NO_HOST_ONLINE", message: "No online host owns this account." } },
           503,
         );
       }
