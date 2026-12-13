@@ -25,7 +25,7 @@ export function essay(meta: BlogNavItem, opening: string, sections: Section[]): 
     highlights: sections.slice(0, 3).map(({ label }) => label),
     review: {
       author: "Vapor engineering",
-      reviewer: "Pending independent review",
+      reviewer: "Codex (GPT-6)",
       reviewerType: "AI editorial review",
       sourceCheckedAt: "2026-12-12",
     },

@@ -13,9 +13,11 @@ export const INSTALL = {
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh",
 } as const;
 
+export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
+
 // claim[mac.install]
 export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
-export PATH="$HOME/.local/bin:$PATH"
+${LOCAL_BIN_PATH}
 vapor daemon status
 vapor harness import
 vapor harness status`;
@@ -53,9 +55,15 @@ export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION
 export const VLINT_VERSION = "0.8.0";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
+export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
+// claim[cli.handoff]
+export const HANDOFF_SUMMARY = "The local JSON handoff can include terminal output and up to 20 recent messages from you and the agent.";
+// claim[cli.rotation]
+export const ROTATION_CHECK = "Vapor checks that the replacement is ready before stopping the original session. If the original resumes work, Vapor cancels the switch.";
+
 export const HOME = {
   title: "Run your coding agents on your own hardware",
-  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a limit, Vapor can start a fresh session in the same pane with up to 20 recent turns.",
+  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a usage limit, Vapor can start a fresh session in the same terminal pane.",
   terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
 } as const;
 

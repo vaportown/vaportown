@@ -181,6 +181,17 @@ Add `--in vlint` to compare vlint with its own base revision. Omit `--summary` f
 
 Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for generated text. Add a watch for repeated instructions. Check HTML, Markdown, and metadata together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
 
+### Renew a claim review
+
+For claims with `maxAgeDays`, inspect the signed release at the pins in `scripts/verify-content.mjs`. Build the site and compare the marked source, rendered pages, and Markdown copies. Record each assessment against its own passages. Use `supported` only when the evidence matches.
+
+```sh
+npm run --silent content:review -- record cli.handoff supported --evidence "<release and checks>" > source.next.json
+npm run --silent content:review -- --published record cli.handoff supported --evidence "<pages and checks>" > public.next.json
+```
+
+Inspect the two outputs before replacing `cumulus.reviews.json` and `config/public-reviews.json`, respectively. The published command reads a fresh projection of the build, so it also works when the previous review has expired. Run `npm run content:review` after saving both records. Keep private data out of the evidence.
+
 ### Inspect published passages
 
 Run `npm run build` and `npm run content:review`. Both run offline after dependency installation. To test a local Rust build, set `CUMULUS_BIN` to its executable path. The review checks the source registry, replays the published example in a temporary Git repository, and runs Cumulus over the built HTML, Markdown, public text files, and feeds.

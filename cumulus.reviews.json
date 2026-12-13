@@ -1,0 +1,14 @@
+{
+  "cli.handoff": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). Claude and Codex extract at most 20 user or assistant messages. Short or missing logs yield fewer. swap.rs requests 80 lines. stage.rs writes private JSON. Claude can stage across providers. Codex copies only for Codex. The source path remains in the watermark.",
+    "fingerprint": "e665fa0de534e7640f52b4625ee225b7c26fd77b239690fafa6064ce1460453d"
+  },
+  "cli.rotation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). Followed quota detection in swap.rs and stage, readiness, and recheck in rotation.rs. Progress, recovery, or renewed quota withdraws the switch. Ranking restricts cross-provider fallback. The CLI reports unavailable alternatives. A native Claude resume stays on Claude.",
+    "fingerprint": "ea5705f4e539d17bc55db29d45792ee5b210b3d29e15f3cd09ebb474762eaa61"
+  }
+}

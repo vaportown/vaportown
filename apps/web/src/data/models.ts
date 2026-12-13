@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { AGENT_RATE_MODELS, type AgentRateModel } from "./tools/rates";
-import { TRAIL_CHECK, TRAIL_MONTH } from "./product";
+import { TRAIL_CHECK, TRAIL_MONTH, HANDOFF_SUMMARY } from "./product";
 import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
 
 export interface ModelRateRow {
@@ -136,6 +136,10 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
     faqs: [
       { question: "Which number should I use for a Max 5x or 20x subscription?", answer: "Use the monthly fee and usage windows shown in your billing page. The US plan names in this table are Pro, Max, and Ultra." },
       { question: "Will two open terminals double my allowance?", answer: "Two sessions on the same subscription can draw from the same allowance. Check the usage meter before starting another long run." },
+      {
+        question: "What happens when Claude Code reaches a limit in Vapor?",
+        answer: `Vapor can switch to another eligible harness in the same pane. ${HANDOFF_SUMMARY} Run git status to see which files changed.`,
+      },
     ],
   },
   "claude-opus-and-sonnet-api-pricing": {

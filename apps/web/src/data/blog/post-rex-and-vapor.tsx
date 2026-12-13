@@ -158,7 +158,7 @@ vapor doctor
 | No replacement is available | The original stays visible with a notice. |
 | The replacement is ready and the original remains limited | Vapor stops the original, connects the replacement, and tries to deliver the handoff. |
 
-The handoff file can supply up to 20 recent turns and a path to the transcript. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
+A local JSON file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
     figure: createElement(RexSwapTimelineFigure),
   },
   {

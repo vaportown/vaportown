@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { INSTALL, HOME } from "../data/product";
+import { HANDOFF_SUMMARY, INSTALL, HOME, ROTATION_CHECK, LOCAL_BIN_PATH } from "../data/product";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
@@ -130,6 +130,7 @@ export function HomePage() {
                         copyEventTarget="mac"
                         commands={[
                           INSTALL.mac,
+                          LOCAL_BIN_PATH,
                           "vapor daemon install",
                           "vapor harness import",
                         ]}
@@ -145,6 +146,7 @@ export function HomePage() {
                         copyEventTarget="cli-macos"
                         commands={[
                           INSTALL.cli,
+                          LOCAL_BIN_PATH,
                           "vapor daemon install",
                           "vapor harness import",
                           "vapor claude",
@@ -161,6 +163,7 @@ export function HomePage() {
                         copyEventTarget="cli-linux"
                         commands={[
                           INSTALL.cli,
+                          LOCAL_BIN_PATH,
                           "nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &",
                           "vapor harness import",
                           "vapor claude",
@@ -379,25 +382,19 @@ export function HomePage() {
 
           <div className="cols-3" style={{ marginTop: 28 }}>
             <article className="col-card">
-              <h3>Keep the pane</h3>
-              <p>
-                Vapor prepares a replacement on an eligible subscription in the
-                background. If the original session recovers, Vapor can call
-                off the switch.
-              </p>
+              <h3>Check before switching</h3>
+              <p>{ROTATION_CHECK}</p>
             </article>
             <article className="col-card">
-              <h3>Pass on the context</h3>
-              <p>
-                The new session gets up to 20 recent turns and a path to the
-                transcript. Your files stay in the same working directory.
-              </p>
+              <h3>What carries over</h3>
+              <p>{HANDOFF_SUMMARY}</p>
             </article>
             <article className="col-card">
               <h3>Choose who can take over</h3>
               <p>
-                Routing rules can allow a handoff between Claude Code and Codex.
-                Vapor selects an Antigravity subscription at launch.
+                If no harness from the same provider is ready, Vapor can try
+                another provider when routing allows it. A native Claude resume
+                stays with Claude Code.
               </p>
             </article>
           </div>

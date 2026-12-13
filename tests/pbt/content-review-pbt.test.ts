@@ -10,8 +10,50 @@ import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, passages, serialize, sitemapFiles, verifyPublishedRegistry } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
 import { CUMULUS_VERSION } from "../../apps/web/src/data/product.ts";
+import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
+import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/verify-content.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
+
+it("keeps the handoff limits readable in both diagram themes and icon sets", () => {
+  for (const theme of ["dark", "light"] as const) {
+    for (const iconMode of ["vector", "nerd-font"] as const) {
+      const options = { theme, iconMode };
+      const handoff = renderDiagram(HOW_VAPOR_WORKS_DIAGRAM_SPEC, options);
+      assert.doesNotMatch(handoff, /…<\/text>/);
+      assert.match(handoff, /Up to 20/);
+      const client = VAPOR_DIAGRAM_SPEC.columns.flatMap((column) => column.cards)
+        .find((card) => card.id === "pty-client");
+      assert.ok(client?.subcards?.length);
+      const overview = renderDiagram(VAPOR_DIAGRAM_SPEC, options);
+      for (const line of client.subcards.flatMap((card) => card.lines)) {
+        assert.ok(overview.includes(escapeXml(line)), "Clipped terminal label: " + line);
+      }
+    }
+  }
+});
+
+it("checks handoff promises in live guides and their HTML copies without rewriting dated posts", () => {
+  const assertions = [
+    "Hands over the last 20 turns", "Last 20 conversation turns", "20-turn handoff file",
+    "Full conversation transcript saved on disk", "a copy of the full transcript",
+    "the handoff file is standard Markdown", "the stalled process exited and launches the next ready account",
+  ];
+  fc.assert(fc.property(fc.constantFrom(...assertions), fc.constantFrom(" ", "\t", "\u00a0"), (phrase, gap) => {
+    const copy = phrase.replaceAll(" ", gap);
+    for (const path of ["index.md", "harness.md", "docs/getting-started.md", "docs/in-place-rotation.md"]) {
+      assert.throws(() => passages(path, "Intro\n" + copy), /:2:.*cli\.handoff/);
+    }
+    for (const path of ["index.html", "harness/index.html", "docs/getting-started/index.html", "docs/in-place-rotation/index.html"]) {
+      assert.throws(() => passages(path, "<p>" + copy.replace("20", "<em>20</em>") + "</p>"), /cli\.handoff/);
+    }
+    assert.doesNotThrow(() => passages("blog/rex-and-the-layer-above-the-harness.md", copy));
+  }));
+  assert.throws(() => passages("models/claude-pro-vs-max-5x-20x.md", "A compact handoff summary of the active Git worktree state"), /cli\.handoff/);
+  for (const text of ["Up to 20 recent messages", "The last 20 lines in the log", "A 20-turn benchmark"]) {
+    assert.doesNotThrow(() => passages("index.md", text));
+  }
+});
 
 it("flags Trail pins and legacy commands in current guides while keeping named measurements", () => {
   const mac = "docs/mac-mini-always-on-coding-agent-host.md";

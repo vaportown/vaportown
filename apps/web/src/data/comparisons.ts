@@ -157,7 +157,7 @@ vapor trail sync && vapor trail status`,
       {
         question: "What happens in Vapor when Claude Code hits a 5-hour usage limit?",
         answer:
-          "If another subscription is ready, Vapor starts a replacement in the background. It checks whether the original session recovered before it switches the pane. The replacement gets up to 20 recent turns and a path to the transcript.",
+          "If another subscription is ready, Vapor starts a replacement in the background. It checks whether the original session recovered before it switches the pane. A local JSON handoff can include terminal output and up to 20 recent messages.",
       },
     ],
     relatedToolSlug: "agent-cost-calculator",

@@ -71,6 +71,8 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
   await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
+  await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
+  await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
   const demo = page.locator(".ps-coastal-demo");
   await demo.getByRole("button", { name: "Sign in", exact: true }).click();
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
@@ -146,6 +148,8 @@ try {
   await page.getByRole("link", { name: "Explore the CLI", exact: true }).first().click();
   await page.waitForURL("**/harness");
   await page.getByRole("heading", { level: 1, name: "Keep working in the same terminal pane" }).waitFor();
+  await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
+  await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   await start.focus();
   await page.keyboard.press("ArrowRight");
@@ -332,6 +336,7 @@ try {
   for (const [path, heading] of [
     ["/", "Run your coding agents on your own hardware"],
     ["/harness", "Keep working in the same terminal pane"],
+    ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
     ["/app", "Dispatch and unblock agents from Mac and iPhone"],
     ["/studio", "Every app, CLI, and instrument in Vapor"],
     ["/forum", "Keep project decisions where agents can find them"],
@@ -342,6 +347,13 @@ try {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
+    if (path === "/docs/in-place-rotation") {
+      const guide = page.locator("main");
+      await guide.getByText(/Vapor skips the native Codex copy/).waitFor();
+      assert.match(await guide.innerText(), /up to 20 recent messages/);
+      assert.match(await guide.innerText(), /original transcript path/);
+      assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
+    }
     if (path === "/harness") {
       const setup = page.getByRole("article").filter({
         has: page.getByRole("heading", { name: "Several machines", exact: true }),

@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD } from "../src/data/product.ts";
+import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "../src/data/product.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -90,6 +90,7 @@ function renderHome(INSTALL) {
     `<div class="hero-term-col">`,
     renderTerminal("Apple silicon, macOS 14+", [
       INSTALL.mac,
+      LOCAL_BIN_PATH,
       "vapor daemon install",
       "vapor harness import",
     ]),
@@ -109,7 +110,7 @@ function renderHome(INSTALL) {
         },
         {
           title: "Vapor CLI",
-          body: "Start Claude Code, Codex, or Antigravity in Ghostty, Rex, iTerm2, tmux, or SSH. Rotate stalled panes in place and shepherd PRs across 10 Git forges.",
+          body: `Switch harnesses at a Claude Code or Codex usage limit. ${HANDOFF_SUMMARY}`,
           href: "/harness",
           cta: "Inspect CLI commands",
         },
@@ -173,6 +174,7 @@ function renderHarness(INSTALL, REPOS) {
     `<div class="hero-term-col">`,
     renderTerminal("macOS and Linux", [
       INSTALL.cli,
+      LOCAL_BIN_PATH,
       "vapor daemon install",
       "vapor harness import",
       "vapor claude",
@@ -182,11 +184,11 @@ function renderHarness(INSTALL, REPOS) {
     `<section class="panel t-paper"><div class="panel-inner">`,
     `<div class="eyebrow-quiet">Session handoffs and reviews</div>`,
     `<div class="section-head"><h2 class="section-title">Follow the work across sessions</h2>`,
-    `<p class="section-lead">A new session can pick up recent turns from the transcript. The host can keep watching a pull request after the original session ends.</p></div>`,
+    `<p class="section-lead">${esc(ROTATION_CHECK)} The host can keep watching a pull request after the original session ends.</p></div>`,
     renderCards([
       {
         title: "In-place quota rotation",
-        body: "Run vapor claude, vapor codex, or vapor agy with credentials kept in each vendor's native directory and Keychain.",
+        body: HANDOFF_SUMMARY,
         href: "/docs/in-place-rotation",
         cta: "Read rotation guide",
       },

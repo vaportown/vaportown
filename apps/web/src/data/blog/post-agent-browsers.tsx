@@ -70,6 +70,8 @@ Here are six approaches to that decision. Each has a place where we would choose
 
 For the three checks in our example, the first two benefit from a shared local sign-in. For the third, we would also write a Playwright test with a fresh context so every future change runs the signed-out case.
 
+If the check only needs text, you could also try a headless engine such as [Lightpanda](https://github.com/lightpanda-io/browser). To reproduce a layout bug, run the check in the browser your visitors use.
+
 The interactive map groups tools by where the browser runs and how an action finds its target. Its positions illustrate design choices. Relative distances have no units.`,
     figure: createElement(AgentBrowserMarketMapFigure),
   },

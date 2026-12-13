@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { FORGE_COVERAGE } from "../data/forges";
-import { CLI, INSTALL, REPOS } from "../data/product";
+import { CLI, INSTALL, REPOS, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -157,6 +157,7 @@ export function HarnessPage() {
                         copyEventTarget="cli"
                         commands={[
                           INSTALL.cli,
+                          LOCAL_BIN_PATH,
                           '[ "$(uname -s)" = "Darwin" ] && vapor daemon install || (vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &)',
                           "vapor harness import",
                           "vapor claude   # or vapor codex, vapor agy",
@@ -213,7 +214,7 @@ export function HarnessPage() {
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly quota, Vapor
-              hands the work to your next subscription without closing the pane.
+              can switch harnesses without closing the pane.
             </p>
           </div>
 
@@ -247,29 +248,23 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>2. Try a reset</h3>
               <p>
-                If Codex has a free reset available, Vapor tries it first. A
-                successful reset keeps the session running.
+                If Codex has a banked reset, Vapor tries it first. A successful
+                reset keeps you on the same harness.
               </p>
             </article>
             <article className="col-card">
-              <h3>3. Prepare a replacement</h3>
-              <p>
-                Vapor checks both quota windows and starts a fresh session on a
-                ready subscription in the background.
-              </p>
+              <h3>3. Check the replacement</h3>
+              <p>{ROTATION_CHECK}</p>
             </article>
             <article className="col-card">
-              <h3>4. Check before switching</h3>
-              <p>
-                If the original session recovers, Vapor can call off the handoff.
-                Otherwise it connects the replacement to the same pane with up to
-                20 recent turns and the transcript path.
-              </p>
+              <h3>4. Hand off context</h3>
+              <p>{HANDOFF_SUMMARY}</p>
             </article>
           </div>
           <p className="ps-note">
-            <code>vapor agy</code> selects an Antigravity subscription at launch.
-            Automatic handoffs apply to Claude Code and Codex.
+            Vapor tries the same provider first. If routing permits a switch to
+            another provider, the transcript details depend on the source and
+            destination. <Link to="/docs/$slug" params={{ slug: "in-place-rotation" }}>See what carries over</Link>.
           </p>
 
           <div className="section-head" style={{ marginTop: 44 }}>

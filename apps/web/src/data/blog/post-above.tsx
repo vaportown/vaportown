@@ -37,7 +37,7 @@ vapor claude
 
 Vapor starts a **fresh session** on another eligible Claude subscription in the background. Before switching, it checks the original terminal and transcript again. If the original session has made progress, Vapor can call off the switch.
 
-Suppose the limit holds. Vapor stops the original process and connects the replacement to the same pane. A handoff file supplies up to 20 recent turns and the path to the transcript. The test edit remains in the working directory.
+Suppose the limit holds. Vapor stops the original process and connects the replacement to the same pane. A local JSON file can carry terminal output and up to 20 recent messages from you and the agent. If Vapor finds the Claude transcript, it can also stage a copy. The test edit remains in the working directory.
 
 The next agent can inspect the diff and run the test. It shouldn’t assume the previous process finished a command, or that a summary preserved every instruction. If the review depends on a decision from much earlier, put that decision in the project’s [Forum](/forum) where another session can find it.
 
