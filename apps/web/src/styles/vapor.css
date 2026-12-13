@@ -825,8 +825,18 @@ a code:not(pre code) {
   white-space: pre;
 }
 
-/* Shell commands wrap visually. Copy preserves the source line breaks. */
-.term-line code,
+.term-line code {
+  min-width: 0;
+  white-space: pre;
+}
+
+@media (max-width: 639px) {
+  .term-line code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
 .code-frame[data-code-resolved-lang="bash"] pre.shiki code {
   min-width: 0;
   white-space: pre-wrap;
@@ -836,7 +846,12 @@ a code:not(pre code) {
 .term-prompt {
   color: var(--accent);
   user-select: none;
+  flex-shrink: 0;
 }
+
+.tk-c { color: #ffc799; }
+.tk-s { color: #99ffe4; }
+.tk-f, .tk-m { color: #a8a8a2; }
 
 .code-body {
   overflow-x: auto;

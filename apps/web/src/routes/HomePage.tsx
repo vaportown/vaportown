@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { CLI_HOST_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../data/product";
+import { CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
 import { WORK } from "../data/work";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
@@ -126,11 +126,43 @@ export function HomePage() {
                     id: "mac",
                     label: "Mac app + CLI",
                     content: (
-                      <TerminalFrame
-                        title="New host on Apple silicon, macOS 14+"
-                        copyEventTarget="mac"
-                        commands={MAC_HOST_SETUP.split("\n")}
-                      />
+                      <div style={{ padding: "16px 18px 18px", display: "grid", gap: 10, border: "1px solid var(--rule)", borderRadius: 10, background: "var(--surface-sub)" }}>
+                        <div className="ps-note" style={{ margin: 0 }}>
+                          Apple silicon, macOS 14+ · v{MAC_VERSION}
+                        </div>
+                        <div className="cta-row" style={{ margin: 0 }}>
+                          <a
+                            href={MAC_DMG_URL}
+                            className="btn btn-primary"
+                            onClick={() =>
+                              void trackEvent("download_cta_clicked", {
+                                cta_location: "home_hero_mac_card",
+                                cta_target: "mac_dmg",
+                              })
+                            }
+                          >
+                            <span>Download Vapor for Mac</span>
+                            <NerdGlyph name="arrowRight" size="sm" />
+                          </a>
+                        </div>
+                        <p className="ps-note" style={{ margin: 0 }}>
+                          Open the app to install the CLI, start the local service, and import your harnesses.
+                        </p>
+                        <p className="ps-note" style={{ margin: 0 }}>
+                          <Link to="/download" hash="mac" className="sl-link">
+                            Install via terminal →
+                          </Link>
+                          {" · "}
+                          <a
+                            href={`${REPOS.mac}/releases`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="sl-link"
+                          >
+                            All releases
+                          </a>
+                        </p>
+                      </div>
                     ),
                   },
                   {
@@ -138,9 +170,9 @@ export function HomePage() {
                     label: "CLI only",
                     content: (
                       <TerminalFrame
-                        title="New host on macOS or Linux with systemd"
+                        title="macOS and Linux"
                         copyEventTarget="cli"
-                        commands={CLI_HOST_SETUP.split("\n")}
+                        commands={CLI_QUICK_SETUP.split("\n")}
                       />
                     ),
                   },

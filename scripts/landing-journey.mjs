@@ -92,7 +92,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
-  await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
   const demo = page.locator(".ps-coastal-demo");
@@ -107,10 +107,11 @@ try {
   }
   await macSessionKeys(page, "#menu", ["⌘O", "⌘K", "⌘N"]);
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
-  assert.match(await installer.innerText(), /--with-vapor --start-new-host/);
+  assert.match(await installer.innerText(), /Download Vapor for Mac/i);
   assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
   const cliSetup = await page.getByRole("tabpanel", { name: "CLI only" }).innerText();
+  assert.match(cliSetup, /https:\/\/vapor\.town\/install\.sh/);
   assert.match(cliSetup, /vapor daemon install/);
   assert.match(cliSetup, /vapor harness import/);
   assert.doesNotMatch(cliSetup, /nohup|--with-vapor/);
@@ -339,7 +340,7 @@ try {
   await checkpoint(page, "03-recovery.png");
   await page.getByRole("link", { name: "Vapor home", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.getByRole("heading", { level: 1, name: "Run your coding agents on your own hardware" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
 
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
@@ -561,7 +562,7 @@ try {
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
-    ["/", "Run your coding agents on your own hardware"],
+    ["/", "Run your swarm."],
     ["/harness", "Keep working in the same terminal pane"],
     ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
     ["/app", "Run coding agents from the Mac menu bar"],

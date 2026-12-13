@@ -1067,9 +1067,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }> = [
       {
         route: "/",
-        heading: "Run your coding agents on your own hardware",
-        mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
-          'id="mission-introduction"', 'id="field"', "vapor search Lantern", 'href="/forum"'],
+        heading: "Run your swarm.",
+        mustInclude: ['href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
+          'id="mission-introduction"', 'id="field"', "vapor search Lantern", 'href="/forum"', "https://vapor.town/install.sh"],
       },
       {
         route: "/app",
