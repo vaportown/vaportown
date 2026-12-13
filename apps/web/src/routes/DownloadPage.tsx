@@ -1,76 +1,71 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Link } from "@tanstack/react-router";
-import { Kbd, NerdGlyph } from "@vaportown/ui";
+import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, INSTALL, MAC_HOST_SETUP } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { trackEvent } from "../lib/analytics";
-import "../styles/download.css";
 
 const RELEASES = "https://github.com/vaportown/vapor-mac/releases";
 
-const OPTIONS = [
-  {
-    target: "mac",
-    title: "Mac app and CLI",
-    cmd: MAC_HOST_SETUP,
-    body: (
-      <>
-        Vapor.app (with its <Kbd keys="cmd+o" platform="mac" /> window and Vapor Browser), <code>vapor</code>{" "}
-        and <code>vapord</code> for Apple silicon Macs on macOS 14 or later.
-        Developer ID signed, Apple notarized, and updated through Sparkle 2.{" "}
-        <a
-          href={RELEASES}
-          target="_blank"
-          rel="noreferrer"
-          className="sl-link"
-          onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_releases" })}
-        >
-          Releases
-        </a>
-      </>
-    ),
-  },
-  {
-    target: "cli",
-    title: "CLI only",
-    cmd: CLI_HOST_SETUP,
-    body: (
-      <>
-        <code>vapor</code> and <code>vapord</code> in ~/.local/bin, for Apple
-        silicon Macs and Linux on x86_64 or ARM64. The Linux service requires a systemd user session.
-      </>
-    ),
-  },
-  {
-    target: "browser",
-    title: "Vapor Browser",
-    cmd: BROWSER_SETUP,
-    body: (
-      <>
-        Vapor.app includes Vapor Browser. These commands install the standalone
-        app and start its background service on Apple silicon Macs with macOS 14
-        or later. {BROWSER_INSTALL_NOTE}
-      </>
-    ),
-  },
-  {
-    target: "cargo",
-    title: "Build from source",
-    cmd: INSTALL.cargo,
-    body: (
-      <>
-        Build <code>vapor</code> and <code>vapord</code> from main with stable
-        Rust.
-      </>
-    ),
-  },
-] as const;
+export function DownloadPage({ interactive = true }: { readonly interactive?: boolean }) {
+  const options = [
+    {
+      target: "mac",
+      title: "Mac app and CLI",
+      cmd: MAC_HOST_SETUP,
+      body: (
+        <>
+          For Apple silicon Macs on macOS 14 or later. {DOWNLOAD.mac}{" "}
+          <a className="sl-link" href="/docs/mac-app#install-app">Mac setup</a> ·{" "}
+          <a
+            href={RELEASES}
+            target="_blank"
+            rel="noreferrer"
+            className="sl-link"
+            onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_releases" })}
+          >
+            Releases
+          </a>
+        </>
+      ),
+    },
+    {
+      target: "cli",
+      title: "CLI on Linux or Mac",
+      cmd: CLI_HOST_SETUP,
+      body: (
+        <>
+          For Linux on x86-64 or ARM64 and Apple silicon Macs. You can run
+          the agent in this terminal without Rex.
+          On Linux without a systemd user session, replace <code>vapor daemon install</code> with{" "}
+          <code>{LINUX_FOREGROUND}</code> in a second terminal.
+          Leave it running and finish the commands in the first terminal.
+        </>
+      ),
+    },
+    {
+      target: "browser",
+      title: "Vapor Browser",
+      cmd: BROWSER_SETUP,
+      body: <>{DOWNLOAD.browser} {BROWSER_INSTALL_NOTE}</>,
+    },
+    {
+      target: "cargo",
+      title: "Build from source",
+      cmd: INSTALL.cargo,
+      body: (
+        <>
+          Build <code>vapor</code> and <code>vapord</code> from main with stable
+          Rust.
+        </>
+      ),
+    },
+  ] as const;
 
-export function DownloadPage() {
   return (
     <section className="panel t-dark">
+      <link rel="stylesheet" href="/styles/download.css" precedence="page" />
       <div className="panel-inner">
         <div className="eyebrow-quiet">macOS and Linux</div>
         <div className="section-head">
@@ -78,14 +73,24 @@ export function DownloadPage() {
           <p className="section-lead">{DOWNLOAD.summary}</p>
         </div>
 
+        <nav className="install-choices" aria-label="Choose a platform or download">
+          <a href="#mac" className="btn">Mac app</a>
+          <a href="#cli" className="btn">Linux or Mac CLI</a>
+          <a href="#windows" className="btn">Windows</a>
+          <a href="#iphone" className="btn">iPhone</a>
+          <a href="#browser" className="btn">Browser</a>
+          <a href="#trail" className="btn">Trail</a>
+        </nav>
+        <h2 className="install-subhead">On the host</h2>
         <div className="install-list">
-          {OPTIONS.map((option) => (
-            <article className="install-row" key={option.title}>
+          {options.map((option) => (
+            <article className="install-row" key={option.title} id={option.target}>
               <div className="install-copy">
                 <h3>{option.title}</h3>
                 <p>{option.body}</p>
               </div>
               <CodeBlock
+                copyable={interactive}
                 code={option.cmd}
                 lang="bash"
                 className="install-cmd"
@@ -101,21 +106,12 @@ export function DownloadPage() {
             <div className="install-copy">
               <h3>Check your setup</h3>
               <p>
-                Sign in to an agent first. On Linux without a systemd user session,
-                run <code>vapord --state ~/.config/vapor/pool.json</code> in another
-                terminal in place of the service install. Launching a pane from the Mac menu bar requires macOS 15 or later and{" "}
-                <a
-                  href="https://www.superlogical.com/rex/docs/installation"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="sl-link"
-                >
-                  Rex
-                </a>
-                .
+                {DOWNLOAD.doctor}{" "}
+                <a href="/docs/getting-started#quickstart" className="sl-link">Start a session</a>.
               </p>
             </div>
             <CodeBlock
+              copyable={interactive}
               code="vapor doctor"
               lang="bash"
               className="install-cmd"
@@ -123,16 +119,28 @@ export function DownloadPage() {
             />
           </article>
 
+          <article className="install-row" id="trail">
+            <div className="install-copy">
+              <h3>Check usage with Vapor Trail</h3>
+              <p>
+                {TRAIL_COMPATIBILITY}{" "}
+                <a href="/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling" className="sl-link">Read the Trail guide</a>.
+              </p>
+            </div>
+            <CodeBlock copyable={interactive} code={TRAIL_CHECK} lang="bash" className="install-cmd" />
+          </article>
+
           <article className="install-row">
             <div className="install-copy">
               <h3>Claude reset helper (optional)</h3>
               <p>
-                A macOS plugin that presses Claude&apos;s{" "}
-                <strong>Reset for free</strong> button in its own sign-in
-                window, apart from your browser.
+                The optional macOS helper uses a separate sign-in window.
+                It can redeem an offer on claude.ai.{" "}
+                <a className="sl-link" href="/docs/reset-claiming#claude">Review the reset steps</a> first.
               </p>
             </div>
             <CodeBlock
+              copyable={interactive}
               code={INSTALL.claudeReset}
               lang="bash"
               className="install-cmd"
@@ -145,22 +153,42 @@ export function DownloadPage() {
               <h3>Connect another device</h3>
               <p>
                 Link Macs and Linux hosts with{" "}
-                <Link to="/pricing" className="sl-link">
+                <a href="/pricing" className="sl-link">
                   Vapor Pro
-                </Link>{" "}
-                ($10/mo). Run <code>vapor login</code>, then approve the code at{" "}
-                <Link to="/device" className="sl-link">
+                </a>. Run the command on each workstation and approve the code at{" "}
+                <a href="/device" className="sl-link">
                   vapor.town/device
-                </Link>
+                </a>
                 .
               </p>
             </div>
             <CodeBlock
+              copyable={interactive}
               code="vapor login"
               lang="bash"
               className="install-cmd"
               copyEventTarget="login"
             />
+          </article>
+        </div>
+
+        <h2 className="install-subhead">From another device</h2>
+        <div className="cols-2">
+          <article className="col-card" id="windows">
+            <h3>Connect from Windows</h3>
+            <p>{DOWNLOAD.windows}</p>
+            <p>
+              <a className="sl-link" href="/docs/remote-and-mobile-coding-agents#ssh-and-tmux">Keep a terminal open over SSH</a>{" "}
+              or <a className="sl-link" href="/blog/cross-platform-rust#evidence">check the Windows port</a>.
+            </p>
+          </article>
+          <article className="col-card" id="iphone">
+            <h3>Answer from an iPhone</h3>
+            <p>{DOWNLOAD.phone}</p>
+            <p>
+              <a className="sl-link" href="/docs/cloud-relay#link">Pair your phone</a>{" "}
+              or <a className="sl-link" href="/docs/cloud-relay#phone-context">share a file</a>.
+            </p>
           </article>
         </div>
 
@@ -170,24 +198,21 @@ export function DownloadPage() {
         </p>
 
         <div className="cta-row" style={{ marginTop: 24 }}>
-          <Link
-            to="/docs/$slug"
-            params={{ slug: "getting-started" }}
-            className="btn btn-primary"
-          >
+          <a href="/docs/getting-started" className="btn btn-primary">
             <span>Read getting started</span>
             <NerdGlyph name="arrowRight" size="sm" />
-          </Link>
-          <Link to="/app" className="btn">
+          </a>
+          <a href="/app" className="btn">
             <span>See Mac &amp; iOS apps</span>
-          </Link>
-          <Link
-            to="/browser"
+          </a>
+          <a
+            href="/browser"
             className="sl-link"
             style={{ alignSelf: "center", marginLeft: 6 }}
           >
             Explore Vapor Browser →
-          </Link>
+          </a>
+          <a className="sl-link" href="/download.md">Markdown</a>
         </div>
       </div>
     </section>

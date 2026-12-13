@@ -15,6 +15,9 @@ export const INSTALL = {
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 
+// claim[cli.daemon]
+export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
+
 export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
 # On macOS or Linux with a systemd user session
 vapor daemon install
@@ -66,8 +69,8 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.25";
-export const MAC_VERSION = "0.14.27";
-export const MAC_CLI_VERSION = "0.7.24";
+export const MAC_VERSION = "0.14.28";
+export const MAC_CLI_VERSION = "0.7.25";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.7.0";
 // claim[tools.cumulus.install]
@@ -104,7 +107,18 @@ export const BROWSER = {
 
 export const DOWNLOAD = {
   title: "Install Vapor and import your sign-ins",
-  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. To measure session usage with Vapor Trail, install the local host through the Mac app or the CLI installer. If Vapor is installed, keep its service and update through your original installer.",
+  // claim[cli.platforms]
+  summary: "Install Vapor on the machine that will run Claude Code, Codex, or Antigravity. Sign in to the agent on that machine first. If Vapor runs there, keep its service and update through your original installer.",
+  // claim[cli.platforms]
+  windows: `Vapor ${CLI_VERSION} has no native Windows installer. From Windows, connect over SSH to an Apple silicon Mac or a Linux host and run the CLI commands there.`,
+  // claim[ios.access]
+  phone: "To answer a question from an iPhone, you need access to the iOS test build and Vapor Pro. The session runs on the paired host. Leave it awake and connected.",
+  // claim[cli.doctor]
+  doctor: "Read the service status and harness counts in the report. The command can exit successfully when a service is offline.",
+  // claim[mac.browser]
+  browser: "Vapor for Mac includes Vapor Browser. Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later.",
+  // claim[mac.install]
+  mac: "On a new host, this command installs the app, the CLI, and the local service. Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
 } as const;
 
 // claim[trail.commands]

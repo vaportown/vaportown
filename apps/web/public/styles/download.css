@@ -5,6 +5,11 @@
    Install list (Download page): description left, command right
    ========================================================================== */
 
+.install-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.install-choices .btn { min-height: 44px; }
+.install-row[id], .install-choices ~ .cols-2 [id] { scroll-margin-top: 132px; }
+.install-copy code { overflow-wrap: anywhere; }
+
 .install-list {
   display: flex;
   flex-direction: column;

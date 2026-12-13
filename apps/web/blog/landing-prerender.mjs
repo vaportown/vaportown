@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
 import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
@@ -236,35 +236,6 @@ function renderHarness(REPOS, ForgeTable) {
   ].join("");
 }
 
-function renderDownload(INSTALL, REPOS) {
-  return [
-    `<main data-prerendered-route="/download">`,
-    `<section class="panel t-dark"><div class="panel-inner">`,
-    `<div class="eyebrow-quiet">macOS and Linux</div>`,
-    `<div class="section-head">`,
-    `<h1 class="section-title">${esc(DOWNLOAD.title)}</h1>`,
-    `<p class="section-lead">${esc(DOWNLOAD.summary)}</p>`,
-    `</div>`,
-    `<div class="cols-2">`,
-    `<article class="col-card"><h2>Mac app and CLI</h2><p>Vapor.app (with Vapor Browser), vapor, and vapord for Apple silicon Macs on macOS 14 or later. Developer ID signed, Apple notarized, and updated via Sparkle 2. <a href="${esc(REPOS.mac)}/releases" class="sl-link">Releases</a></p>${renderTerminal("Apple silicon, macOS 14+", MAC_HOST_SETUP.split("\n"))}</article>`,
-    `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS or Linux with systemd", CLI_HOST_SETUP.split("\n"))}</article>`,
-    `<article class="col-card"><h2>Vapor Browser</h2><p>Install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later. ${esc(BROWSER_INSTALL_NOTE)}</p>${renderTerminal("Standalone Vapor Browser", BROWSER_SETUP.split("\n"))}</article>`,
-    `<article class="col-card"><h2>Build from source</h2><p>Use stable Rust to build the CLI and daemon from the repository.</p>${renderTerminal("Cargo", [INSTALL.cargo])}</article>`,
-    `<article class="col-card"><h2>Check your setup</h2><p>On Linux without a systemd user session, run <code>vapord --state ~/.config/vapor/pool.json</code> in another terminal in place of the service install.</p>${renderTerminal("Check service and harness status", ["vapor doctor"])}</article>`,
-    `</div>`,
-    `<p class="ps-note" style="margin-top:20px">Source code is published on GitHub under FSL-1.1-MIT. Optional Claude reset helper: <code>${esc(INSTALL.claudeReset)}</code></p>`,
-    `<div class="cta-row" style="margin-top:20px">`,
-    `<a href="/docs/getting-started" class="btn btn-primary">Read getting started</a>`,
-    `<a href="/app" class="btn">See Mac and iOS apps</a>`,
-    `<a href="/browser" class="sl-link">Explore Vapor Browser</a>`,
-    `<a href="/pricing" class="sl-link">Plans and pricing</a>`,
-    `<a href="/download.md" class="sl-link">Markdown</a>`,
-    `</div>`,
-    `</div></section>`,
-    `</main>`,
-  ].join("");
-}
-
 function renderBrowser(REPOS) {
   return [
     `<main data-prerendered-route="/browser">`,
@@ -361,7 +332,7 @@ function renderPricing(REPOS) {
 export function renderLandingRouteHtml(routePath, bundle, download) {
   if (routePath === "/docs") routePath = bundle.DOC_PAGES[0].path;
   if (routePath === "/vlint/docs") routePath = bundle.VLINT_DOC_PAGES[0].path;
-  const { INSTALL, REPOS } = bundle;
+  const { REPOS } = bundle;
   if (
     download !== undefined ||
     ["/directory", "/app", "/studio", "/privacy", "/vlint"].includes(routePath) ||
@@ -382,7 +353,7 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
     case "/harness":
       return renderHarness(REPOS, bundle.ForgeTable);
     case "/download":
-      return renderDownload(INSTALL, REPOS);
+      return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.DownloadPage, { interactive: false })));
     case "/browser":
       return renderBrowser(REPOS);
     case "/pricing":

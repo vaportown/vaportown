@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import {
   Outlet,
   createRootRoute,
@@ -171,9 +171,34 @@ const DevicePage = lazyWithRetry(
 
 const NotFoundPage = lazyWithRetry(() => import("./routes/NotFoundPage"), "NotFoundPage");
 
+// Mount inside the outlet’s Suspense boundary. The shell can appear before
+// the article chunk arrives, when its headings have no DOM nodes yet.
+function RouteScroll() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  useLayoutEffect(() => {
+    const followFragment = () => {
+      const raw = window.location.hash.slice(1);
+      if (!raw) return;
+      let id = raw;
+      try {
+        id = decodeURIComponent(raw);
+      } catch {
+        // A literal percent sign can also be part of an element ID.
+      }
+      document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    if (window.location.hash) followFragment();
+    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.addEventListener("hashchange", followFragment);
+    return () => window.removeEventListener("hashchange", followFragment);
+  }, [pathname, hash]);
+  return null;
+}
+
 function RootLayout() {
   const notFound = useRouterState({ select: (state) => state.matches[0]?.globalNotFound });
-  const outlet = <Suspense fallback={null}><Outlet /></Suspense>;
+  const outlet = <Suspense fallback={null}><Outlet /><RouteScroll /></Suspense>;
   return notFound ? outlet : <AppShell>{outlet}</AppShell>;
 }
 

@@ -56,7 +56,9 @@
     "docs/faq.md",
     "docs/faq/index.html",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
   ],
   "cli.license": [
     "index.html",
@@ -399,6 +401,7 @@
     "docs/getting-started.md",
     "browser/index.html",
     "download/index.html",
+    "download.md",
     "docs/updates.md"
   ],
   "browser.telemetry": [
@@ -495,10 +498,14 @@
     "tools/post-quantum-readiness-calculator/index.html"
   ],
   "cli.claude-reset": [
+    "download.md",
+    "download/index.html",
     "docs/reset-claiming.md",
     "docs/reset-claiming/index.html",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "app.md",
+    "app/index.html"
   ],
   "tools.vlint.install": [
     "vlint.md",
@@ -733,6 +740,8 @@
     "docs/plugins/index.html"
   ],
   "rex.placement": [
+    "download.md",
+    "download/index.html",
     "app.md",
     "app/index.html",
     "docs/rex-task-dispatch.md",
@@ -771,6 +780,8 @@
     "cumulus/index.html"
   ],
   "ios.access": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
     "app.md",
     "app/index.html",
     "docs/cloud-relay.md",
@@ -787,7 +798,9 @@
     "compare/claude-agent-teams-and-cowork-vs-vapor.md",
     "compare/claude-agent-teams-and-cowork-vs-vapor/index.html",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "download.md",
+    "download/index.html"
   ],
   "relay.storage": [
     "docs/cloud-relay.md",
@@ -1074,12 +1087,20 @@
     "docs/rex-task-dispatch.md",
     "docs/rex-task-dispatch/index.html",
     "harness.md",
-    "harness/index.html"
+    "harness/index.html",
+    "download.md",
+    "download/index.html"
   ],
   "music.sharing": [
     "studio.md",
     "studio/index.html",
     "music/index.html",
     "music/docs/index.html"
+  ],
+  "mac.recovery": [
+    "app/index.html",
+    "app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
   ]
 }

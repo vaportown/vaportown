@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 and Browser 0.9.2 specify macOS 14 and Apple silicon. The optional helper manifest at e91a082 targets macOS 14 and its README names Apple silicon. The helper’s source pin does not authenticate a downloaded artifact.",
-    "fingerprint": "844a15c81b08b21affea921b8b49e693a82999fe1ed966249127c86c4d4aa0bb"
+    "evidence": "Vapor for Mac 0.14.28 and Browser 0.9.2 list Apple silicon and macOS 14 or later. The 0.14.28 app's signed archive includes an arm64 Browser helper. The reset helper README lists the same minimum separately. Rex dispatch on a Mac requires macOS 15.",
+    "fingerprint": "b72b8b55f0f2e96a54cbec0f62c911ab7f759aa567a43ef847be26eb72e0d61d"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -33,7 +33,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.9.2 ZIP contains an arm64 executable with a macOS 14.0 minimum. The installer links the CLI from ~/.local/bin and offers agent setup. Its skill digest guard preserves edits. The earlier temporary-home preview covered all three agents. Service installation remains a separate step.",
-    "fingerprint": "5ca6e65bd418ac24ef6009ab3d2fd6006ebd2b905c3182c0092b7f11f2fb28fd"
+    "fingerprint": "45ec83168da65c2e1eb37358db86d40ca3446aab86018dd67b335db0ecfd4b61"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -45,7 +45,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Browser 0.9.2 routes health and profiles to their GET endpoints, reports open tab counts, and prints the skill. Serve defaults to 16 tabs and 30 idle minutes. The reaper protects visible, minimized, busy, and handoff tabs. The guide distinguishes token files from the foreground environment setting. Static and interactive copies of the diagram yielded the same source at both widths.",
-    "fingerprint": "b982adf55b60c0a35360a1eb84a515606050231dfdbff5cc86c4b7fd7af69905"
+    "fingerprint": "808dde308debc76f279d3409c681fe9ed54b7def839a310a43f49c72b434e026"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -57,7 +57,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Vapor 0.7.25 launch tests exercised the default arguments for all three clients and preserved explicit settings. The folder test limited the startup answer. In review mode the approval test never sent a key. Disabling approvals at launch overrides review. The earlier 216 cases covered flag order and environment settings. The default example combines --no-auto-approve, --approvals off, and the Claude permission mode default. The command is separate from status and version checks.",
-    "fingerprint": "36d4d1dd6c9da5e3dbaec0eb65ef1b450e5191c505ab0cc28e1c41987296b18b"
+    "fingerprint": "835c9ae4bd4c9adab348f12be844de96bf620c7d26548779f937c963f2a2dbf8"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -68,20 +68,20 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 probe checks for 98% weekly use with over 24 hours left and leaves an offer for the person to claim. In Mac 0.14.27 both Check for reset and Claim Reset call claimReset. Seven isolated helper cases covered absent and conflicting addresses. The journal precedes the click. No reset was redeemed. The host reads separate settings for browser renewal and reset claiming. Both helper install examples resolve to the reset plugin repository.",
-    "fingerprint": "2122e1e9b5e602b02e83187edbcd68d25d9893fdf1cc883fd688fe5e40f4d36c"
+    "evidence": "Vapor 0.7.25 checks at 98% weekly use with more than 24 hours left. Its background probe stops at the offer. The local and named Mac menu items in 0.14.28 both reach claimReset. The peer tests require a matching harness and online host. Automatic reset and sign-in renewal use separate settings. The helper installer selects 0.1.1. Its Sources and Tests match e91a082. A login page or a known email mismatch stops the request. Missing emails skip that comparison. The helper records the request before clicking and Vapor checks usage afterward. All 18 isolated helper tests passed. No offer was redeemed.",
+    "fingerprint": "4fd404a73a89953d9897e25a16895b24412e50db9627e37c6f224bb154b46a73"
   },
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Vapor 0.7.25 command.rs accepts login, cloud status, and logout. The telemetry fixtures checked an opaque user ID and a rejected sign-in using local files. Pairing and relay access have separate requirements.",
-    "fingerprint": "2cbc840400324e08fa6c5853fe1412ba9559ccd7f6ff482b4ef3b5f54db2cb65"
+    "fingerprint": "cd66fe2facea9727b7f3aaa11475c12a438ec09639ed77b0267fdb47f6c4c3c0"
   },
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour. The CLI landing page separates the version check, service status, and first session. The browser journey inspected those examples on desktop and phone. The service report distinguishes host snapshot counts from client login checks. The isolated offline run exited zero.",
-    "fingerprint": "976fa54c888cc7f26c14f6817546a44e418a2fd7855989847f03add32c8b66c3"
+    "fingerprint": "cae09df6f137bd2052c812bf38abcb5a5e7cc17e524a181666eef65d5478bcde"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -98,8 +98,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option. The signed CLI against an isolated host showed an online daemon with a working snapshot. With the snapshot unavailable, the list fell back to local state. With the listener closed, status switched to local standalone.",
-    "fingerprint": "fcb95b0b164413bdb537096407a4a0e4f5cecba1e804b1048259478a3b005dec"
+    "evidence": "The 0.7.25 parser accepts daemon install, status, restart, uninstall, and the foreground vapord --state path. The tagged Mac installer and Linux systemd path differ from the foreground process. Extracted the export and command from four guides. In two fresh shells, the CLI resolved after the export and the full daemon path worked with a minimal PATH. Verified both version strings and the state argument with spaces in the home path. The 0.7.4 and 0.7.25 installers share that default directory.",
+    "fingerprint": "30bf184f0b12273d793e21314e1b7b83d4227526c44f67eabec53c55a95c4ca7"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -111,7 +111,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran the signed Vapor 0.7.25 doctor --json in an empty home. The healthy, interrupted, and offline fixtures returned ok, warn, and error respectively. Each exited zero. Ready, limited, held, and signed-out counts came from the simulated host snapshot. The six doctor tests passed. The guide directs scripts to the service status and people to the client for a login check.",
-    "fingerprint": "b104a4b79772dcfff9a18191f44f6c47a3a6273d7a97666d0b8123f8b3c318b2"
+    "fingerprint": "a8c3faaed0f751cb5b8802f725088d8aadd4557c713e844fed4a680102b0e52e"
   },
   "cli.files": {
     "assessment": "supported",
@@ -147,7 +147,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check. The service restart instructions check both daemon and harness status before starting another session.",
-    "fingerprint": "8c3144d659d7f9c685a9954b7638fa594fe228b73e0cef658dc961447bbd2b3a"
+    "fingerprint": "e019c2d5e70c0a293eefcf7bc29cebe8bc088f04edc0560a3086d117abfbb6b5"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.license": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Vapor 0.7.24 LICENSE names FSL-1.1-MIT. Each version receives the MIT grant on the second anniversary of its release. The CLI license is separate from the MIT licenses for Trail and vlint.",
-    "fingerprint": "d3866e068ae0b2f463cd35f80b2ec55b45fc0d32a7d2976bb5cdd118f1b7e084"
+    "evidence": "Read LICENSE in the Vapor 0.7.25 archive. FSL-1.1-MIT gives the additional MIT license for a version on the second anniversary of making it available. The notice covers Vapor. The companion Trail has its own license.",
+    "fingerprint": "2bee56ffb948333559e020796d35673f0746ba63907efc614594b0cf949bba28"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -182,14 +182,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 opens a setup conversation. The examples wait for a saved Mission before looking up its ID. The ledger accepts dotted event keys and deduplicates signals by ID. The hourly example supplies both spare flags in 0.7.4 and 0.7.24. A pass can exceed its estimate, and the next admission tests fuel again. The 0.7.25 examples distinguish initial setup, the release used by the walkthrough, and shared fuel controls on paired devices. They keep the installed service when the host meets the stated minimum.",
-    "fingerprint": "cdcab4d734d7d82c05f3094df18842b5ec768c569736bd6907970401c547b8e8"
+    "evidence": "The 0.7.25 release parser and tests cover exact fuel amounts and intervals. A new Mission starts with a setup interview and the instructions wait for a saved ID. The hourly example uses both --spare-reserve and --within-reset. Settlement refunds the reservation and charges actual use. A balance of −100 needs 300 more before reserving 200. The 0.14.28 app recognizes Mission support from 0.7.0. The phone example exercised the refill and grant paths. The tutorial keeps its 0.7.4 example.",
+    "fingerprint": "4d6e5f345d832d36ef81dcf3c5957690301d9a4f03c65bb53f98acd05f4d6d45"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 scripts/install.sh selects Apple silicon on macOS and x86-64 or arm64 on Linux. The Windows uninstall steps cover Claude Code. The Mission walkthrough pins Vapor 0.7.4. The app and optional reset helper have separate installers. The homepage names all three clients for launch and limits the quoted handoff to Claude Code and Codex.",
-    "fingerprint": "3949078be19776f2d3a75efbf3783c8c86332058b2f9f07fd04bc028b959f3ea"
+    "evidence": "The Vapor 0.7.25 installer and release list agree on Apple silicon, Linux x86-64 with GNU or musl, and Linux arm64 with musl. Windows has no installer in that release. The download page links to SSH and the Windows port details. On the article and download page, the Rex server, an interactive terminal, and app releases have separate requirements. The new HTML, mobile view, and Markdown agree on the supported paths.",
+    "fingerprint": "e3e0cee2eb72cfb70e0e06bde0bf89f71489ab4c00fe5cadb0760f9df661901b"
   },
   "cli.plugins": {
     "assessment": "supported",
@@ -362,8 +362,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.27 release script selects internal TestFlight groups. The iPhone app saves the paired device token before refreshing billing. The Worker requires Pro for the host connection. The revised guide and export distinguish build access from Cloud Relay. Sessions uses the shared Needs you heading. The app page and its Markdown copy require a test build, code approval at vapor.town/device, and a Pro connection.",
-    "fingerprint": "34fe96948b0b0d007bb38d1f9d340064aa9bb3896ce5defd5a72de4cee80b1bd"
+    "evidence": "The 0.14.28 workflow sends a verified build to an internal TestFlight group. The app pairs a device and refreshes billing separately. The host connection requires Pro. The iPhone section, mobile and Mac guides, article table, and their Markdown separate test access, pairing, and host availability. The paired app uses the shared Needs you heading. No public iOS installer is offered here.",
+    "fingerprint": "4970ed94788f801d283cd7e5742f5189fd8ac2fe8e6bfa5220f2b6b547a1128b"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -374,20 +374,20 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At cec2233 the capture type and the e2aba4d host cap the copy at 256 KiB. Tested nine lengths and invalid text in the Swift share extension code. The importer limits input to 24 MiB and redraws photos. The 4096-byte Shortcut limit, disclosure, and inbox recovery match the release code and CI fixtures.",
-    "fingerprint": "59b92ece42bc34be0e2c4578c22ca95982ac720e09e8d57a3e353a20ccedc3f5"
+    "evidence": "Read the 0.14.28 capture picker, importer, inbox, and confirmation against the 0.7.25 host. The picker accepts images, PDF, and text. Imported photos are redrawn, with a 24 MiB input limit. The phone and host enforce 256 KiB on the copy. Shortcut text is limited to 4 KiB. Share and send confirms the transfer. The host imports it into files before launch. The Swift fixtures cover attachment sizes, pairing changes, and inbox recovery.",
+    "fingerprint": "63b966a61a0ebf14ba75db71f189e0c0779376bf2c98d0a9ebcb789cb7766cb6"
   },
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.14.27 release manifest pins Browser 0.4.4 build 10 at a31ed70, matching the earlier arm64 helper inspection. The panel routes Command-Shift-B and the View menu to the same open action. The guide identifies the standalone release separately.",
-    "fingerprint": "af47bd67fed7fed4b8532798e8a308e07ed5dd09dd91ec51724c7bcdf39c4e48"
+    "evidence": "Vapor for Mac 0.14.28 bundles Browser 0.9.1 build 19, arm64, minimum macOS 14. The nested bundle matches the release manifest and the helper archive digest. The View menu and Command-Shift-B use the same open action. Both download formats describe the standalone installation separately. The standalone release is 0.9.2.",
+    "fingerprint": "6cd2c3a01e542216b23a1ab14008731e6aa144a0e8e61b06177413d3128aa282"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 specifies macOS 14 and Apple silicon, consistent with the prior signed bundle inspection. The installer places the app in /Applications. With --with-vapor it defaults to CLI and daemon 0.7.24. The --start-new-host path starts a fresh service after ownership checks. The version test compared the site value with the pinned release in install.sh. It rejected duplicate declarations and overrides in place of a literal. A host installation calls install_host only with the host option. The overview labels the higher macOS requirement for Rex separately from the meters.",
-    "fingerprint": "a787908d7c39c31c65312c13072a0e86942298e95dcb20348a3b0d96f55cc43a"
+    "evidence": "Verified the SHA-256 digest and code signature of the 0.14.28 Mac archive. The bundle minimum is macOS 14. The main binary is universal, but the Browser helper requires Apple silicon. The installer defaults to /Applications and pins Vapor 0.7.25 with --with-vapor. An explicit --vapor-version can override that pin. The --start-new-host path starts a new service after the host ownership checks. Compared eight sample screens from this release with the product images.",
+    "fingerprint": "1e06bde0da5ffa3c132665216c0ca2ad9e285ed54bd8e1a65475246c5aced0c0"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -401,6 +401,12 @@
     "evidence": "The 0.14.27 Mac panel checks its own acknowledgment and shared consent. The iOS launch path presents the choice before collecting events. Both targets use the same toggle label. OfficialBuild checks signing and excludes debug, simulator, and test builds. Reviewed in source without sending events.",
     "fingerprint": "af105fd7abbc99bad3fc7ace071f4c9fc38c5f02b421a184d2c347a639a89749"
   },
+  "mac.recovery": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At Mac 0.14.28 a saved launch ID selects Check launch. The lookup uses the original host and request. Without an ID, a known failure selects Retry and a request that may yet start selects Send again. Edit draft returns to the composer. Ran the tagged pending dispatch, disk recovery, and timeout tests, including changed connections and late replies. Confirmed these actions in the built guide and its Markdown.",
+    "fingerprint": "c558a937262b0d1e7551fa5eb48c937110fa914ff779a105cd4f4d7d3eecf7ff"
+  },
   "mac.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -410,8 +416,8 @@
   "mac.transport": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 sets a TLS 1.3 minimum for the Swift relay and catalog sessions. The pinned 0.7.22 Rust transport and TLS source match 0.7.24. Eligible requests offer X25519MLKEM768 first. Handshake fixtures cover that choice and X25519 fallback. The guide leaves negotiation to each connection.",
-    "fingerprint": "08d133166d76fc4566d2d573ac4dd2432e72cde00c77325425d59d3616941efc"
+    "evidence": "Vapor for Mac 0.14.28 pins the app core from d63828e, the 0.7.25 host source. The native transport selects eligible requests. Its Rust client offers X25519MLKEM768 first. All five TLS tests passed, including the hybrid handshake and fallback to X25519. The Swift relay and catalog set a TLS 1.3 minimum. The article keeps its dated 0.14.27 example and makes no inference about a deployed connection.",
+    "fingerprint": "d71cb02f764d1827e516f47dfad09b472c6003dac414707986f1da45527d8d45"
   },
   "mcp.context": {
     "assessment": "supported",
@@ -626,8 +632,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.27 README requires macOS 15 for Rex. Four Vapor 0.7.24 routing cases confirmed that open slots precede reusable exited panes. A full four-pane tab without a reusable pane led to main-2. A cap of two moved the third pane to another tab. The current Mac guide keeps the macOS 14 meter minimum separate from the Rex requirement. The Mac guide and CLI walkthrough ask the reader to check Rex on the selected host. The mock Rex tests cover a lost response and lookup without opening another pane.",
-    "fingerprint": "993cfd116a0ae5c4b90b94984fa664e82182381324a0489d68c1e433864fa24a"
+    "evidence": "The Mac 0.14.28 README requires macOS 15 for Rex and separates direct terminal sessions from pane dispatch. All 20 Vapor 0.7.25 dispatch tests passed. Slots precede reuse of a finished pane. A full group with four running panes sends the fifth to a new group. With a cap of two, the third spills. The Windows Rex installer and server instructions are separate from Vapor’s release targets.",
+    "fingerprint": "3edb97669aee809aeae5d1909c16f31b12f625a6a2b7f7b6d29c6cb7f6a57a0c"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -812,8 +818,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Trail 0.6.6 replayed the retry sample in a temporary home. Sync, dated status, list, and fuel by exchange found two exchanges, four priced calls, and one tool failure. Baseline, monthly fuel, and forecast with a payer and 150 fuel ran locally. The prior host replay covers default status.",
-    "fingerprint": "fa5e79b98d3cdfd69dd426f1a3bd847cd614f1cb75304414a52164fec786a5f4"
+    "evidence": "Replayed search-retry.jsonl with the 0.6.6 companion in a temporary home. Sync indexed one file, then processed zero bytes. Default and dated status ran. Dated status counted four priced calls and 3.92 fuel. Baseline ran and a 150-fuel forecast with a payer but no meter returned an unknown fit.",
+    "fingerprint": "ddd0abcfd9718802a3a2cab97379a59f43fcef791c645f4254dc4cd27a5346ff"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -830,8 +836,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Trail 0.6.6 executable matched the Apple silicon digest in Vapor 0.7.24 and the standalone release. Its manifest specifies MIT. The earlier host replay resolved the matching companion. The parser rejects newer cursors. The sample indexed once, then reported one unchanged file and zero bytes processed. The Mac bundle contains a host installer. Selecting host setup installs the CLI with Trail. The 0.7.25 installer copies the Trail companion. The standalone Mac app can run without that host.",
-    "fingerprint": "6a1304dc13b06a77f51afeeb568c05803cee6bc68d52ddeb2697704b696b167a"
+    "evidence": "The signed 0.7.25 archive contains vapor-trail-0.6.6 and vapor trail --version selected it. The standalone tag is 0.6.6. The earlier matching release check covered its MIT license and parser compatibility. Both versions of the download guide select the bundled companion and warn about sharing an index with a newer parser.",
+    "fingerprint": "b5edac7d18e67ba9e5dc1627d48712b3b1679bcc58839c01669d034a3bd64152"
   },
   "trail.privacy": {
     "assessment": "supported",

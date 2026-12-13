@@ -172,7 +172,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "What you share from your iPhone",
     paragraphs: [
       "In versions of Vapor for iOS with Phone context or attachments, you can review a reading or file before sending it. An iOS permission lets Vapor use that feature. You decide separately whether to share the result.",
-      "When you confirm Share and dispatch, Cloud Relay carries your prompt, including any phone context, and the attached copy to the selected host. The session can share this content with Anthropic, OpenAI, or Google when it starts or switches providers. Their retention policies apply. Usage telemetry excludes these readings and files.",
+      "When you confirm with Share and send, Cloud Relay sends the prompt, any phone context, and the attached copy to the selected host. The session can share this content with Anthropic, OpenAI, or Google when it starts or switches providers. Their retention policies apply. Usage telemetry excludes these readings and files.",
     ],
     bullets: [
       "Location. Choose a single reading rounded to a tenth of a degree or allow precise coordinates. You can type a place instead.",

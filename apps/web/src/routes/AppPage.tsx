@@ -181,6 +181,12 @@ export function AppPage() {
                 first under <strong>Needs you</strong> and increment the menu
                 bar and Dock counts. Click a session in the panel to open it in Vapor.
               </li>
+              {/* claim[mac.recovery] */}
+              <li>
+                If a reply gets lost, choose <strong>Check launch</strong> when it appears.
+                It looks up the request without opening another pane.{" "}
+                <a className="sl-link" href="/docs/mac-app#check-launch">How to check whether a session started</a>.
+              </li>
               <li>
                 Paste or drop files and images to pass their paths into the
                 prompt. Press <Kbd>↩</Kbd> to insert a newline.
@@ -199,7 +205,7 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim Reset button."
+                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim reset button."
               />
             }
           >
@@ -249,21 +255,21 @@ export function AppPage() {
             <p>
               When a Codex harness has a banked reset or a Claude harness
               qualifies for one, the row shows{" "}
-              <strong>Claim Reset</strong>. When a session hits a Codex limit,
+              <strong>Claim reset</strong>. When a session hits a Codex limit,
               Vapor can redeem one banked reset automatically for that window.
             </p>
             <ul>
               <li>
                 Open the Claude harness menu and choose <strong>Sign in to claude.ai</strong>{" "}
-                to connect the optional{" "}
+                to connect a browser profile for{" "}
                 <Link
                   to="/docs/$slug"
                   params={{ slug: "reset-claiming" }}
                   className="sl-link"
                 >
-                  Claude reset helper
-                </Link>. Sign in once per harness so Vapor can click
-                Claude&apos;s <strong>Reset for free</strong> button on request.
+                  Claude resets
+                </Link>. Both <strong>Check for reset</strong> and{" "}
+                <strong>Claim reset</strong> can redeem an offer.
               </li>
               <li>
                 <strong>Pause routing</strong> holds a harness out of automatic

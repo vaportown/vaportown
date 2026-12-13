@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
@@ -50,7 +50,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         heading: "Install Vapor and open a session",
         paragraphs: [
           "On a new Apple silicon Mac with macOS 14 or later, sign in to Claude Code first. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
-          `Run \`vapor --version\` before you start. With \`--with-vapor\`, the Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}. The standalone CLI examples below use ${CLI_VERSION}. The first command for Claude Code leaves launch and permission prompts to you.`,
+          `After installation, run \`vapor --version\` to check the CLI. With \`--with-vapor\`, the Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}. The standalone CLI examples below use ${CLI_VERSION}. The first command for Claude Code leaves launch and permission prompts to you.`,
         ],
         codeBlocks: [
           {
@@ -93,7 +93,7 @@ export const DOC_PAGES: readonly DocPage[] = [
             code: `${INSTALL.cli}
 ${LOCAL_BIN_PATH}
 # Leave this running. In another terminal, run ~/.local/bin/vapor harness import.
-vapord --state "$HOME/.config/vapor/pool.json"`,
+${LINUX_FOREGROUND}`,
           },
           {
             title: "install-cargo.sh",
@@ -194,7 +194,7 @@ vapor daemon install`,
         id: "multi-account-layout",
         heading: "2. Set up multiple subscriptions without overwriting default logins",
         paragraphs: [
-          "On Linux without a systemd user session, skip the service install and run vapord --state ~/.config/vapor/pool.json in another terminal. Keep it running while you work.",
+          `On Linux without a systemd user session, skip the service install and run \`${LINUX_FOREGROUND}\` in another terminal. Keep it running while you work.`,
           "Use CLAUDE_CONFIG_DIR for Claude Code and CODEX_HOME for Codex. Sign in to each additional subscription in its own directory. Exit the client after signing in, then register that directory with Vapor.",
         ],
         codeBlocks: [
@@ -278,10 +278,11 @@ vapor harness status`,
         ],
         markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
         codeBlocks: [
-          { title: "Fresh host: install the walkthrough version", lang: "bash", code: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh" },
+          { title: "Fresh host: install the walkthrough version", lang: "bash", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh\n${LOCAL_BIN_PATH}` },
           { title: "macOS: start a new host with a LaunchAgent", lang: "bash", code: "vapor daemon install" },
-          { title: "Linux: start a new host in the foreground", lang: "bash", code: 'vapord --state "$HOME/.config/vapor/pool.json"' },
-          { title: "Set up a Mission in your project", lang: "bash", code: `vapor harness import
+          { title: "Linux: start a new host in the foreground", lang: "bash", code: LINUX_FOREGROUND },
+          { title: "Set up a Mission in your project", lang: "bash", code: `${LOCAL_BIN_PATH}
+vapor harness import
 vapor doctor
 vapor mission setup` },
           { title: "After the agent saves the Mission, find its ID", lang: "bash", code: "vapor mission list" },
@@ -427,6 +428,25 @@ vapor mission setup` },
         ],
       },
       {
+        id: "check-launch",
+        // claim[mac.recovery]
+        heading: "Find out whether a prompt started a session",
+        paragraphs: [
+          "You press ⌘↩ to run a test, but the Mac never receives a reply. The agent may have started. Look for the session in Vapor and Rex before sending the prompt again.",
+          "Open the failed prompt on the Mac that sent it. Check the original destination, then use the action available for that request.",
+        ],
+        table: {
+          headers: ["Action", "What it does", "When to use it"],
+          rows: [
+            ["Check launch", "Asks the host about the original request without opening another pane.", "Try this first when it appears. The host needs a record of the launch."],
+            ["Retry", "Sends the same prompt again.", "Fix the reported failure first, such as a stopped service."],
+            ["Send again", "Makes a new request. The first one may also start.", "Check the destination and Rex. Continue only if you can accept a second session."],
+            ["Edit draft", "Returns the prompt to the composer.", "Change the prompt before sending. Editing cannot cancel a request that reached the host."],
+          ],
+        },
+        callout: "A second session can spend quota and edit the same files. If the first session appears, open it and check the test result there.",
+      },
+      {
         id: "accounts",
         heading: "Subscription meters and actions",
         paragraphs: [
@@ -438,7 +458,7 @@ vapor mission setup` },
             ["Green dot", "The harness has quota for new sessions"],
             ["Amber dot + countdown", "The five-hour or weekly limit applies. The countdown shows the time to reset, such as 44m."],
             ["N active", "Sessions currently running on this subscription"],
-            ["Claim Reset", "Banked Codex reset or eligible Claude reset ready to redeem"],
+            ["Claim reset", "Banked Codex reset or eligible Claude reset ready to redeem"],
             ["⋯ menu", "Sign in to claude.ai for Claude resets, Pause routing, or Remove harness"],
           ],
         },
@@ -494,7 +514,7 @@ vapor mission setup` },
         id: "install-browser",
         heading: "Install and launch",
         paragraphs: [
-          "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. In the Vapor for Mac panel, press ⌘⇧B or choose Open VaporBrowser in the View menu. Vapor for Mac 0.14.27 includes Browser 0.4.4. Use the standalone release for the commands below.",
+          "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. In the Vapor for Mac panel, press ⌘⇧B or choose Open VaporBrowser in the View menu. Vapor for Mac 0.14.28 includes Browser 0.9.1. The commands below install the standalone app.",
           "The standalone installer puts VaporBrowser.app in ~/Applications and links `vapor-browser` in ~/.local/bin by default.",
           "Open Vapor Browser from ~/Applications to see your browsing history. Choose a request under Needs you to finish a step in the agent’s tab.",
           BROWSER_INSTALL_NOTE,
@@ -1243,10 +1263,10 @@ Open      Ask the owner before changing the public error format`,
       },
       {
         id: "codex",
-        heading: "Codex: automatic redemption",
+        heading: "When Codex can redeem a reset",
         paragraphs: [
           "When a Codex session hits a limit, Vapor can redeem one banked reset automatically for that window. If the limit returns before the window resets, you decide whether to use another.",
-          "Choose Claim Reset in Vapor for Mac or run the command in your own terminal with your harness ID.",
+          "Choose Claim reset in Vapor for Mac or run the command in your own terminal with your harness ID.",
         ],
         terminal: {
           title: "Redeem on demand",
@@ -1255,7 +1275,7 @@ Open      Ask the owner before changing the public error format`,
       },
       {
         id: "claude",
-        heading: "Claude: one-click reset helper",
+        heading: "Check a Claude offer before redeeming it",
         paragraphs: [
           "Vapor can check claude.ai through a signed-in Vapor Browser profile and claim a confirmed offer on request. The standalone helper is optional.",
           "The optional `vapor-plugin-claude-reset` helper opens a separate WebKit profile for each sign-in. It compares emails only when the harness ID or label contains an address and the page shows one. Confirm the login yourself and check the [terms for your plan](https://www.anthropic.com/legal/consumer-terms) before using the helper.",
@@ -1285,8 +1305,9 @@ vapor-plugin-claude-reset login claude:work`,
           },
         ],
         bullets: [
-          "The background usage check leaves an offer available. In Vapor for Mac, choose Sign in to claude.ai to connect the profile.",
-          "On Mac, both Check for reset and Claim Reset can redeem an offer. Choose either only when you want to use the reset. From the terminal, pass your harness ID to the claim command.",
+          "To inspect an offer, open the usage settings on claude.ai. Vapor’s background check also leaves the offer available. In Vapor for Mac, choose Sign in to claude.ai to connect the profile.",
+          "Choose Check for reset or Claim reset only when you want to redeem an offer. Both actions can spend the reset. From the terminal, pass your harness ID to the claim command.",
+          "Suppose a second Mac named Studio is online with the same Claude harness. The menu may say Check reset via Studio or Claim reset via Studio. Both send the request to Studio. Confirm the Mac and subscription first.",
           "The standalone helper stops on a sign-in page, a detected email mismatch, or a missing or ambiguous offer.",
         ],
       },
@@ -1578,7 +1599,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           "If New session shows Attach, you can send one file and one reading with a prompt. For example, attach a screenshot and ask the session to explain the error.",
           "1. Write a prompt and choose a paired host. File transfers require a host that supports attachments.",
           "2. Choose Photos, Camera, or Files, or open Phone context to preview a reading. For a location, choose approximate or precise coordinates. For availability, set a status or check busy time on your calendar. Choose Add to preview to include the reading.",
-          "3. Check the paired host and the AI providers that may receive the content. Choose Share and dispatch to confirm. If the host does not respond, check Sessions before sending the prompt again.",
+          "3. Tap Send. In the confirmation, check the paired host and the AI providers that may receive the content. Choose Share and send to confirm or Cancel to return to the draft. If the host does not respond, check Sessions before sending the prompt again.",
         ],
         bullets: [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
@@ -2927,7 +2948,7 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         id: "platforms",
         heading: "Where can I run Vapor?",
         paragraphs: [
-          "The CLI and local service run on Apple silicon Macs and Linux hosts with x86-64 or ARM64 processors. Vapor for Mac requires macOS 14 or later on Apple silicon. Bundled in Vapor.app or standalone, Vapor Browser has the same requirements. Check the [download page](/download) for packages and the [platform guide](/blog/cross-platform-rust) for the difference between hosting a session and connecting to one.",
+          "The CLI and local service run on Apple silicon Macs and on Linux hosts with x86-64 or ARM64 processors. Vapor for Mac requires macOS 14 or later on Apple silicon. Bundled in Vapor.app or standalone, Vapor Browser has the same requirements. Check the [download page](/download) for packages and the [platform guide](/blog/cross-platform-rust) for the difference between hosting a session and connecting to one.",
         ],
       },
       {
