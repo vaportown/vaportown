@@ -1294,10 +1294,15 @@ export function scrubTranscriptToMarkdown(rawInput: string, format: TranscriptFo
         continue;
       }
       const msg = transcriptMessage(parsed);
-      const nestedUsage = isObject(parsed.message) ? parsed.message.usage : undefined;
-      if (nestedUsage !== undefined || parsed.usage !== undefined) {
-        const ambiguous = nestedUsage !== undefined && parsed.usage !== undefined;
-        const usage = ambiguous ? undefined : transcriptUsage(nestedUsage ?? parsed.usage);
+      const reports = [
+        parsed.usage,
+        isObject(parsed.message) ? parsed.message.usage : undefined,
+        parsed.type === "response_item" && isObject(parsed.payload) && parsed.payload.type === "message"
+          ? parsed.payload.usage
+          : undefined,
+      ].filter(value => value !== undefined);
+      if (reports.length) {
+        const usage = reports.length === 1 ? transcriptUsage(reports[0]) : undefined;
         if (usage && tokenFields.every((key) => tokenCount((totals[key] ?? 0) + (usage[key] ?? 0)))) {
           for (const key of tokenFields) {
             if (usage[key] !== undefined) totals[key] = (totals[key] ?? 0) + usage[key];
@@ -1933,7 +1938,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How do the token counts work?",
         answer:
-          "Each nonempty JSONL line counts as one record. The tool adds reported counts from a usage object on the record or message, even when it omits the message text. It marks missing input or output as partial and skips invalid or conflicting counts. Repeated events can count a call twice.",
+          "Each nonempty JSONL line counts as one record. The tool looks for usage or message.usage. On a Codex response_item message, it also checks payload.usage. It skips invalid counts and lines with more than one usage report. A count can survive even when the text is omitted. Missing input or output makes a count partial. Repeating a line can count a call twice.",
       },
       {
         question: "How can I check the Claude Code sample?",

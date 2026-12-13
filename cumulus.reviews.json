@@ -926,8 +926,8 @@
   "tools.scrubber": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together. With a mix of unsupported roles, setup and metadata records, and a valid assistant message, only the answer reached the clipboard at all eight widths.",
-    "fingerprint": "277e0c834b01dff0671d8c1a2cc61c60b2f8960e2a80cf9c579a589873846788"
+    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together. With a mix of unsupported roles, setup and metadata records, and a valid assistant message, only the answer reached the clipboard at all eight widths. A Codex response_item with payload.usage gave 80 fresh input, 40 cache reads, and eight output tokens. A second usage report on the same line left no counts. The clipboard kept the reply in both cases.",
+    "fingerprint": "6a613f98a11c2d14f68db6104b0a81ba8f9f587ae228a3ed42e8e189f0269314"
   },
   "tools.skills": {
     "assessment": "supported",

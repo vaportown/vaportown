@@ -103,6 +103,35 @@ it("keeps generated transcript text literal, including links and pasted HTML", (
   assert.match(html, /&lt;img/);
 });
 
+it("counts a Codex message once and skips conflicting usage on its envelope", () => {
+  const message = {
+    type: "response_item",
+    payload: {
+      type: "message", role: "assistant", content: "Keep this reply",
+      usage: { input_tokens: 120, cached_input_tokens: 40, output_tokens: 8 },
+    },
+  };
+  const result = scrub(JSON.stringify(message));
+  assert.deepEqual(totals(result), [80, 40, 0, 8]);
+  assert.equal(result.usageRecords, 1);
+  assert.equal(result.skippedUsage, 0);
+  for (const extra of [
+    { usage: { input_tokens: 75 } },
+    { usage: message.payload.usage },
+    { message: { usage: { input_tokens: 75 } } },
+  ]) {
+    const conflict = scrub(JSON.stringify({ ...message, ...extra }));
+    assert.equal(conflict.usageRecords, 0);
+    assert.equal(conflict.skippedUsage, 1);
+    assert.deepEqual(conflict.usageLines, []);
+    if ("usage" in extra) assert.match(conflict.markdown, /Keep this reply/);
+  }
+  for (const type of ["function_call_output", "event_msg"]) {
+    const unrelated = { ...message, payload: { ...message.payload, type } };
+    assert.equal(scrub(JSON.stringify(unrelated)).usageRecords, 0);
+  }
+});
+
 it("exports Codex message text without serializing the rest of a rollout", () => {
   const message = (role: string, content: unknown) => JSON.stringify({
     type: "response_item",
