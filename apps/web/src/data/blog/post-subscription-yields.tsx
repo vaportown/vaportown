@@ -188,7 +188,9 @@ The study has no corresponding row for the $100 Codex tier. We have no separate 
       label: "Measure usage for one subscription",
       body: `Start with the decision you need to make. For a bill, use the billing period. For a [plan comparison](/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), write down the provider, subscription, quota group, reset time, and percentage used before starting work.
 
-[Vapor Trail](/blog/measuring-ai-subscription-subsidies) reads the logs on the machine that ran the sessions. The default sync indexes metadata for new exchanges. Text you opted to save earlier can remain in the index. Run the first four commands on that machine. For the last line, substitute the payer alias, a completed UTC month, and the actual monthly fee in dollars.
+[Vapor Trail](/blog/measuring-ai-subscription-subsidies) reads the logs on the machine that ran the sessions. The default sync leaves out prompts and final answers for new exchanges. [Earlier imports and local approval history](/docs/coding-agent-pricing-and-quotas#trail-privacy) can put text in the same database. Share the totals you need and keep the database private.
+
+Run the first four commands on that machine. For the last line, substitute the payer alias, a completed UTC month, and the actual monthly fee in dollars.
 
 \`\`\`sh One UTC month for one payer
 ${TRAIL_FEE_EXAMPLE}

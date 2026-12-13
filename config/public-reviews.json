@@ -926,8 +926,8 @@
   "tools.scrubber": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared tools/catalog.ts:1125–1146,1246–1260 with ToolsPage.tsx:1990–1992,2045. The textarea writes local state and the parser runs in the component. A synthetic transcript masked one credential and two home prefixes while preserving project names in both paths.",
-    "fingerprint": "c9a90121a7a1d068a26733d80d1ea02e94e40dd54cb64533d524a84faa18a2ec"
+    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together. With a mix of unsupported roles, setup and metadata records, and a valid assistant message, only the answer reached the clipboard at all eight widths. A Codex response_item with payload.usage gave 80 fresh input, 40 cache reads, and eight output tokens. A second usage report on the same line left no counts. The clipboard kept the reply in both cases.",
+    "fingerprint": "b4010ad183a6b798749951b4728c904db58cc92de0a7bd083958619f86fd4017"
   },
   "tools.skills": {
     "assessment": "supported",
@@ -1013,47 +1013,53 @@
     "evidence": "The vlint 0.9.3 request judge passed all 32 combinations of origin, deployment, reply, block, and allow. A method-specific path beat a broader reply. On a deployment, same-app requests followed block or app rules. In Chromium 159 the direct CDN request received its reply. Redirecting through /avatar produced a request finding because routing missed the later hop. The release code reports unexpected redirects as outside even when a shared host permission lets them through.",
     "fingerprint": "58d38927816c8c60aa23381519ccfc6a9c01891ae968455397962a195c3fa2e4"
   },
+  "trail.approvals": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Compared the 0.7.27 daemon’s approval writer with Trail 0.6.7. Ran the published example in temporary homes with Vapor 0.7.26 and 0.7.27 under sh, Bash, and Zsh. A fresh default writer left four fields empty. Using the daemon’s --include-text arguments retained all four in approvals and SQLite. Both modes reported 12 seconds until an answer, seven until a withdrawal, and null with no closing record. None of the four fields appeared in session-waits. Verified the wrapper ID, read-only open, 4,096-row limit, union of overlapping intervals, and handling of a failed append in the pinned sources. Compared the usage event types and properties in vapor-telemetry. They exclude the four local text fields.",
+    "fingerprint": "4519af22fdc1d7fe4c21476a7710fa8d766c05c4b932247a2a55e2d72c1c6058"
+  },
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In disposable homes, the 0.7.27 companion and standalone 0.6.7 both reported models.dev/2026-12-06/standard-text-v1. Verified the sample sync, date filters, payer and monthly options, and the baseline and forecast commands. The first scan indexed four calls and the next added none. The retry cost 1.96 fuel out of 3.92. Source ab87c86 reported the December 13 basis. Compared the commands in the HTML, Markdown, and feeds.",
-    "fingerprint": "aae5c4106f9a2e8faf1030d670ea4105c5713a4a99c7858ae12e9a1f1099e38d"
+    "evidence": "In disposable homes, the 0.7.27 companion and standalone 0.6.7 both reported models.dev/2026-12-06/standard-text-v1. Verified the sample sync, date filters, payer and monthly options, and the baseline and forecast commands. The first scan indexed four calls and the next added none. The retry cost 1.96 fuel out of 3.92. Source ab87c86 reported the December 13 basis. Compared the commands in the HTML, Markdown, and feeds. Replayed the sync, status, fuel, and approval examples with fresh stores. The approval example uses its own TRAIL_DB and no provider transcript. The FAQ selects an exchange ID from list and reads fuel --exchange for that same turn.",
+    "fingerprint": "389cf86754420ce72581a13c0f07c162541a71dfba6b81444d58be13536dd394"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both signed readers gave unknown for a missing payer. At six intervals with three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Delaying validation by one interval left all three unknown. A monthly fee comparison, a Mission admission estimate, and a linear projection of partial meter use answer different questions. None supplies those forecast inputs.",
-    "fingerprint": "2c54754116fcac3e1d4e6fdf19fb117b5becc1cfcd708443bb21de7876277c9a"
+    "evidence": "Both signed readers gave unknown for a missing payer. At six intervals with three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Delaying validation by one interval left all three unknown. A monthly fee comparison, a Mission admission estimate, and a linear projection of partial meter use answer different questions. None supplies those forecast inputs. The published script returned the same three minute-six outcomes with both bundled releases.",
+    "fingerprint": "f37529ddd805a59b8f97add2b6f47d6b4eda8511de1d803d9d19a4f2e5a64eb6"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 100,000 fresh input tokens and 1,000 output tokens, Astra returned 84,000,000 microfuel. Reading 99,200 from cache gave 8,608,000. One dollar equals 100,000,000 microfuel. Both signed readers left Neon-xhigh and Carbon-tiered-high unpriced. Source ab87c86 priced them at 450,000 and 600,000 with the example inputs. Unknown suffixes stayed unpriced. The separate 51-chapter archive counts 954 turns, 120,496 observed calls, and 116,667 priced calls. Its tests cover zero, missing, and mixed costs.",
-    "fingerprint": "db8336aba3190f4de48900651eb6a63056e12f09b0220e42a9e47ed10d73d973"
+    "evidence": "At 100,000 fresh input tokens and 1,000 output tokens, Astra returned 84,000,000 microfuel. Reading 99,200 from cache gave 8,608,000. One dollar equals 100,000,000 microfuel. Both signed readers left Neon-xhigh and Carbon-tiered-high unpriced. Source ab87c86 priced them at 450,000 and 600,000 with the example inputs. Unknown suffixes stayed unpriced. The separate 51-chapter archive counts 954 turns, 120,496 observed calls, and 116,667 priced calls. Its tests cover zero, missing, and mixed costs. Repeated the 30 single-call and aggregate cases plus an unknown model on the signed readers and matched the dated suffix examples.",
+    "fingerprint": "62d97f352869a75b2e2526e44eaecd37498d663c2d39f13b004e5cf1d0cfd288"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the 0.7.27 signed release manifest and the bundled macOS Trail executable. It is byte-identical to the 0.6.7 standalone reader from a21248a. The Mac 0.14.32 installer retains CLI 0.7.26 with Trail 0.6.6. Trail 0.6.6 and 0.6.7 share parser revision 5 and the December 6 rate file (Git blob 73d9d16). Reused a synthetic index. Only source build ab87c86 priced both effort suffixes. Both the release and that source build print 0.6.7.",
-    "fingerprint": "297070b81972998ae03520dd179aafac27751cc8509a0cddf976b41dbec40c3e"
+    "evidence": "Verified the 0.7.27 signed release manifest and the bundled macOS Trail executable. It is byte-identical to the 0.6.7 standalone reader from a21248a. The Mac 0.14.32 installer retains CLI 0.7.26 with Trail 0.6.6. Trail 0.6.6 and 0.6.7 share parser revision 5 and the December 6 rate file (Git blob 73d9d16). Reused a synthetic index. Only source build ab87c86 priced both effort suffixes. Both the release and that source build print 0.6.7. The separate approval example runs under both CLI versions in isolated homes.",
+    "fingerprint": "507b899e9358cfef19bab6e6a39416e2570afb63dfe717038b3633a6fc316ee9"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the UTC cutoff fixture under Honolulu time with both signed readers. The report split the calls one and seven. Four unpriced calls left the amount unchanged. A $0.01 fee gave a 3.92 multiple. Verified the missing payer and mixed filters. The shorter example subtracts the two payer totals and divides the difference of 1.96 fuel by 100. The buildlog uses the first commit’s offset, while the monthly command takes a UTC month. The 30-day study repeats a weekly allowance.",
-    "fingerprint": "473ed0f59b6d134c12fc480c0526f33ecb8fe7eaf229893713acec81516de469"
+    "evidence": "Ran the UTC cutoff fixture under Honolulu time with both signed readers. The report split the calls one and seven. Four unpriced calls left the amount unchanged. A $0.01 fee gave a 3.92 multiple. Verified the missing payer and mixed filters. The shorter example subtracts the two payer totals and divides the difference of 1.96 fuel by 100. The buildlog uses the first commit’s offset, while the monthly command takes a UTC month. The 30-day study repeats a weekly allowance. The edit changes the sharing advice. The alias, UTC month, monthly fee, and two-read calculation are unchanged.",
+    "fingerprint": "44e7bfbb78a1babb3ceb97af64126fb10df0c32d2ac7d9a870ae2189a1dba391"
   },
   "trail.privacy": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The ledger says prompt text stays out of the index by default. The workflow separates the public checks from a local scan that can display private text. The volunteer example and its download contain invented weekdays. Rechecked the two released readers on synthetic logs, separating optional retention from a request to read the source text.",
-    "fingerprint": "ad1e3f8313ce85805946839398d7a10522819cb0e19293a11320109098c0e805"
+    "evidence": "On both the bundled and standalone signed Trail 0.6.7, a fresh sync of two exchanges gave zero saved prompts and answers. Showing a turn with --include-text read the source. Syncing with that flag saved both pairs. A second source and a default rebuild left two saved pairs among four exchanges. Confirmed the same database can separately receive approval text when the daemon calls record-approvals. Compared the session, approval, and telemetry wording on the guide, the tracing example, and the subscription study.",
+    "fingerprint": "f4ed8f05decde6b6fa96b9c7c4027aaae2b4d0f6f5de8a3f97349673dc1d4ee0"
   },
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both readers indexed two exchanges with four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens. The retry added 1.96 fuel to the first 1.96. Repricing half the cache hits as fresh gave 10.76 fuel. All fresh gave 17.60. The public fixture, weekly study, and buildlog have different populations. A missing price remains distinct from zero in both reading formats.",
-    "fingerprint": "58ff1c83513246ced897a250ca8897ced3837e44d1ad51ae4b7b5a0def546a16"
+    "evidence": "Both readers indexed two exchanges with four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens. The retry added 1.96 fuel to the first 1.96. Repricing half the cache hits as fresh gave 10.76 fuel. All fresh gave 17.60. The public fixture, weekly study, and buildlog have different populations. A missing price remains distinct from zero in both reading formats. Replayed the public download and confirmed 3.92 total and 1.96 on the retry. The separate command approval example contains no priced exchanges.",
+    "fingerprint": "b1f19dbbced70694ad789aac1080f27c83455116b6b55b0414766f4027019e5b"
   },
   "trail.tiers": {
     "assessment": "supported",

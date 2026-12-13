@@ -8235,8 +8235,8 @@
     "transcript.sample-heading": {
       "kind": "document",
       "path": "apps/web/src/routes/ToolsPage.tsx",
-      "before": "1 · Inspect a sample or paste an excerpt",
-      "after": "1 · Enter a sample or paste an excerpt",
+      "before": "1 · Choose the format of your excerpt",
+      "after": "1 · Select the format of your excerpt",
       "expect": []
     },
     "pricing.context-growth": {
@@ -11497,6 +11497,212 @@
         "cli.daemon"
       ],
       "kind": "document"
+    },
+    "trail.approval-sample": {
+      "path": "apps/web/public/examples/approval-wait.json",
+      "before": "\"decided_at_secs\": 215",
+      "after": "\"decided_at_secs\": 216",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-dispatch": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "self.inner.runtime.approvals.send_to_trail(approval.clone());",
+      "after": "drop(approval);",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-arguments": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/approvals.rs",
+      "before": ".args([\"record-approvals\", \"--include-text\"])",
+      "after": ".args([\"record-approvals\"])",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-wrapper": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/guide.md",
+      "before": "`VAPOR_SESSION_ID` is set in every session Vapor starts.",
+      "after": "`VAPOR_SESSION_ID` is optional.",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-summary": {
+      "repository": "trail",
+      "path": "src/approvals.rs",
+      "before": "summary: text(m, \"summary\", include_text)?,",
+      "after": "summary: None,",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-command": {
+      "repository": "trail",
+      "path": "src/cli.rs",
+      "before": "\"session-waits\" => print(out, &crate::session_waits::trail(",
+      "after": "\"waits\" => print(out, &crate::session_waits::trail(",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-report": {
+      "repository": "trail",
+      "path": "src/cli.rs",
+      "before": "return run(name, sub, &index::open_report_db(&path)?, &mut out);",
+      "after": "return run(name, sub, &index::open_db(&path)?, &mut out);",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-open": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "let db = Connection::open_with_flags(target, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW)?;",
+      "after": "let db = Connection::open_with_flags(target, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW)?;",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-limit": {
+      "repository": "trail",
+      "path": "src/session_waits.rs",
+      "before": "const MAX_ROWS: usize = 4096;",
+      "after": "const MAX_ROWS: usize = 1000;",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-overlap": {
+      "repository": "trail",
+      "path": "src/session_waits.rs",
+      "before": "until = until.max(*end);",
+      "after": "until = 0;",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-editor": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "can write approval records to the same database",
+      "after": "cannot write approval records to the same database",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "transcript.claude-history": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "https://code.claude.com/docs/en/how-claude-code-works",
+      "after": "https://help.code.claude.com/docs/en/how-claude-code-works",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.claude-export": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "https://code.claude.com/docs/en/commands",
+      "after": "https://help.code.claude.com/docs/en/commands",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.codex-resume": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "https://developers.openai.com/codex/cli/features/",
+      "after": "https://help.developers.openai.com/codex/cli/features/",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.unsupported": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "body = transcriptText(msg?.content);",
+      "after": "body = line;",
+      "expect": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.output-format": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const scrubbed = scrubTranscriptToMarkdown(rawInput, format);",
+      "after": "const scrubbed = scrubTranscriptToMarkdown(rawInput);",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "trail.approval-faq": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "can include command details.",
+      "after": "omits all command details.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.approval-telemetry": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "RotationPerformed(Harness),",
+      "after": "RotationPerformed(Harness, String),",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "transcript.compact-summary": {
+      "repository": "trail",
+      "path": "src/parser.rs",
+      "before": "|| truthy_opt(row.get(\"isCompactSummary\"))",
+      "after": "|| false",
+      "expect": [
+        "tools.scrubber"
+      ],
+      "expectBroken": [
+        "tools.scrubber"
+      ]
+    },
+    "transcript.speaker": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (!declared.length && !nested) return;",
+      "after": "if (!nested) return;",
+      "expect": [
+        "tools.scrubber"
+      ]
     }
   }
 }

@@ -1106,7 +1106,29 @@ export const TRANSCRIPT_SAMPLE_JSONL = [
   }),
 ].join("\n");
 
+export const TRANSCRIPT_GUIDES = [
+  { label: "Claude Code history", url: "https://code.claude.com/docs/en/how-claude-code-works" },
+  { label: "Claude Code export", url: "https://code.claude.com/docs/en/commands" },
+  { label: "Resume a Codex session", url: "https://developers.openai.com/codex/cli/features/" },
+] as const;
+
+export const CODEX_SAMPLE_JSONL = [
+  JSON.stringify({
+    type: "response_item",
+    payload: { type: "message", role: "user", content: [{ type: "input_text", text: "Find /home/alex/shop/retry.ts" }] },
+  }),
+  JSON.stringify({
+    type: "response_item",
+    payload: { type: "function_call_output", output: "Private build log" },
+  }),
+  JSON.stringify({
+    type: "response_item",
+    payload: { type: "message", role: "assistant", content: [{ type: "output_text", text: "The second attempt passed." }] },
+  }),
+].join("\n");
+
 export interface TranscriptScrubResult {
+  readonly omittedRecords: number;
   readonly usageRecords: number;
   readonly partialUsage: number;
   readonly skippedUsage: number;
@@ -1189,13 +1211,64 @@ function transcriptUsage(value: unknown) {
   return { fresh, reads: read, writes: write, output };
 }
 
-export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResult {
-  const lines = rawInput
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
+export type TranscriptFormat = "jsonl" | "text";
 
-  let turnCount = 0;
+// A rollout can include the working directory, setup instructions, and tool output.
+// Never use the original line as a substitute for an unrecognized message.
+function isSetupRecord(row: Record<string, unknown>): boolean {
+  if (row.isMeta || row.isCompactSummary || row.isSynthetic) return true;
+  const origin = isObject(row.origin) ? row.origin.kind : row.origin;
+  return [origin, row.turnOrigin].some(value => value != null && value !== "human" && value !== "user");
+}
+
+function transcriptMessage(row: Record<string, unknown>): Record<string, unknown> | undefined {
+  const codex = row.type === "response_item";
+  if (codex && row.message !== undefined) return;
+  const nested = row.message !== undefined;
+  const item = codex ? row.payload : nested ? row.message : row;
+  if (!isObject(item) || isSetupRecord(row) || isSetupRecord(item)) return;
+  if (codex && (item.type !== "message" || (item.role !== "user" && item.role !== "assistant"))) return;
+
+  // Claude Code can give the speaker twice. Reject unrelated or conflicting
+  // labels on either envelope. A nested message can also be unlabeled.
+  const speakers = [row.role, item.role];
+  for (const type of codex ? [] : [row.type, item.type]) {
+    if (type !== undefined && type !== "message") speakers.push(type);
+  }
+  const declared = speakers.filter(value => value !== undefined);
+  if (!declared.length && !nested) return;
+  const role = declared[0] ?? "turn";
+  if (declared.some(value => (value !== "user" && value !== "assistant") || value !== role)) return;
+  if (Array.isArray(item.content) && item.content.some(part => isObject(part) && part.type === "tool_result")) return;
+  return { role, content: item.content, model: item.model };
+}
+
+const SETUP_PREFIX = /^(?:# AGENTS\.md instructions|<(?:instructions|user_instructions|developer_instructions|environment_context|environment_details|turn_aborted|system-reminder|command-name|subagent_notification)>|<local-command-)/i;
+
+function transcriptText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.flatMap((part) => {
+    if (!isObject(part) || typeof part.text !== "string") return [];
+    switch (part.type) {
+      case undefined:
+      case "text":
+      case "input_text":
+      case "output_text":
+        return [part.text];
+      default:
+        return [];
+    }
+  }).join("\n");
+}
+
+export function scrubTranscriptToMarkdown(rawInput: string, format: TranscriptFormat = "jsonl"): TranscriptScrubResult {
+  const lines = format === "text"
+    ? (rawInput.trim() ? [rawInput] : [])
+    : rawInput.split(/\r\n?|\n/).map((line) => line.trim()).filter(Boolean);
+
+  let omittedRecords = 0;
+  const turnCount = lines.length;
   let usageRecords = 0;
   let partialUsage = 0;
   let skippedUsage = 0;
@@ -1205,29 +1278,31 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
   const mdTurns: string[] = [];
 
   for (const line of lines) {
-    let role = "note";
+    let role = "text";
     let model = "";
     let body = line;
-    try {
-      const parsed = JSON.parse(line) as Record<string, unknown>;
-      const msg = isObject(parsed.message) ? parsed.message : parsed;
-      role = String(msg.role ?? parsed.type ?? "turn");
-      model = typeof msg.model === "string" ? msg.model : "";
-      if (typeof msg.content === "string") {
-        body = msg.content;
-      } else if (Array.isArray(msg.content)) {
-        body = msg.content
-          .map((part) =>
-            typeof part === "object" && part !== null && "text" in part
-              ? String((part as { text: unknown }).text)
-              : "",
-          )
-          .filter(Boolean)
-          .join("\n");
+    if (format === "jsonl") {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        omittedRecords++;
+        continue;
       }
-      if (msg.usage !== undefined || parsed.usage !== undefined) {
-        const ambiguous = msg !== parsed && msg.usage !== undefined && parsed.usage !== undefined;
-        const usage = ambiguous ? undefined : transcriptUsage(msg.usage ?? parsed.usage);
+      if (!isObject(parsed)) {
+        omittedRecords++;
+        continue;
+      }
+      const msg = transcriptMessage(parsed);
+      const reports = [
+        parsed.usage,
+        isObject(parsed.message) ? parsed.message.usage : undefined,
+        parsed.type === "response_item" && isObject(parsed.payload) && parsed.payload.type === "message"
+          ? parsed.payload.usage
+          : undefined,
+      ].filter(value => value !== undefined);
+      if (reports.length) {
+        const usage = reports.length === 1 ? transcriptUsage(reports[0]) : undefined;
         if (usage && tokenFields.every((key) => tokenCount((totals[key] ?? 0) + (usage[key] ?? 0)))) {
           for (const key of tokenFields) {
             if (usage[key] !== undefined) totals[key] = (totals[key] ?? 0) + usage[key];
@@ -1238,9 +1313,13 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
           skippedUsage++;
         }
       }
-    } catch {
-      role = "text";
-      body = line;
+      body = transcriptText(msg?.content);
+      if (!msg || !body.trim() || (msg.role !== "assistant" && SETUP_PREFIX.test(body.trimStart()))) {
+        omittedRecords++;
+        continue;
+      }
+      role = String(msg.role);
+      model = typeof msg.model === "string" ? msg.model : "";
     }
 
     const entry = redactSensitiveText(body);
@@ -1250,7 +1329,6 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
       redactedCredentials += field.credentialHits;
       redactedPaths += field.pathHits;
     }
-    turnCount += 1;
     // Keep transcript text literal, including HTML, links, and Markdown fences.
     const label = (value: string) => /^[\w.: -]{1,80}$/.test(value) ? value : "";
     const speaker = label(actor.cleaned) || "record";
@@ -1260,19 +1338,31 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
     mdTurns.push(`### ${heading}${name ? " (" + name + ")" : ""}\n\n${literal}`);
   }
 
-  const usageSummary = `Usage counts · ${usageRecords} of ${turnCount} ${turnCount === 1 ? "record" : "records"} · ${partialUsage} partial · ${skippedUsage} skipped`;
+  const usageSummary = format === "text"
+    ? "Plain text excerpt"
+    : usageRecords === 0 && skippedUsage === 0
+      ? "No usage counts found"
+      : [
+          `Usage counts · ${usageRecords} of ${turnCount} ${turnCount === 1 ? "record" : "records"}`,
+          ...(partialUsage ? [`${partialUsage} partial`] : []),
+          ...(skippedUsage ? [`${skippedUsage} skipped`] : []),
+        ].join(" · ");
+  const masks = [
+    ...(redactedCredentials ? [`${redactedCredentials} credential ${redactedCredentials === 1 ? "match" : "matches"}`] : []),
+    ...(redactedPaths ? [`${redactedPaths} home ${redactedPaths === 1 ? "path" : "paths"}`] : []),
+  ];
   const usageLines = tokenFields.flatMap((key) =>
     totals[key] === undefined ? [] : [tokenLabels[key] + " · " + totals[key].toLocaleString("en-US")]);
   const headerLines = [
-    "## Transcript excerpt",
-    `- Patterns masked · ${redactedCredentials} credential ${redactedCredentials === 1 ? "match" : "matches"} and ${redactedPaths} home ${redactedPaths === 1 ? "path" : "paths"}`,
+    masks.length ? "- Masked " + masks.join(" and ") : "- No patterns matched",
     "- " + usageSummary,
+    ...(omittedRecords ? [`- No excerpt for ${omittedRecords} ${omittedRecords === 1 ? "record" : "records"}`] : []),
     ...usageLines.map((line) => "- " + line),
-    ...mdTurns,
   ];
 
   return {
     turnCount,
+    omittedRecords,
     usageRecords,
     partialUsage,
     skippedUsage,
@@ -1284,7 +1374,7 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
     cacheReadTokens: totals.reads ?? 0,
     cacheWriteTokens: totals.writes ?? 0,
     outputTokens: totals.output ?? 0,
-    markdown: headerLines.join("\n\n").replace(/\n{3,}/g, "\n\n").trim(),
+    markdown: ["## Transcript excerpt", headerLines.join("\n"), ...mdTurns].join("\n\n").trimEnd(),
   };
 }
 
@@ -1650,7 +1740,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How can I measure my actual local Claude Code, Codex, and Antigravity token spend?",
         answer:
-          "With the Vapor CLI installed, run vapor trail sync, then vapor trail status. Trail reports how many metered calls it priced and leaves out prompt text by default.",
+          "With the Vapor CLI installed, run vapor trail sync, then vapor trail status. Trail reports how many metered calls it priced. The default sync leaves out prompt text for new exchanges. Earlier imports can retain it.",
       },
     ],
   },
@@ -1828,15 +1918,30 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[8]!,
     eyebrow: "Transcript privacy",
-    lead: "Turn a short JSONL excerpt into Markdown in your browser. Try the sample first. The tool masks some credential and home directory patterns. Remove sensitive information before pasting and review every line before sharing.",
+    lead: "The tool masks some credential and home directory patterns. In the sample, the username disappears and the project name stays. Remove sensitive details before pasting an excerpt, then review every line of the Markdown before sharing.",
     faqs: [
       {
-        question: "What does the tool count?",
+        question: "Where is my Claude Code history?",
         answer:
-          "Each nonempty line counts as one record. The tool adds reported token counts from a usage object at the top level or under message. It marks missing input or output as partial and skips invalid or conflicting counts. Repeated events can count the same call twice.",
+          "By default, Claude Code saves local sessions as JSONL under ~/.claude/projects/. Each line is a JSON record. Copy only the message lines you need. To export the open conversation, use /export with a new filename in Claude Code. Choose Plain text here for an excerpt from that file.",
       },
       {
-        question: "How can I check the sample?",
+        question: "How do I find a conversation in Codex?",
+        answer:
+          "Run codex resume in the project directory and select a saved chat. For a few lines from the screen, choose Plain text. If you have a JSONL excerpt, the Codex sample shows the response_item records that carry user and assistant messages.",
+      },
+      {
+        question: "What does the Markdown leave out?",
+        answer:
+          "In JSONL mode the tool skips unreadable lines, tool results, and records marked as setup or summaries. It can keep the text of a message and omit an image. Check for instructions labeled as user messages. In Plain text mode the entire excerpt goes into the draft, including any pasted logs, after pattern masking.",
+      },
+      {
+        question: "How do the token counts work?",
+        answer:
+          "Each nonempty JSONL line counts as one record. The tool looks for usage or message.usage. On a Codex response_item message, it also checks payload.usage. It skips invalid counts and lines with more than one usage report. A count can survive even when the text is omitted. Missing input or output makes a count partial. Repeating a line can count a call twice.",
+      },
+      {
+        question: "How can I check the Claude Code sample?",
         answer:
           "The second record reports 1,840 fresh input tokens, 96,400 cache reads, and 4,200 cache writes. Together they make 102,440 input tokens. The 1,420 output tokens count separately.",
       },
@@ -2209,11 +2314,28 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
   } else if (tool.slug === "agent-transcript-markdown-scrubber") {
     const sampleScrub = scrubTranscriptToMarkdown(TRANSCRIPT_SAMPLE_JSONL);
     header.push(
-      "## Sample scrubbed Markdown output",
+      "## Claude Code sample",
       "",
       "```markdown",
       sampleScrub.markdown,
       "```",
+      "",
+      "## Codex sample",
+      "",
+      "The middle record is a tool result. Look for the two messages in the draft.",
+      "",
+      "```text",
+      CODEX_SAMPLE_JSONL,
+      "```",
+      "",
+      "```markdown",
+      scrubTranscriptToMarkdown(CODEX_SAMPLE_JSONL).markdown,
+      "```",
+      "",
+      "## Find a conversation",
+      "",
+      ...TRANSCRIPT_GUIDES.map(({ label, url }) => `- [${label}](${url})`),
+      `- [Compare tracing tools](${base}/blog/agent-tracing-tools)`,
       "",
     );
   } else if (tool.slug === "llms-txt-and-ai-crawler-validator") {

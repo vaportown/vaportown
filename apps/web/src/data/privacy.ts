@@ -91,6 +91,15 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
   },
   {
+    id: "local-history",
+    heading: "What stays in local session records?",
+    paragraphs: [
+      "Your coding client can save a conversation on this machine. For new exchanges, Vapor Trail’s default sync leaves out prompts and final answers. The database can retain text you chose to index earlier.",
+      "Vapor’s daemon can also save local approval history in that database, including a command summary, the client’s reason, the working directory, and the reviewer’s rationale. Those fields stay out of usage telemetry. Turning off telemetry leaves local records in place.",
+      "[Check what Trail saves](/docs/coding-agent-pricing-and-quotas#trail-privacy) before sharing a report. If you need to explain a delay, the approval timing report leaves out those four fields.",
+    ],
+  },
+  {
     id: "processors",
     heading: "Services that process your data",
     paragraphs: [],

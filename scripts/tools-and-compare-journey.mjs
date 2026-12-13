@@ -360,7 +360,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Coding agent JSONL transcript scrubber and Markdown exporter",
+      name: "Claude Code and Codex transcript scrubber",
     })
     .waitFor();
   assert.match(
@@ -387,6 +387,29 @@ try {
   await transcript.fill(entry({ input_tokens: 0, output_tokens: 0 }));
   assert.match(await counts.innerText(), /Fresh input · 0/);
   assert.doesNotMatch(await counts.innerText(), /Cache reads ·|Cache writes ·/);
+  await page.getByRole("button", { name: "Codex sample" }).click();
+  assert.match(await counts.innerText(), /1 record has no supported message text/);
+  assert.match(await counts.innerText(), /The second attempt passed/);
+  assert.doesNotMatch(await counts.innerText(), /Private build log|\/home\/alex/);
+  await transcript.fill([
+    { role: "tool", content: "private-tool-result" },
+    { type: "message", role: "developer", content: "private-setup" },
+    { type: "user", isMeta: true, message: { content: "private-context" } },
+    { role: "assistant", content: "An answer" },
+  ].map(item => JSON.stringify(item)).join("\n"));
+  assert.match(await counts.innerText(), /An answer/);
+  assert.match(await counts.innerText(), /No excerpt for 3 records/);
+  assert.doesNotMatch(await counts.innerText(), /private-tool-result|private-setup|private-context/);
+  await page.getByRole("button", { name: "Plain text" }).click();
+  await transcript.fill("An excerpt from /home/alex/work");
+  assert.match(await counts.innerText(), /An excerpt from ~\/work/);
+  await page.getByRole("button", { name: "JSONL" }).click();
+  assert.doesNotMatch(await counts.innerText(), /An excerpt from/);
+  await page.getByRole("button", { name: "Clear both inputs" }).click();
+  assert.equal(await transcript.inputValue(), "");
+  await page.getByRole("button", { name: "Plain text" }).click();
+  assert.equal(await transcript.inputValue(), "");
+  assert.doesNotMatch(await counts.innerText(), /An excerpt from/);
 
   await page.goto(`${origin}/tools/llms-txt-and-ai-crawler-validator`);
   await page
@@ -520,7 +543,7 @@ try {
     ["/tools/routing-toml-simulator.md", "# Multi-agent task router and routing.toml generator"],
     ["/tools/coding-agent-workstation-bootstrap.md", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
     ["/tools/context-window-and-compaction-simulator.md", "# Context window cliff, extended thinking, and compaction simulator"],
-    ["/tools/agent-transcript-markdown-scrubber.md", "# Coding agent JSONL transcript scrubber and Markdown exporter"],
+    ["/tools/agent-transcript-markdown-scrubber.md", "# Claude Code and Codex transcript scrubber"],
     ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code agent teams vs. Cowork and Vapor Missions"],
     ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic coding vs. vibe coding in an app builder"],
     ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
@@ -646,6 +669,11 @@ try {
   await assertNoOverflow(page, "/directory desktop");
   await checkpoint(page, "04e-directory.png");
 
+  await page.goto(origin + "/privacy#local-history");
+  const disclosure = page.locator("section#local-history");
+  await disclosure.locator('a[href="/docs/coding-agent-pricing-and-quotas#trail-privacy"]').waitFor();
+  assert.doesNotMatch(await disclosure.innerText(), /\]\(\/docs\//);
+
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
   await checkColorPair("phone");
@@ -689,6 +717,16 @@ try {
   ]) {
     await page.goto(`${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    if (route === "/tools/agent-transcript-markdown-scrubber") {
+      const preview = page.locator(".vt-transcript-preview pre");
+      await preview.waitFor();
+      assert.ok(await preview.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.getByRole("button", { name: "Plain text" }).click();
+      const longPath = "folder/" + "a".repeat(120) + "/test.ts";
+      await page.locator("#jsonl-input").fill(longPath);
+      assert.ok((await preview.textContent()).includes(longPath));
+      assert.ok(await preview.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
     if (route.startsWith("/compare/vapor-browser-")) {
       const mb = (browserArchive.unpackedBytes / 1_000_000).toFixed(1);
       await page.getByText(`Vapor Browser ${browserArchive.version}, ${mb} MB unpacked`, { exact: false }).first().waitFor();

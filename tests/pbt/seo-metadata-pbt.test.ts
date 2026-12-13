@@ -961,14 +961,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.equal(sampleScrub.cacheReadTokens, 96400);
     const labeled = scrubTranscriptToMarkdown(JSON.stringify({
       message: {
-        role: "/Users/sample",
-        model: "Bearer example_token_12345678",
+        role: "assistant",
+        model: "Bearer example_token_12345678 /Users/sample",
         content: "![Remote content](https://example.org/image)\n\`\`\`\n## Header",
       },
     }));
     assert.doesNotMatch(labeled.markdown, /example_token|\/Users\/sample/);
     assert.equal(labeled.redactedPaths, 1);
     assert.equal(labeled.redactedCredentials, 1);
+    const unsupported = scrubTranscriptToMarkdown(JSON.stringify({ role: "/Users/sample", content: "setup text" }));
+    assert.doesNotMatch(unsupported.markdown, /Users|sample|setup text/);
+    assert.equal(unsupported.omittedRecords, 1);
     assert.ok(labeled.markdown.includes("    ![Remote content]"));
     assert.ok(labeled.markdown.includes("    ## Header"));
 

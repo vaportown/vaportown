@@ -27,7 +27,10 @@ import {
   SUPERVISED_CLAUDE_COMMAND,
   THINKING_EFFORT_LEVELS,
   TOOL_PAGES,
+  CODEX_SAMPLE_JSONL,
+  TRANSCRIPT_GUIDES,
   TRANSCRIPT_SAMPLE_JSONL,
+  type TranscriptFormat,
   auditAgentsMarkdown,
   auditRobotsTxtForAiSearch,
   buildAgentSandboxPolicy,
@@ -1988,8 +1991,14 @@ function ContextCompactionSimulatorBody({
 }
 
 function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
-  const [rawInput, setRawInput] = useState<string>(TRANSCRIPT_SAMPLE_JSONL);
-  const scrubbed = scrubTranscriptToMarkdown(rawInput);
+  const [format, setFormat] = useState<TranscriptFormat>("jsonl");
+  const [entries, setEntries] = useState({
+    jsonl: TRANSCRIPT_SAMPLE_JSONL,
+    text: "Check /Users/alex/shop/retry.ts\nThe second attempt passed.",
+  });
+  const rawInput = entries[format];
+  const setRawInput = (input: string) => setEntries({ ...entries, [format]: input });
+  const scrubbed = scrubTranscriptToMarkdown(rawInput, format);
 
   return (
     <>
@@ -2002,48 +2011,63 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Sample Markdown</span>
             </a>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "measuring-ai-subscription-subsidies" }}
-              className="btn"
-            >
-              <span>Transcript market map</span>
+            <Link to="/blog/$slug" params={{ slug: "agent-tracing-tools" }} className="btn">
+              <span>Compare tracing tools</span>
             </Link>
           </div>
 
           <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Inspect a sample or paste an excerpt
+                1 · Choose the format of your excerpt
               </div>
-              <div className="vt-preset-row">
-                <button
-                  type="button"
-                  className="vt-chip"
-                  onClick={() => setRawInput(TRANSCRIPT_SAMPLE_JSONL)}
-                >
-                  Load sample JSONL with token &amp; home path
+              <div className="vt-preset-row" role="group" aria-label="Excerpt format">
+                <button type="button" className="vt-chip" aria-pressed={format === "jsonl"} onClick={() => setFormat("jsonl")}>
+                  JSONL
+                </button>
+                <button type="button" className="vt-chip" aria-pressed={format === "text"} onClick={() => setFormat("text")}>
+                  Plain text
                 </button>
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="jsonl-input">
-                  <span>Raw JSONL or transcript excerpt</span>
-                  <span className="vt-field-val">
-                    {scrubbed.turnCount} {scrubbed.turnCount === 1 ? "record" : "records"}
-                  </span>
+                  <span>{format === "jsonl" ? "One JSON record per line" : "Text from a conversation"}</span>
+                  {format === "jsonl" && (
+                    <span className="vt-field-val">
+                      {scrubbed.turnCount} {scrubbed.turnCount === 1 ? "record" : "records"}
+                    </span>
+                  )}
                 </label>
                 <textarea
                   id="jsonl-input"
                   className="vt-textarea"
                   value={rawInput}
                   spellCheck={false}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="none"
                   onChange={(e) => setRawInput(e.target.value)}
                 />
+              </div>
+              <div className="vt-preset-row" style={{ marginBottom: 0 }}>
+                {format === "jsonl" && (
+                  <>
+                    <button type="button" className="vt-chip" onClick={() => setRawInput(TRANSCRIPT_SAMPLE_JSONL)}>
+                      Claude Code sample
+                    </button>
+                    <button type="button" className="vt-chip" onClick={() => setRawInput(CODEX_SAMPLE_JSONL)}>
+                      Codex sample
+                    </button>
+                  </>
+                )}
+                <button type="button" className="vt-chip" onClick={() => setEntries({ jsonl: "", text: "" })}>
+                  Clear both inputs
+                </button>
               </div>
             </div>
 
@@ -2051,34 +2075,32 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
                 2 · Check the remaining text
               </div>
-              <div className="vt-stat-grid">
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">Patterns masked</div>
-                  <div className="vt-stat-num">
-                    {scrubbed.redactedCredentials + scrubbed.redactedPaths}
-                  </div>
-                  <div className="vt-stat-sub">
-                    {scrubbed.redactedCredentials} {scrubbed.redactedCredentials === 1 ? "credential" : "credentials"} ·{" "}
-                    {scrubbed.redactedPaths} {scrubbed.redactedPaths === 1 ? "home path" : "home paths"}
-                  </div>
-                </div>
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">Reported tokens</div>
-                  {scrubbed.usageRecords ? scrubbed.usageLines.map((line) => (
-                    <div key={line} className="vt-stat-sub">{line}</div>
-                  )) : <div className="vt-stat-sub">No recognized token counts</div>}
-                </div>
-              </div>
-              <p className="vt-stat-sub">{scrubbed.usageSummary}</p>
+              {scrubbed.omittedRecords > 0 && (
+                <p role="status">
+                  {scrubbed.omittedRecords} {scrubbed.omittedRecords === 1 ? "record has" : "records have"} no supported
+                  message text. Check the input for tool results or incomplete JSON.
+                </p>
+              )}
 
-              <CodeBlock
-                title="Markdown draft for review"
-                lang="markdown"
-                code={scrubbed.markdown}
-              />
+              {scrubbed.turnCount > 0 ? (
+                <CodeBlock
+                  title="Markdown"
+                  lang="text"
+                  className="vt-transcript-preview"
+                  lineNumbers={false}
+                  code={scrubbed.markdown}
+                />
+              ) : (
+                <p>Paste a short excerpt to preview the Markdown here.</p>
+              )}
             </div>
           </div>
 
+          <div className="cta-row" style={{ marginTop: 20 }}>
+            {TRANSCRIPT_GUIDES.map(({ label, url }) => (
+              <a key={url} className="btn" href={url}>{label}</a>
+            ))}
+          </div>
           <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
             {tool.faqs.map((f) => (
               <article className="vt-faq-item" key={f.question}>

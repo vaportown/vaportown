@@ -90,6 +90,20 @@ it("preserves each template file verbatim, including valid hook JSON and the ski
   }
 });
 
+it("the approval example measures the interval from escalation to answer for one request", () => {
+  const rows = JSON.parse(readFileSync("apps/web/public/examples/approval-wait.json", "utf8"));
+  assert.deepEqual(rows.map(({ state }) => state), ["escalated", "answered"]);
+  const [first, last] = rows;
+  assert.equal(first.session_id, "checkout-review");
+  assert.equal(first.approval_id, first.session_id + "/1");
+  assert.equal(first.summary, "pytest tests/test_retry.py");
+  assert.equal(first.cwd, "/example/orders");
+  assert.deepEqual(last, { ...first, state: "answered", decided_at_secs: 215 });
+  assert.equal(first.decided_at_secs - first.requested_at_secs, 3);
+  assert.equal(last.decided_at_secs - first.decided_at_secs, 12);
+  assert.equal(210 - first.decided_at_secs, 7);
+});
+
 it("the downloadable retry separates the failed attempt and successful retry", () => {
   const lines = readFileSync("apps/web/public/examples/search-retry.jsonl", "utf8").trim().split("\n");
   const rows = lines.map(line => JSON.parse(line).message);

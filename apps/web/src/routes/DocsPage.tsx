@@ -1,10 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
-import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { ShortcutText } from "@vaportown/ui";
+import { withGuideLinks } from "../components/InlineCode";
 import { CodeBlock } from "../components/CodeBlock";
 import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
@@ -23,22 +23,6 @@ import {
 
 export interface DocsPageProps {
   readonly slug?: string;
-}
-
-
-// Author links and code once in the same text as the Markdown edition. Keep
-// code spans opaque, including link examples inside a code span.
-function withInlineCode(text: string): ReactNode {
-  return text.split(/(`[^`]+`|\[[^\]\n]+\]\((?:https:\/\/|\/(?!\/))[^\s()]+\))/).map((part, idx) => {
-    if (idx % 2 === 0) return <Fragment key={idx}><ShortcutText text={part} /></Fragment>;
-    if (part.startsWith("`")) {
-      const literal = part.slice(1, -1);
-      const kbdTokens = matchWholeShortcut(literal);
-      return kbdTokens ? <Kbd key={idx} tokens={kbdTokens} /> : <code key={idx}>{literal}</code>;
-    }
-    const split = part.indexOf("](");
-    return <a key={idx} href={part.slice(split + 2, -1)}>{part.slice(1, split)}</a>;
-  });
 }
 
 export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
@@ -98,7 +82,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   </h2>
 
                   {section.paragraphs.map((paragraph, pIdx) => (
-                    <p key={pIdx}>{withInlineCode(paragraph)}</p>
+                    <p key={pIdx}>{withGuideLinks(paragraph)}</p>
                   ))}
 
                   {section.markdown && (
@@ -108,7 +92,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   {section.bullets && section.bullets.length > 0 && (
                     <ul className="doc-bullets">
                       {section.bullets.map((bullet, bIdx) => (
-                        <li key={bIdx}>{withInlineCode(bullet)}</li>
+                        <li key={bIdx}>{withGuideLinks(bullet)}</li>
                       ))}
                     </ul>
                   )}
@@ -127,7 +111,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                           {section.table.rows.map((row, rIdx) => (
                             <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withInlineCode(cell)}</td>
+                                <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withGuideLinks(cell)}</td>
                               ))}
                             </tr>
                           ))}

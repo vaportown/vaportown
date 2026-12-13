@@ -102,3 +102,148 @@ it("keeps generated transcript text literal, including links and pasted HTML", (
   assert.doesNotMatch(html, /<img|<a |<h3>Next/);
   assert.match(html, /&lt;img/);
 });
+
+it("counts a Codex message once and skips conflicting usage on its envelope", () => {
+  const message = {
+    type: "response_item",
+    payload: {
+      type: "message", role: "assistant", content: "Keep this reply",
+      usage: { input_tokens: 120, cached_input_tokens: 40, output_tokens: 8 },
+    },
+  };
+  const result = scrub(JSON.stringify(message));
+  assert.deepEqual(totals(result), [80, 40, 0, 8]);
+  assert.equal(result.usageRecords, 1);
+  assert.equal(result.skippedUsage, 0);
+  for (const extra of [
+    { usage: { input_tokens: 75 } },
+    { usage: message.payload.usage },
+    { message: { usage: { input_tokens: 75 } } },
+  ]) {
+    const conflict = scrub(JSON.stringify({ ...message, ...extra }));
+    assert.equal(conflict.usageRecords, 0);
+    assert.equal(conflict.skippedUsage, 1);
+    assert.deepEqual(conflict.usageLines, []);
+    if ("usage" in extra) assert.match(conflict.markdown, /Keep this reply/);
+  }
+  for (const type of ["function_call_output", "event_msg"]) {
+    const unrelated = { ...message, payload: { ...message.payload, type } };
+    assert.equal(scrub(JSON.stringify(unrelated)).usageRecords, 0);
+  }
+});
+
+it("exports Codex message text without serializing the rest of a rollout", () => {
+  const message = (role: string, content: unknown) => JSON.stringify({
+    type: "response_item",
+    payload: { type: "message", role, content, id: "internal-tag", hidden: "setup-note" },
+  });
+  const sample = [
+    message("user", [{ type: "input_text", text: "Inspect /home/alex/demo/test.ts" }]),
+    message("assistant", [{ type: "output_text", text: "Found the retry" }, { type: "image", text: "image-note" }]),
+    message("assistant", "Done"),
+    message("developer", "setup-note"),
+    JSON.stringify({ type: "response_item", payload: { type: "function_call_output", output: "tool-output" } }),
+    JSON.stringify({ type: "session_meta", payload: { cwd: "private-dir" } }),
+    JSON.stringify({ type: "event_msg", payload: { type: "user_message", message: "duplicate" } }),
+    JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content: "tool-output" }] } }),
+    '{"line": "broken-record"',
+  ].join("\n");
+  const result = scrub(sample);
+  assert.match(result.markdown, /### User\n\n    Inspect ~\/demo\/test.ts/);
+  assert.match(result.markdown, /### Assistant\n\n    Found the retry/);
+  assert.match(result.markdown, /### Assistant\n\n    Done/);
+  assert.doesNotMatch(result.markdown, /internal-tag|setup-note|private-dir|image-note|tool-output|duplicate|broken-record|alex|payload/);
+  assert.equal(result.turnCount, 9);
+  assert.equal(result.omittedRecords, 6);
+  assert.match(result.markdown, /Masked 1 home path/);
+  assert.match(result.markdown, /No excerpt for 6 records/);
+  assert.doesNotMatch(result.markdown, /0 credential|0 partial|0 skipped/);
+  assert.equal(result.redactedPaths, 1);
+  assert.equal(result.usageRecords, 0);
+});
+
+it("leaves out unsupported JSONL records, even when they contain usage or text-like fields", () => {
+  fc.assert(fc.property(fc.jsonValue(), (other) => {
+    const row = JSON.stringify({ metadata: other, text: "private-label", usage: { input_tokens: 13, output_tokens: 7 } });
+    const result = scrub(row);
+    assert.equal(result.omittedRecords, 1);
+    assert.equal(result.usageRecords, 1);
+    assert.doesNotMatch(result.markdown, /private-label|### /);
+  }));
+  const result = scrub('null\n[{"content":"arbitrary-row"}]\n"arbitrary-row"\n42');
+  assert.equal(result.omittedRecords, 4);
+  assert.doesNotMatch(result.markdown, /arbitrary-row|### /);
+});
+
+it("keeps a plain text export together and treats JSON in it as quoted text", () => {
+  const raw = 'Inspect /Users/alex/demo\r\n\r\n  next step\n{"usage":{"output_tokens":7}}\n![remote](https://example.org/image)';
+  const result = scrub(raw, "text");
+  assert.equal(result.redactedPaths, 1);
+  assert.equal(result.turnCount, 1);
+  assert.equal(result.usageRecords, 0);
+  assert.equal(result.omittedRecords, 0);
+  assert.match(result.markdown, /    Inspect ~\/demo\n    \n      next step/);
+  assert.match(result.markdown, /output_tokens/);
+  assert.doesNotMatch(marked.parse(result.markdown, { async: false }), /<img|<a /);
+  assert.equal(scrub("   ", "text").turnCount, 0);
+});
+
+it("keeps unsupported roles out of excerpts even when a line includes a usage count", () => {
+  const content = "internal-only";
+  const rows = [
+    { role: "tool", content },
+    { type: "message", role: "developer", content },
+    { content },
+    { role: "system", message: { content } },
+    { type: "user", message: { role: "tool", content } },
+    { type: "assistant", message: { type: "function_call_output", content } },
+    { type: "assistant", role: "user", content },
+    { message: { role: null, content } },
+    { message: { role: "developer", content } },
+    { message: { type: "tool_result", content } },
+    { type: "response_item", role: "system", payload: { type: "message", role: "user", content } },
+    { role: "assistant", message: "unknown", content },
+  ];
+  const input = rows.map(row => JSON.stringify({ ...row, usage: { input_tokens: 1 } }));
+  const sample = scrub([...input, line({ output_tokens: 3 }, "short answer")].join("\n"));
+  assert.doesNotMatch(sample.markdown, /internal-only|developer|system|function_call/);
+  assert.match(sample.markdown, /short answer/);
+  assert.equal(sample.omittedRecords, rows.length);
+  assert.equal(sample.usageRecords, rows.length + 1);
+  assert.equal(sample.freshInputTokens, rows.length);
+  assert.equal(sample.outputTokens, 3);
+});
+
+it("keeps user and assistant messages in common JSONL envelopes", () => {
+  const rows = [
+    { type: "user", content: "One" },
+    { role: "assistant", content: "Two" },
+    { message: { role: "user", content: [{ type: "text", text: "Three" }] } },
+    { type: "assistant", message: { type: "message", role: "assistant", content: "Four" } },
+  ];
+  const sample = scrub(rows.map(row => JSON.stringify(row)).join("\n"));
+  assert.equal(sample.omittedRecords, 0);
+  assert.match(sample.markdown, /User[\s\S]+One[\s\S]+Assistant[\s\S]+Two[\s\S]+User[\s\S]+Three[\s\S]+Assistant[\s\S]+Four/);
+});
+
+it("keeps setup messages, summary flags, and tool results out of the copied conversation", () => {
+  const setup = "context-only";
+  const user = { role: "user", content: setup };
+  const rows = [
+    ...["isMeta", "isCompactSummary", "isSynthetic"].map(key => ({ [key]: true, message: user })),
+    ...["hook", "tool", "system", "agent", "automation"].map(kind => ({ origin: { kind }, message: user })),
+    { turnOrigin: "tool", message: user },
+    { type: "user", message: { ...user, isMeta: true } },
+    { type: "user", message: { role: "user", content: [{ type: "tool_result", content: "log" }, { type: "text", text: setup }] } },
+    ...["<environment_context>", "  # AGENTS.md instructions", "<user_instructions>", "<system-reminder>"].map(marker => ({
+      type: "response_item", payload: {
+        type: "message", role: "user", content: [{ type: "input_text", text: marker + "\n" + setup }],
+      },
+    })),
+  ];
+  const normal = { type: "user", turnOrigin: "human", message: { role: "user", content: "Please review AGENTS.md" } };
+  const sample = scrub([...rows, normal].map(row => JSON.stringify(row)).join("\n"));
+  assert.doesNotMatch(sample.markdown, /context-only|environment_context|system-reminder/);
+  assert.match(sample.markdown, /Please review AGENTS.md/);
+  assert.equal(sample.omittedRecords, rows.length);
+});

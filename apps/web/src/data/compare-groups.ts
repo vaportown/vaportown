@@ -98,7 +98,7 @@ export const COMPARISON_GROUPS: readonly ComparisonGroup[] = [
     scope: "Start with the question you need to answer. A history search can recover instructions. A usage report can estimate cost. A service trace can explain a slow request when the service records it.",
     columns: ["Input", "What you inspect", "Better than Vapor Trail at"],
     rows: [
-      ["Vapor Trail", "https://github.com/vaportown/vapor-trail", "Local Claude Code, Codex, and Antigravity histories", "Priced exchanges and quota forecasts. The default index omits prompt and answer text.", "A transcript alone cannot identify which subscription paid."],
+      ["Vapor Trail", "https://github.com/vaportown/vapor-trail", "Local Claude Code, Codex, and Antigravity histories", "Priced exchanges and quota forecasts. For new exchanges the default sync leaves out prompts and final answers.", "A transcript alone cannot identify which subscription paid."],
       ["ccusage", "https://ccusage.com/guide/", "Local usage logs", "Cost and token totals by day or session", "Producing a daily report on demand"],
       ["Claude Code Usage Monitor", "https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor", "Claude usage and limits", "A live terminal display", "Watching a Claude quota window while you work"],
       ["Atuin Threads", "https://docs.atuin.sh/latest/ai/threads/", "Agent sessions alongside shell history", "An earlier conversation by search", "Resuming work from terminal history across machines"],

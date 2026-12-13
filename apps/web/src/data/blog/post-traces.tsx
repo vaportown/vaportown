@@ -69,11 +69,48 @@ One unit of **fuel** represents one US cent at those rates. Look for 1.96 in \`p
 A retry inside one exchange takes more care. If the agent reruns the test in the middle of an answer, the cost of that exchange includes the rest of the answer too. You need call-level usage and a way to identify which calls belonged to the retry.`,
   },
   {
+    id: "approval-wait",
+    label: "How long did the agent wait for approval?",
+    body: `Fifteen seconds pass between a permission request and an answer. How much of that time did the agent spend waiting for a person?
+
+The search transcript has no approval record, so try a separate [sample from a fictional checkout](/examples/approval-wait.json). Its two entries describe one request to run \`pytest tests/test_retry.py\`. The clock starts at second 200, when the client asks for permission. At 203 the automated reviewer escalates the decision to a person. Vapor records an answer at 215.
+
+**Twelve seconds elapsed between escalation and answer.** The reviewer used the first three. The record can’t tell us when a notification appeared or what the developer was doing.
+
+Run the example on macOS or Linux with the same CLI and curl. The first command after the download writes the two records to a temporary database. The second reads the timing report.
+
+\`\`\`sh
+(
+  set -e
+  work=$(mktemp -d)
+  export TRAIL_DB="$work/wait.sqlite3"
+  curl -fsSL https://vapor.town/examples/approval-wait.json -o "$work/wait.json"
+  vapor trail record-approvals < "$work/wait.json"
+  vapor trail session-waits --session checkout-review
+)
+\`\`\`
+
+Look for \`person_wait_seconds_observed\`. Both bundled versions returned 12. In a second run we changed the last event to \`withdrawn\` at second 210 and got 7. When we left out the closing event, the result was \`null\`. The log had no end time.
+
+For a session with several requests, [Trail counts overlapping waits once](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#time-spent-waiting-for-you). If a second prompt opens at 205 and closes at 210, the total stays at 12 seconds.`,
+  },
+  {
+    id: "audit-trail",
+    label: "What can an AI agent audit trail prove?",
+    body: `The approval example ends with \`answered\`. Did the tests pass? We don’t even know whether the process started.
+
+For a code review, find the tool call and match its ID to the result. In the search transcript, \`tool-r18\` connects the command to the result, and \`r18\` gives you a request to look up on the server. For a write, go one step further. If an agent says it placed an order, check the order system for a receipt with the same request ID. A successful command can report an order that the server later rolled back.
+
+If you need to explain a delay, share the duration and which events closed the interval. A [local approval record](/docs/coding-agent-pricing-and-quotas#trail-privacy) can include a command and a working directory. You can explain the twelve seconds without disclosing either.`,
+  },
+  {
     id: "meters",
     label: "Decide whether you need the transcript",
     body: `For a daily total, [ccusage](https://ccusage.com/guide/session-reports) reports usage by session and supports several clients. To see when a quota window resets, try [CodexBar](https://github.com/steipete/CodexBar) on a Mac or [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor) in a terminal.
 
-Use [Vapor Trail](https://github.com/vaportown/vapor-trail) when you want to relate priced exchanges to the subscription that ran them. Its default SQLite index stores usage and timings and leaves prompt and answer text in the source files. Text indexing is optional. The original transcripts can contain the whole conversation.
+Use [Vapor Trail](https://github.com/vaportown/vapor-trail) when you want to relate priced exchanges to the subscription that ran them. For new exchanges the default sync leaves out prompt text and final answers. [Earlier imports and approval records](/docs/coding-agent-pricing-and-quotas#trail-privacy) can leave text in the same database.
+
+If a teammate needs two lines of conversation, [preview an excerpt as Markdown](/tools/agent-transcript-markdown-scrubber). Try the Codex sample first. The tool skips the command result. An excerpt that reads well can lose the evidence you need to debug the failure.
 
 Check how many calls Trail priced and how many it could match to a payer. An unknown price can lower the measured total. An unmatched call can count toward the total without contributing to a subscription forecast. The [cost calculator](/tools/agent-cost-calculator) lets you vary the token mix. The [forecast guide](/blog/measuring-ai-subscription-subsidies) explains how to use quota readings.`,
   },
