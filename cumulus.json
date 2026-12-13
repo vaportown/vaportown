@@ -3246,7 +3246,7 @@
       "maxAgeDays": 180
     },
     "cli.daemon": {
-      "statement": "vapor daemon accepts install, start, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. Installation writes a LaunchAgent on macOS or enables a systemd user service on Linux. Both include --relay when they find the pairing configuration. Reinstalling replaces the service definition and restarts the daemon. A stopped Linux service can start again. The health check can succeed without a systemd unit. The lifetime of a user service after logout depends on the user manager.",
+      "statement": "vapor daemon accepts install, start, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. Installation writes a LaunchAgent on macOS or enables a systemd user service on Linux. Both include --relay when they find the pairing configuration. Reinstalling replaces the service definition and restarts the daemon. A stopped Linux service can start again. The health check can succeed without a systemd unit. The lifetime of a user service after logout depends on the user manager. Without a pairing or a separate Relay credential, a startup command that requests Relay fails. The restart subcommand acts on the managed service.",
       "sources": [
         {
           "repository": "vapor",
@@ -3395,6 +3395,22 @@
             "start": "if cfg.relay {",
             "end": "exec.push(\"--relay\".into());"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/command.rs",
+          "range": {
+            "start": "let relay_requested = cfg.relay",
+            "end": "let state_file = cfg.state.clone();"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "pub async fn restart_daemon(force: bool) -> Result<(), String> {",
+            "end": "start_launch_agent(action)"
+          }
         }
       ],
       "mentions": [
@@ -3418,13 +3434,16 @@
         "On Linux without a systemd user session",
         "Start the service on macOS or Linux with systemd",
         "Read the `HTTP /v1/health` line first",
-        "Check the login policy on a systemd host"
+        "Check the login policy on a systemd host",
+        "Restarting the old service would reuse that flag",
+        "Regenerate the default service without Relay",
+        "For a foreground Linux host instead"
       ],
-      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most.",
+      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
     },
     "cli.cloud": {
-      "statement": "vapor login, vapor cloud status, and vapor logout are CLI commands. The site displays two groups of four characters for pairing. Cloud status requests the device list and billing status separately.",
+      "statement": "vapor login, vapor cloud status, and vapor logout are CLI commands. The site displays two groups of four characters for pairing. Cloud status requests the device list and billing status separately. After revoking a device, logout removes only the matching pairing file. A rejected revocation can leave the file available for a retry.",
       "sources": [
         {
           "repository": "vapor",
@@ -3464,6 +3483,22 @@
             "start": "match devices_res {",
             "end": "out.push_str(&format!(\"Devices:   {}\\n\", devices.len()));"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "pub async fn logout_cloud_in_home(home: &Path) -> Result<i32, String> {",
+            "end": "println!(\"Logged out of Vapor Cloud and removed {}.\", path.display());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/cloud.rs",
+          "range": {
+            "start": "pub fn unlink_cloud_in_home(home: &Path, token: &str) -> Result<bool, String> {",
+            "end": "Err(_) => Err(\"failed to remove linked cloud credential\".to_string()),"
+          }
         }
       ],
       "mentions": [
@@ -3471,9 +3506,11 @@
         "vapor cloud",
         "vapor logout",
         "two groups of four characters",
-        "Check the device list after approval"
+        "Check the device list after approval",
+        "After logout removes the pairing file",
+        "a newer sign-in remains linked"
       ],
-      "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax.",
+      "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink.",
       "maxAgeDays": 180
     },
     "cli.sessions": {

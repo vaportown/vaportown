@@ -1641,7 +1641,7 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
         ],
         codeBlocks: [
           { title: "Start a managed service after pairing", lang: "bash", code: CLI_SETUP.managed.code },
-          { title: "Start a paired Linux host in the foreground", lang: "bash", code: "vapord --relay --state ~/.config/vapor/pool.json" },
+          { title: "Start a paired Linux host in the foreground", lang: "bash", code: "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json" },
         ],
       },
       {
@@ -1719,10 +1719,26 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
             ["Other facet namespaces", "The namespace with an empty object. A group of facets sent as a separate upload leaves an empty object in the session record."],
           ],
         },
-        terminal: {
-          title: "Unpair this machine",
-          commands: ["vapor logout", "vapor daemon restart"],
-        },
+      },
+      {
+        id: "unpair",
+        heading: "Unpair a workstation and keep using it locally",
+        paragraphs: [
+          "Wait for work to finish. Run `vapor logout` on the workstation and read the result before changing the service. If revocation fails, retry when you can reach the relay. If a newer sign-in remains linked, check `vapor cloud status` before deciding whether to disconnect it.",
+          "After logout removes the pairing file, `vapord` can’t start with `--relay` under the default settings. Restarting the old service would reuse that flag. Choose the path that matches how you started the host. After starting the local service, look for `ok` on the health line.",
+        ],
+        bullets: [
+          "For the default LaunchAgent or systemd user service, run `vapor daemon install` again. It writes a fresh definition and starts the service without Relay.",
+          "If you manage the service yourself, remove `--relay` and any separate Relay settings from your startup command and environment. Keep your local settings and restart through your service manager.",
+          "On Linux, stop a foreground process in the second terminal, then start it there without `--relay`. Leave that terminal open.",
+          "If you used this workstation only to connect to another host, logout is enough.",
+        ],
+        codeBlocks: [
+          { title: "Unpair this workstation", lang: "bash", code: "vapor logout" },
+          { title: "Regenerate the default service without Relay", lang: "bash", code: CLI_SETUP.managed.code },
+          { title: "For a foreground Linux host instead, restart in the second terminal", lang: "bash", code: CLI_SETUP.foreground.code },
+          { title: "Check the host from the first terminal", lang: "bash", code: CLI_SETUP.check.code },
+        ],
       },
     ],
   },
@@ -2892,7 +2908,7 @@ vapor-browser mcp-config --agent opencode`,
         id: "daemon",
         heading: "When vapord restarts",
         paragraphs: [
-          "To apply a pending update, `vapord` waits for 60 seconds without a live session or a running job. If the health line shows an older version, let that work finish and check again. To request a restart yourself, run `vapor daemon restart`.",
+          "To apply a pending update, `vapord` waits for 60 seconds without a live session or a running job. If the health line shows an older version, let that work finish and check again. For a LaunchAgent or systemd user service, `vapor daemon restart` requests a restart. For a foreground process, stop it in its terminal after work finishes and run your startup command again.",
         ],
       },
       {

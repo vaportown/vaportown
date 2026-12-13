@@ -11443,6 +11443,60 @@
       "expect": [
         "cli.platforms"
       ]
+    },
+    "daemon-setup.relay-required": {
+      "path": "crates/vapord/src/command.rs",
+      "before": "vapord: --relay enabled but no token found",
+      "after": "vapord: continue without Relay",
+      "expect": [
+        "cli.daemon"
+      ],
+      "repository": "vapor"
+    },
+    "daemon-setup.restart": {
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "return crate::systemd::restart();",
+      "after": "return crate::systemd::start();",
+      "expect": [
+        "cli.daemon"
+      ],
+      "repository": "vapor"
+    },
+    "cli-cloud.matching-logout": {
+      "path": "crates/vapor/src/cloud.rs",
+      "before": "if !constant_time_token_eq(&config.token, token) {",
+      "after": "if false {",
+      "expect": [
+        "cli.cloud"
+      ],
+      "repository": "vapor"
+    },
+    "cli-cloud.new-sign-in": {
+      "path": "crates/vapor/src/cloud.rs",
+      "before": "a newer local sign-in remains linked.",
+      "after": "all sign-ins are gone.",
+      "expect": [
+        "cli.cloud"
+      ],
+      "repository": "vapor"
+    },
+    "daemon-setup.unpair": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Regenerate the default service without Relay",
+      "after": "Restart the old service",
+      "expect": [
+        "cli.daemon"
+      ],
+      "kind": "document"
+    },
+    "daemon-setup.paired-shell": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "~/.local/bin/vapord --relay --state",
+      "after": "vapord --relay --state",
+      "expect": [
+        "cli.daemon"
+      ],
+      "kind": "document"
     }
   }
 }

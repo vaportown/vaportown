@@ -204,6 +204,26 @@ test("each installer and service choice gets a separate copy button", () => {
   }
 });
 
+test("a second Linux terminal can start the paired daemon without inheriting PATH", async () => {
+  const bundle = await loadBlogBundle();
+  const html = renderLandingRouteHtml("/docs/cloud-relay", bundle);
+  assert.ok(html);
+  const code = elements(parseFragment(html), "pre").map(node => text(node).trim());
+  const relay = "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json";
+  assert.deepEqual(code.filter(cmd => cmd.includes("vapord --relay")), [relay]);
+});
+
+test("unpairing replaces the default service definition before checking the host", () => {
+  const guide = DOC_PAGES.find(doc => doc.slug === "cloud-relay");
+  const steps = guide?.sections.find(section => section.id === "unpair")?.codeBlocks;
+  assert.deepEqual(steps?.map(step => step.code), [
+    "vapor logout",
+    "vapor daemon install",
+    "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
+    "vapor daemon status",
+  ]);
+});
+
 test("the download page offers every platform and command before JavaScript loads", async () => {
   const bundle = await loadBlogBundle();
   const html = renderLandingRouteHtml("/download", bundle);

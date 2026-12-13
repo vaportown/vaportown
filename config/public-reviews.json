@@ -74,8 +74,8 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay.",
-    "fingerprint": "4dd34db1118d55edd02bdcc6f5567160f6f13e45240d9f5492f6210d9ee8e690"
+    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay. The release tests for logout kept the file for retry on a failed revocation, removed it for a revoked device, and preserved a separate sign-in. The guide stops before reconfiguring the service.",
+    "fingerprint": "f4131fff9bd7c9ff703c68870931c10fd4aa2dff39b446f2fbe6fe0da564b52a"
   },
   "cli.commands": {
     "assessment": "supported",
@@ -98,8 +98,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Debian 13 ARM64, CLI 0.7.27 returned 1 for unreachable and 0 for a foreground daemon with no unit. After daemon install the user unit was active. The same install command writes a LaunchAgent on macOS. The pairing file supplies the relay flag to both generators. Checked the supervisor restart calls and a foreground launch with and without --relay. After the last login ended, only the user manager with lingering enabled kept the service alive in this test. Compared the loginctl manual, short installer bytes, PATH, and separate Copy actions.",
-    "fingerprint": "5816048f9026fb6bcbfb526c1b4649cca07dfc3b516515cbae48a9f80336b6dc"
+    "evidence": "On Debian 13 ARM64, CLI 0.7.27 returned 1 for unreachable and 0 for a foreground daemon with no unit. After daemon install the user unit was active. The same install command writes a LaunchAgent on macOS. The pairing file supplies the relay flag to both generators. Checked the supervisor restart calls and a foreground launch with and without --relay. After the last login ended, only the user manager with lingering enabled kept the service alive in this test. Compared the loginctl manual, short installer bytes, PATH, and separate Copy actions. The paired and local commands ran against a stand-in under sh, Bash, and Zsh from a second shell without the install directory on PATH. Both bare commands exited 127. Restart reads the installed definition. The default installer regenerates it without Relay after logout removes the pairing file.",
+    "fingerprint": "6306c0cd535989400a1aa42d6ceb208d450bfd2e8f688330776308cadbe55d1b"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -296,8 +296,8 @@
   "cli.update-restart": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 0.7.27 vapord update.rs waits for a pending update and 60 idle seconds. Running sessions or leases, trigger runs, and landings prevent that restart. The separate install path reloads the service definition and starts the new process through launchd or systemd.",
-    "fingerprint": "1106f85c1ed5cbf1222e01e6b44f619b7250006a04c56fb8b717d9c94d5e4881"
+    "evidence": "At 0.7.27 vapord update.rs waits for a pending update and 60 idle seconds. Running sessions or leases, trigger runs, and landings prevent that restart. The separate install path reloads the service definition and starts the new process through launchd or systemd. The restart command calls the supervisor. The foreground instructions use the original terminal.",
+    "fingerprint": "cdb961dba0cc416c3ba4744d4587716cf8e609a1bf6c5dd6748eaea9fa61e57d"
   },
   "cli.updates": {
     "assessment": "supported",
