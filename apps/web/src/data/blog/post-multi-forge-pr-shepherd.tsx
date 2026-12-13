@@ -83,7 +83,7 @@ In this release the [GitHub adapter](https://github.com/vaportown/vapor/blob/v0.
 
 Consider a GitLab pipeline with a required compiler and an experimental linter. Both fail. Which job blocks the merge? If the linter has [\`allow_failure: true\`](https://docs.gitlab.com/ci/yaml/#allow_failure), the [adapter](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L580-L608) counts its failure as a pass. The compiler failure blocks Vapor’s request. Cancel the linter instead of letting it fail and its cancellation blocks the request too.
 
-Without that list, Vapor considers workflow checks that haven’t been skipped. If there are none, it considers other checks that haven’t been skipped. It needs the same nonempty set of names to finish successfully twice in a row. Here’s the sequence from a [test of the fallback](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/landing.rs#L1418-L1454) on one revision.
+Without required check names, Vapor considers workflow checks that haven’t been skipped. If there are none, it considers other checks that haven’t been skipped. It needs the same nonempty set of names to finish successfully twice in a row. Here’s the sequence from a [test of the fallback](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/landing.rs#L1418-L1454) on one revision.
 
 | Poll | Build | Test | Decision |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Without that list, Vapor considers workflow checks that haven’t been skipped. 
 | 4 | Pass | Pass | First complete set after the rerun. |
 | 5 | Pass | Pass | The set repeated. A merge request can proceed if authorized. |
 
-Two polls can miss a job that appears on the sixth. Set required checks on the server when a particular job must run. An approval rule in CodeCommit and a compiler result in GitLab can both appear as a passing check, but they answer different questions.
+A job could appear on the sixth poll. It could also be running the whole time and never appear in the results Vapor sees. [GitLab splits jobs into pages](https://docs.gitlab.com/api/jobs/#list-all-jobs-by-pipeline). The [adapter requests one page of up to 100 jobs](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2397-L2415) per poll. If the compiler is on page two, polling page one twice tells you nothing about the build. Enforce required jobs on the forge.
 
 To replay the decision tests without contacting a forge, use stable Rust in the [0.7.25 source tree](https://github.com/vaportown/vapor/tree/v0.7.25).
 

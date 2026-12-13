@@ -364,8 +364,8 @@ export function HarnessPage() {
           />
 
           <p>
-            A new watch without <code>--no-merge</code> can authorize a merge.
-            {LAND_TARGET_NOTE}
+            A new watch without <code>--no-merge</code> can authorize a merge.{" "}
+            {LAND_TARGET_NOTE}{" "}
             Check how your forge handles <code>--method</code>. On Bitbucket Cloud and CodeCommit,{" "}
             <code>rebase</code> asks for a fast-forward.
           </p>

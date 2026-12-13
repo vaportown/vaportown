@@ -122,8 +122,8 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.7.25 adapters and the merge and cancellation tests. GitHub has a direct fallback. GitLab can read via glab, Azure can inspect a review via its CLI, and writes use the service credentials. The GitLab job parser treated a failed allowed job as passing, a manual allowed job as skipped, and a cancelled job as blocking. Compared the fast-forward mappings on Bitbucket Cloud and CodeCommit, the branch removal requests on Bitbucket Cloud and Azure Repos, and the manual paths on SourceHut, Phabricator, and Tangled. No live forge writes.",
-    "fingerprint": "93dd216692bff2adf4e8a4218d6413dc29ab8f4cf97639cb13b6440caf098587"
+    "evidence": "Read the 0.7.25 adapters and the merge and cancellation tests. GitHub has a direct fallback. GitLab can read via glab, Azure can inspect a review via its CLI, and writes use the service credentials. The GitLab job parser treated a failed allowed job as passing, a manual allowed job as skipped, and a cancelled job as blocking. Compared the fast-forward mappings on Bitbucket Cloud and CodeCommit, the branch removal requests on Bitbucket Cloud and Azure Repos, and the manual paths on SourceHut, Phabricator, and Tangled. No live forge writes. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "aa75d2771091a1bc8c2925dd85ef5b12e25cebb17203a4d4d58f79a97c40ade3"
   },
   "cli.forges": {
     "assessment": "supported",
@@ -164,8 +164,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 registration fixture joined two reviews with the same path and number on different forges in one in-memory watch. An explicit upgrade enabled merging. Against a simulated host the CLI kept the GitLab URL when given, and sent the GitHub branch target when omitted. Traced cancellation lookup, required checks and repeated polls against the release code and tests. Verified both HTML paths and Markdown retain the reviewed URL and explain overlapping paths.",
-    "fingerprint": "37e20e456371ffafeab26dc8ea39366d4f28d7f7ff685a95b71ddeba6d776e83"
+    "evidence": "The 0.7.25 registration fixture joined two reviews with the same path and number on different forges in one in-memory watch. An explicit upgrade enabled merging. Against a simulated host the CLI kept the GitLab URL when given, and sent the GitHub branch target when omitted. Traced cancellation lookup, required checks and repeated polls against the release code and tests. Verified both HTML paths and Markdown retain the reviewed URL and explain overlapping paths. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "0a21d2e6bd9159f43e5e9ace85bc5fa07cce55a1583fa52acc9c699ffd162b0d"
   },
   "cli.license": {
     "assessment": "supported",

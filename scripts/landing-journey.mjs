@@ -232,6 +232,8 @@ try {
   const watch = await page.locator("#forges").innerText();
   assert.match(watch, /after pushing.+Vapor session.+vapor land --no-merge/is);
   assert.match(watch, /vapor land --merge <url>/);
+  assert.match(watch, /authorize a merge\. Without a target/);
+  assert.match(watch, /one local watch\. Check how your forge/);
   const pre = await page.request.get(new URL("/harness", base).href);
   assert.ok(pre.ok());
   const watchMarkup = await pre.text();

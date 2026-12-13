@@ -321,6 +321,7 @@ try {
   assert.match(article, /vapor land --merge <url> --method squash/);
   assert.match(article, /can join the first watch/);
   assert.match(article, /allow_failure: true/);
+  assert.match(article, /one page of up to 100 jobs/);
   assert.match(article, /leaves a pull request in the merge queue/);
   await assertDesktopMarginNotes(page, "Multi-forge PR shepherd");
   await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
