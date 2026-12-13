@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { TRAIL_CHECK, TRAIL_MONTH } from "./product";
 import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
 
 export interface ModelRateRow {
@@ -118,12 +119,10 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
     highlights: [
       "A warm 110K-token Claude Code turn with a 95% prompt-cache hit costs roughly 10 to 12 cents at API list rates, whereas an uncached cold turn after a >5-minute pause costs 70+ cents.",
       "Crossing 200K input tokens triggers long-context tiered pricing (2x input, 1.5x output) on API keys and drains flat-rate 5-hour percentage bars twice as fast.",
-      "Vapor Trail reads ~/.claude/projects/**/*.jsonl locally with zero prompt text stored on disk and prices every turn across all four cache buckets in cents.",
+      "Vapor Trail reads local usage metadata from Claude Code. Check how many calls it priced at reference rates. The default sync leaves out prompt text.",
     ],
-    trailSnippet: `brew install vaportown/tap/vapor-trail
-trail sync
-trail status --days 30
-trail badge --markdown --days 30 --fee 200`,
+    trailSnippet: `${TRAIL_CHECK}
+${TRAIL_MONTH}`,
     faqs: [
       {
         question: "Is Claude Code cheaper on a $200 Max plan or an Anthropic API key?",
@@ -196,10 +195,9 @@ trail badge --markdown --days 30 --fee 200`,
       "Once you already hold one Max 20x ($200), adding a $200 ChatGPT Pro Codex subscription inside Vapor beats buying a second same-vendor plan because it protects against Anthropic 529 brownouts and model-specific weekly caps.",
       "Keep sessions below 160K tokens with /compact and subagent search forks so a single bloated context does not burn an entire 5-hour window in twelve turns.",
     ],
-    trailSnippet: `# Compare your actual 30-day API-equivalent spend against $20, $100, and $200 plans
-trail sync
-trail status --days 30
-vapor pool list`,
+    trailSnippet: `# Compare this UTC month’s estimated API cost with your subscription fee.
+vapor trail sync
+${TRAIL_MONTH}`,
     faqs: [
       {
         question: "Is Claude Max 20x worth $200/month over Max 5x at $100/month?",
@@ -272,9 +270,9 @@ vapor pool list`,
       "Extended thinking tokens bill as output tokens ($15/M on Sonnet, $25/M on Opus), making unbounded thinking budgets the #1 hidden cost driver on warm cached turns.",
       "Keep AGENTS.md and MCP tool schemas lean: 25,000 tokens of unused MCP JSON schemas add extra cache-write and cache-read charges to every turn of every session.",
     ],
-    trailSnippet: `# Inspect exact four-bucket token totals from local JSONL logs
-trail sync
-trail turns --limit 20`,
+    trailSnippet: `# Inspect token classes and pricing coverage.
+vapor trail sync
+vapor trail fuel`,
     faqs: [
       {
         question: "How does Anthropic's 200K context pricing cliff work?",
@@ -344,12 +342,11 @@ trail turns --limit 20`,
     ],
     highlights: [
       "Full-time engineers running 80+ daily CLI turns routinely consume $1,200 to $4,000/month at Bedrock or Console API list prices, making $150 Team Premium or $200 Max seats 8x to 20x cheaper per engineer.",
-      "Before committing to an annual Enterprise or Bedrock spend floor, ask engineers to run Vapor Trail locally for 14 days so procurement sees real four-bucket token utilization with zero source code leaving laptops.",
+      "Before committing to an annual spend floor, measure a representative month on developer workstations. Record how many calls Vapor Trail could price alongside the estimate.",
       "Corporate networks that block niche .town domains can access every Vapor guide, calculator, and relay endpoint directly at https://vaportown.co.",
     ],
-    trailSnippet: `# Measure real workstation API-equivalent spend with zero code or prompt upload
-brew install vaportown/tap/vapor-trail
-trail sync && trail status --days 14`,
+    trailSnippet: `${TRAIL_CHECK}
+${TRAIL_MONTH}`,
     faqs: [
       {
         question: "Does Claude Team Standard include Claude Code terminal access?",
@@ -359,7 +356,7 @@ trail sync && trail status --days 14`,
       {
         question: "How can engineering managers audit whether $150 Premium seats beat Bedrock API keys?",
         answer:
-          "Run trail sync && trail status --days 30 on developer workstations. Vapor Trail computes exact API-equivalent dollar spend from local token metadata without storing or transmitting a single byte of prompt text or proprietary code.",
+          "Run vapor trail sync on each developer workstation, then use vapor trail fuel --month YYYY-MM for a complete UTC month. Compare the estimated API cost with the seat fee. Check unpriced calls before drawing a conclusion.",
       },
     ],
     relatedToolSlug: "agent-cost-calculator",
@@ -495,11 +492,11 @@ vapor launch codex --worktree review/auth`,
     highlights: [
       "Unlike Anthropic's 1.25x cache-write surcharge, OpenAI charges zero extra fee on cache writes and discounts matching >=1,024-token prefixes automatically.",
       "Codex CLI memberships accrue claimable quota resets; Vapor's local background daemon (vapord) can redeem eligible Codex resets automatically over app-server JSON-RPC.",
-      "Vapor Trail parses ~/.codex/sessions/**/*.jsonl locally to price cached_input, uncached_input, and reasoning_output tokens in cents.",
+      "Vapor Trail reads Codex usage from local sessions. Its fuel report includes the model rates and the number of calls it could price.",
     ],
-    trailSnippet: `# Price local Codex CLI JSONL transcripts and inspect cache hit rates
-trail sync
-trail status --provider openai --days 30`,
+    trailSnippet: `# Review local usage by model, including Codex sessions.
+vapor trail sync
+${TRAIL_MONTH}`,
     faqs: [
       {
         question: "Does OpenAI charge a cache-write fee for prompt caching?",
@@ -572,9 +569,7 @@ trail status --provider openai --days 30`,
       "Explicit Gemini context caching adds an hourly token-storage charge ($1.00 to $4.50 per 1M tokens/hour), whereas implicit prefix caching carries zero storage fee.",
       "Pooling Google Antigravity (agy) alongside Claude Code and Codex CLI inside Vapor gives you three independent cloud backbones (Google, Anthropic, OpenAI).",
     ],
-    trailSnippet: `# Index Antigravity, Claude Code, and Codex transcripts in one local SQLite ledger
-trail sync
-trail status --days 30`,
+    trailSnippet: TRAIL_CHECK,
     faqs: [
       {
         question: "What is the difference between Gemini implicit caching and explicit context caching?",
@@ -638,9 +633,10 @@ trail status --days 30`,
       "Enterprise teams with strict US/EU data-residency policies run open-weights DeepSeek or Qwen Coder weights via zero-data-retention US/EU hosts or self-hosted vLLM/SGLang rather than direct overseas endpoints.",
       "Even at $0.28/M input, subsidized $200 Claude Max and ChatGPT Pro plans compete favorably when frontier multi-file tool-use accuracy saves 3+ failed retry loops per PR.",
     ],
-    trailSnippet: `# Compare subsidized flat-rate harnesses against pay-per-token API economics
-trail baseline
-trail status --days 30`,
+    trailSnippet: `# Read the dated benchmark and compare your own monthly estimate.
+vapor trail baseline
+vapor trail sync
+${TRAIL_MONTH}`,
     faqs: [
       {
         question: "How does DeepSeek automatic context caching work?",

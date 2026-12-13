@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "parse5";
 import { SaxesParser } from "saxes";
-import { verifyExamples } from "./content-examples.mjs";
+import { verifyExamples, verifyTrailPassage } from "./content-examples.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 export const sourceRepos = {
@@ -106,6 +106,7 @@ export function passages(document, source, onMarkdown) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
+    verifyTrailPassage(document, index + 1, text);
     if ((document === "index.html" || document === "index.md") &&
         /\bopen[ -]source\b/i.test(text) && /\b(swarms?|Vapor card|Vapor is|Vapor CLI)\b/i.test(text)) {
       throw new Error(document + ":" + (index + 1) + ": check the Vapor license against the product claim");

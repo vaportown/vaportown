@@ -193,8 +193,17 @@ try {
     })
     .waitFor();
   const linuxBtn = page.getByRole("button", { name: "Linux x86_64", exact: true });
+  const bootstrap = page.locator('.vt-card[aria-live="polite"]');
+  const indexUsage = page.getByRole("checkbox", { name: "Index local usage with Vapor Trail" });
+  assert.match(await bootstrap.innerText(), /vapor-browser service install/);
+  assert.match(await bootstrap.innerText(), /vapor trail --version/);
   await linuxBtn.click();
   assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
+  assert.doesNotMatch(await bootstrap.innerText(), /vapor-browser/);
+  await indexUsage.uncheck();
+  assert.doesNotMatch(await bootstrap.innerText(), /vapor trail sync/);
+  await indexUsage.check();
+  assert.match(await bootstrap.innerText(), /vapor trail sync/);
   await assertNoOverflow(page, "/tools/coding-agent-workstation-bootstrap desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03f-workstation-bootstrap.png");
@@ -283,6 +292,7 @@ try {
     ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code Agent Teams and Cowork vs. cross-vendor Vapor swarms"],
     ["/compare/agentic-coding-vs-vibe-coding-platforms.md", "# Agentic repository engineering vs. vibe-coding app builders"],
     ["/docs/install-and-update-claude-code-codex-and-antigravity.md", "# Installing and updating Claude Code, Codex CLI, and Antigravity"],
+    ["/docs/mac-mini-always-on-coding-agent-host.md", "vapor trail --version\nvapor trail sync\nvapor trail status"],
     ["/docs/coding-agent-outage-and-cross-vendor-failover.md", "# Surviving Claude Code and Codex outages with cross-vendor failover"],
     ["/compare/codex-vs-claude-code.md", "# Codex CLI vs. Claude Code for terminal engineering"],
     ["/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md", "# Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding"],
@@ -419,6 +429,7 @@ try {
     "/docs/coding-agent-sandboxing-and-permissions",
     "/docs/authenticated-browser-workflows-and-human-handoff",
     "/docs/vapor-browser",
+    "/docs/mac-mini-always-on-coding-agent-host",
     "/compare/vapor-browser-vs-playwright-mcp",
     "/compare/vapor-browser-vs-agent-browser-and-browser-use",
     "/compare/vapor-music-vs-strudel-and-sonic-pi",
@@ -444,6 +455,12 @@ try {
     }
     if (route === "/docs/vapor-browser") {
       await page.getByText("handoff request, handoff status", { exact: false }).first().waitFor();
+    }
+    if (route === "/docs/mac-mini-always-on-coding-agent-host") {
+      const host = await page.locator("main").innerText();
+      assert.match(host, /--with-vapor --start-new-host/);
+      assert.match(host, /vapor trail status/);
+      assert.doesNotMatch(host, /vapor-trail|Trail v?\d+\.\d+/);
     }
     await assertNoOverflow(page, `${route} 320px phone`);
   }

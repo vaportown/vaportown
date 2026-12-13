@@ -13,6 +13,21 @@ export const INSTALL = {
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh",
 } as const;
 
+// claim[mac.install]
+export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
+export PATH="$HOME/.local/bin:$PATH"
+vapor daemon status
+vapor harness import
+vapor harness status`;
+
+// claim[trail.commands]
+export const TRAIL_CHECK = `vapor trail --version
+vapor trail sync
+vapor trail status`;
+export const TRAIL_MONTH = 'vapor trail fuel --month "$(date -u +%Y-%m)"';
+// claim[trail.install]
+export const TRAIL_COMPATIBILITY = "Use the Vapor Trail version bundled with your host. Before you update a standalone Trail job, check every host that shares its index. An older host may be unable to resume sync after a newer parser writes to the index.";
+
 export const REPOS = {
   vapor: "https://github.com/vaportown/vapor",
   mac: "https://github.com/vaportown/vapor-mac",

@@ -13,6 +13,32 @@ import { CUMULUS_VERSION } from "../../apps/web/src/data/product.ts";
 import { verifyRelease } from "../../scripts/verify-content.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
 
+it("flags Trail pins and legacy commands in current guides while keeping named measurements", () => {
+  const mac = "docs/mac-mini-always-on-coding-agent-host.md";
+  const calculator = "tools/agent-cost-calculator.md";
+  fc.assert(fc.property(fc.nat(), fc.nat(), fc.nat(), fc.boolean(), (major, minor, patch, prefix) => {
+    const version = (prefix ? "v" : "") + [major, minor, patch].join(".");
+    const pin = "Vapor Trail " + version;
+    assert.throws(() => passages(mac, "Setup\n" + pin), /:2:.*trail\.install/);
+    assert.throws(() => passages("compare/test/index.html", "<p>Use <em>" + pin + "</em></p>"), /trail\.install/);
+    assert.throws(() => passages(calculator, "gh release download " + version + " --repo vaportown/vapor-trail"), /trail\.install/);
+    assert.throws(() => passages(calculator, "# Vapor Trail zero-prompt usage ledger (" + version + ")"), /trail\.install/);
+    assert.doesNotThrow(() => passages("blog/measurement.md", pin));
+    assert.doesNotThrow(() => passages(mac, "Cumulus " + version + " watches Vapor Trail commands."));
+    assert.doesNotThrow(() => passages(mac, "Review Vapor Trail with Cumulus " + version + "."));
+  }));
+  for (const text of ["brew install vaportown/tap/vapor-trail", "vapor-mac/releases/latest/download/install.sh",
+    "trail status --provider openai", "trail status --days 14", "trail turns --limit 20", "trail fuel --fee 200", "trail sync --agy"]) {
+    assert.throws(() => passages("models/test.md", text), /trail\.(install|commands)/);
+  }
+  const basis = "Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.2.0](https://github.com/vaportown/vapor-trail).";
+  assert.doesNotThrow(() => passages(calculator, basis));
+  assert.throws(() => passages(calculator, basis + " Install Vapor Trail v0.2.0."), /trail\.install/);
+  assert.throws(() => passages("docs/missions.md", "Install Trail 0.1.3"), /trail\.install/);
+  assert.doesNotThrow(() => passages("docs/missions.md", "The download includes the CLI, daemon, and Trail 0.1.3."));
+  assert.doesNotThrow(() => passages(mac, "vapor trail badge --days 30\nvapor trail fuel --account work --month 2026-12 --fee 200"));
+});
+
 it("isolates the monthly amount, currency, and interval from annual changes and response order", () => {
   fc.assert(fc.property(fc.nat(), fc.nat(), fc.boolean(), (amountCents, annualCents, reverse) => {
     const monthly = { id: "monthly", amountCents, interval: "month", currency: "USD", untracked: annualCents };

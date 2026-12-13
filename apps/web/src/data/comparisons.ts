@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { VLINT_RELEASE } from "./product";
+import { MAC_HOST_SETUP, TRAIL_MONTH, VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 import browserArchive from "./browser-archive.json";
 
@@ -130,15 +130,15 @@ export const COMPARE_PAGES: readonly ComparisonPageSpec[] = [
         codeBlock: {
           title: "Pool Claude Code and Codex CLI on one workstation",
           lang: "bash",
-          code: `vapor pool import
-# -> Enrolled claude:default (~/.claude) and codex:default (~/.codex)
+          code: `vapor harness import
+vapor harness status
 
 # Launch on your healthiest subscription with live in-place rotation:
 vapor claude
 vapor codex
 
-# Audit real API-equivalent spend across both CLIs in cents:
-trail sync && trail status`,
+# Compare metered and priced calls across both clients.
+vapor trail sync && vapor trail status`,
         },
       },
     ],
@@ -306,8 +306,8 @@ cd ../app-auth-fix && vapor claude`,
       ],
       [
         "Vapor & Trail support",
-        "vapor agy dispatch + trail sync --agy zero-text indexing",
-        "vapor claude live pane rotation + trail sync --claude",
+        "Launch with vapor agy and index usage with vapor trail sync",
+        "Launch with vapor claude and index usage with vapor trail sync",
         "Connects to Vapor Browser via stdio MCP",
       ],
     ],
@@ -349,7 +349,7 @@ vapor-browser setup-agents
 vapor agy
 
 # Reconcile Claude, Codex, and Antigravity token spend in cents:
-trail sync && trail status`,
+vapor trail sync && vapor trail status`,
         },
       },
     ],
@@ -1061,19 +1061,17 @@ VAPOR_URL=http://127.0.0.1:5173 npx --no-install vlint walk explore-vapor-tools-
       },
       {
         id: "pooling-and-trail-calibration",
-        heading: "Pooling subscriptions in Vapor and pricing real value with Vapor Trail",
+        heading: "Compare subscription costs with Vapor Trail",
         paragraphs: [
-          "Percentage bars hide cache warmth: seeding a cold 150K context burns 5-hour quota roughly 10x faster than warm 0.10x cache reads. Vapor Trail prices every local Claude Code, Codex, and Antigravity turn in cents (1 fuel = $0.01) with zero prompt text stored on disk, while Vapor rotates across your pooled accounts inside the same terminal pane.",
+          "A quota bar shows how much of a limit you have used. Vapor Trail estimates what the metered tokens would cost at reference API rates (1 fuel = $0.01). Check how many calls have a price before comparing the monthly total with your subscription fee.",
         ],
         codeBlock: {
-          title: "Pool cross-vendor plans and audit monthly subsidy multiples",
+          title: "Import sign-ins and estimate usage for this UTC month",
           lang: "bash",
-          code: `vapor login import --all
-vapor pool status
-
-# After installing Vapor Trail, price your local month against a $200 fee:
-trail sync
-trail fuel --month 2026-12 --fee 200`,
+          code: `vapor harness import
+vapor harness status
+vapor trail sync
+${TRAIL_MONTH}`,
         },
       },
     ],
@@ -1460,7 +1458,7 @@ npm run test:pbt && npx --no-install vlint walk explore-vapor-tools-and-comparis
           title: "Run pooled terminal agents alongside any editor",
           lang: "bash",
           code: `# Keep Zed, Neovim, or VS Code open for editing while Vapor pools terminal panes:
-vapor login import --all
+vapor harness import
 vapor claude
 vapor codex`,
         },
@@ -1630,7 +1628,7 @@ vapor tui
           lang: "bash",
           code: `git clone git@github.com:org/exported-app.git && cd exported-app
 printf '@AGENTS.md\\n' > CLAUDE.md
-vapor login import --all
+vapor harness import
 vapor claude`,
         },
       },
@@ -1655,7 +1653,7 @@ vapor claude`,
     ...navMeta("openclaw-vs-hermes-agent-vs-vapor"),
     eyebrow: "Always-on agents · Architectural comparison",
     summary:
-      "OpenClaw is a self-hosted personal messaging gateway connecting WhatsApp, Telegram, Slack, Discord, and iMessage to ClawHub skills over API keys. Nous Research's Hermes Agent is a self-improving trajectory loop that synthesizes skills from past runs across SSH, Docker, and Modal sandboxes. Vapor sits above unmodified Claude Code, Codex CLI, and Antigravity binaries to run fuel-capped repository Missions across subsidized flat-rate coding subscriptions.",
+      "OpenClaw is a self-hosted personal messaging gateway connecting WhatsApp, Telegram, Slack, Discord, and iMessage to ClawHub skills over API keys. Nous Research's Hermes Agent is a self-improving trajectory loop that synthesizes skills from past runs across SSH, Docker, and Modal sandboxes. Vapor sits above unmodified Claude Code, Codex CLI, and Antigravity binaries to run repository Missions with daily fuel allowances across subsidized flat-rate coding subscriptions.",
     matrixHeaders: [
       "Dimension",
       "OpenClaw",
@@ -1697,7 +1695,7 @@ vapor claude`,
         "Budget & human Q&A",
         "Provider API spend alerts + chat replies in Telegram/Slack",
         "Token usage tracking + Telegram/Discord/Slack/CLI gateway",
-        "Cent-level fuel caps via Vapor Trail 0.2.0 + iPhone Forum answers",
+        "Daily fuel allowances and replies in Vapor Forum",
       ],
     ],
     sections: [
@@ -1719,7 +1717,7 @@ vapor claude`,
         heading: "Why repository engineering favors Vapor Missions over API gateways",
         paragraphs: [
           "Sustained multi-repository engineering burns tens of millions of cached input tokens per day. Running 100,000-token heartbeat turns over raw API keys forfeits the 10x to 58x subsidy built into $200 flat-rate coding plans (Claude Max, ChatGPT Pro, and Google AI Ultra), especially when 15-minute idle intervals expire 5-minute prompt caches.",
-          "Vapor runs unmodified claude, codex, and agy binaries inside isolated Git worktrees, enforces per-pass fuel allowances priced in cents by Vapor Trail 0.2.0, prevents overlapping edits through Vapor Forum task claims, and rotates live to your healthiest backup subscription when a 5-hour bar hits.",
+          "Vapor runs Claude Code, Codex, and Antigravity in Git worktrees. Set a daily fuel allowance for a Mission and estimate each pass. When a decision needs your input, the agent can ask in Vapor Forum.",
         ],
         codeBlock: {
           title: "mac-mini-stack.sh",
@@ -1727,8 +1725,8 @@ vapor claude`,
           code: `# Share isolated WebKit profiles with OpenClaw/Hermes via ClawHub
 npx clawhub@latest install vapor-browser
 
-# Run fuel-budgeted coding passes across pooled flat-rate subscriptions
-vapor pool import
+# Set the daily allowance and pass estimate in your project directory.
+vapor harness import
 vapor mission setup`,
         },
       },
@@ -1745,9 +1743,9 @@ vapor mission setup`,
           "Yes. Many engineers run OpenClaw or Hermes for chat triage and open-weight API workflows, install the vapor-browser skill from ClawHub so web automation stays inside isolated macOS WebKit profiles, and use Vapor Missions to run repository coding passes across pooled Claude Max, ChatGPT Pro, and AI Ultra subscriptions.",
       },
       {
-        question: "How does Vapor cap runaway spend on autonomous background runs?",
+        question: "What happens when a Mission spends more fuel than estimated?",
         answer:
-          "Every Vapor Mission defines an explicit fuel allowance in cents (1 fuel = $0.01 USD, measured locally by Vapor Trail 0.2.0 across four cache buckets) and pauses cleanly when its pass budget is spent or when it posts a blocking question to Vapor Forum.",
+          "The active pass can finish. Vapor waits to start the next pass until its estimate fits the available fuel. Vapor Trail measures usage at reference API rates (1 fuel = $0.01), so the allowance controls when work can start. Your provider sets the bill.",
       },
     ],
     relatedToolSlug: "subscription-pool-planner",
@@ -1972,7 +1970,7 @@ vapor codex   # launches on least-used Codex login & claims banked resets`,
         "Cost & transcript audit",
         "JSONL transcripts in ~/.gemini/antigravity-cli/brain/",
         "Opaque credit burn dashboard in account settings",
-        "Vapor Trail 0.2.0 prices agy, claude, & codex turns in cents locally",
+        "Vapor Trail estimates API costs from local usage records",
       ],
     ],
     sections: [
@@ -1989,14 +1987,14 @@ vapor codex   # launches on least-used Codex login & claims banked resets`,
         heading: "Running agy CLI alongside Claude Code and Codex in Vapor",
         paragraphs: [
           "Relying on any single IDE leaves you exposed to quota exhaustion and single-model blind spots during code review. Running agy inside Vapor lets you pair Antigravity's 1M-context Gemini 4 exploration with Claude Opus 5.5 architecture passes and Codex CLI's surgical test fixes.",
-          "Vapor Trail 0.2.0 also indexes ~/.gemini/antigravity-cli transcripts alongside ~/.claude and ~/.codex, pricing every cached and uncached turn in cents with zero prompt text stored on disk.",
+          "Vapor Trail indexes usage from Antigravity, Claude Code, and Codex on your machine. The default sync leaves out prompt text. Run vapor trail status to see how many metered calls it could price.",
         ],
         codeBlock: {
           title: "pool-antigravity-vapor.sh",
           lang: "bash",
-          code: `vapor pool import          # discovers claude, codex, and agy sign-ins
-vapor agy                  # launch Antigravity CLI through Vapor
-trail sync && trail status # price agy, claude, and codex logs in cents`,
+          code: `vapor harness import
+vapor agy
+vapor trail sync && vapor trail status`,
         },
       },
     ],
@@ -2167,9 +2165,9 @@ npm run test:dst           # Layer 3: deterministic fault simulation
         codeBlock: {
           title: "vapor-mac-and-tui.sh",
           lang: "bash",
-          code: `curl -fsSL https://github.com/vaportown/vapor-mac/releases/latest/download/install.sh | sh
-vapor daemon install && vapor pool import
-vapor   # full-screen TUI dashboard, or press Cmd+Shift+V in Vapor.app`,
+          code: `# On a fresh Mac, sign in to your clients before importing them.
+${MAC_HOST_SETUP}
+vapor`,
         },
       },
     ],
