@@ -15,6 +15,41 @@ const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
+async function checkTokenPrices(page) {
+  await page.locator('#calc-model').selectOption('gpt-6.2-sol');
+  const exact = page.locator('#calc-ctx-exact');
+  const inputRange = page.locator('#calc-ctx');
+  assert.equal(await exact.count(), 1, 'allow one-token changes at the Sol price boundary');
+  const perTurn = page.locator('#calc-turn-price');
+  await page.locator('#calc-cache').fill("0");
+  await page.locator('#calc-writes').fill("0");
+  await page.locator('#calc-out-exact').fill("1000");
+  assert.equal(await page.locator('#calc-out').inputValue(), '1000');
+  await exact.fill("272000");
+  assert.equal(await inputRange.inputValue(), "272000");
+  assert.equal(await perTurn.innerText(), "$0.554");
+  await exact.press('ArrowUp');
+  assert.equal(await exact.inputValue(), "272001");
+  assert.equal(await inputRange.inputValue(), "272001");
+  assert.equal(await perTurn.innerText(), "$1.103004");
+  assert.match(await page.locator('#calc-model option:checked').innerText(), /\$4\/\$15/);
+  await inputRange.press("ArrowLeft");
+  assert.equal(await exact.inputValue(), "272000");
+  assert.equal(await perTurn.innerText(), "$0.554");
+  await inputRange.press("ArrowRight");
+  for (const invalid of ["", "1.5", "1000001"]) {
+    await exact.fill(invalid);
+    assert.equal(await exact.getAttribute("aria-invalid"), "true");
+    assert.equal(await perTurn.innerText(), "$1.103004");
+    await exact.blur();
+    assert.equal(await exact.inputValue(), "272001");
+  }
+  await page.locator("#calc-model").selectOption("gpt-6.2-astra");
+  assert.equal(await perTurn.innerText(), "$4.412016");
+  await page.locator("#calc-model").selectOption("claude-opus-5-5");
+  assert.equal(await perTurn.innerText(), "$1.108004");
+}
+
 async function checkpoint(page, name) {
   if (!output) return;
   await mkdir(output, { recursive: true });
@@ -104,6 +139,8 @@ try {
   assert.match(example, /\$0\.083/);
   assert.match(example, /\$0\.420 all fresh/);
   assert.match(example, /Compared with \$100\/month/i);
+
+  await checkTokenPrices(page);
 
   // 2. Open MCP vs. CLI token estimator and toggle server checkboxes.
   await page.goto(`${origin}/tools/mcp-vs-cli-token-estimator`);
@@ -667,6 +704,8 @@ try {
   }
   await page.goto(`${origin}/tools/agent-cost-calculator`);
   await page.getByRole("heading", { level: 1 }).waitFor();
+  await checkTokenPrices(page);
+  await assertNoOverflow(page, "Exact token controls at 320px");
   await checkpoint(page, "05-calculator-phone.png");
 
   assert.deepEqual(errors, [], "Uncaught page errors on /tools or /compare/:slug.");

@@ -748,6 +748,8 @@
     "docs/plugins/index.html"
   ],
   "rex.placement": [
+    "docs/missions.md",
+    "docs/missions/index.html",
     "download.md",
     "download/index.html",
     "app.md",
@@ -1119,6 +1121,8 @@
     "blog/feed.xml"
   ],
   "cli.switch-report": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html",
     "docs/in-place-rotation.md",
     "docs/in-place-rotation/index.html"
   ],

@@ -272,7 +272,7 @@ vapor harness status`,
         heading: "Give the agent a standing brief",
         paragraphs: [
           "Ask the agent to check the guide with each new sound pack. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
-          `Run these commands on the machine that holds your project. Sign in to Claude Code, Codex, or Antigravity there. The local service uses [Rex](https://www.superlogical.com/rex/docs/installation) to open the setup conversation and run later passes.`,
+          `Run these commands on the machine that holds your project. Sign in to Claude Code, Codex, or Antigravity there. The local service uses [Rex](https://www.superlogical.com/rex/docs/installation) to open the setup conversation and run later passes. On a Mac, local Rex dispatch requires macOS 15 or later.`,
           `If Vapor is running, keep the service you have. Check \`vapor --version\` and skip to project setup. On a new host, install Vapor ${CLI_VERSION} for Apple silicon or Linux. The archive includes the CLI, the service, and Vapor Trail. Choose one startup command below. Leave the Linux process running and open another terminal on that host.`,
           "The Mission commands are available from Vapor 0.7.0. A host that runs Vapor 0.7.4 or later can show when a Mission has an answer and is waiting for fuel. For a shared pool on a paired device, check [host compatibility](#share).",
         ],
@@ -703,7 +703,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         id: "four-cache-tiers",
         heading: "Count each token once",
         paragraphs: [],
-        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 6, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTry GPT-6.2 Sol with fresh input, no cache use, and 1,000 output tokens. At 272,000 input tokens the request costs $0.554 at those rates. Add one input token and the estimate rises to $1.103004. All the input moves from $2 to $4 per million tokens, and the output moves from $10 to $15.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
+        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 6, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTo reproduce the change in the calculator, choose **GPT-6.2 Sol**. Set the cache hit rate and cache writes to 0%. Type `1000` in the output field and `272000` in the input field. **Per turn at this mix** should read $0.554.\n\nChange only the input to `272001`. The estimate rises to $1.103004. The higher rate applies to the whole call. All 272,001 input tokens move from $2 to $4 per million, and the 1,000 output tokens move from $10 to $15 per million.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
       },
       {
         id: "local-audit-and-pooling",
@@ -744,7 +744,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
 2. **Choose a harness.** Vapor looks for an eligible sign-in with the same provider first. Routing can allow a different provider if none is available.
 3. **Prepare the handoff.** Vapor writes a private JSON file under \`~/.local/state/vapor/handoffs\` and starts a replacement process.
 4. **Recheck the original.** ${ROTATION_CHECK}
-5. **Continue in the same pane.** After the switch, Vapor asks the replacement to read the handoff and sends any queued prompts in order.`,
+5. **Check the replacement.** Vapor tries to deliver the handoff and any queued prompts in order. If a prompt stays in the editor, inspect it before submitting it yourself.`,
       },
       {
         id: "what-carries-over",
@@ -800,7 +800,8 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
           ],
         },
         bullets: [
-          `In \`development.current.switches\` the [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L409-L416) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside the rate.`,
+          "A switch can leave the replacement waiting. A prompt left in the editor counts as a failure. After sending a prompt, Vapor looks for the replacement to start working. A wait for input or an idle editor ends that check. A later turn cannot confirm the earlier switch.",
+          `For the rate, read \`development.current.switches.failure.percent\`. The [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L409-L416) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside it.`,
           "The seven-day report holds up to 8,192 local observations. They stay out of sync and product analytics. Running `vapor health development off` stops capture and clears this history. Save any figures you need first.",
         ],
       },
@@ -1914,7 +1915,7 @@ args = ["mcp"]`,
             ],
             ["Notify me when a session needs my input", "A Vapor `task_lifecycle` plugin", "Filter for the `needs_you` transition."],
             [
-              "Distinguish a limit from a successful switch",
+              "Distinguish a limit from a change of harness",
               "Vapor events `limit_hit` and `handoff_committed`",
               "A limit can occur without an eligible replacement.",
             ],
@@ -1953,9 +1954,10 @@ args = ["mcp"]`,
       },
       {
         id: "combining-hooks-and-plugins",
-        heading: "Tell a limit from a successful switch",
+        heading: "What can a switch notification tell you?",
         paragraphs: [
-          "Suppose your script sends “Work resumed” as soon as Claude Code reports a limit. That message can arrive while the session is waiting for another subscription. Send it on `handoff_committed`. Use `limit_hit` for the earlier warning.",
+          "Use `limit_hit` for “This harness reached a limit.” Vapor might have no replacement. On `handoff_committed`, a hook can say “Vapor switched harnesses.” The new client may be waiting with an unsent prompt in its editor.",
+          "Check the replacement session for a submitted prompt and a response before reporting that work resumed. For totals across sessions, [read the local switch report](/docs/in-place-rotation#check-a-switch).",
           "Try the [plugin exercise](/docs/plugins#manifest-format) on a development host. If you created `quota-alert` there, keep that copy. Otherwise choose an unused name and run `vapor plugin new quota-alert --events limit_hit,handoff_committed` once. Read `run.sh` before running it. The generated script reads the event name from `VAPOR_EVENT`.",
           "Test the installed plugin first. The daemon gives it a snapshot of the pool. A log entry ending in `snapshot - -` tells you the program ran and wrote a file. It hasn’t seen a limit or a switch.",
         ],
@@ -1995,7 +1997,8 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
         heading: "Did someone see the question or answer it?",
         paragraphs: [
           "Acknowledging a question leaves the agent waiting. Answering it gives the agent a decision. If you want to act on the answer, test a disabled trigger against both events.",
-          "On a test host, find a question you’ve acknowledged and answered. Pick two entries with the same notification ID. Substitute their positions for 7 and 9 below, and use an unused trigger name. This exercise saves a disabled rule.",
+          "On a test host, use a question you’ve acknowledged and answered. To create an example in your own terminal, run `vapor ask --no-wait \"Which preset?\"`. Copy the returned `id`. Substitute it for `ID` in `vapor notification ack ID` and then `vapor notification answer ID --reply Lantern`.",
+          "In the event list, find `notification.acknowledged` and `notification.answered` for the same notification ID. Substitute their positions for 7 and 9 below. Pick an unused trigger name. The example saves a disabled rule.",
         ],
         codeBlocks: [
           {

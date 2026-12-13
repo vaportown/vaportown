@@ -62,8 +62,8 @@
   "cli.ask": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, notification_cli.rs requires a question with --forum and routes that branch to mission_checkpoint::ask during a Mission run. The excerpts distinguish naming the command from issuing a complete request.",
-    "fingerprint": "726ab4c1504bf46bf877c17bbe20937859ef30d686d66273beefed1c60ad14ef"
+    "evidence": "Vapor 0.7.26 rejects a blank question. The parser accepts a question with --forum alone and passes it to the Mission checkpoint. With --no-wait in the terminal example it returns a notification ID instead. Used that ID in the acknowledgement and answer on a disposable host.",
+    "fingerprint": "5d9c2a6ceaec14afc585287b45030d42b9b04bfcd6fab2e0afc5f84080d71004"
   },
   "cli.claude-reset": {
     "assessment": "supported",
@@ -182,8 +182,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With the 0.7.26 host the guide accepted a project under the source directory. A scratch directory outside it produced HTTP 400. Signaling the same release twice reserved 30 of 90 fuel once. The hourly example ran with both spare quota options. Reviewed the setup interview, saved Mission ID, and admission after an overrun. A balance of −100 requires 300 to reserve 200. The 0.7.0, 0.7.4, and 0.7.26 relay fixtures distinguished support for a Mission from editing a shared budget. The tutorial keeps its measured versions.",
-    "fingerprint": "04ef61310ce13d4c0203e1cab544471401cb761b3dd0fda45a30a129bb6da63c"
+    "evidence": "With the 0.7.26 host the guide accepted a project under the source directory. A scratch directory outside it produced HTTP 400. Signaling the same release twice reserved 30 of 90 fuel once. The hourly example ran with both spare quota options. Reviewed the setup interview, saved Mission ID, and admission after an overrun. A balance of −100 requires 300 to reserve 200. The 0.7.0, 0.7.4, and 0.7.26 relay fixtures distinguished support for a Mission from editing a shared budget. The tutorial keeps its measured versions. The guide includes the macOS 15 requirement when Rex dispatches locally.",
+    "fingerprint": "bdfa4c6ce160e88bf25b7bd83703089a7b9b9f0b3ee3655547df5adfdaf336f7"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In a temporary 0.7.26 home the health report began with capture off. Turned it on, queried it, and turned it off. Four empty windows had null percentages. Ran the release window calculation with three continuations, one failure, and two exhausted attempts. The failure rate was 25%. Two continuations and a withdrawal gave 0%. Two unconfirmed attempts gave null. Compared expiration, opt-out removal, and stale writers with the store tests.",
-    "fingerprint": "364e1b04b3faa286ab4663ee5f2f2a176ae0516053aa70fca87728fab557fb33"
+    "evidence": "In a temporary 0.7.26 home the health report began with capture off. Turned it on, queried it, and turned it off. Four empty windows had null percentages. Ran the release window calculation with three continuations, one failure, and two exhausted attempts. The failure rate was 25%. Two continuations and a withdrawal gave 0%. Two unconfirmed attempts gave null. Compared expiration, opt-out removal, and stale writers with the store tests. Compared delivery, the handoff event, and the next status in the terminal tests. LeftInEditor failed, typing withdrew the attempt, and an intervening wait kept later work from confirming it. A committed switch can leave an unsent prompt.",
+    "fingerprint": "30c4bdae7787214d1c79a778db426e9df377896d3ff976dba835b18720a7ba33"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -260,8 +260,8 @@
   "cli.trigger-test": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On a disposable 0.7.26 host, opening, acknowledging, snoozing, and answering left 1, 1, 1, and 0 unanswered. A disabled rule returned no_match on the acknowledgement and fire on the answer without adding a firing. Enabling it for a new answer saved user.answer-seen. An isolated exit 0 and exit 7 gave no_match and fire in the second example. Removed the sample rules with the disposable homes.",
-    "fingerprint": "f5944f1c01ff859f33be75af394007fcf287fb52fae3d2964d6747fb91fe2b71"
+    "evidence": "On a disposable 0.7.26 host, opening, acknowledging, snoozing, and answering left 1, 1, 1, and 0 unanswered. A disabled rule returned no_match on the acknowledgement and fire on the answer without adding a firing. Enabling it for a new answer saved user.answer-seen. An isolated exit 0 and exit 7 gave no_match and fire in the second example. Removed the sample rules with the disposable homes. Ran the preset question with --no-wait, acknowledged the returned ID, and answered Lantern. At positions 7 and 8 the disabled trigger gave no_match and fire. Its firing history stayed empty. The reader substitutes local positions.",
+    "fingerprint": "ca49ed66f9e4c154c35224ca3087324f148b97d00de8a8e297e23ba7e7614bc0"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -650,8 +650,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the Vapor 0.7.26 README with the 0.14.28 Mac requirement for macOS 15 for Rex dispatch. The release tests filled a spare slot before reusing an exited pane and opened another group for a fifth active session. With a cap of two, the third spilled. The local test server received the guide checkout via --cwd. Direct Claude Code and Codex commands in their own checkouts needed no pane.",
-    "fingerprint": "f1f853ef064292795b35a58c8f8d3b619f94c0513bb5e875d8ff2a155e0c8627"
+    "evidence": "Compared the Vapor 0.7.26 README with the 0.14.28 Mac requirement for macOS 15 for Rex dispatch. The release tests filled a spare slot before reusing an exited pane and opened another group for a fifth active session. With a cap of two, the third spilled. The local test server received the guide checkout via --cwd. Direct Claude Code and Codex commands in their own checkouts needed no pane. Verified the macOS 15 requirement for local pane dispatch in the Mission setup too.",
+    "fingerprint": "0cf9af36b7790564da6d4a52b78ca4bb8b1ed3abe47b04ba96f42fd7ba730973"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -866,8 +866,8 @@
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately.",
-    "fingerprint": "b59c0f2263f188bf06d0388092d46b198760de3d7eb49fa81daac5d5bd033680"
+    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate.",
+    "fingerprint": "d248bf444f1e0eb69aaafb85910dc9756bed9a723be270e8150b596636f499d1"
   },
   "work.field": {
     "assessment": "supported",

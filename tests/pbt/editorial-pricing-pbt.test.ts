@@ -154,6 +154,24 @@ it("changes both input and output rates only above the published GPT tier", () =
   }
 });
 
+it("prices whole calls at the selected input tier for exact token counts", () => {
+  fc.assert(fc.property(
+    fc.oneof(fc.constantFrom(272_000, 272_001), fc.integer({ min: 1_000, max: 1_000_000 })),
+    fc.integer({ min: 100, max: 128_000 }),
+    (size, output) => {
+      for (const [modelId, factor] of [["gpt-6.2-sol", 1], ["gpt-6.2-astra", 4]] as const) {
+        const result = computeAgentCostEstimate({
+          modelId, turnsPerDay: 1, activeDaysPerMonth: 1,
+          contextTokensPerTurn: size, outputTokensPerTurn: output, cacheHitPct: 0, cacheSeedSharePct: 0,
+        });
+        const cost = size > 272_000 ? 4 * size + 15 * output : 2 * size + 10 * output;
+        assert.equal(Math.round(result.blendedTurnUsd * 1_000_000), factor * cost);
+        assert.equal(result.isLongContext, size > 272_000);
+      }
+    },
+  ));
+});
+
 it("uses the published base rate for untiered models and treats unsupported cache writes as fresh input", () => {
   fc.assert(fc.property(fc.integer({ min: 200_001, max: 1_000_000 }), (context) => {
     const opus = cost("claude-opus-5-5", context);

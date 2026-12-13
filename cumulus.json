@@ -4418,7 +4418,7 @@
     },
     "trail.tiers": {
       "statement": "The December 6 calculator uses a higher rate for GPT-6.2 Sol and Astra above 272,000 input tokens. The selected Opus and Fable rows have no such tier. A reference rate is separate from subscription quota.",
-      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Compare one call with an aggregate that crosses the same threshold. Inspect guides for claims that a larger request doubles quota use or that all models use one tier.",
+      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Compare one call with an aggregate that crosses the same threshold. Inspect guides for claims that a larger request doubles quota use or that all models use one tier. Enter the exact two input counts in the calculator with no cache and 1,000 output tokens. Compare selected rates, the per-turn values, and keyboard edits on desktop and phone.",
       "maxAgeDays": 180,
       "sources": [
         {
@@ -4435,6 +4435,21 @@
         },
         {
           "path": "apps/web/src/data/tools/rates.ts"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "function formatUsd(value: number, decimals = 0, precision = decimals): string {",
+            "end": "function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "const rates = ratesFor(m, contextTokens);"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "{formatUsd(estimate.blendedTurnUsd, 3, 6)}"
         }
       ],
       "terms": [
@@ -4452,7 +4467,10 @@
         "2x long-context",
         "rate tier",
         "rates double above",
-        "2x quota"
+        "2x quota",
+        "Per turn at this mix",
+        "To reproduce the change in the calculator",
+        "The higher rate applies to the whole call"
       ]
     },
     "cli.forum": {
@@ -6400,7 +6418,8 @@
         "Starting a Rex pane requires",
         "With Rex on macOS 15",
         "A Rex tab holds up to four panes",
-        "Opening a pane from the menu bar also requires Rex"
+        "Opening a pane from the menu bar also requires Rex",
+        "local Rex dispatch requires macOS 15"
       ],
       "terms": [
         "four panes",
@@ -6410,7 +6429,7 @@
         "exited pane",
         "Rex tab"
       ],
-      "review": "Compare Mac requirements with the two tagged READMEs. Check the default, a smaller cap, spare slots, an exited pane, and the fifth dispatch using vapor-core dispatch tests. Compare app and CLI examples with the placement code.",
+      "review": "Compare Mac requirements with the two tagged READMEs. Check the default, a smaller cap, spare slots, an exited pane, and the fifth dispatch using vapor-core dispatch tests. Compare app and CLI examples with the placement code. Check the setup host requirement in the Mission guide.",
       "maxAgeDays": 90
     },
     "rex.rules": {
@@ -9353,8 +9372,8 @@
       "review": "Run the two-subscription example through the release ranking, fuel, and lease functions. Hold weekly reset times equal. Check 89% and 90% short usage, then 79% and 80% weekly usage with both the default reserve and 10 fuel. Check the tier as well as the subscription. Compare the source, Markdown, feeds, and page."
     },
     "cli.switch-report": {
-      "statement": "The local health report separates switch outcomes. Its failure fraction uses failures plus continuations as the denominator. Disabling development capture removes local observations.",
-      "review": "Check an empty home. Read the default, enable capture, query again, then turn it off in the disposable home. Check the report calculation with three continuations and one failure, a withdrawal, exhaustion, and an empty denominator. Compare retention and removal with local store tests.",
+      "statement": "The local health report separates switch outcomes. Its failure fraction uses failures plus continuations as the denominator. Disabling development capture removes local observations. The committed event identifies the harness change. A blocked prompt can leave the switch failed or unconfirmed. Continuation needs evidence of work after delivery.",
+      "review": "Check an empty home. Read the default, enable capture, query again, then turn it off in the disposable home. Check the report calculation with three continuations and one failure, a withdrawal, exhaustion, and an empty denominator. Compare retention and removal with local store tests. Compare the limit, commit event, and first subsequent status with the terminal and health fixtures. Check a submitted prompt, an unsent draft, an idle editor, and a delayed working status. Verify the full JSON path.",
       "sources": [
         {
           "repository": "vapor",
@@ -9412,6 +9431,30 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "timing.delivery(delivery);",
+            "end": "self.emit_event(PoolEvent::HandoffCommitted(receipt.clone()));"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/health.rs",
+          "range": {
+            "start": "fn delivery(&mut self, delivery: PromptDelivery) {",
+            "end": "self.interrupted.unwrap_or(SwitchOutcome::Unconfirmed),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/health.rs",
+          "range": {
+            "start": "fn observe(&mut self, event: &PoolEvent, now: Instant) {",
+            "end": "self.activity(working.then(|| Activity::observed(detail.as_deref())), now);"
+          }
         }
       ],
       "mentions": [
@@ -9424,7 +9467,13 @@
         "Four switches reached",
         "Both completed switches",
         "Neither switch has a confirmed",
-        "8,192 local observations"
+        "8,192 local observations",
+        "A switch can leave the replacement waiting",
+        "Vapor switched harnesses",
+        "Check the replacement session for a submitted prompt",
+        "read the local switch report",
+        "Vapor tries to deliver the handoff",
+        "After sending a prompt, Vapor looks for"
       ],
       "terms": [
         "vapor health development",
@@ -9434,7 +9483,7 @@
     },
     "cli.trigger-test": {
       "statement": "Testing a disabled trigger on a previous event returns a decision and creates no firing. Acknowledging a notification and answering it are distinct events.",
-      "review": "Open and acknowledge a disposable question, snooze, answer it, and inspect the counts and the ordered events. Run the disabled trigger against both positions. Inspect firings before and after enabling it, including a new answer. Remove the fixture rule.",
+      "review": "Open and acknowledge a disposable question, snooze, answer it, and inspect the counts and the ordered events. Run the disabled trigger against both positions. Inspect firings before and after enabling it, including a new answer. Remove the fixture rule. Run the sample question, acknowledgement, and text answer in a new disposable home. Use the event positions printed on that host.",
       "sources": [
         {
           "repository": "vapor",
@@ -9476,6 +9525,10 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/notification_cli.rs"
         }
       ],
       "mentions": [
@@ -9488,7 +9541,10 @@
         "The answer would match",
         "Testing left the history empty",
         "vapor event ls --type notification.",
-        "A trigger responds to an event"
+        "A trigger responds to an event",
+        "Which preset?",
+        "vapor notification ack ID",
+        "vapor notification answer ID"
       ],
       "terms": [
         "vapor trigger test",

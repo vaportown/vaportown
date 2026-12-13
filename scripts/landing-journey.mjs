@@ -631,6 +631,8 @@ try {
       assert.match(await guide.innerText(), /skips lines over 2 MiB/);
       assert.match(await guide.innerText(), /separate copy of the log intact/);
       assert.match(await guide.innerText(), /no messages/);
+      assert.match(await guide.innerText(), /development\.current\.switches\.failure\.percent/);
+      assert.match(await guide.innerText(), /left in the editor/);
       const handoff = guide.locator(".doc-table-wrap").first();
       assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
       assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");
