@@ -10,6 +10,9 @@ function reading(from: BlogNavItem, article: BlogNavItem, href: string, title: s
 
 // A next action and a related explanation, independent of publication order.
 const links = new Map([
+  reading(posts.SUBSCRIPTION_YIELDS_ARTICLE, posts.PRICING_ARTICLE,
+    "/tools/agent-cost-calculator", "Price your own workload",
+    "Vary the input, output, and cache counts for one request."),
   reading(posts.ABOVE_ARTICLE, posts.REX_ARTICLE,
     "/compare", "Compare coding tools by the job they do",
     "Start with the part you want to keep when an agent stops."),

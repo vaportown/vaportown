@@ -11,6 +11,16 @@ export interface BlogNavItem {
   readonly title: string;
 }
 
+export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
+  slug: "subscription-yield-measured-locally",
+  title: "How much usage a coding agent subscription actually buys",
+  dek: "A living field record comparing 1.90 million local Claude Code, Codex, and Antigravity calls against SemiAnalysis's modeled subscription ceilings.",
+  category: "Token economics",
+  publishedAt: "2026-12-13",
+  readingMinutes: 6,
+  indexable: true,
+};
+
 export const ABOVE_ARTICLE: BlogNavItem = {
   slug: "above-the-harness",
   title: "Above the harness",
@@ -222,6 +232,7 @@ export const ELECTRONIC_MUSIC_SYNTHESIS_ARTICLE: BlogNavItem = {
 };
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
+  SUBSCRIPTION_YIELDS_ARTICLE,
   ABOVE_ARTICLE,
   PLATFORMS_ARTICLE,
   SPECS_ARTICLE,

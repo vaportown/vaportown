@@ -67,6 +67,7 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
 import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
+import { POST_SUBSCRIPTION_YIELDS } from "./post-subscription-yields";
 import { POST_ABOVE } from "./post-above";
 import { POST_PLATFORMS } from "./post-platforms";
 import { POST_SPECS } from "./post-specs";
@@ -87,6 +88,7 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_SUBSCRIPTION_YIELDS,
   POST_ABOVE,
   POST_PLATFORMS,
   POST_SPECS,
