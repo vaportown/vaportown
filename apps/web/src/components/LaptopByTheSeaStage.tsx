@@ -762,8 +762,10 @@ export function LaptopByTheSeaStage() {
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
+    let contextLost = false;
     const onContextLost = (e: Event) => {
       e.preventDefault();
+      contextLost = true;
       void trackEvent("webgl_context_lost", { stage_type: "laptop-by-sea" });
     };
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
@@ -824,37 +826,53 @@ export function LaptopByTheSeaStage() {
       uCloudSkyTex: { value: cloudLab?.outputTexture ?? null },
       uExposureLin: { value: 0.86 },
     };
-    const skyGeo = new THREE.PlaneGeometry(2, 2);
-    const skyMat = new THREE.ShaderMaterial({
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = vec4(position.xy, 0.9999, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform sampler2D uCloudSkyTex;
-        uniform float uExposureLin;
-        varying vec2 vUv;
-        void main() {
-          vec3 srgb = texture2D(uCloudSkyTex, vUv).rgb;
-          // Invert display gamma + undo post-process exposure so Cloud Lab's exact
-          // film-mapped clouds & shafts pass cleanly through LeonidaPostPipeline.
-          vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.12));
-          vec3 hdr = lin / max(1.0 - lin * 0.82, 0.08);
-          gl_FragColor = vec4(hdr / max(uExposureLin, 0.25), 1.0);
-        }
-      `,
-      uniforms: cloudQuadUniforms,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
+    const skyGeo = cloudLab
+      ? new THREE.PlaneGeometry(2, 2)
+      : new THREE.SphereGeometry(2400, 40, 24);
+    const skyMat = cloudLab
+      ? new THREE.ShaderMaterial({
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy, 0.9999, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uCloudSkyTex;
+            uniform float uExposureLin;
+            varying vec2 vUv;
+            void main() {
+              vec3 srgb = texture2D(uCloudSkyTex, vUv).rgb;
+              // Invert display gamma + undo post-process exposure so Cloud Lab's exact
+              // film-mapped clouds & shafts pass cleanly through LeonidaPostPipeline.
+              vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.12));
+              vec3 hdr = lin / max(1.0 - lin * 0.82, 0.08);
+              gl_FragColor = vec4(hdr / max(uExposureLin, 0.25), 1.0);
+            }
+          `,
+          uniforms: cloudQuadUniforms,
+          depthTest: false,
+          depthWrite: false,
+          toneMapped: false,
+        })
+      : new THREE.ShaderMaterial({
+          glslVersion: THREE.GLSL3,
+          vertexShader: LEONIDA_SKY_VERT,
+          fragmentShader: LEONIDA_SKY_FRAG,
+          uniforms: skyUniforms,
+          side: THREE.BackSide,
+          depthWrite: false,
+        });
     const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-    skyMesh.frustumCulled = false;
+    skyMesh.frustumCulled = !cloudLab;
     skyMesh.renderOrder = 0;
     scene.add(skyMesh);
+
+    const cloudLightVec = new THREE.Vector3();
+    const cloudMoonVec = new THREE.Vector3();
+    const cloudMoonSunVec = new THREE.Vector3(0.68, 0.42, 0.6).normalize();
+    const cloudPoleVec = new THREE.Vector3(0, 1, 0);
 
     const starGeo = buildAllSkyStarGeometry();
     const starUniforms = {
@@ -1105,6 +1123,7 @@ export function LaptopByTheSeaStage() {
       (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
 
     const renderFrame = (dtMs: number) => {
+      if (contextLost || renderer.getContext().isContextLost()) return;
       let weatherChanged = false;
       if (syncedOverrideRev !== overrideRevisionRef.current) {
         curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
@@ -1293,17 +1312,15 @@ export function LaptopByTheSeaStage() {
       oceanUniforms.uCamXZ.value.set(camera.position.x, camera.position.z);
 
       if (cloudLab) {
-        const activeLightVec = new THREE.Vector3(lightDir[0], lightDir[1], lightDir[2]).normalize();
-        const moonVec = new THREE.Vector3(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]).normalize();
-        const moonSunVec = new THREE.Vector3(0.68, 0.42, 0.6).normalize();
-        const poleVec = new THREE.Vector3(0, 1, 0);
+        cloudLightVec.set(lightDir[0], lightDir[1], lightDir[2]).normalize();
+        cloudMoonVec.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]).normalize();
         cloudLab.render(renderer, camera, {
           preset: cloudRef.current,
           seed: moodSpec.defaultSeed,
-          lightDir: activeLightVec,
-          moonDir: moonVec,
-          moonSunDir: moonSunVec,
-          poleDir: poleVec,
+          lightDir: cloudLightVec,
+          moonDir: cloudMoonVec,
+          moonSunDir: cloudMoonSunVec,
+          poleDir: cloudPoleVec,
           celToWorld: eqToLocalMat,
           rig: moodSpec.cloudRig,
           nightFactor: solar.nightFactor,
@@ -1313,6 +1330,8 @@ export function LaptopByTheSeaStage() {
         });
         cloudQuadUniforms.uCloudSkyTex.value = cloudLab.outputTexture;
         cloudQuadUniforms.uExposureLin.value = exposureLin;
+      } else {
+        skyMesh.position.copy(camera.position);
       }
 
       renderer.setRenderTarget(postPipeline.sceneRT);

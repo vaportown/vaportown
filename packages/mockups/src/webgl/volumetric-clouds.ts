@@ -920,7 +920,11 @@ export function createVolumetricClouds(
   softwareRenderer: boolean,
 ): VolumetricCloudsAssembly | null {
   const rawGl = renderer.getContext();
-  if (typeof WebGL2RenderingContext === "undefined" || !(rawGl instanceof WebGL2RenderingContext)) {
+  if (
+    typeof WebGL2RenderingContext === "undefined" ||
+    !(rawGl instanceof WebGL2RenderingContext) ||
+    rawGl.isContextLost()
+  ) {
     return null;
   }
   const gl = rawGl;
@@ -937,14 +941,19 @@ export function createVolumetricClouds(
     : [96, 72, 96];
 
   const resources: Array<() => void> = [];
+  const releaseAll = (): void => {
+    for (const release of resources.splice(0)) release();
+  };
   const makeProgram = (fragment: string, name: string): UniformSetter => {
-    const prog = gl.createProgram()!;
+    const prog = gl.createProgram();
+    if (!prog) throw new Error(`VolumetricClouds ${name} failed to create program`);
     resources.push(() => gl.deleteProgram(prog));
     for (const [type, src] of [
       [gl.VERTEX_SHADER, FULLSCREEN_VERT],
       [gl.FRAGMENT_SHADER, fragment],
     ] as const) {
-      const sh = gl.createShader(type)!;
+      const sh = gl.createShader(type);
+      if (!sh) throw new Error(`VolumetricClouds ${name} failed to create shader`);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
@@ -982,64 +991,23 @@ export function createVolumetricClouds(
     };
   };
 
-  const bakeNoiseProg = makeProgram(NOISE_BAKE_FRAG, "Noise");
-  const prepareProg = makeProgram(
-    `${GLSL_HEADER}#define BUILD_FIELD\n${VOLUME_SHARED_GLSL}${BAKE_BODY_GLSL}`,
-    "Structure",
-  );
-  const illuminateProg = makeProgram(
-    `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${BAKE_BODY_GLSL}`,
-    "Sunlight",
-  );
-  const traceProg = makeProgram(
-    `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${TRACE_BODY_GLSL}`,
-    "Trace",
-  );
-  const finishProg = makeProgram(FINISH_FRAG, "Finish");
-
-  const vao = gl.createVertexArray()!;
-  resources.push(() => gl.deleteVertexArray(vao));
+  let bakeNoiseProg: UniformSetter;
+  let prepareProg: UniformSetter;
+  let illuminateProg: UniformSetter;
+  let traceProg: UniformSetter;
+  let finishProg: UniformSetter;
+  let vao: WebGLVertexArrayObject;
+  let cellsVol: { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] };
+  let formVol: { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] };
+  let fieldVol: { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] };
+  let lightVol: { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] };
+  let layersFb: WebGLFramebuffer;
+  let traceTargets: Array<{ readonly fb: WebGLFramebuffer; readonly tex: WebGLTexture }>;
+  let outputTarget: THREE.WebGLRenderTarget;
 
   const V = gl.TEXTURE_3D;
   const T = gl.TEXTURE_2D;
   const F = gl.FRAMEBUFFER;
-
-  const createTex = (
-    target: number,
-    mips: boolean,
-    repeat = false,
-  ): WebGLTexture => {
-    const tex = gl.createTexture()!;
-    resources.push(() => gl.deleteTexture(tex));
-    gl.bindTexture(target, tex);
-    gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-    gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap);
-    gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap);
-    if (target === V) gl.texParameteri(target, gl.TEXTURE_WRAP_R, wrap);
-    return tex;
-  };
-
-  const createVolume = (
-    size: readonly [number, number, number],
-    format: number,
-    mips: boolean,
-    repeat = false,
-  ): { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] } => {
-    const tex = createTex(V, mips, repeat);
-    const levels = mips ? 1 + Math.floor(Math.log2(Math.max(...size))) : 1;
-    gl.texStorage3D(V, levels, format, size[0], size[1], size[2]);
-    return { tex, size };
-  };
-
-  const cellsVol = createVolume([noiseN, noiseN, noiseN], gl.RGBA8, false, true);
-  const formVol = createVolume(formGrid, gl.R8, false, false);
-  const fieldVol = createVolume(shapeSize, gl.RG8, true, false);
-  const lightVol = createVolume(lightSize, gl.RGBA8, true, false);
-
-  const layersFb = gl.createFramebuffer()!;
-  resources.push(() => gl.deleteFramebuffer(layersFb));
   const attachments = [
     gl.COLOR_ATTACHMENT0,
     gl.COLOR_ATTACHMENT1,
@@ -1047,33 +1015,96 @@ export function createVolumetricClouds(
     gl.COLOR_ATTACHMENT3,
   ];
 
-  // Ping-pong trace targets (with mipmaps for transmittance radial light shafts)
-  const traceTargets = [0, 1].map(() => {
-    const fb = gl.createFramebuffer()!;
-    const tex = createTex(T, true, false);
-    resources.push(() => gl.deleteFramebuffer(fb));
-    gl.bindFramebuffer(F, fb);
-    gl.framebufferTexture2D(F, gl.COLOR_ATTACHMENT0, T, tex, 0);
-    return { fb, tex };
-  });
+  try {
+    bakeNoiseProg = makeProgram(NOISE_BAKE_FRAG, "Noise");
+    prepareProg = makeProgram(
+      `${GLSL_HEADER}#define BUILD_FIELD\n${VOLUME_SHARED_GLSL}${BAKE_BODY_GLSL}`,
+      "Structure",
+    );
+    illuminateProg = makeProgram(
+      `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${BAKE_BODY_GLSL}`,
+      "Sunlight",
+    );
+    traceProg = makeProgram(
+      `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${TRACE_BODY_GLSL}`,
+      "Trace",
+    );
+    finishProg = makeProgram(FINISH_FRAG, "Finish");
 
-  // Final output target wrapped as a Three.js WebGLRenderTarget so Three.js
-  // materials (SkyDome / Ocean / Stars) can sample it directly with zero copies.
-  const outputTarget = new THREE.WebGLRenderTarget(320, 180, {
-    minFilter: THREE.LinearFilter,
-    magFilter: THREE.LinearFilter,
-    format: THREE.RGBAFormat,
-    type: THREE.UnsignedByteType,
-    depthBuffer: false,
-    stencilBuffer: false,
-    generateMipmaps: false,
-  });
-  outputTarget.texture.colorSpace = THREE.SRGBColorSpace;
-  resources.push(() => outputTarget.dispose());
+    const createdVao = gl.createVertexArray();
+    if (!createdVao) throw new Error("VolumetricClouds failed to create VAO");
+    vao = createdVao;
+    resources.push(() => gl.deleteVertexArray(vao));
 
-  // Initialize outputTarget's underlying WebGLTexture inside Three.js
-  renderer.setRenderTarget(outputTarget);
-  renderer.setRenderTarget(null);
+    const createTex = (
+      target: number,
+      mips: boolean,
+      repeat = false,
+    ): WebGLTexture => {
+      const tex = gl.createTexture();
+      if (!tex) throw new Error("VolumetricClouds failed to create texture");
+      resources.push(() => gl.deleteTexture(tex));
+      gl.bindTexture(target, tex);
+      gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+      gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap);
+      gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap);
+      if (target === V) gl.texParameteri(target, gl.TEXTURE_WRAP_R, wrap);
+      return tex;
+    };
+
+    const createVolume = (
+      size: readonly [number, number, number],
+      format: number,
+      mips: boolean,
+      repeat = false,
+    ): { readonly tex: WebGLTexture; readonly size: readonly [number, number, number] } => {
+      const tex = createTex(V, mips, repeat);
+      const levels = mips ? 1 + Math.floor(Math.log2(Math.max(...size))) : 1;
+      gl.texStorage3D(V, levels, format, size[0], size[1], size[2]);
+      return { tex, size };
+    };
+
+    cellsVol = createVolume([noiseN, noiseN, noiseN], gl.RGBA8, false, true);
+    formVol = createVolume(formGrid, gl.R8, false, false);
+    fieldVol = createVolume(shapeSize, gl.RG8, true, false);
+    lightVol = createVolume(lightSize, gl.RGBA8, true, false);
+
+    const createdLayersFb = gl.createFramebuffer();
+    if (!createdLayersFb) throw new Error("VolumetricClouds failed to create framebuffer");
+    layersFb = createdLayersFb;
+    resources.push(() => gl.deleteFramebuffer(layersFb));
+
+    traceTargets = [0, 1].map(() => {
+      const fb = gl.createFramebuffer();
+      if (!fb) throw new Error("VolumetricClouds failed to create trace framebuffer");
+      const tex = createTex(T, true, false);
+      resources.push(() => gl.deleteFramebuffer(fb));
+      gl.bindFramebuffer(F, fb);
+      gl.framebufferTexture2D(F, gl.COLOR_ATTACHMENT0, T, tex, 0);
+      return { fb, tex };
+    });
+
+    outputTarget = new THREE.WebGLRenderTarget(320, 180, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      depthBuffer: false,
+      stencilBuffer: false,
+      generateMipmaps: false,
+    });
+    outputTarget.texture.colorSpace = THREE.SRGBColorSpace;
+    resources.push(() => outputTarget.dispose());
+
+    renderer.setRenderTarget(outputTarget);
+    renderer.setRenderTarget(null);
+  } catch {
+    releaseAll();
+    renderer.resetState();
+    return null;
+  }
 
   const drawTri = (): void => {
     gl.bindVertexArray(vao);
@@ -1135,14 +1166,16 @@ export function createVolumetricClouds(
   const celArr = new Float32Array(9);
   const tmpSunCloud = new THREE.Vector3();
   const tmpProj = new THREE.Vector3();
+  const drawSizeVec = new THREE.Vector2();
 
   const render = (
     threeRenderer: THREE.WebGLRenderer,
     camera: THREE.PerspectiveCamera,
     params: CloudRenderParams,
   ): void => {
+    if (gl.isContextLost()) return;
     const spec = CLOUD_PRESETS[params.preset];
-    const drawSize = threeRenderer.getDrawingBufferSize(new THREE.Vector2());
+    const drawSize = threeRenderer.getDrawingBufferSize(drawSizeVec);
     const scale = softwareRenderer ? 0.34 : qualityTier === "high" ? 0.56 : 0.45;
     const w = Math.max(160, Math.min(960, Math.round(drawSize.x * scale)));
     const h = Math.max(90, Math.min(540, Math.round(drawSize.y * scale)));
@@ -1168,13 +1201,13 @@ export function createVolumetricClouds(
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.SCISSOR_TEST);
     gl.colorMask(true, true, true, true);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 
     // 1. CPU ellipsoidal scaffold (only when preset or seed changes)
     const nextFormKey = `${params.preset}:${params.seed}`;
     if (nextFormKey !== formKey) {
       const scaffold = buildCloudScaffold(params.preset, params.seed, formGrid);
       offset = scaffold.offset;
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(V, formVol.tex);
       gl.texSubImage3D(
@@ -1190,6 +1223,7 @@ export function createVolumetricClouds(
         gl.UNSIGNED_BYTE,
         scaffold.data,
       );
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       formKey = nextFormKey;
     }
 
@@ -1379,7 +1413,7 @@ export function createVolumetricClouds(
   };
 
   const dispose = (): void => {
-    for (const release of resources.splice(0)) release();
+    releaseAll();
   };
 
   return {
