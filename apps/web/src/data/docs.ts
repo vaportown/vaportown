@@ -325,8 +325,8 @@ vapor mission list` },
         id: "route",
         heading: "Choose models for the work",
         paragraphs: [
-          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine tasks have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
-          "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. An explicit provider choice takes precedence for ordinary tasks. A Mission can change work class at a checkpoint.",
+          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine work have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
+          "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. With `vapor claude` or `vapor codex`, you choose the first client. When you send a prompt to Rex, [project rules](/tools/routing-toml-simulator) can affect that choice. A Mission can change work class at a checkpoint.",
         ],
         bullets: [
           "Taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
@@ -692,13 +692,13 @@ vapor-browser run tab_1 check-staging`,
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          "Vapor takes user and assistant messages from the available transcript. With a short or unreadable log, the list can be shorter or empty. The handoff gives the next client context to continue. It cannot restore the previous client’s in-memory state.",
+          "Two Codex sessions can share a folder. Vapor uses the [active conversation](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L3609-L3630) to select the log. Without a match, the handoff can have terminal output and no messages. If a selected log disappears before Vapor can read it, preparing the handoff can fail.",
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
           rows: [
-            ["Codex to Codex", "Vapor can stage a copy of the native Codex log when it finds one."],
-            ["Codex to another provider", "The handoff can carry recent messages. Vapor skips the native Codex copy."],
+            ["Codex to Codex", "Vapor can copy the log for the active conversation. The file can contain more than the 20 messages in the JSON."],
+            ["Codex to another provider", "The handoff can include recent messages. The native Codex log stays with Codex."],
             ["Claude Code to a replacement", "Vapor can stage a copy of the Claude transcript when it finds one, even for a different provider."],
           ],
         },
@@ -715,14 +715,15 @@ vapor-browser run tab_1 check-staging`,
         id: "what-does-not-switch",
         heading: "Which clients trigger a switch",
         paragraphs: [
-          "The screen detector recognizes Claude Code and Codex quota stops. With vapor agy, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
+          "Vapor recognizes Claude Code and Codex quota stops on screen. With Codex, it can also detect a recent quota failure in the active session log while the client is idle. It [checks the failure again](/blog/rex-and-the-layer-above-the-harness) before switching. With `vapor agy`, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
         ],
       },
       {
         id: "watching",
         heading: "Keep the handoff private",
         paragraphs: [
-          "Treat the handoff and any staged transcript as sensitive. The JSON can include your latest prompt, up to 80 lines of terminal output, and local paths. It can record the original transcript path even when Vapor skips the native copy.",
+          "The handoff can contain your latest prompt, up to 80 lines of terminal output, and local paths. Even a handoff to a different provider can record the source transcript’s path. A managed Codex profile omits that path from the transcript metadata.",
+          "The [Codex reader](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-providers/src/codex.rs#L157-L189) skips lines over 2 MiB when selecting messages. It can read the next line. That size limit leaves the separate copy of the log intact. Keep both files private.",
           "To inspect available harnesses without printing the handoff, run these commands in a second terminal.",
         ],
         terminal: {
@@ -741,7 +742,7 @@ vapor-browser run tab_1 check-staging`,
     eyebrow: "Rex dispatch",
     title: "Sending tasks into Rex",
     description:
-      "Route dispatched prompts into 2×2 Superlogical Rex panes, reclaim exited slots automatically, and customize placement with routing.toml or plugins.",
+      "Send a prompt to a Rex pane, choose a project and working directory, and check whether a launch succeeded after a lost reply.",
     sections: [
       {
         id: "rex-relationship",
@@ -757,7 +758,7 @@ vapor-browser run tab_1 check-staging`,
       },
       {
         id: "deterministic-routing",
-        heading: "Deterministic 2×2 pane placement",
+        heading: "Choose a project, window, and pane",
         paragraphs: [
           "A project can have several windows, each with its own panes. A window groups related work. A pane runs a session. Inspect the working directory before asking two agents to edit the same project.",
         ],
@@ -771,11 +772,38 @@ vapor-browser run tab_1 check-staging`,
           {
             title: "dispatch.sh",
             lang: "bash",
-            code: `vapor dispatch --project api "tighten the retry tests"
-vapor dispatch "@api audit the websocket backoff"
-vapor dispatch --provider codex --cwd ~/src/web "polish the settings page"
+            code: `vapor dispatch --project api --cwd "$PWD" "Find the retry tests and report which ones cover timeouts. Leave the files unchanged."
 vapor sessions`,
           },
+        ],
+      },
+      {
+        id: "launch-receipt",
+        heading: "Check a launch after a lost reply",
+        paragraphs: [
+          "Suppose a script asks Rex to open a pane and the connection closes before the script sees a reply. Sending the prompt again could start a second agent. A launch receipt lets the script ask what happened to the first request.",
+          "On a local host with [launch receipts](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/guide.md#check-where-you-are), run the first example outside a Vapor session. Save the prompt in `prompt.txt`. Use a separate directory for each launch. The examples read the [local host ID](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-providers/src/host_identity.rs#L11-L14) that the daemon creates on first start. Selecting Codex requires support for provider receipts.",
+        ],
+        codeBlocks: [
+          {
+            title: "Start one session with a new request ID",
+            lang: "bash",
+            code: `host=$(cat ~/.config/vapor/host-id) &&
+  request=$(openssl rand -hex 16) &&
+  (set -C && printf '%s\\n' "$request" > launch.id) &&
+  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json < prompt.txt`,
+          },
+          {
+            title: "Look up that launch without opening another pane",
+            lang: "bash",
+            code: `host=$(cat ~/.config/vapor/host-id) &&
+  request=$(cat launch.id) &&
+  vapor dispatch --provider codex --host "$host" --request-id "$request" --prompt-stdin --json --check-receipt < prompt.txt`,
+          },
+        ],
+        bullets: [
+          "The first example saves a 32-digit lowercase hexadecimal ID. The shell’s `set -C` option stops the command if `launch.id` already exists. If the reply goes missing, run only the lookup with the original host, ID, options, and prompt. Keep the initial provider even if the session switched clients.",
+          "Without a receipt, the outcome is unknown. Inspect `vapor sessions` and the Rex panes on that host before starting another session. A receipt can confirm a launch. Check the session itself for the result of the work.",
         ],
       },
       {
@@ -783,7 +811,7 @@ vapor sessions`,
         heading: "Routing rules and capability hooks",
         paragraphs: [
           "Create `~/.config/vapor/routing.toml` (or `routing.json`) to customize placement. Every field in a rule must match, and the first matching rule wins.",
-          "For example, dispatching “Check migration 17” in `my-app` selects the database window and Codex under the policy below. The same prompt in another project misses the rule. A matching rule can replace an explicit provider. [Try different prompts](/tools/routing-toml-simulator).",
+          "For a dispatch with a prompt on the command line, sending “Check migration 17” in `my-app` selects the database window and Codex under the policy below. The same prompt in another project misses the rule. A matching rule can replace the provider you requested on that command. [Try different prompts](/tools/routing-toml-simulator).",
         ],
         codeBlocks: [
           {
@@ -810,7 +838,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          "Custom buckets run before built-in ones. A `route_dispatch` plugin can override the result. See [the routing reference](https://github.com/vaportown/vapor/blob/v0.7.24/docs/programmable-routing.md) for available keys and timeouts.",
+          "Custom buckets run before built-in ones. A `route_dispatch` plugin can override the result. See [the routing reference](https://github.com/vaportown/vapor/blob/v0.7.25/docs/programmable-routing.md) for available keys and timeouts.",
           "A `select_account` plugin returns an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -1115,7 +1143,7 @@ Open      Ask the owner before changing the public error format`,
         id: "layered-guardrails-in-vapor",
         heading: "Choose who answers a prompt that reaches Vapor",
         paragraphs: [
-          "The [Vapor wrapper](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/src/guide.md) handles the launch question separately from permission prompts. For a supervised trial, switch from `off` to `review` on a new launch and compare the recommendation with your own decision.",
+          "The [Vapor wrapper](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/guide.md) handles the launch question separately from permission prompts. For a supervised trial, switch from `off` to `review` on a new launch and compare the recommendation with your own decision.",
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],
         table: {
@@ -1174,7 +1202,7 @@ Open      Ask the owner before changing the public error format`,
         paragraphs: [
           "Claude's reset lives on claude.ai instead of in the CLI.",
           "The optional Claude reset helper opens a separate WebKit profile for each sign-in. It checks the email before clicking Reset for free. Check the [terms for your plan](https://www.anthropic.com/legal/consumer-terms) before using a helper to operate the site.",
-          "Vapor treats at least 98% weekly use with more than 24 hours left as a reason to check. Only claude.ai can confirm that a reset is available. Check [how the CLI interprets those readings](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-providers/src/claude_usage.rs).",
+          "Vapor treats at least 98% weekly use with more than 24 hours left as a reason to check. Only claude.ai can confirm that a reset is available. Check [how the CLI interprets those readings](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-providers/src/claude_usage.rs).",
         ],
         diagram: {
           title: "Claude reset claim",
@@ -1210,7 +1238,7 @@ vapor-plugin-claude-reset login claude:work`,
         heading: "Decide whether to use the helper",
         paragraphs: [
           "Anthropic’s [consumer terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access unless permitted. An offer to reset usage on the site tells you about your quota. Check separately whether your plan permits automation.",
-          "You can leave the helper uninstalled and review usage on claude.ai yourself. [Claude sign-in renewal](https://github.com/vaportown/vapor/blob/v0.7.24/docs/harness-sign-in.md) has a separate setting and can use Vapor Browser.",
+          "You can leave the helper uninstalled and review usage on claude.ai yourself. [Claude sign-in renewal](https://github.com/vaportown/vapor/blob/v0.7.25/docs/harness-sign-in.md) has a separate setting and can use Vapor Browser.",
         ],
       },
     ],
@@ -1272,7 +1300,7 @@ vapor harness ls`,
         id: "probing-and-resets",
         heading: "How usage meters are read",
         paragraphs: [
-          "The daemon [queries local clients](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/probe.rs). A failed probe can leave an older reading. If the percentage looks wrong, confirm the sign-in and reset time in the client before starting more work.",
+          "The daemon [queries local clients](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/probe.rs). A failed probe can leave an older reading. If the percentage looks wrong, confirm the sign-in and reset time in the client before starting more work.",
         ],
         table: {
           headers: ["Agent", "Probe source", "Metrics collected"],
@@ -1358,7 +1386,7 @@ events = ["limit_hit", "handoff_committed"]`,
         bullets: [
           "Open the generated `run.sh`. The hook receives one JSON event on standard input. The script reads its name from `VAPOR_EVENT` and writes a line to `events.log` in the plugin directory.",
           "The daemon reloads a changed manifest automatically. A script edit applies on the next invocation. Running the creation command a second time refuses to overwrite the directory.",
-          "A native hook runs with your user permissions by default. A session title or prompt can contain private information. Inspect what a script records before enabling it. The [extensions guide](https://github.com/vaportown/vapor/blob/v0.7.24/docs/extensions.md) describes the optional sandbox policies.",
+          "A native hook runs with your user permissions by default. A session title or prompt can contain private information. Inspect what a script records before enabling it. The [extensions guide](https://github.com/vaportown/vapor/blob/v0.7.25/docs/extensions.md) describes the optional sandbox policies.",
         ],
       },
       {
@@ -1396,7 +1424,7 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
         id: "capabilities",
         heading: "Return a decision to Vapor",
         paragraphs: [
-          "Use a capability when Vapor needs an answer before proceeding. A capability plugin reads a request on standard input and writes its answer on standard output. The [routing guide](https://github.com/vaportown/vapor/blob/v0.7.24/docs/programmable-routing.md) lists the request fields and deadlines.",
+          "Use a capability when Vapor needs an answer before proceeding. A capability plugin reads a request on standard input and writes its answer on standard output. The [routing guide](https://github.com/vaportown/vapor/blob/v0.7.25/docs/programmable-routing.md) lists the request fields and deadlines.",
         ],
         table: {
           headers: ["Capability", "Decision", "Example response"],
@@ -1746,7 +1774,7 @@ vapor-browser mcp-config --agent antigravity`,
         paragraphs: [
           "On a development host, create a plugin with an unused name. Inspect its files under `~/.config/vapor/plugins/quota-alert/`. The generated handler gives you a place to test the two cases before connecting a notification service.",
           "Use the test command before wiring the plugin to an external destination. A sample can exercise the handler without forcing a subscription to its limit. Inspect the last error with `vapor plugin ls`. Compare the sequence of events on this host with `vapor event ls`.",
-          "[Event plugins](https://github.com/vaportown/vapor/blob/v0.7.24/docs/extensions.md) run asynchronously. Vapor ignores their standard output. If you need a decision before a dispatch, check the [plugin capabilities](/docs/plugins#capabilities).",
+          "[Event plugins](https://github.com/vaportown/vapor/blob/v0.7.25/docs/extensions.md) run asynchronously. Vapor ignores their standard output. If you need a decision before a dispatch, check the [plugin capabilities](/docs/plugins#capabilities).",
         ],
         codeBlocks: [
           {

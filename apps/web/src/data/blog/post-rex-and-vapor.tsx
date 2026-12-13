@@ -31,7 +31,7 @@ export const POST_REX_AND_VAPOR = essay(REX_ARTICLE, "2026-12-13", opening, [
     },
     body: `A terminal can tell you that a program wants attention. To decide whether to change subscriptions, you also need to know why.
 
-For example, a coding agent can send a [program status message](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-vt/src/osc7501.rs) in the same stream it uses to draw text. Here’s a simplified message. ESC and BEL stand for control characters.
+For example, a coding agent can send a [program status message](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-vt/src/osc7501.rs) in the same stream it uses to draw text. Here’s a simplified message. ESC and BEL stand for control characters.
 
 \`\`\`text
 ESC ] 7501 ; state=blocked:app=agent:kind=permission BEL
@@ -64,7 +64,7 @@ For the choices around this decision, from worktrees to remote agents, see [Abov
       anchor: "Starting a command in this pane and asking a daemon to open another pane are different operations.",
       text: "Dispatch asks the host to open a managed pane for a prompt. Vapor also uses managed panes to run Mission passes.",
     },
-    body: `The [Rex client in the daemon](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/rex_client.rs) can list sessions, split a window, and focus a block. A block is the pane Rex identifies within the window. Use the following checks on the machine that will run the agent.
+    body: `The [Rex client in the daemon](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/rex_client.rs) can list sessions, split a window, and focus a block. A block is the pane Rex identifies within the window. Use the following checks on the machine that will run the agent.
 
 \`\`\`sh
 vapor rex status
@@ -74,7 +74,7 @@ vapor doctor
       {
         id: "rex-version-skew",
         label: "Check which client the host found",
-        text: `On a Mac, a shell can find a Rex executable on its search path while a bundled copy ships with the desktop application. [Vapor’s discovery code](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/src/rex.rs) checks the environment of the process doing the lookup. A working command in one shell is only a first check for a daemon launched by the operating system.`,
+        text: `On a Mac, a shell can find a Rex executable on its search path while a bundled copy ships with the desktop application. [Vapor’s discovery code](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/rex.rs) checks the environment of the process doing the lookup. A working command in one shell is only a first check for a daemon launched by the operating system.`,
       },
       {
         id: "rex-argv-safety",
@@ -97,11 +97,11 @@ vapor doctor
   {
     id: "replay-the-race",
     label: "Reproduce the two ways a switch can go wrong",
-    body: `First, let the original make progress after the wrapper starts preparing a new session. The [decision test](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/rotation.rs#L448-L492) starts with one prompt waiting to be sent. It varies one observation at a time. In one run the limit disappears from the screen. In another the transcript advances. In the third, the quota renews. Each time it checks that the original keeps the session and the prompt stays queued.
+    body: `First, let the original make progress after the wrapper starts preparing a new session. The [decision test](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/rotation.rs#L448-L492) starts with one prompt waiting to be sent. It varies one observation at a time. In one run the limit disappears from the screen. In another the transcript advances. In the third, the quota renews. Each time it checks that the original keeps the session and the prompt stays queued.
 
-Next, move the timing problem to the keyboard. A [simulated Claude Code menu](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/tests/e2e_pty_rotation.rs#L3918-L4025) has three choices. The second waits for a reset. The third adds funds. Pressing Down moves the selection from the second choice to the third. An automatic Enter intended for the earlier selection would confirm the wrong action.
+Next, move the timing problem to the keyboard. A [simulated Claude Code menu](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/tests/e2e_pty_rotation.rs#L4006-L4113) has three choices. The second waits for a reset. The third adds funds. Pressing Down moves the selection from the second choice to the third. An automatic Enter intended for the earlier selection would confirm the wrong action.
 
-With stable Rust in the [0.7.24 checkout](https://github.com/vaportown/vapor/tree/v0.7.24) on macOS or Linux, run these two tests. They use synthetic subscriptions and a substitute terminal program.
+With stable Rust in the [0.7.25 checkout](https://github.com/vaportown/vapor/tree/v0.7.25) on macOS or Linux, run these two tests. They use synthetic subscriptions and a substitute terminal program.
 
 \`\`\`sh
 cargo test --locked -p vapor-core --lib no_stale_original_stop_withdraws_and_preserves_queued_prompts
@@ -118,7 +118,7 @@ The \`--ignored\` flag selects the longer terminal tests. The second command exe
       anchor: "A test that pipes a quota message into a parser misses what happens while the client redraws its prompt.",
       text: "A terminal program can clear a region and repaint it over several writes. A partially drawn prompt may look like an empty one.",
     },
-    body: `The [terminal integration tests](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/tests/e2e_pty_rotation.rs) start programs under a PTY. That lets a test decide when a prompt appears and inspect which keys the wrapper sends. Here are seven cases worth testing in a wrapper of your own.`,
+    body: `The [terminal integration tests](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/tests/e2e_pty_rotation.rs) start programs under a PTY. That lets a test decide when a prompt appears and inspect which keys the wrapper sends. Here are seven cases worth testing in a wrapper of your own.`,
     details: [
       {
         id: "pty-1-raw-stdin",
@@ -166,7 +166,13 @@ The \`--ignored\` flag selects the longer terminal tests. The second command exe
       text: "The file’s identity matters too. Another file can appear at the same path.",
     },
     // claim[cli.rotation]
-    body: `The [session runner](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/src/swap.rs) reads pending output from the original process and inspects its screen again. If it recorded a transcript position, it compares that too. The [rotation rules](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/rotation.rs) use those observations to choose what to do next.
+    body: `The original pane shows a quota message. A second process has drawn a prompt in the background. Is it safe to connect that prompt to your keyboard?
+
+Consider a late question from the replacement. The first time the wrapper looked, the replacement was ready. A moment later it might be asking you to choose a folder. Sending the handoff text into that question would be a mistake.
+
+In the [last check before switching](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L3734-L3806), the wrapper reads pending output, checks the replacement, and inspects the original again. It checks whether you typed and whether output arrived from either client during the decision. A [test](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L7614-L7634) sends six kinds of late events, including a draft and a request for input. In all six cases the second check declines to use the replacement.
+
+A Codex limit can also appear in the [active log](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L2771-L2814) while the screen offers no recognizable limit message. The wrapper looks for a recent quota failure while Codex is idle, then verifies the same failure before acting. If the handoff recorded a transcript position, it checks whether the file advanced. The [rotation rules](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/rotation.rs) decide what happens next.
 
 | Observation | What happens to the pane |
 | --- | --- |
@@ -175,7 +181,9 @@ The \`--ignored\` flag selects the longer terminal tests. The second command exe
 | No replacement is available | The original stays visible with a notice. |
 | The replacement is ready and the original remains limited | Vapor stops the original, connects the replacement, and tries to deliver the handoff. |
 
-The two clients can share a working directory. They have separate memory, terminal state, and conversation histories. A local JSON handoff file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
+The two clients can share a working directory. They have separate memory, terminal state, and conversation histories. A local JSON handoff file can supply terminal output and up to 20 recent messages. The [native transcript](/docs/in-place-rotation#what-carries-over) is separate. Vapor can stage a Claude transcript for a replacement. It copies a Codex log only for another Codex session.
+
+Suppose two Codex panes are running in the same directory. A message in the second pane could make its log the newest file for the project. The [wrapper](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L3609-L3630) passes the path for the active conversation. With no identified log, the [handoff](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-providers/src/codex.rs#L314-L350) can carry the terminal output with an empty message list. The new client has its own conversation ID. If it can’t accept the handoff, inspect the message in the pane before sending anything again.`,
     figure: RexSwapTimelineFigure,
   },
   {

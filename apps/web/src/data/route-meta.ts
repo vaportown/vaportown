@@ -82,9 +82,9 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/vlint",
     title: "vlint · Visual linter for web UI without baseline screenshots",
     description:
-      "Open-source Chromium visual linter catching CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast with zero baselines.",
+      "Check CSS overflow, covered controls, and text contrast in Chromium. Run a sample receipt at 320px and 390px to see why its total disappears.",
     ogImage: "/og/vapor-vlint.png",
-    ogAlt: "vlint visual linter card showing Chromium CSS layout, uneven-gutter, edge-sliver, and painted WCAG contrast checks",
+    ogAlt: "vlint checks layout and text contrast in Chromium. Run a sample receipt at two phone widths.",
     markdownHref: "/vlint.md",
   },
   "/vocab": {
@@ -177,10 +177,10 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/studio",
     title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",
     description:
-      "Explore Vapor for Mac and iOS, the Vapor CLI, Vapor Browser, Vapor Trail token accounting, Vapor Music's WebGL 2 score desk, and Vapor Forum in one suite.",
+      "Choose the Mac app or CLI to run a coding agent. Find the browser, cost estimates, project discussions, and music editor in Vapor Studio.",
     ogImage: "/og/vapor-studio.png",
     ogVideo: "/og/vapor-studio.mp4",
-    ogAlt: "Vapor Studio portfolio card showing Mac and iOS apps, CLI, Browser, Trail, Music, and Forum",
+    ogAlt: "Choose a Vapor tool to run a session, inspect its trail, or play a score in the browser.",
     markdownHref: "/studio.md",
   },
   "/forum": {

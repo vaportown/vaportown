@@ -66,8 +66,8 @@ const COMMANDS = [
     "Manage the LaunchAgent on macOS or the systemd user service on Linux.",
   ],
   [
-    "vapor land [<url>] [--no-merge] · --list · --cancel · --forges",
-    "Watch a pushed change. Use --no-merge to keep the merge decision with you. Support varies by forge.",
+    "vapor land --no-merge [<url>] · --list · --cancel · --forges",
+    "Watch the checks on a pushed change. Starting a new watch without --no-merge can authorize a merge.",
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
@@ -362,13 +362,18 @@ export function HarnessPage() {
             commands={["vapor land --forges", "vapor land --list"]}
           />
 
+          <p>
+            A new <code>vapor land</code> can merge a change. Start with <code>--no-merge</code> to watch.
+            After approval, <code>--merge</code> lets that watch proceed. Check how your forge handles <code>--method</code>.
+            On Bitbucket Cloud and CodeCommit, <code>rebase</code> asks for a fast-forward.
+          </p>
           <div className="cta-row" style={{ marginTop: 22 }}>
             <Link
               to="/blog/$slug"
               params={{ slug: "multi-forge-pr-shepherd-and-btw-messaging" }}
               className="btn btn-primary"
             >
-              <span>Read how checks work</span>
+              <span>Compare merge methods and checks</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
           </div>

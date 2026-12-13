@@ -1011,7 +1011,6 @@ a code:not(pre code) {
 
 .md-prose h2 {
   font-size: 18px;
-  text-transform: uppercase;
 }
 
 .md-prose h2::before {
@@ -1093,8 +1092,7 @@ a code:not(pre code) {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Short cells stay on one line and the table scrolls sideways when it runs
-   out of room; only columns of running text (.is-prose) wrap. */
+/* The reading column can be narrower than the viewport even on desktop. */
 .md-prose table {
   width: 100%;
   border-collapse: collapse;
@@ -1109,7 +1107,7 @@ a code:not(pre code) {
   padding: 9px 18px 9px 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .md-prose :is(th, td):last-child {
@@ -1117,8 +1115,7 @@ a code:not(pre code) {
 }
 
 .md-prose td.is-prose {
-  white-space: normal;
-  min-width: 28ch;
+  text-wrap: pretty;
 }
 
 .md-prose th {
@@ -1322,8 +1319,8 @@ a code:not(pre code) {
   vertical-align: top;
 }
 
-.doc-section .doc-table :is(th, td):first-child {
-  white-space: nowrap;
+.doc-section .doc-table :is(th, td) {
+  overflow-wrap: anywhere;
 }
 
 .doc-table tr:last-child td {

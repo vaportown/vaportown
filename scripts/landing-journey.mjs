@@ -250,7 +250,7 @@ try {
   // The App page: real Mac + iOS screenshots, routing rules, a routing plugin.
   await page.getByRole("link", { name: "Explore the app", exact: true }).first().click();
   await page.waitForURL("**/app");
-  await page.getByRole("heading", { level: 1, name: "Dispatch and unblock agents from Mac and iPhone" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Run coding agents from the Mac menu bar" }).waitFor();
   await roundedMenuBars(page);
   await macSessionKeys(page, "#tour", ["⌘O", "⌘K", "⌘N", "⌘⇧R"]);
   assert.match(await page.locator("#tour").innerText(), /Antigravity keeps one login per Mac/);
@@ -293,6 +293,10 @@ try {
   await page.getByRole("link", { name: "Read dispatch guide", exact: true }).click();
   await page.waitForURL("**/docs/rex-task-dispatch");
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();
+  const launch = await page.locator("main").innerText();
+  assert.match(launch, /--request-id/);
+  assert.match(launch, /--check-receipt/);
+  assert.match(launch, /Without a receipt, the outcome is unknown/);
   assert.match(await page.locator("main").innerText(), /vapor sessions\b/);
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
 
@@ -368,10 +372,11 @@ try {
   }
   assert.match(await workflow.getByRole("status").innerText(), /2 verified actions/);
   await page.goto(`${origin}/studio`);
-  await page.getByRole("heading", { level: 1, name: "Every app, CLI, and instrument in Vapor" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Choose a Vapor tool for your work" }).waitFor();
   await fits(page);
   const trail = page.locator("#trail");
-  assert.equal(await trail.getByRole("link", { name: "Explore Trail" }).getAttribute("href"), "https://github.com/vaportown/vapor-trail");
+  assert.equal(await trail.getByRole("link", { name: "Follow one exchange" }).getAttribute("href"), "/blog/measuring-ai-subscription-subsidies");
+  assert.equal(await trail.getByRole("link", { name: "Get Vapor Trail" }).getAttribute("href"), "https://github.com/vaportown/vapor-trail");
   assert.equal(await page.locator(".studio-family-strip .studio-family-item").count(), 2, "Studio app strip shows only native apps (Vapor and Vapor Browser)");
   assert.equal(await page.locator(".studio-family-strip svg[aria-label*='Vapor Browser'] linearGradient, .studio-family-strip svg[aria-label*='Vapor Browser'] radialGradient").count(), 0, "Vapor Browser icon uses solid black sky with no gradients");
   await checkpoint(page, "studio-family.png");
@@ -429,14 +434,73 @@ try {
     await fits(page);
   }
 
+  // Check the scaled diagram against Chromium rendering the downloadable receipt.
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(`${origin}/vlint`);
+  const demoReceipt = page.locator("#receipt");
+  const amount = demoReceipt.locator("output");
+  const receipt = await context.newPage();
+  const exampleFile = await page.request.get(`${origin}/examples/receipt.html.txt`);
+  assert.equal(exampleFile.status(), 200);
+  const markup = await exampleFile.text();
+  await receipt.route(`${origin}/receipt.html`, (route) => route.fulfill({ contentType: "text/html", body: markup }));
+  await receipt.goto(`${origin}/receipt.html`);
+  const compareReceipt = async (width) => {
+    await receipt.setViewportSize({ width, height: 640 });
+    const actual = await receipt.locator(".receipt").evaluate((box) => {
+      const rect = box.getBoundingClientRect();
+      return [rect.x, rect.width, rect.right, document.documentElement.scrollWidth - innerWidth];
+    });
+    const [start, box, end, delta] = actual;
+    const result = await amount.innerText();
+    assert.ok(result.includes(`${start} + ${box} = ${end}px`), result);
+    if (delta > 1) assert.ok(result.includes(`reports ${delta}px`), result);
+    else if (delta === 1) assert.ok(result.includes("overflows by 1px"), result);
+    else assert.ok(result.includes(`${width - end}px on the right`), result);
+    await fits(page);
+  };
+  for (const width of [320, 355, 356, 372, 390]) {
+    await demoReceipt.getByRole("button", { name: width + "px", exact: true }).click();
+    await compareReceipt(width);
+  }
+  await demoReceipt.getByRole("slider").press("Home");
+  await compareReceipt(320);
+  const captureReceipt = async (name) => {
+    if (!output) return;
+    const controls = demoReceipt.locator(".vt-tool-grid");
+    await controls.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+    await controls.screenshot({ path: join(output, name) });
+  };
+  await captureReceipt("receipt-320.png");
+  await demoReceipt.getByRole("checkbox").check();
+  await receipt.goto(`${origin}/receipt.html#fit`);
+  await compareReceipt(320);
+  await captureReceipt("receipt-fit-320.png");
+  await demoReceipt.getByRole("slider").press("End");
+  await compareReceipt(390);
+  await receipt.close();
+  const options = page.locator("#compare .md-table-wrap");
+  assert.equal(await options.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  await demoReceipt.getByRole("link").click();
+  await page.waitForURL("**/vlint/docs/quickstart");
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  const raw = page.locator(".docs-article pre").first();
+  await raw.waitFor();
+  assert.ok((await raw.textContent()).includes("npx vlint check fitted"));
+  await fits(page);
+  await page.getByRole("button", { name: "Formatted", exact: true }).click();
+  await page.locator("#what-prints").waitFor();
+  assert.ok((await page.locator(".docs-article").innerText()).includes("npx vlint check fitted"));
+  await fits(page);
+
   // Phone.
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
     ["/", "Run your coding agents on your own hardware"],
     ["/harness", "Keep working in the same terminal pane"],
     ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
-    ["/app", "Dispatch and unblock agents from Mac and iPhone"],
-    ["/studio", "Every app, CLI, and instrument in Vapor"],
+    ["/app", "Run coding agents from the Mac menu bar"],
+    ["/studio", "Choose a Vapor tool for your work"],
     ["/forum", "Keep project decisions where agents can find them"],
     ["/browser", "Share a staging sign-in across coding agents"],
     ["/compare", "Where Vapor fits in your coding agent stack"],
@@ -453,12 +517,22 @@ try {
     }
     if (path === "/docs/in-place-rotation") {
       const guide = page.locator("main");
-      await guide.getByText(/Vapor skips the native Codex copy/).waitFor();
+      await guide.getByText(/The native Codex log stays with Codex/).waitFor();
       assert.match(await guide.innerText(), /up to 20 recent messages/);
-      assert.match(await guide.innerText(), /original transcript path/);
+      assert.match(await guide.innerText(), /source transcript’s path/);
+      assert.match(await guide.innerText(), /skips lines over 2 MiB/);
+      assert.match(await guide.innerText(), /separate copy of the log intact/);
+      assert.match(await guide.innerText(), /no messages/);
+      const handoff = guide.locator(".doc-table-wrap").first();
+      assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
+      assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");
       assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
     }
     if (path === "/harness") {
+      const landing = await page.locator("#forges").innerText();
+      assert.match(landing, /--no-merge/);
+      assert.match(landing, /--merge/);
+      assert.match(landing, /Bitbucket Cloud and CodeCommit/);
       const setup = page.getByRole("article").filter({
         has: page.getByRole("heading", { name: "Several machines", exact: true }),
       });

@@ -84,10 +84,10 @@ export const CUMULUS_ARTICLE: BlogNavItem = {
 export const MULTI_FORGE_PR_SHEPHERD_ARTICLE: BlogNavItem = {
   slug: "multi-forge-pr-shepherd-and-btw-messaging",
   title: "How Vapor watches code reviews across 10 Git forges",
-  dek: "A GitHub merge queue, a Gerrit revision, and an emailed patch require different decisions. See what Vapor can watch, merge, and cancel on each forge.",
+  dek: "Which commit passed? Who authorized a merge? Follow Vapor’s adapters from a GitHub merge queue to a Gerrit revision and an emailed patch.",
   category: "Systems",
   publishedAt: "2026-12-11",
-  readingMinutes: 8,
+  readingMinutes: 10,
   indexable: true,
 };
 

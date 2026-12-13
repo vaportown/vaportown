@@ -3,6 +3,10 @@
 
 // Build-only. The app replaces this reading view when the router loads.
 import { renderDocMarkdown } from "@vaportown/domain";
+import { buildMarketingMarkdownDocs } from "../marketing-markdown";
+import { ROUTE_PAGE_META } from "../route-meta";
+import { MAC_TITLE, STUDIO_TITLE, SUITE_ITEMS } from "../studio";
+import { VLINT_DOC_PAGES, VLINT_TITLE, renderVlintSections } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARISON_GROUPS } from "../compare-groups";
 import { formatDirectoryMarkdown } from "../directory-markdown";
@@ -30,6 +34,40 @@ function afterHeader(markdown: string, delimiter: string) {
 }
 
 function article(path: string, posts: readonly BlogPostDocument[]) {
+  const guide = path === "/vlint/docs" ? VLINT_DOC_PAGES[0] : VLINT_DOC_PAGES.find((item) => item.path === path);
+  if (guide) return {
+    title: guide.title,
+    description: guide.lead,
+    body: renderVlintSections(guide),
+    headings: new Map(guide.sections.map(({ heading, id }) => [heading, id])),
+  };
+  if (path === "/app" || path === "/studio" || path === "/vlint") {
+    // Keep the public fragments usable on the reading page and after the app loads.
+    const titles = { "/app": MAC_TITLE, "/studio": STUDIO_TITLE, "/vlint": VLINT_TITLE };
+    const headings: Record<string, string> = path === "/app" ? {
+      "Find the session that needs you": "tour",
+      "Reply from iPhone": "ios",
+      "Choose a Rex window": "routing",
+      "Install on a new Mac": "install",
+    } : path === "/studio" ? {
+      "Where to start": "apps",
+      "What each tool does": "suite",
+      ...Object.fromEntries(SUITE_ITEMS.map((item) => [item.name, item.id])),
+    } : {
+      "Where did the cents go?": "receipt",
+      "What the 27 findings mean": "findings",
+      "Which test would catch the mistake?": "compare",
+      "Guides, recipes, and CLI reference": "docs",
+    };
+    const source = buildMarketingMarkdownDocs(SITE_META.url).find((item) => item.routePath === path);
+    if (!source) throw new Error("Missing Markdown for " + path);
+    return {
+      title: titles[path],
+      description: ROUTE_PAGE_META[path]!.description,
+      body: afterHeader(source.content, "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
+      headings: new Map(Object.entries(headings)),
+    };
+  }
   if (path === "/directory") return {
     title: "Vapor site directory",
     description: "Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
@@ -121,7 +159,7 @@ export function ReadingPage({ path, posts }: ReadingPageProps) {
         <nav aria-label="Vapor">
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}
           <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
-          <a href={path + ".md"}>Markdown</a>
+          <a href={path === "/vlint/docs" ? VLINT_DOC_PAGES[0]!.mdPath : path + ".md"}>Markdown</a>
         </nav>
         {page ? (
           <>

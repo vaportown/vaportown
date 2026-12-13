@@ -179,16 +179,21 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
 
       case "table": {
         const t = token as Tokens.Table;
+        // Repeat the visible heading on narrow screens, without Markdown delimiters.
+        const labels = t.header.map(cell => cell.tokens.map(token =>
+          "text" in token && typeof token.text === "string" ? token.text : token.raw
+        ).join(""));
         const prose = classifyProseColumns(t.rows.map((row) => row.map((cell) => cell.text)));
         const cellClass = (cIdx: number) => (prose[cIdx] ? "is-prose" : undefined);
         return (
           <div key={key} className="md-table-wrap">
-            <table>
+            <table className="cmp-table">
               <thead>
                 <tr>
                   {t.header.map((cell, cIdx) => (
                     <th
                       key={`${key}-th-${cIdx}`}
+                      scope="col"
                       className={cellClass(cIdx)}
                       style={{ textAlign: t.align[cIdx] ?? "left" }}
                     >
@@ -203,6 +208,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
                     {row.map((cell, cIdx) => (
                       <td
                         key={`${key}-td-${rIdx}-${cIdx}`}
+                        data-label={labels[cIdx]}
                         className={cellClass(cIdx)}
                         style={{ textAlign: t.align[cIdx] ?? "left" }}
                       >

@@ -26,6 +26,9 @@ export const PRERENDERED_LANDING_ROUTES = new Set([
   "/download",
   "/browser",
   "/pricing",
+  "/app",
+  "/studio",
+  "/vlint",
 ]);
 
 function esc(value) {
@@ -350,7 +353,12 @@ function renderPricing(REPOS) {
 
 export function renderLandingRouteHtml(routePath, bundle) {
   const { INSTALL, REPOS } = bundle;
-  if (routePath === "/directory" || /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) || /^\/docs\/[^/]+$/.test(routePath)) {
+  if (
+    ["/directory", "/app", "/studio", "/vlint"].includes(routePath) ||
+    /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
+    /^\/docs\/[^/]+$/.test(routePath) ||
+    /^\/vlint\/docs(?:\/[^/]+)?$/.test(routePath)
+  ) {
     return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
   }
   switch (routePath) {

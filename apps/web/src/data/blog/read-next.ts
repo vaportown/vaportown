@@ -18,7 +18,7 @@ const links = new Map([
     "Check the operating system and processor before installing."),
   reading(posts.SPECS_ARTICLE, posts.CUMULUS_ARTICLE,
     "/compare/aws-kiro-spec-driven-ide-vs-vapor", "Follow one requirement through Kiro and vapor-spec",
-    "See what each tool records after a test changes."),
+    "Compare Kiro’s acceptance examples with a rule another client can look up."),
   reading(posts.TRACES_ARTICLE, posts.VAPOR_TRAIL_ARTICLE,
     "/tools/agent-transcript-markdown-scrubber", "Inspect a sample transcript",
     "Preview what a colleague would see in a Markdown export."),

@@ -4,11 +4,9 @@
 /**
  * Decide which table columns hold running text.
  *
- * Short cells (labels, identifiers, figures) read best on one line, so tables
- * keep them unwrapped and scroll sideways when they run out of room. A column
- * whose cells are mostly sentences would make that table absurdly wide, so it
- * wraps instead. A column counts as prose when its longest body cell is longer
- * than `longCell` characters and contains a space to break at.
+ * The reading pages can wrap sentences differently from short labels and
+ * numbers. A column counts as prose when any body cell contains a space
+ * and is longer than `longCell` characters after whitespace normalization.
  */
 export interface ProseColumnOptions {
   readonly longCell?: number;

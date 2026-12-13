@@ -34,7 +34,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     },
     {
       id: "cmd-app",
-      label: "Vapor App (/app)",
+      label: "Vapor for Mac (/app)",
       description: "Start an agent from the Mac menu bar or press ⌘O to find a session.",
       group: "Pages",
       shortcut: "g a",
@@ -44,7 +44,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-studio",
       label: "Vapor Studio (/studio)",
-      description: "Every app, CLI, browser, usage ledger, music desk, and icon study in Vapor",
+      description: "Choose a Vapor tool for terminal work, sign-ins, session costs, or music.",
       group: "Pages",
       shortcut: "g s",
       keywords: ["studio", "suite", "products", "music", "forum", "browser", "trail"],
@@ -179,9 +179,9 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     {
       id: "cmd-vlint",
       label: "vlint (/vlint)",
-      description: "Test visual layout and contrast in Chromium.",
+      description: "Find clipped text and covered controls. Try the sample receipt at two widths.",
       group: "Pages",
-      keywords: ["ra", "visual linting", "visual testing", "CSS"],
+      keywords: ["ra", "visual linting", "visual testing", "CSS", "overflow", "receipt"],
       onSelect: () => go("/vlint"),
     },
     {

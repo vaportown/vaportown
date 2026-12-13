@@ -8,7 +8,7 @@ export const FORGE_COVERAGE = [
     term: "Pull request",
     auth: "gh CLI (GH_HOST for Enterprise)",
     prs: "owner & author discovery, revivals, follow-ups",
-    land: "Actions job log tails, native auto-merge + recall",
+    land: "Actions logs and auto-merge. A direct merge can follow if auto-merge is disabled.",
     selfHosted: "GHE",
   },
   {
@@ -16,7 +16,7 @@ export const FORGE_COVERAGE = [
     term: "Merge request",
     auth: "glab CLI or GITLAB_TOKEN / GL_TOKEN",
     prs: "nested subgroups, group & author discovery, revivals",
-    land: "CI pipelines, job trace link, auto-merge and recall",
+    land: "Pipeline jobs and auto-merge. The method controls the squash flag.",
     selfHosted: "self-managed",
   },
   {
@@ -24,7 +24,7 @@ export const FORGE_COVERAGE = [
     term: "Pull request",
     auth: "BITBUCKET_TOKEN or BITBUCKET_USERNAME + BITBUCKET_APP_PASSWORD",
     prs: "Cloud REST 2.0 + DC REST 1.0, explicit track, revivals",
-    land: "commit statuses, head recheck, merge request",
+    land: "Recheck the head. Cloud accepts a strategy. The Data Center request omits it.",
     selfHosted: "Data Center",
   },
   {
@@ -32,7 +32,7 @@ export const FORGE_COVERAGE = [
     term: "Pull request",
     auth: "FORGEJO_TOKEN / GITEA_TOKEN (optional for public repos)",
     prs: "explicit track, revivals, follow-ups",
-    land: "commit statuses, check link, squash request",
+    land: "Check the commit status. Send the expected head with the merge method.",
     selfHosted: "Self-hosted",
   },
   {
@@ -40,7 +40,7 @@ export const FORGE_COVERAGE = [
     term: "Pull request",
     auth: "az CLI or AZURE_DEVOPS_EXT_PAT / AZDO_PAT",
     prs: "explicit track, revivals, follow-ups",
-    land: "PR statuses, check link, native auto-complete + recall",
+    land: "Pull request statuses and auto-complete. Vapor can request cancellation.",
     selfHosted: "Azure DevOps Server",
   },
   {
@@ -80,7 +80,7 @@ export const FORGE_COVERAGE = [
     term: "Pull request",
     auth: "aws CLI (IAM / AWS_PROFILE)",
     prs: "aws codecommit, explicit track, revivals",
-    land: "Approval rule evaluation, squash merge via aws CLI",
+    land: "Approval rules. The AWS CLI requests a squash, three-way, or fast-forward merge.",
     selfHosted: "AWS commercial & GovCloud regions",
   },
 ] as const;

@@ -11,108 +11,108 @@ export interface VlintNavItem {
   readonly slug: string;
 }
 
-export const VLINT_NAV_ITEMS: readonly VlintNavItem[] = [
+export const VLINT_NAV_ITEMS = [
   {
     slug: "quickstart",
     group: "Overview",
-    title: "Visual linter quickstart",
-    searchTitle: "vlint Quickstart · Visual linter for coding agents",
+    title: "Catch a page that scrolls sideways",
+    searchTitle: "vlint quickstart · Find and fix CSS overflow at 320px",
     description:
-      "Install vlint in one command and lint any live web page in Chromium for CSS layout bugs, uneven gutters, and painted WCAG contrast with zero baselines.",
+      "Run vlint on a sample receipt. See why a 340px box fits one phone and overflows another, fix its CSS, and check both sizes in Chromium.",
     path: "/vlint/docs/quickstart",
     mdPath: "/vlint/docs/quickstart.md",
   },
   {
     slug: "findings",
     group: "Reference",
-    title: "Visual lint findings",
-    searchTitle: "vlint Findings · CSS layout, uneven-gutter, edge-sliver & WCAG contrast rules",
+    title: "Read a vlint finding",
+    searchTitle: "vlint rules · Overflow, clipped text, hit targets, and contrast",
     description:
-      "Reference for vlint's visual linting rules: cut-off, spill, overlap, off-center, uneven-gutter, edge-sliver, covered, contrast, and network checks.",
+      "Identify what each of the 27 vlint findings measures. Trace a selector to its cause, interpret a contrast reading, and record a narrow exception.",
     path: "/vlint/docs/findings",
     mdPath: "/vlint/docs/findings.md",
   },
   {
     slug: "how-it-works",
     group: "Overview",
-    title: "How rendered DOM linting & closed-world mocking work",
-    searchTitle: "How vlint Works · Rendered DOM linting & fail-closed browser mocking",
+    title: "What vlint can see in Chromium",
+    searchTitle: "How vlint inspects rendered CSS, hit targets, and pixels",
     description:
-      "Inside vlint's two halves: a fail-closed Chromium network fixture (the world) and five deterministic browser measurements (the look) with zero AI models.",
+      "Follow a browser request through a fixture, then see how vlint measures boxes, clicks, and text contrast, including where the measurements stop.",
     path: "/vlint/docs/how-it-works",
     mdPath: "/vlint/docs/how-it-works.md",
   },
   {
     slug: "how-it-compares",
     group: "Overview",
-    title: "Visual linter vs screenshot testing, vision LLMs & axe-core",
-    searchTitle: "Compare vlint vs Percy, Chromatic, Playwright toHaveScreenshot, Applitools & axe-core",
+    title: "Which UI test would catch this?",
+    searchTitle: "Visual linting vs. screenshot tests and accessibility checks",
     description:
-      "Side-by-side comparison of deterministic visual linting (vlint) against Playwright screenshot diffs, Percy, Chromatic, Applitools, Argos CI, and axe-core.",
+      "Choose a test for a clipped receipt, a changed logo, or a missing label. Compare vlint, Playwright, Percy, Chromatic, axe-core, and other tools.",
     path: "/vlint/docs/how-it-compares",
     mdPath: "/vlint/docs/how-it-compares.md",
   },
   {
     slug: "setting-up",
     group: "Guides",
-    title: "Configure states, views & network mocks",
-    searchTitle: "Configure vlint.config.ts · Responsive views, dark mode & closed-world states",
+    title: "Reproduce a page state in vlint",
+    searchTitle: "Configure vlint views, API fixtures, and server requests",
     description:
-      "Define named visual-risk states, responsive views, dark mode, network replies, SSR upstreams, storage, cookies, and frozen clocks in vlint.config.ts.",
+      "Use vlint.config.mjs to serve a fixture, choose screen sizes, set up an error response, and check the page with and without JavaScript.",
     path: "/vlint/docs/setting-up",
     mdPath: "/vlint/docs/setting-up.md",
   },
   {
     slug: "for-coding-agents",
     group: "Guides",
-    title: "Visual linter skill for Claude Code, Codex & Antigravity",
-    searchTitle: "Visual Linting for Coding Agents · Claude Code, Codex & Cursor skill",
+    title: "Give a coding agent a layout test",
+    searchTitle: "How to use vlint with Claude Code, Codex, and other coding agents",
     description:
-      "Use the vlint skill with Claude Code, Codex, Antigravity, or Cursor to inspect a page, compare layout changes, and replay UI tests.",
+      "Ask a coding agent to reproduce a layout bug, preserve the wide view, and return a measurement you can repeat. Includes a sample brief.",
     path: "/vlint/docs/for-coding-agents",
     mdPath: "/vlint/docs/for-coding-agents.md",
   },
   {
     slug: "user-journeys",
     group: "Guides",
-    title: "Replay web & native user journeys",
-    searchTitle: "vlint walk & vlint map · Replay web and native macOS user journeys",
+    title: "Replay a user journey",
+    searchTitle: "vlint map and walk · Replay web and native UI tests",
     description:
-      "Map end-to-end user journeys in vlint.journeys.json and replay them with vlint walk across web apps and native macOS Swift UI tests with checkpoints.",
+      "Read a journey before running it. Connect browser and native test commands to the actions, screenshots, and assertions that tell you what passed.",
     path: "/vlint/docs/user-journeys",
     mdPath: "/vlint/docs/user-journeys.md",
   },
   {
     slug: "in-ci",
     group: "Guides",
-    title: "Visual linting in CI without baseline screenshots",
-    searchTitle: "Visual Linting in GitHub Actions CI · Zero baseline screenshot flakes",
+    title: "Fail a build on a layout bug",
+    searchTitle: "Run vlint check in GitHub Actions with Chromium",
     description:
-      "Run vlint check in GitHub Actions to catch CSS overflow, uneven gutters, covered controls, and WCAG contrast regressions on every PR with zero baselines.",
+      "Set up a GitHub Actions job for visual linting. Distinguish a CSS failure from an app startup error and keep the evidence for review.",
     path: "/vlint/docs/in-ci",
     mdPath: "/vlint/docs/in-ci.md",
   },
   {
     slug: "recipes",
     group: "Guides",
-    title: "Recipes & worked examples",
-    searchTitle: "vlint Recipes · User journeys, responsive checks, dark mode & native captures",
+    title: "Test the states a screenshot misses",
+    searchTitle: "vlint recipes · Narrow screens, dark mode, and UI journeys",
     description:
-      "Copy-paste recipes for mapping and replaying user journeys, mocking SSR upstreams, checking dark mode contrast, and verifying native screenshots.",
+      "Inspect an intermediate width, try a dark theme, replay a journey, and check whether the screenshot in a guide matches the tested screen.",
     path: "/vlint/docs/recipes",
     mdPath: "/vlint/docs/recipes.md",
   },
   {
     slug: "reference",
     group: "Reference",
-    title: "CLI commands & exit codes reference",
-    searchTitle: "vlint CLI Reference · look, check, snap, diff, map, walk & doctor",
+    title: "vlint commands and exit codes",
+    searchTitle: "vlint CLI reference · look, check, snap, diff, map, and walk",
     description:
-      "Complete CLI reference for vlint: look, check, snap, diff, map, walk, and doctor commands, viewport and interaction flags, and exit codes (0, 1, 2, 3).",
+      "Look up vlint command syntax, view names, flags, and exit codes. Find the difference between inspecting one page and failing a build.",
     path: "/vlint/docs/reference",
     mdPath: "/vlint/docs/reference.md",
   },
-];
+] as const satisfies readonly VlintNavItem[];
 
 const VLINT_SLUG_ALIASES: Readonly<Record<string, string>> = {
   "what-it-finds": "findings",
@@ -139,7 +139,7 @@ export function vlintLlmsSection(origin: string): string {
   const lines = [
     "## vlint Visual Linter",
     "",
-    `- [vlint Visual Linter Overview](${base}/vlint.md): Open-source visual linter for web UI in Chromium (layout, uneven-gutter, edge-sliver, alignment, hit-test, and painted WCAG contrast rules) with zero baseline screenshots.`,
+    `- [vlint Visual Linter Overview](${base}/vlint.md): Inspect rendered pages for overflow, clipped labels, covered controls, and text contrast in Chromium.`,
   ];
   for (const doc of VLINT_NAV_ITEMS) {
     lines.push(`- [vlint · ${doc.title}](${base}${doc.mdPath}): ${doc.description}`);
@@ -153,7 +153,7 @@ export function renderVlintStandaloneLlmsTxt(origin: string): string {
   return [
     "# vlint: Visual linter for coding agents",
     "",
-    "> vlint is an open-source visual linter for web UI: it measures rendered layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast in Chromium without baseline screenshots. For native apps, vlint walk runs your project's UI tests and keeps their screenshots and logs.",
+    "> Inspect a page in Chromium before you have a screenshot to compare it with. The quickstart reproduces a 36px overflow. For a native app, vlint walk runs the project’s UI tests and keeps their screenshots and logs.",
     "",
     `- Canonical site: ${base}/vlint`,
     `- Full Markdown overview: ${base}/vlint.md`,
