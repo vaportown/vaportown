@@ -62,15 +62,28 @@
     "directory.md"
   ],
   "cli.platforms": [
-    "download/index.html",
-    "download.md",
-    "index.md",
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "directory.md",
+    "directory/index.html",
     "docs/faq.md",
     "docs/faq/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "download.md",
+    "download/index.html",
+    "index.html",
+    "index.md",
+    "pricing/index.html",
     "studio.md",
     "studio/index.html",
-    "blog/cross-platform-rust.md",
-    "blog/cross-platform-rust/index.html"
+    "tools.md",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html",
+    "tools/index.html"
   ],
   "cli.license": [
     "index.html",
@@ -350,16 +363,23 @@
     "index.html"
   ],
   "cli.daemon": [
-    "index.md",
-    "download.md",
-    "docs/mac-mini-always-on-coding-agent-host.md",
-    "tools/coding-agent-workstation-bootstrap.md",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
     "docs/getting-started.md",
     "docs/getting-started/index.html",
+    "docs/index.html",
     "docs/install-and-update-claude-code-codex-and-antigravity.md",
     "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
-    "index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
     "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "download.md",
+    "harness.md",
+    "harness/index.html",
+    "index.html",
+    "index.md",
+    "tools/coding-agent-workstation-bootstrap.md",
     "tools/coding-agent-workstation-bootstrap/index.html"
   ],
   "cli.cloud": [
@@ -818,7 +838,9 @@
   ],
   "ios.context": [
     "docs/cloud-relay.md",
-    "docs/cloud-relay/index.html"
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html"
   ],
   "ios.actions": [
     "docs/cloud-relay.md",
@@ -874,10 +896,11 @@
     "privacy/index.html"
   ],
   "identity.deletion": [
-    "privacy.md",
-    "privacy/index.html",
     "docs/cloud-relay.md",
-    "docs/cloud-relay/index.html"
+    "docs/cloud-relay/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
   ],
   "pro.cancellation": [
     "privacy.md",
@@ -1053,6 +1076,7 @@
     "privacy/index.html"
   ],
   "site.telemetry": [
+    "llms-full.txt",
     "privacy.md",
     "privacy/index.html"
   ],
@@ -1083,10 +1107,11 @@
     "docs/telemetry/index.html"
   ],
   "native.identity": [
-    "privacy.md",
-    "privacy/index.html",
     "docs/telemetry.md",
-    "docs/telemetry/index.html"
+    "docs/telemetry/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
   ],
   "tools.playwright.install": [
     "blog/agent-browsers-and-vapor-browser.md",
@@ -1300,5 +1325,80 @@
   "cli.rollback": [
     "docs/updates.md",
     "docs/updates/index.html"
+  ],
+  "mac.harnesses": [
+    "app.md",
+    "app/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "mac.meters": [
+    "app.md",
+    "app/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "mac.notifications": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "ios.update-check": [
+    "docs/updates.md",
+    "docs/updates/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "cli.update-data": [
+    "docs/updates.md",
+    "docs/updates/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.event-forwarding": [
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.pairing-event": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "pro.call-retention": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "clients.codexbar": [
+    "blog/above-the-harness.md",
+    "blog/above-the-harness/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "blog/rss.xml",
+    "compare.md",
+    "compare/index.html",
+    "llms-full.txt"
+  ],
+  "clients.agent-browser": [
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/rss.xml",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use/index.html",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.references": [
+    "cumulus.md",
+    "cumulus/index.html"
   ]
 }

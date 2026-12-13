@@ -9,10 +9,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
-import { citedLines } from "./content-citations.mjs";
-import { pins, sourceRepos, withPinnedSources } from "./content-pins.mjs";
 import { SaxesParser } from "saxes";
 import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
+
+// Both imports read the registry during startup. Let the CLI report a broken
+// registry as a lookup error before it can be mistaken for an unmatched URL.
+const argv = process.argv.slice(2);
+const lookup = import.meta.main && argv.find((word) => !word.startsWith("--")) === "references";
+const { pins, sourceRepos, withPinnedSources } = lookup ? {} : await import("./content-pins.mjs");
+const { citedLines } = lookup ? {} : await import("./content-citations.mjs");
 
 const root = resolve(import.meta.dirname, "..");
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
@@ -23,7 +28,7 @@ const signals = {
   license: /open[ -]source|source[ -]available|FSL-1.1|MIT license/i,
   compatibility: /\b(?:macOS|Linux|Windows|iOS|Apple silicon|ARM64|x86_64)\b/i,
   version: /\bv?\d+\.\d+\.\d+\b/,
-  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates)\b|trail (?:sync|fuel|status|runway)\b)/,
+  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates|references)\b|trail (?:sync|fuel|status|runway)\b)/,
   contract: /^(?:Exit [0-3]\b|"journeys"\s*:)|\bvlint\.journeys\.json\b/i,
   time: /\b(?:latest|currently|today|yesterday|newest|recently)\b/i,
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
@@ -245,7 +250,7 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
-export function stagePublished(build, out, config, required, { subset = false } = {}) {
+function stagePublicText(build, out, config, required) {
   const files = new Map();
   const alternates = new Map();
   const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"));
@@ -282,12 +287,17 @@ export function stagePublished(build, out, config, required, { subset = false } 
     for (const [id, paths] of Object.entries(required)) assert.ok(paths.length, id + ": no required routes");
   }
   writeFileSync(join(out, "cumulus.json"), JSON.stringify(registry, null, 2) + "\n");
+  return { files, expected, alternates, registry };
+}
+
+export function stagePublished(build, out, config, required, { subset = false } = {}) {
+  const stage = stagePublicText(build, out, config, required);
   // Give the full file to the native decoder. Parsing it in JS first would
   // hide duplicate keys and filtering it could hide orphaned decisions.
   writeFileSync(join(out, "cumulus.reviews.json"), subset
-    ? JSON.stringify(publicReviews(registry.claims), null, 2) + "\n"
+    ? JSON.stringify(publicReviews(stage.registry.claims), null, 2) + "\n"
     : reviewFile());
-  return { files, expected, alternates, registry };
+  return stage;
 }
 
 // Similar product names, prerequisites, and rule IDs can reopen unrelated
@@ -436,15 +446,19 @@ export function parseQuery(argv) {
   const command = args[0];
   if (published || command !== undefined) {
     assert.ok((!published && command === "test") ||
-      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record", "prepare", "record-batch"].includes(command),
+      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "record", "prepare", "record-batch"].includes(command),
       "Choose a Cumulus query.");
+  }
+  const references = command === "references";
+  if (references) {
+    assert.ok(!args.some((arg) => /^--repo(?:=|$)/.test(arg)), "Omit --repo for an offline reference lookup.");
   }
   const candidate = flags.has("--candidate") || (published && ["record", "prepare", "record-batch"].includes(command));
   if (command === "check" && !args.includes("--require-reviews")) args.push("--require-reviews");
-  return { args, pinned, published, candidate };
+  return { args, pinned, published, candidate, references };
 }
 
-function query(binary, repos, { args, published, candidate }) {
+function query(binary, repos, { args, published, candidate, references }) {
   if (!args.length) return review(binary, repos);
   const dist = join(root, "apps/web/dist");
   // An overdue review cannot rebuild the index. Use the latest site build
@@ -455,19 +469,22 @@ function query(binary, repos, { args, published, candidate }) {
     if (published) {
       const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
       if (temp) {
-        stagePublished(join(dist, "client"), temp, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
+        const stage = references ? stagePublicText : stagePublished;
+        stage(join(dist, "client"), temp, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
       } else {
         const generated = JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8"));
         verifyPublishedRegistry(generated, config);
-        assert.equal(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8"), reviewFile(),
-          "Published reviews changed. Rebuild the index or use --candidate.");
+        if (!references) {
+          assert.equal(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8"), reviewFile(),
+            "Published reviews changed. Rebuild the index or use --candidate.");
+        }
       }
     }
-    const sources = published ? { ...repos, site: root } : repos;
+    const sources = published && !references ? { ...repos, site: root } : repos;
     const bindings = Object.entries(sources).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
     const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
     if (result.error) throw result.error;
-    process.exitCode = result.status ?? 1;
+    process.exitCode = result.status ?? (references ? 2 : 1);
   } finally {
     if (temp) rmSync(temp, { recursive: true, force: true });
   }
@@ -477,11 +494,16 @@ const usage = `npm run content:review -- [--pinned] [--published | --candidate] 
 
 Run without a command to check source and built pages and save the passage index.
 Use --pinned to fetch the exact source revisions. Otherwise use sibling checkouts.
+The references command reads citations offline and ignores review decisions.
+For this command, --pinned checks only the installed Cumulus version.
+An unmatched URL exits 1. A lookup error exits 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
 
 npm run content:review -- --pinned test
+npm run content:review -- references https://vapor.town/api/billing/plans --summary
+npm run --silent content:review -- --published references --graph --json
 npm run content:review -- --pinned --candidate check --summary
 npm run content:review -- --pinned --candidate explain cli.search
 npm run --silent content:review -- --pinned --published prepare
@@ -491,11 +513,24 @@ Use cumulus --help for query arguments. Read the evidence before recording a dec
 if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(process.argv[2])) {
   console.log(usage);
 } else if (import.meta.main) {
-  const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
-  const options = parseQuery(process.argv.slice(2));
-  if (options.pinned) {
-    await withPinnedSources(binary, (repos) => query(binary, repos, options));
-  } else {
-    query(binary, localSources(), options);
+  try {
+    const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
+    const options = parseQuery(argv);
+    if (options.references) {
+      if (options.pinned) {
+        const { verifyPinnedBinary } = await import("./content-pins.mjs");
+        await verifyPinnedBinary(binary);
+      }
+      query(binary, {}, options);
+    } else if (options.pinned) {
+      await withPinnedSources(binary, (repos) => query(binary, repos, options));
+    } else {
+      query(binary, localSources(), options);
+    }
+  } catch (error) {
+    // Keep exit 1 for a valid lookup that found no matching URL.
+    if (!lookup) throw error;
+    console.error(error.message);
+    process.exitCode = 2;
   }
 }

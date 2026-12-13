@@ -115,9 +115,9 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
   },
   {
     id: "identity",
-    heading: "Install id and account id",
+    heading: "Installation ID and user ID",
     paragraphs: [
-      "Each installation picks a random install id. While you are signed out, events use that id and create no person profile. A random salt stays on your machine; values that must be grouped without being revealed are sent only as a salted SHA-256 hash.",
+      "Vapor generates an installation ID and a salt when it creates a telemetry settings file. The CLI, `vapord`, Vapor for Mac, and standalone Vapor Browser share the installation ID when they read the same file. For events sent under that ID, vapor.town asks PostHog to skip person profiles.",
       "With telemetry enabled, signing in through the `vapor` CLI can send an `$identify` event. It links earlier events from this installation to your opaque vapor.town user ID. The CLI and `vapord` use that ID while you’re signed in. Signing out can send `account_signed_out`. The CLI replaces the installation ID and salt in a readable consent file even when a process override blocks reporting.",
       "Signing out of the CLI leaves queued events in place. They can arrive later with the IDs they had when recorded.",
       "When you allow telemetry and sign in to vapor.town in Vapor for Mac or Vapor for iOS, an `$identify` event can link your installation ID to your user ID. Vapor can send the link with a later event. Signing out replaces the installation ID. Vapor for iOS keeps its installation ID and setting on the phone.",
@@ -135,7 +135,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "website",
     heading: "Events from vapor.town",
     paragraphs: [
-      "The site counts page views, install commands copied, download clicks, page load times, and script errors. It sets no analytics cookie. The site can keep a page name such as `/docs/faq` even if the page is missing. It groups score links and other unlisted Music paths under `/music/score`. Paths outside the recognized patterns become `/other`.",
+      "The site counts page views, copies of selected commands, download clicks, page load times, and script errors. It sets no analytics cookie. The site can keep a page name such as `/docs/faq` even if the page is missing. It groups score links and other unlisted Music paths under `/music/score`. Paths outside the recognized patterns become `/other`.",
       "When available, events can include a visit ID, the referring site’s origin or a grouped Vapor path, the landing page’s `utm_source`, `utm_medium`, and `utm_campaign` tags, the device type, and browser and operating system versions. The proxy uses the request’s user agent to filter crawlers. It omits that header when forwarding events.",
       "The site checks your sign-in through its session endpoint and can reuse the answer on that page for up to five minutes. A page restored from browser history starts a new visit and checks again. With session storage, the tab keeps a random ID. When the answer expires, the site replaces the tab and visit IDs before sending another event. An `$identify` event can link the tab’s earlier events to your Vapor account. Signing out resets those IDs in that tab. Other tabs may use a cached identity until they refresh. If the site can’t use session storage, its anonymous ID lasts for that page. Do Not Track and Global Privacy Control each turn off website analytics.",
       "The ocean on the 404 page uses an approximate location from Cloudflare for local weather when available. If you select Refine location and allow access, the browser rounds your coordinates to a 0.25° grid before sending them to vapor.town. The server uses the same grid for both sources and caches forecasts from MET Norway by cell.",
@@ -216,13 +216,13 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "retention",
     heading: "Retention and deletion",
     paragraphs: [
-      "PostHog keeps events for the default retention period of our PostHog plan. Events sent under an install id that was never linked to an account are not tied to a person.",
+      "Usage events can outlast your vapor.town account. Vapor sends no separate deletion request for installation IDs you never linked to it.",
       "Delete your vapor.town account in settings on vapor.town or in Vapor for iOS. Both use `DELETE /api/account`. Vapor first marks the Stripe customer for deletion handling, closes the open checkout it has on file, and requests cancellation of the Vapor Pro subscriptions it finds. It then revokes paired devices, closes their relay connections, removes synced files and the sync database, and removes your sign-in and billing records from vapor.town. You can retry an interrupted deletion.",
       "Deleting your data on vapor.town cannot recall content sent to AI providers. Local drafts, shared items, session history, trails, and files on your devices can outlast deletion.",
       "The selected host saves an imported attachment in Vapor files before starting the session. Other sessions there can read it, even if launch fails. On that host, use `vapor files ls` to find the copy and `vapor files rm <id>` to move it to the trash.",
       "When vapor.town rejects a paired machine’s current sign-in, `vapord` tries to clear queued events and replace the installation ID if it can identify the user. A rejection for an older sign-in leaves the new one alone.",
       "If a checkout starts a new Vapor Pro subscription during deletion, our policy is to cancel it and refund that charge. Vapor uses the deletion time on the Stripe customer to distinguish the new subscription from an earlier one. It requests a refund for the latest paid invoice when it can identify the payment. If you see a continuing subscription or a charge that has not been refunded, email security@vapor.town. Deleting your account does not refund earlier subscription periods.",
-      "When PostHog deletion is configured, vapor.town asks PostHog to delete the person for your account id, then records one `account_deleted` event under that id without a person profile. Events never linked to your account stay in PostHog until its retention period ends.",
+      "When PostHog deletion is configured, vapor.town looks up your profile by user ID and requests deletion of that profile and its events. With server analytics enabled, vapor.town can then send an `account_deleted` event under your user ID with person profiles turned off.",
       "Stripe retains your customer record, invoices, and payments under its own retention rules. Vapor marks the customer record to indicate deletion.",
     ],
   },

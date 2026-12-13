@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -283,7 +283,7 @@ it("shows review help without opening an index or running Cumulus", () => {
 });
 
 it("uses the candidate for published decisions, even before the first successful inventory", () => {
-  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates"];
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references"];
   const edit = ["record", "prepare", "record-batch"];
   fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
     (command, published, pinned, candidate) => {
@@ -294,6 +294,7 @@ it("uses the candidate for published decisions, even before the first successful
         assert.equal(parsed.pinned, pinned);
         assert.equal(parsed.published, published || candidate);
         assert.equal(parsed.candidate, candidate || (published && edit.includes(command)));
+        assert.equal(parsed.references, command === "references");
         assert.deepEqual(parsed.args, command === "check" ? [...args, "--require-reviews"] : args);
       }
     }));
@@ -302,13 +303,53 @@ it("uses the candidate for published decisions, even before the first successful
   assert.throws(() => parseQuery(["--published", "test"]));
   assert.throws(() => parseQuery(["--candidate", "test"]));
   assert.deepEqual(parseQuery(["check", "--require-reviews"]).args, ["check", "--require-reviews"]);
+  assert.throws(() => parseQuery(["references", "--repo", "app=."]));
+  assert.throws(() => parseQuery(["--pinned", "references", "--graph", "--repo=app=."]));
   for (const bad of [["--unknown"], ["--published"], ["--candidate"], ["--pinned", "--pinned"], ["other"]]) {
     assert.throws(() => parseQuery(bad));
   }
 });
 
+it("forwards reference arguments and exit codes without Git or repository bindings", () => {
+  const temp = mkdtempSync(join(tmpdir(), "content-references-"));
+  try {
+    const binary = join(temp, "cumulus");
+    writeFileSync(binary, [
+      "#!/bin/sh",
+      'if [ "$1" = --version ]; then echo "$VERSION"; exit 0; fi',
+      'printf "%s\\n" "$@"',
+      'exit "$RESULT"',
+    ].join("\n"), { mode: 0o755 });
+    const run = (args: string[], status: number, version: string = CUMULUS_VERSION) =>
+      spawnSync(process.execPath, ["--import", "tsx", "scripts/content-review.mjs", ...args], {
+        env: { ...process.env, PATH: temp, CUMULUS_BIN: binary, VERSION: version, RESULT: String(status) },
+        encoding: "utf8",
+      });
+    for (const [status, flags, args] of [
+      [0, [], ["references", "--json"]],
+      [0, ["--pinned"], ["references", "--graph", "--json"]],
+      [1, ["--pinned"], ["references", "https://example.org/a?b=1&c=2#d", "--exact", "--summary", "--json"]],
+      [2, [], ["references", "--exact"]],
+    ] as const) {
+      const result = run([...flags, ...args], status);
+      assert.equal(result.status, status, result.stderr);
+      assert.equal(result.stdout, args.join("\n") + "\n");
+    }
+    const mismatch = run(["--pinned", "references"], 0, "0.0.0");
+    assert.equal(mismatch.status, 2);
+    assert.equal(mismatch.stdout, "");
+    assert.match(mismatch.stderr, /Install the Cumulus release/);
+    assert.equal(run(["references", "--repo=app=."], 0).status, 2);
+    const check = run(["check"], 1);
+    assert.equal(check.status, 1);
+    assert.match(check.stdout, /^check\n--require-reviews\n--repo\n/);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 it("recognizes review and retrieval commands in passages without a watch", () => {
-  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json"]) {
+  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json", "references --graph"]) {
     assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });

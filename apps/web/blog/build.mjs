@@ -979,13 +979,14 @@ export async function prepareBlog() {
   await rm(publicBlogDir, { recursive: true, force: true });
   await mkdir(publicBlogDir, { recursive: true });
 
-  // The five files come from the same strings as the reader’s code blocks.
-  // Use a fixed local date so the ZIP bytes are independent of the build time.
-  const archive = Object.fromEntries(Object.entries(bundle.RELEASE_EXAMPLE).map(([name, code]) =>
-    ["documentation-drift/" + name, strToU8(code + "\n")]));
+  // Package the exact sample strings. Keep both ZIPs independent of build time.
   await mkdir(path.join(publicDir, "examples"), { recursive: true });
-  await writeFile(path.join(publicDir, "examples", "documentation-drift.zip"),
-    zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
+  for (const [folder, files] of [["documentation-drift", bundle.RELEASE_EXAMPLE], ["vendor-notice", bundle.NOTICE_FILES]]) {
+    const archive = Object.fromEntries(Object.entries(files).map(([name, code]) =>
+      [folder + "/" + name, strToU8(code + "\n")]));
+    await writeFile(path.join(publicDir, "examples", folder + ".zip"),
+      zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
+  }
 
   const postMarkdownList = [];
   for (const post of BLOG_POSTS) {

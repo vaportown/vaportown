@@ -175,9 +175,22 @@ The `citations` list compares the complete excerpt across releases. A `moved` re
 
 Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
 
+### Start with an external change
+
+For a provider notice, use the source URL from the registry, including its query string. Cumulus 0.8 reads the local documents offline. The first command below finds `pricing.personal-tiers` and its dependent `pricing.planner`. Omit `--summary` to read the passages. After `npm run build` use `--candidate` for the rendered pages.
+
+```sh
+url='https://support.google.com/googleone/answer/16286513?hl=en'
+npm run --silent content:review -- references "$url" --summary
+npm run --silent content:review -- --candidate references "$url" --json
+npm run --silent content:review -- --published references --graph --json
+```
+
+A resource match ignores the fragment. Use `--exact` for a specific anchor. A miss exits 1 and prints `[]` with `--json`. A lookup error exits 2. For multiple notices, filter the graph in order. Keep a claim if a direct citation matches or a parent in `via` was kept. Keep all the cited paths, including repeated passages in feeds. Verify the official source and the product behavior before recording a decision.
+
 ### Find the affected passages
 
-Use the [native Cumulus CLI](https://github.com/vaportown/cumulus) at the version in `apps/web/src/data/product.ts`. Stage new documents so tracked patterns can find them. Run from the site root. The `--pinned` option fetches registered files from the release commits, the reset helper source commit, and the Vapor Spec lock. It needs network access.
+Use the [native Cumulus CLI](https://github.com/vaportown/cumulus) at the version in `apps/web/src/data/product.ts`. Stage new documents so tracked patterns can find them. Run from the site root. For `references`, `--pinned` checks the local binary version only. For other commands, the `--pinned` option fetches registered files from the release commits, the reset helper source commit, and the Vapor Spec lock. It needs network access.
 
 ```sh
 npm run build

@@ -30,7 +30,7 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "fd90a0a02ec451a897c7faf91300c40d8c295005" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "4f82099d0764cbe7baf87232489a0d119c70760a" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
@@ -111,11 +111,16 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
   return { path, select };
 }
 
+export async function verifyPinnedBinary(binary) {
+  const version = (await run(binary, ["--version"])).stdout.trim();
+  assert.equal(version, CUMULUS_VERSION, "Install the Cumulus release listed in the site");
+  return version;
+}
+
 // Wait for every checkout to settle before removing the shared directory.
 // Queries can emit JSON on stdout, so keep source diagnostics in the caller.
 export async function withPinnedSources(binary, handle) {
-  const version = (await run(binary, ["--version"])).stdout.trim();
-  assert.equal(version, CUMULUS_VERSION, "Install the Cumulus release listed in the site");
+  const version = await verifyPinnedBinary(binary);
   const dir = mkdtempSync(join(tmpdir(), "vapor-content-"));
   try {
     const jobs = await Promise.allSettled(Object.entries(pins).map(async ([alias, pin]) => {

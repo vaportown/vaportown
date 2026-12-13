@@ -89,7 +89,7 @@ export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor
 export const MAC_CLI_VERSION = "0.7.26";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
-export const CUMULUS_VERSION = "0.7.1";
+export const CUMULUS_VERSION = "0.8.0";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
