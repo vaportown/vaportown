@@ -253,23 +253,23 @@ export function AppPage() {
             }
           >
             <p>
-              When a Codex harness has a banked reset or a Claude harness
-              qualifies for one, the row shows{" "}
-              <strong>Claim reset</strong>. When a session hits a Codex limit,
-              Vapor can redeem one banked reset automatically for that window.
+              Choose <strong>Claim reset</strong> to request an available reset.
+              When a session hits a Codex limit, Vapor can redeem one banked
+              reset automatically for that window.
             </p>
             <ul>
               <li>
-                Open the Claude harness menu and choose <strong>Sign in to claude.ai</strong>{" "}
-                to connect a browser profile for{" "}
+                For Claude, choose <strong>Sign in to claude.ai</strong> in the
+                local harness menu when available. Sign in through Vapor Browser.
+                Both <strong>Check for reset</strong> and{" "}
+                <strong>Claim reset</strong> can redeem an offer.{" "}
                 <Link
                   to="/docs/$slug"
                   params={{ slug: "reset-claiming" }}
                   className="sl-link"
                 >
-                  Claude resets
-                </Link>. Both <strong>Check for reset</strong> and{" "}
-                <strong>Claim reset</strong> can redeem an offer.
+                  Check whether your quota changed
+                </Link>.
               </li>
               <li>
                 <strong>Pause routing</strong> holds a harness out of automatic
@@ -489,8 +489,7 @@ export function AppPage() {
             <p className="section-lead">
               One installer sets up Vapor.app (with Vapor Browser bundled
               inside), the <code>vapor</code> CLI, and the local{" "}
-              <code>vapord</code> service. The Claude reset helper is an
-              optional standalone install.
+              <code>vapord</code> service.
             </p>
           </div>
 

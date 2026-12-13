@@ -751,7 +751,7 @@ export default {
       }, healthy ? 200 : 503);
     }
 
-    // Forecast for the visitor's coarse grid cell, for the home page's seascape.
+    // The 404 page requests a forecast for the visitor's grid cell.
     if (pathname === "/api/weather") {
       const edgeCache = (globalThis as { caches?: { default?: WeatherCacheLike } }).caches?.default;
       return handleWeatherRequest(request, {

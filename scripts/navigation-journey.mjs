@@ -46,9 +46,16 @@ const receipts = [];
 const errors = [];
 const consoleWarnings = [];
 let context;
-// The stub API has no forecast until a step supplies one: the island then
-// keeps its own sky and weather, which is also what a failed request gives.
-let weatherForecast = null;
+// The fixture returns a coarse forecast on load. A location request
+// switches the response to the rounded cell used in the recovery test.
+function weatherForecast(refined) {
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  return {
+    v: 1, source: "fixture", precise: refined,
+    cell: refined ? { lat: 12.25, lon: -42.75 } : { lat: 48.25, lon: 11.5 },
+    hours: [0, 1, 2].map(offset => ({ t: hour + offset * 3_600_000, temp: 18 })),
+  };
+}
 const weatherQueries = [];
 let activeState = "starting";
 let originalFailure;
@@ -120,7 +127,7 @@ async function freshPage(touch = false, graphics = false) {
     if (url.pathname === "/api/analytics/config") return route.fulfill({ json: { enabled: false } });
     if (url.pathname === "/api/weather") {
       weatherQueries.push(url.search);
-      if (weatherForecast) return route.fulfill({ json: weatherForecast() });
+      return route.fulfill({ json: weatherForecast(url.searchParams.has("lat")) });
     }
     if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
     return route.continue();
@@ -458,6 +465,7 @@ async function notFound(page) {
   const desktop = page.viewportSize();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(softwareWebGL ? { width: 900, height: 650 } : { width: 1440, height: 900 });
+  weatherQueries.length = 0;
   const response = await page.goto(`${origin}/docs/no-such-guide`);
   assert.equal(response?.status(), 404);
   const heading = page.getByRole("heading", { name: "404 Page not found", exact: true });
@@ -481,6 +489,20 @@ async function notFound(page) {
   const atmosphere = stage.getByRole("button", { expanded: false }).first();
   await atmosphere.click();
   await stage.getByRole("region").waitFor();
+  // Only the test origin gets permission to read this synthetic position.
+  await stage.getByText("Auto-matched region", { exact: true }).waitFor();
+  assert.deepEqual(weatherQueries, [""]);
+  await page.context().setGeolocation({ latitude: 12.34, longitude: -42.69 });
+  await page.context().grantPermissions(["geolocation"], { origin });
+  try {
+    await stage.getByRole("button", { name: "Refine location", exact: true }).click();
+    await stage.getByText("Local sky on a 0.25° grid", { exact: true }).waitFor();
+    assert.deepEqual(weatherQueries, ["", "?lat=12.25&lon=-42.75"]);
+    receipts.push({ state: "404-forecast", defaultRequest: "coarse", gridDegrees: 0.25 });
+  } finally {
+    await page.context().clearPermissions();
+    await page.context().setGeolocation(null);
+  }
   await page.keyboard.press("Escape");
   assert.equal(await atmosphere.getAttribute("aria-expanded"), "false");
   await assertViewport(page, heading);

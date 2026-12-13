@@ -10,8 +10,6 @@ export const INSTALL = {
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
   browser:
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh",
-  claudeReset:
-    "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh",
 } as const;
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
@@ -19,16 +17,16 @@ export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 // claim[cli.daemon]
 export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
 
-export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
-# On macOS or Linux with a systemd user session
-vapor daemon install
-vapor harness import
-vapor harness status`;
-
 // claim[mac.install]
 export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
 ${LOCAL_BIN_PATH}
 vapor daemon status
+vapor harness import
+vapor harness status`;
+
+// claim[cli.quick-install]
+export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
+vapor daemon install
 vapor harness import
 vapor harness status`;
 
@@ -40,8 +38,10 @@ ${HOST_FIRST_RUN}`;
 export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
 ${HOST_FIRST_RUN}`;
 
+export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
+
 // claim[mac.install]
-export const MAC_FIRST_RUN = "On a new Mac, open Vapor and choose Install in Terminal to add the CLI and start the service. Once connected, choose Find on this Mac to import your logins.";
+export const MAC_FIRST_RUN = "On a new Mac, open Vapor and choose Install in Terminal to add the CLI and start the service. If no harnesses appear after you connect, choose Find on this Mac to import your logins.";
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser}
@@ -68,7 +68,6 @@ export const REPOS = {
   cumulus: "https://github.com/vaportown/cumulus",
   spec: "https://github.com/vaportown/vapor-spec",
   vlint: "https://github.com/vaportown/vlint",
-  reset: "https://github.com/vaportown/vapor-plugin-claude-reset",
   diagrams: "https://github.com/vaportown/vapor-diagrams",
 } as const;
 
@@ -84,20 +83,22 @@ export const MAC_VERSION = "0.14.28";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.25";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
-export const CUMULUS_VERSION = "0.7.0";
+export const CUMULUS_VERSION = "0.7.1";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
-export const VLINT_VERSION = "0.9.1";
+export const VLINT_VERSION = "0.9.2";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
 // claim[cli.continuation]
-export const CONTINUATION_NOTE = "After a transient API failure, Vapor can ask Claude Code or Codex to continue once. Typing after the failure cancels that attempt.";
+export const CONTINUATION_NOTE = "Vapor can ask the agent to continue once per eligible transient API failure. The first wait is 15 seconds. Typing after the failure cancels that attempt.";
 
 export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
 // claim[cli.handoff]
 export const HANDOFF_SUMMARY = "The local JSON handoff can include terminal output and up to 20 recent messages from you and the agent.";
+// claim[cli.claude-reset]
+export const CLAIM_RESET_NOTE = "Request a banked Codex reset or an eligible Claude reset. Check your usage after submitting a request.";
 // claim[cli.rotation]
 export const ROTATION_CHECK = "Vapor checks that the replacement is ready before stopping the original session. If the original resumes work, Vapor cancels the switch.";
 

@@ -41,7 +41,8 @@
       "vaportown/vaportown/vapor",
       "vaportown/vapor-browser/vapor-browser",
       "vaportown/vapor-trail/vapor-trail",
-      "vaportown/vlint/vlint"
+      "vaportown/vlint/vlint",
+      "vaportown/cumulus/maintain-content"
     ],
     "clawhub": [
       { "owner": "hraness", "slug": "vapor" },

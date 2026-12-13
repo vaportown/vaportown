@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
 import { WORK } from "../data/work";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
@@ -170,7 +170,7 @@ export function HomePage() {
                     label: "CLI only",
                     content: (
                       <TerminalFrame
-                        title="macOS and Linux"
+                        title={CLI_QUICK_HOSTS}
                         copyEventTarget="cli"
                         commands={CLI_QUICK_SETUP.split("\n")}
                       />
@@ -269,7 +269,7 @@ export function HomePage() {
             <p>
               Start with <code>@project</code> to name the repository, or let
               Vapor infer it from your prompt. Choose a model or leave it on{" "}
-              <strong>Auto</strong>. Vapor picks a harness with quota, tiles up
+              <strong>Auto</strong>. Vapor picks an eligible harness, tiles up
               to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
@@ -399,8 +399,8 @@ export function HomePage() {
               Claim a quota reset before switching harnesses
             </h2>
             <p className="section-lead">
-              Vapor claims banked Codex resets automatically and redeems
-              eligible Claude resets in one click.
+              At a Codex limit, Vapor can use a banked reset. On Mac, you
+              decide when to request a Claude reset.
             </p>
           </div>
 
@@ -438,8 +438,8 @@ export function HomePage() {
             <article className="col-card">
               <h3>Claim a reset from the terminal</h3>
               <p>
-                Run <code>vapor harness claim-reset &lt;id&gt;</code> from any
-                terminal to redeem a reset on demand.{" "}
+                Run <code>vapor harness claim-reset &lt;id&gt;</code> with the
+                harness ID. Check your usage after submitting a request.{" "}
                 <Link
                   to="/docs/$slug"
                   params={{ slug: "reset-claiming" }}

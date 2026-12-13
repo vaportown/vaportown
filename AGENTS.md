@@ -114,7 +114,7 @@ Run `npm run buildlog:sync` in the private account environment for the normal in
 
 ## Cloud billing and device journeys
 
-- `@vaportown/vlint` is pinned to the immutable v0.9.0 release (SHA-256 `1274bf0cfa115ecafad366c99e8b6ad9f6e5b95d5ede69a9d88d212817b4ef34`). Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
+- `@vaportown/vlint` is pinned to the immutable v0.9.2 release (SHA-256 `59f70c7a39850c14dd741dd9ee0bf2a7a8330ddd59f8da40919442fe8891e761`). Playwright is pinned to 1.65.1. Install its matching browser with `npx playwright-core install chromium` if absent. Installed Chrome is never a fallback.
 - Read the goals with `npx --no-install vlint map`. Use `npx --no-install vlint map --summary` for command counts and gaps in screenshot coverage. Build with `npm run build`, then start `node scripts/serve-cloud-journeys.mjs` and retain its printed local URL.
 - Replay with `VAPOR_JOURNEY_URL=http://127.0.0.1:PORT npx --no-install vlint walk billing-signin`; also replay `billing-recovery` and `device-recovery`. Stop the server afterwards.
 - Replays use the actual built React views with synthetic API responses, save every mapped checkpoint into `VLINT_WALK_DIR`, verify the resolved pinned Chromium executable/version, and gracefully close their owned contexts/browser. Inspect those images alongside the replay log before delivery.
@@ -157,7 +157,7 @@ Paired Pro devices select a host for `GET /api/relay/v1/registry` or `POST /api/
 
 ### Find releases since the last review
 
-Run this manual check from the site checkout after installing dependencies. It compares the latest immutable GitHub releases with the tags and commits in `scripts/content-pins.mjs`. The optional reset helper uses the installer on `main`, so `--in reset` compares source commits only. This comparison cannot verify a downloaded helper artifact. It needs no credentials or sibling checkouts.
+Run this manual check from the site checkout after installing dependencies. It compares the latest immutable GitHub releases with the tags and commits in `scripts/content-pins.mjs`. The reset guide cites the archived plugin to explain overrides. Use `--in reset` to compare its source commits. Verify the built-in flow against the Vapor and Mac releases. It needs no credentials or sibling checkouts.
 
 ```sh
 npm run content:upstream
@@ -169,7 +169,9 @@ Matching releases need no build. For a different release, install the [verified 
 
 Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means all selected releases match or are locked. Exit 1 means a release or the helper source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
 
-The release report groups current download instructions, pinned source citations, and other versions by route. The JSON `versionLeads` entries keep every extracted location, the `kind` of reference, whether it matches the reviewed tag (`pinned`), and its `scope`. Treat history and feed copies separately. A code link with a line number needs the corresponding lines at the new commit. The version alone cannot confirm that link.
+The release report groups current download instructions, pinned source citations, and other versions by route. The JSON `versionLeads` entries keep every extracted location, the `kind` of reference, whether it matches the reviewed tag (`pinned`), and its `scope`. Treat history and feed copies separately. For numbered links to the CLI in current Markdown guides, register the pinned `url`, `path`, and one distinctive `line` inside the excerpt on the owning claim. Watch the rendered URL and the source passage. Add a document case that shifts the first line by one.
+
+The `citations` list compares the complete excerpt across releases. A `moved` result gives the only matching fragment. Inspect the surrounding code before applying it. For `changed`, `ambiguous`, or `missing`, locate the behavior in the new release and select the lines again. `npm run content:verify` checks that the published link and the watched line agree at the pin.
 
 Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
 
@@ -226,7 +228,7 @@ Read `apps/web/dist/cumulus/passages.jsonl` outside the public directory. Each r
 
 CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/content-pins.mjs` when upgrading a release. For Cumulus, update the action pin, source commit, and product version together, verify the Homebrew formula, and replay the article’s color and platform edits against the released CLI.
 
-After changing the extractor or the watch rules, run `npm run content:exercise` against a fresh build with current reviews. It edits a temporary passage per watch, favoring passages that match only one claim. A shared passage must reopen all its claims and their dependents. The clean start, an unrelated edit, and the restored copy must all pass. The exercise leaves the index and evidence untouched.
+After changing the extractor or the watch rules, run `npm run content:exercise` against a fresh build with current reviews. It tests one edit per published passage, including passages without a watch. The expected set includes each literal match before or after the edit and all dependent claims. Run `npm run content:exercise -- --on-disk` for a second check that rewrites sample files in a temporary directory and compares full scans. Both checks leave the published files and review evidence untouched.
 
 Before publishing a monthly price, run `npm run content:plans` after the build. This separate live check reads the public billing endpoint. If the amount, currency, or interval differs from `config/public-plans.json`, review every listed passage. Update the snapshot and watch phrases with the copy. An unavailable plan leaves the review open.
 

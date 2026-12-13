@@ -331,7 +331,7 @@ export function mountOpenOceanStage(
         "span",
         "vt-ocean-meta",
         latestSummary.precise
-          ? "Exact local sky (0.25° grid)"
+          ? "Local sky on a 0.25° grid"
           : latestSummary.weatherMatched
             ? "Auto-matched region"
             : "Local clock sky",

@@ -31,7 +31,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -203,7 +203,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- `vapor harness add --id claude:work --provider claude --label work --config-dir <dir>` registers an additional sign-in from its own directory.",
           "- `vapor claude` / `vapor codex` / `vapor agy`. " + CLI_LAUNCH_NOTE,
           "- `vapor`: Open the full-screen terminal UI (`vapor tui`) displaying 5-hour and weekly meters, Vapor Trail runway estimates, and active sessions.",
-          "- `vapor harness claim-reset <id>` redeems a banked Codex reset or claims a confirmed Claude offer. Claude can use Vapor Browser or the optional helper.",
+          "- `vapor harness claim-reset <id>`. " + CLAIM_RESET_NOTE,
           "- `vapor dispatch \"<prompt>\"` opens a Rex pane for a session. Choose a client in `~/.config/vapor/routing.toml` or use a routing plugin.",
           `- \`${REX_DISPATCH}\` starts Codex in a Rex pane. Rules and plugins can suggest where to put the pane.`,
           "- " + CONTINUATION_NOTE + " Use `--no-auto-continue` to skip retries.",
@@ -524,13 +524,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `[Read the Trail guide](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling).`,
           "",
-          "### Claude reset helper (optional)",
+          "### Request a Claude reset on Mac",
           "",
-          `The macOS helper can redeem an offer on claude.ai. [Review the reset steps](${base}/docs/reset-claiming#claude) first.`,
-          "",
-          "```sh",
-          INSTALL.claudeReset,
-          "```",
+          `You can use the Vapor Browser included with the Mac app. Both Check for reset and Claim reset can redeem an offer. [Review the reset steps](${base}/docs/reset-claiming#claude) first.`,
           "",
           "### Connect another device",
           "",

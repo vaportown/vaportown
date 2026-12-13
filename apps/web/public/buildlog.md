@@ -2491,7 +2491,9 @@ Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude
 
 ### Fuel for captured work
 
-Trail matched 954 of 954 reviewed turns. The matched receipts contain 120496 model usage records and 116667 have a reference price. One fuel equals one cent of standard API token usage. Price basis: `models.dev/2026-12-13/standard-text-v1`.
+Trail matched 954 of 954 reviewed turns. The matched receipts contain 120496 model usage records and 116667 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
+
+One fuel equals one cent of standard API token usage.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |

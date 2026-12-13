@@ -8,10 +8,10 @@ import { readFileSync } from "node:fs";
 import { SaxesParser } from "saxes";
 import { variations } from "../../apps/web/src/components/vocab/variations.ts";
 import { examples } from "../../apps/web/src/components/vocab/examples-index.tsx";
-import { RA_ENFORCED_FINDINGS, vocabComparisonMdPath } from "@vaportown/contracts";
+import { VLINT_ENFORCED_FINDINGS, vocabComparisonMdPath } from "@vaportown/contracts";
 import { VLINT_FINDINGS_GROUPS } from "../../apps/web/src/data/vlint-docs.ts";
 import {
-  computeRaCoverageMatrix,
+  computeVlintCoverageMatrix,
   renderVocabComparisonDiagramSvg,
   renderVocabComparisonMarkdown,
   renderVocabDiagramSvg,
@@ -54,14 +54,14 @@ describe("Vocabulary catalog integrity and PBT", () => {
     const doc = readFileSync(new URL("../../node_modules/@vaportown/vlint/docs/findings.md", import.meta.url), "utf8");
     const headings = doc.split("\n").filter((line) => line.startsWith("### "));
     const names = headings.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
-    assert.deepEqual(new Set(names), RA_ENFORCED_FINDINGS);
+    assert.deepEqual(new Set(names), VLINT_ENFORCED_FINDINGS);
     const reference = VLINT_FINDINGS_GROUPS.flatMap((g) => g.items.map(({ kind }) => kind));
-    assert.deepEqual(new Set(reference), RA_ENFORCED_FINDINGS);
+    assert.deepEqual(new Set(reference), VLINT_ENFORCED_FINDINGS);
   });
 
   it("requires sources and a manual check even without a matching lint rule", () => {
     const example = VOCAB_TERMS.find((t) => t.slug === "cumulative-layout-shift")!;
-    assert.deepEqual(example.raRules, []);
+    assert.deepEqual(example.vlintRules, []);
     const errors = validateVocabCatalog([{ ...example, manualCheck: "", sources: [] }], []);
     assert.ok(errors.some((e) => e.message.includes("missing sources")));
     assert.ok(errors.some((e) => e.message.includes("manual check")));
@@ -83,9 +83,9 @@ describe("Vocabulary catalog integrity and PBT", () => {
       assert.ok(md.startsWith(`# ${term.term}\n`), `missing H1 for ${term.slug}`);
       assert.ok(md.includes(term.agentPrompts.precise));
       assert.ok(md.includes(term.manualCheck));
-      assert.equal(md.includes("## What vlint can flag"), term.raRules.length > 0);
-      assert.equal(md.includes("npx vlint look"), term.raRules.length > 0);
-      for (const rule of term.raRules) assert.ok(md.includes(rule.expectedSignal));
+      assert.equal(md.includes("## What vlint can flag"), term.vlintRules.length > 0);
+      assert.equal(md.includes("npx vlint look"), term.vlintRules.length > 0);
+      for (const rule of term.vlintRules) assert.ok(md.includes(rule.expectedSignal));
       for (const { href } of term.sources) assert.ok(md.includes(href));
       for (const cmp of VOCAB_COMPARISONS) {
         if ([cmp.leftSlug, cmp.rightSlug].includes(term.slug)) {
@@ -123,7 +123,7 @@ describe("Vocabulary catalog integrity and PBT", () => {
     const skillMd = renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, origin);
     assert.ok(skillMd.includes("name: vapor-design-vocab"));
 
-    const coverage = computeRaCoverageMatrix(VOCAB_TERMS);
+    const coverage = computeVlintCoverageMatrix(VOCAB_TERMS);
     assert.ok(coverage.some((r) => r.finding === "page-scroll" && r.status === "enforced"));
     assert.ok(coverage.some((r) => r.finding === "contrast" && r.status === "enforced"));
     assert.ok(coverage.some((r) => r.finding === "cut-off" && r.status === "enforced"));

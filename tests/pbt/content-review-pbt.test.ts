@@ -10,15 +10,94 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
-import { CUMULUS_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
 import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
-import { passageCases } from "../../scripts/content-exercise.mjs";
+import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
-import { verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+import { musicReferences, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+
+it("puts the default CLI in PATH before starting the service in a new shell", () => {
+  // The installer runs in a child shell. Its message cannot update the caller.
+  const lines = CLI_QUICK_SETUP.split("\n");
+  assert.deepEqual(lines, [
+    "curl -fsSL https://vapor.town/install.sh | sh",
+    'export PATH="$HOME/.local/bin:$PATH"',
+    "vapor daemon install",
+    "vapor harness import",
+    "vapor harness status",
+  ]);
+  // A fresh interactive zsh treats a pasted # as a command.
+  for (const script of [CLI_QUICK_SETUP, CLI_HOST_SETUP]) {
+    assert.doesNotMatch(script, /^\s*#/m);
+    assert.deepEqual(script.split("\n").slice(1), lines.slice(1));
+  }
+  assert.equal(MAC_DMG_URL, "https://github.com/vaportown/vapor-mac/releases/download/v" +
+    MAC_VERSION + "/Vapor-" + MAC_VERSION + "-macos.dmg");
+});
+
+it("checks both Music fallback links against one versioned directory", () => {
+  const example = (base: string, next = base) =>
+    '<!doctype html><body><noscript><p><a href="' + base + '/docs/language.md">Read the score language in Markdown</a> or ' +
+    '<a href="' + next + '/docs/reference.md">look up an instrument or effect</a>.</p></noscript></body>';
+  fc.assert(fc.property(fc.uint8Array({ minLength: 8, maxLength: 8 }), (bytes) => {
+    const folder = "2.9.1-" + Buffer.from(bytes).toString("hex");
+    const base = "/music-assets/" + folder;
+    const html = example(base);
+    assert.equal(musicReferences(html, "2.9.1"), folder);
+    for (const bad of [example(base.replace("2.9.1", "2.9.0")), example(base + "/.."),
+      example(base, base + "0"), html.replace("language.md", "reference.md"), html + html,
+      html.replaceAll("noscript", "div"), html.replace("Markdown", "HTML")]) {
+      assert.throws(() => musicReferences(bad, "2.9.1"));
+    }
+  }), { seed: 291, numRuns: 60 });
+});
+
+it("edits each occurrence of repeated and Unicode text in isolation", () => {
+  const claims = { guide: { mentions: ["A"] }, faq: { dependsOn: ["guide"] }, price: { dependsOn: ["faq"] } };
+  const words = fc.constantFrom("한글", "🏔️ prices", "e\u0301", "é", "```", "> quote", "A", "AA", "A > A");
+  fc.assert(fc.property(fc.array(words, { minLength: 1, maxLength: 72 }), (texts) => {
+    const rows = texts.map((text, i) => ({ text, line: i * 2 + 1, watches: text.includes("A") ? ["guide"] : [] }));
+    const files = new Map([["guide.txt", rows]]);
+    const source = serialize(rows);
+    const suites = [...passageSuites(files, claims, 4096)];
+    for (const suite of suites) assert.ok(Buffer.byteLength(JSON.stringify(suite)) <= 4096);
+    const cases = suites.flatMap(({ cases }) => Object.values(cases)) as {
+      before: string; after: string; path: string; expect: string[];
+    }[];
+    assert.equal(cases.length, texts.length);
+    cases.forEach(({ before, after, path, expect }, i) => {
+      assert.equal(path, "guide.txt");
+      assert.equal(source.indexOf(before), source.lastIndexOf(before));
+      assert.ok(source.includes(before));
+      const expected = source.split("\n");
+      expected[2 * i] += " (limited to the preview)";
+      assert.equal(source.replace(before, () => after), expected.join("\n"));
+      assert.deepEqual(expect, texts[i]!.includes("A") ? ["faq", "guide", "price"] : []);
+    });
+  }), { numRuns: 150, seed: 4719 });
+});
+
+it("distinguishes completing a new literal from a missed baseline watch", () => {
+  const files = new Map([["guide.txt", [{ text: "Run vlint check", line: 1, watches: [] }]]]);
+  const [suite] = passageSuites(files, { run: { mentions: ["vlint check "] }, next: { dependsOn: ["run"] } });
+  assert.deepEqual(suite!.cases["page.1.line.1"].expect, ["next", "run"]);
+  assert.throws(() => [...passageSuites(files, { run: { mentions: ["vlint check"] } })]);
+});
+
+it("keeps the file and line when all labels across pages are identical", () => {
+  const pages = ["first.txt", "second.txt"].map((path) => [path,
+    Array.from({ length: 35 }, (_, i) => ({ text: "🔁", line: i * 2 + 1, watches: [] }))] as const);
+  const suites = [...passageSuites(new Map(pages), {}, 1600)];
+  assert.ok(suites.length > 1);
+  const cases = suites.flatMap(({ cases }) => Object.keys(cases));
+  assert.equal(cases.length, 70);
+  assert.equal(new Set(cases).size, 70);
+  assert.throws(() => [...passageSuites(new Map(pages), {}, 50)], /first.txt:1/);
+});
 
 it("isolates a watch and reopens every dependent of a shared passage", () => {
   const control = { watches: [] };
@@ -147,12 +226,36 @@ it("keeps literal upstream names out of review prose and model copy", () => {
     const { sources, mentions, terms, targets, ...prose } = claim;
     assert.doesNotMatch(JSON.stringify(prose), /\b(?:accounts?|tasks?)\b/i, id);
   }
+  const cases = JSON.parse(read("cumulus.tests.json")).cases;
+  for (const [id, entry] of Object.entries(cases) as [string, Record<string, unknown>][]) {
+    const { path, before, after, repository, ...fields } = entry;
+    const upstream = ["vapor", "mac", "trail"].includes(String(repository));
+    const content = upstream ? fields : entry;
+    assert.doesNotMatch(JSON.stringify([id, content]), /\b(?:accounts?|tasks?)\b/i, id);
+  }
+  const diagram = read("apps/web/src/lib/vapor-diagrams/catalog.ts")
+    .replace('meta: "name_task"', "")
+    .replaceAll(/(?:id|to): "(?:accounts|account-pool)"/g, "");
+  assert.doesNotMatch(diagram, /(?:^|[^a-z])(?:accounts?|tasks?)(?:$|[^a-z])/i);
   const legacy = "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans";
   assert.doesNotMatch(read("apps/web/src/data/models.ts").replaceAll(legacy, ""), /\baccounts?\b/i);
   const routes = read("config/public-claims.json")
     .replaceAll('"docs/rex-task-dispatch.md"', "")
     .replaceAll('"docs/rex-task-dispatch/index.html"', "");
   assert.doesNotMatch(routes, /\btasks?\b/i);
+});
+
+it("exercises a matching source change for every published claim", () => {
+  const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
+  const { cases } = JSON.parse(readFileSync("cumulus.tests.json", "utf8"));
+  type FileRef = { path: string; repository?: string };
+  type Edit = FileRef & { kind?: string; expect: string[] };
+  const edits: Edit[] = Object.values(cases);
+  const missing = Object.keys(claims).filter((id) => !edits.some((edit) =>
+    edit.kind !== "document" && edit.expect.includes(id) &&
+    claims[id].sources.some((source: FileRef) =>
+      source.path === edit.path && source.repository === edit.repository)));
+  assert.deepEqual(missing, [], "Add a source edit per claim to cumulus.tests.json");
 });
 
 it("keeps one route list per claim so a second key cannot discard coverage", () => {
@@ -195,6 +298,9 @@ it("uses the candidate for published decisions, even before the first successful
       }
     }));
   assert.deepEqual(parseQuery(["--pinned"]).args, []);
+  assert.deepEqual(parseQuery(["--pinned", "test", "--json"]).args, ["test", "--json"]);
+  assert.throws(() => parseQuery(["--published", "test"]));
+  assert.throws(() => parseQuery(["--candidate", "test"]));
   assert.deepEqual(parseQuery(["check", "--require-reviews"]).args, ["check", "--require-reviews"]);
   for (const bad of [["--unknown"], ["--published"], ["--candidate"], ["--pinned", "--pinned"], ["other"]]) {
     assert.throws(() => parseQuery(bad));
@@ -202,7 +308,7 @@ it("uses the candidate for published decisions, even before the first successful
 });
 
 it("recognizes review and retrieval commands in passages without a watch", () => {
-  for (const command of ["chunks cli.license", "prepare", "record-batch < answers.json"]) {
+  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json"]) {
     assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });
@@ -551,6 +657,37 @@ it("indexes page twins and feeds without interpreting script text or unrelated X
   assert.deepEqual(passages("vocab.md", "Run vlint check")[0].signals, ["procedure"]);
 });
 
+it("separates the phone attachment limits from the browser output limits", () => {
+  const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
+  const watches: string[] = claims["ios.context"].mentions;
+  const covered = (text: string) => watches.some((phrase) => text.includes(phrase));
+  const browser = (limit: number) => "Cap snapshot and log outputs at " + limit + " KiB with disk spill";
+  const photo = (size: number) => "Choose an image up to " + size + " MiB, an unlocked PDF, or a UTF-8 text file.";
+  const copy = (size: number) => "The copy sent to the host must fit in " + size + " KiB.";
+  fc.assert(fc.property(fc.integer({ min: 1, max: 4096 }), (size) => {
+    for (const limit of [size, 24, 256]) {
+      assert.equal(covered(browser(limit)), false);
+      assert.equal(covered("The browser saved " + limit + " MiB of output."), false);
+      assert.equal(covered(photo(limit)), true);
+      assert.equal(covered(copy(limit)), true);
+    }
+  }));
+});
+
+it("keeps the buildlog fuel unit independent of capture totals and the price snapshot", () => {
+  const doc = "buildlog.md";
+  const read = (name: string) => readFileSync("apps/web/public/" + name, "utf8");
+  const { events, trail } = JSON.parse(read("buildlog.json")).operator;
+  const receipts: { calls: number; pricedCalls: number }[] = trail.receipts;
+  const tally = (key: "calls" | "pricedCalls") => receipts.reduce((n, r) => n + r[key], 0);
+  const source = read(doc);
+  const expected = `Trail matched ${receipts.length} of ${events.length} reviewed turns. ` +
+    `The matched receipts contain ${tally("calls")} model usage records and ${tally("pricedCalls")} have a reference price.`;
+  const lines = passages(doc, source).map(({ text }: { text: string }) => text);
+  assert.ok(lines.some((line: string) => line.includes(expected) && line.includes(trail.basis)));
+  assert.ok(lines.includes("One fuel equals one cent of standard API token usage."));
+});
+
 it("keeps shared platform names, browser setup, and rule names out of unrelated reviews", () => {
   for (const [page, text, id] of [
     ["docs/faq", "The CLI and local service run on Apple silicon Macs and Linux", "tools.cumulus.install"],
@@ -558,6 +695,7 @@ it("keeps shared platform names, browser setup, and rule names out of unrelated 
     ["vocab/uneven-gutter", "uneven-gutter", "tools.vlint.geometry"],
     ["vocab/defects/horizontal-overflow", "Eliminate horizontal overflow at 390px", "tools.vlint.receipt"],
     ["buildlog", "Worker usage follows Antigravity launch receipts", "cli.receipt"],
+    ["buildlog", "Trail matched 7 of 9 reviewed turns. One fuel equals one cent.", "trail.fuel"],
     ["compare/antigravity-vs-claude-code", "A /browser request with a URL and viewport", "tools.vlint.requests"],
   ] as const) {
     for (const suffix of [".md", "/index.html"]) {

@@ -1,0 +1,126 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { it, type TestContext } from "node:test";
+import fc from "fast-check";
+import { citedLines, compareCitations } from "../../scripts/content-citations.mjs";
+
+const id = "cli.test", tag = "v1.2.3", path = "src/cli.rs", line = "return 42;";
+const prefix = "https://github.com/vaportown/vapor/blob/" + tag + "/";
+const url = prefix + path + "#L2";
+const source = { repository: "vapor", url, path, line };
+const guide = { document: "docs/cli.md", extractedLine: 7 };
+const row = { ...guide, text: "[code](" + url + ")", watches: [id] };
+const registry = { [id]: { sources: [source] } };
+
+function fixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), "vapor-citations-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const root = join(dir, "release");
+  mkdirSync(join(root, "src"), { recursive: true });
+  writeFileSync(join(root, path), "fn answer() {\r\n    " + line + "\r\n}\r\n");
+  return root;
+}
+
+function capture(root: string, link: string) {
+  return citedLines("vapor", tag, root, { [id]: { sources: [{ ...source, url: link }] } },
+    [{ ...row, text: "[code](" + link + ")" }]);
+}
+
+it("accepts a suggested fragment only when one complete excerpt matches at a new position", (t) => {
+  const root = fixture(t);
+  const lines = fc.array(fc.constantFrom("", " ", "}", "  Δ", "  Δ  ", "// ١", "\treturn 42;"), { maxLength: 5 });
+  fc.assert(fc.property(lines, lines, lines, lines, lines, lines, fc.constantFrom("in place" as const, 0, 1, 2),
+    fc.boolean(), fc.boolean(), (head, before, after, tail, prefixLines, suffix, copies, crlf, newline) => {
+      const excerpt = [...before, "\t" + line, ...after];
+      const start = head.length + 1;
+      const link = prefix + path + "#L" + start + (excerpt.length > 1 ? "-L" + (head.length + excerpt.length) : "");
+      const write = (content: string[], eol: string) => writeFileSync(join(root, path),
+        content.join(eol) + (content.length && (newline || content.at(-1) === "") ? eol : ""));
+      write([...head, ...excerpt, ...tail], crlf ? "\r\n" : "\n");
+      const old = capture(root, link);
+      assert.deepEqual(old.get(link)?.lines, excerpt);
+      const current = copies === "in place" ? [...head, ...excerpt, ...suffix] :
+        [...prefixLines, ...Array.from({ length: copies }, () => excerpt).flat(), ...suffix];
+      write(current, crlf ? "\n" : "\r\n");
+
+      // Count offsets by line, independently of string search and newline encoding.
+      const hits = current.flatMap((_, i) => excerpt.every((s, j) => s === current[i + j]) ? [i + 1] : []);
+      const item = { id, url: link, passages: [guide] };
+      const result = compareCitations(old, root);
+      if (hits.includes(start)) assert.deepEqual(result, []);
+      else if (hits.length === 1) {
+        const first = hits[0]!, last = first + excerpt.length - 1;
+        const fragment = "#L" + first + (last === first ? "" : "-L" + last);
+        assert.deepEqual(result, [{ ...item, status: "moved", fragment }]);
+        const rebased = prefix + path + fragment;
+        assert.deepEqual(capture(root, rebased).get(rebased)?.lines, excerpt);
+      } else assert.deepEqual(result, [{ ...item, status: hits.length ? "ambiguous" : "changed" }]);
+    }), { seed: 20261213, numRuns: 200 });
+});
+
+it("distinguishes overlapping copies, partial matches, and removed files", (t) => {
+  const root = fixture(t);
+  const link = url + "-L3";
+  writeFileSync(join(root, path), ["head", line, line].join("\n"));
+  const old = capture(root, link);
+  const item = { id, url: link, passages: [guide] };
+  writeFileSync(join(root, path), ["", "", line, line, line].join("\n"));
+  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "ambiguous" }]);
+  writeFileSync(join(root, path), ["", "", "a" + line, line, line + "b"].join("\n"));
+  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "changed" }]);
+  rmSync(join(root, path));
+  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "missing" }]);
+});
+
+it("checks every current Markdown citation and keeps each source location", (t) => {
+  const root = fixture(t);
+  const forms = ["[source](" + url + ' "Title")', "[source](<" + url + ">)", "<" + url + ">", "[source]: " + url];
+  const rows = forms.map((text, extractedLine) => ({ ...row, text, extractedLine: extractedLine + 1 }));
+  const ignored = [
+    ...["blog/cli.md", "buildlog/index.md", "vision.md", "vocab/cli.md", "ra/cli.md", "docs/cli.html"]
+      .map((document) => ({ ...row, document, watches: [] })),
+    ...["`" + row.text + "`", row.text.replace(tag, "v1.0.0"), row.text.replace("/vapor/", "/vapor-mac/")]
+      .map((text) => ({ ...row, text, watches: [] })),
+  ];
+  const old = citedLines("vapor", tag, root, registry, [...rows, ...ignored]);
+  assert.deepEqual(old.get(url)?.passages, rows.map(({ document, extractedLine }) => ({ document, extractedLine })));
+  assert.throws(() => citedLines("vapor", tag, root, registry, ignored));
+  for (const entry of rows) {
+    assert.throws(() => citedLines("vapor", tag, root, registry, [row, { ...entry, watches: ["other"] }]));
+  }
+  const extra = { ...row, text: row.text + " [other](" + prefix + "other.rs#L1)" };
+  assert.throws(() => citedLines("vapor", tag, root, registry, [extra]), /other\.rs/);
+});
+
+it("rejects wrong pins, malformed paths, and citations outside the selected lines", (t) => {
+  const root = fixture(t);
+  const read = (...sources: typeof source[]) => citedLines("vapor", tag, root, { [id]: { sources } }, [row]);
+  assert.throws(() => read(source, source), /Duplicate/);
+  for (const invalid of [
+    url.replace(tag, "main"), url.replace("github.com", "elsewhere.test"), url.replace(path, "other.rs"),
+    ...["#L0", "#L02", "#L2-L1", "#L2-", "#L2-L4", "#L1", "#L999999999", "#L2x"].map((s) => prefix + path + s),
+  ]) assert.throws(() => read({ ...source, url: invalid }), /Invalid|Missing|outside/);
+  for (const bad of ["../other.rs", "/file.rs", ".git/config", "src/../file.rs", "src//a.rs", "src/*.rs", "src\\a.rs"]) {
+    assert.throws(() => read({ ...source, path: bad, url: prefix + bad + "#L2" }), /literal/);
+  }
+});
+
+it("refuses oversized files and symlinks out of either checkout", (t) => {
+  const root = fixture(t);
+  const old = citedLines("vapor", tag, root, registry, [row]);
+  for (const name of [path, "src"]) {
+    const next = fixture(t);
+    rmSync(join(next, name), { recursive: true });
+    symlinkSync(join(root, name), join(next, name));
+    assert.throws(() => citedLines("vapor", tag, next, registry, [row]), /symlink/);
+    assert.throws(() => compareCitations(old, next), /symlink/);
+  }
+  truncateSync(join(root, path), 8 * 1024 ** 2 + 1);
+  assert.throws(() => citedLines("vapor", tag, root, registry, [row]), /Invalid citation file/);
+  assert.throws(() => compareCitations(old, root), /Invalid citation file/);
+});

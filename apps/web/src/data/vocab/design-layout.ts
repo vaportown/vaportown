@@ -38,7 +38,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Replace a two-digit figure with a ten-digit one. Narrow the view until the grid becomes one column. Follow the links in order and compare the focus path with the intended reading order.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "A total escapes its assigned tile",
@@ -106,7 +106,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Add the long line of code. Scroll to Sunday and keep an eye on the chapter links. They should stay in place. Switch to Variation, add the same line, and see which links move. Try both at phone width.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "A code line expands the center track",
@@ -166,7 +166,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Number the cards in document order. Tab through them, then make the screen narrower and repeat. Delay one tall image and watch which targets move as it loads.",
-    raRules: [
+    vlintRules: [
       {
         finding: "image",
         defectLabel: "A photo stretches as the column narrows",
@@ -234,7 +234,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Scroll the list and then the page. Check which one moves the heading. Inspect computed overflow on each ancestor, disable one suspect declaration, and scroll past the section’s end again.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "The sticky heading covers a row action",
@@ -303,7 +303,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Scroll to the last line, zoom in, and open the on-screen keyboard. If Save travels with a panel, disable transforms on its ancestors one at a time and identify the reference box.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "The bar intercepts a tap on a field",
@@ -368,7 +368,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Temporarily change the parent card’s stacking level instead of the menu’s. If the menu remains sliced at the exact card edge, inspect overflow and clipping separately.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A neighboring card intercepts the trigger",
@@ -428,7 +428,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Double the length of one heading. Check both rows of cards. Only cards sharing the affected tracks should acquire the extra space.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["display: grid", "grid-template-rows: subgrid", "grid-row: span 3"],
     agentPrompts: {
       vague: "Make the plan prices line up.",
@@ -489,7 +489,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Hold the window width constant and resize one panel. Watch which summary changes. Test a translated action label on both sides of the threshold.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "The action outgrows its narrow container",
@@ -549,7 +549,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try a 100-character name with no spaces. Toggle min-inline-size: 0 on the flex item while leaving the ellipsis on its child. Check the Download hit area and the full-name action.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "The name pushes the row outside the page",
@@ -619,7 +619,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try portrait and landscape on a device with an inset. Check the last action, the last line of the form, and the keyboard-open state. Repeat with a zero inset.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["env(safe-area-inset-bottom, 0px)", "padding-bottom"],
     agentPrompts: {
       vague: "Fix the bottom padding.",
@@ -677,7 +677,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use a long hint followed by a short label. Cover the inputs and see which label the hint appears to explain. Restore the fields and try enlarged text.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["gap", "padding"],
     agentPrompts: {
       vague: "Make this page less crowded.",
@@ -731,7 +731,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Show the screen briefly to someone unfamiliar with it. Ask what happened, which project it affects, and where they would go next. Then follow the headings with a screen reader.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Give this screen some hierarchy.",
       precise: "Lead with Deployment failed and the project name. Put the failed check and View log next. Group the build ID, timestamp, and refresh controls below the result.",
@@ -787,7 +787,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Load a square diagram, a portrait, and a wide photograph. Compare the frame before and after download. Check that a circle remains circular and every required label survives.",
-    raRules: [
+    vlintRules: [
       {
         finding: "image",
         defectLabel: "The image is stretched to match the frame",
@@ -847,7 +847,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try a slow drag, a quick flick, and the Next button. Enlarge the text until one caption is taller than the visible area and verify you can reach all of it.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["scroll-snap-type: x proximity", "scroll-snap-align: start", "scroll-padding-inline"],
     agentPrompts: {
       vague: "Make the gallery snap.",
@@ -901,7 +901,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Record the page position. Use a trackpad to reach the last comment and continue the gesture. Compare the page position. Repeat on a phone and with a panel that has only one comment.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["overscroll-behavior-y: contain", "overflow-y: auto"],
     agentPrompts: {
       vague: "Stop the page jumping.",
@@ -954,7 +954,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open all three layers. Inspect the containing contexts and click each exposed action. Then open a native modal and confirm that editor panels remain underneath it.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A higher sibling catches clicks on the toolbar",
@@ -1014,7 +1014,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Overlay horizontal guides, then switch to the fallback font. Compare the first line and the fifth. Increase line spacing and check letters with tails, such as g and y.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "Fixed rows clip tall glyphs",
@@ -1079,7 +1079,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Resize the container through 33rem and 50rem. Confirm two and then three columns fit. Put one very long name in the first card and check the whole page for sideways scrolling.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "The minimum exceeds the width of a single column",
@@ -1147,7 +1147,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Inspect the computed gap at 320px, 800px, and 1200px. Resize the sidebar without changing the browser width. The vw term should stay the same.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["gap: clamp(12px, 3vw, 32px)"],
     agentPrompts: {
       vague: "Make the whitespace scale.",
@@ -1201,7 +1201,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       { slug: "sticky-positioning", difference: "This layout can use a grid without position: sticky." },
     ],
     manualCheck: "Load zero results and enough results to scroll. Double the footer copy and expand the mobile browser controls. Check the final item for overlap and the footer for spare space below it.",
-    raRules: [
+    vlintRules: [
       {
         finding: "floating-footer",
         defectLabel: "The footer stops high on a short page",
@@ -1265,7 +1265,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tab to the last link, inspect the outline, and use the console to change the container’s scrollLeft. Compare hidden with clip on both axes.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "An action is only partially visible",
@@ -1329,7 +1329,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open a deep link in a new tab, then follow it from the contents list. Try the first, middle, and last headings. Repeat after zoom makes the header wrap.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["scroll-margin-block-start", "scroll-padding-block-start"],
     agentPrompts: {
       vague: "Fix the anchor links.",
@@ -1391,7 +1391,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Show the address bar, hide it by scrolling, and rotate the phone. Compare the lower edge of Continue with the visible area. Open the keyboard in a nearby field and check again.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["min-height: 100svh", "min-height: 100dvh", "min-height: 100lvh"],
     agentPrompts: {
       vague: "Make the introduction full screen.",
@@ -1452,7 +1452,7 @@ export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try New York City with normal spaces, then nonbreaking spaces. Shrink the parent. Compare the minimum width of each label and the effect of overflow-wrap: anywhere.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "A label keeps a wider minimum than its parent",

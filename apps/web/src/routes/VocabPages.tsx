@@ -95,7 +95,7 @@ export function VocabIndexPage() {
   const terms = VOCAB_TERMS.filter((t) =>
     (group === "all" || t.pillar === group) &&
     matches(t.term, t.slug, t.primaryKeyword, t.summary, ...t.aka, ...(t.secondaryKeywords ?? []),
-      ...(t.cssPrimitives ?? []), ...t.raRules.map((rule) => rule.finding)),
+      ...(t.cssPrimitives ?? []), ...t.vlintRules.map((rule) => rule.finding)),
   );
   const count = terms.length + comparisons.length;
 
@@ -295,10 +295,10 @@ export function VocabTermPage({ slug }: { readonly slug: string }) {
             )}
           </section>
           <RequestAndTest prompt={term.agentPrompts} test={term.manualCheck} />
-          {term.raRules.length > 0 && (
+          {term.vlintRules.length > 0 && (
             <section>
               <h2>What vlint can flag</h2>
-              {term.raRules.map(({ finding, defectLabel, expectedSignal }) => (
+              {term.vlintRules.map(({ finding, defectLabel, expectedSignal }) => (
                 <div key={finding}>
                   <h3>{defectLabel}</h3>
                   <p><code>{finding}</code> · {expectedSignal}</p>

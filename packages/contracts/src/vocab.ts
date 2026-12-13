@@ -52,19 +52,19 @@ const findingIds = [
   "error-overlay", "console", "request", "outside", "load", "busy", "expect", "steps",
 ] as const;
 
-export type RaFindingId = (typeof findingIds)[number];
-export const RA_ENFORCED_FINDINGS: ReadonlySet<RaFindingId> = new Set(findingIds);
-export type RaCoverageStatus = "enforced";
+export type VlintFindingId = (typeof findingIds)[number];
+export const VLINT_ENFORCED_FINDINGS: ReadonlySet<VlintFindingId> = new Set(findingIds);
+export type VlintCoverageStatus = "enforced";
 
 export interface VocabSource {
   readonly title: string;
   readonly href: string;
 }
 
-export interface VocabRaRuleRef {
-  readonly status: RaCoverageStatus;
+export interface VocabVlintRuleRef {
+  readonly status: VlintCoverageStatus;
   readonly defectLabel: string;
-  readonly finding: RaFindingId;
+  readonly finding: VlintFindingId;
   readonly expectedSignal: string;
 }
 
@@ -175,7 +175,7 @@ export interface VocabTerm {
   readonly cssPrimitives?: readonly string[];
   readonly anatomy: readonly VocabAnatomyPart[];
   readonly confusedWith: readonly VocabConfusionLink[];
-  readonly raRules: readonly VocabRaRuleRef[];
+  readonly vlintRules: readonly VocabVlintRuleRef[];
   readonly sources: readonly VocabSource[];
   readonly faq: readonly VocabFaqItem[];
   readonly manualCheck: string;
@@ -215,9 +215,9 @@ export interface VocabValidationError {
   readonly message: string;
 }
 
-export interface RaCoverageRow {
-  readonly status: RaCoverageStatus;
-  readonly finding: RaFindingId;
+export interface VlintCoverageRow {
+  readonly status: VlintCoverageStatus;
+  readonly finding: VlintFindingId;
   readonly termCount: number;
   readonly sampleSlugs: readonly string[];
 }

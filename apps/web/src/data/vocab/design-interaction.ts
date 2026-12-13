@@ -38,7 +38,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try resizing with each input method while ignoring the artwork. Then show the resting interface to a new reader and ask how they would widen the preview. Record ability and discovery separately.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Improve the affordance.",
       precise: "Let someone widen the preview by dragging the divider, using arrow keys on the separator, or choosing Wide preview. Make all three paths reach the same usable width.",
@@ -90,7 +90,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Show a screenshot to someone unfamiliar with the list and ask which parts they would try. Compare their predictions with the working hit areas. Check the same controls without a pointer.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Make the row look interactive.",
       precise: "Underline the project link and label the adjacent actions button. Keep the timestamp as ordinary text. Give the button a name that includes the project, and expose the cues before hover.",
@@ -142,7 +142,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open the dialog without a mouse. Go one stop beyond each end. Remove the currently focused field, close the dialog with Escape, and verify the next keystroke reaches the expected row.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Lock focus in this popup.",
       precise: "Open the editing form as a modal dialog. Focus the name field, keep Tab inside while it is open, and support Cancel and Escape. Return to the row’s Edit button unless the row was removed.",
@@ -203,7 +203,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Inspect document.activeElement before and after each arrow. Count the group’s zero tabindex values, then remove the focused item and Tab back into the group.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: [":focus-visible"],
     agentPrompts: {
       vague: "Reduce the number of tabs.",
@@ -266,7 +266,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Measure the button and its icon separately. Tap immediately inside each corner, then between the two controls. Test the densest row in both orientations.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "Small buttons sit too close together",
@@ -336,7 +336,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Disconnect the mouse. Start at the address bar and complete the route in both directions. Try a duplicate filename, correct it, then cancel a second rename.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Make the list keyboard friendly.",
       precise: "Let someone open row actions with Enter, choose Rename, edit the name, and save. If the new name moves the row after sorting, keep focus with the renamed file and bring it into view.",
@@ -398,7 +398,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "With a screen reader running, type two queries quickly and return the first response last. Listen for the new count once. Observe focus, then repeat with no results and a failed request.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["[role=\"status\"]"],
     agentPrompts: {
       vague: "Read search results aloud.",
@@ -460,7 +460,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Star and unstar quickly. Resolve the requests out of order and reject one. Reload from the server and compare the saved value with the last confirmed choice.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Make starring a project feel instant.",
       precise: "Fill the star as soon as the user selects it. Identify pending changes. Restore the last confirmed value on failure unless a later change supersedes it. Offer Retry and keep focus on the star.",
@@ -516,7 +516,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Change the period from 30 days to 7 and collapse the section. Read the summary without reopening it. Try saving an invalid value and verify that the hidden error becomes reachable.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Hide the advanced settings.",
       precise: "Show destination, schedule, and the current retention period in the backup summary. Put the period editor under Retention policy. Keep the deletion date visible after the panel closes.",
@@ -568,7 +568,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Undo immediately, then restore another draft after leaving the page. Check attachments and sharing settings as well as content. Cancel a permanent deletion and verify nothing was submitted.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Ask if they are sure.",
       precise: "Move drafts to Trash with Undo and a visible Restore action. Before permanent removal, show the draft name and what will be lost. Offer Cancel and Delete permanently.",
@@ -624,7 +624,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "On disposable data, cancel from the keyboard, then change the target in another view before confirming. Verify the operation affects only the reviewed target and offers the promised recovery.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Add a scary delete warning.",
       precise: "Before deleting a shared workspace, show its name, project count, and restore period. Focus Cancel and label the other action Delete workspace. If the target changes during review, refresh the scope before submitting.",
@@ -681,7 +681,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tab to a button, click it, and move to it from another focused control by script. Repeat with a text field. Compare the focused element, selector match, and visible result in each case.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: [":focus", ":focus-visible", "outline"],
     agentPrompts: {
       vague: "Hide the ugly outline.",
@@ -734,7 +734,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open a second dialog from the first. Try pointer input, Tab, and screen reader navigation outside the active one. Close them in turn and check which controls return each time.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["[inert]", ":modal"],
     agentPrompts: {
       vague: "Disable the background.",
@@ -791,7 +791,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open a dialog and its popup. Press Escape once, pause, and inspect focus and field value. Press it again, then repeat using the visible controls on a phone.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Close on Escape.",
       precise: "Inside the edit dialog, let Escape dismiss the open suggestion list before it can cancel the form. Preserve the committed value and put focus back in the field. Keep a visible Cancel button.",
@@ -852,7 +852,7 @@ export const DESIGN_INTERACTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tap outside the ink but inside the intended target. Try the boundary with the adjacent action and the edge of the parent. Record which action fires at each point.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "The active area is smaller than the visual spacing suggests",

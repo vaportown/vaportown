@@ -27,7 +27,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "what-vapor-does",
         heading: "What Vapor does",
         paragraphs: [
-          "Run Claude Code, Codex, or Antigravity from a terminal on a Mac or Linux host. Vapor checks the quota available on your subscriptions before it starts the agent. With a second eligible subscription, you can continue a Claude Code or Codex review after a limit.",
+          "Run Claude Code, Codex, or Antigravity from a terminal on a Mac or Linux host. Vapor uses the latest quota readings it has to help choose a subscription. With a second eligible subscription, you can continue a Claude Code or Codex review after a limit.",
           WORK.field,
         ],
         diagram: {
@@ -35,10 +35,10 @@ export const DOC_PAGES: readonly DocPage[] = [
           chart: "how-vapor-works",
         },
         bullets: [
-          "Chooses a subscription with enough remaining quota to start.",
+          "Chooses an eligible subscription using the latest quota readings it has.",
           "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
           `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
-          "Checks for banked Codex resets and supports an optional Mac helper for eligible Claude resets.",
+          "Checks for banked Codex resets. On Mac, you can request an eligible Claude reset through Vapor Browser.",
           "Opens a Rex pane from the Mac app on macOS 15 or later.",
           "Includes Vapor Browser with the Mac app for sharing a named web sign-in across agents.",
         ],
@@ -142,7 +142,7 @@ vapor harness ls`,
             ["Vapor for Mac", "⌘⇧V menu bar popover and ⌘O desktop session window", "macOS 14 or later on Apple silicon. Pane dispatch requires Rex on macOS 15 or later."],
             ["vapor dispatch", "Start sessions in tiled terminal panes", "Rex terminal and local vapord"],
             ["Vapor Browser", "Share a named agent profile between CLI and MCP calls. Desktop browsing has its own sign-ins.", "Bundled in Vapor.app or standalone. Both require macOS 14 or later on Apple silicon."],
-            ["Claude reset helper", "Ask the helper to claim an offered reset on claude.ai", "Optional plugin for Apple silicon Macs with macOS 14 or later"],
+            ["Claude reset", "Request an offer shown on claude.ai", "Sign in to claude.ai in Vapor Browser on the Mac with that harness"],
             ["Vapor Pro", "Cloud Relay and cross-device workspace sync. Pairing an iPhone also requires access to the iOS test build.", "Sign in to Vapor on each device and connect the host to Cloud Relay"],
           ],
         },
@@ -422,7 +422,7 @@ vapor doctor` },
         heading: "Start a session",
         paragraphs: [
           "Type or dictate a prompt. Start with @project to name the repository, or let Vapor infer it from your prompt. Choose a model or leave it on Auto, then press ⌘↩.",
-          "Vapor picks a harness with quota, opens or reuses a pane in Rex, and launches the agent.",
+          "Vapor picks an eligible harness, opens or reuses a pane in Rex, and launches the agent.",
         ],
         bullets: [
           "For example, @api fix the flaky sync test starts a session in the api project.",
@@ -463,7 +463,8 @@ vapor doctor` },
             ["Green dot", "The harness has quota for new sessions"],
             ["Amber dot + countdown", "The five-hour or weekly limit applies. The countdown shows the time to reset, such as 44m."],
             ["N active", "Sessions currently running on this subscription"],
-            ["Claim reset", "Banked Codex reset or eligible Claude reset ready to redeem"],
+            ["Claim reset", "Ask the host to redeem a banked Codex reset or an eligible Claude reset"],
+            ["Check for reset", "Can redeem a Claude offer. Choose it only when you want to use one."],
             ["⋯ menu", "Sign in to claude.ai for Claude resets, Pause routing, or Remove harness"],
           ],
         },
@@ -709,7 +710,14 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         id: "local-audit-and-pooling",
         heading: "Compare one payer’s usage with the monthly fee",
         paragraphs: [],
-        markdown: "Start with the [sample retry](/blog/agent-tracing-tools) if you want to inspect a report before indexing your own sessions. For your own usage, use the Vapor Trail companion bundled with the [Vapor CLI](/download). One fuel represents one US cent at reference API rates.\n\nThe default sync indexes usage metadata without saving prompt text or final answers for new exchanges. To read a turn once, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the local source in memory.\n\nRunning `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).\n\nCheck the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
+        markdown: [
+          "Start with the [sample retry](/blog/agent-tracing-tools) if you want to inspect a report before indexing your own sessions. " +
+          "For your own usage, use the Vapor Trail companion bundled with the [Vapor CLI](/download). " +
+          "One fuel represents one US cent at reference API rates.",
+          "The default sync indexes usage metadata without saving prompt text or final answers for new exchanges. To read a turn once, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the local source in memory.",
+          "Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
+          "Check the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
+        ].join("\n\n"),
         codeBlocks: [
           {
             title: "Estimate November usage for one subscription",
@@ -1293,15 +1301,15 @@ Open      Ask the owner before changing the public error format`,
     navLabel: "Reset claiming",
     group: "Operations",
     eyebrow: "Quota reset guide",
-    title: "Claiming earned resets",
+    title: "How to claim a Codex or Claude reset",
     description:
-      "See when Vapor can redeem a banked Codex reset. On Mac, check claude.ai for an offer and decide whether to claim it.",
+      "Find out when a weekly quota resets, when Vapor can use a banked Codex reset, and which Mac actions can redeem a Claude offer.",
     sections: [
       {
         id: "what-a-reset-is",
         heading: "How vendor quota resets work",
         paragraphs: [
-          "Check which subscription has a reset available before changing where a session runs. Redeeming a reset restores capacity on that subscription and can spare you a handoff.",
+          "To find out when your weekly limit resets, check the timer for that harness. The five-hour and weekly windows can end at different times. A reset offer lets you request capacity before the timer runs out.",
           "Codex reports banked resets through its local app server. Claude offers eligible resets in the usage settings on claude.ai.",
         ],
       },
@@ -1310,7 +1318,7 @@ Open      Ask the owner before changing the public error format`,
         heading: "When Codex can redeem a reset",
         paragraphs: [
           "When a Codex session hits a limit, Vapor can redeem one banked reset automatically for that window. If the limit returns before the window resets, you decide whether to use another.",
-          "Choose Claim reset in Vapor for Mac or run the command in your own terminal with your harness ID.",
+          "Choose Claim reset in Vapor for Mac or run the command with your harness ID. The iPhone button reads Claim Reset.",
         ],
         terminal: {
           title: "Redeem on demand",
@@ -1319,11 +1327,11 @@ Open      Ask the owner before changing the public error format`,
       },
       {
         id: "claude",
-        heading: "Check a Claude offer before redeeming it",
+        heading: "Request a Claude reset on Mac",
         paragraphs: [
-          "Vapor can check claude.ai through a signed-in Vapor Browser profile and claim a confirmed offer on request. The standalone helper is optional.",
-          "The optional `vapor-plugin-claude-reset` helper opens a separate WebKit profile for each sign-in. It compares emails only when the harness ID or label contains an address and the page shows one. Confirm the login yourself and check the [terms for your plan](https://www.anthropic.com/legal/consumer-terms) before using the helper.",
-          `Vapor treats at least 98% weekly use with more than 24 hours left as a reason to check. Only claude.ai can confirm that a reset is available. Check [how the CLI interprets those readings](${CLI_SOURCE}/crates/vapor-providers/src/claude_usage.rs).`,
+          "To look for an offer without using it, open [Claude usage settings](https://claude.ai/settings/usage) yourself. In Vapor for Mac, both **Check for reset** and **Claim reset** can redeem an offer.",
+          "In the local harness menu, choose **Sign in to claude.ai** when available. Sign in to Claude in Vapor Browser, then choose **Return to agent**. The built-in flow requires the email on the page to match the local Claude sign-in and exactly one eligible **Reset for free** button.",
+          `At 98% weekly use or higher with more than 24 hours left, Vapor can [check for an offer in the background](${CLI_SOURCE}/crates/vapor-providers/src/claude_usage.rs). This check leaves the offer unused. The **Check for reset** menu action can appear at 98% even when less time remains.`,
         ],
         diagram: {
           title: "Claude reset claim",
@@ -1331,36 +1339,24 @@ Open      Ask the owner before changing the public error format`,
         },
         codeBlocks: [
           {
-            title: "claude-reset.sh",
-            lang: "bash",
-            code: `# 1. Install the helper (Apple silicon, macOS 14+)
-${INSTALL.claudeReset}
-
-# Check that the service lists the installed helper.
-vapor plugin ls
-
-# 2. Replace claude:work with your Claude harness ID and sign in.
-vapor-plugin-claude-reset login claude:work`,
-          },
-          {
-            title: "Only when you want to use the offered reset",
+            title: "Only when you want to redeem a reset, replace claude:work with your harness ID",
             lang: "bash",
             code: "vapor harness claim-reset claude:work",
           },
         ],
         bullets: [
-          "To inspect an offer, open the usage settings on claude.ai. Vapor’s background check also leaves the offer available. In Vapor for Mac, choose Sign in to claude.ai to connect the profile.",
-          "Choose Check for reset or Claim reset only when you want to redeem an offer. Both actions can spend the reset. From the terminal, pass your harness ID to the claim command.",
           "Suppose a second Mac named Studio is online with the same Claude harness. The menu may say Check reset via Studio or Claim reset via Studio. Both send the request to Studio. Confirm the Mac and subscription first.",
-          "The standalone helper stops on a sign-in page, a detected email mismatch, or a missing or ambiguous offer.",
+          "The built-in flow records the harness and reset window before the first click. If the reset time is missing, it uses the UTC day. A failed click can leave a record that blocks another attempt.",
+          "The Mac app can show **Reset claimed** when the request was submitted. Check your usage before counting on more quota. The host requests a fresh reading after submission.",
+          "If a runnable plugin handles Claude resets, Vapor uses it instead of the built-in flow. The [archived helper](https://github.com/vaportown/vapor-plugin-claude-reset/tree/e91a082b0a1891272ce86778aa97a7869879012a) installed an enabled plugin. Check `vapor plugin ls` if a request takes a different path.",
         ],
       },
       {
         id: "your-call",
-        heading: "Decide whether to use the helper",
+        heading: "Check your plan before using automation",
         paragraphs: [
-          "Anthropic’s [consumer terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access unless permitted. An offer to reset usage on the site tells you about your quota. Check separately whether your plan permits automation.",
-          `You can leave the helper uninstalled and review usage on claude.ai yourself. [Claude sign-in renewal](${CLI_SOURCE}/docs/harness-sign-in.md) has a separate setting and can use Vapor Browser.`,
+          "Review the [terms for your plan](https://www.anthropic.com/legal/consumer-terms) and your organization’s rules. You can review and redeem an offer directly on claude.ai.",
+          `[Claude sign-in renewal](${CLI_SOURCE}/docs/harness-sign-in.md) has a separate setting and can use Vapor Browser.`,
         ],
       },
     ],
@@ -1393,8 +1389,16 @@ vapor harness ls`,
         ],
         bullets: [
           "Look for an online daemon and at least one ready harness. If there are none, check whether you signed in on this host, [imported the sign-in](/docs/getting-started), or put a harness on hold.",
-          "Without the service, `vapor claude` can use the local pool. That fallback has no live quota readings or plugins.",
+          "If `vapor claude` cannot reach the service, it can use the local pool. This fallback uses saved readings and the sessions in this process.",
           "For a new service, `vapor daemon install` registers a LaunchAgent on macOS or a systemd user service on Linux. See [setup without systemd](/docs/getting-started#install) for a foreground command.",
+        ],
+      },
+      {
+        id: "choosing-a-harness",
+        heading: "Why did Vapor choose the busier subscription?",
+        paragraphs: [
+          "Suppose two healthy Claude harnesses have the same priority and qualify for the same model. One has used 35% of its five-hour quota and the other is untouched. By default, `vapord` prefers the first. At 90% usage in that window, it prefers the untouched harness.",
+          "The ranking also considers time until reset and active sessions. A missing quota reading alone does not rule out a harness. To spread work across subscriptions, set `VAPOR_DRAIN_STRATEGY=spread` when starting `vapord`.",
         ],
       },
       {
@@ -1414,7 +1418,7 @@ vapor harness ls`,
             ["vapor harness hold <id> --reason …", "Pause routing to a harness"],
             ["vapor harness unhold <id>", "Resume routing to a paused harness"],
             ["vapor harness rm <id>", "Remove a harness from Vapor and keep the original client files"],
-            ["vapor harness claim-reset <id>", "Redeem a banked Codex reset or claim a confirmed Claude offer"],
+            ["vapor harness claim-reset <id>", "Request a banked Codex reset or an eligible Claude reset"],
           ],
         },
       },
@@ -2736,7 +2740,7 @@ vapor-browser mcp-config --agent opencode`,
         ],
         bullets: [
           "`VAPOR_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` affects only processes that inherit the variable. A variable set in a shell does not affect a daemon that is already running. On macOS, `vapor daemon install` copies these settings into the LaunchAgent. The start command can add them before loading the service.",
-          "A process that sees a `CI` variable, debug builds, and builds not produced by the official release workflow never send events.",
+          "The CLI and `vapord` skip telemetry when `CI` is set, even if its value is empty. A build can report only if it was compiled with `VAPOR_OFFICIAL_BUILD=1` and debug assertions off.",
           "In Vapor for Mac, turn off Share usage counts and crash reports in Settings. In Vapor for iOS, look under Settings → Privacy. The Mac app shows its notice in the panel.",
           "On a managed Mac, a `DisableTelemetry` preference of true in the `town.vapor` domain turns it off for users covered by that setting.",
           "`VAPOR_TELEMETRY_DEBUG=1` prints each event to standard error and sends nothing.",
@@ -2750,6 +2754,7 @@ vapor-browser mcp-config --agent opencode`,
           "While you’re signed out, usage events use a random installation ID. These events do not create a person profile.",
           "With telemetry enabled, the CLI and `vapord` use your opaque user ID after `vapor login`. Vapor for Mac and Vapor for iOS use your ID after you sign in through the app. An `$identify` event can link earlier activity from the same installation to that ID. The event uses the ID in place of your email address.",
           "Signing out replaces the installation ID. Vapor Browser uses the installation ID even while you’re signed in.",
+          "Signing out of the CLI leaves queued events in place. These can arrive later under the ID they had when recorded.",
         ],
       },
       {
@@ -2817,7 +2822,9 @@ vapor-browser mcp-config --agent opencode`,
         heading: "Release channels",
         paragraphs: [
           "The stable channel follows full releases. The beta channel also offers prereleases from GitHub. Choose one for a single run with `vapor update --channel beta`.",
-          "A release can reach a percentage of installs first. Each install keeps a random rollout seed on disk, separate from telemetry, and takes the release when its bucket falls inside the rollout. A version marked blocked is never installed, and an install running a blocked version rolls back to the newest older version it kept.",
+          "During a staged rollout, Vapor uses a random number generated on your machine to decide when to offer the release. A critical fix or an installed version below the supported minimum skips that wait.",
+          "Vapor skips releases the update service lists as withdrawn. If the service withdraws your version, Vapor looks for the newest older release on disk that isn’t on the list. Automatic rollback requires a copy installed by the Vapor script with version folders and automatic updates turned on.",
+          "Run `vapor update --rollback` to request a rollback yourself. If there’s no eligible older release on disk, the command fails and leaves your version in place. If Vapor can’t read the withdrawal list, it warns you and can switch to a withdrawn version.",
         ],
       },
       {
@@ -3009,7 +3016,7 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         heading: "Do I need a Vapor subscription?",
         paragraphs: [
           "You can run Vapor on one machine for free without a Vapor account. You provide your own coding subscriptions. [Vapor Pro](/pricing) connects hosts through Cloud Relay and syncs supported workspace records. If you also have access to the iOS test build, you can check a paired host and answer its Forum questions on your iPhone.",
-          "Run the Vapor CLI on macOS or Linux. The [download page](/download) also offers Vapor for Mac and standalone Vapor Browser. The optional [Claude reset helper](/docs/reset-claiming) has a separate installer.",
+          "Run the Vapor CLI on macOS or Linux. The [download page](/download) also offers Vapor for Mac and standalone Vapor Browser. On Mac, [request a Claude reset](/docs/reset-claiming) through Vapor Browser.",
           "Read [what Vapor sends](/docs/telemetry) and use `vapor telemetry disable` to opt out for the CLI. The daemon follows that choice when it reads the same consent file.",
         ],
       },
@@ -3025,7 +3032,7 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         id: "allowed",
         heading: "Which subscriptions can I add?",
         paragraphs: [
-          "Use only subscriptions you have permission to use on this project. Check the provider’s plan terms and any organization rules for the work you intend to do, especially before switching providers or using the optional Claude reset helper.",
+          "Use only subscriptions you have permission to use on this project. Check the provider’s plan terms and any organization rules for the work you intend to do, especially before switching providers or requesting a Claude reset through Vapor Browser.",
           "Vapor starts the provider’s client with the selected profile. Each provider determines what the subscription covers and when its limits reset. Vapor is independent of Anthropic, OpenAI, and Google.",
         ],
       },

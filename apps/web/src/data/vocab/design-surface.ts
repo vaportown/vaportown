@@ -34,7 +34,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Give the secondary text role a conspicuous temporary value and list everything that changes. Restore the palette and measure both backgrounds in each theme.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "One color works on paper but disappears on a card",
@@ -102,7 +102,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Overlay the geometric centers, then hide the guides. Compare both versions at 16px and 32px beside Pause. Click close to each edge to confirm the target stayed put.",
-    raRules: [
+    vlintRules: [
       {
         finding: "off-center",
         defectLabel: "An icon sits high or low beside a label",
@@ -158,7 +158,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Alternate 11:11 with 88:88 and compare the width of the text itself. Disable the web font, then try 99:59 followed by 100:00.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["font-variant-numeric: tabular-nums"],
     agentPrompts: {
       vague: "Stop the timer moving around.",
@@ -211,7 +211,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Resize until the heading first wraps. Compare both versions, then try the longest supported translation with wider letter spacing. Make sure a line has room to grow.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["text-wrap: balance"],
     agentPrompts: {
       vague: "Fix the last word on the heading.",
@@ -260,7 +260,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Inspect at normal and enlarged zoom on two displays. Remove the divider temporarily and check whether the adjacent input is recognizable without it.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["border-width", "box-sizing: border-box"],
     agentPrompts: {
       vague: "Use thinner separators.",
@@ -313,7 +313,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Move the menu over text and blank cells, then remove the shadow. Check where the surface ends in light, dark, and forced colors. Test the first and last commands.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["box-shadow", "outline"],
     agentPrompts: {
       vague: "Make the popup pop.",
@@ -371,7 +371,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Inspect both swatches in a color picker. Look for a gamut warning. Compare the text on the actual card and record the foreground and background values used for the measurement.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["oklch(62% 0.15 250)", "color-mix(in oklch, ...)"],
     agentPrompts: {
       vague: "Tone down the blue.",
@@ -424,7 +424,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Enter the two teal values on white. Compare the outcomes before rounding. Swap one pair and confirm its WCAG ratio stays constant. Repeat on the rendered button.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "The label falls short on one background",
@@ -483,7 +483,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open the menu above a blank area, a paragraph, and a selected word. Compare its edge and every text color in both themes. Turn off shadows and repeat.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "A shared caption color fails on an inner surface",
@@ -542,7 +542,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Compare III, WWW, and 000. Disable the preferred font and try an accented name, an emoji, and a wide character. Check the copied identifier against the source.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "An identifier crosses into the next field",
@@ -607,7 +607,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try a two-line entry and a ten-line translation. Enlarge the font, follow each keyboard stop, and compare the expanded text with the original.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: [
       "line-clamp: 3",
       "display: -webkit-box",
@@ -669,7 +669,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Apply the WCAG text spacing test values together, including word and paragraph spacing. Look for clipped buttons, missing words, or overlapping rows. Repeat with a long translation.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "A fixed card hides the final line",
@@ -735,7 +735,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Move the toolbar over the lightest and darkest patches. Disable blur, leave the fill in place, and check the words. Then turn off transparency altogether and compare the two fallbacks.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "A moving background reveals a low-contrast patch",
@@ -805,7 +805,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use Tab and Shift+Tab without a pointer. Try the first and last actions at high zoom and in forced colors. Check whether a sticky toolbar hides all or part of the focused button.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["outline: 2px solid currentColor", "outline-offset: 3px"],
     agentPrompts: {
       vague: "Make keyboard navigation visible.",
@@ -865,7 +865,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Read the messages in grayscale. Change themes and inspect every foreground on its supported background. Confirm the text alone distinguishes a warning from a failure.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "The warning role fails on a tinted row",
@@ -929,7 +929,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Load in dark mode, then switch from light to dark without reloading. Compare the computed color and fill of a chart label and check its background. Try the original light theme again.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "A dark SVG label disappears when the surface changes",
@@ -994,7 +994,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Magnify one corner. Compare the thickness of the gap along the diagonal and at each straight edge. Try a frame so short that the browser must reduce the radii.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["border-radius", "padding", "box-sizing"],
     agentPrompts: {
       vague: "Fix these rounded corners.",
@@ -1047,7 +1047,7 @@ export const DESIGN_SURFACE_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Compare how quickly someone can locate a known row in both views. Then use touch, zoom the text, and check whether selecting the correct action became harder.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "Dense rows put adjacent actions too close together",

@@ -132,20 +132,13 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
 
           <article className="install-row">
             <div className="install-copy">
-              <h3>Claude reset helper (optional)</h3>
+              <h3>Request a Claude reset on Mac</h3>
               <p>
-                The optional macOS helper uses a separate sign-in window.
-                It can redeem an offer on claude.ai.{" "}
+                You can use the Vapor Browser included with the Mac app.
+                Both Check for reset and Claim reset can redeem an offer.{" "}
                 <a className="sl-link" href="/docs/reset-claiming#claude">Review the reset steps</a> first.
               </p>
             </div>
-            <CodeBlock
-              copyable={interactive}
-              code={INSTALL.claudeReset}
-              lang="bash"
-              className="install-cmd"
-              copyEventTarget="reset"
-            />
           </article>
 
           <article className="install-row">

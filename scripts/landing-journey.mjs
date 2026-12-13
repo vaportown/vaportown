@@ -110,13 +110,18 @@ try {
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
   assert.match(await installer.innerText(), /Download Vapor for Mac/i);
   assert.match(await installer.innerText(), /Install in Terminal/);
-  assert.match(await installer.innerText(), /Find on this Mac/);
+  assert.match(await installer.innerText(), /If no harnesses appear after you connect, choose Find on this Mac/);
   assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
-  const cliSetup = await page.getByRole("tabpanel", { name: "CLI only" }).innerText();
+  const cliPanel = page.getByRole("tabpanel", { name: "CLI only" });
+  const cliSetup = await cliPanel.innerText();
+  const quickCopy = await copyTerminal(page, cliPanel.locator("figure"));
+  assert.doesNotMatch(quickCopy, /^\s*#/m);
+  assert.match(quickCopy, /vapor daemon install\nvapor harness import\nvapor harness status$/);
   assert.match(cliSetup, /https:\/\/vapor\.town\/install\.sh/);
+  assert.match(cliSetup, /macOS or Linux with a systemd user session/);
   assert.ok(cliSetup.includes('export PATH="$HOME/.local/bin:$PATH"'));
-  assert.match(cliSetup, /systemd user session/);
+  assert.ok(cliSetup.indexOf("export PATH") < cliSetup.indexOf("vapor daemon install"));
   assert.match(cliSetup, /vapor daemon install/);
   assert.match(cliSetup, /vapor harness import/);
   assert.doesNotMatch(cliSetup, /nohup|--with-vapor/);
@@ -227,11 +232,15 @@ try {
   await page.getByRole("heading", { level: 1, name: "Keep working in the same terminal pane" }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
-  assert.equal(await page.locator("#commands").getByText("vapor sessions", { exact: true }).count(), 1);
+  const reference = page.locator("#commands");
+  for (const region of ["table", ".diagram-stage svg"]) {
+    assert.equal(await reference.locator(region).getByText("vapor sessions", { exact: true }).count(), 1, region);
+  }
   assert.doesNotMatch(await page.locator("#commands").innerText(), /vapor tasks|vapor sessions rename/);
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   const startPanel = page.getByRole("tabpanel", { name: "Start an agent" });
   const installerCopy = await copyTerminal(page, startPanel.locator("figure").first());
+  assert.equal(installerCopy.split("\n").slice(1, -2).join("\n"), quickCopy.split("\n").slice(1).join("\n"));
   assert.match(installerCopy, /vapor --version\nvapor daemon status$/);
   assert.doesNotMatch(installerCopy, /vapor (claude|codex|agy)\b/);
   assert.equal(await copyTerminal(page, startPanel.locator("figure").last()),

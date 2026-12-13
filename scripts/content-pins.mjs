@@ -30,7 +30,7 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "0e9e93849143e91f3f84b1fce9e12f71e69335dc" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "fd90a0a02ec451a897c7faf91300c40d8c295005" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
@@ -40,10 +40,10 @@ export const pins = {
   mac: { tag: "v" + MAC_VERSION, commit: "7b31ad6339f31f18222e70416f5f8722a70e3a2a" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
-    commit: "a945c2c770f39ee2b2a5e671bb4908c91a41dbfc",
+    commit: "2be0052c0468d973dd8dfcc5cd06281b62ef61f9",
   },
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
-  vlint: { tag: "v" + VLINT_VERSION, commit: "9a07aa3bd1bfa9a04a84b1b7e27ebdb71cf32bae" },
+  vlint: { tag: "v" + VLINT_VERSION, commit: "11c5e03ed37e11a2bf1562ead9c1421c324a7fb7" },
   vapor: { tag: "v" + CLI_VERSION, commit: "09db94e0789918f3ec8a590cc4b1fea22b7579b6" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
@@ -65,12 +65,29 @@ const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ..
   },
 });
 
-export async function checkout(dir, alias, pin, claims = registry.claims) {
+export function literalSourcePath(file) {
+  return typeof file === "string" && (/^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file)
+    || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
+}
+
+export function sourceFiles(alias, claims) {
   const sources = Object.values(claims).flatMap((claim) => claim.sources ?? []);
   assert.ok(Object.hasOwn(sourceRepos, alias), "Unknown source repository");
   const files = [...new Set(sources.filter((s) => s.repository === alias).map((s) => s.path))];
-  assert.ok(files.length && files.length <= 100, "Expected registered source files");
-  for (const file of files) assert.match(file, /^\w[\w.-]*(?:\/\w[\w.-]*)*$/, "Expected a literal source path");
+  assert.ok(files.length, "Expected registered source files");
+  // Reserve 64 bytes per path for the mode, type, object ID, and delimiters
+  // in ls-tree -z. This also covers the slash and NUL in each sparse pattern.
+  let bytes = 0;
+  for (const file of files) {
+    assert.ok(literalSourcePath(file), "Expected a literal source path");
+    bytes += Buffer.byteLength(file) + 64;
+    assert.ok(bytes <= 16 * 1024, alias + " exceeds the Git source path budget of 16 KiB");
+  }
+  return files;
+}
+
+export async function checkout(dir, alias, pin, claims = registry.claims) {
+  const files = sourceFiles(alias, claims);
   const path = join(dir, alias);
   await git(dir, "init", "--quiet", "--template=", path);
   await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");

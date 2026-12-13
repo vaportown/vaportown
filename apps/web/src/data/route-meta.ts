@@ -26,7 +26,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/",
     title: "Vapor · Run your swarm.",
     description:
-      "Run Claude Code, Codex, and Antigravity on your Mac or Linux host. Vapor chooses a subscription with quota available and tracks the work across sessions.",
+      "Run Claude Code, Codex, and Antigravity on your Mac or Linux host. Vapor picks an eligible subscription and tracks the work across sessions.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,

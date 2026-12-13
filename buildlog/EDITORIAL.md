@@ -134,11 +134,11 @@ Raw transcripts and local filesystem paths never enter the public feed. Curated 
 
 ## Replay the essay
 
-Use the pinned `ra` package documented in `AGENTS.md`:
+Use the project’s pinned `vlint` package from the repository root.
 
 ```sh
-bunx --package https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz ra map inspect-buildlog
-bunx --package https://github.com/vaportown/ra/releases/download/v0.5.0/hraness-ra-0.5.0.tgz ra walk inspect-buildlog
+npx --no-install vlint map inspect-buildlog
+npx --no-install vlint walk inspect-buildlog
 ```
 
 Serve a fresh build on a loopback origin and run the walk against it. It uses the exact Chromium revision provisioned by the locked Playwright package, logs its executable and version, mutes audio, disables browser cloning features, and closes its owned contexts and browser. The walk checks headline values against the public snapshot, interval/measure/repository controls, keyboard inspection, evidence sorting, empty-search recovery, commit links, and 320px layout, with checkpoint screenshots in the walk output directory.
@@ -167,7 +167,7 @@ Each wave has a one-sentence decision and a short expandable account. Each names
 
 Single-prompt excerpt counts come from the matching frozen source event. Composite excerpts carry `sourceKind: "conversation"` and are labeled as conversation excerpts without a single-prompt length claim. Pattern links clear the chronicle search and open their matching curated instruction when one is available.
 
-The foundations and ratchets section (`packages/domain/src/buildlog-foundations.ts`) presents the five-layer verification stack in order of blast radius: strict types and zero-I/O boundaries (`tsc -b`, `clippy -D warnings`, `-warnings-as-errors`, `verify-repo`, `cargo-deny`), property-based tests and differential oracles (`proptest`, `fast-check`, Lean 4 stdin/stdout CLI oracle), seeded deterministic simulation (`vapor-sim`, `DST_SEED`, TLA+ JSONL trace validation), real runtime boundaries and `ra` journeys (`workerd`/SQLite, shared `cloud-contract-v1.json`, `ra check`/`ra walk`, `vapor doctor`), and opt-in formal proofs (`TLA+`, zero-Mathlib `Lean 4`, `Kani` on `vapor-vt`). Payoff cases inside each layer resolve against `(repo, sha)` in `dataset.chapters` so synthetic or partial captures never borrow historical claims, and each verified payoff links both to its wave in `#chronicle-detail` and its public GitHub receipt.
+The foundations and ratchets section (`packages/domain/src/buildlog-foundations.ts`) presents the five-layer verification stack in order of blast radius: strict types and zero-I/O boundaries (`tsc -b`, `clippy -D warnings`, `-warnings-as-errors`, `verify-repo`, `cargo-deny`), property-based tests and differential oracles (`proptest`, `fast-check`, Lean 4 stdin/stdout CLI oracle), seeded deterministic simulation (`vapor-sim`, `DST_SEED`, TLA+ JSONL trace validation), real runtime boundaries and `vlint` journeys (`workerd`/SQLite, shared `cloud-contract-v1.json`, `vlint check`/`vlint walk`, `vapor doctor`), and opt-in formal proofs (`TLA+`, zero-Mathlib `Lean 4`, `Kani` on `vapor-vt`). Payoff cases inside each layer resolve against `(repo, sha)` in `dataset.chapters` so synthetic or partial captures never borrow historical claims, and each verified payoff links both to its wave in `#chronicle-detail` and its public GitHub receipt.
 
 The ratchet table uses immutable indexed receipts across ceilings and floors. Web main-client gzip ceilings move from 350 through 200, 190, and 180 to 130 kB (vaportown PRs #40, #43, #45; 112.74 kB measured). Browser warm-test time moves from 15 to 6 seconds (vapor-browser #20; 3.34 s recorded). The Mac reducer p99 ceiling moves from 250 to 50 µs (vapor-mac #12; ≈10 µs measured). In the router workspace (vapor #22, #24, #27, #31, #33, #34), `route_dispatch` p99 moves from 50 to 6 µs (2.6–3.6 µs measured), stripped CLI binary size moves from 5.0 to 3.5 MB (2.64 MB measured), and `vapor-vt` ANSI throughput raises a minimum floor from 50 to 130 MB/s (≈170 MB/s measured against a 200 MB/s goal). Render a row only while its exact final receipt is indexed. These are code-enforced bounds and recorded measurements, not promises that every later metric drops: when headroom exceeds 20% CI prints a ratchet hint, and shared Linux runner jitter is calibrated upward when evidence requires it (such as `vapor_icon_p99_us` in vaportown #45).
 

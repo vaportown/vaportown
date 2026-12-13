@@ -3,7 +3,7 @@
 
 import { memo } from "react";
 import type { BuildlogOperatorTelemetry, BuildlogChapter } from "@vaportown/contracts";
-import { formatBuildlogFuel, summarizeBuildlogTrail } from "@vaportown/domain";
+import { BUILDLOG_FUEL_UNIT, formatBuildlogFuel, summarizeBuildlogTrail } from "@vaportown/domain";
 import { duration, number } from "./essay";
 import { tokenNumber } from "./EssayTokens";
 
@@ -15,7 +15,8 @@ export const EssayTrail = memo(function EssayTrail({ operator, chapters }: { ope
     <p className="be-flow-total" data-trail-fuel>{formatBuildlogFuel(total.microfuel)} <small>F · at reference API prices</small></p>
     <p>Trail matched <strong>{number(total.exchanges)} of {number(operator.events.length)} turns</strong> to the local index.
       It could price {number(total.pricedCalls)} of {number(total.calls)} usage records.
-      One fuel (F) equals one cent at standard token prices. Unpriced records contribute to coverage.</p>
+      Unpriced records count toward observed usage and add no fuel.</p>
+    <p>{BUILDLOG_FUEL_UNIT}</p>
     <details className="be-trail-details"><summary>Inspect fuel by delivery wave</summary>
       <div className="be-token-table-wrap" tabIndex={0} role="region" aria-label="Fuel per delivery wave"><table className="be-token-table">
         <caption>Turns with verified PRs in one wave are counted together. Other captured work includes unlinked and cross-wave turns.</caption>

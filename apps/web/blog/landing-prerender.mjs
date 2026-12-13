@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_VERSION, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_HOSTS, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_VERSION, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../src/data/product.ts";
 import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
@@ -99,7 +99,7 @@ function renderHome() {
     `<div class="cta-row" style="margin:0"><a href="${esc(MAC_DMG_URL)}" class="btn btn-primary">Download Vapor for Mac</a></div>`,
     `<p class="ps-note" style="margin:0">${esc(MAC_FIRST_RUN)}</p>`,
     `</div>`,
-    renderTerminal("macOS and Linux", CLI_QUICK_SETUP.split("\n")),
+    renderTerminal(CLI_QUICK_HOSTS, CLI_QUICK_SETUP.split("\n")),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-light" id="mission-introduction"><div class="panel-inner">`,
@@ -221,6 +221,8 @@ function renderHarness(REPOS, ForgeTable) {
     `<p>${esc(CLI_LAUNCH_NOTE)} <a href="/docs/claude-code-auto-mode-and-permission-guardrails">Review the flags</a>.</p>`,
     `<h3>Check service status</h3>`,
     `<p><code>vapor doctor --json</code> · ${esc(CLI_DOCTOR_NOTE)}</p>`,
+    `<h3>Request a reset</h3>`,
+    `<p><code>vapor harness claim-reset &lt;id&gt;</code> · ${esc(CLAIM_RESET_NOTE)} <a href="/docs/reset-claiming">Review the reset steps</a>.</p>`,
     `<h3>Inspect a second host</h3>`,
     `<p><a href="/docs/pool-and-rex#two-machines">Open an SSH tunnel to read the remote status</a>. ${esc(HOST_STATUS_NOTE)}</p>`,
     `<h3>Interrupted turns</h3>`,

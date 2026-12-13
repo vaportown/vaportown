@@ -4,6 +4,9 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
+    {"name": "task", "path": "apps/web/src/lib/vapor-diagrams/catalog.ts", "reason": "The diagram names the released name_task action. The content review test checks every other label."},
+    {"name": "task", "path": "cumulus.tests.json", "reason": "These edits quote the plugin action name_task and edit src/tasks.rs in Trail. The content review test restricts literal upstream names to upstream cases."},
+    {"name": "account", "path": "cumulus.tests.json", "reason": "The edits use literal Swift and Rust fields and the Trail SQL column. The content review test restricts literal upstream names to upstream cases."},
     {"name": "account", "path": "cumulus.json", "reason": "Selectors quote released identifiers such as accountId, upstream file paths, and exact billing URLs. The content review test checks the authored claim and review text separately."},
     {"name": "task", "path": "cumulus.json", "reason": "The released parser, Trail source filenames, Swift Task expressions, and the CLI compatibility alias must match verbatim. The content review test checks the authored claim and review text separately."},
     {"name": "task", "path": "config/public-claims.json", "reason": "The Rex guide has a published rex-task-dispatch permalink. Route assertions must use its exact path. The content review test restricts occurrences to that permalink."},

@@ -65,6 +65,9 @@ export function summarizeBuildlogTrail(capture: BuildlogTrailCapture, chapters: 
   return { total, waves: [...groups.values(), other].filter(row => row.exchanges > 0) };
 }
 
+// Keep the unit independent of the changing capture totals and price snapshot.
+export const BUILDLOG_FUEL_UNIT = "One fuel equals one cent of standard API token usage.";
+
 export function formatBuildlogFuel(microfuel: number | null): string {
   return microfuel === null ? "—" : (microfuel / 1_000_000).toLocaleString("en-US", { maximumFractionDigits: microfuel > 0 && microfuel < 10_000 ? 6 : 2 });
 }

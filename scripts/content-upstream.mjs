@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { citedLines, compareCitations } from "./content-citations.mjs";
 import { routeOf, scopeOf } from "./content-leads.mjs";
 import { previewRows, stagePublished } from "./content-review.mjs";
 import { checkout, pins, registry, releaseTag, sourceRepos } from "./content-pins.mjs";
@@ -47,8 +48,8 @@ export async function latest(alias, get = request) {
   return { tag, commit };
 }
 
-// The reset guide runs the installer tracked on main. Compare its source,
-// never a mutable release or the bytes of a downloaded artifact.
+// The reset guide cites the archived installer to explain overrides. Track
+// the source revision independently of releases or installed artifacts.
 export async function latestSource(alias, get = request) {
   assert.ok(Object.hasOwn(pins, alias) && pins[alias].branch === "main", "Choose a source branch");
   const api = "https://api.github.com/repos/vaportown/" + sourceRepos[alias];
@@ -151,12 +152,14 @@ export async function compare(alias, pin, candidate, {
     const stage = stagePublished(build, out, { claims }, expected, { subset: true });
     const { rows, pending } = previewRows(stage, JSON.parse(run(out, "scan", "--json", ...bindings)), expected);
 
+    const citations = alias === "vapor" ? citedLines(alias, pin.tag, path, claims, rows) : new Map();
     // Pin first so every old blob is available locally when Cumulus reads Git history.
     await select(candidate);
     const affected = JSON.parse(run(out, "affected", "--in", alias, "--since", pin.commit,
       "--changes-only", "--summary", "--json", ...bindings));
     const impact = passagesFor(alias, pin.tag, rows, affected);
-    return pending.length ? { ...impact, pending } : impact;
+    const links = compareCitations(citations, path);
+    return { ...impact, ...(links.length ? { citations: links } : {}), ...(pending.length ? { pending } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -197,6 +200,9 @@ function print(row) {
   };
   for (const claim of row.claims) show(claim.id + " " + claim.reasons.join(", "), claim.passages);
   if (!row.claims.length) console.log("  No selected values changed.");
+  for (const { id, url, status, fragment, passages } of row.citations ?? []) {
+    show(id + " " + url + " " + status + (fragment ? " to " + fragment : ""), passages);
+  }
   if (row.pending?.length) console.log("  Reviews due at the pinned release", row.pending.join(", "));
   const refs = row.versionLeads;
   const current = refs.filter((r) => r.scope === "current");

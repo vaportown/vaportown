@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {
-  RA_ENFORCED_FINDINGS,
+  VLINT_ENFORCED_FINDINGS,
   VOCAB_PILLARS,
   vocabComparisonMdPath,
   vocabComparisonPath,
   vocabTermMdPath,
   vocabTermPath,
-  type RaCoverageRow,
+  type VlintCoverageRow,
   type VocabSource,
   type VocabFaqItem,
   type VocabPromptPair,
-  type RaFindingId,
+  type VlintFindingId,
   type VocabComparison,
   type VocabTerm,
   type VocabValidationError,
@@ -105,8 +105,8 @@ export function validateVocabCatalog(
       }
       seen.add(href);
     }
-    for (const rule of term.raRules) {
-      if (!RA_ENFORCED_FINDINGS.has(rule.finding)) {
+    for (const rule of term.vlintRules) {
+      if (!VLINT_ENFORCED_FINDINGS.has(rule.finding)) {
         errors.push({ scope: term.slug, message: `unknown vlint finding "${rule.finding}"` });
       }
       checkProse(`${term.slug}.${rule.finding}`, `${rule.defectLabel} ${rule.expectedSignal}`);
@@ -165,10 +165,10 @@ export function validateVocabCatalog(
   return errors;
 }
 
-export function computeRaCoverageMatrix(terms: readonly VocabTerm[]): readonly RaCoverageRow[] {
-  const buckets = new Map<RaFindingId, Set<string>>();
+export function computeVlintCoverageMatrix(terms: readonly VocabTerm[]): readonly VlintCoverageRow[] {
+  const buckets = new Map<VlintFindingId, Set<string>>();
   for (const term of terms) {
-    for (const { finding } of term.raRules) {
+    for (const { finding } of term.vlintRules) {
       const entries = buckets.get(finding) ?? new Set<string>();
       entries.add(term.slug);
       buckets.set(finding, entries);
@@ -283,10 +283,10 @@ export function renderVocabTermMarkdown(
     lines.push("## Implementation details", "", term.cssPrimitives.map((s) => "`" + s + "`").join(", "), "");
   }
   lines.push(...instructions(term.agentPrompts, term.manualCheck));
-  if (term.raRules.length) {
+  if (term.vlintRules.length) {
     lines.push(
       "## What vlint can flag", "",
-      ...term.raRules.flatMap(({ finding, defectLabel, expectedSignal }) => [
+      ...term.vlintRules.flatMap(({ finding, defectLabel, expectedSignal }) => [
         "### " + defectLabel, "", "`" + finding + "` · " + expectedSignal, "",
       ]),
       `[Set up vlint](${joinUrl(origin, "/vlint/docs/quickstart")}). ${VOCAB_LOOK_NOTE}`, "",
@@ -407,7 +407,7 @@ export function renderVocabSkillMarkdown(
     "- Use the project’s browser tests. Include a narrow window and a wide one. For keyboard changes, check entry, traversal, dismissal, and focus after dismissal. For motion, include the reduced-motion preference.",
     `- If the project uses [vlint](${joinUrl(origin, "/vlint/docs/quickstart")}), inspect the rendered page. ${VOCAB_LOOK_NOTE}`,
     "", "```bash", VOCAB_LOOK_COMMAND, "```", "",
-    "In a configured project, `npx vlint check` exits with 1 for findings. A screenshot cannot tell you what a screen reader announced or which control received a keystroke.", "",
+    "In a configured project, `npx vlint check` exits 1 for unaccepted findings. A screenshot cannot tell you what a screen reader announced or which control received a keystroke.", "",
     "Report the steps you ran, the observed result, the comparison case, and anything you could not test.", "",
   ].join("\n");
 }
