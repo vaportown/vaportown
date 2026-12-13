@@ -42,8 +42,8 @@ export DO_NOT_TRACK=1`;
 export const CRASH_REPORTS = [
   "If crash reporting is enabled, the CLI and `vapord` can send a panic fingerprint to vapor.town in an `$exception` event. A constant panic message can be included. A message composed at runtime becomes `panic (message withheld)`.",
   "A stack frame can include a module, function, line number, and a scrubbed relative source path or file name. The vapor.town proxy drops the `filename` field before forwarding the event to PostHog. For a module that names a file, the proxy keeps only the base name.",
-  "From Vapor Browser, it carries the crash type (an Objective-C exception name, a Mach exception, or a signal), a message made of the signal name, the Mach exception code, and the Objective-C exception's constant format string, each frame's module and offset, a fingerprint, and the version that crashed (`crash_app_version`). It never includes a composed exception message or the termination reason.",
-  "Vapor for Mac and Vapor for iOS read crash and hang reports from Apple's MetricKit on the next launch, plus a marker an uncaught Objective-C exception leaves. A report carries only constant text: the Objective-C exception name, the Mach exception and signal names, or `AppHang`; for an Objective-C exception its constant format string, and for a hang a duration range. Each frame carries its module, its offset, and the build id of its binary, so the crash can be matched to Vapor's symbols. No composed message, termination reason, path, or URL is sent.",
+  "Vapor Browser can send a crash type and fingerprint, the version that crashed (`crash_app_version`), and up to 64 frames. A frame can include a module and an offset. The offset appears as `?` when unavailable. The type can be an Objective-C exception name, a Mach exception, or a signal. The message can include the signal name, Mach exception code, and a constant format string. Vapor Browser omits composed exception messages and termination reasons.",
+  "Vapor for Mac and Vapor for iOS collect crash and hang reports through Apple's MetricKit. They can send an exception or signal name, a constant format string, or `AppHang` with a duration range. MetricKit frames can include a module, offset, and binary UUID. A separate marker for an uncaught Objective-C exception can include a module and function name. Vapor omits composed messages, termination reasons, paths, and URLs.",
   "Before sending, Vapor replaces every URL with `[url]` and every absolute or `~` path with `[path]`, removes emails, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys, and caps the text at 1 KB. vapor.town scrubs secrets, emails, and home paths again before forwarding. For a website error, the proxy can keep the site origin, the name of a script under `/assets/`, and its line and column. It groups page addresses in error text the same way it groups page views.",
 ] as const;
 
@@ -69,7 +69,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
     bullets: [
       "Prompts, model responses, terminal contents, or transcripts.",
-      "File paths, repository names, branch names, host names, or command arguments.",
+      "File paths, repository names, branch names, local machine names, or command arguments.",
       "Model API keys, OAuth tokens, passwords, or the contents of your harness configuration.",
       "Email addresses or names. When you are signed in, events carry your opaque account id instead.",
       "Your IP address, or a location derived from it: the proxy drops the address and turns off PostHog's location lookup.",
@@ -107,8 +107,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "cli-and-apps",
     heading: "Events from the CLI, vapord, and the apps",
     paragraphs: [
-      "The `vapor` CLI, `vapord`, Vapor for Mac, Vapor Browser, and Vapor for iOS send these events. Values are fixed names from a list (a subcommand name, an exit class, a duration range), never free text.",
-      "The CLI prints a one-time notice on its first interactive run. Vapor for Mac and standalone Vapor Browser also show a notice. Telemetry for these clients is on by default. Vapor for iOS asks on first launch (\"Help improve Vapor\", with Don't share and Share). Vapor for Mac and Vapor for iOS send nothing from debug, test, simulator, or locally built copies, or from copies signed by anyone other than Vapor.",
+      "The site accepts these events from the `vapor` CLI, `vapord`, Vapor for Mac, Vapor Browser, and Vapor for iOS. Each client sends a subset. Usage fields include command names, exit categories, and duration ranges.",
+      "The CLI prints a notice on an interactive run if its settings file has no notice recorded. Standalone Vapor Browser can use the same record. The official Mac app also displays its own notice. Usage telemetry for these releases is on by default. Vapor for iOS asks on first launch (\"Help improve Vapor\", with Don't share and Share). Vapor for Mac and Vapor for iOS send nothing from debug, test, simulator, or locally built copies, or from copies signed by anyone other than Vapor.",
       commonPropsLine("native"),
     ],
     table: telemetryEventTable("native"),
@@ -118,9 +118,9 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     heading: "Install id and account id",
     paragraphs: [
       "Each installation picks a random install id. While you are signed out, events use that id and create no person profile. A random salt stays on your machine; values that must be grouped without being revealed are sent only as a salted SHA-256 hash.",
-      "When you sign in to vapor.town with the `vapor` CLI, it sends one `$identify` event linking the install id to your opaque vapor.town account id, then the CLI and `vapord` send events under that account id while you stay signed in. The link also attaches the events this install id sent before you signed in to your account. Signing out sends `account_signed_out`, replaces the install id and salt, and later events are no longer linked to your account.",
-      "Vapor for Mac and Vapor for iOS do the same after you sign in to vapor.town in the app: one `$identify` event, then your account id while you stay signed in. Signing out sends `account_signed_out` and replaces the install id. Vapor for iOS keeps its install id and setting on the phone.",
-      "Vapor Browser always uses the install id; it never sends your account id.",
+      "With telemetry enabled, signing in through the `vapor` CLI can send an `$identify` event. It links earlier events from this installation to your opaque vapor.town user ID. The CLI and `vapord` use that ID while you’re signed in. Signing out can send `account_signed_out`. The CLI replaces the installation ID and salt in the settings file even when a process override blocks reporting.",
+      "When you allow telemetry and sign in to vapor.town in Vapor for Mac or Vapor for iOS, an `$identify` event can link your installation ID to your user ID. Vapor can send the link with a later event. Signing out replaces the installation ID. Vapor for iOS keeps its installation ID and setting on the phone.",
+      "Vapor Browser uses the installation ID even while you’re signed in.",
     ],
   },
   {
@@ -136,7 +136,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     paragraphs: [
       "The site counts page views, install commands copied, download clicks, page load times, and script errors. It sets no analytics cookie. The site can keep a page name such as `/docs/faq` even if the page is missing. It groups score links and other unlisted Music paths under `/music/score`. Paths outside the recognized patterns become `/other`.",
       "When available, events can include a visit ID, the referring site’s origin or a grouped Vapor path, the landing page’s `utm_source`, `utm_medium`, and `utm_campaign` tags, the device type, and browser and operating system versions. The proxy uses the request’s user agent to filter crawlers. It omits that header when forwarding events.",
-      "The site checks your sign-in through its session endpoint and can reuse the answer for five minutes. With session storage, the tab keeps a random ID. An `$identify` event can link the tab’s earlier events to your Vapor account. Signing out resets those IDs in that tab. Other tabs may use a cached identity until they refresh. If the site can’t use session storage, its anonymous ID lasts for that page. Do Not Track and Global Privacy Control each turn off website analytics.",
+      "The site checks your sign-in through its session endpoint and can reuse the answer for five minutes. With session storage, the tab keeps a random ID. When the answer expires, the site replaces the tab and visit IDs before sending another event. An `$identify` event can link the tab’s earlier events to your Vapor account. Signing out resets those IDs in that tab. Other tabs may use a cached identity until they refresh. If the site can’t use session storage, its anonymous ID lasts for that page. Do Not Track and Global Privacy Control each turn off website analytics.",
       "The home page uses an approximate location from Cloudflare for local weather. If you choose to share a browser location, the page rounds the coordinates to a 0.25° grid before sending them to vapor.town. The server uses the same grid for both sources. It requests a forecast from MET Norway for the cell and caches the answer by cell.",
       "With analytics on, the scene can report the renderer, load time, cloud formation, time of day to the nearest tenth of an hour, and whether the weather matched. The event omits coordinates.",
       commonPropsLine("web"),

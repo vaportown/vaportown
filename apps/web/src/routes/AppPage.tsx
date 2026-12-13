@@ -26,7 +26,7 @@ const NEEDS = [
   ],
   [
     "Rex on macOS 15 or later for pane dispatch",
-    "Vapor opens and tiles panes in Rex when dispatching tasks. Subscription meters, reset claiming, and the CLI work in any terminal.",
+    "Vapor opens and tiles panes in Rex for local dispatch. You can check meters, claim a reset, and run a session in your terminal without Rex.",
   ],
 ] as const;
 
@@ -65,7 +65,7 @@ export function AppPage() {
                 Dispatch and unblock agents from Mac and iPhone
               </h1>
               <p className="hero-sub">
-                Send a task from the menu bar and follow its session on your Mac.
+                Start a session from the menu bar with Rex on macOS 15 or later.
                 With Vapor Pro and access to the iOS test build, reply from a paired iPhone.
               </p>
               <div className="cta-row">
@@ -85,7 +85,7 @@ export function AppPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                macOS 14+, Apple silicon · Free locally under FSL-1.1-MIT ·{" "}
+                Apple silicon, macOS 14+ for meters · Free locally under FSL-1.1-MIT ·{" "}
                 <a
                   href={REPOS.mac}
                   target="_blank"

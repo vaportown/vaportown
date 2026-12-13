@@ -44,12 +44,10 @@ export type AnalyticsEventName =
 
 type PropValue = string | number | boolean | null | undefined;
 
-const SESSION_KEY = "vt_anon_session_id";
 const IDENTITY_KEY = "vt_analytics_identity";
 const IDENTITY_TTL_MS = 5 * 60 * 1000;
 const USER_ID_RE = /^acct_[0-9a-f]{32}$/;
 const TELEMETRY_ENDPOINT = "/t/batch";
-const SESSION_ID_KEY = "vt_session_id";
 const MAX_ERRORS_PER_SESSION = 20;
 const DISABLED: AnalyticsConfig = { enabled: false, commitSha: "dev" };
 
@@ -68,33 +66,92 @@ function uuidv7(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-// If storage was unavailable at sign-out, discard the old IDs before the
-// first read or write when it returns. A later sign-in must keep that reset.
-let pendingReset: "signed-in" | "signed-out" | null = null;
-function identityStorage(): Storage {
-  const storage = window.sessionStorage;
-  if (pendingReset) {
-    storage.removeItem(IDENTITY_KEY);
-    if (pendingReset === "signed-out") {
-      storage.removeItem(SESSION_KEY);
-      storage.removeItem(SESSION_ID_KEY);
-    }
-    pendingReset = null;
-  }
-  return storage;
+// One storage entry owns the login, anonymous ID, and visit. A restored page
+// reads the same entry as its successor, even if its JS heap predates sign-out.
+interface Identity {
+  anon: string;
+  visit: string;
+  user: string | null;
+  at: number | null;
 }
 
-function getSessionId(): string | undefined {
+interface Snapshot {
+  raw: string | null;
+  persistent: boolean;
+}
+
+let pageIdentity: string | null = null;
+let pendingReset = false;
+let identityEpoch = 0;
+let inFlight: { snapshot: Snapshot; started: number } | undefined;
+let identifiedAnonId: string | null = null;
+
+function resetIdentity(): void {
+  pendingReset = true;
+  pageIdentity = null;
   try {
-    const storage = identityStorage();
-    const existing = storage.getItem(SESSION_ID_KEY);
-    if (existing) return existing;
-    const id = uuidv7();
-    storage.setItem(SESSION_ID_KEY, id);
-    return id;
+    const store = window.sessionStorage;
+    store.removeItem(IDENTITY_KEY);
+    // Discard the separate keys used by older pages in this tab.
+    store.removeItem("vt_anon_session_id");
+    store.removeItem("vt_session_id");
+    pendingReset = false;
   } catch {
-    return undefined;
+    // Retry before the next storage read.
   }
+}
+
+function snapshot(): Snapshot {
+  if (pendingReset) {
+    // Keep the page fallback if the browser continues to deny storage.
+    const fallback = pageIdentity;
+    resetIdentity();
+    if (pendingReset) pageIdentity = fallback;
+  }
+  if (!pendingReset) {
+    try {
+      const raw = window.sessionStorage.getItem(IDENTITY_KEY);
+      pageIdentity = null;
+      return { raw, persistent: true };
+    } catch { /* Use only this page's value. */ }
+  }
+  return { raw: pageIdentity, persistent: false };
+}
+
+function saveIdentity(value: Identity, persistent: boolean): Snapshot {
+  const raw = JSON.stringify(value);
+  if (persistent) {
+    try {
+      window.sessionStorage.setItem(IDENTITY_KEY, raw);
+      return { raw, persistent: true };
+    } catch {
+      resetIdentity();
+    }
+  }
+  pageIdentity = raw;
+  return { raw, persistent: false };
+}
+
+function recent(at: number, now: number): boolean {
+  return Number.isSafeInteger(at) && at >= 0 && at <= now && now - at < IDENTITY_TTL_MS;
+}
+
+function cachedIdentity(raw: string | null, now: number): Identity | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Identity;
+    if (typeof v.anon !== "string" || !/^anon_[0-9a-f]{24}$/.test(v.anon) ||
+        typeof v.visit !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v.visit) ||
+        !(v.user === null || (typeof v.user === "string" && USER_ID_RE.test(v.user))) ||
+        !(v.at === null ? v.user === null : recent(v.at, now))) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+function freshIdentity(anon = randomAnonId()): Identity {
+  return { anon, visit: uuidv7(), user: null, at: null };
 }
 
 // Read once, when this module first loads: the router may rewrite the address
@@ -112,18 +169,10 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof n
 }
 
 let configPromise: Promise<AnalyticsConfig> | null = null;
-let identityPromise: Promise<void> | null = null;
-let identityEpoch = 0;
-/** The signed-in user id as last read, and when; events never wait for a read. */
-let knownUserId: string | null = null;
-let knownUserIdAt = 0;
-/** Used only when sessionStorage is unavailable: lives for this page load. */
-let pageAnonId: string | null = null;
 let lastTrackedPath: string | null = null;
 let observabilityInstalled = false;
 let reportedErrors = 0;
 const seenErrorKeys = new Set<string>();
-const identifiedThisTab = new Set<string>();
 
 /** Do Not Track or Global Privacy Control: either one turns analytics off. */
 export function isOptedOut(nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | undefined): boolean {
@@ -150,91 +199,56 @@ function randomAnonId(): string {
   return `anon_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** The tab's anonymous id, and whether it persists for the tab (only those are ever linked by $identify). */
-function anonymousId(): { readonly id: string; readonly persistent: boolean } {
-  try {
-    const storage = identityStorage();
-    const existing = storage.getItem(SESSION_KEY);
-    if (existing && /^anon_[0-9a-f]{16,64}$/.test(existing)) return { id: existing, persistent: true };
-    const id = randomAnonId();
-    storage.setItem(SESSION_KEY, id);
-    return { id, persistent: true };
-  } catch {
-    pageAnonId ??= randomAnonId();
-    return { id: pageAnonId, persistent: false };
+// Start the five-minute clock before the request. An expired identity and
+// both of its linked IDs are retired before another event can be sent.
+function refreshIdentityInBackground() {
+  const now = Date.now();
+  let saved = snapshot();
+  let identity = cachedIdentity(saved.raw, now);
+  if (!identity) {
+    identity = freshIdentity();
+    saved = saveIdentity(identity, saved.persistent);
   }
-}
-
-function readCachedIdentity(): void {
-  try {
-    const cached = identityStorage().getItem(IDENTITY_KEY);
-    if (!cached) return;
-    const parsed = JSON.parse(cached) as { id: unknown; at: unknown };
-    if (typeof parsed.at === "number" && parsed.at > knownUserIdAt) {
-      knownUserId = typeof parsed.id === "string" && USER_ID_RE.test(parsed.id) ? parsed.id : null;
-      knownUserIdAt = parsed.at;
-    }
-  } catch {
-    // Nothing cached.
+  const same = (other: Snapshot) => other.raw === saved.raw && other.persistent === saved.persistent;
+  if (identity.at === null && !(inFlight && same(inFlight.snapshot) && recent(inFlight.started, now))) {
+    const read = { snapshot: saved, started: now };
+    inFlight = read;
+    const candidate = identity;
+    void fetch("/api/auth/session", { credentials: "same-origin" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data = (await res.json()) as { authenticated?: boolean; user?: { id?: unknown } | null };
+        const id = data.authenticated === true ? data.user?.id : null;
+        return typeof id === "string" && USER_ID_RE.test(id) ? id : null;
+      })
+      .catch(() => null)
+      .then((user) => {
+        if (read !== inFlight) return;
+        inFlight = undefined;
+        // A different document can sign out or start another visit while
+        // this document is suspended in the browser's history cache.
+        if (!recent(now, Date.now()) || isDoNotTrackEnabled() || !same(snapshot())) return;
+        saveIdentity({ ...candidate, user, at: now }, saved.persistent);
+      });
   }
+  return { ...identity, persistent: saved.persistent };
 }
 
-/**
- * Re-reads the signed-in user id from the site's own session endpoint (which
- * reads the session cookie) when the last read is older than 5 minutes. Only
- * the opaque id is kept. Runs in the background: events use the last value.
- */
-function refreshIdentityInBackground(): void {
-  if (typeof window === "undefined" || identityPromise) return;
-  readCachedIdentity();
-  if (Date.now() - knownUserIdAt < IDENTITY_TTL_MS) return;
-  const epoch = identityEpoch;
-  identityPromise = fetch("/api/auth/session", { credentials: "same-origin" })
-    .then(async (res) => {
-      if (!res.ok) return null;
-      const data = (await res.json()) as { authenticated?: boolean; user?: { id?: unknown } | null };
-      const id = data.authenticated && typeof data.user?.id === "string" ? data.user.id : null;
-      return id && USER_ID_RE.test(id) ? id : null;
-    })
-    .catch(() => null)
-    .then((id) => {
-      if (epoch !== identityEpoch) return;
-      knownUserId = id;
-      knownUserIdAt = Date.now();
-      try {
-        identityStorage().setItem(IDENTITY_KEY, JSON.stringify({ id, at: knownUserIdAt }));
-      } catch {
-        // Private mode: keep the in-memory value.
-      }
-    })
-    .finally(() => {
-      if (epoch === identityEpoch) identityPromise = null;
-    });
-}
-
-/**
- * Call after signing in (`"signed-in"`) or out (`"signed-out"`) so the next
- * event uses the right identity. Signing out also starts a new anonymous id,
- * so later anonymous events are not linked to the signed-in user id.
- */
+/** Separate visits at sign-out. Only a previously anonymous ID can follow a sign-in. */
 export function refreshAnalyticsIdentity(change: "signed-in" | "signed-out"): void {
-  // A pending session read belongs to the previous user. Its reply must
-  // neither restore that ID nor release the next user's pending read.
-  identityEpoch++;
-  identityPromise = null;
-  knownUserId = null;
-  knownUserIdAt = 0;
-  if (pendingReset !== "signed-out") pendingReset = change;
-  try {
-    identityStorage();
-  } catch {
-    // Keep the reset pending.
-  }
-  if (change === "signed-out") {
-    pageAnonId = null;
-    identifiedThisTab.clear();
-  }
-  refreshIdentityInBackground();
+  if (typeof window === "undefined") return;
+  const epoch = ++identityEpoch;
+  inFlight = undefined;
+  identifiedAnonId = null;
+  const allowed = !isDoNotTrackEnabled();
+  const previous = allowed && change === "signed-in" ? snapshot() : null;
+  const identity = previous?.persistent ? cachedIdentity(previous.raw, Date.now()) : null;
+  resetIdentity();
+  if (!allowed) return;
+  if (identity?.user === null) saveIdentity(freshIdentity(identity.anon), true);
+  void loadAnalyticsConfig().then((cfg) => {
+    if (cfg.enabled && epoch === identityEpoch && !isDoNotTrackEnabled()) refreshIdentityInBackground();
+  });
 }
 
 async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
@@ -295,11 +309,9 @@ export async function trackEvent(
 ): Promise<void> {
   const epoch = identityEpoch;
   const cfg = await loadAnalyticsConfig();
-  if (!cfg.enabled || epoch !== identityEpoch) return;
+  if (!cfg.enabled || epoch !== identityEpoch || isDoNotTrackEnabled()) return;
 
-  const anon = anonymousId();
-  refreshIdentityInBackground();
-  const userId = knownUserId;
+  const { user: userId, anon, visit, persistent } = refreshIdentityInBackground();
   const path = reportablePath(window.location.pathname);
   const batch: Record<string, unknown>[] = [];
   const common = {
@@ -311,23 +323,23 @@ export async function trackEvent(
     $process_person_profile: userId !== null,
   };
   // Only a tab id that persists is linked; a per-page fallback id never is.
-  if (userId && anon.persistent && !identifiedThisTab.has(userId)) {
-    identifiedThisTab.add(userId);
+  if (userId && persistent && identifiedAnonId !== anon) {
+    identifiedAnonId = anon;
     batch.push({
       event: "$identify",
       distinct_id: userId,
       uuid: newUuid(),
       timestamp: new Date().toISOString(),
-      properties: { ...common, $anon_distinct_id: anon.id },
+      properties: { ...common, $anon_distinct_id: anon },
     });
   }
   batch.push({
     event,
-    distinct_id: userId ?? anon.id,
+    distinct_id: userId ?? anon,
     uuid: newUuid(),
     properties: {
       ...common,
-      $session_id: getSessionId(),
+      $session_id: persistent ? visit : undefined,
       ...getPageContext(),
       site_id: "vaportown",
       commit_sha: cfg.commitSha,
@@ -483,7 +495,7 @@ export function installObservability(): void {
 
   // Pre-warm analytics config in background so sendBeacon is ready immediately if an error occurs
   void loadAnalyticsConfig().then((cfg) => {
-    if (cfg.enabled) refreshIdentityInBackground();
+    if (cfg.enabled && !isDoNotTrackEnabled()) refreshIdentityInBackground();
   });
 
   // 1. Vite module preload failure (classic stale-chunk-after-deploy signal)

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
+import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
@@ -48,7 +49,8 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "quickstart",
         heading: "Install Vapor and open a session",
         paragraphs: [
-          "On a new Apple silicon Mac with macOS 14 or later, sign in to Claude Code first. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip to the launch command.",
+          "On a new Apple silicon Mac with macOS 14 or later, sign in to Claude Code first. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
+          `Run \`vapor --version\` before you start. With \`--with-vapor\`, the Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}. The standalone CLI examples below use ${CLI_VERSION}. The first command for Claude Code leaves launch and permission prompts to you.`,
         ],
         codeBlocks: [
           {
@@ -57,9 +59,14 @@ export const DOC_PAGES: readonly DocPage[] = [
             code: MAC_HOST_SETUP,
           },
           {
-            title: "Start a Claude Code session",
+            title: "Check the CLI version",
             lang: "bash",
-            code: "vapor claude",
+            code: "vapor --version",
+          },
+          {
+            title: "Start Claude Code with manual approvals",
+            lang: "bash",
+            code: CLI_FIRST_SESSION,
           },
         ],
         bullets: [
@@ -97,8 +104,8 @@ vapor harness import`,
         ],
         bullets: [
           "With `vapord` stopped, `vapor claude` can use the subscriptions in `~/.config/vapor/pool.json`. Usage probes and plugins need the daemon.",
-          "The default launch can enable automatic permission review in the client. Check [what the flags do](/docs/claude-code-auto-mode-and-permission-guardrails#layered-guardrails-in-vapor) before opening a repository you don’t trust.",
-          "On a direct launch, Vapor starts the client you chose. It can approve the startup folder prompt for that directory. Codex can also ask about the Git root. Use `--no-auto-approve` or set `VAPOR_AUTO_APPROVE=0` to answer for yourself.",
+          `With CLI ${CLI_VERSION}, the default launch can enable automatic permission review in the client. Check [what the flags do](/docs/claude-code-auto-mode-and-permission-guardrails#layered-guardrails-in-vapor) before opening a repository you don’t trust.`,
+          `On a direct launch, CLI ${CLI_VERSION} starts the client you chose. It can approve the startup folder prompt for that directory. Codex can also ask about the Git root. Use \`--no-auto-approve\` or set \`VAPOR_AUTO_APPROVE=0\` to answer for yourself.`,
           CONTINUATION_NOTE + " Disable retries with `--no-auto-continue` or `VAPOR_AUTO_CONTINUE=0`.",
         ],
       },
@@ -368,7 +375,7 @@ vapor mission setup` },
         id: "install-app",
         heading: "Install and launch",
         paragraphs: [
-          "On an Apple silicon Mac running macOS 14 or later, start a session from the menu bar and open the session window to follow it. You can answer a question there while other sessions keep working.",
+          "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to answer questions. To start a local session from the menu bar, install Rex on macOS 15 or later.",
           "The command below installs Vapor.app in /Applications and the matching CLI and daemon in ~/.local/bin. On a new host, `--start-new-host` starts the service. If a package manager owns the service, use it for updates.",
         ],
         terminal: {
@@ -545,7 +552,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         heading: "Use the CLI and MCP tools",
         paragraphs: [
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
-          "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. Run the example one step at a time. Substitute your tab ID, references, and epochs after each snapshot.",
+          "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
         ],
         table: {
           headers: ["Group", "CLI commands"],
@@ -559,17 +566,19 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         },
         codeBlocks: [
           {
-            title: "agent.sh",
+            title: "Open your test site",
             lang: "bash",
-            code: `vapor-browser open https://console.example.com --profile work
-vapor-browser snapshot tab_1
-vapor-browser click tab_1 @e7 --epoch 1
-vapor-browser snapshot tab_1    # Use the ref and epoch in this result.
-vapor-browser type tab_1 @e3 "atlas-api" --epoch 2 --submit
-vapor-browser wait tab_1 --text "Deployed"
-vapor-browser screenshot tab_1 --out deploy.png
-vapor-browser logs tab_1          # console errors, failed requests, and dialogs
-vapor-browser close tab_1`,
+            code: "vapor-browser open https://console.example.com --profile work",
+          },
+          {
+            title: "Wait for a main element if open returned tab_1",
+            lang: "bash",
+            code: "vapor-browser wait tab_1 --selector main",
+          },
+          {
+            title: "Inspect the tab if open returned tab_1",
+            lang: "bash",
+            code: "vapor-browser snapshot tab_1",
           },
         ],
       },
@@ -603,6 +612,11 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
             title: "Replay after checking the saved workflow",
             lang: "bash",
             code: "vapor-browser run tab_1 check-staging",
+          },
+          {
+            title: "Close the test tab when you finish",
+            lang: "bash",
+            code: "vapor-browser close tab_1",
           },
         ],
       },
@@ -1157,7 +1171,7 @@ Open      Ask the owner before changing the public error format`,
         id: "layered-guardrails-in-vapor",
         heading: "Choose who answers a prompt that reaches Vapor",
         paragraphs: [
-          `On a direct launch with default settings, Vapor requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L75-L181) skips those defaults when it recognizes an explicit client permission setting.`,
+          `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L75-L181) skips those defaults when it recognizes an explicit client permission setting.`,
           `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1105-L1173) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],
@@ -1337,16 +1351,16 @@ vapor harness ls`,
           {
             title: "Terminal one, open the tunnel",
             lang: "sh",
-            code: "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host",
+            code: HOST_STATUS_EXAMPLES[0].command,
           },
           {
             title: "Terminal two, read the remote status",
             lang: "sh",
-            code: "VAPOR_DAEMON_URL=http://127.0.0.1:17845 vapor harness status",
+            code: HOST_STATUS_EXAMPLES[1].command,
           },
         ],
         callout:
-          "Check the connection state in the response. An offline fallback could show local data. Close the tunnel with Ctrl+C when you finish. Each host needs its own sign-ins to start a client there.",
+          "The CLI checks the connection before it asks for the list. If the tunnel closes between those requests, the CLI can show local data under `vapord (online)`. Confirm the list on the other host before relying on it. Press Ctrl+C in the first terminal when you finish. Each host needs its own sign-ins to start a client there.",
       },
       {
         id: "osc-7501",
@@ -2582,8 +2596,8 @@ vapor-browser mcp-config --agent opencode`,
         id: "identity",
         heading: "How events link to your sign-in",
         paragraphs: [
-          "While you’re signed out, events use a random installation ID. These events do not create a person profile. Signing in links past and future activity to your vapor.town account.",
-          "After `vapor login`, the CLI and `vapord` use an opaque account ID. Vapor for Mac and Vapor for iOS do the same after you sign in through the app. A single `$identify` event links earlier events from that installation to the ID. The event uses the ID in place of your email address.",
+          "While you’re signed out, usage events use a random installation ID. These events do not create a person profile.",
+          "With telemetry enabled, the CLI and `vapord` use your opaque user ID after `vapor login`. Vapor for Mac and Vapor for iOS use your ID after you sign in through the app. An `$identify` event can link earlier activity from the same installation to that ID. The event uses the ID in place of your email address.",
           "Signing out replaces the installation ID. Vapor Browser uses the installation ID even while you’re signed in.",
         ],
       },
@@ -2597,8 +2611,8 @@ vapor-browser mcp-config --agent opencode`,
           headers: ["Source", "Report contents"],
           rows: [
             ["CLI and `vapord`", "A panic fingerprint and a constant source message or `panic (message withheld)`. Frames can include a module, function, line number, and scrubbed relative source path or file name. Before forwarding to PostHog, vapor.town drops `filename` and keeps only the base name for a module that names a file."],
-            ["Vapor Browser", "Exception name, Mach exception, or signal. The report can include a signal name, Mach exception code, constant Objective-C format string, module and offset for each frame, fingerprint, and `crash_app_version`."],
-            ["Vapor for Mac and Vapor for iOS", "Apple’s MetricKit supplies crash and hang reports. Vapor sends constant exception names and format strings, Mach exception and signal names, or `AppHang` with a duration range. Each frame includes the module, offset, and binary build ID. The report omits messages, paths, and URLs."],
+            ["Vapor Browser", "Exception name, Mach exception, or signal. The report can include a signal name, Mach exception code, constant Objective-C format string, a fingerprint, and `crash_app_version`. Up to 64 frames can include a module and offset."],
+            ["Vapor for Mac and Vapor for iOS", "Apple’s MetricKit supplies crash and hang reports. Vapor sends constant exception names and format strings, Mach exception and signal names, or `AppHang` with a duration range. A MetricKit frame can include a module, offset, and binary UUID. The marker for an uncaught Objective-C exception records a module and function name. Vapor omits composed messages, paths, and URLs."],
           ],
         },
       },

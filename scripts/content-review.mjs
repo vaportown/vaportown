@@ -11,7 +11,7 @@ import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { sourceRepos, withPinnedSources } from "./content-pins.mjs";
 import { SaxesParser } from "saxes";
-import { verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
+import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
@@ -389,7 +389,8 @@ export function review(binary, repos) {
   run(root, "check", "--require-reviews", "--summary", ...bindings);
   const { monthly } = JSON.parse(readFileSync(join(root, "config/public-plans.json"), "utf8"));
   verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
-  verifyExamples(build, run, repos.cumulus, binary);
+  verifyMacBundlePin(root, repos.mac);
+  verifyExamples(build, repos.cumulus, binary);
   verifyMusicExamples(build, repos.music);
   verifyTrailExamples(build, repos.trail);
   verifyVlintExamples(build, repos.vlint);

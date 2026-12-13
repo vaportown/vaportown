@@ -14,14 +14,20 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Browser 0.9.2 exposes profile and ephemeral tabs, snapshots, handoffs, and workflow replay over the CLI and MCP. Its ledger rejects a stale reference epoch, as in the earlier navigation fixture. The guide separates profile passkeys from phone approval. The fixture did not exercise WebKit. The architecture diagram and its source agree on the tab and handoff paths.",
-    "fingerprint": "19306de7ff4971782e2c329229cae004edb6080a2b2a163b1e7952f8201e258f"
+    "evidence": "Browser 0.9.2 exposes profile and ephemeral tabs, snapshots, handoffs, and workflow replay over the CLI and MCP. Its ledger rejects a stale reference epoch, as in the earlier navigation fixture. The guide separates profile passkeys from phone approval. The fixture did not exercise WebKit. The architecture diagram and its source agree on the tab and handoff paths. The new tab, inspect, and handoff examples each have their own command. Their phone and desktop views passed the browser journey.",
+    "fingerprint": "5f6b7d175c7009d07fb266ffab79b2ec73591740fe6d63b1a3a28026691269b3"
+  },
+  "browser.crash": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "In Browser 0.9.2 the two MetricKit collectors feed CrashReportBuilder. It takes at most 64 frames, maps a missing offset to ?, hashes the type and first eight frames, and adds a version only if it passes isVersion. The scrubber fixture checked stable hashes and the removal of directory names. No crash was triggered.",
+    "fingerprint": "7d39d66bdeacd15b4975f6465cd741cd7563f055a4b8c0ed5b9b0685d0baaaf0"
   },
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted.",
-    "fingerprint": "7bab81e82ff05e26a5eb1010f8f18b7f57ae0e1c451f23b3616a48d6cef1bd5c"
+    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted. The released show command returns done or cancelled. The sign-in example requires done before taking a new snapshot. The page and Markdown show how to cancel.",
+    "fingerprint": "bafa10878d232665b3aa20ed5f53923d8980ec80f74876250f322575f33c29b6"
   },
   "browser.install": {
     "assessment": "supported",
@@ -32,8 +38,8 @@
   "browser.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Browser 0.9.2 writes enabled=false on telemetry disable. Its consent code honors an inherited absolute XDG_CONFIG_HOME and suppresses reporting for VAPOR_TELEMETRY_DISABLED=1 or DO_NOT_TRACK=1. This review of the standalone client changed no settings and sent no events.",
-    "fingerprint": "9ce2c98eb669b6628a13313b816b6234bfedc2c2b1a577a591e3622542ee68fe"
+    "evidence": "Browser 0.9.2 writes enabled=false on telemetry disable. Its consent code honors an inherited absolute XDG_CONFIG_HOME and suppresses reporting for VAPOR_TELEMETRY_DISABLED=1 or DO_NOT_TRACK=1. This review of the standalone client changed no settings and sent no events. The state check waits for noticeShownAt. The standalone acknowledgment writes that value. The event builder uses consent.installId for the distinct ID.",
+    "fingerprint": "34faf9589517d2b862b2990c9ffc091ce3efdc22a8cb8d8454eb9b331a56e02f"
   },
   "browser.utilities": {
     "assessment": "supported",
@@ -44,14 +50,14 @@
   "browser.wait": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The revised handoff example supplies tab_1 and --selector main. The 0.9.2 parser requires a tab plus nonempty selector or text. The prior bare invocation exited 2. The earlier transport fixture exercised both conditions with the same parser and distinguished matches from failures.",
-    "fingerprint": "358778f4a16c6ae9202d423bb4c2611c068a5f446915007a02fd239efdb79ea8"
+    "evidence": "The 0.9.2 wait parser requires a tab and a selector or text. A bare invocation exited 2. Both guide examples use a tab and --selector main. The passage checks reject missing tab IDs, empty selectors, and duplicate options.",
+    "fingerprint": "a8f6185bfc82c0bb96a9a6b89307cc63a49134fc3ff200275ca68837eaa8bbe0"
   },
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 launch tests exercised the default arguments for all three clients and preserved explicit settings. The folder test limited the startup answer. In review mode the approval test never sent a key. Disabling approvals at launch overrides review. The earlier 216 cases covered flag order and environment settings.",
-    "fingerprint": "8b75f052faf07b12c5a4d516967fee597f16f88ddf94afe659a2fb306c3de0e5"
+    "evidence": "Vapor 0.7.25 launch tests exercised the default arguments for all three clients and preserved explicit settings. The folder test limited the startup answer. In review mode the approval test never sent a key. Disabling approvals at launch overrides review. The earlier 216 cases covered flag order and environment settings. The default example combines --no-auto-approve, --approvals off, and the Claude permission mode default. The command is separate from status and version checks.",
+    "fingerprint": "36d4d1dd6c9da5e3dbaec0eb65ef1b450e5191c505ab0cc28e1c41987296b18b"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -62,26 +68,26 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 probe checks for 98% weekly use with over 24 hours left and leaves an offer for the person to claim. In Mac 0.14.27 both Check for reset and Claim Reset call claimReset. Seven isolated helper cases covered absent and conflicting addresses. The journal precedes the click. No reset was redeemed.",
-    "fingerprint": "367a69de4fe12fecbf7588912529f773282c456dd7d5513ae9896465114b4f15"
+    "evidence": "The 0.7.25 probe checks for 98% weekly use with over 24 hours left and leaves an offer for the person to claim. In Mac 0.14.27 both Check for reset and Claim Reset call claimReset. Seven isolated helper cases covered absent and conflicting addresses. The journal precedes the click. No reset was redeemed. The host reads separate settings for browser renewal and reset claiming. Both helper install examples resolve to the reset plugin repository.",
+    "fingerprint": "2122e1e9b5e602b02e83187edbcd68d25d9893fdf1cc883fd688fe5e40f4d36c"
   },
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 command.rs accepts login, cloud status, and logout in the forms shown. The parser verifies command syntax only. Pairing, iOS availability, cancellation, and relay access depend on separate product rules.",
-    "fingerprint": "62555ab47ee89d887094403be8c617aa0e19b6a06f2166c63e51c3749188911f"
+    "evidence": "Vapor 0.7.25 command.rs accepts login, cloud status, and logout. The telemetry fixtures checked an opaque user ID and a rejected sign-in using local files. Pairing and relay access have separate requirements.",
+    "fingerprint": "2cbc840400324e08fa6c5853fe1412ba9559ccd7f6ff482b4ef3b5f54db2cb65"
   },
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour.",
-    "fingerprint": "85bcd7c2c47400f6b880d8ac2eed300b53dd4677e0dbbe6ece781d2c78f0f3d5"
+    "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour. The CLI landing page separates the version check, service status, and first session. The browser journey inspected those examples on desktop and phone.",
+    "fingerprint": "4313e2c728cd19c3754925e402c0a879950318aadb827913f0882028cbe7dd2c"
   },
   "cli.continuation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 interrupted.rs distinguishes a transient failure from a quota limit. The policy requires an untouched failure after the wait. Two terminal fixtures continued a failed turn once and refused a replaced draft. The launch parser accepts --no-auto-continue and reads VAPOR_AUTO_CONTINUE.",
-    "fingerprint": "331032fc5485958c700dc6211404682cc3c9141a8567fe1af9f329ec41e3c9cc"
+    "evidence": "Vapor 0.7.25 interrupted.rs distinguishes a transient failure from a quota limit. The policy requires an untouched failure after the wait. Two terminal fixtures continued a failed turn once and refused a replaced draft. The launch parser accepts --no-auto-continue and reads VAPOR_AUTO_CONTINUE. The source cases covered the parser, environment switch, and input checks independently.",
+    "fingerprint": "355da1ae00af54337867f39ff6757078d39f2e1f9f8e97e789a4f4ddc855d3ce"
   },
   "cli.crash": {
     "assessment": "supported",
@@ -92,14 +98,14 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact.",
-    "fingerprint": "22501a2da6ee9652941f0029f89e4d99cf4615ad73af9c04b8905f940459a5e9"
+    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option.",
+    "fingerprint": "9d24b2e8faf1c369702a596a4ae71a430f7a0ca37ad5df3b646c6dd73160b519"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd.",
-    "fingerprint": "1f30269784ae3666a51f1cb4a06b5c5d49a2e1a6255f67a86b4f94c8b22c94c0"
+    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim.",
+    "fingerprint": "953fa690cbf0019f48e5a3a5d3c64d5516f534e1ec19ac14378cbdac98ebb22c"
   },
   "cli.files": {
     "assessment": "supported",
@@ -111,13 +117,13 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Vapor 0.7.25 lists recall for GitHub, GitLab, and Azure DevOps. Forgejo sends head_commit_id for squash. SourceHut and Tangled support watching. The GitHub tests exercised the passing head, a refusal to auto-merge, and the direct fallback without submitting a live request.",
-    "fingerprint": "174417f2395e5d8e0847fb6b0bd0aaddc3e81bbe63581ab25b25f6f57654ad02"
+    "fingerprint": "623e87ef4bfe184e94728bafaced276915705ee318c09cf6e8e6de95835b6c36"
   },
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The signed 0.7.25 CLI returned byte-identical tables for vapor land --forges and vapor prs forges. Their JSON also matched byte for byte with ten entries. Forgejo, Gitea, and Codeberg share one entry.",
-    "fingerprint": "32f477005ec6d93b9ab9034aa670306c27cdb79bfebfa58b219d7c432c7d2526"
+    "fingerprint": "0145941767e8b86b0fb2c49025ddc62ca2e92198faae4d013e8da514e5c77ef8"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -134,14 +140,26 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 accepts harness and its pool alias. The parser supports import, status, ls, hold, unhold, rm, and claim-reset. Status prints the service mode, ready count, and leases. The add examples supply --id, --provider, and --label with separate sign-in directories.",
-    "fingerprint": "0ad6a3f5d13294cd98a691dca00b0c1a101e533687a7d0e61fba065cc1a07139"
+    "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check.",
+    "fingerprint": "d0cf2dec0b4ab88715be42b9f3d049ba75ca517aea68f20c67f7008a069f3367"
+  },
+  "cli.host-status": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "OpenSSH expanded the sample to a loopback forward from 17845 to 7845 with no remote command. The signed 0.7.25 binary contacted the health and list endpoints on a test listener. Closing it after the first read preserved the online label while the CLI fell back to the local list. With both reads unavailable it reported local mode.",
+    "fingerprint": "3d8a451aabecaabb0854a720ae086c72a6c221dbe44362ded00f0c9867684b85"
+  },
+  "cli.identity": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The 54 Vapor 0.7.25 telemetry tests passed. Repeated sign-in linked one installation once. Sign-out rotated its ID even under an override and left an absent consent file absent. A rejected credential suppressed the previous user ID. The site proxy checks the anonymous ID before accepting the link.",
+    "fingerprint": "137cd21f6ca61d22e91395388415665f1865df52228696fc9c64795f3b20f2ad"
   },
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours.",
-    "fingerprint": "069bd27128557a58b00062b1cf4837024e7d3b242852e543d5e529b9b3c7ec9c"
+    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours. The guide separates a watch after pushing from the later choice to authorize a merge. The CLI and host versions are explicit.",
+    "fingerprint": "5a6cf1ca9fd4c140e754d617c68e20ce66d8b6446d996dd7fd0b39c21e185777"
   },
   "cli.license": {
     "assessment": "supported",
@@ -152,8 +170,8 @@
   "cli.messaging": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, msg_cli.rs accepts a destination and message with --mode btw and --expect-reply. The reply form takes the correlation ID and text. The examples give those arguments in their proper roles.",
-    "fingerprint": "2f944822fb613072fe86d27c175b96b879ff0ef39c09c1d8d5c4f11fdff74935"
+    "evidence": "In Vapor 0.7.24 at e2aba4d, msg_cli.rs accepts a destination and message with --mode btw and --expect-reply. The reply form takes the correlation ID and text. The examples give those arguments in their proper roles. The release comparison found no change to msg_cli.rs in 0.7.25.",
+    "fingerprint": "cf132f8486e3bb57e81b0c6a27afbf3fab85ca039e0b4eb2d1e3f067edfe5568"
   },
   "cli.missions": {
     "assessment": "supported",
@@ -164,20 +182,26 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 scripts/install.sh selects Apple silicon on macOS and x86-64 or arm64 on Linux. The Windows uninstall steps cover Claude Code. The Mission walkthrough pins Vapor 0.7.4. The app and optional reset helper have separate installers.",
-    "fingerprint": "cd2629130969015ebd60c667e6209ccfbade42eb7d05f78c232d286dd1960f66"
+    "evidence": "Vapor 0.7.25 scripts/install.sh selects Apple silicon on macOS and x86-64 or arm64 on Linux. The Windows uninstall steps cover Claude Code. The Mission walkthrough pins Vapor 0.7.4. The app and optional reset helper have separate installers.",
+    "fingerprint": "d3b309a58db0ab36e562392901865dea28f69cb051595ffd6aa9c399a10fce53"
   },
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 binary created the quota-alert event plugin and a session naming plugin in an empty home directory. The ejected namer matched the built-in in its fixture. The launch parser accepts ls, test, reload, and eject. The routing deadline includes waiting for a plugin slot.",
-    "fingerprint": "fcfebc71ac8d41a785f0921054df831d1b89ea63fffacec8d285771cc97c6411"
+    "evidence": "The 0.7.25 binary created the quota-alert event plugin and a session naming plugin in an empty home directory. The ejected namer matched the built-in in its fixture. The launch parser accepts ls, test, reload, and eject. The routing deadline includes waiting for a plugin slot. Native execution follows the supplied sandbox policy when present. The event path ignores standard output while actions and tests consume it. The host passes its deadline to the naming action.",
+    "fingerprint": "0d3045b32fd30688e3ada6c80f93fb45788436b8b508f53067979b1d84465462"
+  },
+  "cli.probe": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The 0.7.25 probe can use cached data on a miss. The state update can also clear a reading, including for a managed harness. The guide describes an older reading as one possible outcome.",
+    "fingerprint": "2e0e8cca2e899f7189975da4da2c2f1ed6c5ff56039b0369a79289289bd3995f"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.25 a terminal fixture recognized a current Codex usage limit from the log despite an unfamiliar screen. Another cancelled the switch when the original made progress. A direct launch pinned only the initial client. The routing policy can restrict fallback.",
-    "fingerprint": "56ca074bce34728227f7094688003fbf0047e03f0aefb5c805f304dc1b7b16f4"
+    "evidence": "In Vapor 0.7.25 a terminal fixture recognized a current Codex usage limit from the log despite an unfamiliar screen. Another cancelled the switch when the original made progress. A direct launch pinned only the initial client. The routing policy can restrict fallback. The CLI example distinguishes the client that starts from the one that can take over later.",
+    "fingerprint": "07433ea65cba58f44a4032adb594ba68b8de0f4a8f1033535638d5bbfcbe3195"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -200,14 +224,14 @@
   "cli.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 distinguishes the shared consent file from process overrides in its notice and test. A CLI and daemon that resolve that file share changes. Linux accepts an absolute XDG_CONFIG_HOME. The earlier isolated consent run preserved opt-out through reset and replaced the ID on enable.",
-    "fingerprint": "56fb2cad42620985d9f15ef8142f058246e5dd996d01fa17a6888a5c065cc2cd"
+    "evidence": "Vapor 0.7.25 distinguishes the shared consent file from process overrides in its notice and test. A CLI and daemon that resolve that file share changes. Linux accepts an absolute XDG_CONFIG_HOME. The earlier isolated consent run preserved opt-out through reset and replaced the ID on enable. The 0.7.25 pending-notice and override tests passed. The CLI records the notice only after printing it on an interactive run. A prior notice in the shared file can satisfy the check.",
+    "fingerprint": "6e11388f53b114d053af417bb67179ecfa8ed530e72cb777b128cdc59bd0b482"
   },
   "cli.tracking": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 prs_cli.rs accepts track with a review URL, --external, and follow-up options. List, sweep, revivals, and ack have separate parser branches. The URL and follow-up tests passed. Tracking a review leaves merging to a separate action.",
-    "fingerprint": "5c4049a271beac2ddb421c3fff78f762360330d74034e361fb47562238fb3e45"
+    "evidence": "Vapor 0.7.24 prs_cli.rs accepts track with a review URL, --external, and follow-up options. List, sweep, revivals, and ack have separate parser branches. The URL and follow-up tests passed. Tracking a review leaves merging to a separate action. The release comparison found no change to prs_cli.rs in 0.7.25.",
+    "fingerprint": "0e339ef10554fa00ee3fd7f6164e525abc96466f58692f8c304c71e6229a7a23"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -224,8 +248,8 @@
   "cli.worktrees": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate.",
-    "fingerprint": "f025d32ba59b86f3ef171c4e31a97e4e220f5ebe3e96a9e5325a089b5f071b98"
+    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate. The checkout example ran with a disposable repository. Dispatched work and a local checkout are separate steps.",
+    "fingerprint": "51f8ca7c85a7edd4a9cf273b6e9a2c0b45e53fb9d07bc1b2a11696a6c41b39b1"
   },
   "clients.codex-review": {
     "assessment": "supported",
@@ -260,8 +284,8 @@
   "clients.permissions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Claude Code reference distinguishes file permissions, shell rules, sandbox limits, and auto mode’s classifier. Antigravity documents its own presets. The example JSON asks about npm test and denies two file patterns. Isolated flag tests left installed policy untouched.",
-    "fingerprint": "aba998e7e465b36b45e22c03f64add1ffb99423eebde7bf0d361b7136c28f13b"
+    "evidence": "The Claude Code reference distinguishes file permissions, shell rules, sandbox limits, and auto mode’s classifier. Antigravity documents its own presets. The example JSON asks about npm test and denies two file patterns. Isolated flag tests left installed policy untouched. The example sets the client permission mode and disables automatic approvals in Vapor separately.",
+    "fingerprint": "0ec433c3150f0c10fd64c2c0dff89eddb084dc3fff1d7b60d5083b0aa057c4b8"
   },
   "clients.remove": {
     "assessment": "supported",
@@ -350,20 +374,26 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 specifies macOS 14 and Apple silicon, consistent with the prior signed bundle inspection. The installer places the app in /Applications. With --with-vapor it defaults to CLI and daemon 0.7.24. The --start-new-host path starts a fresh service after ownership checks.",
-    "fingerprint": "5cb9b5f4bef2fd311c4fd64ac72b39879b492ae3c551f05c6314aeff732bac4f"
+    "evidence": "Mac 0.14.27 specifies macOS 14 and Apple silicon, consistent with the prior signed bundle inspection. The installer places the app in /Applications. With --with-vapor it defaults to CLI and daemon 0.7.24. The --start-new-host path starts a fresh service after ownership checks. The version test compared the site value with the pinned release in install.sh. It rejected duplicate declarations and overrides in place of a literal. A host installation calls install_host only with the host option.",
+    "fingerprint": "8e1d8ae05ade5c103215067c2e166820c20dea2a5ddf59324c95733b9df0533e"
   },
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window.",
-    "fingerprint": "f566e8bff1200cd129dd3ea2e03cf33427ff60358d26617fc77accb4400b54c2"
+    "fingerprint": "3d72a88124e3cd4e4e72b89130ae632e8046371c5c366647418c3a585d687327"
+  },
+  "mac.notice": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The 0.14.27 Mac panel checks its own acknowledgment and shared consent. The iOS launch path presents the choice before collecting events. Both targets use the same toggle label. OfficialBuild checks signing and excludes debug, simulator, and test builds. Reviewed in source without sending events.",
+    "fingerprint": "af105fd7abbc99bad3fc7ace071f4c9fc38c5f02b421a184d2c347a639a89749"
   },
   "mac.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27, Browser 0.9.2, and Vapor 0.7.24 default to ~/.config/vapor/telemetry.json. Both Swift clients use an inherited absolute XDG_CONFIG_HOME on macOS. Rust limits that override to Linux. The revised guide describes both cases.",
-    "fingerprint": "6a9cc5e737fd325594864a2cb0b8f91ae4fdcc504a6eabd44c1f8e782ee5f084"
+    "evidence": "Mac 0.14.27, Browser 0.9.2, and Vapor 0.7.25 default to ~/.config/vapor/telemetry.json. Both Swift clients use an inherited absolute XDG_CONFIG_HOME on macOS. Rust limits that override to Linux. The revised guide describes both cases.",
+    "fingerprint": "c7a5b42012ab0f9b8dbd8cff7a8ea6f87a19503f4899c7b207a22bbbc347edcc"
   },
   "mac.transport": {
     "assessment": "supported",
@@ -424,6 +454,24 @@
     "date": "2026-12-13",
     "evidence": "The integer oracle matched all 89,972 combinations of interval count and elapsed whole milliseconds. A 2,500 ms gap counted and 2,501 restarted. The browser set 120 after 100, rounded the keyboard’s 112.5 to 113, and showed 240.0 with a score of 200. The pending-edit guard leaves the draft in place.",
     "fingerprint": "db89e67bafe093fcd83f934b112effdd0106608647d902df38b715bd4a7b7aff"
+  },
+  "native.crash-fields": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "In 0.14.27 the MetricKit collector reads optional module, offset, and UUID fields. An Objective-C marker creates a frame with the module and a symbol instead. TelemetryEvent encodes each available field separately. The site proxy preserves a scrubbed function. The privacy and telemetry tables agree.",
+    "fingerprint": "fd30714054ac8c5cb064d8bd8136c94a8b1e895089265ce74ba55e447215946c"
+  },
+  "native.identity": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Mac and iOS share the 0.14.27 client. It checks consent before enqueueing, deduplicates links by installation and user, and can defer identification. The serialized event supplies the prior ID to the proxy. Sign-out rotates the installation ID and salt.",
+    "fingerprint": "6988ef460e1f9ccaf6910b3b236f8171414b04b7edbf8f5f27561bb71d65821d"
+  },
+  "native.telemetry-events": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The proxy accepts the feature flag event. Neither the Mac nor iOS event list contains it. The Worker fixture returned empty flags. The privacy table describes what the proxy accepts.",
+    "fingerprint": "fbaa96031aba9f2506039b6a1bac46b0578f6fb4f072488f45ea6f726435d194"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -560,8 +608,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.27 README requires macOS 15 for Rex. Four Vapor 0.7.24 routing cases confirmed that open slots precede reusable exited panes. A full four-pane tab without a reusable pane led to main-2. A cap of two moved the third pane to another tab.",
-    "fingerprint": "26ce02dc359d3ccbf48b1a25c3f4b1997702436df3a3630f472d8f2a941414d2"
+    "evidence": "The Mac 0.14.27 README requires macOS 15 for Rex. Four Vapor 0.7.24 routing cases confirmed that open slots precede reusable exited panes. A full four-pane tab without a reusable pane led to main-2. A cap of two moved the third pane to another tab. The current Mac guide keeps the macOS 14 meter minimum separate from the Rex requirement.",
+    "fingerprint": "9f26c3c59fc70d3afcdbd6ae5c124b960e9c6d49c9a334fe079d903e946f4b11"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -578,14 +626,14 @@
   "site.identity": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Synthetic visits in content-identity.test.ts covered delayed session replies, sign-out, a second user, and denied storage. Events after a reset in the same tab did not reuse the earlier identity. Other tabs can reuse a session answer for five minutes. Browser tests for both privacy signals disabled analytics.",
-    "fingerprint": "b507708dc901306d16e23d8f387682b3ba48d5edc396c877facc9c6596e18438"
+    "evidence": "Two-page fixtures with shared tab storage exercised a day-old login, a later user, delayed replies after sign-out, the back-forward cache, and denied storage. The tab reads the visit, anonymous ID, and login together and discards an expired or invalid record. Both privacy signals suppress analytics.",
+    "fingerprint": "e7c139930cf8c3196f972f335e0853a2c7af6aea9120cc413ec23c6e559bdc61"
   },
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Attribution tests exercised grouped Music paths and the allowed campaign fields. Synthetic script errors with a score in the URL lost that score in the browser and at the proxy, including inside stack frames. An asset name with line and column survived. Proxy property tests confined output to the event fields.",
-    "fingerprint": "da98007e8533b8d2bca86bf31f925d4ec281e8063d5e31847ff2f71653737b37"
+    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response.",
+    "fingerprint": "9251276eed72cf07a1d94c9903d9a4f80e8cebbb50564094cd4c50a14d1a593d"
   },
   "site.weather": {
     "assessment": "supported",
@@ -602,8 +650,8 @@
   "templates.cargo": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both formats contain the same template. In a disposable Rust package the named test, package check, all-target workspace check, rustfmt, Clippy with warnings denied, and workspace tests passed. An unmatched filter exited successfully with zero tests.",
-    "fingerprint": "a4bc6fae95e1f737aa44d3ec8b0dabf14ae7739cda29b19b981ce9d19933d8e5"
+    "evidence": "Both formats contain the same template. In a disposable Rust package the named test, package check, all-target workspace check, rustfmt, Clippy with warnings denied, and workspace tests passed. An unmatched filter exited successfully with zero tests. The source range covers the package step through the last workspace test. Changing either end reached the template.",
+    "fingerprint": "4f821aed066ccdbfea7630afe28e98f0f61bb5b9dbe26f5ce45dd91935163d60"
   },
   "tools.contrast": {
     "assessment": "supported",
@@ -644,14 +692,20 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In a scratch Git repository, /os ignored a color change and reported both passages after Linux disappeared. The unmarked Ubuntu instruction appeared at install.md line 6. A structural check passed until a mistyped claim made it exit 2.",
-    "fingerprint": "7cf09c1a05557add229df726688feb51176c5caf0ab483e850117997a01bf866"
+    "evidence": "In a scratch Git repository, /os ignored a color change and reported both passages after Linux disappeared. The unmarked Ubuntu instruction appeared at install.md line 6. A structural check passed until a mistyped claim made it exit 2. The sample repository uses isolated Git settings and an empty template directory.",
+    "fingerprint": "9367658f895fd643e6bc6e5df360c19e79ec3de157a04c7d27b053f08e8cea2d"
   },
   "tools.permissions": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "All 256 combinations kept Claude Code requests independent of Codex sandbox and approval flags. HTML and Markdown matched the controls’ defaults of zero automatic grants, two requests, 13 denials, and read-only Codex with on-request approval.",
-    "fingerprint": "27f93189f0855a236674688cea3aaf67ad7fc12228942b249e4353259cbd856e"
+    "fingerprint": "e6969c2be25223d941da824f0e7a15f9260c3b75ee260b60abc03ded613724f2"
+  },
+  "tools.playwright.install": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The lockfile resolves playwright-core 1.65.1 to cli.js. Its install chromium dry run listed Chrome for Testing and the headless shell. The vlint skill gives the project npm and Bun commands. The six required routes include this step in both formats.",
+    "fingerprint": "e623a040727050f301ab50a48ba6207d44fe245b973404398106237d308cc96f"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -698,8 +752,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The installed 0.9.0 package matches the tagged MIT license, Node minimum of 22.18, and playwright-core peer minimum of 1.58. The CLI printed help. The article pairs the release with the site’s playwright-core 1.65.1.",
-    "fingerprint": "e23f8ca0a157c198207b71117c3d7c3e3f80a431b1a562ebdfac5386569f1891"
+    "evidence": "The installed 0.9.0 package matches the tagged MIT license, Node minimum of 22.18, and playwright-core peer minimum of 1.58. The CLI printed help. The article pairs the release with the site’s playwright-core 1.65.1. The release provides the skill under skills/vlint. The installation article distinguishes it from the Playwright browser download.",
+    "fingerprint": "7ff36ad70bbc3c55ad2ba48ee2ee3e2d8520e7386779d9e3ad5ecede1c3f1643"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -746,8 +800,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Trail 0.6.6 executable matched the Apple silicon digest in Vapor 0.7.24 and the standalone release. Its manifest specifies MIT. The earlier host replay resolved the matching companion. The parser rejects newer cursors. The sample indexed once, then reported one unchanged file and zero bytes processed.",
-    "fingerprint": "162198b55c4e3b8ad098329a779a21cc24c19492f7a62f1e5e42aad22cd24a07"
+    "evidence": "The Trail 0.6.6 executable matched the Apple silicon digest in Vapor 0.7.24 and the standalone release. Its manifest specifies MIT. The earlier host replay resolved the matching companion. The parser rejects newer cursors. The sample indexed once, then reported one unchanged file and zero bytes processed. The Mac bundle contains a host installer. Selecting host setup installs the CLI with Trail. The 0.7.25 installer copies the Trail companion. The standalone Mac app can run without that host.",
+    "fingerprint": "4645087267197fe95d33370a4cf316800813bcc8eb55e1a121fca13cffa3c3c5"
   },
   "trail.privacy": {
     "assessment": "supported",

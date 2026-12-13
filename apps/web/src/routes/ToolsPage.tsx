@@ -1149,8 +1149,8 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 {" "}Client preference is {HARNESS_OPTIONS.find((h) => h.id === sim.provider)?.label}.
               </p>
               <p className="vt-stat-sub" style={{ marginBottom: 16 }}>
-                This preview assumes a dispatch with no explicit provider or plugin overrides.
-                A matching rule can change the provider you pass on the command line.
+                This preview assumes a dispatch without a provider flag or plugin overrides.
+                An explicit <code>--provider</code> wins over a rule or plugin.
                 Check which clients are eligible for the project before using these rules.
               </p>
               <p className="vt-stat-sub" style={{ marginBottom: 16 }}>

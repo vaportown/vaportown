@@ -242,6 +242,7 @@ try {
     /set_provider = "antigravity"/,
   );
   const result = page.locator("#route-result");
+  assert.match(await page.locator("#route-result + p").innerText(), /An explicit --provider wins over a rule or plugin\./);
   assert.match(await result.innerText(), /\[review\] selects the review window/);
   await page.locator("#route-prompt").fill("[review] Then [PLAN] a fix");
   assert.match(await result.innerText(), /\[plan\] selects the plan window.*Antigravity/);

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
@@ -41,6 +41,25 @@ export function verifyMonthlyOffer(html, monthly) {
   assert.match(plan.price, /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/);
   const [units, fraction = ""] = plan.price.split(".");
   assert.equal(Number(units + fraction.padEnd(2, "0")), monthly.amountCents, "Vapor Pro price in homepage JSON-LD");
+}
+
+// The Mac installer can pin an older CLI. Read each declaration as data
+// and count assignments separately so a second, computed override also fails.
+export function verifyMacBundlePin(root, macSource) {
+  const release = /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/;
+  function literal(path, name, assignments, declaration) {
+    const source = readFileSync(path, "utf8");
+    const value = declaration.exec(source)?.[1];
+    assert.ok(source.match(assignments)?.length === 1 && value && release.test(value),
+      "Expected one literal release for " + name + " in " + path);
+    return value;
+  }
+  const site = literal(join(root, "apps/web/src/data/product.ts"), "MAC_CLI_VERSION",
+    /\b(?:const|let|var)\s+MAC_CLI_VERSION\b|\bMAC_CLI_VERSION\s*[:=]/g,
+    /(?:^|\n)export const MAC_CLI_VERSION = "([\d.]+)";(?=\r?\n|$)/);
+  const installer = literal(join(macSource, "scripts/install.sh"), "VAPOR_PINNED_RELEASE",
+    /\bVAPOR_PINNED_RELEASE\s*[:+]?=/g, /(?:^|\n)VAPOR_PINNED_RELEASE="v([\d.]+)"(?=\r?\n|$)/);
+  assert.equal(site, installer, "MAC_CLI_VERSION " + site + " differs from the Mac installer's VAPOR_PINNED_RELEASE v" + installer);
 }
 
 // Check the documented tab-first form without running any command from a page.
@@ -164,9 +183,40 @@ function samples(html) {
   return results;
 }
 
+// A Git hook can pass the caller's worktree, index, and Git directory to
+// child processes. Give Git and Cumulus the same isolated environment.
+function exampleCommand(cwd, command, args, input) {
+  return execFileSync(command, args, {
+    cwd, input, encoding: "utf8", stdio: "pipe",
+    env: {
+      PATH: process.env.PATH, LC_ALL: "C", GIT_ALLOW_PROTOCOL: "", GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull,
+    },
+  });
+}
+
+export function withExampleRepository({ registry, readme, guide, platforms }, replay) {
+  const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
+  try {
+    const git = (...args) => exampleCommand(dir, "git", args);
+    git("init", "--quiet", "--template=");
+    writeFileSync(join(dir, "cumulus.json"), registry);
+    writeFileSync(join(dir, "README.md"), readme);
+    writeFileSync(join(dir, "install.md"), guide);
+    writeFileSync(join(dir, "platforms.json"), platforms);
+    git("add", ".");
+    git("-c", "user.name=Example", "-c", "user.email=example@example.org", "commit", "-qm", "Sample release");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    replay(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Test the code a reader copies. Treat every block as data and invoke only
 // known arguments, even if a pull request changes the published commands.
-export function verifyExamples(build, run, source, binary = "cumulus") {
+export function verifyExamples(build, source, binary = "cumulus") {
+  const run = (cwd, ...args) => exampleCommand(cwd, binary, args);
   const read = (path) => readFileSync(join(build, path), "utf8");
   const manifest = readFileSync(join(source, "Cargo.toml"), "utf8");
   assert.equal(manifest.match(/^version\s*=\s*"([^"]+)"$/m)?.[1], CUMULUS_VERSION);
@@ -199,21 +249,11 @@ export function verifyExamples(build, run, source, binary = "cumulus") {
     assert.ok(article.includes("\n" + code + "\n"), "Missing Cumulus example in the article: " + code);
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
-  try {
-    const git = (...args) => execFileSync("git", args, { cwd: dir });
+  withExampleRepository({ registry, readme, guide, platforms }, (dir) => {
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
     const affected = () => run(dir, "affected", "--since", "origin/main", "--changes-only").trimEnd();
     const check = () => run(dir, "check", "--since", "origin/main", "--summary");
-    git("init", "-q");
-    writeFileSync(join(dir, "cumulus.json"), registry);
-    writeFileSync(join(dir, "README.md"), readme);
-    writeFileSync(join(dir, "install.md"), guide);
-    writeFileSync(join(dir, "platforms.json"), platforms);
-    git("add", ".");
-    git("-c", "user.name=Example", "-c", "user.email=example@example.org", "-c", "commit.gpgsign=false", "commit", "-qm", "Sample release");
-    git("update-ref", "refs/remotes/origin/main", "HEAD");
     assert.deepEqual(initial, { os: ["macOS", "Linux"], color: "clay" });
     change({ color: "sand" });
     assert.equal(affected(), "", "Editing the color must leave the /os claim alone.");
@@ -273,18 +313,14 @@ export function verifyExamples(build, run, source, binary = "cumulus") {
     assert.equal(decision.evidence, "");
     decision.assessment = "inconclusive";
     decision.evidence = "The sample release list does not establish the qualifier.";
-    const submit = () => execFileSync(binary, ["record-batch"], {
-      cwd: dir, encoding: "utf8", stdio: "pipe", input: JSON.stringify(packet),
-    });
+    const submit = () => exampleCommand(dir, binary, ["record-batch"], JSON.stringify(packet));
     const proposed = JSON.parse(submit());
     assert.equal(proposed["cli.platforms"].assessment, "inconclusive");
     assert.equal(proposed["cli.platforms"].fingerprint, decision.fingerprint);
     edit("- Download the release.", " On Linux ARM only.");
     assert.throws(submit, (error) => error.status === 2 && !error.stdout && /evidence inputs changed/.test(error.stderr));
     assert.equal(readFileSync(join(dir, "cumulus.reviews.json"), "utf8"), next);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  });
 }
 
 // Use the same installed package as the web build. Compare the signed source

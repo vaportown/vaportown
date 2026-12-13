@@ -32,7 +32,8 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
  * under `/music/score` and other unknown paths under `/other`.
  */
 export function normalizeSitePath(pathname: string): string {
-  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const bare = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const path = /^\/music(?:\/|$)/i.test(bare) ? bare.toLowerCase() : bare;
   if (STATIC_SITE_PATHS.has(path)) return path;
   if (path.startsWith("/music/")) return "/music/score";
   for (const prefix of SLUG_PREFIXES) {
@@ -44,7 +45,7 @@ export function normalizeSitePath(pathname: string): string {
 // A score URL can contain parentheses, apostrophes, and a mix query.
 // Reduce the whole link before a text scrubber splits it at punctuation.
 export function maskMusicPaths(text: string): string {
-  return text.replace(/\/music\/[^\s"<>]+/g, normalizeSitePath);
+  return text.replace(/\/music[/?#][^\s"<>]*/gi, normalizeSitePath);
 }
 
 /** The site's own hosts (vapor.town and its mirror). */

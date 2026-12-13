@@ -8,6 +8,17 @@ import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { FORGE_COVERAGE } from "../data/forges";
 import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
+import {
+  CLI_FIRST_SESSION,
+  CLI_LAUNCH_NOTE,
+  CLI_STATUS_COMMANDS,
+  CLI_VERSION_NOTE,
+  HOST_STATUS_EXAMPLES,
+  HOST_STATUS_NOTE,
+  LAND_MERGE,
+  LAND_WATCH,
+  REX_DISPATCH,
+} from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -19,7 +30,7 @@ const LiveMockupFrame = lazy(() =>
 const COMMANDS = [
   [
     "vapor claude · vapor codex · vapor agy",
-    "Start an agent on an eligible subscription with room in its quota windows.",
+    CLI_LAUNCH_NOTE,
   ],
   [
     "vapor",
@@ -46,8 +57,8 @@ const COMMANDS = [
     "Redeem a banked Codex reset or trigger the Claude reset helper.",
   ],
   [
-    "vapor dispatch",
-    "Start a session in a Rex pane using routing rules or a plugin.",
+    REX_DISPATCH,
+    "Start Codex in a Rex pane. Rules and plugins can suggest where to put the pane.",
   ],
   [
     "vapor sessions",
@@ -66,8 +77,12 @@ const COMMANDS = [
     "Manage the LaunchAgent on macOS or the systemd user service on Linux.",
   ],
   [
-    "vapor land [<url>] [--no-merge | --merge] · --list · --cancel · --forges",
-    "Watch a pushed change. Use --no-merge to keep the merge decision with you. Run vapor land --forges to see which actions each forge supports.",
+    "vapor land --no-merge",
+    `${LAND_WATCH} Follow checks without authorizing a merge. Run vapor land --forges to check support.`,
+  ],
+  [
+    "vapor land --merge [--method <strategy>]",
+    `${LAND_MERGE} Choose squash (default), merge, or rebase where supported.`,
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
@@ -102,7 +117,7 @@ const SETUPS = [
   {
     setup: "Several machines",
     where: "Laptop, desktop, and Linux build hosts",
-    how: "Link hosts over Vapor Pro Cloud Relay with vapor login, or tunnel the local pool service over SSH (port 7845) to share accounts across two machines.",
+    how: "Sign in on each host where you start clients. Inspect another host over SSH or use vapor login to pair hosts with Vapor Pro Cloud Relay.",
   },
 ] as const;
 
@@ -152,11 +167,27 @@ export function HarnessPage() {
                     id: "wrap",
                     label: "Start an agent",
                     content: (
-                      <TerminalFrame
-                        title="New host on macOS or Linux with systemd"
-                        copyEventTarget="cli"
-                        commands={[...CLI_HOST_SETUP.split("\n"), "vapor claude   # or vapor codex, vapor agy"]}
-                      />
+                      <>
+                        <p className="ps-note" style={{ margin: "0 0 12px" }}>
+                          Sign in to Claude Code first. If Vapor runs on this host, skip the installer.
+                        </p>
+                        <TerminalFrame
+                          title="New host on macOS or Linux with systemd"
+                          copyEventTarget="cli"
+                          commands={[...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]}
+                        />
+                        <p className="ps-note" style={{ margin: "12px 0" }}>
+                          {CLI_VERSION_NOTE}{" "}
+                          <Link to="/docs/$slug" params={{ slug: "getting-started" }} hash="quickstart" className="sl-link">
+                            Check the launch settings.
+                          </Link>
+                        </p>
+                        <TerminalFrame
+                          title="Start Claude Code with manual approvals"
+                          copyEventTarget="cli"
+                          commands={[CLI_FIRST_SESSION]}
+                        />
+                      </>
                     ),
                   },
                   {
@@ -164,13 +195,9 @@ export function HarnessPage() {
                     label: "Your sign-ins",
                     content: (
                       <TerminalFrame
-                        title="Check sign-ins and quota"
+                        title="Check versions, sign-ins, and quota"
                         copyEventTarget="harness_pool"
-                        commands={[
-                          "vapor harness ls",
-                          "vapor harness status",
-                          "vapor tui   # view usage and reset times",
-                        ]}
+                        commands={[...CLI_STATUS_COMMANDS, "vapor harness ls", "vapor harness status"]}
                       />
                     ),
                   },
@@ -178,16 +205,20 @@ export function HarnessPage() {
                     id: "fleet",
                     label: "Two machines",
                     content: (
-                      <TerminalFrame
-                        title="Share one account pool over an SSH tunnel"
-                        copyEventTarget="harness_fleet"
-                        commands={[
-                          "# Replace pool-host with the machine running vapord",
-                          "ssh -fN -L 17845:127.0.0.1:7845 user@pool-host",
-                          "export VAPOR_DAEMON_URL=http://127.0.0.1:17845",
-                          "vapor harness status",
-                        ]}
-                      />
+                      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" }}>
+                        {HOST_STATUS_EXAMPLES.map(({ title, note, command }) => (
+                          <div key={command}>
+                            <p className="ps-note" style={{ margin: "0 0 8px" }}>{note}</p>
+                            <TerminalFrame title={title} copyEventTarget="harness_fleet" commands={[command]} />
+                          </div>
+                        ))}
+                        <p className="ps-note" style={{ margin: 0 }}>
+                          {HOST_STATUS_NOTE}{" "}
+                          <Link to="/docs/$slug" params={{ slug: "pool-and-rex" }} hash="two-machines" className="sl-link">
+                            Inspect a second host over SSH.
+                          </Link>
+                        </p>
+                      </div>
                     ),
                   },
                 ]}
@@ -314,9 +345,9 @@ export function HarnessPage() {
             </article>
             <article className="col-card">
               <h3>Watch a build</h3>
-              <p>Start with <code>vapor land --no-merge</code> to hear about failed checks.
-                To authorize that watch to merge, run <code>vapor land --merge</code>.
-                Use <code>--method</code> to choose squash, merge, or rebase where the forge supports it.</p>
+              <p>{LAND_WATCH} Run <code>vapor land --no-merge</code> to follow checks without authorizing a merge.</p>
+              <p>{LAND_MERGE} To do so, run <code>vapor land --merge</code>.
+                Add <code>--method</code> to that command to choose squash (default), merge, or rebase where supported.</p>
             </article>
             <article className="col-card">
               <h3>Ask another session</h3>
@@ -384,7 +415,8 @@ export function HarnessPage() {
             </h2>
             <p className="section-lead">
               The CLI and Vapor for Mac share the same local <code>vapord</code>{" "}
-              service. Use these commands to manage harnesses, sessions, and plugins.
+              service. {CLI_VERSION_NOTE} Check both versions with{" "}
+              <code>vapor --version</code> and <code>vapor daemon status</code>.
             </p>
           </div>
           <div className="sl-cli-layout">

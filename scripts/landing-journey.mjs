@@ -43,6 +43,17 @@ async function macSessionKeys(page, section, expected) {
   assert.ok(!keys.includes("⌘R"), `Retired shortcut on ${section}`);
 }
 
+async function copyTerminal(page, frame, button = "Copy") {
+  const shown = await frame.locator(".term-line code").allTextContents();
+  await frame.getByRole("button", { name: button, exact: true }).click();
+  const receipt = frame.getByRole("button", { name: "Copied", exact: true });
+  await receipt.waitFor();
+  assert.equal(await receipt.getAttribute("aria-live"), "polite");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.equal(copied, shown.join("\n"), "Copy only the commands shown in this terminal.");
+  return copied;
+}
+
 async function fits(page) {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() =>
@@ -212,6 +223,14 @@ try {
   assert.equal(await page.locator("#commands").getByText("vapor sessions", { exact: true }).count(), 1);
   assert.doesNotMatch(await page.locator("#commands").innerText(), /vapor tasks|vapor sessions rename/);
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
+  const startPanel = page.getByRole("tabpanel", { name: "Start an agent" });
+  const installerCopy = await copyTerminal(page, startPanel.locator("figure").first());
+  assert.match(installerCopy, /vapor --version\nvapor daemon status$/);
+  assert.doesNotMatch(installerCopy, /vapor (claude|codex|agy)\b/);
+  assert.equal(await copyTerminal(page, startPanel.locator("figure").last()),
+    "vapor claude --no-auto-approve --approvals off --permission-mode default");
+  assert.match(await page.locator("#commands").innerText(), /vapor dispatch --provider codex "[^"\n]+"/);
+  assert.match(await page.locator("#forges").innerText(), /after pushing.+Vapor session.+vapor land --no-merge/is);
   await start.focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Your sign-ins", exact: true }).getAttribute("aria-selected"), "true");
@@ -219,8 +238,11 @@ try {
   assert.doesNotMatch(await page.getByRole("tabpanel").innerText(), /claim-reset|\bhold\b/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
-  assert.match(await page.getByRole("tabpanel").innerText(), /ssh -fN -L 17845/);
-  const commands = page.getByRole("tabpanel");
+  const commands = page.getByRole("tabpanel", { name: "Two machines" });
+  const tunnel = commands.locator("figure").first();
+  assert.equal(await commands.locator("figure").count(), 2);
+  assert.match(await commands.innerText(), /this machine.+online.+other host/s);
+  await commands.locator('a[href="/docs/pool-and-rex#two-machines"]').waitFor();
   // Deny one write. Retry uses the browser clipboard and the same visible commands.
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -231,18 +253,16 @@ try {
       } },
     });
   });
-  await commands.getByRole("button", { name: "Copy", exact: true }).click();
+  await tunnel.getByRole("button", { name: "Copy", exact: true }).click();
   const denied = page.getByRole("region", { name: "Notifications" }).locator(".ui-toast").filter({ hasText: "Copy failed" });
   await denied.getByText("Select the text or try again.").waitFor();
   await denied.getByRole("button", { name: "Dismiss notification" }).click();
-  await commands.getByRole("button", { name: "Retry copy" }).click();
-  await commands.getByRole("button", { name: "Copied", exact: true }).waitFor();
-  assert.equal(await commands.getByRole("button", { name: "Copied" }).getAttribute("aria-live"), "polite");
+  assert.equal(await copyTerminal(page, tunnel, "Retry copy"),
+    "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host");
+  assert.equal(await copyTerminal(page, commands.locator("figure").last()),
+    "VAPOR_DAEMON_URL=http://127.0.0.1:17845 vapor harness status");
   assert.equal(await page.getByText("Commands copied", { exact: true }).count(), 0,
     "A completed copy stays with its example and leaves the next page unobstructed.");
-  const tunnel = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(tunnel, /export VAPOR_DAEMON_URL=http:\/\/127\.0\.0\.1:17845/);
-  assert.ok(!tunnel.includes("$ "), "Copied commands include a shell prompt.");
   await fits(page);
   await roundedMenuBars(page);
   await checkpoint(page, "01-cli.png");
@@ -311,6 +331,22 @@ try {
   const browserSetup = await page.locator("#install").innerText();
   assert.match(browserSetup, /--no-agent-rules.+export PATH=.+service install.+vapor-browser health/s);
   assert.doesNotMatch(browserSetup, /login work https:\/\/.+example/);
+  const browserTabs = page.getByRole("tablist", { name: "Vapor Browser examples" });
+  const browserSteps = [
+    ["Open a tab", /^vapor-browser open https:\/\/console\.example\.com --profile work$/],
+    ["Inspect", /^vapor-browser snapshot TAB_ID$/],
+    ["Sign in", /^vapor-browser show TAB_ID --wait --message "[^"\n]+"$/],
+  ];
+  for (const [label, expected] of browserSteps) {
+    await browserTabs.getByRole("tab", { name: label, exact: true }).click();
+    const panel = page.getByRole("tabpanel", { name: label, exact: true });
+    const command = await copyTerminal(page, panel.locator("figure"));
+    assert.match(command, expected);
+    assert.doesNotMatch(command, /[\n;&|]|tab_\d+|@e\d+|--epoch \d+/);
+    if (label === "Sign in") assert.match(await panel.innerText(), /done.+snapshot/s);
+  }
+  await page.locator('#teach a[href="/docs/vapor-browser#workflows"]').waitFor();
+  await browserTabs.getByRole("tab", { name: "Open a tab", exact: true }).click();
   const example = page.getByRole("region", { name: "Browser sign-in example" });
   const clickHandoff = (name) => example.getByRole("button", { name, exact: true }).click();
   await clickHandoff("Continue");
@@ -466,6 +502,9 @@ try {
       assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
     }
     if (path === "/harness") {
+      await page.getByRole("tab", { name: "Two machines", exact: true }).click();
+      await fits(page);
+      await start.click();
       const setup = page.getByRole("article").filter({
         has: page.getByRole("heading", { name: "Several machines", exact: true }),
       });
@@ -506,6 +545,11 @@ try {
       await checkpoint(page, "07-home-phone.png");
     }
     if (path === "/browser") {
+      for (const [label] of browserSteps) {
+        await browserTabs.getByRole("tab", { name: label, exact: true }).click();
+        await fits(page);
+      }
+      await browserTabs.getByRole("tab", { name: "Open a tab", exact: true }).click();
       await clickHandoff("Continue");
       await example.getByRole("heading", { name: "Two-step verification" }).waitFor();
       await fits(page);

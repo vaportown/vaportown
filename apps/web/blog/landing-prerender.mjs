@@ -13,6 +13,7 @@
  */
 
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER_HANDOFF_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
 import { createElement } from "react";
@@ -111,7 +112,7 @@ function renderHome() {
       [
         {
           title: "Vapor for Mac",
-          body: "Dispatch sessions from the menu bar, review Missions and quota meters in the session window, and tile up to four Rex panes per tab.",
+          body: "Check quota meters on macOS 14 or later. With Rex on macOS 15 or later, start sessions from the menu bar and tile up to four panes per tab.",
           href: "/app",
           cta: "See the Mac app",
         },
@@ -179,7 +180,9 @@ function renderHarness(REPOS) {
     `<p class="ps-note" style="margin-top:10px">Free on macOS (Apple silicon) and Linux (x86_64, ARM64) · FSL-1.1-MIT</p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), "vapor claude"]),
+    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]),
+    `<p>${esc(CLI_VERSION_NOTE)}</p>`,
+    renderTerminal("Start Claude Code with manual approvals", [CLI_FIRST_SESSION]),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-paper"><div class="panel-inner">`,
@@ -195,7 +198,7 @@ function renderHarness(REPOS) {
       },
       {
         title: "Track a code review",
-        body: "Use vapor prs track to follow a review across restarts. Run vapor land --no-merge to watch checks without approving a merge.",
+        body: "Use vapor prs track to follow a review across restarts. After pushing, run vapor land --no-merge inside a Vapor session to watch checks without approving a merge.",
         href: "/blog/multi-forge-pr-shepherd-and-btw-messaging",
         cta: "Read multi-forge guide",
       },
@@ -206,6 +209,10 @@ function renderHarness(REPOS) {
         cta: "Install Vapor CLI",
       },
     ]),
+    `<h3>Starting a client</h3>`,
+    `<p>${esc(CLI_LAUNCH_NOTE)} <a href="/docs/claude-code-auto-mode-and-permission-guardrails">Review the flags</a>.</p>`,
+    `<h3>Inspect a second host</h3>`,
+    `<p><a href="/docs/pool-and-rex#two-machines">Open an SSH tunnel to read the remote status</a>. ${esc(HOST_STATUS_NOTE)}</p>`,
     `<h3>Interrupted turns</h3>`,
     `<p>${esc(CONTINUATION_NOTE)} Use <code>--no-auto-continue</code> to skip retries. <a href="/docs/coding-agent-outage-and-cross-vendor-failover">Diagnose a stopped session</a>.</p>`,
     renderLinksNav("CLI links", [
@@ -284,7 +291,7 @@ function renderBrowser(REPOS) {
       },
       {
         title: "Explicit 2FA and CAPTCHA handoff",
-        body: "Run vapor-browser show tab_1 --wait with your tab ID. Enter the code or complete the CAPTCHA yourself. Choose Return to agent when you finish, or Cancel to hide the window.",
+        body: `Use vapor-browser show TAB_ID --wait to sign in yourself. ${BROWSER_HANDOFF_NOTE}`,
         href: "/blog/agent-browsers-and-vapor-browser",
         cta: "Read architecture essay",
       },

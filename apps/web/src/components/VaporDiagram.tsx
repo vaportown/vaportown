@@ -147,7 +147,7 @@ export function VaporDiagram({
 
       {showSource ? (
         <div style={{ padding: 12 }}>
-          <CodeBlock code={resolved.source} lang="json" lineNumbers />
+          <CodeBlock code={resolved.source} lang="json" lineNumbers copyable={false} />
         </div>
       ) : !resolved.ok ? (
         <div className="diagram-error">
@@ -163,7 +163,7 @@ export function VaporDiagram({
       {!interactive && (
         <details className="diagram-source">
           <summary>Diagram source</summary>
-          <pre><code>{resolved.source}</code></pre>
+          <CodeBlock code={resolved.source} lang="json" copyable={false} />
         </details>
       )}
     </figure>

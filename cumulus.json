@@ -17,7 +17,8 @@
     "apps/web/src/data/vocab/design-layout.ts",
     "apps/web/src/data/vocab/design-components.ts",
     "apps/web/src/music-studio-catalog.ts",
-    "apps/web/src/music-route.ts"
+    "apps/web/src/music-route.ts",
+    "apps/web/src/data/tools/*.ts"
   ],
   "claims": {
     "work.missions": {
@@ -467,7 +468,10 @@
         "cargo install --git https://github.com/vaportown/vapor.git",
         "on x86-64 Ubuntu 24.04",
         "The Windows steps apply to Claude Code",
-        "Run the Vapor CLI on macOS or Linux"
+        "Run the Vapor CLI on macOS or Linux",
+        "Linux on x86_64 or ARM64",
+        "Linux x86-64 and ARM64",
+        "Linux on x86-64 or ARM64"
       ],
       "maxAgeDays": 180
     },
@@ -557,7 +561,10 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/land_cli.rs",
-          "line": "let (session, record) = identity_from_env()?;"
+          "range": {
+            "start": "let (session, record) = identity_from_env()?;",
+            "end": "let (_, reply) = exchange(&client, \"POST\", \"/v1/landings\", Some(&body))"
+          }
         },
         {
           "repository": "vapor",
@@ -577,7 +584,7 @@
           "path": "crates/vapor-store/src/landings.rs",
           "range": {
             "start": "if new.upgrade_merge && new.merge {",
-            "end": "merge_method = CASE WHEN ?3 != 'squash' THEN ?3 ELSE merge_method END, \\"
+            "end": "(new.id.to_owned(), true)"
           }
         },
         {
@@ -595,6 +602,26 @@
             "start": "async fn prune_landings(&self, db: &VaporStore, now: u64) -> Result<(), String> {",
             "end": "swept.await.map_err(|err| err.to_string())"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/landing.rs",
+          "range": {
+            "start": "let mut state = LandingState::new(&repo, req.pr, &url, req.merge, now);",
+            "end": "upgrade_merge: req.upgrade_merge,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/landing.rs",
+          "range": {
+            "start": "let ready = self.ready(checks);",
+            "end": "self.detail = wait.to_owned();"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.25\";"
         }
       ],
       "mentions": [
@@ -602,7 +629,10 @@
         "For a supported forge, give the new review URL to the watcher",
         "Use watch mode to inspect the review",
         "To authorize that watch",
-        "Use `--method` to choose"
+        "Use `--method` to choose",
+        "After pushing, start the watch",
+        "authorize that watch to merge",
+        "With CLI and host"
       ],
       "review": "Read the parser and queue code. Test a draft, a watch without merge authority, a repeat, and an explicit upgrade. Compare the expected head for auto-merge and direct fallback. Use a mock forge, never a live pull request.",
       "maxAgeDays": 180
@@ -823,6 +853,10 @@
             "start": "fn parse_tui_args<I>(iter: I) -> Result<Command, String>",
             "end": "fn parse_login_args<I>(mut iter: I) -> Result<Command, String>"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.25\";"
         }
       ],
       "mentions": [
@@ -832,7 +866,10 @@
         "vapor --version",
         "vapor doctor",
         "vapor tui",
-        "Pool Claude Code, Codex, and Antigravity subscriptions."
+        "Pool Claude Code, Codex, and Antigravity subscriptions.",
+        "These examples use CLI and host version",
+        "the standalone CLI examples below",
+        "The standalone CLI examples below"
       ],
       "review": "Compare provider entry points, terminal UI, and doctor flags with the released parser. Provider flags pass to their client. Check launch and harness registration separately.",
       "maxAgeDays": 180
@@ -1168,7 +1205,10 @@
         "profile that saved it",
         "Take a fresh snapshot after",
         "A hidden Vapor Browser tab",
-        "vapor-browser tabs --profile"
+        "vapor-browser tabs --profile",
+        "Replace TAB_ID",
+        "Inspect the tab if open returned",
+        "Keep the tab open to teach"
       ],
       "terms": [
         "vapor-browser click",
@@ -1186,8 +1226,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The Mac installer uses its pinned CLI version by default with --with-vapor.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path.",
       "sources": [
         {
           "repository": "mac",
@@ -1251,6 +1291,19 @@
             "start": "if [ \"$START_NEW_HOST\" -eq 1 ]; then",
             "end": "\"$dir/vapor\" daemon install"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_CLI_VERSION = \"0.7.24\";"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_VERSION = \"0.14.27\";"
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "contains": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  install_host\nfi"
         }
       ],
       "targets": [
@@ -1264,7 +1317,7 @@
         },
         {
           "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "macOS 14+, Apple silicon · Free locally"
+          "quote": "Apple silicon, macOS 14+ for meters"
         },
         {
           "path": "apps/web/src/routes/AppPage.tsx",
@@ -1272,7 +1325,7 @@
         },
         {
           "path": "apps/web/src/routes/HomePage.tsx",
-          "quote": "needs: \"Apple silicon Mac, macOS 14+\","
+          "quote": "Local dispatch needs Rex on macOS 15+."
         },
         {
           "path": "apps/web/src/routes/DownloadPage.tsx",
@@ -1296,7 +1349,14 @@
         "On an Apple silicon Mac running macOS 14 or later",
         "a new Apple silicon Mac with macOS 14",
         "For the Mac app and CLI on Apple silicon",
-        "macOS 14 or later, sign in to Claude Code"
+        "macOS 14 or later, sign in to Claude Code",
+        "With --with-vapor",
+        "MAC_HOST_SETUP.split",
+        "macOS 14+ for meters",
+        "Apple silicon Mac, macOS 14+.",
+        "macOS 14 or later. With Rex",
+        "install the local host through the Mac app",
+        "installer defaults to CLI"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -1346,8 +1406,8 @@
       "maxAgeDays": 180
     },
     "trail.install": {
-      "statement": "The Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume.",
-      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately.",
+      "statement": "The Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume. The Mac app includes a host installer. Installing the host supplies Trail.",
+      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately.",
       "sources": [
         {
           "repository": "vapor",
@@ -1407,6 +1467,37 @@
           "repository": "trail",
           "path": "src/index.rs",
           "line": "if state_number(state, \"parser_revision\").unwrap_or(0.0) > limits().1 as f64 {"
+        },
+        {
+          "path": "scripts/bundle-app.sh",
+          "repository": "mac",
+          "line": "cp \"$ROOT_DIR/scripts/install.sh\" \"$OUT_PATH/Contents/Resources/install-vapor.sh\""
+        },
+        {
+          "path": "scripts/install.sh",
+          "repository": "mac",
+          "line": "WITH_VAPOR=0"
+        },
+        {
+          "path": "scripts/install.sh",
+          "repository": "mac",
+          "contains": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  install_host\nfi"
+        },
+        {
+          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "repository": "mac",
+          "range": {
+            "start": "static func hostInstallCommand(resourceDirectory: URL?, startNewHost: Bool = false) -> String {",
+            "end": "return \"/bin/sh \\(ProfileLoginPlan.shellSingleQuote(script.path)) \\(arguments)\""
+          }
+        },
+        {
+          "path": "scripts/install.sh",
+          "repository": "vapor",
+          "range": {
+            "start": "if [ -n \"$trail_name\" ]; then",
+            "end": "cp \"$extract_dir/$trail_name\" \"$programs/$trail_name\""
+          }
         }
       ],
       "mentions": [
@@ -1427,7 +1518,8 @@
         "trail v0.",
         "Self-contained CLI (`trail`",
         "Vapor Trail token & quota ledger",
-        "vapor trail sync"
+        "vapor trail sync",
+        "To measure session usage with Vapor Trail"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -2141,6 +2233,10 @@
             "start": "fn codex_usage_limit(error: &Value) -> bool {",
             "end": "fn codex_summary(error: &Value) -> String {"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.25\";"
         }
       ],
       "targets": [
@@ -2196,7 +2292,8 @@
         "Antigravity can switch",
         "For an idle Codex session",
         "the client you chose",
-        "a recent, unresolved usage limit"
+        "a recent, unresolved usage limit",
+        "the client you name starts first"
       ],
       "maxAgeDays": 180
     },
@@ -2318,7 +2415,7 @@
       "targets": [
         {
           "path": "apps/web/src/routes/HarnessPage.tsx",
-          "quote": "see which actions each forge supports"
+          "quote": "Run vapor land --forges to check support."
         }
       ]
     },
@@ -2417,7 +2514,7 @@
       "maxAgeDays": 180
     },
     "cli.daemon": {
-      "statement": "vapor daemon accepts install, status, restart, and uninstall.",
+      "statement": "vapor daemon accepts install, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service.",
       "sources": [
         {
           "repository": "vapor",
@@ -2431,12 +2528,48 @@
             "start": "fn parse_daemon_args<I>(mut iter: I) -> Result<Command, String>",
             "end": "\"status\" => Ok(Command::DaemonStatus),"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "line": "Some(h) => println!(\"HTTP /v1/health:  {} (vapord {})\", h.status, h.version),"
+        },
+        {
+          "path": "README.md",
+          "repository": "vapor",
+          "range": {
+            "start": "On **Linux**, start the daemon in a terminal. Leave it running and use a second terminal for the commands below.",
+            "end": "vapord --state ~/.config/vapor/pool.json"
+          }
+        },
+        {
+          "path": "crates/vapor/src/systemd.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn applies() -> bool {",
+            "end": "std::env::consts::OS == \"linux\""
+          }
+        },
+        {
+          "path": "crates/vapord/src/command.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "\"--state\" => {",
+            "end": "cfg.state = Some(PathBuf::from(val));"
+          }
+        },
+        {
+          "path": "crates/vapor/src/daemon.rs",
+          "repository": "vapor",
+          "line": "crate::systemd::install(&unit_path, &unit)?;"
         }
       ],
       "mentions": [
-        "vapor daemon"
+        "vapor daemon",
+        "vapord --state ~/.config/vapor/pool.json",
+        "without a systemd user session"
       ],
-      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser.",
+      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option.",
       "maxAgeDays": 180
     },
     "cli.cloud": {
@@ -2552,13 +2685,16 @@
           "path": "crates/vapor/src/command.rs",
           "range": {
             "start": "let prompt = prompt_parts.join(\" \").trim().to_string();",
-            "end": "Ok(Command::Dispatch {"
+            "end": "fn extract_task_flag(args: &mut Vec<String>) -> Result<Option<String>, String> {"
           }
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "line": "let resp = client.dispatch_task(&req).await?;"
+          "range": {
+            "start": "crate::client::dispatch_with_route(&request, json).await",
+            "end": "let resp = client.dispatch_task(&req).await?;"
+          }
         },
         {
           "repository": "vapor",
@@ -2587,7 +2723,11 @@
         "vapor dispatch",
         "An explicit `--provider`",
         "an explicit --provider wins",
-        "If you pass `--provider claude`"
+        "If you pass `--provider claude`",
+        "An explicit <code>--provider",
+        "This preview assumes a dispatch without",
+        "wins over a rule or plugin",
+        "REX_DISPATCH}"
       ],
       "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together.",
       "maxAgeDays": 180
@@ -2654,7 +2794,7 @@
       "maxAgeDays": 180
     },
     "cli.plugins": {
-      "statement": "vapor plugin accepts ls, new, test, reload, and eject. A name_task plugin can suggest a fallback topic for Sessions. A shorter plugin deadline takes precedence over the host limit.",
+      "statement": "vapor plugin accepts ls, new, test, reload, and eject. A name_task plugin can suggest a fallback topic for Sessions. A shorter plugin deadline takes precedence over the host limit. A native hook inherits user permissions by default. The host ignores event output.",
       "sources": [
         {
           "repository": "vapor",
@@ -2718,6 +2858,48 @@
             "start": "### Naming sessions",
             "end": "### Changing a built-in: eject and edit"
           }
+        },
+        {
+          "path": "crates/vapord/src/plugins.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn parse_plugin_json(raw: &str, manifest_path: PathBuf) -> Result<PluginManifest, String> {",
+            "end": "sandbox: parsed.sandbox,"
+          }
+        },
+        {
+          "path": "crates/vapord/src/plugins.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn parse_plugin_toml(raw: &str, manifest_path: PathBuf) -> Result<PluginManifest, String> {",
+            "end": "let mut sandbox = None;"
+          }
+        },
+        {
+          "path": "crates/vapord/src/plugins.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "let mut command = if let Some(policy) = &manifest.sandbox {",
+            "end": "Command::new(resolve_program(program, plugin_dir))"
+          }
+        },
+        {
+          "path": "crates/vapord/src/plugins.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "hook_env.extend(env.iter().cloned());",
+            "end": "entry.record(failure.as_deref().map_or(Ok(()), Err));"
+          }
+        },
+        {
+          "path": "docs/extensions.md",
+          "repository": "vapor",
+          "line": "macOS applies a Seatbelt profile; Linux x86_64 and ARM64 require Landlock ABI 3 or newer and seccomp filters. An unavailable policy fails the invocation before executing the plugin. Manifests opt in by adding the `sandbox` field."
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "line": ".invoke_raw_action(\"name_task\", payload, env, Some(NAME_TASK_PLUGIN_TIMEOUT))"
         }
       ],
       "mentions": [
@@ -2728,9 +2910,11 @@
         "name_task",
         "Suggest a session topic",
         "verified chapter title",
-        "The local Sessions view"
+        "The local Sessions view",
+        "A native hook runs with your user permissions",
+        "Vapor ignores their standard output"
       ],
-      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page.",
+      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page. Compare a sandboxed hook with the default. Check the paths for events, actions, and plugin tests separately.",
       "maxAgeDays": 180
     },
     "cli.files": {
@@ -3108,8 +3292,8 @@
       ]
     },
     "browser.telemetry": {
-      "statement": "Standalone Vapor Browser supports telemetry disable and honors the telemetry opt-out environment variables.",
-      "review": "Check the released CLI dispatch, consent write, and both environment guards. Do not modify a personal consent file or send events. Verify the standalone release separately from any bundled helper.",
+      "statement": "Standalone Vapor Browser supports telemetry disable and honors the telemetry opt-out environment variables. A shared notice can satisfy the standalone app. Browser usage events use the installation ID.",
+      "review": "Check the released CLI dispatch, consent write, and both environment guards. Do not modify a personal consent file or send events. Verify the standalone release separately from any bundled helper. Check the standalone acknowledgment path alongside the CLI.",
       "sources": [
         {
           "repository": "browser",
@@ -3149,15 +3333,74 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
-          "line": "guard let consent, consent.noticeShownAt != nil else { return .awaitingNotice }"
+          "range": {
+            "start": "public static func state(consent: TelemetryConsent?, environment: TelemetryEnvironment) -> TelemetryState {",
+            "end": "return debug ? .debugPrint : .on"
+          }
+        },
+        {
+          "path": "Sources/VaporBrowser/AppTelemetry.swift",
+          "repository": "browser",
+          "range": {
+            "start": "static func showCLINoticeIfNeeded() {",
+            "end": "FileHandle.standardError.write(Data(\"\\n\\(text)\\n\\n\".utf8))"
+          }
+        },
+        {
+          "path": "Sources/VaporBrowser/AppTelemetry.swift",
+          "repository": "browser",
+          "range": {
+            "start": "static func showDesktopNoticeIfNeeded(display: (String, @escaping @MainActor () -> Void) -> Void) {",
+            "end": "display(TelemetryPolicy.noticeShort) { recorder.markNoticeSeen() }"
+          }
+        },
+        {
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "repository": "browser",
+          "range": {
+            "start": "public func noticeNeeded(interactive: Bool) -> Bool {",
+            "end": "return TelemetryPolicy.shouldShowNotice(consent: consent, environment: environment, interactive: interactive)"
+          }
+        },
+        {
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "repository": "browser",
+          "range": {
+            "start": "public func showNoticeIfNeeded(interactive: Bool, display: () -> Void) -> Bool {",
+            "end": "markNoticeSeen()"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "line": "_ = try? consentStore.markNoticeShown(now: now())"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
+          "range": {
+            "start": "public func markNoticeShown(now: Date = Date()) throws -> TelemetryConsent {",
+            "end": "if consent.noticeShownAt == nil { consent.noticeShownAt = TelemetryClock.rfc3339(now) }"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "range": {
+            "start": "for (eventName, eventProperties) in pending {",
+            "end": "emit(event, state: state)"
+          }
         }
       ],
       "mentions": [
         "vapor-browser telemetry disable",
         "VAPOR_TELEMETRY_DISABLED=1",
         "DO_NOT_TRACK=1",
-        "The CLI prints a one-time notice",
-        "Telemetry is on by default."
+        "Telemetry is on by default.",
+        "The CLI prints a notice on an interactive run",
+        "Official releases of the CLI",
+        "wait for the first-run notice",
+        "Vapor Browser uses the installation ID"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -3195,7 +3438,10 @@
       ],
       "mentions": [
         "~/.config/vapor/telemetry.json",
-        "XDG_CONFIG_HOME"
+        "XDG_CONFIG_HOME",
+        "The CLI prints a notice on an interactive run",
+        "Official releases of the CLI",
+        "wait for the first-run notice"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -3282,7 +3528,7 @@
       "maxAgeDays": 180
     },
     "cli.telemetry": {
-      "statement": "The CLI and daemon share a consent setting when they resolve the same file. An absolute XDG_CONFIG_HOME can change that path on Linux. Process overrides can keep telemetry off after enable.",
+      "statement": "The CLI and daemon share a consent setting when they resolve the same file. An absolute XDG_CONFIG_HOME can change that path on Linux. Process overrides can keep telemetry off after enable. An interactive CLI run can display a pending notice.",
       "sources": [
         {
           "repository": "vapor",
@@ -3425,6 +3671,38 @@
           "repository": "vapor",
           "path": "crates/vapor/src/telemetry.rs",
           "line": "paths.consent.display()"
+        },
+        {
+          "path": "crates/vapor-telemetry/src/consent.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn load_or_create(path: &Path) -> Loaded {",
+            "end": "let fresh = Consent::fresh(true);"
+          }
+        },
+        {
+          "path": "crates/vapor-telemetry/src/lib.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub fn notice_pending(&self) -> bool {",
+            "end": "self.state() == State::AwaitingNotice"
+          }
+        },
+        {
+          "path": "crates/vapor/src/telemetry.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "fn interactive() -> bool {",
+            "end": "std::io::stdin().is_terminal() && std::io::stderr().is_terminal()"
+          }
+        },
+        {
+          "path": "crates/vapor/src/telemetry.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "pub(crate) fn finish(self, outcome: Outcome) {",
+            "end": "let _ = recorder.mark_notice_shown();"
+          }
         }
       ],
       "mentions": [
@@ -3437,9 +3715,12 @@
         "DisableTelemetry",
         "~/.config/vapor/telemetry.json",
         "$XDG_CONFIG_HOME/vapor/telemetry.json",
-        "Usage telemetry is on by default"
+        "Usage telemetry is on by default",
+        "The CLI prints a notice on an interactive run",
+        "Official releases of the CLI",
+        "wait for the first-run notice"
       ],
-      "review": "Read the path and override logic in the pinned CLI, the daemon refresh, and LaunchAgent environment. Test opt-out only with an isolated home. Compare privacy, telemetry, and FAQ pages. Check the Mac and Browser apps separately.",
+      "review": "Read the path and override logic in the pinned CLI, the daemon refresh, and LaunchAgent environment. Test opt-out only with an isolated home. Compare privacy, telemetry, and FAQ pages. Check the Mac and Browser apps separately. Check the first-run decision with and without a prior shared notice.",
       "maxAgeDays": 120
     },
     "tools.skills": {
@@ -4018,8 +4299,8 @@
       "maxAgeDays": 30
     },
     "cli.claude-reset": {
-      "statement": "At 98% weekly use with more than 24 hours left, Vapor can check for an eligible Claude offer in the background. On Mac, Check for reset and Claim Reset can both submit a request. The optional helper compares email addresses when it has both.",
-      "review": "Check the background probe, Mac menu actions, and reset request against Vapor and Mac. Trace both email inputs, missing values, journal writes, and follow-up usage checks in the optional helper diagram. Compare the helper source with the version its installer selects. Do not sign in or redeem a reset to verify the copy.",
+      "statement": "At 98% weekly use with more than 24 hours left, Vapor can check for an eligible Claude offer in the background. On Mac, Check for reset and Claim Reset can both submit a request. The optional helper compares email addresses when it has both. Sign-in renewal has a separate setting and can use Vapor Browser.",
+      "review": "Check the background probe, Mac menu actions, and reset request against Vapor and Mac. Trace both email inputs, missing values, journal writes, and follow-up usage checks in the optional helper diagram. Compare the helper source with the version its installer selects. Do not sign in or redeem a reset to verify the copy. Check which setting enables each path.",
       "sources": [
         {
           "repository": "vapor",
@@ -4099,8 +4380,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "claudeReset:",
-          "url": "https://github.com/vaportown/vapor-plugin-claude-reset"
+          "url": "https://github.com/vaportown/vapor-plugin-claude-reset",
+          "range": {
+            "start": "claudeReset:",
+            "end": "\"curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh\","
+          }
         },
         {
           "repository": "mac",
@@ -4157,6 +4441,26 @@
           "repository": "reset",
           "path": "README.md",
           "line": "vapor-plugin-claude-reset login claude:work"
+        },
+        {
+          "path": "crates/vapord/src/state.rs",
+          "repository": "vapor",
+          "line": "std::env::var(\"VAPOR_AUTO_CLAIM_RESET\").ok().as_deref(),"
+        },
+        {
+          "path": "crates/vapord/src/claude_login.rs",
+          "repository": "vapor",
+          "line": "std::env::var(\"VAPOR_AUTO_RENEW_SIGN_IN\").ok().as_deref(),"
+        },
+        {
+          "path": "crates/vapord/src/claude_login.rs",
+          "repository": "vapor",
+          "line": "login::preflight(client.as_ref(), &who).map_err(|failure| failure.reason)?;"
+        },
+        {
+          "path": "docs/harness-sign-in.md",
+          "repository": "vapor",
+          "line": "| `VAPOR_AUTO_RENEW_SIGN_IN=0` | Turns automatic renewal off. Vapor opens the notification within 3 days of expiry instead, and `vapor harness renew` still works. |"
         }
       ],
       "mentions": [
@@ -4186,7 +4490,8 @@
         "Checks usage again after submission",
         "Vapor treats at least",
         "helper opens a separate WebKit profile",
-        "Ask the helper to claim an offered reset"
+        "Ask the helper to claim an offered reset",
+        "has a separate setting and can use Vapor Browser"
       ],
       "terms": [
         "Claude reset",
@@ -4218,6 +4523,17 @@
           "path": "package.json",
           "pointer": "/peerDependencies/playwright-core",
           "equals": ">=1.58"
+        },
+        {
+          "repository": "vlint",
+          "path": "skills/vlint/SKILL.md",
+          "line": "name: vlint"
+        },
+        {
+          "repository": "vlint",
+          "path": "package.json",
+          "pointer": "/files/1",
+          "equals": "skills"
         }
       ],
       "mentions": [
@@ -4231,7 +4547,8 @@
         "use Node.js 22.18",
         "- run: npx vlint check",
         "npm install -D ${VLINT_RELEASE} playwright-core",
-        "bun add -d ${VLINT_RELEASE} playwright-core"
+        "bun add -d ${VLINT_RELEASE} playwright-core",
+        "skills/vlint/SKILL.md"
       ],
       "review": "Compare the license, Node engine, and Playwright peer in the tagged package. Run the help command and the Chromium example with the project lockfile.",
       "maxAgeDays": 90
@@ -5002,6 +5319,13 @@
           "path": "apps/web/src/data/templates.ts",
           "contains": "cargo clippy --workspace --all-targets -- -D warnings",
           "url": "https://doc.rust-lang.org/clippy/usage.html"
+        },
+        {
+          "path": "apps/web/src/data/templates.ts",
+          "range": {
+            "start": "Reproduce the bug with a named test. Run it with \\`cargo test -p PACKAGE TEST_NAME\\` and confirm the filter ran the intended test.",
+            "end": "- \\`cargo test --workspace\\`"
+          }
         }
       ],
       "mentions": [
@@ -5009,7 +5333,9 @@
         "cargo clippy --workspace --all-targets",
         "Pre-PR gate:",
         "cargo check -p PACKAGE",
-        "cargo test -p PACKAGE TEST_NAME"
+        "cargo test -p PACKAGE TEST_NAME",
+        "cargo fmt --all -- --check",
+        "cargo test --workspace"
       ],
       "review": "Read the generated template in both formats. Test the listed commands on a trusted Rust workspace with rustfmt and Clippy. Never evaluate a shell command extracted from the rendered document.",
       "maxAgeDays": 180
@@ -5407,7 +5733,8 @@
         "Claude Code settings file and a separate Codex",
         "credential requirement separately",
         "Codex starts with a read-only",
-        "The draft adds no automatic approvals"
+        "The draft adds no automatic approvals",
+        "generated Codex configuration selects"
       ],
       "terms": [
         "host-secrets",
@@ -5580,7 +5907,10 @@
         "each new tab holds",
         "a new tab holds up to four panes",
         "Rex pane tiling",
-        "Pane dispatch requires vapord"
+        "Pane dispatch requires vapord",
+        "local dispatch needs Rex",
+        "install Rex on macOS 15 or later",
+        "pane dispatch uses Rex"
       ],
       "terms": [
         "four panes",
@@ -6618,6 +6948,23 @@
             "start": "fn allowed_folders_in(provider: ProviderKind, cwd: &str, home: Option<&Path>) -> Vec<String> {",
             "end": "folders"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "config.auto_approve_folder = autopilot.approve_folder;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "let allowed_folders = allowed_folders(active.provider, &self.config.cwd);",
+            "end": "let mut tracker = StatusTracker::new("
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.25\";"
         }
       ],
       "mentions": [
@@ -6632,7 +6979,11 @@
         "default settings, Vapor requests",
         "approval mode to",
         "startup folder prompt",
-        "startup directory prompt"
+        "startup directory prompt",
+        "automatic review in the client",
+        "These examples use CLI and host",
+        "Start Claude Code with manual approvals",
+        "client you name starts first"
       ],
       "terms": [
         "startup folder",
@@ -6681,7 +7032,11 @@
         "the handoff returns",
         "If you cancel, the example stops",
         "Cancel to discard",
-        "Cancel to stop the handoff"
+        "Cancel to stop the handoff",
+        "Stop unless the status is done",
+        "verify the site and signed-in identity",
+        "open returned tab_1",
+        "vapor-browser show TAB_ID --wait"
       ],
       "terms": [
         "vapor-browser login",
@@ -7123,6 +7478,16 @@
             "start": "let mut draft_shown = |text: &str| {",
             "end": "let next_action = if exit_requested {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "config.auto_continue = autopilot.continue_turns;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "Continuation::new(self.config.auto_continue, unix_ms(active.started_at))"
         }
       ],
       "mentions": [
@@ -7142,7 +7507,7 @@
     },
     "site.identity": {
       "statement": "The website can link a tab ID to a signed-in user after sign-in. A sign-out in the same tab separates later activity, including a late reply from the earlier session. Do Not Track or Global Privacy Control disables website analytics.",
-      "review": "Exercise delayed sign-in and sign-out responses in both orders. Deny storage and restore it after a transition. Inspect the ID, identify event, profile flag, cache lifetime, and opt-outs in the web identity simulation. Compare the explanation for other tabs.",
+      "review": "Hold a session reply across expiry, sign-out, and a history restore with another document using the same storage. Test both reply orders and a clock reversal. Deny storage, restore it, and check the tab ID, visit ID, profile flag, and both opt-outs.",
       "sources": [
         {
           "path": "apps/web/src/lib/analytics.ts",
@@ -7151,8 +7516,8 @@
         {
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
-            "start": "let pendingReset: \"signed-in\" | \"signed-out\" | null = null;",
-            "end": "function getSessionId(): string | undefined {"
+            "start": "interface Identity {",
+            "end": "let pageContext: (LandingAttribution & UserAgentProperties) | undefined;"
           }
         },
         {
@@ -7177,8 +7542,18 @@
           }
         },
         {
-          "path": "tests/dst/content-identity.test.ts",
-          "contains": "keeps delayed session replies from linking a signed-out visit to a previous user"
+          "path": "tests/dst/content-identity.test.ts"
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "contains": "$identify: {\n      summary: \"Links a browser tab to your vapor.town account ID when you sign in.\",\n      props: { $anon_distinct_id: { kind: \"anon_id\" } },\n    },"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {",
+            "end": "properties.$process_person_profile = true;"
+          }
         }
       ],
       "mentions": [
@@ -7187,7 +7562,9 @@
         "The site checks your sign-in",
         "Signing out resets those IDs",
         "Do Not Track and Global Privacy Control",
-        "The site uses a browser ID"
+        "The site uses a browser ID",
+        "Links a browser tab to your vapor.town",
+        "If the site can’t use session storage"
       ],
       "terms": [
         "signing out",
@@ -7245,6 +7622,17 @@
         {
           "path": "tests/integration/telemetry-update-routes.test.ts",
           "contains": "keeps a Music score out of error messages, stack traces, and location fields"
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "$feature_flag_called: {",
+            "end": "props: { $feature_flag: NAME, $feature_flag_response: BOOL },"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "contains": "featureFlags: {}"
         }
       ],
       "mentions": [
@@ -7254,7 +7642,10 @@
         "Depending on the event and the data available",
         "The site checks your sign-in",
         "/music/score`.",
-        "/music/score."
+        "/music/score.",
+        "Accepted for SDK compatibility",
+        "The site accepts these events",
+        "local machine names"
       ],
       "terms": [
         "site counts",
@@ -7348,6 +7739,581 @@
         "grid cell"
       ],
       "maxAgeDays": 45
+    },
+    "cli.host-status": {
+      "statement": "With a loopback tunnel, vapor harness status can fall back to local data. The online label reflects a separate health read.",
+      "review": "Use a disposable home. Compare a healthy loopback fixture, a closed port, and a listener that closes after the health request. Check both the label and the source of the snapshot. Inspect the SSH binding and the duration of the environment override.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "Command::PoolStatus => {",
+            "end": "Command::PoolClaimReset { account_id } => {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "range": {
+            "start": "pub fn from_env() -> Result<Self, String> {",
+            "end": "let fallback = LocalPoolStore::open(LocalPoolStore::default_path())?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "range": {
+            "start": "pub(crate) fn is_local(&self) -> bool {",
+            "end": "/// Returns the WebSocket URL for `/v1/events` (`ws://` for HTTP, `wss://` for HTTPS)."
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "line": "self.endpoint.as_ref().is_none_or(DaemonEndpoint::is_local)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client.rs",
+          "range": {
+            "start": "pub async fn health(&self) -> Result<bool, String> {",
+            "end": "pub async fn probe(&self) -> Result<PoolSnapshot, String> {"
+          }
+        }
+      ],
+      "mentions": [
+        "ExitOnForwardFailure=yes",
+        "VAPOR_DAEMON_URL=http://127.0.0.1:17845",
+        "If the tunnel closes",
+        "the tunnel closes between",
+        "your next command goes back",
+        "Inspect a second host over SSH",
+        "The second command selects the remote host",
+        "Other processes on it could use the forwarded connection",
+        "Other local processes can reach the host"
+      ],
+      "terms": [
+        "ssh -N",
+        "17845",
+        "local standalone"
+      ],
+      "maxAgeDays": 45
+    },
+    "mac.notice": {
+      "statement": "Official Mac builds have their own telemetry notice. Vapor for iOS asks for a decision on first launch.",
+      "review": "Trace app and shared notice state in the Mac client. Check the iOS prompt, settings label, official build restrictions, and overrides in both targets.",
+      "sources": [
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public static func fresh(now: Date, enabled: Bool = true) -> TelemetryConsent {",
+            "end": "noticeShownAt: nil, updatedAt: rfc3339(now))"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+          "repository": "mac",
+          "line": "if !isOfficialBuild { return .unofficialBuild }"
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public static func block(consent: TelemetryConsent?, environment: TelemetryEnvironment,",
+            "end": "if !consent.hasSeenNotice || !appNoticeShown { return .noticePending }"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/OfficialBuild.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public static var isOfficial: Bool {",
+            "end": "return keychainTeamPrefix() == teamIdentifier"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public func noticeShown() -> TelemetryStatus {",
+            "end": "if !local.firstRunSent, block() == nil {"
+          }
+        },
+        {
+          "path": "Sources/VaporApp/PoolView.swift",
+          "repository": "mac",
+          "range": {
+            "start": ".task(id: [TelemetryController.shared.needsNotice, store.isPopoverOpen]) {",
+            "end": "if store.state.subscriptionRequired {"
+          }
+        },
+        {
+          "path": "Sources/VaporIOS/VaporIOSApp.swift",
+          "repository": "mac",
+          "line": ".overlay { IOSTelemetryPrompt() }"
+        },
+        {
+          "path": "Sources/VaporIOS/IOSTelemetry.swift",
+          "repository": "mac",
+          "range": {
+            "start": "app: .vaporIOS, installMethod: method, updateMethod: method,",
+            "end": "consentStore: TelemetryConsentDefaults(), cachesFolder: \"town.vapor.ios\")"
+          }
+        },
+        {
+          "path": "Sources/VaporIOS/IOSTelemetry.swift",
+          "repository": "mac",
+          "range": {
+            "start": "if TelemetryController.shared.needsNotice {",
+            "end": "Button(\"Share\") { TelemetryController.shared.setEnabled(true) }"
+          }
+        },
+        {
+          "path": "Sources/VaporUI/TelemetryController.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public var needsNotice: Bool {",
+            "end": "return status.needsNotice && status.override == nil && status.block != .unreadableConsent"
+          }
+        },
+        {
+          "path": "Sources/VaporUI/TelemetryNoticeCopy.swift",
+          "repository": "mac",
+          "line": "public static let toggle = \"Share usage counts and crash reports\""
+        },
+        {
+          "path": "Sources/VaporUI/TelemetryNoticeCopy.swift",
+          "repository": "mac",
+          "line": "public static let promptTitle = \"Help improve Vapor\""
+        },
+        {
+          "path": "Sources/VaporIOS/IOSTelemetry.swift",
+          "repository": "mac",
+          "range": {
+            "start": "IOSGroup(title: \"Privacy\") {",
+            "end": "Text(TelemetryNoticeCopy.toggle)"
+          }
+        },
+        {
+          "path": "Sources/VaporIOS/IOSSettingsView.swift",
+          "repository": "mac",
+          "line": "IOSTelemetrySettingsGroup()"
+        },
+        {
+          "path": "Sources/VaporApp/SettingsView.swift",
+          "repository": "mac",
+          "range": {
+            "start": "set: { telemetry.setEnabled($0) }",
+            "end": ".accessibilityIdentifier(\"vapor.settings.telemetry\")"
+          }
+        }
+      ],
+      "mentions": [
+        "Official releases of the CLI",
+        "Share usage counts and crash reports",
+        "Vapor for iOS asks on first launch"
+      ],
+      "terms": [
+        "Help improve Vapor",
+        "Share usage counts",
+        "first launch"
+      ],
+      "maxAgeDays": 60
+    },
+    "native.telemetry-events": {
+      "statement": "The proxy accepts the feature flag event for compatibility and serves empty flag sets. The Apple app event list omits the event.",
+      "review": "Compare the accepted names with the Swift event list and inspect both flag endpoints. Exercise the proxy with synthetic requests.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "$feature_flag_called: {",
+            "end": "props: { $feature_flag: NAME, $feature_flag_response: BOOL },"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "const FLAGS_PATHS = new Set([\"/t/flags\", \"/t/flags/\", \"/t/decide\", \"/t/decide/\"]);"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "if (FLAGS_PATHS.has(pathname)) {",
+            "end": "return json({ featureFlags: {}, featureFlagPayloads: {}, flags: {}, errorsWhileComputingFlags: false });"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public enum TelemetryEvent: Equatable, Sendable {",
+            "end": "case .exception: \"$exception\""
+          }
+        }
+      ],
+      "mentions": [
+        "$feature_flag_called",
+        "Vapor serves no remote feature flags"
+      ],
+      "terms": [
+        "feature flag",
+        "remote flags"
+      ],
+      "maxAgeDays": 60
+    },
+    "native.crash-fields": {
+      "statement": "MetricKit frame fields are optional. A marker for an Objective-C exception can send a module and function name without a binary UUID or offset.",
+      "review": "Compare a MetricKit report with the marker path in the Mac and iOS collector. Check serialization of absent fields and the proxy filter for function names. Use synthetic frames.",
+      "sources": [
+        {
+          "path": "Sources/VaporMacCore/Telemetry/CrashCollector.swift",
+          "repository": "mac",
+          "range": {
+            "start": "if let marker = ExceptionMarker.take(from: markerURL) {",
+            "end": "MXMetricManager.shared.add(self)"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/CrashCollector.swift",
+          "repository": "mac",
+          "range": {
+            "start": "private func frames(_ tree: CallStackTree) -> [TelemetryStackFrame] {",
+            "end": "guard let next = frame.subFrames.first else { break }"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/CrashReport.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public static func frames(callStackTreeJSON data: Data, appModules: Set<String>) -> [TelemetryStackFrame] {",
+            "end": "binaryUUID: (frame[\"binaryUUID\"] as? String).flatMap(uuid),"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/CrashReport.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public static func crash(frames: [TelemetryStackFrame], exceptionType: Int?, signal: Int?,",
+            "end": "return TelemetryException(type: \"AppHang\", value: \"Main thread unresponsive \\(bucket)\", frames: frames,"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/CrashReport.swift",
+          "repository": "mac",
+          "range": {
+            "start": "static func frame(_ line: String, appModules: Set<String>) -> TelemetryStackFrame? {",
+            "end": "return TelemetryStackFrame(module: module, function: symbol, inApp: appModules.contains(module))"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public struct TelemetryStackFrame: Equatable, Sendable {",
+            "end": "public init(module: String?, function: String?, offset: UInt64? = nil, binaryUUID: String? = nil, inApp: Bool) {"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public init(type: String, value: String, frames: [TelemetryStackFrame], handled: Bool, crashAppVersion: String) {",
+            "end": "frame.function = frame.function.map { TelemetryScrubber.scrub($0, limit: 256) }"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+          "repository": "mac",
+          "range": {
+            "start": "let frames: [JSONValue] = exception.frames.map { frame in",
+            "end": "if let uuid = frame.binaryUUID { object[\"binary_uuid\"] = .string(uuid) }"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "const moduleRaw = typeof rawFrame.module === \"string\" ? rawFrame.module.split(/[\\\\/]/).pop()?.replace(/^~/, \"\") : undefined;",
+            "end": "if (typeof rawFrame.binary_uuid === \"string\" && UUID_RE.test(rawFrame.binary_uuid)) frame.binary_uuid = rawFrame.binary_uuid.toLowerCase();"
+          }
+        }
+      ],
+      "mentions": [
+        "MetricKit",
+        "uncaught Objective-C exception"
+      ],
+      "terms": [
+        "MetricKit",
+        "binary UUID",
+        "Objective-C"
+      ],
+      "maxAgeDays": 60
+    },
+    "native.identity": {
+      "statement": "With telemetry enabled, a Mac or iOS app can link prior events to a sign-in. Signing out replaces the installation ID.",
+      "review": "Trace the sign-in event and deferred identification. Check sign-out and a second installation ID with synthetic values.",
+      "sources": [
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public func signedIn(userId raw: String, freshSignIn: Bool) {",
+            "end": "if freshSignIn { record(.accountSignedIn) }"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+          "repository": "mac",
+          "range": {
+            "start": "public func signedOut() {",
+            "end": "record.rotate(now: time)"
+          }
+        },
+        {
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+          "repository": "mac",
+          "range": {
+            "start": "private func identifyIfNeeded() {",
+            "end": "enqueue(.identify(anonDistinctId: installId), distinctId: userId, identified: true)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+          "range": {
+            "start": "public mutating func rotate(now: Date) {",
+            "end": "salt = Self.newSalt()"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+          "range": {
+            "start": "if case .identify = event { return }  // Sent only through `identifyIfNeeded`.",
+            "end": "append(TelemetryEnvelope(event: event, distinctId: distinctId, common: common, identified: identified, at: now()))"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+          "line": "return [\"$anon_distinct_id\": .string(anon)]"
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "contains": "$identify: {\n      summary: \"Can link earlier events from this installation to your user ID after you sign in.\",\n      props: { $anon_distinct_id: { kind: \"anon_id\" } },\n    },"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {",
+            "end": "properties.$process_person_profile = true;"
+          }
+        }
+      ],
+      "mentions": [
+        "sign in to vapor.town in Vapor for Mac",
+        "after you sign in through the app",
+        "Signing out replaces the installation ID",
+        "earlier events from this installation"
+      ],
+      "terms": [
+        "installation ID",
+        "identify"
+      ],
+      "maxAgeDays": 60
+    },
+    "tools.playwright.install": {
+      "statement": "The project Playwright CLI accepts install chromium to install a compatible browser.",
+      "review": "Compare npm and Bun examples with the pinned vlint skill. Use the project CLI with install chromium --dry-run and confirm which browser build it selects.",
+      "sources": [
+        {
+          "path": "package.json",
+          "pointer": "/devDependencies/playwright-core",
+          "equals": "1.65.1"
+        },
+        {
+          "path": "package-lock.json",
+          "pointer": "/packages/node_modules~1playwright-core/bin/playwright-core",
+          "equals": "cli.js"
+        },
+        {
+          "path": "skills/vlint/SKILL.md",
+          "repository": "vlint",
+          "line": "When `vlint doctor` says the browser is missing, install it with the project's own Playwright: `bunx --no-install playwright-core install chromium` or `npx playwright-core install chromium`."
+        }
+      ],
+      "mentions": [
+        "playwright-core install chromium"
+      ],
+      "terms": [
+        "playwright-core install",
+        "install chromium"
+      ],
+      "maxAgeDays": 60
+    },
+    "cli.probe": {
+      "statement": "A failed usage probe can leave a previous reading in place.",
+      "review": "Follow the cache fallback and a miss through the state update. Check both retained and cleared readings before describing when this happens.",
+      "sources": [
+        {
+          "path": "crates/vapord/src/probe.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "probe_codex_usage_native(&bin, account.config_dir.as_deref(), now_secs)",
+            "end": "ProviderKind::Antigravity => probe_antigravity_usage(&bin, now_secs).await,"
+          }
+        },
+        {
+          "path": "crates/vapord/src/probe.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "let native = observed.is_some();",
+            "end": "return readiness_changed.then_some((idx, account, None, false));"
+          }
+        },
+        {
+          "path": "crates/vapord/src/state.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "if !updated.is_empty() {",
+            "end": "for (account, identity, native) in updated {"
+          }
+        },
+        {
+          "path": "crates/vapord/src/state.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "let clear = account.provider == ProviderKind::Claude",
+            "end": "updated = ledger.clear_account_usage(&account.id);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "let stored_row = match account.usage {",
+            "end": "None => ledger.clear_account_usage(&account.id),"
+          }
+        }
+      ],
+      "mentions": [
+        "A failed probe can leave an older reading"
+      ],
+      "terms": [
+        "probe",
+        "older reading"
+      ],
+      "maxAgeDays": 60
+    },
+    "browser.crash": {
+      "statement": "Vapor Browser can report up to 64 frames with a module name and an offset or placeholder. Its crash message can include a constant exception format string.",
+      "review": "Inspect both MetricKit readers and the exception builder. Check frame limits, absent offsets, symbol stripping, fingerprint inputs, and the version field with synthetic input.",
+      "sources": [
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/AppTelemetry.swift",
+          "range": {
+            "start": "static func record(fromLegacy crash: MXCrashDiagnostic, occurredAt: Date) {",
+            "end": "frames: frames"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryScrubber.swift",
+          "range": {
+            "start": "public var typeName: String {",
+            "end": "properties[\"crash_app_version\"] = .string(version)"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "range": {
+            "start": "public func recordCrash(_ crash: CrashReportInput) {",
+            "end": "if isNew { record(\"$exception\", properties) }"
+          }
+        }
+      ],
+      "mentions": [
+        "crash_app_version",
+        "64 frames"
+      ],
+      "terms": [
+        "crash type",
+        "crash_app_version"
+      ],
+      "maxAgeDays": 90
+    },
+    "cli.identity": {
+      "statement": "The CLI can link a prior installation ID when signing in with telemetry enabled. Signing out rotates the stored ID and salt even when an override suppresses reporting.",
+      "review": "Run the telemetry tests in a temporary home. Check repeated sign-in, sign-out under an override, missing consent, and stale device rejection. Trace the user ID and spool through both CLI and daemon.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/lib.rs",
+          "range": {
+            "start": "pub fn current_user(paths: &Paths) -> Option<String> {",
+            "end": "_ => Some(user),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/lib.rs",
+          "range": {
+            "start": "fn emit(&self, inner: &Inner, event: &Event, distinct_id: &str, identified: bool) {",
+            "end": "self.emit(inner, event, &id, false);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/lib.rs",
+          "range": {
+            "start": "pub fn signed_in(&self) {",
+            "end": "pub fn device_accepted(&self, token: &str) {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/consent.rs",
+          "range": {
+            "start": "pub fn rotate(&mut self) {",
+            "end": "self.salt = fsutil::hex(&fsutil::random_bytes::<32>());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/consent.rs",
+          "range": {
+            "start": "pub fn rotate_existing(path: &Path) -> io::Result<Option<Consent>> {",
+            "end": "mod tests {"
+          }
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "contains": "$identify: {\n      summary: \"Can link earlier events from this installation to your user ID after you sign in.\",\n      props: { $anon_distinct_id: { kind: \"anon_id\" } },\n    },"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {",
+            "end": "properties.$process_person_profile = true;"
+          }
+        }
+      ],
+      "mentions": [
+        "With telemetry enabled, signing in through",
+        "use your opaque user ID",
+        "Signing out replaces the installation ID",
+        "When vapor.town rejects a paired machine",
+        "earlier events from this installation"
+      ],
+      "terms": [
+        "installation ID",
+        "signing out",
+        "opaque user ID"
+      ],
+      "maxAgeDays": 60
     }
   }
 }

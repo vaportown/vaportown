@@ -51,8 +51,8 @@ function MockupFallback({
 const PIECES = [
   {
     name: "Vapor for Mac",
-    what: "Send a task from the menu bar. Open the session window to see what finished and what needs your answer.",
-    needs: "Apple silicon Mac, macOS 14+",
+    what: "Check meters from the menu bar. Open the session window to see what finished and what needs your answer.",
+    needs: "Apple silicon Mac, macOS 14+. Local dispatch needs Rex on macOS 15+.",
     to: "/app" as const,
     cta: "See the Mac app",
   },
@@ -215,9 +215,9 @@ export function HomePage() {
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Press <Kbd keys="cmd+shift+v" platform="mac" /> anywhere to dispatch from the menu bar, or{" "}
-              <Kbd keys="cmd+o" platform="mac" /> to open the full session browser. Developer ID
-              signed, Apple notarized, and updated via Sparkle 2.
+              Press <Kbd keys="cmd+shift+v" platform="mac" /> for the menu bar panel, then{" "}
+              <Kbd keys="cmd+o" platform="mac" /> for the session window.
+              Local dispatch needs Rex on macOS 15 or later.
             </p>
           </div>
 

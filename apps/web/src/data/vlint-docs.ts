@@ -360,6 +360,7 @@ export default defineConfig(${JSON.stringify(VLINT_SAMPLE_PROJECT, null, 2)});`,
         id: "agent-loop",
         heading: "The agent verification loop",
         paragraphs: [
+          "The package includes an agent skill at skills/vlint/SKILL.md. Read it from the installed package before editing the page.",
           "Start with the named states in the setup guide. Run vlint states to check that projects-empty is listed. Build the app before each measurement if your preview serves a build directory.",
         ],
         code: {

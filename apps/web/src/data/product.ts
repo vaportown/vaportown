@@ -66,6 +66,8 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.25";
+export const MAC_VERSION = "0.14.27";
+export const MAC_CLI_VERSION = "0.7.24";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.5.0";
 // claim[tools.cumulus.install]
@@ -102,7 +104,7 @@ export const BROWSER = {
 
 export const DOWNLOAD = {
   title: "Install Vapor and import your sign-ins",
-  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. Both include Vapor Trail for measuring session usage. If Vapor is installed, keep its service and update through your original installer.",
+  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. To measure session usage with Vapor Trail, install the local host through the Mac app or the CLI installer. If Vapor is installed, keep its service and update through your original installer.",
 } as const;
 
 // claim[trail.commands]

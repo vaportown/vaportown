@@ -278,7 +278,11 @@
     "index.md",
     "download.md",
     "docs/mac-mini-always-on-coding-agent-host.md",
-    "tools/coding-agent-workstation-bootstrap.md"
+    "tools/coding-agent-workstation-bootstrap.md",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html"
   ],
   "cli.cloud": [
     "docs/cloud-relay.md",
@@ -344,7 +348,9 @@
     "docs/updates.md"
   ],
   "browser.telemetry": [
-    "privacy.md"
+    "privacy.md",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
   ],
   "mac.telemetry": [
     "privacy.md",
@@ -450,7 +456,9 @@
     "vlint/docs/quickstart.md",
     "vlint/docs/quickstart/index.html",
     "blog/visual-linting-without-screenshots.md",
-    "blog/visual-linting-without-screenshots/index.html"
+    "blog/visual-linting-without-screenshots/index.html",
+    "vlint/docs/for-coding-agents.md",
+    "vlint/docs/for-coding-agents/index.html"
   ],
   "plans.auth": [
     "docs/openai-codex-cli-install-config-and-pooling.md",
@@ -678,7 +686,9 @@
     "docs/git-worktrees-for-coding-agents.md",
     "docs/git-worktrees-for-coding-agents/index.html",
     "docs/mac-app.md",
-    "docs/mac-app/index.html"
+    "docs/mac-app/index.html",
+    "index.md",
+    "index.html"
   ],
   "rex.rules": [
     "app.md",
@@ -805,7 +815,9 @@
     "tools/agent-sandbox-policy-builder.md",
     "tools/agent-sandbox-policy-builder/index.html",
     "docs/getting-started.md",
-    "docs/getting-started/index.html"
+    "docs/getting-started/index.html",
+    "harness.md",
+    "harness/index.html"
   ],
   "browser.handoff": [
     "docs/vapor-browser.md",
@@ -817,7 +829,9 @@
     "forum/macos-wkwebview-webauthn-passkey-notallowederror.md",
     "forum/macos-wkwebview-webauthn-passkey-notallowederror/index.html",
     "blog/agent-browsers-and-vapor-browser.md",
-    "blog/agent-browsers-and-vapor-browser/index.html"
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html"
   ],
   "tools.scrubber": [
     "tools/agent-transcript-markdown-scrubber.md",
@@ -911,5 +925,63 @@
   "site.weather": [
     "privacy.md",
     "privacy/index.html"
+  ],
+  "cli.host-status": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "harness.md",
+    "harness/index.html"
+  ],
+  "mac.notice": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "native.telemetry-events": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "native.crash-fields": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "native.identity": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "tools.playwright.install": [
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "compare/playwright-tohavescreenshot-vs-visual-linting.md",
+    "compare/playwright-tohavescreenshot-vs-visual-linting/index.html",
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html"
+  ],
+  "cli.probe": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "browser.crash": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "cli.identity": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
   ]
 }

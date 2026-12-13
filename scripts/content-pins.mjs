@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { CLI_VERSION, CUMULUS_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
 import { archiveRelease } from "./content-browser.mjs";
 
 export const sourceRepos = {
@@ -37,7 +37,7 @@ export const pins = {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "ae34a5edcde0bb987760093d2ea5f7178225b3a3",
   },
-  mac: { tag: "v0.14.27", commit: "cec22339307e8e813d9998b41db75731bd2a181c" },
+  mac: { tag: "v" + MAC_VERSION, commit: "cec22339307e8e813d9998b41db75731bd2a181c" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "a945c2c770f39ee2b2a5e671bb4908c91a41dbfc",

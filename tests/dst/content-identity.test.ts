@@ -64,6 +64,7 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
   for (const seed of parseSeeds(24)) {
     const label = "seed " + seed;
     const reply = async (index: number, id: string | null) => {
+      await turn();
       const read = reads[index];
       assert.ok(read, label);
       if (id === null && (seed & 8)) read.reject(new Error("offline"));
@@ -85,6 +86,7 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
 
     // A read for the old user spans sign-out. Storage may return before either reply.
     refreshAnalyticsIdentity("signed-in");
+    await turn();
     denied = !!(seed & 2);
     const queued = trackEvent("$pageview");
     refreshAnalyticsIdentity("signed-out");
@@ -107,14 +109,21 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
       denied = false;
       await anonymous();
     }
-    assert.equal(reads.length, 3, label);
+    // A reply from a page-only cache cannot establish a new tab identity.
+    if (seed & 2) {
+      await reply(3, null);
+      await anonymous();
+    }
+    assert.equal(reads.length, seed & 2 ? 4 : 3, label);
+    reads.length = 0;
 
     // A sign-in may finish before a preceding sign-out read.
     denied = !!(seed & 16);
     refreshAnalyticsIdentity("signed-out");
+    await turn();
     refreshAnalyticsIdentity("signed-in");
-    await reply(4, second);
-    await reply(3, null);
+    await reply(1, second);
+    await reply(0, null);
     const resumed = await visit();
     assert.deepEqual(resumed.map((e) => e.event), denied ? ["$pageview"] : ["$identify", "$pageview"], label);
     assert.ok(resumed.every((e) => e.distinct_id === second), label);
@@ -122,13 +131,104 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
     denied = false;
   }
 
+
+  // Load a second instance with the same storage to model a restored document.
+  const restored = await import(new URL("../../apps/web/src/lib/analytics.ts?history", import.meta.url).href) as typeof import("../../apps/web/src/lib/analytics.ts");
+  const actualClock = Date.now;
+  let now = actualClock();
+  Date.now = () => now;
+  t.after(() => { Date.now = actualClock; });
+  const ttl = 5 * 60 * 1000;
+  const replyTo = async (n: number, id: string | null) => {
+    await turn();
+    const p = reads[n];
+    assert.ok(p, "session request " + n);
+    p.resolve(Response.json({ authenticated: !!id, user: { id } }));
+    await turn();
+  };
+  async function signIn() {
+    reads.length = 0;
+    saved.clear();
+    events.length = 0;
+    refreshAnalyticsIdentity("signed-in");
+    await replyTo(0, first);
+    const linked = await visit();
+    const prior = linked.find(e => e.event === "$identify")?.properties.$anon_distinct_id;
+    const session = linked.find(e => e.event === "$pageview")?.properties.$session_id;
+    assert.ok(prior && session);
+    return async (other = false) => {
+      if (other) await restored.trackEvent("$pageview");
+      else await trackEvent("$pageview");
+      const batch = events.splice(0);
+      assert.deepEqual(batch.map(e => e.event), ["$pageview"]);
+      const event = batch[0]!;
+      assert.match(event.distinct_id, /^anon_/);
+      assert.notEqual(event.distinct_id, prior);
+      assert.notEqual(event.properties.$session_id, session);
+      assert.equal(event.properties.$process_person_profile, false);
+    };
+  }
+
+  for (const advance of [ttl, 86_400_000, -1]) {
+    const independent = await signIn();
+    if (advance > 0) {
+      now += ttl - 1;
+      assert.equal((await visit())[0]!.distinct_id, first);
+      now -= ttl - 1;
+    }
+    now += advance;
+    await independent();
+    await independent();
+    await replyTo(1, null);
+    await independent();
+    await independent(true);
+  }
+
+  for (const oldFirst of [true, false]) {
+    const independent = await signIn();
+    refreshAnalyticsIdentity("signed-in");
+    await turn();
+    restored.refreshAnalyticsIdentity("signed-out");
+    await turn();
+    await independent();
+    for (const n of oldFirst ? [1, 2] : [2, 1]) await replyTo(n, n === 1 ? first : null);
+    await independent();
+    await independent(true);
+    assert.doesNotMatch([...saved.values()].join(" "), new RegExp(first));
+  }
+
+  // Neither an old session reply nor a clock jump may extend the cache.
+  const slow = await signIn();
+  refreshAnalyticsIdentity("signed-in");
+  await turn();
+  now += ttl;
+  await replyTo(1, first);
+  await slow();
+  await replyTo(2, null);
+
+  for (const signal of ["gpc", "dnt"]) {
+    saved.clear();
+    reads.length = 0;
+    nav.globalPrivacyControl = signal === "gpc";
+    nav.doNotTrack = signal === "dnt" ? "1" : "0";
+    refreshAnalyticsIdentity("signed-in");
+    await turn();
+    assert.deepEqual(await visit(), []);
+    assert.equal(reads.length, 0);
+    assert.equal(saved.size, 0);
+  }
+  nav.doNotTrack = "0";
+  nav.globalPrivacyControl = false;
   // The tab removes a score before the error reaches even the site proxy.
   const score = "https://vapor.town/music/v19.104/A=p(1)private-notes?mix=private-mix";
-  captureException(new Error("Failed to load " + score), { source: "player", extra: { filename: score } });
+  const leak = "synthetic-mix(pledge'private-harmony)";
+  for (const path of [score, "/MuSiC/v20./" + leak, "/music?" + leak, "/music#" + leak]) {
+    captureException(new Error("Failed to load " + path), { source: "player", extra: { filename: path } });
+  }
   await turn();
   // Restored storage can also send an identity event before the error.
   const errors = events.filter((e) => e.event === "$exception");
-  assert.equal(errors.length, 1);
+  assert.equal(errors.length, 4);
   assert.equal(errors[0]!.properties.filename, "https://vapor.town/music/score");
-  assert.doesNotMatch(JSON.stringify(events), /private-|v19\./);
+  assert.doesNotMatch(JSON.stringify(events), /private-|synthetic-mix|v19\./);
 });

@@ -1728,7 +1728,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
     faqs: [
       {
         question: "Can I paste the same policy into both clients?",
-        answer: "Each client enforces its own settings. Codex starts with a read-only sandbox unless you select workspace writes. Changing a Claude Code rule has no effect on Codex.",
+        answer: "Each client enforces its own settings. The generated Codex configuration selects a read-only sandbox unless you choose workspace writes. Changing a Claude Code rule has no effect on Codex.",
       },
       {
         question: "What happens if I clear a Claude Code option?",
