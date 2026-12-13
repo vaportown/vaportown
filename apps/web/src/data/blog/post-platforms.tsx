@@ -12,25 +12,36 @@ export const POST_PLATFORMS = essay(PLATFORMS_ARTICLE, "2026-12-13", opening, [
   {
     id: "host",
     label: "Follow a session on its host",
-    body: `On a host with Vapor installed, the daemon running, and two Claude Code subscriptions configured, start with the terminal.
+    body: `On Linux, check which subscriptions the local service can see. Then ask Vapor to start Claude Code.
 
 \`\`\`sh
 vapor harness status
 vapor claude
 \`\`\`
 
-Which subscription should get the session? Here’s a case from a [routing test](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L538-L563). Both subscriptions are eligible, both have half a week to go, and neither has an active session.
+For this [Vapor 0.7.25](https://github.com/vaportown/vapor/tree/v0.7.25) example, assume two healthy, idle subscriptions and no scheduled Mission work. Both weekly meters reset in three and a half days.
 
-| Subscription | Used in five hours | Used this week | Weekly allowance left |
-| --- | ---: | ---: | ---: |
-| A | 90% | 10% | 90% |
-| B | 20% | 80% | 20% |
+| Subscription | Five-hour allowance used | Weekly allowance used |
+| --- | ---: | ---: |
+| A | 90% | 10% |
+| B | 20% | 60% |
 
-**B ranks first.** At 90% use of the five-hour allowance, the [ranking function](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L63-L154) moves A behind candidates below that threshold. Change A’s five-hour reading to 89% and it ranks first. With the short-term penalty gone, A has more of its week’s allowance left than the fraction of the week remaining. B has less.
+**Which subscription gets the session?** Vapor picks B. At 90% use of the five-hour allowance, the [ranking function](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L63-L154) moves A behind B. Change A’s reading to 89% and Vapor picks A. Both are below the short-term threshold. A has 90% of its weekly allowance left to cover half a week, and B has 40%.
 
-If the Mac independently sorted by remaining weekly allowance, it would recommend A in both cases. The Rust function takes a set of readings and a time, so the host can make the decision once and a test can repeat it without a provider login. The daemon gathers the readings and acts on the result.
+There’s a second decision. The terminal [requests the Frontier tier](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L637-L668). The host can lower that request to Standard to conserve fuel. Then it [takes the first subscription eligible for the selected tier](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/lease.rs#L451-L502). Once a subscription reaches [80% weekly use](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L297-L309), it can take a Standard session but can’t take a new Frontier session.
 
-For this example, pair the two workstations through [Vapor Pro Cloud Relay](/docs/cloud-relay). After launch, the Linux host watches the process. A paired client can lose its connection and return later. That’s different from the host going to sleep. A phone can display the last state it received while the workstation can’t run another command.`,
+Set A’s five-hour reading back to 90%. Give B [the readings from the ranking test](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L538-L563), 20% for five hours and 80% for the week. **B ranks first in both runs below.** Change only how much fuel the host holds in reserve.
+
+| Reserve | Tier after the fuel check | Subscription selected |
+| --- | --- | --- |
+| 25 fuel (default) | Standard | B |
+| 10 fuel | Frontier | A |
+
+You can work this out from [the fuel estimate](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/fuel_governor.rs#L16-L265). The smaller remaining allowance on each subscription sets its contribution. A has 10% left in the five-hour window and B has 20% left for the week. At 100 fuel per full window that adds up to 30 fuel. With the default reserve plus a 15 fuel margin, the host conserves fuel at 40 or less. Lower the reserve to 10 and that threshold drops to 25. The host can keep Frontier, which rules out B.
+
+A Mac sorting two progress bars would miss that change. The Linux daemon knows the reserve, checks the tier, and records which subscription it chose. The Mac can show that choice without reproducing the host’s policy.
+
+To check the session from the Mac, pair the two workstations through [Vapor Pro Cloud Relay](/docs/cloud-relay). After launch, the Linux host watches the process. A paired client can lose its connection and return later. That’s different from the host going to sleep. A phone can display the last state it received while the workstation can’t run another command.`,
   },
   {
     id: "os",

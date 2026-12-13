@@ -26,6 +26,8 @@ import {
   HOST_STATUS_EXAMPLES,
   HOST_STATUS_NOTE,
   LAND_MERGE,
+  LAND_MERGE_COMMAND,
+  LAND_TARGET_NOTE,
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
@@ -205,7 +207,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- " + CONTINUATION_NOTE + " Use `--no-auto-continue` to skip retries.",
           "- `vapor sessions` lists sessions you started in the app or from a terminal.",
           "- Run `vapor mission setup` to set a project’s scope and pace and choose what brings the agent back. Use `vapor mission list` to find it again.",
-          `- ${LAND_WATCH} Run \`vapor land --no-merge\` to follow checks without authorizing a merge. ${LAND_MERGE} To do so, run \`vapor land --merge\`. Add \`--method\` to that command to choose squash (default), merge, or rebase where supported. Check \`vapor land --forges\` for forge support.`,
+          `- ${LAND_WATCH} Run \`vapor land --no-merge\` to follow checks without authorizing a merge. ${LAND_MERGE} \`${LAND_MERGE_COMMAND}\`. Add \`--method\` to that command to choose squash (default), merge, or rebase where supported. Check \`vapor land --forges\` for forge support. ${LAND_TARGET_NOTE}`,
           "- `vapor prs track <url>` follows a review across restarts. Use `vapor prs revivals` to find pending follow-ups.",
           "- Ask a running session a question with `vapor msg send <session-id> <message> --mode btw --expect-reply`. Match the answer to the question with `vapor msg reply <correlation-id> <answer>`.",
           "- Run `vapor doctor --json`. " + CLI_DOCTOR_NOTE + " The host reports how many harnesses it considers ready, limited, held, or signed out.",

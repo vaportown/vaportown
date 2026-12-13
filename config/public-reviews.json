@@ -122,14 +122,14 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 lists recall for GitHub, GitLab, and Azure DevOps. Forgejo sends head_commit_id for squash. SourceHut and Tangled support watching. The GitHub tests exercised the passing head, a refusal to auto-merge, and the direct fallback without submitting a live request. Read the method mappings and credential paths in forge_client.rs. Bitbucket Cloud and CodeCommit map rebase to fast-forward. GitLab sets squash false. The glab read fallback and the Azure CLI review lookup do not establish write access. The guide and comparison name those limits.",
-    "fingerprint": "1cd1eb906f6b72880381f14725d5114a427899bbc9ff07b8281eb044e49ac71e"
+    "evidence": "Read the 0.7.25 adapters and the merge and cancellation tests. GitHub has a direct fallback. GitLab can read via glab, Azure can inspect a review via its CLI, and writes use the service credentials. The GitLab job parser treated a failed allowed job as passing, a manual allowed job as skipped, and a cancelled job as blocking. Compared the fast-forward mappings on Bitbucket Cloud and CodeCommit, the branch removal requests on Bitbucket Cloud and Azure Repos, and the manual paths on SourceHut, Phabricator, and Tangled. No live forge writes. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "aa75d2771091a1bc8c2925dd85ef5b12e25cebb17203a4d4d58f79a97c40ade3"
   },
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI returned byte-identical tables for vapor land --forges and vapor prs forges. Their JSON also matched byte for byte with ten entries. Forgejo, Gitea, and Codeberg share one entry. The heading counts forge families. The example uses --no-merge for watch-only registration.",
-    "fingerprint": "dc700c133a30a85e151465c9e433070abb5b805081e620377f07043a1355e946"
+    "evidence": "The two forge tables and their JSON from the signed 0.7.25 CLI matched byte for byte. Eleven URLs and three shorthand targets resolved to ten families. Forgejo, Gitea, and Codeberg share one family. Seven adapters can request a merge. GitHub, GitLab, and Azure Repos support withdrawal.",
+    "fingerprint": "9c9f3ed8cc62a778dcc6527b0f893bb0612cd5ab6d192c72e6b756645475363f"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -164,8 +164,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours. The guide separates a watch after pushing from the later choice to authorize a merge. The CLI and host versions are explicit. The command summary groups listing and cancellation separately from registration. Bitbucket Cloud and CodeCommit use fast-forward for the rebase option. GitLab sends the squash flag separately.",
-    "fingerprint": "d79a5803a08279844d0738c6775d347c95780cf152d21efd47c0e412bfc0d49a"
+    "evidence": "The 0.7.25 registration fixture joined two reviews with the same path and number on different forges in one in-memory watch. An explicit upgrade enabled merging. Against a simulated host the CLI kept the GitLab URL when given, and sent the GitHub branch target when omitted. Traced cancellation lookup, required checks and repeated polls against the release code and tests. Verified both HTML paths and Markdown retain the reviewed URL and explain overlapping paths. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "0a21d2e6bd9159f43e5e9ace85bc5fa07cce55a1583fa52acc9c699ffd162b0d"
   },
   "cli.license": {
     "assessment": "supported",
@@ -227,6 +227,12 @@
     "evidence": "Vapor 0.7.24 sends a query and optional project to /v1/forum/search. In memory, Lantern returned two posts across projects, one in each named project, and none in the empty project. The host fixture matched with a fresh and an updated index. Search also ranks session records and media. The agent guide asks for a project when looking up a project thread. The example limits results to the selected host.",
     "fingerprint": "e0fa18b172f8abc7fbab7801dc690e3ca5677b639435d77abdd076b5537d3d5d"
   },
+  "cli.selection": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "With the 0.7.25 Rust functions, both drain strategies put B first and selected B at 90% five-hour use on A and 60% weekly use on B. A at 89% won instead. At 80% weekly use on B, 30 fuel remained. The default 25 fuel reserve selected B at Standard. A reserve of 10 selected A at Frontier. B could take Frontier at 79% with that smaller reserve. Compared the two tables with the Markdown, feeds, and rendered page.",
+    "fingerprint": "3da47b3c7480fda16b1bef8f16d143d433860911415065e2547faa4daf68a072"
+  },
   "cli.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -242,8 +248,8 @@
   "cli.tracking": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 prs_cli.rs accepts track with a review URL, --external, and follow-up options. List, sweep, revivals, and ack have separate parser branches. The URL and follow-up tests passed. Tracking a review leaves merging to a separate action. The release comparison found no change to prs_cli.rs in 0.7.25.",
-    "fingerprint": "57e9bad3704d2ffe7f867eab4f73295601257a42858909489d826ed516bf2417"
+    "evidence": "The 0.7.25 prs parser accepts a tracked change URL and distinguishes --external, follow-up text, sweep, revivals, and acknowledgement. The tracking tests and release examples confirm that prs follows a review across sessions. Authorizing a merge uses a separate landing command.",
+    "fingerprint": "0a36a9457bc6e28baf435416175dfc7fff531f9a7b181d881ce4cfbfe9234a74"
   },
   "cli.update-restart": {
     "assessment": "supported",

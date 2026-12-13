@@ -1102,5 +1102,12 @@
     "app.md",
     "docs/mac-app/index.html",
     "docs/mac-app.md"
+  ],
+  "cli.selection": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "blog/atom.xml",
+    "blog/rss.xml",
+    "blog/feed.xml"
   ]
 }

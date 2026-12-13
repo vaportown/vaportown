@@ -110,8 +110,8 @@
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the signed Vapor 0.7.25 doctor --json in an empty home. The healthy, interrupted, and offline fixtures returned ok, warn, and error respectively. Each exited zero. Ready, limited, held, and signed-out counts came from the simulated host snapshot. The six doctor tests passed. The guide directs scripts to the service status and people to the client for a login check.",
-    "fingerprint": "56c75c5a1bf916e805442211042fe61d02f6cb1ff54a5e20c5d42201ce0cd4c4"
+    "evidence": "With a temporary home and simulated endpoints, the signed 0.7.25 CLI reported one ready, one limited, one held, and one signed-out harness. doctor --json exited zero for all three fixtures. The service status was ok for a full response, warn for a plugin 503, and error on a closed port. Six report tests passed against the same doctor.rs as the release.",
+    "fingerprint": "b0cfe67ad4274686a62da81e820b21b1c14977d7ca8aed35e49b2758209c7a21"
   },
   "cli.files": {
     "assessment": "supported",
@@ -122,14 +122,14 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 lists recall for GitHub, GitLab, and Azure DevOps. Forgejo sends head_commit_id for squash. SourceHut and Tangled support watching. The GitHub tests exercised the passing head, a refusal to auto-merge, and the direct fallback without submitting a live request. Read the method mappings and credential paths in forge_client.rs. Bitbucket Cloud and CodeCommit map rebase to fast-forward. GitLab sets squash false. The glab read fallback and the Azure CLI review lookup do not establish write access. The guide and comparison name those limits.",
-    "fingerprint": "a6f4a411773120d74adaf9994b1b3bfe6901c3a71d9a7eee17858d9985f5bd77"
+    "evidence": "Read the 0.7.25 adapters and the merge and cancellation tests. GitHub has a direct fallback. GitLab can read via glab, Azure can inspect a review via its CLI, and writes use the service credentials. The GitLab job parser treated a failed allowed job as passing, a manual allowed job as skipped, and a cancelled job as blocking. Compared the fast-forward mappings on Bitbucket Cloud and CodeCommit, the branch removal requests on Bitbucket Cloud and Azure Repos, and the manual paths on SourceHut, Phabricator, and Tangled. No live forge writes. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "3c7543876b8c9d8a5e62b97ab8e9b74bd69f07578e0bbeda0d6bb7f2446a4045"
   },
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI returned byte-identical tables for vapor land --forges and vapor prs forges. Their JSON also matched byte for byte with ten entries. Forgejo, Gitea, and Codeberg share one entry. The heading counts forge families. The example uses --no-merge for watch-only registration.",
-    "fingerprint": "3d24dec215a82e0cde4542fe10ed2340ba3d182899018fd65dccb6a22c2cfc09"
+    "evidence": "The two forge tables and their JSON from the signed 0.7.25 CLI matched byte for byte. Eleven URLs and three shorthand targets resolved to ten families. Forgejo, Gitea, and Codeberg share one family. Seven adapters can request a merge. GitHub, GitLab, and Azure Repos support withdrawal.",
+    "fingerprint": "f18361a24040ef2ee63ccd1b904257eae8c5d9372f0db9119b2b703158667878"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -164,8 +164,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours. The guide separates a watch after pushing from the later choice to authorize a merge. The CLI and host versions are explicit. The command summary groups listing and cancellation separately from registration. Bitbucket Cloud and CodeCommit use fast-forward for the rebase option. GitLab sends the squash flag separately.",
-    "fingerprint": "6a325d9b2bd546b6fa176238d97170ffec522ac9e613998bea3b0a1c398d7219"
+    "evidence": "The 0.7.25 registration fixture joined two reviews with the same path and number on different forges in one in-memory watch. An explicit upgrade enabled merging. Against a simulated host the CLI kept the GitLab URL when given, and sent the GitHub branch target when omitted. Traced cancellation lookup, required checks and repeated polls against the release code and tests. Verified both HTML paths and Markdown retain the reviewed URL and explain overlapping paths. At 0.7.25, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
+    "fingerprint": "f016e01770028bc502e8f3e696acb8c4c5813126d14a7918f17b82700d73cf96"
   },
   "cli.license": {
     "assessment": "supported",
@@ -227,6 +227,12 @@
     "evidence": "Vapor 0.7.24 sends a query and optional project to /v1/forum/search. In memory, Lantern returned two posts across projects, one in each named project, and none in the empty project. The host fixture matched with a fresh and an updated index. Search also ranks session records and media. The agent guide asks for a project when looking up a project thread. The example limits results to the selected host.",
     "fingerprint": "fd3963456bce93594df9ff9ef1faaa75a8488fda075b789c9762cbfe3cca8613"
   },
+  "cli.selection": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "With the 0.7.25 Rust functions, both drain strategies put B first and selected B at 90% five-hour use on A and 60% weekly use on B. A at 89% won instead. At 80% weekly use on B, 30 fuel remained. The default 25 fuel reserve selected B at Standard. A reserve of 10 selected A at Frontier. B could take Frontier at 79% with that smaller reserve. Compared the two tables with the Markdown, feeds, and rendered page.",
+    "fingerprint": "0cbae604748a8d2e2de1abf4d21f0f0afd54761465d116b15da7b6dcaba930af"
+  },
   "cli.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -242,8 +248,8 @@
   "cli.tracking": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 prs_cli.rs accepts track with a review URL, --external, and follow-up options. List, sweep, revivals, and ack have separate parser branches. The URL and follow-up tests passed. Tracking a review leaves merging to a separate action. The release comparison found no change to prs_cli.rs in 0.7.25.",
-    "fingerprint": "6cf7ace01dd3259644661286ccf617c149bdbd6825b0b1669023f92a2a2bab31"
+    "evidence": "The 0.7.25 prs parser accepts a tracked change URL and distinguishes --external, follow-up text, sweep, revivals, and acknowledgement. The tracking tests and release examples confirm that prs follows a review across sessions. Authorizing a merge uses a separate landing command.",
+    "fingerprint": "150fc5afdab3e4857484e011ab340eab45a6670d224f14e3fa711ee1b740dff6"
   },
   "cli.update-restart": {
     "assessment": "supported",

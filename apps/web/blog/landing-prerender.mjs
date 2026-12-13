@@ -13,7 +13,7 @@
  */
 
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
-import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE } from "../src/data/terminal-examples.ts";
+import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
 import { createElement } from "react";
@@ -201,7 +201,7 @@ function renderHarness(REPOS, ForgeTable) {
       },
       {
         title: "Track a code review",
-        body: "Use vapor prs track to follow a review across restarts. After pushing, run vapor land --no-merge inside a Vapor session to watch checks without approving a merge.",
+        body: "Use vapor prs track to follow a review across restarts. Return to the project to see what needs your attention.",
         href: "/blog/multi-forge-pr-shepherd-and-btw-messaging",
         cta: "Read multi-forge guide",
       },
@@ -221,6 +221,8 @@ function renderHarness(REPOS, ForgeTable) {
     `<h3>Interrupted turns</h3>`,
     `<p>${esc(CONTINUATION_NOTE)} Use <code>--no-auto-continue</code> to skip retries. <a href="/docs/coding-agent-outage-and-cross-vendor-failover">Diagnose a stopped session</a>.</p>`,
     `<h2 class="section-title" id="forges">Check support across 10 Git forge families</h2>`,
+    `<p>${esc(LAND_WATCH)} Run <code>vapor land --no-merge</code> to follow checks without authorizing a merge. A new watch without <code>--no-merge</code> can authorize a merge.</p>`,
+    `<p>${esc(LAND_MERGE)} <code>${esc(LAND_MERGE_COMMAND)}</code>. ${esc(LAND_TARGET_NOTE)}</p>`,
     renderToStaticMarkup(createElement(ForgeTable)),
     renderLinksNav("CLI links", [
       ["Download Vapor", "/download"],

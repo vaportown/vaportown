@@ -317,10 +317,25 @@ try {
   assert.equal(await methods.locator("tbody tr").count(), 6);
   assert.match(await methods.innerText(), /fast_forward/);
   const article = await page.locator("main").innerText();
-  assert.match(article, /cannot upgrade a watch/);
+  assert.match(article, /Only --merge can upgrade a watch/);
+  assert.match(article, /vapor land --merge <url> --method squash/);
+  assert.match(article, /can join the first watch/);
+  assert.match(article, /allow_failure: true/);
+  assert.match(article, /one page of up to 100 jobs/);
   assert.match(article, /leaves a pull request in the merge queue/);
   await assertDesktopMarginNotes(page, "Multi-forge PR shepherd");
   await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
+
+  // Check both the first-ranked subscription and the tier that the host will accept.
+  await page.goto(`${origin}/blog/cross-platform-rust#host`);
+  const reserve = page.locator("main table").filter({ hasText: "Tier after the fuel check" });
+  await reserve.waitFor();
+  const results = await reserve.locator("tbody tr").evaluateAll((rows) =>
+    rows.map((row) => Array.from(row.cells, (cell) => cell.textContent.trim())),
+  );
+  assert.deepEqual(results, [["25 fuel (default)", "Standard", "B"], ["10 fuel", "Frontier", "A"]]);
+  assert.match(await page.locator("main").innerText(), /B ranks first in both runs/);
+  await assertNoOverflow(page, "Cross-platform launch example");
 
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
   for (const [slug, expectedHeading] of [

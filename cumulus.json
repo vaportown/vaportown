@@ -611,7 +611,7 @@
       "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Compare the home page, comparisons, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
     },
     "cli.landing": {
-      "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy. The watcher uses the named required checks, or waits for the same complete fallback set twice.",
+      "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy. The watcher uses the named required checks, or waits for the same complete fallback set twice. Omitting the target looks up the current branch. Local registration and cancellation can share a path and number across forges. GitLab can allow a failed job.",
       "sources": [
         {
           "repository": "vapor",
@@ -714,6 +714,35 @@
             "start": "pub fn parse_required(out: &str, stderr: &str) -> Result<Vec<String>, String> {",
             "end": "fn run_args<'a>(run: &'a str, repo: &'a str) -> [&'a str; 7] {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/land_cli.rs",
+          "range": {
+            "start": "fn pick(list: &[Value], target: Option<&(String, u64)>) -> Result<String, String> {",
+            "end": "const CANCEL_WAIT: Duration = Duration::from_secs(45);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/land_cli.rs",
+          "line": "let (r, pr, _) = resolve(target, repo).await?;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/landings.rs",
+          "range": {
+            "start": "pub fn landing_join(",
+            "end": "if new.upgrade_merge && new.merge {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs",
+          "range": {
+            "start": "pub(crate) fn parse_gitlab_jobs_as_checks(jobs_json: &str) -> Result<Vec<Check>, String> {",
+            "end": "pub(crate) fn parse_gitlab_mr_observation("
+          }
         }
       ],
       "mentions": [
@@ -732,9 +761,14 @@
         "stable list of checks",
         "two consecutive polls",
         "required checks",
-        "the same set of checks"
+        "the same set of checks",
+        "The forge hostname is absent",
+        "Both fail. Which job blocks the merge?",
+        "allow_failure counts as passing",
+        "They can share one local watch",
+        "can upgrade a watch"
       ],
-      "review": "Compare land --help with the parser and registrations. Check a fresh watch, a second session joining, and an explicit upgrade. Replay required and fallback check sets with the release fixtures. Compare notes on cancellation with the stored state.",
+      "review": "Compare land --help with the parser and registrations. Check a fresh watch, a second session joining, and an explicit upgrade. Replay required and fallback check sets with the release fixtures. Compare notes on cancellation with the stored state. Check the path and number used to join or cancel a watch, branch lookup without a target, and the treatment of jobs marked allow_failure on GitLab.",
       "maxAgeDays": 180
     },
     "cli.tracking": {
@@ -9082,6 +9116,74 @@
         "How to check whether a session started"
       ],
       "maxAgeDays": 90
+    },
+    "cli.selection": {
+      "statement": "With equal health, a five-hour reading of 90% affects the order. At 80% weekly use a subscription cannot take another Frontier session. The reserve and available fuel determine whether the request keeps that tier.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "pub fn new(provider: ProviderKind, cwd: impl Into<String>) -> Self {",
+            "end": "pub struct SessionOutcome {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "range": {
+            "start": "pub enum QuotaBucket {",
+            "end": "pub(crate) fn select_cross_provider_tier("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/health.rs",
+          "range": {
+            "start": "pub struct HealthAwareRankKey {",
+            "end": "#[cfg(test)]"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/fuel_governor.rs",
+          "range": {
+            "start": "pub const DEFAULT_WINDOW_CAPACITY_MICROFUEL: i64 = 100_000_000;",
+            "end": "pub fn modulate_family_order("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/lease.rs",
+          "range": {
+            "start": "pub fn acquire_with_governor(",
+            "end": "pub fn renew(&mut self, token: LeaseToken, now_secs: u64, ttl_secs: u64) -> bool {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/slot_switch.rs",
+          "range": {
+            "start": "fn fuel_governor_config_from_env() -> FuelGovernorConfig {",
+            "end": "pub(crate) fn drain_strategy_from_env() -> DrainStrategy {"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.25\";"
+        }
+      ],
+      "mentions": [
+        "weekly meters reset",
+        "Which subscription gets the session?",
+        "requests the Frontier tier",
+        "B ranks first in both runs",
+        "the fuel estimate",
+        "25 fuel (default)",
+        "10 fuel | Frontier",
+        "Five-hour allowance used"
+      ],
+      "review": "Run the two-subscription example through the release ranking, fuel, and lease functions. Hold weekly reset times equal. Check 89% and 90% short usage, then 79% and 80% weekly usage with both the default reserve and 10 fuel. Check the tier as well as the subscription. Compare the source, Markdown, feeds, and page."
     }
   }
 }

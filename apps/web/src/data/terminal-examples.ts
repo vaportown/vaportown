@@ -57,5 +57,7 @@ export const CLI_FIRST_SESSION = "vapor claude --no-auto-approve --approvals off
 export const CLI_LAUNCH_NOTE = `On a direct launch with CLI and host ${CLI_VERSION}, the client you name starts first. Default settings can approve the working directory and enable automatic permission review.`;
 
 export const LAND_WATCH = "After pushing, start the watch from your Vapor session.";
-export const LAND_MERGE = `With CLI and host ${CLI_VERSION}, you can authorize that watch to merge.`;
+export const LAND_MERGE = `With CLI and host ${CLI_VERSION}, you can authorize that watch to merge. Pass the reviewed change’s full URL to`;
+export const LAND_MERGE_COMMAND = "vapor land --merge <url>";
+export const LAND_TARGET_NOTE = "Without a target, Vapor asks GitHub for the pull request on the current branch. If two forges share a repository path and change number, manage those reviews on the forges. They can share one local watch.";
 export const REX_DISPATCH = 'vapor dispatch --provider codex "Check migration 17"';

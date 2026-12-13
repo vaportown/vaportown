@@ -229,7 +229,20 @@ try {
   assert.equal(await copyTerminal(page, startPanel.locator("figure").last()),
     "vapor claude --no-auto-approve --approvals off --permission-mode default");
   assert.match(await page.locator("#commands").innerText(), /vapor dispatch --provider codex "[^"\n]+"/);
-  assert.match(await page.locator("#forges").innerText(), /after pushing.+Vapor session.+vapor land --no-merge/is);
+  const watch = await page.locator("#forges").innerText();
+  assert.match(watch, /after pushing.+Vapor session.+vapor land --no-merge/is);
+  assert.match(watch, /vapor land --merge <url>/);
+  assert.match(watch, /authorize a merge\. Without a target/);
+  assert.match(watch, /one local watch\. Check how your forge/);
+  const pre = await page.request.get(new URL("/harness", base).href);
+  assert.ok(pre.ok());
+  const watchMarkup = await pre.text();
+  assert.match(watchMarkup, /vapor land --merge &lt;url&gt;/);
+  for (const version of [watch, watchMarkup]) {
+    assert.match(version, /pull request on the current branch/);
+    assert.match(version, /share one local watch/);
+    assert.match(version, /allow_failure counts as passing/);
+  }
   await start.focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Your sign-ins", exact: true }).getAttribute("aria-selected"), "true");
