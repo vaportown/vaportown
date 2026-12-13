@@ -416,7 +416,7 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.14.28 capture picker, importer, inbox, and confirmation against the 0.7.25 host. The picker accepts images, PDF, and text. Imported photos are redrawn, with a 24 MiB input limit. The phone and host enforce 256 KiB on the copy. Shortcut text is limited to 4 KiB. Share and send confirms the transfer. The host imports it into files before launch. The Swift fixtures cover attachment sizes, pairing changes, and inbox recovery. The phone watches kept the guide passages in HTML and Markdown and dropped eight unrelated browser references. In 192 extracted-text edits, every photo or copy size change reopened the claim and every browser cap change stayed quiet.",
+    "evidence": "Read the 0.14.28 capture picker, importer, inbox, and confirmation against the 0.7.26 host. The picker accepts images, PDF, and text. Imported photos are redrawn, with a 24 MiB input limit. ReviewedCapture.maximumBytes and the host MAX_BYTES both limit the copy to 256 KiB. Shortcut text is limited to 4 KiB. Share and send confirms the transfer. The host imports it into files before launch. The Swift fixtures cover attachment sizes, pairing changes, and inbox recovery. The phone watches kept the guide passages in HTML and Markdown and dropped eight unrelated browser references. In 192 extracted-text edits, every photo or copy size change reopened the claim and every browser cap change stayed quiet.",
     "fingerprint": "44bf93c4e2cea3ae457f83134011938f583d1157e996ac418d53ddd93b9e6708"
   },
   "mac.browser": {
@@ -926,7 +926,7 @@
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Chapter 51 has 954 receipts with 120,496 records and 116,667 priced. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format.",
+    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format.",
     "fingerprint": "8331a326b1c0ed946837bc3dea7f3706154810c0e23fd01fa78cb44b2d1a4258"
   },
   "trail.install": {
