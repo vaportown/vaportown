@@ -6,7 +6,7 @@ export {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, CanvasTexture, Color, DataTexture, DoubleSide,
   DynamicDrawUsage, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, Matrix4, Mesh, NearestFilter, NormalBlending, OrthographicCamera,
-  PerspectiveCamera, PlaneGeometry, RawShaderMaterial, RGBAFormat, Scene, TextureLoader,
+  PerspectiveCamera, PlaneGeometry, RawShaderMaterial, RGBAFormat, Scene, Texture, TextureLoader,
   Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, HalfFloatType, UnsignedByteType, FrontSide, GLSL3,
 } from 'three';
 export {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';

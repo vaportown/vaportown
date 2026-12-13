@@ -77,10 +77,11 @@ export function assetResponse(assets, origin, request) {
   if (url.origin !== origin || request.method() !== 'GET') return null;
   if (url.pathname === '/') return {
     contentType: 'text/html', body: '<!doctype html><canvas></canvas>',
-    headers: {'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'"},
+    headers: {'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'"},
   };
-  const body = url.pathname.endsWith('.mjs') && assets.get(url.pathname.slice(1));
-  return body ? {contentType: 'text/javascript', body: Buffer.from(body)} : null;
+  const photo = /^\/open\/(desk|pool)\.webp$/.test(url.pathname);
+  const body = (photo || url.pathname.endsWith('.mjs')) && assets.get(url.pathname.slice(1));
+  return body ? {contentType: photo ? 'image/webp' : 'text/javascript', body: Buffer.from(body)} : null;
 }
 
 async function withVisualizer(score, opts, origin, draw) {
@@ -105,7 +106,7 @@ async function withVisualizer(score, opts, origin, draw) {
       const {performance} = check(score);
       if (!performance.events.length) throw Error('Add notes to the score before rendering.');
       const canvas = document.querySelector('canvas');
-      const scene = createVisualizer(canvas, {reducedMotion: false});
+      const scene = createVisualizer(canvas, {exporting: true});
       scene.show(performance);
       scene.resize(width, height, scale);
       // A camera cut falls on a bar line. Close the shutter for its

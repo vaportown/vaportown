@@ -43,6 +43,26 @@ export const cssColour = ([r, g, b]) => `rgb(${Math.round(r * 255)} ${Math.round
 export const closed = hz => hz > 0 ? Math.min(1, Math.max(0, 1 - Math.log2(hz / 220) / Math.log2(11000 / 220))) : 0;
 export const opened = hz => hz > 0 ? Math.min(1, Math.max(0, Math.log2(hz / 60) / Math.log2(2500 / 60))) : 0;
 
+export function drum(lane) {
+  if (lane === 'k') return 0;
+  if (['s', 'sn', 'r', 'c', 'cl'].includes(lane)) return 2;
+  if (['h', 'o', 'p', 'rd', 'sh', 'cr', 'rb', 'tb'].includes(lane)) return 3;
+  return 1;
+}
+export function drumType(notes) {
+  const counts = [0, 0, 0, 0];
+  for (const note of notes) counts[drum(note.lane)]++;
+  const kind = counts.indexOf(Math.max(...counts));
+  return counts[kind] > notes.length*.65 ? kind : 1;
+}
+const families = {bass: 'Bass', pluck: 'Pluck', plucked: 'String', bowed: 'Bowed', keys: 'Keys', mallets: 'Mallet',
+  pad: 'Pad', lead: 'Lead', brass: 'Brass', winds: 'Wind', voice: 'Voice', field: 'Field'};
+export function partLabel(part, notes) {
+  if (part.inst === 'bell') return 'FM bell';
+  if (part.kind !== 'kit') return families[part.family] ?? part.name;
+  return ['Kick', 'Kit', 'Snare', 'Hats'][drumType(notes)];
+}
+
 // As in Vapor's session marks, each row stores three bits. Read the first
 // two from the outside in on both sides. The family sets the silhouette,
 // and the patch and part pick the crown, chin, and depth of each column.
@@ -72,5 +92,7 @@ export function avatar(part) {
       }
     }
   }
-  return {seed, phase: seed / 4294967296 * 2 * Math.PI, rows, cells, bass, drum, pad, lead, keys};
+  const bell = part.inst === 'bell';
+  const strings = !bell && ['pluck', 'plucked', 'bowed'].includes(part.family);
+  return {seed, phase: seed / 4294967296 * 2 * Math.PI, rows, cells, bass, drum, pad, lead, keys, strings, bell};
 }

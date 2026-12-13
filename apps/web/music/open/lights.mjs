@@ -3,6 +3,8 @@
 
 import {batch, unit} from './stage.mjs';
 import {tau, clamp, mix, smooth} from './motion.mjs';
+import {wallParts, wallPitches} from './score-stage.mjs';
+import {drum} from './part-art.mjs';
 
 // Point lights and trails are projected at their own depths. A light can
 // disappear behind a performer, wrap around it, and pass in front of it.
@@ -39,8 +41,18 @@ void main(){
     a=pow(1.-min(1.,p.x),1.4)*exp(-9.*p.y) + pow(1.-min(1.,p.y),2.)*exp(-15.*p.x);
   }else if(kind<3.5){
     a=1.-smoothstep(.37,.85,max(abs(local.x),abs(local.y)));
-  }else{
+  }else if(kind<4.5){
     a=(1.-smoothstep(.63,.96,r))*(.45+.47*smoothstep(.35,.78,r));
+  }else if(kind<5.5){
+    // An eight-point diffraction star with a hot core.
+    vec2 p=abs(local);
+    float shape=sqrt(p.x)+sqrt(p.y);
+    a=1.-smoothstep(.82,1.,shape);
+    a+=.49*exp(-7.*r-abs(p.x-p.y)*82.);
+    a+=.43*exp(-r*6.);
+  }else{
+    a=exp(-r*3.)*(1.-smoothstep(.58,1.,r));
+    a*=.71+.29*cos(9.*local.y+5.*cos(local.x*7.));
   }
   gl_FragColor=vec4(light.rgb,light.a*a);
 }`;
@@ -52,9 +64,10 @@ vec2 path(float u){
   vec2 p=mix(a0.xy,a1.xy,u);
   float s=sin(3.14159265*u);
   if(a4.x<.5){
-    // A wake spirals behind the player's two outer columns.
+    // A string between two fixed points. The harmonic bends differ for
+    // a pluck, a sustained oscillator, and a detuned copy.
     float phase=a1.z + u*a3.z;
-    p+=rot(a1.w)*vec2(0.,(a3.x+.052*sin(phase)+.014*sin(phase*1.9))*s);
+    p+=rot(a1.w)*vec2(0.,(a3.x+a3.y*(sin(phase)+a4.z*sin(phase*2.01)))*s);
   }else if(a4.x<1.5){
     p+=rot(a1.w)*vec2(0.,a3.x*s);
   }else{
@@ -70,9 +83,9 @@ void main(){
   vec2 d=path(u+.003)-path(u-.003);
   vec2 normal=vec2(-d.y,d.x)/max(length(d),.00001);
   across=position.y;
-  float f=a4.x<.5?pow(1.-u,1.2):max(0.,1.-abs(u-a3.w)*a4.w);
+  float f=a4.x<.5?.18+.59*pow(u,1.2)+.71*exp(-abs(u-a3.w)*13.):max(0.,1.-abs(u-a3.w)*a4.w);
   float depth=a0.z;
-  if(a4.x>1.5) depth*=1.-.28*sin((u-.5)*a3.z+a1.z);
+  if(a4.x>1.5) depth*=1.-a4.z*sin((u-.5)*a3.z+a1.z);
   gl_Position=project(p+normal*across*a0.w*(.59+.41*f),depth);
   light=a2;
   light.a*=f*smoothstep(0.,.09,u)*(1.-smoothstep(.92,1.,u));
@@ -103,8 +116,8 @@ function seed(n) {
 }
 
 export function lights(scene, uniforms) {
-  const points = batch(scene, 3, spriteVertex, spriteFragment, uniforms, 4, true, {...unit, depth: true});
-  const ribbons = batch(scene, 5, ribbonVertex, ribbonFragment, uniforms, 3, true, strip());
+  const points = batch(scene, 3, spriteVertex, spriteFragment, uniforms, 8, true, {...unit, depth: true});
+  const ribbons = batch(scene, 5, ribbonVertex, ribbonFragment, uniforms, 7, true, strip());
   const sparks = [], lines = [];
   // Bound the decoration even if a score stacks thousands of attacks in
   // one frame. Every note contributes to the part's light and motion.
@@ -121,7 +134,8 @@ export function lights(scene, uniforms) {
     const key = uniforms.keyLight.value.toArray(), fill = uniforms.fillLight.value.toArray();
     const {x: ox, y: oy} = uniforms.optics.value;
     const rush = shot.world === 'tunnel' ? .69 : shot.world === 'city' ? .42 : shot.world === 'iris' ? .21 : .03;
-    const travel = (rush * f.beat * .18 + f.rise * .19) * motion;
+    const speed = shot.location === 'hall' ? rush : .027;
+    const travel = (speed * f.beat * .18 + f.rise * .19) * motion;
     const t = f.t * motion;
     for (const [a, b, c, d, e] of dust) {
       const progress = (a + travel * (.72 + .28 * b)) % 1;
@@ -130,97 +144,118 @@ export function lights(scene, uniforms) {
       const x = ox + radius * Math.cos(angle), y = oy + radius * Math.sin(angle);
       if (Math.abs(x) > aspect * .68 || Math.abs(y) > 1) continue;
       const near = smooth(1.08, .37, z), blur = .0018 + near * e * .018;
-      const speed = (rush + f.rise) * motion;
-      const streak = speed * radius * .058 / z;
+      const streak = (speed + f.rise) * motion * radius * .058 / z;
       const light = (.02 + .68 * e ** 4) * smooth(0, .18, progress) * smooth(1, .94, progress);
       dot(x, y, z, blur + streak, blur, angle, b > .48 ? key : fill, light * (near > .1 ? .27 : .86), near > .1 ? 4 : 1);
     }
   }
-  function illuminate(p, f, shot, motion) {
+  function illuminate(p, f, motion, stage, walls, focus) {
     const {u, y, depth, size, player, icon, visibility, primary} = p;
     const {fx, energy, echo, room, strikes, voice} = player;
     const bright = visibility * (1 - fx.lowPass * .6);
-    const c = voice.colour.map(v => v * v * 2.8);
-    const phase = icon.phase, t = f.t * motion;
-    const beat = f.beat * motion, span = size * .5;
-    const strength = clamp(.1 + .71 * energy + room + echo);
-    dot(u, y, depth * 1.28, size * 1.1, size * .83, p.roll, c, bright * strength * .147);
+    const solo = focus == null || primary ? 1 : .11;
+    const c = voice.colour.map(v => v ** 2.6 * 3.);
+    const white = c.map(v => v + .64);
+    const phase = icon.phase, t = f.t * motion, span = size * .5;
+    const power = clamp(.12 + .65 * energy + room + echo);
+    dot(u, y, depth * 1.25, size, size*.86, p.roll, c, bright * power * .091);
     if (!motion) return;
-    const bend = Math.sin(phase + .47 * beat) * .14 + Math.sin(t * 2.6) * fx.phaser * .13 + Math.cos(t * 6.2) * fx.flanger * .073;
-    const {x: ox, y: oy} = uniforms.optics.value;
-    const road = shot.world === 'tunnel' || shot.world === 'city';
-    const targetX = road ? ox : u - shot.direction * (.33 + .43 * fx.width);
-    const targetY = road ? oy : y + bend;
-    const theta = Math.atan2(targetY - y, targetX - u);
-    const unison = (player.patch.unison ?? 1) - 1;
-    const copies = primary ? 2 + Number(fx.chorus > .05 || unison > 0) : 1;
-    for (const side of [-1, 1]) for (let i = 0; i < copies; i++) {
-      const x = u + span * side * .72, level = bright * strength * (primary ? .74 : .39) / (1 + i);
-      const curl = bend + side * (.043 + fx.dispersion * .05 + i * (.028 + fx.chorus * .062));
-      lines.push(x, y, depth * 1.25, .002 + size * .024,
-        targetX, targetY, phase - t * 3 + i * .52 + fx.frequency / 340, theta, ...c, level,
-        curl, 0, 5 + 6 * fx.fold + unison * .12, 0, 0, 0, 0, 1);
-    }
-    // Delay taps propagate sideways. A room return persists after the key
-    // releases. A cloud send breaks it into slower, freestanding grains.
+    const {x: ox, y: oy, z: width, w: height} = uniforms.hall.value;
+    const keyY = oy - .6*height;
+    const side = walls.indexOf(voice.index);
+    const wall = side >= 0 && stage.forPart(voice.index);
     const spread = .46 + room * (.54 + f.buses.space.size * .01) + .17 * fx.width;
-    for (const side of [-1, 1]) {
-      const tap = echo * bright * (1 + .88 * player.echoSide * side);
-      dot(u + span * spread * side, y, depth * .99, span * 1.31, span * .16, p.roll, c, tap * 1.32);
-      dot(u + span * 1.38 * side, y, depth * 1.23, span * 1.9, span * .76, p.roll, c, room * bright * .32);
+    for (const hand of [-1, 1]) {
+      const tap = echo * bright * (1 + .88 * player.echoSide * hand);
+      dot(u + span * spread * hand, y, depth * .99, span * 1.31, span * .16, p.roll, c, tap * 1.32);
+      dot(u + span * 1.38 * hand, y, depth * 1.23, span * 1.9, span * .76, p.roll, c, room * bright * .32);
     }
-    if (primary || icon.pad || fx.ring > .1) {
-      const length = 1.64 + fx.ring * 2.3 + clamp(energy) * .95;
-      const alpha = .14 + strength * .81 + echo;
-      const spin = beat * (icon.pad ? -.48 : .85) + phase + Math.sin(phase + t) * fx.rotary;
-      const angle = p.roll + .28 * Math.sin(phase + .21 * t) + player.height * .26;
-      for (const side of [-1, 1]) {
-        const phi = spin + (side > 0 ? Math.PI : 0);
-        lines.push(u, y, depth, size * .014 + .0016,
-          span * (1.28 + .14 * echo + fx.ringHz * fx.ring * .00024), .49 + .21 * Math.sin(t + phase), phi, angle,
-          ...c, alpha * bright, 0, 0, length, .8, 2, fx.fold, phase, 1.19);
+    const arc = (x,y,z,r,h,thickness,alpha,tilt=0,curl=0) => {
+      if (alpha > .004 && lines.length < ribbonLimit) {
+        lines.push(x,y,z,thickness,r,h,0,tilt,...c,alpha,0,0,tau,.5,2,curl,.0,.11);
+      }
+    };
+    if (primary && (fx.ring > .05 || icon.pad || icon.bass)) {
+      for (let j = 0; j < 3; j++) {
+        const spin = p.roll + .31 * Math.sin(phase + .21*t + j*.3) + .18*player.height;
+        const radius = span*(1.35+.11*j+.11*energy+fx.ringHz*fx.ring*.00025);
+        const light = bright*(.25+power)*(.3+fx.ring)*(1-j*.22);
+        arc(u,y,depth*1.2,radius,.64+.29*fx.width,.0028+size*.004,light,spin,fx.ring*.16);
       }
     }
-    // A held chord has several independent lights. Pitch class picks an
-    // angle, register sets the orbit, and slides travel between positions.
-    const tonic = f.chord?.root;
     for (const s of strikes) {
       if (sparks.length >= sparkLimit || lines.length >= ribbonLimit) break;
-      const percussion = s.lane != null;
-      const root = (s.pitch / 12) * tau + phase;
-      if (!percussion && s.held > .01) {
-        const a = root + t * .56;
-        const radius = span * (1.28 + .46 * clamp((s.pitch - 25) / 70));
-        const x = u + radius * Math.cos(a), py = y + radius * Math.sin(a);
-        const glow = s.held * s.vel * fx.level * bright;
-        const width = Math.max(.0019, size * (primary ? .012 : .022));
-        dot(x, py, depth * .88, width, width, a, c, glow * 1.8, 1);
-        dot(x, py, depth * .89, width * 4, width * 4, a, c, glow * .24);
-        if (Math.round(s.pitch) % 12 === tonic) dot(x, py, depth * .87, width * 8, width * 5, p.roll, c, glow, 2);
+      const percussion = voice.part.kind === 'kit';
+      const lane = percussion ? drum(s.lane) : -1;
+      const kick = lane === 0, snare = lane === 2;
+      const x = ox + width*(percussion ? stage.deck.pads[lane] : stage.deck.at(s.pitch));
+      const hit = s.vel * Math.max(s.held*.37, s.hit) * fx.level * solo;
+      const charge = hit * (primary ? 1 : .69) * (1 - fx.lowPass*.64);
+      const age = clamp(s.age / .46), ease = 1 - (1 - age) ** 3;
+      const flash = s.vel*(1-age)**2 * solo;
+      // A key transfers light to the instrument playing it. Stereo delay
+      // and unison make displaced copies with their own detuned strings.
+      if (primary && !percussion && s.age < s.held + .33) {
+        const anchor = u + (icon.strings ? (Math.round(s.pitch)%11 - 5)*.0698*size : .04 * size * fx.pan);
+        const peg = y - size*(icon.strings ? .576-.164*((Math.round(s.pitch)%11 - 5)/5)**2 : .31);
+        const theta = Math.atan2(keyY - peg, x - anchor);
+        const count = 1 + Number(fx.chorus > .05 || (player.patch.unison ?? 1) > 1);
+        const amplitude = (icon.strings ? .046 : .012)*s.vel*(s.held*.52+flash);
+        const level = bright*clamp(charge+flash*.63);
+        for (let i=0; i<count; i++) {
+          const curl = i ? (.046+.16*fx.chorus) : fx.pan*.029;
+          const phase = (icon.strings ? s.age*67 : t*5)+i*1.31+fx.frequency*.007;
+          lines.push(anchor, peg, depth*1.14, i ? .0037 : .0052,
+            x, keyY, phase, theta, ...c, level*(i ? .28 : .94),
+            curl, amplitude, 5+s.pitch*.11+fx.fold*9, 1-ease, 0, 0, fx.ring+.24, 1);
+        }
+      }
+      const gleam = .48*flash+.69*charge;
+      const scale = (percussion ? .099 : .053) * (.38 + .71*clamp(gleam));
+      dot(x,keyY,.8,scale,scale*.91,0,c,charge*.92);
+      dot(x,keyY,.78,scale*1.8,scale*.09,0,c,charge*.63);
+      dot(x,keyY,.77,scale*.59,scale*.91,p.roll*.44,white,gleam*.94,5);
+      if (wall) {
+        const wx = ox + width*(side ? 1 : -1);
+        for (const pitch of wallPitches(voice, s.pitch, fx)) {
+          if (pitch == null) continue;
+          const wy = oy + .256*height*(percussion ? wall.pads[lane] : wall.at(pitch));
+          dot(wx,wy,.88,.085,.043,0,c,charge*.64);
+          dot(wx,wy,.82,.053,.028,-p.roll,white,gleam,5);
+        }
       }
       if (s.age > .46) continue;
-      const age = s.age / .46, ease = 1 - (1 - age) ** 3;
-      const drum = ['k', 's', 'sn', 'c'].includes(s.lane);
-      const flash = s.vel * bright * (1 - age) ** 2;
-      if (drum || primary && !percussion) {
-        const radius = span * (.94 + (drum ? 1.85 : .72) * ease);
-        lines.push(u, y, depth * 1.12, .0024 + size * .011, radius,
-          drum ? .83 : .92, root, p.roll, ...c, flash * .89, 0, 0, tau, .5, 2, fx.ring, phase, 1.1);
+      if (kick) {
+        // A circular pressure front behind the band, and two expanding
+        // outlines on the pad. The mirror distorts at the same instant.
+        const r = .055 + .533*(1-(1-age)**1.6);
+        const {x: cx, y: cy} = uniforms.optics.value;
+        arc(cx,cy,3.7,r,1,.0054,flash*1.38);
+        arc(cx,cy,3.72,r*.89,1,.0032,flash*.72);
+        arc(x,keyY,.93,.025+.14*ease,.64,.0048,flash);
+      } else if (primary && (snare || icon.bass)) {
+        arc(u,y,depth*1.18,span*(.78+ease*.82),.89,.0041,flash,p.roll,fx.dispersion);
       }
       const cloud = f.buses.cloud;
-      const n = (drum ? 19 : percussion ? 5 : primary ? 17 : 7) + Math.floor(s.cloud * (9 + cloud.dens * .19));
-      for (let j = 0; j < n; j++) {
-        const index = (s.index * 32 + j) * 3 + icon.seed;
-        const a = seed(index), b = seed(index + 1), r = seed(index + 2);
-        const theta = root + tau * a, drift = Math.sin(phase + r * tau + 4 * age);
-        const distance = span * (.76 + ease * (.52 + b * 1.36));
-        const x = u + Math.cos(theta) * distance + age * age * drift * size * s.cloud * (.5 + cloud.spread * .01);
-        const py = y + Math.sin(theta) * distance + age * (.38 * fx.lift - .21 * age + s.cloud * cloud.pitch * .05) * span;
-        const z = depth * (.91 + (r - .5) * age * .33);
-        const width = .0013 + (.015 + .018 * fx.crush) * size * b;
-        const stretch = (percussion ? .009 : .004) * b * (1 - ease);
-        dot(x, py, z, width + stretch, width * .72, theta, c, flash * (.51 + b), fx.crush > .15 ? 3 : 1);
-        if (a < .14) dot(x, py, z, width * 6, width * 3, theta, c, flash * .52, 2);
+      const n = (kick || snare ? 28 : percussion ? 4 : primary ? 22 : 8) + Math.floor(s.cloud*(13 + cloud.dens*.3));
+      for (let j=0; j<n; j++) {
+        const index = (s.index*64+j)*3+icon.seed;
+        const a = seed(index), b = seed(index+1), r = seed(index+2);
+        const atKey = j%3 !== 0 || !primary;
+        const theta = atKey ? .29+a*(Math.PI-.58) : tau*a;
+        const distance = atKey ? ease*(.029+b*(percussion ? .143 : .093)) : span*(.68+ease*(.86+b*.96));
+        const drift = Math.sin(phase+r*tau+4*age);
+        const px = (atKey ? x : u) + Math.cos(theta)*distance + age*age*drift*.21*s.cloud*(.5 + cloud.spread*.01);
+        const py = (atKey ? keyY : y) + Math.sin(theta)*distance + age*(.38*fx.lift-.32*age+s.cloud*cloud.pitch*.05)*.14;
+        const z = atKey ? .75 : depth*(.91+(r-.5)*age*.33);
+        const w = .0016 + (.004+.007*fx.crush)*b;
+        const stretch = (snare ? .039 : percussion ? .014 : .006)*b*(1-ease);
+        dot(px,py,z,w+stretch,w*.71,theta,c,flash*(.53+b),fx.crush>.15 ? 3 : 1);
+        if (a < .116) dot(px,py,z,w*5,w*3,theta,white,flash*.66,5);
+      }
+      if (!percussion && room > .008) {
+        const rise = age*.152 + fx.room*.022;
+        dot(x+.032*Math.sin(phase+age*4.),keyY+rise,1.1,.036+.048*ease,.061+ease*.072,0,c,room*(1-age)*.27,6);
       }
     }
   }
@@ -247,10 +282,11 @@ export function lights(scene, uniforms) {
     }
   }
   return {
-    draw(places, frame, shot, aspect, motion) {
+    draw(places, frame, shot, aspect, motion, stage, focus) {
       sparks.length = lines.length = 0;
       air(frame, shot, aspect, motion);
-      for (const p of places) illuminate(p, frame, shot, motion);
+      const walls = wallParts(places);
+      for (const p of places) illuminate(p, frame, motion, stage, walls, focus);
       if (motion) relay(places, frame);
       if (lines.length > ribbonLimit) lines.length = ribbonLimit;
       points.set(sparks); ribbons.set(lines);

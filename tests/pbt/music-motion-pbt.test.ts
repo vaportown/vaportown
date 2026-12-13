@@ -144,10 +144,86 @@ test('chop repeats the first slice of the last beat, cut mutes half, and brake s
 });
 
 test('empty scores have no frame and a rest stays silent until the first strike', () => {
-  assert.equal(arrange(music.check('v19.Empty').performance, music).at(0), null);
+  const empty = arrange(music.check('v19.Empty').performance, music);
+  assert.equal(empty.at(0), null);
+  assert.deepEqual(empty.window(empty.at(0), 1, 4), []);
   const {at} = play('tempo=120/p:filament/A=chords:C;p:..../B=chords:F;p:.F4..');
   assert.equal(at(2.49).players[0].energy, 0);
   assert.ok(at(2.5).players[0].energy > 0);
+});
+
+test('a note window matches a full scan of played times across a tempo change and after seeks', () => {
+  fc.assert(fc.property(bpm, bpm, fraction, fraction, fraction, fc.nat(1000), (a, b, u, past, ahead, seed) => {
+    const score = `v19.Timing/tempo=${a}/human=100/seed=${seed}/p:filament.lag70.apan44_2.stut32_80.trem60_16/` +
+      'dr:k909/pad:prism.gate100.lag315/' +
+      `A=chords:C;p:C4-pD4-;dr.k:xxxx;pad:x;into:rise/B=tempo:${b};chords:F;p:F4.A4.;dr.h:.xxx`;
+    const {performance, warnings} = music.check(score);
+    assert.deepEqual(warnings, []);
+    const song = arrange(performance, music), boundary = 240 / a;
+    const beat = (t: number) => t < boundary ? t * a / 60 : 4 + (t - boundary) * b / 60;
+    const time = u * (song.seconds + 1), frame = song.at(time);
+    near(song.beatAt(time), beat(time));
+    near(song.beatAt(song.seconds + 1), 8 + b / 60);
+    const expected = performance.events.filter(e => !performance.parts[e.part].hidden &&
+      song.beatAt(e.t + e.d) >= frame.beat - past && song.beatAt(e.t) <= frame.beat + ahead);
+    const rows = song.window(frame, past, ahead);
+    assert.equal(rows.length, expected.length);
+    for (const [i, {voice, index, note, start, end, fx}] of rows.entries()) {
+      const e = expected[i];
+      assert.equal(note, voice.notes[index]);
+      assert.deepEqual([note.t, voice.index, note.pitch], [e.t, e.part, e.pitch]);
+      near(start, beat(e.t) - beat(time));
+      near(end, beat(e.t + e.d) - beat(time));
+      assert.deepEqual(fx, song.at(e.t).players[e.part].fx);
+    }
+    song.window(song.at(song.seconds), 2, 0);
+    song.window(song.at(0), 0, 2);
+    assert.deepEqual(song.window(song.at(time), past, ahead), rows);
+    const strike = song.voices[0].notes[0];
+    assert.ok(song.window(song.at(strike.t), 0, 0).some(row => row.note === strike && row.start === 0));
+  }));
+});
+
+test('a held chord crosses the tempo boundary and outlasts the shorter notes after it', () => {
+  const song = play('tempo=120/p:prism.gate100/A=chords:C;p:x;p.lag:1500/B=tempo:240;chords:G;p:' + 'G4'.repeat(32));
+  const chord = song.window(song.at(3.1), .05, .2);
+  assert.equal(new Set(chord.map(row => row.pitch)).size, 3);
+  for (const {start, end} of chord) {
+    near(start, -5.4);
+    near(end, 1.6);
+  }
+});
+
+test('incoming notes carry the effects at the delayed attack and follow the sounding glide', () => {
+  const song = play('tempo=120/p:filament.vib0.port180.lag300.gate100/A=chords:C;p:.......C4;p.stut:8;p.trem:60/' +
+    'B=tempo:60;chords:F;p:F4-pG4-;p.stut:16_25;p.trem:20~100_8;p.apan:45_1;p.duck:55;p.disp:70_300~700');
+  const defaults = song.at(0).players[0].fx;
+  assert.deepEqual([defaults.tremRate, defaults.stutDepth], [2, 1]);
+  const [first, , glide] = song.window(song.at(1), 0, 5);
+  const {tremDepth, tremRate, stutDepth, stutRate, apanDepth, duckDepth, frequency} = first.fx;
+  near(tremDepth, .21);
+  near(frequency, 305);
+  assert.deepEqual([tremRate, stutDepth, stutRate, apanDepth, duckDepth], [2, .25, 4, .45, .55]);
+  const attack = song.at(first.note.t);
+  assert.equal(song.window(attack, 0, 0)[0].start, 0);
+  assert.deepEqual(first.fx, attack.players[0].fx);
+  assert.equal(glide.pitch, glide.note.glideFrom);
+  near(glide.fx.tremDepth, .66);
+  const held = song.at(glide.note.t + .08);
+  const [moving] = song.window(held, 0, 0);
+  near(moving.pitch, held.players[0].pitch);
+  assert.ok(moving.pitch > glide.pitch && moving.pitch < glide.note.pitch);
+});
+
+test('dense windows keep the nearest strikes and prefer the played side on a tie', () => {
+  const song = play('tempo=120/dr:k909/A=bars:256;dr.h:xxxxxxxxxxxxxxxx');
+  const rows = song.window(song.at(256), 512, 512);
+  assert.equal(rows.length, 2048);
+  assert.equal(rows[0].start, -256);
+  assert.equal(rows[1024].start, 0);
+  assert.equal(rows.at(-1).start, 255.75);
+  const {tremDepth, tremRate, stutDepth, stutRate, apanDepth, duckDepth} = rows[0].fx;
+  assert.deepEqual([tremDepth, tremRate, stutDepth, stutRate, apanDepth, duckDepth], [0, 0, 0, 0, 0, 0]);
 });
 
 test('a strike lights up before the body moves and every pitch in a held chord survives', () => {

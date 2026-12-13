@@ -503,8 +503,10 @@ async function run() {
     await page.waitForSelector('main[data-view=avatars]');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'avatars');
     assert.equal(await page.locator('#parts button svg:visible').count(), parts);
+    assert.equal(await page.locator('#parts button em:visible').count(), parts);
     assert.equal(await page.locator('.words:visible, #live-score:visible').count(), 0);
     await page.locator('#parts button').first().click();
+    assert.ok(await page.locator('#parts button[aria-pressed=true] small').isVisible());
     await image(page, '01-avatars.png');
     await tap(page, 'watch');
     assert.equal(await page.locator('.hud.bottom').isVisible(), false);

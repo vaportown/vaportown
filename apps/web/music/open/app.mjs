@@ -6,7 +6,7 @@
 import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {avatar, cssColour} from './part-art.mjs';
+import {avatar, cssColour, partLabel} from './part-art.mjs';
 import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
@@ -284,11 +284,13 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
 
 function drawParts() {
   const colours = roll.colours(), list = $('parts');
+  const drums = performance_.parts.map(() => []);
+  for (const event of performance_.events) if (event.lane) drums[event.part].push(event);
   list.replaceChildren(...performance_.parts.filter(part => !part.hidden).map(part => {
     const item = document.createElement('li'), button = document.createElement('button');
     button.type = 'button'; button.dataset.part = String(part.index); button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--part', cssColour(colours[part.index]));
-    button.innerHTML = '<b></b><span></span><small></small>';
+    button.innerHTML = '<b></b><span></span><small></small><em></em>';
     const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     mark.setAttribute('viewBox', '0 0 5 5');
     mark.setAttribute('aria-hidden', 'true');
@@ -298,6 +300,7 @@ function drawParts() {
     mark.append(face);
     button.firstChild.append(mark);
     button.children[1].textContent = part.id; button.title = part.name;
+    button.children[3].textContent = partLabel(part, drums[part.index]);
     button.onclick = () => {
       focus = focus === part.index ? null : part.index;
       roll.focus(focus);

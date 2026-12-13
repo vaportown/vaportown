@@ -1,0 +1,193 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import {clamp, mix, pitchAt} from './motion.mjs';
+import {drum} from './part-art.mjs';
+
+// Width and opening of the lip outline. The wave engine morphs adjacent
+// vowels over a fraction of the note, capping the source duration at 1.2 s.
+const lips = {a: [1.31,.65], e: [1.51,.36], i: [1.57,.17], o: [.81,.61], u: [.57,.33], m: [.92,0]};
+export function mouth(patch, duration, age, level) {
+  const vowels = patch.vowels?.length ? patch.vowels : ['a'];
+  const length = Math.max(.0001, (patch.vowelGlide ?? .35) * Math.min(1.2, duration));
+  const at = clamp(age / length) * (vowels.length - 1), index = Math.floor(at);
+  const a = lips[vowels[index]] ?? lips.a, b = lips[vowels[index + 1]] ?? a;
+  const width = mix(a[0], b[0], at - index), height = mix(a[1], b[1], at - index);
+  return {width: mix(.93, width, level), height: height * level};
+}
+
+// The keyboard, drum pads and two enlarged scores all have the same zero:
+// the silver bridge. The approach is measured in played quarter notes.
+export const reach = 6;
+export const keyEdge = .723;
+const black = [false, true, false, true, false, false, true, false, true, false, true, false];
+const degree = [0, .5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+const natural = pitch => Math.floor(pitch / 12) * 7 + degree[(pitch % 12 + 12) % 12];
+function keyboard(low, high, edge) {
+  // Leave at least two octaves under a single note. Start and end
+  // on a white key so the black keys always straddle a seam.
+  const middle = Math.floor((low + high) / 2);
+  low = Math.min(Math.floor(low) - 1, middle - 12);
+  high = Math.max(Math.ceil(high) + 1, middle + 12);
+  if (black[(low % 12 + 12) % 12]) low--;
+  if (black[(high % 12 + 12) % 12]) high++;
+  const width = edge * 2 / (natural(high) - natural(low) + 1);
+  function at(pitch) {
+    const i = Math.floor(pitch);
+    const pos = mix(natural(i), natural(i + 1), pitch - i);
+    return Math.min(edge, Math.max(-edge, -edge + (pos - natural(low) + .5) * width));
+  }
+  const keys = [];
+  for (let pitch = low; pitch <= high; pitch++) {
+    const sharp = black[(pitch % 12 + 12) % 12];
+    keys.push({x: at(pitch), pitch, sharp, width: width * (sharp ? .59 : 1)});
+  }
+  keys.sort((a, b) => Number(a.sharp) - Number(b.sharp));
+  return {at, keys, width};
+}
+
+const pads = [-.931, -.793, .793, .931];
+const defaultRange = [48, 72];
+
+// A wet sine multiplied by a second sine yields a pair of sidebands.
+// Keep the original pitch underfoot. The wall plots the frequencies
+// you hear, including their fractional positions between the keys.
+export function sidebands(pitch, hz) {
+  const f = 440 * 2 ** ((pitch - 69) / 12);
+  return [Math.abs(f - hz), f + hz].map(n => n >= 16 && n <= 20000 ? 69 + 12 * Math.log2(n / 440) : null);
+}
+
+export function wallPitches(voice, pitch, fx) {
+  return voice.part.inst === 'sine' && fx.ring >= .75 ? sidebands(pitch, fx.ringHz) : [pitch];
+}
+
+export function wallTraces(bar, fx) {
+  const pitches = wallPitches(bar.voice, bar.pitch, fx);
+  if (pitches.length === 1) return [bar];
+  return pitches.flatMap((pitch, band) => pitch == null ? [] : [{...bar, pitch, band,
+    curve: bar.curve?.map(point => ({offset: point.offset,
+      pitch: sidebands(point.pitch, point.ringHz ?? fx.ringHz)[band] ?? pitch})),
+  }]);
+}
+
+// Split a chord's unisons at their original onset. A neighbouring part
+// releasing early must not move the rest of a held note across the key.
+function unisons(voices) {
+  const groups = new Map(), slots = new WeakMap();
+  for (const {part, notes} of voices) for (const note of notes) {
+    const key = part.kind === 'kit' ? -1 - drum(note.lane) : (note.pitch ?? 60) + 128;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const attacks = groups.get(key), prior = attacks.get(note.t);
+    if (!prior) attacks.set(note.t, note);
+    else if (Array.isArray(prior)) prior.push(note);
+    else attacks.set(note.t, [prior, note]);
+  }
+  for (const group of groups.values()) for (const notes of group.values()) {
+    if (!Array.isArray(notes)) continue;
+    notes.forEach((note, i) => slots.set(note, {offset: (i+.5)/notes.length-.5, width: 1/notes.length}));
+  }
+  return slots;
+}
+
+// Fixed ranges over the song prevent a modulation or an octave jump from
+// silently remapping a pitch. Walls magnify one instrument at a time.
+export function scoreStage(song) {
+  const bounds = new Map(), ranges = [];
+  for (const {index, notes, part, tables} of song.voices) {
+    if (part.kind === 'kit' || !notes.length) continue;
+    let lo = Infinity, hi = -Infinity, bottom = Infinity, top = -Infinity;
+    for (const note of notes) {
+      lo = Math.min(lo, note.pitch);
+      hi = Math.max(hi, note.pitch);
+      if (part.inst === 'sine') {
+        const ring = tables[note.section].get('ring')?.ramp;
+        if (ring?.[0]?.some(v => v >= 75)) {
+          for (const hz of ring[1] ?? [317]) {
+            for (const pitch of sidebands(note.pitch, Math.min(12000, Math.max(0,hz)))) {
+              if (pitch == null) continue;
+              bottom = Math.min(bottom, pitch);
+              top = Math.max(top, pitch);
+            }
+          }
+        }
+      }
+    }
+    if (!Number.isFinite(lo + hi)) continue;
+    const range = [Math.max(-12, lo), Math.min(144, hi)];
+    ranges.push(range);
+    bounds.set(index, keyboard(Math.min(range[0], bottom), Math.max(range[1], top), 1));
+  }
+  const [lo, hi] = ranges.length ? [Math.min(...ranges.map(r => r[0])), Math.max(...ranges.map(r => r[1]))] : defaultRange;
+  const deck = keyboard(lo, hi, keyEdge);
+  deck.pads = pads;
+  const kit = {keys: [], pads: [-.75, -.25, .25, .75], width: .5};
+  const slots = unisons(song.voices);
+  return {deck, slots, forPart: i => bounds.get(i) ?? kit};
+}
+
+export function timbre(patch) {
+  if (patch.engine === 'fm') return 4;
+  return {sine: 0, tri: 1, saw: 2, pulse: 3}[patch.osc?.[0]?.wave] ?? 5;
+}
+
+// Instruments being featured stay on their own walls through a pan sweep.
+// When there is one soloist, give the opposite wall to the accompaniment.
+export function wallParts(places) {
+  const playing = places.filter(p => !p.trailing);
+  if (!playing.length) return [];
+  const lead = playing[0], second = playing[1]?.primary ? playing[1]
+    : playing.find(p => p.icon.bass && !lead.icon.bass)
+    ?? playing.find(p => p !== lead && !p.icon.drum) ?? playing[1];
+  return [lead, second].filter(Boolean).map(p => p.player.voice.index);
+}
+
+export function phrases(song, frame, motion) {
+  if (!motion) return [];
+  const delay = Math.max(.001, Math.min(2.9, frame.buses.echo.beats * frame.spb));
+  const taps = 3, past = frame.beat - song.beatAt(frame.t - taps * delay);
+  const rows = song.window(frame, Math.max(0, past), reach);
+  const bars = [], echoes = [];
+  for (const row of rows) {
+    const {note, voice, index, start, end, pitch, fx} = row;
+    const kit = voice.part.kind === 'kit', patch = voice.patches[note.section];
+    const level = clamp((note.vel ?? .7) ** (1 - fx.compression * .44) * fx.volume);
+    const target = note.pitch ?? 60;
+    const bar = {voice, note, index, fx, start: kit ? start - .083 : start, end: kit ? start + .083 : end, pitch, target, level,
+      pad: kit ? drum(note.lane) : -1, ring: !!note.ring, wave: timbre(patch), patch};
+    if (bar.end > 0) bars.push(bar);
+    if (kit || note.delay < .035) continue;
+    for (let tap = 1; tap <= taps; tap++) {
+      const time = song.beatAt(note.t + tap * delay) - frame.beat;
+      if (time > reach) break;
+      const gain = note.delay * Math.min(.95, clamp(frame.buses.echo.fb / 100)) ** (tap - 1);
+      if (gain < .035) break;
+      if (time >= 0) echoes.push({...bar, start: time, end: time + .106, pitch: target, level: gain,
+        echo: (frame.buses.echo.ping ?? true) ? (tap % 2 ? -1 : 1) : note.pan});
+    }
+  }
+  // Match the voice's portamento, bend and vibrato, including through a
+  // tempo change. Share the curve between the wall and the floor.
+  const budget = Math.max(1, Math.min(24, Math.floor(4096/Math.max(1,bars.length))));
+  for (const bar of bars) {
+    const {patch, note, start, end} = bar;
+    const glide = note.glideFrom != null && !!patch.glide;
+    const ring = bar.voice.part.inst === 'sine' && bar.voice.tables[note.section].get('ring');
+    const sweep = ring && ring.ramp[1]?.length > 1;
+    if (bar.pad >= 0 || !(glide || patch.bend || patch.vib || sweep)) continue;
+    const lo = Math.max(0, start), hi = Math.min(reach, end);
+    const steps = Math.min(budget, 8+Math.floor(6*(hi-lo)));
+    bar.curve = [];
+    for (let i = 1; i <= steps; i++) {
+      const offset = mix(lo, hi, (i/steps)**(glide ? 2 : 1));
+      const age = song.timeAt(frame.beat + offset) - note.t;
+      const point = {offset, pitch: pitchAt(note, patch, Math.max(0,age))};
+      if (sweep) {
+        const sec = song.sections[note.section], t = note.t + age;
+        const u = ring.scope === 'scene' ? (t - sec.start) / (sec.end - sec.start) : t / song.seconds;
+        point.ringHz = Math.min(12000, Math.max(0, mix(...ring.ramp[1], clamp(u))));
+      }
+      bar.curve.push(point);
+    }
+  }
+  return [...echoes, ...bars];
+}

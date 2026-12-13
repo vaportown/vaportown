@@ -8,7 +8,7 @@ import {createScoreView} from './score-view.mjs';
 
 const remembered = 'vapor-music-view';
 const labels = {
-  avatars: 'Instrument avatars. Each figure dances to one part. Pick a part to bring it forward, or drag to turn the view.',
+  avatars: 'Instrument avatars. Notes approach the keyboard and drum pads. The walls magnify individual parts. Pick a part to bring its player forward.',
   score: 'Score view. Time runs left to right through a fixed playhead. Chords, scenes and each part are drawn in their own lanes, with the effects on each part above it.',
   roll: 'Piano roll. Pitch runs across, time runs toward you, and a note sounds as it crosses the bright line. Each part has a colour; its effects are drawn on its notes.',
 };
@@ -134,10 +134,11 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
   const avatarKey = document.createElement('dl');
   avatarKey.className = 'avatar-key';
   for (const [name, action] of [
-    ['Part', 'Pick a part to bring its avatar forward. Pick it again to see the group.'],
-    ['Notes', 'Pitch lifts the figure. Louder hits send wider ripples through the scene.'],
-    ['Stereo', 'Pan moves a figure sideways. A line follows the notes the plucks trade.'],
-    ['Effects', 'Echo repeats the light. Reverb leaves a glow, and a cloud send scatters sparks.'],
+    ['Stage', 'Pick a part to bring its player and notes forward. Pick it again to see the group.'],
+    ['Notes', 'Pitch rises from left to right. A note sounds at the bright line. Each wall magnifies one part.'],
+    ['Instruments', 'Kicks send out rings. Plucks shake strings. Leads draw their wave, and bass moves the speakers.'],
+    ['Effects', 'Echo draws outlines. Drive heats the edges. Tremolo ripples, stutter cuts gaps, and reverb leaves a glow.'],
+    ['Edits', 'Chops split the picture. A tape brake stretches the lights. Turn on reduced motion on your device to hold the picture in place.'],
     ['Camera', 'Drag to turn the view. Double-click or press Home to reset it.'],
   ]) {
     avatarKey.append(Object.assign(document.createElement('dt'), {textContent: name}),

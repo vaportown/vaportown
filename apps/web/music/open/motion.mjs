@@ -53,17 +53,20 @@ function controls(table, {x: progress, total, beat, spb, sec, sinceKick}) {
   const amount = name => clamp(value(name) / 100);
   const send = name => Math.min(1.5, Math.max(0, value(name) / 100));
   const hz = (name, fallback) => Math.min(12000, Math.max(0, value(name, 1, fallback)));
-  const autopan = amount('apan') * Math.sin(tau * beat / ((value('apan', 1) || 2) * sec.beatsPerBar));
-  const trem = amount('trem') * (.5 - .5 * Math.cos(tau * beat * (value('trem', 1) || 8) / 4));
-  const step = value('stut') * beat / 4;
-  const stutter = step % 1 >= .5 ? clamp(value('stut', 1, 100) / 100) : 0;
+  const apanDepth = amount('apan'), duckDepth = amount('duck');
+  const tremDepth = amount('trem'), tremRate = table.has('trem') ? (value('trem', 1) || 8) / 4 : 0;
+  const stutRate = Math.max(0, value('stut') / 4), stutDepth = stutRate ? clamp(value('stut', 1, 100) / 100) : 0;
+  const autopan = apanDepth * Math.sin(tau * beat / ((value('apan', 1) || 2) * sec.beatsPerBar));
+  const trem = tremDepth * (.5 - .5 * Math.cos(tau * beat * tremRate));
+  const stutter = (stutRate * beat) % 1 >= .5 ? stutDepth : 0;
   const division = value('duck', 1), grid = division ? 4 / division : 0;
   const length = Math.max(.1, spb * .8);
   const since = grid ? (beat % grid) * spb : sinceKick;
-  const duck = amount('duck') * .88 * recover(since, grid ? Math.min(length, grid * spb * .95) : length);
+  const duck = duckDepth * .88 * recover(since, grid ? Math.min(length, grid * spb * .95) : length);
   const volume = Math.min(2, 10 ** (value('vol') / 20));
   return {
     level: volume * (1 - trem) * (1 - stutter) * (1 - duck), volume, duck, trem, stutter,
+    tremDepth, tremRate, stutDepth, stutRate, duckDepth, apanDepth,
     dip: duck * smooth(0, .045, since),
     pan: Math.min(1, Math.max(-1, value('pan') / 100 + autopan)), width: 2 * clamp(value('wide', 0, 100) / 200),
     lowPass: closed(value('lp')), highPass: opened(value('hp')), resonance: clamp(value('lp', 1) / 100),
@@ -77,7 +80,7 @@ function controls(table, {x: progress, total, beat, spb, sec, sinceKick}) {
   };
 }
 
-function pitchAt(e, patch, age) {
+export function pitchAt(e, patch, age) {
   let pitch = e.pitch ?? 60;
   if (e.glideFrom != null && patch.glide) {
     const start = 2 ** ((e.glideFrom - pitch) / 12);
@@ -86,6 +89,38 @@ function pitchAt(e, patch, age) {
   if (patch.bend) pitch += patch.bend * smooth(.5, 1, age / Math.max(.001, e.d));
   if (patch.vib) pitch += .01 * patch.vib * Math.sin(age * tau * (patch.vibRate ?? 5)) * clamp((age - (patch.vibDelay ?? 0)) / .3);
   return pitch;
+}
+
+// The score is sorted by played onset. Index end beats in a Fenwick tree
+// of prefix maxima, so a single sustained chord behind many short notes
+// does not force a scan of every intervening strike on each frame.
+function noteWindow(notes) {
+  // latest[i] covers the last (i & -i) notes of the first i entries.
+  const latest = new Float64Array(notes.length + 1);
+  for (let i = 1; i <= notes.length; i++) {
+    latest[i] = Math.max(latest[i], notes[i - 1].end);
+    const parent = i + (i & -i);
+    if (parent <= notes.length) latest[parent] = Math.max(latest[parent], latest[i]);
+  }
+  return (frame, pastBeats = 0, aheadBeats = 0) => {
+    if (!frame) return [];
+    const {beat, t} = frame, lo = beat - pastBeats, hi = beat + aheadBeats;
+    const past = [], future = [];
+    let right = through(notes, beat), left = right;
+    // Keep the 2,048 closest attacks in dense scores. A strike at the
+    // playhead goes first and a played note wins a tie with an incoming one.
+    while (past.length + future.length < 2048) {
+      while (left && notes[left - 1].end < lo) left -= latest[left] < lo ? (left & -left) : 1;
+      const a = notes[left - 1], b = notes[right];
+      const incoming = b && b.t <= hi && (!a || b.t - beat < beat - a.t);
+      if (!a && !incoming) break;
+      const {voice, index, t: start, end, fx} = incoming ? notes[right++] : notes[--left];
+      const note = voice.notes[index];
+      const pitch = pitchAt(note, voice.patches[note.section], Math.max(0, t - note.t));
+      (incoming ? future : past).push({note, voice, index, start: start - beat, end: end - beat, pitch, fx});
+    }
+    return past.reverse().concat(future);
+  };
 }
 
 // A lamp can flash on the sample. A body takes time to change direction.
@@ -170,11 +205,17 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
   const tables = effectTables(performance), colours = partColours(parts), buses = busLevels(describeBuses(track));
   const beats = sections.map(s => ({t: s.start, section: s}));
   const kick = events.filter(e => e.lane === 'k' && !parts[e.part].hidden);
-  const back = [], cymbals = [], effects = [];
-  const sceneAt = t => beats[Math.max(0, through(beats, t) - 1)].section;
+  const back = [], cymbals = [], effects = [], notes = [];
+  const sceneAt = t => beats[Math.max(0, through(beats, t) - 1)]?.section;
+  const beatIn = (sec, t) => sec.startBeat + (t - sec.start) / (60 / sec.tempo);
+  const beatAt = t => sections.length ? beatIn(sceneAt(t), t) : 0;
+  const timeline = sections.map(section => ({t: section.startBeat, section}));
+  function timeAt(beat) {
+    const sec = timeline[Math.max(0, through(timeline, beat) - 1)]?.section;
+    return sec ? sec.start + (beat - sec.startBeat) * (60 / sec.tempo) : 0;
+  }
   function timing(t, sec) {
-    const spb = 60 / sec.tempo;
-    return {sec, spb, beat: sec.startBeat + (t - sec.start) / spb,
+    return {sec, spb: 60 / sec.tempo, beat: beatIn(sec, t),
       sinceKick: t - (kick[through(kick, t) - 1]?.t ?? -Infinity),
       x: clamp((t - sec.start) / (sec.end - sec.start)), total: clamp(t / Math.max(seconds, .001))};
   }
@@ -185,6 +226,9 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
       return {...engines[patch?.engine]?.defaults, ...patch};
     }),
   }));
+  // A dense drum pattern often has one set of controls for the whole
+  // scene. Share it across attacks unless a ramp or the beat changes it.
+  const fixed = new Map();
   for (const e of events) {
     const v = cast[e.part];
     if (v.part.hidden || ['rise', 'rev', 'fall', 'imp', 'nz'].includes(e.lane)) effects.push(e);
@@ -194,9 +238,15 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
     // A send belongs to the sound entering the bus. The next scene can
     // change every knob while an earlier note's returns are still audible.
     // Use the played time here, including any lag across the scene boundary.
-    const time = timing(e.t, sceneAt(e.t));
-    const fx = controls(v.tables[time.sec.index], time);
+    const time = timing(e.t, sceneAt(e.t)), table = v.tables[time.sec.index];
+    if (!fixed.has(table)) {
+      const moving = ['trem', 'stut', 'apan', 'duck'].some(key => table.has(key))
+        || [...table.values()].some(({ramp}) => ramp.some(arg => arg?.length > 1));
+      fixed.set(table, moving ? null : controls(table, time));
+    }
+    const fx = fixed.get(table) ?? controls(table, time);
     const gain = fx.level * (e.vel ?? .7) ** (1 - .44 * fx.compression);
+    notes.push({voice: v, index: v.notes.length, t: time.beat, end: beatAt(e.t + e.d), fx});
     v.notes.push({...e, delay: gain * fx.delay, room: gain * fx.room, pan: fx.pan, cloud: fx.cloud});
     const echoSpan = 4 * Math.min(2.9, buses.echo.beats * time.spb);
     const patch = v.patches[e.section];
@@ -228,5 +278,5 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
     frame.players = voices.map(voice => voiceAt(voice, frame));
     return frame;
   }
-  return {at, voices, colours, sections, seconds, buses};
+  return {at, beatAt, timeAt, window: noteWindow(notes), voices, colours, sections, seconds, buses};
 }
