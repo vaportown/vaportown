@@ -147,9 +147,9 @@ export function mountOpenOceanStage(
   container.appendChild(mountEl);
 
   let weatherPayload: LocalWeatherPayload | null = null;
-  let overrideTimeHours: number | null = options.initialTimeHours ?? null;
-  let overrideWeather: SeasideWeatherOverride | null = options.initialWeather ?? null;
-  let overrideSeaState: SeasideSeaStateOverride | null = options.initialSeaState ?? null;
+  let overrideTimeHours: number | null = options.initialTimeHours ?? 19.65;
+  let overrideWeather: SeasideWeatherOverride | null = options.initialWeather ?? "cumulus";
+  let overrideSeaState: SeasideSeaStateOverride | null = options.initialSeaState ?? "breezy";
   let overrideRev = 0;
   let controlsOpen = false;
   let locBusy = false;
@@ -1007,6 +1007,16 @@ export function mountOpenOceanStage(
         const yRad = (yawDeg * Math.PI) / 180;
         const pRad = (pitchDeg * Math.PI) / 180;
 
+        const isCuratedSunset = overrideTimeHours !== null && Math.abs(overrideTimeHours - 19.65) < 0.05;
+        const sunsetAz = (-16 * Math.PI) / 180;
+        const sunsetEl = (8.2 * Math.PI) / 180;
+        const sunsetCos = Math.cos(sunsetEl);
+        const sunsetSunDir: readonly [number, number, number] = [
+          Math.sin(sunsetAz) * sunsetCos,
+          Math.sin(sunsetEl),
+          -Math.cos(sunsetAz) * sunsetCos,
+        ];
+
         metalEngine.render(
           liveSummary.params,
           {
@@ -1019,6 +1029,28 @@ export function mountOpenOceanStage(
             fovDeg,
           },
           simTimeSec,
+          isCuratedSunset
+            ? {
+                curatedSunDir: sunsetSunDir,
+                curatedTwilightFactor: 0.92,
+                curatedNightFactor: 0.04,
+                curatedExposureGain: 1.02,
+                cloudLabPreset: "cumulus",
+                cloudLabSeed: 18,
+                cloudLabDirect: [5.85, 1.92, 0.56],
+                cloudLabSky: [0.28, 0.22, 0.44],
+                cloudLabBounce: [0.14, 0.062, 0.058],
+                cloudLabRays: 1.75,
+                cloudLabHaze: 1.42,
+                cloudLabHalo: 1.38,
+              }
+            : {
+                cloudLabPreset:
+                  liveSummary.params.cloudFormation === "stratocumulus"
+                    ? "stratocumulus"
+                    : "cumulus",
+                cloudLabSeed: 18,
+              },
         );
 
         if (!firstDone) {

@@ -61,10 +61,10 @@ export const CLOUD_PRESETS: Record<CloudPresetId, CloudFormSpec> = {
     span: [11.6, 7.5, 11.6],
     center: 2.0,
     extinction: 34,
-    erosion: 1.38,
+    erosion: 1.44,
     density: 1.0,
-    eyeY: 0.95,
-    eyeZ: -9.4,
+    eyeY: 0.58,
+    eyeZ: -9.8,
     shear: 0.36,
     lift: 0.55,
     swirl: 0.32,
@@ -73,10 +73,10 @@ export const CLOUD_PRESETS: Record<CloudPresetId, CloudFormSpec> = {
     kind: 5,
     label: "Marine Deck",
     span: [21.0, 6.0, 21.0],
-    center: 3.1,
-    extinction: 20,
-    erosion: 1.32,
-    density: 0.96,
+    center: 3.0,
+    extinction: 22,
+    erosion: 1.36,
+    density: 0.98,
     eyeY: 0.35,
     eyeZ: 0.0,
     shear: 0.42,
@@ -788,12 +788,12 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
   if (blanket()) fog = 1.0 - (1.0 - fog) * (1.0 - smoothstep(7.0, 38.0, travel));
   vec3 rad = mix(sum, air * (1.0 - T), fog) + T * background;
 
-  // 3D volumetric air shafts in unoccupied air
+  // 3D volumetric air shafts in unoccupied air (always active for crepuscular rays)
   float len = min(23.0, travel);
-  if (len > 0.0 && rays > 0.0 && quality > 0) {
+  if (len > 0.0 && rays > 0.0) {
     float occluded = 0.0;
-    int n = quality == 2 ? 20 : 12;
-    for (int i = 0; i < 20; ++i) {
+    int n = quality >= 1 ? 22 : 14;
+    for (int i = 0; i < 22; ++i) {
       if (i >= n) break;
       vec3 q = eye + len * ((float(i) + jitter) / float(n)) * rd;
       vec2 interval = intersect(q, sun);
@@ -804,10 +804,10 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
     }
     float path = occluded * len / float(n);
     float strength = rays * haze * path;
-    float forward = pow(max(0.0, mu), 8.0);
-    rad *= exp(-min(1.37, strength * (0.079 + forward * 0.103) * (0.66 + 0.34 * T)));
-    rad += direct * rays * haze * (0.0003 + 0.0056 * forward)
-         * max(0.0, len - path) * exp(-0.086 * path);
+    float forward = pow(max(0.0, mu), 6.0);
+    rad *= exp(-min(1.28, strength * (0.072 + forward * 0.095) * (0.66 + 0.34 * T)));
+    rad += direct * rays * haze * (0.0006 + 0.0115 * forward)
+         * max(0.0, len - path) * exp(-0.084 * path);
   }
   return rad;
 }
@@ -866,18 +866,19 @@ vec3 denoise(vec2 uv, vec3 center) {
 vec3 lightShafts(vec2 uv, float noise) {
   vec2 ray = emitter - uv;
   float r = length(ray * vec2(resolution.x / resolution.y, 1.0));
-  if (shaft.r <= 0.0 || r > 0.96) return vec3(0.0);
-  float stop = min(0.99, 0.41 / max(r, 0.001));
+  if (max(shaft.r, max(shaft.g, shaft.b)) <= 0.0001 || r > 1.06) return vec3(0.0);
+  float stop = min(0.99, 0.52 / max(r, 0.001));
   float flux = 0.0;
   float lod = clamp(log2(resolution.y * 0.0018), 0.0, 3.0);
-  for (int i = 0; i < 20; i++) {
-    float t = (float(i) + noise) / 20.0;
-    vec2 p = uv + ray * (t * stop);
+  for (int i = 0; i < 24; i++) {
+    float t = (float(i) + noise) / 24.0;
+    vec2 p = clamp(uv + ray * (t * stop), vec2(0.002), vec2(0.998));
     float aperture = textureLod(imageTex, p, lod).a;
     float base = textureLod(imageTex, p, lod + 4.0).a;
-    flux += max(0.0, aperture - 0.83 * base) * (0.4 + t);
+    float beam = max(0.0, aperture - 0.74 * base) + aperture * 0.13 * exp(-3.6 * r);
+    flux += beam * (0.42 + t);
   }
-  return shaft * (flux / 20.0) * exp(-4.6 * r) * (1.0 - smoothstep(0.68, 0.96, r));
+  return shaft * (flux / 24.0) * exp(-3.0 * r) * (1.0 - smoothstep(0.70, 1.06, r));
 }
 
 void main() {
@@ -1227,12 +1228,16 @@ export function createVolumetricClouds(
       formKey = nextFormKey;
     }
 
-    // Rotate Three.js lightDir into Cloud Lab space
-    const cYaw = Math.cos(HERO_CLOUD_YAW_RAD);
-    const sYaw = Math.sin(HERO_CLOUD_YAW_RAD);
+    // Align hero cloud dynamically in front of the Sun/Moon (with a slight cleft offset for cumulus)
     const fx = params.lightDir.x;
     const fy = params.lightDir.y;
     const fz = -params.lightDir.z;
+    const dynamicCloudYaw =
+      Math.hypot(fx, fz) > 1e-4
+        ? Math.atan2(-fx, fz) + (spec.kind === 0 ? 0.042 : 0.0)
+        : HERO_CLOUD_YAW_RAD;
+    const cYaw = Math.cos(dynamicCloudYaw);
+    const sYaw = Math.sin(dynamicCloudYaw);
     tmpSunCloud.set(cYaw * fx + sYaw * fz, fy, -sYaw * fx + cYaw * fz).normalize();
 
     // Bind shared 3D volumes
@@ -1339,7 +1344,7 @@ export function createVolumetricClouds(
         : [((sequence * 0.754877666 + 0.5) % 1) - 0.5, ((sequence * 0.56984029 + 0.5) % 1) - 0.5],
       camBasis: camBasisArr,
       invProj: camera.projectionMatrixInverse.elements,
-      cloudYaw: HERO_CLOUD_YAW_RAD,
+      cloudYaw: dynamicCloudYaw,
       eye: [0, spec.eyeY, spec.eyeZ],
       zenith: params.rig.zenith,
       horizon: params.rig.horizon,
@@ -1378,13 +1383,13 @@ export function createVolumetricClouds(
     const inFront = tmpProj.z < 1.0 && tmpProj.z > -1.0;
     const edge = Math.min(emitterU, emitterV, 1 - emitterU, 1 - emitterV);
     const shaftEnergy = inFront
-      ? Math.min(1, Math.max(0, (edge + 0.15) * 4.5)) * params.rig.rays * params.rig.haze * params.rig.halo
+      ? Math.min(1, Math.max(0, (edge + 0.25) * 3.6)) * params.rig.rays * params.rig.haze * params.rig.halo
       : 0;
     const dRig = params.rig.direct;
     const shaftRgb = [
-      Math.sqrt(Math.max(0, dRig[0])) * shaftEnergy * 1.18,
-      Math.sqrt(Math.max(0, dRig[1])) * shaftEnergy * 1.18,
-      Math.sqrt(Math.max(0, dRig[2])) * shaftEnergy * 1.18,
+      Math.sqrt(Math.max(0, dRig[0])) * shaftEnergy * 1.68,
+      Math.sqrt(Math.max(0, dRig[1])) * shaftEnergy * 1.68,
+      Math.sqrt(Math.max(0, dRig[2])) * shaftEnergy * 1.68,
     ];
 
     // 5. Finish pass into Three.js outputTarget's underlying WebGLFramebuffer

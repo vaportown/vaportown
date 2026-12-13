@@ -657,6 +657,23 @@ it("indexes page twins and feeds without interpreting script text or unrelated X
   assert.deepEqual(passages("vocab.md", "Run vlint check")[0].signals, ["procedure"]);
 });
 
+it("separates the phone attachment limits from the browser output limits", () => {
+  const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
+  const watches: string[] = claims["ios.context"].mentions;
+  const covered = (text: string) => watches.some((phrase) => text.includes(phrase));
+  const browser = (limit: number) => "Cap snapshot and log outputs at " + limit + " KiB with disk spill";
+  const photo = (size: number) => "Choose an image up to " + size + " MiB, an unlocked PDF, or a UTF-8 text file.";
+  const copy = (size: number) => "The copy sent to the host must fit in " + size + " KiB.";
+  fc.assert(fc.property(fc.integer({ min: 1, max: 4096 }), (size) => {
+    for (const limit of [size, 24, 256]) {
+      assert.equal(covered(browser(limit)), false);
+      assert.equal(covered("The browser saved " + limit + " MiB of output."), false);
+      assert.equal(covered(photo(limit)), true);
+      assert.equal(covered(copy(limit)), true);
+    }
+  }));
+});
+
 it("keeps the buildlog fuel unit independent of capture totals and the price snapshot", () => {
   const doc = "buildlog.md";
   const read = (name: string) => readFileSync("apps/web/public/" + name, "utf8");

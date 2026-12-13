@@ -5,7 +5,7 @@
     "subtitle": "Live multi-slice velocity across nine Vapor repositories from Dec 4 through Dec 13, 2026: tokens, changed lines, pull requests, prompts, and hourly traffic.",
     "thesis": "The first indexed commit belongs to the terminal router on December 4. Over the next ten days, nine repositories took shape: Rust session routing, Mac and iPhone apps, a WebKit agent browser, diagrams, generative music, an agent forum, Vapor Trail usage measurement, and vapor.town. The record shows how the operator steered the agents, from rapid exchanges on the first day to longer agent runs later, set off by one-word approvals as often as by long written briefs, and which decisions became checks later changes had to pass.",
     "editorialVoice": "Write compactly and concretely. Connect each decision to what shipped and what later work can reuse. Keep measurements and public receipts beside the claim.",
-    "updatedAt": "2026-12-13T13:30:00Z"
+    "updatedAt": "2026-12-13T15:42:00Z"
   },
   "chapters": [
     {
@@ -7211,6 +7211,171 @@
       ],
       "editor": "Antigravity",
       "editedAt": "2026-12-13T13:30:00Z"
+    },
+    {
+      "id": "51-loop-detection-in-app-signin-and-01429",
+      "index": "51",
+      "title": "Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29",
+      "strategy": "Loop detection, 256 KiB browser output caps, in-app harness sign-in, and refreshed Trail pricing stopped runaway tool loops and removed Terminal detours.",
+      "narrative": [
+        "Mid-morning on Sunday added a sliding-window loop detector, a 4-way stream timeout taxonomy, Mission checkpoint reminders, and bash, zsh, and fish completions to vapor. Vapor for Mac shipped 0.14.29 with in-app harness sign-in, per-session Vapor Approve toggles, connection-checked controls, and Fuel-point review before disclosure. Vapor Browser capped snapshot and log output at 256 KiB with disk spill, while Vapor Trail refreshed reference rates to 2026-12-13 with an auto-refresh cache. On the web, vaportown filtered Vapor Approve judge sessions from Buildlog Fuel, defaulted daily logs to newest first, and shipped Cloud Lab volumetric clouds."
+      ],
+      "highlights": [
+        {
+          "label": "Loop detection and 4-way stream timeouts",
+          "detail": "Adds a sliding-window loop detector and four stream timeout classes in vapor-core.",
+          "repo": "vapor",
+          "sha": "c69754f59fb4cfde7f7137dc1a96f9c683f76f8d",
+          "prNumber": 407
+        },
+        {
+          "label": "In-app harness sign-in on Mac",
+          "detail": "Authenticates harnesses inside Vapor.app without opening Terminal and ships in Vapor 0.14.29.",
+          "repo": "vapor-mac",
+          "sha": "67bdda5dca65626dc3706417f87d9c338997e757",
+          "prNumber": 289
+        },
+        {
+          "label": "256 KiB output caps with disk spill",
+          "detail": "Caps Vapor Browser snapshot and log payloads at 256 KiB and spills larger responses to disk.",
+          "repo": "vapor-browser",
+          "sha": "e3d9845f268fb1145829db61cc296765f32a096e",
+          "prNumber": 76
+        },
+        {
+          "label": "Refreshed 2026-12-13 Trail pricing table",
+          "detail": "Updates models.dev reference rates to 2026-12-13 and adds an auto-refresh cache for Fuel estimates.",
+          "repo": "vapor-trail",
+          "sha": "9502c6527a3460f973d13bda5f53e8a76de71267",
+          "prNumber": 51
+        },
+        {
+          "label": "Judge-session filtering and repriced Buildlog Fuel",
+          "detail": "Excludes Vapor Approve judge sessions from prompt telemetry and reprices December 12 and 13 Fuel.",
+          "repo": "vaportown",
+          "sha": "f18d5e2bb1e580ebbd5e5cf4308a7befef1b9a3e",
+          "prNumber": 310
+        }
+      ],
+      "tags": [
+        "safety",
+        "macos",
+        "browser",
+        "fuel",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor",
+          "sha": "3b2c027015725f6edee41a0930354853bc90b3fd"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "c21463e1319fed5cfddd31bd5f268884cfee5fd9"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "551dfc5295bec4b8f1e965ca719d89191c490db6"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "df5b0b576741ea5dab928eea2e8b31530a9ce3d4"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "9501838af6b53fe1e032de7a19cfa602550c6500"
+        },
+        {
+          "repo": "vapor",
+          "sha": "22ddea6923812f1544e9843454eaac0b21ce5077"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "9c5e32a6b5829a6125a1539af9424741f1cdee0a"
+        },
+        {
+          "repo": "vapor",
+          "sha": "3e70c6a305dbdb43d020c7024366f4c1b0516c71"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a1168d50c5ffd448be34fd2b27669ab43f9fffbe"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "f57182470ae5b76be6671e923a7720d5b9bc51b1"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5e6aa2e0d5858355ae89969a29bb660920eceec8"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "67bdda5dca65626dc3706417f87d9c338997e757"
+        },
+        {
+          "repo": "vapor",
+          "sha": "2eea30fcffd7d327c4919f2aa2e9bfbbbc9e44bb"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "9502c6527a3460f973d13bda5f53e8a76de71267"
+        },
+        {
+          "repo": "vapor",
+          "sha": "9518e40b543ee9801a677fd3537f013d82dace7b"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "f93386058a9cd4902394c2fe0cb5e12068fa89aa"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f18d5e2bb1e580ebbd5e5cf4308a7befef1b9a3e"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "4ebe8b739caf0b39a98f0758ac94831ad75f7882"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c69754f59fb4cfde7f7137dc1a96f9c683f76f8d"
+        },
+        {
+          "repo": "vapor",
+          "sha": "2948a073c6bdf27dc9391e8636199af7b46b08ae"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "9ba6821b04f925864333b17813c43c6a4a544bf0"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "bd29a1edc2edf93e4db12f94b2993dec619036bf"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "e3d9845f268fb1145829db61cc296765f32a096e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "b69eeb053c74e5f656c22cfc46041365638e00f7"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "e22b5bb080bd053fb2794922042e91e977191de3"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "758b1f233b66fe24fccffcbb10f764f945634838"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "bf1c6b89d1d6369c6e6be919e5efa3efc993aa44"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-13T15:42:00Z"
     }
   ],
   "habits": [

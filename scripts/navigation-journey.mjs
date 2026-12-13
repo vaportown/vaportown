@@ -46,8 +46,8 @@ const receipts = [];
 const errors = [];
 const consoleWarnings = [];
 let context;
-// The stub API has no forecast until a step supplies one: the island then
-// keeps its own sky and weather, which is also what a failed request gives.
+// The fixture returns a coarse forecast on load. A location request
+// switches the response to the rounded cell used in the recovery test.
 function weatherForecast(refined) {
   const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
   return {
@@ -860,12 +860,12 @@ async function mockupOrbit(page) {
   );
   const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
   await seaBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
-  await seaBtn.click(graphicsWait);
-  await seaBtn.click(graphicsWait);
   await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
+  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
   await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
   await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "sunset", undefined, graphicsWait);
   await page.keyboard.press("Escape");
