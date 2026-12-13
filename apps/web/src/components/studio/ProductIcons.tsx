@@ -1,21 +1,14 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useId, useMemo } from "react";
-import {
-  CANONICAL_VAPOR_ICON_PARAMS,
-  renderVaporIcon,
-} from "../../lib/vapor-icon";
+import { useId } from "react";
+import { canonicalMark as rendered } from "../VaporMark";
 
 /**
  * 1. Canonical Vapor Icon (Obsidian Wisp) — pure Euler Spiral on matte obsidian black.
  */
 export function VaporCanonicalTile({ size = 160 }: { readonly size?: number }) {
   const uid = useId().replace(/:/g, "");
-  const rendered = useMemo(
-    () => renderVaporIcon(CANONICAL_VAPOR_ICON_PARAMS, `canon-${uid}`),
-    [uid],
-  );
   return (
     <svg
       width={size}
@@ -80,10 +73,6 @@ export function VaporCanonicalTile({ size = 160 }: { readonly size?: number }) {
  */
 export function VaporBrowserIcon({ size = 160 }: { readonly size?: number }) {
   const uid = useId().replace(/:/g, "");
-  const rendered = useMemo(
-    () => renderVaporIcon(CANONICAL_VAPOR_ICON_PARAMS, `vb-${uid}`),
-    [uid],
-  );
 
   const stars: readonly [number, number, number, number][] = [
     [13, 14, 0.9, 0.92],

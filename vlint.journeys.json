@@ -924,6 +924,11 @@
           "image": "04b-filter-phone.png"
         },
         {
+          "action": "Choose another preset in the Icons Lab and adjust the flow with the right arrow key.",
+          "expect": "All six previews show the updated curves and use their own masks and clips.",
+          "image": "icon-previews.png"
+        },
+        {
           "action": "Open a missing guide on desktop, drag across the background, and dismiss the atmosphere controls.",
           "expect": "The response is a 404. The title and Vapor home link fit beside the interactive background.",
           "image": "not-found.png"
@@ -953,6 +958,12 @@
         "packages/ui/src/primitives.tsx",
         "packages/ui/src/styles/ui.css",
         "apps/web/src/components/AppShell.tsx",
+        "apps/web/src/components/VaporMark.tsx",
+        "apps/web/src/components/VaporIconLab.tsx",
+        "apps/web/src/components/VaporWatermark.tsx",
+        "apps/web/src/components/studio/ProductIcons.tsx",
+        "apps/web/src/lib/vapor-icon.ts",
+        "apps/web/src/routes/LabIconsPage.tsx",
         "apps/web/src/router.tsx",
         "packages/mockups/src/webgl/camera-framing.ts",
         "packages/mockups/src/stages/StageWebGL.tsx",

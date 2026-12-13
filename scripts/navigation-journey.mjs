@@ -433,6 +433,33 @@ async function mobileDrawer(page, size) {
   assert.equal(await dialog.count(), 0, "Navigation must close the drawer.");
 }
 
+async function checkIconPreviews(page) {
+  const previews = page.locator('.icon-workbench-preview svg[role="img"]');
+  await previews.first().waitFor();
+  async function paths() {
+    const views = await previews.evaluateAll(marks => marks.map(svg => ({
+      paths: [...svg.querySelectorAll(":scope > path")].map(path => path.getAttribute("d")),
+      targets: [...svg.querySelectorAll("[mask], [clip-path]")].map(part => {
+        const id = (part.getAttribute("mask") ?? part.getAttribute("clip-path")).match(/^url\(#(.+)\)$/)?.[1];
+        return id && svg.contains(document.getElementById(id));
+      }),
+    })));
+    assert.equal(views.length, 6);
+    for (const view of views) {
+      assert.ok(view.targets.length && view.targets.every(Boolean), "Each preview needs its own masks and clips.");
+      assert.deepEqual(view.paths, views[0].paths, "All sizes must show the selected mark.");
+    }
+    return views[0].paths;
+  }
+  const initial = await paths();
+  await page.locator(".icon-preset-card").last().click();
+  const selected = await paths();
+  assert.notDeepEqual(selected, initial);
+  await page.locator(".icon-slider-row input").first().press("ArrowRight");
+  assert.notDeepEqual(await paths(), selected);
+  await checkpoint(page.locator(".icon-workbench-preview"), "icon-previews.png");
+}
+
 async function recovery(page) {
   activeState = "destination-recovery";
   const mixedCase = await page.request.get(`${origin}/MUSIC?mix=AbC`, { maxRedirects: 0 });
@@ -451,6 +478,7 @@ async function recovery(page) {
   await page.getByRole("link", { name: "Open Icons Lab" }).click();
   await page.waitForURL("**/lab/icons");
   await page.getByRole("heading", { level: 1, name: "App iconography for Vapor & Vapor Browser" }).waitFor();
+  await checkIconPreviews(page);
   await page.getByRole("link", { name: "Ripple", exact: true }).click();
   await page.waitForURL("**/lab/ripple");
   await page.getByRole("heading", { level: 1, name: "Leonida Hyperreal Ocean, Sky & Volumetric Cloud Engine" }).waitFor();

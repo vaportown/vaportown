@@ -12,7 +12,7 @@ import {
 } from "../lib/vapor-diagrams";
 import { CodeBlock } from "./CodeBlock";
 import { NerdGlyph } from "./NerdGlyph";
-import { VaporPlume } from "./VaporIconLab";
+import { VaporPlume } from "./VaporMark";
 
 export interface VaporDiagramProps {
   readonly diagram: CatalogDiagramId | DiagramSpec | string;

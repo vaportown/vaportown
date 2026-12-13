@@ -39,9 +39,6 @@ const ShortcutCheatsheet = lazyWithRetry(
   "ShortcutCheatsheet",
 );
 import { trackPageView } from "../lib/analytics";
-import {
-  CANONICAL_VAPOR_ICON_PARAMS,
-} from "../lib/vapor-icon";
 import { CoastalWorld } from "./CoastalWorld";
 import { VaporIconMark } from "./VaporMark";
 
@@ -457,7 +454,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       <SiteHeader
         brandName="Vapor"
         brandMark={
-          <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={26} />
+          <VaporIconMark size={26} />
         }
         onBrandClick={() => go("/")}
         links={[
@@ -519,7 +516,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         <div className="sl-footer-content" ref={footerContent}>
           <div className="sl-footer-bar">
             <span className="sl-footer-brand">
-              <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={20} />
+              <VaporIconMark size={20} />
               <span>Vapor · © 2026 XTE Industries LLC</span>
             </span>
             <nav className="sl-footer-links" aria-label="Footer navigation">
