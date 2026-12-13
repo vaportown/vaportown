@@ -29,6 +29,7 @@
     "./celestial-sky": "./src/webgl/celestial-sky.ts",
     "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
     "./sky-shaders": "./src/webgl/sky-shaders.ts",
+    "./volumetric-clouds": "./src/webgl/volumetric-clouds.ts",
     "./seascape-sim": "./src/webgl/seascape-sim.ts",
     "./glass-caustics": "./src/webgl/glass-caustics.ts",
     "./styles.css": "./src/styles/mockups.css"

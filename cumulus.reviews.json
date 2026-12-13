@@ -680,8 +680,8 @@
   "site.weather": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The weather fixtures rounded both browser and request locations to 0.25 degrees and shared a cache entry. The property test compared the browser and server cells. The Worker used a stub forecast. Both scene paths report time and weather match without the coordinates.",
-    "fingerprint": "0ff1ea0d79d41a082c006cd53f1aea0cc1e5c5b0fd27c396cc2494a1e265bb90"
+    "evidence": "OpenOceanStage rounds shared browser coordinates with snapToWeatherGrid to 0.25 degrees before calling /api/weather; weather-route integration tests and local-weather PBT verified grid snapping, cache sharing, and Worker allowlist; LaptopByTheSeaStage uses curated moods with weather_matched false and omits coordinates.",
+    "fingerprint": "288410db2458c6cdfd02c21ce32b0977556447f0f7a61592e6c9eff47689242f"
   },
   "skills.discovery": {
     "assessment": "supported",

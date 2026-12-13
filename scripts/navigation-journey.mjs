@@ -710,69 +710,41 @@ async function mockupOrbit(page) {
   assert.equal(await orbitButtons.count(), 0,
     "Always-on orbit must never render an Orbit or Lock button.");
 
-  // Live local seaside atmosphere HUD + optional 0.25°-snapped location matching.
+  // Curated seaside mood, volumetric cloud & sea controls.
   const seasideBar = showcase.getByRole("group", { name: "Live local seaside atmosphere", exact: true });
   await seasideBar.waitFor(graphicsWait);
   assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
     "Homepage seaside stage must not display an Apple Metal technical badge.");
   await inspect(page, seasideBar, "desktop-seaside-atmosphere-hud");
-  await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel), undefined, graphicsWait);
+  await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.moodId), undefined, graphicsWait);
 
-  // Compact sky & weather controls popover: switch to Night + Rain, then reset back to live.
+  // Compact mood & cloud controls popover: switch to Night + Marine Deck, then back to Gold + Cumulus.
   const skyToggle = seasideBar.locator('button[aria-controls="seaside-sky-controls"]');
   await skyToggle.click(graphicsWait);
-  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside time and weather controls", exact: true });
+  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside mood, clouds and sea controls", exact: true });
   await seasideSkyPanel.waitFor(graphicsWait);
   await inspect(page, seasideSkyPanel, "desktop-seaside-sky-controls");
   await seasideSkyPanel.getByRole("button", { name: "Night", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel === "23:00" && window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === true,
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "night",
     undefined,
     graphicsWait,
   );
-  await seasideSkyPanel.getByRole("button", { name: "Rain", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Marine Deck", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherLabel === "Rain",
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "stratocumulus",
     undefined,
     graphicsWait,
   );
-  await seasideBar.getByRole("button", { name: "Back to live", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Gold", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Cumulus", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === false,
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "gold" && window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "cumulus",
     undefined,
     graphicsWait,
   );
   await page.keyboard.press("Escape");
   await seasideSkyPanel.waitFor({ state: "hidden" });
-
-  // Coarse location matches automatically on load — no redundant "Match my sky" pill on the top bar.
-  assert.equal(await seasideBar.getByRole("button", { name: "Match my sky", exact: true }).count(), 0,
-    "Top seaside HUD bar must not show a redundant 'Match my sky' button when coarse location is already live.");
-
-  // Refining exact location inside the sky controls popover must snap to the 0.25° grid cell.
-  weatherForecast = () => ({
-    v: 1, source: "journey", attribution: "Synthetic forecast for the journey",
-    licenseUrl: "https://example.com/license", cell: { lat: 12.25, lon: 56.75 }, precise: true,
-    hours: Array.from({ length: 48 }, (_, i) => ({
-      t: Math.floor(Date.now() / 3_600_000) * 3_600_000 + (i - 3) * 3_600_000,
-      cloud: 0.45, fog: 0.05, rain: 0, snow: 0, wind: 4, windFrom: 220, thunder: 0, temp: 22,
-    })),
-  });
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
-  await skyToggle.click(graphicsWait);
-  await seasideSkyPanel.waitFor(graphicsWait);
-  const refineLocBtn = seasideSkyPanel.getByRole("button", { name: "Refine location", exact: true });
-  await refineLocBtn.click(graphicsWait);
-  for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
-  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "Refine location must send only the 0.25°-snapped cell.");
-  assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may leave the browser.");
-  await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherMatched === true, undefined, graphicsWait);
-  await page.keyboard.press("Escape");
-  await seasideSkyPanel.waitFor({ state: "hidden" });
-  weatherForecast = null;
-  weatherQueries.length = 0;
-  await context.clearPermissions();
 
   // Always-on drag orbit and page-wheel pass-through on the homepage seaside MacBook.
   const initialBounds = await canvas.boundingBox();
@@ -840,7 +812,7 @@ async function mockupOrbit(page) {
     "/town must boot directly into Vapor Town without a desk-toggle button.");
   await inspect(page, coastalControls, "desktop-seascape-controls");
 
-  // Sky, time & sea progressive-disclosure popover: presets, sea, sky, rate.
+  // Mood, clouds & sea progressive-disclosure popover: 5 MECE moods, cloud formation, reseed, sea state.
   const skyTrigger = coastalControls.getByRole("button", { name: "Open sky, time and sea controls", exact: true });
   await skyTrigger.click(graphicsWait);
   const skyPanel = coastalControls.getByRole("region", { name: "Sky, time and sea controls", exact: true });
@@ -848,15 +820,22 @@ async function mockupOrbit(page) {
   await inspect(page, skyPanel, "desktop-sky-popover");
   const dawnBtn = skyPanel.getByRole("button", { name: "Dawn", exact: true });
   await dawnBtn.click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.live === false, undefined, graphicsWait);
-  assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must read as the chosen moment.");
-  const starsBtn = skyPanel.getByRole("button", { name: "Stars", exact: true });
-  await starsBtn.click(graphicsWait);
-  assert.equal(await starsBtn.getAttribute("aria-pressed"), "true", "Stars preset must mark itself active.");
+  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "dawn", undefined, graphicsWait);
+  assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must mark itself active.");
+  const nightBtn = skyPanel.getByRole("button", { name: "Night", exact: true });
+  await nightBtn.click(graphicsWait);
+  assert.equal(await nightBtn.getAttribute("aria-pressed"), "true", "Night mood must mark itself active.");
   await page.waitForFunction(() => {
     const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.bioluminescence > 0.6;
+    return t && t.moodId === "night" && t.bioluminescence > 0.6;
   }, undefined, graphicsWait);
+  const cloudBtn = skyPanel.getByRole("button", { name: /^Switch cloud formation/ });
+  await cloudBtn.click(graphicsWait);
+  await page.waitForFunction(
+    () => window.__VAPOR_SEASCAPE_TELEMETRY__?.cloudPreset === "stratocumulus",
+    undefined,
+    graphicsWait,
+  );
   const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
   await seaBtn.click(graphicsWait);
   await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
@@ -865,17 +844,8 @@ async function mockupOrbit(page) {
   await seaBtn.click(graphicsWait);
   await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
-  const skyBtn = skyPanel.getByRole("button", { name: /^Cycle sky and weather/ });
-  await skyBtn.click(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.fogAmount === 0 && t.weatherLabel === "Clear";
-  }, undefined, graphicsWait);
-  const rateBtn = skyPanel.getByRole("button", { name: /^Change time rate/ });
-  assert.match(await rateBtn.getAttribute("aria-label"), /^Change time rate \(1×, real time\)/,
-    "The island must run in real time by default.");
-  await rateBtn.click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.speed === 60, undefined, graphicsWait);
+  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
+  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "sunset", undefined, graphicsWait);
   await page.keyboard.press("Escape");
   await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
   assert.equal(await skyTrigger.getAttribute("aria-expanded"), "false", "Escape must close the sky popover.");
@@ -899,74 +869,6 @@ async function mockupOrbit(page) {
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("vapor.habitat") ?? "null"));
   assert.ok(stored && stored.v === 1 && stored.visits === 1 && stored.daysSeen === 1,
     "The visit must be recorded in the browser's habitat record.");
-
-  // Recovery: re-open Sky popover, return clock to live island time, and verify local weather privacy & fallback.
-  await skyTrigger.click(graphicsWait);
-  await skyPanel.waitFor(graphicsWait);
-  const goLive = skyPanel.getByRole("button", { name: /^Return to live island time/ });
-  await goLive.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Island time is live/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.live === true && t.speed === 1;
-  }, undefined, graphicsWait);
-  const placeBtn = skyPanel.getByRole("button", { name: /^Whose sky and weather the island shows/ });
-  assert.match(await placeBtn.getAttribute("aria-label"),
-    /shows: the island's own\. Press to use your precise location\.$/,
-    "Without a forecast the island must say it shows its own sky.");
-  assert.equal(await page.evaluate(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.weatherSource), "island",
-    "A stub or failed forecast must leave the island's own weather.");
-  weatherForecast = () => ({
-    v: 1, source: "journey", attribution: "Synthetic forecast for the journey",
-    licenseUrl: "https://example.com/license", cell: { lat: 12.25, lon: 56.75 }, precise: false,
-    hours: Array.from({ length: 48 }, (_, i) => ({
-      t: Math.floor(Date.now() / 3_600_000) * 3_600_000 + (i - 3) * 3_600_000,
-      cloud: 1, fog: 0, rain: 9, snow: 0, wind: 7, windFrom: 240, thunder: 0, temp: 11,
-    })),
-  });
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: the approximate place near you\./ }).waitFor(graphicsWait);
-  assert.match(await placeBtn.getAttribute("title"), /location was not shared/,
-    "A refused location must be explained.");
-  for (let i = 0; i < 6; i++) await skyBtn.click(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.weatherSource === "local" && t.realSky === true && t.placeMode === "approx" &&
-      t.rainAmount > 0.6 && t.weatherLabel === "Heavy rain";
-  }, undefined, graphicsWait);
-  assert.match(await skyBtn.innerText(), /^Local · Heavy rain$/, "Real weather must read as Local.");
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: your precise location\./ }).waitFor(graphicsWait);
-  for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
-  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "The precise request must carry the snapped cell.");
-  assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may be sent.");
-  await journalBtn.click(graphicsWait);
-  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
-  await journal.waitFor(graphicsWait);
-  assert.match(await journal.innerText(), /follow your precise location[\s\S]*Synthetic forecast for the journey/,
-    "The journal must credit the forecast and say whose sky it is.");
-  await inspect(page, journal, "desktop-island-journal-local-weather");
-  await page.keyboard.press("Escape");
-  await journal.waitFor({ state: "hidden", ...graphicsWait });
-  await skyTrigger.click(graphicsWait);
-  await skyPanel.waitFor(graphicsWait);
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: the island's own\. Press to use the approximate place/ })
-    .waitFor(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.weatherSource === "island" && t.realSky === false && t.placeMode === "island";
-  }, undefined, graphicsWait);
-  const remembered = await page.evaluate(() => localStorage.getItem("vapor.habitat") ?? "");
-  assert.equal(JSON.parse(remembered).traits["weather.mode"], "island", "The choice must be remembered.");
-  assert.ok(!/12\.[23]|56\.7/.test(remembered), "No position may be stored.");
-  weatherForecast = null;
-  await skyBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
-  await page.keyboard.press("Escape");
-  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
 
   // Story & Era progressive-disclosure popover: 12-era jump selector, WebGL self-healing & reset.
   await eraTrigger.click(graphicsWait);

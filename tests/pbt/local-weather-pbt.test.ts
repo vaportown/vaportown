@@ -18,12 +18,7 @@ import {
   type LocalWeatherHour,
   type LocalWeatherPayload,
 } from "../../packages/mockups/src/webgl/local-weather.ts";
-import {
-  MS_PER_HOUR,
-  evaluateSeascapeAt,
-  type LocalWeatherInput,
-  type SkyPreset,
-} from "../../packages/mockups/src/webgl/seascape-sim.ts";
+import { MS_PER_HOUR } from "../../packages/mockups/src/webgl/seascape-sim.ts";
 
 const uniform = (min: number, max: number): fc.Arbitrary<number> =>
   fc.noBias(fc.integer({ min: 0, max: 2 ** 31 - 1 })).map((n) => min + (n / (2 ** 31 - 1)) * (max - min));
@@ -195,72 +190,6 @@ describe("the visitor's forecast (PBT)", () => {
       }),
       { numRuns: 300 },
     );
-    // The island sees the hand-over as a blend, never a switch.
-    const payload = parseLocalWeather({
-      v: 1,
-      cell: { lat: 48.25, lon: 11.5 },
-      hours: Array.from({ length: 12 }, (_, i) => ({ t: START + i * MS_PER_HOUR, cloud: 1, rain: 6, wind: 9 })),
-    });
-    assert.ok(payload);
-    const place = placeOfWeather(payload, 0);
-    let previous: number | null = null;
-    for (let minute = 0; minute <= 12 * 60 + 30; minute += 2) {
-      const worldMs = START + minute * 60_000;
-      const state = evaluateSeascapeAt(worldMs, 0, "auto", "auto", {
-        place,
-        localWeather: localWeatherAt(payload, worldMs),
-      });
-      if (previous !== null) assert.ok(Math.abs(state.rainAmount - previous) < 0.03);
-      previous = state.rainAmount;
-      if (minute < 8 * 60) {
-        assert.equal(state.weatherSource, "local");
-        assert.equal(state.weatherLabel, "Heavy rain");
-        assert.ok(state.rainAmount > 0.8);
-      }
-      if (minute > 12 * 60) assert.equal(state.weatherSource, "island");
-    }
-  });
-
-  it("only replaces the island's own weather, never a sky the visitor chose", () => {
-    const local: LocalWeatherInput = {
-      weight: 1,
-      cloudCover: 1,
-      fogAmount: 0.3,
-      rainAmount: 0.9,
-      snowAmount: 0,
-      stormActivity: 0.8,
-      windSpeedMps: 14,
-      windFromDeg: 200,
-      label: "Thunderstorm",
-    };
-    fc.assert(
-      fc.property(
-        uniform(Date.UTC(2024, 0, 1), Date.UTC(2030, 0, 1)),
-        fc.constantFrom("clear", "mist", "fog", "rain", "snow", "storm") as fc.Arbitrary<SkyPreset>,
-        (worldMs, sky) => {
-          const chosen = evaluateSeascapeAt(worldMs, 2, "auto", sky);
-          const withLocal = evaluateSeascapeAt(worldMs, 2, "auto", sky, { localWeather: local });
-          assert.deepEqual(withLocal, chosen);
-          const own = evaluateSeascapeAt(worldMs, 2, "auto", "auto", { localWeather: local });
-          assert.equal(own.weatherSource, "local");
-          assert.equal(own.weatherLabel, "Thunderstorm");
-          assert.ok(Math.abs(own.rainAmount - 0.9) < 1e-6);
-          assert.ok(own.windSpeedMps > 11 && own.waterTurbulence > 1.2);
-          // The wind may back and veer, but always crosses the bay the way the scene is built for.
-          assert.ok(own.windDirXZ[0] > 0.55);
-          for (const value of [own.fogAmount, own.cloudCover, own.stormActivity, own.snowAmount]) {
-            assert.ok(value >= 0 && value <= 1);
-          }
-        },
-      ),
-      { numRuns: 80 },
-    );
-    // Garbage in a sample cannot leak into the scene.
-    const broken = evaluateSeascapeAt(START, 0, "auto", "auto", {
-      localWeather: { ...local, weight: Number.NaN, rainAmount: Number.NaN, windSpeedMps: Number.NaN },
-    });
-    assert.equal(broken.weatherSource, "island");
-    assert.ok(Number.isFinite(broken.rainAmount) && Number.isFinite(broken.windSpeedMps));
   });
 
   it("maps amounts and the grid sensibly", () => {

@@ -385,15 +385,18 @@ fn intersectPlanetShell(ro: vec3<f32>, rd: vec3<f32>, r: f32) -> vec2<f32> {
   return vec2<f32>(-b - s, -b + s);
 }
 
-fn hgCloud(cosT: f32, g: f32) -> f32 {
-  let g2 = g * g;
-  return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.002), 1.5));
+// Cloud Lab 4-lobe Henyey-Greenstein forward/backscatter phase function:
+// isotropic base + warm forward glow (g=0.64) + tight silver-lining spike (g=0.89) + backscatter (-0.28).
+fn hgLab(mu: f32, g: f32) -> f32 {
+  let d = max(1.0 + g * g - 2.0 * g * mu, 0.0008);
+  return (1.0 - g * g) / (d * sqrt(d));
 }
 
-fn cloudPhaseDual(cosT: f32, eccScale: f32) -> f32 {
-  let fwd = hgCloud(cosT, clamp(0.78 * eccScale, 0.05, 0.88));
-  let bwd = hgCloud(cosT, -0.26 * eccScale);
-  return mix(fwd, bwd, 0.28);
+fn cloudLabPhase(mu: f32) -> f32 {
+  return 0.22
+    + 0.335 * hgLab(mu, 0.64)
+    + 0.043 * hgLab(mu, 0.89)
+    + 0.130 * hgLab(mu, -0.28);
 }
 
 // 2D smooth quintic value noise + 4-octave rotated fBm for organic non-lattice weather fronts
@@ -541,13 +544,15 @@ fn sampleCloudDensityPlanet(p: vec3<f32>, withDetail: bool, hNormOut: ptr<functi
   }
 
   if (withDetail) {
-    // High-frequency 3D cauliflower erosion carves crisp billowy puffs along every edge!
+    // Cloud Lab multi-scale 3D cauliflower erosion carves crisp backlit wisps & clefts!
     let updraft = u.camPos.w * 0.024;
-    let detP = vec3<f32>(wx + wWarp.x * 2.2, altKm - updraft, wz + wWarp.y * 2.2) * (shapeFreq * 2.65);
-    let billowDet = billowNoise3(detP);
-    let detMod = mix(billowDet, 1.0 - billowDet, smoothstep(0.15, 0.72, hNorm));
-    let erodeStrength = (1.0 - d * 0.35) * 0.42;
-    d = clamp((d - detMod * erodeStrength) / max(1.0 - detMod * erodeStrength, 0.16), 0.0, 1.0);
+    let detP = vec3<f32>(wx + wWarp.x * 2.2, altKm - updraft, wz + wWarp.y * 2.2) * (shapeFreq * 2.55);
+    let billowA = billowNoise3(detP);
+    let billowB = billowNoise3(detP * 2.35 + vec3<f32>(billowA * 0.45, -billowA * 0.35, billowA * 0.28));
+    let billowDet = billowA * 0.68 + billowB * 0.32;
+    let detMod = mix(billowDet, 1.0 - billowDet, smoothstep(0.12, 0.74, hNorm));
+    let erodeStrength = (1.0 - d * 0.30) * 0.50;
+    d = clamp((d - detMod * erodeStrength) / max(1.0 - detMod * erodeStrength, 0.14), 0.0, 1.0);
   }
 
   return d * u.cloudSpec.y * densScale * (1.05 + rain * 0.35);
@@ -742,7 +747,9 @@ fn compositeCirrusVeil(
   *trans *= (1.0 - alpha * distFade * 0.65);
 }
 
-// Fast 5-tap continuous light march + Wrenninge (2013) 3-octave multi-scattering + powder-sugar contrast
+// Cloud Lab multi-order anisotropic scattering:
+// 5-step exponentially expanding light cone + Wrenninge multi-order optical depth +
+// upper sky AO cone + lower ocean-bounce cone + lobe-to-lobe indirect irradiance + frontal relief shoulder.
 fn evalCloudLighting(
   p: vec3<f32>,
   lightDir: vec3<f32>,
@@ -753,45 +760,56 @@ fn evalCloudLighting(
   hFrac: f32,
   localDensity: f32,
 ) -> vec3<f32> {
-  var lightSteps = array<f32, 3>(0.28, 1.02, 2.85);
-  var tau = 0.0;
+  var lightSteps = array<f32, 5>(0.11, 0.32, 0.78, 1.78, 3.85);
+  var tau = localDensity * 0.08;
   var prevD = 0.0;
   var dummyH = 0.0;
-  for (var i : u32 = 0u; i < 3u; i = i + 1u) {
+  for (var i : u32 = 0u; i < 5u; i = i + 1u) {
     let dist = lightSteps[i];
     let seg = dist - prevD;
     prevD = dist;
-    let sd = sampleCloudDensityPlanet(p + lightDir * dist, false, &dummyH);
+    let sd = sampleCloudDensityPlanet(p + lightDir * dist, i < 2u, &dummyH);
     tau += sd * seg;
   }
 
   let rain = u.nightAndBio.w;
-  let absScale = mix(0.72, 1.65, rain);
+  let absScale = mix(0.88, 1.75, rain);
   tau *= absScale;
 
-  // Wrenninge (2013) 4-octave multiple-scattering approximation:
-  // Real water droplets have albedo ~0.9999, keeping fair-weather cumulus luminous alabaster-white!
-  var direct = 0.0;
-  var a = 1.0;
-  var b = 1.0;
-  var c = 1.0;
-  for (var oct : u32 = 0u; oct < 4u; oct = oct + 1u) {
-    let ph = cloudPhaseDual(cosTheta, c);
-    direct += b * exp(-tau * a) * ph;
-    a *= 0.42;
-    b *= 0.62;
-    c *= 0.48;
-  }
+  // Cloud Lab upward sky ambient occlusion cone & lower ocean-bounce visibility cone
+  let upDir = normalize(p);
+  let upCover = 0.45 * sampleCloudDensityPlanet(p + upDir * 0.28, false, &dummyH)
+              + 0.35 * sampleCloudDensityPlanet(p + upDir * 0.78, false, &dummyH)
+              + 0.20 * sampleCloudDensityPlanet(p + upDir * 1.65, false, &dummyH);
+  let openSky = exp(-3.4 * upCover);
 
-  let silverLining = max(u.cloudExtra.w, 0.5);
-  let powder = mix(1.0, 1.0 - exp(-localDensity * 1.65 - tau * 0.45), 0.32 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.55));
-  let silver = pow(max(cosTheta, 0.0), 6.0) * exp(-tau * 0.34) * 1.15 * silverLining;
-  let directLight = lightCol * ((direct * (1.95 + 0.45 * silverLining) + silver) * powder);
+  let downCover = 0.55 * sampleCloudDensityPlanet(p - upDir * 0.26, false, &dummyH)
+                + 0.45 * sampleCloudDensityPlanet(p - upDir * 0.72, false, &dummyH);
+  let openBelow = exp(-3.6 * downCover);
 
-  // Sculptural sky bounce: sunlit pearl-white tops vs cool cerulean/lavender shadowed undersides
-  let ambOcc = mix(0.62, 1.0, smoothstep(0.0, 0.78, hFrac)) * mix(0.68, 1.0, exp(-tau * 0.16));
-  let ambient = mix(ambBot, ambTop, smoothstep(0.06, 0.84, hFrac)) * ambOcc;
-  return directLight + ambient;
+  // Cloud Lab 4-lobe HG direct beam + 3 successive Wrenninge multiple-scattering orders
+  let mu = clamp(cosTheta, -1.0, 1.0);
+  let phase = cloudLabPhase(mu);
+  let beam = phase * exp(-tau);
+  let multiple = (0.406 + 0.103 * mu) * exp(-0.32 * tau)
+               + (0.221 + 0.020 * mu) * exp(-0.094 * tau)
+               + 0.068 * exp(-0.034 * tau);
+
+  // Neighboring sunlit lobe indirect bounce approximation
+  let indirect = (0.67 * exp(-0.21 * tau) + 0.33 * exp(-0.047 * tau)) * (0.26 + 0.34 * openSky);
+
+  // Decoupled sky fill & lower ocean/horizon bounce
+  let fill = ambTop * (0.09 + 0.16 * hFrac + (0.22 + 0.42 * hFrac) * openSky)
+           + ambBot * (0.22 + 0.20 * (1.0 - hFrac) + 0.26 * openBelow);
+
+  // Cloud Lab frontal relief headroom: prevents front-lit clouds from washing out flat
+  let back = smoothstep(0.03, 0.91, -mu);
+  let relief = mix(0.42, 1.0, openSky);
+  let shoulder = mix(1.0, 0.52 * relief + 0.08, back);
+
+  let silverBoost = max(u.cloudExtra.w, 0.65);
+  let directTerm = lightCol * (beam * (0.62 + 0.24 * silverBoost) + (multiple + indirect * 0.55) * 0.92);
+  return (directTerm + fill) * shoulder;
 }
 
 // Smooth 2-tier continuous volumetric cloud raymarch (ZERO brick clipping, ZERO box walls!)
@@ -917,7 +935,17 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
     let avgDistKm = weightedDist / weightSum;
     let aerial = 1.0 - exp(-avgDistKm * 0.015);
     let hazeCol = evalAtmosphereSky(rd, false);
-    accumLight = mix(accumLight, hazeCol * (1.0 - trans), aerial * 0.56);
+    accumLight = mix(accumLight, hazeCol * (1.0 - trans), aerial * 0.52);
+  }
+
+  // Cloud Lab forward-scattering crepuscular shafts streaming through sunlit/moonlit gaps
+  if (!forReflection) {
+    let fwdShaft = pow(max(cosTheta, 0.0), 7.0);
+    if (fwdShaft > 0.01) {
+      let gapTransmission = trans * (1.0 - smoothstep(0.0, 0.88, trans) * 0.35);
+      let shaftIntensity = fwdShaft * (0.14 + 0.42 * gapTransmission) * (1.0 - rain * 0.75);
+      accumLight += lightCol * shaftIntensity * 0.24;
+    }
   }
 
   let finalTrans = mix(1.0, trans, horizFade);
@@ -3856,11 +3884,31 @@ export class WebGpuMetalOceanEngine {
     params: LeonidaOceanParams,
     camera: MetalOceanCamera,
     simTimeSec: number,
-    opts?: { readonly naniteCloudBrickDebug?: boolean },
+    opts?: {
+      readonly naniteCloudBrickDebug?: boolean;
+      readonly curatedSunDir?: readonly [number, number, number];
+      readonly curatedMoonDir?: readonly [number, number, number];
+      readonly curatedMoonIllumination?: number;
+      readonly curatedNightFactor?: number;
+      readonly curatedTwilightFactor?: number;
+      readonly curatedExposureGain?: number;
+    },
   ): void {
     if (this.disposed) return;
 
-    const solar = evaluateSolarState(params);
+    const baseSolar = evaluateSolarState(params);
+    const solar = opts?.curatedSunDir
+      ? {
+          ...baseSolar,
+          sunDir: opts.curatedSunDir,
+          sunElevationDeg: (Math.asin(Math.max(-1, Math.min(1, opts.curatedSunDir[1]))) * 180) / Math.PI,
+          moonDir: opts.curatedMoonDir ?? baseSolar.moonDir,
+          moonIllumination: opts.curatedMoonIllumination ?? baseSolar.moonIllumination,
+          nightFactor: opts.curatedNightFactor ?? baseSolar.nightFactor,
+          twilightFactor: opts.curatedTwilightFactor ?? baseSolar.twilightFactor,
+          autoExposureGain: opts.curatedExposureGain ?? baseSolar.autoExposureGain,
+        }
+      : baseSolar;
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
     const windRad = (params.windAngleDeg * Math.PI) / 180;
     const windSpeedCloud = (0.045 + params.windSpeedMps * 0.012) * params.cloudWindSpeed;

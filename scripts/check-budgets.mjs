@@ -18,8 +18,9 @@ import {
   renderVaporIcon,
 } from '../apps/web/src/lib/vapor-icon.ts';
 import {
+  MOOD_PRESETS,
   SEA_STATE_PRESETS,
-  evaluateSeascapeState,
+  evaluateMoodSeascape,
 } from '../packages/mockups/src/webgl/seascape-sim.ts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -61,30 +62,21 @@ function measureIconP99Us() {
 }
 
 function measureSeascapeSimP99Us() {
-  const samplePlace = { latitudeDeg: 59.91, longitudeDeg: 10.75, utcOffsetMinutes: 60 };
-  const sampleWeather = {
-    cloudCover: 0.75,
-    fogAmount: 0.1,
-    rainAmount: 0.45,
-    snowAmount: 0,
-    stormActivity: 0.2,
-    windSpeedMps: 6.2,
-    windDirXZ: [0.6, 0.8],
-    label: 'Rain',
-  };
-  for (let i = 0; i < 80; i++) {
-    evaluateSeascapeState((i * 1.3) % 24, i * 0.5, 'auto', i % 2 === 0 ? {} : { place: samplePlace, localWeather: sampleWeather });
-  }
+  const moods = MOOD_PRESETS.map((m) => m.id);
   const presets = SEA_STATE_PRESETS.map((p) => p.id);
+  const clouds = ['cumulus', 'stratocumulus'];
+  for (let i = 0; i < 80; i++) {
+    evaluateMoodSeascape(moods[i % moods.length], i * 0.5, presets[i % presets.length], clouds[i % 2]);
+  }
   let bestP99 = Infinity;
   for (let batch = 0; batch < 3; batch++) {
     const samples = [];
     for (let i = 0; i < 300; i++) {
-      const hour = (i * 0.08) % 24;
+      const mood = moods[i % moods.length];
       const preset = presets[i % presets.length];
-      const env = i % 2 === 0 ? {} : { place: samplePlace, localWeather: sampleWeather };
+      const cloud = clouds[i % 2];
       const t0 = performance.now();
-      evaluateSeascapeState(hour, i * 0.016, preset, env);
+      evaluateMoodSeascape(mood, i * 0.016, preset, cloud);
       samples.push((performance.now() - t0) * 1000);
     }
     samples.sort((a, b) => a - b);
@@ -103,7 +95,7 @@ const precipitationJs = findAsset(assetsDir, /^precipitation-.*\.js$/);
 const indexCss = findAsset(assetsDir, /^index-.*\.css$/);
 const foundationCss = resolve(ROOT, 'apps/web/dist/client/styles/vapor-foundation.css');
 
-if (!indexJs || !webglJs || !islandLifeJs || !precipitationJs || !indexCss || !existsSync(foundationCss) || !existsSync(workerFile)) {
+if (!indexJs || !webglJs || !islandLifeJs || !indexCss || !existsSync(foundationCss) || !existsSync(workerFile)) {
   console.error('check-budgets: built artifacts missing. Run `npm run build` first.');
   process.exit(1);
 }
@@ -112,7 +104,7 @@ const measured = {
   client_index_gzip_kb: gzipKb(indexJs),
   webgl_chunk_gzip_kb: gzipKb(webglJs),
   island_life_chunk_gzip_kb: gzipKb(islandLifeJs),
-  precipitation_chunk_gzip_kb: gzipKb(precipitationJs),
+  precipitation_chunk_gzip_kb: precipitationJs ? gzipKb(precipitationJs) : 0,
   worker_bundle_kb: rawKb(workerFile),
   css_gzip_kb: Number((gzipKb(indexCss) + gzipKb(foundationCss)).toFixed(2)),
   vapor_icon_p99_us: measureIconP99Us(),

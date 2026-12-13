@@ -8209,9 +8209,9 @@
           }
         },
         {
-          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
+          "path": "packages/seascape/src/open-ocean-stage.ts",
           "range": {
-            "start": "void fetch(\"/api/weather\", {",
+            "start": "navigator.geolocation.getCurrentPosition(",
             "end": "{ enableHighAccuracy: false, timeout: 8000, maximumAge: 600_000 },"
           }
         },
@@ -8226,7 +8226,7 @@
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
             "start": "stage_type: \"laptop-by-sea-webgpu-metal\",",
-            "end": "hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),"
+            "end": "hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),"
           }
         },
         {
