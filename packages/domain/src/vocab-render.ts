@@ -159,6 +159,7 @@ export function validateVocabCatalog(
     checkProse(`compare/${cmp.slug}.prompt`, cmp.agentPrompt.precise);
     checkProse(`compare/${cmp.slug}.summary`, cmp.summary);
     checkProse(`compare/${cmp.slug}.decisionRule`, cmp.decisionRule);
+    checkProse(`compare/${cmp.slug}.tryExamples`, cmp.tryExamples);
   }
 
   return errors;
@@ -230,7 +231,7 @@ function instructions(prompt: VocabPromptPair, manualCheck: string): string[] {
     `“${prompt.vague}”`, "",
     "Include the behavior you want to keep.", "",
     `> ${prompt.precise}`, "",
-    "## How to test it", "", manualCheck, "",
+    "## How to test the requested change", "", manualCheck, "",
   ];
 }
 
@@ -328,6 +329,9 @@ export function renderVocabComparisonMarkdown(
     ...cmp.matrix.map(({ criterion, left, right }) =>
       "| " + [criterion, left, right].map(escapeMdCell).join(" | ") + " |"),
     "",
+    "## Try both examples", "",
+    `[Open the comparison with JavaScript enabled](${joinUrl(origin, vocabComparisonPath(cmp.slug))}#try-both-examples).`, "",
+    cmp.tryExamples, "",
     ...instructions(cmp.agentPrompt, cmp.manualCheck),
     ...furtherReading(cmp.faq, vocabSources(left, right)),
     ...nav(origin, vocabComparisonPath(cmp.slug)),

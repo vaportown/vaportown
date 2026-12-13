@@ -27,7 +27,7 @@ function Sales({ broken }: ExampleProps) {
         <label><input type="checkbox" checked={long} onChange={() => setLong(!long)} /> Ten-digit order count</label>
         <output id={id}>{label}</output>
       </Row>
-      <Note>Sample week. Daily bars share an $80 scale. Change the maximum width and Tab through the links.</Note>
+      <Note>Sample week. Daily bars share an $80 scale. Resize the window and Tab through the links.</Note>
     </>
   );
 }

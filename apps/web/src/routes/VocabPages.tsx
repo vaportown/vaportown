@@ -218,7 +218,7 @@ function RequestAndTest({ prompt, test }: { readonly prompt: VocabPromptPair; re
           <div className="vv-prompt-actions"><Copy text={prompt.precise} label="request" /></div>
         </div>
       </div>
-      <h2>How to test it</h2>
+      <h2>How to test the requested change</h2>
       <p>{test}</p>
     </section>
   );
@@ -367,7 +367,8 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
             </div>
           </section>
           <section>
-            <h2>Try both examples</h2>
+            <h2 id="try-both-examples">Try both examples</h2>
+            <p>{cmp.tryExamples}</p>
             <div className="vv-two-col">
               {[left, right].map((term) => (
                 <section key={term.slug}>

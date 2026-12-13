@@ -166,6 +166,7 @@ test("public downloads render a reading view with the same vocabulary examples a
     const md = renderVocabComparisonMarkdown(comparison, origin, VOCAB_TERM_MAP);
     const copy = text(read(route, md)).replaceAll("⇧Tab", "Shift+Tab");
     assert.ok(copy.includes("How to choose") && copy.includes(comparison.decisionRule), route);
+    assert.ok(copy.includes(comparison.tryExamples) && copy.includes("How to test the requested change"), route);
     assert.ok(copy.includes(comparison.manualCheck), route);
   }
   assert.throws(() => renderLandingRouteHtml("/vocab/example", bundle, "No title"), /title/i);

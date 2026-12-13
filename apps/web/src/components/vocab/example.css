@@ -221,12 +221,14 @@
   border-top: 1px solid var(--ve-rule);
 }
 
-@supports (position-area: bottom) {
-  .ve-popover {
-    position-area: bottom;
-    position-try-fallbacks: flip-block;
-    margin: 8px auto;
-    inset: auto;
+@media (min-height: 560px) {
+  @supports (position-area: bottom) {
+    .ve-popover {
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      margin: 8px auto;
+      inset: auto;
+    }
   }
 }
 

@@ -78,7 +78,8 @@ function Roving({ broken }: ExampleProps) {
   }
   return (
     <>
-      <div role="tablist" aria-label="Project views" className="ve-row">
+      <div role="tablist" aria-label="Project views" className="ve-row"
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setTab(selected); }}>
         {names.map((name, i) => (
           <button key={name} role="tab" id={id + name} aria-selected={selected === name} aria-controls={id + name + "panel"}
             tabIndex={broken || name === tab ? 0 : -1} onFocus={() => setTab(name)} onClick={() => setSelected(name)}

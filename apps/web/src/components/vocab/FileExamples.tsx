@@ -153,6 +153,10 @@ function Actions({ broken, context }: ExampleProps & { readonly context: boolean
     if (menu >= 0) document.getElementById(id + "action0")?.focus();
     if (rename >= 0) field.current?.focus();
   }, [menu, rename, id]);
+  function openMenu(i: number) {
+    setRename(-1);
+    setMenu(i);
+  }
   function cancel(i: number) {
     setMenu(-1); setRename(-1);
     document.getElementById(id + i)?.focus();
@@ -163,13 +167,13 @@ function Actions({ broken, context }: ExampleProps & { readonly context: boolean
     }} onBlur={(e) => { if (!wrap.current?.contains(e.relatedTarget)) setMenu(-1); }}>
       {files.map((file, i) => (
         <div className="ve-stack" key={i} onContextMenu={(e) => {
-          if (context) { e.preventDefault(); setRename(-1); setMenu(i); }
+          if (context) { e.preventDefault(); openMenu(i); }
         }}>
           <Row>
             {context ? <button aria-pressed={active === i} onClick={() => { setActive(i); setMenu(-1); }}>{file}</button> : file}
             <button id={id + i} aria-haspopup="menu" aria-expanded={menu === i} aria-label={"Actions for " + file}
-              onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setMenu(i); } }}
-              onClick={() => { setRename(-1); setMenu(menu === i ? -1 : i); }}>
+              onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); openMenu(i); } }}
+              onClick={() => menu === i ? cancel(i) : openMenu(i)}>
               {context ? "Actions" : "More actions"}
             </button>
           </Row>

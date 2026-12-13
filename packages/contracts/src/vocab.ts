@@ -195,6 +195,7 @@ export interface VocabComparisonRow {
 }
 
 export interface VocabComparison {
+  readonly tryExamples: string;
   readonly faq: readonly VocabFaqItem[];
   readonly decisionRule: string;
   readonly manualCheck: string;

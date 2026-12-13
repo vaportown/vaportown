@@ -12,6 +12,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Popover vs. tooltip",
     summary: "A tooltip can explain what a filter icon does. Add a Reset button and the reader needs a way to enter the panel, reach Reset, and get back. A popover gives those controls somewhere to live.",
     decisionRule: "Keep essential instructions visible. For an optional hint, use a tooltip. Give a panel with actions a button that opens it.",
+    tryExamples: "Open Filter (0) and Tab to Status. Then focus the other Filter button. Can you move focus into the hint?",
     manualCheck: "Open the panel from the keyboard, reach Reset, and press Escape. For the tooltip, move the pointer from the control onto the hint and dismiss it without moving focus.",
     matrix: [
       {
@@ -59,6 +60,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Modal dialog vs. drawer",
     summary: "You want to edit a customer’s address while reading an invoice. A drawer can leave the invoice available. A modal dialog makes the rest of the app unavailable until you close it. A drawer can be modal too.",
     decisionRule: "Decide whether people need to use the page behind the editor. Then choose where the editor opens.",
+    tryExamples: "Open Discard draft and try to edit the trip notes. Press Escape. Open ticket.pdf and try to select map.svg. Narrow the window and try again.",
     manualCheck: "Use the keyboard to copy the invoice number into the wide editor. Narrow the window mid-edit. Verify that the text survives and Tab stays inside the modal until dismissal.",
     matrix: [
       {
@@ -106,6 +108,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Modal dialog vs. bottom sheet",
     summary: "After tapping Share, a phone user might pick a destination from a panel at the bottom. That panel is a bottom sheet. If it prevents interaction with the document until dismissal, it also behaves as a modal dialog.",
     decisionRule: "Choose the sheet for a compact set of mobile choices. For a decision that must block the page, specify modal behavior regardless of position.",
+    tryExamples: "Choose Discard draft and then Keep editing. Expand the bus times, then collapse them. What stays visible while you make each decision?",
     manualCheck: "Open Share with the software keyboard visible. Reach the last destination, dismiss without dragging, and verify that the document is unchanged.",
     matrix: [
       {
@@ -153,6 +156,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Drawer vs. bottom sheet",
     summary: "On a tablet, a list of folders can stay beside a document. On a phone, a sheet can offer Move, Copy, and Share while leaving the document title visible. Both patterns can place the same commands in reach.",
     decisionRule: "Reserve a side edge for a companion view that needs height. Use the lower edge for a short choice when horizontal space is scarce.",
+    tryExamples: "Open map.svg and find its file size. Close it. Expand the bus times and find the next departure after 08:25. Which part of the map stays in view?",
     manualCheck: "Select a nested folder, rotate the device, and confirm the same folder remains selected. Open the last item with the keyboard.",
     matrix: [
       {
@@ -200,6 +204,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Badge vs. chip",
     summary: "The number 12 beside Inbox tells you how many messages are unread. A pill labeled Unread above the results can limit what you see. The first is a badge. The second is a filter chip.",
     decisionRule: "Use a badge to annotate something. Use an interactive chip when the label itself represents a choice the reader can change.",
+    tryExamples: "Set the unread count to 1, then to 107. Compare the badge with the total below it. Remove Owner Lee from the query and check which number changes.",
     manualCheck: "Tab through Inbox and the filter. Check that the count is announced once, toggling the filter changes the results, and clearing it restores the list.",
     matrix: [
       {
@@ -247,6 +252,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Chip vs. tag",
     summary: "A tag such as Finance classifies a document. A chip is a compact way to display or change a value. The same Finance tag can appear as a removable chip while editing and a link when reading.",
     decisionRule: "Name the underlying category first. Then decide whether the page needs a label, a link, a filter, or a removable choice.",
+    tryExamples: "Remove the Type Bug filter and check how many filters remain. Choose Accessibility in the release notes. Which action changed the query?",
     manualCheck: "Remove the middle category with the keyboard. Verify that focus lands on a nearby control and opening the public category link leaves the document unchanged.",
     matrix: [
       {
@@ -294,6 +300,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Tabs vs. segmented control",
     summary: "A report can have Overview, Errors, and History panels. Within History, a Day or Week choice changes the time interval on one chart. Tabs suit the panels. A segmented control suits the interval.",
     decisionRule: "Use tabs when each label owns a panel. For one value from a few alternatives, start with a radio group styled as segments.",
+    tryExamples: "Focus Files and press Right. Wait before pressing Enter. Then focus Week and press Right. Which control changes its content as soon as focus moves?",
     manualCheck: "Choose Week, visit Overview, then return to History. Check the retained interval. With a keyboard, move through each group and confirm that the selected item matches the visible content.",
     matrix: [
       { criterion: "What changes", left: "The panel in view", right: "A setting on the current view" },
@@ -337,6 +344,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Checkbox vs. switch",
     summary: "In an email settings screen, Receive a daily digest might take effect on the next Save or as soon as the user changes it. Both controls can express a binary value. A switch often creates an expectation of immediate change.",
     decisionRule: "Use checkboxes for a group of choices or a partially selected set. Use a switch for a two-state setting when its on or off state is easy to verify.",
+    tryExamples: "Select Security updates and inspect Select all. Choose Show selection. In the switch example, select Reject the save and try Email reminders. Which value does the server keep?",
     manualCheck: "Select one of three topics, inspect Select all, and press Space on it. Disconnect while changing the switch and verify that the displayed state agrees with the server after reconnecting.",
     matrix: [
       { criterion: "State", left: "Checked, unchecked, or mixed for an aggregate", right: "On or off" },
@@ -380,6 +388,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Alert banner vs. toast notification",
     summary: "An export has finished. A report failed to save. Both events deserve feedback, but losing the second message could cost someone an afternoon of work.",
     decisionRule: "Keep an unresolved problem visible near the affected work. Use a brief toast when people can recover the information somewhere else.",
+    tryExamples: "Choose Reconnect and retry one upload. Watch the remaining count. In the second example, select Simulate denial and try Copy link. How can you finish each job?",
     manualCheck: "Trigger a failure, continue typing, and return after a minute. Verify the message and draft remain. Retry and check that the success announcement occurs once.",
     matrix: [
       {
@@ -427,6 +436,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Dropdown menu vs. combobox",
     summary: "In a project picker, typing “pay” might narrow a list to Payments and Payroll. In the project’s actions menu, typing P might move focus to Print. One interaction edits a value. The other finds a command.",
     decisionRule: "For a short list of form values, try a native select. Use a combobox for a value with a popup, especially when typing should filter suggestions. Use a menu button to expose actions.",
+    tryExamples: "Open More actions on Invoice 42 and choose Duplicate. In Airport, type Port, press Down twice, and press Escape. Submit the form. Repeat with Enter. Which airport code did each attempt send?",
     manualCheck: "Type pay, move to Payroll, and press Escape. Check the saved project. Repeat with Enter and verify the submitted value. Open Actions and confirm it acts on the chosen project.",
     matrix: [
       {
@@ -447,7 +457,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
       {
         criterion: "Failure to catch",
         left: "A button opens a list that keyboard users cannot enter",
-        right: "The highlighted option differs from the submitted value",
+        right: "After Enter, the form submits a different project from the one you accepted",
       },
     ],
     faq: [
@@ -474,6 +484,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Sticky vs. fixed positioning",
     summary: "An invoice table needs its column headings while you read the rows. After the table ends, those headings get in the way. A call control, by contrast, may need to stay in reach as you move between sections.",
     decisionRule: "Choose sticky for a control that belongs to one scrolling section. Choose fixed for a persistent overlay and budget space for what it can cover.",
+    tryExamples: "Scroll from May to June. Watch the month name change at the top. Then scroll the address fields to Notes. Which edge does Save follow?",
     manualCheck: "Scroll the page, then the table, then tab to the final link at 200% zoom. Check which element scrolls and whether you can see and activate the link.",
     matrix: [
       {
@@ -521,6 +532,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Bento grid vs. masonry layout",
     summary: "A dashboard with one large report and four small counters benefits from deliberate spans. A gallery of photos with different heights can save space by placing the next image in a shorter column.",
     decisionRule: "Plan rows and spans when position communicates priority. Use masonry when the items stand on their own and variable heights would leave distracting gaps.",
+    tryExamples: "Select Ten-digit order count, then shrink tile 2 in the other layout. Watch which cards move and Tab through them in order.",
     manualCheck: "Number the cards in source order, navigate by Tab, and resize. Check how far the eye has to travel between consecutive links when a tall title wraps.",
     matrix: [
       {
@@ -568,6 +580,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Flex truncation vs. line clamping",
     summary: "A filename in a toolbar competes with a Download button for one row. A story preview in a feed has room for three lines. The first problem is about how narrow a flex item can get. The second is about how many lines to display.",
     decisionRule: "Let the flex item shrink before asking for an ellipsis. Use a line clamp for a multiline excerpt with a route to the full text.",
+    tryExamples: "Reveal the full filename, then expand the excerpt. Compare what each example keeps in view before you ask for the rest.",
     manualCheck: "Try one unbroken filename and a story with spaces. Increase text size, compare the visible endings, and open the full text without using a pointer.",
     matrix: [
       {
@@ -615,6 +628,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Easing functions vs. spring physics",
     summary: "A short fade can finish with the rest of a sequence. A card that follows a finger should react to how fast the finger was moving at release. Timing curves and springs give you different controls over those outcomes.",
     decisionRule: "Use an easing curve to schedule a transition. Use a spring when distance, velocity, or changing direction should affect the motion.",
+    tryExamples: "Pause the timed movement at 150ms. Compare the two distances. Change the spring’s initial speed and press Release. With reduced motion enabled, check the final positions.",
     manualCheck: "Release slowly and quickly from the same point. Grab the sheet halfway through each return. Watch for a jump or a change of direction that happens before the pointer moves.",
     matrix: [
       {
@@ -662,6 +676,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Affordance vs. signifier",
     summary: "A column can be resizable even when its edge is invisible. A grip on the edge tells people where to drag. The ability to resize is an affordance for someone who can operate that control. The grip is a signifier.",
     decisionRule: "If people miss the control, improve the cue. If they find it and cannot use it, change the interaction.",
+    tryExamples: "Try the divider with the arrow keys. In the next example, predict which words you can activate, then use Tab to check.",
     manualCheck: "Ask someone where they would change the width before they touch anything. Then ask them to resize using the keyboard. Record discovery and completion separately.",
     matrix: [
       {
@@ -709,6 +724,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Shadow vs. hairline border",
     summary: "An open menu needs to stand out from the table behind it. Adjacent rows need a quieter boundary that helps the eye follow a record. A shadow can suggest depth. A thin border marks an edge.",
     decisionRule: "Use a border when the exact boundary matters. Try a shadow to suggest that one surface sits above another. A menu may benefit from both.",
+    tryExamples: "Move the panel and switch off Shadow. Can you trace its edge across the fare table? Turn off Show dividers and compare the rows.",
     manualCheck: "Open the menu over a white row and a dark chart. Disable shadows, try forced colors, and check whether you can trace the menu edge and find the focused action.",
     matrix: [
       {
@@ -756,6 +772,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Focus ring vs. :focus-visible",
     summary: "A focus ring is what you see around a control. The :focus-visible selector lets CSS respond when the browser decides a focused element needs a visible cue. A text input can match even after a pointer click.",
     decisionRule: "Use the browser’s indicator or provide one of your own. Reach for :focus-visible when tailoring the style. Test the result on every surface the control can cross.",
+    tryExamples: "Click Open map.pdf and then press Tab. Repeat in the second example. Look for an outline after each click and each keypress.",
     manualCheck: "Tab forward and backward, then click a text field. Inspect the active element and whether it matches :focus-visible. Repeat with forced colors and at high zoom.",
     matrix: [
       {
@@ -803,6 +820,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Optical alignment vs. baseline grid",
     summary: "A play triangle centered in a square often looks slightly left of center. A caption beside it can drift because its line height differs from the next row. These are different alignment problems.",
     decisionRule: "Set the text rhythm first. Make a small optical adjustment only where a particular shape looks misplaced at its final size.",
+    tryExamples: "Compare the two Play icons with Show centers selected. Change the line height against the 4px guides. What happens to the price rows?",
     manualCheck: "Compare Play and Pause at the same size. Turn on a baseline overlay, enlarge the text, and verify that labels remain aligned and the clickable area stays put.",
     matrix: [
       {
@@ -850,6 +868,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Skeleton loader vs. progress bar",
     summary: "An empty inbox can look complete while messages are on their way. A skeleton shows where the rows will appear. A progress bar can tell you that 12 of 40 attachments have uploaded.",
     decisionRule: "Use a skeleton when you know the shape of the arriving content. Show measured progress when a person needs to track an operation. If the total is unknown, name the step in progress.",
+    tryExamples: "Choose Error, then Retry, then Books. Send another 4,000 bytes in the upload example. Which one tells you how much work is left?",
     manualCheck: "Throttle the first load, refresh with invoices on screen, and fail the export halfway through. Check that the old rows stay readable and the failure replaces the progress message.",
     matrix: [
       { criterion: "Question", left: "What will appear here?", right: "How far has this operation got?" },
@@ -893,6 +912,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Accordion vs. tabs",
     summary: "A job candidate can compare benefits with working hours when two headings expand on the same page. A recruiter switching between applicants and interviews usually wants one view at a time.",
     decisionRule: "Use an accordion for a list of sections people scan by heading. Use tabs for peer views that share one space. Keep everything visible when a decision requires reading all the details.",
+    tryExamples: "Open Saver and Flex together. Switch from Files to Activity. Which details can you read together, and which require a return trip?",
     manualCheck: "Open two invoices, then cross the tab list by keyboard. Check which panel is visible, where Tab goes next, and whether returning to Billing preserves the open invoices as intended.",
     matrix: [
       {
@@ -940,6 +960,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Context menu vs. dropdown menu",
     summary: "A file row can expose Rename on right-click and under a visible Actions button. Both can call the same command. The important difference is how the user finds the action and which file it acts on.",
     decisionRule: "Give important commands a visible entry point. Add a context menu when someone who already knows the action can work faster directly on its target.",
+    tryExamples: "Select app.ts and open the menu on menu.ts. Choose Rename and check the field’s label. Cancel. Open More actions on Invoice 42 and choose Duplicate. Which item does the message name?",
     manualCheck: "Select one file and open the menu on another. Read the target before invoking Rename. Repeat with the button by touch and by keyboard, then cancel and check focus.",
     matrix: [
       {
@@ -987,6 +1008,7 @@ export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
     title: "Undo vs. a destructive action guard",
     summary: "Archiving an email can offer a way back after the click. Deleting a shared archive may remove other people’s work. Decide what you can restore before choosing when to interrupt.",
     decisionRule: "Offer Undo when you can restore the affected state. Put a review step before an action whose consequences a user cannot reliably reverse.",
+    tryExamples: "Move Trip notes to Trash and choose Undo. In the second example, choose Delete workspace and read the confirmation before canceling. Where does each choice give you a way back?",
     manualCheck: "Restore a draft after dismissing the notice. Then change what is in Trash from a second tab while the confirmation is open. Verify which drafts the final request would remove.",
     matrix: [
       {

@@ -133,7 +133,7 @@ function Shadow({ broken, editor = false }: ExampleProps & { readonly editor?: b
             <button key={value} aria-pressed={selected === value} onClick={() => setSelected(value)}>{value}</button>)}
         </div>
       </div>
-      <Note>Switch the surface color and remove the shadow. Follow the edge where it crosses the bar.</Note>
+      <Note>Move the panel and remove the shadow. Follow the edge where it crosses the bar.</Note>
     </>
   );
 }

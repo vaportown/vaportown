@@ -1059,8 +1059,8 @@
           "image": "01-search.png"
         },
         {
-          "action": "Use the arrow keys to highlight Portland. Try Escape, then repeat with Enter.",
-          "expect": "Submitting after Escape gives OPO. Enter commits PDX. An empty list has no active option.",
+          "action": "Highlight Portland and compare Escape with Enter. Filter the cities, reopen Commands, leave the tabs, and correct an invalid date.",
+          "expect": "Escape keeps OPO and Enter commits PDX. Reopening the palette focuses search. Tab reaches the selected panel. A corrected date shows the leap day.",
           "image": "02-airport.png"
         },
         {

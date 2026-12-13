@@ -45,7 +45,16 @@ async function search(page) {
   await checkpoint(page, "01-search.png");
   await list.getByRole("link", { name: /dropdown menu vs. combobox/i }).click();
   await page.locator(".vv-table").waitFor();
-  assert.equal(await page.locator(".ve-example").count(), 2);
+  const examples = page.locator(".ve-example");
+  assert.equal(await examples.count(), 2);
+  const directions = await page.locator("#try-both-examples + p").innerText();
+  assert.match(directions, /Invoice 42/);
+  assert.match(directions, /Airport/);
+  const invoice = examples.first();
+  await invoice.getByRole("button", { name: "Actions for Invoice 42" }).click();
+  await invoice.getByRole("menuitem", { name: "Duplicate" }).click();
+  assert.match(await invoice.locator("output").innerText(), /Duplicate.*Invoice 42/);
+  await examples.last().getByRole("combobox", { name: "Airport" }).waitFor();
   await assertNoOverflow(page, "comparison");
 }
 
@@ -128,9 +137,79 @@ async function controls(page) {
   await palette.getByLabel("Rename station.txt").waitFor();
   await page.keyboard.press("Escape");
   await palette.locator("dialog").waitFor({ state: "hidden" });
+  const commands = palette.getByRole("button", { name: "Commands" });
+  assert.ok(await focused(commands));
+  await page.keyboard.press("Enter");
+  await filter.waitFor();
+  assert.ok(await focused(filter), "Reopening after Rename must focus command search");
+  await page.keyboard.type("details");
+  assert.equal(await filter.inputValue(), "details");
+  await page.keyboard.press("Enter");
+  assert.match(await palette.locator("output").innerText(), /station\.txt.*2 KB/);
 }
 
 const focused = (locator) => locator.evaluate((el) => document.activeElement === el);
+
+async function keyboardEdges(page) {
+  const example = await visit(page, "combobox");
+  const city = example.getByRole("combobox");
+  const option = example.getByRole("option", { name: /Portland/ });
+  await city.fill("Port");
+  const id = await option.getAttribute("id");
+  assert.ok(id);
+  await city.fill("Portland");
+  await city.press("ArrowDown");
+  assert.equal(await option.getAttribute("id"), id, "Filtering changed the option ID");
+  assert.equal(await city.getAttribute("aria-activedescendant"), id);
+
+  const calendar = await visit(page, "segmented-control");
+  const day = calendar.getByLabel("Selected date");
+  const range = calendar.locator("output");
+  await day.fill("9999-12-31");
+  assert.match(await range.innerText(), /week.*9999/i);
+  await calendar.getByRole("radio", { name: "Month" }).check();
+  assert.equal(await range.innerText(), "9999-12-01 to 9999-12-31");
+  // The native picker can accept five digits, beyond the example’s four-digit format.
+  await day.evaluate((field) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    set.call(field, "10000-03-12");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.match(await range.innerText(), /year.*9999/i);
+  await day.fill("2028-02-03");
+  assert.equal(await range.innerText(), "2028-02-01 to 2028-02-29");
+
+  const tabs = await visit(page, "tabs");
+  const files = tabs.getByRole("tab", { name: "Files" });
+  const activity = tabs.getByRole("tab", { name: "Activity" });
+  await files.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.ok(await focused(activity));
+  assert.equal(await files.getAttribute("aria-selected"), "true");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  assert.ok(await focused(files));
+  await page.keyboard.press("Tab");
+  assert.ok(await focused(tabs.getByRole("tabpanel", { name: "Activity" })));
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(await focused(activity));
+
+  const context = await visit(page, "context-menu");
+  const actions = context.getByRole("button", { name: "Actions for menu.ts" });
+  await actions.press("ArrowDown");
+  const rename = context.getByRole("menuitem", { name: "Rename" });
+  await rename.press("Enter");
+  const field = context.getByLabel("Rename menu.ts");
+  await field.waitFor();
+  await field.press("Shift+Tab");
+  assert.ok(await focused(actions));
+  await page.keyboard.press("ArrowDown");
+  await rename.waitFor();
+  assert.equal(await field.count(), 0);
+  assert.ok(await focused(rename));
+  await page.keyboard.press("Escape");
+  assert.ok(await focused(actions));
+}
 
 async function changes(page) {
   const files = await visit(page, "focus-trap");
@@ -407,11 +486,24 @@ async function run() {
   page.on("pageerror", (error) => errors.push(error.message));
   await search(page);
   await controls(page);
+  await keyboardEdges(page);
   await changes(page);
   await measurements(page);
   await motion(page);
   await images(page);
   await delayedReplies(page);
+  await page.setViewportSize({ width: 667, height: 320 });
+  const dates = await visit(page, "popover");
+  const opener = dates.getByRole("button", { name: "Dates" });
+  await opener.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await opener.press("Enter");
+  const apply = dates.getByRole("button", { name: "Apply" });
+  await apply.waitFor();
+  assert.ok(await apply.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight;
+  }), "Apply is off screen when the date picker opens");
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 780 });
   await scrollCode(page);
   await visit(page, "", ".vv-search");

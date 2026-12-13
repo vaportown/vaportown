@@ -104,6 +104,7 @@ describe("Vocabulary catalog integrity and PBT", () => {
       assert.ok(md.startsWith(`# ${cmp.title}\n`), `missing H1 for ${cmp.slug}`);
       assert.ok(md.includes("## How to choose"));
       assert.ok(md.includes(cmp.agentPrompt.precise));
+      assert.ok(md.includes(cmp.tryExamples));
       assert.ok(md.includes(cmp.manualCheck));
       const left = VOCAB_TERM_MAP.get(cmp.leftSlug)!;
       const right = VOCAB_TERM_MAP.get(cmp.rightSlug)!;

@@ -4,17 +4,27 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Box, Note, Row, useExampleTimer, type ExampleProps, type Examples } from "./Example";
 
+function calendarRange(day: string, period: string) {
+  if (!day) return "Choose a date";
+  const end = new Date(day + "T12:00:00Z");
+  if (!Number.isFinite(end.getTime()) || end.getUTCFullYear() > 9999) {
+    return "Choose a year from 1 to 9999.";
+  }
+  if (period === "Day") return day;
+  if (period === "Week") end.setUTCDate(end.getUTCDate() + 6);
+  if (period === "Month") end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  if (end.getUTCFullYear() > 9999) return "Choose a week that ends by December 31, 9999.";
+  const start = period === "Month" ? day.slice(0, -2) + "01" : day;
+  return start + " to " + end.toISOString().slice(0, 10);
+}
+
 function Calendar({ broken }: ExampleProps) {
   const [day, setDay] = useState("2026-05-31");
   const [period, setPeriod] = useState("Week");
   const name = useId();
-  const selected = day ? new Date(day + "T12:00:00Z") : null;
-  const end = selected && new Date(selected);
-  if (end && period === "Week") end.setUTCDate(end.getUTCDate() + 6);
-  if (end && period === "Month") end.setUTCMonth(end.getUTCMonth() + 1, 0);
   return (
     <>
-      <label>Selected date<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+      <label>Selected date<input type="date" min="0001-01-01" max="9999-12-31" value={day} onChange={(e) => setDay(e.target.value)} /></label>
       <div className="ve-segments" role="group" aria-label="Calendar range">
         {["Day", "Week", "Month"].map((p) => (
           <label key={p}>
@@ -26,8 +36,7 @@ function Calendar({ broken }: ExampleProps) {
           </label>
         ))}
       </div>
-      <output>{day && end ? (period === "Month" ? day.slice(0, -2) + "01" : day) +
-        (period === "Day" ? "" : " to " + end.toISOString().slice(0, 10)) : "Choose a date"}</output>
+      <output>{calendarRange(day, period)}</output>
       <Note>Use the arrow keys to change the range. Week starts on the selected date.</Note>
     </>
   );
@@ -62,7 +71,7 @@ function Airport({ broken }: ExampleProps) {
       <input type="hidden" name="airport" value={chosen.code} />
       <label>Airport
         <input type="text" autoComplete="off" role="combobox" aria-autocomplete="list" aria-controls={id}
-          aria-expanded={open} aria-activedescendant={open && results[index] ? id + index : undefined}
+          aria-expanded={open} aria-activedescendant={open && results[index] ? id + results[index].code : undefined}
           value={text} onFocus={(e) => e.currentTarget.select()} onBlur={() => close()}
           onChange={(e) => { setText(e.target.value); setOpen(true); setIndex(-1); }}
           onKeyDown={(e) => {
@@ -84,7 +93,7 @@ function Airport({ broken }: ExampleProps) {
       </label>
       <div hidden={!open}>
         <div role="listbox" aria-label="Matching airports" id={id}>
-          {results.map((a, i) => <div className="ve-option" role="option" id={id + i} key={a.code}
+          {results.map((a, i) => <div className="ve-option" role="option" id={id + a.code} key={a.code}
             aria-selected={i === index} onMouseDown={(e) => e.preventDefault()} onClick={() => close(a)}>
             {a.name} · {a.code}
           </div>)}
@@ -135,6 +144,7 @@ function Fares({ broken }: ExampleProps) {
 function ProjectTabs({ broken }: ExampleProps) {
   const id = useId();
   const [active, setActive] = useState(0);
+  const [cursor, setCursor] = useState<number | null>(null);
   const [loads, setLoads] = useState(0);
   const [busy, setBusy] = useState(false);
   const timer = useExampleTimer();
@@ -148,10 +158,11 @@ function ProjectTabs({ broken }: ExampleProps) {
   }
   return (
     <>
-      <div role="tablist" aria-label="Project" className="ve-row">
+      <div role="tablist" aria-label="Project" className="ve-row"
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setCursor(null); }}>
         {["Files", "Activity"].map((name, i) => (
           <button role="tab" id={id + i} key={i} aria-selected={active === i} aria-controls={id + "panel" + i}
-            tabIndex={i === active ? 0 : -1} onClick={() => activate(i)}
+            tabIndex={i === (cursor ?? active) ? 0 : -1} onFocus={() => setCursor(i)} onClick={() => activate(i)}
             onKeyDown={(e) => {
               if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
               e.preventDefault();

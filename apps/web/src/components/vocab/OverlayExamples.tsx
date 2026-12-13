@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Note, Row, useBoxWidth, type ExampleProps, type Examples } from "./Example";
 
 function Dates({ broken, compact }: ExampleProps) {
@@ -39,8 +40,8 @@ function Dates({ broken, compact }: ExampleProps) {
               </label>
             ) : (
               <>
-                <label>Start<input type="date" required value={draft[0]} onChange={(e) => edit(0, e.target.value)} /></label>
-                <label>End<input type="date" min={draft[0]} required value={draft[1]} onChange={(e) => edit(1, e.target.value)} /></label>
+                <label>Start<input type="date" max="9999-12-31" required value={draft[0]} onChange={(e) => edit(0, e.target.value)} /></label>
+                <label>End<input type="date" min={draft[0]} max="9999-12-31" required value={draft[1]} onChange={(e) => edit(1, e.target.value)} /></label>
               </>
             )}
             <Row>
@@ -210,7 +211,12 @@ function Palette({ broken }: ExampleProps) {
   const actions = ["Rename file", "File details", "Duplicate file"];
   const visible = actions.filter((a) => a.toLowerCase().includes(value.toLowerCase()));
   function open() {
-    setRename(false); setIndex(0); setValue("");
+    // Mount the search field before showModal chooses the initial focus.
+    flushSync(() => {
+      setRename(false);
+      setIndex(0);
+      setValue("");
+    });
     dialog.current?.showModal();
   }
   function run(action?: string) {
@@ -243,7 +249,7 @@ function Palette({ broken }: ExampleProps) {
           <div className="ve-stack">
             <label>Commands for {name}
               <input type="search" role="combobox" aria-expanded="true" aria-controls={id}
-                aria-activedescendant={visible.length ? id + index : undefined} autoComplete="off"
+                aria-activedescendant={visible[index] ? id + actions.indexOf(visible[index]) : undefined} autoComplete="off"
                 value={value} onChange={(e) => { setValue(e.target.value); setIndex(0); }}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -258,7 +264,7 @@ function Palette({ broken }: ExampleProps) {
             </label>
             <div role="listbox" aria-label="Commands" id={id}>
               {visible.map((action, i) => (
-                <div className="ve-option" role="option" key={action} id={id + i}
+                <div className="ve-option" role="option" key={action} id={id + actions.indexOf(action)}
                   aria-selected={i === index} onClick={() => run(action)}>{action}</div>
               ))}
             </div>
