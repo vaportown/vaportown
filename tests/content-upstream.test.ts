@@ -11,6 +11,37 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { compare } from "../scripts/content-upstream.mjs";
 import { inventory } from "../scripts/content-review.mjs";
+import { readReferenceConfig } from "../scripts/content-binary.mjs";
+
+it("checks the original registry before a published lookup can discard a URL or version", () => {
+  const dir = mkdtempSync(join(tmpdir(), "published-registry-"));
+  try {
+    const file = join(dir, "cumulus.json");
+    const url = '"url":"https://example.org/linux"';
+    const config = JSON.stringify({
+      version: 1, documents: ["README.md"], claims: { release: {
+        statement: "Linux is supported.", review: "Read the list of platforms.",
+        sources: [{ path: "targets.json", url: "https://example.org/linux" }],
+      } },
+    });
+    const check = (raw: string) => {
+      writeFileSync(file, raw);
+      return readReferenceConfig("cumulus", file);
+    };
+    assert.deepEqual(check(config), JSON.parse(config));
+    for (const key of ["url", "\\u0075rl"]) {
+      const changed = config.replace(url, `"${key}":"https://example.org/old",${url}`);
+      assert.deepEqual(JSON.parse(changed), JSON.parse(config));
+      assert.throws(() => check(changed), /duplicate JSON key/);
+    }
+    for (const invalid of ['"version":2', '"version":null', '"version":1,"unknown":true']) {
+      assert.throws(() => check(config.replace('"version":1', invalid)), /cumulus\.json/);
+    }
+    assert.deepEqual(check(config), JSON.parse(config));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 it("binds a review to the whole published passage while ignoring unrelated metadata", () => {
   const root = mkdtempSync(join(tmpdir(), "published-reviews-"));

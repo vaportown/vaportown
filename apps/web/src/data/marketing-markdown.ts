@@ -266,7 +266,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "- Press \`⌘K\` to filter sessions or \`⌘N\` to start one. If the selected session has a Rex pane, press \`⌘⇧R\` to open it in Rex.",
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
-          "- Open **Harnesses** in Settings to see the usage windows each provider reports. Choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
+          "- Open **Harnesses** in Settings to see the usage windows each provider reports. On the local host, choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
           "",
           // claim[mac.recovery]
           `If you lose the reply, choose **Check launch** when it appears. Vapor asks the host about the original request without opening another pane. [Check the destination before sending again](${base}/docs/mac-app#check-launch).`,

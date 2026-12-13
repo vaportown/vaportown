@@ -314,15 +314,14 @@ export function HomePage() {
             }
           >
             <p>
-              Each harness shows the usage windows its provider reports, active
-              sessions, and a countdown when it reaches a limit. The local{" "}
+              Each harness shows the usage windows its provider reports. In Settings,
+              look for a countdown if the provider supplies a reset time. The local{" "}
               <code>vapord</code> service checks Claude Code, Codex, and Antigravity.
             </p>
             <ul>
               <li>
-                Add a second or third Claude or Codex subscription from the
-                menu. Sign-in runs inside the vendor&apos;s own CLI, leaving
-                credentials in their native directory or Keychain slot.
+                On this Mac, choose Add harness to sign in to another Claude or Codex subscription.
+                Choose Sign in and finish in your browser.
               </li>
               <li>
                 Pause routing to any harness when you want to reserve its quota

@@ -210,9 +210,9 @@ export function AppPage() {
             }
           >
             <p>
-              Each harness shows the usage windows its provider reports and the
-              number of active sessions. When a harness reaches a limit, look for
-              the countdown to its next reset.
+              Each harness shows the usage windows its provider reports. A row
+              shows the session count when at least one session is active. If the
+              provider reports a reset time, look in Settings for the countdown to its next reset.
             </p>
             <p>
               Check a subscription in the menu bar panel or open Settings and
@@ -230,8 +230,8 @@ export function AppPage() {
             }
           >
             <p>
-              <strong>Sync harnesses</strong> finds the subscriptions you use on
-              this Mac. Choose <strong>Add harness</strong> to sign in to
+              Connect to the host on this Mac. Choose <strong>Sync harnesses</strong>
+              to find local sign-ins or <strong>Add harness</strong> to sign in to
               another Claude or Codex subscription. Give it a nickname to tell it
               apart from the others.
             </p>
