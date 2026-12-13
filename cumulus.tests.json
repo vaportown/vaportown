@@ -9696,7 +9696,7 @@
       ]
     },
     "notice.pin": {
-      "path": "scripts/content-pins.mjs",
+      "path": "scripts/content-binary.mjs",
       "before": "  return version;\n}",
       "after": "  return CUMULUS_VERSION;\n}",
       "expect": [
@@ -9718,7 +9718,7 @@
       ]
     },
     "notice.agent": {
-      "path": "AGENTS.md",
+      "path": "docs/engineering/content-review.md",
       "before": "--published references --graph --json",
       "after": "--published references --exact --json",
       "expect": [
@@ -9726,7 +9726,7 @@
       ]
     },
     "notice.agent-control": {
-      "path": "AGENTS.md",
+      "path": "docs/engineering/content-review.md",
       "before": "Use the pinned versions for publication.",
       "after": "Publish only reviewed versions.",
       "expect": []
@@ -10194,6 +10194,98 @@
       "before": "data-highlight-state={highlightState}",
       "after": "data-state={highlightState}",
       "expect": []
+    },
+    "privacy.copy-props": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "useCodeCopy(props);",
+      "after": "useCodeCopy({ ...props, copyEventTarget: props.text });",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-props-neighbor": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "aria-live=\"polite\"",
+      "after": "aria-live=\"assertive\"",
+      "expect": []
+    },
+    "privacy.copy-browser": {
+      "path": "apps/web/src/routes/BrowserPage.tsx",
+      "before": "copyEventTarget={copyEventTarget}",
+      "after": "copyEventTarget={command}",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-browser-neighbor": {
+      "path": "apps/web/src/routes/BrowserPage.tsx",
+      "before": "margin: \"0 0 12px\"",
+      "after": "margin: \"0 0 14px\"",
+      "expect": []
+    },
+    "privacy.copy-download": {
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "copyEventTarget={option.target}",
+      "after": "copyEventTarget={option.cmd}",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-download-neighbor": {
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "key={option.title}",
+      "after": "key={option.target}",
+      "expect": []
+    },
+    "notice.native-config": {
+      "path": "scripts/content-binary.mjs",
+      "before": "[\"references\", \"--json\"]",
+      "after": "[\"--version\"]",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.input-bytes": {
+      "path": "scripts/content-binary.mjs",
+      "before": "writeFileSync(join(dir, \"cumulus.json\"), raw);",
+      "after": "writeFileSync(join(dir, \"cumulus.json\"), JSON.stringify(JSON.parse(raw)));",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.validate": {
+      "path": "scripts/content-review.mjs",
+      "before": "references ? readReferenceConfig(binary, registryPath)",
+      "after": "references ? JSON.parse(readFileSync(registryPath, \"utf8\"))",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "update.count": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": "doubles: [1],",
+      "after": "doubles: [2],",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update.counter": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "those six fields and a count of one",
+      "after": "those six fields and a running count",
+      "expect": [
+        "cli.update-data"
+      ],
+      "kind": "document"
     }
   }
 }

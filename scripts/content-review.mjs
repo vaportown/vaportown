@@ -10,6 +10,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { SaxesParser } from "saxes";
+import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
 import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
 // Both imports read the registry during startup. Let the CLI report a broken
@@ -467,7 +468,8 @@ function query(binary, repos, { args, published, candidate, references }) {
   try {
     const cwd = temp ?? (published ? join(dist, "cumulus") : root);
     if (published) {
-      const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
+      const registryPath = join(root, "cumulus.json");
+      const config = references ? readReferenceConfig(binary, registryPath) : JSON.parse(readFileSync(registryPath, "utf8"));
       if (temp) {
         const stage = references ? stagePublicText : stagePublished;
         stage(join(dist, "client"), temp, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
@@ -518,7 +520,6 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
     const options = parseQuery(argv);
     if (options.references) {
       if (options.pinned) {
-        const { verifyPinnedBinary } = await import("./content-pins.mjs");
         await verifyPinnedBinary(binary);
       }
       query(binary, {}, options);

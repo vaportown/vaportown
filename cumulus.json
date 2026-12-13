@@ -9512,6 +9512,18 @@
         {
           "path": "apps/web/src/components/CodeBlock.tsx",
           "line": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}"
+        },
+        {
+          "path": "apps/web/src/components/CodeCopyButton.tsx",
+          "line": "const { copy, copied } = useCodeCopy(props);"
+        },
+        {
+          "path": "apps/web/src/routes/BrowserPage.tsx",
+          "line": "<TerminalFrame title={title} copyEventTarget={copyEventTarget} commands={[command]} />"
+        },
+        {
+          "path": "apps/web/src/routes/DownloadPage.tsx",
+          "line": "copyEventTarget={option.target}"
         }
       ],
       "mentions": [
@@ -13238,17 +13250,24 @@
           }
         },
         {
-          "path": "scripts/content-pins.mjs",
+          "path": "scripts/content-binary.mjs",
           "range": {
             "start": "export async function verifyPinnedBinary(binary) {",
             "end": "return version;"
           }
         },
         {
-          "path": "AGENTS.md",
+          "path": "docs/engineering/content-review.md",
           "range": {
-            "start": "### Start with an external change",
-            "end": "### Find the affected passages"
+            "start": "## Start with an external change",
+            "end": "## Find the affected passages"
+          }
+        },
+        {
+          "path": "scripts/content-binary.mjs",
+          "range": {
+            "start": "export function readReferenceConfig(binary, path) {",
+            "end": "return JSON.parse(raw.toString(\"utf8\"));"
           }
         }
       ],

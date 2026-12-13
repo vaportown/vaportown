@@ -290,8 +290,8 @@
   "cli.update-data": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compiled the 0.7.26 check_url and Curl command builders. Sixteen combinations of platform, channel, and installation method each used six query fields. Vapor added no cookie or ID. The Worker test discarded an extra ID, replaced an unusual version suffix with unknown, and recorded the six values and a count with the analytics binding.",
-    "fingerprint": "a11394dfd12d94f29d5fd8690b5b8bc0033db2b04a94e32553f60a68c8ced55f"
+    "evidence": "Compiled the 0.7.26 check_url and Curl command builders. Sixteen combinations of platform, channel, and installation method each used six query fields. Vapor added no cookie or ID. The Worker test discarded an extra ID, replaced an unusual version suffix with unknown, and recorded the six values and a count with the analytics binding. Both update fixtures wrote six values, a product index, and the constant one. The privacy guide, Markdown, and reference export describe that count.",
+    "fingerprint": "d95b6402479dffa699f0d62e096258109b80352e4330d8686d37d7d5fe6a335b"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -800,8 +800,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response. A restored page begins another visit. The identity simulations verified the first event after restore, including a profile flag of false before verification and no event for either opt-out. Both loaded events at five preset hours reported the scene time and a false match. The Worker stripped the five injected location fields. The privacy table describes those fields separately from the forecast. A synthetic page view preserved three campaign labels separately. The browser and proxy omitted an extra query field and fragment from the page URL. The Browser snapshot example sent browser_agent and bash without the command. A failed copy and a button without a target sent no event. The proxy dropped extra clipboard and text fields. The two callers passed a target and language to the copy button. In the synthetic replay, a command substituted for that target reached the proxy. Both call sites have separate controls.",
-    "fingerprint": "224a2c1ae736f67fbceaef08a6c40c91f6d15d0638845e9859e1d99100ce9747"
+    "evidence": "The client and proxy tests scrubbed mixed-case Music links with query strings and fragments from errors and stack frames. The attribution tests kept the allowed campaign fields. Synthetic requests checked anonymous ID validation, exceptions, and the feature flag response. A restored page begins another visit. The identity simulations verified the first event after restore, including a profile flag of false before verification and no event for either opt-out. Both loaded events at five preset hours reported the scene time and a false match. The Worker stripped the five injected location fields. The privacy table describes those fields separately from the forecast. A synthetic page view preserved three campaign labels separately. The browser and proxy omitted an extra query field and fragment from the page URL. The Browser snapshot example sent browser_agent and bash without the command. A failed copy and a button without a target sent no event. The proxy dropped extra clipboard and text fields. The two callers passed a target and language to the copy button. In the synthetic replay, a command substituted for that target reached the proxy. Both call sites have separate controls. Replacing a target with the command in the shared button, Browser tab, or download row reopened this review. The three adjacent layout and accessibility controls stayed quiet.",
+    "fingerprint": "4340b002d56fe6db20fc1262599c3cdabab72a79b349146e313669c237421098"
   },
   "site.weather": {
     "assessment": "supported",
@@ -866,8 +866,8 @@
   "tools.cumulus.references": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus 0.8.0 found the vendor page on release.targets and reached guide.download through it. The extracted ZIP matched the README and install lines and all four tests. Changing the fragment preserved the matches. An exact lookup without the fragment and a different query returned none. Removing platforms.json stopped the check and left lookup intact. Tests rejected a swapped case, a missing Linux target in the README, and a moved marker.",
-    "fingerprint": "7ec1d6064f92a9ff51836637a637ebe5e354939fc9ee5f89c2d5aae318b6f3da"
+    "evidence": "Cumulus 0.8.0 found the vendor page on release.targets and reached guide.download through it. The extracted ZIP matched the README and install lines and all four tests. Changing the fragment preserved the matches. An exact lookup without the fragment and a different query returned none. Removing platforms.json stopped the check and left lookup intact. Tests rejected a swapped case, a missing Linux target in the README, and a moved marker. The source, candidate, and saved index commands each rejected a repeated URL key, an escaped duplicate, an unknown field, and null or unsupported versions with exit 2. A valid miss kept exit 1. Read the instructions at their new location under docs/engineering.",
+    "fingerprint": "420186482b7dbad30ad7c0e2c3c0858aaf90bdde1e964f9fdfc08b3f4e95fee3"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
@@ -980,31 +980,31 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran sync, status, fuel, and baseline with the companion in Vapor 0.7.26 in an isolated home. Sync indexed the sample transcript. Fuel and the dated status each showed four calls and 3.92 fuel. The default status covers a different interval. The previous payer, quota, and baseline fixtures use the same release.",
+    "evidence": "Ran the companion in Vapor 0.7.26 with a temporary home. Trail 0.6.6 indexed search-retry.jsonl once and read zero new bytes on a second sync. Tested the default and dated status, baseline, payer, month, and forecast examples. Insufficient coverage yielded an unknown fit. Compared both release commands with the setup pages. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "ba330e045cb79b401d74e9649b2b452942025255f56af403e6e6550c1a2ecf3a"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. The fuel claim picked up the new article. This example and its input data are unchanged.",
+    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "f11f229ca9db6631ac6cef26cc69c0058cc9a0c536987d8824fa4d04ee31c085"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format. The subscription yield article uses the same four token classes and cent conversion. Trail 9502c65 dates the rate table December 13. The Vapor 0.7.26 companion uses the December 6 table. The article's measurements are separate from the unit check.",
+    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "b6a12f09abd7b28ad46f59a95a4b2426273d3912fcdd481157be2a7b11c00ae1"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the signed 0.7.26 archive and its bundled Trail 0.6.6. The standalone 0.6.7 archive passed its digest and attestation checks. Both readers use parser revision 5. Opened the disposable index with 0.6.6, then 0.6.7, then 0.6.6. The Mac setup uses --with-vapor to add the host. Installing the app alone does not select standalone Trail. All four commands in the subscription yield guide ran through Vapor 0.7.26 in a temporary home with the bundled Trail 0.6.6.",
+    "evidence": "Verified the signed 0.7.26 archive and its bundled Trail 0.6.6. The standalone 0.6.7 archive passed its digest and attestation checks. Both readers use parser revision 5. Opened the disposable index with 0.6.6, then 0.6.7, then 0.6.6. The Mac setup uses --with-vapor to add the host. Installing the app alone does not select standalone Trail. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "596a892c6545bdb3f7b2be7c191c73a345943225daf71177ec8225c25db22f29"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. The fuel claim picked up the new article. This example and its input data are unchanged.",
+    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "dfc27536415173c29ce45cbe7a6c7e2d7af46d8b95c2df469bec2f84684abc25"
   },
   "trail.privacy": {
@@ -1016,13 +1016,13 @@
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. The fuel claim picked up the new article. This example and its input data are unchanged.",
+    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "5e2da324bff53bdb9ef5ced879a17e863f29aa6fda32b76aac4d779695c615ff"
   },
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate. The threshold in the subscription yield article also matches the December 13 data in Trail 9502c65. The Astra rate row is identical to the December 6 row. This check covers the threshold only. It does not reproduce the author's usage totals.",
+    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
     "fingerprint": "2a0615978230c3cbd6303228be45ae5864947492280338d24d629ab6c116fd1a"
   },
   "vocab.methods": {

@@ -141,7 +141,7 @@ struct CloudBakeUniforms {
 };
 
 fn sat(v: f32) -> f32 { return clamp(v, 0.0, 1.0); }
-fn clMask(d: f32) -> f32 { return smoothstep(-0.018, 0.181, d); }
+fn clMask(d: f32) -> f32 { return smoothstep(-0.045, 0.25, d); }
 fn clCell(a: vec4<f32>) -> f32 { return dot(a.gba, vec3<f32>(0.64, 0.265, 0.095)) - 0.485; }
 fn clCoord(p: vec3<f32>, origin: vec3<f32>, span: vec3<f32>) -> vec3<f32> {
   return (p - origin) / span + 0.5;

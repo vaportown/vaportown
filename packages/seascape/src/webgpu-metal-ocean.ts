@@ -2422,10 +2422,11 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
   }
 
   // Full 3-channel chromatic dispersion across R/G/B refractive indices for crisp prism glints!
+  // Alpha = 0.0 marks foreground geometry so post-process sky god rays never bleed through.
   let colR = traceGlassRay(o, d, 1.506, 1.326).r;
   let colG = traceGlassRay(o, d, 1.519, 1.334).g;
   let colB = traceGlassRay(o, d, 1.535, 1.344).b;
-  return vec4<f32>(max(vec3<f32>(colR, colG, colB), vec3<f32>(0.0)), 1.0);
+  return vec4<f32>(max(vec3<f32>(colR, colG, colB), vec3<f32>(0.0)), 0.0);
 }
 `;
 
@@ -2541,8 +2542,9 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
 
   if (mat.flags.x > 0.5) {
     // Crisp 2K Vapor Menu Bar + Rex display texture (exposure-compensated for day & night!)
+    // Alpha = 0.0 masks out sky god rays so sunlight never shines through the laptop screen.
     let lin = pow(max(albedoSample, vec3<f32>(0.0)), vec3<f32>(2.2));
-    return vec4<f32>(lin * mc.hemiSky.w, 1.0);
+    return vec4<f32>(lin * mc.hemiSky.w, 0.0);
   }
 
   let N = select(normalize(in.worldNrm), bumpNorm, mat.flags.z > 0.5);
@@ -2631,7 +2633,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
     * (0.04 + mc.lightDir.w * 0.15);
   col += vec3<f32>(0.16, 0.28, 0.56) * screenFill;
 
-  return vec4<f32>(col, 1.0);
+  return vec4<f32>(col, 0.0);
 }
 `;
 
@@ -2753,11 +2755,13 @@ fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let dims = vec2<i32>(textureDimensions(hdrTex));
   let coord = clamp(vec2<i32>(fragPos.xy), vec2<i32>(0), dims - vec2<i32>(1));
   let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
-  var lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
+  let hdrSample = textureLoad(hdrTex, coord, 0);
+  var lin = hdrSample.rgb * pu.exposure.x;
+  let skyMask = hdrSample.a;
 
   let grain = fract(52.9829189 * fract(dot(fragPos.yx, vec2<f32>(0.06711056, 0.00583715))));
   let beams = lightShafts(uv, grain);
-  lin += beams;
+  lin += beams * skyMask;
 
   var mapped = acesFilm(lin);
   // Subtle filmic saturation balance & soft optical vignette

@@ -8,6 +8,7 @@ import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
+import { verifyPinnedBinary } from "./content-binary.mjs";
 import { archiveRelease } from "./content-browser.mjs";
 
 export const sourceRepos = {
@@ -109,12 +110,6 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
   }
   await select(pin);
   return { path, select };
-}
-
-export async function verifyPinnedBinary(binary) {
-  const version = (await run(binary, ["--version"])).stdout.trim();
-  assert.equal(version, CUMULUS_VERSION, "Install the Cumulus release listed in the site");
-  return version;
 }
 
 // Wait for every checkout to settle before removing the shared directory.
