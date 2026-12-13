@@ -638,8 +638,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With build assets, Worker GET matched both indexes on the canonical host and mirror, rewrote preview links, and preserved missing-file errors. HEAD omitted bodies. All 35 guides passed format negotiation, alternate links, and direct Markdown comparisons. Both privacy URLs appear in the sitemap.",
-    "fingerprint": "283298c580353095b22a71f10e4bd26bbb06ffbcbe4bd7615e47527c7d9b15fe"
+    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503.",
+    "fingerprint": "2e9de402435e687b01c70076c0c2c65779166721329bc9071125dfe01b147ccc"
   },
   "site.identity": {
     "assessment": "supported",
@@ -662,8 +662,8 @@
   "skills.discovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The client references agree on the Claude Code, Codex, Antigravity, and OpenCode project directories. Claude Code 2.1.345 validated four example skills in a temporary project. A link resolved to the intended source. gh pr checks read two numbered pull requests. No user skill was installed. The pinned vlint tarball places the skill under skills/vlint. The guide copies that directory into the project skill folder.",
-    "fingerprint": "52610b07135ae04289ecfb73f89606ac144c1fbfeef62ca2f4d266cfc185dd35"
+    "evidence": "Compared project paths with the Claude Code, Codex, Antigravity, and OpenCode instructions and checked the Agent Skills fields. In a temporary project Claude Code 2.1.345 listed seven example skills including vapor-design-vocab. Separate YAML parsing verified the names and descriptions and rejected a malformed control. A linked file matched its source. The release example caught a missing archive. gh pr checks read 26 successful checks on site pull request 296.",
+    "fingerprint": "edb5bb489b5b4f31eae22bec40fdeb7a6d787d5c5e7c255cf689d48bd98148c0"
   },
   "templates.cargo": {
     "assessment": "supported",
@@ -674,8 +674,8 @@
   "tools.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 specify the quoted AA and AAA thresholds, with exceptions. The two-color tests rejected alpha and kept readouts on the measured side of each threshold. The two teals on white gave 4.55 and 4.499. Reversing gray and black preserved the ratio and reversed the APCA sign. In the five-palette test the rust pair moved from 4.94 and -44.3 Lc to 5.16 and -46.4 Lc. The exported test and checker agreed on 109 then 110 passes.",
-    "fingerprint": "d89f25b170015fb850c6f98446e45f68c301d1b272f85cb3ac9da7724fbf46ad"
+    "evidence": "WCAG criteria 1.4.3 and 1.4.6 specify 4.5 and 7 for ordinary text, 3 and 4.5 for large text, with exceptions. The checker and tests gave 4.55 and 4.499 for the two teals and rejected alpha. Gray #888888 on black gave 5.92 and −38.6 Lc. Reversing it gave 5.92 and +41.0 Lc. The downloaded script and checker agreed on the rust accent change from 4.94 and −44.3 Lc to 5.16 and −46.4 Lc. Passing pairs rose from 109 to 110 of 110.",
+    "fingerprint": "a3c5b1c35c8c0ae290345b09cc7dfc39bd07ce65a0e00db3f103ca4321cb3929"
   },
   "tools.cumulus": {
     "assessment": "supported",
@@ -746,8 +746,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 reader accepted the published configuration and named state. With no states, check, snap, and diff each exited 2. The linked release’s prior Chromium run covered a loopback URL with look and all three commands with named states. The revised quickstart uses the released CLI to render the receipt. In Chromium 159.0.8154.6 the 320 px page overflowed by 36 px.",
-    "fingerprint": "5f6de345d5f40cc58b674c0e0870c60c0c2a04db4c005e2e4337b7f3e807d12a"
+    "evidence": "Installed the linked vlint 0.9.0 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
+    "fingerprint": "b3b3662810473ada596ed06d7cda878f921963387a870e85446df4c824774d58"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
@@ -764,8 +764,8 @@
   "tools.vlint.images": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran vlint 0.9.0 in Chromium on 13 image fixtures. For a square source at height 100, widths 92 and 108 passed and 91 and 109 failed. Tested 24 and 25 on each axis, cover, contain, an SVG data URL, and a broken load. Compared the guide with all four vocabulary pages.",
-    "fingerprint": "a22e3cc9e60e07a2414acca8a460ee226ceffb97f78fdd0ff66655c7f9b4da16"
+    "evidence": "The 0.9.0 inspector flagged the square PNG at 91 and 109 by 100px and accepted 92 and 108. Either dimension at 24px skipped the shape test. At 25px the padded, bordered example was measured by content size. Stretching the wide PNG with fill triggered a finding. Cover, contain, and the SVG URL did not. A missing 12px image was reported. The findings guide and four glossary entries distinguish these cases.",
+    "fingerprint": "14c53bdc6409799ef599ecbb8e0486ccb2ecb0610105d59021e5595687bd202f"
   },
   "tools.vlint.install": {
     "assessment": "supported",
@@ -776,8 +776,8 @@
   "tools.vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 map for delivery read the sources and listed the three images. Its replay showed the delivery amount and keyboard focus. The estimate recipe uses assertions without a screenshot. The example tests read each configuration as data and reject missing or changed commands. A separate fixture grouped commands by working directory and rejected empty checkpoints.",
-    "fingerprint": "8ac3d545e8dadcaa7ccaf3c6c637e3584d60f53ab75a786b62bcaa65db894825"
+    "evidence": "Compared the HTML and Markdown recipes with vlint 0.9.0 map. Delivery listed two source files and three image names. The replay wrote the images to the walk directory. A missing source made both map and its summary exit 2. Two journeys shared one replay command. In a disposable project, a missing image and a changed total each made the walk exit 1.",
+    "fingerprint": "d34d7e17aacd7542654b494e4920f68a411a0e937f8f57613be03648055390d0"
   },
   "tools.vlint.limits": {
     "assessment": "supported",
@@ -785,11 +785,17 @@
     "evidence": "The 0.9.0 fixture rendered 12,474 pixels of page height and captured 12,000. The JSON report kept 12 contrast findings. Text output displayed ten matching instances and a count of two more. The lower label stayed outside coverage. The guide keeps the height cap separate from the grouping limit. A fresh site run printed a note for each page over the height cap.",
     "fingerprint": "adfbbb15eb7fa1029340a6d258315c63df1f0d7668b934a739d525863bf9551a"
   },
+  "tools.vlint.pixels": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Saved the guide’s labels.html in the quickstart project. Chromium 159 and vlint 0.9.0 reported only “Third build” at desktop and phone widths. At a 4.5 threshold, src/contrast.ts skips sampled ratios at or above 4.45. WCAG 2.2 criterion 1.4.3 uses the unrounded ratio. The checker gave 4.55, 4.499, and 4.40 on white. The second and third fail. The article in HTML and Markdown explains the difference.",
+    "fingerprint": "178066b8f47f9d1f0f5eb43ddf7feabdf914c079080fe50e962fd1e12278f2b0"
+  },
   "tools.vlint.receipt": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the published receipt files in vlint 0.9.0 and pinned Chromium 159.0.8154.6. At 320 px the page ran over by 36 px and the heading by 19 px. The 390 px view fit. Checks returned 1 for receipt and 0 for fitted. The shipping and paper views passed. The three delivery images showed the keyboard flow and $22.00 total. Substituting $21.00 failed the replay and restoring $22.00 passed.",
-    "fingerprint": "1a20231b26ff09451921775f0f72d2f676e99f88a7b9dbef3577ef508eae5b8d"
+    "evidence": "Ran the published files with vlint 0.9.0 and Chromium 159.0.8154.6. At 320px the receipt reached 356px and the heading ended 19px past the edge. At 390px the receipt fit. Check exited 1 for receipt and 0 for fitted. After reading the map, I replayed delivery. All three images showed $22.00. Opening Shipping exposed the estimate and Enter closed it. A $21.00 total failed the replay. Restoring $22.00 passed.",
+    "fingerprint": "c9c348f5fe5ba6c0f8c210ad002613210f950d8a9d9b243ffde066c069a9f4c3"
   },
   "tools.vlint.requests": {
     "assessment": "supported",

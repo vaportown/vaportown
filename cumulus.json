@@ -16,6 +16,8 @@
     "apps/web/src/data/vocab/design-defects.ts",
     "apps/web/src/data/vocab/design-layout.ts",
     "apps/web/src/data/vocab/design-components.ts",
+    "apps/web/src/data/vocab/design-surface.ts",
+    "packages/domain/src/vocab-render.ts",
     "apps/web/src/music-studio-catalog.ts",
     "apps/web/src/music-route.ts",
     "apps/web/src/data/tools/*.ts"
@@ -4056,6 +4058,33 @@
         "delivery walk",
         "vlint walk estimate"
       ]
+    },
+    "tools.vlint.pixels": {
+      "statement": "vlint leaves a margin of 0.05 when it compares sampled contrast with the threshold. In the three-label example only the third label produces a finding. WCAG compares unrounded ratios.",
+      "sources": [
+        {
+          "repository": "vlint",
+          "path": "src/contrast.ts",
+          "range": {
+            "start": "export function neededRatio(size: number, weight: number): number {",
+            "end": "return problems;"
+          },
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+        }
+      ],
+      "mentions": [
+        "margin of 0.05",
+        "three-label test",
+        "Third build",
+        "vlint look /labels.html"
+      ],
+      "terms": [
+        "pixel check",
+        "contrast finding",
+        "labels.html"
+      ],
+      "review": "Save the three paragraphs from the findings guide in the quickstart project. Run the linked release at desktop and phone widths. Compare the reported labels with the three unrounded WCAG ratios and the sampling condition in contrast.ts. Check both formats of the dark mode article.",
+      "maxAgeDays": 120
     },
     "tools.vlint.limits": {
       "statement": "Screenshots and contrast cover up to 12,000 pixels of page height. Text reports group repeated contrast findings after ten matching instances.",

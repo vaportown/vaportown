@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
 const require = createRequire(import.meta.url);
@@ -455,7 +456,7 @@ function buildRouteJsonLd(routePath, meta) {
         {
           "@type": "DefinedTermSet",
           "@id": `${CANONICAL_ORIGIN}/vocab#definedtermset`,
-          name: "Vapor Engineering Vocabulary",
+          name: "UI design glossary",
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
@@ -1072,6 +1073,13 @@ export async function prepareBlog() {
   await mkdir(publicVocabDefectsDir, { recursive: true });
   await mkdir(publicVocabOgDir, { recursive: true });
 
+  // The stretch check uses the proportions of a decoded bitmap.
+  const diagram =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#f5ddbe"/>' +
+    '<circle cx="200" cy="100" r="76" fill="#973613"/><g font-size="30" fill="#222">' +
+    '<text x="8" y="34">A</text><text x="367" y="34">B</text><text x="8" y="188">C</text><text x="367" y="188">D</text></g></svg>';
+  await sharp(Buffer.from(diagram)).png().toFile(path.join(publicVocabDir, "aspect-diagram.png"));
+
   const vocabIndexMd = renderVocabIndexMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
   const vocabSkillMd = renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
   const vocabLlmsTxt = renderVocabLlmsTxt(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
@@ -1079,27 +1087,28 @@ export async function prepareBlog() {
   await writeFile(path.join(publicVocabDir, "skill.md"), vocabSkillMd, "utf8");
   await writeFile(path.join(publicVocabDir, "llms.txt"), vocabLlmsTxt, "utf8");
 
+  // Keep the SVG reference and serve a 1200 × 630 PNG to link previews.
+  const cards = [];
   for (const term of VOCAB_TERMS) {
-    const md = renderVocabTermMarkdown(term, SITE_META.url, VOCAB_TERM_MAP);
+    const md = renderVocabTermMarkdown(term, SITE_META.url, VOCAB_TERM_MAP, VOCAB_COMPARISONS);
     const mdTarget =
       term.pillar === "defects"
         ? path.join(publicVocabDefectsDir, `${term.slug}.md`)
         : path.join(publicVocabDir, `${term.slug}.md`);
     await writeFile(mdTarget, md, "utf8");
-    await writeFile(
-      path.join(publicVocabOgDir, `${term.slug}.svg`),
-      renderVocabDiagramSvg(term),
-      "utf8",
-    );
+    cards.push([term.slug, renderVocabDiagramSvg(term)]);
   }
   for (const cmp of VOCAB_COMPARISONS) {
     const md = renderVocabComparisonMarkdown(cmp, SITE_META.url, VOCAB_TERM_MAP);
     await writeFile(path.join(publicVocabCompareDir, `${cmp.slug}.md`), md, "utf8");
-    await writeFile(
-      path.join(publicVocabOgDir, `compare-${cmp.slug}.svg`),
-      renderVocabComparisonDiagramSvg(cmp),
-      "utf8",
-    );
+    cards.push([`compare-${cmp.slug}`, renderVocabComparisonDiagramSvg(cmp)]);
+  }
+  for (let i = 0; i < cards.length; i += 4) {
+    await Promise.all(cards.slice(i, i + 4).map(async ([name, svg]) => {
+      const stem = path.join(publicVocabOgDir, name);
+      await writeFile(stem + ".svg", svg, "utf8");
+      await sharp(Buffer.from(svg)).png({ compressionLevel: 2 }).toFile(stem + ".png");
+    }));
   }
 
   const sitemapXml = renderSitemapXml(
@@ -1307,7 +1316,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: entry.markdownHref,
           ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
           imageUrl,
-          videoUrl,
+          videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
           imageAlt: entry.ogAlt,
           noindex: Boolean(entry.noindex),
           jsonLd: null,
@@ -1539,21 +1548,20 @@ export function emitStaticBlogHtmlPlugin() {
         });
       }
 
-      // 10. Vapor Engineering Vocabulary (/vocab/<slug>, /vocab/defects/<slug>, /vocab/compare/<slug>)
+      // 10. UI design glossary (/vocab/<slug>, /vocab/defects/<slug>, /vocab/compare/<slug>)
       for (const term of VOCAB_TERMS) {
         const routePath =
           term.pillar === "defects" ? `/vocab/defects/${term.slug}` : `/vocab/${term.slug}`;
         const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
-        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/${term.slug}.svg`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/${term.slug}.png`;
         await writeRouteHtml(routePath, {
-          title: `${term.term} · Design Engineering Vocabulary · Vapor`,
+          title: `${term.term} · UI design · Vapor`,
           description: term.summary,
           canonicalUrl: fullUrl,
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(term.term)}`,
-          imageAlt: `${term.term} anatomy, coding-agent prompt, and vlint visual lint reference`,
+          imageAlt: `${term.term} and a manual test`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1575,7 +1583,8 @@ export function emitStaticBlogHtmlPlugin() {
               },
               {
                 "@type": "TechArticle",
-                headline: `${term.term}: definition, live component, and coding-agent prompt`,
+                headline: term.term,
+                citation: term.sources.map((source) => source.href),
                 description: term.summary,
                 url: fullUrl,
                 image: imgUrl,
@@ -1603,16 +1612,15 @@ export function emitStaticBlogHtmlPlugin() {
       for (const cmp of VOCAB_COMPARISONS) {
         const routePath = `/vocab/compare/${cmp.slug}`;
         const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
-        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/compare-${cmp.slug}.svg`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/compare-${cmp.slug}.png`;
         await writeRouteHtml(routePath, {
-          title: `${cmp.title} · Design Engineering Vocabulary · Vapor`,
+          title: `${cmp.title} · UI design · Vapor`,
           description: cmp.summary,
           canonicalUrl: fullUrl,
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(cmp.title)}`,
-          imageAlt: `${cmp.title} side-by-side design engineering comparison`,
+          imageAlt: `${cmp.title} and how to choose`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1626,6 +1634,9 @@ export function emitStaticBlogHtmlPlugin() {
               {
                 "@type": "TechArticle",
                 headline: cmp.title,
+                citation: bundle.vocabSources(
+                  bundle.VOCAB_TERM_MAP.get(cmp.leftSlug), bundle.VOCAB_TERM_MAP.get(cmp.rightSlug),
+                ).map((source) => source.href),
                 description: cmp.summary,
                 url: fullUrl,
                 image: imgUrl,

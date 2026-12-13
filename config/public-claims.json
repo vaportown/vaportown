@@ -668,6 +668,12 @@
     "docs/coding-agent-sandboxing-and-permissions.md",
     "docs/coding-agent-sandboxing-and-permissions/index.html"
   ],
+  "tools.vlint.pixels": [
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "blog/dark-mode-contrast-linting.md",
+    "blog/dark-mode-contrast-linting/index.html"
+  ],
   "tools.vlint.images": [
     "vlint.md",
     "vlint/index.html",

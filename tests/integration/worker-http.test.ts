@@ -314,7 +314,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       const vocabMdRes = await worker.fetch(new Request("https://vapor.town/vocab/segmented-control.md"), env);
       assert.equal(vocabMdRes.status, 200);
       assert.match(vocabMdRes.headers.get("content-type") ?? "", /text\/markdown/);
-      assert.ok((await vocabMdRes.text()).startsWith("# Segmented Control\n"));
+      assert.ok((await vocabMdRes.text()).startsWith("# Segmented control\n"));
 
       const vocabNegRes = await worker.fetch(
         new Request("https://vapor.town/vocab/compare/popover-vs-tooltip", {
@@ -324,7 +324,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       assert.equal(vocabNegRes.status, 200);
       assert.match(vocabNegRes.headers.get("content-type") ?? "", /text\/markdown/);
-      assert.ok((await vocabNegRes.text()).includes("# Popover vs. Tooltip"));
+      assert.ok((await vocabNegRes.text()).includes("# Popover vs. tooltip"));
 
       const vocabMissingRes = await worker.fetch(new Request("https://vapor.town/vocab/no-such-term.md"), env);
       assert.equal(vocabMissingRes.status, 404);

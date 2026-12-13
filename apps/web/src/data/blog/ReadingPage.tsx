@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Build-only. The app replaces this reading view when the router loads.
-import { renderDocMarkdown } from "@vaportown/domain";
+import { renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
 import { MAC_SECTIONS, MAC_TITLE, STUDIO_TITLE, SUITE_ITEMS } from "../studio";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
@@ -41,10 +41,19 @@ function downloadArticle(path: string, markdown: string) {
   if (!header?.[1]) throw new Error("Missing download title for " + path);
   let body = source.slice(header[0].length);
   if (path === "/vocab" || path.startsWith("/vocab/")) {
-    // The download links agents to other downloads. On the site, readers
-    // should land on the corresponding examples and interactive specimens.
-    body = body.replace(/^- \*\*(Canonical URL|Markdown):\*\* .+\n/gm, "")
-      .replace(/\]\(https:\/\/vapor\.town(\/vocab\/(?:[a-z0-9-]+\/)?[a-z0-9-]+)\.md\)/g, "]($1)");
+    // Keep the reader in the HTML glossary. Only the downloaded copy
+    // needs a link back to its own interactive example.
+    body = body.replace(/ · \[Interactive example\]\(https:\/\/vapor\.town\/vocab\/[a-z0-9/-]+\)/g, "")
+      .replace(/\]\(https:\/\/vapor\.town(\/vocab(?:\/[a-z0-9-]+){0,2})\.md\)/g, "]($1)");
+    if (path === "/vocab/skill") {
+      body = [
+        "[Open SKILL.md](/vocab/skill.md) · [Browse the glossary](/vocab)", "",
+        "Review the file, then save a copy at the path for your project.", "",
+        ...VOCAB_SKILL_SETUP.map(({ name, docs, path }) => "- [" + name + "](" + docs + ") · `" + path + "`"),
+        "", "## What the skill asks the agent to do", "", body,
+      ].join("\n");
+      return { title: header[1], description: VOCAB_SKILL_LEAD, body };
+    }
   } else if (["/app", "/studio", "/directory", "/vision"].includes(path)) {
     body = afterHeader(body, "\n---\n");
   }

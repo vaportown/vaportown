@@ -240,7 +240,23 @@ Toggle the margin in developer tools. If the gap falls from 20 to 10, check adja
 
 On a long page the check covers the first 12,000 pixels. When more than ten contrast findings share a color pair and threshold, the text report counts the rest. Use \`--json\` for the full list.
 
-The [WCAG contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions. A near-threshold pixel reading can vary with font rendering. Confirm the intended foreground and background colors before making a conformance claim. Placeholder text needs a separate check.`,
+The [WCAG contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions. Near the cutoff, check the colors directly. Use the [quickstart](/vlint/docs/quickstart#install) project and save this file as \`fixture/labels.html\`.
+
+\`\`\`html
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button labels</title>
+<body style="background:white;font:16px/1.5 sans-serif">
+  <p style="color:#01819b">First build</p>
+  <p style="color:#01829b">Second build</p>
+  <p style="color:#01849b">Third build</p>
+</body>
+\`\`\`
+
+Run \`npx vlint look /labels.html --at desktop,phone\` from the directory containing \`vlint.config.mjs\`. On Chromium 159, vlint ${VLINT_VERSION} reported “Third build” in both views. The [color contrast checker](/tools/theme-contrast-checker) gives 4.55:1, 4.499:1, and 4.40:1 in order. The last two fall short of the minimum.
+
+Why the difference? The [pixel check](${release}/src/contrast.ts) samples the background under the text. It allows a margin of 0.05 before reporting a finding. WCAG uses the full ratio. Use the screenshot to locate a suspect surface and the calculated ratio to decide a close case. Inspect placeholder text separately.`,
       },
       {
         id: "accepting",

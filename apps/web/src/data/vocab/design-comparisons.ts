@@ -6,1224 +6,1024 @@ import type { VocabComparison } from "@vaportown/contracts";
 export const DESIGN_COMPARISONS: readonly VocabComparison[] = [
   {
     slug: "popover-vs-tooltip",
-    title: "Popover vs. Tooltip",
-    discipline: "design",
     leftSlug: "popover",
     rightSlug: "tooltip",
-    summary:
-      "A popover is a click-triggered anchored overlay that holds interactive controls such as links, forms, or filter switches. A tooltip is a hover- and focus-triggered label that explains a single control in non-interactive text. Putting buttons inside a tooltip breaks keyboard tabbing, screen readers, and touch devices where hover does not exist.",
-    decisionRule:
-      "If the floating surface contains a clickable control, form input, or selectable text, build a popover; reserve tooltips for short read-only hints.",
+    discipline: "design",
+    title: "Popover vs. tooltip",
+    summary: "A tooltip can explain what a filter icon does. Add a Reset button and the reader needs a way to enter the panel, reach Reset, and get back. A popover gives those controls somewhere to live.",
+    decisionRule: "Keep essential instructions visible. For an optional hint, use a tooltip. Give a panel with actions a button that opens it.",
+    manualCheck: "Open the panel from the keyboard, reach Reset, and press Escape. For the tooltip, move the pointer from the control onto the hint and dismiss it without moving focus.",
     matrix: [
       {
-        criterion: "Trigger",
-        left: "Click, Enter, or Space on a visible trigger button",
-        right: "Pointer hover or keyboard focus after a short delay",
+        criterion: "What opens it",
+        left: "In this example, pressing Filter",
+        right: "Focusing the control or hovering over it",
       },
       {
-        criterion: "Interactivity",
-        left: "Holds buttons, links, inputs, and toggle controls",
-        right: "Read-only text with zero focusable descendants",
+        criterion: "Where focus goes",
+        left: "Into the panel when its contents need immediate input, or there on the next Tab",
+        right: "It stays on the control",
       },
       {
-        criterion: "Dismissal",
-        left: "Escape key, outside click, or explicit close button",
-        right: "Pointer leave, trigger blur, or Escape key",
+        criterion: "What goes inside",
+        left: "A field, a link, or several actions",
+        right: "A short description with no interactive children",
       },
       {
-        criterion: "Viewport risk",
-        left: "Clips off-screen without collision flip and max-height",
-        right: "Obscures adjacent controls when offset is too tight",
+        criterion: "When space runs out",
+        left: "Reposition the panel or give its contents room to scroll",
+        right: "Shorten the hint and keep it readable at zoom",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a popover have to trap focus?",
+        a: "No. A nonmodal popover can leave the rest of the page usable. If the user has to resolve a decision before continuing, consider a modal dialog.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks open popover for cut-off, contrast, and covered",
-        right: "Checks focused trigger for spill, overlap, and contrast",
+        q: "Can a tooltip be the only label for an icon?",
+        a: "Give the button an accessible name of its own. A visible label helps people using touch who may never trigger the hint. Use the tooltip for additional information.",
       },
     ],
     agentPrompt: {
-      vague: "Add a hover tooltip on the Filter button with checkboxes and a Reset link.",
-      precise:
-        "Use a click-triggered Popover anchored to the Filter button with aria-expanded, viewport collision clamping, Escape and outside-click dismissal, checkboxes, and a Reset button.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filter\' }).click()"',
+      vague: "Add a little popup to Filter.",
+      precise: "Open a popover from Filter. Include a status field and Reset. Let Tab reach both controls and Escape return to Filter. Show the applied filter count on the closed button.",
     },
-    faq: [
-      {
-        q: "Can a tooltip contain a Learn more link?",
-        a: "No. Placing a link inside a hover tooltip traps pointer users who try to move onto the text and excludes touch screens. Convert the surface into a click-triggered popover with a button trigger.",
-      },
-      {
-        q: "How should a tooltip expose its text to screen readers?",
-        a: "Link the trigger to the tooltip node with aria-describedby when the tooltip supplements a visible label, or use aria-labelledby when an icon-only button relies on the tooltip for its accessible name.",
-      },
-      {
-        q: "Why do popovers fail on 320px viewports?",
-        a: "Fixed horizontal widths and unflipped left/right coordinates push popovers past the right edge. Clamp max-width to calc(100vw - 24px) and flip alignment when anchor space runs out.",
-      },
-    ],
-    primaryKeyword: "popover vs tooltip",
+    primaryKeyword: "tooltip vs popover",
   },
   {
     slug: "modal-vs-drawer",
-    title: "Modal Dialog vs. Drawer",
-    discipline: "design",
     leftSlug: "modal-dialog",
     rightSlug: "drawer",
-    summary:
-      "A modal dialog centers over a dimmed backdrop and blocks background interaction until the user completes or cancels a focused decision. A drawer slides in from the left or right viewport edge to house navigation, filters, or secondary inspection panels that hold taller scrollable content without losing full-height reading context.",
-    decisionRule:
-      "Use a modal dialog for short blocking decisions or confirmations; use a side drawer for scrollable navigation, multi-field inspectors, or persistent workspace tools.",
+    discipline: "design",
+    title: "Modal dialog vs. drawer",
+    summary: "You want to edit a customer’s address while reading an invoice. A drawer can leave the invoice available. A modal dialog makes the rest of the app unavailable until you close it. A drawer can be modal too.",
+    decisionRule: "Decide whether people need to use the page behind the editor. Then choose where the editor opens.",
+    manualCheck: "Use the keyboard to copy the invoice number into the wide editor. Narrow the window mid-edit. Verify that the text survives and Tab stays inside the modal until dismissal.",
     matrix: [
       {
-        criterion: "Geometry",
-        left: "Centered box bounded to 420 to 640px max-width",
-        right: "Full-height edge panel anchored left or right",
+        criterion: "What the name tells you",
+        left: "Which part of the page accepts input",
+        right: "Which edge the panel occupies",
       },
       {
-        criterion: "Content depth",
-        left: "Short form, confirmation, or single-step workflow",
-        right: "Tall scrollable lists, filters, or record inspectors",
+        criterion: "Invoice example",
+        left: "Confirm replacing a saved address",
+        right: "Compare the address with the original invoice",
       },
       {
-        criterion: "Backdrop model",
-        left: "Always modal with focus trap and inert background",
-        right: "Modal on phones; optional non-modal pane on desktop",
+        criterion: "Keyboard behavior",
+        left: "Place focus inside, contain it, and return it to a useful location on close",
+        right: "For a persistent panel, provide a path back to the invoice",
       },
       {
-        criterion: "Viewport risk",
-        left: "Short heights clip footer buttons unless body scrolls",
-        right: "Fixed widths exceed 320px and cause page-scroll",
+        criterion: "Space",
+        left: "Keep the title and actions reachable when the form scrolls",
+        right: "Try long addresses with only part of the width available",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an overlay make a drawer modal?",
+        a: "A dim backdrop changes how it looks. A modal drawer also blocks interaction outside and handles focus. A native dialog opened with showModal() supplies much of that behavior.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks cut-off, contrast, and focus-trap at 901x420",
-        right: "Checks page-scroll, cut-off, and small-target at narrow",
+        q: "What if the editor takes over the whole screen?",
+        a: "A separate page can give a long form its own URL, history, and space for validation. Test Back and recovery of unsaved changes.",
       },
     ],
     agentPrompt: {
-      vague: "Put the 14 repository filter controls in a popup box over the page.",
-      precise:
-        "Render the 14 repository filters in a right-anchored Drawer (width: min(380px, 100vw)) with an internal scrolling body, sticky Apply footer, focus trap on mobile, and Escape dismissal.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Filters\' }).click()"',
+      vague: "Put the address form in a modal on the right.",
+      precise: "On wide screens, open a side panel so I can select the invoice number while editing. On a phone, use a labeled modal drawer with Close and Save. Keep an unsaved address if the viewport changes.",
     },
-    faq: [
-      {
-        q: "When should a drawer trap keyboard focus?",
-        a: "Trap focus and mark background content inert whenever the drawer renders over a dimming backdrop, such as mobile navigation menus. Non-modal desktop inspectors beside a canvas should remain reachable via normal tab order.",
-      },
-      {
-        q: "What makes a modal dialog fail on short laptop screens?",
-        a: "Modals without max-height: calc(100dvh - 32px) and an internally scrollable body push their submit and cancel buttons below the viewport edge on 420px to 600px browser heights.",
-      },
-    ],
     primaryKeyword: "modal vs drawer",
   },
   {
     slug: "modal-vs-bottom-sheet",
-    title: "Modal Dialog vs. Bottom Sheet",
-    discipline: "design",
     leftSlug: "modal-dialog",
     rightSlug: "bottom-sheet",
-    summary:
-      "A modal dialog floats in the center of the viewport for desktop-first confirmations and focused forms. A bottom sheet rises from the lower screen edge within thumb reach on touch devices, supporting detent heights, drag-to-dismiss gestures, and safe-area bottom padding so home indicators never obscure primary actions.",
-    decisionRule:
-      "Render centered modal dialogs on desktop viewports and swap to a bottom sheet on phones when controls must stay inside thumb reach.",
+    discipline: "design",
+    title: "Modal dialog vs. bottom sheet",
+    summary: "After tapping Share, a phone user might pick a destination from a panel at the bottom. That panel is a bottom sheet. If it prevents interaction with the document until dismissal, it also behaves as a modal dialog.",
+    decisionRule: "Choose the sheet for a compact set of mobile choices. For a decision that must block the page, specify modal behavior regardless of position.",
+    manualCheck: "Open Share with the software keyboard visible. Reach the last destination, dismiss without dragging, and verify that the document is unchanged.",
     matrix: [
       {
-        criterion: "Anchor edge",
-        left: "Centered vertically and horizontally in viewport",
-        right: "Anchored to bottom edge above the home indicator",
+        criterion: "Purpose",
+        left: "Resolve a decision while the page behind it is unavailable",
+        right: "Bring a short list or a detail panel up from the lower edge",
       },
       {
-        criterion: "Ergonomics",
-        left: "Pointer and keyboard friendly on wide viewports",
-        right: "One-handed thumb reach on 320 to 430px screens",
+        criterion: "Background",
+        left: "Inert while the modal is open",
+        right: "Can stay active in a persistent sheet, as on a map",
       },
       {
         criterion: "Dismissal",
-        left: "Escape key, close button, or backdrop click",
-        right: "Downward drag handle, Escape key, or scrim tap",
+        left: "Provide a visible way out and support Escape",
+        right: "A swipe can supplement a visible close control",
       },
       {
-        criterion: "Viewport risk",
-        left: "Mobile virtual keyboard pushes centered box off-screen",
-        right: "Home bar covers primary CTA without safe-area inset",
+        criterion: "Height",
+        left: "Let long content scroll without hiding actions",
+        right: "Account for browser controls, safe areas, and the keyboard",
+      },
+    ],
+    faq: [
+      {
+        q: "Can the map move while a sheet is open?",
+        a: "Yes, if the sheet is persistent and nonmodal. Keep the selected place visible as the sheet expands. Offer a way to move between the map and the details.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks cut-off, covered, and contrast at desktop",
-        right: "Checks safe-area, small-target, and cut-off at phone",
+        q: "Should tapping outside confirm a choice?",
+        a: "A tap outside can dismiss a transient picker. Sending a document needs its own deliberate action. Tell the user what happens to a selection on dismissal.",
       },
     ],
     agentPrompt: {
-      vague: "Show the mobile sort picker in a centered popup dialog.",
-      precise:
-        "Use ModalSheet so desktop renders a centered role='dialog' modal and viewports under 640px render a bottom sheet with max-height 85dvh, drag handle, and padding-bottom: env(safe-area-inset-bottom).",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Sort\' }).click()"',
+      vague: "Use a modal for sharing on mobile.",
+      precise: "Open Share as a modal bottom sheet on phones. Show the document title, recipients, and a Close button. Escape and Close must dismiss it without sending anything.",
     },
-    faq: [
-      {
-        q: "Should a bottom sheet still include an explicit Close button?",
-        a: "Yes. Drag gestures are invisible to screen readers and difficult for motor-impaired users. Always provide a labeled Close button and Escape dismissal alongside drag-to-dismiss.",
-      },
-      {
-        q: "How do I prevent iOS home indicators from covering sheet buttons?",
-        a: "Add padding-bottom: max(16px, env(safe-area-inset-bottom)) to the bottom sheet footer and ensure viewport-fit=cover is declared when running fullscreen.",
-      },
-    ],
     primaryKeyword: "modal vs bottom sheet",
   },
   {
     slug: "drawer-vs-bottom-sheet",
-    title: "Drawer vs. Bottom Sheet",
-    discipline: "design",
     leftSlug: "drawer",
     rightSlug: "bottom-sheet",
-    summary:
-      "A drawer slides horizontally from the left or right viewport edge and occupies the full screen height, making it effective for navigation trees and detail editors. A bottom sheet rises vertically from the bottom edge with partial or expandable height, keeping the underlying canvas visible above the fold on mobile.",
-    decisionRule:
-      "Pick a side drawer for full-height navigation or desktop inspection; pick a bottom sheet for transient mobile action lists and pickers that preserve parent context.",
+    discipline: "design",
+    title: "Drawer vs. bottom sheet",
+    summary: "On a tablet, a list of folders can stay beside a document. On a phone, a sheet can offer Move, Copy, and Share while leaving the document title visible. Both patterns can place the same commands in reach.",
+    decisionRule: "Reserve a side edge for a companion view that needs height. Use the lower edge for a short choice when horizontal space is scarce.",
+    manualCheck: "Select a nested folder, rotate the device, and confirm the same folder remains selected. Open the last item with the keyboard.",
     matrix: [
       {
-        criterion: "Slide axis",
-        left: "Horizontal slide from left or right edge",
-        right: "Vertical rise from the bottom viewport edge",
+        criterion: "Typical contents",
+        left: "A folder tree or inspector",
+        right: "A short list of destinations or actions",
       },
       {
-        criterion: "Height budget",
-        left: "Full 100dvh vertical scrolling column",
-        right: "Partial detents spanning 40% to 90% of viewport height",
+        criterion: "Space consumed",
+        left: "Width next to the main view",
+        right: "Height above the lower edge",
       },
       {
-        criterion: "Parent context",
-        left: "Covers a full-height vertical slice of the screen",
-        right: "Leaves top map, media, or page title visible above",
+        criterion: "Main risk",
+        left: "The remaining document becomes too narrow",
+        right: "The keyboard covers the selected destination",
       },
       {
-        criterion: "Viewport risk",
-        left: "Hardcoded pixel widths overflow 320px narrow screens",
-        right: "Footer buttons collide with env(safe-area-inset-bottom)",
+        criterion: "Alternative",
+        left: "Give an extensive inspector its own page",
+        right: "Use an inline action row for two frequent commands",
+      },
+    ],
+    faq: [
+      {
+        q: "Do both panels block the rest of the app?",
+        a: "Either can be modal. Make that decision separately and test what receives a tap and where Tab goes.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks page-scroll, cut-off, and contrast at narrow",
-        right: "Checks safe-area, cut-off, and small-target at phone",
+        q: "What if the list is hundreds of folders long?",
+        a: "Add search and show the path to the current folder. A full-screen picker can leave more room for results than either panel.",
       },
     ],
     agentPrompt: {
-      vague: "Slide in a panel on mobile when the user taps Share.",
-      precise:
-        "Open a bottom sheet on touch viewports for Share actions (height capped at 60dvh with safe-area padding) and keep the primary site navigation inside a full-height left drawer.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at phone,narrow --then "await page.getByRole(\'button\', { name: \'Share\' }).click()"',
+      vague: "Make the file panel responsive.",
+      precise: "Keep folders beside the selected document on wide screens. On a phone, put the Move destinations in a bottom sheet. Keep the selected folder and provide Cancel without a swipe.",
     },
-    faq: [
-      {
-        q: "Can a desktop side drawer transform into a mobile bottom sheet?",
-        a: "Yes. Record detail drawers and filter panels often dock on the right at desktop widths and dock at the bottom below 640px so touch users can dismiss them with a thumb swipe.",
-      },
-      {
-        q: "When is a full-height mobile drawer better than a bottom sheet?",
-        a: "Use a side drawer for hierarchical site navigation or multi-group settings where users expect full screen height and top-to-bottom scanning without accidental swipe dismissal while scrolling.",
-      },
-    ],
     primaryKeyword: "drawer vs bottom sheet",
   },
   {
     slug: "badge-vs-chip",
-    title: "Badge vs. Chip",
-    discipline: "design",
     leftSlug: "badge",
     rightSlug: "chip",
-    summary:
-      "A badge is a static, non-interactive status or count indicator attached to a row, icon, or heading, such as unread counts or build states. A chip is an interactive compact control that toggles filters, triggers selections, or removes chosen values with a keyboard-focusable dismiss button and explicit accessible name.",
-    decisionRule:
-      "If clicking or pressing Delete changes state, render a chip with button semantics; if the pill only reports status or a count, render a non-interactive badge.",
+    discipline: "design",
+    title: "Badge vs. chip",
+    summary: "The number 12 beside Inbox tells you how many messages are unread. A pill labeled Unread above the results can limit what you see. The first is a badge. The second is a filter chip.",
+    decisionRule: "Use a badge to annotate something. Use an interactive chip when the label itself represents a choice the reader can change.",
+    manualCheck: "Tab through Inbox and the filter. Check that the count is announced once, toggling the filter changes the results, and clearing it restores the list.",
     matrix: [
       {
-        criterion: "Interactivity",
-        left: "Read-only status indicator or numeric counter",
-        right: "Clickable toggle, filter choice, or removable value",
+        criterion: "Question answered",
+        left: "How many messages are waiting?",
+        right: "Which messages am I looking at?",
       },
       {
-        criterion: "Semantics",
-        left: "Non-focusable <span> or live status text",
-        right: "<button> with aria-pressed or nested remove button",
+        criterion: "Action",
+        left: "The Inbox link opens the mailbox",
+        right: "The chip toggles a filter",
       },
       {
-        criterion: "Target size",
-        left: "Compact height (18 to 22px) because it is not tapped",
-        right: "At least 24x24px hit area; 36 to 44px on touch views",
+        criterion: "Focus",
+        left: "A count can be part of the link’s name or description",
+        right: "A toggle needs its own focus stop and state",
       },
       {
-        criterion: "Visual risk",
-        left: "Faint tinted fills drop text contrast below 4.5:1",
-        right: "Tiny close icons inside chips trigger small-target",
+        criterion: "At zero",
+        left: "Decide whether 0 is useful or the count should disappear",
+        right: "Keep a selected filter reachable even when no messages match",
+      },
+    ],
+    faq: [
+      {
+        q: "Should a badge be clickable?",
+        a: "A badge inside a link can share its action. If pressing the number should do something different, give that action its own named control.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks painted contrast and text spill",
-        right: "Checks small-target, no-name, and contrast",
+        q: "Can the badge say 99+?",
+        a: "Yes, when an approximate count is enough. Provide the full count somewhere people can find it if it affects a decision.",
       },
     ],
     agentPrompt: {
-      vague: "Render status pills and clickable filter pills with the same Badge component.",
-      precise:
-        "Use StatusBadge (non-interactive <span>) for build state labels and dedicated <button aria-pressed> filter chips with minimum 32px touch height and explicit aria-label on any dismiss icon.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      vague: "Make the unread count a pill.",
+      precise: "Show the unread count beside Inbox. Add a separate Unread filter chip above the list. Expose its pressed state and leave the count unchanged when someone filters the list.",
     },
-    faq: [
-      {
-        q: "Why should a non-interactive badge never use a button element?",
-        a: "Wrapping a static status badge in a button adds dead Tab stops for keyboard users and creates a false signifier that looks clickable yet performs no action.",
-      },
-      {
-        q: "How do I size the remove icon inside a removable filter chip?",
-        a: "Give the remove button at least a 24x24 CSS pixel hit box with spacing from adjacent chips, and set an explicit accessible name such as 'Remove TypeScript filter'.",
-      },
-    ],
     primaryKeyword: "badge vs chip",
   },
   {
     slug: "chip-vs-tag",
-    title: "Chip vs. Tag",
-    discipline: "design",
     leftSlug: "chip",
     rightSlug: "tag",
-    summary:
-      "A chip is an interactive input or filter control that users toggle, select, or dismiss inside toolbars and multi-select fields. A tag is a categorical metadata label attached to an article, issue, or repository to classify content and optionally navigate to a filtered index without mutating the record itself.",
-    decisionRule:
-      "Use chips for active user controls that toggle filters or edit multi-value inputs; use tags for passive taxonomy labels that categorize content or link to topic archives.",
+    discipline: "design",
+    title: "Chip vs. tag",
+    summary: "A tag such as Finance classifies a document. A chip is a compact way to display or change a value. The same Finance tag can appear as a removable chip while editing and a link when reading.",
+    decisionRule: "Name the underlying category first. Then decide whether the page needs a label, a link, a filter, or a removable choice.",
+    manualCheck: "Remove the middle category with the keyboard. Verify that focus lands on a nearby control and opening the public category link leaves the document unchanged.",
     matrix: [
       {
-        criterion: "Primary role",
-        left: "Interactive filter toggle or editable input token",
-        right: "Taxonomy label classifying an article or record",
+        criterion: "Meaning",
+        left: "A compact value or action in a control",
+        right: "A category attached to an item",
       },
       {
-        criterion: "HTML element",
-        left: "<button aria-pressed> or removable token control",
-        right: "<span> metadata or <a href> topic archive link",
+        criterion: "Typical action",
+        left: "Remove a recipient or toggle a filter",
+        right: "Read the category or follow its archive",
       },
       {
-        criterion: "State effect",
-        left: "Mutates active filter query or form selection array",
-        right: "Describes item; links navigate without mutating data",
+        criterion: "Accessible name",
+        left: "Remove Finance, if removal is the action",
+        right: "Finance, if it opens the category page",
       },
       {
-        criterion: "Placement",
-        left: "Filter bars, search headers, and multi-select inputs",
-        right: "Card footers, article headers, and issue metadata rows",
+        criterion: "Long text",
+        left: "Keep the removal control visible",
+        right: "Wrap the list and preserve the complete category",
+      },
+    ],
+    faq: [
+      {
+        q: "Can a tag be a button?",
+        a: "Yes. For an in-place filter, use a button with a discernible state. Use a link for a destination someone could bookmark.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks small-target, no-name, and contrast",
-        right: "Checks contrast, spill, and wrap overlap at narrow",
+        q: "Can one chip support two actions?",
+        a: "Give each action its own control. A link and a neighboring Remove button can share a group. Nesting the button inside the link makes activation ambiguous.",
       },
     ],
     agentPrompt: {
-      vague: "Add tags at the top of the catalog to filter results and tags on each card.",
-      precise:
-        "Render the top filter bar as toggle chips (<button aria-pressed>) with 8px gap and 32px height, and render each card's topic labels as read-only tags (<span>) or archive links (<a>).",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Turn each label into a clickable tag.",
+      precise: "In the editor, give each category a Remove button named for that category. On the published page, link each category to its archive. Keep both views usable with long names.",
     },
-    faq: [
-      {
-        q: "When does a tag become a chip?",
-        a: "A tag becomes a chip as soon as the user can toggle it on or off in place, reorder it, or remove it from a record or active filter state.",
-      },
-      {
-        q: "Should clickable topic tags use buttons or anchor links?",
-        a: "Use an anchor (<a href='/vocab?pillar=layout'>) when clicking navigates to a URL the user can bookmark or open in a new tab. Use a button chip when toggling an in-place filter state.",
-      },
-    ],
     primaryKeyword: "chip vs tag",
   },
   {
     slug: "tabs-vs-segmented-control",
-    title: "Tabs vs. Segmented Control",
-    discipline: "design",
     leftSlug: "tabs",
     rightSlug: "segmented-control",
-    summary:
-      "Tabs switch between distinct content panels inside a shared section using the WAI-ARIA tablist pattern and arrow-key roving focus. A segmented control is a compact pill group of two to five mutually exclusive options that switches a view mode, scale, or filter state inside one continuous workspace without replacing page structure.",
-    decisionRule:
-      "Use tabs when each choice swaps a distinct panel of content; use a segmented control when two to five mutually exclusive options change a mode or setting.",
+    discipline: "design",
+    title: "Tabs vs. segmented control",
+    summary: "A report can have Overview, Errors, and History panels. Within History, a Day or Week choice changes the time interval on one chart. Tabs suit the panels. A segmented control suits the interval.",
+    decisionRule: "Use tabs when each label owns a panel. For one value from a few alternatives, start with a radio group styled as segments.",
+    manualCheck: "Choose Week, visit Overview, then return to History. Check the retained interval. With a keyboard, move through each group and confirm that the selected item matches the visible content.",
     matrix: [
+      { criterion: "What changes", left: "The panel in view", right: "A setting on the current view" },
       {
-        criterion: "WAI-ARIA model",
-        left: "role='tablist', role='tab', and role='tabpanel'",
-        right: "role='radiogroup' or grouped toggle buttons",
+        criterion: "Semantics",
+        left: "A tab list, its tabs, and the associated panels",
+        right: "Radios for one choice or toggle buttons for independent choices",
       },
       {
-        criterion: "Effect on page",
-        left: "Replaces the associated panel below the tab bar",
-        right: "Switches view mode, billing cycle, or unit in place",
+        criterion: "Arrow keys",
+        left: "Move between tabs. Activation can wait for Enter or Space.",
+        right: "In a standard radio group, move and select within the group.",
       },
       {
-        criterion: "Option count",
-        left: "2 to 7 sections; may scroll horizontally on phones",
-        right: "2 to 5 concise labels held inside one bounded track",
+        criterion: "When a choice is slow",
+        left: "Use manual activation if opening a panel takes time",
+        right: "Keep the selected interval visible while the chart reloads",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a rounded track make a group a tab list?",
+        a: "No. Inspect what changes when someone presses an option. Sorting a list is a setting even when the buttons resemble browser tabs.",
       },
       {
-        criterion: "Viewport risk",
-        left: "Long labels clip or force horizontal page-scroll",
-        right: "Too many segments crush hit targets below 24px",
-      },
-      {
-        criterion: "vlint verification",
-        left: "Checks cut-off, page-scroll, and active contrast",
-        right: "Checks small-target, spill, and off-center labels",
+        q: "What about page navigation?",
+        a: "Give each destination a link. Use aria-current on the active page and let readers open a destination in another tab.",
       },
     ],
     agentPrompt: {
-      vague: "Add tabs to toggle between Monthly and Annual pricing and tabs for Overview, Spec, and FAQ.",
-      precise:
-        "Use a two-option segmented control (role='radiogroup') for the Monthly/Annual billing toggle, and use @vaportown/ui Tabs (role='tablist' with arrow-key roving) for Overview, Spec, and FAQ panels.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Add tabs to switch the chart.",
+      precise: "Use tabs for Overview, Errors, and History. In History, use a labeled radio group for Day and Week. Changing the interval must preserve the selected report and date.",
     },
-    faq: [
-      {
-        q: "How many options fit inside a segmented control?",
-        a: "Keep segmented controls to two to five short labels (one or two words each). Once labels wrap or exceed five choices, switch to tabs, a dropdown, or a combobox.",
-      },
-      {
-        q: "Should URL navigation links use role='tab'?",
-        a: "No. Page-level navigation that changes the route belongs inside <nav> with <a> links and aria-current='page'. Reserve role='tab' for in-page panels controlled by arrow keys.",
-      },
-    ],
     primaryKeyword: "tabs vs segmented control",
   },
   {
     slug: "checkbox-vs-switch-toggle",
-    title: "Checkbox vs. Switch Toggle",
-    discipline: "design",
     leftSlug: "checkbox",
     rightSlug: "switch-toggle",
-    summary:
-      "A checkbox selects one or more items in a form or list and usually waits for a Save or Submit button before applying changes, supporting an indeterminate mixed state. A switch toggle models a binary on/off system setting that takes effect immediately upon activation without a separate submit step.",
-    decisionRule:
-      "Use a switch toggle only when flipping the control commits the setting immediately; use a checkbox when the choice waits for form submission or supports mixed parent states.",
+    discipline: "design",
+    title: "Checkbox vs. switch",
+    summary: "In an email settings screen, Receive a daily digest might take effect on the next Save or as soon as the user changes it. Both controls can express a binary value. A switch often creates an expectation of immediate change.",
+    decisionRule: "Use checkboxes for a group of choices or a partially selected set. Use a switch for a two-state setting when its on or off state is easy to verify.",
+    manualCheck: "Select one of three topics, inspect Select all, and press Space on it. Disconnect while changing the switch and verify that the displayed state agrees with the server after reconnecting.",
     matrix: [
+      { criterion: "State", left: "Checked, unchecked, or mixed for an aggregate", right: "On or off" },
       {
-        criterion: "Commit timing",
-        left: "Deferred until user clicks Save or Submit",
-        right: "Takes effect immediately on click or Space press",
+        criterion: "Typical timing",
+        left: "Often submitted with the rest of a form",
+        right: "Often applied immediately",
       },
       {
-        criterion: "Supported states",
-        left: "Checked, unchecked, and indeterminate (mixed)",
-        right: "Strictly binary: aria-checked true or false",
+        criterion: "Label",
+        left: "Identify the choice or group being selected",
+        right: "Keep a stable name such as Pause delivery",
       },
       {
-        criterion: "Semantics",
-        left: "<input type='checkbox'> bound to a visible <label>",
-        right: "<button role='switch' aria-checked='true|false'>",
+        criterion: "Keyboard",
+        left: "Space changes the focused checkbox",
+        right: "Space changes the focused switch",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a switch save automatically?",
+        a: "The application decides when to save. A switch supplies a state and an interaction. Explain any delay and report failures beside the control.",
       },
       {
-        criterion: "Common usage",
-        left: "Multi-select lists, table rows, terms acceptance",
-        right: "Independent system preferences in Settings views",
-      },
-      {
-        criterion: "vlint verification",
-        left: "Checks no-name, small-target, and label contrast",
-        right: "Checks no-name, track contrast, and small-target",
+        q: "Can a switch show a mixed value?",
+        a: "The ARIA switch role has two states. Use a mixed checkbox to represent some selected children and decide what the next press will select.",
       },
     ],
     agentPrompt: {
-      vague: "Use toggle switches for all checkboxes in the signup form and settings panel.",
-      precise:
-        "Use native <input type='checkbox'> controls inside the deferred signup form, and use <button role='switch' aria-checked> controls only for instant-apply toggles in the Settings drawer.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      vague: "Add a toggle for everything.",
+      precise: "Use checkboxes to choose digest topics and save them together. Give Pause delivery a switch that applies immediately. If the save fails, restore its previous state and explain how to retry.",
     },
-    faq: [
-      {
-        q: "Can a switch toggle represent a partially selected parent group?",
-        a: "No. Switches represent binary on/off hardware states and have no mixed state. Use a checkbox with the indeterminate DOM property (aria-checked='mixed') for select-all parents.",
-      },
-      {
-        q: "Should a switch label change wording when flipped?",
-        a: "Keep the label static (for example, 'Desktop notifications') and let the switch thumb position plus aria-checked communicate state. Changing the verb on toggle makes the current state ambiguous.",
-      },
-    ],
-    primaryKeyword: "checkbox vs switch toggle",
+    primaryKeyword: "checkbox vs switch",
   },
   {
     slug: "alert-banner-vs-toast-notification",
-    title: "Alert Banner vs. Toast Notification",
-    discipline: "design",
     leftSlug: "alert-banner",
     rightSlug: "toast-notification",
-    summary:
-      "An alert banner sits inline in document flow to communicate persistent system status, billing failures, or form errors that stay visible until resolved or dismissed. A toast notification floats briefly in a viewport corner to confirm a non-blocking background action such as copying a link or saving a draft.",
-    decisionRule:
-      "Never put critical errors or required recovery instructions in an auto-dismissing toast; render them in a persistent inline alert banner that survives scrolling and reloads.",
+    discipline: "design",
+    title: "Alert banner vs. toast notification",
+    summary: "An export has finished. A report failed to save. Both events deserve feedback, but losing the second message could cost someone an afternoon of work.",
+    decisionRule: "Keep an unresolved problem visible near the affected work. Use a brief toast when people can recover the information somewhere else.",
+    manualCheck: "Trigger a failure, continue typing, and return after a minute. Verify the message and draft remain. Retry and check that the success announcement occurs once.",
     matrix: [
       {
-        criterion: "Persistence",
-        left: "Remains visible until resolved or dismissed by user",
-        right: "Auto-dismisses after 4 to 6 seconds unless hovered",
+        criterion: "Lifetime",
+        left: "Keep the message while action or context is needed",
+        right: "Usually brief, with the result available elsewhere",
       },
       {
-        criterion: "Layout flow",
-        left: "Inline block that pushes page content below it",
-        right: "Fixed viewport overlay floating over page corners",
+        criterion: "Placement",
+        left: "By the affected form or at the top of a shared area",
+        right: "Near an edge, away from controls people are using",
       },
       {
-        criterion: "Accessibility",
-        left: "role='alert' or region with persistent recovery links",
-        right: "role='status' aria-live='polite' without stealing focus",
+        criterion: "Action",
+        left: "Retry, correct a field, or read details",
+        right: "A shortcut to a result that is also reachable elsewhere",
       },
       {
-        criterion: "Viewport risk",
-        left: "Long inline errors wrap tightly on 320px viewports",
-        right: "Corner stack covers bottom-right buttons on phones",
+        criterion: "Announcement",
+        left: "Choose urgency from the consequence",
+        right: "A routine completion can use a polite status",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a banner need role=alert?",
+        a: "Use an assertive alert for urgent changes that merit interrupting the reader. A static notice present at page load can use a heading and ordinary text.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks contrast, cut-off, and spill across themes",
-        right: "Checks covered controls, overlap, and contrast",
+        q: "Can a toast offer Undo?",
+        a: "Keep recovery available long enough for people who need more time. A trash view or a persistent history can provide another route to restore the item.",
       },
     ],
     agentPrompt: {
-      vague: "Show a toast when payment fails and another toast when the user copies an API key.",
-      precise:
-        "Render the payment failure in a persistent inline AnnouncementBanner (role='alert') with a Retry payment button, and use ToastProvider (role='status', 4s timeout) only for the 'Copied API key' confirmation.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Show a toast after every save.",
+      precise: "Announce successful saves quietly. If saving fails, keep the draft and show a persistent message with Retry above the editor. Clear it after the next confirmed save.",
     },
-    faq: [
-      {
-        q: "Why are error messages harmful inside auto-dismissing toasts?",
-        a: "Users reading an error code, copying a diagnostic ID, or navigating with a screen reader lose the message before acting on it. Errors require a persistent inline alert banner.",
-      },
-      {
-        q: "How can a toast avoid covering mobile footer actions?",
-        a: "Anchor mobile toasts above sticky footers or at the top safe-area edge, limit the visible stack to two items, and verify with vlint that no underlying button reports a covered finding.",
-      },
-    ],
-    primaryKeyword: "alert banner vs toast notification",
+    primaryKeyword: "toast vs alert",
   },
   {
     slug: "dropdown-menu-vs-combobox",
-    title: "Dropdown Menu vs. Combobox",
-    discipline: "design",
     leftSlug: "dropdown-menu",
     rightSlug: "combobox",
-    summary:
-      "A dropdown menu opens a finite list of commands or navigation links from a button trigger using role='menu' and arrow-key navigation. A combobox pairs a text input with a filterable listbox so users can type to narrow dozens or thousands of options and select a value inside a form or search bar.",
-    decisionRule:
-      "Use a dropdown menu for 3 to 12 immediate commands or navigation links; use a combobox whenever the user must search, filter, or enter a value from a large set.",
+    discipline: "design",
+    title: "Dropdown menu vs. combobox",
+    summary: "In a project picker, typing “pay” might narrow a list to Payments and Payroll. In the project’s actions menu, typing P might move focus to Print. One interaction edits a value. The other finds a command.",
+    decisionRule: "For a short list of form values, try a native select. Use a combobox for a value with a popup, especially when typing should filter suggestions. Use a menu button to expose actions.",
+    manualCheck: "Type pay, move to Payroll, and press Escape. Check the saved project. Repeat with Enter and verify the submitted value. Open Actions and confirm it acts on the chosen project.",
     matrix: [
       {
-        criterion: "Trigger control",
-        left: "Button opening an anchored command or link list",
-        right: "Text input paired with a live-filtered listbox popup",
+        criterion: "What the user leaves with",
+        left: "An action taken or another menu opened",
+        right: "A value for a field",
       },
       {
-        criterion: "WAI-ARIA role",
-        left: "role='menu' containing role='menuitem' rows",
-        right: "role='combobox' with aria-controls='listbox-id'",
+        criterion: "Typing",
+        left: "Can move focus by matching the start of a command",
+        right: "Can edit text and filter options in an editable combobox",
       },
       {
-        criterion: "Option volume",
-        left: "3 to 12 grouped actions or navigation routes",
-        right: "15 to 10,000+ searchable records or form values",
+        criterion: "Keyboard path",
+        left: "Activate the button and move between items with arrow keys",
+        right: "For a listbox popup, keep focus on the input and identify the active suggestion",
       },
       {
-        criterion: "Keyboard model",
-        left: "Up/Down arrows, Home/End, Enter, and Escape",
-        right: "Typing filters live; aria-activedescendant tracks row",
+        criterion: "Failure to catch",
+        left: "A button opens a list that keyboard users cannot enter",
+        right: "The highlighted option differs from the submitted value",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a combobox always accept typing?",
+        a: "No. A select-only combobox chooses from available values. A native select often covers that case with less custom keyboard code.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks cut-off, covered, and contrast on open menu",
-        right: "Checks combobox semantics, no-name, and cut-off",
+        q: "Can a menu contain checkmarks?",
+        a: "Yes. A menu can include checked commands such as Show grid. If the primary purpose is completing a form field, start with a form control.",
       },
     ],
     agentPrompt: {
-      vague: "Build a dropdown for picking among 180 timezones and another dropdown for account actions.",
-      precise:
-        "Implement the 180-timezone picker as an accessible Combobox (role='combobox' + aria-autocomplete='list' + role='listbox' with empty-state recovery) and implement account actions with @vaportown/ui DropdownMenu.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'combobox\').click()"',
+      vague: "Put projects and project actions in a dropdown.",
+      precise: "Use an editable combobox labeled Project. Filter options as I type. Escape closes the list without committing a different project. Put Rename and Archive in a separate Actions menu.",
     },
-    faq: [
-      {
-        q: "Should a form value selector use role='menu'?",
-        a: "No. WAI-ARIA reserves role='menu' for action menus like File or Edit. Value pickers in forms should use native <select>, a listbox button, or role='combobox' when filterable.",
-      },
-      {
-        q: "What should a combobox show when a search query matches zero options?",
-        a: "Display an explicit zero-match row inside the listbox (for example, 'No matching timezones') and keep the input focused so the user can backspace or press Escape to recover.",
-      },
-    ],
-    primaryKeyword: "dropdown menu vs combobox",
+    primaryKeyword: "dropdown vs combobox",
   },
   {
     slug: "sticky-vs-fixed-positioning",
-    title: "Sticky vs. Fixed Positioning",
-    discipline: "design",
     leftSlug: "sticky-positioning",
     rightSlug: "fixed-positioning",
-    summary:
-      "Sticky positioning keeps an element in normal document flow until scroll reaches its offset threshold, then pins it inside the bounds of its nearest scrolling ancestor. Fixed positioning removes the element from document flow altogether and locks it to the viewport across the entire page, requiring manual spacing to avoid covering controls.",
-    decisionRule:
-      "Use position: sticky for section headers, table headers, and scoped sidebars that must stop at their container boundary; use position: fixed only for global chrome pinned to the viewport.",
+    discipline: "design",
+    title: "Sticky vs. fixed positioning",
+    summary: "An invoice table needs its column headings while you read the rows. After the table ends, those headings get in the way. A call control, by contrast, may need to stay in reach as you move between sections.",
+    decisionRule: "Choose sticky for a control that belongs to one scrolling section. Choose fixed for a persistent overlay and budget space for what it can cover.",
+    manualCheck: "Scroll the page, then the table, then tab to the final link at 200% zoom. Check which element scrolls and whether you can see and activate the link.",
     matrix: [
       {
-        criterion: "Document flow",
-        left: "Keeps its natural height in layout before sticking",
-        right: "Removed from flow; sibling content shifts underneath",
+        criterion: "Space in the layout",
+        left: "Keeps its original space",
+        right: "Removed from normal flow",
       },
       {
-        criterion: "Pinning boundary",
-        left: "Stops scrolling at the end of its containing block",
-        right: "Stays locked to viewport across the entire document",
+        criterion: "Reference",
+        left: "The nearest scrollport, constrained by the containing block",
+        right: "Often the viewport. A transformed ancestor can establish the containing block.",
       },
       {
-        criterion: "Common pitfall",
-        left: "Breaks silently if any ancestor sets overflow: hidden",
-        right: "Covers scrolled buttons and keyboard focus targets",
+        criterion: "When it moves",
+        left: "After reaching a specified inset such as top",
+        right: "It stays at its specified position within its containing block",
       },
       {
-        criterion: "Anchor jump fix",
-        left: "Needs scroll-margin-top on anchored headings",
-        right: "Needs body padding offset plus scroll-margin-top",
+        criterion: "A common surprise",
+        left: "An ancestor with overflow changes which box the element follows",
+        right: "The last button scrolls underneath the overlay",
+      },
+    ],
+    faq: [
+      {
+        q: "Why is my sticky heading scrolling away?",
+        a: "Set an inset on the scrolling axis. Inspect the ancestors for a scrolling mechanism and check that the containing block gives the heading somewhere to travel.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks covered findings across half-screen scroll steps",
-        right: "Checks covered, overlap, and safe-area on phone",
+        q: "Will a larger z-index fix a covered link?",
+        a: "It may change which item paints on top. Leave layout space for the bar and check scroll padding or scroll margin so keyboard navigation can reveal the link.",
       },
     ],
     agentPrompt: {
-      vague: "Make the table of contents sidebar and top navbar stay fixed while scrolling.",
-      precise:
-        "Use position: sticky with top: var(--header-h) on the table of contents sidebar (verifying no ancestor sets overflow: hidden; use overflow: clip if needed) and reserve position: fixed only for global overlays, adding scroll-margin-top on all section headings.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Make the header float.",
+      precise: "Keep invoice headings at the top while the rows scroll. Release them at the end of the table. Keep the call button in the viewport without hiding the last invoice or any keyboard focus ring.",
     },
-    faq: [
-      {
-        q: "Why does position: sticky stop working inside a parent wrapper?",
-        a: "Any ancestor with overflow: hidden, auto, or scroll creates a new scroll container that traps the sticky element. Replace overflow: hidden with overflow: clip when you only want visual clipping.",
-      },
-      {
-        q: "How does vlint detect broken fixed headers or cookie bars?",
-        a: "vlint scrolls through the document in half-screen steps and hit-tests the center of every interactive control; if a fixed bar intercepts pointer hits, vlint reports a covered finding naming both elements.",
-      },
-    ],
-    primaryKeyword: "sticky vs fixed positioning",
+    primaryKeyword: "sticky vs fixed",
   },
   {
     slug: "bento-grid-vs-masonry-layout",
-    title: "Bento Grid vs. Masonry Layout",
-    discipline: "design",
     leftSlug: "bento-grid",
     rightSlug: "masonry-layout",
-    summary:
-      "A bento grid arranges heterogeneous feature tiles on an explicit two-dimensional CSS Grid where cards span integer column and row tracks to form a closed rectangle. A masonry layout packs variable-height items sequentially into vertical columns with staggered row edges, trading predictable horizontal reading order for dense vertical packing of mixed media.",
-    decisionRule:
-      "Choose a bento grid for intentional editorial hierarchies and dashboards with bounded card spans; choose masonry only for variable-aspect visual feeds where vertical packing outweighs row alignment.",
+    discipline: "design",
+    title: "Bento grid vs. masonry layout",
+    summary: "A dashboard with one large report and four small counters benefits from deliberate spans. A gallery of photos with different heights can save space by placing the next image in a shorter column.",
+    decisionRule: "Plan rows and spans when position communicates priority. Use masonry when the items stand on their own and variable heights would leave distracting gaps.",
+    manualCheck: "Number the cards in source order, navigate by Tab, and resize. Check how far the eye has to travel between consecutive links when a tall title wraps.",
     matrix: [
       {
-        criterion: "Track structure",
-        left: "Explicit 2D CSS Grid column and row spans",
-        right: "Column tracks with staggered vertical item baselines",
+        criterion: "Organizing idea",
+        left: "A shared grid with selected items spanning tracks",
+        right: "Available space in columns of different heights",
       },
       {
-        criterion: "Reading order",
-        left: "Predictable row-by-row visual and DOM tab order",
-        right: "Column packing can diverge from DOM keyboard sequence",
+        criterion: "Good input",
+        left: "A few items with known priorities",
+        right: "A stream of independent items with varied heights",
       },
       {
-        criterion: "Content fit",
-        left: "Curated feature cards, KPIs, and product diagrams",
-        right: "Variable-aspect photography, clips, or note feeds",
+        criterion: "Content change",
+        left: "A large title can enlarge a whole row",
+        right: "Late image dimensions can move later items between columns",
       },
       {
-        criterion: "Viewport risk",
-        left: "Uncollapsed col-span rules overflow 320px viewports",
-        right: "Unsized images trigger layout-shift during load",
+        criterion: "Fallback",
+        left: "One column in reading order",
+        right: "A regular grid that tolerates empty space",
+      },
+    ],
+    faq: [
+      {
+        q: "Does CSS Grid dense packing give me masonry?",
+        a: "Dense placement can fill holes in a row and column grid with later items. That can change visual order, and the layout retains its row tracks.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks uneven-gutter, page-scroll, and cut-off",
-        right: "Checks image aspect ratio, overlap, and layout-shift",
+        q: "Should a timeline use masonry?",
+        a: "If sequence matters, prefer a list or a grid with an obvious reading direction. Test with timestamps and check whether people can find the next entry.",
       },
     ],
     agentPrompt: {
-      vague: "Arrange the six product overview cards in a cool masonry bento layout.",
-      precise:
-        "Use a 12-column CSS Bento Grid on desktop with explicit grid-column and grid-row spans that collapse to a single-column stack below 720px, preserving DOM reading order and uniform 16px gaps.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,tablet,phone,narrow",
+      vague: "Make the cards look like a bento wall.",
+      precise: "Give the daily report two columns and each counter one. At phone width, put the report first and stack counters in source order. Keep links in the same reading order as the cards.",
     },
-    faq: [
-      {
-        q: "Why do CSS columns break keyboard navigation in masonry feeds?",
-        a: "CSS multi-column layout (column-count) flows items top-to-bottom down column one before column two, so Tab order jumps vertically down the entire page instead of scanning across the top row.",
-      },
-      {
-        q: "How should a desktop bento grid collapse on phones?",
-        a: "Reset all explicit grid-column and grid-row spans to span 1 inside a single-column grid below 640px so no spanned tile forces sideways page scrolling.",
-      },
-    ],
-    primaryKeyword: "bento grid vs masonry layout",
+    primaryKeyword: "bento grid vs masonry",
   },
   {
     slug: "flex-truncation-vs-line-clamp",
-    title: "Flex Truncation vs. Line Clamp",
-    discipline: "design",
     leftSlug: "flex-truncation",
     rightSlug: "line-clamp",
-    summary:
-      "Flex truncation shortens a single line of text inside a flex row using min-width: 0, white-space: nowrap, overflow: hidden, and text-overflow: ellipsis so sibling icons or counts stay aligned. Line clamp caps multi-line paragraphs to N visible lines via -webkit-line-clamp while letting text wrap naturally across lines before appending an ellipsis.",
-    decisionRule:
-      "Apply flex truncation with min-width: 0 for single-line titles, breadcrumbs, and table cells; apply line-clamp for multi-line card summaries and descriptions that need two to four lines.",
+    discipline: "design",
+    title: "Flex truncation vs. line clamping",
+    summary: "A filename in a toolbar competes with a Download button for one row. A story preview in a feed has room for three lines. The first problem is about how narrow a flex item can get. The second is about how many lines to display.",
+    decisionRule: "Let the flex item shrink before asking for an ellipsis. Use a line clamp for a multiline excerpt with a route to the full text.",
+    manualCheck: "Try one unbroken filename and a story with spaces. Increase text size, compare the visible endings, and open the full text without using a pointer.",
     matrix: [
       {
-        criterion: "Line count",
-        left: "Strictly one horizontal line with trailing ellipsis",
-        right: "Configurable 2 to N wrapped lines before ellipsis",
+        criterion: "Constraint",
+        left: "Available inline space on one row",
+        right: "A chosen number of lines",
       },
       {
-        criterion: "Required CSS",
-        left: "min-width: 0; white-space: nowrap; text-overflow: ellipsis",
-        right: "display: -webkit-box; -webkit-line-clamp: N; overflow: hidden",
+        criterion: "Typical CSS",
+        left: "Set min-inline-size to 0 on the shrinking item. Set overflow, white-space, and text-overflow on the text box.",
+        right: "Apply a supported line-clamp treatment to the excerpt. Check fallback behavior in each browser.",
       },
       {
-        criterion: "Classic bug",
-        left: "Missing min-width: 0 lets flex item push past parent",
-        right: "Tight line-height clips descenders on the final line",
+        criterion: "Keep visible",
+        left: "The action and enough of the name to distinguish files",
+        right: "The title or link that leads to the whole story",
       },
       {
-        criterion: "Content safety",
-        left: "Expose full string on detail view or title attribute",
-        right: "Never clamp error text or legal disclosures",
+        criterion: "Failure to catch",
+        left: "The flex item refuses to shrink and pushes its neighbor away",
+        right: "The clamp hides a link or changes which word appears last",
+      },
+    ],
+    faq: [
+      {
+        q: "Why does text-overflow alone do nothing?",
+        a: "An ellipsis needs actual overflow in a constrained box. For a single line, also prevent wrapping and choose how to clip overflow. Check the minimum size of each flex ancestor.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks spill, cut-off, and page-scroll at narrow",
-        right: "Checks cut-off and line overlap across viewports",
+        q: "Should I clamp a validation error?",
+        a: "Keep the full error and recovery steps available. A hidden final sentence may contain the one rule the user needs to satisfy.",
       },
     ],
     agentPrompt: {
-      vague: "Truncate the repo name in the header row and shorten the card description so cards match.",
-      precise:
-        "Apply flex truncation (min-width: 0, flex: 1, white-space: nowrap, overflow: hidden, text-overflow: ellipsis) to the repo name beside its status badge, and apply a 3-line -webkit-line-clamp with overflow: hidden on card descriptions.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Cut the long text off.",
+      precise: "Keep Download visible and let the filename shrink to a single line with an ellipsis. Show the full name in file details. Limit story previews to three lines and link the headline to the story.",
     },
-    faq: [
-      {
-        q: "Why does text-overflow: ellipsis fail inside a flexbox row?",
-        a: "Flex items default to min-width: auto, which refuses to shrink below the intrinsic width of unbroken text. Setting min-width: 0 on the truncating flex item and its intermediate flex parents enables shrinking.",
-      },
-      {
-        q: "Does vlint flag intentional ellipsis truncation as a cut-off bug?",
-        a: "No. vlint distinguishes deliberate text-overflow: ellipsis and -webkit-line-clamp rules from accidental overflow clipping, so intentional truncation stays quiet while unstyled overflow still fails.",
-      },
-    ],
-    primaryKeyword: "flex truncation vs line clamp",
+    primaryKeyword: "text overflow ellipsis vs line clamp",
   },
   {
     slug: "easing-functions-vs-spring-physics",
-    title: "Easing Functions vs. Spring Physics",
-    discipline: "design",
     leftSlug: "easing-functions",
     rightSlug: "spring-physics",
-    summary:
-      "Easing functions animate a property over a fixed duration along a cubic-bezier curve, which makes opacity fades, hover color shifts, and choreographed timelines predictable. Spring physics integrates stiffness, damping, and mass from live pointer velocity, keeping dragged sheets, drawers, and gesture-driven transitions continuous when interrupted mid-flight.",
-    decisionRule:
-      "Use cubic-bezier easing for deterministic CSS transitions like color and opacity; use spring physics when motion inherits pointer velocity or must reverse continuously on mid-flight interruption.",
+    discipline: "design",
+    title: "Easing functions vs. spring physics",
+    summary: "A short fade can finish with the rest of a sequence. A card that follows a finger should react to how fast the finger was moving at release. Timing curves and springs give you different controls over those outcomes.",
+    decisionRule: "Use an easing curve to schedule a transition. Use a spring when distance, velocity, or changing direction should affect the motion.",
+    manualCheck: "Release slowly and quickly from the same point. Grab the sheet halfway through each return. Watch for a jump or a change of direction that happens before the pointer moves.",
     matrix: [
       {
-        criterion: "Parameters",
-        left: "Duration in ms plus cubic-bezier control points",
-        right: "Stiffness, damping ratio, mass, and initial velocity",
+        criterion: "Inputs",
+        left: "Progress through a chosen duration and a timing curve",
+        right: "Current position, target, velocity, and parameters such as damping",
       },
       {
-        criterion: "Interruption",
-        left: "Restarts curve and can cause a sharp velocity jump",
-        right: "Preserves live momentum and redirects continuously",
+        criterion: "Finish",
+        left: "A specified time",
+        right: "Often a threshold for remaining distance and speed",
       },
       {
-        criterion: "Best fit",
-        left: "Opacity fades, hover states, indicator slides",
-        right: "Drag-to-dismiss sheets, swipe cards, magnetic snaps",
+        criterion: "Change of target",
+        left: "Decide how to retime the remaining distance",
+        right: "Carry velocity into the new trajectory if the implementation supports it",
       },
       {
-        criterion: "Reduced motion",
-        left: "Drop to 0ms or instant opacity dissolve",
-        right: "Snap directly to resting coordinates without bounce",
+        criterion: "Useful alternative",
+        left: "A short linear fade for a secondary cue",
+        right: "Direct manipulation with no movement after release",
+      },
+    ],
+    faq: [
+      {
+        q: "Can a curve overshoot?",
+        a: "Yes. A cubic Bézier curve can produce progress outside the usual range. The curve alone does not know how fast the user was dragging.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks settled layout and reduced-motion compliance",
-        right: "Checks resting geometry, overlap, and reduced-motion",
+        q: "Does a spring always bounce?",
+        a: "Damping can reduce or remove oscillation. Compare settling time and overshoot at several distances before choosing the parameters.",
       },
     ],
     agentPrompt: {
-      vague: "Make the card hover and draggable sheet animations feel bouncier and smoother.",
-      precise:
-        "Use a 160ms ease-out cubic-bezier(0.2, 0.8, 0.2, 1) CSS transition for hover borders and color shifts, drive the draggable mobile sheet with critically damped spring physics preserving release velocity, and disable spatial motion under prefers-reduced-motion: reduce.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.motion",
+      vague: "Give the sheet some bounce.",
+      precise: "Keep the sheet attached to my finger. On release, settle it at the selected stop using the release velocity. Catch it under my finger if I drag again. With reduced motion, go straight to the chosen stop.",
     },
-    faq: [
-      {
-        q: "Should opacity or color ever use an underdamped spring?",
-        a: "No. Overshooting opacity above 1 or below 0 clamps invisibly and makes colors flicker. Use cubic-bezier easing for opacity and color, and reserve springs for transform translation and scale.",
-      },
-      {
-        q: "What damping ratio avoids distracting oscillation in UI springs?",
-        a: "Aim for critical damping (ratio around 0.85 to 1.0) on productivity controls like drawers and tabs so the surface settles quickly without repeated bouncing.",
-      },
-    ],
-    primaryKeyword: "easing functions vs spring physics",
+    primaryKeyword: "easing vs spring",
   },
   {
     slug: "affordance-vs-signifier",
-    title: "Affordance vs. Signifier",
-    discipline: "design",
     leftSlug: "affordance",
     rightSlug: "signifier",
-    summary:
-      "An affordance is the actual action a control supports based on its DOM behavior and capabilities, such as clicking a button, dragging a handle, or typing into an input. A signifier is the perceptible visual or non-visual cue, such as a border, underline, cursor, or label, that communicates that affordance to the user.",
-    decisionRule:
-      "Pair every interactive affordance with an unmistakable signifier, and never style static text with button borders or link underlines that promise an action the DOM does not execute.",
+    discipline: "design",
+    title: "Affordance vs. signifier",
+    summary: "A column can be resizable even when its edge is invisible. A grip on the edge tells people where to drag. The ability to resize is an affordance for someone who can operate that control. The grip is a signifier.",
+    decisionRule: "If people miss the control, improve the cue. If they find it and cannot use it, change the interaction.",
+    manualCheck: "Ask someone where they would change the width before they touch anything. Then ask them to resize using the keyboard. Record discovery and completion separately.",
     matrix: [
       {
-        criterion: "Definition",
-        left: "Actual interaction capability wired into the element",
-        right: "Perceptible cue signaling where and how to interact",
+        criterion: "Question",
+        left: "What action is possible for this person?",
+        right: "What suggests that the action is possible?",
       },
       {
-        criterion: "UI examples",
-        left: "Click handler, draggable divider, keyboard shortcut",
-        right: "Button border, link underline, drag grip dots, chevron",
+        criterion: "Example",
+        left: "A splitter that accepts arrow keys",
+        right: "A visible grip, resize cursor, or label",
       },
       {
-        criterion: "Failure mode",
-        left: "Hidden gesture or click zone with zero visible cue",
-        right: "False signifier: static badge styled like a button",
+        criterion: "Failure",
+        left: "A pointer user can drag, but a keyboard user cannot resize",
+        right: "The divider works, but looks identical to every static border",
       },
       {
-        criterion: "Accessibility",
-        left: "Native role, keyboard support, and reachable hit box",
-        right: "Accessible name, contrast ratio, and state indicator",
+        criterion: "Evidence",
+        left: "Can someone finish the adjustment?",
+        right: "Can they predict how to begin?",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a hand cursor make an item clickable?",
+        a: "It suggests an action to someone with a pointer. The element also needs the right semantics, keyboard behavior, and a working action.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks covered controls and small-target reachability",
-        right: "Checks contrast, no-name, and focus-ring visibility",
+        q: "Is a label a signifier?",
+        a: "Yes. A label like Resize columns can explain both the action and its scope. It can also give a control its accessible name.",
       },
     ],
     agentPrompt: {
-      vague: "Improve the affordances on the pricing table and split pane divider.",
-      precise:
-        "Add a visible drag-grip signifier, 16px hit area, and col-resize cursor to the resizable split-view divider, and remove button-like border hover styles from non-interactive plan badges so they do not act as false signifiers.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      vague: "Make the divider feel draggable.",
+      precise: "Put a visible grip on the resizable column boundary. Let me focus the handle and resize with arrow keys. Offer a width field for anyone who cannot drag precisely.",
     },
-    faq: [
-      {
-        q: "What is a false signifier in web interfaces?",
-        a: "A false signifier is a visual cue that implies interactivity where none exists, such as underlined headings that are not links or static badges using the same accent fill and hover cursor as primary buttons.",
-      },
-      {
-        q: "Why does relying on hover cursors fail as a primary signifier?",
-        a: "Touch devices and keyboard navigation never trigger pointer hover. Signifiers must remain legible in the resting state through typography, borders, icons, and contrast.",
-      },
-    ],
     primaryKeyword: "affordance vs signifier",
   },
   {
     slug: "elevation-and-shadow-vs-hairline-border",
-    title: "Elevation and Shadow vs. Hairline Border",
-    discipline: "design",
     leftSlug: "elevation-and-shadow",
     rightSlug: "hairline-border",
-    summary:
-      "Elevation and shadow lift floating surfaces like popovers, modals, and menus above the base plane using layered blur and tonal step shifts. Hairline borders draw crisp 1px structural rules between sibling panels, cards, and table rows on the same plane, keeping boundaries legible in dark mode where drop shadows disappear into charcoal backgrounds.",
-    decisionRule:
-      "Use hairline borders to separate co-planar cards, tables, and sidebars; combine a 1px border with layered shadow only for elevated overlays floating above other content.",
+    discipline: "design",
+    title: "Shadow vs. hairline border",
+    summary: "An open menu needs to stand out from the table behind it. Adjacent rows need a quieter boundary that helps the eye follow a record. A shadow can suggest depth. A thin border marks an edge.",
+    decisionRule: "Use a border when the exact boundary matters. Try a shadow to suggest that one surface sits above another. A menu may benefit from both.",
+    manualCheck: "Open the menu over a white row and a dark chart. Disable shadows, try forced colors, and check whether you can trace the menu edge and find the focused action.",
     matrix: [
       {
-        criterion: "Spatial plane",
-        left: "Signals z-axis lift above the underlying canvas",
-        right: "Divides sibling regions sitting on the same plane",
+        criterion: "What it suggests",
+        left: "Distance between surfaces",
+        right: "Where one region ends",
       },
       {
-        criterion: "Dark mode",
-        left: "Dark shadows blend into charcoal #121212 surfaces",
-        right: "Low-alpha light 1px rule stays crisp on dark fills",
+        criterion: "Effect on layout",
+        left: "A box shadow paints outside the box without reserving room",
+        right: "A border contributes to box size and can change alignment",
       },
       {
-        criterion: "Best fit",
-        left: "Popovers, dropdown menus, modals, dragged cards",
-        right: "Cards, data tables, toolbars, split-view panes",
+        criterion: "Failure",
+        left: "An ancestor clips the blur or the shadow disappears against a dark surface",
+        right: "A faint line disappears at a particular zoom or pixel density",
       },
       {
-        criterion: "Visual risk",
-        left: "Overflow containers clip wide blur radii awkwardly",
-        right: "Hardcoded RGBA rules vanish across light/dark flips",
+        criterion: "Alternative",
+        left: "Separate the layer with an opaque fill and space",
+        right: "Use spacing alone when groups remain obvious",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a shadow put the menu above the header?",
+        a: "No. Paint order depends on stacking contexts and the layer containing the menu. Inspect the element that receives a click where they overlap.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks contrast and cut-off in light and dark views",
-        right: "Checks contrast and uneven-gutter across themes",
+        q: "Is a hairline always one device pixel?",
+        a: "A CSS pixel can span several device pixels. Inspect the line at the zoom levels and screen densities your readers use.",
       },
     ],
     agentPrompt: {
-      vague: "Add heavy drop shadows around every card and sidebar panel so they pop.",
-      precise:
-        "Separate co-planar cards and sidebars with a 1px var(--rule) hairline border and tonal var(--surface-sub) fill; reserve layered box-shadow plus 1px border strictly for floating popovers, menus, and modals.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      vague: "Make the cards pop more.",
+      precise: "Keep the invoice rows flat and separate them with a thin rule. Give the open Actions menu an opaque surface, a visible outline, and a small shadow. Preserve a boundary in forced colors.",
     },
-    faq: [
-      {
-        q: "Why do floating menus still need a 1px border in dark mode?",
-        a: "A dark shadow cast over a #121212 background has almost zero luminance delta. Pairing the shadow with a low-alpha 1px light border token keeps the floating edge legible in both light and dark themes.",
-      },
-      {
-        q: "Should hairline borders use 0.5px CSS values?",
-        a: "Avoid 0.5px borders on standard 1x displays where browsers round them unevenly or drop lines altogether. Use 1px solid var(--rule) with calibrated alpha or neutral ink tokens.",
-      },
-    ],
-    primaryKeyword: "elevation shadow vs hairline border",
+    primaryKeyword: "shadow vs border",
   },
   {
     slug: "focus-ring-vs-focus-visible",
-    title: "Focus Ring vs. :focus-visible",
-    discipline: "design",
     leftSlug: "focus-ring",
     rightSlug: "focus-visible",
-    summary:
-      "A focus ring is the visible outline drawn around the currently focused interactive element so keyboard users know where Tab and Enter will act. The :focus-visible CSS pseudo-class is the browser heuristic that activates that focus ring for keyboard navigation and text inputs while suppressing noisy outlines on mouse clicks.",
-    decisionRule:
-      "Style an unmistakable high-contrast focus ring with :focus-visible instead of removing outlines globally, keeping keyboard navigation visible without flashing rings on pointer clicks.",
+    discipline: "design",
+    title: "Focus ring vs. :focus-visible",
+    summary: "A focus ring is what you see around a control. The :focus-visible selector lets CSS respond when the browser decides a focused element needs a visible cue. A text input can match even after a pointer click.",
+    decisionRule: "Use the browser’s indicator or provide one of your own. Reach for :focus-visible when tailoring the style. Test the result on every surface the control can cross.",
+    manualCheck: "Tab forward and backward, then click a text field. Inspect the active element and whether it matches :focus-visible. Repeat with forced colors and at high zoom.",
     matrix: [
       {
-        criterion: "Role",
-        left: "Visible painted outline marking the active control",
-        right: "CSS pseudo-class deciding when to show that ring",
+        criterion: "What to inspect",
+        left: "The shape, offset, contrast, and visible area of the indicator",
+        right: "Whether the focused control matches the selector",
       },
       {
-        criterion: "Mouse click",
-        left: "Flashes on every click if bound directly to :focus",
-        right: "Suppressed on clicked buttons; kept on text inputs",
+        criterion: "What can fail",
+        left: "The ring blends in or an ancestor clips it",
+        right: "A rule removes the default outline before the replacement applies",
       },
       {
-        criterion: "Keyboard Tab",
-        left: "Must pass 3:1 contrast against adjacent colors",
-        right: "Matches deterministically on Tab, Shift+Tab, arrows",
+        criterion: "Who decides",
+        left: "The browser, the page styles, and user preferences",
+        right: "The browser uses its focus heuristics",
       },
       {
-        criterion: "Clipping risk",
-        left: "overflow: hidden slices outer box-shadow outlines",
-        right: "Global outline: none disables focus visibility",
+        criterion: "What to record",
+        left: "A screenshot while the control has focus",
+        right: "The focused element and selector match at the same instant",
+      },
+    ],
+    faq: [
+      {
+        q: "Does :focus-visible mean keyboard only?",
+        a: "No. The browser considers the element, interaction, and user preferences. A control that takes text input often needs a cue regardless of how it received focus.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks focus-ring visibility and painted contrast",
-        right: "Checks keyboard focus states with --then Tab steps",
+        q: "Does a passing text contrast check verify the ring?",
+        a: "No. Check the focus indicator against adjacent colors and look for clipping and occlusion. The text can be readable even when the ring disappears.",
       },
     ],
     agentPrompt: {
-      vague: "Remove the ugly browser outline on buttons when clicked.",
-      precise:
-        "Never set outline: none globally; instead reset :focus:not(:focus-visible) and paint a 2px solid var(--accent) outline with 2px outline-offset on :focus-visible so keyboard navigation meets WCAG 2.2 contrast.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone.dark --then "await page.keyboard.press(\'Tab\')"',
+      vague: "Hide that blue outline after a click.",
+      precise: "Keep the browser’s default focus cue as a fallback. Style :focus-visible on the toolbar buttons so the current button stays visible on light and dark panels and against the sticky header.",
     },
-    faq: [
-      {
-        q: "Why is outline preferred over box-shadow for focus rings?",
-        a: "CSS outline stays visible in Windows Forced Colors and High Contrast modes, whereas box-shadow is stripped by the browser. Outline also avoids shifting box layout geometry.",
-      },
-      {
-        q: "How do I stop overflow: hidden cards from clipping focus rings?",
-        a: "Either apply outline-offset: -2px inside full-bleed tiles or avoid overflow: hidden on wrappers that directly hug focusable buttons and links.",
-      },
-    ],
-    primaryKeyword: "focus ring vs focus-visible",
+    primaryKeyword: "focus vs focus visible",
   },
   {
     slug: "optical-alignment-vs-baseline-grid",
-    title: "Optical Alignment vs. Baseline Grid",
-    discipline: "design",
     leftSlug: "optical-alignment",
     rightSlug: "baseline-grid",
-    summary:
-      "Optical alignment adjusts an element by one to two pixels away from its geometric bounding box so asymmetric shapes like play triangles, icons, or curved capitals look centered to the human eye. A baseline grid locks line heights and vertical spacing across columns to a repeating vertical rhythm such as 4px or 8px.",
-    decisionRule:
-      "Set macro layout rhythm and multi-column typography on a shared baseline grid, then apply targeted optical alignment offsets only to asymmetric icons, rounded glyphs, and play buttons.",
+    discipline: "design",
+    title: "Optical alignment vs. baseline grid",
+    summary: "A play triangle centered in a square often looks slightly left of center. A caption beside it can drift because its line height differs from the next row. These are different alignment problems.",
+    decisionRule: "Set the text rhythm first. Make a small optical adjustment only where a particular shape looks misplaced at its final size.",
+    manualCheck: "Compare Play and Pause at the same size. Turn on a baseline overlay, enlarge the text, and verify that labels remain aligned and the clickable area stays put.",
     matrix: [
       {
-        criterion: "Scope",
-        left: "Micro offset on individual icons, glyphs, or shapes",
-        right: "Macro vertical cadence across columns and sections",
+        criterion: "What to compare",
+        left: "How the visible mass of a shape sits within its frame",
+        right: "Where successive lines of type sit across columns",
       },
       {
-        criterion: "Mechanism",
-        left: "1 to 2px shift based on perceived visual weight",
-        right: "Shared line-height and 4px/8px spacing multiples",
+        criterion: "Typical adjustment",
+        left: "Shift the artwork within a stable control",
+        right: "Set line height, spacing, and alignment of text boxes",
       },
       {
-        criterion: "Best fit",
-        left: "Play triangles, Nerd glyphs beside labels, round caps",
-        right: "Multi-column docs, tables, forms, side-by-side copy",
+        criterion: "Failure",
+        left: "A correction tuned to one icon moves the whole hit area",
+        right: "A rigid row height clips a wrapped title",
       },
       {
-        criterion: "Visual risk",
-        left: "Unverified icon shifts break vertical label centering",
-        right: "Arbitrary margins drift baselines across columns",
+        criterion: "Evidence",
+        left: "Compare the shapes side by side at the intended size",
+        right: "Check short, wrapped, and translated text on the same grid",
+      },
+    ],
+    faq: [
+      {
+        q: "Should an alignment checker force every icon to the geometric center?",
+        a: "Use its measurement to find large differences. Inspect the artwork and surrounding controls before changing an intentional optical offset.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks off-center on icons and single-line buttons",
-        right: "Checks uneven-gutter and vertical alignment rhythm",
+        q: "Does aligning the boxes align the letters?",
+        a: "Fonts have different ascenders, descenders, and internal space. Baseline alignment can line up the text even when the boxes differ in height.",
       },
     ],
     agentPrompt: {
-      vague: "Nudge the icons and card spacing around until the page looks balanced.",
-      precise:
-        "Lock card padding, vertical margins, and line heights to the 4px spacing scale so adjacent columns share a baseline grid, and apply a +1px optical x-offset only to the triangular Play glyph inside its circular button.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone",
+      vague: "Nudge everything until the rows look right.",
+      precise: "Align track names and durations on a shared text baseline. Keep all play buttons the same size. Adjust only the triangle inside each button if it looks off center beside Pause.",
     },
-    faq: [
-      {
-        q: "Why does a mathematically centered play triangle look shifted left?",
-        a: "A right-pointing triangle concentrates more pixel area near its left base than its right tip. Shifting it 1 to 2px toward the tip aligns its visual center of mass with a circular button.",
-      },
-      {
-        q: "How does vlint catch misaligned icons beside button labels?",
-        a: "vlint compares the vertical midpoint of inline icons against the rendered line box of adjacent text and reports an off-center finding when the offset exceeds tolerance.",
-      },
-    ],
     primaryKeyword: "optical alignment vs baseline grid",
   },
   {
     slug: "skeleton-loader-vs-progress-bar",
-    title: "Skeleton Loader vs. Progress Bar",
-    discipline: "design",
     leftSlug: "skeleton-loader",
     rightSlug: "progress-bar",
-    summary:
-      "A skeleton loader renders muted wireframe blocks matching the exact dimensions of incoming cards, rows, or text so initial page loads hold layout geometry and prevent cumulative layout shift. A progress bar reports measurable completion or active duration for explicit operations like file uploads, builds, or multi-step exports.",
-    decisionRule:
-      "Show a dimension-matched skeleton loader while hydrating page structure; show a progress bar with numeric status whenever the user waits on a discrete workflow with trackable progress.",
+    discipline: "design",
+    title: "Skeleton loader vs. progress bar",
+    summary: "An empty inbox can look complete while messages are on their way. A skeleton shows where the rows will appear. A progress bar can tell you that 12 of 40 attachments have uploaded.",
+    decisionRule: "Use a skeleton when you know the shape of the arriving content. Show measured progress when a person needs to track an operation. If the total is unknown, name the step in progress.",
+    manualCheck: "Throttle the first load, refresh with invoices on screen, and fail the export halfway through. Check that the old rows stay readable and the failure replaces the progress message.",
     matrix: [
+      { criterion: "Question", left: "What will appear here?", right: "How far has this operation got?" },
       {
-        criterion: "Signal shown",
-        left: "Incoming page layout geometry; unknown exact duration",
-        right: "Measurable completion percent or active workflow phase",
+        criterion: "Source of truth",
+        left: "The expected page layout",
+        right: "A count, a byte total, or an operation in progress",
       },
       {
-        criterion: "Best fit",
-        left: "Initial route hydration, feeds, cards, and data rows",
-        right: "Uploads, exports, installs, and quota meters",
+        criterion: "Unknown duration",
+        left: "Static placeholders can reserve space",
+        right: "A named indeterminate bar can show that work continues",
       },
       {
-        criterion: "Layout stability",
-        left: "Reserves exact final box height to stop layout shift",
-        right: "Compact horizontal track inside bar, card, or modal",
+        criterion: "Finish",
+        left: "Show results, an empty state, or a recovery action",
+        right: "Report completion or failure and make the result available",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I use both on one page?",
+        a: "Yes. A library can load its initial grid while a separate upload reports bytes sent. Label the upload so people can tell which operation the bar describes.",
       },
       {
-        criterion: "Accessibility",
-        left: "aria-busy='true' on region; aria-hidden on bone blocks",
-        right: "role='progressbar' with aria-valuenow, min, and max",
-      },
-      {
-        criterion: "vlint verification",
-        left: "Checks layout-shift and reduced-motion shimmer",
-        right: "Checks no-name, contrast, and cut-off on meter text",
+        q: "Should a progress bar reach 100% once all bytes are sent?",
+        a: "That completes the transfer. If the server has to process the file, name the next step and keep the result unavailable until processing succeeds.",
       },
     ],
     agentPrompt: {
-      vague: "Show a loading bar while the dashboard cards load and a spinner during CSV export.",
-      precise:
-        "Render dimension-matched skeleton cards (aria-busy='true', static fill under prefers-reduced-motion) while dashboard rows fetch, and render a determinate role='progressbar' with tabular numerals for the CSV export.",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,phone.dark",
+      vague: "Show something while it loads.",
+      precise: "Reserve space for three recent invoices on the first load. Keep them visible during refresh. When exporting, show how many invoices the server has written, then offer the file once it is ready.",
     },
-    faq: [
-      {
-        q: "Why do mismatched skeleton heights make loading feel worse?",
-        a: "If skeleton rows are shorter or taller than the hydrated content, the page jumps as soon as data arrives, causing cumulative layout shift and moving buttons under the pointer.",
-      },
-      {
-        q: "Should skeleton shimmer animations run when reduced motion is enabled?",
-        a: "No. Replace animated shimmer sweeps with a static low-contrast placeholder fill whenever prefers-reduced-motion: reduce is active.",
-      },
-    ],
-    primaryKeyword: "skeleton loader vs progress bar",
+    primaryKeyword: "skeleton vs progress bar",
   },
   {
     slug: "accordion-vs-tabs",
-    title: "Accordion vs. Tabs",
-    discipline: "design",
     leftSlug: "accordion",
     rightSlug: "tabs",
-    summary:
-      "An accordion stacks collapsible sections vertically so users can inspect headings in sequence and open one or several panels simultaneously on narrow screens. Tabs arrange sibling views horizontally in a single strip and reveal one panel at a time, minimizing vertical page height when users switch back and forth between equal sections.",
-    decisionRule:
-      "Use tabs when users compare a small set of peer views in place; use an accordion when users need to open multiple sections at once or read long headings on narrow screens.",
+    discipline: "design",
+    title: "Accordion vs. tabs",
+    summary: "A job candidate can compare benefits with working hours when two headings expand on the same page. A recruiter switching between applicants and interviews usually wants one view at a time.",
+    decisionRule: "Use an accordion for a list of sections people scan by heading. Use tabs for peer views that share one space. Keep everything visible when a decision requires reading all the details.",
+    manualCheck: "Open two invoices, then cross the tab list by keyboard. Check which panel is visible, where Tab goes next, and whether returning to Billing preserves the open invoices as intended.",
     matrix: [
       {
-        criterion: "Orientation",
-        left: "Vertical stack of collapsible disclosure headers",
-        right: "Horizontal tab bar above one shared panel slot",
+        criterion: "What stays visible",
+        left: "Each heading sits next to its own section",
+        right: "The row or column of choices stays beside one active panel",
       },
       {
-        criterion: "Multi-open",
-        left: "Can keep multiple sections expanded for comparison",
-        right: "Displays strictly one active tabpanel at a time",
+        criterion: "Multiple open sections",
+        left: "Possible when the design allows it",
+        right: "One active panel per tab list",
       },
       {
-        criterion: "Mobile fit",
-        left: "Wraps long headings vertically without sideways scroll",
-        right: "Long tab labels risk cut-off or horizontal overflow",
+        criterion: "Keyboard actions",
+        left: "Tab reaches each heading button. Enter or Space toggles it",
+        right: "Arrow keys move among tabs. Manual activation uses Enter or Space",
       },
       {
-        criterion: "Semantics",
-        left: "Heading button with aria-expanded and aria-controls",
-        right: "role='tablist', role='tab', and role='tabpanel'",
+        criterion: "Narrow screens",
+        left: "Expanding a section moves later headings down",
+        right: "Long labels need space or an alternative navigation pattern",
+      },
+    ],
+    faq: [
+      {
+        q: "Is a one-open accordion a vertical tab list?",
+        a: "Look at the relationship between the controls and content. Each accordion button expands a section in place. A vertical tab list selects a shared display area and uses arrow navigation.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks small-target, contrast, and cut-off on headers",
-        right: "Checks page-scroll, cut-off, and spill at 320px",
+        q: "Should arrow keys load tabs immediately?",
+        a: "Automatic activation works well when panels appear without noticeable delay. With a network request per selection, let people move focus first and activate the tab they want.",
       },
     ],
     agentPrompt: {
-      vague: "Put the 10 FAQ items in tabs and put the three code examples in an accordion.",
-      precise:
-        "Render the 10 FAQ items with @vaportown/ui Accordion (vertical disclosure buttons with aria-expanded) and render the three short code-language examples with @vaportown/ui Tabs (role='tablist').",
-      verifyCmd: "npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow",
+      vague: "Make the settings more compact.",
+      precise: "Put Billing and Usage in tabs. On Billing, let people expand several invoices at once so they can compare charges without losing the totals.",
     },
-    faq: [
-      {
-        q: "How many tabs are too many before switching to an accordion or sidebar?",
-        a: "More than five to seven tabs rarely fit on a single row without wrapping or clipping on narrow screens. Switch to a vertical accordion or left navigation list once section labels grow long or numerous.",
-      },
-      {
-        q: "Can tabs collapse into an accordion on mobile viewports?",
-        a: "Yes, for content-heavy sections like product specifications or pricing FAQ where horizontal tab scrolling hides choices. Keep short two- to three-item code tabs horizontal across all widths.",
-      },
-    ],
     primaryKeyword: "accordion vs tabs",
   },
   {
     slug: "context-menu-vs-dropdown-menu",
-    title: "Context Menu vs. Dropdown Menu",
-    discipline: "design",
     leftSlug: "context-menu",
     rightSlug: "dropdown-menu",
-    summary:
-      "A context menu opens at the pointer coordinates on right-click or Shift+F10 to expose shortcuts scoped to the clicked row, canvas object, or text selection. A dropdown menu opens anchored to a visible trigger button, ensuring every action remains discoverable on touch screens and accessible without guessing hidden click targets.",
-    decisionRule:
-      "Expose every essential action inside a visible dropdown menu or toolbar first; add a context menu only as a power-user accelerator for pointer and keyboard workflows.",
+    discipline: "design",
+    title: "Context menu vs. dropdown menu",
+    summary: "A file row can expose Rename on right-click and under a visible Actions button. Both can call the same command. The important difference is how the user finds the action and which file it acts on.",
+    decisionRule: "Give important commands a visible entry point. Add a context menu when someone who already knows the action can work faster directly on its target.",
+    manualCheck: "Select one file and open the menu on another. Read the target before invoking Rename. Repeat with the button by touch and by keyboard, then cancel and check focus.",
     matrix: [
       {
-        criterion: "Trigger",
-        left: "Right-click, Shift+F10, or target menu key",
-        right: "Click, tap, or Enter on a visible trigger button",
+        criterion: "Entry point",
+        left: "A context action on an item or selection",
+        right: "A button that reveals commands",
       },
       {
         criterion: "Discoverability",
-        left: "Hidden until invoked; invisible to first-time users",
-        right: "Always visible via overflow icon or labeled button",
+        left: "People need to know the gesture or shortcut",
+        right: "A visible trigger gives people a place to start",
       },
       {
-        criterion: "Touch support",
-        left: "Poor; long-press collides with OS text selection",
-        right: "Direct tap target on phones and tablets",
+        criterion: "Placement",
+        left: "Near the pointer or the focused item",
+        right: "Usually next to the button",
       },
       {
-        criterion: "Positioning",
-        left: "Spawns at pointer (x, y) clamped to viewport edges",
-        right: "Anchored to trigger rect with flip and collision shift",
+        criterion: "Failure to test",
+        left: "The command changes a different item from the one under the pointer",
+        right: "Several buttons announce the same name with no clue which row owns them",
+      },
+    ],
+    faq: [
+      {
+        q: "Does every dropdown need the menu role?",
+        a: "A list of links can be an ordinary disclosure. A country field can use a native select. An application menu needs its own focus handling and arrow-key behavior.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks viewport clamp, contrast, and cut-off on open",
-        right: "Checks small-target, no-name, and covered trigger",
+        q: "Should I replace the browser context menu everywhere?",
+        a: "Limit the custom menu to items that benefit from it. Preserve browser actions such as copying text and opening links in a new tab wherever possible.",
       },
     ],
     agentPrompt: {
-      vague: "Put Rename, Duplicate, and Delete in a right-click menu on each table row.",
-      precise:
-        "Add a visible row actions DropdownMenu button (aria-label='Actions for <row>', 32x32px minimum target) exposing Rename, Duplicate, and Delete, and optionally mirror the same menu items on right-click with viewport edge clamping.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone --then "await page.getByRole(\'button\', { name: /Actions/ }).first().click()"',
+      vague: "Put the commands in a menu.",
+      precise: "Add an Actions button to each recording and use the recording name in its accessible label. Open the same commands on right-click. Keep the target fixed until the menu closes.",
     },
-    faq: [
-      {
-        q: "Should a web app ever hijack the browser's native right-click menu everywhere?",
-        a: "No. Overriding contextmenu globally breaks Copy, Open Link in New Tab, and Inspect Element. Scope custom context menus strictly to specialized canvas items, tree rows, or table rows.",
-      },
-      {
-        q: "How should keyboard users open a custom context menu?",
-        a: "Support Shift+F10 and the ContextMenu key on the focused row, and ensure every command inside the context menu is also reachable through a visible dropdown button.",
-      },
-    ],
     primaryKeyword: "context menu vs dropdown menu",
   },
   {
     slug: "undo-vs-destructive-action-guard",
-    title: "Undo vs. Destructive Action Guard",
-    discipline: "design",
     leftSlug: "undo-vs-confirm",
     rightSlug: "destructive-action-guard",
-    summary:
-      "An undo pattern executes a reversible action immediately and provides a persistent or timed Undo control so users keep momentum without repetitive modal interruptions. A destructive action guard blocks irreversible operations such as deleting a production database or revoking credentials with explicit confirmation, impact summary, and typed or secondary verification.",
-    decisionRule:
-      "Default to instant execution with undo for any reversible action; require a destructive action guard only when deletion, billing, or revocation cannot be rolled back.",
+    discipline: "design",
+    title: "Undo vs. a destructive action guard",
+    summary: "Archiving an email can offer a way back after the click. Deleting a shared archive may remove other people’s work. Decide what you can restore before choosing when to interrupt.",
+    decisionRule: "Offer Undo when you can restore the affected state. Put a review step before an action whose consequences a user cannot reliably reverse.",
+    manualCheck: "Restore a draft after dismissing the notice. Then change what is in Trash from a second tab while the confirmation is open. Verify which drafts the final request would remove.",
     matrix: [
       {
-        criterion: "Reversibility",
-        left: "Reversible via soft delete, archive, or command stack",
-        right: "Irreversible data destruction, billing, or key revocation",
+        criterion: "When the user acts",
+        left: "After the change, while recovery is possible",
+        right: "Before committing a change with lasting consequences",
       },
       {
-        criterion: "User friction",
-        left: "Zero upfront modal; instant result with Undo button",
-        right: "Deliberate confirmation modal stating exact blast radius",
+        criterion: "Implementation",
+        left: "Keep enough state for a working restore operation",
+        right: "Identify the affected objects and recheck the scope at commit time",
       },
       {
-        criterion: "Habit risk",
-        left: "Eliminates modal fatigue and reflexive Confirm clicks",
-        right: "Mitigates reflex clicks with non-default focus or typing",
+        criterion: "Failure to test",
+        left: "The control vanishes before someone can find it",
+        right: "The confirmation describes a different set of objects from the request",
       },
       {
-        criterion: "Failure mode",
-        left: "Undo control disappears before user can react",
-        right: "Generic 'Are you sure?' prompt hides what gets deleted",
+        criterion: "Example",
+        left: "Restore a locally archived message",
+        right: "Review the recipients before sending a public announcement",
+      },
+    ],
+    faq: [
+      {
+        q: "Does a confirmation dialog make deletion reversible?",
+        a: "A dialog gives someone a chance to stop. Recovery after the operation depends on what was retained and who has permission to restore it.",
       },
       {
-        criterion: "vlint verification",
-        left: "Checks toast covered, contrast, and small-target",
-        right: "Checks modal focus-trap, contrast, and cut-off",
+        q: "Can I combine a guard and Undo?",
+        a: "Yes. A bulk archive can show the number of affected records first and offer a restore operation afterward. Test what happens if some records fail to move.",
       },
     ],
     agentPrompt: {
-      vague: "Show an 'Are you sure?' confirm dialog for archiving an item and deleting the workspace.",
-      precise:
-        "Archive items immediately with an 8-second Undo toast button (pausing timer on hover/focus), and guard irreversible workspace deletion with a destructive modal that names the workspace, lists dependent records, focuses Cancel by default, and requires typing the workspace slug.",
-      verifyCmd:
-        'npx vlint look http://127.0.0.1:4173/ --at desktop,phone,narrow --then "await page.getByRole(\'button\', { name: \'Delete workspace\' }).click()"',
+      vague: "Make deletes safer.",
+      precise: "Move a draft to Trash and let the writer restore it from there. Before permanently emptying Trash, show the number of drafts, name the workspace, and offer Cancel and Delete permanently.",
     },
-    faq: [
-      {
-        q: "Which button should receive initial focus in a destructive confirmation dialog?",
-        a: "Focus the safe Cancel button (or the confirmation text input when typed verification is required) so pressing Enter accidentally never triggers irreversible deletion.",
-      },
-      {
-        q: "How long should an Undo toast stay actionable?",
-        a: "Keep Undo controls visible for at least 6 to 8 seconds, pause the countdown while hovered or focused, and provide a Trash or Archive view for recovery after the toast closes.",
-      },
-    ],
-    primaryKeyword: "undo vs destructive action guard",
+    primaryKeyword: "undo vs confirm",
   },
 ];

@@ -9,7 +9,7 @@
  *   1. Verifies canonical /vocab pages pass `vlint look` with zero findings in Fixed mode.
  *   2. Verifies /vocab/defects/*?state=broken live specimens actually trigger the
  *      documented vlint finding kinds in Chromium (`page-scroll`, `cut-off`,
- *      `spill`, `overlap`, `contrast`, `small-target`, `covered`, `no-name`, `combobox`).
+ *      `spill`, `overlap`, `contrast`, `small-target`, `covered`, `no-name`, `combobox`, `image`).
  */
 import { execFileSync } from "node:child_process";
 
@@ -37,6 +37,7 @@ const BROKEN_PROOF_CASES = [
   { path: "/vocab/defects/occluded-control?state=broken", view: "desktop", expectedKind: "covered" },
   { path: "/vocab/defects/missing-accessible-name?state=broken", view: "desktop", expectedKind: "no-name" },
   { path: "/vocab/defects/broken-combobox-popup?state=broken", view: "desktop", expectedKind: "combobox" },
+  { path: "/vocab/defects/stretched-image?state=broken", view: "desktop", expectedKind: "image" },
 ];
 
 function runRaLook(url, views) {
@@ -77,10 +78,14 @@ function collectFindingKinds(payload) {
 let failures = 0;
 
 console.log("=== 1. Fixed /vocab pages (must pass with 0 findings) ===");
-for (const check of FIXED_CHECKS) {
+for (const check of [
+  ...FIXED_CHECKS,
+  ...BROKEN_PROOF_CASES.map(({ path, view }) => ({ path: path.split("?")[0], views: view }))
+    .filter((fixed) => !FIXED_CHECKS.some((check) => check.path === fixed.path && check.views.split(",").includes(fixed.views))),
+]) {
   const res = runRaLook(`${baseUrl}${check.path}`, check.views);
   const kinds = collectFindingKinds(res.json);
-  if (res.status !== 0 || kinds.length > 0) {
+  if (res.status !== 0 || !res.json || kinds.length > 0) {
     console.error(`FAIL fixed ${check.path} (${check.views}): exit=${res.status} kinds=${kinds.join(",") || res.stderr}`);
     failures += 1;
   } else {

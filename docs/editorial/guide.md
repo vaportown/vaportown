@@ -64,6 +64,9 @@ Start from a question a reader can answer at the end. A title such as “Above t
 - For architecture, trace one request across boundaries. Name the process that owns each operation, the data it receives, the error it can report, and what survives a restart. Show the trade-off that forced the design, including the simpler design when it works.
 - For a measurement, publish the units, denominator, sample, version, rounding, and exclusions needed to reproduce the conclusion. Label synthetic inputs at first use. Use the same signal and units in a diagram and its example. Test a known result and a control that should give a different result.
 - For a guide, verify the whole sequence in a fresh environment, then try it a second time. For a reference page, check each row independently against the version it claims to cover.
+- In a live example, label what changes and point to the detail a reader can observe. For instance, have the reader highlight Portland, dismiss the list, and submit the form. A highlight alone tells you little about the value the form sends.
+- Separate what a tool reports from what the reader must check. For a diagnostic, run a case that triggers it and a control that passes with the same tool and settings. Check both sides of any threshold. Never display a pass count unless the tool measured that state. An accessible name in the browser tree cannot establish what a particular screen reader said.
+- Parse a downloadable example with the reader’s file format, then try the application that consumes it. Include a malformed copy as a control. A skill appearing in a menu tells you that the client found the file. Test its instructions separately.
 - Read each paragraph aloud. Replace category labels with the actor and verb. Cut any opening that could introduce six unrelated products. Check that the last paragraph helps the reader do something specific.
 
 ## Review the complete reading path
