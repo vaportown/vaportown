@@ -9,7 +9,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
-import { sourceRepos, withPinnedSources } from "./content-pins.mjs";
+import { citedLines } from "./content-citations.mjs";
+import { pins, sourceRepos, withPinnedSources } from "./content-pins.mjs";
 import { SaxesParser } from "saxes";
 import { verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
@@ -22,7 +23,7 @@ const signals = {
   license: /open[ -]source|source[ -]available|FSL-1.1|MIT license/i,
   compatibility: /\b(?:macOS|Linux|Windows|iOS|Apple silicon|ARM64|x86_64)\b/i,
   version: /\bv?\d+\.\d+\.\d+\b/,
-  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates)\b|trail (?:sync|fuel|status|runway)\b)/,
+  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates)\b|trail (?:sync|fuel|status|runway)\b)/,
   contract: /^(?:Exit [0-3]\b|"journeys"\s*:)|\bvlint\.journeys\.json\b/i,
   time: /\b(?:latest|currently|today|yesterday|newest|recently)\b/i,
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
@@ -389,6 +390,7 @@ export function review(binary, repos) {
     return execFileSync(binary, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   }
   const bindings = Object.entries(repos).flatMap(([name, dir]) => ["--repo", name + "=" + dir]);
+  process.stdout.write(run(root, "test", ...bindings));
   run(root, "check", "--require-reviews", "--summary", ...bindings);
   const { monthly } = JSON.parse(readFileSync(join(root, "config/public-plans.json"), "utf8"));
   verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
@@ -406,6 +408,9 @@ export function review(binary, repos) {
       run(cwd, "check", "--require-reviews", "--summary", ...sources);
       return JSON.parse(run(cwd, "scan", "--json", ...sources));
     }, required);
+    const rows = readFileSync(join(temp, "passages.jsonl"), "utf8").trimEnd().split("\n").map((s) => JSON.parse(s));
+    const citations = citedLines("vapor", pins.vapor.tag, repos.vapor, config.claims, rows);
+    console.log("Verified CLI source links", citations.size);
     const out = join(dist, "cumulus");
     rmSync(out, { recursive: true, force: true });
     renameSync(temp, out);
@@ -428,7 +433,8 @@ export function parseQuery(argv) {
   const published = flags.has("--published") || flags.has("--candidate");
   const command = args[0];
   if (published || command !== undefined) {
-    assert.ok(["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record", "prepare", "record-batch"].includes(command),
+    assert.ok((!published && command === "test") ||
+      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "record", "prepare", "record-batch"].includes(command),
       "Choose a Cumulus query.");
   }
   const candidate = flags.has("--candidate") || (published && ["record", "prepare", "record-batch"].includes(command));
@@ -473,6 +479,7 @@ Queries read the source files by default. --published reads the last verified in
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
 
+npm run content:review -- --pinned test
 npm run content:review -- --pinned --candidate check --summary
 npm run content:review -- --pinned --candidate explain cli.search
 npm run --silent content:review -- --pinned --published prepare

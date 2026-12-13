@@ -206,18 +206,18 @@ export const BUILDLOG_FOUNDATION_LAYERS: readonly BuildlogFoundationLayerSpec[] 
   {
     id: "journeys",
     index: "04",
-    name: "Real runtimes & ra journeys",
+    name: "Runtime tests and vlint journeys",
     scope: "SQLite, sockets & rendered screens",
     surfacePct: 30,
-    headline: "Replay the rendered screen and recovery path, not just HTTP 200",
+    headline: "Replay the screen and the recovery path",
     approach:
-      "Integration suites hit real workerd/SQLite migrations, loopback sockets, and a byte-identical cloud-contract-v1.json shared across TypeScript, Rust, and Swift. On top of passing APIs, ra check and ra walk drive real web views (1440px down to 320px touch phones) and offscreen macOS views to check computed WCAG contrast, overflow, focus, and recovery.",
-    tools: "workerd + D1 SQLite · cloud-contract-v1.json · ra check & ra walk · vapor doctor",
+      "Integration tests apply SQLite migrations in workerd, open loopback sockets, and compare cloud-contract-v1.json across TypeScript, Rust, and Swift. We run vlint check and vlint walk to inspect pages at phone and desktop widths and replay journeys in offscreen Mac windows. We check contrast, overflow, focus, and recovery.",
+    tools: "workerd + D1 SQLite · cloud-contract-v1.json · vlint check and vlint walk · vapor doctor",
     boundary: "Runtime boundaries, open menus/modals, 320px layouts, and deterministic scenario harnesses",
     payoffs: [
       {
         id: "ra-mobile-contrast",
-        label: "ra check caught mobile glyph overlap & comment contrast",
+        label: "Visual checks caught overlapping glyphs and low-contrast comments",
         detail: "Visual checks flagged narrow-screen icon overlap and low-contrast code comments on vapor.town after unit and type checks had passed.",
         repo: "vaportown",
         sha: "dbeecddf8869b6dff5c255c53eada06a60041cad",

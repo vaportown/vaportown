@@ -10,6 +10,10 @@ import { checkBrowserHandoff } from "./browser-handoff";
 // claim[browser.archive]
 const browserFootprint = `Vapor Browser ${browserArchive.version}, ${(browserArchive.unpackedBytes / 1_000_000).toFixed(1)} MB unpacked`;
 
+// The two amounts use the same hypothetical increase. Count only stops the plan avoids.
+const monthlyIncrease = 100;
+const costPerStop = (avoided: number) => monthlyIncrease / avoided;
+
 type Link = readonly [label: string, href: string];
 
 interface ComparisonSection {
@@ -646,7 +650,8 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         id: "pooling-and-trail-calibration",
         heading: "Calculate the extra cost per avoided interruption",
         paragraphs: [
-          "If a plan costs $100 more per month and you expect it to prevent four otherwise unavoidable stops, you’re considering $25 per stop. If two stops were weekly limits the upgrade won’t fix, the same decision costs $50 per avoided stop.",
+          // claim[pricing.example.stops]
+          `If a plan costs $${monthlyIncrease} more per month and you expect it to prevent four otherwise unavoidable stops, you’re considering $${costPerStop(4)} per stop. If two stops were weekly limits the upgrade won’t fix, the same decision costs $${costPerStop(4 - 2)} per avoided stop.`,
           // claim[trail.fuel]
           "Trail can price recorded calls at API rates for a second comparison. Use a subscription with verified attribution and a complete UTC month. One fuel equals one US cent at the selected rates. Keep the resulting API estimate separate from a plan fee or an included credit.",
         ],

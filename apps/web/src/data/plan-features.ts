@@ -12,7 +12,7 @@ export const FREE_FEATURES = [
   "Pool Claude Code, Codex, and Antigravity subscriptions.",
   "Local Missions with a standing brief can run on a schedule. Set a daily fuel allowance for each one.",
   "When Claude Code or Codex hits a usage limit, Vapor can try another subscription in the same pane.",
-  "If Codex has a banked reset, Vapor tries to redeem it. On Mac, the optional helper can claim eligible Claude resets.",
+  "At a Codex limit, Vapor can use a banked reset. On Mac, you can request an eligible Claude reset through Vapor Browser.",
   "Press ⌘⇧V to open Vapor for Mac, or use the Vapor CLI on macOS or Linux.",
   "Review local usage with the bundled Vapor Trail companion (MIT).",
   "Run Vapor Browser with CLI and MCP tools to inspect a page or replay a workflow.",

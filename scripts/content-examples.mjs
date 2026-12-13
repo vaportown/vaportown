@@ -409,6 +409,31 @@ export function verifyExamples(build, source, binary = "cumulus") {
   });
 }
 
+// Read the links a visitor gets with scripting disabled. Paths on disk are
+// fixed by the two expected filenames and the validated build directory.
+export function musicReferences(html, version) {
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const links = [];
+  function visit(node, fallback) {
+    if (["template", "svg", "script", "style"].includes(node.tagName)) return "";
+    const inside = fallback || node.tagName === "noscript";
+    const text = node.value ?? node.childNodes?.map(child => visit(child, inside)).join("") ?? "";
+    if (inside && node.tagName === "a") {
+      links.push([text.trim(), node.attrs.find(a => a.name === "href")?.value]);
+    }
+    return text;
+  }
+  visit(parse(html, { scriptingEnabled: false }), false);
+  const folder = links[0]?.[1]?.split("/")[2];
+  assert.ok(folder?.startsWith(version + "-") && /^[0-9a-f]{16}$/.test(folder.slice(version.length + 1)),
+    "The Music fallback needs the installed version and the asset digest");
+  assert.deepEqual(links, [
+    ["Read the score language in Markdown", "/music-assets/" + folder + "/docs/language.md"],
+    ["look up an instrument or effect", "/music-assets/" + folder + "/docs/reference.md"],
+  ]);
+  return folder;
+}
+
 // Use the same installed package as the web build. Compare the signed source
 // before running the local CLI. Never execute code scraped from a document.
 export function verifyMusicExamples(build, source) {
@@ -422,7 +447,14 @@ export function verifyMusicExamples(build, source) {
   const skill = read(build, "music/skill.md");
   assert.equal(skill, read(source, "skill/SKILL.md"));
   const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
-  const blocks = samples(read(build, "music/docs/index.html"));
+  const guide = read(build, "music/docs/index.html");
+  const folder = musicReferences(guide, version);
+  for (const page of ["docs/language.md", "docs/reference.md"]) {
+    assert.equal(read(build, join("music-assets", folder, page)), read(source, page), page);
+  }
+  const blocks = samples(guide);
+  assert.ok(skill.includes("vapor-music new --context brief.json --style lofi --seed 29"));
+  assert.ok(skill.includes('vapor-music submit "<score or URL>" --context brief.json --id take-29'));
   const check = prefix + 'check "<link>"';
   assert.ok(skill.includes(check));
   assert.ok(blocks.includes(check + "\n" + prefix + "inspect - < piece.txt"));
@@ -442,14 +474,25 @@ export function verifyMusicExamples(build, source) {
     const brief = JSON.parse(cli(["dj-context", "-", "--at", "0"], sample));
     brief.sessionId = "cumulus-demo";
     writeFileSync(join(dir, "brief.json"), JSON.stringify(brief));
-    const next = cli(["new", "--context", "brief.json", "--style", "club", "--seed", "7"]);
-    const url = new URL(cli(["submit", "-", "--context", "brief.json", "--id", "take-7"], next));
-    assert.equal(url.origin, "https://vapor.town");
-    assert.match(url.pathname, /^\/music\/v19\./);
-    assert.equal(url.pathname, new URL(next).pathname);
-    assert.equal(url.searchParams.get("submit"), "1");
-    assert.equal(url.searchParams.get("session"), brief.sessionId);
-    assert.equal(url.searchParams.get("id"), "take-7");
+    for (const [style, seed] of [["club", "7"], ["lofi", "29"]]) {
+      const id = "take-" + seed;
+      const next = cli(["new", "--context", "brief.json", "--style", style, "--seed", seed]);
+      // Keep the full audio render on the short published example above.
+      // Inspect the complete generated score without rendering a second mix.
+      const analysis = JSON.parse(cli(["inspect", "-"], next));
+      assert.ok(analysis.tokens.length);
+      assert.deepEqual(analysis.diagnostics, []);
+      const input = seed === "7" ? "-" : next;
+      const submit = () => cli(["submit", input, "--context", "brief.json", "--id", id], input === "-" ? next : "");
+      const url = new URL(submit());
+      assert.equal(url.origin, "https://vapor.town");
+      assert.match(url.pathname, /^\/music\/v19\./);
+      assert.equal(url.pathname, new URL(next).pathname);
+      assert.equal(url.searchParams.get("submit"), "1");
+      assert.equal(url.searchParams.get("session"), brief.sessionId);
+      assert.equal(url.searchParams.get("id"), id);
+      assert.equal(submit(), url.href);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

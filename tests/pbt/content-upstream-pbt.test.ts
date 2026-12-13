@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
 import { inspect, latest, latestSource, passagesFor, relatedClaims } from "../../scripts/content-upstream.mjs";
-import { checkout, musicTag, pins, registry, sourceRepos } from "../../scripts/content-pins.mjs";
+import { checkout, literalSourcePath, musicTag, pins, registry, sourceRepos } from "../../scripts/content-pins.mjs";
 
 function release(tag: string) {
   return {
@@ -52,7 +52,25 @@ it("refuses cross-repository releases, mutable tags, and malformed refs before f
   }
 });
 
-it("checks the optional helper at an exact source commit without treating it as a release", async () => {
+it("admits literal workflow files without opening up arbitrary hidden paths", () => {
+  for (const claim of Object.values(registry.claims) as {sources?: {repository?: string, path: string}[]}[]) {
+    for (const source of claim.sources ?? []) if (source.repository) assert.equal(literalSourcePath(source.path), true);
+  }
+  assert.equal(literalSourcePath(".github/workflows/release-build.yml"), true);
+  for (const path of [".github", ".git/config", ".github/other.yml", ".github/workflows/.git.yml",
+    ".github/workflows/x.yml\n", ".github/workflows/a/b.yaml", ".github/workflows/x.txt",
+    "x/.github/workflows/job.yml", ".github/workflows/job.yml/../a", null, ["README.md"]]) {
+    assert.equal(literalSourcePath(path), false);
+  }
+  fc.assert(fc.property(fc.stringMatching(/^[a-z][a-z0-9_-]{0,20}$/), fc.constantFrom(".yml", ".yaml"),
+    fc.constantFrom(".", "-", "*", "!", "../", "[a]", "/", "\\", ":", "\0"), (name, ext, insert) => {
+      const prefix = ".github/workflows/";
+      assert.ok(literalSourcePath(prefix + name + ext));
+      assert.equal(literalSourcePath(prefix + insert + name + ext), false);
+    }));
+});
+
+it("checks the archived helper at an exact source commit without treating it as a release", async () => {
   for (const alias of ["spec", "reset"]) {
     await assert.rejects(latest(alias, () => assert.fail("Unexpected request")), /Choose a release/);
   }

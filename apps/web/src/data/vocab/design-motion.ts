@@ -38,7 +38,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Deny clipboard access and press Copy. Then allow it and press twice in succession. Watch for the first timer clearing the second response.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Add a nice animation.",
       precise: "Keep the Copy button the same width. Show Copied only after a successful write, tell a screen reader once, and offer Select text if the clipboard request fails.",
@@ -86,7 +86,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Pause at 150ms and compare the positions. Then change only the duration. Check the reduced-motion path without assuming the final event will fire.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transition-timing-function", "cubic-bezier()", "steps()"],
     agentPrompts: {
       vague: "Smooth out the entrance.",
@@ -147,7 +147,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Release twice from the same height, once slowly and once quickly. Reverse direction before settling. Inspect the first frame after each release for an unexpected jump.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Make this bounce.",
       precise: "Start the sheet at the point of release and preserve vertical velocity. Choose the destination separately. Increase damping until a second gesture can take over without a distracting rebound.",
@@ -208,7 +208,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open the third photo, change the sort order, then go back. Look for the same image rather than the third slot. Repeat after removing the photo from the list.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["view-transition-name"],
     agentPrompts: {
       vague: "Zoom into a picture.",
@@ -266,7 +266,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use browser tools to pause the animation and inspect the old and new snapshots. Repeat with reduced motion. Verify that the destination heading receives focus exactly once in either case.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["view-transition-name", "::view-transition-old(root)", "::view-transition-new(root)"],
     agentPrompts: {
       vague: "Add page transitions.",
@@ -325,7 +325,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try one, five, and one hundred rows. Pause at 120ms and check that the last row has begun. Refresh the list halfway through and watch for waiting items that never appear.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["animation-delay", "transition-delay"],
     agentPrompts: {
       vague: "Make the list cascade.",
@@ -382,7 +382,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Move a row exactly 120px right and pause on the first frame. It should appear at the original x coordinate. Cancel the animation, then inspect the order with the keyboard.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transform-origin", "transform", "Element.animate()"],
     agentPrompts: {
       vague: "Animate the sort.",
@@ -443,7 +443,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Change the preference before loading and again while the page is open. Start a transition, switch modes, and check that the selected control stays reachable and no animation loop keeps running.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["@media (prefers-reduced-motion: reduce)", "matchMedia()"],
     agentPrompts: {
       vague: "Make animations accessible.",
@@ -505,7 +505,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Scroll halfway and wait. The bar should stop. Scroll the navigation separately, then use a deep link into the article. Check a document with no overflow.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["animation-timeline: scroll()", "animation-timeline: view()", "transform-origin"],
     agentPrompts: {
       vague: "Tie this animation to the page.",
@@ -562,7 +562,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Run open, close, open faster than the normal duration. Wait for every old timer to expire and inspect both the panel and the keyboard order. Repeat with motion disabled.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["Animation.reverse()", "Animation.cancel()", "Animation.currentTime"],
     agentPrompts: {
       vague: "Stop the animation glitch.",
@@ -619,7 +619,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use a tall photo followed by a wide one. Switch layouts halfway through a sort and inspect the labels for stretching. Compare the final keyboard order with the grid.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transform", "transform-origin"],
     agentPrompts: {
       vague: "Make the grid rearrange smoothly.",
@@ -672,7 +672,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Press, move off the button, and release. Watch for a stuck pressed style or an action after cancellation. Activate once with the keyboard and check for a single request.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transform", ":active"],
     agentPrompts: {
       vague: "Make the button feel physical.",
@@ -725,7 +725,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Throttle image loading and disable the network after the first sweep. Verify the status eventually changes and no repeating effect survives the error.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["linear-gradient()", "transform", "prefers-reduced-motion"],
     agentPrompts: {
       vague: "Make loading look alive.",
@@ -779,7 +779,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Drag to either side of each midpoint. Lift slowly, flick, and cancel midway. Reach the same three stops with a single tap each. Check the list’s own scrolling at the top stop.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["touch-action", "setPointerCapture()"],
     agentPrompts: {
       vague: "Make the sheet snap.",
@@ -833,7 +833,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Delete the first and last rows from the keyboard. Tab during the fade. Trigger Undo before the fade ends and check that the restored row survives cleanup.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transition-behavior: allow-discrete", "opacity"],
     agentPrompts: {
       vague: "Fade it away when deleted.",
@@ -887,7 +887,7 @@ export const DESIGN_MOTION_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Record three runs after warm-up. Turn on paint flashing, repeat with several panels, and compare memory use. Check the first frame separately for setup work.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["transform", "opacity", "will-change"],
     agentPrompts: {
       vague: "Put this animation on the GPU.",

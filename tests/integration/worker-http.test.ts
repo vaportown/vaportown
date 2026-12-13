@@ -440,11 +440,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/", "Run your swarm.", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
         ["/forum", WORK.field, "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
         ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
-        ["/harness", "`vapor sessions`"],
-        ["/download", "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status"],
+        ["/harness", "`vapor sessions`", "`vapor harness claim-reset <id>`", "Check your usage after submitting a request"],
+        ["/download", "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset"],
         ["/docs/mac-app", "Check launch", "Edit draft", "Send again", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
         ["/docs/getting-started", WORK.field, "Add harness", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
-        ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Claim reset", "Check reset via", "Claim reset via"],
+        ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Claim reset", "Check reset via", "Claim reset via", "Reset claimed"],
         ["/docs/vapor-browser", "0.14.28 includes Browser 0.9.1", ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Share and send", "Vapor Pro Cloud Relay", "requires access to the iOS test build"],
@@ -495,6 +495,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         for (const snippet of expectedSnippets) {
           assert.ok(body.includes(snippet), `Missing ${snippet} on ${routePath}`);
         }
+        assert.doesNotMatch(body, /vapor-plugin-claude-reset\/main\/scripts\/install\.sh|Claude reset helper \(optional\)/, routePath);
         if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
           assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab/, routePath);
         }

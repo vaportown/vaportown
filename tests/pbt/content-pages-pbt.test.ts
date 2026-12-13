@@ -22,6 +22,7 @@ import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
+import { BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 import {
   RECEIPT_FINDING,
@@ -149,9 +150,9 @@ test("public downloads render a reading view with the same vocabulary examples a
     const html = read(route, md);
     const copy = text(html).replaceAll("⇧Tab", "Shift+Tab");
     assert.ok(copy.includes(term.manualCheck), route);
-    assert.equal(copy.includes(VOCAB_LOOK_COMMAND), term.raRules.length > 0, route);
+    assert.equal(copy.includes(VOCAB_LOOK_COMMAND), term.vlintRules.length > 0, route);
     const code = elements(html, "code").map(text);
-    for (const rule of term.raRules) {
+    for (const rule of term.vlintRules) {
       assert.ok(code.includes(rule.finding) && copy.includes(rule.expectedSignal), route + " " + rule.finding);
     }
     const hrefs = elements(html, "a").flatMap((a) => a.attrs.filter((p) => p.name === "href").map((p) => p.value));
@@ -190,7 +191,13 @@ test("the download page offers every platform and command before JavaScript load
     }
   }
   const commands = (view: Node) => elements(view, "pre").map(node => text(node).trim());
-  assert.equal(commands(source).length, 8);
+  assert.deepEqual(commands(source), [
+    MAC_HOST_SETUP, CLI_HOST_SETUP, BROWSER_SETUP, INSTALL.cargo, "vapor doctor", TRAIL_CHECK, "vapor login",
+  ]);
+  for (const view of [page, source]) {
+    assert.match(text(view), /Both Check for reset and Claim reset can redeem an offer/);
+    assert.doesNotMatch(text(view), /vapor-plugin-claude-reset/);
+  }
   assert.deepEqual(commands(page), commands(source));
   const targets = elements(page, "article").flatMap(el => el.attrs.filter(a => a.name === "id").map(a => "#" + a.value));
   const choices = elements(page, "nav").flatMap(nav => elements(nav, "a").map(link => link.attrs.find(a => a.name === "href")?.value));

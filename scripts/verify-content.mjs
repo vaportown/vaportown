@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { exercise } from "./content-exercise.mjs";
 import { review } from "./content-review.mjs";
 import { pins, sourceRepos, verifyRelease, withPinnedSources } from "./content-pins.mjs";
 
@@ -14,4 +15,5 @@ await withPinnedSources("cumulus", (repos, version) => {
   assert.equal(commit, pins.cumulus.commit, "Update the signed Cumulus action and commit together");
   for (const [alias, pin] of Object.entries(pins)) console.log("Cumulus source", sourceRepos[alias], pin.commit);
   review("cumulus", repos);
+  exercise("cumulus", repos);
 });

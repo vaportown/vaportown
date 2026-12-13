@@ -63,7 +63,7 @@ If Cloudflare terminates the connection, [the client-to-edge handshake](https://
 
 The [X-Wing draft](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/) gives the same pair of sizes for its encapsulation key and ciphertext. It defines a separate construction. The shared lengths make a poor way to identify a protocol.
 
-[Vapor’s device record](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-device/src/record.rs#L24-L38) accepts a 32-byte or 1,216-byte box key and limits a sealed box to 2,048 bytes. A [format test](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-device/src/tests/mod.rs#L462-L500) uses 1,180 bytes of repeated sample data to stand in for a sealed box. It estimates 1,120 bytes for ciphertext, 32 for a wrapped key, 16 for a tag, and 12 for framing.
+[Vapor’s device record](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-device/src/record.rs#L24-L38) accepts a 32-byte or 1,216-byte box key and limits a sealed box to 2,048 bytes. A [format test](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-device/src/tests/mod.rs#L462-L498) uses 1,180 bytes of repeated sample data to stand in for a sealed box. It estimates 1,120 bytes for ciphertext, 32 for a wrapped key, 16 for a tag, and 12 for framing.
 
 That test verifies that a signed record can carry the bytes. It also rejects neighboring key lengths of 1,215 and 1,217. It doesn’t encrypt a device secret or demonstrate recovery on a phone.
 
@@ -85,7 +85,7 @@ The eight-character difference comes from rounding each field to a whole Base64 
     label: "Read the keys that ship with the verifier",
     body: `The [updater](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-update/src/manifest.rs#L75-L173) understands Ed25519 and ML-DSA-65 signatures. Configure both kinds of public key and the verifier requires a valid signature from each family over the same manifest. The [test with two keys](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-update/src/manifest.rs#L327-L370) exercises that rule.
 
-Look at the [release key list in the same tag](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-update/src/keys.rs#L34-L39). It contains one untagged key. The parser treats that form as Ed25519. A passing test for two families tells us the verifier can enforce both when configured. The key list in this release asks for Ed25519.
+Look at the [release key list in the same tag](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-update/src/keys.rs#L34-L38). It contains one untagged key. The parser treats that form as Ed25519. A passing test for two families tells us the verifier can enforce both when configured. The key list in this release asks for Ed25519.
 
 This is also a size change. [Ed25519](https://www.rfc-editor.org/rfc/rfc8032.html) adds 64 bytes per signature and [ML-DSA-65](https://www.rfc-editor.org/rfc/rfc9964.html) adds 3,309. Keeping both takes 3,373 bytes before encoding. Check the oldest updater you support against the complete signed file.
 

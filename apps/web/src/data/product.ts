@@ -10,8 +10,6 @@ export const INSTALL = {
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
   browser:
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh",
-  claudeReset:
-    "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh",
 } as const;
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
@@ -36,7 +34,9 @@ vapor harness status`;
 export const CLI_HOST_SETUP = `${INSTALL.cli}
 ${HOST_FIRST_RUN}`;
 
+export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
 export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
+${LOCAL_BIN_PATH}
 vapor daemon install
 vapor harness import`;
 
@@ -65,7 +65,6 @@ export const REPOS = {
   cumulus: "https://github.com/vaportown/cumulus",
   spec: "https://github.com/vaportown/vapor-spec",
   vlint: "https://github.com/vaportown/vlint",
-  reset: "https://github.com/vaportown/vapor-plugin-claude-reset",
   diagrams: "https://github.com/vaportown/vapor-diagrams",
 } as const;
 
@@ -73,25 +72,27 @@ export const REPOS = {
 export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.25";
+export const CLI_VERSION = "0.7.26";
 export const MAC_VERSION = "0.14.28";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.25";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
-export const CUMULUS_VERSION = "0.7.0";
+export const CUMULUS_VERSION = "0.7.1";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
-export const VLINT_VERSION = "0.9.1";
+export const VLINT_VERSION = "0.9.2";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
 // claim[cli.continuation]
-export const CONTINUATION_NOTE = "After a transient API failure, Vapor can ask Claude Code or Codex to continue once. Typing after the failure cancels that attempt.";
+export const CONTINUATION_NOTE = "Vapor can ask the agent to continue once per eligible transient API failure. The first wait is 15 seconds. Typing after the failure cancels that attempt.";
 
 export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
 // claim[cli.handoff]
 export const HANDOFF_SUMMARY = "The local JSON handoff can include terminal output and up to 20 recent messages from you and the agent.";
+// claim[cli.claude-reset]
+export const CLAIM_RESET_NOTE = "Request a banked Codex reset or an eligible Claude reset. Check your usage after submitting a request.";
 // claim[cli.rotation]
 export const ROTATION_CHECK = "Vapor checks that the replacement is ready before stopping the original session. If the original resumes work, Vapor cancels the switch.";
 

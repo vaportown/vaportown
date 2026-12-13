@@ -35,7 +35,7 @@ Run the example a second time with this line at the end.
 console.log(left.subarray(8 * rate).some(sample => Math.abs(sample) > 0.001));
 \`\`\`
 
-It prints \`true\`. At least one sample after the end of bar four exceeds that threshold. If you’re looping the phrase, the next downbeat belongs at eight seconds. Waiting for the rendered file to end would add a whole empty bar to the rhythm.`,
+It prints \`true\`. At least one sample after the end of bar four exceeds that threshold. If you’re looping the phrase, the next downbeat belongs at eight seconds. Waiting for the file to end would delay the next downbeat by four seconds. At 120 beats per minute in 4/4, that’s two bars while the sounds decay.`,
   },
   {
     id: "schedule",

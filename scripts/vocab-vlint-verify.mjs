@@ -40,7 +40,7 @@ const BROKEN_PROOF_CASES = [
   { path: "/vocab/defects/stretched-image?state=broken", view: "desktop", expectedKind: "image" },
 ];
 
-function runRaLook(url, views) {
+function runVlintLook(url, views) {
   try {
     const out = execFileSync(
       "npx",
@@ -83,7 +83,7 @@ for (const check of [
   ...BROKEN_PROOF_CASES.map(({ path, view }) => ({ path: path.split("?")[0], views: view }))
     .filter((fixed) => !FIXED_CHECKS.some((check) => check.path === fixed.path && check.views.split(",").includes(fixed.views))),
 ]) {
-  const res = runRaLook(`${baseUrl}${check.path}`, check.views);
+  const res = runVlintLook(`${baseUrl}${check.path}`, check.views);
   const kinds = collectFindingKinds(res.json);
   if (res.status !== 0 || !res.json || kinds.length > 0) {
     console.error(`FAIL fixed ${check.path} (${check.views}): exit=${res.status} kinds=${kinds.join(",") || res.stderr}`);
@@ -95,7 +95,7 @@ for (const check of [
 
 console.log("\n=== 2. Broken /vocab/defects/* specimens (must trigger documented vlint findings) ===");
 for (const tc of BROKEN_PROOF_CASES) {
-  const res = runRaLook(`${baseUrl}${tc.path}`, tc.view);
+  const res = runVlintLook(`${baseUrl}${tc.path}`, tc.view);
   const kinds = collectFindingKinds(res.json);
   if (!kinds.includes(tc.expectedKind)) {
     console.error(`FAIL broken ${tc.path} (${tc.view}): expected "${tc.expectedKind}", got [${kinds.join(", ")}]`);

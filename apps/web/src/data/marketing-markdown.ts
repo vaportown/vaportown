@@ -31,7 +31,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -56,7 +56,7 @@ export function renderForumOverviewBody(base: string, markdown = false) {
     "",
     "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
     "",
-    "A host accepts one active claim per task. Two disconnected hosts can each claim the same task before either sees the other. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
+    "A host accepts one active claim per task. Only the host named in a timed claim can change it. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
     "",
     `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
     "",
@@ -201,7 +201,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- `vapor harness add --id claude:work --provider claude --label work --config-dir <dir>` registers an additional sign-in from its own directory.",
           "- `vapor claude` / `vapor codex` / `vapor agy`. " + CLI_LAUNCH_NOTE,
           "- `vapor`: Open the full-screen terminal UI (`vapor tui`) displaying 5-hour and weekly meters, Vapor Trail runway estimates, and active sessions.",
-          "- `vapor harness claim-reset <id>` redeems a banked Codex reset or claims a confirmed Claude offer. Claude can use Vapor Browser or the optional helper.",
+          "- `vapor harness claim-reset <id>`. " + CLAIM_RESET_NOTE,
           "- `vapor dispatch \"<prompt>\"` opens a Rex pane for a session. Choose a client in `~/.config/vapor/routing.toml` or use a routing plugin.",
           `- \`${REX_DISPATCH}\` starts Codex in a Rex pane. Rules and plugins can suggest where to put the pane.`,
           "- " + CONTINUATION_NOTE + " Use `--no-auto-continue` to skip retries.",
@@ -522,13 +522,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `[Read the Trail guide](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling).`,
           "",
-          "### Claude reset helper (optional)",
+          "### Request a Claude reset on Mac",
           "",
-          `The macOS helper can redeem an offer on claude.ai. [Review the reset steps](${base}/docs/reset-claiming#claude) first.`,
-          "",
-          "```sh",
-          INSTALL.claudeReset,
-          "```",
+          `You can use the Vapor Browser included with the Mac app. Both Check for reset and Claim reset can redeem an offer. [Review the reset steps](${base}/docs/reset-claiming#claude) first.`,
           "",
           "### Connect another device",
           "",

@@ -25,7 +25,11 @@
     "blog/documentation-drift.md",
     "blog/atom.xml",
     "blog/rss.xml",
-    "blog/feed.xml"
+    "blog/feed.xml",
+    "cumulus/index.html",
+    "cumulus.md",
+    "developers/index.html",
+    "developers.md"
   ],
   "tools.spec": [
     "developers/index.html",
@@ -41,7 +45,15 @@
     "compare/applitools-percy-chromatic-alternatives.md",
     "compare/applitools-percy-chromatic-alternatives/index.html",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "developers/index.html",
+    "developers.md",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/setting-up.md",
+    "vlint/docs/setting-up/index.html",
+    "compare/playwright-tohavescreenshot-vs-visual-linting.md",
+    "compare/playwright-tohavescreenshot-vs-visual-linting/index.html"
   ],
   "pro.monthly": [
     "index.html",
@@ -442,7 +454,12 @@
     "vlint/docs/in-ci.md",
     "vlint/docs/in-ci/index.html",
     "blog/visual-linting-without-screenshots.md",
-    "blog/visual-linting-without-screenshots/index.html"
+    "blog/visual-linting-without-screenshots/index.html",
+    "vocab/skill.md",
+    "vocab/skill/index.html",
+    "llms-full.txt",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html"
   ],
   "tools.vlint.journeys": [
     "vlint/docs/recipes.md",
@@ -458,7 +475,9 @@
     "vlint/docs/findings.md",
     "vlint/docs/findings/index.html",
     "vlint/docs/how-it-works.md",
-    "vlint/docs/how-it-works/index.html"
+    "vlint/docs/how-it-works/index.html",
+    "vlint.md",
+    "vlint/index.html"
   ],
   "browser.wait": [
     "docs/authenticated-browser-workflows-and-human-handoff.md",
@@ -505,7 +524,17 @@
     "pricing.md",
     "pricing/index.html",
     "app.md",
-    "app/index.html"
+    "app/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "harness.md",
+    "harness/index.html"
   ],
   "tools.vlint.install": [
     "vlint.md",
@@ -563,7 +592,9 @@
     "models/claude-team-and-enterprise-coding.md",
     "models/claude-team-and-enterprise-coding/index.html",
     "models/cursor-pro-ultra-and-business-pricing.md",
-    "models/cursor-pro-ultra-and-business-pricing/index.html"
+    "models/cursor-pro-ultra-and-business-pricing/index.html",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "blog/claude-code-pricing-and-real-session-costs/index.html"
   ],
   "pricing.openai": [
     "models/openai-codex-and-gpt-api-pricing.md",
@@ -613,8 +644,6 @@
     "docs/mac-app/index.html",
     "docs/vapor-browser.md",
     "docs/vapor-browser/index.html",
-    "docs/reset-claiming.md",
-    "docs/reset-claiming/index.html",
     "browser/index.html",
     "index.html"
   ],
@@ -634,7 +663,9 @@
     "templates/best-claude-code-skills-and-mcp-servers.md",
     "templates/best-claude-code-skills-and-mcp-servers/index.html",
     "blog/claude-code-skills-and-skill-md.md",
-    "blog/claude-code-skills-and-skill-md/index.html"
+    "blog/claude-code-skills-and-skill-md/index.html",
+    "docs/structured-agent-skills-and-tdd-workflows.md",
+    "docs/structured-agent-skills-and-tdd-workflows/index.html"
   ],
   "mcp.settings": [
     "docs/cli-skills-and-mcp-setup.md",
@@ -751,7 +782,10 @@
     "docs/mac-app.md",
     "docs/mac-app/index.html",
     "index.md",
-    "index.html"
+    "index.html",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/getting-started.md"
   ],
   "rex.rules": [
     "app.md",
@@ -914,7 +948,11 @@
   ],
   "tools.vlint.geometry": [
     "blog/visual-linting-without-screenshots.md",
-    "blog/visual-linting-without-screenshots/index.html"
+    "blog/visual-linting-without-screenshots/index.html",
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html"
   ],
   "music.lessons": [
     "music/docs/index.html",
@@ -1077,7 +1115,9 @@
     "vlint/docs/recipes.md",
     "vlint/docs/recipes/index.html",
     "vlint/docs/reference.md",
-    "vlint/docs/reference/index.html"
+    "vlint/docs/reference/index.html",
+    "vlint/docs/how-it-compares.md",
+    "vlint/docs/how-it-compares/index.html"
   ],
   "cli.doctor": [
     "docs/getting-started.md",
@@ -1109,5 +1149,101 @@
     "blog/atom.xml",
     "blog/rss.xml",
     "blog/feed.xml"
+  ],
+  "vocab.methods": [
+    "vocab/combobox.md",
+    "vocab/combobox/index.html",
+    "vocab/defects/low-contrast-surface.md",
+    "vocab/defects/low-contrast-surface/index.html",
+    "vocab/defects/cumulative-layout-shift.md",
+    "vocab/defects/cumulative-layout-shift/index.html",
+    "vocab/compare/dropdown-menu-vs-combobox.md",
+    "vocab/compare/dropdown-menu-vs-combobox/index.html"
+  ],
+  "vocab.skill": [
+    "vocab/skill.md",
+    "vocab/skill/index.html",
+    "vocab/compare/popover-vs-tooltip.md",
+    "vocab/compare/popover-vs-tooltip/index.html",
+    "llms-full.txt"
+  ],
+  "vocab.picker": [
+    "vocab/combobox.md",
+    "vocab/combobox/index.html",
+    "vocab/defects/broken-combobox-popup.md",
+    "vocab/defects/broken-combobox-popup/index.html",
+    "vocab/compare/dropdown-menu-vs-combobox.md",
+    "vocab/compare/dropdown-menu-vs-combobox/index.html"
+  ],
+  "pool.ranking": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "index.md",
+    "index.html"
+  ],
+  "pool.local": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "trail.sample": [
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html"
+  ],
+  "trail.month": [
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "blog/claude-code-pricing-and-real-session-costs/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html",
+    "tools/agent-cost-calculator.md",
+    "tools/agent-cost-calculator/index.html"
+  ],
+  "cli.plugin-test": [
+    "docs/plugins.md",
+    "docs/plugins/index.html"
+  ],
+  "tools.vlint.clipping": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html"
+  ],
+  "cli.protocol-fixtures": [
+    "docs/post-quantum-security.md",
+    "docs/post-quantum-security/index.html",
+    "blog/post-quantum-readiness.md",
+    "blog/post-quantum-readiness/index.html",
+    "llms-full.txt",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/rss.xml"
+  ],
+  "pricing.example.stops": [
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
+  ],
+  "music.reference": [
+    "music/docs/index.html"
+  ],
+  "cli.quick-install": [
+    "index.html"
+  ],
+  "tools.vlint.findings": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/llms.txt",
+    "llms.txt",
+    "llms-full.txt"
   ]
 }

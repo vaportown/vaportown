@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { ForgeTable } from "../components/ForgeTable";
-import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../data/product";
 import {
   CLI_DOCTOR_NOTE,
   CLI_FIRST_SESSION,
@@ -57,7 +57,7 @@ const COMMANDS = [
   ],
   [
     "vapor harness claim-reset <id>",
-    "Redeem a banked Codex reset or trigger the Claude reset helper.",
+    CLAIM_RESET_NOTE,
   ],
   [
     REX_DISPATCH,

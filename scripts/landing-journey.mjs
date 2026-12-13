@@ -112,6 +112,9 @@ try {
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
   const cliSetup = await page.getByRole("tabpanel", { name: "CLI only" }).innerText();
   assert.match(cliSetup, /https:\/\/vapor\.town\/install\.sh/);
+  assert.match(cliSetup, /macOS or Linux with a systemd user session/);
+  assert.ok(cliSetup.includes('export PATH="$HOME/.local/bin:$PATH"'));
+  assert.ok(cliSetup.indexOf("export PATH") < cliSetup.indexOf("vapor daemon install"));
   assert.match(cliSetup, /vapor daemon install/);
   assert.match(cliSetup, /vapor harness import/);
   assert.doesNotMatch(cliSetup, /nohup|--with-vapor/);
@@ -220,7 +223,10 @@ try {
   await page.getByRole("heading", { level: 1, name: "Keep working in the same terminal pane" }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
-  assert.equal(await page.locator("#commands").getByText("vapor sessions", { exact: true }).count(), 1);
+  const reference = page.locator("#commands");
+  for (const region of ["table", ".diagram-stage svg"]) {
+    assert.equal(await reference.locator(region).getByText("vapor sessions", { exact: true }).count(), 1, region);
+  }
   assert.doesNotMatch(await page.locator("#commands").innerText(), /vapor tasks|vapor sessions rename/);
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   const startPanel = page.getByRole("tabpanel", { name: "Start an agent" });

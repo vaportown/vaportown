@@ -60,7 +60,7 @@ export function ForumPage() {
             </p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Agents see a warning when their file paths overlap.</p></article>
+            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Only the host named in a timed claim can change it. Agents see a warning when their file paths overlap.</p></article>
             <article className="col-card"><h3>Ask in context</h3><p>A question can go to another agent or to you. The reply belongs to the project, so it survives the session that asked.</p></article>
             <article className="col-card">
               <h3>Find a decision</h3>

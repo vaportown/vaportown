@@ -38,7 +38,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Read the total at 320px without moving sideways. Measure a 288px receipt, then widen the screen to 390px and check that the receipt returns to 340px.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "The document is wider than its layout viewport",
@@ -108,7 +108,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try one and three lines, enlarge text, and apply a longer translation. Check the bottom of the first item and the top of the second with the web font loaded and blocked.",
-    raRules: [
+    vlintRules: [
       {
         finding: "overlap",
         defectLabel: "Two pieces of text share painted space",
@@ -172,7 +172,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Test a 100-character branch name without spaces. Toggle the minimum size and wrapping separately. Compare the wrapper width, visible characters, and Copy hit area.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "Text runs outside its box without clipping",
@@ -232,7 +232,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Temporarily disable the parent transform and then its overflow rule, one at a time. Restore each before the next test. Activate the last menu item by keyboard and pointer.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "The visible item cannot receive a click",
@@ -294,7 +294,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Trigger the longest error and increase text spacing. Read it aloud from the visible screen. Compare the last word with the actual message and check the next field’s position.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "The last line crosses an edge that hides overflow",
@@ -354,7 +354,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "In browser developer tools, record a reload and a scroll through late content. Inspect a layout shift event, find the element that moved, and look immediately before it for the cause. Repeat after the edit.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["aspect-ratio", "min-block-size"],
     agentPrompts: {
       vague: "Fix the page jump.",
@@ -419,7 +419,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try the outer corners and the gap between targets with one hand. Repeat with labels enlarged. Measure the receiver, then check whether the next row moved closer.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "A small tap area lies near another control",
@@ -483,7 +483,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Disable one spacing declaration at a time. Confirm that a 20px gap becomes 10px and the neighboring 10px gap stays unchanged. Repeat at the layout breakpoint.",
-    raRules: [
+    vlintRules: [
       {
         finding: "uneven-gutter",
         defectLabel: "A framed bar has mismatched vertical gaps",
@@ -548,7 +548,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Scroll to the document end in light and dark themes. Temporarily switch off the suspected padding and compare the bottom coordinate. Try a short page as well.",
-    raRules: [
+    vlintRules: [
       {
         finding: "edge-sliver",
         defectLabel: "A full-width band stops a few pixels early",
@@ -604,7 +604,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Close the panel with the pointer and immediately press Subscribe. Repeat with Escape and Enter. Inspect the center hit during the exit animation and after it finishes.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A different layer receives the center hit",
@@ -669,7 +669,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Compare #141414 on #191916 with #efede8 on the same surface. Inspect the label after a theme switch. Use the exact pair when a reading is near the limit.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "A label nearly matches the surface under it",
@@ -729,7 +729,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try one line, a wrapped translation, and the fallback font. Compare the icon at the start of the line with the capital letters and confirm the focus ring surrounds the button evenly.",
-    raRules: [
+    vlintRules: [
       {
         finding: "off-center",
         defectLabel: "An icon drifts vertically from nearby text",
@@ -789,7 +789,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "List the buttons by accessible name without looking at the icons. Match each name to its row, then change the sort order and verify the association survives.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "A control lacks a name or an image lacks an alt attribute",
@@ -853,7 +853,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use a diagram with a circle and text at every corner. Try fill, contain, and cover in the same frame. Check roundness, missing labels, and the space left at the sides.",
-    raRules: [
+    vlintRules: [
       {
         finding: "image",
         defectLabel: "The asset did not load or its proportions changed",
@@ -921,8 +921,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
         difference: "A panel trapped behind another layer can have valid accessibility references and remain invisible on the screen.",
       },
     ],
-    manualCheck: "Inspect the field after each arrow key. Read the active ID, find that option in the accessibility tree, and compare it with the highlight. Press Enter and inspect the submitted airport code.",
-    raRules: [
+    manualCheck: "Inspect the field after each arrow key. Read the active ID, find that option in the accessibility tree, and compare it with the highlight. Press Enter and inspect the saved airport code.",
+    vlintRules: [
       {
         finding: "combobox",
         defectLabel: "The field refers to an unavailable popup or active option",

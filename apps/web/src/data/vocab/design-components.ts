@@ -42,7 +42,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tab into both fields. Dismiss with Escape, open the panel again, and compare the range with the results. Repeat near the bottom of a short window.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "An action disappears below the calendar",
@@ -102,7 +102,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use the keyboard alone, then the pointer alone. Move diagonally from the button to the hint. Check that the button makes sense on a touch screen with the hint absent.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "The icon has a description but no name",
@@ -161,7 +161,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Cycle Tab and Shift+Tab past both ends. Press Escape. Type another word in the draft, then reopen the dialog and try the destructive path on disposable content.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["dialog.showModal()", "::backdrop"],
     agentPrompts: {
       vague: "Show a confirmation.",
@@ -218,7 +218,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Select two files in succession and compare names. Shrink the window with the inspector open. Close it and check which file has focus.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "A hidden drawer widens the document",
@@ -281,7 +281,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Reach every position without a drag. Rotate the phone, open a field in the expanded sheet, and check that the keyboard leaves a route back to the map.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A fixed control lands underneath the sheet",
@@ -340,7 +340,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try a short query with several results. Move to the last, edit the query until none match, and press Enter. No command from the previous list should run.",
-    raRules: [
+    vlintRules: [
       {
         finding: "combobox",
         defectLabel: "The active option points to a discarded result",
@@ -396,7 +396,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tab into the group and move with the arrow keys. Switch from a day at the end of a month to Week and back. Check the selected date.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "Neighboring choices crowd each other",
@@ -459,7 +459,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Start with Porto selected. Type Port, highlight Portland, then press Escape. Submit the form and inspect the airport code. Repeat with Enter, then try a query with zero results.",
-    raRules: [
+    vlintRules: [
       {
         finding: "combobox",
         defectLabel: "Filtering leaves a reference to a missing option",
@@ -527,7 +527,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open two fares, close the first, and Tab forward. The next focus stop should skip the hidden fee link. Check the second fare without reopening it.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "A translated answer runs past an animated height",
@@ -587,7 +587,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Slow down the response for Activity. Move right, then left without committing. Check which panel is visible and whether a request went out. Tab into the active panel.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A scroll button covers the last tab",
@@ -646,7 +646,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Trigger success twice in a row with a screen reader, then deny clipboard access. Verify the instructions remain available and the message never obscures Copy.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "Feedback lands over the next action",
@@ -705,7 +705,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Disconnect and reconnect twice. Listen for repeated announcements, check the number of files remaining, and make sure an update never pulls focus away from a filename.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "Warning text fades into its tinted background",
@@ -765,7 +765,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Delay the cover images, then return a four-line title. Watch where the next row starts. Repeat with an empty response and a failed request.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Add gray boxes until it loads.",
       precise: "Reserve each cover and title while fetching the first page of books. Keep the blocks static. Replace them with books, a no-results message, or Retry, and end the busy state on all three paths.",
@@ -812,7 +812,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Load a new workspace, filter a populated one to a quiet month, and interrupt the request. Compare the suggested action in each case.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Make the empty page nicer.",
       precise: "Use Create invoice for the first visit. For an empty month, keep the month selector in place and offer Show all dates. On a network failure, keep the selection and show Retry.",
@@ -860,7 +860,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open Build 42 in a new tab with no prior history. Follow Builds and confirm that the list belongs to the right project.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "A long project name pushes the trail past the edge",
@@ -919,7 +919,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Edit a completed step and return. Verify that the current step and the review summary both reflect the edit and that returning did not publish anything.",
-    raRules: [],
+    vlintRules: [],
     agentPrompts: {
       vague: "Show progress through the release.",
       precise: "Name the steps Choose files, Review changes, and Publish. On Review changes, link back to Choose files, retain the selection, and leave Publish unavailable until review finishes.",
@@ -975,7 +975,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Remove the middle chip with a keyboard, then the last one. Listen for the filter name and check where the next Tab takes you.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "An × button has no accessible name",
@@ -1030,7 +1030,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Try 0, 1, and 107 unread messages. Inspect the link name and check that the count does not collide with the next item when text is enlarged.",
-    raRules: [
+    vlintRules: [
       {
         finding: "contrast",
         defectLabel: "White digits fade into the badge",
@@ -1082,7 +1082,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       { slug: "badge", difference: "A badge might show how many reports have that tag." },
     ],
     manualCheck: "Follow a category from a release and compare the resulting filter with the original label. Return and inspect an entry with five long tags.",
-    raRules: [
+    vlintRules: [
       {
         finding: "spill",
         defectLabel: "A long category escapes its label",
@@ -1137,7 +1137,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Resize with the keyboard and then with a pointer. Set the divider near one edge, shrink the window, and reopen Files. Confirm the saved width fits.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "Saved widths exceed the available space",
@@ -1196,7 +1196,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open two folders. Move to a child, return to its parent, and collapse it. Arrow past it and confirm you skip its hidden children. Return from the editor.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "Indentation consumes the filename",
@@ -1256,7 +1256,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       { slug: "split-view", difference: "A split view can open a detailed report beside the table." },
     ],
     manualCheck: "Sort rows containing 2 and 12 failures. Check numeric order, the announced direction, and the project associated with each value. Zoom until the table needs more width.",
-    raRules: [
+    vlintRules: [
       {
         finding: "page-scroll",
         defectLabel: "The table widens the whole document",
@@ -1319,7 +1319,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Select the first file and invoke the menu on the second. Open Rename and read the name before cancelling. Repeat from the keyboard and a touch screen.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "The last command falls outside the panel",
@@ -1378,7 +1378,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Open the last row’s menu with Enter. Move down, cancel, and check focus. Repeat using a pointer close to the right edge.",
-    raRules: [
+    vlintRules: [
       {
         finding: "cut-off",
         defectLabel: "The list opens inside a clipped row",
@@ -1437,7 +1437,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Toggle from the keyboard, reject the save, and reload. Compare the visible position, accessible state, and value from the server.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "The switch exposes only its state",
@@ -1496,7 +1496,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Click each label and use Space on the input. Submit every combination, including neither, and inspect the received values. Try Select all from the mixed state.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "Only the square responds",
@@ -1556,7 +1556,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Start with no value. Choose Express, then use the arrows to choose Standard. Submit and check for one delivery value and the matching total.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "The group has a question but an option lacks a label",
@@ -1616,7 +1616,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Hold the final response after all bytes arrive. Check the message, then return a failure. Verify that the interface offers recovery and never announces success.",
-    raRules: [],
+    vlintRules: [],
     cssPrimitives: ["accent-color"],
     agentPrompts: {
       vague: "Animate a loading bar.",
@@ -1661,7 +1661,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Bookmark a filtered page, open an issue, and use Back. Check the selected filters and position. Repeat after deleting the last result on the last page.",
-    raRules: [
+    vlintRules: [
       {
         finding: "small-target",
         defectLabel: "Adjacent page numbers are hard to tap",
@@ -1716,7 +1716,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Block the image request and compare two reviewers with identical initials. Read the link names with a screen reader, then load a wide photograph and inspect the crop.",
-    raRules: [
+    vlintRules: [
       {
         finding: "image",
         defectLabel: "A portrait fails to load or stretches",
@@ -1776,7 +1776,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Use the keyboard to add two files, then drag the same files. Include one that exceeds the limit. Compare the error, focus position, and number of accepted files.",
-    raRules: [
+    vlintRules: [
       {
         finding: "no-name",
         defectLabel: "The picker is present without a label",
@@ -1835,7 +1835,7 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       },
     ],
     manualCheck: "Tab through three cards. Use Pin on the middle one and select some text with the pointer. Neither operation should follow the project link.",
-    raRules: [
+    vlintRules: [
       {
         finding: "covered",
         defectLabel: "A stretched link intercepts another control",

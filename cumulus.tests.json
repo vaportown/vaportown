@@ -1,0 +1,5527 @@
+{
+  "version": 1,
+  "cases": {
+    "dispatch.parse-provider": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "Ok(Command::Dispatch {\n        project,\n        cwd,\n        provider,",
+      "after": "Ok(Command::Dispatch {\n        project,\n        cwd,\n        provider: None,",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "dispatch.send-provider": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "provider,\n                host_id,\n            };",
+      "after": "provider: None,\n                host_id,\n            };",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "dispatch.choose-provider": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "let mut provider = req.provider.unwrap_or(resolved.provider);",
+      "after": "let mut provider = resolved.provider;",
+      "expect": [
+        "cli.dispatch",
+        "cli.receipt",
+        "rex.rules"
+      ],
+      "expectBroken": [
+        "cli.dispatch",
+        "cli.receipt",
+        "rex.rules"
+      ]
+    },
+    "approvals.forward-choice": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "config.auto_approve_folder = autopilot.approve_folder;",
+      "after": "config.auto_approve_folder = false;",
+      "expect": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.apply-choice": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "self.config.auto_approve_folder,\n            allowed_folders.clone(),",
+      "after": "false,\n            allowed_folders.clone(),",
+      "expect": [
+        "cli.approvals"
+      ]
+    },
+    "continuation.forward-choice": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "config.auto_continue = autopilot.continue_turns;",
+      "after": "config.auto_continue = true;",
+      "expect": [
+        "cli.continuation"
+      ]
+    },
+    "continuation.apply-choice": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "Continuation::new(self.config.auto_continue, unix_ms(active.started_at))",
+      "after": "Continuation::new(true, unix_ms(active.started_at))",
+      "expect": [
+        "cli.continuation"
+      ]
+    },
+    "control.primer": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "config.primer = autopilot.primer;",
+      "after": "config.primer = false;",
+      "expect": []
+    },
+    "land.parse-watch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "merge: !no_merge,",
+      "after": "merge: true,",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.send-watch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "\"merge\": merge,",
+      "after": "\"merge\": true,",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.upgrade-watch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "body[\"upgrade_merge\"] = true.into();",
+      "after": "body[\"upgrade_merge\"] = false.into();",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.send-strategy": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "body[\"merge_method\"] = merge_method.as_str().into();",
+      "after": "body[\"merge_method\"] = \"squash\".into();",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.accept-watch": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/landing.rs",
+      "before": "merge: req.merge,",
+      "after": "merge: true,",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.store-watch": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/landings.rs",
+      "before": "new.url.into(),\n                            new.merge.into(),",
+      "after": "new.url.into(),\n                            true.into(),",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.respect-watch": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/landing.rs",
+      "before": "} else if !self.merge {",
+      "after": "} else if false {",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "control.print-receipt": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "println!(\"{}\", registered(&reply));",
+      "after": "eprintln!(\"{}\", registered(&reply));",
+      "expect": []
+    },
+    "install.linux-arm": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "Linux/aarch64 | Linux/arm64) fits=\"aarch64-unknown-linux-musl\" ;;",
+      "after": "Linux/aarch64 | Linux/arm64) err \"unsupported\" ;;",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "install.mac-pin": {
+      "repository": "mac",
+      "path": "scripts/install.sh",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.25\"",
+      "after": "VAPOR_PINNED_RELEASE=\"v0.7.26\"",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "browser.archive-checksum": {
+      "path": "apps/web/src/data/browser-archive.json",
+      "before": "\"sha256\":",
+      "after": "\"checksum\":",
+      "expect": [
+        "browser.archive"
+      ]
+    },
+    "plans.monthly-price": {
+      "path": "config/public-plans.json",
+      "before": "\"amountCents\": 1000",
+      "after": "\"amountCents\": 1200",
+      "expect": [
+        "pro.monthly"
+      ]
+    },
+    "control.other-plan": {
+      "path": "config/public-plans.json",
+      "before": "\"monthly\":",
+      "after": "\"yearly\": {\"interval\":\"year\",\"amountCents\":9900,\"currency\":\"usd\"}, \"monthly\":",
+      "expect": []
+    },
+    "plans.grace-boundary": {
+      "path": "apps/web/src/server/billing-store.ts",
+      "before": "nowMs < graceEnd;",
+      "after": "nowMs <= graceEnd;",
+      "expect": [
+        "pro.grace",
+        "pro.sync"
+      ]
+    },
+    "relay.unpin-title": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/scrub.rs",
+      "before": "fields.insert(\"title_pinned\".into(), Value::Bool(false));",
+      "after": "fields.insert(\"title_pinned\".into(), Value::Bool(true));",
+      "expect": [
+        "relay.storage"
+      ]
+    },
+    "relay.drop-prompt": {
+      "path": "packages/domain/src/session-fields.ts",
+      "before": "case \"prompt\":",
+      "after": "case \"prompt\": return [key, value];",
+      "expect": [
+        "relay.storage"
+      ]
+    },
+    "music.round-half-beat": {
+      "path": "apps/web/music/open/tempo.mjs",
+      "before": "60000 * (end - start) / (times[end] - times[start])",
+      "after": "60000 / ((times[end] - times[start]) / (end - start))",
+      "expect": [
+        "music.tempo"
+      ]
+    },
+    "music.shared-package": {
+      "path": "apps/web/package.json",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.9.1/vapor-music-2.9.1.tgz\"",
+      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.9.2/vapor-music-2.9.2.tgz\"",
+      "expect": [
+        "music.audio",
+        "music.cli",
+        "music.first-light",
+        "music.lessons"
+      ]
+    },
+    "privacy.stale-reply": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": " || !same(snapshot())",
+      "after": "",
+      "expect": [
+        "site.identity"
+      ]
+    },
+    "privacy.global-opt-out": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": " || nav.globalPrivacyControl === true",
+      "after": "",
+      "expect": [
+        "site.identity"
+      ]
+    },
+    "privacy.music-case": {
+      "path": "apps/web/src/data/site-attribution.ts",
+      "before": "/gi, normalizeSitePath);",
+      "after": "/g, normalizeSitePath);",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "trail.fuel-conversion": {
+      "repository": "trail",
+      "path": "src/pricing.rs",
+      "before": "let scaled = cost * 100;",
+      "after": "let scaled = cost * 1000;",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ]
+    },
+    "host.report-offline": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "let daemon_healthy = client.health().await.unwrap_or(false);\n            let snap = client.snapshot().await?;",
+      "after": "let daemon_healthy = client.health().await.is_ok();\n            let snap = client.snapshot().await?;",
+      "expect": [
+        "cli.host-status"
+      ]
+    },
+    "host.snapshot-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "if self.allows_standalone_view()\n                        && let Some(fb) = &self.fallback",
+      "after": "if false\n                        && let Some(fb) = &self.fallback",
+      "expect": [
+        "cli.host-status"
+      ]
+    },
+    "control.plugin-health": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "let daemon_healthy = client.health().await.unwrap_or(false);\n            let plugins = if daemon_healthy {",
+      "after": "let daemon_healthy = client.health().await.is_ok();\n            let plugins = if daemon_healthy {",
+      "expect": []
+    },
+    "control.probe-message": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "vapord /v1/probe returned HTTP {}",
+      "after": "vapord probe failed with HTTP {}",
+      "expect": []
+    },
+    "version.cli": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export const CLI_VERSION = \"0.7.26\";",
+      "after": "export const CLI_VERSION = \"0.7.27\";",
+      "expect": [
+        "cli.approvals",
+        "cli.commands",
+        "cli.landing",
+        "cli.rotation",
+        "cli.selection"
+      ]
+    },
+    "version.mac": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export const MAC_VERSION = \"0.14.28\";",
+      "after": "export const MAC_VERSION = \"0.14.27\";",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "version.mac-cli": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export const MAC_CLI_VERSION = \"0.7.25\";",
+      "after": "export const MAC_CLI_VERSION = \"0.7.24\";",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "notice.mac-shared": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+      "before": "!consent.hasSeenNotice || !appNoticeShown",
+      "after": "!consent.hasSeenNotice",
+      "expect": [
+        "mac.notice"
+      ]
+    },
+    "notice.ios-decline": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTelemetry.swift",
+      "before": "Button(\"Don't share\") { TelemetryController.shared.setEnabled(false) }",
+      "after": "Button(\"Don't share\") { TelemetryController.shared.setEnabled(true) }",
+      "expect": [
+        "mac.notice"
+      ]
+    },
+    "control.ios-padding": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTelemetry.swift",
+      "before": ".frame(maxWidth: 420, alignment: .leading)",
+      "after": ".frame(maxWidth: 440, alignment: .leading)",
+      "expect": []
+    },
+    "crash.marker-symbol": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/CrashReport.swift",
+      "before": "function: symbol, inApp: appModules.contains(module)",
+      "after": "function: nil, inApp: appModules.contains(module)",
+      "expect": [
+        "native.crash-fields"
+      ]
+    },
+    "crash.module-name": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "rawFrame.module.split(/[\\\\/]/).pop()?.replace(/^~/, \"\")",
+      "after": "rawFrame.module",
+      "expect": [
+        "cli.crash",
+        "native.crash-fields"
+      ]
+    },
+    "identity.sign-out": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+      "before": "record.rotate(now: time)",
+      "after": "record.markNoticeShown(now: time)",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "identity.sign-in": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+      "before": "enqueue(.identify(anonDistinctId: installId), distinctId: userId, identified: true)",
+      "after": "enqueue(.identify(anonDistinctId: userId), distinctId: userId, identified: true)",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "events.flags-response": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "featureFlagPayloads: {}, flags: {}",
+      "after": "featureFlagPayloads: {}, flags: { beta: true }",
+      "expect": [
+        "native.telemetry-events"
+      ]
+    },
+    "events.flag-shape": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "$feature_flag_response: BOOL",
+      "after": "$feature_flag_response: NAME",
+      "expect": [
+        "native.telemetry-events",
+        "site.telemetry"
+      ]
+    },
+    "crash.browser-limit": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryScrubber.swift",
+      "before": "public static let maxFrames = 64",
+      "after": "public static let maxFrames = 32",
+      "expect": [
+        "browser.crash"
+      ]
+    },
+    "crash.browser-format": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/AppTelemetry.swift",
+      "before": "objcExceptionFormat: crash.exceptionReason?.formatString,",
+      "after": "objcExceptionFormat: nil,",
+      "expect": [
+        "browser.crash"
+      ]
+    },
+    "playwright.cli-entry": {
+      "path": "package-lock.json",
+      "before": "\"playwright-core\": \"cli.js\"",
+      "after": "\"playwright\": \"cli.js\"",
+      "expect": [
+        "tools.playwright.install"
+      ]
+    },
+    "playwright.version": {
+      "path": "package.json",
+      "before": "\"playwright-core\": \"1.65.1\"",
+      "after": "\"playwright-core\": \"1.62.0\"",
+      "expect": [
+        "tools.playwright.install"
+      ]
+    },
+    "control.typescript-version": {
+      "path": "package.json",
+      "before": "\"typescript\": \"5.9.3\"",
+      "after": "\"typescript\": \"5.9.2\"",
+      "expect": []
+    },
+    "probe.cache-order": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "cached.observed_at_secs > last.observed_at_secs",
+      "after": "cached.observed_at_secs < last.observed_at_secs",
+      "expect": [
+        "cli.probe"
+      ]
+    },
+    "probe.erase-fresh-reading": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "&& current.usage == before.usage;",
+      "after": ";",
+      "expect": [
+        "cli.probe"
+      ]
+    },
+    "trail.cursor-compatibility": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "state_number(state, \"parser_revision\").unwrap_or(0.0) > limits().1 as f64",
+      "after": "state_number(state, \"parser_revision\").unwrap_or(0.0) >= limits().1 as f64",
+      "expect": [
+        "trail.install"
+      ]
+    },
+    "trail.bundle-installer": {
+      "repository": "mac",
+      "path": "scripts/bundle-app.sh",
+      "before": "cp \"$ROOT_DIR/scripts/install.sh\" \"$OUT_PATH/Contents/Resources/install-vapor.sh\"",
+      "after": "cp \"$ROOT_DIR/scripts/install.sh\" \"$OUT_PATH/Contents/Resources/install-host.sh\"",
+      "expect": [
+        "trail.install"
+      ]
+    },
+    "plugins.timeout-order": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/plugins.rs",
+      "before": "manifest_timeout.min(limit.max(Duration::from_millis(1)))",
+      "after": "manifest_timeout.max(limit.max(Duration::from_millis(1)))",
+      "expect": [
+        "cli.plugins"
+      ]
+    },
+    "plugins.sandbox-policy": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/plugins.rs",
+      "before": "sandbox: parsed.sandbox,",
+      "after": "sandbox: None,",
+      "expect": [
+        "cli.plugins"
+      ]
+    },
+    "control.rename-spacing": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "const AUTO_RENAME_INTERVAL: Duration = Duration::from_secs(5);",
+      "after": "const AUTO_RENAME_INTERVAL: Duration = Duration::from_secs(8);",
+      "expect": []
+    },
+    "reset.exact-day": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_usage.rs",
+      "before": "ts.saturating_sub(observed_at_secs) > EARNED_RESET_MIN_REMAINING_SECS",
+      "after": "ts.saturating_sub(observed_at_secs) >= EARNED_RESET_MIN_REMAINING_SECS",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "telemetry.consent-path": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/consent.rs",
+      "before": "Some(home?.join(\".config\").join(\"vapor\").join(\"telemetry.json\"))",
+      "after": "Some(home?.join(\".config\").join(\"vapor\").join(\"consent.json\"))",
+      "expect": [
+        "cli.telemetry",
+        "mac.telemetry"
+      ]
+    },
+    "telemetry.cli-terminal": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "if recorder.notice_pending() && interactive() {",
+      "after": "if recorder.notice_pending() {",
+      "expect": [
+        "cli.telemetry"
+      ]
+    },
+    "telemetry.browser-shared": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
+      "before": "guard let consent, consent.noticeShownAt != nil else { return .awaitingNotice }",
+      "after": "guard let consent else { return .awaitingNotice }",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "telemetry.browser-ack": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/AppTelemetry.swift",
+      "before": "display(TelemetryPolicy.noticeShort) { recorder.markNoticeSeen() }",
+      "after": "display(TelemetryPolicy.noticeShort) {}",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "daemon.restart-option": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "Some(\"--force\") => Ok(Command::DaemonRestart { force: true }),",
+      "after": "Some(\"--force\") => Ok(Command::DaemonRestart { force: false }),",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "daemon.foreground-state": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/command.rs",
+      "before": "cfg.state = Some(PathBuf::from(val));",
+      "after": "cfg.state = None;",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "cargo.test-scope": {
+      "path": "apps/web/src/data/templates.ts",
+      "before": "cargo test --workspace",
+      "after": "cargo test -p PACKAGE",
+      "expect": [
+        "templates.cargo"
+      ]
+    },
+    "control.cargo-notes": {
+      "path": "apps/web/src/data/templates.ts",
+      "before": "Should the checks include every feature?",
+      "after": "Do I need to check every feature?",
+      "expect": []
+    },
+    "identity.rotate-id": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+      "before": "installId = Self.newInstallId()\n        salt = Self.newSalt()",
+      "after": "salt = Self.newSalt()",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "identity.defer-until-consent": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+      "before": "identifyIfNeeded()\n        let envelope = makeEnvelope(event)",
+      "after": "let envelope = makeEnvelope(event)",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "identity.serialize-link": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryEvent.swift",
+      "before": "return [\"$anon_distinct_id\": .string(anon)]",
+      "after": "return [:]",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "cargo.package-check": {
+      "path": "apps/web/src/data/templates.ts",
+      "before": "Use \\`cargo check -p PACKAGE\\` between edits.",
+      "after": "Use \\`cargo check --workspace\\` between edits.",
+      "expect": [
+        "templates.cargo"
+      ]
+    },
+    "plugins.host-deadline": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": ".invoke_raw_action(\"name_task\", payload, env, Some(NAME_TASK_PLUGIN_TIMEOUT))",
+      "after": ".invoke_raw_action(\"name_task\", payload, env, None)",
+      "expect": [
+        "cli.plugins"
+      ]
+    },
+    "trail.host-call": {
+      "repository": "mac",
+      "path": "scripts/install.sh",
+      "before": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  install_host\nfi",
+      "after": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  :\nfi",
+      "expect": [
+        "mac.install",
+        "trail.install"
+      ]
+    },
+    "telemetry.browser-write": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
+      "before": "if consent.noticeShownAt == nil { consent.noticeShownAt = TelemetryClock.rfc3339(now) }",
+      "after": "if consent.noticeShownAt != nil { consent.noticeShownAt = TelemetryClock.rfc3339(now) }",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "telemetry.browser-consent": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
+      "before": "if let consent, !consent.enabled { reasons.insert(.disabledInFile, at: 0) }",
+      "after": "",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "telemetry.browser-record": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+      "before": "_ = try? consentStore.markNoticeShown(now: now())",
+      "after": "",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "probe.managed-miss": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "None => ledger.clear_account_usage(&account.id),",
+      "after": "None => None,",
+      "expect": [
+        "cli.probe"
+      ]
+    },
+    "identity.cli-prior": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "anon_distinct_id: install.clone(),",
+      "after": "anon_distinct_id: user.clone(),",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.cli-override": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "self.rotate_install_id(&mut inner);",
+      "after": "if inner.state == State::On { self.rotate_install_id(&mut inner); }",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.cli-salt": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/consent.rs",
+      "before": "self.salt = fsutil::hex(&fsutil::random_bytes::<32>());",
+      "after": "",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.browser-install": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+      "before": "distinctId: consent.installId, now: now())",
+      "after": "distinctId: UUID().uuidString, now: now())",
+      "expect": [
+        "browser.telemetry"
+      ]
+    },
+    "control.browser-version": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+      "before": "previous = state.lastVersion",
+      "after": "previous = nil",
+      "expect": []
+    },
+    "identity.apple-event": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+      "before": "distinctId: local.userId ?? consent?.installId ?? \"\"",
+      "after": "distinctId: consent?.installId ?? \"\"",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "identity.apple-envelope": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryClient.swift",
+      "before": "append(TelemetryEnvelope(event: event, distinctId: distinctId,",
+      "after": "append(TelemetryEnvelope(event: event, distinctId: consent?.installId ?? \"\",",
+      "expect": [
+        "native.identity"
+      ]
+    },
+    "identity.proxy-link": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "if (event === \"$identify\" && properties.$anon_distinct_id === undefined) return null;",
+      "after": "if (event === \"$identify\") return null;",
+      "expect": [
+        "cli.identity",
+        "native.identity",
+        "site.identity",
+        "site.telemetry"
+      ]
+    },
+    "identity.native-property": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "props: { $anon_distinct_id: { kind: \"anon_id\" } },\n    },\n    $exception: {\n      summary: \"A crash:",
+      "after": "props: {},\n    },\n    $exception: {\n      summary: \"A crash:",
+      "expect": [
+        "cli.identity",
+        "native.identity"
+      ]
+    },
+    "identity.web-property": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "props: { $anon_distinct_id: { kind: \"anon_id\" } },\n    },\n    $exception: {\n      summary: \"A script error",
+      "after": "props: {},\n    },\n    $exception: {\n      summary: \"A script error",
+      "expect": [
+        "site.identity",
+        "site.telemetry"
+      ]
+    },
+    "receipt.longer-id": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/dispatch.rs",
+      "before": "if value.len() != 32",
+      "after": "if value.len() != 64",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "receipt.rename-lookup": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"--check-receipt\" if !check_receipt => {",
+      "after": "\"--lookup\" if !check_receipt => {",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "receipt.ignore-provider": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/session_views.rs",
+      "before": "hash.update(provider.as_str().as_bytes());",
+      "after": "hash.update([0]);",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "receipt.lookup-starts-session": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "if *action == vapor_proto::dispatch::ReceiptAction::Start => {}",
+      "after": "=> {}",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "receipt.accept-mismatched-id": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "if receipt.receipt != request.receipt {",
+      "after": "if receipt.receipt.is_none() && request.receipt.is_some() {",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "receipt.unrelated-cloud-path": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/host_identity.rs",
+      "before": "home.join(\".config/vapor/cloud.json\")",
+      "after": "home.join(\".config/vapor/cloud-v2.json\")",
+      "expect": []
+    },
+    "reset.week-start": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_usage.rs",
+      "before": "9_800;",
+      "after": "9_700;",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.border": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_usage.rs",
+      "before": "> EARNED_RESET_MIN_REMAINING_SECS",
+      "after": ">= EARNED_RESET_MIN_REMAINING_SECS",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.skip-filter": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": ".filter(|_| is_weekly_reset_candidate(snapshot, now_secs))",
+      "after": ".filter(|_| true)",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.no-payer": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "status[\"email\"].as_str()?.trim()",
+      "after": "status[\"other\"].as_str()?.trim()",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.persisted-only": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/browser.rs",
+      "before": "persisted || open_tabs > 0",
+      "after": "persisted",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.ignore-hook": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "if has_runnable_plugin",
+      "after": "if false",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.not-local": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "if unique_local && profile.is_absolute()",
+      "after": "if profile.is_absolute()",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.window": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "now / 86_400",
+      "after": "now / 3_600",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.payer": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "Some(&payer.email),",
+      "after": "None,",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.no-recheck": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "if outcome.status == ClaimResetStatus::Submitted {",
+      "after": "if false {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.disabled-plugin": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/plugins.rs",
+      "before": "self.manifest.enabled && self.manifest.mode == \"hook\"",
+      "after": "self.manifest.mode == \"hook\"",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.skip-capability": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/plugins.rs",
+      "before": "self.runs_hooks() && self.manifest.capabilities.iter().any(|c| c == capability)",
+      "after": "self.runs_hooks()",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.zero-email": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emailsFound.size === 1",
+      "after": "emailsFound.size >= 1",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.email": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!expected.eq_ignore_ascii_case(actual)",
+      "after": "false",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.ambiguous": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "1 => InspectionDecision::Click",
+      "after": "1..=2 => InspectionDecision::Click",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.visible": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!candidate.visible || candidate.disabled",
+      "after": "candidate.disabled",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.post-check": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emails.size !== 1 || !emails.has(expected.trim().toLowerCase())",
+      "after": "false",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.duplicate": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if journal.contains(&idempotency_key)",
+      "after": "if false",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.failed-click": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if !clicked {",
+      "after": "if false {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.journal": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if let Err(err) = journal.save_atomic(journal_path)",
+      "after": "if let Err(err) = Result::<(),String>::Ok(())",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.confirmation": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "decide_confirm_action(&candidates)",
+      "after": "None",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.missing-button": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "normalized == EXACT_OFFER_LABEL",
+      "after": "true",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.poll-delay": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "POLL_INTERVAL: Duration = Duration::from_millis(400)",
+      "after": "POLL_INTERVAL: Duration = Duration::from_millis(450)",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reset.button": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "Button(\"Claim reset\")",
+      "after": "Button(\"Use reset\")",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.menu-threshold": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "(account.usage?.weekly?.used ?? 0) >= 9_800",
+      "after": "(account.usage?.weekly?.used ?? 0) >= 9_700",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.check-label": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "title: \"Check for reset\",",
+      "after": "title: \"Refresh\",",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.sign-in": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "Button(\"Sign in to claude.ai\")",
+      "after": "Button(\"Connect browser\")",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.browser-page": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "\"https://claude.ai/settings/usage\",",
+      "after": "\"https://claude.ai/settings/\",",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.success": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "if [\"restored\", \"submitted\"].contains(resp.status) {",
+      "after": "if [\"restored\"].contains(resp.status) {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.person": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/VaporClient.swift",
+      "before": "requester == .person ? [URLQueryItem(name: \"by\", value: \"person\")]",
+      "after": "requester == .person ? []",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.override": {
+      "repository": "reset",
+      "path": "scripts/install.sh",
+      "before": "capabilities = [\"claim_reset:claude\"]",
+      "after": "capabilities = []",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.resource": {
+      "repository": "reset",
+      "path": "scripts/install.sh",
+      "before": "timeout_secs = 90",
+      "after": "timeout_secs = 100",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reset.verbosity": {
+      "repository": "reset",
+      "path": "scripts/install.sh",
+      "before": "echo \"==> Wrote plugin manifest",
+      "after": "echo \"Wrote plugin manifest",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reset.retry-load": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(Self::default()),",
+      "after": "Err(_) => Ok(Self::default()),",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.record-id": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if self.contains(idempotency_key) {",
+      "after": "if self.entries.is_empty() {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.menu-action": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "glyph: .refresh,\n                                        action: {\n                                            Task { await store.claimReset(target) }",
+      "after": "glyph: .refresh,\n                                        action: {}",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.phone": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolView.swift",
+      "before": "Button(\"Claim Reset\")",
+      "after": "Button(\"Get reset\")",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.phone-ready": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolView.swift",
+      "before": "if account.usage?.earnedResetAvailable == true {",
+      "after": "if account.usage != nil {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.phone-request": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolView.swift",
+      "before": "store.claimReset(accountId: account.id",
+      "after": "store.checkReset(accountId: account.id",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.installed": {
+      "repository": "reset",
+      "path": "scripts/install.sh",
+      "before": "enabled = true",
+      "after": "enabled = false",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.confirm-label": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "Text(\"Share and send\")",
+      "after": "Text(\"Share and dispatch\")",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": [
+        "ios.context"
+      ]
+    },
+    "reset.claim-vs-check": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "can redeem an offer.",
+      "after": "can inspect an offer.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.observed": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "This check leaves the offer unused.",
+      "after": "This check consumes the offer.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.signed-in": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "requires the email on the page to match",
+      "after": "does not require the email on the page to match",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.submitted": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "when the request was submitted.",
+      "after": "only after usage has fallen.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.note": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The [archived helper]",
+      "after": "The [required helper]",
+      "expect": [
+        "cli.claude-reset",
+        "cli.plugins"
+      ]
+    },
+    "vocab.known-kind": {
+      "path": "packages/contracts/src/vocab.ts",
+      "before": "\"small-target\", \"combobox\"",
+      "after": "\"small-target\", \"listbox\"",
+      "expect": [
+        "tools.vlint.findings",
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.validator": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "if (!VLINT_ENFORCED_FINDINGS.has(rule.finding))",
+      "after": "if (false)",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.count-by-slug": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "entries.add(term.slug);",
+      "after": "entries.add(finding);",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.drop-manual": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "if (!term.manualCheck.trim()",
+      "after": "if (false",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.finding-gate": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "if (term.vlintRules.length) {",
+      "after": "if (!term.vlintRules.length) {",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.show-every-finding": {
+      "path": "apps/web/src/routes/VocabPages.tsx",
+      "before": "term.vlintRules.length > 0 &&",
+      "after": "term.vlintRules.length >= 0 &&",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.drop-comparison-test": {
+      "path": "apps/web/src/routes/VocabPages.tsx",
+      "before": "test={cmp.manualCheck}",
+      "after": "test={cmp.summary}",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.first-view": {
+      "repository": "vlint",
+      "path": "src/cli.ts",
+      "before": "views(project, state, flags.at, \"first\")",
+      "after": "views(project, state, undefined, \"first\")",
+      "expect": [
+        "vocab.methods",
+        "tools.vlint",
+        "tools.vlint.exit"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.skip-observations": {
+      "repository": "vlint",
+      "path": "src/observe.ts",
+      "before": "findings.push(...inspection.findings);",
+      "after": "findings.push(...[]);",
+      "expect": [
+        "tools.vlint.findings",
+        "vocab.methods"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.wrong-proof": {
+      "path": "scripts/vocab-vlint-verify.mjs",
+      "before": "phone\", expectedKind: \"page-scroll\"",
+      "after": "phone\", expectedKind: \"spill\"",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": []
+    },
+    "vocab.picker-proof": {
+      "path": "scripts/vocab-vlint-verify.mjs",
+      "before": "desktop\", expectedKind: \"combobox\"",
+      "after": "desktop\", expectedKind: \"image\"",
+      "expect": [
+        "vocab.methods",
+        "vocab.picker"
+      ],
+      "expectBroken": [
+        "vocab.picker"
+      ]
+    },
+    "vocab.permit-broken": {
+      "path": "scripts/vocab-vlint-verify.mjs",
+      "before": "if (!kinds.includes(tc.expectedKind))",
+      "after": "if (kinds.length === 0)",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.wrong-setup": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": ".agents/skills/vapor-design-vocab/SKILL.md",
+      "after": ".codex/commands/vapor-design-vocab/README.md",
+      "expect": [
+        "vocab.skill"
+      ],
+      "expectBroken": []
+    },
+    "vocab.remove-replay": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "repeat the same actions",
+      "after": "report success",
+      "expect": [
+        "vocab.skill"
+      ],
+      "expectBroken": []
+    },
+    "vocab.missing-download": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "path.join(publicVocabDir, \"skill.md\")",
+      "after": "path.join(publicVocabDir, \"setup.md\")",
+      "expect": [
+        "vocab.skill",
+        "tools.cumulus.cases"
+      ],
+      "expectBroken": [
+        "vocab.skill"
+      ]
+    },
+    "vocab.copy-path": {
+      "path": "apps/web/src/routes/VocabPages.tsx",
+      "before": "<Copy text={skill} label=\"skill\"",
+      "after": "<Copy text={VOCAB_SKILL_TITLE} label=\"skill\"",
+      "expect": [
+        "vocab.skill"
+      ],
+      "expectBroken": []
+    },
+    "vocab.skill-preview": {
+      "path": "apps/web/src/data/blog/ReadingPage.tsx",
+      "before": "[Open SKILL.md](/vocab/skill.md)",
+      "after": "[Open SKILL.md](/vocab.md)",
+      "expect": [
+        "vocab.skill"
+      ],
+      "expectBroken": []
+    },
+    "vocab.popover-key": {
+      "path": "apps/web/src/data/vocab/design-comparisons.ts",
+      "before": "Tab reach both controls and Escape return",
+      "after": "Tab skip both controls and Enter return",
+      "expect": [
+        "vocab.skill"
+      ],
+      "expectBroken": [
+        "vocab.skill"
+      ]
+    },
+    "vocab.inspect-closed": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "[role=\"combobox\"][aria-expanded=\"true\"]",
+      "after": "[role=\"combobox\"][aria-expanded=\"false\"]",
+      "expect": [
+        "tools.vlint.findings",
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.ignore-missing-choice": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (!activeId && !active) continue;",
+      "after": "if (!active) continue;",
+      "expect": [
+        "tools.vlint.findings",
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.wrong-active-id": {
+      "path": "apps/web/src/components/vocab/DefectExamples.tsx",
+      "before": "const target = missing ? \"deleted\" : active;",
+      "after": "const target = active;",
+      "expect": [
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.commit-on-move": {
+      "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+      "before": "if (broken) setChosen(results[next]!);",
+      "after": "setChosen(results[next]!);",
+      "expect": [
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.wrong-airport": {
+      "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+      "before": "name: \"Portland\", code: \"PDX\"",
+      "after": "name: \"Portland\", code: \"PDY\"",
+      "expect": [
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.escape-commit": {
+      "path": "scripts/vocab-journey.mjs",
+      "before": "[\"Escape\", \"OPO\"], [\"Enter\", \"PDX\"]",
+      "after": "[\"Escape\", \"PDX\"], [\"Enter\", \"PDX\"]",
+      "expect": [
+        "vocab.picker"
+      ],
+      "expectBroken": []
+    },
+    "vocab.calendar-control": {
+      "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+      "before": "day.slice(0, -2) + \"01\"",
+      "after": "day.slice(0, -2) + \"10\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vocab.invoice-control": {
+      "path": "scripts/vocab-journey.mjs",
+      "before": "/Duplicate.*Invoice 42/",
+      "after": "/Duplicate.*Invoice 43/",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vocab.color-control": {
+      "path": "apps/web/src/data/vocab/design-comparisons.ts",
+      "before": "A tooltip can explain what a filter icon does.",
+      "after": "A tooltip can explain the red icon.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vocab.index-control": {
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "export const VOCAB_INDEX_TITLE = \"UI design glossary\"",
+      "after": "export const VOCAB_INDEX_TITLE = \"UI glossary\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vocab.watch-heading": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "## What vlint can flag",
+      "after": "## What vlint always catches",
+      "expect": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.look-warning": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "A look visits the initial state.",
+      "after": "A look visits every state.",
+      "expect": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.example-id": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-components.ts",
+      "before": "finding: \"combobox\",\n        defectLabel: \"Filtering",
+      "after": "finding: \"cut-off\",\n        defectLabel: \"Filtering",
+      "expect": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.small-target": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-interaction.ts",
+      "before": "On touch views the default threshold is 24px.",
+      "after": "On touch views the default threshold is 14px.",
+      "expect": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.color-qualification": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "A ratio of 4.499:1 can go unflagged",
+      "after": "A ratio of 4.499:1 always fails",
+      "expect": [
+        "vocab.methods",
+        "tools.contrast"
+      ]
+    },
+    "vocab.image-rule": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "when both content dimensions exceed 24px.",
+      "after": "when both content dimensions exceed 20px.",
+      "expect": [
+        "vocab.methods",
+        "tools.vlint.images"
+      ]
+    },
+    "vocab.picker-filter": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-components.ts",
+      "before": "A closed picker cannot demonstrate the failure.",
+      "after": "A closed picker always shows the failure.",
+      "expect": [
+        "vocab.methods",
+        "vocab.picker"
+      ]
+    },
+    "vocab.picker-empty": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "An empty list or a field with no active option can also be valid.",
+      "after": "An empty list always needs an active option.",
+      "expect": [
+        "vocab.methods",
+        "vocab.picker"
+      ]
+    },
+    "vocab.picker-submit": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-components.ts",
+      "before": "highlight Portland, then press Escape.",
+      "after": "highlight Portland, then press Enter.",
+      "expect": [
+        "vocab.picker"
+      ]
+    },
+    "vocab.picker-compare": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-comparisons.ts",
+      "before": "In Airport, type Port, press Down twice",
+      "after": "In Airport, type Port, press Down once",
+      "expect": [
+        "vocab.picker"
+      ]
+    },
+    "vocab.picker-stale": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "Remove the obsolete active reference.",
+      "after": "Keep the obsolete active reference.",
+      "expect": [
+        "vocab.picker"
+      ]
+    },
+    "vocab.skill-location": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": ".claude/skills/vapor-design-vocab/SKILL.md",
+      "after": ".claude/scripts/vapor-design-vocab/SKILL.md",
+      "expect": [
+        "vocab.skill",
+        "skills.discovery"
+      ]
+    },
+    "vocab.skill-key": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-comparisons.ts",
+      "before": "Tab reach both controls and Escape return",
+      "after": "Tab skip both controls and Enter return",
+      "expect": [
+        "vocab.skill"
+      ]
+    },
+    "vocab.skill-name": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "name: vapor-design-vocab",
+      "after": "name: design-terms",
+      "expect": [
+        "vocab.skill"
+      ]
+    },
+    "vocab.skill-private": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "Keep private text, paths, and screenshots local.",
+      "after": "Upload private text, paths, and screenshots.",
+      "expect": [
+        "vocab.skill"
+      ]
+    },
+    "vocab.skill-exit": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "exits 1 for unaccepted findings",
+      "after": "exits 1 for findings",
+      "expect": [
+        "vocab.skill",
+        "tools.vlint.exit",
+        "tools.vlint"
+      ]
+    },
+    "vocab.unrelated-index": {
+      "kind": "document",
+      "path": "packages/domain/src/vocab-render.ts",
+      "before": "export const VOCAB_INDEX_TITLE = \"UI design glossary\"",
+      "after": "export const VOCAB_INDEX_TITLE = \"UI glossary\"",
+      "expect": []
+    },
+    "vocab.unrelated-comparison": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-comparisons.ts",
+      "before": "A tooltip can explain what a filter icon does.",
+      "after": "A tooltip can explain the red icon.",
+      "expect": []
+    },
+    "vocab.unrelated-finding": {
+      "kind": "document",
+      "path": "apps/web/src/components/blog/TrailFigures.tsx",
+      "before": "Each call has a price. None identifies a subscription.",
+      "after": "Each sample identifies a subscription.",
+      "expect": []
+    },
+    "vocab.accept-swap": {
+      "repository": "vlint",
+      "path": "src/report.ts",
+      "before": "if ((finding.accepted !== undefined) !== accepted) continue;",
+      "after": "if ((finding.accepted !== undefined) === accepted) continue;",
+      "expect": [
+        "tools.vlint.exit"
+      ],
+      "expectBroken": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vocab.accept-in-total": {
+      "repository": "vlint",
+      "path": "src/report.ts",
+      "before": "findings += open.length;",
+      "after": "findings += open.length + accepted.length;",
+      "expect": [
+        "tools.vlint.exit"
+      ],
+      "expectBroken": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vocab.accept-discard": {
+      "repository": "vlint",
+      "path": "src/observe.ts",
+      "before": "finding.accepted = rule.why;",
+      "after": "void rule.why;",
+      "expect": [
+        "tools.vlint.exit"
+      ],
+      "expectBroken": []
+    },
+    "vocab.accept-detached": {
+      "repository": "vlint",
+      "path": "src/observe.ts",
+      "before": "options.accepted?.(applyAccepts(findings, state.accept))",
+      "after": "options.accepted?.([])",
+      "expect": [
+        "tools.vlint.exit",
+        "tools.vlint.findings",
+        "tools.vlint.requests"
+      ],
+      "expectBroken": [
+        "tools.vlint.exit",
+        "tools.vlint.requests"
+      ]
+    },
+    "pool.minimum": {
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "NINETY_PERCENT: Self = Self(9_000);",
+      "after": "NINETY_PERCENT: Self = Self(9_500);",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "repository": "vapor"
+    },
+    "pool.threshold": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "w.used >= BasisPoints::NINETY_PERCENT",
+      "after": "w.used > BasisPoints::NINETY_PERCENT",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [
+        "pool.ranking"
+      ],
+      "repository": "vapor"
+    },
+    "pool.load": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "i128::from(active_sessions) + 1",
+      "after": "1",
+      "expect": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.reset-time": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "resets_at.saturating_sub(now_secs).min(window_secs)",
+      "after": "window_secs",
+      "expect": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.primary": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "u.weekly.as_ref().or(u.five_hour.as_ref())",
+      "after": "u.five_hour.as_ref().or(u.weekly.as_ref())",
+      "expect": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.order": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "keyed.sort_by(|(ka, _), (kb, _)| ka.cmp(kb));",
+      "after": "keyed.sort_by(|(ka, _), (kb, _)| kb.cmp(ka));",
+      "expect": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "repository": "vapor"
+    },
+    "pool.ready": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "::Ready ||",
+      "after": "::Ready &&",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.held": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "&& pinned != host_id",
+      "after": "&& pinned == host_id",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.strategy": {
+      "path": "crates/vapor-core/src/health.rs",
+      "before": "DrainStrategy::Spread => false",
+      "after": "DrainStrategy::Spread => true",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.active-window": {
+      "path": "crates/vapor-core/src/health.rs",
+      "before": "w.used.0 > 0 && w.resets_at_secs",
+      "after": "w.used.0 > 500 && w.resets_at_secs",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.health": {
+      "path": "crates/vapor-core/src/health.rs",
+      "before": "pub degraded: bool,",
+      "after": "pub priority: bool,",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.default": {
+      "path": "crates/vapord/src/slot_switch.rs",
+      "before": "_ => DrainStrategy::SequentialDrain,",
+      "after": "_ => DrainStrategy::Spread,",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.flag": {
+      "path": "crates/vapord/src/slot_switch.rs",
+      "before": "\"VAPOR_DRAIN_STRATEGY\"",
+      "after": "\"VAPOR_DRAIN_MODE\"",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.daemon": {
+      "path": "crates/vapord/src/state.rs",
+      "before": "let strategy = self.drain_strategy();",
+      "after": "let strategy = DrainStrategy::Spread;",
+      "expect": [
+        "pool.ranking"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.timeout": {
+      "path": "crates/vapord/src/state.rs",
+      "before": "PLUGIN_TIMEOUT: Duration = Duration::from_millis(1000);",
+      "after": "PLUGIN_TIMEOUT: Duration = Duration::from_millis(2000);",
+      "expect": [
+        "pool.ranking",
+        "cli.plugins",
+        "rex.rules"
+      ],
+      "expectBroken": [
+        "pool.ranking",
+        "rex.rules"
+      ],
+      "repository": "vapor"
+    },
+    "pool.provider": {
+      "path": "crates/vapor/src/command.rs",
+      "before": "config.pin_initial_provider = ",
+      "after": "config.pin_initial_provider = !",
+      "expect": [
+        "pool.ranking",
+        "cli.rotation",
+        "cli.worktrees"
+      ],
+      "expectBroken": [
+        "cli.rotation",
+        "cli.worktrees"
+      ],
+      "repository": "vapor"
+    },
+    "pool.tier": {
+      "path": "crates/vapor-core/src/lease.rs",
+      "before": "if effective_policy.allow_model_fallback && effective_tier == ModelTier::Frontier",
+      "after": "if effective_tier == ModelTier::Frontier",
+      "expect": [
+        "pool.ranking",
+        "pool.local"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.cross-client": {
+      "path": "crates/vapor-core/src/lease.rs",
+      "before": "if effective_policy.allow_cross_provider {",
+      "after": "if false {",
+      "expect": [
+        "pool.ranking",
+        "pool.local"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.policy": {
+      "path": "crates/vapor-core/src/lease.rs",
+      "before": "policy.allow_cross_provider && req.allow_cross_provider",
+      "after": "policy.allow_cross_provider || req.allow_cross_provider",
+      "expect": [
+        "pool.ranking",
+        "pool.local"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.fallback": {
+      "path": "crates/vapor/src/client.rs",
+      "before": "return fb.acquire_lease(req);",
+      "after": "return Ok(None);",
+      "expect": [
+        "pool.local"
+      ],
+      "expectBroken": [
+        "pool.local"
+      ],
+      "repository": "vapor"
+    },
+    "pool.failed-reply": {
+      "path": "crates/vapor/src/client.rs",
+      "before": "match self.req_sync(ep, \"POST\", \"/v1/leases/acquire\", Some(&body)) {",
+      "after": "match self.req_sync(ep, \"GET\", \"/v1/leases/acquire\", Some(&body)) {",
+      "expect": [
+        "pool.local"
+      ],
+      "expectBroken": [
+        "pool.local"
+      ],
+      "repository": "vapor"
+    },
+    "pool.path": {
+      "path": "crates/vapor/src/client.rs",
+      "before": "home.join(\".config\").join(\"vapor\").join(\"pool.json\")",
+      "after": "home.join(\".config\").join(\"vapor\").join(\"other.json\")",
+      "expect": [
+        "pool.local"
+      ],
+      "expectBroken": [
+        "pool.local"
+      ],
+      "repository": "vapor"
+    },
+    "pool.local-choice": {
+      "path": "crates/vapor/src/client.rs",
+      "before": "Ok(guard.ledger.acquire(&req, now, &policy))",
+      "after": "Ok(None)",
+      "expect": [
+        "pool.local"
+      ],
+      "expectBroken": [
+        "pool.local"
+      ],
+      "repository": "vapor"
+    },
+    "pool.local-strategy": {
+      "path": "crates/vapor-core/src/lease.rs",
+      "before": "vapor_proto::DrainStrategy::Spread,\n            vapor_proto::FuelPressureBand::Abundant,",
+      "after": "vapor_proto::DrainStrategy::SequentialDrain,\n            vapor_proto::FuelPressureBand::Abundant,",
+      "expect": [
+        "pool.local"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.other-method": {
+      "path": "crates/vapor/src/client.rs",
+      "before": "Ok(guard.ledger.renew(token, now, ttl_secs))",
+      "after": "Ok(true)",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.quota-freshness": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "const FRESH_SECS: u64 = 15 * 60;",
+      "after": "const FRESH_SECS: u64 = 30 * 60;",
+      "expect": [
+        "pool.ranking",
+        "pool.local"
+      ],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.other-limit": {
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "const LIMIT_SEEN_SECS: u64 = 3_600;",
+      "after": "const LIMIT_SEEN_SECS: u64 = 90;",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "pool.other-daemon": {
+      "path": "crates/vapord/src/state.rs",
+      "before": "ledger.renew(token, now, ttl_secs)",
+      "after": "ledger.renew(token, now, 0)",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "vapor"
+    },
+    "dispatch.lease-fallback": {
+      "path": "crates/vapor/src/swap.rs",
+      "before": "&& !self.config.pin_initial_provider,",
+      "after": "&& self.config.pin_initial_provider,",
+      "expect": [
+        "pool.ranking",
+        "cli.rotation",
+        "cli.worktrees"
+      ],
+      "expectBroken": [
+        "pool.ranking",
+        "cli.rotation",
+        "cli.worktrees"
+      ],
+      "repository": "vapor"
+    },
+    "routing.home": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HomePage.tsx",
+      "before": "Vapor picks an eligible harness, tiles",
+      "after": "Vapor picks the first harness, tiles",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "routing.meta": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Vapor picks an eligible subscription and tracks",
+      "after": "Vapor always picks the first subscription and tracks",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "routing.first": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "uses the latest quota readings it has to help choose",
+      "after": "uses the first sign-in to choose",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "routing.fallback": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "This fallback uses saved readings",
+      "after": "This fallback uses live readings",
+      "expect": [
+        "pool.local",
+        "cli.commands"
+      ]
+    },
+    "routing.threshold": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "At 90% usage in that window",
+      "after": "At 80% usage in that window",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "routing.unknown": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A missing quota reading alone does not rule out",
+      "after": "A missing quota reading always rules out",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "routing.healthy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "One has used 35% of its five-hour quota",
+      "after": "One has used 99% of its five-hour quota",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "vocab.saved": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "Press Enter and inspect the saved airport code.",
+      "after": "Press Tab and inspect the saved airport code.",
+      "expect": [
+        "vocab.picker"
+      ]
+    },
+    "tools.method": {
+      "kind": "document",
+      "path": "packages/domain/src/buildlog-foundations.ts",
+      "before": "vlint check and vlint walk to inspect",
+      "after": "vlint fix and vlint walk to inspect",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "reset.remote-target": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "await store.claimReset(target, via: peer)",
+      "after": "await store.claimReset(target)",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.remote-name": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "Check reset via \\(hostName)",
+      "after": "Check reset",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.remote-online": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "guard matches.count == 1, let host = matches.first, host.online,",
+      "after": "guard matches.count == 1, let host = matches.first,",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.named-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Both send the request to Studio.",
+      "after": "Both send the request to the current Mac.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.retry-usage": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Check your usage after submitting a request.",
+      "after": "Assume that the offer was applied.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "reset.cli": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HarnessPage.tsx",
+      "before": "vapor harness claim-reset <id>",
+      "after": "vapor harness claim-reset --all",
+      "expect": [
+        "cli.claude-reset",
+        "cli.harness"
+      ]
+    },
+    "turn.wait-ms": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/interrupted.rs",
+      "before": "const FIRST_WAIT_MS: u64 = 15_000;",
+      "after": "const FIRST_WAIT_MS: u64 = 30_000;",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": [
+        "cli.continuation"
+      ]
+    },
+    "turn.first-wait": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "The first wait is 15 seconds.",
+      "after": "The first wait is 30 seconds.",
+      "expect": [
+        "cli.continuation"
+      ]
+    },
+    "recovery.check": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "receipt = .check(id)",
+      "after": "receipt = .start(id)",
+      "expect": [
+        "mac.recovery"
+      ],
+      "expectBroken": [
+        "mac.recovery"
+      ]
+    },
+    "recovery.destination": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "host.utf8.elementsEqual(target.utf8)",
+      "after": "host == target",
+      "expect": [
+        "mac.recovery"
+      ],
+      "expectBroken": []
+    },
+    "recovery.selection": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PendingDispatch.swift",
+      "before": "if launchID != nil { return .checkLaunch }",
+      "after": "if launchID != nil { return .sendAgain }",
+      "expect": [
+        "mac.recovery"
+      ],
+      "expectBroken": []
+    },
+    "recovery.send": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PendingDispatch.swift",
+      "before": "return mayStillStart ? .sendAgain : .retry",
+      "after": "return .retry",
+      "expect": [
+        "mac.recovery"
+      ],
+      "expectBroken": []
+    },
+    "recovery.label": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PendingDispatch.swift",
+      "before": "case retry = \"Retry\"",
+      "after": "case retry = \"Try again\"",
+      "expect": [
+        "mac.recovery"
+      ],
+      "expectBroken": []
+    },
+    "recovery.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Asks the host about the original request without opening another pane.",
+      "after": "Starts the prompt in a new pane.",
+      "expect": [
+        "mac.recovery"
+      ]
+    },
+    "recovery.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Makes a new request. The first one may also start.",
+      "after": "Cancels the earlier request.",
+      "expect": [
+        "mac.recovery"
+      ]
+    },
+    "recovery.quota": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A second session can spend quota and edit the same files.",
+      "after": "A second session never edits the same files.",
+      "expect": [
+        "mac.recovery"
+      ]
+    },
+    "trail.quota-reset": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "!py::eq(current.get(\"reset\"), f.get(\"reset\"))",
+      "after": "py::eq(current.get(\"reset\"), f.get(\"reset\"))",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-jump": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "delta < 2.0",
+      "after": "delta < 4.0",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-held-out": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "for i in 3..points.len()",
+      "after": "for i in 4..points.len()",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-ratio": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "(d, _, spent)| d / spent",
+      "after": "(d, _, spent)| spent / d",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-recent": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "i.saturating_sub(30)..i",
+      "after": "i.saturating_sub(30)..=i",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-missing-price": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "s.2 > 0.0 && s.3 == 0",
+      "after": "s.2 > 0.0 || s.3 == 0",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-owner": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "AND u.account=? AND u.timestamp BETWEEN",
+      "after": "AND u.account<>? AND u.timestamp BETWEEN",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": [
+        "trail.forecast"
+      ]
+    },
+    "trail.quota-remaining": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "let remaining = 100.0 - last.used;",
+      "after": "let remaining = last.used;",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": [
+        "trail.forecast"
+      ]
+    },
+    "trail.quota-quantile": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "let index = (ordered.len() - 1) as f64 * probability;",
+      "after": "let index = (ordered.len() - 1) as f64 * 0.5;",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-qualify": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "validation.held_out >= 3",
+      "after": "validation.held_out >= 4",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-age": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "now_f - last.at > 3600.0",
+      "after": "now_f - last.at > 60.0",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": [
+        "trail.forecast"
+      ]
+    },
+    "trail.quota-workload": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "requested <= cap[0]",
+      "after": "requested <= cap[1]",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-figure": {
+      "path": "apps/web/public/examples/quota-window.mjs",
+      "before": "35 + 3 * n",
+      "after": "35 + 5 * n",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": []
+    },
+    "trail.quota-neighbor": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "let mut rates = Vec::new();",
+      "after": "let mut rates = Vec::with_capacity(100);",
+      "expect": [],
+      "expectBroken": []
+    },
+    "trail.fee-boundary": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "u.timestamp>=? AND u.timestamp<?",
+      "after": "u.timestamp>? AND u.timestamp<=?",
+      "expect": [
+        "trail.month"
+      ],
+      "expectBroken": []
+    },
+    "trail.fee-exchange": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "(\"exchange_id\", &a.exchange_id)",
+      "after": "(\"id\", &a.exchange_id)",
+      "expect": [
+        "trail.month"
+      ],
+      "expectBroken": [
+        "trail.month"
+      ]
+    },
+    "trail.fee-scale": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "priced / (100.0 * fee)",
+      "after": "priced / (10.0 * fee)",
+      "expect": [
+        "trail.month"
+      ],
+      "expectBroken": [
+        "trail.month"
+      ]
+    },
+    "trail.fee-total": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "item.microfuel += price;",
+      "after": "item.microfuel = price;",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ],
+      "expectBroken": []
+    },
+    "trail.fee-count": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "item.priced += 1;",
+      "after": "item.priced += 2;",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ],
+      "expectBroken": []
+    },
+    "trail.fee-unpriced": {
+      "repository": "trail",
+      "path": "src/pricing.rs",
+      "before": "\"microfuel\":null,\"reason\":if nonzero",
+      "after": "\"microfuel\":0,\"reason\":if nonzero",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": [
+        "trail.fuel"
+      ]
+    },
+    "trail.fee-round": {
+      "repository": "trail",
+      "path": "src/pricing.rs",
+      "before": "microfuel as f64 / SCALE as f64",
+      "after": "microfuel as f64 / 100.0",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": []
+    },
+    "trail.fee-rate": {
+      "repository": "trail",
+      "path": "src/pricing.rs",
+      "before": "i128::from(n) * get_rate(&rates, k)?",
+      "after": "i128::from(n) + get_rate(&rates, k)?",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ],
+      "expectBroken": [
+        "trail.fuel"
+      ]
+    },
+    "trail.fee-tier": {
+      "repository": "trail",
+      "path": "src/pricing.rs",
+      "before": "counts[..3].iter().copied()",
+      "after": "counts[..2].iter().copied()",
+      "expect": [
+        "trail.tiers"
+      ],
+      "expectBroken": [
+        "trail.tiers"
+      ]
+    },
+    "trail.fee-neighbor": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "fn token_percentiles(mut counts: Vec<i128>)",
+      "after": "fn other_percentiles(mut counts: Vec<i128>)",
+      "expect": [],
+      "expectBroken": []
+    },
+    "trail.status-since": {
+      "repository": "trail",
+      "path": "src/status.rs",
+      "before": "SELECT * FROM trail_usage WHERE timestamp>=?",
+      "after": "SELECT * FROM trail_usage WHERE timestamp<?",
+      "expect": [
+        "trail.commands"
+      ],
+      "expectBroken": [
+        "trail.commands"
+      ]
+    },
+    "trail.sample-opening": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "Four calls add up to 3.92 cents",
+      "after": "Four calls add up to 5.92 cents",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-total": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "41,600 | | 3.92",
+      "after": "41,600 | | 7.92",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-snippet": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "\"priced_fuel\":3.92",
+      "after": "\"priced_fuel\":3.93",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-rate": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "36,000 | $0.20",
+      "after": "36,000 | $0.40",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-precedent": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "At minute three, Trail has enough evidence",
+      "after": "At minute one, Trail has enough evidence",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-tenure": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "With 41% left",
+      "after": "With 99% left",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-remaining": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "60.11 to 62.72 | Yes",
+      "after": "60.11 to 62.72 | No",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-cost": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "17.60 cents",
+      "after": "17.61 cents",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-fraction": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "Each percentage point buys 3.92",
+      "after": "Each percentage point buys 1.92",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-month": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "Trail’s month is a UTC calendar month",
+      "after": "Trail’s month is a local calendar month",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "trail.sample-retry": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "20,800 | | 1.96",
+      "after": "20,800 | | 3.92",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-fuel": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "Look for 1.96",
+      "after": "Look for 1.97",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-retry-rate": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "18,000 | $0.20",
+      "after": "18,000 | $0.22",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-failure": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "and one reported tool failure",
+      "after": "and no reported tool failure",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "Which record would settle the question?",
+      "after": "What record answers the question?",
+      "expect": []
+    },
+    "trail.sample-input-price": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "5,000 | $4.00",
+      "after": "5,000 | $4.01",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-no-payer": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "| Unknown payer | 62% | 0 | 0 | Unknown | Unknown |",
+      "after": "| Unknown payer | 62% | 0 | 0 | Unknown | Yes |",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-one": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "One minute with a payer | 62%",
+      "after": "One minute with a payer | 60%",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.sample-retry-write": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "0 | $5.00 | 0.00",
+      "after": "0 | $6.00 | 0.00",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.sample-retry-output": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "300 | $20.00 | 0.60",
+      "after": "300 | $21.00 | 0.60",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.quota-price": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "price: report_price(&row),",
+      "after": "price: None,",
+      "expect": [
+        "trail.forecast"
+      ],
+      "expectBroken": [
+        "trail.forecast"
+      ]
+    },
+    "trail.utc-start": {
+      "repository": "trail",
+      "path": "src/tasks.rs",
+      "before": "let start = crate::parser::date_ordinal_days",
+      "after": "let start = 3600 + crate::parser::date_ordinal_days",
+      "expect": [
+        "trail.month"
+      ],
+      "expectBroken": []
+    },
+    "trail.fixture-timestamp": {
+      "path": "apps/web/public/examples/search-retry.jsonl",
+      "before": "2026-12-06T12:00:00.000Z",
+      "after": "2026-12-05T12:00:00.000Z",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.fixture-reprice": {
+      "path": "apps/web/src/components/blog/TrailFigures.tsx",
+      "before": "10.76 fuel",
+      "after": "10.86 fuel",
+      "expect": [
+        "trail.forecast",
+        "trail.sample"
+      ]
+    },
+    "trail.fixture-call": {
+      "path": "apps/web/src/components/blog/TrailFigures.tsx",
+      "before": "3 percentage points",
+      "after": "7 percentage points",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.fixture-outcome": {
+      "path": "apps/web/src/components/blog/TrailFigures.tsx",
+      "before": "1.28 fuel",
+      "after": "1.38 fuel",
+      "expect": [
+        "trail.forecast"
+      ]
+    },
+    "trail.fee-example": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "or four times the fee",
+      "after": "or eight times the fee",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "trail.month-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "the UTC calendar month covers different dates",
+      "after": "the local calendar month always matches",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "trail.month-flag": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "--month 2026-11 --fee 200",
+      "after": "--month 2026-10 --fee 200",
+      "expect": [
+        "trail.commands",
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ]
+    },
+    "pricing.cache-prompt": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "an unchanged prefix of 90,000 tokens",
+      "after": "an unchanged prefix of 99,000 tokens",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-inclusive": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "Those three input counts add up to 100,000",
+      "after": "Those three input counts add up to 200,000",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-read": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Cache read | 90,000 | $0.20 | $0.018 |",
+      "after": "| Cache read | 90,000 | $0.20 | $0.180 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-write": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Cache write | 5,000 | $5.00 | $0.025 |",
+      "after": "| Cache write | 5,000 | $5.00 | $0.250 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-fresh": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Fresh input | 5,000 | $4.00 | $0.020 |",
+      "after": "| Fresh input | 5,000 | $4.00 | $0.200 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-output": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Output | 1,000 | $20.00 | $0.020 |",
+      "after": "| Output | 1,000 | $20.00 | $0.200 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-total": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Total | 101,000 | | $0.083 |",
+      "after": "| Total | 101,000 | | $0.830 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-cold": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "With all 100,000 input tokens fresh and no writes, the same output would bring the cost to $0.420",
+      "after": "With all 100,000 input tokens fresh and no writes, the same output would bring the cost to $0.042",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-long": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "Writing the prefix costs $0.45 for five minutes or $0.72 for an hour",
+      "after": "Writing the prefix costs $0.45 for five minutes or $0.70 for an hour",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-start": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| One | $0.360 | $0.450 | $0.720 |",
+      "after": "| One | $0.360 | $0.450 | $0.760 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-two": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Two | $0.720 | $0.468 | $0.738 |",
+      "after": "| Two | $0.720 | $0.468 | $0.736 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-three": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "| Three | $1.080 | $0.486 | $0.756 |",
+      "after": "| Three | $1.080 | $0.480 | $0.756 |",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "pricing.cache-threshold": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "On the second request, the short write has paid for itself",
+      "after": "On the fifth request, the short write has paid for itself",
+      "expect": [
+        "pricing.claude.cache"
+      ]
+    },
+    "trail.bundle-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Vapor Trail companion bundled with the",
+      "after": "Vapor Trail companion installed separately from the",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.install",
+        "trail.month",
+        "trail.privacy",
+        "trail.sample"
+      ]
+    },
+    "identity.keep": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Signing out of the CLI leaves queued events in place.",
+      "after": "Signing out clears all queued events.",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.cli": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Signing out of the CLI leaves queued events in place.",
+      "after": "Signing out of the CLI erases all events.",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.rejected": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "tries to clear queued events",
+      "after": "guarantees deletion of every event",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.queued": {
+      "repository": "vapor",
+      "expectBroken": [],
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "self.emit(&inner, &Event::AccountSignedOut, user, true)",
+      "after": "self.emit(&inner, &Event::AccountSignedOut, user, false)",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.old-signin": {
+      "repository": "vapor",
+      "expectBroken": [],
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "if !holds() {",
+      "after": "if holds() {",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "identity.clear": {
+      "repository": "vapor",
+      "expectBroken": [],
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "spool::clear(&self.paths.state_dir);\n        if let Ok(Some(consent))",
+      "after": "if let Ok(Some(consent))",
+      "expect": [
+        "cli.identity"
+      ]
+    },
+    "telemetry.debug": {
+      "repository": "vapor",
+      "expectBroken": [
+        "cli.telemetry"
+      ],
+      "path": "crates/vapor-telemetry/src/build.rs",
+      "before": "!cfg!(debug_assertions) && option_env!",
+      "after": "cfg!(debug_assertions) && option_env!",
+      "expect": [
+        "cli.telemetry"
+      ]
+    },
+    "telemetry.empty": {
+      "repository": "vapor",
+      "expectBroken": [],
+      "path": "crates/vapor-telemetry/src/policy.rs",
+      "before": "if env(\"CI\").is_some() {",
+      "after": "if truthy(env(\"CI\").as_deref()) {",
+      "expect": [
+        "cli.telemetry"
+      ]
+    },
+    "telemetry.build-0": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "and debug assertions off",
+      "after": "or debug assertions off",
+      "expect": [
+        "cli.telemetry"
+      ]
+    },
+    "telemetry.build-1": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "and debug assertions off",
+      "after": "or debug assertions off",
+      "expect": [
+        "cli.telemetry"
+      ]
+    },
+    "demo.exit": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "It exits 1 if a source check fails",
+      "after": "It exits 0 if a source check fails",
+      "expect": [
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.pointer": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "edits to unrelated fields leave this claim alone",
+      "after": "edits to unrelated fields reopen this claim",
+      "expect": [
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.comment": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Markdown readers see only the prose.",
+      "after": "Markdown readers see the comment.",
+      "expect": [
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.platform": {
+      "repository": "cumulus",
+      "path": "src/lib.rs",
+      "before": "r#\"{\"os\":[\"macOS\"]}\"#.into()",
+      "after": "r#\"{\"os\":[\"Linux\"]}\"#.into()",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.passages",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": []
+    },
+    "demo.summary": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "occurrences={}\", row.occurrences.len()",
+      "after": "occurrences={}\", 0",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.cases",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": []
+    },
+    "spec.result": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "how many trails a session can have",
+      "after": "how many trails a host can have",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "spec.citation": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Cite it in code and tests so",
+      "after": "Cite it only in comments so",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "spec.display": {
+      "repository": "spec",
+      "path": "tool/vapor_spec/cli.py",
+      "before": "out.write(\"applies: %s\\n\" % \", \".join(stmt[\"applies\"]))",
+      "after": "out.write(\"applies: all\\n\")",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "spec.lookup": {
+      "repository": "spec",
+      "path": "tool/vapor_spec/cli.py",
+      "before": "_show_statement(sid, index[\"statements\"][sid], out)",
+      "after": "return 1",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "spec.version": {
+      "repository": "spec",
+      "path": "tool/vapor_spec/check.py",
+      "before": "elif version < stmt[\"version\"]:",
+      "after": "elif False:",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "spec.neighbor": {
+      "repository": "spec",
+      "path": "tool/vapor_spec/cli.py",
+      "before": "select an id in platforms.json",
+      "after": "select a key in platforms.json",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vlint.no-baseline": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The first run works without a baseline screenshot",
+      "after": "The first run needs a baseline screenshot",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.result": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "then inspect the saved screenshots",
+      "after": "then inspect the saved video",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.overview": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "a button is covered, or a label fades",
+      "after": "a button is missing, or a label fades",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "receipt.summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "320px and 390px to see why its total",
+      "after": "390px and 430px to see why its total",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "receipt.narrow": {
+      "repository": "vlint",
+      "path": "src/config.ts",
+      "before": "narrow: { width: 320, height: 640",
+      "after": "narrow: { width: 400, height: 640",
+      "expect": [
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "receipt.phone": {
+      "repository": "vlint",
+      "path": "src/config.ts",
+      "before": "phone: { width: 390, height: 844",
+      "after": "phone: { width: 350, height: 844",
+      "expect": [
+        "tools.vlint.geometry",
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": [
+        "tools.vlint.geometry",
+        "tools.vlint.receipt"
+      ]
+    },
+    "receipt.edge": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (sideways > 1 && !scope) {",
+      "after": "if (sideways > 36 && !scope) {",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": []
+    },
+    "tools.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Choose a check for your pull request",
+      "after": "Pick a check for your pull request",
+      "expect": []
+    },
+    "forum.key": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workspace_keys.rs",
+      "before": "\"k\" | \"Up\" => KeyIntent::SelectPrev,\n        \"1\" => KeyIntent::SwitchTab(WorkspaceTab::Sessions),\n        \"2\" => KeyIntent::SwitchTab(WorkspaceTab::Pool),\n        \"3\" => KeyIntent::SwitchTab(WorkspaceTab::Forum),",
+      "after": "\"k\" | \"Up\" => KeyIntent::SelectPrev,\n        \"1\" => KeyIntent::SwitchTab(WorkspaceTab::Sessions),\n        \"2\" => KeyIntent::SwitchTab(WorkspaceTab::Pool),\n        \"6\" => KeyIntent::SwitchTab(WorkspaceTab::Forum),",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.enter": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "self.enter_forum();",
+      "after": "self.forum_thread = None;",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.selection": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "self.forum_project = project.to_owned();",
+      "after": "self.forum_project.clear();",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.read-project": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "state.forum_project(),",
+      "after": "\"\",",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.legacy-overlap": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims.rs",
+      "before": "WHERE {ACTIVE_AT} AND project=?2 AND id!=?3 ORDER BY id",
+      "after": "WHERE {ACTIVE_AT} AND project<>?2 AND id!=?3 ORDER BY id",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.expiry": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims.rs",
+      "before": "'$.expires_at_secs') > ?1",
+      "after": "'$.expires_at_secs') >= ?1",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.authority": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/forum_claim.rs",
+      "before": "work_item_id.strip_prefix(\"claim.\")?",
+      "after": "work_item_id.strip_prefix(\"local.\")?",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.host": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "authority(id) != Some(device)",
+      "after": "authority(id) == Some(device)",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.request": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "require_host(guard.clock.device_hex16(), host, &command.work_item_id)?;",
+      "after": "require_host(guard.clock.device_hex16(), host, &command.project)?;",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.takeover": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "TakeOver { lease_secs } if expired => (",
+      "after": "TakeOver { lease_secs } => (",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.timed-overlap": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "AND t.project=?2 AND t.id!=?3",
+      "after": "AND t.project<>?2 AND t.id!=?3",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.web-key": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ForumPage.tsx",
+      "before": "press <Kbd>3</Kbd>",
+      "after": "press <Kbd>6</Kbd>",
+      "expect": [
+        "cli.commands",
+        "cli.forum"
+      ]
+    },
+    "forum.host-markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Only the host named in a timed claim can change it.",
+      "after": "Any host can change a timed claim.",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.host-web": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ForumPage.tsx",
+      "before": "Only the host named in a timed claim can change it.",
+      "after": "Any host can change a timed claim.",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "sessions.alias": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/compat/aliases.rs",
+      "before": "current: \"sessions\",",
+      "after": "current: \"session\",",
+      "expect": [
+        "cli.sessions"
+      ],
+      "expectBroken": [
+        "cli.sessions"
+      ]
+    },
+    "sessions.view": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "Some(\"view\") => Ok(Command::SessionsView(iter.collect())),",
+      "after": "Some(\"open\") => Ok(Command::SessionsView(iter.collect())),",
+      "expect": [
+        "cli.sessions"
+      ]
+    },
+    "sessions.resume-all": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "if all && !ids.is_empty() {",
+      "after": "if all && ids.is_empty() {",
+      "expect": [
+        "cli.sessions"
+      ]
+    },
+    "sessions.columns": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "t.id,\n                    format_task_state(t.state),",
+      "after": "t.title,\n                    format_task_state(t.state),",
+      "expect": [
+        "cli.receipt",
+        "cli.sessions",
+        "relay.sessions"
+      ]
+    },
+    "sessions.markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "lists sessions you started in the app or from a terminal.",
+      "after": "lists terminal sessions only.",
+      "expect": [
+        "cli.sessions"
+      ]
+    },
+    "missions.reset-window": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if (1..=7 * 86400).contains(&within_secs) =>",
+      "after": "if (1..=86400).contains(&within_secs) =>",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.capacity": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "brief.daily_microfuel.max(brief.estimate_microfuel);",
+      "after": "brief.daily_microfuel.min(brief.estimate_microfuel);",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.checkpoint": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if cmd == \"checkpoint\" && tail == [\"--json-stdin\"] {",
+      "after": "if cmd == \"checkpoint\" && tail == [\"--json\"] {",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "missions.interview": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "return interview(&client, MISSION_INTERVIEW).await;",
+      "after": "return interview(&client, ROUTING_INTERVIEW).await;",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.pool": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if pool.id != *id || pool.host != owner {",
+      "after": "if pool.id != *id && pool.host != owner {",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.next-pass": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/missions.rs",
+      "before": "|| mission.balance_microfuel < mission.brief.estimate_microfuel",
+      "after": "|| mission.balance_microfuel <= mission.brief.estimate_microfuel",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "missions.overrun": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/missions/settlement.rs",
+      "before": "- i128::from(actual);",
+      "after": "+ i128::from(actual);",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "missions.saved": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "After the agent saves the Mission, find its ID",
+      "after": "Before the agent saves the Mission, find its ID",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "control.mission-forum": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if let (\"forum-claim-id\", [host_id, key]) = (cmd, tail) {",
+      "after": "if let (\"forum-id\", [host_id, key]) = (cmd, tail) {",
+      "expect": []
+    },
+    "reset.changed-profile": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "account_revision(account_id) != Some(revision) {",
+      "after": "account_revision(account_id) == Some(revision) {",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "reset.observed-sign-in": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "claude_reset_payer(b, path).as_ref() == Some(initial)",
+      "after": "claude_reset_payer(b, path).as_ref() != Some(initial)",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "probe.changed-enrollment": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "if revisions.get(&account.id).copied() != ledger.account_revision(&account.id) {",
+      "after": "if false {",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": []
+    },
+    "probe.changed-readiness": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "&& current.readiness != before.readiness",
+      "after": "&& current.readiness == before.readiness",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": []
+    },
+    "probe.cache-future": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "cached.observed_at_secs <= now_secs",
+      "after": "cached.observed_at_secs > now_secs",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": []
+    },
+    "probe.unsigned": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "if discard || (readiness_changed && usage.is_none()) {",
+      "after": "if discard && (readiness_changed && usage.is_none()) {",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": []
+    },
+    "probe.missing-value": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "return readiness_changed.then_some((idx, account, None, false));",
+      "after": "return Some((idx, account, None, false));",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": [
+        "cli.probe"
+      ]
+    },
+    "probe.managed-gate": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "&& vapor_providers::onboarding::managed_readiness_owned(&readiness)",
+      "after": "&& false",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": []
+    },
+    "probe.managed-observation": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/probe.rs",
+      "before": "account.usage = observed.and_then(|o| o.usage);",
+      "after": "account.usage = None;",
+      "expect": [
+        "cli.probe"
+      ],
+      "expectBroken": [
+        "cli.probe"
+      ]
+    },
+    "probe.changed-observer": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "let native = native && account.provider == ProviderKind::Codex;",
+      "after": "let native = native && account.provider == ProviderKind::Claude;",
+      "expect": [
+        "cli.claude-reset",
+        "cli.probe"
+      ],
+      "expectBroken": [
+        "cli.claude-reset"
+      ]
+    },
+    "probe.other-reset": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "native_codex.push((row.id.clone(), version));",
+      "after": "native_codex.push((row.id.clone(), version + 1));",
+      "expect": [],
+      "expectBroken": []
+    },
+    "probe.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A failed probe can leave an older reading.",
+      "after": "A failed probe always clears the reading.",
+      "expect": [
+        "cli.probe"
+      ]
+    },
+    "reset.refresh-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The host requests a fresh reading after submission.",
+      "after": "The host skips the usage refresh after submission.",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "approvals.review-presses": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/approvals.rs",
+      "before": "(Verdict::Approve { rationale }, ApprovalMode::Auto) => {",
+      "after": "(Verdict::Approve { rationale }, ApprovalMode::Review) => {",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.stale-write": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "self.approval_control.if_current(policy, || {\n                        active.send_approval_key(",
+      "after": "self.approval_control.if_current(self.approval_control.current(), || {\n                        active.send_approval_key(",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.ignore-switch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/approvals.rs",
+      "before": "self.session_enabled = enabled;",
+      "after": "self.session_enabled = true;",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.ignore-launch-flag": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"--no-auto-approve\" if !passthrough => autopilot.approve_folder = false,",
+      "after": "\"--no-auto-approve\" if !passthrough => autopilot.approve_folder = true,",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "continuation.ignore-launch-flag": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"--no-auto-continue\" if !passthrough => autopilot.continue_turns = false,",
+      "after": "\"--no-auto-continue\" if !passthrough => autopilot.continue_turns = true,",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": [
+        "cli.continuation"
+      ]
+    },
+    "continuation.ignore-switch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "let next_action = if exit_requested || !policy.enabled {",
+      "after": "let next_action = if exit_requested {",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": []
+    },
+    "continuation.stale-write": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": ".if_current(policy, || active.send_turn(",
+      "after": ".if_current(self.approval_control.current(), || active.send_turn(",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": []
+    },
+    "continuation.busy-editor": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/autopilot.rs",
+      "before": "if !at_empty_prompt || !self.turn_seen {",
+      "after": "if !self.turn_seen {",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": []
+    },
+    "approvals.reuse-revision": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/session_approval.rs",
+      "before": "policy.revision = policy.revision.saturating_add(1);",
+      "after": "policy.revision = 0;",
+      "expect": [
+        "cli.approvals",
+        "cli.continuation"
+      ],
+      "expectBroken": []
+    },
+    "receipt.ignore-host": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "if request.host_id.is_some() && receipt.task.host_id != request.host_id {",
+      "after": "if false {",
+      "expect": [
+        "cli.receipt"
+      ],
+      "expectBroken": []
+    },
+    "receipt.unconfirmed-launch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "|| !task.has_launch_evidence())",
+      "after": "|| false)",
+      "expect": [
+        "cli.receipt"
+      ],
+      "expectBroken": []
+    },
+    "receipt.ignore-prompt": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "DispatchLookup::Confirmed(task) if task.prompt == req.prompt => {",
+      "after": "DispatchLookup::Confirmed(task) => {",
+      "expect": [
+        "cli.receipt"
+      ],
+      "expectBroken": []
+    },
+    "control.approvals-refresh": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "let mut refresh_work = false;",
+      "after": "let mut refresh_work = true;",
+      "expect": [],
+      "expectBroken": []
+    },
+    "control.receipt-health": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "submission.confirmed(&receipt.task.id).await;\n    }\n    if as_json {",
+      "after": "drop(submission);\n    }\n    if as_json {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "control.primer-toggle": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"--no-primer\" if !passthrough => autopilot.primer = false,",
+      "after": "\"--no-primer\" if !passthrough => autopilot.primer = true,",
+      "expect": [],
+      "expectBroken": []
+    },
+    "citation.forge-client": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2703-L2717",
+      "after": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2704-L2717",
+      "expect": [
+        "cli.forge-actions"
+      ]
+    },
+    "citation.swap": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3817-L3838",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3818-L3838",
+      "expect": [
+        "cli.handoff"
+      ]
+    },
+    "citation.codex": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L157-L189",
+      "after": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L158-L189",
+      "expect": [
+        "cli.handoff"
+      ]
+    },
+    "citation.host-identity": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor-providers/src/host_identity.rs#L11-L14",
+      "after": "${CLI_SOURCE}/crates/vapor-providers/src/host_identity.rs#L12-L14",
+      "expect": [
+        "cli.receipt"
+      ]
+    },
+    "citation.state": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2603-L2683",
+      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2604-L2683",
+      "expect": [
+        "rex.rules"
+      ]
+    },
+    "citation.approvals": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183",
+      "after": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L78-L183",
+      "expect": [
+        "cli.approvals",
+        "cli.commands"
+      ]
+    },
+    "citation.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1109-L1177",
+      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1110-L1177",
+      "expect": [
+        "cli.approvals"
+      ]
+    },
+    "citation.scrub": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164",
+      "after": "${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L132-L164",
+      "expect": [
+        "cli.plugins",
+        "relay.storage"
+      ]
+    },
+    "land.branch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/land_cli.rs",
+      "before": "let (r, n, url) = view(None).await?;",
+      "after": "let (r, n, url) = view(Some(1)).await?;",
+      "expect": [
+        "cli.landing"
+      ],
+      "expectBroken": [
+        "cli.landing"
+      ]
+    },
+    "land.forge-key": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/landings.rs",
+      "before": "[new.host.into(), new.repo.into(), new.pr.into()]",
+      "after": "[new.host.into(), new.url.into(), new.pr.into()]",
+      "expect": [
+        "cli.landing"
+      ],
+      "expectBroken": []
+    },
+    "land.optional-check": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/forge_client.rs",
+      "before": "\"failed\" if allow_failure => Bucket::Pass,",
+      "after": "\"failed\" if allow_failure => Bucket::Fail,",
+      "expect": [
+        "cli.landing"
+      ],
+      "expectBroken": []
+    },
+    "land.branch-note": {
+      "kind": "document",
+      "path": "apps/web/src/data/terminal-examples.ts",
+      "before": "Vapor asks GitHub for the pull request",
+      "after": "Vapor asks every forge for the pull request",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.shared-watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/terminal-examples.ts",
+      "before": "They can share one local watch.",
+      "after": "Each has its own local watch.",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "land.full-url": {
+      "kind": "document",
+      "path": "apps/web/src/data/terminal-examples.ts",
+      "before": "vapor land --merge <url>",
+      "after": "vapor land --merge <number>",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "selection.terminal": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "tier: ModelTier::Frontier,\n            session_id: SessionId(format!(\"vapor-{pid}-{now}\")),",
+      "after": "tier: ModelTier::Standard,\n            session_id: SessionId(format!(\"vapor-{pid}-{now}\")),",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": []
+    },
+    "selection.capacity": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "DEFAULT_WINDOW_CAPACITY_MICROFUEL: i64 = 100_000_000;",
+      "after": "DEFAULT_WINDOW_CAPACITY_MICROFUEL: i64 = 120_000_000;",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": [
+        "cli.selection"
+      ]
+    },
+    "selection.weekly": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "EIGHTY_PERCENT: Self = Self(8_000);",
+      "after": "EIGHTY_PERCENT: Self = Self(8_100);",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": [
+        "cli.selection"
+      ]
+    },
+    "selection.frontier": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": "&& weekly.used >= BasisPoints::EIGHTY_PERCENT",
+      "after": "&& weekly.used > BasisPoints::EIGHTY_PERCENT",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [
+        "pool.ranking"
+      ]
+    },
+    "selection.reserve": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "DEFAULT_INTERACTIVE_RESERVE_MICROFUEL: i64 = 25_000_000;",
+      "after": "DEFAULT_INTERACTIVE_RESERVE_MICROFUEL: i64 = 26_000_000;",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": []
+    },
+    "selection.margin": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "DEFAULT_SAFETY_MARGIN_MICROFUEL: i64 = 15_000_000;",
+      "after": "DEFAULT_SAFETY_MARGIN_MICROFUEL: i64 = 14_000_000;",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": []
+    },
+    "selection.boundary": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "} else if estimated_pool_remaining_microfuel <= required_with_margin {",
+      "after": "} else if estimated_pool_remaining_microfuel < required_with_margin {",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": []
+    },
+    "selection.lower": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "(FuelPressureBand::Conserving, ModelTier::Frontier) => ModelTier::Standard,",
+      "after": "(FuelPressureBand::Conserving, ModelTier::Frontier) => ModelTier::Hydrogen,",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": []
+    },
+    "selection.governor": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/lease.rs",
+      "before": "crate::fuel_governor::modulate_model_tier(req.tier, pressure)",
+      "after": "req.tier",
+      "expect": [
+        "cli.selection",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": []
+    },
+    "selection.horizon": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "horizon.pressure,",
+      "after": "vapor_proto::FuelPressureBand::Abundant,",
+      "expect": [
+        "cli.selection",
+        "pool.ranking"
+      ],
+      "expectBroken": [
+        "cli.selection",
+        "pool.ranking"
+      ]
+    },
+    "selection.policy": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/contracts.rs",
+      "before": "allow_model_fallback: true,",
+      "after": "allow_model_fallback: false,",
+      "expect": [
+        "cli.selection"
+      ],
+      "expectBroken": [
+        "cli.selection"
+      ]
+    },
+    "selection.other-class": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/fuel_governor.rs",
+      "before": "(FuelPressureBand::Conserving, WorkClass::Routine) => ModelTier::Hydrogen,",
+      "after": "(FuelPressureBand::Conserving, WorkClass::Routine) => ModelTier::Standard,",
+      "expect": [],
+      "expectBroken": []
+    },
+    "selection.first-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "| A | 90% | 10% |",
+      "after": "| A | 89% | 10% |",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.second-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "| B | 20% | 60% |",
+      "after": "| B | 20% | 40% |",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.default-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "| 25 fuel (default) | Standard | B |",
+      "after": "| 25 fuel (default) | Frontier | B |",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.low-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "| 10 fuel | Frontier | A |",
+      "after": "| 10 fuel | Frontier | B |",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.reset": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "three and a half days.",
+      "after": "two days.",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.header": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "Tier after the fuel check",
+      "after": "Tier before the fuel check",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "records which subscription it chose",
+      "after": "forgets which subscription it chose",
+      "expect": [
+        "cli.selection"
+      ]
+    },
+    "selection.other-paragraph": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "Which machine should stay awake?",
+      "after": "Which workstation stays awake?",
+      "expect": []
+    },
+    "skills.tag-comparison": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Compare the whole result with the proposed tag.",
+      "after": "Compare only the prefix of the proposed tag.",
+      "expect": [
+        "skills.discovery"
+      ],
+      "expectBroken": []
+    },
+    "skills.tag-stop": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "5. Stop. Leave the manifest, tags, and release untouched.",
+      "after": "5. Publish the release.",
+      "expect": [
+        "skills.discovery"
+      ],
+      "expectBroken": [
+        "skills.discovery"
+      ]
+    },
+    "skills.tag-input": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Ask it to check `v1.2.30` first.",
+      "after": "Ask it to check `v1.2.3` first.",
+      "expect": [
+        "skills.discovery"
+      ]
+    },
+    "skills.tag-suffix": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "[\"`v1.2.30`\", \"Mismatch.",
+      "after": "[\"`v1.2.3`\", \"Mismatch.",
+      "expect": [
+        "skills.discovery"
+      ]
+    },
+    "skills.tag-match": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Match. The repository stays unchanged.",
+      "after": "Match. Publish the package.",
+      "expect": [
+        "skills.discovery"
+      ]
+    },
+    "skills.tag-omitted": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Ask for the proposed tag before proceeding.",
+      "after": "Read the latest tag and proceed.",
+      "expect": [
+        "skills.discovery"
+      ]
+    },
+    "skills.tag-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Try to get the wrong answer",
+      "after": "Try the example twice",
+      "expect": []
+    },
+    "plugins.test-sample": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "let sample = PoolEvent::Snapshot(self.snapshot().await);",
+      "after": "let sample = PoolEvent::ApprovalUpdated(record);",
+      "expect": [
+        "cli.plugin-test"
+      ],
+      "expectBroken": []
+    },
+    "plugins.test-label": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "Self::Snapshot(_) => \"snapshot\",",
+      "after": "Self::Snapshot(_) => \"sync\",",
+      "expect": [
+        "cli.plugin-test"
+      ],
+      "expectBroken": [
+        "cli.plugin-test"
+      ]
+    },
+    "plugins.test-env": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/plugins.rs",
+      "before": "self.base_env(&entry, sample_event.event_name())",
+      "after": "self.base_env(&entry, \"limit_hit\")",
+      "expect": [
+        "cli.plugin-test"
+      ],
+      "expectBroken": []
+    },
+    "plugins.test-log": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/plugin_scaffold.rs",
+      "before": ">> events.log",
+      "after": ">> notifications.log",
+      "expect": [
+        "cli.plugin-test"
+      ],
+      "expectBroken": [
+        "cli.plugin-test"
+      ]
+    },
+    "plugins.test-handler": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/plugin_scaffold.rs",
+      "before": "\"$VAPOR_EVENT\" \\",
+      "after": "\"limit_hit\" \\",
+      "expect": [
+        "cli.plugin-test"
+      ],
+      "expectBroken": []
+    },
+    "plugins.test-neighbor": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/plugin_scaffold.rs",
+      "before": "# Replace this with your own naming.",
+      "after": "# Choose a topic.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "plugins.test-dated": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "With Vapor 0.7.24 on an empty host",
+      "after": "With Vapor 0.7.26 on an empty host",
+      "expect": [
+        "cli.plugin-test"
+      ]
+    },
+    "plugins.test-output": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "the log named `snapshot`",
+      "after": "the log named `handoff_committed`",
+      "expect": [
+        "cli.plugin-test"
+      ]
+    },
+    "plugins.test-subscriptions": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "events = [\"limit_hit\", \"handoff_committed\"]",
+      "after": "events = [\"snapshot\"]",
+      "expect": [
+        "cli.plugin-test"
+      ]
+    },
+    "plugins.test-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Check what the sample event proves",
+      "after": "Inspect the sample event",
+      "expect": []
+    },
+    "vlint.shipping-summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "pairs each step with its screenshot",
+      "after": "pairs only the last step with its screenshot",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.receipt-sum": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "$18 plus $4 comes to $22",
+      "after": "$18 plus $4 comes to $23",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.delivery-estimate": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Selecting Shipping reveals the 3 to 5 day estimate",
+      "after": "Selecting Shipping hides the 3 to 5 day estimate",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.recipe-release": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "What happened in vlint ${VLINT_VERSION}",
+      "after": "What happened in vlint 0.8.0",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.recipe-tolerance": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "No finding. The rule tolerates one pixel.",
+      "after": "A finding. The rule flags one pixel.",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.recipe-margin": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Both 16px margins fit.",
+      "after": "Only one margin fits.",
+      "expect": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.config-anchor": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "configuration reference](${release}/README.md#config",
+      "after": "configuration reference](${release}/README.md#settings",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.first-view": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "the default is the first view only",
+      "after": "the default is every view",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.compare-input": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A URL and a set of viewports",
+      "after": "A baseline image and a single viewport",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.findings-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "${release}/docs/findings.md",
+      "after": "${release}/docs/overview.md",
+      "expect": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.accept-guide-policy": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "accept: [{",
+      "after": "accept: {",
+      "expect": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.accept-guide-kind": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "finding: \"edge-sliver\",",
+      "after": "finding: \"contrast\",",
+      "expect": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.accept-vocab-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/vocab/design-defects.ts",
+      "before": "finding: \"edge-sliver\",",
+      "after": "finding: \"contrast\",",
+      "expect": [
+        "vocab.methods"
+      ]
+    },
+    "vlint.accept-selector": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "match: \"footer.receipt-end\"",
+      "after": "match: \"footer\"",
+      "expect": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.footer-height": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "at least 80px tall",
+      "after": "at least 81px tall",
+      "expect": [
+        "tools.vlint.geometry"
+      ]
+    },
+    "vlint.config-import-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "import { REPOS, VLINT_RELEASE, VLINT_VERSION }",
+      "after": "import { VLINT_VERSION, VLINT_RELEASE, REPOS }",
+      "expect": []
+    },
+    "vlint.comparison-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Which component variants changed?",
+      "after": "Which component changed?",
+      "expect": []
+    },
+    "vlint.config-heading": {
+      "repository": "vlint",
+      "path": "README.md",
+      "before": "### Config\n",
+      "after": "### Configuration\n",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.recipe-parser": {
+      "repository": "vlint",
+      "path": "src/config.ts",
+      "before": "height: Number(size[2])",
+      "after": "height: Number(size[1])",
+      "expect": [
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "vlint.config-storage": {
+      "repository": "vlint",
+      "path": "README.md",
+      "before": "- `storage`, `session`, and `cookies`:",
+      "after": "- `session` and `cookies`:",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.default-slice": {
+      "repository": "vlint",
+      "path": "src/cli.ts",
+      "before": "state.views.slice(0, 1)",
+      "after": "state.views.slice(0, 2)",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": []
+    },
+    "vlint.recipe-one-pixel": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (sideways > 1 && !scope) {",
+      "after": "if (sideways > 0 && !scope) {",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": []
+    },
+    "vlint.delivery-amount": {
+      "path": "apps/web/public/examples/receipt.html.txt",
+      "before": "Shipping · $4.00",
+      "after": "Shipping · $5.00",
+      "expect": [
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": []
+    },
+    "vlint.delivery-toggle": {
+      "path": "apps/web/public/examples/receipt.walk.mjs",
+      "before": "await toggle.press(\"Enter\");",
+      "after": "await toggle.press(\"Tab\");",
+      "expect": [
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": []
+    },
+    "vlint.accept-entry": {
+      "repository": "vlint",
+      "path": "docs/findings.md",
+      "before": "Without it, every finding of that kind is accepted",
+      "after": "Without it, no finding of that kind is accepted",
+      "expect": [
+        "tools.vlint.exit"
+      ],
+      "expectBroken": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.accept-kind": {
+      "repository": "vlint",
+      "path": "src/observe.ts",
+      "before": "if (entry.finding !== finding.kind) return false;",
+      "after": "if (entry.finding !== finding.kind) return true;",
+      "expect": [
+        "tools.vlint.exit"
+      ],
+      "expectBroken": []
+    },
+    "vlint.accept-unused": {
+      "repository": "vlint",
+      "path": "src/cli.ts",
+      "before": "const unused = whole ?",
+      "after": "const unused = !whole ?",
+      "expect": [
+        "tools.vlint",
+        "tools.vlint.exit"
+      ],
+      "expectBroken": [
+        "tools.vlint.exit"
+      ]
+    },
+    "vlint.footer-threshold": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (sliver >= 2 && sliver <= 32 &&",
+      "after": "if (sliver >= 4 && sliver <= 32 &&",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.geometry"
+      ],
+      "expectBroken": []
+    },
+    "vlint.reference-control": {
+      "repository": "vlint",
+      "path": "README.md",
+      "before": "### The browser\n",
+      "after": "### Choosing a browser\n",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vlint.rule-control": {
+      "repository": "vlint",
+      "path": "docs/findings.md",
+      "before": "### `blank`\n",
+      "after": "### `blank-page`\n",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
+    },
+    "vlint.ellipsis-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "intentional ellipses and line clamps",
+      "after": "only intentional ellipses",
+      "expect": [
+        "tools.vlint.clipping"
+      ]
+    },
+    "vlint.ellipsis": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "cs(owner!).textOverflow !== \"clip\"",
+      "after": "cs(owner!).textOverflow === \"clip\"",
+      "expect": [
+        "tools.vlint.clipping",
+        "tools.vlint.findings"
+      ],
+      "expectBroken": [
+        "tools.vlint.clipping"
+      ]
+    },
+    "vlint.line-clamp": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "rect.bottom > clip.b + enough && !clamps(clip.ob)",
+      "after": "rect.bottom > clip.b + enough",
+      "expect": [
+        "tools.vlint.clipping",
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
+    },
+    "protocol.version": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "0.7.24 source tree",
+      "after": "0.7.26 source tree",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.target": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "-p vapor-update --lib",
+      "after": "-p vapor-store --lib",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Evidence in Vapor 0.7.24",
+      "after": "Evidence in Vapor 0.7.26",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.box": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "2,048 bytes.",
+      "after": "2,047 bytes.",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.keys": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "one Ed25519 key.",
+      "after": "two Ed25519 keys.",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.plugin": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "when given an ML-DSA-65 public key.",
+      "after": "for every bundle.",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.fixture-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A decoder fixture uses simulated box contents.",
+      "after": "A decoder fixture uses sample data.",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.peer": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "also cover a peer that selects classical",
+      "after": "also cover a peer selecting classical",
+      "expect": [
+        "cli.protocol-fixtures",
+        "mac.transport"
+      ]
+    },
+    "protocol.neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "llms.txt and Markdown versions of your docs",
+      "after": "llms.txt and Markdown editions of your docs",
+      "expect": []
+    },
+    "protocol.tls-fixture": {
+      "repository": "vapor",
+      "path": "crates/vapor-tls/src/lib.rs",
+      "before": "fn tls13_handshake_falls_back_cleanly_to_classical_x25519_server()",
+      "after": "fn tls13_handshake_with_x25519_peer()",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.record-limit": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/record.rs",
+      "before": "pub const MAX_BOX_BYTES: usize = 2048;",
+      "after": "pub const MAX_BOX_BYTES: usize = 2047;",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.record-bounds": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/record.rs",
+      "before": "bytes.len() > MAX_BOX_BYTES",
+      "after": "bytes.len() >= MAX_BOX_BYTES",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.key-width": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/record.rs",
+      "before": "X25519_BOX_KEY_BYTES: usize = 32;",
+      "after": "X25519_BOX_KEY_BYTES: usize = 31;",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.key-parse": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/record.rs",
+      "before": "pub fn from_bytes(bytes: Vec<u8>) -> Option<Self> {",
+      "after": "pub fn from_key_bytes(bytes: Vec<u8>) -> Option<Self> {",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.simulated": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/tests/mod.rs",
+      "before": "SealedBox(vec![0xab; 1180])",
+      "after": "SealedBox(vec![0xab; 1181])",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.trust-list": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/keys.rs",
+      "before": "pub const RELEASE_KEYS: &[&str] = &[",
+      "after": "pub const RELEASE_KEYS: &[&str] = &[\n    // Review list changes.",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.tag": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/manifest.rs",
+      "before": "None => (SigAlg::Ed25519, trimmed),",
+      "after": "None => (SigAlg::Ed25519, trimmed), // Legacy format",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.manifest": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/manifest.rs",
+      "before": "pub fn verify_signed(",
+      "after": "pub fn verify_signed_manifest(",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.signature-fixture": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/manifest.rs",
+      "before": "tampered[10] ^= 1;",
+      "after": "tampered[10] ^= 2;",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": []
+    },
+    "protocol.bundle": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/plugins.rs",
+      "before": "pub fn verify_plugin_bundle_hybrid(",
+      "after": "pub fn verify_plugin_bundle_with_both_keys(",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.bundle-fixture": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/plugins.rs",
+      "before": "hybrid_plugin_bundle_verification_enforces_mldsa65_when_pinned",
+      "after": "hybrid_bundle_checks_both_signatures",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.neighbor-bound": {
+      "repository": "vapor",
+      "path": "crates/vapor-device/src/record.rs",
+      "before": "MAX_ADOPTS: usize = 256;",
+      "after": "MAX_ADOPTS: usize = 254;",
+      "expect": [],
+      "expectBroken": []
+    },
+    "protocol.neighbor-manifest": {
+      "repository": "vapor",
+      "path": "crates/vapor-update/src/manifest.rs",
+      "before": "fn a_signed_manifest_for_another_product_or_schema_is_refused()",
+      "after": "fn another_product_or_schema_is_refused()",
+      "expect": [],
+      "expectBroken": []
+    },
+    "protocol.article-device": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "tests/mod.rs#L462-L",
+      "after": "tests/mod.rs#L470-L",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.article-trust": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "keys.rs#L34-L",
+      "after": "keys.rs#L35-L",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.article-count": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "38 updater tests",
+      "after": "32 updater tests",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.article-apple": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "VaporClient.swift#L174-L186",
+      "after": "VaporClient.swift#L190-L196",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.article-plugin": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "A verifier can require a second publisher signature",
+      "after": "A verifier always requires a second publisher signature",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.article-target": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-post-quantum-readiness.tsx",
+      "before": "-p vapor-update --lib",
+      "after": "-p vapor-store --lib",
+      "expect": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.catalog-target": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/OfficialPluginCatalog.swift",
+      "before": "config.timeoutIntervalForRequest = 15",
+      "after": "config.timeoutIntervalForRequest = 20",
+      "expect": [
+        "cli.protocol-fixtures",
+        "mac.transport"
+      ],
+      "expectBroken": []
+    },
+    "protocol.relay-target": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/VaporClient.swift",
+      "before": "public static func makeRelaySessionConfiguration()",
+      "after": "public static func makeSessionConfiguration()",
+      "expect": [
+        "cli.protocol-fixtures"
+      ],
+      "expectBroken": [
+        "cli.protocol-fixtures"
+      ]
+    },
+    "protocol.tls-offer": {
+      "repository": "vapor",
+      "path": "crates/vapor-tls/src/lib.rs",
+      "before": "X25519MLKEM768,\n            rustls::crypto::ring::kx_group::X25519,",
+      "after": "X25519MLKEM768, // preferred\n            rustls::crypto::ring::kx_group::X25519,",
+      "expect": [
+        "cli.protocol-fixtures",
+        "mac.transport"
+      ],
+      "expectBroken": []
+    },
+    "rex.getting-started": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Opens a Rex pane from the Mac app on macOS 15",
+      "after": "Opens a Rex pane from the Mac app on macOS 14",
+      "expect": [
+        "rex.placement"
+      ]
+    },
+    "version.cumulus": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "CUMULUS_VERSION = \"0.7.1\"",
+      "after": "CUMULUS_VERSION = \"0.8.0\"",
+      "expect": [
+        "tools.cumulus.install"
+      ]
+    },
+    "version.cumulus-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "${REPOS.cumulus}/releases/tag/v",
+      "after": "${REPOS.cumulus}/releases/other/v",
+      "expect": [
+        "tools.cumulus.install"
+      ]
+    },
+    "version.cumulus-package": {
+      "repository": "cumulus",
+      "path": "Cargo.toml",
+      "before": "version = \"0.7.1\"",
+      "after": "version = \"0.8.0\"",
+      "expect": [
+        "tools.cumulus.install"
+      ]
+    },
+    "example.stops-denominator": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "costPerStop(4 - 2)",
+      "after": "costPerStop(4 - 1)",
+      "expect": [
+        "pricing.example.stops"
+      ]
+    },
+    "example.stops-input": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "monthlyIncrease = 100",
+      "after": "monthlyIncrease = 150",
+      "expect": [
+        "pricing.example.stops"
+      ],
+      "expectBroken": [
+        "pricing.example.stops"
+      ]
+    },
+    "example.stops-math": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "monthlyIncrease / avoided",
+      "after": "monthlyIncrease * avoided",
+      "expect": [
+        "pricing.example.stops"
+      ],
+      "expectBroken": [
+        "pricing.example.stops"
+      ]
+    },
+    "examples.replay": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const run = (cwd, ...args) => exampleCommand(cwd, binary, args);",
+      "after": "const run = () => \"\";",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.replay"
+      ]
+    },
+    "examples.music-only": {
+      "path": "scripts/content-examples.mjs",
+      "before": "seed === \"7\" ? \"-\" : next",
+      "after": "seed === \"7\" ? next : \"-\"",
+      "expect": [
+        "music.cli"
+      ]
+    },
+    "music.language": {
+      "repository": "music",
+      "path": "docs/language.md",
+      "before": "# The score language",
+      "after": "# The score language draft",
+      "expect": [
+        "music.reference"
+      ]
+    },
+    "music.reference": {
+      "repository": "music",
+      "path": "docs/reference.md",
+      "before": "# Vapor Music reference",
+      "after": "# Vapor Music reference draft",
+      "expect": [
+        "music.reference"
+      ]
+    },
+    "music.fallback": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "__MUSIC_BASE__/docs/language.md",
+      "after": "__MUSIC_BASE__/docs/missing.md",
+      "expect": [
+        "music.reference"
+      ]
+    },
+    "music.fallback-parse": {
+      "path": "scripts/content-examples.mjs",
+      "before": "parse(html, { scriptingEnabled: false })",
+      "after": "parse(html, { scriptingEnabled: true })",
+      "expect": [
+        "music.reference"
+      ]
+    },
+    "music.skill-seed": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "--style lofi --seed 29",
+      "after": "--style lofi --seed 9",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": [
+        "music.cli"
+      ]
+    },
+    "music.reference-probe": {
+      "path": "scripts/content-examples.mjs",
+      "before": "The Music fallback needs",
+      "after": "The guide needs",
+      "expect": [
+        "music.reference"
+      ]
+    },
+    "home.short-url": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "https://vapor.town/install.sh | sh",
+      "after": "https://vapor.town/stale.sh | sh",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.caption": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "macOS or Linux with a systemd user session\";",
+      "after": "macOS or any Linux host\";",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.hydrated": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HomePage.tsx",
+      "before": "commands={CLI_QUICK_SETUP.split",
+      "after": "commands={CLI_HOST_SETUP.split",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.static": {
+      "kind": "document",
+      "path": "apps/web/blog/landing-prerender.mjs",
+      "before": "renderTerminal(CLI_QUICK_HOSTS, CLI_QUICK_SETUP.split",
+      "after": "renderTerminal(CLI_QUICK_HOSTS, CLI_HOST_SETUP.split",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.mac-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Vapor-${MAC_VERSION}-macos.dmg",
+      "after": "Vapor-${MAC_VERSION}.zip",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "home.redirect": {
+      "path": "apps/web/src/worker.ts",
+      "before": "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
+      "after": "https://raw.githubusercontent.com/vaportown/vapor/stale/scripts/install.sh",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.install-path": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "INSTALL_DIR=\"${VAPOR_INSTALL_DIR:-$HOME/.local/bin}\"",
+      "after": "INSTALL_DIR=/tmp/bin",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "expectBroken": [
+        "cli.quick-install"
+      ]
+    },
+    "home.shell": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export PATH=\"$HOME/.local/bin:$PATH\"",
+      "after": "export PATH=\"$HOME/bin:$PATH\"",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "expectBroken": [
+        "cli.quick-install"
+      ]
+    },
+    "home.order": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "${INSTALL.cliShort}\n${LOCAL_BIN_PATH}\nvapor daemon install",
+      "after": "${INSTALL.cliShort}\nvapor daemon install\n${LOCAL_BIN_PATH}",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "readme.forum": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "published Forum troubleshooting threads",
+      "after": "public Forum troubleshooting threads",
+      "expect": []
+    },
+    "readme.music": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "WebGL 2 score desk",
+      "after": "WebGL 2 score editor",
+      "expect": []
+    },
+    "readme.vlint": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "pixel-diff visual regression",
+      "after": "pixel-diff UI checks",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "readme.routing": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "routing.toml` dispatch rules",
+      "after": "routing.toml` menu rules",
+      "expect": [
+        "rex.rules"
+      ]
+    },
+    "readme.skills": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "npx skills add vaportown/vaportown",
+      "after": "npx skills add vaportown/new",
+      "expect": [
+        "tools.skills"
+      ]
+    },
+    "readme.field": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "built-in project threads",
+      "after": "built-in conversations",
+      "expect": [
+        "work.field"
+      ]
+    },
+    "vlint.version-page": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "VLINT_VERSION = \"0.9.2\"",
+      "after": "VLINT_VERSION = \"0.9.3\"",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.version-source": {
+      "repository": "vlint",
+      "path": "package.json",
+      "before": "\"version\": \"0.9.2\"",
+      "after": "\"version\": \"0.9.3\"",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.release-url": {
+      "path": "package.json",
+      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.2/vaportown-vlint-0.9.2.tgz",
+      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "vlint.remeasure-width": {
+      "before": "sizer.clientWidth || innerWidth) === width",
+      "after": "sizer.clientWidth || innerWidth) >= width",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.remeasure-attempts": {
+      "before": "if (attempt > 0) throw new Overdue",
+      "after": "if (attempt > 3) throw new Overdue",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.remeasure-retry": {
+      "before": "await snapshot();\n              inspection = await measure();",
+      "after": "await snapshot();\n              void inspection;",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.recapture-outline": {
+      "before": "observation.outline = [];",
+      "after": "observation.outline = observation.outline;",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.late-scope": {
+      "before": "if (missingScope !== undefined) add(\"expect\",",
+      "after": "if (missingScope === undefined) add(\"expect\",",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.busy-summary": {
+      "before": "Requests stayed open",
+      "after": "Requests ended",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ],
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "kind": "document"
+    },
+    "vlint.delivery-map-image": {
+      "before": "\"image\": \"delivery.png\"",
+      "after": "\"image\": \"estimate.png\"",
+      "expect": [
+        "tools.vlint.journeys",
+        "tools.vlint.receipt"
+      ],
+      "path": "apps/web/public/examples/receipt.journeys.json",
+      "expectBroken": []
+    },
+    "vlint.delivery-map-schema": {
+      "before": "\"version\": 1",
+      "after": "\"version\": 2",
+      "expect": [
+        "tools.vlint.journeys",
+        "tools.vlint.receipt"
+      ],
+      "path": "apps/web/public/examples/receipt.journeys.json",
+      "expectBroken": [
+        "tools.vlint.journeys"
+      ]
+    },
+    "vlint.delivery-map-name": {
+      "before": "\"delivery\": {",
+      "after": "\"estimate\": {",
+      "expect": [
+        "tools.vlint.journeys",
+        "tools.vlint.receipt"
+      ],
+      "path": "apps/web/public/examples/receipt.journeys.json",
+      "expectBroken": [
+        "tools.vlint.journeys"
+      ]
+    },
+    "vlint.delivery-map-space": {
+      "before": "\"delivery\": {",
+      "after": "\"delivery\":    {",
+      "expect": [
+        "tools.vlint.receipt"
+      ],
+      "path": "apps/web/public/examples/receipt.journeys.json",
+      "expectBroken": []
+    },
+    "vlint.recapture-control": {
+      "before": "eventsource: \"an event stream\"",
+      "after": "eventsource: \"a stream\"",
+      "expect": [],
+      "path": "src/observe.ts",
+      "repository": "vlint",
+      "expectBroken": []
+    },
+    "vlint.busy-retry-doc": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "during both measurements, vlint skips the contrast check",
+      "after": "during either measurement, vlint reports contrast",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.limits"
+      ]
+    },
+    "vlint.finding-title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VlintPage.tsx",
+      "before": "What the 27 findings mean",
+      "after": "What the 28 findings mean",
+      "expect": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.finding-count": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-nav.ts",
+      "before": "27 vlint findings",
+      "after": "26 vlint findings",
+      "expect": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.finding-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "{ kind: \"document\", summary:",
+      "after": "{ kind: \"page-status\", summary:",
+      "expect": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.finding-contrast": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "4.5:1 for ordinary text or 3:1",
+      "after": "3:1 for ordinary text or 4.5:1",
+      "expect": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.finding-overlay": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "const overlay = vite ?? next ?? webpack;",
+      "after": "const overlay = vite ?? next;",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
+    },
+    "vlint.finding-touch": {
+      "repository": "vlint",
+      "path": "src/config.ts",
+      "before": "tapTarget: config.tapTarget ?? 24,",
+      "after": "tapTarget: config.tapTarget ?? 32,",
+      "expect": [
+        "tools.vlint",
+        "tools.vlint.findings"
+      ],
+      "expectBroken": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.finding-counted": {
+      "repository": "vlint",
+      "path": "src/observe.ts",
+      "before": "if (message.type() !== \"error\") return;",
+      "after": "if (message.type() === \"error\") return;",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
+    },
+    "vlint.finding-nonrule": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (boxes.length >= 800) return;",
+      "after": "if (boxes.length >= 700) return;",
+      "expect": [],
+      "expectBroken": []
+    },
+    "vlint.finding-guide-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Which widths or strings break the layout?",
+      "after": "Where does the layout break?",
+      "expect": []
+    }
+  }
+}
