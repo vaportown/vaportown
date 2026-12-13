@@ -17,6 +17,8 @@ import {
   HOST_STATUS_EXAMPLES,
   HOST_STATUS_NOTE,
   LAND_MERGE,
+  LAND_MERGE_COMMAND,
+  LAND_TARGET_NOTE,
   LAND_WATCH,
   REX_DISPATCH,
 } from "../data/terminal-examples";
@@ -82,8 +84,8 @@ const COMMANDS = [
     `${LAND_WATCH} Omitting --no-merge on a new watch can authorize a merge. Run vapor land --forges to check support.`,
   ],
   [
-    "vapor land --merge [--method <strategy>]",
-    `${LAND_MERGE} Choose squash (default), merge, or rebase where supported.`,
+    `${LAND_MERGE_COMMAND} [--method <strategy>]`,
+    `Pass the full URL after approval. Choose squash (default), merge, or rebase where supported.`,
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
@@ -344,7 +346,7 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Watch a build</h3>
               <p>{LAND_WATCH} Run <code>vapor land --no-merge</code> to follow checks without authorizing a merge.</p>
-              <p>{LAND_MERGE} To do so, run <code>vapor land --merge</code>.
+              <p>{LAND_MERGE} <code>{LAND_MERGE_COMMAND}</code>.
                 Add <code>--method</code> to that command to choose squash (default), merge, or rebase where supported.</p>
             </article>
             <article className="col-card">
@@ -363,6 +365,7 @@ export function HarnessPage() {
 
           <p>
             A new watch without <code>--no-merge</code> can authorize a merge.
+            {LAND_TARGET_NOTE}
             Check how your forge handles <code>--method</code>. On Bitbucket Cloud and CodeCommit,{" "}
             <code>rebase</code> asks for a fast-forward.
           </p>

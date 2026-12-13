@@ -18,7 +18,7 @@ export const FORGE_COVERAGE = [
     prs: "Find merge requests by group or author, including nested projects.",
     auth: "GITLAB_TOKEN or GL_TOKEN",
     host: "GITLAB_HOST",
-    land: "Read pipeline jobs and request a merge when they pass. The method controls the squash flag.",
+    land: "A failed job with allow_failure counts as passing. Request a merge when the pipeline succeeds. The method controls the squash flag.",
   },
   {
     forge: "Bitbucket Cloud and Data Center",

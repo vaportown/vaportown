@@ -31,7 +31,9 @@ https://gitlab.example.org/team/platform/api/-/merge_requests/42
 
 A parser that expects an owner and a repository would lose part of that path. Even a correctly parsed number can mean something different elsewhere. Gerrit keeps one change number while contributors upload successive patch sets. Its submit endpoint can address a specific revision.
 
-Vapor keeps the review identity for the lifetime of the watch. When the head changes, the daemon starts evaluating the new revision. On a service that accepts a commit ID with the merge request, it can also tell the server which revision it intended to merge.`,
+There’s a second place to check the identity. What key does the watcher store? The [local watch in 0.7.25](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-store/src/landings.rs#L291-L343) uses the machine running Vapor, the repository path, and the change number. The forge hostname is absent. If a GitHub pull request and a GitLab merge request are both number 42 in \`team/api\`, a second registration on that machine can join the first watch. [Cancellation by URL](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/land_cli.rs#L589-L609) also looks up the path and number. Manage those overlapping reviews directly on their forges.
+
+When the head changes, the daemon starts evaluating the new revision. On a service that accepts a commit ID with the merge request, it can also tell the server which revision it intended to merge.`,
   },
   {
     id: "two-reads",
@@ -78,6 +80,8 @@ Move the push one step later, after the second read. Both reads say A. The clien
     body: `A forge can return one successful job while it’s registering a second. How long should the watcher wait?
 
 In this release the [GitHub adapter](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/landing.rs#L285-L302) can supply required check names. A missing required result holds the change. A skipped result can satisfy a named check, so be careful which workflows your repository permits to skip. The other adapters return no required names to the decision code, even when the server has a policy of its own.
+
+Consider a GitLab pipeline with a required compiler and an experimental linter. Both fail. Which job blocks the merge? If the linter has [\`allow_failure: true\`](https://docs.gitlab.com/ci/yaml/#allow_failure), the [adapter](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L580-L608) counts its failure as a pass. The compiler failure blocks Vapor’s request. Cancel the linter instead of letting it fail and its cancellation blocks the request too.
 
 Without that list, Vapor considers workflow checks that haven’t been skipped. If there are none, it considers other checks that haven’t been skipped. It needs the same nonempty set of names to finish successfully twice in a row. Here’s the sequence from a [test of the fallback](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/landing.rs#L1418-L1454) on one revision.
 
@@ -169,11 +173,13 @@ For a session with one active watch, \`vapor land --cancel\` stops it. If Vapor 
   {
     id: "authorizing-a-merge",
     label: "Who gave permission to merge?",
-    body: `Suppose the author starts a watch with \`--no-merge\`. A reviewer in a second session runs \`vapor land\` on the same pull request. Both sessions follow one [registration on the host](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-store/src/landings.rs#L299-L342). It stays in watch mode.
+    body: `The author starts a watch with \`--no-merge\`. A reviewer in a second session runs \`vapor land\` on the same pull request. Both sessions follow one [registration on the host](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-store/src/landings.rs#L299-L342). It stays in watch mode.
 
 A **new** registration behaves differently. Running \`vapor land\` by itself can authorize a merge as soon as the conditions pass. Use \`--no-merge\` each time you want to observe.
 
-Once you have approval to merge, \`vapor land --merge --method squash\` lets the running watch proceed in place. The first flag grants permission. The second chooses the method. Choosing a method alone cannot upgrade a watch. A request with \`--no-merge\` and \`--method\` together is invalid.
+The target matters as much as the flag. Say you watch a GitLab merge request, then switch to a branch with a GitHub pull request. After approval, pass the full URL of the reviewed change to \`vapor land --merge <url> --method squash\`. Omitting the target makes Vapor [look up the current branch](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/land_cli.rs#L281-L305) with [\`gh pr view\`](https://cli.github.com/manual/gh_pr_view), which can select the GitHub pull request instead.
+
+Only \`--merge\` can upgrade a watch. The \`--method\` flag tells Vapor how to merge once it has permission. The CLI rejects \`--no-merge\` and \`--method\` together.
 
 Keep two decisions separate in a review tool. An operator can grant permission to merge a pull request that follows future pushes. A reviewer may have approved only a particular revision. If a new push should invalidate an approval, configure the forge to enforce that rule.`,
   },

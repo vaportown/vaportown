@@ -57,7 +57,9 @@ test("session examples distinguish the CLI and host versions and include the dis
   const land = harness.split("\n").find((line) => line.includes("vapor land --no-merge"))!;
   assert.match(land, /after pushing/i);
   assert.match(land, /Vapor session/);
-  assert.match(land, /vapor land --merge.+--method/);
+  assert.match(land, /vapor land --merge <url>.+--method/);
+  assert.match(land, /pull request on the current branch/);
+  assert.match(land, /share one local watch/);
   assert.ok(land.includes(CLI_VERSION));
 });
 
