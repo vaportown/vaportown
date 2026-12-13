@@ -31,6 +31,18 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     const state = await snapshot;
     assert.equal(JSON.stringify(state).includes("/private/auth"), false);
     assert.equal((state.accounts as Array<Record<string, unknown>>)[0]!.host_id, "mac1");
+    const account = "/api/relay/v1/accounts/account";
+    assert.equal((await request(account + "?host_id=mac1&hostId=mac1&force=true", "phone-token", { method: "DELETE" })).status, 400);
+    assert.equal((await request(account + "/unhold?host_id=", "phone-token", { method: "POST" })).status, 400);
+    const incomingHold = messageWhere(agent, event => event.type === "rpc_request");
+    const holding = request(account + "/hold?host_id=mac1", "phone-token", {
+      method: "POST", body: JSON.stringify({ reason: "Review", until_secs: 1700000000 }),
+    });
+    const hold = await incomingHold;
+    assert.equal(hold.path, "/v1/accounts/account/hold");
+    assert.deepEqual(hold.body, { reason: "Review", until_secs: 1700000000 });
+    agent.send(JSON.stringify({ type: "rpc_response", request_id: hold.request_id, status: 200, body: { ok: true } }));
+    assert.equal((await holding).status, 200);
     const rpc = messageWhere(agent, (event) => event.type === "rpc_request");
     const focused = request("/api/relay/v1/tasks/task/focus?host_id=mac1", "phone-token", { method: "POST" });
     const command = await rpc; assert.equal(command.path, "/v1/tasks/task/focus");
