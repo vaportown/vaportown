@@ -1,10 +1,13 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+// Use one verified version for the setup script, its app selection, and the disk image.
+export const MAC_VERSION = "0.14.30";
+
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
   cumulus: "brew install vaportown/tap/cumulus",
-  mac: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/main/scripts/install.sh | sh -s -- --with-vapor",
+  mac: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh | sh -s -- --version ${MAC_VERSION} --with-vapor`,
   cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
   cliShort: "curl -fsSL https://vapor.town/install.sh | sh",
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
@@ -39,6 +42,9 @@ export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
 ${HOST_FIRST_RUN}`;
 
 export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
+
+// claim[mac.install]
+export const MAC_INSTALL_NOTE = "Sign in to your coding agent before you start. The commands below install the app and CLI, start the local service, and import your sign-ins. Vapor for Mac includes Vapor Browser.";
 
 // claim[mac.install]
 export const MAC_FIRST_RUN = "On a new Mac, open Vapor and choose Install in Terminal to add the CLI and start the service. If no harnesses appear after you connect, choose Find on this Mac to import your logins.";
@@ -79,9 +85,9 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.26";
-export const MAC_VERSION = "0.14.28";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.25";
+export const MAC_CLI_VERSION = "0.7.26";
+export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.7.1";
 // claim[tools.cumulus.install]

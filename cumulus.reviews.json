@@ -32,8 +32,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Browser 0.9.2, WebKitEngine.swift:484 and README.md:10,59. The native app creates a WKWebView. The release excludes Chrome-only pages, extensions, and DevTools performance traces. Compared the Mac prerequisites in the skills guide with scripts/install.sh.",
-    "fingerprint": "2b069ea14fe8d6e2535dd16ceff6c343255e12fcb45fb3d3ce6dad8f7ac9edf6"
+    "evidence": "Inspected the arm64 Browser 0.9.2 app and its macOS 14 minimum. The separate installer puts the app in ~/Applications and the CLI link in ~/.local/bin by default. Verified the agent setup preview and the edited skill guard with disposable profiles. Service installation has its own step. The browser guide separates this path from opening the bundled helper with Command-Shift-B.",
+    "fingerprint": "59c917ad1aa6cef7f16a0dd5cb54d8c65ad3fe389f7bca9cc4e7348bc0a65c2a"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 (09db94e). The extracted release functions passed 216 launch parser combinations and default and explicit modes for all three clients. Only Codex added the nested Git root, and it excluded a home ancestor. Review records a recommendation and Off suppresses judgments. A session switch invalidated outstanding answers in all 512 eight-step toggle histories. Compared the pinned parser ranges with the startup examples after the guide update. The two moved approval links resolve to the same code in the release.",
-    "fingerprint": "1e0b38714d64a0e695d8f2096eefad18c7dc5e10017ef78fe4a13474c1e57467"
+    "evidence": "Verified the first Claude example passes --no-auto-approve, --approvals off, and --permission-mode default. The 0.7.26 parser accepts these together. The underlying 09db94e review covered 216 parser combinations across the three clients. Only Codex added the nested Git root and excluded a home ancestor. Review records a recommendation. Off suppresses judgments. The directory check and the permission policy have separate controls. Replayed the Mac 0.14.30 session approval tests.",
+    "fingerprint": "917a4caf3ad4373906ef0ef1f7027335bcf6948555e6201fe07b6588a9d6fb26"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 09db94e I traced both Mac menu actions to the selected host and the daemon through plugin selection, the sign-in and enrollment checks, the journal, and the usage refresh after submission. The background check leaves the offer unused. The menu can submit it. In isolated Rust tests, 70,008 threshold inputs confirmed at least 98% weekly use with more than 24 hours left. Among 180 synthetic pages, only the matching sign-in and a single eligible control on the usage page passed. No offer was redeemed.",
-    "fingerprint": "cc5ccc394e0ff89cfbac74cf41e6fc7f5cf7b55612a0be243f90e45642826bc1"
+    "evidence": "At 09db94e the background probe requires at least 98% weekly use and more than 24 hours left. It leaves the offer unused. The Mac 0.14.30 local and peer actions can both submit a request. Checked the selected host, harness identity, login, and enrollment revision with synthetic fixtures. The daemon prefers a runnable plugin and otherwise has a built-in path. The guide cites the archived e91a082 helper separately. Verified the journal before submission and the usage check afterward. No live claim or sign-in.",
+    "fingerprint": "b661325e83f8b173b44cb96e7322ebada9e105510f679b55eb89944bb95be700"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed Apple silicon CLI printed 0.7.26 and listed claude, codex, agy, tui, and doctor --json. The four parser selections match 0.7.25. Direct launches pass the client arguments to the named provider. The homepage, Download, and getting started examples put the default installation directory on PATH before invoking Vapor. Import precedes the status check. The no-argument branch in Vapor 0.7.26 returns Command::Tui. The HTML and Markdown getting started examples name the terminal UI.",
-    "fingerprint": "b96d60659d2f57f6122624dbc6ac4f85abe1d93be53cae13c91e7115943df492"
+    "evidence": "The 0.7.26 binary reports the release, lists tui and doctor --json, and accepts claude, codex, and agy. With an empty test home each named the requested client before refusing a launch with no eligible harness. Compared registration and pass-through flags with the getting-started page and the commands copied from the app page.",
+    "fingerprint": "43b32648fae087f3581904187bf49e9cf381556e899d4081b6f9beb6c0e3206d"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.26 terminal maps 3 to a read-only Forum view. In the Mac 0.14.28 and phone sources, replying and answering take separate paths. The Mac decision choice precedes Answer. In two stores a second work item for db/rollback.sql reported the first item for db/ but db-old did not. Both writers could edit the file. Only the holder on the issuing host could extend the claim. Renewal after five seconds extended the deadline by five seconds. A shorter request was refused. In the session replay the terminal loaded the selected project. Checked the shared note in both renderings and the receipt after expiry.",
-    "fingerprint": "ebba713245d2444f5a1bd38210335f1e2ade559473572a17f9cabc7f2595715c"
+    "evidence": "The 0.7.26 terminal opens the read-only Forum view on 3. Mac 0.14.30 and the phone source separate a reply from selecting and submitting an answer. Ran the Mac Forum tests. In two stores, db/ overlapped db/rollback.sql and excluded db-old. Both writers could edit the file. Only the holder on the issuing host extended the claim. Renewal after five seconds moved the deadline by five seconds. A shorter request was refused.",
+    "fingerprint": "d068877bff529ce9546381a53d4de17176ed2a4a31b9d5e9057c065d00f9d36f"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All four Vapor 0.7.26 archive digests matched the signed release list. The installer matches 0.7.25 and selects Apple silicon macOS, Linux x86-64 with GNU or musl, or Linux ARM64 with musl. It has no native Windows target. The desktop service uses a LaunchAgent. The Linux guidance distinguishes a systemd user session from running the foreground daemon. The getting started table lists Apple silicon, Linux x86-64, and Linux ARM64. These match the installer targets including both Linux x86-64 variants.",
-    "fingerprint": "568f38bda8f114aa43679cb8f188528a402db749cf3dd2906ee14393019b6191"
+    "evidence": "The four 0.7.26 releases and installer targets cover Apple silicon, x86-64 Linux with GNU or musl, and ARM64 Linux with musl. Verified archive digests. Windows access uses SSH to a supported host. Read the separate Mac and standalone CLI steps in the getting-started guide and compared the installer versions.",
+    "fingerprint": "c820301ee51e68e1a699f841e9aaa16197d04d07caefd1f0eb3356b13ee2b22f"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -392,8 +392,8 @@
   "hooks.claude": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The synchronous hook reference agrees with the isolated script. PreToolUse blocked the exact probe with exit 2 and let the control through. PostToolUse reported malformed JSON. Stop requested a retry and the repeated Stop exited successfully. Neither probe command executed.",
-    "fingerprint": "e751af6bdea8c6b78b82b1c222de4c66ee395c011419a3ce5d62bd89ae573704"
+    "evidence": "Compared the synchronous Claude Code hook contract with both template formats and ran the isolated scripts. PreToolUse returned 2 for the named probe and let the control through. PostToolUse reported malformed JSON. A repeated Stop finished successfully. The fixture resolves the temporary directory before granting Node access to the two files. Neither proposed command ran.",
+    "fingerprint": "b08fa9adf5960c1f91169efc6b0ab27b5707f735fe53fd8146f35a6ab5fa06ad"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -422,14 +422,14 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.28 bundles Browser 0.9.1 build 19, arm64, minimum macOS 14. The nested bundle matches the release manifest and the helper archive digest. The View menu and Command-Shift-B use the same open action. Both download formats describe the standalone installation separately. The standalone release is 0.9.2.",
-    "fingerprint": "ff24765e86a2d32ac5bfe93065daa87ace813b82bcfa3b379551efab3e1b4867"
+    "evidence": "Verified the 0.14.30 ZIP signature, the nested team signature, and the release manifest for Browser 0.9.2 build 20. The helper is arm64 with a macOS 14 minimum. Its release SHA-256 starts with 347865b452a9. The View menu and Command-Shift-B open the same app. Ran the key chord and Browser open tests and compared the guide with the standalone path. An independent version change in the manifest fails the site check.",
+    "fingerprint": "9095e1cb6667d92343e6531ef3fa9c314c8c2d5c885a11596f576c12e30c327f"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Checked the signed 0.14.28 ZIP, bundle minimum of macOS 14, DMG redirect, and Apple silicon download card. With --with-vapor the installer uses its own v0.7.25 default unless the caller selects a release. The independent CLI link targets 0.7.26. The start option applies only to a new host. The browser journey followed the Mac and CLI choices at both widths. An installed local service offers Start Service. A missing one offers Install in Terminal. The first local snapshot can trigger import. Once connected, setup shows Find on this Mac for zero enrolled harnesses. It can offer Open Harnesses for a review. Both zero-count guards and the automatic import reopened this review. The neighboring Rex download label stayed quiet.",
-    "fingerprint": "cb017277e90645e086673e4bbce52be7159918b4265d7af700d6acdc506da7b8"
+    "evidence": "Verified both 0.14.30 archive digests and the signed Mac ZIP. The Apple silicon setup requires macOS 14. Compared the raw script with a45d3871, the --version argument with the disk image tag, and both host pins with 0.7.26. Ran the tagged installer with the signed archive, a temporary app folder, and a simulated service. Only the fresh host requested daemon install. A matching pair skipped it and a partial pair stopped. The copy button and Markdown give the same commands. Setup can import logins on its first local snapshot. Both setup views offer Find on this Mac for zero enrolled harnesses. Verified the onboarding fixtures, Install in Terminal for a missing host, and Start Service for a stopped service.",
+    "fingerprint": "cae9ead3c3cbc145a42cb988d9a52a7c340b769790d73240490e54c727245b08"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -446,8 +446,8 @@
   "mac.recovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At Mac 0.14.28 a saved launch ID selects Check launch. The lookup uses the original host and request. Without an ID, a known failure selects Retry and a request that may yet start selects Send again. Edit draft returns to the composer. Ran the tagged pending dispatch, disk recovery, and timeout tests, including changed connections and late replies. Confirmed these actions in the built guide and its Markdown.",
-    "fingerprint": "aca313d195ea1dd26db63ff8cf5a4c1aa5215a6809b277b179344ec05d242183"
+    "evidence": "Compared the 0.14.30 pending dispatch model, detail view, disk storage, and timeout fixtures with the guide. A launch ID selects Check launch against the original host and request. Without an ID a known failure selects Retry. If the request could yet start, the action is Send again. Edit draft returns to the composer. Ran the dispatch, late reply, connection change, and recovery tests.",
+    "fingerprint": "381ee9f098f7083f7378691943c4519106d27be1dd4bb73d33adbf5419bd82e5"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -458,8 +458,8 @@
   "mac.transport": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.28 pins the app core from d63828e, the 0.7.25 host source. The native transport selects eligible requests. Its Rust client offers X25519MLKEM768 first. All five TLS tests passed, including the hybrid handshake and fallback to X25519. The Swift relay and catalog set a TLS 1.3 minimum. The article keeps its dated 0.14.27 example and makes no inference about a deployed connection.",
-    "fingerprint": "abf2ee7cdadba6e483bcd16d47d7d60650d87c6d7839a899c540cfa051527aff"
+    "evidence": "The 0.14.30 manifest pins app core 09db94e0 from Vapor 0.7.26. Inspected the native request filter, Rust provider order, and Swift relay and catalog configurations. Both Swift paths set TLS 1.3 as the minimum. The Rust handshake tests negotiated X25519MLKEM768 and exercised X25519 fallback. The article retains its dated 0.14.27 example and makes no claim about a particular deployed connection.",
+    "fingerprint": "c41156d62177fb78dbf1065c2ad03c022c12a2a2dfedba5425534247e52cf40a"
   },
   "mcp.context": {
     "assessment": "supported",

@@ -45,7 +45,8 @@ export function verifyMonthlyOffer(html, monthly) {
   assert.equal(Number(units + fraction.padEnd(2, "0")), monthly.amountCents, "Vapor Pro price in homepage JSON-LD");
 }
 
-// The Mac installer can pin an older CLI. Read each declaration as data
+// The Mac installer and app can pin different releases from the standalone tools.
+// Read each declaration as data
 // and count assignments separately so a second, computed override also fails.
 export function verifyMacBundlePin(root, macSource) {
   const release = /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/;
@@ -56,12 +57,19 @@ export function verifyMacBundlePin(root, macSource) {
       "Expected one literal release for " + name + " in " + path);
     return value;
   }
-  const site = literal(join(root, "apps/web/src/data/product.ts"), "MAC_CLI_VERSION",
+  const product = join(root, "apps/web/src/data/product.ts");
+  const site = literal(product, "MAC_CLI_VERSION",
     /\b(?:const|let|var)\s+MAC_CLI_VERSION\b|\bMAC_CLI_VERSION\s*[:=]/g,
     /(?:^|\n)export const MAC_CLI_VERSION = "([\d.]+)";(?=\r?\n|$)/);
   const installer = literal(join(macSource, "scripts/install.sh"), "VAPOR_PINNED_RELEASE",
     /\bVAPOR_PINNED_RELEASE\s*[:+]?=/g, /(?:^|\n)VAPOR_PINNED_RELEASE="v([\d.]+)"(?=\r?\n|$)/);
   assert.equal(site, installer, "MAC_CLI_VERSION " + site + " differs from the Mac installer's VAPOR_PINNED_RELEASE v" + installer);
+
+  const browser = literal(product, "MAC_BROWSER_VERSION",
+    /\b(?:const|let|var)\s+MAC_BROWSER_VERSION\b|\bMAC_BROWSER_VERSION\s*[:=]/g,
+    /(?:^|\n)export const MAC_BROWSER_VERSION = "([\d.]+)";(?=\r?\n|$)/);
+  const manifest = JSON.parse(readFileSync(join(macSource, "Resources/Builtins/browser-release.json"), "utf8"));
+  assert.equal(browser, manifest?.version, "MAC_BROWSER_VERSION differs from the helper in browser-release.json");
 }
 
 // Check the documented tab-first form without running any command from a page.

@@ -19,19 +19,51 @@ function fixture(t: TestContext) {
   mkdirSync(scripts, { recursive: true });
   const product = (text: string) => writeFileSync(join(data, "product.ts"), text);
   const installer = (text: string) => writeFileSync(join(scripts, "install.sh"), text);
-  return { root, product, installer, check: () => verifyMacBundlePin(root, mac) };
+  const helpers = join(mac, "Resources/Builtins");
+  mkdirSync(helpers, { recursive: true });
+  const manifest = (data: object) => writeFileSync(join(helpers, "browser-release.json"), JSON.stringify(data));
+  return { root, product, installer, manifest, check: () => verifyMacBundlePin(root, mac) };
 }
 
 const version = fc.tuple(fc.nat(999999999), fc.nat(999999999), fc.nat(999999999)).map((v) => v.join("."));
 const declaration = (release: string) => 'export const MAC_CLI_VERSION = "' + release + '";';
 const pin = (release: string) => 'VAPOR_PINNED_RELEASE="v' + release + '"';
 
+const browserDeclaration = (release: string) => 'export const MAC_BROWSER_VERSION = "' + release + '";';
+
+it("checks the nested Browser against the Mac manifest even when the standalone version differs", (t) => {
+  const { product, installer, manifest, check } = fixture(t);
+  const cli = "0.7.26";
+  const site = (browser: string) => [declaration(cli), browserDeclaration(browser)].join("\n");
+  installer(pin(cli));
+  product(site("0.9.2"));
+  assert.throws(check, /browser-release\.json/);
+  fc.assert(fc.property(version, version, (bundled, standalone) => {
+    fc.pre(bundled !== standalone);
+    manifest({ version: bundled });
+    product(site(bundled) + '\nexport const BROWSER_VERSION = "' + standalone + '";');
+    check();
+    product(site(standalone));
+    assert.throws(check, /MAC_BROWSER_VERSION/);
+    product(site(bundled) + "\n" + browserDeclaration(bundled));
+    assert.throws(check, /MAC_BROWSER_VERSION/);
+    product(declaration(cli));
+    assert.throws(check, /MAC_BROWSER_VERSION/);
+  }), { numRuns: 40 });
+  product(site("0.9.2"));
+  for (const invalid of [{}, { version: ["0.9.2"] }, { version: "v0.9.2" }]) {
+    manifest(invalid);
+    assert.throws(check, /MAC_BROWSER_VERSION/);
+  }
+});
+
 it("compares the Mac installer's default with the site independently of the standalone CLI", (t) => {
-  const { root, product, installer, check } = fixture(t);
+  const { root, product, installer, manifest, check } = fixture(t);
+  manifest({ version: "0.9.2" });
   const marker = join(root, "ran");
   fc.assert(fc.property(version, version, fc.constantFrom("\n", "\r\n"), (bundled, standalone, eol) => {
     fc.pre(bundled !== standalone);
-    product(['export const CLI_VERSION = "' + standalone + '";', declaration(bundled)].join(eol));
+    product(['export const CLI_VERSION = "' + standalone + '";', declaration(bundled), browserDeclaration("0.9.2")].join(eol));
     installer(["#!/bin/sh", "set -eu", pin(bundled), 'VAPOR_TAG="$VAPOR_PINNED_RELEASE"', 'touch "' + marker + '"'].join(eol));
     check();
     assert.equal(existsSync(marker), false);

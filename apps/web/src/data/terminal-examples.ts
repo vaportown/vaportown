@@ -52,7 +52,7 @@ export const CLI_DOCTOR_NOTE = "Check vapord, Rex, and Vapor Browser. Read the s
 export const HOST_STATUS_NOTE = "If the tunnel closes, the list can come from this machine even when the status says online. Confirm the list on the other host before relying on it. Press Ctrl+C in the first terminal to close the tunnel. Sign in separately on each host where you start clients.";
 
 export const CLI_STATUS_COMMANDS = ["vapor --version", "vapor daemon status"] as const;
-export const CLI_VERSION_NOTE = `These examples use CLI and host ${CLI_VERSION}. With --with-vapor, the Vapor for Mac ${MAC_VERSION} installer defaults to ${MAC_CLI_VERSION} for both.`;
+export const CLI_VERSION_NOTE = `These examples use CLI and host ${CLI_VERSION}. The Vapor for Mac ${MAC_VERSION} installer selects ${MAC_CLI_VERSION} for both when you pass --with-vapor.`;
 export const CLI_FIRST_SESSION = "vapor claude --no-auto-approve --approvals off --permission-mode default";
 export const CLI_LAUNCH_NOTE = `On a direct launch with CLI and host ${CLI_VERSION}, the client you name starts first. Default settings can approve the working directory and enable automatic permission review.`;
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_VERSION, MAC_BROWSER_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -439,7 +439,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       );
       const macDmgRes = await worker.fetch(new Request("https://vapor.town/download/mac.dmg"), env);
       assert.equal(macDmgRes.status, 302);
-      assert.match(macDmgRes.headers.get("location") ?? "", /\/Vapor-.*-macos\.dmg$/);
+      assert.equal(macDmgRes.headers.get("location"),
+        `https://github.com/vaportown/vapor-mac/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`);
+
+      const macSetup = `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host`;
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
@@ -447,11 +450,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/forum", WORK.field, "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision", "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
         ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
         ["/harness", "`vapor sessions`", "`vapor harness claim-reset <id>`", "Check your usage after submitting a request"],
-        ["/download", "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
+        ["/download", macSetup, "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
         ["/docs/mac-app", "Check launch", "Edit draft", "Send again", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
-        ["/docs/getting-started", WORK.field, "Add harness", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
+        ["/docs/getting-started", macSetup, WORK.field, "Add harness", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Claim reset", "Check reset via", "Claim reset via", "Reset claimed"],
-        ["/docs/vapor-browser", "0.14.28 includes Browser 0.9.1", ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
+        ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Share and send", "Vapor Pro Cloud Relay", "requires access to the iOS test build"],
         ["/docs/remote-and-mobile-coding-agents", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],

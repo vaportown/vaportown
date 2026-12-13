@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
@@ -50,7 +50,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         heading: "Install Vapor and open a session",
         paragraphs: [
           "On a new Apple silicon Mac with macOS 14 or later, sign in to Claude Code first. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
-          `After installation, run \`vapor --version\` to check the CLI. With \`--with-vapor\`, the Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}. The standalone CLI examples below use ${CLI_VERSION}. The first command for Claude Code leaves launch and permission prompts to you.`,
+          `The Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION} when you pass \`--with-vapor\`. Run \`vapor --version\` after setup to confirm. The Claude Code command below lets you answer permission prompts yourself.`,
         ],
         codeBlocks: [
           {
@@ -79,7 +79,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "install",
         heading: "Linux, Cargo, and supervision flags",
         paragraphs: [
-          "The CLI runs on Linux x86-64 and ARM64 and on Apple silicon Macs. To run a host without the desktop app, install a LaunchAgent on macOS or use a systemd user service on Linux.",
+          `The standalone CLI examples below use ${CLI_VERSION}. They work on Linux x86-64 and ARM64 hosts and on Apple silicon Macs. To run a host without the desktop app, install a LaunchAgent on macOS or use a systemd user service on Linux.`,
         ],
         codeBlocks: [
           {
@@ -520,7 +520,8 @@ vapor doctor` },
         id: "install-browser",
         heading: "Install and launch",
         paragraphs: [
-          "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. In the Vapor for Mac panel, press ⌘⇧B or choose Open VaporBrowser in the View menu. Vapor for Mac 0.14.28 includes Browser 0.9.1. The commands below install the standalone app.",
+          `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}. To open it, press ⌘⇧B in the panel or choose Open VaporBrowser in the View menu.`,
+          "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Use the commands below if you want a separate installation.",
           "The standalone installer puts VaporBrowser.app in ~/Applications and links `vapor-browser` in ~/.local/bin by default.",
           "Open Vapor Browser from ~/Applications to see your browsing history. Choose a request under Needs you to finish a step in the agent’s tab.",
           BROWSER_INSTALL_NOTE,
