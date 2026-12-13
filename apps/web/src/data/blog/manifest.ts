@@ -13,8 +13,8 @@ export interface BlogNavItem {
 
 export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
   slug: "subscription-yield-measured-locally",
-  title: "How much usage a coding agent subscription actually buys",
-  dek: "A living field record comparing 1.90 million local Claude Code, Codex, and Antigravity calls against SemiAnalysis's modeled subscription ceilings.",
+  title: "Claude Code vs. Codex vs. Antigravity: measured usage limits",
+  dek: "Compare Claude Ultra, ChatGPT Pro, and Google AI Ultra usage limits against 1.90 million local coding calls and SemiAnalysis ceilings.",
   category: "Token economics",
   publishedAt: "2026-12-13",
   readingMinutes: 6,

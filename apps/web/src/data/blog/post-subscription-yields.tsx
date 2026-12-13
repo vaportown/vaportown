@@ -13,6 +13,11 @@ This page is a living field record. We update the tables as we complete full wee
 
 const faqs: readonly BlogFaqItem[] = [
   {
+    question: "Is Claude Ultra or ChatGPT Pro worth $200 a month for coding?",
+    answer:
+      "If you hit weekly limits regularly, both plans delivered $7,400 to $9,100 per month in API-equivalent tokens in our local logs, or 37x to 46x the $200 fee. ChatGPT Pro Lite ($100) delivered 48x to 78x on Astra models.",
+  },
+  {
     question: "How is the 30-day API equivalent calculated from a weekly quota cycle?",
     answer:
       "We price every deduplicated model call inside a completed 0% to 100% weekly quota window at standard API list rates, then multiply the 7-day total by 30/7. No extra-usage billing or synthetic load generation is included.",
@@ -55,7 +60,7 @@ Three patterns stand out immediately. Claude Ultra tracks the SemiAnalysis numbe
     },
     {
       id: "claude-ultra-and-fable-cap",
-      label: "Claude Ultra and the 50% Fable weekly cap",
+      label: "Claude Code usage limits and the 50% Fable weekly cap",
       note: {
         term: "Deduplication",
         anchor:
@@ -70,7 +75,7 @@ The fourth Ultra harness ran Fable 5.2 exclusively. Its dedicated Fable weekly m
     },
     {
       id: "codex-cache-multiplier",
-      label: "Why Codex delivers more than twice the modeled multiplier",
+      label: "Codex usage limits and why cache hits double the multiplier",
       note: {
         term: "Cache dominance",
         anchor:
