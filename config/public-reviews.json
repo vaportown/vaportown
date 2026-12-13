@@ -548,8 +548,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Opened the guide at 320 px with JavaScript disabled. Both fallback links used the versioned 2.9.1 directory. The 17,731-byte score language guide and the 30,107-byte instrument and effects reference each matched the installed package byte for byte.",
-    "fingerprint": "18493fcb5c4977451058070028815fb2eb15201939a7cf7699d73e4028f720dd"
+    "evidence": "With JavaScript disabled at 320 px, both fallback links opened under the same directory for the installed 2.9.1 build. The 17,731-byte language guide and 30,107-byte instrument and effects reference matched the packaged files byte for byte. Repeated the check after rotating a lesson with Live score expanded.",
+    "fingerprint": "25c27ac60d71beb69eabae85606e10b3d27ba9ba7b25b5e234e6eaa804021c42"
   },
   "music.sharing": {
     "assessment": "supported",

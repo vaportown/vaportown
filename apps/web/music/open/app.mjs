@@ -278,7 +278,8 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   if (silent) {
     void pauseOwned();
     playback.text = null;
-    $('now').textContent = 'Nothing plays yet'; $('next').textContent = '';
+    $('now').textContent = 'Nothing plays yet';
+    $('next').textContent = $('next').title = '';
     editor(true);
     return true;
   }
@@ -925,7 +926,9 @@ function fit() {
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
     $('editor').style.setProperty('--editor-visible', Math.min(box.bottom, bottom) - Math.max(box.top, viewport.offsetTop) + 'px');
   }
-  const bottomEdge = phone && legend.height ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
+  const deck = $('deck-bar');
+  const firstControl = deck && !deck.hidden ? deck : document.querySelector('.transport-caption');
+  const bottomEdge = phone && legend.height ? legend.top : firstControl.getBoundingClientRect().top;
   mainEl.style.setProperty('--parts-bottom', Math.round(box.bottom - bottomEdge + 6) + 'px');
   roll.inset({
     top,
@@ -1110,9 +1113,6 @@ function start() {
   if (!initial || !open(initial, {recipe: given ? addressMix() : ''})) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
-  } else if (studioMode === 'piano-roll') {
-    $('keybox').hidden = false;
-    $('key').setAttribute('aria-expanded', 'true');
   } else if (studioMode === 'tap-tempo') {
     $('tap-bpm-btn').onclick = registerTempoTap;
   }

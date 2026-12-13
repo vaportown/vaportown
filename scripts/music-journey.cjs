@@ -516,6 +516,37 @@ async function verifyLessons(browser, watch) {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'lesson-open');
     assert.equal(await field(page, 'score'), initial);
 
+    // Follow the scale across a rotation with Live score open.
+    await page.goto(base + '/music/piano-scales');
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    await tap(page, 'play');
+    await checkLessonCues(page, 'Major', 'Natural');
+    await tap(page, 'play');
+    await page.locator('.live-toggle').tap();
+    await page.setViewportSize({width: 568, height: 320});
+    await page.waitForFunction(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const score = rect('#live-score'), controls = rect('.transport-caption');
+      const phrase = document.querySelector('.live-phrase');
+      return rect('#live-body').height >= 20 && score.bottom <= controls.top &&
+        rect('.actions').bottom <= controls.top && rect('.view-switch').top >= score.bottom &&
+        phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1;
+    });
+    await image(page, 'piano-scales-568.png');
+    await page.locator('.live-toggle').tap();
+    assert.equal(await page.locator('#live-body').isVisible(), false);
+    // The piano roll opens with its live notation visible. Its key is available on demand.
+    await page.setViewportSize({width: 1280, height: 720});
+    await page.goto(base + '/music/piano-roll');
+    await ready(page);
+    await page.locator('.live-toggle').click({trial: true});
+    await tap(page, 'key');
+    await page.locator('#keybox').waitFor();
+    await tap(page, 'key');
+    await page.locator('#keybox').waitFor({state: 'hidden'});
+    await page.setViewportSize(mobile.viewport);
+
     await page.goto(base + '/music/circle-of-fifths');
     await ready(page);
     await tap(page, 'lesson-open');

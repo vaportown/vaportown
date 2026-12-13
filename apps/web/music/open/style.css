@@ -348,6 +348,48 @@ main.watching.hide-controls:has(#field[data-playing=true]) .roll-3d { cursor: no
 main[data-view=score] #live-score { top: auto; bottom: var(--score-live-bottom, 120px); left: var(--score-live-left, 220px); width: var(--score-live-width, 26rem); max-width: calc(100% - 28px); }
 @media (max-width: 720px) { main[data-view=score] #live-score { top: var(--live-top, 76px); bottom: auto; left: max(14px, env(safe-area-inset-left)); width: min(calc(100% - 28px), 22rem); } }
 @media (max-width: 720px) { .legend:has(.view-switch) #parts { padding-right: 8px; mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); } .view-switch { margin-left: 4px; } }
+/* Keep the score inside the space between the song controls and the timeline.
+   If a write or a long arrangement needs more room, scroll the notation. */
+#live-score {
+  display: flex; flex-direction: column; align-items: flex-start;
+  max-height: calc(100% - var(--live-top, 76px) - var(--parts-bottom, 120px));
+}
+.live-toggle { flex: none; }
+.live-body { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; }
+/* When paused, give the notes the empty column for sounding pitches. */
+#live-score[data-playing=false] .live-line:not(.live-vocal) {
+  grid-template-columns: var(--live-name-width) minmax(0, 1fr) auto;
+}
+@media (min-width: 721px) and (height > 420px) {
+  main[data-view=score] #live-score { max-height: calc(100% - var(--live-top, 76px) - var(--score-live-bottom, 120px)); }
+}
+
+/* A phone on its side can fit Live score beside the title and play controls. */
+@media (min-width: 480px) and (max-height: 420px) {
+  .transport-caption #next { font-size: 11px; }
+  #reroll { margin-top: 5px; padding-top: 4px; gap: 4px; }
+  .hud.bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  main:not(.watching):has(#live-score:not([hidden]) .live-toggle[aria-expanded=true]) {
+    --score-column: clamp(210px, 44vw, 330px);
+
+    #live-score {
+      top: 4px; bottom: auto; left: max(14px, env(safe-area-inset-left));
+      width: calc(var(--score-column) - max(14px, env(safe-area-inset-left)));
+      max-height: calc(100% - var(--parts-bottom, 120px) - 38px);
+    }
+    .hud.legend { left: max(14px, env(safe-area-inset-left)); right: auto; }
+    .hud.top {
+      left: var(--score-column); flex-direction: column; gap: 4px; padding-block: 6px 0;
+      max-height: calc(100% - var(--parts-bottom, 120px)); overflow-y: auto; scrollbar-width: thin; pointer-events: auto;
+      background: linear-gradient(var(--black), #121212b3 70%, transparent);
+    }
+    .title { width: 100%; }
+    .title-line h1 { font-size: clamp(16px, 3.33vw, 19px); }
+    .piece-meta { font-size: clamp(10px, 1.93vw, 11px); }
+    .actions { justify-content: flex-start; gap: 4px; }
+    .actions :is(button, .switch) { min-height: 29px; padding-inline: 6px; font-size: 11px; }
+  }
+}
 main[data-view=score] #keybox { position: absolute; left: calc(100% + 10px); top: 0; width: min(430px, calc(100vw - 230px)); margin: 0; z-index: 2; }
 main[data-view=score] .score-key { grid-template-columns: 1fr 1fr; column-gap: 18px; }
 main[data-view=score] .score-key ul { align-content: start; }
