@@ -64,7 +64,7 @@ For the choices around this decision, from worktrees to remote agents, see [Abov
       anchor: "Starting a command in this pane and asking a daemon to open another pane are different operations.",
       text: "Dispatch asks the host to open a managed pane for a prompt. Vapor also uses managed panes to run Mission passes.",
     },
-    body: `The [Rex client in the daemon](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/rex_client.rs) can list sessions, split a window, and focus a block. A block is the pane Rex identifies within the window. Use the following checks on the machine that will run the agent.
+    body: `The [Rex client in the daemon](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/rex_client.rs) can list sessions, split a window, and focus a block. A block is the pane Rex identifies within the window. On a Mac, [install Rex on macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On Linux, install the Rex server. Run these checks on the machine that will run the agent.
 
 \`\`\`sh
 vapor rex status

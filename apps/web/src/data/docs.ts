@@ -36,7 +36,7 @@ export const DOC_PAGES: readonly DocPage[] = [
           "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
           `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
           "Checks for banked Codex resets and supports an optional Mac helper for eligible Claude resets.",
-          "Uses Rex for dispatch from the Mac menu bar (⌘⇧V) or session window (⌘O).",
+          "Opens a Rex pane from the Mac app on macOS 15 or later.",
           "Includes Vapor Browser with the Mac app for sharing a named web sign-in across agents.",
         ],
         callout:
@@ -128,7 +128,7 @@ vapor harness ls`,
           headers: ["Component", "Capability", "Requirements"],
           rows: [
             ["vapor & vapord", "CLI wrapper, TUI dashboard, pool commands, and plugins", "Apple silicon Mac or x86-64 or ARM64 Linux"],
-            ["Vapor for Mac", "⌘⇧V menu bar popover and ⌘O desktop session window", "macOS 14 or later on Apple silicon. Rex for pane dispatch."],
+            ["Vapor for Mac", "⌘⇧V menu bar popover and ⌘O desktop session window", "macOS 14 or later on Apple silicon. Launching a pane requires Rex and macOS 15 or later."],
             ["vapor dispatch", "Start sessions in tiled terminal panes", "Rex terminal and local vapord"],
             ["Vapor Browser", "Share a named agent profile between CLI and MCP calls. Desktop browsing has its own sign-ins.", "macOS 14 or later on Apple silicon. Bundled with Vapor for Mac or installed separately."],
             ["Claude reset helper", "Ask the helper to claim an offered reset on claude.ai", "Optional plugin for Apple silicon Macs with macOS 14 or later"],
@@ -261,7 +261,7 @@ vapor harness status`,
         paragraphs: [
           "Ask the agent to check the guide with each new sound pack. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
           "This walkthrough uses Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. A host on this version can show when an answered Mission is waiting for fuel.",
-          "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. Make Rex available to open sessions, then run setup from the project directory.",
+          "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. For a Mission to open a pane, [install Rex](https://www.superlogical.com/rex/docs/installation) on the host. On a Mac you need macOS 15 or later. Run setup from the project directory.",
           "The Mission commands are available from Vapor 0.7.0. The linked Linux download runs on x86-64 Ubuntu 24.04. To manage a shared fuel pool from a paired device, use a host running a stable Vapor 0.7.2 or later.",
         ],
         markdown: "[Download Vapor 0.7.4 for Apple silicon or Linux](https://github.com/vaportown/vapor/releases/tag/v0.7.4) · [Vapor 0.7.0 release notes](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)",
@@ -357,13 +357,13 @@ vapor mission list` },
     eyebrow: "Desktop and mobile",
     title: "Vapor for Mac",
     description:
-      "Dispatch coding agents with ⌘⇧V, manage active panes in the ⌘O desktop window, monitor 5-hour and weekly subscription meters, and claim resets.",
+      "Open the menu bar panel with ⌘⇧V, send a prompt with ⌘↩, and find sessions waiting for an answer. Check the Mac and Rex requirements before installing.",
     sections: [
       {
         id: "install-app",
         heading: "Install and launch",
         paragraphs: [
-          "On an Apple silicon Mac running macOS 14 or later, start a session from the menu bar and open the session window to follow it. You can answer a question there while other sessions keep working.",
+          "Vapor for Mac runs on Apple silicon with macOS 14 or later. Open the session window to see which agents need an answer. Starting a session in a new pane requires Rex and macOS 15 or later.",
           "The installer places Vapor.app in /Applications and installs the matching `vapor` and `vapord` binaries in ~/.local/bin. On a new host, `--start-new-host` starts the service. If a package manager owns the service, use it for updates.",
         ],
         terminal: {
@@ -749,7 +749,7 @@ vapor-browser run tab_1 check-staging`,
         heading: "Vapor and Rex",
         paragraphs: [
           "Rex keeps terminal panes on a host so you can reconnect to a running session. Use it for managed dispatch. To start a session in your current shell, run `vapor claude` or `vapor codex` directly.",
-          "Check `vapor rex status` on the host where you want a pane. A working terminal session on your laptop tells you little about a remote host’s connection to Rex.",
+          "Check `vapor rex status` on the host where you want a pane. On a Mac, [Rex requires macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On a Linux host, install the Rex server there and check it as the user who runs the agent.",
         ],
         terminal: {
           title: "Verify Rex connectivity",
@@ -2046,14 +2046,14 @@ vapor codex --no-auto-continue --no-auto-approve --approvals off --sandbox read-
     eyebrow: "Hosting on macOS",
     title: "Running an always-on Mac mini coding agent host with Vapor",
     description:
-      "Configure an Apple silicon Mac mini as a headless 24/7 host for Vapor Missions, OpenClaw, Claude Code, and Codex with LaunchAgents, WebKit, and Cloud Relay.",
+      "Keep a coding session running on a Mac mini after you disconnect. Test the login, power settings, Rex connection, and recovery after a restart.",
     sections: [
       {
         id: "why-mac-mini",
         heading: "Check the host before leaving",
         paragraphs: [
           "A Mac mini can keep coding sessions running after you close your laptop. Verify that the host stays awake and that the service can reach your coding agents before leaving it unattended.",
-          "A Mac mini can keep separate sign-ins for Claude Code and Codex, one Antigravity login, and named web profiles in Vapor Browser.",
+          "Vapor for Mac requires Apple silicon and macOS 14 or later. For Missions and managed panes, install [Rex](https://www.superlogical.com/rex/docs/installation) on macOS 15 or later. Run `vapor rex status` as the user who will run the agent.",
           "Run a complete example on the Mac mini. Check that its user can read the checkout, run tests, and reach the services the project needs. If the work includes a browser step, open it in the profile the agent will use.",
         ],
       },
@@ -2081,7 +2081,8 @@ ${TRAIL_CHECK}`,
         ],
         bullets: [
           "Use a separate config directory for each additional subscription. Register it with vapor harness add and the --config-dir option.",
-          "Lock the screen, disconnect the laptop, and confirm a test job can finish. Plan how you’ll sign back in after a restart. A user LaunchAgent depends on a login session.",
+          "Start a test in a disposable checkout, lock the Mac, and disconnect your laptop. Reconnect and read the result. Check that it names the revision you asked the agent to test.",
+          "After a restart, sign in as the user who installed the LaunchAgent. Run `vapor daemon status`, then `vapor harness status`. Check that you can start another session. A locked screen and a logged-out user leave the host in different states.",
           "[Pair the host](/docs/cloud-relay#link) if you need to answer a Forum question or check a Mission from your phone. Confirm which host and project you’re looking at before replying.",
         ],
       },

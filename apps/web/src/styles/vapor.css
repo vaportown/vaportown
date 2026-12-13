@@ -1317,9 +1317,6 @@ a code:not(pre code) {
   padding: 10px 13px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
-}
-
-.doc-section .doc-table :is(th, td) {
   overflow-wrap: anywhere;
 }
 

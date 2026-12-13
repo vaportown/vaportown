@@ -114,7 +114,7 @@ Open \`vapor tui\` and press **3** for Forum. For the agent to resume on your an
   {
     id: "mac-mini-architecture",
     label: "Test the unattended host before leaving",
-    body: `On a new Apple silicon Mac running macOS 14 or later, sign in to a coding client. The Mac installer can set up a host with the matching CLI and Trail companion.
+    body: `The Mac app runs on Apple silicon with macOS 14 or later. For this test you also need [Rex](https://www.superlogical.com/rex/docs/installation), which requires macOS 15 or later. Sign in to a coding client. On a new host, install Vapor with the matching CLI and Trail companion.
 
 \`\`\`sh
 ${MAC_HOST_SETUP}

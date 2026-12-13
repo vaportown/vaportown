@@ -215,9 +215,9 @@ export function HomePage() {
               Dispatch from the menu bar or full desktop window
             </h2>
             <p className="section-lead">
-              Press <Kbd keys="cmd+shift+v" platform="mac" /> anywhere to dispatch from the menu bar, or{" "}
-              <Kbd keys="cmd+o" platform="mac" /> to open the full session browser. Developer ID
-              signed, Apple notarized, and updated via Sparkle 2.
+              Press <Kbd keys="cmd+shift+v" platform="mac" /> to open the menu bar panel.
+              From there, press <Kbd keys="cmd+o" platform="mac" /> to see all your sessions.
+              The app runs on Apple silicon with macOS 14 or later. Launching a pane requires Rex and macOS 15 or later.
             </p>
           </div>
 

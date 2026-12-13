@@ -65,9 +65,9 @@ export function AppPage() {
                 {MAC_TITLE}
               </h1>
               <p className="hero-sub">
-                Press <Kbd keys="cmd+shift+v" platform="mac" /> to start a session in Rex.
-                Open the session to see what the agent needs, or reply from a paired iPhone
-                with Vapor Pro and the iOS test build.
+                Press <Kbd keys="cmd+shift+v" platform="mac" /> to open the panel. Enter a prompt
+                and press <Kbd keys="cmd+return" platform="mac" /> to start a session in Rex.
+                Reply from a paired iPhone with Vapor Pro and access to the iOS test build.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -86,7 +86,7 @@ export function AppPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                macOS 14+, Apple silicon · Free locally under FSL-1.1-MIT ·{" "}
+                Apple silicon, macOS 14+ · Rex requires macOS 15+ · Free locally under FSL-1.1-MIT ·{" "}
                 <a
                   href={REPOS.mac}
                   target="_blank"

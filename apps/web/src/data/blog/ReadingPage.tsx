@@ -46,6 +46,7 @@ function article(path: string, posts: readonly BlogPostDocument[]) {
     const titles = { "/app": MAC_TITLE, "/studio": STUDIO_TITLE, "/vlint": VLINT_TITLE };
     const headings: Record<string, string> = path === "/app" ? {
       "Find the session that needs you": "tour",
+      "Follow a Mission across sessions": "missions",
       "Reply from iPhone": "ios",
       "Choose a Rex window": "routing",
       "Install on a new Mac": "install",

@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { FORGE_COVERAGE } from "../data/forges";
+import { ForgeTable } from "../components/ForgeTable";
 import { CLI, CLI_HOST_SETUP, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
@@ -97,12 +97,12 @@ const SETUPS = [
   {
     setup: "Paired with Rex",
     where: "Rex terminal",
-    how: "Adds vapor dispatch, tab status badges, and 2×2 pane tiling shared with Vapor for Mac.",
+    how: "Use vapor dispatch to start a managed pane. On a Mac, Rex requires macOS 15 or later.",
   },
   {
     setup: "Several machines",
     where: "Laptop, desktop, and Linux build hosts",
-    how: "Link hosts over Vapor Pro Cloud Relay with vapor login, or tunnel the local pool service over SSH (port 7845) to share accounts across two machines.",
+    how: "Sign in to your coding clients on each host. Use SSH to inspect a second host or vapor login to pair it through Vapor Pro Cloud Relay.",
   },
 ] as const;
 
@@ -179,13 +179,11 @@ export function HarnessPage() {
                     label: "Two machines",
                     content: (
                       <TerminalFrame
-                        title="Share one account pool over an SSH tunnel"
+                        title="Check sign-ins on the other host"
                         copyEventTarget="harness_fleet"
                         commands={[
-                          "# Replace pool-host with the machine running vapord",
-                          "ssh -fN -L 17845:127.0.0.1:7845 user@pool-host",
-                          "export VAPOR_DAEMON_URL=http://127.0.0.1:17845",
-                          "vapor harness status",
+                          "# Use your SSH destination and the remote CLI path.",
+                          "ssh user@primary-host '~/.local/bin/vapor harness status'",
                         ]}
                       />
                     ),
@@ -325,36 +323,7 @@ export function HarnessPage() {
             </article>
           </div>
 
-          <div className="doc-table-wrap" style={{ marginBottom: 24 }}>
-            <table className="doc-table cmp-table">
-              <thead>
-                <tr>
-                  <th>Forge</th>
-                  <th>Item</th>
-                  <th>Auth / CLI</th>
-                  <th>PR Shepherd (<code>vapor prs</code>)</th>
-                  <th>Landing (<code>vapor land</code>)</th>
-                  <th>Self-hosted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FORGE_COVERAGE.map((row) => (
-                  <tr key={row.forge}>
-                    <td>
-                      <strong>{row.forge}</strong>
-                    </td>
-                    <td data-label="Item">{row.term}</td>
-                    <td data-label="Auth / CLI">
-                      <code>{row.auth}</code>
-                    </td>
-                    <td data-label="PR Shepherd (vapor prs)">{row.prs}</td>
-                    <td data-label="Landing (vapor land)">{row.land}</td>
-                    <td data-label="Self-hosted">{row.selfHosted}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ForgeTable />
 
           <TerminalFrame
             title="Inspect forge support and active watches"
@@ -396,13 +365,19 @@ export function HarnessPage() {
           <div className="sl-cli-layout">
             <div className="doc-table-wrap" style={{ margin: 0 }}>
               <table className="doc-table cmp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {COMMANDS.map(([cmd, what]) => (
                     <tr key={cmd}>
-                      <td>
+                      <td data-label="Command">
                         <code>{cmd}</code>
                       </td>
-                      <td>{what}</td>
+                      <td data-label="What it does">{what}</td>
                     </tr>
                   ))}
                 </tbody>

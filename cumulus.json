@@ -400,9 +400,13 @@
         "fast-forward merge",
         "--match-head-commit",
         "includes the expected head",
+        "GITLAB_TOKEN",
+        "SRHT_TOKEN",
+        "AZURE_DEVOPS_EXT_PAT",
+        "BITBUCKET_TOKEN",
         "squash, merge, or rebase"
       ],
-      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation."
+      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Trace authentication separately for reads, statuses, and writes. Check host restrictions and each CLI fallback. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation."
     },
     "cli.tracking": {
       "statement": "Check command examples against the supported syntax for vapor prs.",

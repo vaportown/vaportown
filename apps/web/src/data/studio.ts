@@ -30,7 +30,7 @@ export const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Apple silicon",
     tone: "live",
     summary:
-      "Press ⌘⇧V for the menu bar panel and ⌘O to open the session window. Pane dispatch needs Rex. Reply from iPhone with Vapor Pro and access to the iOS test build.",
+      "Press ⌘⇧V for the menu bar panel and ⌘O to open the session window. Launching a pane requires Rex on macOS 15 or later. Reply from iPhone with Vapor Pro and access to the iOS test build.",
     to: "/app",
     cta: "See the Mac controls",
     repo: REPOS.mac,

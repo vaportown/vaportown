@@ -1066,7 +1066,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/app",
         heading: "Run coding agents from the Mac menu bar",
-        mustInclude: ['id="tour"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "vapor harness status"],
+        mustInclude: ['id="tour"', 'id="missions"', 'href="/docs/missions"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "vapor harness status"],
       },
       {
         route: "/studio",
@@ -1091,7 +1091,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/harness",
         heading: "Keep working in the same terminal pane",
-        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
+        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'id="forges"', "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN", "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/download"'],
       },
       {
         route: "/download",

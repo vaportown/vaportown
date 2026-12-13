@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
+import { assertNoOverflow } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
@@ -44,9 +45,7 @@ async function macSessionKeys(page, section, expected) {
 }
 
 async function fits(page) {
-  await page.evaluate(() => document.fonts.ready);
-  assert.ok(await page.evaluate(() =>
-    document.documentElement.scrollWidth <= innerWidth + 1), "Page overflows horizontally.");
+  await assertNoOverflow(page, new URL(page.url()).pathname);
   if (page.viewportSize().width === 320) {
     const examples = page.locator(".term-body, .code-frame[data-code-resolved-lang='bash'] pre.shiki, #forges .doc-table-wrap, #commands .doc-table-wrap");
     const clipped = await examples.evaluateAll(nodes => nodes.filter(el =>
@@ -219,7 +218,7 @@ try {
   assert.doesNotMatch(await page.getByRole("tabpanel").innerText(), /claim-reset|\bhold\b/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
-  assert.match(await page.getByRole("tabpanel").innerText(), /ssh -fN -L 17845/);
+  assert.match(await page.getByRole("tabpanel").innerText(), /ssh user@primary-host/);
   const commands = page.getByRole("tabpanel");
   // Deny one write. Retry uses the browser clipboard and the same visible commands.
   await page.evaluate(() => {
@@ -240,9 +239,10 @@ try {
   assert.equal(await commands.getByRole("button", { name: "Copied" }).getAttribute("aria-live"), "polite");
   assert.equal(await page.getByText("Commands copied", { exact: true }).count(), 0,
     "A completed copy stays with its example and leaves the next page unobstructed.");
-  const tunnel = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(tunnel, /export VAPOR_DAEMON_URL=http:\/\/127\.0\.0\.1:17845/);
-  assert.ok(!tunnel.includes("$ "), "Copied commands include a shell prompt.");
+  const remote = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(remote.includes("ssh user@primary-host '~/.local/bin/vapor harness status'"));
+  assert.doesNotMatch(remote, /VAPOR_DAEMON_URL|ssh -f/);
+  assert.ok(!remote.includes("$ "), "Copied commands include a shell prompt.");
   await fits(page);
   await roundedMenuBars(page);
   await checkpoint(page, "01-cli.png");
@@ -533,6 +533,10 @@ try {
       assert.match(landing, /--no-merge/);
       assert.match(landing, /--merge/);
       assert.match(landing, /Bitbucket Cloud and CodeCommit/);
+      assert.match(landing, /SRHT_TOKEN or SOURCEHUT_TOKEN/);
+      assert.match(landing, /GITLAB_TOKEN or GL_TOKEN/);
+      assert.match(landing, /AZURE_DEVOPS_EXT_PAT or AZDO_PAT/);
+      assert.doesNotMatch(landing, /hut CLI|BITBUCKET_APP_PASSWORD/);
       const setup = page.getByRole("article").filter({
         has: page.getByRole("heading", { name: "Several machines", exact: true }),
       });

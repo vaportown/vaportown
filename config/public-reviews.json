@@ -3,7 +3,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Vapor v0.7.25 (d63828e). Inspected the guide, diagram, CLI, home page, both terminal essays, and their Markdown. Twelve fixture handoffs and the Codex log boundary test distinguished the recent messages, terminal output, paths, and full file copy. Verified the phone layout and desktop journey.",
-    "fingerprint": "72cc65f716b4b2137cbbc50077607ad8feb168cde9f3b8fc2cd579313d28e47d"
+    "fingerprint": "e60bbd9e724561c19bb2ab6ef840ecae977722be6de991b2e2707a3179f320fb"
   },
   "cli.rotation": {
     "assessment": "supported",

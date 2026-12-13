@@ -340,7 +340,7 @@ export function BrowserPage() {
             <table className="doc-table cmp-table">
               <thead>
                 <tr>
-                  <th />
+                  <th>Feature</th>
                   <th>Vapor Browser</th>
                   <th>Your personal Chrome</th>
                   <th>Separate Chrome profile</th>
@@ -349,7 +349,7 @@ export function BrowserPage() {
               <tbody>
                 {COMPARISON.map(([label, vapor, own, perAgent]) => (
                   <tr key={label}>
-                    <td>
+                    <td data-label="Feature">
                       <strong>{label}</strong>
                     </td>
                     <td data-label="Vapor Browser">{vapor}</td>
@@ -488,7 +488,7 @@ export function BrowserPage() {
               <tbody>
                 {SUPPORTED_AGENTS.map((row) => (
                   <tr key={row.agent}>
-                    <td>
+                    <td data-label="Agent">
                       <strong>{row.agent}</strong>
                     </td>
                     <td data-label="Transport">{row.transport}</td>
