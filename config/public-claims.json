@@ -12,6 +12,15 @@
     "cumulus/index.html",
     "cumulus.md"
   ],
+  "tools.cumulus.cases": [
+    "blog/documentation-drift.md",
+    "blog/documentation-drift/index.html",
+    "blog/atom.xml",
+    "blog/rss.xml",
+    "blog/feed.xml",
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
   "tools.cumulus.replay": [
     "blog/documentation-drift.md",
     "blog/atom.xml",
@@ -756,6 +765,8 @@
     "docs/cloud-relay/index.html"
   ],
   "tools.cumulus.delta": [
+    "blog/documentation-drift/index.html",
+    "blog/documentation-drift.md",
     "cumulus.md",
     "cumulus/index.html"
   ],

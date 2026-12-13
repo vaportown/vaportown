@@ -675,43 +675,49 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "WCAG criteria 1.4.3 and 1.4.6 specify 4.5 and 7 for ordinary text, 3 and 4.5 for large text, with exceptions. The checker and tests gave 4.55 and 4.499 for the two teals and rejected alpha. Gray #888888 on black gave 5.92 and −38.6 Lc. Reversing it gave 5.92 and +41.0 Lc. The downloaded script and checker agreed on the rust accent change from 4.94 and −44.3 Lc to 5.16 and −46.4 Lc. Passing pairs rose from 109 to 110 of 110.",
-    "fingerprint": "57bbc81002637735ab6f692f998628bf9c52f81ea6a05e2ba78f94256e2dbe10"
+    "fingerprint": "d61825b5a5eb47c270896f8898802b3088f6648b5ca7c5dd80cbd3556e91ef9b"
   },
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.5.0 demo matched the article and tool page in HTML and Markdown. Removing Linux flagged README.md line 2 and install.md line 4. A color edit left both alone. The Studio and developer directory distinguish the review list from the separate spec lookup and browser measurements.",
-    "fingerprint": "997a819f497bdbb13a87ca162dcf180f2598f90fbfc60c0844004a4798d7e99b"
+    "evidence": "Cumulus 0.7.0 demo printed README.md line 2 and install.md line 4. The same five files came from the ZIP, the rendered article, and its Markdown. Editing color alone produced no affected passages. Removing Linux from /os listed both instructions even when the color also changed.",
+    "fingerprint": "e67994485bdf58e3590ee3a4287dde45d7900619d326587fb930ba09cdec7f05"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Prepared the rendered example using 0.5.0. An inconclusive verdict kept review open. Changing the qualifier after preparation rejected the stale batch with exit 2 and empty stdout. The saved reviews stayed unchanged.",
-    "fingerprint": "2aae034596cd3444279632da2a03f0ba638b85e8b72a67b71d3efbe7934865e0"
+    "evidence": "The two page formats agreed on the prepare and record-batch commands. An inconclusive decision returned the prepared fingerprint. Editing the qualifier before resubmission gave status 2 and empty stdout. The saved review file stayed byte-identical.",
+    "fingerprint": "094a2d205ba928b8fa8e99ce8fc91c950f2d1761244d89b995ae8319909024bc"
+  },
+  "tools.cumulus.cases": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Unpacked the five files from the published ZIP and compared each with HTML and Markdown. Cumulus 0.7.0 passed all four cases outside Git. Deleting /os made change-color flag an unexpected claim. Without the marker, both source cases passed and limit-download missed cli.platforms. Only the README appeared in explain. The uncovered search found install.md line 3 and missed “the second archive.” Restoring the marker returned four passes. Replacing the starting values gave exit 2.",
+    "fingerprint": "6a8821c4de76f26071171d2a0ce09445e2e369c77615847d6b2d4d0e6fa44fa5"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Signed Cumulus 0.5.0 isolated the Linux edit from an unrelated first review and left the color control empty. A replay of Vapor 0.7.24 to 0.7.25 selected twelve claims after narrowing two adjacent matches and adding sources. The release link fixture distinguished exact repository tags from lookalikes.",
-    "fingerprint": "0f0ba0b4f957c0cd8966541fc07a587fa4fb8a5a719efadceb8cd24afa1bfc62"
+    "evidence": "Compared an unreviewed release change with the Git merge base. Affected listed both passages and exited 0. Check exited 1 until the change had supporting evidence. Changes-only kept the reviewed change and omitted an unrelated deadline. Check retained that deadline. An unchanged field gave no change and a removed file reported both missing sources. The upstream comparison tests rejected a broken baseline.",
+    "fingerprint": "a490bc4fb944f11ca175a272a9274927d308a7c19249c4965c9550e16881545e"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus v0.5.0 at 4e003a0 requires Rust 1.90. All five release assets matched the signed digests, and all three Homebrew URLs and hashes matched the release. The Cargo build and signed binary produced identical demo output.",
-    "fingerprint": "138eb1aff8069d6cc2e838342b461b7826daa2f206da1957427ad48b4aeb371d"
+    "evidence": "The signed setup commit b884d19e pins the v0.7.0 tag object 8adf24e3 and source 0e9e9384. All four binary digests and SHA256SUMS matched the immutable release. The three Homebrew targets and the local Apple silicon binary matched their digests. Cargo.toml specifies Rust 1.90. Running ./cumulus demo from the tag printed both passages and ./cumulus test passed all 28 cases.",
+    "fingerprint": "d4a22bab9f73031b50e15fb93bf4543d1063190a1b39229c2e483d748bd6290b"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The example in both formats used context line. Editing a neighboring bullet preserved the review and passage key. A qualifier on the selected line changed both, even though the quoted words stayed intact.",
-    "fingerprint": "4c0c2f32adb2a7a2fe71a325190f89279fff3fdd0388a586e82f6e23c0c1cfca"
+    "evidence": "With the published line target, check accepted the saved review and the neighboring bullet edit. Both passage keys stayed fixed. Adding “On Linux only” outside the quoted phrase changed only the README key. Both passages needed review and check exited 1.",
+    "fingerprint": "6ce90ecbddaa8581821b1e34789661f37f75e00edb7a25b9dac44f0302ae5c17"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In a scratch Git repository, /os ignored a color change and reported both passages after Linux disappeared. The unmarked Ubuntu instruction appeared at install.md line 6. A structural check passed until a mistyped claim made it exit 2. The sample repository uses isolated Git settings and an empty template directory.",
-    "fingerprint": "ea977a55a64fc78a2e0913850798a1117fd4fa65296e462bafa85692ac1147db"
+    "evidence": "Ran the release examples in a disposable repository. Changing clay to sand printed nothing. Removing Linux produced both demo passages at lines 2 and 4. Candidates found Ubuntu at install.md line 6. A misspelled claim made check exit 2. After committing the change, HEAD missed it and the merge base found both passages.",
+    "fingerprint": "4ff6c7c4cd23ff1a5697d160cd558fca5e545198194fb0a5649b8ea6572fd548"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -722,8 +728,8 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The lockfile resolves playwright-core 1.65.1 to cli.js. Its install chromium dry run listed Chrome for Testing and the headless shell. The vlint skill gives the project npm and Bun commands. The six required routes include this step in both formats. The receipt example used Playwright 1.65.1 and its pinned Chromium 159.0.8154.6.",
-    "fingerprint": "9b89c413b26c17b0f6c6d548840b93ea8740333214da68be8d710b6aa849d6b0"
+    "evidence": "Compared the release skill with the install and Linux CI guides. npm and Bun dry runs selected Chromium 159.0.8154.6 build 1255. The with-deps command on macOS selected that build too. The Ubuntu 24.04 x64 platform override selected the Linux browser and headless shell. Actual browser runs used the matching macOS build.",
+    "fingerprint": "13405381051fa808cdd6fbb8d8be62ffbf15966b192cda91fe550f21f3acf716"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -746,8 +752,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Installed the linked vlint 0.9.0 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
-    "fingerprint": "6126927b4a69dcdf7de2774d752ab02096ce7941c9a2f83e53b0dfcf0434347a"
+    "evidence": "Installed the linked vlint 0.9.1 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
+    "fingerprint": "7d06f8ddd451be5603d58564c4e191a0aabf14cab6c2459e8a6039359e57aafd"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
@@ -758,8 +764,8 @@
   "tools.vlint.geometry": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Replayed the four layouts at desktop and phone sizes in vlint 0.9.0. Both widths gave 3, 2, 2, and 1 findings. Removing the article margin equalized the gaps at 10 px. Removing body padding removed the bottom strip. The full-width footer accounted for the last finding.",
-    "fingerprint": "500d17ff5c2613e4caeac7fc8059b0d4544a6d3714c539bc9229749e32d0107f"
+    "evidence": "At 1440 by 900 and 390 by 844 the three gaps measured 20, 10, and 10 pixels before and after a 150 pixel scroll. Editing the top gap removed uneven-gutter. Closing the bottom gap removed edge-sliver. Applying both retained band-alignment for the intentional full-width footer.",
+    "fingerprint": "fb368078d38a568e5988d38194e1aac828ae6b0f843ae7cb47d640eb7a82f863"
   },
   "tools.vlint.images": {
     "assessment": "supported",
@@ -770,8 +776,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The installed 0.9.0 package matches the tagged MIT license, Node minimum of 22.18, and playwright-core peer minimum of 1.58. The CLI printed help. The article pairs the release with the site’s playwright-core 1.65.1. The release provides the skill under skills/vlint. The installation article distinguishes it from the Playwright browser download. The receipt checks ran with the local 0.9.0 CLI. The copied installation examples select that release and Playwright 1.65.1.",
-    "fingerprint": "a3c57753db1d509b9d57d18d5f0bfe425600ef3139fc79debc55f7a1a3091e86"
+    "evidence": "Verified the 0.9.1 release tarball against the release digest. Its MIT package requires Node 22.18 or later and playwright-core 1.58 or later. The locked 1.65.1 browser installation ran help, look, check, and the receipt journey with Chromium 159.0.8154.6.",
+    "fingerprint": "9d4c819075748d53d45614200f286d74058ff39feba1496c091309b8460b2cb4"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -788,20 +794,20 @@
   "tools.vlint.pixels": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Saved the guide’s labels.html in the quickstart project. Chromium 159 and vlint 0.9.0 reported only “Third build” at desktop and phone widths. At a 4.5 threshold, src/contrast.ts skips sampled ratios at or above 4.45. WCAG 2.2 criterion 1.4.3 uses the unrounded ratio. The checker gave 4.55, 4.499, and 4.40 on white. The second and third fail. The article in HTML and Markdown explains the difference.",
-    "fingerprint": "9df00d2d6e693f0b36132ccb2b667f8a18276c67fa9334006ba4af6f8483330d"
+    "evidence": "Saved the guide’s labels.html in the quickstart project. Chromium 159 and vlint 0.9.1 reported only “Third build” at desktop and phone widths. At a 4.5 threshold, src/contrast.ts skips sampled ratios at or above 4.45. WCAG 2.2 criterion 1.4.3 uses the unrounded ratio. The checker gave 4.55, 4.499, and 4.40 on white. The second and third fail. The article in HTML and Markdown explains the difference.",
+    "fingerprint": "32d4ca5aec43c8a428ceab565104b08ab4e8ae0e9674270c264d277dc6829a69"
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the published files with vlint 0.9.0 and Chromium 159.0.8154.6. At 320px the receipt reached 356px and the heading ended 19px past the edge. At 390px the receipt fit. Check exited 1 for receipt and 0 for fitted. After reading the map, I replayed delivery. All three images showed $22.00. Opening Shipping exposed the estimate and Enter closed it. A $21.00 total failed the replay. Restoring $22.00 passed.",
-    "fingerprint": "7b8533b2107c161a5ddee6dd68c6dd5cf8014eb33e841965961fc713cbafdaa5"
+    "evidence": "Ran the published files with vlint 0.9.1 and Chromium 159.0.8154.6. At 320px the receipt reached 356px and the heading ended 19px past the edge. At 390px the receipt fit. Check exited 1 for receipt and 0 for fitted. After reading the map, I replayed delivery. All three images showed $22.00. Opening Shipping exposed the estimate and Enter closed it. A $21.00 total failed the replay. Restoring $22.00 passed.",
+    "fingerprint": "85b05c503027bef4de726759e86ac3eb6c68a8d27e94399a1d6ea973011984aa"
   },
   "tools.vlint.requests": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 request judge passed 32 combinations of origin, deployment, reply, block, and allow. A local reply won over a block. A deployment ignored same-app replies and honored blocks. The observer handles browser redirects separately. The revised guide distinguishes a redirect that got through from a direct request. It treats the starting address separately from the final host.",
-    "fingerprint": "a2d19d213856875be09a798acf068974b455dae40fb687f6bc469b594c81e80a"
+    "evidence": "Ran eight request policy cases each with and without deployment. Replies took precedence over blocks except at the deployed app origin, blocks beat allows, and an unmatched host was unexpected. A direct synthetic request reached its reply. A redirect from /avatar to the same address produced a request finding and exit 1.",
+    "fingerprint": "c0428b852f2990740ca91370320fc7ff6a9c7d740fb722adab40da6a4c0e9ed0"
   },
   "trail.commands": {
     "assessment": "supported",

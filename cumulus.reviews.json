@@ -680,38 +680,44 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.5.0 demo matched the article and tool page in HTML and Markdown. Removing Linux flagged README.md line 2 and install.md line 4. A color edit left both alone. The Studio and developer directory distinguish the review list from the separate spec lookup and browser measurements.",
-    "fingerprint": "9fa07d50db3bbc935d7f81952e5860b048549675c9ff9e53e50c5316e748fa80"
+    "evidence": "Cumulus 0.7.0 demo printed README.md line 2 and install.md line 4. The same five files came from the ZIP, the rendered article, and its Markdown. Editing color alone produced no affected passages. Removing Linux from /os listed both instructions even when the color also changed.",
+    "fingerprint": "b0a86eb401ec6eda69ed791fab0db66c5584d4841c75ad954995d8ce56370173"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Prepared the rendered example using 0.5.0. An inconclusive verdict kept review open. Changing the qualifier after preparation rejected the stale batch with exit 2 and empty stdout. The saved reviews stayed unchanged.",
-    "fingerprint": "ba58e17eb38c7771453a7a96830b3b09785b3c5bc2d19d000a79fdb17ebf3338"
+    "evidence": "The two page formats agreed on the prepare and record-batch commands. An inconclusive decision returned the prepared fingerprint. Editing the qualifier before resubmission gave status 2 and empty stdout. The saved review file stayed byte-identical.",
+    "fingerprint": "975bcab6d84e8d86a128c5429b348f672b600ea56ddff4117414d60a05d2db58"
+  },
+  "tools.cumulus.cases": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Unpacked the five files from the published ZIP and compared each with HTML and Markdown. Cumulus 0.7.0 passed all four cases outside Git. Deleting /os made change-color flag an unexpected claim. Without the marker, both source cases passed and limit-download missed cli.platforms. Only the README appeared in explain. The uncovered search found install.md line 3 and missed “the second archive.” Restoring the marker returned four passes. Replacing the starting values gave exit 2.",
+    "fingerprint": "ae2da3690843714d03182154f86fad5059f9f36a332232e780f6d6da760d64c6"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Signed Cumulus 0.5.0 isolated the Linux edit from an unrelated first review and left the color control empty. A replay of Vapor 0.7.24 to 0.7.25 selected twelve claims after narrowing two adjacent matches and adding sources. The release link fixture distinguished exact repository tags from lookalikes.",
-    "fingerprint": "11b5fe66fdc1f27cd1b6d6f770523fefd69b8c09d543d5c1192af60b0e7b737c"
+    "evidence": "Compared an unreviewed release change with the Git merge base. Affected listed both passages and exited 0. Check exited 1 until the change had supporting evidence. Changes-only kept the reviewed change and omitted an unrelated deadline. Check retained that deadline. An unchanged field gave no change and a removed file reported both missing sources. The upstream comparison tests rejected a broken baseline.",
+    "fingerprint": "40f4ec7c5a8ecc9e96bafab20b1f6a25d4b990fc62a49349bbf426e284da0af2"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus v0.5.0 at 4e003a0 requires Rust 1.90. All five release assets matched the signed digests, and all three Homebrew URLs and hashes matched the release. The Cargo build and signed binary produced identical demo output.",
-    "fingerprint": "4baca87c85a258d2f5d0734a2a63374edba268b17b7e12e4d2ca00c25631a19e"
+    "evidence": "The signed setup commit b884d19e pins the v0.7.0 tag object 8adf24e3 and source 0e9e9384. All four binary digests and SHA256SUMS matched the immutable release. The three Homebrew targets and the local Apple silicon binary matched their digests. Cargo.toml specifies Rust 1.90. Running ./cumulus demo from the tag printed both passages and ./cumulus test passed all 28 cases.",
+    "fingerprint": "e795ccabe9c00cf6bb1950ea5cb28ae85828efc7a6ed2154be5e116077692bd4"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The example in both formats used context line. Editing a neighboring bullet preserved the review and passage key. A qualifier on the selected line changed both, even though the quoted words stayed intact.",
-    "fingerprint": "98c131f1ddbf7440f665d97f81921d536f56d3e4bc0120d5fee65b9ccf93dbcd"
+    "evidence": "With the published line target, check accepted the saved review and the neighboring bullet edit. Both passage keys stayed fixed. Adding “On Linux only” outside the quoted phrase changed only the README key. Both passages needed review and check exited 1.",
+    "fingerprint": "5011a43364efed97db53b7a895a29f583f6b73e0555fc3f710aa6a70371a9ff3"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In a scratch Git repository, /os ignored a color change and reported both passages after Linux disappeared. The unmarked Ubuntu instruction appeared at install.md line 6. A structural check passed until a mistyped claim made it exit 2. The sample repository uses isolated Git settings and an empty template directory.",
-    "fingerprint": "eae0d30a6659922e3af2b083eab407f743443f98b55c093d1f284c2b427f56af"
+    "evidence": "Ran the release examples in a disposable repository. Changing clay to sand printed nothing. Removing Linux produced both demo passages at lines 2 and 4. Candidates found Ubuntu at install.md line 6. A misspelled claim made check exit 2. After committing the change, HEAD missed it and the merge base found both passages.",
+    "fingerprint": "2dc43b1efd653e6533c6bd704b29c5c152355f85d6453225ca60a0095b7a9f5a"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -746,8 +752,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Installed the linked vlint 0.9.0 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
-    "fingerprint": "b3b3662810473ada596ed06d7cda878f921963387a870e85446df4c824774d58"
+    "evidence": "Installed the linked vlint 0.9.1 tarball and its Playwright browser. Without project states, check, snap, and diff each exited 2. The CLI listed receipt and fitted. In Chromium 159, look reported page-scroll and exited 0, check failed on receipt and passed on fitted, snap saved both fitted views, and diff reported zero changes. The setup guide’s shipping and paper views also passed.",
+    "fingerprint": "b88a452f07c5d0e011beccfef1c67892010196809b61868b64e5cb8947bcbc5b"
   },
   "tools.vlint.exit": {
     "assessment": "supported",

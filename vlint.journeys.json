@@ -506,8 +506,8 @@
           "image": "developers-1440.png"
         },
         {
-          "action": "Switch between editing the color and removing Linux.",
-          "expect": "Only the platform change flags both passages.",
+          "action": "Compare a color change, a removed release target, and an instruction that lost its marker.",
+          "expect": "Only the platform change flags both passages. Removing the marker leaves the install sentence in the uncovered search.",
           "image": "cumulus-1440.png"
         },
         {

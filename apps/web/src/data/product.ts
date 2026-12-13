@@ -69,12 +69,12 @@ export const CLI_VERSION = "0.7.25";
 export const MAC_VERSION = "0.14.27";
 export const MAC_CLI_VERSION = "0.7.24";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
-export const CUMULUS_VERSION = "0.5.0";
+export const CUMULUS_VERSION = "0.7.0";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
-export const VLINT_VERSION = "0.9.0";
+export const VLINT_VERSION = "0.9.1";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
 // claim[cli.continuation]

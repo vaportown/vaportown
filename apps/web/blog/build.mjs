@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
@@ -977,6 +978,14 @@ export async function prepareBlog() {
   cachedBundle = bundle;
   await rm(publicBlogDir, { recursive: true, force: true });
   await mkdir(publicBlogDir, { recursive: true });
+
+  // The five files come from the same strings as the reader’s code blocks.
+  // Use a fixed local date so the ZIP bytes are independent of the build time.
+  const archive = Object.fromEntries(Object.entries(bundle.RELEASE_EXAMPLE).map(([name, code]) =>
+    ["documentation-drift/" + name, strToU8(code + "\n")]));
+  await mkdir(path.join(publicDir, "examples"), { recursive: true });
+  await writeFile(path.join(publicDir, "examples", "documentation-drift.zip"),
+    zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
 
   const postMarkdownList = [];
   for (const post of BLOG_POSTS) {

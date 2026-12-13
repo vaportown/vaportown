@@ -74,10 +74,10 @@ export const AUDIO_ARTICLE: BlogNavItem = {
 export const CUMULUS_ARTICLE: BlogNavItem = {
   slug: "documentation-drift",
   title: "How to catch documentation drift during code review",
-  dek: "A proposed release drops Linux. The README promises support and the install guide links to a build. Find both passages before you approve the change.",
+  dek: "Remove Linux from a sample build and find two guides that need review. Then write a test that fails when one of those guides drops out of the check.",
   category: "Documentation",
   publishedAt: "2026-12-12",
-  readingMinutes: 5,
+  readingMinutes: 8,
   indexable: true,
 };
 
