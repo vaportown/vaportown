@@ -283,8 +283,9 @@ export function BrowserPage() {
             </p>
             <p>
               If the site sends you a sign-in link, choose <strong>Open link</strong>{" "}
-              to paste it in the same profile. <strong>Open externally</strong>{" "}
-              opens your default browser, which has a separate sign-in.
+              to paste it in the same profile. If a security key or passkey fails,
+              you may see <strong>Open externally</strong>. It opens the page in
+              another browser with a separate sign-in.
             </p>
           </FeatureRow>
 

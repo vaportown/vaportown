@@ -493,7 +493,7 @@ vapor mission list` },
         id: "sign-in",
         heading: "Sign in once per profile",
         paragraphs: [
-          "Choose a profile name for each sign-in. The sign-in window shows the profile and site. If the site sends a link by email, choose Open link and paste it in the same window. Choosing Open externally opens your default browser, which has a separate sign-in.",
+          "Choose a profile name for each sign-in. The sign-in window shows the profile and site. If the site sends a link by email, choose Open link and paste it in the same window. If a security key or passkey fails, you may see Open externally. It opens the page in another browser with a separate sign-in.",
         ],
         codeBlocks: [
           {
